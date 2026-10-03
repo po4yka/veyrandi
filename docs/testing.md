@@ -10,11 +10,11 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLifeCoreTests` | Shared identity values through Swift Testing |
+| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, bundled font registration, and glyphs through Swift Testing |
 | `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
 | `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
 | `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
-| `all` | All four targets | Complete Simulator gate; the default |
+| `all` | All five targets | Complete four-layer Simulator gate; the default |
 
 UI tests check screen contracts. E2e tests check the real application shell
 across lifecycle transitions, with bounded state waits and a home assertion
@@ -112,6 +112,9 @@ new profile or accepting an intended, reviewed visual change:
 
 The command generates candidates for its exact profile. Recording can report
 assertion failures while producing images; it is not a regression pass.
+The recording command disables verbose system diagnosis for these intentional
+failures. It retains the result bundle, assertion inventory, logs, and images.
+Normal comparison runs retain the default failure diagnostics.
 Do not use recording to fix an unexplained mismatch.
 
 For the hosted profile, run the `Apple CI` workflow manually with

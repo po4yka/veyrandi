@@ -64,8 +64,13 @@ functional group; keep content hierarchy and contrast clear. Follow
 [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/).
 
-Use the system font family, semantic text styles, and system symbols as the
-foundation. **Design default:** emphasize a main amount with size and weight,
+Use **Geist** as the product content typeface. Bundle the Regular, Medium,
+SemiBold, and Bold faces locally with the original OFL 1.1 license; see the
+[font resource notice](docs/typography.md). Use semantic text styles
+and Dynamic Type through `CoLTypography.font`. Native navigation, system-owned
+controls, and SF Symbols retain system typography and behavior. Keep native
+glyph fallback enabled for scripts outside the bundled font coverage.
+**Design default:** emphasize a main amount with size and weight,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
 it does not judge the person's worth or present an estimate as certainty.

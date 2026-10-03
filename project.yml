@@ -68,6 +68,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.coretests
         GENERATE_INFOPLIST_FILE: "YES"
+  CostOfLifeTypographyTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/CostOfLifeTypographyTests
+    dependencies:
+      - package: CostOfLife
+        product: CostOfLifeUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.typographytests
+        GENERATE_INFOPLIST_FILE: "YES"
   CostOfLifeUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -116,6 +128,7 @@ schemes:
       gatherCoverageData: true
       targets:
         - CostOfLifeCoreTests
+        - CostOfLifeTypographyTests
         - CostOfLifeUITests
         - CostOfLifeE2ETests
         - CostOfLifeSnapshotTests

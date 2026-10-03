@@ -10,8 +10,13 @@ let package = Package(
     ],
     targets: [
         .target(name: "CostOfLifeCore"),
-        .target(name: "CostOfLifeUI", dependencies: ["CostOfLifeCore"]),
+        .target(
+            name: "CostOfLifeUI",
+            dependencies: ["CostOfLifeCore"],
+            resources: [.process("Resources")]
+        ),
         .testTarget(name: "CostOfLifeCoreTests", dependencies: ["CostOfLifeCore"]),
+        .testTarget(name: "CostOfLifeTypographyTests", dependencies: ["CostOfLifeUI"]),
     ],
     swiftLanguageModes: [.v6]
 )

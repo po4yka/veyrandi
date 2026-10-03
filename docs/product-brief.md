@@ -41,7 +41,9 @@ Forwarded events retain review and source limits; they are not a bank-history fe
 - Model subscription recurrence and reminders separately from a confirmed
   payment. A scheduled charge is not an observed transaction.
 - Keep personal financial data private by default. Define local storage,
-  deletion, export, migration, and backup before the first persistent feature.
+  deletion, export, user-file import, and backup before the first persistent feature.
+  Before confirmed App Store publication, change the current schema directly;
+  do not add database migrations or backward compatibility layers.
 - Put an AI provider behind a service boundary. Define user consent, data
   minimization, cancellation, timeout, and failure behavior before sending any
   financial data to an external model. Present analysis as a derived result with
@@ -58,4 +60,6 @@ entry, subscription entry, investment entry, or a dashboard. Confirm currency,
 account model, transaction edits, and time-zone behavior. Choose local-only or
 synchronized storage, import sources, and the AI provider when those features
 enter scope. Then design a small domain model and test calculation boundaries,
-invalid input, storage failure, and migrations for that flow.
+invalid input, and storage failure for that flow. Follow the
+[development workflow](development-workflow.md): define and validate a bounded
+OpenSpec change before implementing a catalog feature.

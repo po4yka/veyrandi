@@ -15,7 +15,7 @@ python3 tools/verify-project.py
 mkdir -p .local-output
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
-    unit) selection+=(-only-testing:CostOfLifeCoreTests) ;;
+    unit) selection+=(-only-testing:CostOfLifeCoreTests -only-testing:CostOfLifeTypographyTests) ;;
     ui) selection+=(-only-testing:CostOfLifeUITests) ;;
     e2e) selection+=(-only-testing:CostOfLifeE2ETests) ;;
     snapshot) selection+=(-only-testing:CostOfLifeSnapshotTests) ;;

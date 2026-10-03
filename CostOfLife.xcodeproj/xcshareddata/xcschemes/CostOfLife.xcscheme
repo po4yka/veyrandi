@@ -56,6 +56,17 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "1D34B3DA7D63540ED936649A"
+               BuildableName = "CostOfLifeTypographyTests.xctest"
+               BlueprintName = "CostOfLifeTypographyTests"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "465FA7F8128ACE81B6163473"
                BuildableName = "CostOfLifeUITests.xctest"
                BlueprintName = "CostOfLifeUITests"

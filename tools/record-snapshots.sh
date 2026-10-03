@@ -17,6 +17,7 @@ xcodebuild -project CostOfLife.xcodeproj -scheme CostOfLife \
     -configuration Debug -destination "platform=iOS Simulator,id=$COST_OF_LIFE_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -parallel-testing-enabled NO -derivedDataPath .local-output/DerivedData \
+    -collect-test-diagnostics never \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
     -only-testing:CostOfLifeSnapshotTests \
     test > .local-output/record-snapshots.log 2>&1 || status=$?

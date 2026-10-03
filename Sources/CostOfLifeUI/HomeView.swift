@@ -10,6 +10,7 @@ public struct HomeView: View {
             ContentUnavailableView {
                 Label {
                     Text("Ready to build")
+                        .font(CoLTypography.font(.title))
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
                 } icon: {
@@ -17,6 +18,7 @@ public struct HomeView: View {
                 }
             } description: {
                 Text("The app is ready for its first feature.")
+                    .font(CoLTypography.font(.body))
             }
             .navigationTitle(AppIdentity.name)
         }
