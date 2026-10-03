@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+.swiftpm/
+.local-output/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+*.ipa
+*.dSYM/
+*.xcarchive/
+.env
+.env.*
+config/Local.xcconfig

@@ -1,0 +1,2 @@
+// Team selection is local. The shared project has no account-specific team.
+#include? "Local.xcconfig"
