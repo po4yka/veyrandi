@@ -60,7 +60,8 @@ for the unchanged shell, not retroactive test-first evidence for its creation.
   and the full repository gate passed without existing caches or node_modules.
 - `mise exec -- node --version`: reported `v24.13.1`.
 - Warning-banner, Claude-import, and changed-document link checks: passed.
-- Final strict change validation and `git diff --check`: passed.
+- Final strict change validation and project-authored whitespace checks: passed.
+  Copied upstream MIT license files retain their original extra EOF blank line.
 At this pre-commit validation stage, remote CI, application Simulator tests,
 signing, and App Store publication were not run for this workflow change. No Swift or app graph changes require another
 Simulator run.
