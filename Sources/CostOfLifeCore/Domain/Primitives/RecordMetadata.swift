@@ -1,0 +1,76 @@
+import Foundation
+
+public enum LifecycleState: Hashable, Sendable {
+    case active
+    case archived
+    case trashed(removedAt: Date)
+
+    public var hasFinancialEffect: Bool {
+        if case .trashed = self { return false }
+        return true
+    }
+
+    public var isActive: Bool {
+        if case .active = self { return true }
+        return false
+    }
+}
+
+public struct RecordMetadata: Hashable, Sendable {
+    public let spaceID: SpaceID
+    public let revision: Revision
+    public let createdAt: Date
+    public let updatedAt: Date
+    public let state: LifecycleState
+
+    public init(
+        spaceID: SpaceID, revision: Revision = .initial, createdAt: Date = Date(),
+        updatedAt: Date? = nil, state: LifecycleState = .active
+    ) throws {
+        let update = updatedAt ?? createdAt
+        guard createdAt.timeIntervalSinceReferenceDate.isFinite,
+            update.timeIntervalSinceReferenceDate.isFinite, update >= createdAt
+        else { throw DomainValidationError.invalidValue("record timestamps") }
+        if case .trashed(let removal) = state {
+            guard removal.timeIntervalSinceReferenceDate.isFinite, removal >= createdAt else {
+                throw DomainValidationError.invalidValue("removal timestamp")
+            }
+        }
+        self.spaceID = spaceID
+        self.revision = revision
+        self.createdAt = createdAt
+        self.updatedAt = update
+        self.state = state
+    }
+
+    public func require(spaceID: SpaceID) throws {
+        guard self.spaceID == spaceID else { throw DomainValidationError.scopeMismatch }
+    }
+}
+
+public enum SpaceMode: Hashable, Sendable {
+    case privateBook
+    case sharedBook
+}
+
+public struct Space: Hashable, Sendable, DomainEntity {
+    public let id: SpaceID
+    public let name: String
+    public let mode: SpaceMode
+    public let ownerID: EntityID<LocalIdentity>
+    public let revision: Revision
+
+    public init(
+        id: SpaceID = .init(), name: String, mode: SpaceMode = .privateBook,
+        ownerID: EntityID<LocalIdentity>, revision: Revision = .initial
+    ) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("space name")
+        }
+        self.id = id
+        self.name = name
+        self.mode = mode
+        self.ownerID = ownerID
+        self.revision = revision
+    }
+}

@@ -1,0 +1,152 @@
+import Foundation
+
+public enum ComparisonMetric: Hashable, Sendable {
+    case income, consumption, netWealth, workTime, savingTime
+}
+
+public enum PopulationBasis: Hashable, Sendable {
+    case person, adult, household, equivalizedHousehold
+}
+
+public struct ComparisonDefinition: Hashable, Sendable {
+    public let metric: ComparisonMetric
+    public let geography: String
+    public let population: PopulationBasis
+    public let referenceYear: Int
+    public let reportingCurrency: Currency
+
+    public init(
+        metric: ComparisonMetric, geography: String, population: PopulationBasis,
+        referenceYear: Int, reportingCurrency: Currency
+    ) throws {
+        guard !geography.isEmpty, (1...9999).contains(referenceYear) else {
+            throw DomainValidationError.invalidValue("comparison definition")
+        }
+        self.metric = metric
+        self.geography = geography
+        self.population = population
+        self.referenceYear = referenceYear
+        self.reportingCurrency = reportingCurrency
+    }
+}
+
+public struct ComparisonProfile: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let owner: EntityID<LocalIdentity>
+    public let definition: ComparisonDefinition
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        owner: EntityID<LocalIdentity>, definition: ComparisonDefinition
+    ) {
+        self.id = id
+        self.metadata = metadata
+        self.owner = owner
+        self.definition = definition
+    }
+}
+
+public struct StatisticalProvenance: Hashable, Sendable {
+    public let publisher: String
+    public let seriesID: String
+    public let releaseRevision: String
+    public let publishedAt: Date
+    public let observedAt: Date
+
+    public init(
+        publisher: String, seriesID: String, releaseRevision: String, publishedAt: Date, observedAt: Date
+    ) throws {
+        try IntegrationValidation.requireFinite(publishedAt, field: "statistical publication instant")
+        try IntegrationValidation.requireFinite(observedAt, field: "statistical observation instant")
+        guard !publisher.isEmpty, !seriesID.isEmpty, !releaseRevision.isEmpty, observedAt >= publishedAt else {
+            throw DomainValidationError.invalidValue("statistical provenance")
+        }
+        self.publisher = publisher
+        self.seriesID = seriesID
+        self.releaseRevision = releaseRevision
+        self.publishedAt = publishedAt
+        self.observedAt = observedAt
+    }
+}
+
+public enum FormulaValue: Hashable, Sendable {
+    case money(Money), quantity(ExactDecimal, unit: String), date(FinancialDate)
+    case unknown(reason: String)
+}
+
+public struct FormulaInput: Hashable, Sendable {
+    public let name: String
+    public let value: FormulaValue
+    public let references: Set<EntityPointer>
+
+    public init(name: String, value: FormulaValue, references: Set<EntityPointer> = []) throws {
+        guard !name.isEmpty else { throw DomainValidationError.invalidValue("formula input") }
+        self.name = name
+        self.value = value
+        self.references = references
+    }
+
+    public func require(spaceID: SpaceID) throws {
+        for reference in references { try reference.require(spaceID: spaceID) }
+    }
+}
+
+public struct StatisticalObservation: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let definition: ComparisonDefinition
+    public let value: FormulaValue
+    public let provenance: StatisticalProvenance
+
+    public init(
+        id: EntityID<Self> = .init(), definition: ComparisonDefinition, value: FormulaValue,
+        provenance: StatisticalProvenance
+    ) {
+        self.id = id
+        self.definition = definition
+        self.value = value
+        self.provenance = provenance
+    }
+}
+
+public enum FactPrecision: Hashable, Sendable {
+    case point, band, unavailable
+}
+
+public struct FactResult: Hashable, Sendable {
+    public let value: FormulaValue
+    public let precision: FactPrecision
+    public let warnings: Set<String>
+
+    public init(value: FormulaValue, precision: FactPrecision, warnings: Set<String> = []) throws {
+        if case .unknown = value {
+            guard precision == .unavailable else { throw DomainValidationError.invalidValue("unknown fact precision") }
+        } else if precision == .unavailable {
+            throw DomainValidationError.invalidValue("known unavailable fact")
+        }
+        self.value = value
+        self.precision = precision
+        self.warnings = warnings
+    }
+}
+
+public struct SavedFact: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let profile: ScopedReference<ComparisonProfile>
+    public let snapshot: ScopedReference<CalculationSnapshot>
+    public let result: FactResult
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, profile: ScopedReference<ComparisonProfile>,
+        snapshot: ScopedReference<CalculationSnapshot>, result: FactResult
+    ) throws {
+        try profile.require(spaceID: metadata.spaceID)
+        try snapshot.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.profile = profile
+        self.snapshot = snapshot
+        self.result = result
+    }
+}

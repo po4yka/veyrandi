@@ -1,8 +1,9 @@
 # Domain model
 
-Status: Accepted design baseline, 2026-10-03. No financial runtime is implemented
-by this document. The full [feature catalog](features/README.md) is the target
-scope. Delivery uses bounded slices, not one implementation per feature.
+Status: Accepted design baseline, 2026-10-03. The [Core implementation](business-models.md)
+provides business records and pure local checks. This document does not establish
+financial UI, storage, command execution or external service acceptance.
+The full [feature catalog](features/README.md) is the target scope. Delivery uses bounded slices, not one implementation per feature.
 
 [Product decisions](product-decisions.md) records the owner's answers. Rules
 marked **Design default** below are the selected answers to questions delegated

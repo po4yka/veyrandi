@@ -17,8 +17,10 @@ scope covers personal finances, expenses, investments, service
 subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
 The [product decision baseline](docs/product-decisions.md) records the full target
 scope and the first local stage. The [domain model](docs/domain-model.md) and
-[data model](docs/data-model.md) define planned business objects and integrity
-rules; financial behavior and persistence are not implemented yet.
+[data model](docs/data-model.md) define business objects and integrity rules.
+[Business models in code](docs/business-models.md) now provide the full Core model
+surface and pure local checks. Financial UI, persistence, command execution,
+sync and provider workflows remain Planned.
 
 ## Start
 
@@ -93,7 +95,7 @@ for tool discovery, index refresh, and limitations.
 
 | Layer | Framework | Current coverage |
 | --- | --- | --- |
-| Unit | Bundled Swift Testing | Shared app identity contract |
+| Unit | Bundled Swift Testing | App identity, all Core model families, exact values and local invariant checks |
 | UI | XCTest + XCUIAutomation | Installed app home screen |
 | E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch |
 | Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Five phone/tablet home renders |
@@ -104,9 +106,9 @@ and never record references. `./tools/record-snapshots.sh` creates candidates fo
 manual review. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).
 
-These tests cover the current shell. Finance, storage, subscriptions, and AI flows
-need tests as they are implemented through OpenSpec and TDD. Tablet renders do not
-prove tablet interaction; native macOS and watchOS targets still need adaptation.
+Unit tests cover business models; UI, e2e and screenshot tests cover the current
+shell. Financial workflows, storage and external services need their own observed
+acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interaction; native macOS and watchOS targets still need adaptation.
 
 ## Project guide
 
@@ -114,6 +116,7 @@ prove tablet interaction; native macOS and watchOS targets still need adaptation
 - [Product decisions and questionnaire answers](docs/product-decisions.md)
 - [Domain model](docs/domain-model.md)
 - [Logical data model](docs/data-model.md)
+- [Business models in code](docs/business-models.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 
 - [SDD and TDD development procedure](docs/development-workflow.md)

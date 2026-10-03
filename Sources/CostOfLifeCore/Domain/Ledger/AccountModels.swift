@@ -1,0 +1,119 @@
+import Foundation
+
+public enum AccountType: String, Hashable, Sendable, CaseIterable {
+    case bank, cash, savings, deposit, credit, investment
+}
+
+public struct AccountInclusionPolicy: Hashable, Sendable {
+    public let netWorth: Bool
+    public let liquidFunding: Bool
+
+    public init(netWorth: Bool = true, liquidFunding: Bool = false) {
+        self.netWorth = netWorth
+        self.liquidFunding = liquidFunding
+    }
+
+    public static func standard(for type: AccountType) -> Self {
+        .init(netWorth: true, liquidFunding: [.bank, .cash, .savings].contains(type))
+    }
+}
+
+public struct Account: Hashable, DomainEntity {
+    public let id: EntityID<Account>
+    public let metadata: RecordMetadata
+    public let name: String
+    public let type: AccountType
+    public let inclusion: AccountInclusionPolicy
+
+    public init(
+        id: EntityID<Account> = .init(), metadata: RecordMetadata, name: String,
+        type: AccountType, inclusion: AccountInclusionPolicy? = nil
+    ) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("account name")
+        }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+        self.type = type
+        self.inclusion = inclusion ?? .standard(for: type)
+    }
+}
+
+public struct AccountUnit: Hashable, DomainEntity {
+    public let id: EntityID<AccountUnit>
+    public let metadata: RecordMetadata
+    public let account: ScopedReference<Account>
+    public let currency: Currency
+
+    public init(
+        id: EntityID<AccountUnit> = .init(), metadata: RecordMetadata,
+        account: ScopedReference<Account>, currency: Currency
+    ) throws {
+        try account.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.account = account
+        self.currency = currency
+    }
+
+    public static func validateUnique(_ units: [Self]) throws {
+        guard Set(units.map(\.id)).count == units.count else { throw DomainValidationError.duplicateIdentity }
+        var currencies: [ScopedReference<Account>: Set<String>] = [:]
+        for unit in units {
+            guard currencies[unit.account, default: []].insert(unit.currency.code).inserted else {
+                throw DomainValidationError.duplicateIdentity
+            }
+        }
+    }
+}
+
+public struct AccountOpening: Hashable, DomainEntity {
+    public let id: EntityID<AccountOpening>
+    public let metadata: RecordMetadata
+    public let accountUnit: ScopedReference<AccountUnit>
+    public let amount: Money
+    public let date: FinancialDate
+
+    public init(
+        id: EntityID<AccountOpening> = .init(), metadata: RecordMetadata,
+        unit: AccountUnit, amount: Money, date: FinancialDate
+    ) throws {
+        try unit.metadata.require(spaceID: metadata.spaceID)
+        guard amount.currency == unit.currency else { throw DomainValidationError.currencyMismatch }
+        try amount.requireEntryPrecision()
+        self.id = id
+        self.metadata = metadata
+        self.accountUnit = .init(spaceID: metadata.spaceID, id: unit.id)
+        self.amount = amount
+        self.date = date
+    }
+}
+
+public enum BalanceBasis: Hashable, Sendable {
+    case anchored(Money)
+    case unknownBeforeOpening
+    case unavailableOpening
+}
+
+public enum LedgerBalance {
+    public static func asOf(
+        _ cutoff: FinancialDate, opening: AccountOpening, events: [LedgerEvent]
+    ) throws -> BalanceBasis {
+        guard Set(events.map(\.id)).count == events.count else { throw DomainValidationError.duplicateIdentity }
+        if case .trashed = opening.metadata.state { return .unavailableOpening }
+        guard cutoff >= opening.date else { return .unknownBeforeOpening }
+        var amount = opening.amount
+        for event in events {
+            try event.metadata.require(spaceID: opening.metadata.spaceID)
+            if case .trashed = event.metadata.state { continue }
+            guard event.dates.financialDate >= opening.date,
+                event.dates.financialDate <= cutoff
+            else { continue }
+            for movement in event.movements where movement.accountUnit == opening.accountUnit {
+                amount = try amount.adding(movement.amount)
+            }
+        }
+        return .anchored(amount)
+    }
+}

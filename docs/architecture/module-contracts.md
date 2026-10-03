@@ -11,9 +11,11 @@ set scope. A catalog item does not authorize every module at once.
 ## Current graph and target graph
 
 [Package.swift](../../Package.swift) currently declares `CostOfLifeCore` and
-`CostOfLifeUI`. Core contains identity; UI contains the setup shell and typography.
+`CostOfLifeUI`. Core contains identity, all business model families and pure local
+checks. See the [code inventory](../business-models.md). UI contains the setup shell
+and typography.
 UI depends on Core. The app composes the UI product. These observations do not
-establish finance behavior, persistent records, networking, or AI execution.
+establish financial workflows, persistent records, networking or AI execution.
 
 The target graph has five Swift modules and one application composition root:
 

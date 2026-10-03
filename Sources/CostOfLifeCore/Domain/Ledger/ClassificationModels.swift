@@ -1,0 +1,251 @@
+import Foundation
+
+public enum CategoryApplicability: String, Hashable, Sendable { case expense, income, both }
+
+public struct Category: Hashable, DomainEntity {
+    public let id: EntityID<Category>
+    public let metadata: RecordMetadata
+    public let name: String
+    public let parent: ScopedReference<Category>?
+    public let applicability: CategoryApplicability
+
+    public init(
+        id: EntityID<Category> = .init(), metadata: RecordMetadata, name: String,
+        parent: ScopedReference<Category>? = nil, applicability: CategoryApplicability = .expense
+    ) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("category name")
+        }
+        try parent?.require(spaceID: metadata.spaceID)
+        guard parent?.id != id else { throw DomainValidationError.invalidValue("category cycle") }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+        self.parent = parent
+        self.applicability = applicability
+    }
+
+    public static func validateHierarchy(_ categories: [Self]) throws {
+        guard Set(categories.map(\.id)).count == categories.count else {
+            throw DomainValidationError.duplicateIdentity
+        }
+        let lookup = Dictionary(uniqueKeysWithValues: categories.map { ($0.id, $0) })
+        for category in categories {
+            var visited = Set<EntityID<Category>>()
+            var current: Category? = category
+            while let node = current {
+                guard visited.insert(node.id).inserted else {
+                    throw DomainValidationError.invalidValue("category cycle")
+                }
+                if let parent = node.parent {
+                    guard let target = lookup[parent.id] else {
+                        throw DomainValidationError.missingReference("category parent")
+                    }
+                    try target.metadata.require(spaceID: node.metadata.spaceID)
+                    current = target
+                } else {
+                    current = nil
+                }
+            }
+        }
+    }
+}
+
+public struct Tag: Hashable, DomainEntity {
+    public let id: EntityID<Tag>
+    public let metadata: RecordMetadata
+    public let name: String
+    public init(id: EntityID<Tag> = .init(), metadata: RecordMetadata, name: String) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("tag name")
+        }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+    }
+}
+
+public enum CounterpartyRole: String, Hashable, Sendable, CaseIterable { case merchant, recipient, person, client }
+
+public struct Counterparty: Hashable, DomainEntity {
+    public let id: EntityID<Counterparty>
+    public let metadata: RecordMetadata
+    public let name: String
+    public let roles: Set<CounterpartyRole>
+    public init(
+        id: EntityID<Counterparty> = .init(), metadata: RecordMetadata,
+        name: String, roles: Set<CounterpartyRole> = []
+    ) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("counterparty name")
+        }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+        self.roles = roles
+    }
+}
+
+public struct CounterpartyAlias: Hashable, Sendable {
+    public let counterparty: ScopedReference<Counterparty>
+    public let name: String
+    public let reviewedAt: Date
+    public init(counterparty: ScopedReference<Counterparty>, name: String, reviewedAt: Date) throws {
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("counterparty alias")
+        }
+        self.counterparty = counterparty
+        self.name = name
+        self.reviewedAt = reviewedAt
+    }
+}
+
+public struct ClassificationSplit: Hashable, DomainEntity {
+    public let id: EntityID<ClassificationSplit>
+    public let metadata: RecordMetadata
+    public let component: ScopedReference<EventComponent>
+    public let amount: Money
+    public let category: ScopedReference<Category>?
+
+    public init(
+        id: EntityID<ClassificationSplit> = .init(), metadata: RecordMetadata,
+        component: ScopedReference<EventComponent>, amount: Money, category: ScopedReference<Category>? = nil
+    ) throws {
+        try component.require(spaceID: metadata.spaceID)
+        try category?.require(spaceID: metadata.spaceID)
+        try amount.requirePositive()
+        try amount.requireEntryPrecision()
+        self.id = id
+        self.metadata = metadata
+        self.component = component
+        self.amount = amount
+        self.category = category
+    }
+
+    public static func validateTotal(_ splits: [Self], component: EventComponent) throws {
+        var total = Money(.zero, currency: component.amount.currency)
+        for split in splits {
+            try split.metadata.require(spaceID: component.metadata.spaceID)
+            guard split.component.id == component.id else {
+                throw DomainValidationError.missingReference("classification component")
+            }
+            total = try total.adding(split.amount)
+        }
+        guard total == component.amount else { throw DomainValidationError.invalidValue("classification total") }
+    }
+}
+
+public enum ClassificationTarget: Hashable, Sendable {
+    case event(ScopedReference<LedgerEvent>)
+    case component(ScopedReference<EventComponent>)
+    case split(ScopedReference<ClassificationSplit>)
+    public var spaceID: SpaceID {
+        switch self {
+        case .event(let reference): reference.spaceID
+        case .component(let reference): reference.spaceID
+        case .split(let reference): reference.spaceID
+        }
+    }
+}
+
+public struct TagLink: Hashable, Sendable {
+    public let target: ClassificationTarget
+    public let tag: ScopedReference<Tag>
+    public init(target: ClassificationTarget, tag: ScopedReference<Tag>) throws {
+        try tag.require(spaceID: target.spaceID)
+        self.target = target
+        self.tag = tag
+    }
+}
+
+public enum RuleCondition: Hashable, Sendable {
+    case account(ScopedReference<Account>)
+    case currency(Currency)
+    case counterparty(ScopedReference<Counterparty>)
+    case purpose(ComponentPurpose)
+    case textContains(String)
+}
+
+public struct RuleAction: Hashable, Sendable {
+    public let category: ScopedReference<Category>?
+    public let tags: Set<ScopedReference<Tag>>
+    public let excludedFromReports: Bool
+    public init(
+        category: ScopedReference<Category>? = nil, tags: Set<ScopedReference<Tag>> = [],
+        excludedFromReports: Bool = false
+    ) {
+        self.category = category
+        self.tags = tags
+        self.excludedFromReports = excludedFromReports
+    }
+
+    public func require(spaceID: SpaceID) throws {
+        try category?.require(spaceID: spaceID)
+        for tag in tags { try tag.require(spaceID: spaceID) }
+    }
+}
+
+public struct ClassificationRule: Hashable, DomainEntity {
+    public let id: EntityID<ClassificationRule>
+    public let metadata: RecordMetadata
+    public let priority: Int
+    public let conditions: [RuleCondition]
+    public let action: RuleAction
+
+    public init(
+        id: EntityID<ClassificationRule> = .init(), metadata: RecordMetadata,
+        priority: Int, conditions: [RuleCondition], action: RuleAction
+    ) throws {
+        try action.require(spaceID: metadata.spaceID)
+        for condition in conditions {
+            switch condition {
+            case .account(let reference): try reference.require(spaceID: metadata.spaceID)
+            case .counterparty(let reference): try reference.require(spaceID: metadata.spaceID)
+            default: break
+            }
+        }
+        self.id = id
+        self.metadata = metadata
+        self.priority = priority
+        self.conditions = conditions
+        self.action = action
+    }
+
+    /// Input contains rules already matched to the candidate. Lower priority wins.
+    public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
+        guard let rank = rules.map(\.priority).min() else { return nil }
+        let candidates = rules.filter { $0.priority == rank }
+        guard Set(candidates.map(\.metadata.spaceID)).count <= 1 else {
+            throw DomainValidationError.scopeMismatch
+        }
+        guard let first = candidates.first else { return nil }
+        guard candidates.allSatisfy({ $0.action == first.action }) else {
+            throw DomainValidationError.conflict
+        }
+        return first.action
+    }
+}
+
+public struct EntryTemplate: Hashable, DomainEntity {
+    public let id: EntityID<EntryTemplate>
+    public let metadata: RecordMetadata
+    public let name: String
+    public let candidate: DraftCandidate
+    public let details: DraftReviewDetails
+    public init(
+        id: EntityID<EntryTemplate> = .init(), metadata: RecordMetadata,
+        name: String, candidate: DraftCandidate, details: DraftReviewDetails = .init()
+    ) throws {
+        try candidate.accountUnit?.require(spaceID: metadata.spaceID)
+        try candidate.category?.require(spaceID: metadata.spaceID)
+        try details.associations.require(spaceID: metadata.spaceID)
+        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("template name")
+        }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+        self.candidate = candidate
+        self.details = details
+    }
+}

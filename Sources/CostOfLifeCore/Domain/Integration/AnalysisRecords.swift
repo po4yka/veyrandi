@@ -1,0 +1,227 @@
+import Foundation
+
+public struct AIConversation: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let profile: EntityID<AIProfile>
+    public let consent: EntityID<ConsentScope>
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        profile: EntityID<AIProfile>, consent: EntityID<ConsentScope>
+    ) {
+        self.id = id
+        self.metadata = metadata
+        self.profile = profile
+        self.consent = consent
+    }
+}
+
+public enum AnalysisRunState: Hashable, Sendable {
+    case preparing, authorized, generating, provisional, validated, refused, failed, cancelled, unknown
+}
+
+public struct AnalysisRun: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let conversation: ScopedReference<AIConversation>
+    public let request: AnalysisRequest
+    public let runState: AnalysisRunState
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, conversation: ScopedReference<AIConversation>,
+        request: AnalysisRequest, runState: AnalysisRunState = .preparing
+    ) throws {
+        try conversation.require(spaceID: metadata.spaceID)
+        guard request.scope.spaces.contains(metadata.spaceID) else { throw DomainValidationError.scopeMismatch }
+        self.id = id
+        self.metadata = metadata
+        self.conversation = conversation
+        self.request = request
+        self.runState = runState
+    }
+
+    public func validate(consent: ConsentScope, conversation: AIConversation, at instant: Date) throws {
+        try conversation.metadata.require(spaceID: metadata.spaceID)
+        guard conversation.id == self.conversation.id else {
+            throw DomainValidationError.missingReference("conversation")
+        }
+        guard conversation.consent == consent.id else {
+            throw DomainValidationError.missingReference("conversation consent")
+        }
+        try consent.requireAuthorized(request, at: instant)
+    }
+}
+
+public struct SnapshotReference: Hashable, Sendable {
+    public let snapshot: ScopedReference<CalculationSnapshot>
+    public let revision: Revision
+    public let domain: FinancialDomain
+
+    public init(snapshot: ScopedReference<CalculationSnapshot>, revision: Revision, domain: FinancialDomain) {
+        self.snapshot = snapshot
+        self.revision = revision
+        self.domain = domain
+    }
+}
+
+public struct ContextManifest: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let run: ScopedReference<AnalysisRun>
+    public let cutoff: Date
+    public let inputs: [SnapshotReference]
+    public let omittedDomains: Set<FinancialDomain>
+
+    public init(
+        id: EntityID<Self> = .init(), run: ScopedReference<AnalysisRun>, cutoff: Date,
+        inputs: [SnapshotReference], omittedDomains: Set<FinancialDomain> = []
+    ) throws {
+        try IntegrationValidation.requireFinite(cutoff, field: "context cutoff")
+        guard Set(inputs.map { $0.snapshot }).count == inputs.count else {
+            throw DomainValidationError.duplicateIdentity
+        }
+        self.id = id
+        self.run = run
+        self.cutoff = cutoff
+        self.inputs = inputs
+        self.omittedDomains = omittedDomains
+    }
+
+    public func validate(run analysis: AnalysisRun, resolvedInputs: [ResolvedContextInput]) throws {
+        guard run.id == analysis.id, run.spaceID == analysis.metadata.spaceID else {
+            throw DomainValidationError.missingReference("analysis run")
+        }
+        guard analysis.metadata.state == .active else { throw DomainValidationError.invalidState("inactive run") }
+        guard resolvedInputs.count == inputs.count else {
+            throw DomainValidationError.missingReference("context inputs")
+        }
+        guard Set(resolvedInputs.map { $0.snapshot.id }).count == resolvedInputs.count else {
+            throw DomainValidationError.duplicateIdentity
+        }
+        for input in inputs {
+            guard
+                let resolved = resolvedInputs.first(where: {
+                    $0.snapshot.id == input.snapshot.id && $0.snapshot.metadata.spaceID == input.snapshot.spaceID
+                })
+            else { throw DomainValidationError.missingReference("context snapshot") }
+            guard resolved.snapshot.metadata.revision == input.revision else { throw DomainValidationError.conflict }
+            guard resolved.snapshot.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidState("trashed context snapshot")
+            }
+            guard resolved.disclosure.isContained(in: analysis.request.scope),
+                resolved.disclosure.domains.contains(input.domain), !omittedDomains.contains(input.domain),
+                resolved.disclosure.domains.isDisjoint(with: omittedDomains)
+            else { throw DomainValidationError.scopeMismatch }
+        }
+        guard omittedDomains.isSubset(of: analysis.request.scope.domains) else {
+            throw DomainValidationError.scopeMismatch
+        }
+    }
+
+}
+
+public enum ProposalTarget: Hashable, Sendable {
+    case event(ScopedReference<LedgerEvent>)
+    case budget(ScopedReference<Budget>)
+    case plan(ScopedReference<PlannedSpending>)
+    case funding(ScopedReference<FundingTarget>)
+    case recurrence(ScopedReference<RecurrenceRule>)
+    case category(ScopedReference<Category>)
+
+    public func require(spaceID: SpaceID) throws {
+        switch self {
+        case .event(let target): try target.require(spaceID: spaceID)
+        case .budget(let target): try target.require(spaceID: spaceID)
+        case .plan(let target): try target.require(spaceID: spaceID)
+        case .funding(let target): try target.require(spaceID: spaceID)
+        case .recurrence(let target): try target.require(spaceID: spaceID)
+        case .category(let target): try target.require(spaceID: spaceID)
+        }
+    }
+}
+
+public enum ProposedChange: Hashable, Sendable {
+    case amount(Money), note(String), date(FinancialDate)
+    case classification(ScopedReference<Category>?), funding(Money)
+}
+
+/// A versioned draft only. There is no execution or confirmation method.
+public struct AnalysisProposal: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let run: ScopedReference<AnalysisRun>
+    public let target: ProposalTarget
+    public let terms: ProposalTerms
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, run: ScopedReference<AnalysisRun>,
+        target: ProposalTarget, terms: ProposalTerms
+    ) throws {
+        try run.require(spaceID: metadata.spaceID)
+        try target.require(spaceID: metadata.spaceID)
+        for evidence in terms.evidence { try evidence.require(spaceID: metadata.spaceID) }
+        if case .classification(let category) = terms.change { try category?.require(spaceID: metadata.spaceID) }
+        self.id = id
+        self.metadata = metadata
+        self.run = run
+        self.target = target
+        self.terms = terms
+    }
+}
+
+public struct ProposalTerms: Hashable, Sendable {
+    public let expectedRevision: Revision
+    public let change: ProposedChange
+    public let evidence: [ScopedReference<SourceEvidence>]
+
+    public init(
+        expectedRevision: Revision, change: ProposedChange, evidence: [ScopedReference<SourceEvidence>] = []
+    ) {
+        self.expectedRevision = expectedRevision
+        self.change = change
+        self.evidence = evidence
+    }
+}
+
+public struct UsageAmounts: Hashable, Sendable {
+    public let inputTokens: Int
+    public let outputTokens: Int
+    public let estimatedCost: Money?
+    public let reportedCost: Money?
+    public let settledCost: Money?
+
+    public init(
+        inputTokens: Int, outputTokens: Int, estimatedCost: Money? = nil,
+        reportedCost: Money? = nil, settledCost: Money? = nil
+    ) throws {
+        guard inputTokens >= 0, outputTokens >= 0 else { throw DomainValidationError.invalidValue("token usage") }
+        for cost in [estimatedCost, reportedCost, settledCost].compactMap({ $0 }) {
+            guard !cost.amount.isNegative else { throw DomainValidationError.invalidValue("negative usage cost") }
+        }
+        self.inputTokens = inputTokens
+        self.outputTokens = outputTokens
+        self.estimatedCost = estimatedCost
+        self.reportedCost = reportedCost
+        self.settledCost = settledCost
+    }
+}
+
+public struct UsageRecord: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let run: ScopedReference<AnalysisRun>
+    public let funding: ServicePayer
+    public let amounts: UsageAmounts
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, run: ScopedReference<AnalysisRun>,
+        funding: ServicePayer, amounts: UsageAmounts
+    ) throws {
+        try run.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.run = run
+        self.funding = funding
+        self.amounts = amounts
+    }
+}

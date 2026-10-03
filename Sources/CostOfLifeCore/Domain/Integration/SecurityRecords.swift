@@ -1,0 +1,243 @@
+import Foundation
+
+/// Opaque protected bytes and public format identity. No cryptographic verification occurs here.
+public struct ProtectedPayload: Hashable, Sendable {
+    public let formatID: String
+    public let bytes: Data
+
+    public init(formatID: String, bytes: Data) throws {
+        guard !formatID.isEmpty, !bytes.isEmpty else {
+            throw DomainValidationError.invalidValue("empty protected payload")
+        }
+        self.formatID = formatID
+        self.bytes = bytes
+    }
+}
+
+public enum DeviceAccessState: Hashable, Sendable {
+    case authorized, suspended, revoked
+}
+
+public struct DeviceAuthorization: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let owner: EntityID<LocalIdentity>
+    public let accessRevision: AccessRevision
+    public let accessState: DeviceAccessState
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, owner: EntityID<LocalIdentity>,
+        accessRevision: AccessRevision, accessState: DeviceAccessState = .authorized
+    ) throws {
+        guard accessRevision.spaceID == metadata.spaceID else { throw DomainValidationError.scopeMismatch }
+        self.id = id
+        self.metadata = metadata
+        self.owner = owner
+        self.accessRevision = accessRevision
+        self.accessState = accessState
+    }
+}
+
+public enum KeyEpochState: Hashable, Sendable {
+    case current, retired
+}
+
+public struct SpaceKeyEpoch: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let generation: Revision
+    public let epochState: KeyEpochState
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        generation: Revision, epochState: KeyEpochState = .current
+    ) {
+        self.id = id
+        self.metadata = metadata
+        self.generation = generation
+        self.epochState = epochState
+    }
+}
+
+public enum KeyRecipient: Hashable, Sendable {
+    case device(ScopedReference<DeviceAuthorization>)
+    case member(ScopedReference<SpaceMember>)
+
+    public func require(spaceID: SpaceID) throws {
+        switch self {
+        case .device(let reference): try reference.require(spaceID: spaceID)
+        case .member(let reference): try reference.require(spaceID: spaceID)
+        }
+    }
+}
+
+/// Current local records supplied by the caller, without remote proof.
+public enum KeyRecipientRecord: Hashable, Sendable {
+    case device(DeviceAuthorization)
+    case member(SpaceMember)
+}
+
+public struct KeyGrantTerms: Hashable, Sendable {
+    public let epoch: ScopedReference<SpaceKeyEpoch>
+    public let recipient: KeyRecipient
+    public let accessRevision: AccessRevision
+    public let validity: GrantValidity
+
+    public init(
+        epoch: ScopedReference<SpaceKeyEpoch>, recipient: KeyRecipient,
+        accessRevision: AccessRevision, validity: GrantValidity
+    ) throws {
+        try epoch.require(spaceID: accessRevision.spaceID)
+        try recipient.require(spaceID: accessRevision.spaceID)
+        self.epoch = epoch
+        self.recipient = recipient
+        self.accessRevision = accessRevision
+        self.validity = validity
+    }
+}
+
+public struct KeyGrant: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let terms: KeyGrantTerms
+    public let wrappedMaterial: ProtectedPayload
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        terms: KeyGrantTerms, wrappedMaterial: ProtectedPayload
+    ) throws {
+        try terms.epoch.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.terms = terms
+        self.wrappedMaterial = wrappedMaterial
+    }
+
+    /// Check local references, epoch, access generation, and recipient state.
+    /// This method does not verify encrypted material or remote authorization.
+    public func validate(
+        epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
+    ) throws {
+        switch (terms.recipient, recipient) {
+        case (.device(let reference), .device(let device)):
+            guard device.id == reference.id, device.metadata.spaceID == metadata.spaceID else {
+                throw DomainValidationError.missingReference("key recipient")
+            }
+            guard device.metadata.state == .active, device.accessState == .authorized,
+                device.accessRevision == accessRevision
+            else { throw DomainValidationError.conflict }
+        case (.member(let reference), .member(let member)):
+            guard member.id == reference.id, member.metadata.spaceID == metadata.spaceID else {
+                throw DomainValidationError.missingReference("key recipient")
+            }
+            guard member.metadata.state == .active, member.membershipState == .active else {
+                throw DomainValidationError.invalidState("key recipient inactive")
+            }
+        default: throw DomainValidationError.missingReference("key recipient")
+        }
+        guard epoch.id == terms.epoch.id, epoch.metadata.spaceID == metadata.spaceID else {
+            throw DomainValidationError.missingReference("key epoch")
+        }
+        guard epoch.metadata.state == .active, epoch.epochState == .current, terms.accessRevision == accessRevision,
+            metadata.state == .active
+        else { throw DomainValidationError.conflict }
+        try terms.validity.requireValid(at: instant)
+    }
+}
+
+public struct EnvelopeDescriptor: Hashable, Sendable {
+    public let objectID: UUID
+    public let revision: Revision
+    public let epoch: ScopedReference<SpaceKeyEpoch>
+    public let dependencies: Set<UUID>
+
+    public init(
+        objectID: UUID, revision: Revision, epoch: ScopedReference<SpaceKeyEpoch>,
+        dependencies: Set<UUID> = []
+    ) throws {
+        guard !dependencies.contains(objectID) else { throw DomainValidationError.invalidValue("self dependency") }
+        self.objectID = objectID
+        self.revision = revision
+        self.epoch = epoch
+        self.dependencies = dependencies
+    }
+}
+
+public struct EncryptedEnvelope: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let descriptor: EnvelopeDescriptor
+    public let payload: ProtectedPayload
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        descriptor: EnvelopeDescriptor, payload: ProtectedPayload
+    ) throws {
+        try descriptor.epoch.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.descriptor = descriptor
+        self.payload = payload
+    }
+
+    public func require(epoch: SpaceKeyEpoch) throws {
+        try epoch.metadata.require(spaceID: metadata.spaceID)
+        guard epoch.id == descriptor.epoch.id else { throw DomainValidationError.conflict }
+    }
+}
+
+public struct RecoveryDescriptor: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let epoch: ScopedReference<SpaceKeyEpoch>
+    public let protectedMaterial: ProtectedPayload
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata,
+        epoch: ScopedReference<SpaceKeyEpoch>, protectedMaterial: ProtectedPayload
+    ) throws {
+        try epoch.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.epoch = epoch
+        self.protectedMaterial = protectedMaterial
+    }
+}
+
+public struct ReplicaCheckpoint: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let device: ScopedReference<DeviceAuthorization>
+    public let acceptedRevision: Revision
+    public let pendingObjects: Set<UUID>
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, device: ScopedReference<DeviceAuthorization>,
+        acceptedRevision: Revision, pendingObjects: Set<UUID> = []
+    ) throws {
+        try device.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.device = device
+        self.acceptedRevision = acceptedRevision
+        self.pendingObjects = pendingObjects
+    }
+}
+
+public struct SyncConflict: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let objectID: UUID
+    public let revisions: Set<Revision>
+
+    public init(
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, objectID: UUID,
+        revisions: Set<Revision>
+    ) throws {
+        guard revisions.count >= 2 else { throw DomainValidationError.invalidValue("conflict revisions") }
+        self.id = id
+        self.metadata = metadata
+        self.objectID = objectID
+        self.revisions = revisions
+    }
+}

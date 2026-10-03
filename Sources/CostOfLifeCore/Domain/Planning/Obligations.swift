@@ -1,0 +1,125 @@
+public enum ObligationDirection: String, Hashable, Sendable {
+    case payable, receivable
+}
+
+public enum ObligationOwner: Hashable, Sendable {
+    case independent
+    case subscription(ScopedReference<Subscription>)
+    case plan(ScopedReference<PlannedSpending>)
+    case debt(ScopedReference<Debt>)
+    case installment(ScopedReference<InstallmentAgreement>)
+
+    func require(spaceID: SpaceID) throws {
+        switch self {
+        case .independent: break
+        case .subscription(let reference): try reference.require(spaceID: spaceID)
+        case .plan(let reference): try reference.require(spaceID: spaceID)
+        case .debt(let reference): try reference.require(spaceID: spaceID)
+        case .installment(let reference): try reference.require(spaceID: spaceID)
+        }
+    }
+}
+
+public struct ObligationTerms: Hashable, Sendable {
+    public let direction: ObligationDirection
+    public let due: Money
+    public let dueDate: FinancialDate
+    public let owner: ObligationOwner
+
+    public init(
+        direction: ObligationDirection, due: Money, dueDate: FinancialDate, owner: ObligationOwner = .independent
+    ) throws {
+        try due.requirePositive()
+        self.direction = direction
+        self.due = due
+        self.dueDate = dueDate
+        self.owner = owner
+    }
+}
+
+public struct Obligation: DomainEntity, Hashable, Sendable {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let terms: ObligationTerms
+
+    public init(id: EntityID<Self> = EntityID(), metadata: RecordMetadata, terms: ObligationTerms) throws {
+        try terms.owner.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.terms = terms
+    }
+
+    public func remaining(
+        after coverage: [PaidCoverage], waived: Money? = nil, cancelled: Money? = nil
+    ) throws -> Money {
+        try PlanningValidation.unique(coverage.map(\.id))
+        for item in coverage {
+            try item.metadata.require(spaceID: metadata.spaceID)
+            guard item.obligation.id == id else { throw DomainValidationError.missingReference("obligation") }
+        }
+        let settled = try PlanningValidation.total(
+            coverage.filter { $0.metadata.state.hasFinancialEffect }.map(\.amounts.obligationMoney),
+            currency: terms.due.currency)
+        let waivedValue = waived ?? Money(.zero, currency: terms.due.currency)
+        let cancelledValue = cancelled ?? Money(.zero, currency: terms.due.currency)
+        try PlanningValidation.nonnegative(waivedValue)
+        try PlanningValidation.nonnegative(cancelledValue)
+        let remaining = try terms.due.subtracting(settled).subtracting(waivedValue).subtracting(cancelledValue)
+        guard !remaining.amount.isNegative else { throw DomainValidationError.outOfRange("obligation coverage") }
+        return remaining
+    }
+}
+
+public struct CoverageAmounts: Hashable, Sendable {
+    public let obligationMoney: Money
+    public let actualMoney: Money
+    public let exchangeRate: ExchangeRateBasis?
+
+    public init(obligationMoney: Money, actualMoney: Money, exchangeRate: ExchangeRateBasis? = nil) throws {
+        try obligationMoney.requirePositive()
+        try actualMoney.requirePositive()
+        try PlanningValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
+        self.obligationMoney = obligationMoney
+        self.actualMoney = actualMoney
+        self.exchangeRate = exchangeRate
+    }
+}
+
+public struct PaidCoverage: DomainEntity, Hashable, Sendable {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let obligation: ScopedReference<Obligation>
+    public let actualComponent: ScopedReference<EventComponent>
+    public let amounts: CoverageAmounts
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata,
+        obligation: ScopedReference<Obligation>, actualComponent: ScopedReference<EventComponent>,
+        amounts: CoverageAmounts
+    ) throws {
+        try obligation.require(spaceID: metadata.spaceID)
+        try actualComponent.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.obligation = obligation
+        self.actualComponent = actualComponent
+        self.amounts = amounts
+    }
+}
+
+public enum CoverageValidation {
+    public static func validateActualCoverage(
+        _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
+    ) throws {
+        try PlanningValidation.unique(coverage.map(\.id))
+        for (reference, money) in available {
+            let assigned = coverage.filter { $0.actualComponent == reference && $0.metadata.state.hasFinancialEffect }
+                .map(\.amounts.actualMoney)
+            let sum = try PlanningValidation.total(assigned, currency: money.currency)
+            guard sum.amount <= money.amount else { throw DomainValidationError.outOfRange("actual coverage") }
+        }
+        for item in coverage where available[item.actualComponent] == nil {
+            throw DomainValidationError.missingReference("actual coverage basis")
+        }
+    }
+}

@@ -1,0 +1,94 @@
+public struct RefundCoverageBasis: Hashable, Sendable {
+    public let purchaseMoney: Money
+    public let conversionBasis: ExchangeRateBasis?
+    public init(purchaseMoney: Money, conversionBasis: ExchangeRateBasis? = nil) throws {
+        try purchaseMoney.requirePositive()
+        try purchaseMoney.requireEntryPrecision()
+        self.purchaseMoney = purchaseMoney
+        self.conversionBasis = conversionBasis
+    }
+}
+
+public struct RefundAllocation: Hashable, Sendable {
+    public let refund: ScopedReference<EventComponent>
+    public let purchase: ScopedReference<EventComponent>?
+    public let amount: Money
+    public let coverageBasis: RefundCoverageBasis?
+
+    public init(
+        refund: ScopedReference<EventComponent>, purchase: ScopedReference<EventComponent>? = nil,
+        amount: Money, coverageBasis: RefundCoverageBasis? = nil
+    ) throws {
+        try purchase?.require(spaceID: refund.spaceID)
+        try amount.requirePositive()
+        try amount.requireEntryPrecision()
+        guard (purchase == nil) == (coverageBasis == nil) else {
+            throw DomainValidationError.invalidValue("refund purchase coverage basis")
+        }
+        if let basis = coverageBasis { try Self.validateConversion(basis, amount: amount) }
+        self.refund = refund
+        self.purchase = purchase
+        self.amount = amount
+        self.coverageBasis = coverageBasis
+    }
+
+    private static func validateConversion(_ basis: RefundCoverageBasis, amount: Money) throws {
+        if basis.purchaseMoney.currency == amount.currency {
+            guard basis.purchaseMoney == amount else {
+                throw DomainValidationError.invalidValue("refund coverage amount")
+            }
+        } else {
+            guard let rate = basis.conversionBasis,
+                rate.pair == CurrencyPair(source: basis.purchaseMoney.currency, destination: amount.currency)
+            else { throw DomainValidationError.missingReference("refund conversion") }
+            let converted = try Money(basis.purchaseMoney.amount.multiplied(by: rate.rate), currency: amount.currency)
+                .rounded()
+            guard converted == amount else { throw DomainValidationError.invalidValue("refund converted coverage") }
+        }
+    }
+}
+
+public struct RefundLink: Hashable, DomainEntity {
+    public let id: EntityID<RefundLink>
+    public let metadata: RecordMetadata
+    public let allocation: RefundAllocation
+    public var refund: ScopedReference<EventComponent> { allocation.refund }
+    public var purchase: ScopedReference<EventComponent>? { allocation.purchase }
+    public var amount: Money { allocation.amount }
+
+    public init(
+        id: EntityID<RefundLink> = .init(), metadata: RecordMetadata, allocation: RefundAllocation, received: Money
+    ) throws {
+        try allocation.refund.require(spaceID: metadata.spaceID)
+        try received.requirePositive()
+        guard allocation.amount.currency == received.currency else { throw DomainValidationError.currencyMismatch }
+        guard allocation.amount.amount <= received.amount else {
+            throw DomainValidationError.outOfRange("refund allocation")
+        }
+        self.id = id
+        self.metadata = metadata
+        self.allocation = allocation
+    }
+
+    public func excess(over purchaseCost: Money) throws -> Money {
+        let covered = allocation.coverageBasis?.purchaseMoney ?? amount
+        let difference = try covered.subtracting(purchaseCost)
+        return difference.isPositive ? difference : Money(.zero, currency: covered.currency)
+    }
+
+    public static func validateAllocations(
+        _ links: [Self], refund: ScopedReference<EventComponent>, received: Money
+    ) throws {
+        try received.requirePositive()
+        try received.requireEntryPrecision()
+        guard Set(links.map(\.id)).count == links.count else { throw DomainValidationError.duplicateIdentity }
+        var total = Money(.zero, currency: received.currency)
+        for link in links {
+            try link.metadata.require(spaceID: refund.spaceID)
+            guard link.refund == refund else { throw DomainValidationError.missingReference("refund allocation owner") }
+            try link.amount.require(currency: received.currency)
+            if link.metadata.state.hasFinancialEffect { total = try total.adding(link.amount) }
+        }
+        guard total.amount <= received.amount else { throw DomainValidationError.outOfRange("refund allocations") }
+    }
+}

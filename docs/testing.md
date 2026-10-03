@@ -10,7 +10,7 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, bundled font registration, and glyphs through Swift Testing |
+| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, all business model families and local invariant checks, bundled font registration, and glyphs through Swift Testing |
 | `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
 | `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
 | `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |

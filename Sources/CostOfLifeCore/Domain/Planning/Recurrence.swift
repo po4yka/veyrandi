@@ -1,0 +1,166 @@
+import Foundation
+
+public enum RecurrenceSchedule: Hashable, Sendable {
+    case daily(every: Int)
+    case weekly(every: Int, weekdays: Set<Int>)
+    case monthly(every: Int, day: Int)
+    case yearly(every: Int, month: Int, day: Int)
+    case interval(days: Int)
+
+    public func validate() throws {
+        switch self {
+        case .daily(let every), .interval(let every):
+            guard every > 0 else { throw DomainValidationError.outOfRange("schedule interval") }
+        case .weekly(let every, let weekdays):
+            guard every > 0, !weekdays.isEmpty, weekdays.allSatisfy({ (1...7).contains($0) }) else {
+                throw DomainValidationError.outOfRange("weekdays")
+            }
+        case .monthly(let every, let day):
+            guard every > 0, (1...31).contains(day) else { throw DomainValidationError.outOfRange("monthly day") }
+        case .yearly(let every, let month, let day):
+            guard every > 0 else { throw DomainValidationError.outOfRange("annual interval") }
+            _ = try FinancialDate(year: 2000, month: month, day: day)
+        }
+    }
+}
+
+public enum MissingDayPolicy: String, Hashable, Sendable { case lastValidDay, skip }
+public enum DuePostingPolicy: String, Hashable, Sendable { case obligationAndDraft, authorizedDeterministicProfile }
+
+public struct ScheduleClock: Hashable, Sendable {
+    public let hour: Int?
+    public let minute: Int?
+    public let timeZoneIdentifier: String
+
+    public init(timeZoneIdentifier: String, hour: Int? = nil, minute: Int? = nil) throws {
+        guard TimeZone(identifier: timeZoneIdentifier) != nil else {
+            throw DomainValidationError.invalidValue("timezone")
+        }
+        guard (hour == nil) == (minute == nil), hour.map({ (0...23).contains($0) }) ?? true,
+            minute.map({ (0...59).contains($0) }) ?? true
+        else {
+            throw DomainValidationError.outOfRange("local schedule time")
+        }
+        self.hour = hour
+        self.minute = minute
+        self.timeZoneIdentifier = timeZoneIdentifier
+    }
+}
+
+public struct RecurrenceSettings: Hashable, Sendable {
+    public let schedule: RecurrenceSchedule
+    public let clock: ScheduleClock
+    public let missingDay: MissingDayPolicy
+    public let posting: DuePostingPolicy
+
+    public init(
+        schedule: RecurrenceSchedule, clock: ScheduleClock,
+        missingDay: MissingDayPolicy = .lastValidDay, posting: DuePostingPolicy = .obligationAndDraft
+    ) throws {
+        try schedule.validate()
+        self.schedule = schedule
+        self.clock = clock
+        self.missingDay = missingDay
+        self.posting = posting
+    }
+}
+
+public struct RecurrenceTerms: DomainEntity, Hashable, Sendable {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let effective: FinancialDateRange
+    public let settings: RecurrenceSettings
+    public let pauses: [FinancialDateRange]
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, effective: FinancialDateRange,
+        settings: RecurrenceSettings, pauses: [FinancialDateRange] = []
+    ) throws {
+        for pause in pauses {
+            guard pause.start >= effective.start, pause.end <= effective.end else {
+                throw DomainValidationError.outOfRange("pause outside terms")
+            }
+        }
+        self.id = id
+        self.metadata = metadata
+        self.effective = effective
+        self.settings = settings
+        self.pauses = pauses
+    }
+}
+
+public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let name: String
+    public let terms: [ScopedReference<RecurrenceTerms>]
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, name: String,
+        terms: [ScopedReference<RecurrenceTerms>]
+    ) throws {
+        try PlanningValidation.name(name)
+        try PlanningValidation.unique(terms)
+        for reference in terms { try reference.require(spaceID: metadata.spaceID) }
+        self.id = id
+        self.metadata = metadata
+        self.name = name
+        self.terms = terms
+    }
+}
+
+public struct OccurrenceKey: Hashable, Sendable {
+    public let rule: ScopedReference<RecurrenceRule>
+    public let termsRevision: Revision
+    public let slot: FinancialDate
+
+    public init(rule: ScopedReference<RecurrenceRule>, termsRevision: Revision, slot: FinancialDate) {
+        self.rule = rule
+        self.termsRevision = termsRevision
+        self.slot = slot
+    }
+}
+
+public enum OccurrenceOutcome: Hashable, Sendable {
+    case pending
+    case skipped
+    case obligation(ScopedReference<Obligation>)
+    case actual(ScopedReference<LedgerEvent>)
+    case draft(ScopedReference<Draft>)
+    case prepared(obligation: ScopedReference<Obligation>, draft: ScopedReference<Draft>)
+    case failed(reason: String)
+}
+
+public struct Occurrence: DomainEntity, Hashable, Sendable {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let key: OccurrenceKey
+    public let outcome: OccurrenceOutcome
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, key: OccurrenceKey,
+        outcome: OccurrenceOutcome = .pending
+    ) throws {
+        try key.rule.require(spaceID: metadata.spaceID)
+        switch outcome {
+        case .pending, .skipped: break
+        case .obligation(let ref): try ref.require(spaceID: metadata.spaceID)
+        case .actual(let ref): try ref.require(spaceID: metadata.spaceID)
+        case .draft(let ref): try ref.require(spaceID: metadata.spaceID)
+        case .prepared(let obligation, let draft):
+            try obligation.require(spaceID: metadata.spaceID)
+            try draft.require(spaceID: metadata.spaceID)
+        case .failed(let reason): try PlanningValidation.name(reason)
+        }
+        self.id = id
+        self.metadata = metadata
+        self.key = key
+        self.outcome = outcome
+    }
+
+    public static func validateUniqueSlots(_ occurrences: [Self]) throws {
+        try PlanningValidation.unique(occurrences.map(\.id))
+        try PlanningValidation.unique(occurrences.map(\.key))
+    }
+
+}

@@ -1,8 +1,9 @@
 # Application architecture
 
 Status: proposed target architecture, documented on 2026-10-03. The application
-contains a SwiftUI shell and test infrastructure. Financial records, persistence,
-connectors, sync, and model analysis are not implemented. This document records
+contains a SwiftUI shell, test infrastructure and the complete Core business
+model surface. Persistence, financial command execution, connectors, sync and
+model analysis services are not implemented. This document records
 the requested planning baseline; it does not set a first-release feature list.
 
 ## Document map
@@ -14,6 +15,7 @@ the requested planning baseline; it does not set a first-release feature list.
 | [Product decisions](product-decisions.md) | Owner answers, delegated defaults and conditional gates |
 | [Domain model](domain-model.md) | Business objects and deterministic financial rules |
 | [Data model](data-model.md) | Logical records, relations and atomic integrity |
+| [Business models in code](business-models.md) | Public Core records, pure checks and runtime limits |
 | [Security and recovery](architecture/security-and-recovery.md) | Mandatory E2EE, key recovery, retention and protected access |
 | [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
 | [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |
@@ -32,7 +34,7 @@ replace individual acceptance requirements.
 | Area | Observed state or controlling source |
 | --- | --- |
 | Entry point | `App/CostOfLifeApp.swift` creates the SwiftUI home scene |
-| Shared packages | `Package.swift` declares Core and UI; Core contains identity |
+| Shared packages | `Package.swift` declares Core and UI; Core contains identity and all business model families with local invariant checks |
 | App graph | `project.yml` owns the universal iOS target and four test layers |
 | OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |
 | Visual work | Shell and typography work do not implement financial screens |

@@ -1,0 +1,133 @@
+import Foundation
+
+public enum EvidenceSourceKind: String, Hashable, Sendable { case manual, file, bank, receipt, document, automation }
+public enum EvidenceStatus: String, Hashable, Sendable { case observed, pending, settled, reversed, removed }
+
+public struct ExternalEvidenceIdentity: Hashable, Sendable {
+    public let sourceID: String
+    public let sourceAccountID: String
+    public let externalID: String
+    public let externalRevision: String?
+    public init(sourceID: String, sourceAccountID: String, externalID: String, externalRevision: String? = nil) throws {
+        guard !sourceID.isEmpty, !sourceAccountID.isEmpty, !externalID.isEmpty else {
+            throw DomainValidationError.invalidValue("external evidence identity")
+        }
+        self.sourceID = sourceID
+        self.sourceAccountID = sourceAccountID
+        self.externalID = externalID
+        self.externalRevision = externalRevision
+    }
+}
+
+public struct EvidenceDateRoles: Hashable, Sendable {
+    public let financialDate: FinancialDate?
+    public let event: CapturedLocalEvent?
+    public let sourceLocalDate: FinancialDate?
+    public let bank: BankDateRoles
+    public init(
+        financialDate: FinancialDate? = nil, event: CapturedLocalEvent? = nil,
+        sourceLocalDate: FinancialDate? = nil, bank: BankDateRoles = .init()
+    ) {
+        self.financialDate = financialDate
+        self.event = event
+        self.sourceLocalDate = sourceLocalDate
+        self.bank = bank
+    }
+}
+
+public struct EvidenceObservation: Hashable, Sendable {
+    public let status: EvidenceStatus
+    public let amount: Money?
+    public let dates: EvidenceDateRoles?
+    public let observedAt: Date
+    public let provenance: String
+    public init(
+        status: EvidenceStatus, amount: Money? = nil, dates: EvidenceDateRoles? = nil,
+        observedAt: Date, provenance: String
+    ) {
+        self.status = status
+        self.amount = amount
+        self.dates = dates
+        self.observedAt = observedAt
+        self.provenance = provenance
+    }
+}
+
+public struct SourceEvidence: Hashable, DomainEntity {
+    public let id: EntityID<SourceEvidence>
+    public let metadata: RecordMetadata
+    public let kind: EvidenceSourceKind
+    public let externalIdentity: ExternalEvidenceIdentity?
+    public let observation: EvidenceObservation
+    public init(
+        id: EntityID<SourceEvidence> = .init(), metadata: RecordMetadata,
+        kind: EvidenceSourceKind, externalIdentity: ExternalEvidenceIdentity? = nil,
+        observation: EvidenceObservation
+    ) {
+        self.id = id
+        self.metadata = metadata
+        self.kind = kind
+        self.externalIdentity = externalIdentity
+        self.observation = observation
+    }
+}
+
+public enum EvidenceRelation: String, Hashable, Sendable { case original, supporting, correction, settlement, reversal }
+
+public struct EvidenceLink: Hashable, Sendable {
+    public let evidence: ScopedReference<SourceEvidence>
+    public let target: ClassificationTarget
+    public let relation: EvidenceRelation
+    public init(
+        evidence: ScopedReference<SourceEvidence>, target: ClassificationTarget, relation: EvidenceRelation
+    ) throws {
+        try evidence.require(spaceID: target.spaceID)
+        self.evidence = evidence
+        self.target = target
+        self.relation = relation
+    }
+}
+
+public enum AttachmentRetention: Hashable, Sendable { case retained, expiresAt(Date), removed }
+
+public struct AttachmentDescriptor: Hashable, Sendable {
+    public let blobReference: String
+    public let contentType: String
+    public let byteCount: UInt64
+    public let checksum: String
+    public let retention: AttachmentRetention
+    public init(
+        blobReference: String, contentType: String, byteCount: UInt64,
+        checksum: String, retention: AttachmentRetention = .retained
+    ) throws {
+        guard !blobReference.isEmpty, !contentType.isEmpty, !checksum.isEmpty else {
+            throw DomainValidationError.invalidValue("attachment descriptor")
+        }
+        self.blobReference = blobReference
+        self.contentType = contentType
+        self.byteCount = byteCount
+        self.checksum = checksum
+        self.retention = retention
+    }
+}
+
+public struct Attachment: Hashable, DomainEntity {
+    public let id: EntityID<Attachment>
+    public let metadata: RecordMetadata
+    public let descriptor: AttachmentDescriptor
+    public init(id: EntityID<Attachment> = .init(), metadata: RecordMetadata, descriptor: AttachmentDescriptor) {
+        self.id = id
+        self.metadata = metadata
+        self.descriptor = descriptor
+    }
+}
+
+public struct AttachmentLink: Hashable, Sendable {
+    public let attachment: ScopedReference<Attachment>
+    public let target: ClassificationTarget
+    public init(attachment: ScopedReference<Attachment>, target: ClassificationTarget) throws {
+        try attachment.require(spaceID: target.spaceID)
+        self.attachment = attachment
+        self.target = target
+    }
+}

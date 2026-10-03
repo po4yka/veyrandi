@@ -2,6 +2,8 @@
 
 Status: Accepted design baseline, 2026-10-03. This is a logical schema and
 integrity contract, not an implemented database or a choice of storage engine.
+The [Core inventory](business-models.md) maps the complete record surface to code;
+it does not establish physical storage or durable command execution.
 Use [domain rules](domain-model.md), [owner decisions](product-decisions.md), and
 [storage and sync](architecture/storage-and-sync.md) together. The whole catalog
 has a model boundary; create physical records only when a delivery slice needs them.
