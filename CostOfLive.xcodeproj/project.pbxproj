@@ -308,7 +308,9 @@
 			mainGroup = EC2B2619FA8AD83D01F318A0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				E0087AB7565C8F47AC8D4A3F /* XCRemoteSwiftPackageReference "swift-custom-dump" */,
 				FED63CC04E5BB23A402E0C5C /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
+				5F19037D427CC88C4DA5FBFF /* XCRemoteSwiftPackageReference "xctest-dynamic-overlay" */,
 				CDE6184D47123DE572DC0C36 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -777,6 +779,22 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		5F19037D427CC88C4DA5FBFF /* XCRemoteSwiftPackageReference "xctest-dynamic-overlay" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/xctest-dynamic-overlay";
+			requirement = {
+				kind = exactVersion;
+				version = 1.11.0;
+			};
+		};
+		E0087AB7565C8F47AC8D4A3F /* XCRemoteSwiftPackageReference "swift-custom-dump" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-custom-dump";
+			requirement = {
+				kind = exactVersion;
+				version = 1.7.0;
+			};
+		};
 		FED63CC04E5BB23A402E0C5C /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";

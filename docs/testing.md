@@ -76,6 +76,12 @@ comparison. Each baseline profile binds all of these values:
 | Device type | iPhone 17 Pro | iPhone 17 Pro |
 | Host architecture | ARM64 | ARM64 |
 
+The graph also pins transitive CustomDump to 1.7.0 and XCTestDynamicOverlay to
+1.11.0. Later manifests
+use different package identities on Swift 6.4 and older compilers, which made the
+shared strict lock fail on Xcode 26.6. This pin keeps one graph for both toolchains;
+These packages and InlineSnapshotTesting are not linked into the app or image test target.
+
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.

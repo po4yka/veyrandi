@@ -20,7 +20,10 @@ Use Point-Free SnapshotTesting 1.19.6, exact and test-only, with XCTest hosting 
 HomeView. Native screenshot attachments provide diagnostics, not image comparison.
 
 Use five fixed render configurations, exact pixel comparison, en_US_POSIX and UTC.
-Keep distinct profiles for each Xcode build/SDK, iOS runtime build, iPhone device,
+Pin CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0 to prevent compiler-specific
+manifest identities from invalidating the shared strict package lock. These are
+transitive graph constraints, not app link dependencies. Keep distinct profiles
+for each Xcode build/SDK, iOS runtime build, iPhone device,
 and ARM64 host. Render tablet layouts on that same fixed Simulator; this does not
 prove real tablet interaction. Unsupported profiles fail rather than use newest OS.
 

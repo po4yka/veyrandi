@@ -20,6 +20,15 @@ packages:
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
     exactVersion: 1.19.6
+  CustomDump:
+    # Keep the transitive graph identical on Swift 6.2+ and Swift 6.4.
+    # Later manifests use a different IssueReporting package identity on Swift 6.4.
+    url: https://github.com/pointfreeco/swift-custom-dump
+    exactVersion: 1.7.0
+  XCTestDynamicOverlay:
+    # 1.13+ also switches manifests and package identities on Swift 6.4.
+    url: https://github.com/pointfreeco/xctest-dynamic-overlay
+    exactVersion: 1.11.0
 targets:
   CostOfLive:
     type: application

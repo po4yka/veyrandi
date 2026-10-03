@@ -91,6 +91,21 @@ in a clean temporary directory to test exactly the deliverable files.
 `./tools/check.sh` passed there with 11 tooling tests, strict specs, lint,
 formatting, project and skill checks, and the host unit test.
 
+## Hosted dependency correction
+
+Initial candidate run [37120262643](https://github.com/po4yka/costoflife/actions/runs/37120262643)
+failed during the unsigned build. Strict resolution rejected an added
+`xctest-dynamic-overlay` identity: CustomDump 1.7.3 selects different manifests
+on Swift 6.4 and older compilers. The legacy overlay's newest releases also
+switch package identities. This was a real hosted failure, not a passing run.
+
+Pin CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0 at the graph root. Both
+use a common manifest for the supported toolchains. Regenerated the Xcode
+project and exact lock; SnapshotTesting remains 1.19.6. None of these transitive
+products is linked into the app or image test target. `xcodebuild
+-resolvePackageDependencies` and `./tools/build.sh` passed locally with strict
+resolution flags retained. Hosted candidate generation will be repeated.
+
 ## Remaining work
 
 Generate and inspect hosted candidates, observe a full hosted comparison run,
