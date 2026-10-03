@@ -7,13 +7,14 @@ description: Select and run Cost Of Live validation lanes, regenerate the XcodeG
 
 Paths are relative to the repository root. Read `README.md` for tool versions and
 `docs/architecture.md` for module and platform boundaries.
+For unit, UI, e2e, screenshot lanes, and baseline review, read `docs/testing.md`.
 
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
 Xcode graph; run `xcodegen generate` after graph changes and review the generated
 `CostOfLive.xcodeproj` diff.
 
-For iOS unit and UI tests, list available devices first with
+For all four iOS test layers, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated Simulator and run:
 
 ```sh
@@ -22,6 +23,9 @@ COST_OF_LIVE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 
 A chosen Simulator must not contain unrelated work. Keep build and test results
 in `.local-output/`. Inspect the exact diagnostic before retrying a failed lane.
+The aggregate lane includes screenshot comparisons and needs an exact rendering
+profile. Use focused lanes only for development. Explicit recording produces
+review candidates; verify comparison mode after image review.
 A SwiftPM test pass proves portable behavior; an unsigned build proves compilation;
 a Simulator test proves only the flows and assertions that ran on that runtime.
 State the command, destination, result, and any missing lane in the handoff.

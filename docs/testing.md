@@ -1,0 +1,143 @@
+# Testing procedure
+
+Cost Of Live has four test layers. Run focused layers during development and
+the complete gate before handing off changes that affect the app graph.
+Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
+TDD, and observed evidence. See [framework research](testing-research.md) for
+the source-based selection.
+
+## Layers and coverage
+
+| Lane | Target | Current boundary |
+| --- | --- | --- |
+| `unit` | `CostOfLiveCoreTests` | Shared identity values through Swift Testing |
+| `ui` | `CostOfLiveUITests` | Installed app's home screen and visible state |
+| `e2e` | `CostOfLiveE2ETests` | Launch, background, foreground, termination, and relaunch |
+| `snapshot` | `CostOfLiveSnapshotTests` | Five fixed HomeView image comparisons |
+| `all` | All four targets | Complete Simulator gate; the default |
+
+UI tests check screen contracts. E2e tests check the real application shell
+across lifecycle transitions, with bounded state waits and a home assertion
+after each foreground transition. Neither layer covers a future financial
+journey, data persistence, banking connection, or AI provider yet.
+
+Screenshot tests render the real shared HomeView in a SwiftUI hosting controller.
+They check appearance independently of app process tests. The tablet sizes are
+render configurations on the fixed phone Simulator, not installed iPad app
+interaction. Mac and Watch runtime acceptance remain future work.
+
+## Run tests
+
+Install the versions in `.mise.toml`, use the selected Xcode, and inspect the
+Simulator inventory. Set the exact UDID of a dedicated iPhone 17 Pro with iOS
+26.5, build `23F77`. Keep personal and unrelated Simulators out of this lane.
+
+```sh
+xcrun simctl list devices available
+xcrun simctl list runtimes
+export COST_OF_LIVE_SIMULATOR_ID='<dedicated-simulator-udid>'
+./tools/check.sh
+./tools/build.sh
+./tools/test-ios.sh
+```
+
+`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
+`snapshot`. With no argument it runs `all`. Unknown lanes fail before a build
+or device action. A focused pass does not replace the complete gate.
+
+```sh
+./tools/test-ios.sh unit
+./tools/test-ios.sh ui
+./tools/test-ios.sh e2e
+./tools/test-ios.sh snapshot
+./tools/test-ios.sh all
+```
+
+`swift test` is the fast host lane for shared unit behavior. It does not prove
+iOS app execution. Simulator commands build with code signing disabled; no
+paid Apple Developer membership is needed.
+
+Use separate synthetic state for each test. Use Swift Testing assertions for
+unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
+out of production sources. Use accessibility identifiers and bounded condition
+waits for UI actions; do not use fixed sleeps to hide a timing problem.
+
+## Screenshot profiles
+
+SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel
+comparison. Each baseline profile binds all of these values:
+
+| Profile component | Local profile | Hosted profile |
+| --- | --- | --- |
+| Profile name | `xcode27-ios26.5` | `xcode26.6-ios26.5` |
+| Xcode build | `27A266a` | `17F113` |
+| iOS Simulator SDK | `27.0` | `26.5` |
+| Simulator runtime | iOS `26.5` / `23F77` | iOS `26.5` / `23F77` |
+| Device type | iPhone 17 Pro | iPhone 17 Pro |
+| Host architecture | ARM64 | ARM64 |
+
+Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
+SDK, runtime build, device type, or architecture fails before comparison.
+Do not choose a newer runtime or another device as a fallback.
+
+Five render contracts cover phone light, phone dark, phone at the largest
+accessibility text category (`.accessibility5`), tablet portrait, and tablet
+landscape. Phone renders use the iPhone 13 Pro view configuration at 3x; tablet
+renders use the iPad Pro 11-inch view configuration at 2x. These dimensions do
+not change the required iPhone 17 Pro host Simulator. Each render fixes view
+dimensions, theme, and content size category. Locale is `en_US_POSIX`;
+time zone is UTC. These images establish the shell's visual references, not
+acceptance of future screens.
+An additional rendered-image test uses Apple Vision to check that the full
+empty-state title remains readable at the maximum text size.
+
+Normal test runs use recording mode `.never`. The runner checks for all reference
+files before invoking Xcode. A missing reference or changed
+image must fail without accepting a baseline. UI screenshot attachments help
+diagnose failures; attachments alone are not image comparison.
+
+## Record and review candidates
+
+Recording is an explicit maintenance action. Run it only when establishing a
+new profile or accepting an intended, reviewed visual change:
+
+```sh
+./tools/record-snapshots.sh
+```
+
+The command generates candidates for its exact profile. Recording can report
+assertion failures while producing images; it is not a regression pass.
+Do not use recording to fix an unexplained mismatch.
+
+For the hosted profile, run the `Apple CI` workflow manually with
+`record_snapshots` enabled. It
+generates candidates and artifacts; it does not commit, approve, or publish
+references. A normal pull request or push runs comparison mode.
+
+1. Inspect the candidates for all five configurations. Check text, clipping,
+   spacing, light/dark appearance, large text, and both tablet dimensions.
+2. Compare intentional changes with the specification and existing references.
+3. Accept only the reviewed profile images through the normal Git workflow.
+4. Run `./tools/test-ios.sh snapshot` in comparison mode for that profile.
+5. Run the complete gate before reporting app validation as complete.
+
+Keep baseline changes separate from unexplained rendering drift. A toolchain
+update needs its own profile review. Do not overwrite another profile's images
+to make the current environment pass.
+
+## Results and handoff
+
+Local commands save logs, `.xcresult` bundles, and snapshot diagnostics under
+`.local-output/`. CI retains result and diagnostic artifacts for seven days.
+Inspect failed output before rerunning; do not replace failures with skipped
+tests or approved recording output.
+
+Record the command, executed layers, toolchain/profile, test result, and coverage
+limits in the OpenSpec change's `evidence.md`. Report candidate generation,
+baseline inspection, comparison, and hosted execution as separate observations.
+Report remote CI success only after inspecting that run at the intended commit.
+
+Add financial feature tests from authorized scenarios as those features arrive.
+Use public rule boundaries, numeric edge cases, storage failures, and synthetic
+data. Until the first confirmed App Store publication, use fresh stores rather
+than migrations or compatibility tests for earlier unreleased schemas.

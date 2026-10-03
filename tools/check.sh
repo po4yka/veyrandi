@@ -9,5 +9,5 @@ python3 tools/verify-project.py
 python3 tools/verify-skills.py
 plutil -lint App/PrivacyInfo.xcprivacy
 swiftlint lint --strict --quiet
-xcrun swift-format lint --strict --recursive App Sources Tests UITests Package.swift
+xcrun swift-format lint --strict --recursive App Sources Tests UITests E2ETests SnapshotTests Package.swift
 swift test

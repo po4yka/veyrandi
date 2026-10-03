@@ -14,5 +14,10 @@ Development follows OpenSpec SDD and TDD. Before implementation, read
 `docs/development-workflow.md` and the SDD/TDD rules imported above. Use
 `./tools/openspec.sh` for CLI examples in generated skills and commands.
 
+For features, screen changes, and test setup, read `docs/testing.md`. The required
+layers are Swift Testing unit tests, native XCTest UI and e2e tests, and reviewed
+SnapshotTesting image comparisons. Use the full Simulator gate for completion;
+baseline recording creates review candidates and never proves regression acceptance.
+
 Shared project skills are available through `.claude/skills`. For agent setup,
 model selection, and skill maintenance, use `docs/agent-workflow.md`.

@@ -17,14 +17,14 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "6aa0e6501dd8d39e8ca221ff0326f4dbca0d2a8342b6f94319b7be1bd5c8bb62"
+        "SKILL.md": "e279c5f7371aa93dddc3528819a3d87fcb126856aeb3b95550b0a6b3376d7077"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "b0375d350830a21b8cdc0e7dc1e054e363c4b1189b13b81bebc429bc7876a0d2"
+      "tree_sha256": "5ff73cbcd5a9ba1853a60cf2be5d61bdf0b548b64f4cc3144d10771484821646"
     },
     "ios-privacy": {
       "files_sha256": {

@@ -1,14 +1,41 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
+lane="${1:-all}"
+case "$lane" in
+    all|unit|ui|e2e|snapshot) ;;
+    *) echo "Unknown test lane: $lane. Use all, unit, ui, e2e, or snapshot." >&2; exit 2 ;;
+esac
+if [ "$#" -gt 1 ]; then
+    echo "Usage: tools/test-ios.sh [all|unit|ui|e2e|snapshot]" >&2
+    exit 2
+fi
 : "${COST_OF_LIVE_SIMULATOR_ID:?Set COST_OF_LIVE_SIMULATOR_ID to a dedicated iOS 26 Simulator UDID.}"
 python3 tools/verify-project.py
 mkdir -p .local-output
+selection=(-parallel-testing-enabled NO)
+case "$lane" in
+    unit) selection+=(-only-testing:CostOfLiveCoreTests) ;;
+    ui) selection+=(-only-testing:CostOfLiveUITests) ;;
+    e2e) selection+=(-only-testing:CostOfLiveE2ETests) ;;
+    snapshot) selection+=(-only-testing:CostOfLiveSnapshotTests) ;;
+esac
+if [ "$lane" = all ] || [ "$lane" = snapshot ]; then
+    COST_OF_LIVE_SNAPSHOT_PROFILE="$(python3 tools/snapshot_environment.py "$COST_OF_LIVE_SIMULATOR_ID" --require-baselines)"
+    export COST_OF_LIVE_SNAPSHOT_PROFILE
+fi
+# Normal validation always compares; recording has a separate explicit command.
+export COST_OF_LIVE_RECORD_SNAPSHOTS=0
+export TZ=UTC
 # Xcode requires a new result path for each run. Preserve previous results.
-result_path=".local-output/tests-$(date -u +%Y%m%dT%H%M%SZ)-$$.xcresult"
+run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
+result_path=".local-output/tests-$lane-$run_id.xcresult"
+export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
 xcodebuild -project CostOfLive.xcodeproj -scheme CostOfLive \
     -configuration Debug -destination "platform=iOS Simulator,id=$COST_OF_LIVE_SIMULATOR_ID" \
-    -parallel-testing-enabled NO -derivedDataPath .local-output/DerivedData \
+    -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+    -derivedDataPath .local-output/DerivedData \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
+    "${selection[@]}" \
     test > .local-output/test-ios.log 2>&1 || { tail -100 .local-output/test-ios.log; exit 1; }
-echo "All iOS tests passed. Results: $result_path"
+echo "iOS $lane tests passed. Results: $result_path"

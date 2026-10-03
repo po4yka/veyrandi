@@ -66,6 +66,15 @@ Keep project rules in `openspec/config.yaml` and this guide, not generated skill
 Complete tasks and validate evidence before archiving. Preserve the pre-release
 policy even when an OpenSpec template suggests migration or compatibility work.
 
+For a feature, bug fix, new screen, or test dependency, read `docs/testing.md`.
+Use bundled Swift Testing for unit rules, XCTest/XCUIAutomation for UI and e2e,
+and test-only SnapshotTesting for reviewed image comparisons. Cover each changed
+boundary in its relevant layers; include failure and empty states. The default
+Simulator gate runs all four layers. Focused lanes support TDD, not completion.
+Keep synthetic data isolated. Fix waits and environment differences at their
+source. Record screenshot candidates explicitly, inspect them, and then verify
+comparison mode. Normal CI must compare without recording or accepting images.
+
 ## Apple boundaries
 
 Use Swift, SwiftUI, and native Apple APIs. Keep shared business rules separate
@@ -100,7 +109,7 @@ gate:
 - Repository guidance, skills, configuration, or Swift code: `./tools/check.sh`.
 - Shared Swift behavior: `swift test`, with regression tests for changed rules.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
-- App and UI tests: `./tools/test-ios.sh` with
+- Unit, UI, e2e, and screenshot tests: `./tools/test-ios.sh` with
   `COST_OF_LIVE_SIMULATOR_ID` set to a dedicated Simulator UDID.
 - UI appearance: run the affected Simulator flow and inspect the result.
 

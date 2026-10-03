@@ -36,7 +36,9 @@ open CostOfLive.xcodeproj
 `project.yml` owns the Xcode project. After a graph change, run
 `xcodegen generate` and commit the generated project with the specification.
 
-For all iOS unit and UI tests, select a dedicated Simulator:
+For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Pro Simulator
+with iOS 26.5 (23F77). Screenshot profiles require the exact Xcode builds in
+`config/snapshot-environments.json`:
 
 ```sh
 xcrun simctl list devices available
@@ -69,9 +71,30 @@ Claude Code exposes `/opsx:propose`, `/opsx:apply`, and `/opsx:archive`. Codex u
 These agent workflows use the same tracked specs and the pre-release data policy.
 See [the development procedure](docs/development-workflow.md) for the full cycle.
 
+## Tests
+
+| Layer | Framework | Current coverage |
+| --- | --- | --- |
+| Unit | Bundled Swift Testing | Shared app identity contract |
+| UI | XCTest + XCUIAutomation | Installed app home screen |
+| E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch |
+| Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Five phone/tablet home renders |
+
+`./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
+`e2e`, or `snapshot` for development. Normal screenshot tests use exact comparison
+and never record references. `./tools/record-snapshots.sh` creates candidates for
+manual review. See [testing commands and baseline review](docs/testing.md) and
+[framework research](docs/testing-research.md).
+
+These tests cover the current shell. Finance, storage, subscriptions, and AI flows
+need tests as they are implemented through OpenSpec and TDD. Tablet renders do not
+prove tablet interaction; native macOS and watchOS targets still need adaptation.
+
 ## Project guide
 
 - [SDD and TDD development procedure](docs/development-workflow.md)
+- [Testing strategy and commands](docs/testing.md)
+- [Testing framework research](docs/testing-research.md)
 - [Architecture and platform plan](docs/architecture.md)
 - [Apple and Swift research](docs/apple-platform-research.md)
 - [Agent workflow and model guidance](docs/agent-workflow.md)

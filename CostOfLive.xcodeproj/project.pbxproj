@@ -7,15 +7,26 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		14036D087F0CF5B824C91D32 /* CostOfLiveUI in Frameworks */ = {isa = PBXBuildFile; productRef = C244407F45C0CCA6CE392B7D /* CostOfLiveUI */; };
+		409AC15219214C08A77C73BE /* HomeSnapshotTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BB04F9E012D0EE1C80E3ED3 /* HomeSnapshotTests.swift */; };
 		4D7A03640AFFB098EEE82A07 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 93EF076CB70B7AD875FC17FF /* PrivacyInfo.xcprivacy */; };
 		7A0E85FEDE0529C7510B42D1 /* CostOfLiveApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6C2493A2AAD5005ED7D4647 /* CostOfLiveApp.swift */; };
 		7BA093F6F69FCE3855F63CAD /* AppIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25D0C83EB2E134CDBAD1DABF /* AppIdentityTests.swift */; };
 		A0AB30676754D57440D49A5E /* CostOfLiveUI in Frameworks */ = {isa = PBXBuildFile; productRef = 46F7F5EA6D48A00CEB0AE045 /* CostOfLiveUI */; };
+		A252200E85B180D26A1EC768 /* AppLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2BF9BE7258FAF2AD2B1034A /* AppLifecycleTests.swift */; };
 		B2894E55C9463C406703930A /* LaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 96CB96B7245B6F4AFD71104F /* LaunchTests.swift */; };
 		C61F078E06A73DEA8B7AE6E1 /* CostOfLiveCore in Frameworks */ = {isa = PBXBuildFile; productRef = BFA3E455DEACCAFE19EB39A9 /* CostOfLiveCore */; };
+		DE452C0AED12448356501A1F /* SnapshotTesting in Frameworks */ = {isa = PBXBuildFile; productRef = 78419A25B1A37DE56A964DC1 /* SnapshotTesting */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		08ECC10853F066D2272EE4D7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 6000BAC874E462E1B1603B1B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 787F40F6921123FDA419D70D;
+			remoteInfo = CostOfLive;
+		};
 		09FB46B2A4EEA11CA9B42A94 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 6000BAC874E462E1B1603B1B /* Project object */;
@@ -27,13 +38,17 @@
 
 /* Begin PBXFileReference section */
 		07EBF6AE132C32B68D7D289F /* costoflife */ = {isa = PBXFileReference; lastKnownFileType = folder; name = costoflife; path = .; sourceTree = SOURCE_ROOT; };
+		1BB04F9E012D0EE1C80E3ED3 /* HomeSnapshotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeSnapshotTests.swift; sourceTree = "<group>"; };
 		25D0C83EB2E134CDBAD1DABF /* AppIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIdentityTests.swift; sourceTree = "<group>"; };
 		2698BA8BC6E9C502FA5EC7BA /* CostOfLiveCoreTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CostOfLiveCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		5BA6BFCB01C08EA1584C9033 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		748887B22F39B99A5AEBC598 /* CostOfLiveSnapshotTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CostOfLiveSnapshotTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		93EF076CB70B7AD875FC17FF /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		96CB96B7245B6F4AFD71104F /* LaunchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LaunchTests.swift; sourceTree = "<group>"; };
+		B3779ECF7DEAF3C18440D930 /* CostOfLiveE2ETests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CostOfLiveE2ETests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		B52A2F9666C45757BEB77F28 /* CostOfLiveUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = CostOfLiveUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		BA83D4A82CA86EA17E9AA031 /* CostOfLive.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = CostOfLive.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E2BF9BE7258FAF2AD2B1034A /* AppLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLifecycleTests.swift; sourceTree = "<group>"; };
 		F6C2493A2AAD5005ED7D4647 /* CostOfLiveApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostOfLiveApp.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -51,6 +66,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				C61F078E06A73DEA8B7AE6E1 /* CostOfLiveCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2D2B00CB8ADE52920FD7DE4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				14036D087F0CF5B824C91D32 /* CostOfLiveUI in Frameworks */,
+				DE452C0AED12448356501A1F /* SnapshotTesting in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -103,9 +127,27 @@
 			children = (
 				BA83D4A82CA86EA17E9AA031 /* CostOfLive.app */,
 				2698BA8BC6E9C502FA5EC7BA /* CostOfLiveCoreTests.xctest */,
+				B3779ECF7DEAF3C18440D930 /* CostOfLiveE2ETests.xctest */,
+				748887B22F39B99A5AEBC598 /* CostOfLiveSnapshotTests.xctest */,
 				B52A2F9666C45757BEB77F28 /* CostOfLiveUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		A42CD2C00CB6684150954DB7 /* SnapshotTests */ = {
+			isa = PBXGroup;
+			children = (
+				1BB04F9E012D0EE1C80E3ED3 /* HomeSnapshotTests.swift */,
+			);
+			path = SnapshotTests;
+			sourceTree = "<group>";
+		};
+		D35A09F5340D8F35C24CADB1 /* E2ETests */ = {
+			isa = PBXGroup;
+			children = (
+				E2BF9BE7258FAF2AD2B1034A /* AppLifecycleTests.swift */,
+			);
+			path = E2ETests;
 			sourceTree = "<group>";
 		};
 		E88B73319C9EDB0D0D0CA80D /* config */ = {
@@ -121,7 +163,9 @@
 			children = (
 				4932C978483587D1C2035B35 /* App */,
 				E88B73319C9EDB0D0D0CA80D /* config */,
+				D35A09F5340D8F35C24CADB1 /* E2ETests */,
 				1EFD94734A67C07E17C5ED1A /* Packages */,
+				A42CD2C00CB6684150954DB7 /* SnapshotTests */,
 				4BC9B293B6A976FDE7A6EA69 /* Tests */,
 				38355C8FCF7411759D09845C /* UITests */,
 				8FEC94AC078EA338FFF48E81 /* Products */,
@@ -131,6 +175,24 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		0B5EC26679B108C42D79C67B /* CostOfLiveE2ETests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 01573B1738E1C79C7BE27C3F /* Build configuration list for PBXNativeTarget "CostOfLiveE2ETests" */;
+			buildPhases = (
+				9DDFC7DDAC5690B28B84B8B6 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F5158B801C865A88EEAE4CE1 /* PBXTargetDependency */,
+			);
+			name = CostOfLiveE2ETests;
+			packageProductDependencies = (
+			);
+			productName = CostOfLiveE2ETests;
+			productReference = B3779ECF7DEAF3C18440D930 /* CostOfLiveE2ETests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
 		2DF2DA9CB08581B1417B9553 /* CostOfLiveCoreTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 805B0581996D751DB7077A92 /* Build configuration list for PBXNativeTarget "CostOfLiveCoreTests" */;
@@ -188,6 +250,26 @@
 			productReference = BA83D4A82CA86EA17E9AA031 /* CostOfLive.app */;
 			productType = "com.apple.product-type.application";
 		};
+		E35EC16E9CE2093C3C47C19E /* CostOfLiveSnapshotTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 46FF331C2267C7C3A05B7A24 /* Build configuration list for PBXNativeTarget "CostOfLiveSnapshotTests" */;
+			buildPhases = (
+				F2DD5A27ED8D48B22D9DDBD5 /* Sources */,
+				E2D2B00CB8ADE52920FD7DE4 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CostOfLiveSnapshotTests;
+			packageProductDependencies = (
+				C244407F45C0CCA6CE392B7D /* CostOfLiveUI */,
+				78419A25B1A37DE56A964DC1 /* SnapshotTesting */,
+			);
+			productName = CostOfLiveSnapshotTests;
+			productReference = 748887B22F39B99A5AEBC598 /* CostOfLiveSnapshotTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -197,6 +279,10 @@
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
+					0B5EC26679B108C42D79C67B = {
+						ProvisioningStyle = Automatic;
+						TestTargetID = 787F40F6921123FDA419D70D;
+					};
 					2DF2DA9CB08581B1417B9553 = {
 						ProvisioningStyle = Automatic;
 					};
@@ -205,6 +291,9 @@
 						TestTargetID = 787F40F6921123FDA419D70D;
 					};
 					787F40F6921123FDA419D70D = {
+						ProvisioningStyle = Automatic;
+					};
+					E35EC16E9CE2093C3C47C19E = {
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -219,6 +308,7 @@
 			mainGroup = EC2B2619FA8AD83D01F318A0;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
+				FED63CC04E5BB23A402E0C5C /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */,
 				CDE6184D47123DE572DC0C36 /* XCLocalSwiftPackageReference "." */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -229,6 +319,8 @@
 				787F40F6921123FDA419D70D /* CostOfLive */,
 				2DF2DA9CB08581B1417B9553 /* CostOfLiveCoreTests */,
 				5CA48E7ABB9A5597CF3F9735 /* CostOfLiveUITests */,
+				0B5EC26679B108C42D79C67B /* CostOfLiveE2ETests */,
+				E35EC16E9CE2093C3C47C19E /* CostOfLiveSnapshotTests */,
 			);
 		};
 /* End PBXProject section */
@@ -261,11 +353,27 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		9DDFC7DDAC5690B28B84B8B6 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A252200E85B180D26A1EC768 /* AppLifecycleTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		E35890A6E17A5A83A3F43B22 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 				B2894E55C9463C406703930A /* LaunchTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F2DD5A27ED8D48B22D9DDBD5 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				409AC15219214C08A77C73BE /* HomeSnapshotTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -276,6 +384,11 @@
 			isa = PBXTargetDependency;
 			target = 787F40F6921123FDA419D70D /* CostOfLive */;
 			targetProxy = 09FB46B2A4EEA11CA9B42A94 /* PBXContainerItemProxy */;
+		};
+		F5158B801C865A88EEAE4CE1 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 787F40F6921123FDA419D70D /* CostOfLive */;
+			targetProxy = 08ECC10853F066D2272EE4D7 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -380,6 +493,23 @@
 					"@loader_path/Frameworks",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = dev.po4yka.costoflive.uitests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CostOfLive;
+			};
+			name = Debug;
+		};
+		3D2A6E13DF45C17895A48BB6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.po4yka.costoflive.e2etests;
 				SDKROOT = iphoneos;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				TEST_TARGET_NAME = CostOfLive;
@@ -531,9 +661,76 @@
 			};
 			name = Release;
 		};
+		A5B7B44D6631A052741C81A0 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.po4yka.costoflive.snapshottests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		E83B28AFD8FD89FE157D21EE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.po4yka.costoflive.snapshottests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		EA3FF1ED13F6AFD7D8F0F1EA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = dev.po4yka.costoflive.e2etests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = CostOfLive;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		01573B1738E1C79C7BE27C3F /* Build configuration list for PBXNativeTarget "CostOfLiveE2ETests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D2A6E13DF45C17895A48BB6 /* Debug */,
+				EA3FF1ED13F6AFD7D8F0F1EA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		46FF331C2267C7C3A05B7A24 /* Build configuration list for PBXNativeTarget "CostOfLiveSnapshotTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E83B28AFD8FD89FE157D21EE /* Debug */,
+				A5B7B44D6631A052741C81A0 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
 		55905085F35736FB6ABF4646 /* Build configuration list for PBXProject "CostOfLive" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
@@ -579,14 +776,34 @@
 		};
 /* End XCLocalSwiftPackageReference section */
 
+/* Begin XCRemoteSwiftPackageReference section */
+		FED63CC04E5BB23A402E0C5C /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/pointfreeco/swift-snapshot-testing";
+			requirement = {
+				kind = exactVersion;
+				version = 1.19.6;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
 /* Begin XCSwiftPackageProductDependency section */
 		46F7F5EA6D48A00CEB0AE045 /* CostOfLiveUI */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CostOfLiveUI;
 		};
+		78419A25B1A37DE56A964DC1 /* SnapshotTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FED63CC04E5BB23A402E0C5C /* XCRemoteSwiftPackageReference "swift-snapshot-testing" */;
+			productName = SnapshotTesting;
+		};
 		BFA3E455DEACCAFE19EB39A9 /* CostOfLiveCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = CostOfLiveCore;
+		};
+		C244407F45C0CCA6CE392B7D /* CostOfLiveUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CostOfLiveUI;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

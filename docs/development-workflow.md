@@ -77,6 +77,9 @@ to match the implementation. Do not write all tests, then all implementation.
 
 Use the existing validation lanes in `README.md`. A focused test is useful for
 a red/green cycle; it does not replace the required repository and app gates.
+Read `docs/testing.md` when selecting unit, UI, e2e, and screenshot coverage.
+For screen changes, compare reviewed images in the exact rendering environment.
+Initial baseline recording is setup evidence, not a behavior red/green cycle.
 
 ## 3. Verify and archive
 

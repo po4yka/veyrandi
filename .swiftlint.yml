@@ -3,6 +3,8 @@ included:
   - Sources
   - Tests
   - UITests
+  - E2ETests
+  - SnapshotTests
 excluded:
   - .build
   - .agents
