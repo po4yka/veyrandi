@@ -21,7 +21,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-privacy` | Permissions, data flows, SDK declarations, diagnostics | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
-The three upstream folders were installed with the `skill-installer` GitHub
+The three Swift specialist folders were installed with the `skill-installer` GitHub
 helper at full commit revisions. Each folder includes the upstream `LICENSE`
 with its copyright notice. The three local skills were written for this project;
 they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
@@ -35,6 +35,34 @@ platform-specific APIs beyond this project's initial scope. The pin avoids
 introducing those procedures during setup. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
+
+## Effective HTML artifacts
+
+The complete [Effective HTML collection](https://github.com/plannotator/effective-html/tree/2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e/skills)
+is installed at revision `2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e` under MIT.
+Each folder keeps the upstream instructions, agent metadata, and referenced
+files unchanged, with a copy of the upstream copyright and license.
+
+| Skill | Use |
+| --- | --- |
+| `html` | Route standalone HTML requests; create reports, explainers, tools, and mixed artifacts |
+| `design-artifact` | Choose the visual direction for an HTML artifact |
+| `html-wireframe` | Compare information structure and flows at low fidelity |
+| `html-prototype` | Create a static mockup or a working bounded HTML flow |
+| `html-plan` | Present a source-faithful plan or roadmap |
+| `html-diagram` | Explain relationships, sequence, state, or architecture |
+
+Use these skills when a standalone HTML artifact is the requested output.
+`html` is the general router; specialists use explicit invocation or routing.
+Keep exploratory output in `.local-output/` unless the task requests a tracked
+artifact. Use synthetic financial examples and the established product design.
+Native app screens still use SwiftUI and the native skill routes. An HTML
+prototype does not prove native interaction, accessibility, or app acceptance.
+
+The collection needs no app dependency, global package, or plugin installation.
+Its optional public sharing tools remain uninstalled. Sharing or hosting an
+artifact needs separate authorization. The existing project rules on authority,
+privacy, SDD/TDD, and pre-release data remain in force.
 
 ## OpenSpec integrations
 

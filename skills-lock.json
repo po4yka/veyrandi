@@ -4,6 +4,101 @@
   },
   "schema_version": 1,
   "skills": {
+    "design-artifact": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "c8314b66fb907a5acd3aa10efe4b5adb86d352808f5b84824cadfa6e6c9d38bb",
+        "agents/openai.yaml": "c174292aa7485778c04f498ce2a6697b65c66dd0bfe014332053eda43e95ff4a"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/design-artifact",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "e331a710c089b23b1636d487e79da38d46429df4921b4404c715e5f5e71609fc"
+    },
+    "html": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "d99612ae158cd9c18574eb4f3cd11b79475311d27bb3d4c79d68088b1e96d875",
+        "agents/openai.yaml": "2ff14167e222e63017342fb000ef73f6e92121f6467dc6432759cf7a84f28238",
+        "references/charts-and-data.md": "c9bc9e002d2fc6f2a31b3698e6d828e755b4673fbf2ab0e036eb6c7ffbd5a4f3",
+        "references/creative-direction.md": "47b82ae5ccd58ef685bd69143b29ba1ac35e6b133695749a9e31b3454c773d21",
+        "references/diagrams.md": "5139d248ec08b7501c6aeeec7586c664dbbf6de4a5f2e6d792dc1c6b452948a3",
+        "references/documents-and-presentations.md": "b62a4d6a93ed2abe0b7eb49d93f6cc9a00379512268a186a1927d072926d5a54",
+        "references/interfaces.md": "a01ab662dc268442e94cd84310c06e6585e8b2e540ec729b2e99826df6a2733b"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/html",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "9eeb074bdd509eb402a9847380fc304b6bf3ba44f7592c8a8e468d9d7c87026f"
+    },
+    "html-diagram": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "a3641a37be2f50df620cda273fe4c97295df93e6c6b3c9ba44f566945ed4f532",
+        "agents/openai.yaml": "ff40d59b2ec85ffbd34432672000ad88350e38fe6efc20cf1811be9a1a656ce0"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/html-diagram",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "247427fa6b54db97cf700a347e2eb643b37be07f7d1c63ae438f153e3a403e5d"
+    },
+    "html-plan": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "8e315b5f775d4fe3233cf593b9ba6103845a43c6d6b4b34f56d6bf3535cb9ee2",
+        "agents/openai.yaml": "25cff822f6a3c53601914a1b7c2584e7352d4e33f75e5485511b52ccedc82129"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/html-plan",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "7b8ed0345045e657af24a6abacaa1ae22d0e91b31f5fd57378bd644c16b22de1"
+    },
+    "html-prototype": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "8987dda45224350254af30cafa72e721c6d91e1972e794e8e839406f77814368",
+        "agents/openai.yaml": "d102a3bddbde9ec6456f543453f9fcdd3db2ca73997457c8de81af18a3328318"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/html-prototype",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "e49b958ca5933fbd8d261a388279ce371945b6b7460b142f7d5c8ee5f1b440d2"
+    },
+    "html-wireframe": {
+      "files_sha256": {
+        "LICENSE": "7ac10b31d49a69e45db579c2cc747d91fc169f560ef968c8068732cfe5f8455d",
+        "SKILL.md": "b1d649ef9052f2ed8baabaf483ed527208a2e481281ed3925ec8b84ba641d4c1",
+        "agents/openai.yaml": "37e5a68fe60467559528ea8096b698f8be562c7e497813df02883dcc71dd3629"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/html-wireframe",
+        "repository": "https://github.com/plannotator/effective-html",
+        "revision": "2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e",
+        "type": "github"
+      },
+      "tree_sha256": "5a9ca3fe1a07d5799713969730b7a897d30a755a0f9ab21b584f0fa57ba27043"
+    },
     "ios-accessibility": {
       "files_sha256": {
         "SKILL.md": "e06a09e3c837e12e0be30bb0501519a130ef1d85a312ea5c3e1ab95a1276a461"
