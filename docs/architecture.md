@@ -1,68 +1,116 @@
-# Architecture
+# Application architecture
 
-## Decisions
+Status: proposed target architecture, documented on 2026-10-03. The application
+contains a SwiftUI shell and test infrastructure. Financial records, persistence,
+connectors, sync, and model analysis are not implemented. This document records
+the requested planning baseline; it does not set a first-release feature list.
 
-Cost Of Life (CoL) starts with iOS 26, Swift 6 language mode, and SwiftUI.
-SwiftPM owns reusable modules; XcodeGen owns
-the application and test graph. Swift Testing covers module behavior. XCTest
-covers application launch and UI interaction.
+## Document map
 
-Use Swift's strict concurrency checks. UI state and UI composition belong on
-`MainActor`. Pure values and domain behavior stay independent of UI frameworks.
-Use actors when a service owns mutable state; define cancellation and errors at
-the service boundary. Do not start unstructured tasks to hide isolation errors.
-
-## Ownership
-
-| Path | Responsibility |
+| Document | Responsibility |
 | --- | --- |
-| `App/` | iOS entry point, scenes, capabilities, app composition |
-| `Sources/CostOfLifeCore/` | Platform-neutral values and behavior |
-| `Sources/CostOfLifeUI/` | Shared SwiftUI views and presentation |
-| `Tests/` | Swift Testing tests for portable modules |
-| `UITests/` | XCTest checks on iOS Simulator |
-| `project.yml` | Xcode targets, build settings, resources, schemes |
-| `config/` | Optional local signing configuration |
+| [Application structure](architecture/application-structure.md) | Destinations, tasks, scope, navigation, and adaptive UI |
+| [Module contracts](architecture/module-contracts.md) | Ownership, dependencies, folders, and public interfaces |
+| [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
+| [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |
+| [Integrations](architecture/integrations.md) | Capture, compiled connectors, system actions, and transport |
+| [AI and insights](architecture/ai-and-insights.md) | Analysis, reviewed proposals, statistical data, and facts |
+| [Execution and privacy](architecture/execution-and-privacy.md) | Command flow, state, cancellation, access, and disclosure |
+| [Delivery plan](architecture/delivery-plan.md) | Vertical slices, acceptance gates, and unresolved decisions |
 
-The first core value contains product identity only. It does not define spending,
-currency, health, or other product behavior before the first feature contract
-exists. See `product-brief.md` for the
-owner's initial finance, investment, subscription, and AI scope.
-The initial screen displays the app identity and its setup status.
+The [product brief](product-brief.md), [feature registry](features/README.md), and
+[journey registry](journeys/README.md) own functional scope. [DESIGN.md](../DESIGN.md)
+owns the planned experience. This set connects those contracts; it does not
+replace individual acceptance requirements.
 
-## Platform sequence
+## Current implementation and constraints
 
-1. iPhone and iPad: develop and validate the first product flow in the current
-   universal target. Validate adaptive navigation, resizing, keyboard input,
-   large text, and multitasking as features arrive. See the design baseline in
-   `../DESIGN.md`.
-2. macOS: add a native app target and platform shell. Reuse core behavior and
-   suitable SwiftUI views. Design commands, windows, and pointer input explicitly.
-3. watchOS: add a small companion target for selected quick tasks. Reuse portable
-   values; decide synchronization after the product and data contracts exist.
+| Area | Observed state or controlling source |
+| --- | --- |
+| Entry point | `App/CostOfLifeApp.swift` creates the SwiftUI home scene |
+| Shared packages | `Package.swift` declares Core and UI; Core contains identity |
+| App graph | `project.yml` owns the universal iOS target and four test layers |
+| OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |
+| Visual work | Shell and typography work do not implement financial screens |
+| Future targets | macOS/watchOS declarations do not establish companion runtime support |
+| Data policy | No migrations or backward compatibility before confirmed App Store publication; no authority to delete local data |
 
-SwiftPM declares iOS 26, macOS 26, and watchOS 26 compatibility for shared
-modules. Only the iOS app target exists. A declaration is not runtime validation
-on another platform.
+There is a platform timing conflict. The user's supplied project guide places
+iPadOS after the first release. The local guide and design baseline place iPhone
+and iPad in the first release. Keep the existing universal graph and planned
+adaptive layouts; resolve timing before platform acceptance or release scope.
+Do not add companion targets to resolve this conflict.
 
-## Data and design decisions still open
+## Main design
 
-Use system controls, semantic colors, localized strings, Dynamic Type, and
-VoiceOver in the shell. A design system dependency is not needed for setup.
-Persistence, networking, cloud sync, analytics, App Intents, widgets, and payment
-features must follow a concrete product need. If local persistence is selected,
-consider SwiftData at an adapter boundary, use fresh development/test stores,
-and define backup tests. The pre-release data policy in AGENTS.md applies.
-Do not introduce a cloud entitlement or a server contract during this setup.
+Use one native application with modules that have clear responsibilities. Local
+use is the initial storage and execution baseline. Optional networks, sync,
+sharing, model routes, and system surfaces enter through explicit policies.
 
-## Privacy and distribution
+```mermaid
+flowchart TD
+    Manual[Manual input] --> Commands[Application commands]
+    Sources[Files, connectors, and Shortcuts] --> Review[Normalize and review]
+    Proposals[AI proposals] --> Review
+    Review --> Commands
+    Commands --> Check[Validate access, versions, money, and identity]
+    Check --> Store[Accepted financial data]
+    Store --> Derived[Reports, forecasts, valuations, and facts]
+    Derived --> Surfaces[Screens, scoped AI context, and system outputs]
+```
 
-The shell collects no data, requests no protected resources, has no network
-client, and includes a privacy manifest that declares no tracking or collected
-data. Update the manifest and usage descriptions when behavior or SDKs change.
-Use Keychain for future credentials. Evaluate required-reason APIs for every SDK.
+Commands are the common entry for writes. Queries produce scoped results. Manual
+entry, imports, model proposals, and system actions use the same financial rules.
+Ambiguous capture remains a draft until reviewed. A configured deterministic
+automation policy may authorize complete inputs; a model cannot authorize itself.
 
-Keep team IDs, provisioning profiles, certificates, and credentials out of Git.
-`config/Local.xcconfig` can supply a personal team for local device work. A signed
-archive, TestFlight, App Store distribution, and macOS notarization need a
-separate account and release setup.
+Keep these meanings distinct: a recorded payment, an expected charge, assigned
+funding, an investment value, and a derived total. Their links permit matching
+without another account movement. Reports explain scope, currency, period,
+inputs, and exclusions.
+
+## Target modules
+
+| Module | Main responsibility |
+| --- | --- |
+| `CostOfLifeCore` | Exact values, domain rules, and deterministic calculations |
+| `CostOfLifeApplication` | Commands, queries, authority, and operation coordination |
+| `CostOfLifePersistence` | Durable records, attachments, atomic writes, and recovery |
+| `CostOfLifeIntegrations` | Source adapters, model routes, statistics, and prices |
+| `CostOfLifeUI` | Views, presentation state, navigation, and graphics |
+| `App/` | Concrete dependency composition, scenes, and platform setup |
+
+Only Core and UI exist today. Add a module when the selected slice needs its
+interface. Domain calculations do not depend on UI, storage models, or provider
+DTOs. Assemble concrete adapters in App. The dependency graph and contributor
+paths are in [module contracts](architecture/module-contracts.md).
+
+## Decisions and reasons
+
+- A common write path concentrates validation, duplicate prevention, and recovery.
+- Plans and valuations stay separate from payments, so forecasts do not change
+  recorded balances.
+- SwiftData is the initial local candidate behind an application-specific
+  interface. Select it after [storage checks](architecture/storage-and-sync.md)
+  pass for the first persistent flow.
+- Compiled source adapters enter through repository review and app builds. Their
+  interfaces limit accidental authority; they are not a code sandbox.
+- Financial/statistical results are deterministic. Models explain evidence and
+  prepare changes for separate user review.
+- Actors control mutable state inside a process. Storage and operation policy
+  separately handle entry points that execute in other processes.
+- Sync and shared roles need their own contract. Automatic model sync is not proof
+  of unique operations, atomic related records, or fine-grained authority.
+
+## Acceptance and remaining decisions
+
+The [delivery plan](architecture/delivery-plan.md) orders candidate slices and
+observable tests. A documented interface or synthetic response does not prove a
+live integration. No cloud entitlement, paid request, service, new production
+dependency, or external financial action is selected by this document.
+
+Before each slice, resolve its money/time basis, retention, sources, failure
+outcomes, and public test interface. Shared sync/roles, iPad release timing,
+statistical coverage/rights, and conditional model access remain explicit gates.
+Follow [OpenSpec and TDD](development-workflow.md), record observed evidence, and
+preserve the pre-release policy.
