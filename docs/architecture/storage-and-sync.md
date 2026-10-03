@@ -1,0 +1,151 @@
+# Storage and sync
+
+Status: Proposed. Local persistence, synchronization, and shared-write contracts
+below are future choices and evidence gates, not validated application behavior.
+
+The [financial model](financial-model.md) owns money and record meaning.
+[Local storage](../features/experience/f-072-local-record-storage.md),
+[sync recovery](../features/experience/f-073-sync-status-recovery.md), and
+[backup and restore](../features/experience/f-074-backup-restore.md) define the
+planned user outcomes. A selected framework must prove those outcomes.
+
+## Initial local candidate
+
+Evaluate SwiftData for the first local persistent flow behind an app-specific
+persistence interface. Domain values, commands, and read projections must not
+depend on `ModelContext` or persistence model objects. The adapter owns mapping,
+context lifetime, save policy, and error translation. This proposal does not
+approve a generic repository layer, cloud entitlement, or persistence extension.
+
+The interface exposes bounded operations required by the product: read a scoped
+snapshot, commit a reviewed command with an operation identity and expected
+versions, find its prior outcome, and validate a declared current-format export
+or restore. It returns saved, rejected, conflict, failed, or declared partial
+results. A view cannot infer persistence from an optimistic in-memory mutation.
+
+Keep local-only configuration explicit. Adding a cloud capability must not
+silently enable synchronization of financial data. Credentials, evidence files,
+and derived caches need their own ownership and lifecycle rather than being
+included in every persisted financial model.
+
+## Commit contract and evidence gate
+
+Apple describes `ModelContext.transaction` as running a closure and then saving
+pending inserts, changes, and deletes. That short contract does not establish
+the full financial rollback behavior required here. Do not claim all-or-nothing
+effects merely because an adapter calls this method. [Apple transaction reference](https://developer.apple.com/documentation/swiftdata/modelcontext/transaction(block:)).
+
+Before choosing the adapter for ledger commitment, observe these boundaries:
+
+- A transfer and its fee cannot leave an undisclosed partial account effect.
+- A save failure preserves entered values and does not display a saved balance.
+- A retried operation, including one interrupted after persistence but before
+  acknowledgement, returns its prior result without duplicate movements.
+- An atomic batch either has all declared effects or none. A deliberately partial
+  import records its accepted subset and precise failed or excluded rows.
+- Relaunch restores the same accepted operation state and consistent projections.
+- Invalid or damaged current-format restore input is rejected before mutation;
+  cancellation preserves existing records and shared contents.
+
+Define isolation from unrelated pending context changes. Test thrown command
+errors, failed saves, cancellation boundaries, interrupted acknowledgement, and
+relaunch with the chosen current SDK. If observed behavior cannot satisfy a
+contract, change the adapter or narrow the accepted operation before shipping.
+Do not hide uncertainty behind a success dialog or an in-memory balance update.
+
+Source ingestion separates received, validated, committed, and acknowledged
+states. Advance a provider page cursor only after its declared local outcomes
+and reconciliation state are persisted. A cursor cannot mean that every source
+row became a confirmed expense. Keep rejected rows and retry policy explicit;
+an interrupted page is recoverable through operation identity and source scope.
+
+## Files, credentials, and recovery
+
+Store credentials in Keychain with an explicitly non-synchronizing configuration.
+Separate them by service, user, workspace, and connection where required. Do not
+include credentials in database exports, attachments, logs, snapshots, or cloud
+records. Credential deletion and provider revocation are different operations.
+
+Store attachments in a separately managed protected file area. The database
+retains identifiers, ownership, provenance, and availability. Define the selected
+file protection and locked-state behavior before enabling a capture action.
+Database and file writes are not assumed to share one atomic commit: use a
+declared staging and recovery policy for incomplete files and references.
+
+Backups state their space, record, settings, and attachment coverage. Validate
+the complete current-format input and preview effects before a restore command.
+Keep backup recovery separate from synchronization and provider reconnection.
+An unavailable attachment leaves the financial record readable with a clear gap.
+No custom encryption scheme or end-to-end encryption claim is approved here.
+
+Retention and deletion are scoped policies with authority checks. A local reset,
+uninstall, sync opt-out, or participant removal is not proof that cloud records,
+provider copies, backups, and other devices have been deleted. Preserve unrelated
+work and report pending remote deletion according to the authorized feature.
+
+## Write ownership and system entry points
+
+Start with the host app as the financial write owner. System entry points use a
+foreground or explicit handoff path for approved writes. Widgets consume minimal
+dated read snapshots and expose freshness or unavailable state. A widget snapshot
+is not a second ledger or a source of write authority.
+
+An actor can serialize mutable adapter state inside one process. It is not a
+cross-process lock for an app, widget, App Intent extension, or later companion.
+Do not introduce shared-store multiwriter access as a side effect of an App Group.
+Before adding background or extension writes, define interprocess coordination,
+store access, idempotency, protection, cancellation, and recovery, then observe
+concurrent failure cases. Future writers remain a separate implementation gate.
+
+## Optional personal synchronization
+
+Synchronization is later opt-in scope with visible account, container, status,
+pending work, and local-only alternatives. Local save success is distinct from
+upload acknowledgement and from another device receiving the change. Sync must
+not overwrite a reviewed correction or label an unresolved conflict as current.
+
+SwiftData automatic iCloud sync is a candidate, not a selected ledger transport.
+Apple documents that CloudKit cannot enforce unique constraints, requires optional
+relationships, and does not guarantee atomic relationship changes. Automatic
+sync therefore does not provide domain uniqueness or complete financial-event
+assembly. Those invariants still need application validation and reconciliation.
+[Apple SwiftData sync contract](https://developer.apple.com/documentation/swiftdata/syncing-model-data-across-a-persons-devices).
+
+Do not weaken required domain values because transport relationships are optional.
+An incomplete downloaded event remains incomplete until its required data is
+available and checked. Decide conflict detection, event revisions, operation
+deduplication, change checkpoints, deletions, and consistent projection publication
+before selecting automatic sync or a separate transport adapter.
+
+## Shared books and authority
+
+CloudKit sharing and `CKShare` are candidates for selected shared containers.
+Apple's sample demonstrates invitations, participant view/edit access, stopping
+sharing, and removal of participation. It does not validate this application's
+full owner/member/delete/invite/restore role matrix or SwiftData shared-book
+integration. [Apple sharing sample](https://developer.apple.com/documentation/cloudkit/sharing-cloudkit-data-with-other-icloud-users).
+
+Server-enforced permissions define remote authority. Hiding an action in the UI
+does not enforce a restriction against another client. Enable a product role only
+when the selected mechanism can enforce its allowed operations; unsupported roles
+or transitions need a different contract before shared writes are offered.
+Invitations and synchronization do not expose a member's private spaces implicitly.
+
+Keep offline edits and concurrent revisions in a recoverable conflict queue.
+After revocation, owner changes, or account switching, recheck scope and authority
+before accepting delayed work. An access-generation token can reject stale local
+callbacks after an await; it does not replace server authorization or cancel a
+write already accepted remotely. Record unresolved in-flight outcomes for review.
+
+## Next decisions and limits
+
+Choose the first bounded local flow and prove its commit, restore, batch, and
+idempotency contract with synthetic records. Later sync and sharing each need
+separate permissions, device, conflict, deletion, and protection evidence.
+No new persistent schema, CloudKit environment, entitlement, or credential store
+is created by this document. TDD applies when executable behavior enters scope.
+
+Until first confirmed App Store publication, change the current design directly
+and use fresh development/test stores. Do not add migrations, legacy decoders,
+or backward compatibility paths. This rule does not authorize deleting existing
+local records or another contributor's stores.
