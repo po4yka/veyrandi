@@ -1,0 +1,156 @@
+# Integrations and system entry points
+
+Status: target architecture. These interfaces and flows are planned. This document
+does not claim an implemented connector, permission flow, import, or system action.
+
+Use the [architecture overview](../architecture.md), [module contracts](module-contracts.md),
+[financial model](financial-model.md), [storage and sync](storage-and-sync.md), and
+[execution and privacy](execution-and-privacy.md) for the common boundaries.
+The [connector family](../connectors/README.md) and
+[automation family](../automation/README.md) own detailed contracts and journeys.
+
+## Compiled contributor adapters
+
+A financial plugin is reviewed Swift source bundled in an application build.
+App composition registers a stable connector identifier, manifest, and factory.
+Users receive code through an app update. Remote configuration can enable a
+reviewed adapter; it cannot install executable code or arbitrary provider scripts.
+
+The proposed contribution location is `Integrations/<connector-id>/Sources/`,
+with its manifest, source contract and tests beside it. A selected slice defines
+explicit SwiftPM/XcodeGen wiring; the path does not register an adapter by itself.
+An adapter needs no separate target, SDK or extension. Compiled adapters share
+the app process; protocols do not sandbox malicious code.
+
+Each manifest declares source/API revision, maintainer, data rights, eligibility,
+datasets, history limits, read scopes, approved request and authorization origins,
+authentication route, fees, backend requirements, and unsupported operations.
+Reject duplicate IDs and incomplete authority declarations before discovery.
+Unknown coverage remains unknown. Registry presence does not prove provider access.
+See [connector architecture](../connectors/architecture.md) and
+[contributor acceptance](../connectors/contributing.md).
+
+## Host and source responsibilities
+
+| Owner | Responsibility | Boundary |
+| --- | --- | --- |
+| Source adapter | Describe supported requests, decode responses, normalize source evidence | No ledger handle, UI prompt, autonomous retry, or financial execution |
+| Integration host | Auth sessions, credential handles, approved transport, origin/redirect checks, pagination and retry | Only current selected source, accounts, datasets and read rights |
+| Application | Eligibility, authorized scope, run orchestration, review, reconciliation and commit commands | Recheck authority and input revision before accepting changes |
+| Persistence | Protected staging, checkpoints, operation results and atomic store operations | No source-specific financial policy or direct provider access |
+| App | Reviewed registry and concrete adapter composition | No duplicated normalization or ledger rules |
+
+The host owns credentials and authentication; the adapter describes the supported
+profile and request needs. Store secrets through the approved Keychain service.
+Do not put values in manifests, logs, Shortcuts, evidence exports, or ledger backup.
+Native OAuth needs the provider's approved callback and public-client flow.
+Restricted keys need declared permissions; disclose when those cannot be verified.
+
+Transport accepts only reviewed origins and redirects for the current operation.
+Bound response size, page/window count, timeout, concurrency, and cancellation.
+Serialize credential rotation and any source-required per-key request ordering.
+Retry safely repeatable reads with bounded backoff and provider limits. Report
+schema changes, incomplete pages, denied access, and unsupported operations as
+typed outcomes; an unsupported dataset is not an empty successful response.
+
+Manual refresh is the reliable first entry. Background refresh is best effort,
+subject to system opportunity, protected-data access, and source limits. Show
+coverage and freshness. Webhooks or continuous receiving need a separately
+approved service; the app cannot promise delivery while suspended.
+
+## One evidence and commit path
+
+Connectors, selected files, receipts, communication capture, manual drafts, and
+Shortcuts supply evidence or typed drafts to the same Application use cases.
+They do not maintain independent account balances or bypass review. Preserve
+original amount/unit, date precision, source identity/revision, state, coverage,
+and warnings before applying the [financial model](financial-model.md).
+
+Source identity is scoped by connector, connection, account and dataset. A
+merchant name or equal amount is not an identity. Keep source evidence separate
+from user classifications and corrections. Missing data is not deletion without
+a complete source snapshot or explicit source event. See
+[source contracts](../connectors/source-contracts.md).
+
+An accepted command binds its persistent operation identity to the reviewed
+payload. Store records and the completed outcome consistently so a retry returns
+the known result; changed input cannot reuse that identity. A queue is not a save.
+An uncertain outcome first resolves the stored operation; it does not blindly
+repeat the write. Cross-source similarities go through normal reconciliation.
+
+Preview identifies the selected valid subset, unresolved rows, exclusions, and
+predicted effects. Revalidate destination authority, draft versions and source
+state at commit. Define atomic or explicitly partial behavior for each use case;
+return actual committed and unresolved work. Do not claim universal atomicity
+for every file or capture batch. [Capture reconciliation](../features/records/f-022-capture-review-and-reconciliation.md)
+and [file review](../features/records/f-024-file-import-review.md) own these decisions.
+
+## Durable pages and complete change batches
+
+Track progress per connection, account and dataset. Durable staging checkpoints,
+the batch start cursor, and the final accepted source cursor are different state.
+A staged page can permit resumable reading without claiming financial completion.
+Persist its contents and accepted progress consistently before advancing.
+
+When a source requires a complete multi-page change batch, stage all pages and
+validate completeness before applying its financial replacement effects atomically.
+Reconcile linked removals, additions, corrections and pending-to-posted transitions
+across the whole batch. Accept the final source cursor with the accepted result;
+never advance it after only a partial page sequence. A source pagination mutation
+restarts from its declared batch boundary and leaves accepted records intact.
+
+Use provider linkage for pending-to-posted matching when available. Uncertain
+linkage remains reviewable; amount-only matching cannot merge distinct purchases.
+An expired cursor starts a bounded reviewed rescan, preserving accepted identity
+and unavailable-history gaps. Source edits cannot erase user corrections silently.
+
+Each run carries its connection and scope generation. Pause, unlink, access loss,
+or scope change invalidates pending work. Reject a late page before staging and
+again before commit. Cancellation cannot undo an already committed command.
+Disconnect clears local credentials and reports remote revocation accurately;
+ledger deletion is a separate selected command.
+
+## Typed Shortcuts and system surfaces
+
+App Intents call the same Application commands and queries as the UI. Define
+typed money, dates, scope, entities, operation identity and observable result.
+Entity IDs survive display-name changes; every query and saved reference resolves
+current authorization. System selection and ownership metadata do not grant access.
+
+Start with foreground recording or a handoff to in-app review. Background use
+needs a separate authentication, protected-store and complete-input policy.
+Required review cannot depend on a dialog or static snippet always appearing.
+Snippet rendering is read-only; an explicit action performs any confirmed change.
+See [action contracts](../automation/action-contracts.md).
+
+Do not create an extension or widget target without a selected need. If added,
+publish minimal permission-checked snapshots or handles; keep one ledger and one
+command path. A widget's stale snapshot does not authorize a write. Lock policy
+applies to entity properties, accessibility text, files and system previews.
+
+Shortcuts storage, donations, Spotlight and on-screen context have separate
+privacy and withdrawal lifecycles. Minimize metadata, remove stale references,
+and set temporary-file cleanup deliberately. Downstream copies cannot be recalled.
+A system trigger or shortcut callback is workflow evidence, not settled payment
+or proof of a successful app commit. External handoff needs reviewed routes and
+pending-request validation; missing return remains unknown.
+
+Keep the iOS 26 floor. Gate 26.4 and 27 APIs by exact SDK and runtime availability.
+iOS 27 execution targets, entity metadata and testing facilities are candidates,
+not a promise to adopt every new API. Exact versions, source limits and future
+device checks belong in [platform capabilities](../automation/platform-capabilities.md)
+and [automation validation](../automation/implementation-plan.md).
+
+## Separate authority and delivery gates
+
+Financial connectors remain read-only. Payment, trade, cancellation requests,
+card control, personal data APIs, export destinations and external service actions
+need their own authority and specifications; plugin registration grants none.
+Connecting a source also grants no AI recipient or implicit cloud synchronization.
+
+Disable sources with unresolved data rights, provider approval, costs, or required
+server secrets until those prerequisites are approved. This plan selects no backend.
+Implement one bounded synthetic command path first, then one approved real source.
+Validate origins, scope, exact normalization, checkpoints, cross-page changes,
+commit failure, replay, revocation races and system handoff through public seams.
+Provider/device acceptance remains distinct from local contract tests.
