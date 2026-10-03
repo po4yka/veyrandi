@@ -1,8 +1,31 @@
 # Cost Of Live agent guide
 
+> [!WARNING]
+> **In development: not published anywhere; no users.**
+> Cost Of Live is in development, has not been published anywhere, and has no users.
+> Until its first confirmed publication in the App Store, database migrations and
+> backward compatibility for earlier app versions, schemas, or stored data formats
+> are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
+> `CLAUDE.md` until that publication is confirmed.
+
 Cost Of Live is an iOS-first Apple application by `po4yka`. The bundle identifier
 prefix is `dev.po4yka`. iPadOS, macOS, and watchOS are future targets. Implement
 only the platforms and features in the current request.
+
+## Pre-release data policy
+
+This policy takes priority over general migration or compatibility guidance in
+project references and skills.
+
+Change schemas and stored formats directly to match the current design. Use
+fresh development and test stores for the new model. Do not add migration plans,
+legacy decoders, compatibility adapters, or fallback paths to preserve earlier
+unreleased data or behavior. This rule does not authorize deletion of existing
+local data.
+
+A version number, Git tag, build, archive, TestFlight release, or planned launch
+does not end this policy. Remove the warning and change the rule in all three
+files only after the first App Store publication is confirmed.
 
 ## Sources and workflow
 

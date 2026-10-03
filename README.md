@@ -1,5 +1,13 @@
 # Cost Of Live
 
+> [!WARNING]
+> **In development: not published anywhere; no users.**
+> Cost Of Live is in development, has not been published anywhere, and has no users.
+> Until its first confirmed publication in the App Store, database migrations and
+> backward compatibility for earlier app versions, schemas, or stored data formats
+> are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
+> `CLAUDE.md` until that publication is confirmed.
+
 An iOS application by **po4yka**. The bundle ID is `dev.po4yka.costoflive`.
 The product name is **Cost Of Live**. The repository name is `costoflife`.
 
