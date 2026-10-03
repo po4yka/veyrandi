@@ -1,0 +1,47 @@
+schema: spec-driven
+
+context: |
+  Cost Of Live is an iOS-first finance app by po4yka, bundle dev.po4yka.costoflive.
+  Planned scope: finances, expenses, investments, subscriptions, and AI analysis.
+  Stack: Swift 6, SwiftUI, SwiftPM, XcodeGen, Swift Testing, XCTest UI tests.
+  Read AGENTS.md and docs/development-workflow.md before any implementation.
+  Artifact language: Simplified Technical English. Conversation language: Russian.
+  Use ./tools/openspec.sh for all CLI commands, including bare openspec examples.
+  Repository specs and changes stay local to this repository; no external store.
+  Feature and bug changes require specification-driven development and TDD.
+  Build one vertical slice at a time: scenario, observed red test, minimal green.
+  Refactor only with green tests and rerun the affected checks.
+  No database migrations or backward compatibility before confirmed App Store publication.
+  OpenSpec templates about migration never override this pre-release policy.
+  Publishing, signing, account changes, commits, and pushes follow explicit user authority.
+
+rules:
+  proposal:
+    - Identify the requested outcome, acceptance criteria, affected capability, and scope.
+    - Reuse existing specs; distinguish implemented behavior from planned product scope.
+    - Resolve decisions that change scope or contracts before implementation.
+  specs:
+    - Use SHALL or MUST requirements and WHEN/THEN scenarios with observable results.
+    - Include invalid inputs, failures, boundaries, and privacy controls when relevant.
+    - Derive expected results from the specification, not the implementation.
+  design:
+    - Identify public test boundaries, state ownership, concurrency, and platform constraints.
+    - Keep pre-release schema changes direct; do not add migration or compatibility plans.
+  tasks:
+    - For each behavior slice, put a failing-test task before its minimal implementation task.
+    - Test through the public boundary stated in the authorized specification.
+    - Record actual red and green commands, test names, outcomes, and reasons in evidence.md.
+    - For documentation or dependency-only changes, record TDD as not applicable with a reason.
+    - Mark a task done only after its stated check was run and observed.
+
+operations:
+  apply:
+    guidance:
+      - Read docs/development-workflow.md; honor the spec and one red-to-green slice at a time.
+      - Use ./tools/openspec.sh instead of a global CLI or downloading npx invocation.
+      - Never weaken a test or quality gate to make the result green.
+  archive:
+    guidance:
+      - Verify the scenarios, completed tasks, and evidence.md before archiving.
+      - Run strict spec validation and the applicable checks; report any unrun lane.
+      - Archive only completed changes; keep the App Store pre-release warning in all three files.

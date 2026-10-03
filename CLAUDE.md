@@ -10,5 +10,9 @@
 
 @AGENTS.md
 
+Development follows OpenSpec SDD and TDD. Before implementation, read
+`docs/development-workflow.md` and the SDD/TDD rules imported above. Use
+`./tools/openspec.sh` for CLI examples in generated skills and commands.
+
 Shared project skills are available through `.claude/skills`. For agent setup,
 model selection, and skill maintenance, use `docs/agent-workflow.md`.

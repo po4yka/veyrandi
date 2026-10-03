@@ -1,0 +1,17 @@
+{
+  "name": "cost-of-live-tooling",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Development workflow tools for Cost Of Live",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "engines": {
+    "node": ">=24.13.1 <25"
+  },
+  "scripts": {
+    "openspec": "./tools/openspec.sh",
+    "spec:check": "./tools/check-specs.sh"
+  },
+  "devDependencies": {
+    "@fission-ai/openspec": "1.14.0"
+  }
+}

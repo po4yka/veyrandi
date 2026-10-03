@@ -26,6 +26,10 @@ and [Claude Code skills guide](https://code.claude.com/docs/en/skills).
 
 ## Task procedure
 
+For implementation, follow the mandatory OpenSpec SDD and TDD procedure in
+`docs/development-workflow.md`. Canonical behavior contracts live in
+`openspec/specs/`; active changes and their evidence live in `openspec/changes/`.
+
 Describe the outcome, affected platform, and observable acceptance criteria.
 For a complex change, identify interfaces and risks before implementation.
 For a small correction, inspect only the files needed for that correction.

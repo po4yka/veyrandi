@@ -20,11 +20,14 @@ The first feature and its data model still need acceptance criteria.
 ## Start
 
 Use macOS with Xcode 26 or later, Swift 6.2 or later, and an iOS 26 Simulator.
-The initial setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
+OpenSpec needs the Node 24.13.1 runtime pinned in `.mise.toml`.
+The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `xcode-select` before using the tools. Install the versions of XcodeGen
 and SwiftLint in `.mise.toml` (`mise install` if you use mise).
 
 ```sh
+mise install
+npm ci --ignore-scripts --no-audit --no-fund
 ./tools/check.sh
 ./tools/build.sh
 open CostOfLive.xcodeproj
@@ -45,8 +48,30 @@ sign release artifacts. A paid Apple Developer account is not needed for
 Simulator work. For a physical device, set your own team in an ignored
 `config/Local.xcconfig`. See [signing and platform research](docs/apple-platform-research.md).
 
+## Development workflow
+
+Use **SDD through OpenSpec** and **TDD** for features and bug fixes. Define and
+validate the change first, then implement one scenario at a time with an observed
+failing test and minimal code that makes it pass. Refactor with green tests.
+Keep actual validation evidence with the change; archive only completed work.
+
+OpenSpec 1.14.0 is a locked development dependency. Use the local wrapper:
+
+```sh
+./tools/openspec.sh list --specs
+./tools/openspec.sh new change <change-name>
+./tools/openspec.sh status --change <change-name>
+npm run spec:check
+```
+
+Claude Code exposes `/opsx:propose`, `/opsx:apply`, and `/opsx:archive`. Codex uses
+`$openspec-propose`, `$openspec-apply-change`, and `$openspec-archive-change` skills.
+These agent workflows use the same tracked specs and the pre-release data policy.
+See [the development procedure](docs/development-workflow.md) for the full cycle.
+
 ## Project guide
 
+- [SDD and TDD development procedure](docs/development-workflow.md)
 - [Architecture and platform plan](docs/architecture.md)
 - [Apple and Swift research](docs/apple-platform-research.md)
 - [Agent workflow and model guidance](docs/agent-workflow.md)

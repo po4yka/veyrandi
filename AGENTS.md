@@ -47,6 +47,25 @@ review, research, or plan, inspect and report unless implementation is requested
 Use Russian for conversation and the existing artifact language for files.
 Use Simplified Technical English for new English technical text.
 
+## Specification-driven and test-driven development
+
+Use OpenSpec for implementation changes. Before editing behavior, read
+`docs/development-workflow.md` and the relevant `openspec/specs/` contracts.
+Create or update a change under `openspec/changes/` with proposal, scenarios,
+design, and tasks. Validate it before changing production behavior.
+
+Use TDD at the public boundary stated in the authorized specification. Implement
+one vertical slice at a time: observe the expected red test, write minimal code,
+observe green, then refactor with green tests. Record actual commands, test names,
+results, and scenario coverage in the change's `evidence.md`. Documentation and
+dependency-only changes need checks and an explicit TDD applicability statement.
+
+Run `./tools/openspec.sh` for all OpenSpec CLI commands. Bare `openspec` examples
+in generated skills mean this wrapper; use no global CLI or unpinned download.
+Keep project rules in `openspec/config.yaml` and this guide, not generated skills.
+Complete tasks and validate evidence before archiving. Preserve the pre-release
+policy even when an OpenSpec template suggests migration or compatibility work.
+
 ## Apple boundaries
 
 Use Swift, SwiftUI, and native Apple APIs. Keep shared business rules separate

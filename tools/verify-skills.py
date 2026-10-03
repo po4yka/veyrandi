@@ -12,8 +12,16 @@ def verify(root):
         raise ValueError("Unsupported skill lock schema")
     base = root / ".agents/skills"
     skills = lock["skills"]
-    if {p.name for p in base.iterdir()} != set(skills):
+    if {p.name for p in base.iterdir() if p.is_dir()} != set(skills):
         raise ValueError("Skill inventory differs from lock")
+    metadata = lock.get("metadata_sha256", {})
+    actual_metadata = {p.relative_to(root).as_posix() for p in base.iterdir() if not p.is_dir()}
+    if actual_metadata != set(metadata):
+        raise ValueError("Skill metadata inventory differs from lock")
+    for name, digest in metadata.items():
+        path = root / name
+        if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
+            raise ValueError(f"Skill metadata differs from lock: {name}")
     mirror = root / ".claude/skills"
     if not mirror.is_symlink() or mirror.readlink() != pathlib.Path("../.agents/skills"):
         raise ValueError("Claude skills must link to ../.agents/skills")
@@ -46,6 +54,21 @@ def verify(root):
         elif source["type"] == "local":
             if source.get("author") != "po4yka" or entry["license"] != "PolyForm-Noncommercial-1.0.0":
                 raise ValueError(f"Invalid local provenance: {name}")
+        elif source["type"] == "generated":
+            generator = source["generator"]
+            manifest = json.loads((root / "package.json").read_text())
+            package_lock = json.loads((root / "package-lock.json").read_text())
+            if manifest["devDependencies"].get(generator) != source["version"]:
+                raise ValueError(f"Generator dependency differs from provenance: {name}")
+            package = package_lock["packages"][f"node_modules/{generator}"]
+            if package["version"] != source["version"] or package["integrity"] != source["package_integrity"]:
+                raise ValueError(f"Generator lock differs from provenance: {name}")
+            if generator != "@fission-ai/openspec" or source["profile"] != "core":
+                raise ValueError(f"Unsupported skill generator: {name}")
+            if not re.fullmatch(r"[0-9a-f]{40}", source["revision"]) or not source["repository"].startswith("https://github.com/"):
+                raise ValueError(f"Invalid generated source: {name}")
+            if entry["license"] != "MIT" or not (folder / "LICENSE").is_file():
+                raise ValueError(f"Missing generated skill license: {name}")
         else:
             raise ValueError(f"Unknown source: {name}")
         text = (folder / "SKILL.md").read_text()

@@ -38,13 +38,37 @@ introducing those procedures during setup. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
 
+## OpenSpec integrations
+
+The core profile of OpenSpec 1.14.0 adds six generated shared skills:
+`openspec-propose`, `openspec-explore`, `openspec-apply-change`,
+`openspec-update-change`, `openspec-sync-specs`, and `openspec-archive-change`.
+The same generation creates six Claude commands under `.claude/commands/opsx/`.
+Codex uses the skills directly. All tools read the same repository specs.
+
+Generation used the locked project CLI with `init --tools claude,codex
+--profile core` in a temporary project. The canonical copies retain their
+MIT license and generator version. `skills-lock.json` records the npm package
+integrity and the upstream v1.14.0 commit
+`94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5`.
+The `.openspec-target` discovery marker is tracked and hashed separately.
+[Generator source](https://github.com/Fission-AI/OpenSpec/tree/94ca9c1eb15d1b49c06c988419b75c3d95f8b2b5).
+
+Use `./tools/openspec.sh` for every CLI example in these generated files.
+Keep TDD, authority, and pre-release rules in `AGENTS.md`,
+`openspec/config.yaml`, and `docs/development-workflow.md`. They take priority
+over generic generated examples. Regeneration must preserve the directory link
+and existing skills; use the upgrade procedure in the development workflow.
+
 ## Integrity and updates
 
 `skills-lock.json` records full GitHub commit revisions, source paths, licenses,
 file SHA-256 hashes, and tree SHA-256 hashes. A tree hash is SHA-256 of the UTF-8
 concatenation of sorted `relative-path`, NUL, file hash, and newline records.
 File hashes include all regular files, including scripts, assets, and licenses.
-Local skills have project provenance and the same hash rules.
+Local skills have project provenance and the same hash rules. Generated skills
+record their CLI version, profile, source revision, and npm package integrity;
+the verifier checks these against the development manifest and package lock.
 
 Run `./tools/verify-skills.py` after installation, local edits, or an upstream
 update. The check validates the inventory, provenance, hashes, frontmatter,
