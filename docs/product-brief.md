@@ -3,8 +3,32 @@
 Source: owner's clarification on 2026-10-03.
 
 Cost Of Live will log and track personal finances, expenses, investments, and
-service subscriptions. It will also provide AI analysis. This is the initial
-scope, not a complete feature specification.
+service subscriptions. It will also provide AI analysis. The
+[feature registry](features/README.md) defines the planned functional scope.
+The [user journey registry](journeys/README.md) connects features into complete
+paths with recovery. The [gap review](features/gap-review.md) records catalog
+additions. Each feature has its own description. The catalog does not define a
+release order or claim that application behavior is implemented.
+
+The [personal financial fact family](insights/README.md) plans country and world
+comparisons, purchase equivalents in working or saving time, and purchasing-power
+context. Facts require compatible open statistics, visible source dates and
+formulas, uncertainty, and privacy controls. They are planned, not live estimates.
+
+The [AI analysis plan](ai/README.md) covers all authorized financial domains,
+evidence-backed explanations, and read-only tools. It separates Apple local
+models, conditional Apple cloud and ChatGPT plan access, and user-owned API
+connections. Each route needs its own eligibility, privacy, and funding checks.
+
+The [planned spending family](planned-spending/README.md) defines a dedicated
+screen for intended purchases and future expenses. It connects estimates,
+payment stages, dates, funding, budget impact, reminders, and actual-payment
+review while keeping intentions separate from confirmed spending.
+
+The [Shortcuts automation family](automation/README.md) plans typed finance
+actions and user-configured workflows, including conditional iOS 27 triggers,
+storage, entity context, protected execution, and system-model composition.
+Forwarded events retain review and source limits; they are not a bank-history feed.
 
 ## Boundaries for implementation
 
