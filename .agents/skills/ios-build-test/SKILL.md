@@ -9,6 +9,11 @@ Paths are relative to the repository root. Read `README.md` for tool versions an
 `docs/architecture.md` for module and platform boundaries.
 For unit, UI, e2e, screenshot lanes, and baseline review, read `docs/testing.md`.
 
+For UI changes or visual validation, read
+[native UI quality](references/native-ui-quality.md). For compiler settings,
+concurrency diagnostics, task lifetime, or Swift API advice, read
+[Swift boundaries](references/swift-boundaries.md). Load only the affected reference.
+
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
 Xcode graph; run `xcodegen generate` after graph changes and review the generated

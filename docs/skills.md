@@ -20,10 +20,14 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-accessibility` | Dynamic Type, VoiceOver, focus, contrast, motion, adaptive layout | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-privacy` | Permissions, data flows, SDK declarations, diagnostics | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-motion-design` | Choose purposeful native motion and define its states and verification | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three Swift specialist folders were installed with the `skill-installer` GitHub
 helper at full commit revisions. Each folder includes the upstream `LICENSE`
-with its copyright notice. The three local skills were written for this project;
+with its copyright notice. The local Apple skills were written for this project;
 they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
 
 Cost Of Life (CoL) supports Dynamic Type from the start. Data-layer and cloud
@@ -35,6 +39,40 @@ platform-specific APIs beyond this project's initial scope. The pin avoids
 introducing those procedures during setup. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
+
+## Native UI task routes
+
+Use these procedures for distinct design and investigation tasks:
+
+- For a new custom interaction, use
+  [ios-motion-design](../.agents/skills/ios-motion-design/SKILL.md). Define the
+  purpose, state change, interruption, reduced-motion result, and checks.
+- To inspect existing motion or plan improvements, use
+  [ios-motion-review](../.agents/skills/ios-motion-review/SKILL.md). Separate
+  observed defects, measurement needs, and optional design choices.
+- To prepare fixtures or inspect a screen with difficult data, use
+  [ios-ui-stress-test](../.agents/skills/ios-ui-stress-test/SKILL.md). Follow
+  existing financial contracts and record the fixture and environment.
+- To outline or compare unresolved design options, use
+  [ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md). A choice records
+  a design decision; product integration follows the development workflow.
+
+The local skills use original project instructions. External research and media
+stay in ignored local output. No external UI library is needed for these skills.
+Imported specialist skills remain pinned and unchanged.
+
+For native controls, typography, input, materials, or operation feedback, read
+[native UI quality](../.agents/skills/ios-build-test/references/native-ui-quality.md).
+For Swift isolation, task lifetime, or API advice, read
+[Swift boundaries](../.agents/skills/ios-build-test/references/swift-boundaries.md)
+before applying a generic recommendation. These references complement the
+specialist skills. They do not change compiler settings or product requirements.
+
+Accessibility checks belong to `ios-accessibility`; data handling belongs to
+`ios-privacy`; commands and rendering evidence belong to `ios-build-test`.
+Motion and stress skills link to these owners rather than repeat their rules.
+Runtime motion, hardware haptics, and VoiceOver need their own observed evidence;
+a screenshot or a skill integrity check cannot establish those results.
 
 ## Effective HTML artifacts
 

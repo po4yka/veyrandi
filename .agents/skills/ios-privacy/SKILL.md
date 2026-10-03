@@ -14,6 +14,22 @@ recipient, and user control. Collect the smallest data needed for the feature.
 Use synthetic data for examples and tests. Keep diagnostics free of credentials,
 raw user content, and stable identifiers. Future secrets belong in Keychain.
 
+Treat derived values, trends, category labels, and feedback as possible disclosures,
+even when exact money is hidden. Inspect visible text, spoken values and hints,
+previews, screenshots, and implemented external surfaces. Check hidden and locked
+states with [ios-accessibility](../ios-accessibility/SKILL.md#validation-matrix).
+Numeric log values can reveal finances; default redaction does not prove privacy.
+
+For shared data or AI proposals, verify the active space, account, recipient, and
+permitted scope before disclosure or application. Check role changes and loss of
+access against the feature contract. Pending, saved, partial, canceled, and error
+feedback must describe the actual result without exposing another space's data.
+Recovery routes preserve only data the user is permitted to access.
+
+Use invented fixtures for private and shared flows, including denied access and
+partial failure. Keep real imports, identifiers, and private source material out
+of fixtures, screenshots, and logs. Review copied or exported test artifacts too.
+
 Check `App/PrivacyInfo.xcprivacy`, Info.plist usage descriptions, entitlements,
 required-reason API usage, and each added SDK against Apple's current rules.
 Update the declarations with the behavior. A privacy manifest describes use; it

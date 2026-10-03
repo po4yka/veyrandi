@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS UI Prototype"
+  short_description: "Compare isolated native SwiftUI design variants"
+  default_prompt: "Use $ios-ui-prototype to compare native SwiftUI variants for this design question and report their trade-offs."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS UI Stress Test"
+  short_description: "Audit native UI with difficult synthetic data"
+  default_prompt: "Use $ios-ui-stress-test to audit this SwiftUI screen with realistic difficult data and report observed failures."

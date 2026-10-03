@@ -1,0 +1,75 @@
+---
+name: ios-motion-design
+description: Plan native SwiftUI motion for Cost Of Life (CoL) on iPhone and iPad. Use when selecting transitions, gesture feedback, chart updates, or animation opportunities; produce a motion plan before implementation.
+license: PolyForm-Noncommercial-1.0.0
+---
+
+# Native motion design
+
+Read [DESIGN.md](../../../DESIGN.md), especially the affected flow and motion
+table. Keep owner decisions separate from design defaults and new proposals.
+The result is a bounded motion plan. Implementation follows the authorized
+OpenSpec change; this skill does not turn a design request into code changes.
+
+## Select the motion
+
+Inspect the current state transition and native control behavior first. For
+each candidate, identify its purpose: preserve context, show selection, explain
+changed data, or confirm a completed action. Also consider leaving it immediate.
+Frequent use calls for restraint. It does not require removing useful native
+feedback, keyboard transitions, or direct gesture response.
+
+Prefer native navigation, sheets, controls, and gesture behavior. Add custom
+motion when it serves a purpose that those mechanisms do not cover. Avoid
+stacking a custom press effect on feedback already supplied by a native control.
+Use [vocabulary.md](references/vocabulary.md) when describing custom behavior
+or comparing alternatives.
+
+For each selected effect, specify:
+
+- Trigger, affected state, stable identity, start and final presentation.
+- User purpose and expected frequency; why motion is useful here.
+- Native mechanism and API availability in the selected SDK and deployment target.
+- Interruption, rapid repeat, gesture reversal, cancellation, and task exit.
+- Reduce Motion behavior and the meaning available without movement or haptics.
+- An observable acceptance scenario and the evidence needed to assess it.
+
+Scope animation to the affected state. Use native defaults as the starting
+point. Tune springs, timing, and layout behavior from inspected scenarios;
+durations and curves are proposals until validated. There is no universal timing
+limit or transform-only rule. A fade can be appropriate, including for reduced
+motion. Choose the mechanism for the meaning and measured cost.
+
+## Preserve product meaning
+
+Financial rules compute exact results independently of the visual transition.
+Actions and accessibility receive the final value immediately. Saving, applying
+an AI package, or deleting a record never depends on animation completion.
+Canceling a visual effect does not undo a confirmed financial operation.
+
+Keep chart scope, period, units, selection, and source relationships clear while
+data changes. AI preview motion can highlight a proposal; saved feedback follows
+actual success. Preserve readable before/after values and unresolved states.
+
+Follow the DESIGN motion table for reduced motion and decorative gradients.
+Pause decorative work offscreen or inactive. Keep financial text and chart marks
+stable over moving decoration. Plan for resizing, background/foreground changes,
+and dismissed tasks without stale callbacks or repeated success feedback.
+
+## Load only the affected references
+
+- Custom SwiftUI execution or API selection: use
+  [swiftui-expert-skill](../swiftui-expert-skill/SKILL.md) and its relevant animation
+  references. Liquid Glass work also uses its material reference.
+- Assistive behavior, readable surfaces, and equivalent actions: use
+  [ios-accessibility](../ios-accessibility/SKILL.md).
+- Touch, pointer, keyboard, haptics, navigation, or adaptive interaction: read
+  [native UI quality](../ios-build-test/references/native-ui-quality.md).
+- Async updates, lifecycle tasks, or presentation/domain state boundaries: read
+  [Swift boundaries](../ios-build-test/references/swift-boundaries.md).
+- Executed validation: use [ios-build-test](../ios-build-test/SKILL.md).
+
+Deliver the selected effects, justified immediate states, acceptance scenarios,
+and unresolved choices. Label code inspection, visual observation, assistive
+technology checks, and device profiling separately. A proposed plan proves none
+of these runtime behaviors.

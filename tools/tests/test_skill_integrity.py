@@ -18,8 +18,13 @@ class SkillIntegrityTests(unittest.TestCase):
         (self.root / ".claude/skills").symlink_to("../.agents/skills")
         (self.root / "tools").mkdir()
         shutil.copy2(ROOT / "tools/verify-skills.py", self.root / "tools/verify-skills.py")
-        for name in ("skills-lock.json", "package.json", "package-lock.json", "LICENSE"):
-            shutil.copy2(ROOT / name, self.root / name)
+        for name in (
+            "skills-lock.json", "package.json", "package-lock.json", "LICENSE",
+            "DESIGN.md", "docs/development-workflow.md",
+        ):
+            destination = self.root / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / name, destination)
 
     def run_cli(self):
         return subprocess.run(
