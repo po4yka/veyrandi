@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "skills": {
+    "ios-accessibility": {
+      "files_sha256": {
+        "SKILL.md": "533c753a8a771a8febf5c9780cf23fecd6954fda86fcadac6bbef84f6d3217ea"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "0a2ae9e94a8a0cb90b98554ecbe6ba3b4ef5ebdcc4b1cfcae42b23fcfbd1d46f"
+    },
+    "ios-build-test": {
+      "files_sha256": {
+        "SKILL.md": "6aa0e6501dd8d39e8ca221ff0326f4dbca0d2a8342b6f94319b7be1bd5c8bb62"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "b0375d350830a21b8cdc0e7dc1e054e363c4b1189b13b81bebc429bc7876a0d2"
+    },
+    "ios-privacy": {
+      "files_sha256": {
+        "SKILL.md": "54b2efb23842c30e7854877364baf27e5e874bd09181b2865bbaaa6dc410fe85"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "4f403850df22cfb2a8527ce338d7843ecd8721b60fe1d8ec856776994d7ad3b0"
+    },
+    "swift-concurrency": {
+      "files_sha256": {
+        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
+        "SKILL.md": "8c667b2ff988251c7c291abe046b77d7b8fcfbe3b5ed36961e25e224b1ead491",
+        "agents/openai.yaml": "ee6afe3f6c048fa77f73510f5536abc8f399bc48c8641dc308343ed37ee53cfc",
+        "assets/logo-small.png": "f1f69d278df362306d16809151486fad79fc08d6b3018aeabea4580507392f93",
+        "assets/logo.png": "7eeb6005c4ce9d1ab514418cc645c463fa6b84536527dfac715676ee878cf7b1",
+        "references/_index.md": "7e9e076d885ef05402a67aa8a84b83e63a3c29b3d005816f6acb4c30b6d76531",
+        "references/actors.md": "2de7cebbdd1cbc2b7c9312c7b59a3f44ada0456b6e74579aae7fba3e02b0b5fe",
+        "references/async-algorithms.md": "9e16790e9b81850a37b3de995220074491f3efd5accab1f5daa0a633625fed40",
+        "references/async-await-basics.md": "e550aba692af77cf660ad6f754a65c52b01505cad234d159a6d47a919faaf536",
+        "references/async-sequences.md": "33d853118e37c1ac380c253200571efa44fe7127b9b6512ba95b43e670a5f453",
+        "references/core-data.md": "c89c4846fa64a2389abf807684ed373a6c0e6d16351dfa051e1fd71b85444d00",
+        "references/glossary.md": "20dd1f05717810944af675db215d758efa5d1c7b487ee007faae1ec4e2a7c36f",
+        "references/linting.md": "ead994f6e254208acf298a588ad9a49bbd9779530f31e01c74c4d32d06a7bd4a",
+        "references/memory-management.md": "28dcb8a7ff7411390ca0b7f1b0db16d6b00c3705bd6ed1f9b649c476bf0a7554",
+        "references/migration.md": "9115da8228d3a19426869627c28b7ed444f8d783723039293cceb46a1fc1c570",
+        "references/observation.md": "940c085d43e2e067848d7caf95731fb1335c3f16f83ebe43b06549021a29f1b1",
+        "references/performance.md": "dfd74c1c592ce42c520b54a309ba2b50e228608efa055fd6b597067e9ad71668",
+        "references/sendable.md": "af8e026b3c205d3c3acb58bf9a59e456f063f564845f38020a91cac511a08ca8",
+        "references/tasks.md": "0401a762683454149d5ca532684901f4fb5597a6821acacc8d49d037db9a37e9",
+        "references/testing.md": "3df9e839b3338dd473115d9ac8787a42d91b50a537fe40c55cf66d21034679db",
+        "references/threading.md": "0a4e44bd27fdf852cf5f8f5aa64cfe15ba229fb7c885b3f69ed2afdbfac8752a"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/swift-concurrency",
+        "repository": "https://github.com/AvdLee/Swift-Concurrency-Agent-Skill",
+        "revision": "d5770817d2622e1585b1f7eaebc791a9cb0959c8",
+        "type": "github"
+      },
+      "tree_sha256": "9d83e17b3b49df8f4ca30354379836a08fa413720c9c0bc4ba2602e512043bc2"
+    },
+    "swift-testing-expert": {
+      "files_sha256": {
+        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
+        "SKILL.md": "d039eb55cfbaa379d308ff42c1e459dea355edb869ec0a4d6f488759d2156aec",
+        "references/_index.md": "623f23b0e14d363928bfc6b8ed54c89c6d420fde809ee79c0f6e37ed2c4aa965",
+        "references/async-testing-and-waiting.md": "e5f7d016a95d976774d7f26a80be07acf204306aa874f60d6f501aec141c6ceb",
+        "references/expectations.md": "e3d4a57b5d162f49e8f7135e2a020eb1c2af0301782d31c1e4ac3d51a9a0dac5",
+        "references/fundamentals.md": "ad3af7d6ce9a31c2f8222a88baf9a5631de6443d2ad671764e2d183bba7019f3",
+        "references/migration-from-xctest.md": "f94a3bc08fb59358689a84d9d6a2838154dc96904e53457e068d00df5b0671ef",
+        "references/parallelization-and-isolation.md": "209cd458d3fbc8a2830265252714f5ac09abe93100b3b2582034fa7ea1a0568c",
+        "references/parameterized-testing.md": "852ea45d5cae37f3e687050be2cb728370a635129786928cadef4a9dcc8d2c09",
+        "references/performance-and-best-practices.md": "3ecd3da92d2676935863942894e5e9ef649a24b5e56f20f65fc81899297b49c2",
+        "references/traits-and-tags.md": "17dd0b7182f0abdf51f538a6bcc139ef6d501325575476c63a6d5f933312b49e",
+        "references/xcode-workflows.md": "f43407527c30bc1e346d32e4f54a5105a9c61bd071abfbfaa7b91107b4451c94"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "swift-testing-expert",
+        "repository": "https://github.com/AvdLee/Swift-Testing-Agent-Skill",
+        "revision": "798e9b1a2bcac164d4f0c781908199e754f0bab6",
+        "type": "github"
+      },
+      "tree_sha256": "5521a4a1d232e25cfd73b57cf0d4d4cefe395a1a929c6477fac6121cf06393a7"
+    },
+    "swiftui-expert-skill": {
+      "files_sha256": {
+        "LICENSE": "8f5fd8e5cddb015b5627e45e68b256356586144288a4a0a3db87e38bcb0c9155",
+        "SKILL.md": "9fe4bb06a2b17e74acb4ccfdf9044de593c10c1ecf359dc24ef058000d5b447e",
+        "agents/openai.yaml": "a7c17cfff5c29e32b11296b63edba0da92e612f9de55f2319b59cb64143b2793",
+        "assets/logo-small.png": "befad5069b4c95bbb3612e41e2b7fde601de7e022d8cc0d07570f0c7ec234d11",
+        "assets/logo.png": "ab58235e3739a6c83ea8e29f5847ddc65895a6aa3772e17e901dacee101258a6",
+        "assets/logo.svg": "d51b96d6df3ba250f7a47e7d74f9491ab891363e130cdd3f4e35b3fe132178d4",
+        "references/accessibility-patterns.md": "bb942dd3b31fa24aa051943a6b7754a2de45a263dda0da3ac9dc2c7ce43b14d2",
+        "references/animation-advanced.md": "1a9ce32735047f3b4c82bdac15ef34793d2ffb936d96039b1779514f37248cb2",
+        "references/animation-basics.md": "5c6e8911c4011d772db061d3438ec07491bf1c467ab87af4d56e21720a189c9f",
+        "references/animation-transitions.md": "d8ebbd5f25de519128151146a989d9b0677f1232c22ada2f99be3f8c361b65dd",
+        "references/charts-accessibility.md": "772d1c1099a5cc7eef172a206ae60c9269da5d8b6c6a1f885854a1b04f6f619b",
+        "references/charts.md": "32dd76aae9ccfafa817bb5d6862e509ee3966d40653ab28d715348b3859c3158",
+        "references/focus-patterns.md": "ae5773a18de2c4b48d43319c7f7a201ce8c996b5274a99fccebb78a17aeb72c6",
+        "references/image-optimization.md": "879a0fc5b7d99bd0ed445ca295e280dbd8324fe53b1757eb363697301de31b9a",
+        "references/latest-apis.md": "5beb6d03610bfd9921f166fdb523eedb4c6f9a292643e8d38701c169ba456b46",
+        "references/layout-best-practices.md": "81a1c2ce0356e2beefbc03801afad91dc087963859b774e517a9b78a0e6973ac",
+        "references/liquid-glass.md": "c865fef7950cdfcf3cbf9ae28e5f3381a9973c5fe654259d6952dd18660896f3",
+        "references/list-patterns.md": "dffb66ca2df6403a959e0de2429ca4585925cb21dc6bd28ed889e0c9cce358d2",
+        "references/localization.md": "f6adcf85da40bd011e9aa585cd45cca96223f2d8f9ec4f55b5bda87c2538d574",
+        "references/macos-scenes.md": "5449fe886e08c51cbec4f5e6f97040ceed149bee86020acc58151409d9125f84",
+        "references/macos-views.md": "f2e932cecab66a6a6643111e4f7f5eb7d132bcb140b3e796dd82b0400ca5fde6",
+        "references/macos-window-styling.md": "0c9fc677599d5488e9c58a05d6a5a4a61001d439db4cf7626c222601493437bf",
+        "references/performance-patterns.md": "ac61edb9871da7924959816eaf68fc625d900c1e316f3296f84621cfe7e106c8",
+        "references/previews.md": "fdf50f169607ddb7e9c03218957df2b2d733e211f591ac86c99816ca058ede01",
+        "references/scroll-patterns.md": "82bc253cccc9f4ff11fe7af49259246dfaf8ad4d06960c90dfdeacaa97ab5bd6",
+        "references/sheet-navigation-patterns.md": "eda4200c089b0baeb77d29a0ad94ed99062a1c79a78fdd7dfa59b00347d701e8",
+        "references/soft-deprecation.md": "ac907d3729e75747c6b19e9cc6a911337c05b8ff1c25695495ce7cda9d2f5548",
+        "references/state-management.md": "0f6d4949e57afeeb77e93378e56af21a0e29a3885f59ae0774a6ebf0681b6469",
+        "references/text-patterns.md": "0621f15e8112e6ad3ecc2af6c5a9cce4ff5b41b91d1108cb76c22bca104ffebe",
+        "references/trace-analysis.md": "7b0aba8e633a079bad03597c51657fc9b744035ea064fe4198b55e41e5ec4bc1",
+        "references/trace-recording.md": "8035631402352b8682ef64155ee7462365de5eea0dd2de7dbcda61bfaa8541a9",
+        "references/view-structure.md": "be84f1ae78ebd03d921131aa86befc703e69d0ea9ea50739c20b9b659810eb7b",
+        "scripts/analyze_trace.py": "f40d49cfd4b5afcea717560787c34dcef1574f831a55a7d846303910df539636",
+        "scripts/instruments_parser/__init__.py": "fdf7c99bed236e0fb71524b155be864a00a71af4997d6848c6c33f49fce62861",
+        "scripts/instruments_parser/causes.py": "cf6e067e5f47130562522ed27ca4f2551d0b2de669b5063db950e220e19cbd1f",
+        "scripts/instruments_parser/correlate.py": "c4bd0c6d14cc96e03cf058ae134c661ace6de5d9b95d417e742278a9c86d064b",
+        "scripts/instruments_parser/events.py": "e389fed14c398732aadb04bddeed399d4856eca24741396e3c845d4a4a95be57",
+        "scripts/instruments_parser/hangs.py": "af779727b7342186606021acad8f38dfb88778ee068a95d0a9b119f415bc5162",
+        "scripts/instruments_parser/hitches.py": "39c4a6d96fa4447709eeff98f033a2a6cac1a70b205fd543b7711e1d4759dd2f",
+        "scripts/instruments_parser/summary.py": "dc856a29008aa2218cf30fc82db133f75efc1f67580b27fb3077f17ccc365296",
+        "scripts/instruments_parser/swiftui.py": "f499b222b24c2129208284ccc61d6d0ac27bfe67831a5f7db51848f83d20fdd5",
+        "scripts/instruments_parser/time_profiler.py": "dd3ab3f6e8e41b8ad00bbbd38ac96ada12a945bd82e51c923ac912fc46bff9b6",
+        "scripts/instruments_parser/xctrace.py": "b680bddb80d7f63ff97b7ba69b1c9ddda57d4080d601e9a1a47f09e81c2870ce",
+        "scripts/instruments_parser/xml_utils.py": "f0f4476f0f1f0ce9ad5779509b59c2c77b0f7438a57d358aa76e715e7a23b4d6",
+        "scripts/record_trace.py": "7d9c33de1146a274f6ca45790a25f4421ea697893e18a0a6b2ccfb401e245891"
+      },
+      "license": "MIT",
+      "source": {
+        "path": "skills/swiftui-expert-skill",
+        "repository": "https://github.com/AvdLee/SwiftUI-Agent-Skill",
+        "revision": "9692ec5c3e78a0acc7757de2dbe8e64e519a72fb",
+        "type": "github"
+      },
+      "tree_sha256": "e4c3218866241cb8f7ec23f96376bd6761df7ea78f41a95ac7d57c7d98c4a2a1"
+    }
+  }
+}
