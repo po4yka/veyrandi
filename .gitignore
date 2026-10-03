@@ -11,3 +11,6 @@ xcuserdata/
 .env
 .env.*
 config/Local.xcconfig
+
+__pycache__/
+*.pyc
