@@ -121,10 +121,27 @@ portrait/landscape were readable and free of clipping. Copied these reviewed PNG
 into `SnapshotTests/Baselines/xcode26.6-ios26.5/`. This establishes references;
 a separate normal CI run must now prove comparisons.
 
-## Remaining work
+## Hosted comparison and delivery
 
-Observe a full hosted comparison run, complete the final evidence, and archive
-the validated change after the scoped commits are pushed.
+Normal push run [37121250268](https://github.com/po4yka/costoflife/actions/runs/37121250268),
+revision `cae45f8bf3f04c4d61325cc766709575975bcf49`, passed source checks,
+strict dependency build, all four test layers, result upload, and Simulator
+cleanup. The downloaded result summary reports **9 passed, 0 failed, 0 skipped**.
+The logs show one Swift Testing unit test, one UI test, one lifecycle e2e test,
+and six image/readability tests. Recording was disabled in this normal run.
+
+Scoped Conventional Commits on `main` were pushed and the remote revision checked:
+
+- `2c58b20`: test targets, local references, scripts, guidance, and TDD title fix.
+- `4679aa2`: common strict dependency graph for both supported toolchains.
+- `cae45f8`: reviewed hosted references and candidate evidence.
+
+The final archive and canonical-spec documentation do not change application or
+test behavior. They receive strict specification and staged-source checks before
+push. The final archive-only commit's automatic CI result is reported in the
+handoff rather than claimed in advance here.
+
+## Coverage limits
 
 The current shell has no financial transaction, storage, subscription, or AI
 journey. These tests do not prove those future features, native iPad interaction,

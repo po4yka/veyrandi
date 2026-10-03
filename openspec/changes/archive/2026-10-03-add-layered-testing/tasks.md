@@ -21,6 +21,6 @@
 
 ## 4. Integrated validation and delivery
 
-- [ ] 4.1 Run repository checks, full Simulator tests, and hosted CI with retained results; record commands and material coverage limits.
-- [ ] 4.2 Review the scoped diff, complete evidence, validate the change, and verify strict specs before archive.
-- [ ] 4.3 Commit intended paths with Conventional Commits on main, push, and verify the remote revision.
+- [x] 4.1 Run repository checks, full Simulator tests, and hosted CI with retained results; record commands and material coverage limits.
+- [x] 4.2 Review the scoped diff, complete evidence, validate the change, and verify strict specs before archive.
+- [x] 4.3 Commit intended paths with Conventional Commits on main, push, and verify the remote revision.
