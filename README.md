@@ -4,8 +4,9 @@ An iOS application by **po4yka**. The bundle ID is `dev.po4yka.costoflive`.
 The product name is **Cost Of Live**. The repository name is `costoflife`.
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
-modules, tests, local validation tools, and shared agent skills. Product features
-and a data model still need a product brief.
+modules, tests, local validation tools, and shared agent skills. The planned scope covers personal finances, expenses, investments, service
+subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
+The first feature and its data model still need acceptance criteria.
 
 ## Start
 
