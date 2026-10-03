@@ -22,4 +22,4 @@ Accept a checked import with clear outcomes. Show duplicates, new entities, bala
 
 ## Dependencies and decisions
 
-Depends on mapping, duplicate review, storage, and accounts. Decide recovery, large-file handling, and atomic versus partial commit. Preserve source records and accepted rates.
+Reviewed valid-row selection is explicit and commits atomically. A disclosed large-file chunk policy has atomic chunks and durable accepted/failed/unattempted row outcomes. Repeating accepted rows reuses results. Preserve recoverable drafts, source identity and accepted rates. Parser/file limits require adapter evidence. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

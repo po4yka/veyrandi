@@ -25,6 +25,10 @@ Only authorized facts appear on selected surfaces. Fetching public data never re
 
 Cancel a share with no output sent. Denied location access preserves manual region choice. Turning a topic off removes its future prompts; deleting source records invalidates dependent facts. Revoked shared-book access blocks its derived results. Explain that already exported copies cannot be recalled automatically.
 
-## Decisions
+## Selected defaults and activation gates
 
-Decide defaults, lock-safe text, retained derived values, destinations, and deletion scope. Any remote explanation requires separate F-076 consent and a minimized payload.
+Profiles, cached facts and saved snapshots are protected local data. Notifications are generic by default, and sharing previews exact contents/destination. Exported copies cannot be recalled by local deletion. Remote explanation requires separate minimized consent; percentile values remain sensitive.
+
+Follow [F-149](../../features/insights/f-149-fact-privacy-controls.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

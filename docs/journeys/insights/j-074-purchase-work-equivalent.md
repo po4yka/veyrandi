@@ -27,6 +27,10 @@ Each amount and denominator is traceable. The result describes an earnings equiv
 
 A missing or nonpositive pay basis shows unavailable. Incompatible periods or currencies require correction. A failed refund save retains the prior result. Interest or loan principal stays separately labeled rather than counted as a second purchase.
 
-## Decisions
+## Selected defaults and activation gates
 
-Define variable-pay coverage, paid versus actual hours, job eligibility, salary-period units, annualized labels, and rounding before implementation.
+Support selected jobs and explicit paid/actual-hours bases, variable-pay observation periods, net/gross choices and named salary periods. Keep annualized figures labeled and rounding reproducible. Missing positive pay/time produces unavailable. Local calculation needs no AI.
+
+Follow [F-144](../../features/insights/f-144-purchase-wage-equivalents.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

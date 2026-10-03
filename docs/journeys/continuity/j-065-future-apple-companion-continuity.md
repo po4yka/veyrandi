@@ -27,4 +27,4 @@ If the phone or network is unavailable, only approved offline tasks remain avail
 
 ## Decisions
 
-Resolve platform eligibility, supported actions, authentication, offline ownership, phone handoff, conflicts, and accessible layouts in a separate implementation change.
+Companions use the same domain commands, stable replay identity, encrypted sync and conflict/access rules. Offline queues are pending until accepted; missing access cannot commit late work. Platform eligibility, supported actions, device authentication/handoff and accessible layouts require a separate implementation change.

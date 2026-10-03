@@ -20,6 +20,10 @@ Retrieve approved statistics without replacing valid results with incomplete or 
 - A synthetic complete revision becomes active atomically and identifies which derived facts require recalculation.
 - A partial response, failed validation, rate limit, or interrupted update preserves an allowed valid snapshot or shows unavailable data; it cannot claim successful refresh.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-150, F-153, and privacy controls. Transport, update cadence, retention, allowed offline channels, size limits, and revision policy remain open. A local hash is not publisher authentication; conditional HTTP is not assumed for every source.
+Use direct bounded public retrieval or a licensed bundled/user-provided release, without an application backend. Before activation fix source-specific payload/cadence/retry/retention limits and authentication of releases. Publish only validated complete snapshots; retain permitted last-good offline data and label freshness.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

@@ -19,6 +19,10 @@ Help the user request cancellation of an eligible external service and understan
 - A synthetic accepted request remains pending until a provider confirmation identifies the service and effective date.
 - Unsupported services, failed handoffs, and additional-information requests preserve tracking data and offer a manual provider path without claiming cancellation.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-062, F-111, and F-116. Provider, regions, eligible services, credential handling, support authority, and follow-up responsibilities remain open. This is future assistance planning; no cancellation operator or licensed financial service is selected.
+Store request identity, scope, evidence, approval, status and follow-up independently from subscription state. Enable only a supported direct user/provider flow with regional rights and credential safeguards. A provider unable to work without an application backend stays unavailable. Completion needs provider evidence.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

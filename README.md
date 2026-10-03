@@ -15,7 +15,10 @@ The repository contains a native SwiftUI application shell, portable SwiftPM
 modules, tests, local validation tools, and shared agent skills. The planned
 scope covers personal finances, expenses, investments, service
 subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
-The first feature and its data model still need acceptance criteria.
+The [product decision baseline](docs/product-decisions.md) records the full target
+scope and the first local stage. The [domain model](docs/domain-model.md) and
+[data model](docs/data-model.md) define planned business objects and integrity
+rules; financial behavior and persistence are not implemented yet.
 
 ## Start
 
@@ -108,6 +111,10 @@ prove tablet interaction; native macOS and watchOS targets still need adaptation
 ## Project guide
 
 - [Product design](DESIGN.md)
+- [Product decisions and questionnaire answers](docs/product-decisions.md)
+- [Domain model](docs/domain-model.md)
+- [Logical data model](docs/data-model.md)
+- [Security and recovery](docs/architecture/security-and-recovery.md)
 
 - [SDD and TDD development procedure](docs/development-workflow.md)
 - [Swift lint and static analysis](docs/code-quality.md)

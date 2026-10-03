@@ -19,6 +19,10 @@ Plan desktop access to approved financial tasks without assuming a phone interfa
 - A future desktop view identifies its source period and produces totals consistent with the matching iOS contract.
 - A stale or unavailable service shows its state without replacing local records or exposing locked information.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-073, F-077, F-079, and F-082. Decide companion versus full application scope, menu-bar behavior, window ownership, and sync transport. This document is future planning only and adds no macOS target, distribution setup, or platform claim.
+Later Mac scope supports the same authorized financial tasks with native multi-window navigation and optional menu-bar summary. Reuse shared domain/E2EE contracts. Platform composition, window ownership and distribution require observed acceptance; this plan creates no target.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

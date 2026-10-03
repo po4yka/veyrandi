@@ -25,6 +25,10 @@ Each surface reveals only the permitted content. A widget or shortcut cannot use
 
 Unavailable biometrics use the approved fallback. A denied notification or unavailable system action provides an application route. Cached content uses the same privacy policy or a safe unavailable state.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose lock timing, fallback, snapshot handling, cache invalidation, and surface-specific visibility rules before implementation.
+Default to normal opening with optional device-authentication lock, protected snapshots and quick value hiding. Lock policy covers accessibility, widgets and cached outputs. Key access/recovery follows the security contract; a custom numeric passcode requires its own verified implementation.
+
+Follow [F-077](../../features/experience/f-077-private-display-lock.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

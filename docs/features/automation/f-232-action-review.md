@@ -20,4 +20,4 @@ Show enough information to approve a finance action without mutating data while 
 
 ## Dependencies and decisions
 
-Uses F-021, F-022, F-077, F-082, F-220, F-223, F-230. Decide confirmation granularity, permitted deterministic unattended policy, and each surface's availability. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-021, F-022, F-077, F-082, F-220, F-223, F-230. Default to review of selected items and the predicted command. A versioned explicit profile may record complete deterministic input unattended; ambiguous or generated input still requires review. Each confirmation surface needs runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

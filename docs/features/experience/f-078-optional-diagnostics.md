@@ -19,6 +19,10 @@ Help diagnose failures without collecting unnecessary financial or identity data
 - A declined diagnostic choice leaves financial features usable and sends no optional event.
 - Opt-out stops future optional collection and clears queued events; the UI accurately describes limits on recalling delivered events.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-075, F-076, and F-089. Provider, retention, identifier design, sampling, crash behavior, and support channels remain open. Privacy declarations must match actual flows before release. Diagnostics are not a justification to upload ledger contents or bypass user consent.
+Diagnostics are off by default. Keep routine diagnostics local and redacted; external support export requires preview and a user-selected destination. Never include ledger contents, documents, credentials or raw AI context. Any remote diagnostic provider needs direct-access and retention approval.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

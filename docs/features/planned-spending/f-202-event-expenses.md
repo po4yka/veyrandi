@@ -20,4 +20,4 @@ Prepare future costs such as relocation or travel with multiple amounts, dates, 
 
 ## Dependencies and decisions
 
-Uses F-004, F-038–F-039, F-052, F-057, F-203–F-207. Decide milestone relationships and deposit/refund classification at the finance core boundary. No booking or provider payment is initiated.
+Payment stages link obligations independently from fulfillment milestones. Deposits create cash exposure; return reduces exposure, retention creates consumed cost, dispute remains uncertain. Use actual evidence and retained accepted rates. No booking or provider payment is initiated. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

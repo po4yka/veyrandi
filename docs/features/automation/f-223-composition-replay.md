@@ -20,4 +20,4 @@ Connect actions without losing provenance or recording the same event twice.
 
 ## Dependencies and decisions
 
-Uses F-003, F-011, F-014–F-016, F-022, F-024, F-220, F-227, F-231. Decide operation identity, batch limits, partial-save policy, and capture reconciliation. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-003, F-011, F-014–F-016, F-022, F-024, F-220, F-227, F-231. Use [command replay and batch rules](../../domain-model.md): manual batches are atomic, and an import commits an explicitly reviewed valid selection atomically. Durable row/command identity prevents replay; uncertain overlap goes to review. Runtime payload/batch limits need observed evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

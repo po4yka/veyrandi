@@ -19,6 +19,10 @@ Explain the difference between average service cost, scheduled charges, and reco
 - An annual plan shows a normalized estimate and its actual due-period charge as distinct values.
 - A missing or stale conversion rate is visible and cannot silently become a rate of one between different currencies.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-060 through F-062 and the shared currency contract. Decide inclusion of trials, inactive plans, refunds, variable amounts, and incomplete rates. Currency providers, refresh policy, and aggregation rules remain open; financial totals must use decimal values or explicit minor units.
+Show active forecast, actual payments and historical net cost separately. Trials and inactive contracts contribute only in their applicable periods; refunds use their actual dates. Variable amounts show ranges. Missing conversions produce partial totals, never a fabricated rate.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

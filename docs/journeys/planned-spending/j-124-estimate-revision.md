@@ -28,4 +28,4 @@ Expired quotes remain stale; missing rates or wages leave affected comparisons u
 
 ## Decisions
 
-Define revision retention, contingency, tax inclusion, horizons, and evidence quality.
+Retain dated estimate revisions, separately included tax/delivery/contingency and stated running horizon. User-set expiry marks stale evidence; missing components qualify totals. A changed quote never rewrites actuals. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

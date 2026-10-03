@@ -25,6 +25,10 @@ The recipient receives only the selected report after authorized delivery succee
 
 Revoked book access blocks a pending report. Failed delivery does not trigger unlimited retries or expose unrelated balances. Already delivered copies follow the declared retention limitations.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose delivery service, recipients, secure links versus attachments, retry identity, pause timing, retention, and external-write authorization.
+Create report snapshots locally with scoped recipients, selected formats, explicit delivery consent and unique attempt identities. Unattended delivery is conditional on supported direct user-service scheduling; iOS background time is not a delivery guarantee. No application mail/link server. Retry must not duplicate a known delivery.
+
+Follow [F-118](../../features/experience-additions/f-118-scheduled-report-delivery.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

@@ -6,8 +6,11 @@ must be implemented first; this document does not claim they are available.
 ## Extension path
 
 1. Verify official API access, read permissions, regions, data rights, account
-   eligibility, costs, and any backend/approval requirement. Record unsupported
-   datasets and historical limits. Avoid an SDK until the current need justifies it.
+   eligibility, costs, and any backend/approval requirement. An operator-backend
+   requirement makes the source unavailable under [product decisions](../product-decisions.md).
+   Review supported direct client/provider-hosted routes without publisher
+   secrets. Record unsupported datasets and history limits. Avoid an SDK until
+   the current need justifies it.
 2. Reserve a unique connector ID. Add the manifest and source-contract notes
    under the future adapter convention defined in [architecture](architecture.md).
 3. Implement the current connector contract with scoped host transport and

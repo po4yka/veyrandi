@@ -70,14 +70,22 @@ revisions; preserve permitted offline data; recompute affected facts; and show
 unavailable or stale states. Private salary, wealth and transactions remain local
 by default and are not query parameters for public statistics.
 
-## Complete paths and later decisions
+## Complete paths and selected defaults
 
 The [journey registry](../journeys/README.md#personal-financial-facts-and-open-statistics)
 connects setup, country/world comparison, covered-population counts, purchase and
 saving equivalents, recurring scenarios, context, explanation and privacy, and
 source acquisition through correction or outage recovery.
 
-Choose release countries and metrics, approved data rights, matching methods,
-refresh/stale limits, uncertainty, wording, and retained snapshots in a bounded
-OpenSpec implementation change. Reuse existing financial and accessibility
-owners; a fact does not change the ledger, move money, or estimate biological life.
+First-release languages are EN/RU; target markets are EU, US, Russia and Georgia.
+Each country's compatible series, license and coverage still needs approval.
+The [product baseline](../product-decisions.md) selects local private profiles,
+explicit metric/household bases, source-supported bands, dated saved snapshots,
+opt-in generic reminders and separate sharing preview. Source-specific cadence,
+payload and retry limits are activation gates. Retrieval must work directly from
+the device or a permitted bundled/user-provided release, without an application
+backend. Unsupported comparisons remain unavailable.
+
+Reuse [domain calculations](../domain-model.md) and the
+[security contract](../architecture/security-and-recovery.md). A fact does not
+change the ledger, move money, or estimate biological life.

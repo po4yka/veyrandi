@@ -20,4 +20,4 @@ Prepare a purchase intention with enough detail to estimate, fund, and later che
 
 ## Dependencies and decisions
 
-Uses F-059, F-200, F-203, F-204, F-206–F-208. Decide quantity units, reference privacy, templates, and required fields. Product lookup and automatic price monitoring are not selected.
+Plans support quantities/units, variants, required/optional components, references and retained draft. Name/type and destination identify a saved intention; unknown price/date remain missing. Reference privacy follows its space. Product lookup and price monitoring need an approved direct source. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

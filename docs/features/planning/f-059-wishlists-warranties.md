@@ -21,4 +21,4 @@ Keep intended purchases and product cover information separate from completed sp
 
 ## Dependencies and decisions
 
-Needs jobs, goals, attachments, and reminder settings. Decide work-hour basis, warranty evidence, document privacy, expiration rules, and whether warranty reminders share the common event calendar. F-144 extends work equivalents to actual purchases; F-145 shows separate saving-period equivalents.
+Wishlist is a plan with linked funding, not an asset or expense. Owned item and warranty use proof, stated terms and optional dates/reminders. Missing terms stay unresolved. Work-hour and savings-period equivalents retain separate selected bases; no legal coverage is inferred. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

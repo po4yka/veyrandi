@@ -20,4 +20,4 @@ Offer recurring financial summaries under a bounded, revocable analysis policy.
 
 ## Dependencies and decisions
 
-Uses F-066, F-076, F-160–F-166, and F-195. Decide iOS scheduling, run identity, cutoff, limits, and missed-review policy. Background generation is conditional on platform support, not guaranteed. No email or external delivery is implied.
+Uses F-066, F-076, F-160–F-166, and F-195. Use a stable policy/period identity and fixed input cutoff; coalesce missed periods into the latest eligible review instead of issuing an unlimited backlog. Show missed/blocked work and offer manual generation. Device scheduling is best effort; no operator scheduler or guaranteed exact time exists. A saved revocable policy can authorize only its selected scope, recipient and cost allowance. No email or external delivery is implied. See [implementation contracts](../../ai/implementation-plan.md).

@@ -29,4 +29,4 @@ An extraction error permits manual correction. A failed save preserves the candi
 
 ## Decisions
 
-Define quantity and unit-price inputs, list completion, candidate matching, checkout links, and system activity termination.
+Support quantity/unit/discount/tax estimates. Checkout actual links once and preserves estimate variance; marking a list complete does not record expense. System activity creation/termination needs platform evidence. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

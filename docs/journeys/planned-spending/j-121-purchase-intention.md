@@ -28,4 +28,4 @@ Cancel unsaved edits without changing an existing plan. Unknown price is not zer
 
 ## Decisions
 
-Define required fields, quantity rules, draft saving, templates, and reference privacy.
+Save a named typed intention in its space with optional unknown cost/date. Support quantity/units, variants, recoverable drafts and manual templates. References follow space privacy and never prove a purchase. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -60,8 +60,9 @@ applies to budget allocation, assisted capture and planning suggestions.
 ## Provider readiness and isolation
 
 Integrations adapts provider-native messages, streams, tools and errors into
-Application results without hiding differences. Preserve readiness, supported
-language/input, model permission, context capacity, structured-output capability,
+Application results without hiding differences. The app supports EN and RU; each route still needs
+separate language and regional eligibility evidence for EU, US, RF and Georgia.
+Preserve readiness, supported language/input, model permission, context capacity, structured-output capability,
 completion, refusal, usage and uncertain remote outcome. Model discovery is not
 proof of permission or suitability. No fixed latest-model identifier is selected.
 
@@ -72,19 +73,24 @@ proof of permission or suitability. No fixed latest-model identifier is selected
 | ChatGPT plan | Application access, confirmed native authorization, granted inference permission and compatible request | Conditional plan-funded route; [ChatGPT notes](../ai/chatgpt-plan.md) retain native callback and preview limits |
 | OpenAI direct BYOK | Approved credential architecture, account/model rights and selected spending policy | User API account, Responses contract |
 | Anthropic direct BYOK | Approved credential architecture, workspace/model rights and applicable policy | User API workspace, Messages contract |
+| App-funded direct service | Provider-supported native authentication, bounded usage, entitlement and enforceable spending policy | App pays the selected provider; Anthropic App Attest is a reviewed documentation candidate, not enabled access |
 | OpenRouter BYOK | Router account, eligible endpoint, recipient/routing restrictions and funding | Router plus allowed upstream recipient; not a direct route by model branding |
 
 The [BYOK notes](../ai/byok-providers.md) own exact authentication, APIs and policy
 conflicts. User-owned credentials do not cancel provider warnings about client
-secrets. Resolve native storage or a separately approved service architecture;
-never embed a publisher key. Keep approved secrets in isolated Keychain storage,
+secrets. Review supported native authentication and device storage under the accepted
+no-server boundary. A route that requires a publisher secret or proxy is
+unavailable; never embed a publisher key. Keep approved secrets in isolated Keychain storage,
 without ledger/cloud sync, prompts, URLs, backups, exports or logs. Local removal
 and provider-side revocation are different outcomes.
 
 Select route, account, model, permitted recipients and payment basis before
 dispatch. Fallback requires an explicitly authorized alternative; local failure
 does not authorize cloud processing, another upstream endpoint or paid capacity.
-Ordinary reports remain usable when optional AI is unavailable.
+Ordinary reports remain usable when optional AI is unavailable. The logical
+profile distinguishes processing recipient, user/app/plan funding, account,
+credential handle, grant, usage estimate, provider usage and settled cost.
+Funding does not grant access to a space or automatically authorize paid work.
 
 ## Capacity, privacy and run lifecycle
 
@@ -111,7 +117,10 @@ recipient or funding source after a quota or billing failure without selection.
 
 Provider retention claims are dated and route-specific. `store=false`, routing
 controls and local deletion do not establish universal zero retention. App result
-history has its own retention. Resolve applicable policy conflicts before claims.
+history has its own retention and is encrypted when synchronized under
+[security and recovery](security-and-recovery.md). External analysis remains a
+separate authorized disclosure, outside the sync encryption boundary. Resolve
+applicable policy conflicts before claims.
 Optional diagnostics and notifications contain minimum status, without raw finance
 content, credentials or prompts; lock-safe display and consent still apply.
 

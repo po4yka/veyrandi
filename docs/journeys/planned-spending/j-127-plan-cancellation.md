@@ -28,4 +28,4 @@ Notification denial leaves milestones in-app. A pending refund is not received c
 
 ## Decisions
 
-Define pause/cancel forecast inclusion, release rules, reopening, archive visibility, and external commitment treatment.
+Pause/cancel excludes cancelled intentions from forecast but retains surviving commitments and actuals. Release unused funds only through reviewed command; reopen explicitly. Archive changes visibility; trash recovery is 30 days. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

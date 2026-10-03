@@ -19,6 +19,10 @@ Keep separate financial contexts understandable and private by default.
 - Switching spaces changes the visible records and entry destination without mixing totals.
 - An offline rename or switch preserves records; an unavailable space shows a recovery path instead of creating an empty duplicate.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on core record ownership, F-072, and F-073. Decide the minimum private container, cross-space transfers, switching navigation, and quota rules. Sharing is governed by F-070, not inferred from the presence of multiple spaces.
+Create one private space at setup; each owns financial objects. Person-specific dashboard and appearance preferences stay separate. Cross-space transfers require rights over both sides and a reviewed relation-preserving command. Space changes preserve drafts in their original scope.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

@@ -20,4 +20,4 @@ Show cash set aside for card repayment separately from card debt, purchase expen
 
 ## Dependencies and decisions
 
-Needs F-045 cards, F-100 funding, F-101 cover, and F-002 transfers. Decide existing debt, interest, statement credits, overpayments, refunds, and atomic update boundaries.
+Funded purchases move allocation to repayment reserve atomically; repayments consume it as transfers without another expense. Initial debt has separate opening/target. Refunds, statement credits, interest, overpayment and corrections preview their distinct spending/liability/reserve effects. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

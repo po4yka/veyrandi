@@ -20,4 +20,4 @@ Explain interest on a user-recorded deposit without treating an estimate as a ba
 
 ## Dependencies and decisions
 
-Needs account balances, decimal calculations, and income records. Decide simple versus compound methods, day-count conventions, rate changes, fees, withholding inputs, and early-withdrawal treatment. No jurisdiction rule is assumed.
+Support simple/compound interest, capitalization intervals, ACT/365, ACT/360 and 30/360 bases, effective rates, fees, manual withholding and early-close terms. Estimates stay separate from accepted received interest. No jurisdiction rule is assumed. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

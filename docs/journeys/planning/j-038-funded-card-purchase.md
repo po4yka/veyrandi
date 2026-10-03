@@ -29,4 +29,4 @@ An unfunded purchase increases liability and shows a reserve shortfall. A failed
 
 ## Decisions
 
-Define pre-existing debt, statement credits, interest, overpayments, corrections, and atomic reserve updates.
+Old debt has explicit opening and target. Purchase, reserve change and cash/card effects commit atomically. Interest, refunds, statement credits and overpayment have distinct reviewed effects; repayment is not another expense. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

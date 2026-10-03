@@ -102,6 +102,8 @@ F-184 to F-187 and J-094 to J-097 cover eligibility, isolated authorization,
 approved inference, and explicit alternatives. Implementation needs confirmed
 native callback support, application registration/access, secure credential
 storage, current model entitlement, compatible input paths, and privacy review.
-No SDK, server architecture, provider quota, or paid dependency is selected.
+The [product decisions](../product-decisions.md) exclude an operator server.
+Any native route must work within that boundary; otherwise it stays unavailable
+with the manual alternative. No SDK, provider quota, or paid dependency is selected.
 Local financial records and deterministic calculations remain usable when this
 optional connection is unavailable.

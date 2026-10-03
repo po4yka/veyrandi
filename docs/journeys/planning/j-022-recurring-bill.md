@@ -29,4 +29,4 @@ A failed save leaves the occurrence pending. Repeated processing keeps one resul
 
 ## Decisions
 
-Define occurrence identity, early-payment matching, catch-up after offline work, variable amounts, and rule edits that affect later dates.
+Use rule-version-slot identity and durable command result. Due processing defaults to review draft; early/partial actuals cover the obligation once. Pause skips its interval, optional catch-up is reviewed, and rule edits default to future unpaid occurrences. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

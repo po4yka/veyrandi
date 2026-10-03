@@ -27,4 +27,4 @@ Missing statistics produce no fabricated rank. Cancelled export emits nothing; i
 
 ## Decisions
 
-Choose file types, lifetime, redaction, delivery authority, and receipt status.
+Explicit field, destination and delivery review governs export. Remove temporary files after completed handoff or cancelled/expired work; creation and delivery remain distinct results under [action contracts](../../automation/action-contracts.md). File types and external receipts need runtime/provider evidence.

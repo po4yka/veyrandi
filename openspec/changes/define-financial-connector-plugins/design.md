@@ -29,8 +29,9 @@ all catalog features, or preserve old unreleased schemas.
   History, balances, holdings, fills, fees, corrections and unsupported activity
   vary by source. An unsupported read must not return an empty success.
 - Initial source operations are read-only. Native OAuth, restricted API keys and
-  approved intermediaries are distinct access profiles. Sources needing server
-  secrets or protected tokens require a separately approved backend boundary.
+  supported provider-hosted intermediaries are distinct access profiles. The
+  accepted product architecture has no operator backend. Sources requiring one
+  remain unavailable; supported direct routes need no embedded publisher secrets.
 - Existing account/import/trade services own financial effects and user edits.
   Add those prerequisites as bounded slices before claiming end-to-end ingestion.
   A connector receives no writable ledger reference.
@@ -61,7 +62,7 @@ The implementation task list records red then minimal green for each slice.
 ## Risks / Trade-offs
 
 - Source API not available to a public app → declare eligibility and required approval.
-- Native secret or protected aggregator token leaks → unavailable until approved server route.
+- Native secret or protected aggregator token cannot be protected → unavailable unless a reviewed supported direct client route exists; no operator server is permitted.
 - Shared API-key nonce or rate policy conflicts → declared source serialization/key-use rules.
 - Contract changes silently drop data → fail visibly, review current adapter and disable when needed.
 - Checkpoint advances past failed persistence → one durable page transition and retry evidence.

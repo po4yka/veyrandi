@@ -20,4 +20,4 @@ Compare plan timing against other obligations with visible cash-flow assumptions
 
 ## Dependencies and decisions
 
-Uses F-033–F-034, F-038, F-040, F-100–F-106, F-203–F-204. Decide balance floor, time granularity, uncertainty, priorities, and scenario coverage before implementation.
+Use financial-day/time-window assumptions, selectable balance floor and priority, unpaid stages once, uncertainty and retained input snapshot. Negative projected balance is a visible deficit. A scenario cannot change plan, funds or deadline until separately accepted. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -25,6 +25,10 @@ History retains the original payment and previous price. Future events reflect t
 
 Denied notification permission leaves Upcoming usable. Invalid schedules preserve the draft. An uncertain cancellation date shows unresolved tracking information rather than inventing a provider result.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose event timezone, payment-link rules, cancellation timing, archive visibility, and reactivation behavior before implementation.
+Pause skips occurrences without shifting the calendar; users can choose an effective date for condition changes or cancellation. Default month-end handling uses the last valid day. The creation timezone is retained. Due events create obligations/drafts, not confirmed payments; early payment satisfies the linked occurrence.
+
+Follow [F-061](../../features/experience/f-061-service-lifecycle.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

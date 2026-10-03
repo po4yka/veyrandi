@@ -77,7 +77,7 @@ that a task ran, a reminder arrived, or a source is current.
 | Source requests | Approved origins/recipients, read scopes, bounded transport, revocation status |
 | Public statistics/prices | Approved metric request; do not send personal records or comparison inputs |
 | Remote model context | Selected fields, route, recipients, funding, consent, bounded retrieval |
-| Shared spaces | Enforced rights at local commands and the chosen remote authority interface |
+| Shared spaces | Mandatory encrypted contents, verified key grants and enforceable local/CloudKit rights; see [security and recovery](security-and-recovery.md) |
 | Widgets, notifications, search, shortcuts | Minimum published fields, current access, lock state, display privacy |
 | Diagnostics | Optional redacted evidence; no raw finance content, prompts, source bodies, secrets |
 | Export/restore | Explicit coverage, destination, disclosure/replacement preview, delivery outcome |
@@ -85,6 +85,12 @@ that a task ran, a reminder arrived, or a source is current.
 Local use stays useful when optional permissions or networks fail. A failed route
 cannot silently change recipient, model, funding, space, or paid action. Enforce
 transport and tool restrictions outside generated text. Imported content is untrusted.
+
+No operator backend or credential proxy is permitted. Only approved direct
+provider routes and iCloud transport are candidates. A route requiring an app
+server remains unavailable; see [product decisions](../product-decisions.md).
+Sync encryption does not protect plaintext deliberately disclosed to an external
+recipient. Require separate field, recipient and purpose consent for that flow.
 
 Paid feature access and data membership are separate rights. A purchase, shared
 purchase, or sign-in does not grant access to a space. A read-only connector cannot
@@ -108,5 +114,5 @@ sensitive when exact money is hidden. Hiding does not change saved inputs.
 These are planned checks. Follow [AI privacy](../features/experience/f-076-ai-consent-usage.md),
 [display protection](../features/experience/f-077-private-display-lock.md), and
 [testing](../testing.md). Update manifests and usage descriptions when actual data
-use changes. Claim end-to-end encryption or remote erasure only with evidence for
-the selected configuration.
+use changes. End-to-end encryption is a required sync contract, with implementation evidence
+needed before enabling sync. Do not claim remote erasure beyond observed scope.

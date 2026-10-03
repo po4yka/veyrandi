@@ -22,4 +22,4 @@ Record account movement without counting the principal as income or spending. Sh
 
 ## Dependencies and decisions
 
-Depends on accounts, currencies, and manual transactions. Decide fee currency and rounding. Recorded transfers do not initiate bank payments.
+Depends on accounts, account units and manual events. Principal and fees commit, edit, trash and restore together. Fees may use a selected paying account unit in their own currency. Retain both accepted FX amounts and basis; residual rounding is explicit. Cross-space transfers need authority over both books and one correlated event per space, with atomic local linked result or explicit pending/conflict state. Recorded transfers do not initiate bank payments. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

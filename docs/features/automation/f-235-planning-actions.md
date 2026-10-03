@@ -20,4 +20,4 @@ Compose purchase, expense, goal, and obligation tasks through the same reviewed 
 
 ## Dependencies and decisions
 
-Uses F-004, F-036–F-040, F-100–F-106, F-200–F-208, F-220–F-224, F-232. Select the first planning actions and review/atomicity requirements. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-004, F-036–F-040, F-100–F-106, F-200–F-208, F-220–F-224, F-232. Planning actions use shared typed drafts, reviewed commands and atomic manual batch rules under [domain rules](../../domain-model.md). Select supported action schemas and validate system review availability in each implementation slice. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

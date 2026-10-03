@@ -20,4 +20,4 @@ Answer questions across the selected financial data with traceable evidence and 
 
 ## Dependencies and decisions
 
-Uses F-047, F-051, F-161, F-164–F-166. Decide tool schemas, citation identity, follow-up context, and supported questions. Conversation output cannot alter ledger records, trade, pay, or change an external contract.
+Uses F-047, F-051, F-161, F-164–F-166. Use stable record and CalculationSnapshot references. Follow-up retains the authorized scope; a changed scope needs a new snapshot and consent. F-166 owns saved history. Tool schemas and task support require adapter and runtime evidence. Conversation output cannot alter ledger records, trade, pay, or change an external contract.

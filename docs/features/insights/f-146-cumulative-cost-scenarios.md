@@ -19,6 +19,10 @@ Put repeated costs in context and compare future uses with explicit assumptions.
 - A charge of ten per month for twelve future months totals 120 with constant prices and no fees; ending it before that horizon produces 120 hypothetical redirected funds.
 - Missing frequency, invalid horizon, unsupported conversion, or contradictory assumptions blocks comparison. Creating a scenario changes no ledger or service contract.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Needs F-036/F-060 schedules. F-104/F-106 enrich optional scenarios; F-147 supplies optional inflation context. Constant-price totals need no external data. Decide partial periods, price changes, rounding, stale snapshots, and refund matching. Arithmetic needs no AI and does not guarantee savings.
+Expand actual calendar occurrences with effective prices, partial periods and explicit horizon. Keep observed refunds separate from future assumptions. Saved scenarios retain calculation inputs and a revision notice. Constant-price totals need no source or AI and do not guarantee savings.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

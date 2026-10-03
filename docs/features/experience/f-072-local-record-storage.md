@@ -19,6 +19,10 @@ Keep approved financial actions usable when a network service is unavailable.
 - A saved local record remains available after relaunch while offline.
 - A failed write preserves the draft and states that the record was not saved; it does not change displayed account totals.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on the chosen money and record contracts. Persistence technology, encryption, file protection, retention, and backup coverage remain open. Use fresh development stores for the current design. This planned feature authorizes no schema migration, legacy decoder, compatibility adapter, or deletion of existing local data.
+Use the domain/data contracts and protected durable records, drafts and attachments. Verify the local persistence candidate with atomic commits, replay, failure and relaunch tests. Follow security retention/backup rules. No schema migration, legacy decoder or local-data deletion is authorized.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

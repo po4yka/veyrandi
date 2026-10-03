@@ -11,12 +11,16 @@ the requested planning baseline; it does not set a first-release feature list.
 | --- | --- |
 | [Application structure](architecture/application-structure.md) | Destinations, tasks, scope, navigation, and adaptive UI |
 | [Module contracts](architecture/module-contracts.md) | Ownership, dependencies, folders, and public interfaces |
+| [Product decisions](product-decisions.md) | Owner answers, delegated defaults and conditional gates |
+| [Domain model](domain-model.md) | Business objects and deterministic financial rules |
+| [Data model](data-model.md) | Logical records, relations and atomic integrity |
+| [Security and recovery](architecture/security-and-recovery.md) | Mandatory E2EE, key recovery, retention and protected access |
 | [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
 | [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |
 | [Integrations](architecture/integrations.md) | Capture, compiled connectors, system actions, and transport |
 | [AI and insights](architecture/ai-and-insights.md) | Analysis, reviewed proposals, statistical data, and facts |
 | [Execution and privacy](architecture/execution-and-privacy.md) | Command flow, state, cancellation, access, and disclosure |
-| [Delivery plan](architecture/delivery-plan.md) | Vertical slices, acceptance gates, and unresolved decisions |
+| [Delivery plan](architecture/delivery-plan.md) | Vertical slices, acceptance gates, and approved defaults |
 
 The [product brief](product-brief.md), [feature registry](features/README.md), and
 [journey registry](journeys/README.md) own functional scope. [DESIGN.md](../DESIGN.md)
@@ -35,11 +39,10 @@ replace individual acceptance requirements.
 | Future targets | macOS/watchOS declarations do not establish companion runtime support |
 | Data policy | No migrations or backward compatibility before confirmed App Store publication; no authority to delete local data |
 
-There is a platform timing conflict. The user's supplied project guide places
-iPadOS after the first release. The local guide and design baseline place iPhone
-and iPad in the first release. Keep the existing universal graph and planned
-adaptive layouts; resolve timing before platform acceptance or release scope.
-Do not add companion targets to resolve this conflict.
+The confirmed first release targets iPhone and iPad with EN/RU interfaces. Keep
+the universal graph and adaptive layouts. macOS/watchOS remain later stages.
+The owner permits only device, iCloud and direct user service connections; no
+application backend. Financial sync requires E2EE and follows local delivery.
 
 ## Main design
 
@@ -109,8 +112,9 @@ observable tests. A documented interface or synthetic response does not prove a
 live integration. No cloud entitlement, paid request, service, new production
 dependency, or external financial action is selected by this document.
 
-Before each slice, resolve its money/time basis, retention, sources, failure
-outcomes, and public test interface. Shared sync/roles, iPad release timing,
-statistical coverage/rights, and conditional model access remain explicit gates.
+Before each slice, use the approved money/time, retention and failure defaults
+in the domain, data and security contracts. Define its public test boundary.
+Shared encrypted sync/role enforcement, statistical rights/coverage and native
+conditional provider access require observed evidence before enablement.
 Follow [OpenSpec and TDD](development-workflow.md), record observed evidence, and
 preserve the pre-release policy.

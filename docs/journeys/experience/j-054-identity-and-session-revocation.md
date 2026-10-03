@@ -25,6 +25,10 @@ Remote access and local biometric unlock have distinct states. Revocation does n
 
 Failed verification, lost second authentication factor, or unavailable revocation shows a provider recovery route without bypassing protection. Local tracking follows its own lock policy and remains usable under that policy.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose account provider, factors, session visibility, revocation guarantees, recovery, and identity retention. No mandatory local-only identity check is introduced.
+Local tracking has no mandatory external identity. Each user provider connection owns its authentication, consent, session metadata and revocation. Retain minimum references rather than identity documents by default. Direct native access and provider requirements are gates. App session revocation does not revoke bank consent.
+
+Follow [F-116](../../features/experience-additions/f-116-external-identity-and-sessions.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

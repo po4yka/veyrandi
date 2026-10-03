@@ -5,6 +5,9 @@ context: |
   Planned scope: finances, expenses, investments, subscriptions, and AI analysis.
   Stack: Swift 6, SwiftUI, SwiftPM, XcodeGen, Swift Testing, XCTest UI tests.
   Read AGENTS.md and docs/development-workflow.md before any implementation.
+  For finance or persistence, read docs/product-decisions.md, docs/domain-model.md,
+  and docs/data-model.md. For sync or sharing, read docs/architecture/security-and-recovery.md.
+  Target the full feature catalog through bounded stages; documentation is not runtime evidence.
   Artifact language: Simplified Technical English. Conversation language: Russian.
   Use ./tools/openspec.sh for all CLI commands, including bare openspec examples.
   Repository specs and changes stay local to this repository; no external store.

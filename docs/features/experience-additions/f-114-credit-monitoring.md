@@ -19,6 +19,10 @@ Plan optional access to externally supplied credit information and changes over 
 - A synthetic refreshed report identifies its model and date; a change alert opens the corresponding evidence instead of a manual balance dial.
 - Failed identity checks, unavailable reports, or revoked consent cannot display an invented current score or imply improved borrowing eligibility.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-045, F-116, and privacy controls. Provider, markets, score model, refresh frequency, paid access, retention, and correction responsibilities remain open. No bureau integration, lending decision, or credit improvement promise is authorized.
+Model provider-specific dated score/report observations, consent, coverage and user-enabled alerts. Store only required identifiers and support local purge. Native direct enrollment and bureau rights are required per market; no application backend, lending decision or guaranteed score improvement.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

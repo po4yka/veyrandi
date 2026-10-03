@@ -1,0 +1,173 @@
+# Product decision baseline
+
+Status: approved planning scope and selected design defaults, 2026-10-03.
+The owner approved documentation of the full catalog and delegated the remaining
+product choices. This document does not claim implemented behavior, production
+access, provider approval, or publication. All 190 features and 141 journeys
+remain Planned. Implementation proceeds through bounded OpenSpec changes.
+
+## Authority and document ownership
+
+**Owner decision** means an explicit answer in the product interview.
+**Selected default** means a reversible choice made under the owner's delegation
+for the most complete and flexible model. A **feasibility gate** requires observed
+technical, rights, security, or provider evidence before a conditional route can
+be enabled. A gate is not an unanswered general product preference.
+
+| Source | Owns |
+| --- | --- |
+| This baseline | Owner answers, selected product defaults, questionnaire coverage |
+| [Domain model](domain-model.md) | Business objects, financial invariants and calculation defaults |
+| [Data model](data-model.md) | Logical records, relations, constraints and commit boundaries |
+| [Security and recovery](architecture/security-and-recovery.md) | Keys, protection, deletion, backup, access and recovery |
+| [Financial model](architecture/financial-model.md) | Financial architecture and worked invariants |
+| [Storage and sync](architecture/storage-and-sync.md) | Persistence candidate evaluation and sync contracts |
+| [Integrations](architecture/integrations.md) | Direct service access, source identity and conditional routes |
+| [AI and insights](architecture/ai-and-insights.md) | Model route eligibility, consent and evidence |
+| [DESIGN.md](../DESIGN.md) | Native presentation, navigation, appearance and accessibility |
+
+Use these sources together. Individual catalog descriptions retain their stable
+IDs and observable acceptance checks. Do not create a second definition of money,
+funding, authority, or retention in a screen or adapter.
+
+## Explicit owner decisions
+
+| Area | Decision |
+| --- | --- |
+| Target scope | Support the complete catalog; implement it in stages |
+| First path | Account, opening balance, operation, correction, relaunch |
+| First local stage | Transfers, optional categories, multiple currencies, attachments and file import included |
+| Later stages | Device sync and shared work are separate stages |
+| Initial currencies | Fiat currencies |
+| Initial accounts | Bank, cash, savings and deposit |
+| Account composition | One account may contain several currency balance units |
+| Reporting currency | One application reporting currency |
+| Entry | Category optional; a transaction amount cannot be zero; no artificial product amount cap |
+| Dates | Keep financial, local event and bank dates; default timezone is the device timezone |
+| Future actuals | Accepted actual operations may have future financial dates |
+| Opening balance | Editable after operations exist |
+| Deficits | Negative balances allowed; handle and explain them separately |
+| Corrections | Detailed history and correction reasons are optional |
+| Deletion | Recoverable trash for 30 days |
+| Languages and devices | EN and RU; iPhone and iPad in the first release |
+| Markets | EU, US, Russia and Georgia |
+| Infrastructure | Device, iCloud and direct user connections only; no application backend |
+| Sync protection | End-to-end encryption of financial contents is mandatory |
+| Tax scope | Recordkeeping, user rates, scenarios and export; no statutory tax engine |
+| External costs | Model both user-funded and application-funded service routes |
+
+EU names a target region, not identical banking, tax or statistical coverage in
+all member states. Country/territory identity, display language and display locale
+are independent. Initial fiat scope does not prevent later asset quantity models.
+
+## Selected defaults by questionnaire domain
+
+| Interview questions | Selected baseline and controlling contract |
+| --- | --- |
+| 1–20: ledger | Financial date is the default as-of basis. Future actuals are excluded from today's balance. Opening balances anchor start of day; older history is not counted twice. Linked refunds affect the refund period and the lifetime net purchase view. Manual batches are atomic; import can apply an explicitly selected valid subset. Use exact checked amounts, explicit rounding, mandatory technical revisions and grouped 30-day restore. Details: [domain](domain-model.md), [data](data-model.md). |
+| 21–27: ownership | Each space owns its accounts, categories, tags, counterparties, plans and defaults. Personal settings stay person-specific. Moving records requires an explicit reviewed command and complete relation handling. Cross-space transfers need authority over both sides. Local and cloud books remain separate by default; merging is previewed and deduplicated. Details: [domain](domain-model.md), [security](architecture/security-and-recovery.md). |
+| 28–33: classification | Support nested categories, separate income/expense applicability, counterparties with roles and aliases, mixed splits, and tags/notes/attachments at event and component level. Archive used classifications instead of breaking references. Explicit rule priority resolves overlaps; equally ranked conflicting rules require review. Details: [domain](domain-model.md). |
+| 34–40: recurrence | Support daily/weekly/monthly/yearly/custom intervals and effective-dated conditions. Default missing monthly day is the month's last day. Pause skips occurrences without shifting the schedule. Due events create obligations/drafts by default, never proof of payment. Deterministic automatic recording requires a separate user policy. Partial, early and combined payments use explicit links. Details: [domain](domain-model.md). |
+| 41–48: budgets | Support expense limits and allocation of available money, custom periods, rollover choices, goals, protected reserves and forecasts. Assignments do not move cash. One funding identity prevents goal/plan double counting. Overlapping budget views remain views of the same activity. Details: [domain](domain-model.md). |
+| 49–55: plans | Support purchase/event types, alternatives, nested components, quantity/price/tax/fee/reserve estimates, ranges and revisions. A component can have multiple obligations and payments; one payment can fund several components. Deposits, retained obligations and refunds survive cancellation with their financial meaning intact. Details: [domain](domain-model.md). |
+| 56–61: liabilities | Support borrowing/lending, credit cards and installments, separate principal/interest/fees, partial/early/foreign-currency settlement, overpayment and forgiveness. Credit-card purchases incur expense once; principal repayment is a transfer. Old debt and reserves have distinct identities. Details: [domain](domain-model.md). |
+| 62–68: capital | Model assets, trades, holdings, corporate actions and price observations independently from cash. Initial positions may have unknown cost. Average/FIFO/specific-lot methods and return measures are explicit calculation policies. Deposits support effective-dated rates and user tax assumptions. Statutory reporting is excluded. Details: [domain](domain-model.md). |
+| 69–75: contexts and tools | A record can link to multiple contexts through attributed amounts without duplication. Sharing requires a space or scoped authorized output. Place data is optional. Work/pay, business classifications, settlements, shopping quantities, habit baselines and warranty documents have typed records. Details: [domain](domain-model.md), [data](data-model.md). |
+| 76–82: input and automation | First imports use user files with preview and mapping. Providers remain individually gated. Pending observations are separate from accepted actuals. User corrections are preserved over refreshed evidence. Explicit match/different decisions survive refresh. Locked capture preserves a protected draft; financial application needs an approved complete command. Details: [integrations](architecture/integrations.md), [security](architecture/security-and-recovery.md). |
+| 83–89: reports and facts | Derived reports label their scope, date/currency basis and incomplete inputs. History recalculates after corrections; retained reports/facts are immutable dated snapshots with stale notices. Personal facts use only compatible approved distributions; work/saving equivalents run locally. Details: [domain](domain-model.md), [insights](insights/README.md). |
+| 90–95: AI | Local Apple and user API routes plus conditional native/provider routes are modeled separately. Both payers are represented. Consent is scoped per conversation/run; exclusion is default for attachments and identity data. AI proposes selected changes for review, never writes by itself. Runs retain minimal reproducible inputs and user-controlled history. Details: [AI](architecture/ai-and-insights.md), [security](architecture/security-and-recovery.md). |
+| 96–103: durability | Persist manual/edit/import/AI drafts, exact accepted effects and replay results. Protect attachments and archives. Full backup/export, restore preview, 30-day trash, conflict handling and key recovery are explicit contracts. No unreleased-format compatibility is required. Details: [data](data-model.md), [security](architecture/security-and-recovery.md). |
+| 104–108: external services | Keep entitlement, payer and data authority separate. Expiry must not remove records or block local read/export. API, spreadsheet delivery, scheduled reports, execution, monitoring and browser access require a backend-free mechanism and verified provider rights. Details: [integrations](architecture/integrations.md), [delivery](architecture/delivery-plan.md). |
+
+These choices establish a complete target model. They do not require every entity
+or adapter to exist in the first implementation slice.
+
+## Experience defaults
+
+Use the five destinations and personal per-space dashboard in DESIGN.md. Preserve
+native accessible controls and user names across language changes. Support EN and
+RU completely before a language-support claim. Use locale-aware entry with
+unambiguous currency codes; never infer currency from language or country alone.
+The device timezone is captured at creation. Travel or a locale change does not
+rewrite financial dates or recurrence ownership. Calendars expose a week-start
+preference; stored financial days use the explicit date contract.
+
+Use local notifications and user-approved calendar exports; do not add server
+scheduling. Default reminders use generic lock-safe text and are opt-in by topic.
+Use contextual offline help rather than a mandatory remote setup flow. Source
+status, delivery uncertainty and permissions are visible. Unavailable capture,
+map, model or provider routes preserve manual entry and local views.
+
+Use device authentication for optional app lock and protect background snapshots.
+Avoid a separate service identity for local tracking. iCloud access and external
+provider sessions are separate identities with separate revocation. Diagnostics
+stay off by default and never include the ledger, documents, keys or raw AI
+context. User-selected diagnostic export is previewed and redacted.
+
+Subscription discovery runs locally on accepted observations. Default candidates
+need at least three similar merchant/currency charges with a recognizable interval;
+variable-price candidates show an uncertainty range. Keep dismissals keyed to the
+source pattern until changed evidence merits a new review. A charge issue compares
+against effective contract terms, not a guessed constant price. Alerts are opt-in;
+closed issues remain inspectable until the user deletes them.
+
+## Statistical fact defaults
+
+Keep income, consumption and net wealth distinct. Collect only inputs required by
+the selected metric; use explicit person/household allocation and ownership shares.
+Support negative wealth; exclude unknown components from a total only with a
+visible completeness warning. A rank needs a compatible distribution and matching
+population denominator. Use a band when the source cannot support a point value;
+show ties and precision from the source's allowed method.
+
+Use selected jobs and observed paid/actual hours as explicit alternatives for work
+equivalents. Savings time requires positive capacity after selected obligations.
+Recurring projections use their actual calendar occurrences and effective prices.
+No percentile is derived from a mean/median/GDP, or extrapolated beyond source tails.
+Year, purchasing-power and currency alignment must be allowed by the metric
+contract; otherwise show unavailable. Saved facts preserve their evidence snapshot
+and show a notice after source/input revision. Private profiles and facts remain
+local; fact reminders and sharing require separate opt-in and preview.
+
+For each production statistical series, repository review must approve terms,
+coverage, transformations, cadence, retention and revision rules. No generic
+freshness duration can replace a source's publication schedule. A source-specific
+maximum payload and retry limit must be fixed before enabling retrieval. Candidate
+research remains research until this evidence exists. Public requests contain no
+private income, wealth, identity or transaction parameters.
+
+## Key recovery default
+
+Provide a user-held recovery kit and an already-authorized-device transfer route.
+There is no operator escrow or recovery bypass. Explain before sync enrollment
+that losing every authorized device and recovery secret makes encrypted cloud
+contents inaccessible. Credentials do not travel in financial sync/backups; a new
+device reconnects its providers. The protocol and recovery ceremony require
+security acceptance under the [security contract](architecture/security-and-recovery.md).
+
+## Conditional routes and remaining gates
+
+No application backend may be introduced to satisfy a catalog item. External
+routes are eligible only when the device can use the user's supported connection
+or an approved native provider flow without embedding server secrets. iCloud
+transports encrypted content; E2EE must be demonstrated for keys, attachments,
+sharing and recovery, not assumed from cloud availability.
+
+Application-funded services require provider-supported secure native attribution
+and enforceable costs without an application backend. A shared long-lived API
+secret in the app is prohibited. If a provider cannot meet these conditions, that
+route stays unavailable; user-funded or local routes may still work. Product IDs,
+prices, quotas and offer terms need actual StoreKit/provider configuration before
+purchase or funding acceptance. Data remains readable/exportable on expiry.
+
+Credit/breach monitoring, cancellation, negotiation and payment/exchange actions
+need provider coverage in the target market, permitted native access, explicit
+identity disclosure and action-specific approval. No financial execution is
+inferred from read access. Reports can be created locally; unattended delivery
+requires a supported user connection, recipient consent and verified scheduling
+limits. Browser/API features stay conditional on a backend-free, protected,
+authorized mechanism; there is no server implementation commitment.
+
+macOS and watchOS remain later platform stages. No additional target or service
+is authorized by the catalog. See [delivery plan](architecture/delivery-plan.md)
+for the local-first sequence and observed acceptance gates.

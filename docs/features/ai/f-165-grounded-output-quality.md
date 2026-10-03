@@ -20,4 +20,4 @@ Keep generated explanations consistent with authoritative financial data and mak
 
 ## Dependencies and decisions
 
-Uses F-007, F-047, F-140–F-153, F-162–F-164, and F-182. Decide claim validation, uncertainty labels, evaluation gates, and supported task boundaries. No hidden chain of thought is requested or stored.
+Uses F-007, F-047, F-140–F-153, F-162–F-164, and F-182. Validate monetary claims against Core results and citations against scoped record/snapshot identities under [analysis architecture](../../architecture/ai-and-insights.md). Missing, stale or incompatible evidence stays explicit. Task-specific quality thresholds require synthetic evaluation and supported-model evidence. No hidden chain of thought is requested or stored.

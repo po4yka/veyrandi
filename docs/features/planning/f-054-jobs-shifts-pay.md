@@ -20,4 +20,4 @@ Connect recorded work to estimated earnings without implying that a shift proves
 
 ## Dependencies and decisions
 
-Needs dated records, income plans, and wishlists. Decide overtime, breaks, pay frequency, tax inputs, currency conversion, effective rate changes, and timezone behavior. Employment rules remain outside the estimate unless specified. Reuse this pay basis for actual purchase equivalents in F-144 and separate saving-period equivalents in F-145.
+Support fixed/hourly/piece pay, effective rate changes, captured zones, unpaid breaks, optional overtime multipliers and user-entered deductions. No employment-law calculation is implied. Work estimates stay separate from actual income. F-144 uses a selected pay basis; F-145 uses a distinct savings basis. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

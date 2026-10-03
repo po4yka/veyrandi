@@ -28,4 +28,4 @@ Unknown deposit terms remain unresolved; the app cannot assume a refund. If reta
 
 ## Decisions
 
-Specify deposit evidence, account classification, refund matching, fees, milestones, and currency rules.
+Deposit payment is cash exposure; confirmed return reduces it and retained portion becomes consumed expense. Fees and milestones have separate components/obligations. Exact actual links and accepted currencies prevent duplicate counting. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

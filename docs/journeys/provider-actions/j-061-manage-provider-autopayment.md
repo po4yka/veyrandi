@@ -27,4 +27,4 @@ If the provider result is unknown, reopen its status before sending another requ
 
 ## Decisions
 
-Choose provider retry ownership, pause effective times, status refresh, and occurrence matching before implementation. Conditional future scope.
+Provider-owned mandates are separate from local recurrence and retain effective state plus execution references. Do not repeat an uncertain provider mutation; inspect its status first. Provider retry ownership, pause effective times and status APIs need live evidence. Conditional future scope.

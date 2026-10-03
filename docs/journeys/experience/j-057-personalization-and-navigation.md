@@ -25,6 +25,10 @@ The selected arrangement persists according to its defined scope. Presentation c
 
 An unavailable photo or unsupported presentation uses a declared fallback. Invalid customization cannot hide the route to settings. Reduced Motion preserves the action without requiring animation.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose supported presentations, customization scope, image handling, shortcut destinations, and default restoration rules before implementation.
+Use five native destinations and a labeled Add chooser by default, with amount-first/full-form alternatives. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
+
+Follow [F-081](../../features/experience/f-081-navigation-quick-actions.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

@@ -20,4 +20,4 @@ Make finance actions predictable building blocks in Shortcuts.
 
 ## Dependencies and decisions
 
-Uses F-001–F-007, F-021, F-069, F-222–F-224. Choose the first action, parameter schema, write policy, and supported modes in its implementation specification. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-001–F-007, F-021, F-069, F-222–F-224. Use the shared command/replay boundary and default reviewed foreground write policy. Each action needs its typed schema and supported-mode evidence in its implementation specification. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

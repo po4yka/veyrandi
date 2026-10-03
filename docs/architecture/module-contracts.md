@@ -78,8 +78,9 @@ features by task and destination without duplicating the rules.
 
 A folder is not a separate source of account balances. Domain relationships use
 stable identifiers and explicit values. Reports and AI reuse Core calculations;
-Contexts link records rather than copying them. Detailed invariants belong in
-[financial model](financial-model.md) and [AI and insights](ai-and-insights.md).
+Contexts link records rather than copying them. Detailed invariants belong in the [domain model](../domain-model.md),
+[data model](../data-model.md), [financial model](financial-model.md), and
+[AI and insights](ai-and-insights.md).
 
 ## Public interface rules
 
@@ -101,8 +102,9 @@ unresolved, or rejected work as applicable. Typed errors distinguish validation,
 authority, conflict, unavailable dependency, and cancellation. Avoid a generic
 success flag that hides a partial import or save.
 
-Define transaction, batch atomicity, ordering, and idempotency requirements per
-use case. A save acknowledgment follows an actual commit, not a queued intent.
+Use the data contract: manual batches commit atomically; reviewed import may
+commit an explicitly selected valid subset. Commands persist their replay result
+with related financial effects. Define ordering and command scope per use case. A save acknowledgment follows an actual commit, not a queued intent.
 A preview can become stale; revalidate before Apply. Cancellation has an explicit
 commit boundary and does not promise rollback of completed work.
 
@@ -122,6 +124,9 @@ External capture returns evidence or reviewable drafts to Application. Only an
 approved use case can commit accepted records. AI output follows the same review
 and validation path; generated text cannot become an authoritative financial rule.
 Keep credentials in the approved secret adapter, never shared DTOs or logs.
+Adapters use only device, iCloud or direct supported user connections; no
+application backend or embedded shared service secret. Financial sync adapters
+must satisfy the [E2EE and recovery contract](security-and-recovery.md).
 
 The proposed contribution location is `Integrations/<id>/`, with source under
 `Sources/`, a manifest, source-contract notes, and tests under `Tests/`. Shared

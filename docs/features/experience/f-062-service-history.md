@@ -19,6 +19,10 @@ Keep the history of a service after its future tracking changes.
 - A future price change updates later estimates while earlier payments keep their recorded amounts.
 - An unsuccessful state change leaves the original plan visible; archiving does not silently delete its payment history.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-060, F-061, and ledger history. Decide reactivation behavior, change provenance, archive visibility, and active-plan quota counting. Provider links may guide the user; [F-112](../experience-additions/f-112-external-cancellation-assistance.md) plans external assistance with a separate approved contract.
+Retain condition revisions and linked payments. Reactivation creates a new effective period under the same subscription identity; archives stay searchable. Paused/archived records remain owned data and do not become active-plan usage. External assistance remains conditional on direct provider eligibility.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

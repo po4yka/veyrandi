@@ -22,4 +22,4 @@ Prepare for irregular costs by assigning money over time, with rules for carried
 
 ## Dependencies and decisions
 
-Needs F-030 cycles, F-100 funding, F-040 goals, and F-036 obligations. Decide proposal priority, partial funding, contribution timing, refunds, target edits, and repeat reset rules.
+Support fixed, top-up, amount-by-date and recurring targets with priority and minimum-reserve policy. Stable explicit ordering resolves ties. Partial funding and shortages are visible. A linked goal shares one target; paid/refund coverage and target revisions cannot create duplicate funds. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

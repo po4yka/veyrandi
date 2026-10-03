@@ -20,4 +20,4 @@ Allocate a shared bill and track repayments without confusing each person's shar
 
 ## Dependencies and decisions
 
-Needs debt records, transaction links, calendars, and participant permissions. Decide reimbursement budget treatment, shared access, dispute adjustments, overpayments, currency settlement, and whether recording a split invites another person.
+Cash paid, personal consumed share, participant receivable and settlement are distinct. Shares use exact residual allocation. Reimbursement reduces receivable, not new income. Partial/cross-currency settlement, overpayment, disputes and forgiveness are explicit. Recording a participant does not invite or grant access. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

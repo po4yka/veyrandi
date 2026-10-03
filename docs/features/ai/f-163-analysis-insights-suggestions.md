@@ -20,4 +20,4 @@ Find useful patterns across financial domains and offer inspectable suggestions 
 
 ## Dependencies and decisions
 
-Uses F-022, F-050–F-051, F-104–F-106, F-110–F-111, F-140–F-148, F-161, and F-165. Decide eligibility, confidence presentation, dismissal retention, and advice boundaries. Human review does not waive provider restrictions or applicable financial requirements.
+Uses F-022, F-050–F-051, F-104–F-106, F-110–F-111, F-140–F-148, F-161, and F-165. Keep suggestions as versioned drafts under [domain rules](../../domain-model.md); retain dismissal for that proposal/source revision until changed evidence merits review. Show missing evidence and uncertainty rather than invented confidence. Eligibility and permitted task boundaries need provider evidence. Human review does not waive provider restrictions or applicable financial requirements.

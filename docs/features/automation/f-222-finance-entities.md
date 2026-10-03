@@ -21,4 +21,4 @@ Keep saved action references stable and authorized across system surfaces.
 
 ## Dependencies and decisions
 
-Uses F-069–F-073, F-085, F-220–F-221, F-228. Decide identifiers, exposed fields, ownership semantics, index/donation controls, and supported OS APIs. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-069–F-073, F-085, F-220–F-221, F-228. Stable [domain identifiers](../../data-model.md) and current space access govern every entity lookup. Expose minimal fields; index/donation withdrawal follows access and deletion. Supported entity APIs require OS/SDK evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

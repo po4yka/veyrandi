@@ -8,7 +8,7 @@ Keep a local record usable and resolve competing edits when optional synchroniza
 
 ## Preconditions
 
-The user opted into a supported sync service for one space. The device is offline. A synthetic account has a 100.00 balance. A second authorized device can edit that space.
+In a later sync slice, the user opted into supported end-to-end encrypted iCloud sync for one space and authorized both devices. The device is offline. A synthetic account has a 100.00 balance. A second authorized device can edit that space.
 
 ## Main path
 
@@ -28,4 +28,4 @@ Unavailable service, full storage, or revoked access keeps the local record and 
 
 ## Decisions
 
-Choose sync provider, edit authority, and conflict resolution. Local save success and cross-device completion are separate states.
+Sync is a later optional iCloud phase with application-layer end-to-end encryption. Same-record competing financial revisions require review; unrelated edits may merge only under the documented integrity contract. Local save and cross-device completion remain separate states. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

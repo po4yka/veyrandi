@@ -29,4 +29,4 @@ Attempting to move more than the source availability leaves the shortage visible
 
 ## Decisions
 
-Define eligible cash, pending spending, future-period reservations, protected obligations, and correction effects before choosing the implementation calculation.
+Net eligible signed cash balances, exclude pending evidence and expected pay, and disclose future reservations. Protected funds need reviewed release. Reallocation is atomic and correction exposes resulting shortages rather than creating cash. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

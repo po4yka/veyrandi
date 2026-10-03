@@ -20,4 +20,4 @@ Compare possible future capital values from stated assumptions without changing 
 
 ## Dependencies and decisions
 
-Needs F-040 contributions, F-042 valuations, F-043 net worth, and F-007 rates. Decide compounding, timing, uncertainty, fee treatment, and whether public inflation inputs are optional. No investment selection, tax outcome, or automatic trade is included.
+Scenarios retain user-entered compounding, contribution timing, costs and uncertainty, with optional separately sourced inflation. Saved snapshots do not silently refresh. No investment selection, statutory tax outcome or automatic trade is included. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

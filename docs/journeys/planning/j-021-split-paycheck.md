@@ -29,4 +29,4 @@ A late or smaller receipt remains a visible difference. Invalid splits request c
 
 ## Decisions
 
-Define partial matching, destination changes, reconciliation corrections, and whether an unpaid remainder stays pending or closes with an explanation.
+Receipt coverage supports partial/delayed pay. Destination changes and correction are reviewed versioned commands. Unpaid remainder remains until received, revised or explicitly closed with explanation; expected pay cannot fund actual cash. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

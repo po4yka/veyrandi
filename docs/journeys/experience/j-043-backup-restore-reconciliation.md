@@ -25,6 +25,10 @@ The restored record set matches the approved preview. Derived views use the reco
 
 A corrupt snapshot or invalid key is rejected before mutation. Interrupted work remains recoverable. Shared-book restore requires defined authority and cannot silently change other members' data.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose replace versus reconcile behavior, queue treatment, shared authority, and retention. Use the current unpublished format without migrations or compatibility layers.
+Export complete current-format encrypted snapshots with selected spaces, records, attachments and settings. Restore creates a separate space by default; replacement/merge requires preview and authority. Automatic backup is opt-in. Shared restore cannot silently delete another member's work. Apply the security retention contract.
+
+Follow [F-074](../../features/experience/f-074-backup-restore.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

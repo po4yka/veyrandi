@@ -37,6 +37,9 @@ The [feature registry](../features/README.md) adds F-240–F-252; the
   authority and implementation specifications.
 
 Authentication, geography, provider approval, data rights, fees, commercial
-contracts, and required backends are declared per source. A source needing a
-server-held secret is unavailable until a separately approved service exists.
-The initial design adds no server or production dependency.
+contracts, and required backends are declared per source. The accepted
+[product decisions](../product-decisions.md) exclude an operator server or proxy.
+A source requiring one stays unavailable. A provider-hosted intermediary needs
+a supported direct client route, reviewed recipients and rights, and no embedded
+publisher secret. Prioritize fiat evidence for EU, US, RF and Georgia; planned
+investment/exchange coverage remains separate later scope, not live support.

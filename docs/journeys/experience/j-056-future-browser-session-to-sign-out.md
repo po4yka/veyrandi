@@ -25,6 +25,10 @@ Only the chosen book is accessible under its permission rules. Session expiry ca
 
 Connection failure shows stale data clearly. An unsupported capability offers a defined mobile path. A shared computer cannot retain accessible financial content contrary to the chosen session policy.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose browser support, feature parity, session lifetime, draft handling, cache clearing, and release order. No deployment or new platform target is authorized.
+Keep browser access as a conditional future feature. It needs a backend-free protected device/user-provider mechanism, E2EE key access, explicit scope and cache/session clearing. If no mechanism meets this contract, show unavailable; do not introduce an application backend or deploy a web service.
+
+Follow [F-117](../../features/experience-additions/f-117-future-browser-access.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

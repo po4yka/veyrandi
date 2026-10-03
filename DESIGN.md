@@ -21,6 +21,9 @@ graphics, and responsive motion work together.
 | --- | --- |
 | Identity | Cost Of Life (CoL), consistently throughout the project |
 | Devices | iPhone and iPad in the first release |
+| Languages and markets | EN/RU; EU, US, Russia and Georgia |
+| Infrastructure | Device, iCloud and direct user connections; no application backend |
+| Cloud protection | Mandatory E2EE for financial synchronization |
 | Priority | Overall financial picture and cash flow |
 | Context | Useful category breakdowns and complete event costs, including trips |
 | Personal facts | Country/global financial comparisons and earning-time equivalents |
@@ -42,6 +45,13 @@ graphics, and responsive motion work together.
 | Spaces | Personal and shared spaces with their own data and dashboards |
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views |
+
+The [product decisions](docs/product-decisions.md) record full-scope defaults and
+conditional service gates. Account balances can be negative and multi-currency;
+show deficits separately, original currencies and the single app reporting
+currency. Financial, local event and bank dates remain distinguishable in detail.
+Future accepted actuals are labeled and excluded from today's balance. Optional
+categories, recoverable drafts and 30-day trash must remain reachable.
 
 The [product brief](docs/product-brief.md), [feature catalog](docs/features/README.md),
 and [journey catalog](docs/journeys/README.md) own the functional scope. This
@@ -440,11 +450,12 @@ Native material, a screenshot, or a build alone does not prove these flows.
 
 ## 15. Remaining implementation decisions
 
-Owner design decisions above are settled. Specific implementation changes must
-select financial calculation contracts, release metrics/countries and statistical
-rights, AI routes, sharing roles and sync, supported languages, optional external
-surfaces, and rendering details when those boundaries enter scope. Those choices
-are not silently selected by this design baseline.
+Owner design decisions above and the [product baseline](docs/product-decisions.md)
+are settled. Use the [domain](docs/domain-model.md), [data](docs/data-model.md) and
+[security](docs/architecture/security-and-recovery.md) contracts for implementation.
+Source-specific statistical rights/coverage, provider routes, encrypted sync and
+remote role enforcement remain evidence gates. Rendering and external surfaces
+need bounded specifications and observed accessible interaction before release.
 
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No

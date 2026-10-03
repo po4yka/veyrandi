@@ -19,6 +19,10 @@ Describe future access from a desktop browser, distinct from the planned native 
 - A synthetic authorized session opens the selected book and shows the same dated report basis as mobile without granting other books access.
 - An expired session or unsupported operation cannot silently save changes or reveal financial content after sign-out.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-069, F-073, F-082, and F-116. Browser support, server architecture, offline scope, feature parity, session lifetime, and release order remain open. This catalog adds no web application, deployment, production dependency, or new Apple target.
+Keep browser access as a conditional future feature. It needs a backend-free protected device/user-provider mechanism, E2EE key access, explicit scope and cache/session clearing. If no mechanism meets this contract, show unavailable; do not introduce an application backend or deploy a web service.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

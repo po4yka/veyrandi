@@ -19,6 +19,10 @@ Reduce casual exposure of financial information on the device and system surface
 - Enabling amount blur hides displayed values while calculations and stored amounts remain unchanged.
 - Unavailable or cancelled biometric authentication follows the approved fallback without bypassing the lock or trapping recoverable user data.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-072, F-082, F-084, and F-085. Device-passcode versus app-passcode fallback, credential storage, recovery, and background snapshot handling remain open. A numeric app passcode is a planned option, not an approved credential feature or current implementation.
+Default to normal opening with optional device-authentication lock, protected snapshots and quick value hiding. Lock policy covers accessibility, widgets and cached outputs. Key access/recovery follows the security contract; a custom numeric passcode requires its own verified implementation.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

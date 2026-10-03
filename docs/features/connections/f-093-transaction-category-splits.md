@@ -22,4 +22,4 @@ Assign payment parts to categories or tags. Preserve the source and its account 
 
 ## Dependencies and decisions
 
-Depends on transactions (F-001), currencies (F-007), categories (F-009), and feed review (F-092). Decide mixed-currency allocation, split limits, refund links, and deletion behavior. Participant debts and repayment belong to split bills (F-057).
+Depends on transactions (F-001), currencies (F-007), categories (F-009), and feed review (F-092). Use [domain split/refund rules](../../domain-model.md): each part has explicit money and conversion basis, totals reconcile exactly, classification creates no duplicate movement, and linked deletion uses 30-day trash. No arbitrary product split limit is selected; input bounds need implementation evidence. Participant debts and repayment belong to split bills (F-057).

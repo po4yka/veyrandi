@@ -25,6 +25,10 @@ Request status, contract status, payment restriction, and local tracking state r
 
 A rejected or unsupported request opens manual provider instructions. A timeout does not prove non-submission, so retry checks request identity. Withdrawal shows whether it reached the provider before completion.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose assistance operator, eligibility, credential policy, request identity, withdrawal limits, confirmation evidence, and follow-up ownership. No real request is sent by this plan.
+Store request identity, scope, evidence, approval, status and follow-up independently from subscription state. Enable only a supported direct user/provider flow with regional rights and credential safeguards. A provider unable to work without an application backend stays unavailable. Completion needs provider evidence.
+
+Follow [F-112](../../features/experience-additions/f-112-external-cancellation-assistance.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

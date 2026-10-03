@@ -27,4 +27,4 @@ Missing fields, incompatible currency, revoked book, or failed save returns a de
 
 ## Decisions
 
-Define parameters, write policy, prompts, output shape, and synthetic tests.
+Use typed exact money, explicit space/account currency unit and financial date with optional category. Foreground review and durable command replay follow [action contracts](../../automation/action-contracts.md). Required-input prompts and result shape need SDK/runtime evidence.

@@ -19,4 +19,10 @@ Plan a user-confirmed route to an eligible provider for an actual payment, trans
 
 ## Dependencies and decisions
 
-Depends on F-002, F-007, F-022, and F-090–F-092. This is conditional future scope. Decide provider eligibility, action permissions, confirmation evidence, recipient validation, and reconciliation before implementation. A quote is not an executed trade.
+Only supported direct provider APIs or provider-app handoffs are eligible under
+[product decisions](../../product-decisions.md). An operator-backend requirement
+makes the route unavailable. Provider-native mandates can execute at the provider;
+local reminders and device schedules do not execute payments. No provider route
+or approval is established by this feature.
+
+Depends on F-002, F-007, F-022, and F-090–F-092. Stable request/provider references and proved source linkage govern replay and reconciliation under [integration contracts](../../architecture/integrations.md). Provider eligibility, action permissions, recipient validation and execution receipts require live evidence. A quote is not an executed trade.

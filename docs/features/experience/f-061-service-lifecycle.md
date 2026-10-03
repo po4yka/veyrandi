@@ -18,6 +18,10 @@ Show when a service starts charging, renews, or stops providing access.
 - A trial and a prepaid plan produce different event labels and do not imply the same billing action.
 - An end date before the start is rejected; no reminder or ledger entry is created from that invalid plan.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-060 and date rules. Decisions remain open for pause semantics, grace periods, immediate versus end-of-cycle changes, and timezone ownership. Derived events must remain distinct from observed payments, including when the user records a payment early.
+Pause skips occurrences without shifting the calendar; users can choose an effective date for condition changes or cancellation. Default month-end handling uses the last valid day. The creation timezone is retained. Due events create obligations/drafts, not confirmed payments; early payment satisfies the linked occurrence.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

@@ -22,4 +22,4 @@ Use the user's Anthropic API account with explicit direct access and billing ide
 
 ## Dependencies and decisions
 
-Depends on F-160 through F-166, F-190, F-194, and F-195. The API supports bearer credentials and a legacy key header. Native user-owned key handling needs review against provider guidance. App Attest is an architecture alternative to assess, not an approved publisher-funded service. No blanket zero-retention claim is permitted.
+Depends on F-160 through F-166, F-190, F-194, and F-195. The API supports bearer credentials and a legacy key header. Native user-owned key handling needs review against provider guidance. App Attest is the conditional app-funded direct variant under [provider contracts](../../ai/byok-providers.md): short-lived Messages-only tokens bill the registered app workspace. Registration, entitlements, spending enforcement and device acceptance remain gates; no funded request is enabled. No blanket zero-retention claim is permitted.

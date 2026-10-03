@@ -20,4 +20,4 @@ Compare ways to satisfy an intention with traceable costs and user-selected assu
 
 ## Dependencies and decisions
 
-Uses F-054, F-064, F-144–F-147, F-160–F-167, F-201, F-203, F-205. Decide comparison fields, recurring-cost ownership, quality thresholds, and supported AI explanations.
+Compare compatible variants, quantities, included costs and horizons using retained scenario basis. Recurring running cost references its obligation once. Missing estimates qualify comparison. AI explanations use scoped evidence and review, with verified route capability before use. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

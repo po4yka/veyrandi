@@ -19,4 +19,10 @@ Plan an inspectable route from an unexpected charge to merchant contact or a pro
 
 ## Dependencies and decisions
 
-Depends on F-003, F-017, F-022, F-092, and F-130. Conditional future scope needs provider decisions for eligibility, evidence retention, status delivery, deadlines, and refund representation. Urgent card controls use F-132.
+Only supported direct provider APIs or provider-app handoffs are eligible under
+[product decisions](../../product-decisions.md). An operator-backend requirement
+makes the route unavailable. Provider-native mandates can execute at the provider;
+local reminders and device schedules do not execute payments. No provider route
+or approval is established by this feature.
+
+Depends on F-003, F-017, F-022, F-092, and F-130. Linked refunds follow [domain rules](../../domain-model.md) and accepted financial dates; expected refunds do not increase available money. Protected evidence is explicitly selected for submission. Provider eligibility, retained external evidence policy, status delivery and deadlines require live evidence. Urgent card controls use F-132.

@@ -20,4 +20,4 @@ Keep intention, commitment, payment, and fulfillment understandable throughout a
 
 ## Dependencies and decisions
 
-Uses F-039, F-061, F-066, F-075, F-204, F-207. Decide completion criteria by type, audit history, reminder defaults, and archive/deletion treatment.
+Completion needs fulfillment and settled required stages or explicit waiver. Pause/cancel changes intentions, not payments or surviving contracts. Unused funding release and reopening are reviewed. Archive is visibility; trash recovery is 30 days. Detailed audit is optional, technical versions mandatory. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

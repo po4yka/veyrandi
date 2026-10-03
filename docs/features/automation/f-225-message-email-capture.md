@@ -20,4 +20,4 @@ Turn selected communications into traceable finance candidates through user-conf
 
 ## Dependencies and decisions
 
-Uses F-014, F-016, F-020, F-022, F-076, F-220–F-224. Select supported source formats, payload fields, privacy, and retention from runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-014, F-016, F-020, F-022, F-076, F-220–F-224. Capture only selected content and preserve evidence/drafts under [domain rules](../../domain-model.md). Private text needs explicit processing consent; credentials and raw messages cannot enter diagnostics. Supported source formats and trigger payloads require runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

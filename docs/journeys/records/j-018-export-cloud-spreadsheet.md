@@ -8,12 +8,12 @@ Create an external report copy with a visible destination and unchanged ledger d
 
 ## Preconditions
 
-The user has a supported spreadsheet account and export authority for a private space. A synthetic selection contains 100.00 income and expenses of 20.00 and 30.00. The external account has not yet granted export access.
+A verified direct provider route accepts user authorization without an operator server or secret. The user has a supported spreadsheet account and export authority for a private space. A synthetic selection contains 100.00 income and expenses of 20.00 and 30.00. The external account has not yet granted export access.
 
 ## Main path
 
 1. Open spreadsheet export and inspect required destination access and data disclosure.
-2. Authorize the supported account. Select the destination and confirm its account identity.
+2. Authorize the supported account directly with the provider. Select the destination and confirm its account identity.
 3. Choose the period and records. Inspect the 100.00 income, 50.00 expense, and 50.00 difference in preview.
 4. Review optional transaction, income, expense, and chart sheets, then export.
 5. Open the completion result and destination. Edit an external row and verify that the ledger is unchanged. Disconnect future export access.
@@ -28,4 +28,4 @@ Denied consent or cancellation sends no data. Partial delivery shows the created
 
 ## Decisions
 
-Choose supported services, chart behavior, copy naming, duplicate-export policy, and handling of partial external writes.
+Only a verified direct user-authorized spreadsheet route without an operator secret is eligible. EN/RU content and explicit scope apply. Provider authentication, copy naming, duplicate policy, charts and partial-write recovery need adapter evidence before external use. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

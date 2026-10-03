@@ -1,15 +1,26 @@
 # Feature registry
 
+The [product decision baseline](../product-decisions.md) establishes the complete
+190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+mandatory E2EE for later sync. All routes use device, iCloud or supported direct
+user connections; no application backend. Conditional features retain their IDs
+but require provider/security/rights evidence before activation. The
+[domain model](../domain-model.md) and [data model](../data-model.md) define their
+shared business and persistence contracts.
+
 Cost Of Life (CoL) planned feature catalog: 190 features. Updated 2026-10-03.
 
 All entries have status **Planned**. Inclusion records the desired functional
 scope; it does not mean implemented, tested, or selected for the first release.
 Each feature has one stable ID and one description. Gaps between ID ranges are
-reserved; do not renumber existing IDs. Priorities, estimates, and release order
-are not set. Companion platforms are future scope and need separate approval.
+reserved; do not renumber existing IDs. Estimates and the final first-release
+subset are not set. The [delivery plan](../architecture/delivery-plan.md) defines
+staged implementation. Companion platforms are future scope and need separate
+approval.
 
 Use the tables to find a feature. Each description gives its purpose, scope,
-observable acceptance checks, dependencies, and open decisions. Related controls
+observable acceptance checks, dependencies, selected defaults, and feasibility
+gates. Related controls
 share a feature so the catalog stays concise. The [coverage map](coverage.md)
 connects user workflows to feature IDs. The [product brief](../product-brief.md)
 sets the product boundaries. The [journey registry](../journeys/README.md)
@@ -45,12 +56,13 @@ explains the additions and clarified scope.
 
 ## From catalog to implementation
 
-Select one bounded flow and resolve its material decisions. Create and validate
+Select one bounded flow using the approved product/domain defaults. Create and validate
 an OpenSpec change using the [development workflow](../development-workflow.md),
 then implement and test that flow. The acceptance bullets here are planning
 checks; they do not replace detailed scenarios, public test boundaries, or
-observed runtime validation. Provider choices, external dependencies, commercial
-terms, automated posting policy, and shared roles need decisions before use.
+observed runtime validation. Provider access, external dependencies, commercial
+terms, deterministic posting policies and remote enforcement of shared roles
+need concrete evidence before activation.
 
 ## Records and capture
 
@@ -229,7 +241,7 @@ boundaries, and source requirements. Every entry remains Planned.
 ## AI analysis and provider connections
 
 The [AI overview](../ai/README.md) connects analysis, provider conditions, and
-future implementation decisions. All entries remain Planned.
+selected defaults and future feasibility gates. All entries remain Planned.
 
 | ID | Feature | Outcome |
 | --- | --- | --- |

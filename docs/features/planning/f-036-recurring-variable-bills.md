@@ -20,4 +20,4 @@ Describe repeating expenses or income as rules that produce planned occurrences,
 
 ## Dependencies and decisions
 
-Needs dates, account currencies, and occurrence states. Decide timezone, end-of-month behavior, paused-period handling, historical exchange rates, and permission to edit shared rules.
+Use effective-dated rule terms and occurrence identity. Month-end clamps by default with selectable skip. Captured zone is stable; DST adjustments are disclosed. Pause skips its interval; optional catch-up is explicit. Paid history is not rewritten by rule changes. Variable amount remains unresolved until accepted. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

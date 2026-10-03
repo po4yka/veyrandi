@@ -20,4 +20,4 @@ Plan spending over a period that matches the user's routine, with a clear start,
 
 ## Dependencies and decisions
 
-Needs ledger dates, currencies, and budget history. Decide timezone, month-end rules, rollover caps, rounding, and whether closed periods can be recalculated.
+Support limit and cash-assignment modes, custom periods and selectable none/positive/signed rollover with optional caps. Historical views recalculate after correction; optional closed snapshots keep the old basis and display divergence. Use financial-day boundaries and disclosed month-end rules. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

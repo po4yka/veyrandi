@@ -29,4 +29,4 @@ Insufficient cash shows a shortfall rather than marking the target funded. Cance
 
 ## Decisions
 
-Define proposal priority, partial funding, equal-period calculation, target reset, and how a linked savings goal avoids duplicate reserves.
+Target uses explicit priority, partial funding and selected contribution periods. A zero-period deadline gives an unavailable result. Goal and bill reuse one target/allocation identity; accepted revisions preview reset and remaining need. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

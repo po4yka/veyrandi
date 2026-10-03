@@ -25,6 +25,10 @@ One accepted service appears with a next expected event. No payment is created b
 
 Incomplete history, missing consent, or a reversed charge produces qualified evidence rather than a certain commitment. A service already entered manually must be reconciled before another record is accepted.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose candidate thresholds, variable-charge support, source eligibility, refresh rules, dismissal retention, and detection location. No connector or provider is selected.
+Run detection locally over authorized accepted observations. Default candidates need three similar merchant/currency charges and an interval; variable-price evidence shows ranges. Recompute on new evidence, preserve dismissals by pattern, and require review before creating a contract. Direct bank sources remain individually gated.
+
+Follow [F-110](../../features/experience-additions/f-110-ledger-subscription-discovery.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

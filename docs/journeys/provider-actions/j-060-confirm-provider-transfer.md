@@ -27,4 +27,4 @@ Cancel before authorization with no actual movement. If a quote expires, review 
 
 ## Decisions
 
-Provider eligibility, result evidence, request identity, and reconciliation rules must be resolved before implementation. This path is conditional future scope.
+Use stable app request and provider references; resolve uncertain status before retry and reconcile proved feed linkage once under [integration contracts](../../architecture/integrations.md). Provider eligibility, action rights and execution evidence remain gates. This path is conditional future scope.

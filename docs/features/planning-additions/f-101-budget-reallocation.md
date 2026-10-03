@@ -20,4 +20,4 @@ Change budget priorities with a visible source and destination, then cover overs
 
 ## Dependencies and decisions
 
-Needs F-100 funding, F-031 categories, F-030 periods, and F-105 card reserves. Decide permission rules, reversal history, future-period effects, and which obligations require an extra confirmation.
+Reallocation is one atomic reviewed command on shared allocation identities. Protected reserves require explicit release. Period destination and affected obligations are previewed. Version conflicts stop replacement; detailed audit is optional but operation/revision recovery is mandatory. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -29,4 +29,4 @@ Invalid or expired credentials return to setup. Exhausted credit stops retry. A 
 
 ## Decisions
 
-Retry bounds, local spending reservations, delayed settlement, and safe diagnostic fields remain open. This planning scenario performs no paid request.
+Use bounded source-declared retries and preserve each attempt identity. Local reservations are estimates, not guaranteed provider quota; uncertain settlement stays unknown. Diagnostics are off by default and redacted under [product decisions](../../product-decisions.md). Provider retry hints, usage receipts and settlement APIs need current evidence. This scenario performs no paid request.

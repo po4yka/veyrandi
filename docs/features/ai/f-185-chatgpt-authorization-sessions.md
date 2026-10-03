@@ -22,4 +22,4 @@ Keep ChatGPT sessions verifiable and separate across accounts and workspaces.
 
 ## Dependencies and decisions
 
-Needs F-184, F-072, F-076, and F-078. Select secure storage and an approved callback after iOS integration is confirmed. Retain registration mappings for later sign-in; signing out does not delete financial records. A temporary provider error does not prove revoked access.
+Needs F-184, F-072, F-076, and F-078. Scoped non-synchronizing Keychain handles are mandatory under [security and recovery](../../architecture/security-and-recovery.md). Native callback and key access behavior require iOS/provider evidence. Retain registration mappings for later sign-in; signing out does not delete financial records. A temporary provider error does not prove revoked access.

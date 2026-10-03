@@ -20,4 +20,4 @@ Prepare a relevant, permission-checked context without silently losing important
 
 ## Dependencies and decisions
 
-Uses F-015–F-017, F-047, F-069–F-076, F-161, and F-183. Decide local indexing, summary accuracy, limits, token estimates, and source versioning. No vector database, remote store, or embedding provider is selected.
+Uses F-015–F-017, F-047, F-069–F-076, F-161, and F-183. Local permission-scoped indexing and immutable source revisions are the defaults under [analysis architecture](../../architecture/ai-and-insights.md). Deterministic totals remain authoritative; summaries retain their coverage. Retrieval/token limits and summary evaluations need current model evidence. No vector database, remote store, or embedding provider is selected.

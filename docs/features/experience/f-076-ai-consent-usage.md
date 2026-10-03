@@ -21,6 +21,10 @@ Give the user control over optional AI processing before any financial content l
 - A cancelled or failed request cannot save a transaction, consume an undefined quota, or expose raw content in diagnostics.
 - Remote cancellation or timeout can still incur provider usage or charges. Show incomplete usage honestly; local controls cannot guarantee a final provider bill or remote deletion.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on AI feature boundaries, F-071, F-078, and F-089. Provider, local fallback, abuse limits, billing rules, and consent duration remain open. Derived outputs need review and input provenance; no model output has payment or ledger authority.
+Model local and eligible direct routes separately, with user-funded/app-funded payer identity, explicit scope, exclusions and usage. Default consent is conversation/run-specific; persistent profiles are opt-in. No embedded shared provider secret or application backend. AI has no ledger/payment authority.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

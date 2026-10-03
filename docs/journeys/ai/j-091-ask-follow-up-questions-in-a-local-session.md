@@ -29,4 +29,4 @@ If a response is already active, wait or cancel it before another request in the
 
 ## Decisions
 
-Choose session retention through F-166. Keep transcript privacy and deletion separate from the financial ledger.
+F-166 owns saved history and session-only partial output. A follow-up retains the authorized scope; a scope change starts a new permission-checked context. Model/OS session behavior still needs device evidence.

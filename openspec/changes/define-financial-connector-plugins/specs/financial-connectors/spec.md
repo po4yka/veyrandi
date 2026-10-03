@@ -24,10 +24,10 @@ The system SHALL offer only explicitly registered connectors bundled with the ap
 
 The system SHALL disclose supported accounts, datasets, history, recipients, fees and prerequisites before access. Unknown or unavailable capabilities MUST remain explicit. Unsupported sources SHALL offer existing manual or file recovery.
 
-#### Scenario: Backend prerequisite absent
+#### Scenario: Operator backend required
 
-- **WHEN** a connector requires a protected service that is not available
-- **THEN** the source is shown as unavailable and cannot start authorization
+- **WHEN** a connector requires an operator server or publisher secret that the supported direct client route cannot protect
+- **THEN** the source remains unavailable under the device/iCloud/direct-connection architecture, cannot start authorization, and offers manual or file recovery
 
 #### Scenario: Dataset unsupported
 

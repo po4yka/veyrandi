@@ -27,4 +27,4 @@ A late response cannot overwrite cancelled work or expose revoked data. Retrying
 
 ## Decisions
 
-Decide cancellation handling, request identity, retention, partial-stream storage, usage reconciliation, and export scope.
+F-166 owns request/attempt identity, session-only partial text, saved-result retention and 30-day trash. Retain unresolved usage state without raw prompts. Synchronized history follows [security and recovery](../../architecture/security-and-recovery.md); export scope remains explicitly reviewed.

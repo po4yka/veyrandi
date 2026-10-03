@@ -20,4 +20,4 @@ Turn due occurrences into explicit recorded events under a selected posting poli
 
 ## Dependencies and decisions
 
-Needs recurring rules, durable storage, and duplicate review. Decide automatic-posting consent, matching criteria, catch-up boundaries, early-payment dates, and skipped-occurrence semantics.
+Default due processing creates an obligation and review draft. Fully determined automatic posting needs explicit consent. Stable rule/revision/slot and command identity prevent retries from duplicating actuals. Early/partial payments link coverage; backlog remains reviewable and skipped occurrences have explicit state. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

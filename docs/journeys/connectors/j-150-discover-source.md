@@ -22,7 +22,7 @@ Only a declared eligible source can proceed to authorization.
 
 ## Recovery and alternatives
 
-Unknown coverage or missing required service remains explained and unavailable; do not guess provider support.
+Unknown coverage or missing required service remains explained and unavailable; do not guess provider support. A source requiring an operator backend cannot start authorization. Offer supported direct/provider-hosted routes or manual/file import under [product decisions](../../product-decisions.md).
 
 ## Decisions
 

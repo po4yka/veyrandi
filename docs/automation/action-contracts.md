@@ -39,6 +39,11 @@ or fail/defer explicitly; optional values do not authorize guessed defaults.
 
 Useful composition is capture → normalize → validate → inspect → save → query.
 Defaults can come from a reviewed profile; picker visibility is not authorization.
+EN and RU titles, parameter summaries and results are required; regional provider
+availability still depends on the selected source. A reviewed profile can select
+a device-local default, but cannot distribute credentials or key grants through
+Shortcuts. Mandatory encrypted sync does not authorize publishing finance data
+to system surfaces.
 Entity/property queries support system selection and generated Find actions.
 Every saved reference must resolve to current accessible data. Names are display
 labels, not identifiers. Do not copy a private ledger or entire receipt tree into
@@ -84,6 +89,38 @@ index/donation entries when access or content changes. Expose only selected visi
 context, and do not donate raw receipts, secrets, or balances by default.
 [Provider privacy](https://developer.apple.com/documentation/appintents/appshortcutsprovider),
 [donation/discovery](https://developer.apple.com/documentation/appintents/donations-and-discovery).
+
+## Selected lifecycle defaults
+
+Use stable app entity and operation IDs, current scope checks and durable command
+results under [domain rules](../domain-model.md). Manual batch writes are atomic;
+an import can commit an explicitly reviewed valid subset atomically and preserve
+other rows for review. Similar payloads never substitute for operation identity.
+Use the same date roles, captured device zone, optional categories and explicit
+currency units as foreground entry.
+
+Default to foreground authenticated review. A versioned user-approved profile
+can post complete deterministic input unattended; ambiguous/generated drafts
+require review. Undo is an eligible version-checked inverse command, not deletion
+of unrelated work. Removed records use 30-day trash. Cancelled or interrupted
+writes first resolve their saved outcome before retry.
+
+Temporary export/capture files have an app-owned lifecycle. Remove them after
+completed consumption or cancelled/expired handoff, preserve only needed protected
+evidence in app storage, and clean abandoned temporary files on resume. A file
+handed to another app cannot be recalled. Saved profiles contain references and
+policy, not credentials or encryption keys. Diagnostics are off by default;
+notification wording is generic unless the user enables disclosure.
+
+## Scheduling and external delivery
+
+There is no operator scheduler, webhook receiver, email relay or hosted personal
+API. Scheduled recipes rely on eligible device execution or a provider-owned
+service configured by the user. A schedule does not prove execution. Coalesce
+missed summaries, show last observed outcome and offer foreground recovery.
+Sending to a spreadsheet, file or messaging destination requires a separate
+reviewed recipient and field policy; a report file result alone grants no delivery
+authority. Preserve request identity and unresolved delivery status before retry.
 
 ## External shortcut handoff
 

@@ -19,6 +19,10 @@ Make every statistical fact understandable through its evidence, age, uncertaint
 - A synthetic saved fact can reopen the evidence and calculation basis that produced it, even when a later release changes the displayed estimate.
 - A recent retrieval of an older observation cannot be labeled current-year or real-time; missing uncertainty metadata cannot become an invented confidence interval.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-148, F-150 through F-152, and accessible presentation. Age thresholds, revision notices, saved-fact treatment, uncertainty display, and source-link retention remain open. Latest available data is not a guarantee of recent measurement or universal coverage.
+Determine stale/review thresholds from each approved publication schedule. Show reference year, vintage, source links, coverage and uncertainty; source revisions mark retained facts historical/stale and create a new current result. Latest available does not imply recent measurement or universal coverage.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

@@ -22,4 +22,4 @@ Offer models that satisfy the selected task and privacy policy with explicit cap
 
 ## Dependencies and decisions
 
-Depends on F-160, F-164, F-165, and F-190 through F-193. Model IDs, catalog refresh policy, adapter validation, and capability evidence sources remain open. Native HTTP is a candidate; no Swift SDK dependency is selected.
+Depends on F-160, F-164, F-165, and F-190 through F-193. Retain exact requested/returned model identities; a changed alias does not silently alter an approved run. Refresh capabilities before use when stale or invalidated and fail unavailable checks visibly. Current model IDs, catalog limits and adapter behavior require provider evidence. Native HTTP is a candidate; no Swift SDK dependency is selected.

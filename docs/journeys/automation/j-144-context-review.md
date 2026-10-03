@@ -27,4 +27,4 @@ Denied permission, missing protected data, repeated invocation, missed execution
 
 ## Decisions
 
-Choose supported triggers, schedule basis, replay policy, notification privacy, and runtime tests.
+Use explicit captured date/zone basis, stable policy/period replay identity, generic notifications and best-effort scheduling under [product decisions](../../product-decisions.md). Supported triggers and actual delivery need runtime evidence.

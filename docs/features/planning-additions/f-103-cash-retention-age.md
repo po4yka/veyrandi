@@ -20,4 +20,4 @@ Show how long received cash remained in the plan before it was spent, using an e
 
 ## Dependencies and decisions
 
-Needs F-001 records, F-002 transfers, F-047 reports, and F-100 cash scope. Decide inflow allocation order, sample window, opening history, currency treatment, and recalculation after corrections. No universal target or financial safety guarantee is implied.
+Default FIFO received lots track amount-weighted elapsed financial days over a stated window. Transfers preserve age; unavailable pre-anchor history is unknown. Revisions invalidate current results and retained snapshots show staleness. The measure is not a financial safety guarantee. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

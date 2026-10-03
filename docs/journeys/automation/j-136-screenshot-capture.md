@@ -27,4 +27,4 @@ Unrelated screenshots are ignored or explicitly reviewed. Unknown source app, po
 
 ## Decisions
 
-Verify trigger payload, image retention, table schema, capture timing, and disclosure.
+Selected images use protected evidence storage, recoverable drafts and separate AI/recipient consent. Remove temporary images after handoff unless retained as selected evidence under [action contracts](../../automation/action-contracts.md). Trigger payloads, table schema and capture timing need runtime evidence.

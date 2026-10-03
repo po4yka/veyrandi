@@ -19,6 +19,10 @@ Make record and account deletion precise across local and shared storage.
 - Leaving a shared space removes access without deleting another member's source records.
 - A failed cloud deletion shows its pending scope and retry path; it does not report complete deletion or erase unrelated containers.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-070, F-072 through F-074, and F-078. Decide recovery windows, backup retention, remote propagation, ownership authority, and deletion of identifiable support data. No blanket deletion or destructive action is authorized by this planned document.
+Use 30-day trash for financial records and grouped linked effects, excluding them from live totals immediately. Restore and permanent purge enforce authority and reference integrity. Explain copies in independent backups/exports and later sync propagation. This catalog does not authorize deleting existing user data.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

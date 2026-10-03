@@ -19,6 +19,10 @@ Show what each optional service needs and let the user control its access.
 - A denied or revoked permission explains the affected action while unrelated local features remain usable.
 - An unavailable network service shows a recoverable state and never substitutes guessed private data or claims success.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-063, F-066, F-073, F-076, and F-078. Decide approximate-location currency suggestions, external lookup consent, timeout rules, and permission prompts. Review usage descriptions, entitlements, privacy manifests, and required-reason APIs before implementation; the initial shell has no such data flows.
+Request each permission at its use point and preserve alternatives after denial. Location-based currency suggestions are optional and never overwrite a chosen currency. External lookups are opt-in with bounded requests. Review privacy manifests and usage descriptions against actual implemented flows.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

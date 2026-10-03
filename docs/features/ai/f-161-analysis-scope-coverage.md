@@ -20,4 +20,4 @@ Analyze all authorized financial domains while keeping the scope, gaps, and acce
 
 ## Dependencies and decisions
 
-Uses F-069–F-076, F-140–F-153, F-160, and F-164. Decide snapshot cutoffs, document eligibility, field redaction, and scope retention. Whole-data availability does not mean every row must leave the device or fit one prompt.
+Uses F-069–F-076, F-140–F-153, F-160, and F-164. Use an immutable permission-checked [calculation snapshot](../../domain-model.md#life-tools-and-derived-results) with an explicit cutoff. Private documents and fields are excluded until selected; consent is scoped to the run/conversation under [product decisions](../../product-decisions.md). Source-specific input support remains a provider gate. Whole-data availability does not mean every row must leave the device or fit one prompt.

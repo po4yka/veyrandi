@@ -20,4 +20,4 @@ Give spending categories visible limits while allowing the user to review relate
 
 ## Dependencies and decisions
 
-Needs categories, income plans, inclusion rules, and F-100 actual cash funding. Decide hierarchy depth, overlapping-budget treatment, allocation constraints, and whether unused category amounts can move automatically.
+Category hierarchy is acyclic. One split counts once within a budget; separate overlapping comparison budgets are not added as independent spending. Funding uses one shared target/allocation identity. Moving unused funding requires a reviewed command or explicit deterministic rule, never a hidden screen-local total. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

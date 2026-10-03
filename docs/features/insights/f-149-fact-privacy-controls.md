@@ -18,6 +18,10 @@ Let the user enjoy personal comparisons while controlling sensitive inputs, noti
 - A declined location permission or disabled ranking topic leaves manual region selection and other eligible facts usable.
 - Public-statistics requests contain no financial profile. A locked notification or share preview cannot expose hidden salary, wealth, or an unauthorized book.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-069–F-077, F-089, and F-148. Decide local cache scope, derived-value retention, notification wording, share revocation limits, and optional remote processing. Treat a percentile as sensitive even when exact money is omitted. Sharing a file can create copies outside later deletion control.
+Profiles, cached facts and saved snapshots are protected local data. Notifications are generic by default, and sharing previews exact contents/destination. Exported copies cannot be recalled by local deletion. Remote explanation requires separate minimized consent; percentile values remain sensitive.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

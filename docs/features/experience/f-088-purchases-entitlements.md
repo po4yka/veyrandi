@@ -19,6 +19,10 @@ Make optional paid access understandable without mixing it with financial-data s
 - A purchase presentation states whether it renews automatically and shows the verified entitlement after completion or restore.
 - A pending, failed, or expired purchase cannot grant undefined rights, erase records, or reveal another family member's financial data.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-071, F-076, and F-084. Product identifiers, prices, quota values, trials, billing periods, lifetime coverage, and Family Sharing eligibility remain open. No App Store configuration, external purchase, or paid capability is authorized by this plan.
+Keep entitlement, service payer, quota and space membership independent. Preserve local records/read/export on expiry; suspend only gated paid actions. Model subscription/lifetime/trial offers and restore, but products, prices, quota values and Family Sharing need actual approved StoreKit configuration.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

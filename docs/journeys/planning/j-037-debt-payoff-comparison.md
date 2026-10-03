@@ -29,4 +29,4 @@ A repayment budget below minimums shows an infeasible result. Missing interest t
 
 ## Decisions
 
-Define interest accrual, promotional rates, pauses, fees, ordering ties, rounding, and how changed repayment inputs affect retained comparisons.
+User-entered effective accrual/rate/fee/early-payment terms drive the scenario. Explicit priority and stable IDs resolve equal rank. Retained comparisons keep input snapshots and show staleness after changed repayments. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

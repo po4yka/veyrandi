@@ -25,6 +25,10 @@ Stored amounts and original dates remain unchanged by display preferences. The s
 
 An ambiguous currency symbol receives a code. Clipped layouts retain accessible actions. Unsupported language or widget capabilities use a declared fallback without changing the underlying schedule.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose supported locales, schedule timezone ownership, date-boundary rules, and future adaptive layouts. This journey adds no platform target.
+First release languages are EN/RU and markets EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable; future languages/RTL require their own coverage.
+
+Follow [F-083](../../features/experience/f-083-locale-calendar-currency.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

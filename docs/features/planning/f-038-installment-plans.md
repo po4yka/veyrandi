@@ -20,4 +20,4 @@ Spread a planned purchase into dated obligations while keeping its full cost and
 
 ## Dependencies and decisions
 
-Needs recurrence processing, credit cards, and transaction links. Decide fees, interest inputs, partial payments, rounding, cancellation effects, and whether the purchase or its payments affect spending totals.
+Purchase cost is recognized once; principal installments sum exactly to it with explicit residual distribution. Repayment principal is not another expense; interest and fees are separate user inputs. Partial/early settlement retains exact coverage. Cancelling the schedule does not waive surviving debt. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

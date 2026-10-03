@@ -27,4 +27,4 @@ Missing state or concurrent runs use app-side replay controls. Stale entity refe
 
 ## Decisions
 
-Specify allowed values, lifetime, sync disclosure, checkpoint timing, and reset instructions.
+Keep only minimal opaque references and durable workflow progress; no financial copy, credentials or keys live in Shortcuts storage. Resolve current access before resume and preserve accepted records when resetting workflow progress. App financial sync requires E2EE under [security and recovery](../../architecture/security-and-recovery.md). System storage/checkpoint APIs need runtime evidence.

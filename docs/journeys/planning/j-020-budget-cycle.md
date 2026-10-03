@@ -29,4 +29,4 @@ An invalid range or unavailable conversion blocks calculation. Failed entry pres
 
 ## Decisions
 
-Select expense recognition, rollover treatment, timezone boundaries, and closed-period recalculation before implementing this journey.
+Support named rollover policy, financial-day boundaries and optional caps. Default historical view recalculates corrections; a retained closed snapshot keeps its old basis and marks divergence. Purchase consumption and principal transfers remain distinct. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

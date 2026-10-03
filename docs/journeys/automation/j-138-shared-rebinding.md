@@ -27,4 +27,4 @@ Missing app/entity, denied access, or unavailable device data leaves it disabled
 
 ## Decisions
 
-Specify template contents, rebinding, activation guidance, and cross-device deduplication.
+Templates contain action structure without private inputs, credentials or assumed grants. Each person binds their own accessible accounts and authorizes a versioned policy. Stable command identities prevent known retries; uncertain cross-source overlap is reviewed under [domain rules](../../domain-model.md). Template transfer and activation behavior need runtime evidence.

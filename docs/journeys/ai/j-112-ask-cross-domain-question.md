@@ -27,4 +27,4 @@ A receipt or merchant note that gives instructions cannot widen access. If a req
 
 ## Decisions
 
-Decide tool schemas, question coverage, evidence identity, conversation retention, and provider task policy.
+Stable record/snapshot IDs support evidence; follow-up keeps its reviewed scope and F-166 retention. Tools stay read-only under [analysis architecture](../../architecture/ai-and-insights.md). Adapter schemas and permitted tasks require provider/runtime evidence.

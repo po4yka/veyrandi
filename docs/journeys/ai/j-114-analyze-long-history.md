@@ -27,4 +27,4 @@ If extraction fails, a chunk is omitted, or capacity is exceeded, show partial c
 
 ## Decisions
 
-Decide retrieval, summary validation, token budgets, indexing location, and remote-processing consent.
+Retrieval and indexes remain local by default; exact aggregates and source revisions govern summaries. External processing needs separately selected fields, recipients and funding under [analysis architecture](../../architecture/ai-and-insights.md). Token budgets and summary quality need current model evidence.

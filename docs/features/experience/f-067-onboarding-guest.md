@@ -19,6 +19,10 @@ Let the user reach a complete first flow before optional service setup.
 - A user can skip optional setup and complete the approved local entry flow.
 - A failed or cancelled account link keeps the local data accessible and does not create duplicate books.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-069, F-072, F-073, and F-088. Whether a separate service account exists remains open. Decide identity provider, guest recovery, and merge strategy before linking. This plan does not add credentials, a cloud service, or a sign-in requirement.
+Local use requires no application service account. iCloud linking is optional and later; existing local/cloud spaces remain separate by default. Any merge previews identity collisions and preserves records. Provider identities are separate connections, never a prerequisite for manual tracking.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

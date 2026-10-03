@@ -1,10 +1,19 @@
 # Functional coverage map
 
+The [product decision baseline](../product-decisions.md) establishes the complete
+190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+mandatory E2EE for later sync. All routes use device, iCloud or supported direct
+user connections; no application backend. Conditional features retain their IDs
+but require provider/security/rights evidence before activation. The
+[domain model](../domain-model.md) and [data model](../data-model.md) define their
+shared business and persistence contracts.
+
 This map groups the planned catalog by user workflow. Feature descriptions own
 the detailed scope; this page provides a concise completeness check and links.
 All 190 features are planned. The check covers the locally studied functionality
 and design options, including future companion ideas. It is not runtime evidence.
-Unknown product formulas and processing contracts remain explicit decisions.
+The domain/data contracts resolve delegated financial defaults; provider access
+and source-specific evidence remain explicit activation gates.
 The [journey registry](../journeys/README.md) contains complete paths and recovery.
 The [gap review](gap-review.md) records additions to the prior catalog.
 
@@ -107,11 +116,12 @@ The [gap review](gap-review.md) records additions to the prior catalog.
   path. F-090–F-092 retain connection experience and settlement; existing import,
   account, trade and privacy owners remain authoritative. See [connectors](../connectors/README.md).
 
-## Decisions before a feature change
+## Contracts and gates before a feature change
 
-Choose the first release subset and exact calculation rules. Resolve data model,
-role, provider, rate, locale, OS eligibility, automatic-posting, retention, and
-quota decisions for that subset before implementation. Visual variants can share
+Use the approved local-stage and domain/data/security defaults. Specify the
+changed public boundary and prove provider, OS, role-enforcement, statistical
+and funded-service eligibility before activating conditional routes. The final
+release subset follows observed acceptance. Visual variants can share
 one underlying contract. Direct bank access, trading, payment execution, provider
 cancellation, and tax filing are not implied by tracking or capture features.
 F-090–F-092 separately plan read-only connections. F-112/F-113 and F-130–F-133

@@ -19,6 +19,10 @@ Explain a recorded amount with comparable published statistics and price indexes
 - With compatible synthetic indexes of 100 and 110, an earlier amount of 80 has a later basket equivalent of 88; the recorded amount remains 80.
 - Missing, nonpositive, revised, or incompatible inputs show unavailable or qualified context. No source aggregate becomes an assumed personal wage or required living cost.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Needs F-007 currencies, F-049 comparisons, F-140 profiles, and F-150–F-153 source contracts. Decide metric eligibility, series compatibility, rounding, coverage, and dated snapshots. Calculations need no AI.
+Only an approved matching basket/index and transformation can establish context. Keep annual/monthly, household/person, mean/median and price-year meanings explicit. No guessed item prices or unsupported geographic comparison. Snapshot source vintage and rounding.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

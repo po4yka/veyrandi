@@ -28,4 +28,4 @@ Unknown income dates, stale rates, or missed obligations qualify the result. Rej
 
 ## Decisions
 
-Define time granularity, balance floor, uncertainty, preserved deadlines, and approval boundaries.
+Use stated financial-day/window basis, selectable minimum balance, deadlines and uncertainties. Save a scenario snapshot; accept changes separately with expected revisions. A negative projected balance is a deficit, not silently zero. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

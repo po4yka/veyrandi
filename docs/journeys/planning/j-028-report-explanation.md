@@ -29,4 +29,4 @@ Empty or incomplete data shows its state. Denied AI consent leaves manual drill-
 
 ## Decisions
 
-Define report refresh, retained explanation history, comparison completeness, and accessible chart selection before implementation.
+Current reports recompute by input revision; retained explanations/snapshots remain historical and show stale or incomplete basis. The UI specification must define accessible chart selection. AI route availability requires separate evidence. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

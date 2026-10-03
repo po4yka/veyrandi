@@ -27,4 +27,4 @@ If shared access is revoked, rebuild the snapshot and derived context. Missing d
 
 ## Decisions
 
-Choose snapshot consistency, document eligibility, completeness labels, and private/shared authority checks.
+Use an immutable permission-checked CalculationSnapshot with cutoff, coverage and source revisions under [domain rules](../../domain-model.md). Private documents and fields are excluded until selected. The route must prove supported inputs and capacity; all-data scope does not waive access or consent.

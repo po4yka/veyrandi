@@ -20,4 +20,4 @@ Help the user manage a shopping list and estimate the basket cost before recordi
 
 ## Dependencies and decisions
 
-Needs decimal amounts, categories, transaction entry, and system surfaces. Decide quantity units, tax or discount inputs, shared editing, activity privacy, and how an actual receipt replaces estimated prices.
+Support explicit quantities/units, discounts and user-entered tax. Checkout links one accepted actual and preserves estimated versus actual values. List completion does not record a purchase. Shared edits use later space rights; system activity limits require observed platform evidence. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

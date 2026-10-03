@@ -20,4 +20,4 @@ Let the user trace a reported total back to the exact records and inclusion rule
 
 ## Dependencies and decisions
 
-Needs searchable records, inclusion rules, and conversion provenance. Decide saved filters, historical rates, report exclusions, aggregation boundaries, and export coverage before reports become shareable.
+Reports default to financial date, app currency, accepted conversion basis and explicit inclusion. Alternate date/rate bases are named. Current results recalculate; retained snapshots keep input revisions and show staleness. Saved filters are typed scoped queries; export has an explicit coverage manifest. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

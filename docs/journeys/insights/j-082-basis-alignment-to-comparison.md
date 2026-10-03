@@ -25,6 +25,10 @@ The comparison carries a reproducible basis. A market exchange quote is not used
 
 Missing conversion metadata, cohort mismatch, unsupported tails, or unacceptable year alignment suppresses the result. The user can revise the profile explicitly or retain an unavailable fact explanation.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose alignment tolerances, annualization, interpolation, rounding, and allowable conversion purposes before implementation.
+Allow only explicit metric-contract transformations and supported interpolation inside the source range. Match population, gross/net, period, ownership and year; incompatible inputs produce unavailable. Default rounding follows the exact domain calculation policy; do not invent missing work schedules or household sizes.
+
+Follow [F-152](../../features/insights/f-152-statistical-comparability.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

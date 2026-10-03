@@ -20,6 +20,10 @@ Expose small approved actions through native system surfaces.
 - A system action creates the same validated draft or derived answer as its in-app equivalent.
 - Unsupported OS, revoked permission, locked data, or missing destination produces a clear failure without a duplicate or wrong-space record.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on entry and query contracts, F-068, F-069, F-076, and F-077. Availability, indexing scope, invocation confirmation, duplicate prevention, and OS requirements remain open. No automatic bank connection, backfill, or physical payment coverage is implied by a shortcut.
+Index only opted-in non-sensitive record labels; hide protected values. Typed deterministic actions pass through the same command/replay seam. Ambiguous or locked financial input becomes a protected draft or foreground review. OS availability and duplicate behavior require observed tests.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

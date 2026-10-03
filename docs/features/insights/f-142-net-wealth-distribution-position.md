@@ -20,6 +20,10 @@ Compare reviewed net wealth with a supported country or global wealth distributi
 - An incomplete asset list or a household value compared with an adult distribution blocks the rank until resolved.
 - A balance-only proxy, unsupported global series, or invalid conversion cannot produce a lower-wealth population claim.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Uses F-043, F-140, and F-150–F-153. Decide eligible asset classes, pension coverage, joint ownership, valuation alignment, and rank methods. A source's imputed global coverage must remain visible; it is not a census of personal assets.
+Use reviewed owned assets minus liabilities, including negative values, explicit ownership shares and dated valuations. Pension inclusion follows the source metric. Show missing coverage and imputed global estimates; incompatible valuations cannot produce an exact rank.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

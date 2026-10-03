@@ -19,6 +19,10 @@ Plan an optional request to reduce a service bill while keeping proposed savings
 - A synthetic offer does not reduce ledger expenses until an observed bill supports the result; the view explains its fee basis.
 - A failed request, unapplied discount, or withdrawal shows its state and follow-up route without claiming achieved savings.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-111, F-116, and bill evidence. Provider, regions, fee policy, negotiation authority, offer approval, and verification rules remain open. No negotiation service, payment collection, or external request is implemented by this plan.
+Model baseline bill terms, offer, disclosed fee, user approval and verified later charges. Negotiation uses an eligible direct user connection and separate service-change authority. Never assume savings from a submitted request. Provider/region/fee/rights evidence is an activation gate; no application backend.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

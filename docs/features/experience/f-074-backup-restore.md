@@ -19,6 +19,10 @@ Give the user a clear recovery path with known coverage and consequences.
 - A valid snapshot restores the declared contents and reports anything outside its coverage.
 - A damaged or incompatible current-format file is rejected before mutation; cancellation of restore leaves existing data intact.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-072, F-073, F-075, and export contracts. Decide automatic backup timing, retention, encryption, current-format validation, and shared restore authority. Historical unreleased formats need no compatibility path. Restoring a local backup must not silently delete another member's shared data.
+Export complete current-format encrypted snapshots with selected spaces, records, attachments and settings. Restore creates a separate space by default; replacement/merge requires preview and authority. Automatic backup is opt-in. Shared restore cannot silently delete another member's work. Apply the security retention contract.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

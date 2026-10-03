@@ -21,4 +21,4 @@ Make scoped finance reports usable downstream with explicit data-disclosure boun
 
 ## Dependencies and decisions
 
-Uses F-025–F-026, F-047–F-049, F-074–F-078, F-095, F-118, F-140–F-153, F-220–F-221. Decide file lifetime, output types, redaction, and delivery confirmation. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-025–F-026, F-047–F-049, F-074–F-078, F-095, F-118, F-140–F-153, F-220–F-221. An export previews explicit coverage, destination and disclosure; temporary files are removed after completed handoff or cancelled/expired work under [action contracts](../../automation/action-contracts.md). Creation and delivery have separate identities/results. Supported output formats and destination receipts need provider/runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

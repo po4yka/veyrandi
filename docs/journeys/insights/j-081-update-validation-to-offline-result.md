@@ -25,6 +25,10 @@ Only a complete accepted revision becomes active. An interrupted request cannot 
 
 Rate limits, invalid types, changed definitions, and cancelled requests remain visible. A no-store channel requires another permitted snapshot route or an unavailable result. A local checksum detects content changes without proving publisher identity.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose cadence, size limits, retention, revision identity, backoff, and offline eligibility before implementation.
+Use direct bounded public retrieval or a licensed bundled/user-provided release, without an application backend. Before activation fix source-specific payload/cadence/retry/retention limits and authentication of releases. Publish only validated complete snapshots; retain permitted last-good offline data and label freshness.
+
+Follow [F-151](../../features/insights/f-151-statistical-data-retrieval.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

@@ -29,4 +29,4 @@ Offline mode keeps the cached list readable but blocks unvalidated remote execut
 
 ## Decisions
 
-Refresh intervals, bounded pagination, model-alias policy, capability sources, and adapter tests need approval before implementation.
+Preserve exact requested/returned model IDs and recheck stale capabilities before use; a changed alias cannot silently substitute a model in a reviewed run. Catalog pagination/rate bounds and capability sources require current provider evidence under [model contracts](../../features/ai/f-194-model-capability-contracts.md).

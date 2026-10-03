@@ -44,6 +44,12 @@ Proposed metadata fields are requirements for the future manifest validator:
 | Operations | Limits, page bounds, checkpoint strategy, revocation support, credential validation, disable policy and troubleshooting |
 | Economics | Data terms, required account tier, disclosed fees, and backend requirement |
 
+The [product decisions](../product-decisions.md) select EN/RU and EU, US, RF
+and Georgia as target markets. A manifest must state actual source eligibility
+within each market, not infer it from the app language. A route needing an
+operator backend stays unavailable; providers must support the reviewed direct
+client or provider-hosted authorization route without publisher secrets.
+
 Unknown capabilities stay unknown or unsupported. Reject duplicate IDs, malformed
 origins, incomplete authority declarations, and registry/manifest disagreement
 before a connector is offered. Build and API revisions describe the current
@@ -78,8 +84,10 @@ staging, review, and ledger commit have distinct observable outcomes.
 
 Manual refresh is the initial reliable entry. Background refresh is best effort
 and reports freshness, not a continuous feed. App suspension and network loss
-must leave a resumable outcome. Push/webhooks need a separate service decision;
-no app can promise uninterrupted receiving while suspended.
+must leave a resumable outcome. Operator push/webhook receivers are outside the
+accepted no-server boundary.
+Any provider-owned event route needs its own supported client contract; no app
+can promise uninterrupted receiving while suspended.
 Apple does not guarantee execution at a requested earliest date.
 [Scheduling contract](https://developer.apple.com/documentation/backgroundtasks/bgtaskrequest/earliestbegindate),
 [background strategies](https://developer.apple.com/documentation/backgroundtasks/choosing-background-strategies-for-your-app).

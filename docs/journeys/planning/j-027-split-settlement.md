@@ -29,4 +29,4 @@ Inconsistent shares or an excess repayment request correction. Conversion or sav
 
 ## Decisions
 
-Define expense attribution, participant rights, receivable inclusion in net worth, rounding, and reversal behavior after settlement.
+Cash paid, personal share, receivable and reimbursement are distinct. Exact residual-unit allocation balances shares. Settlements reduce receivables rather than new income; disputes, forgiveness and reversal are reviewed. A participant name grants no shared-space access. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -11,8 +11,8 @@ Preserve originals and conversion details for calculation checks.
 - Choose display, account, and transaction currencies.
 - Store original and converted amounts with the accepted rate and its provenance.
 - Offer automatic rate refresh and a manual rate override.
-- Show rate freshness and supported fiat or crypto currency identifiers in entry and details.
-- Preserve each supported currency's required decimal precision without treating a crypto asset as fiat money.
+- Show rate freshness and supported fiat currency identifiers in entry and details.
+- Preserve each supported currency's required decimal precision with asset quantity precision kept separate for later investment support.
 - Keep accepted rates separate from current valuation rates.
 
 ## Acceptance
@@ -23,4 +23,4 @@ Preserve originals and conversion details for calculation checks.
 
 ## Dependencies and decisions
 
-Depends on precision rules and network consent. Decide rate provider, asset identifiers, coverage, refresh, offline handling, and rounding. Holdings and trades belong to F-041–F-042. Avoid unsupported currencies or arbitrary counts.
+Initial money is fiat; later asset units use separate precision and identifiers. One app reporting currency applies across spaces. Use checked exact decimal and half-even conversion; retain accepted FX basis. Provider coverage, freshness policy and live availability need a verified direct route. Manual rates and offline incomplete states remain supported. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

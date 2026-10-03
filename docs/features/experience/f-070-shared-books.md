@@ -19,6 +19,10 @@ Let people collaborate on a selected financial context with explicit authority.
 - A joined member sees only the shared container and the approved actions for their role.
 - An expired, revoked, or rejected invitation leaves private data intact and explains why access was not granted.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-069, F-073, and F-075. Cloud mechanism, invitation transport, role matrix, ownership transfer, and participant limits remain open. Full edit access must not imply invitation rights. Purchase sharing in F-088 does not grant access to any financial book.
+Use owner, administrator, editor and viewer roles with separate invitation/export rights and explicit own/any-record edit scope. Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

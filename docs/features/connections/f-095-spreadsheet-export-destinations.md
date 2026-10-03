@@ -22,4 +22,4 @@ Create a report in an authorized cloud spreadsheet. Inspect destination and fiel
 
 ## Dependencies and decisions
 
-Depends on ledger export (F-025), reports (F-047), and privacy controls (F-071, F-077). Decide supported services, chart layout, file naming, and retry identity. External sharing requires its own explicit action; export alone must not publish a link or invite collaborators.
+Depends on ledger export (F-025), reports (F-047), and privacy controls (F-071, F-077). Use supported direct provider authorization without an operator OAuth broker. Select services by EU/US/RF/Georgia eligibility and verify native callback and minimum rights. Preserve a stable export/delivery identity and resolve unknown outcomes before retry; unsupported providers offer file export. See [integration availability](../../architecture/integrations.md#availability-without-an-operator-server). External sharing requires its own explicit action; export alone must not publish a link or invite collaborators.

@@ -1,5 +1,13 @@
 # Feature and journey gap review
 
+The [product decision baseline](../product-decisions.md) establishes the complete
+190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+mandatory E2EE for later sync. All routes use device, iCloud or supported direct
+user connections; no application backend. Conditional features retain their IDs
+but require provider/security/rights evidence before activation. The
+[domain model](../domain-model.md) and [data model](../data-model.md) define their
+shared business and persistence contracts.
+
 Updated 2026-10-03. The prior catalog had 86 planned features. The review added
 27 owning features and 63 user journeys, bringing that catalog stage to 113
 features. The later [personal fact family](../insights/README.md) extends it;
@@ -64,9 +72,9 @@ success. A forecast or credit indicator is not lender approval or a guaranteed
 return. Conditional provider routes require a selected eligible provider and
 separate authority; browser and Apple companion paths remain future scope.
 
-Choose the first release subset and resolve its calculation, privacy, provider,
-role, retention, security, and service decisions through a bounded OpenSpec
-change before implementation. No target, dependency, service, or payment route
+Use the approved product/domain/data/security defaults in a bounded OpenSpec
+change. Prove conditional provider access, financial authority and protected
+transport before activation. Determine the final release subset from acceptance. No target, dependency, service, or payment route
 is enabled by this catalog update.
 
 The [planned spending family](../planned-spending/README.md) extends the wishlist,

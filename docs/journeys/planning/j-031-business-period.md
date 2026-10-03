@@ -29,4 +29,4 @@ A missing classification remains visible as incomplete. Unavailable rates preven
 
 ## Decisions
 
-Define client allocation, classification completeness, shared viewing rights, and export fields. No tax filing, invoice issuance, payroll, or jurisdiction-specific liability calculation is included.
+Use exact client allocations, optional user labels/rates and record-linked exports. Incomplete classification is visible; space rights apply. No tax filing, invoice issuance, payroll or jurisdiction-specific liability calculation is included. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

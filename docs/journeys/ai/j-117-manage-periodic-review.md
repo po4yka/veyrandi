@@ -27,4 +27,4 @@ Expired consent, access, or budget produces an explicit blocked status. Denied n
 
 ## Decisions
 
-Decide scheduling eligibility, run identity, allowance, missed-run behavior, retention, and notification privacy.
+Scheduling uses best-effort device execution, a fixed cutoff and policy/period identity. Coalesce missed periods into the latest eligible run; offer manual generation. F-166/F-167 own history, privacy and scope/allowance controls. No operator scheduler or guaranteed delivery is available.

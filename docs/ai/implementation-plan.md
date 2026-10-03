@@ -42,9 +42,11 @@ Do not add modules or protocols until the first selected use case needs them.
 Exclude API keys and authorization tokens from prompts, URLs, backups, exports,
 shared spaces, screenshots, and logs. Plan Keychain storage for approved local
 credentials, with no synchronization; choose its access class with the actual
-foreground or background path. A proxy adds another recipient and operating
-obligations. Anthropic App Attest is a separate architecture candidate and does
-not establish personal-key billing. Follow the provider notes before deciding.
+foreground or background path. The accepted architecture has no operator
+proxy. Anthropic App Attest is a separate app-funded direct candidate, with
+workspace billing rather than personal-key billing. Implement user-funded and
+app-funded profiles separately; follow the [provider notes](byok-providers.md)
+for native auth, entitlement, spending enforcement and usage gates.
 
 Provider policy descriptions are dated evidence, not a universal privacy badge.
 Do not equate `store=false`, routing controls, or local deletion with universal
@@ -57,7 +59,7 @@ selected account and model before any user-facing retention claim.
    question. Implement the permission snapshot, exact aggregate, evidence links,
    ordinary report alternative, and output validation. Use synthetic finance
    data for checks before adding a provider.
-2. **Apple on-device path.** Resolve supported language and hardware. Add
+2. **Apple on-device path.** Check EN/RU language support and hardware. Add
    runtime readiness, bounded sessions, structured output, read-only tools,
    cancellation, and supported OS/model checks. Validate on an eligible device;
    a Simulator build cannot prove model generation.
@@ -65,6 +67,10 @@ selected account and model before any user-facing retention claim.
    eligible route after its architecture decisions. Add recipient disclosure,
    secret handling, capability discovery, request policy, usage, and failure
    states. Expand to the other APIs only through separate reviewed slices.
+   Add the app-funded direct variant only after provider registration, token
+   renewal, supported-device attestation, entitlement, abuse/spending limits,
+   and charge reconciliation satisfy the same read-only/consent boundaries.
+   Unsupported backend-dependent variants remain visible as unavailable.
 4. **Conditional ChatGPT plan path.** Confirm native callback and application
    eligibility first. Then implement official authorization, identity isolation,
    grant validation, session renewal, compatible inference, and usage recovery.

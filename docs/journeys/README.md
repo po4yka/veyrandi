@@ -1,11 +1,18 @@
 # User journey registry
 
+The [product decision baseline](../product-decisions.md) resolves the owner
+interview and delegated defaults. The first local stage includes accounts,
+opening balances, operations, correction/relaunch, transfers, categories,
+multiple fiat currencies, attachments and file import. Later sync/shared work
+requires E2EE. All external routes remain conditional on a supported backend-free
+mechanism. These planned paths are acceptance inputs, not execution evidence.
+
 Cost Of Life (CoL) planned user journeys: 141 paths. Updated 2026-10-03.
 
 All entries have status **Planned**. These paths join the scope in the
 [feature registry](../features/README.md); they do not describe implemented app
 behavior or select a release. Each path states the starting conditions, user
-steps, observable result, recovery, and decisions before implementation.
+steps, observable result, recovery, selected defaults and activation gates.
 
 Use [functional coverage](../features/coverage.md) to find the owning features
 and [gap review](../features/gap-review.md) to inspect the catalog additions.
@@ -14,7 +21,7 @@ Feature descriptions own shared rules; a journey does not override them.
 
 ## Use in a feature change
 
-Select one bounded journey and resolve its material decisions. Turn the path
+Select one bounded journey using the approved product/domain defaults. Turn the path
 and its failure alternatives into OpenSpec WHEN/THEN scenarios and public test
 boundaries. Implement one vertical slice using the
 [development workflow](../development-workflow.md). Verify actual behavior
@@ -131,7 +138,7 @@ separate scope and authority decisions.
 ## AI analysis and provider connections
 
 The [AI overview](../ai/README.md) connects analysis, provider conditions, and
-future implementation decisions. All entries remain Planned.
+selected defaults and future feasibility gates. All entries remain Planned.
 
 | ID | Journey | Outcome |
 | --- | --- | --- |

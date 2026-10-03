@@ -27,4 +27,4 @@ Payload changes require new review. Revoked access, denied authentication, hidde
 
 ## Decisions
 
-Select dialog/snippet capabilities, confirmation granularity, token/version checks, and accessibility tests.
+Review selected items and predicted command effects; confirmation rechecks versions and current access. A missing eligible dialog/snippet stops or hands off to in-app review. Surface availability and accessibility require runtime evidence.

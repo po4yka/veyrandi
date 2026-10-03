@@ -19,8 +19,10 @@ Keep a selected financial question visible outside the main app.
 - A widget opens the matching space and period, with the same defined figure as the app.
 - Locked, unavailable, or stale data uses a truthful placeholder and does not expose private amounts or invent a current value.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-F-229 conditionally plans a user-selected opaque system shortcut button through the iOS 27 widget API. It does not provide a general in-app runner. Widget size/surface support needs validation; see [automation eligibility](../../automation/platform-capabilities.md).
+Use scoped read results and generic/private lock-screen output by default; financial values require explicit surface permission. Refresh and interactive families need platform acceptance. F-229 opaque shortcut buttons remain conditional on documented OS support. Unavailable refresh is visible rather than a saved-data claim.
 
-Depends on the corresponding financial contracts, F-069, F-073, F-077, and F-082. Widget families, refresh limits, interactivity, defaults, and entitlement behavior remain open. Goal or grocery Live Activity integration may reuse approved values, but its lifecycle belongs to its own feature contract.
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

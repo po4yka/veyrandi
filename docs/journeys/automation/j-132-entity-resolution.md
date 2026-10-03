@@ -27,4 +27,4 @@ A missing entity asks for explicit rebinding. Revocation removes query/display a
 
 ## Decisions
 
-Decide identifiers, exposed properties, indexing, ownership, and conditional27 APIs.
+Stable entity IDs and current space access govern lookup under [data model](../../data-model.md). Expose minimal fields and withdraw invalid index/donation references. Conditional iOS 27 entity APIs need SDK/runtime evidence.

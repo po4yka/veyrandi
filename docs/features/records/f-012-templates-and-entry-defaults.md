@@ -22,4 +22,4 @@ Enter frequent records quickly with visible fields. Templates and defaults reduc
 
 ## Dependencies and decisions
 
-Depends on ledger entry, accounts, labels, and presentation settings. Decide which defaults follow the last entry and which are explicit preferences. Templates must not create recurrence unless the user selects it.
+Design default: explicit user preferences precede template defaults, which precede compatible last-entry defaults. Preview destination, currency and date on every draft. Templates do not create recurrence unless selected. Archived accounts or invalid labels require a new choice. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

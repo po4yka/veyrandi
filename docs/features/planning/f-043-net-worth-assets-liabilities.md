@@ -20,4 +20,4 @@ Combine included assets and obligations into an explainable estimate that remain
 
 ## Dependencies and decisions
 
-Needs balances, goals, valuations, and debt records. Decide valuation frequency, history retention, sign convention, exclusions, and safeguards against counting one underlying asset twice.
+Use signed balances, dated asset ownership shares and debt direction. Link one economic position across representations to prevent duplicate asset/debt totals. Goals and funding do not add net worth. Historical snapshots retain quoted basis; missing valuation/rate makes the result incomplete. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

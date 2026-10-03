@@ -22,4 +22,4 @@ Review assisted entry, missed events, and source evidence. Distinguish duplicate
 
 ## Dependencies and decisions
 
-Depends on capture paths, plans, ledger sources, and spaces (F-069). Decide match signals, retry identifiers, retention, automatic acceptance, and links between plans and payments.
+Use scoped source identity, payload-bound operation IDs, saved match/separate decisions, and many-to-many plan/obligation payment links. Amount/time similarity is a candidate signal, never proof. Source correction cannot overwrite reviewed values. Automatic posting requires a deterministic explicit profile; no model grants itself authority. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

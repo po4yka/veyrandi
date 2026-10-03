@@ -1,7 +1,9 @@
 # Storage and sync
 
-Status: Proposed. Local persistence, synchronization, and shared-write contracts
-below are future choices and evidence gates, not validated application behavior.
+Status: accepted product boundaries with proposed storage and transport choices.
+No local financial persistence, synchronization, or shared-write behavior is
+validated by this document. The [product decisions](../product-decisions.md) and
+[security and recovery contract](security-and-recovery.md) set the accepted scope.
 
 The [financial model](financial-model.md) owns money and record meaning.
 [Local storage](../features/experience/f-072-local-record-storage.md),
@@ -76,7 +78,10 @@ Backups state their space, record, settings, and attachment coverage. Validate
 the complete current-format input and preview effects before a restore command.
 Keep backup recovery separate from synchronization and provider reconnection.
 An unavailable attachment leaves the financial record readable with a clear gap.
-No custom encryption scheme or end-to-end encryption claim is approved here.
+Synchronization requires application-level encryption of financial contents and
+attachments before upload, independent of Advanced Data Protection. Key grants,
+device authorization and user-held recovery follow [security and recovery](security-and-recovery.md).
+That requirement is accepted; no implemented encryption guarantee is claimed.
 
 Retention and deletion are scoped policies with authority checks. A local reset,
 uninstall, sync opt-out, or participant removal is not proof that cloud records,
@@ -99,12 +104,15 @@ concurrent failure cases. Future writers remain a separate implementation gate.
 
 ## Optional personal synchronization
 
-Synchronization is later opt-in scope with visible account, container, status,
-pending work, and local-only alternatives. Local save success is distinct from
+Synchronization is a separate later phase with mandatory end-to-end encryption
+and visible opt-in account, container, status, pending work, and local-only alternatives. Local save success is distinct from
 upload acknowledgement and from another device receiving the change. Sync must
 not overwrite a reviewed correction or label an unresolved conflict as current.
 
-SwiftData automatic iCloud sync is a candidate, not a selected ledger transport.
+Evaluate local persistence and cloud transport separately. Do not enable automatic
+SwiftData cloud sync for plaintext financial models. An application-encrypted
+envelope transport is the candidate for the required trust boundary; automatic
+sync is not a selected ledger transport.
 Apple documents that CloudKit cannot enforce unique constraints, requires optional
 relationships, and does not guarantee atomic relationship changes. Automatic
 sync therefore does not provide domain uniqueness or complete financial-event
@@ -125,7 +133,9 @@ sharing, and removal of participation. It does not validate this application's
 full owner/member/delete/invite/restore role matrix or SwiftData shared-book
 integration. [Apple sharing sample](https://developer.apple.com/documentation/cloudkit/sharing-cloudkit-data-with-other-icloud-users).
 
-Server-enforced permissions define remote authority. Hiding an action in the UI
+The app has no operator server. CloudKit-supported permissions and the reviewed
+key/command design must define enforceable remote authority. Hiding an action
+in the UI
 does not enforce a restriction against another client. Enable a product role only
 when the selected mechanism can enforce its allowed operations; unsupported roles
 or transitions need a different contract before shared writes are offered.
@@ -139,8 +149,11 @@ write already accepted remotely. Record unresolved in-flight outcomes for review
 
 ## Next decisions and limits
 
-Choose the first bounded local flow and prove its commit, restore, batch, and
-idempotency contract with synthetic records. Later sync and sharing each need
+The first local phase includes accounts and currency units, opening balances,
+operations and correction, transfers, optional categories, multiple fiat currencies,
+attachments and file import. Prove each bounded vertical slice and then their
+combined commit, restore, batch, replay and relaunch contract with synthetic
+records. Later sync and sharing each need
 separate permissions, device, conflict, deletion, and protection evidence.
 No new persistent schema, CloudKit environment, entitlement, or credential store
 is created by this document. TDD applies when executable behavior enters scope.

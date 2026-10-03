@@ -29,4 +29,4 @@ Missing rate basis, stale starting valuation, invalid horizon, or unavailable co
 
 ## Decisions
 
-Define compounding, cash-flow timing, costs, uncertainty display, public inflation source policy, and whether comparisons use saved snapshots or current inputs.
+Retain compounding, flow timing, costs and uncertainty in a snapshot. Inflation is optional and requires a sourced compatible basis. Current comparisons recalculate; historical snapshots keep their old inputs. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

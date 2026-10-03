@@ -25,6 +25,10 @@ Financial records remain intact. Verified purchase rights and shared-book permis
 
 A failed or pending restore cannot grant paid rights. Revoked membership still restricts access after purchase restoration. Unresolved queued work remains visible under the chosen recovery policy.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose expiry, grace, quota, suspended-action, and offline authorization rules. Family Sharing eligibility and data sharing require separate decisions.
+Expiry preserves financial records, local read/export and pending drafts; paid service creation can pause with a visible reason. Removed-member work becomes unresolved and cannot publish under stale authority. Limits and paid offers require actual configuration before enablement, independent of membership.
+
+Follow [F-071](../../features/experience/f-071-shared-access-boundaries.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

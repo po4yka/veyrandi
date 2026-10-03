@@ -20,4 +20,4 @@ Record investment activity with exact quantities and transaction provenance whil
 
 ## Dependencies and decisions
 
-Needs decimal amounts, asset identifiers, accounts, and currency rules. Decide cost basis, fractional units, corporate actions, income events, and realized-return calculations before implementation.
+Later asset support records exact quantities, initial unknown cost basis, trades, cash links, fees, distributions, transfers and corporate actions. Support FIFO default, average and selected-lot cost basis; each result retains its method. Contributions are not gains and unknown realized return is not zero. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

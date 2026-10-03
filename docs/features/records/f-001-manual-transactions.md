@@ -13,6 +13,8 @@ Record money spent or received with enough detail to check balances and reports.
 - Add an optional category, note, payee, tags, and report-exclusion setting.
 - Record the entry source and keep user values separate from derived totals.
 - Support local entry when network services are unavailable.
+- Reject zero movements and checked numeric overflow without a product amount ceiling.
+- Record refunds as separate actuals, linked to the purchase when known.
 
 ## Acceptance
 
@@ -22,4 +24,4 @@ Record money spent or received with enough detail to check balances and reports.
 
 ## Dependencies and decisions
 
-Depends on accounts, currency rules, and local storage. Decide amount-sign conventions, required fields, rounding, and treatment of refunds before implementation.
+Depends on accounts, exact fiat values and local storage. Type, account unit, nonzero amount and financial date are required; category is optional. Entry uses magnitude plus purpose; movements are signed. Conversion uses half-even rounding. Refunds are separate actuals with own-period default attribution. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

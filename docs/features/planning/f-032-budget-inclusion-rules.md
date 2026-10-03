@@ -20,4 +20,4 @@ Explain which records affect spending capacity so transfers, savings, and exclud
 
 ## Dependencies and decisions
 
-Needs transaction types, goals, and envelope allocations. Decide default contribution treatment, refund behavior, exclusion precedence, and the formula for each availability measure before implementation.
+Transfers and savings assignments do not become consumed expense; interest/fees do. Default refunds reduce net expense in their financial period. Explicit exclusion wins. Eligible signed account balances, received funding and estimated future income remain separate measures. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

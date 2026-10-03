@@ -48,11 +48,13 @@ explanation of permission-checked evidence. Manual creation, comparison, and
 funding remain usable without AI. Common privacy, sharing, persistence, export,
 and accessibility contracts apply to plans and their evidence.
 
-## Decisions before implementation
+## Accepted model and implementation gates
 
-Specify one bounded journey through OpenSpec before code. Resolve navigation
-placement, estimate/range rules, completion by type, obligations that survive
-cancellation, deposit classification, shared allocation identity, reminder
-defaults, and currency handling for that journey. No automatic merchant lookup,
+The [domain model](../domain-model.md), [logical data model](../data-model.md)
+and [product decisions](../product-decisions.md) define estimates, completion,
+surviving obligations, deposits, shared funding, dates and currency rules.
+Specify one bounded journey through OpenSpec before code. Navigation placement,
+accessible presentation, reminder delivery and external-source eligibility need
+the selected slice's observable acceptance. No automatic merchant lookup,
 price scraping, booking, order, payment, new dependency, or platform target is
 selected. This catalog contains no implementation or runtime acceptance claim.

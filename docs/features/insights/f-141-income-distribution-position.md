@@ -20,6 +20,10 @@ Show how a compatible income value compares with a supported country or global i
 - A mean, median, share, or GDP total alone cannot produce a personal rank.
 - Consumption-only, unsupported-tail, or incompatible data shows why income comparison is unavailable.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Uses F-140 and F-150–F-153. Decide admissible distribution methods, precision, equality conventions, and income coverage. Consumption is an explicit separate comparison measure, never labelled income. Exchange rates and purchasing-power adjustments must match the selected distribution.
+Use the approved source distribution and its equality/precision contract; show a band where precision does not support a point. No tail extrapolation or percentile from mean/median. Income and consumption remain separate. Currency/year/PPP transforms must be approved for the selected metric.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

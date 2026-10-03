@@ -19,6 +19,10 @@ Help the user inspect unexpected service charges without treating a detection re
 - Two synthetic settled charges for one billing period appear with their evidence and can be marked expected without changing totals.
 - An authorization hold, reversed charge, missing feed, or currency conversion cannot be presented as a confirmed duplicate without qualification.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-062, F-110, and transaction provenance. Comparison windows, variable charges, alert thresholds, and issue retention remain open. No automatic refund, dispute, or merchant restriction is authorized.
+Compare charges with the effective dated contract and recent accepted pattern; show variable amounts and source conflicts. Thresholds are user-adjustable and alerts opt-in. Preserve dismissed/resolved issues until deletion. No automatic refund, dispute or merchant action follows from an alert.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

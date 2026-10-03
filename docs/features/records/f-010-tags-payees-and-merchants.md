@@ -22,4 +22,4 @@ Add meaning beyond a category. Tags connect records across categories; payees an
 
 ## Dependencies and decisions
 
-Depends on manual records, search, and classification rules. Decide whether payees and merchants share one entity model, how label deletion behaves, and how default-tag changes affect future entries.
+Use one counterparty identity with merchant, recipient, person and client roles plus reviewed aliases. Tags link to events or components without another movement. Archive used labels; removal retains required historical identity. Changed defaults affect future drafts only. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

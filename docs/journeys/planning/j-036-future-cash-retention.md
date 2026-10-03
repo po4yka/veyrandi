@@ -29,4 +29,4 @@ Insufficient receipt history shows a qualified or unavailable aggregate. Missing
 
 ## Decisions
 
-Define inflow matching order, sample size, opening balances, card repayments, and future-period shortage warnings.
+Default received-lot matching is FIFO with stated sample window. Transfers preserve age; opening without receipt history is unknown. Future assignment uses actual eligible cash and warns on shortages; retention is not guaranteed future coverage. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

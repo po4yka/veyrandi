@@ -1,5 +1,13 @@
 # Financial fact calculation rules
 
+The [product baseline](../product-decisions.md) selects EN/RU, EU/US/Russia/Georgia
+as target markets, protected local fact/profile snapshots and direct bounded
+retrieval without an application backend. The target markets do not prove source
+coverage. Source-specific terms, transformations, cadence and retention require
+approval before enabling a production series. The [domain model](../domain-model.md)
+owns shared exact arithmetic and date defaults.
+
+
 Status: Planned. These rules define acceptance examples, not implemented calculations.
 The [feature family](README.md) and [source catalog](data-sources.md) own scope and
 eligibility. Implementation must select compatible data and test public boundaries.

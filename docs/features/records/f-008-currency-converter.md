@@ -22,4 +22,4 @@ Check conversion before spending and reduce currency selection during travel. Id
 
 ## Dependencies and decisions
 
-Depends on currencies, entry defaults, and travel planning. Decide whether travel defaults affect all new entries or only the active trip. Estimates must identify fees and issuer-rate differences as excluded.
+Depends on currencies, explicit entry defaults and active trip. Design default: a travel currency applies to drafts linked to that trip, with a visible override; it does not change the app reporting currency or unrelated entries. Estimates disclose excluded fees and issuer-rate differences. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

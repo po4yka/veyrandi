@@ -25,6 +25,10 @@ Projected and verified savings are distinguishable. A confirmed offer that has n
 
 No reduction, failed verification, or missing bill shows an unresolved result. A completed request cannot be withdrawn by changing its local status. Support follow-up retains the supporting evidence without sending an undisclosed new request.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose provider, fee policy, service-change authority, baseline rules, verification period, and follow-up responsibilities before implementation.
+Model baseline bill terms, offer, disclosed fee, user approval and verified later charges. Negotiation uses an eligible direct user connection and separate service-change authority. Never assume savings from a submitted request. Provider/region/fee/rights evidence is an activation gate; no application backend.
+
+Follow [F-113](../../features/experience-additions/f-113-bill-negotiation-requests.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

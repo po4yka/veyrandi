@@ -27,6 +27,10 @@ Past actual cost remains 25. Future alternative funds remain hypothetical. Does 
 
 Unknown frequency or invalid dates block the projection. Constant-price totals work without a comparison country, network, or public dataset. Missing inflation data affects only enriched scenarios. A changed source price marks a retained comparison stale; a failed source correction leaves confirmed totals unchanged.
 
-## Decisions
+## Selected defaults and activation gates
 
-Define horizon boundaries, partial charges, promotional prices, refund matching, and links to selected repayment or capital assumptions before implementation.
+Expand actual calendar occurrences with effective prices, partial periods and explicit horizon. Keep observed refunds separate from future assumptions. Saved scenarios retain calculation inputs and a revision notice. Constant-price totals need no source or AI and do not guarantee savings.
+
+Follow [F-146](../../features/insights/f-146-cumulative-cost-scenarios.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

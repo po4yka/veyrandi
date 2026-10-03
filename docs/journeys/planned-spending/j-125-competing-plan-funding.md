@@ -28,4 +28,4 @@ A failed save preserves earlier assignments. Shared permission loss blocks reass
 
 ## Decisions
 
-Specify allocation identity, priority, partial funding, goal sharing, and cross-currency eligibility.
+One target/allocation is shared by plan and goal. Explicit priority then stable identity orders proposals; partial funding and shortages remain visible. Cross-currency backing retains its original money and stated rate basis. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

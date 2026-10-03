@@ -20,4 +20,4 @@ Make interrupted or reversible action results understandable without pretending 
 
 ## Dependencies and decisions
 
-Uses F-003, F-022, F-073, F-166, F-223, F-230. Decide atomic commit, undo lifetime, partial batches, task limits, and recovery. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-003, F-022, F-073, F-166, F-223, F-230. Use [domain command rules](../../domain-model.md) for atomic manual batches, reviewed import selections, replay and 30-day trash. Undo is a separate version-checked inverse command for an eligible local change; an unsupported or stale inverse remains unavailable. Task limits and OS undo/cancellation surfaces need runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

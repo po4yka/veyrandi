@@ -16,7 +16,7 @@ Connect through a supported authorization route with explicit rights and secret 
 ## Acceptance
 
 - Cancellation, mismatched callbacks, denied access, or missing required permissions leave no active connection.
-- An adapter needing a protected server secret stays unavailable without its separately approved service.
+- An adapter requiring an operator-held secret stays unavailable under the no-server architecture; it cannot embed that secret or offer an unreviewed intermediary.
 
 ## Dependencies and decisions
 

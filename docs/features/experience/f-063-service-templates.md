@@ -19,6 +19,10 @@ Reduce setup work while keeping service identification clear and editable.
 - Selecting a template creates an editable draft without asserting a current provider price.
 - Unavailable brand lookup leaves manual entry usable; a missing logo does not hide the service name.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-060 and F-089. Choose asset rights, lookup provider, cache retention, image handling, and network consent before implementation. Payment methods are labels, not stored card numbers or payment authority. Generated colors must meet the accessibility contract in F-082.
+Manual templates and local images work offline. Remote brand lookup is opt-in, with minimized queries and clear cache deletion. Image rights and an approved bounded direct provider are activation gates. Payment-method labels grant no execution authority.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

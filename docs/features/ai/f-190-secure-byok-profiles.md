@@ -22,4 +22,4 @@ Connect a personal API account with credentials separate from financial records,
 
 ## Dependencies and decisions
 
-Depends on F-076, F-160, F-166, and F-191 through F-195. Native BYOK versus a proxy needs architecture and provider-guidance review. Keychain access class, user-presence checks, and background access remain open. Never distribute a publisher API key in the app.
+Depends on F-076, F-160, F-166, and F-191 through F-195. The accepted architecture excludes an operator proxy. Native BYOK requires provider-guidance and security review for each direct route; unsupported routes remain unavailable. Keychain access class, user-presence checks, and background access remain open. Never distribute a publisher API key in the app.

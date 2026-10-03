@@ -20,6 +20,10 @@ Help the user find the next required action and review a whole period.
 - Selecting a calendar day opens all its events with service names, amounts, and event types.
 - An empty period explains that no events are scheduled; invalid or incomplete schedules remain identifiable instead of disappearing.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-061, F-064, and F-083. Attention thresholds, overdue behavior, sorting ties, and cross-space aggregation remain open. Selecting an event must open its source record; viewing an event must never create a confirmed payment or cancel a service.
+Default views show the active space, sort by due day then priority and stable ID, and separate overdue from upcoming. Cross-space aggregation requires explicit selection and permission. Attention windows are editable; viewing an event never creates payment.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

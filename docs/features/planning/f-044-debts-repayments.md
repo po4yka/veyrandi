@@ -20,4 +20,4 @@ Track personal obligations and receivables with partial settlements and a clear 
 
 ## Dependencies and decisions
 
-Needs counterparties, transactions, and shared bill records. Decide overpayments, interest, write-offs, reversals, cross-currency settlement, and which obligations affect net worth or budgets.
+Support owed/receivable principal, effective terms, interest/fees, partial and cross-currency settlements, explicit waivers and reversals. Overpayment is a credit balance. Principal settlement is distinct from consumed expense; linked liability account is counted once. User-entered terms have no lender authority. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

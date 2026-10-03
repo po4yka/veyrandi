@@ -19,6 +19,10 @@ Explain how many stated saving periods a cost represents, separately from the wo
 - A remaining goal amount of 120 at 30 saved per month represents four monthly saving periods; changing a wage alone does not change this result.
 - A zero, negative, missing, or incomplete rate shows an unavailable estimate or shortfall. No goal contribution or cash allocation is created.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Needs F-040 goals, F-034 forecasts, F-100 funding, and F-144 work equivalents. Decide surplus definition, obligation inclusion, refunds, date boundaries, partial periods, and rate changes. No retirement or life-expectancy date is inferred.
+Separate observed saving capacity, planned contributions and disposable surplus after selected obligations. Use explicit periods and positive capacity; forecasts state variable rates and remaining need. Refunds affect accepted periods. Retained estimates are snapshots and become stale when their inputs change.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

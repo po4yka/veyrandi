@@ -22,4 +22,4 @@ Give each record a useful classification without forcing the user to build a lar
 
 ## Dependencies and decisions
 
-Depends on ledger classification and report aggregation. Decide nesting depth, rename history, category deletion, and optional symbol suggestions. Icons must have readable names and accessible labels.
+Category is optional. Hierarchy is acyclic with no product depth cap. Rename/move retains identity; archive used labels or explicitly reclassify before removal. Current reports use current labels while saved snapshots retain their basis. Symbol suggestions are presentation only and need readable accessible labels. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

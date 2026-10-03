@@ -20,4 +20,4 @@ Start an inspectable draft from a selected image, text, or supported screen cont
 
 ## Dependencies and decisions
 
-Uses F-015–F-018, F-021–F-022, F-076, F-224. Decide trigger payloads, screenshot selection, OCR quality, table limits, and evidence retention. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-015–F-018, F-021–F-022, F-076, F-224. Only selected images/text become protected evidence and recoverable drafts under [domain rules](../../domain-model.md). External OCR/AI needs separate field/recipient consent. Trigger payloads, OCR quality and table limits need runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

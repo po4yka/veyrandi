@@ -20,6 +20,10 @@ Make optional system integrations understandable and testable by the user.
 - A setup guide names its destination space and gives an observable completion check.
 - When an integration is unavailable, the guide explains the missing prerequisite and offers a usable manual path.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-066, F-073, F-084, F-085, and capture contracts. Decide guide delivery, in-app help, and floating setup-video overlays. A setup success must not claim bank coverage, historical backfill, or a real payment test that did not occur. Setup assistance does not assume bank linking.
+Provide contextual offline instructions, checklists and optional accessible media. Setup checks describe actual permissions and test results. A guide does not claim bank coverage or payment success. Remote help/media routes require opt-in and direct-service feasibility.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

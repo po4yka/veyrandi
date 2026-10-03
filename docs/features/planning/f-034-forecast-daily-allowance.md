@@ -21,4 +21,4 @@ Estimate future spending capacity from stated assumptions so the user can adjust
 
 ## Dependencies and decisions
 
-Needs budgets, recurrence, and historical reports. Show estimated income separately from actual cash funding (F-100). Decide forecasting method, minimum evidence, uncertainty display, partial-day treatment, and whether a manual forecast is supported.
+Use as-of balances, future accepted movements and unpaid obligations once. Show expected income separately from actual funding. Default allowance divides nonnegative remaining eligible capacity by remaining financial days including today; show deficit separately and no result with zero days. Prediction method/confidence needs evidence for its selected inputs. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

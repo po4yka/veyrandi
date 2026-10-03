@@ -25,6 +25,10 @@ Both devices display the selected records without duplicate import. Disconnectio
 
 A lost key, invalid file, expired token, or conflicting edit shows a recoverable state before any overwrite. No instruction to delete the cloud file is used as a routine retry.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose key custody, recovery, file boundaries, conflict handling, supported devices, and storage access rules.
+Use optional iCloud/user-selected file access, encrypt content before transport, and separate local revision, upload and conflict states. Apply the shared E2EE/key-recovery contract. Whole-file conflicts require reviewed resolution; suitability for shared editing must be proven. No generic provider or encryption claim is implied.
+
+Follow [F-115](../../features/experience-additions/f-115-user-owned-encrypted-file-sync.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

@@ -1,5 +1,13 @@
 # Public statistical data sources
 
+The [product baseline](../product-decisions.md) selects EN/RU, EU/US/Russia/Georgia
+as target markets, protected local fact/profile snapshots and direct bounded
+retrieval without an application backend. The target markets do not prove source
+coverage. Source-specific terms, transformations, cadence and retention require
+approval before enabling a production series. The [domain model](../domain-model.md)
+owns shared exact arithmetic and date defaults.
+
+
 Status: Planned. Source review date: 2026-10-03.
 
 This document defines candidate data routes for personal financial facts. It does not enable a provider, approve every series from an institution, or claim a working application integration. [F-150](../features/insights/f-150-statistical-source-contracts.md) requires an explicit contract for each accepted metric. [F-151](../features/insights/f-151-statistical-data-retrieval.md) controls retrieval; [F-152](../features/insights/f-152-statistical-comparability.md) controls transformations; [F-153](../features/insights/f-153-statistical-provenance-and-availability.md) controls evidence and suppression.

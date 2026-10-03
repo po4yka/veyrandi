@@ -19,4 +19,6 @@ Find eligible bundled financial sources and understand their actual coverage.
 
 ## Dependencies and decisions
 
+The [product decisions](../../product-decisions.md) target EU/US/RF/Georgia and EN/RU. Show actual provider eligibility independently from language. An operator-backend requirement makes the source unavailable; keep it in the catalog with alternatives.
+
 Uses F-089–F-090, F-241, F-252. Read [connector architecture](../../connectors/architecture.md) and [source contracts](../../connectors/source-contracts.md). Select source-specific eligibility and tests before implementation.

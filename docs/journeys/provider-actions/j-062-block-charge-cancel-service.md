@@ -27,4 +27,4 @@ When a provider block fails or is unknown, direct the user to verify it at the p
 
 ## Decisions
 
-Decide control coverage and cancellation destinations before implementation. Conditional provider scope.
+Card controls and service cancellation retain separate authority and confirmed states. No local reminder or UI status grants provider control under [integration contracts](../../architecture/integrations.md). Supported control coverage, destinations and confirmation receipts remain provider gates.

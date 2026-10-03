@@ -21,4 +21,4 @@ Compare repayment schedules before the user changes a debt plan, with explicit i
 
 ## Dependencies and decisions
 
-Needs F-044 debts, F-045 cards, F-034 forecasts, and F-039 due dates. Decide interest accrual, fees, rate changes, ordering ties, rounding, and early repayment rules. Results are estimates; no payment execution or lender terms are assumed.
+Use user-entered effective rates, accrual conventions, fees, promotional intervals and early-payment terms. Support named payoff ordering with explicit priority/stable ties. Use checked rounded money; retain scenario input snapshot. No lender terms or payment execution are inferred. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

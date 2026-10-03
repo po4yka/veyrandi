@@ -19,4 +19,10 @@ Plan control of an external instruction that can pay repeatedly. Keep this instr
 
 ## Dependencies and decisions
 
-Depends on F-036–F-039, F-066, F-090–F-092, and F-130. Conditional future scope requires provider and mandate authority decisions. Decide retry ownership, race handling, revocation evidence, and visibility of outstanding obligations.
+Only supported direct provider APIs or provider-app handoffs are eligible under
+[product decisions](../../product-decisions.md). An operator-backend requirement
+makes the route unavailable. Provider-native mandates can execute at the provider;
+local reminders and device schedules do not execute payments. No provider route
+or approval is established by this feature.
+
+Depends on F-036–F-039, F-066, F-090–F-092, and F-130. Mandates retain separate provider state, effective time and occurrence identity; uncertain mutation resolves its original reference before retry. Outstanding obligations remain separate under [domain rules](../../domain-model.md). Provider retry ownership, concurrent-state handling and revocation receipts require live evidence.

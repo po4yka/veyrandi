@@ -8,7 +8,8 @@ Keep actual transactions separate from future intentions. Users can plan purchas
 
 ## Scope
 
-- Set the transaction date, optional exact time, and applicable time-zone context.
+- Retain financial date, optional event time and captured device zone, source date, bank booking/value dates and recording time.
+- Save a future-dated actual explicitly; exclude it from earlier as-of balances.
 - Enter past transactions without requiring historical records for every account.
 - Create future expense, income, or transfer plans with an explicit planned state.
 - Show plans beside upcoming events without silently posting them as payments.
@@ -17,10 +18,10 @@ Keep actual transactions separate from future intentions. Users can plan purchas
 
 ## Acceptance
 
-- A future plan appears as planned and does not change the confirmed account balance.
+- A future plan has no movement. A future-dated actual changes the as-of balance only from its financial date.
 - Confirmation creates or links one actual record and prevents the plan from being counted twice.
 - Changing the device time zone does not silently move a confirmed record into another reporting date.
 
 ## Dependencies and decisions
 
-Depends on ledger records, recurring schedules, and upcoming views. Decide date-only versus exact-time behavior, confirmation rules, and handling of missed or cancelled plans.
+Depends on actuals, obligations and recurrence. Retain financial date, event time/zone, source date, booking date, value date and recorded instant. Reports default to financial date. Future-dated actuals are allowed and affect only applicable as-of balances; an intention needs explicit acceptance or authorized deterministic posting. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

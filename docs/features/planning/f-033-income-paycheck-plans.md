@@ -20,4 +20,4 @@ Plan spending around expected earnings while preserving the difference between p
 
 ## Dependencies and decisions
 
-Needs account currencies, transaction dates, and recurring rules. Decide allocation basis for irregular earnings, estimate confidence, matching to receipts, and handling of partial or delayed pay.
+Expected income is an obligation/intention, not funding. Support fixed and variable estimates and partial/delayed receipts through exact many-to-many coverage. Destination corrections require reviewed version-checked commands. Unpaid remainder persists until received, revised or explicitly cancelled. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

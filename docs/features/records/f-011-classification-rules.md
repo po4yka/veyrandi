@@ -22,4 +22,4 @@ Reduce repeated categorization while keeping the result inspectable. Rules and o
 
 ## Dependencies and decisions
 
-Depends on labels, accounts, capture review, and AI consent for external suggestions. Decide rule priority, matching behavior, suggestion processing, and whether automatic acceptance can be enabled per route.
+Rules have explicit priority. Contradictory actions at equal priority require review; stable ID only orders compatible results. Rules cannot silently rewrite accepted history. Automatic acceptance needs an explicit deterministic route policy; AI suggestions need separate consent and review. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

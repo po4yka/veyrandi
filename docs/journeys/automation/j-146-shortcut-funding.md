@@ -27,4 +27,4 @@ Insufficient cash, duplicate links, unavailable rates, revoked rights, or change
 
 ## Decisions
 
-Specify action subset, review, allocation identity, atomicity, and matching contracts.
+Use shared FundingTarget/FundingAllocation identities and current eligible capacity. A reviewed manual selection commits atomically and paid links reuse accepted actuals under [domain rules](../../domain-model.md). No goal/plan view duplicates assignments. Supported action schemas and system confirmation require runtime evidence.

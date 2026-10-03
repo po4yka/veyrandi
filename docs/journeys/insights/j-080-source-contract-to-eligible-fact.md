@@ -25,6 +25,10 @@ The catalog has one explicit scope of approval. An institution's general reputat
 
 Unclear rights, missing units, unavailable cohorts, and removed access block the affected calculation. Manual profile entry does not repair an incompatible statistical source. An alternative requires its own reviewed contract.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose approved series, review responsibility, re-review triggers, attribution display, and source precedence before implementation.
+Repository review approves each exact series, terms, eligible markets, precedence, transformations and revision triggers. Coverage must be verified per target country; EU is not one homogeneous statistical system. Candidate research does not enable production access. No private data is sent to a statistical query.
+
+Follow [F-150](../../features/insights/f-150-statistical-source-contracts.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

@@ -20,11 +20,10 @@ The existing iOS target is universal, with iPhone and iPad device families and
 an iOS 26 deployment floor. The iOS 27 visual reference in the design baseline
 does not change that floor. Newer controls require availability checks.
 
-**Unresolved release timing:** the supplied working guide treats iPadOS as future
-scope; the current local guide and design baseline put iPad in the first release.
-Keep the universal graph and the adaptive design below. Resolve release timing
-before a delivery commitment. This document adds no target. macOS and watchOS
-remain future products, not additional shells implemented by this plan.
+The confirmed first release includes iPhone and iPad with EN and RU interfaces.
+Keep the universal graph and validate adaptive interactions on both. macOS and
+watchOS remain future stages. The [product decisions](../product-decisions.md)
+record markets, complete target scope and conditional routes.
 
 ## Five destinations
 
@@ -81,8 +80,9 @@ capture routes leave the manual route available.
 Each entry or review task owns a draft independently from its navigation path.
 A tab switch, sheet resize, failed save, or cancelled processing operation must
 not silently discard that draft. Dismissal with unfinished work provides an
-explicit continuation or discard choice. Durable draft retention is a separate
-storage decision; in-memory preservation does not prove recovery after termination.
+explicit continuation or discard choice. Manual, correction, import and AI drafts persist under the
+[data model](../data-model.md) and [security policy](security-and-recovery.md).
+In-memory preservation does not prove recovery after termination.
 
 A route carries stable identifiers and scope, not a copied mutable record or a
 credential. Returning from a source edit restores the report's selected period
@@ -120,8 +120,7 @@ Sharing and remote processing require their own preview and authority checks.
 See [execution and privacy](execution-and-privacy.md).
 
 Use native controls and semantic localized labels. Follow the design baseline
-for content and system-owned text. Any parallel typography change retains its
-separate implementation and review scope. Support Dynamic Type,
+for typography, content, and system-owned text. Support Dynamic Type,
 VoiceOver, keyboard focus, non-color status, Reduce Motion, and chart/map text
 alternatives. Drag and custom gestures need visible equivalent commands. A
 layout change must retain reachable actions, selection, and focus continuity.

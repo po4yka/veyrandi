@@ -19,6 +19,10 @@ Align a user's selected financial basis with public statistics before calculatin
 - A synthetic compatible comparison shows its original values and reproducible transformations without changing ledger records.
 - Consumption data presented as income, a household mean used as an adult threshold, or a mismatched conversion basis suppresses the result with a specific reason.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-140 through F-147 and F-150. Matching tolerances, annualization, interpolation, rounding, and acceptable year alignment remain open. No constant household size, work schedule, conversion rate, or distribution tail is invented.
+Allow only explicit metric-contract transformations and supported interpolation inside the source range. Match population, gross/net, period, ownership and year; incompatible inputs produce unavailable. Default rounding follows the exact domain calculation policy; do not invent missing work schedules or household sizes.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

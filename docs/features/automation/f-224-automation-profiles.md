@@ -20,4 +20,4 @@ Set up bounded finance workflows with a visible source, destination, and recordi
 
 ## Dependencies and decisions
 
-Uses F-019–F-022, F-068, F-089, F-220, F-228, F-230. Decide profile storage, policy review, setup status, and safe local diagnostics. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-019–F-022, F-068, F-089, F-220, F-228, F-230. Persist a versioned scoped profile with explicit destination, consent and posting policy. Credentials stay in local Keychain; diagnostics are off by default and redacted when enabled under [product decisions](../../product-decisions.md). Source setup and trigger health require runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

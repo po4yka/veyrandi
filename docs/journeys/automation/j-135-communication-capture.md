@@ -27,4 +27,4 @@ Unmatched sender, denied access, unknown currency, or absent body saves no infer
 
 ## Decisions
 
-Choose payload mappings, sender filters, supported formats, retention, and AI consent if used.
+Only selected content becomes protected evidence and recoverable drafts; remote AI requires explicit field/recipient consent. Sender filters and mappings are versioned profile settings. Supported payload fields and source formats need runtime evidence under [action contracts](../../automation/action-contracts.md).

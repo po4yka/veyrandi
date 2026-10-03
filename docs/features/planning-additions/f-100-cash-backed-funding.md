@@ -20,4 +20,4 @@ Fund a spending plan with money already held in eligible accounts, while keeping
 
 ## Dependencies and decisions
 
-Needs F-005/F-006 account balances, F-007 rates, F-030 periods, and F-031 envelopes. Decide account eligibility, pending transactions, negative balances, cross-currency funding, and rounding. Funding does not transfer money between accounts.
+Default eligible cash/bank/savings signed balances are netted, then available funding is clamped at zero. Deposits need explicit liquidity eligibility. Pending evidence, credit, estimated refunds and asset values are not received funding. Cross-currency backing retains accepted basis; missing inputs block dependent assignments. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

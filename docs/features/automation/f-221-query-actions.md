@@ -20,4 +20,4 @@ Return exact, permission-checked finance results for composition and system use.
 
 ## Dependencies and decisions
 
-Uses F-013, F-047, F-064, F-069–F-077, F-085, F-222, and F-236. Decide limits, result types, eligible properties, and disclosure scope. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-013, F-047, F-064, F-069–F-077, F-085, F-222, and F-236. Use scoped deterministic queries and stable IDs; publish only explicitly approved minimal fields. Typed result limits and eligible properties require SDK/runtime validation. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

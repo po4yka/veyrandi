@@ -20,6 +20,10 @@ Translate a supported distribution position into an estimated population range. 
 - An adult rank is never multiplied by an all-age world population or an unrelated current population total.
 - Missing cohort distributions, tied values, or incomplete geographic coverage prevents an unsupported exact count.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Uses F-141–F-142 and F-150–F-153. Decide count eligibility, tie conventions, uncertainty, and rounding. Medians by age or national GDP cannot create an age-specific personal percentile.
+Use the same geography/year/population unit as the distribution. Report approximate rounded counts or ranges consistent with source precision and ties. An adult denominator cannot be replaced by all ages, or a cohort distribution by a median.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

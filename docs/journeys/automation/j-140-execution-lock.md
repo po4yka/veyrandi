@@ -27,4 +27,4 @@ Denied unlock, missing foreground capability, revoked book, or unsupported targe
 
 ## Decisions
 
-Choose action authentication, execution targets, protected storage, handoff, and deferred-work policy.
+Default to foreground authenticated entry or handoff. Unavailable protected data blocks or defers without exposing values; deferred work rechecks current access and versions. Supported execution targets and lock behavior need runtime evidence under [action contracts](../../automation/action-contracts.md).

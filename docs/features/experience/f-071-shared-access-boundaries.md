@@ -19,6 +19,10 @@ Make collaboration limits predictable without deleting local work.
 - An owner entitlement change displays its effect to affected members without silently deleting existing records.
 - An offline edit followed by access revocation is shown as unresolved work; it is neither reported as synced nor silently published.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-070, F-073, F-076, and F-088. Decide whether expiry pauses synchronization, creation, or another operation; all limit values remain open. Define retention and recovery for pending changes before enabling shared writes.
+Expiry preserves financial records, local read/export and pending drafts; paid service creation can pause with a visible reason. Removed-member work becomes unresolved and cannot publish under stale authority. Limits and paid offers require actual configuration before enablement, independent of membership.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

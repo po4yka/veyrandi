@@ -20,4 +20,4 @@ Let users understand and control each analysis attempt and its retained results.
 
 ## Dependencies and decisions
 
-Uses F-025, F-074–F-078, F-162, F-165, F-195. Decide run identity, partial-result treatment, cancellation guarantees, history retention, and export privacy. Retries are new visible attempts with possible additional cost.
+Uses F-025, F-074–F-078, F-162, F-165, F-195. A run has one request identity and separate visible attempt identities. Saved validated results remain until deletion and use the 30-day trash policy. Partial text is session-only by default; retained attempt/usage metadata supports uncertain charge recovery without raw prompt logs. Source changes mark results stale; old scope or removed access cannot present them as current. Synchronized history requires [end-to-end protection](../../architecture/security-and-recovery.md). Export is an explicit disclosure. Retries are new visible attempts with possible additional cost.

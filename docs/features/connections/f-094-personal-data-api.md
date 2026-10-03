@@ -8,7 +8,7 @@ Read authorized financial data and submit records from personal tools. Make inte
 
 ## Scope
 
-- Create named personal tokens with read or write rights and selected space coverage.
+- Create named scoped grants for a reviewed foreground/local interface, with read or write rights, expiry and selected space coverage. Internet-hosted tokens are not available under the no-server architecture.
 - Document supported records, fields, amounts, currencies, dates, pagination, and errors.
 - Validate submissions through duplicate review and the selected confirmation policy.
 - Show active grants and revoke individual tokens without deleting accepted ledger records.
@@ -22,4 +22,4 @@ Read authorized financial data and submit records from personal tools. Make inte
 
 ## Dependencies and decisions
 
-Depends on records, import review (F-024), and space access (F-069–F-071). Decide hosting, available operations, token lifetime, scopes, limits, and conflict handling. Keep tokens out of logs and exported reports. This interface gives no authority to execute bank payments.
+Depends on records, import review (F-024), and space access (F-069–F-071). The [accepted infrastructure](../../product-decisions.md) excludes an operator-hosted API. Scoped expiring grants, current access/version checks and durable command replay are mandatory. Local transport, safe expiry mechanics, protected-data access and runtime limits require evidence; an always-on external endpoint is unavailable. App Intents and selected file export are alternatives. See [integration availability](../../architecture/integrations.md#availability-without-an-operator-server). Keep tokens out of logs and exported reports. This interface gives no authority to execute bank payments.

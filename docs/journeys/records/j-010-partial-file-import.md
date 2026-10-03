@@ -24,8 +24,8 @@ Exactly one new expense is created. The balance decreases by 10.00. The result n
 
 ## Recovery and alternatives
 
-Cancellation changes nothing. Missing rates and invalid dates remain failed until corrected. Interrupted commit shows any saved subset and batch recovery.
+Cancellation changes nothing. Missing rates and invalid dates remain failed until corrected. The selected valid subset commits atomically. Interrupted acknowledgement reuses its durable result; a disclosed multi-chunk import reports exact accepted and unattempted rows.
 
 ## Decisions
 
-Choose parser coverage, entity creation, and atomic versus partial confirmation.
+Parser/field coverage needs adapter evidence. New account/category creation is previewed. Reviewed valid-row selection is atomic; repeat rows keep accepted identity. Any chunk policy must disclose exact partial outcomes. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

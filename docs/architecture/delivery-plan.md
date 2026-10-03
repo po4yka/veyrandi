@@ -1,14 +1,15 @@
 # Architecture delivery plan
 
-Status: candidate implementation order, not a release commitment or completed
-implementation. The [feature registry](../features/README.md) has 190 planned
+Status: approved target scope and staged implementation order. This is not a
+release commitment or completed implementation. The [feature registry](../features/README.md) has 190 planned
 features; the [journey registry](../journeys/README.md) has 141 planned paths as of
 2026-10-03. Stable IDs connect slices to scope; ID gaps are reserved.
 
 ## Delivery method
 
 Implement one useful path through an authorized OpenSpec change. Select WHEN/THEN
-scenarios, resolve decisions, observe the expected red test, add minimal code,
+scenarios, use the [product defaults](../product-decisions.md), observe the expected
+red test, add minimal code,
 then observe green. Record actual commands and outcomes. Add only modules and
 interfaces used by that slice.
 
@@ -20,17 +21,22 @@ Follow [development workflow](../development-workflow.md) and [testing](../testi
 
 | Slice | Complete path | Feature scope | Main acceptance |
 | --- | --- | --- | --- |
-| 1. First local record | Setup account/currency/opening balance; add, inspect, edit, relaunch | F-001, F-003–F-007, F-067, F-072 | Exact effects; invalid inputs; failed save preserves draft; offline relaunch restores accepted data |
+| 1. Complete first local stage | Account/opening record; add, inspect, edit, relaunch; transfers, optional categories, fiat balance units, attachments and reviewed file import | F-001–F-007, F-009–F-014, F-017, F-020, F-024, F-067, F-072, F-074–F-075, F-083 | Exact/as-of effects; negative balances; no zero movements; failed save preserves durable draft; import replay and selected subset; grouped trash restore; offline relaunch |
 | 2. Reliable overview | Transfer, classify, inspect cash flow, open source records | F-002, F-009–F-013, F-047–F-049, F-079, F-093 | Transfer principal excluded from expense/income; splits agree; period/rate basis visible |
 | 3. Plans/commitments | Create budget/service/purchase; fund a stage; link payment/refund | F-030–F-040, F-060–F-066, F-100–F-105, F-200–F-208 | One allocation/payment effect; paid stages excluded from future need; surviving obligations remain visible |
-| 4. Capture/integrations | Import file, review candidates, add first and independent second source | F-014–F-026, F-090–F-092, F-220–F-237, F-240–F-252 | Replay/overlap recovery; durable pages/batches; origin/access checks; late response rejection; second adapter conformance |
+| 4. Capture/integrations | Extend file import and capture; add first and independent second direct source | F-014–F-026, F-090–F-092, F-220–F-237, F-240–F-252 | Replay/overlap recovery; durable pages/batches; origin/access checks; late response rejection; second adapter conformance |
 | 5. Capital/contexts | Record asset/debt activity, inspect dated values and event costs | F-041–F-046, F-052–F-059, F-106 | Movement differs from valuation; missing prices stay partial; deposits/refunds keep their meaning |
 | 6. Facts/analysis | Inspect comparison, explain spending, review model proposal | F-050–F-051, F-140–F-153, F-160–F-195 | Exact calculations; provenance/coverage; readiness/consent; numeric validation; confirmation of selected changes |
-| 7. Shared work | Join space, work offline, resolve conflicts, handle revocation | F-069–F-075 | Transport enforces roles; no private leakage; recoverable conflicts; stale authority blocks writes |
+| 7. Personal encrypted sync | Enroll iCloud; authorize a second device; recover keys; reconcile offline revisions | F-067, F-069, F-072–F-075, F-115 | E2EE without assuming ADP; protected attachment sync; wrong/lost key behavior; interrupted commits; no duplication or silent conflict |
+| 8. Shared work | Join space, work offline, resolve conflicts, handle revocation | F-069–F-075 | Transport enforces roles; no private leakage; recoverable conflicts; stale authority blocks writes |
 
-Divide slices further when needed. Statistics and reports can precede models.
+The first local stage is a set of vertical slices, not one large implementation.
+Start with account/opening/expense/edit/relaunch, then extend transfers,
+classification, attachments and reviewed file import. Divide later slices further
+when needed. Statistics and reports can precede models.
 A first system action can follow the local record without waiting for all sources.
-Sharing needs its own decision and acceptance. Do not implement the whole catalog
+Sharing follows the approved E2EE/role baseline and needs observed acceptance.
+Do not implement the whole catalog
 to complete one slice.
 
 ## Other catalog ownership
@@ -48,23 +54,30 @@ to complete one slice.
 The [coverage map](../features/coverage.md) and individual descriptions own details.
 This maps scope to architecture without creating new IDs.
 
-## Decisions before implementation
+## Feasibility and acceptance gates
 
-| Decision | Resolve before |
+The [product baseline](../product-decisions.md), [domain model](../domain-model.md),
+[data model](../data-model.md) and [security contract](security-and-recovery.md)
+resolve delegated product choices. A gate below needs implementation evidence,
+not another general product interview.
+
+| Gate | Required before |
 | --- | --- |
-| Precision, transfer legs, rate basis, dates/timezone, opening-balance cutoff | First records/totals |
-| Transactions, failure/recovery, file protection, backup, replay retention | First persistent flow; verify SwiftData candidate |
-| Conflicting iPad release timing | Platform acceptance; keep universal graph meanwhile |
-| Execution process, foreground handoff, protected storage, multiple writers | Each write-capable system action or extension |
-| Rights, native authorization, coverage, limits, backend prerequisites | Each live financial source |
-| Metric/population/year compatibility, license, updates, geography | Each statistical fact family |
-| Model languages, capability, native access, recipients, retention, funding | Each model route; conditional routes stay unavailable without evidence |
-| Sync transport, enforced roles, identity, conflicts, revocation | Shared spaces or device sync |
-| Release scope, success criteria, supported languages | First-release commitment |
+| Atomic related effects, command replay, failed save, restore, protected files | First persistent flow; verify SwiftData candidate |
+| EN/RU complete strings and adaptive interaction on iPhone/iPad | First release; no store-listing-only language claim |
+| Execution process, protected handoff and concurrent writers | Each write-capable system action/extension |
+| Direct native authorization, regional rights, coverage and bounded requests | Each financial source; no application backend allowed |
+| Metric/population/year compatibility, license, cadence and declared maximum payload | Each statistical series |
+| Language/capability, consent, native credentials and funding enforcement | Each AI route; user-funded and app-funded are separate eligibility states |
+| Device encryption, key delivery/recovery, roles, conflicts and revocation | iCloud/device sync and later shared work |
+| Purchase configuration, prices, quotas and restore behavior | Paid offer activation; no data loss or local read/export lockout on expiry |
+| Backend-free protected transport and scheduling | Browser/API/report delivery and external financial assistance or execution |
 
-These gates do not authorize paid services, production dependencies, credentials,
-financial actions, or account changes. Use session authority or obtain the required
-approval when the specific action enters scope.
+Markets are EU, US, Russia and Georgia. Provider/statistical coverage is proven
+per country and route. Tax support is recordkeeping, user rates, scenarios and
+export. Local use remains complete when conditional services are unavailable.
+These gates do not authorize purchases, credentials, production dependencies,
+financial execution or account changes.
 
 ## Validation and pre-release rules
 

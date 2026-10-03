@@ -29,4 +29,4 @@ An inconsistent installment sum blocks confirmation. A failed transfer changes n
 
 ## Decisions
 
-Define fee and interest records, rounding, repayment allocation, statement dates, and the alternative recognition method before implementing this journey.
+Recognize purchase expense once; principal repayments do not repeat it. Separate interest/fees and explicit residual units. Terms, statement dates and repayment allocations are user inputs; linked coverage remains exact and atomic. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

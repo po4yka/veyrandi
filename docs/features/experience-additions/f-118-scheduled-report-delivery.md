@@ -19,6 +19,10 @@ Plan optional delivery of periodic financial reports, separate from an export th
 - A synthetic scheduled report includes only the approved book and fields, labels its period, and records one delivery outcome.
 - An invalid recipient, revoked book access, or failed delivery cannot send unrelated content or retry indefinitely without a visible state.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-025, F-026, F-047, and privacy controls. Delivery service, secure links versus attachments, recipient verification, formats, cadence, retry policy, and retention remain open. Enabling this future feature requires separate user authorization for external delivery.
+Create report snapshots locally with scoped recipients, selected formats, explicit delivery consent and unique attempt identities. Unattended delivery is conditional on supported direct user-service scheduling; iOS background time is not a delivery guarantee. No application mail/link server. Retry must not duplicate a known delivery.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

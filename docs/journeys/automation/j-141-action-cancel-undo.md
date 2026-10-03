@@ -27,4 +27,4 @@ Committed data remains until safe correction or genuine undo. Later edits, revok
 
 ## Decisions
 
-Define commit boundary, undo lifetime, cancellation handling, and conditional OS APIs.
+Use the shared durable commit/replay boundary. Eligible undo is a separate version-checked local inverse; deletion uses 30-day trash. Stale or unsupported inverse actions stay unavailable. Conditional OS undo/cancellation APIs require runtime evidence.

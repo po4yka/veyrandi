@@ -27,4 +27,4 @@ Use a supported reusable route if single-use restrictions exclude the purchase. 
 
 ## Decisions
 
-Provider eligibility, card restrictions, evidence retention, dispute statuses, and refund treatment remain implementation decisions. Conditional future scope.
+Refunds use linked accepted amounts on their financial dates under [domain rules](../../domain-model.md); expected refunds do not change available money. Evidence is protected and explicitly selected for each submission. Provider eligibility, card restrictions, case statuses and retention terms need current evidence. Conditional future scope.

@@ -25,6 +25,10 @@ The user can distinguish an actual payment, a hold, and a suspected issue. Revie
 
 A corrected feed updates its evidence without deleting the user's issue silently. Missing exchange-rate context or partial history keeps the finding qualified. Unsupported assistance leaves evidence available for manual follow-up.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose comparison windows, variable-price rules, source correction behavior, and issue retention. External dispute and merchant-control operations require their own authorized scope.
+Compare charges with the effective dated contract and recent accepted pattern; show variable amounts and source conflicts. Thresholds are user-adjustable and alerts opt-in. Preserve dismissed/resolved issues until deletion. No automatic refund, dispute or merchant action follows from an alert.
+
+Follow [F-111](../../features/experience-additions/f-111-recurring-charge-review.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

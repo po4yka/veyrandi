@@ -21,4 +21,4 @@ Show the estimated value and composition of holdings with explicit price dates a
 
 ## Dependencies and decisions
 
-Needs share holdings and currency conversion. Decide stale-price policy, quote-service scope, target groups, return methods, and valuation history. Automatic rebalancing is outside this planned scope.
+Use dated manual or verified direct-source quotes with selectable manual override and instrument/source freshness policy. Support time-weighted and money-weighted returns with stated external cash flows and unavailable states. Live source rights/coverage remain adapter gates. Automatic rebalancing is outside scope. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

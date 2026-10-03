@@ -27,4 +27,4 @@ Missed trigger uses manual/import recovery. Unknown route delivery remains unkno
 
 ## Decisions
 
-Select match signals, source retention, operation identity, merge authority, and route coverage tests.
+Use source-scoped identity, retained match/separate decisions and the same command replay boundary under [source contracts](../../connectors/source-contracts.md). Similar amounts require review, not guessed merging. Source match evidence and route coverage need synthetic/provider checks.

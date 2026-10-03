@@ -20,4 +20,4 @@ Keep finance actions inside approved device, authentication, and foreground boun
 
 ## Dependencies and decisions
 
-Uses F-071–F-077, F-089, F-224, F-231. Specify foreground handoff, execution targets, lock policy, and entity-query/output protection independently. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-071–F-077, F-089, F-224, F-231. Default to authenticated foreground entry or handoff. Locked/unavailable protected data blocks or defers; deferred work rechecks scope and versions. Expose only approved minimal entity/output fields. Execution targets and system authentication behavior require runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

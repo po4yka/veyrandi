@@ -18,6 +18,10 @@ Present interesting financial comparisons with an inspectable calculation and en
 - A synthetic 80th income percentile card describes income and its covered population; it cannot say that the user owns more wealth.
 - An invalidated card becomes unavailable or qualified; saved/shared output cannot silently receive a different date, amount, or population.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-140–F-147, F-150–F-153, F-066, and F-082. Decide selection, rounding, wording, frequency, and saved-history retention. Compute facts deterministically. Optional AI can explain approved facts under F-076; it cannot invent numbers or evidence.
+Select only eligible deterministic facts; default feed is local and refreshes after relevant input/source changes. Saved facts retain immutable input/source snapshots with stale notices until deletion. Notifications are topic opt-in. AI may explain evidence under separate consent but cannot invent figures.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

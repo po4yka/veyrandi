@@ -27,4 +27,4 @@ Missing/truncated content, lock restrictions, nonpayment messages, no delivery, 
 
 ## Decisions
 
-Verify runtime payload fields, source formats, trigger confirmation, lock behavior, and recording policy.
+The recording policy defaults to a protected draft and review; only a separately approved complete-input profile may post deterministically. Generic lock-safe notifications and current scope checks follow [product decisions](../../product-decisions.md). Actual trigger payloads, source formats, confirmation and lock execution need runtime evidence.

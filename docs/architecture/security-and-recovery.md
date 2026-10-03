@@ -1,0 +1,146 @@
+# Security, encryption, and recovery
+
+Status: accepted product requirements with a proposed implementation boundary.
+No encryption protocol, CloudKit container, sharing route, key store, or recovery
+flow has been implemented or verified. The [product decisions](../product-decisions.md)
+own the infrastructure decision; [storage and sync](storage-and-sync.md) owns
+financial commitment and transport consistency.
+
+## Required trust boundary
+
+The app uses the device, iCloud, and approved direct user connections. It has no
+operator backend, proxy, webhook receiver, remote plaintext index, or key escrow.
+Personal and shared financial synchronization must use end-to-end encryption.
+Only authorized devices and participants may decrypt financial contents. This
+requirement does not claim to hide all metadata or protect an unlocked compromised
+device. An authorized participant can retain or export data already received.
+
+Encrypt sensitive record contents and attachments on the device before upload.
+This includes amounts, currencies, dates, labels, notes, source account identities,
+plans, classifications, analysis history, and private settings. Cloud records
+contain ciphertext and the minimum opaque metadata required to deliver, assemble,
+and reconcile it. Remote reports and search must not require plaintext indexes;
+decrypt and build scoped indexes on authorized devices.
+
+Do not equate ordinary CloudKit protection with this requirement. Apple ties
+exclusive owner/participant access to encrypted CKRecord fields to Advanced Data
+Protection. It also documents unencrypted reference fields and no queries on
+encrypted fields. The proposed application encryption layer therefore cannot
+depend on the user's Advanced Data Protection setting. [Encrypted field access](https://developer.apple.com/documentation/cloudkit/ckrecord/encryptedvalues),
+[CloudKit field limits](https://developer.apple.com/documentation/cloudkit/encrypting-user-data).
+
+Use maintained Apple security APIs such as CryptoKit and Keychain. CryptoKit
+provides authenticated encryption and other primitives; choosing primitives does
+not establish a correct multi-device or shared-key protocol. The implementation
+must select a reviewed construction, document its threat model, and prove key
+lifecycle and failure behavior before sync is enabled. Do not invent cryptographic
+algorithms or claim protocol verification from a framework import.
+[CryptoKit](https://developer.apple.com/documentation/cryptokit).
+
+## Logical security records
+
+These names describe logical requirements, not selected database tables or
+wire formats. The [data model](../data-model.md) maps their ownership.
+
+| Record | Meaning and permitted contents |
+| --- | --- |
+| `EncryptedEnvelope` | Opaque object and scope identity, declared current format, key epoch, object revision, assembly dependencies, ciphertext and authentication material; no readable financial content |
+| `SpaceKeyEpoch` | Key generation identity and activation/retirement state for one space; no raw key in an ordinary database field |
+| `DeviceAuthorization` | Device identity, authorization evidence, status, capabilities and generation; a display name or iCloud login alone cannot grant a space key |
+| `KeyGrant` | Key material wrapped for a verified authorized device or participant, tied to space, recipient, epoch and current grant; never a plaintext shared key |
+| `RecoveryDescriptor` | Recovery identity, public parameters, and protected recovery material needed by the selected protocol; the recovery secret remains user-held |
+
+All security-critical envelope headers must have integrity protection under the
+selected construction. Define nonce uniqueness, randomness, key separation,
+replay/rollback detection, format validation, size limits, and consistent event
+assembly. A valid ciphertext alone does not authorize a stale financial revision
+or establish participant rights. Missing, damaged, unsupported, or unauthenticated
+envelopes cannot publish a current balance or overwrite a valid local record.
+
+CloudKit can observe transport metadata, account/share relationships, record
+counts, sizes and timing. Document required metadata and its exposure. An opaque
+identifier is not proof that records cannot be correlated.
+
+## Device authorization and recovery
+
+Generate encryption secrets using approved secure randomness. Keep usable local
+key material in protected device storage with explicit accessibility rules. A
+new device receives access through an already authorized device or user-held
+recovery material after identity and scope checks; an Apple account login alone
+is not the proposed app recovery secret.
+
+Provide a user-held recovery kit and a confirmation step before relying on cloud
+recovery. Do not log it, upload its plaintext, put it in shared exports, or send
+it to support. A protected full backup can have a separately reviewed recovery
+secret and coverage descriptor. A readable report export is a separate deliberate
+disclosure, not an encrypted backup.
+
+The default recovery policy has no operator bypass. If all authorized devices
+and recovery material are lost, encrypted cloud contents remain inaccessible.
+Explain this before sync enrollment and before removing the last recovery route.
+The precise kit format, transfer ceremony and restore UX remain implementation
+gates. This decision does not authorize deleting existing local data.
+
+Revoking a device stops new grants and invalidates pending local work. Rotate
+keys where the threat model requires it. Reconcile interrupted rotation without
+publishing mixed incomplete financial effects. Recovery, iCloud sign-in, local
+app lock, device revocation, backup restore, and source reconnection have distinct
+states and purposes.
+
+## Shared keys and enforceable rights
+
+Each shared space has its own key lifecycle. Verify participant identity and
+accepted scope before delivering a grant. Invitation acceptance does not grant
+keys for private spaces. Define how an authorized device verifies the current
+membership and how membership revisions are protected against substitution.
+
+Remove a participant from CloudKit access and future key grants, and rotate the
+space epoch for future writes according to the selected protocol. Reject offline
+work from stale access generations. Revocation cannot erase plaintext, keys,
+exports, or backups already held by a former member. Historical ciphertext may
+need re-encryption if the reviewed threat model requires it; that is not a claim
+that previous copies can be revoked.
+
+CloudKit sharing is a candidate authority layer, with its supported participant
+rights. Encryption prevents unauthorized reading; it does not enforce arbitrary
+per-author edit, delete, invite, or restore roles by itself. A role may ship only
+when its operations are enforceable under the reviewed remote and local design.
+Unsupported custom role rules remain conditional; hiding actions is insufficient.
+[CloudKit sharing](https://developer.apple.com/documentation/cloudkit/sharing-cloudkit-data-with-other-icloud-users).
+
+## Credentials and external disclosure
+
+Financial source and AI credentials use non-synchronizing scoped Keychain items.
+They are not space encryption keys and are never shared in key grants, financial
+backups, exports, analysis context, or CloudKit payloads. A new device reconnects
+the selected sources. This separation also applies to app-funded short-lived
+provider tokens. [Keychain access](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility).
+
+Sync encryption does not extend to a selected AI provider, spreadsheet service,
+mail recipient, payment provider, or readable export after authorized disclosure.
+Review recipients, fields, destination, funding and permissions independently.
+No provider connection grants implicit AI consent or synchronization consent.
+Diagnostics are off by default and optional diagnostics contain redacted status
+only. Notifications use generic wording by default. Native authorization and a
+separate explicit shared book are the selected paths; personal cloud sync cannot
+automatically expose private records to a participant.
+
+## Required implementation evidence
+
+Before enabling personal sync, observe enrollment with and without Advanced Data
+Protection, device transfer, recovery, key loss, wrong recovery material, locked
+protected data, interrupted grants/rotation, modified ciphertext/header, replayed
+revisions, incomplete attachments, and unavailable iCloud. Show waiting-for-key,
+access-revoked, damaged-data, conflict, offline and local-only states explicitly.
+Never replace unreadable content with fabricated empty records.
+
+Before shared sync, additionally observe invitation scope, read/write rights,
+concurrent edits, owner transitions, removed-member offline writes, current epoch
+changes, and preservation of private-space boundaries. Test every claimed role;
+local UI tests cannot establish remote enforcement or a cryptographic guarantee.
+
+Use synthetic records for deterministic tests and separately authorized devices
+and cloud access for acceptance. A source review and this document prove planning
+only. No paid account, entitlement, service registration or external action is
+authorized by documentation. Change current pre-release formats directly; do not
+add migrations or compatibility paths for earlier unreleased stores.

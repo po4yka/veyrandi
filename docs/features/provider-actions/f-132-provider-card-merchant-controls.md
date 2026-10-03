@@ -19,4 +19,10 @@ Plan user-confirmed controls that restrict a provider card or merchant charge. K
 
 ## Dependencies and decisions
 
-Depends on F-060–F-062, F-077, F-089, and F-130. Conditional future scope needs a supported provider. Decide eligible controls, state refresh, scope labels, and secure handoff. Do not issue cards or infer provider approval.
+Only supported direct provider APIs or provider-app handoffs are eligible under
+[product decisions](../../product-decisions.md). An operator-backend requirement
+makes the route unavailable. Provider-native mandates can execute at the provider;
+local reminders and device schedules do not execute payments. No provider route
+or approval is established by this feature.
+
+Depends on F-060–F-062, F-077, F-089, and F-130. Conditional future scope needs supported direct provider access and separate action confirmation under [integration contracts](../../architecture/integrations.md). The declared affected card/merchant scope must match provider rights. Eligible controls, refresh/status APIs and native handoff require provider evidence. Do not issue cards or infer provider approval.

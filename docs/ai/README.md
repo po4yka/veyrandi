@@ -33,6 +33,7 @@ prices, classify fraud as proved, or compute a population rank without the
 | ChatGPT plan through Sign in with ChatGPT | Eligible plan-funded Responses requests | Separate inference permission, application eligibility, and confirmed native iOS authorization support; the published plan-use callback does not establish this support |
 | OpenAI direct BYOK | Requests charged to the user's API account | Secure credential architecture, account/model permission, data policy, and spending limits |
 | Anthropic direct BYOK | Requests charged to the user's API workspace | Secure credential architecture, current API contract, applicable retention policy, and spending limits |
+| App-funded direct services | Requests charged to the app's selected provider account | Supported native/provider authentication, entitlement and spending enforcement, abuse limits, usage reconciliation; Anthropic App Attest is a candidate |
 | OpenRouter BYOK | Requests routed through the user's OpenRouter account | Disclose router and upstream recipients; restrict endpoints, fallback, storage policy, and funding source |
 
 Select the route, account, model, permitted recipients, and payment basis before
@@ -73,9 +74,13 @@ these contracts instead of defining another ledger or fact calculator.
 
 ## Decisions and evidence limits
 
-Choose the first analysis path and supported languages before selecting a model.
-Resolve native authorization, credential architecture, provider policy, runtime
-capabilities, billing, retention, and background scheduling for that path.
+The [product decisions](../product-decisions.md) select EN/RU, target markets
+EU/US/RF/Georgia, no operator backend, and both user-funded and app-funded
+services. Preserve those decisions when selecting a model. Each route still
+needs native authorization, regional/language capability, provider policy,
+retention, entitlement, usage and spending evidence. A backend-dependent route
+stays unavailable. Review history and synchronized results follow
+[security and recovery](../architecture/security-and-recovery.md).
 Provider terms and prices can change; recheck the dated sources before each
 implementation decision and material adapter update.
 

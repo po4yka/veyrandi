@@ -27,4 +27,4 @@ An uncertain anomaly cannot label fraud or delete a payment. Insufficient eviden
 
 ## Decisions
 
-Decide suggestion eligibility, provider policy, dismissal retention, and approval boundaries; no autonomous financial action is added.
+Suggestions are versioned drafts; selected items require explicit ordinary command confirmation and current version/access checks. Keep dismissal for the proposal/source revision until evidence changes. Provider task eligibility remains a gate; no autonomous financial action is added.

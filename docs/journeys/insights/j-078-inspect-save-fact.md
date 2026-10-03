@@ -25,6 +25,10 @@ A fact can be traced to its input and dataset versions. A change in measured fin
 
 If the source is missing, incompatible, withdrawn, or too old for the approved policy, show why the result is unavailable. Offer another supported metric only as an explicit choice. Hide or unfavorite a card without changing the ledger. A saved snapshot retains its original label and date.
 
-## Decisions
+## Selected defaults and activation gates
 
-Decide eligibility, update thresholds, wording, uncertainty, retained snapshots, and source-link handling before implementation. These are planned paths, not real population claims.
+Select only eligible deterministic facts; default feed is local and refreshes after relevant input/source changes. Saved facts retain immutable input/source snapshots with stale notices until deletion. Notifications are topic opt-in. AI may explain evidence under separate consent but cannot invent figures.
+
+Follow [F-148](../../features/insights/f-148-personal-fact-feed.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

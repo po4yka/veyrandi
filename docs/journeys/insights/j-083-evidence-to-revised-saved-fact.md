@@ -25,6 +25,10 @@ The user can distinguish a statistical revision from a personal financial event.
 
 Missing release dates stay unknown. New incompatible data cannot silently replace an older compatible basis; its continued use needs a visible policy and age label. Source uncertainty cannot invent a confidence interval.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose stale thresholds, saved-result retention, revision notices, and accessible evidence presentation before implementation.
+Determine stale/review thresholds from each approved publication schedule. Show reference year, vintage, source links, coverage and uncertainty; source revisions mark retained facts historical/stale and create a new current result. Latest available does not imply recent measurement or universal coverage.
+
+Follow [F-153](../../features/insights/f-153-statistical-provenance-and-availability.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

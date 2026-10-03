@@ -28,4 +28,4 @@ A missing rate requires an explicit valid value. The same account cannot be both
 
 ## Decisions
 
-Choose fee placement, rounding, and atomic save behavior. Later rate refresh must not change these accepted amounts.
+Principal and fee movements commit/edit/trash/restore atomically. Fee uses its selected paying account unit. Use accepted rates, half-even conversion and explicit residuals. A refreshed rate cannot change accepted amounts. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

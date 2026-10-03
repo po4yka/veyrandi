@@ -8,7 +8,7 @@ Track progress toward a named savings goal without confusing money moved between
 
 ## Scope
 
-- Create a target amount, currency, optional date, image, and linked savings account.
+- Create a target amount, currency, optional date, image, and optional linked savings account; pooled funding is supported.
 - Record contributions, recurring contributions, and withdrawals with transaction links.
 - Show the starting balance, progress, remaining amount, and contribution history.
 - Show dated contribution suggestions and completed-goal history; estimates do not allocate cash.
@@ -22,4 +22,4 @@ Track progress toward a named savings goal without confusing money moved between
 
 ## Dependencies and decisions
 
-Needs accounts, transfers, recurring rules, and net worth. Decide target-date forecasts, multiple-goal allocations, overfunding, contribution reversals, and protection against duplicate asset totals.
+Goals share FundingTarget/FundingAllocation with budgets and plans. Pooled backing is default; optional account-unit backing is explicit. Multiple goals cannot claim the same funds. Overfunding is visible and does not increase assets. Contribution reversal updates linked funding atomically; forecasts never assign money. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

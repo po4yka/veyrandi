@@ -27,6 +27,10 @@ Can the user distinguish work effort from unchanged-pace saving periods? Yes. Ne
 
 An internal transfer does not become new income. Zero or negative saving pace shows unavailable or a shortfall. Missing history qualifies the rate; canceled schedule changes preserve the previous inputs and goal progress.
 
-## Decisions
+## Selected defaults and activation gates
 
-Define contribution versus surplus basis, obligation treatment, variable rates, partial calendar periods, refund effects, and when a retained estimate becomes stale.
+Separate observed saving capacity, planned contributions and disposable surplus after selected obligations. Use explicit periods and positive capacity; forecasts state variable rates and remaining need. Refunds affect accepted periods. Retained estimates are snapshots and become stale when their inputs change.
+
+Follow [F-145](../../features/insights/f-145-savings-time-equivalents.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

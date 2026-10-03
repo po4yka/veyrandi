@@ -22,4 +22,4 @@ Launch a user-selected workflow from the app with visible return and recovery st
 
 ## Dependencies and decisions
 
-Uses F-068, F-220, F-223–F-224, F-229–F-230. Decide selected-name storage, safe input, callback validation, and interrupted-request expiry. See [platform evidence](../../automation/platform-capabilities.md) and [action contracts](../../automation/action-contracts.md).
+Uses F-068, F-220, F-223–F-224, F-229–F-230. Keep the reviewed selected name separate from stable operation identity. Default to no outbound content, validate callbacks against the current pending request, and retain no-return as unknown. Interrupted requests resolve app-owned state before retry; supported callback/runtime behavior needs device evidence. See [platform evidence](../../automation/platform-capabilities.md) and [action contracts](../../automation/action-contracts.md).

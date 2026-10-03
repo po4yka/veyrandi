@@ -28,4 +28,4 @@ An archived account, unavailable category, or inaccessible space blocks confirma
 
 ## Decisions
 
-Choose rule priority and whether corrections suggest a new rule. A user must accept any broader classification change.
+Explicit priority controls deterministic rules. Equal-priority contradictory rules require review. Broader reclassification and suggested new rules require acceptance; saved history never changes from a default edit. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

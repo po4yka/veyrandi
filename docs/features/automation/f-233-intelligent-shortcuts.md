@@ -20,4 +20,4 @@ Use intelligent system actions with minimized finance context and reviewed gener
 
 ## Dependencies and decisions
 
-Uses F-014–F-016, F-076, F-140–F-153, F-160–F-167, F-220–F-223, F-232. Specify supported models, output validation, and user-selected disclosure. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-014–F-016, F-076, F-140–F-153, F-160–F-167, F-220–F-223, F-232. Exact Core results and stable evidence validate model output; generated writes require separate ordinary review and explicitly selected disclosure. Supported system models, quotas and structured outputs need runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

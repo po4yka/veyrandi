@@ -19,6 +19,10 @@ Explain purchase or period cost as an earnings equivalent, without treating it a
 - A cost of 120 at 20 per eligible hour equals six hours. A linked refund of 20 changes the net cost to 100 and the equivalent to five hours.
 - Zero, negative, missing, or incompatible pay inputs show an unavailable estimate; records remain unchanged.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Needs F-054/F-059 pay inputs and F-007 rates; F-140 population context is optional. Decide hours basis, observation coverage, variable pay, job selection, annualization, and rounding. Local calculation needs no AI.
+Support selected jobs and explicit paid/actual-hours bases, variable-pay observation periods, net/gross choices and named salary periods. Keep annualized figures labeled and rounding reproducible. Missing positive pay/time produces unavailable. Local calculation needs no AI.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

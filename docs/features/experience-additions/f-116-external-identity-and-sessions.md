@@ -19,6 +19,10 @@ Plan external identity and remote access controls, separate from the device's ap
 - A synthetic verification result enables only its authorized service; local financial tracking remains accessible under its own rules.
 - Failed verification or session revocation cannot remove ledger data, grant another service permission, or show pending revocation as confirmed.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-067, F-077, F-089, and F-090. Account provider, authentication factors, session metadata, recovery, legal requirements, and document handling remain open. Revoking an application session does not revoke bank consent. This plan does not impose identity checks on local-only tracking or select a regulated operation.
+Local tracking has no mandatory external identity. Each user provider connection owns its authentication, consent, session metadata and revocation. Retain minimum references rather than identity documents by default. Direct native access and provider requirements are gates. App session revocation does not revoke bank consent.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

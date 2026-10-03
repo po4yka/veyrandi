@@ -53,13 +53,26 @@ Forwarded events retain review and source limits; they are not a bank-history fe
 These boundaries guide future design. The setup does not add a ledger schema,
 market-data dependency, bank connection, AI SDK, credentials, or cloud service.
 
-## Decisions for the first feature
+## Approved scope and first local stage
 
-Choose the first complete flow and its acceptance criteria: manual expense
-entry, subscription entry, investment entry, or a dashboard. Confirm currency,
-account model, transaction edits, and time-zone behavior. Choose local-only or
-synchronized storage, import sources, and the AI provider when those features
-enter scope. Then design a small domain model and test calculation boundaries,
-invalid input, and storage failure for that flow. Follow the
-[development workflow](development-workflow.md): define and validate a bounded
-OpenSpec change before implementing a catalog feature.
+The [product decision baseline](product-decisions.md) records the owner answers
+and selected defaults for the complete catalog. The first release targets iPhone
+and iPad, with EN and RU interfaces and EU, US, Russia and Georgia as target
+markets. Markets do not establish live provider or statistical coverage.
+
+The first local stage covers accounts, editable opening balances, manual
+operations, correction, relaunch, transfers, optional categories, multiple fiat
+currencies per account, attachments and reviewed user-file import. The
+[domain model](domain-model.md) and [data model](data-model.md) prepare business
+objects, relationships, invariants and durable command boundaries.
+
+Device sync and shared spaces follow in separate stages. The allowed
+infrastructure is the device, iCloud and direct user connections; no application
+backend is allowed. Financial synchronization requires end-to-end encryption.
+Tax support uses user rates, scenarios and export, without a statutory tax engine.
+Both user-funded and application-funded external service routes are represented;
+each application-funded route needs a secure provider-supported native mechanism.
+
+Follow the [development workflow](development-workflow.md): define and validate
+a bounded OpenSpec change before implementing behavior. The full target model
+does not mean all catalog features are selected for the first release or live.

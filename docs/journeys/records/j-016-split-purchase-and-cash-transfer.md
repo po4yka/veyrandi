@@ -28,4 +28,4 @@ A nonzero remainder, missing account, or unavailable conversion blocks confirmat
 
 ## Decisions
 
-Choose split and transfer reversal semantics, mixed-currency rates, and deletion boundaries. Participant reimbursement uses F-057.
+The mixed event and all movements edit/trash/restore as one atomic group. Classification shares do not create cash. Accepted FX bases remain fixed; refund links and coverage use eligible parts. Participant reimbursement uses F-057. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

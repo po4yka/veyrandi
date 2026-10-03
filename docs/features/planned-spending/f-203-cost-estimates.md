@@ -20,4 +20,4 @@ Explain the expected total and its uncertainty before a purchase or expense occu
 
 ## Dependencies and decisions
 
-Uses F-007, F-201–F-202, F-204–F-205. Decide rounding, tax inclusion, estimate revision retention, and stale thresholds. Sources are user-entered unless a later approved lookup feature is defined.
+Use exact decimal and half-even rounded totals. Retain estimate revisions, included tax/fee/delivery/contingency and running-cost horizon. User-set expiry marks stale quotes; unknown components qualify totals. Sources are manual unless an approved direct lookup adapter is present. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

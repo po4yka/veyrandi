@@ -25,6 +25,10 @@ Manual input remains usable. The cancelled response cannot save a transaction or
 
 Offline, timeout, unavailable model, and expired entitlement show distinct states. Diagnostics exclude financial payloads. Repeated submission cannot hide multiple active requests or discard the user's draft.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose provider, local fallback, consent duration, request identity, quota accounting, and the handling of late results before implementation.
+Model local and eligible direct routes separately, with user-funded/app-funded payer identity, explicit scope, exclusions and usage. Default consent is conversation/run-specific; persistent profiles are opt-in. No embedded shared provider secret or application backend. AI has no ledger/payment authority.
+
+Follow [F-076](../../features/experience/f-076-ai-consent-usage.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

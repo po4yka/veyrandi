@@ -20,4 +20,4 @@ Offer a conditional widget button for a shortcut chosen by the user.
 
 ## Dependencies and decisions
 
-Uses F-084, F-085, F-220, F-230. Decide widget configuration, visibility, supported API use, and runtime validation. No new widget is implemented. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-084, F-085, F-220, F-230. Use user-selected configuration and lock-safe minimal display under [product decisions](../../product-decisions.md). Supported launcher APIs and actual device execution need runtime validation. No new widget is implemented. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

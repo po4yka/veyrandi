@@ -26,6 +26,10 @@ The value is placed within the documented country band. The app does not invent 
 
 A missing threshold, incompatible price year, or unsupported tail prevents a rank. The user can select another compatible period or correct the profile. A failed refresh keeps a labelled prior result only under the accepted freshness policy.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose admissible distribution methods, ties, and rounding. A global result requires its own compatible distribution.
+Use the approved source distribution and its equality/precision contract; show a band where precision does not support a point. No tail extrapolation or percentile from mean/median. Income and consumption remain separate. Currency/year/PPP transforms must be approved for the selected metric.
+
+Follow [F-141](../../features/insights/f-141-income-distribution-position.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

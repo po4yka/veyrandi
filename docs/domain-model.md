@@ -1,0 +1,354 @@
+# Domain model
+
+Status: Accepted design baseline, 2026-10-03. No financial runtime is implemented
+by this document. The full [feature catalog](features/README.md) is the target
+scope. Delivery uses bounded slices, not one implementation per feature.
+
+[Product decisions](product-decisions.md) records the owner's answers. Rules
+marked **Design default** below are the selected answers to questions delegated
+to the implementation team. Change a default through a reviewed specification.
+[Data model](data-model.md) defines logical persistence and integrity.
+
+## Business terms
+
+| Term | Meaning |
+| --- | --- |
+| Space | A private or shared financial book with one ownership boundary. |
+| Account | A named place that holds or owes money. One account can hold several currencies. |
+| Account unit | One currency balance inside an account. |
+| Opening | An accepted balance at the start of a financial day for an account unit. |
+| Actual event | An accepted record of financial activity, including future-dated activity. |
+| Movement | The signed money effect of an actual event on an account unit. |
+| Component | A part of an event with its own purpose, such as expense, transfer principal, or fee. |
+| Classification | An assignment of a component to a category or reporting label. |
+| Evidence | An observation or document that explains a candidate or an accepted record. |
+| Obligation | An amount owed or expected to be received under stated terms. A due date does not prove payment. |
+| Coverage | The part of an obligation satisfied by a linked accepted payment or other explicit settlement. |
+| Funding | An assignment of received eligible money to a purpose. It does not move money. |
+| Goal | A desired funding amount or outcome. |
+| Plan | An intention with estimates, stages, funding, and links to actual activity. |
+| Refund | A separate accepted receipt or reversal linked to a purchase when known. |
+| Valuation | A dated estimate of an asset or liability, not money received. |
+| Snapshot | A result and its stated inputs at a known calculation basis. |
+| Trash | Recoverable removal from active financial calculations for 30 days. |
+
+## Five data kinds and ownership
+
+Keep actual events, evidence, obligations, plans/funding, and derived results
+separate. Only an accepted financial command changes an account balance. A quote,
+due occurrence, model answer, or funding assignment cannot do this by itself.
+
+Every financial aggregate belongs to one space. Local use needs no app account.
+References must stay inside that space unless the explicit bilateral transfer contract below
+permits disclosure. Switching a screen does not change a draft's destination.
+Business identities remain separate from provider identities and file row IDs.
+
+The application reporting currency is one setting for the person, across spaces.
+Records retain original currencies. A changed display currency recalculates
+reports; it cannot rewrite accepted movements. Missing conversion rates make a
+combined total incomplete. Never substitute a rate of one between currencies.
+
+## Exact values
+
+Owner policy: fiat money first; a movement is nonzero; a zero opening is valid.
+There is no product amount ceiling. The numeric representation is finite and
+checked: input, multiplication, aggregation, and conversion must detect overflow
+or loss of required precision and leave the accepted state unchanged.
+
+**Design default:** use exact base-ten decimal values in the domain. Store a
+canonical decimal coefficient and scale, never binary floating point. Fiat entry
+uses the currency's published minor-unit precision. A higher-precision input
+requires an explicit rounding preview before acceptance. Asset quantities and
+rates have independent precision; do not reuse fiat precision for units.
+
+Use round-half-to-even for conversion and calculated fiat totals. Preserve the
+unrounded basis when needed for explanation. For proportional shares, calculate
+exact proportions, allocate whole minor units, then distribute residual units
+by largest fractional remainder; break ties by stable recipient ID. Negative
+values use the same absolute allocation followed by the original sign. The
+allocated parts must equal the accepted whole. Store a manual adjustment as an
+explicit part, not a hidden rounding correction.
+
+Entry uses a positive magnitude and explicit event purpose. Movements use signed
+values: receipt is positive, payment is negative. Refund, opening, transfer,
+interest, fee, and reconciliation are distinct purposes. Zero-net transfers can
+have nonzero movements; a zero opening is a basis, not a zero movement.
+
+## Dates and balances
+
+Store financial date, optional event instant and captured time-zone identifier,
+source local date/time, booking date, value date, and recording instant separately
+when supplied. The financial date is required for an actual event. Default the
+event time zone from the device at entry; later travel does not change old dates.
+Reports default to financial date and may select another named date basis.
+A missing bank date stays missing. Gregorian date-only values form the internal
+basis; locale/calendar choices affect input and display, not stored identity.
+
+A future-dated actual is accepted immediately but is outside today's as-of
+balance. Upcoming views distinguish it from an unpaid intention. A projection
+includes its movement once and excludes paid coverage from the corresponding
+future obligation. It must not infer that its money is available today.
+
+Each account unit has one active opening anchor at the start of its financial
+day. For cutoff day D on or after anchor A:
+
+`balance(D) = opening(A) + active movements with A <= financialDate <= D`.
+
+Pre-anchor actual events remain available for history and period reports but
+are not added again to the opening. Pre-anchor balance queries report an unknown
+basis; they do not claim a reconciled historical balance. A backward estimate
+requires explicit complete-history coverage and an inferred label. Editing an
+opening amount or day is allowed, previews affected balances, and replaces the
+basis exactly once. A reconciliation adjustment is a new event, not an automatic
+opening edit. Future openings do not establish today's balance.
+
+Negative balances are permitted for every account unit. Show the signed value,
+deficit, and funding shortage. Default funding eligibility includes active cash,
+bank, and savings units; deposit units need an explicit liquidity setting.
+Credit, investment value, promised income, and expected refunds do not create
+eligible received funds. For the default funding pool, sum included signed
+balances under disclosed conversion bases, then clamp available funding at zero.
+Thus a +100 unit and a -30 unit contribute 70, not 100. Missing balances or rates
+make eligibility incomplete and block assignments that depend on the missing part.
+
+## Actuals, edits, and classification
+
+An event owns movements and components. A 120 expense with category parts 80 and
+40 moves 120 once. A 60 payment containing expense 50 and cash withdrawal 10 has
+expense and transfer components, with their own movements and eligible report
+bases. A transfer groups both principal sides and any fees. Same-currency
+principal balances to zero; cross-currency principal retains both accepted
+amounts and conversion basis. Fees have separate expense components.
+
+Category is optional. **Design default:** categories have an acyclic hierarchy
+with no product depth cap. Income/expense applicability is explicit. Renaming
+or moving retains identity; reports use current labels and saved snapshots
+retain their displayed basis. Archive used categories; deletion requires
+reclassification or retained historical identity. Tags are many-to-many.
+Counterparties use one identity with merchant, recipient, person, or client roles;
+confirmed aliases merge only after review. Ordered classification rules use explicit priority. Equal-priority contradictory
+actions require review; stable ID orders only compatible results. Suggestions remain
+separate from deterministic rules; no rule silently changes accepted history.
+
+All editable fields, date roles, components, evidence links, and classifications
+support reviewed correction. Expected versions prevent stale replacement.
+Detailed before/after audit history is optional; revision, operation identity,
+payload binding, and conflict detection are always required. A duplicate creates
+a fresh draft and receives fresh event and command IDs only on acceptance.
+
+Manual batches are atomic. **Design default:** supported bulk changes include
+category, tags, counterparty, note, exclusions, date, context, destination where
+all selected references remain valid, and trash/restore. Preview exact fields
+and affected count. Import can explicitly select valid rows and omit invalid or
+duplicate candidates; that reviewed selection commits atomically. Very large
+imports may use disclosed atomic chunks with durable accepted/failed counts.
+Do not report an unreviewed partial result as success.
+
+Trash removes effects immediately and keeps a recoverable aggregate for 30 days
+from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
+change this interval.
+A transfer's principal and fees move together. Restoration checks references,
+versions, paid coverage, and funding and reinstates one effect or returns a
+reviewable conflict. Optional history does not retain deleted payload forever.
+Final removal follows the scoped retention/security contract and cannot leave
+orphan money effects. References to removed evidence may retain a minimal
+explanation without the document itself.
+
+Refunds are separate actual records; an unknown purchase may stay unlinked.
+Default period spending is expense less accepted refunds on their own financial
+dates. Purchase detail also shows lifetime gross paid, refunded, and net cost.
+A report may choose original-purchase attribution, but labels that alternate
+basis. Partial/cross-currency refunds use accepted amounts and rates; they do
+not change the old payment. Expected refunds remain obligations or candidates. A received refund above the
+known purchase amount still records all received cash. Flag the excess as an
+over-refund or explicit credit for review; do not clamp the actual movement.
+Refund allocations may not exceed received refund money; discrepancies against
+original purchase cost remain visible.
+
+## Bilateral transfers between spaces
+
+A cross-space transfer needs authority over both sides at acceptance. It owns
+one ordinary event per space; each movement still refers only to that space's
+AccountUnit. A `CrossSpaceTransfer` correlation records opaque side IDs,
+accepted amounts/rate, consent scope, side command IDs and linked outcome. Each
+space receives only the counterpart metadata explicitly disclosed to its readers.
+A correlation reference does not grant access to the other book.
+
+When both books are present in one trusted local store, recheck both access
+revisions and commit both side events, correlation and results atomically. Edit,
+trash and restore use the same bilateral boundary. If this boundary cannot be
+provided, do not claim a completed bilateral transfer. A later distributed
+adapter needs a reviewed pending/complete/conflict protocol and durable per-side
+acknowledgements. Unavailable or revoked authority preserves an explicit
+incomplete/conflict state; retry never creates another side or silently reverses
+accepted money. Cross-space transport and disclosure require their own gate.
+
+## Obligations, recurrence, and subscriptions
+
+**Design defaults:** support daily, weekly, monthly, annual, selected-weekday,
+and interval schedules with a date-only or captured local-time basis. Missing
+month days clamp to the last valid day; a rule may choose skip instead. For
+ambiguous local times choose the earlier occurrence; shift a nonexistent local
+time to the first valid time and disclose the adjustment. Each occurrence has
+one identity from rule, effective rule revision, and scheduled slot.
+
+Due processing creates an obligation and review draft by default. An explicit
+automation profile may post fully determined inputs; no due date or model
+proposal grants authority. Pause skips occurrences in its interval without
+backlog; an explicit resume option may propose catch-up. Backlog review retains
+all unpaid occurrences with period paging. An edit applies prospectively by
+default; a selected range change previews each affected unpaid occurrence.
+Paid records never change because a schedule changes.
+
+Many payments can cover one obligation; one payment can cover many obligations.
+Coverage is exact and cannot exceed either available payment basis or accepted
+settlement amount. Track due, paid, waived, cancelled, disputed, and overdue
+amounts separately. A changed source amount requires a reviewed revision.
+
+Subscriptions have effective-dated terms, service-access intervals, trial end,
+renewal, prepaid coverage, expected charges, and linked actual payments.
+Cancellation stops tracked future renewal only from its accepted effective date;
+prepaid access and surviving charges remain. Reactivation adds a new terms
+interval. A backdated price edit previews affected unpaid occurrences and leaves
+accepted payments unchanged. A reminder has no cancellation or payment authority.
+
+## Budgets, goals, and purchase plans
+
+Support expense-limit and cash-assignment budgets with explicit mode. Periods
+can be day/week/month/year or custom intervals. Use independent versioned
+rollover policies: none, positive-only, or signed, optionally capped. Historical
+periods recalculate after edits by default; an optional closed snapshot preserves
+its basis and shows later divergence without blocking correction of actuals.
+
+A classification split counts once inside one budget. Ordered inclusion rules
+resolve overlap within that budget; distinct comparison budgets may use the
+same actual but are never added as independent spending. Transfers and asset
+purchases do not become consumption by default; fees, interest, and realized
+consumed costs do. Savings contributions are transfers or funding, not expense.
+Refunds reduce period spending by the chosen report basis. Explicit exclusion
+wins over default inclusion.
+
+FundingTarget is one purpose shared by a goal, envelope, and linked plan.
+FundingAllocation owns the assignment; each view refers to it. A goal may be
+account-linked or pooled. Pooled is the default; account-linked allocations
+retain account-unit backing. Protected reserves require a reviewed release.
+Cross-currency assignments retain original assigned money and a dated target
+estimate; FX changes alter estimated coverage, not received cash. If backing
+falls, show a shortage rather than silently inventing funding.
+
+Funding targets support fixed contributions, top-up, amount by date, recurring
+amounts, priorities, and minimum reserve constraints. Priority ties use explicit
+order then stable ID. Forecast assumptions and contribution suggestions do not
+assign funds. Daily allowance is nonnegative remaining eligible period capacity
+divided by remaining financial days including today; negative capacity shows a
+deficit separately. Zero remaining days makes the allowance unavailable.
+Cash retention uses FIFO eligible receipt lots matched to eligible consumed
+cash by default. Transfers preserve lot age; unknown pre-anchor history remains
+unknown. State window and weighted amount basis; it is not a solvency forecast.
+
+Plans support purchase/event/relocation/repair types, nested components, mutually
+exclusive variants, required/optional costs, quantities, unit prices, separately
+included tax/fee/delivery/contingency, deposits, and running-cost horizon. Retain
+low/target/high ranges, dated estimate revisions, provenance and user-set expiry;
+unknown costs are missing, not zero. Completion requires fulfillment and settled
+required stages or explicit waiver; cancelled plans retain actuals and surviving
+commitments. Reopening is explicit. Release only unused reviewed funding.
+
+Payment links are many-to-many across plans/components and actual components.
+Allocations cannot exceed an eligible actual amount. Deposit payment creates
+cash exposure, not consumed expense; return reduces exposure, retention creates
+expense, and dispute retains exposure with uncertainty. Same deposit identity
+cannot also become a duplicate standalone net-worth asset.
+
+## Debt, cards, installments, investments, and deposits
+
+Debt supports owed and receivable direction, principal, terms revisions, interest,
+fees, waivers/write-offs, and many partial settlements. Overpayment becomes an
+explicit credit balance. Cross-currency settlement retains accepted amounts and
+rate. Debt principal is distinct from consumed expense. Interest/fees are expense;
+write-off is a labelled noncash result. Linked debt and liability account represent
+one economic position in net worth and must not both be added.
+
+Credit accounts support negative signed balance, positive displayed debt, and
+positive balance for overpayment. Initial types are bank/cash/savings/deposit;
+credit and investment rules remain later full-catalog slices. Funded card expense
+moves assigned category funds to the repayment reserve atomically. Repayment
+transfers cash to the card and consumes that reserve, without another expense.
+Old debt uses an explicit opening and separate repayment target. Refunds,
+statement credits, corrections, and fees preview their distinct liability,
+spending, and reserve changes.
+
+Installments record purchase cost once and generate principal obligations whose
+sum equals that cost after explicit final-unit distribution. Principal repayment
+is not another purchase expense. Interest/fees and early settlement terms remain
+separate user inputs; cancelling a schedule does not waive outstanding principal.
+
+Asset identity is distinct from currency. Support shares, funds, bonds, crypto,
+and manually valued real assets in later slices. Record fractional quantities,
+trades, cash movements, fees, distributions, asset transfers, corporate actions,
+and ownership share. Initial positions accept unknown cost basis; unknown realized
+result is not zero. Cost-basis policy supports FIFO, average, and selected lots;
+FIFO is default and each result retains its selected policy. Cash contributions
+and withdrawals remain external flows, not gains. Provide time-weighted and
+money-weighted return with explicit method and unavailable states. Manual quotes
+may override source quotes for a selected valuation; retain both. Quote freshness
+is instrument/source policy, not one universal duration.
+
+Deposit scenarios support simple/compound interest, capitalization interval,
+ACT/365, ACT/360, and 30/360 conventions, dated rates, user-entered taxes,
+withdrawal and early-close terms. Estimates do not record interest income.
+Only accepted received interest creates a movement. Legal or tax compliance
+calculations are outside the owner-approved scope.
+
+## Life tools and derived results
+
+Contexts link operations, plans, obligations and places without copying actuals.
+Default context links reference full records; optional shares must reconcile
+when the view claims apportioned totals. Overlapping full-reference contexts
+are not summed into a global total. Sharing a context cannot bypass space access.
+Locations are optional manually supplied values or permission-based captures;
+no background tracking is implied. Retain supplied accuracy and deletion scope.
+
+Jobs and shifts use effective-dated pay terms, fixed/hourly/piece amounts,
+unpaid breaks, optional overtime multipliers, and user-entered deductions.
+Work estimates remain separate from paid income. Business summaries use client
+roles, user labels and rates, explicit allocations, and record-linked exports;
+no country-specific tax filing is implied. Split bills separate cash paid,
+personal consumed share, participant receivables and settlements. Reimbursement
+reduces the receivable, not new income or a second reduction of personal expense.
+Disputed or forgiven shares need explicit settlement revisions.
+
+Shopping lists support quantity/unit/discount/tax estimates and link checkout
+to an actual; estimates do not move cash. Habit baselines and avoided-spending
+comparisons are estimates with dated rule versions. Warranty records link an
+item, proof, terms, dates and reminders; a wishlist is a plan, not another asset
+or expense. A warranty reminder is not proof of legal cover.
+
+Reports, forecasts, statistical facts, AI runs and charts read CalculationSnapshot
+inputs. A snapshot states access scope, cutoff, selected revisions, date/currency
+basis, rate/quote/source vintage, formula version, missing coverage and assumptions.
+Current reports recompute after edits; retained snapshots stay historical and
+show stale status. AI proposals reference expected revisions and require a separate
+accepted command. Personal profile inputs are optional unless a chosen formula
+requires them. No profile value is inferred merely to fill a gap.
+
+## Independently worked acceptance examples
+
+| Scenario | Expected result |
+| --- | --- |
+| Opening EUR 100; expense 12.50; correction to 10; fresh expense 5 | As-of balance 85 after relaunch. Repeating either command changes nothing. |
+| Opening EUR 100 on Oct 1; Sep 30 expense 20; Oct 2 expense 10 | Oct 2 balance 90; Sep expense remains in Sep reports; pre-Oct balance basis is unknown. |
+| Today Oct 3; opening 100; Oct 5 accepted expense 25 | Today's balance 100; Oct 5 as-of balance 75; forecast includes 25 once. |
+| EUR transfer source -100/destination +100; fee -2 | Combined cash decreases 2; transfer principal is no income/expense; expense is 2. |
+| Equal three-way split of EUR 10 | Stable recipients receive 3.34, 3.33, 3.33; sum is 10 exactly. |
+| Eligible balances +100 and -30; assignment 80 requested | Available 70; request reports a shortage 10 and cannot claim fully backed funding. |
+| Obligation 900; accepted coverage 300 | Unpaid need 600; balance contains the 300 payment only once. |
+| Eligible 500; goal and plan share assignment 300 | Unassigned 200; neither view creates another 300. |
+| October purchase 480; November refund 480 | October default net expense 480, November -480; lifetime purchase net zero. |
+| Trash transfer then restore twice | Both principal sides and fees leave active totals together; first restore returns one effect, repeat returns its known result. |
+| Import rows valid10/duplicate5/missing-rate/invalid-date | Reviewed valid-only selection records 10 once; other rows retain distinct review/error status. |
+
+These are specification inputs, not observed tests. Each runtime slice must
+record red/green and persistence/failure evidence. Use fresh current-format
+stores; do not add migrations or unreleased backward compatibility. This policy
+does not authorize deletion of existing data.

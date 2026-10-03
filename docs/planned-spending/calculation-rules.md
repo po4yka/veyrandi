@@ -14,7 +14,8 @@ Low/target/high values use one disclosed scenario basis; low must not exceed
 target, and target must not exceed high. Do not combine mutually exclusive
 variants as simultaneous spending or describe the range as a probability.
 Retain original currencies and rate dates. Unknown conversions block the affected
-combined amount; decimal rounding follows the finance core.
+combined amount. Use checked exact decimal and half-even conversion; exact
+proportional parts use largest-remainder residual allocation with stable-ID ties.
 
 For an unchanged 900 payment obligation, a confirmed 300 advance leaves 600
 unpaid. Link the advance once. A paid stage is replaced by its actual basis in
@@ -55,7 +56,9 @@ allocation priority and cannot each spend the same available pool.
 Compare estimated and actual values only under compatible scope, quantities,
 currency, and included components. A 500 estimate matched to a 480 purchase has
 a 20 favorable variance. A later confirmed 480 refund gives gross paid 480,
-refunded 480, and net spending zero. Do not subtract the refund twice or treat
+refunded 480, and lifetime purchase net spending zero. Default period reports
+attribute the refund to its own financial date; they do not rewrite the purchase
+period. Do not subtract the refund twice or treat
 expected refund as received cash. Foreign-currency or partial refunds may leave
 a different net result.
 
@@ -67,5 +70,9 @@ Cancelling a plan excludes cancelled intentions according to the selected
 forecast policy, but keeps surviving commitments, charges, and unsettled deposits
 visible. Release only reviewed unused funding. Archiving changes visibility;
 it does not erase debt, reverse transactions, or cancel an external contract.
-Fulfillment and payment remain separate from intention status. Completion and
-reopening rules need explicit scenarios before implementation.
+Fulfillment and payment remain separate from intention status. Completion
+requires fulfilled required components and settled required stages or explicit
+waiver. Reopening is an accepted action; archiving changes visibility and trash
+has 30-day recovery. Use the [domain model](../domain-model.md) and
+[logical data model](../data-model.md) for accepted date, funding and lifecycle
+contracts. These rules still need observed OpenSpec/TDD scenarios in each slice.

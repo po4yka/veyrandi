@@ -26,6 +26,10 @@ The population range has a visible denominator and retains percentile uncertaint
 
 Missing population totals, mismatched years, tied values without an accepted rule, or partial world coverage blocks the affected count. A cohort median can be shown only as a median, not converted into a rank.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose eligible counts, tie handling, rounding, and uncertainty presentation. Never substitute all-age population for an adult denominator.
+Use the same geography/year/population unit as the distribution. Report approximate rounded counts or ranges consistent with source precision and ties. An adult denominator cannot be replaced by all ages, or a cohort distribution by a median.
+
+Follow [F-143](../../features/insights/f-143-population-reach-and-cohorts.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

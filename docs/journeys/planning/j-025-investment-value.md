@@ -29,4 +29,4 @@ An invalid quantity or sale above holdings blocks save. A missing or stale price
 
 ## Decisions
 
-Define fees, asset price basis, valuation freshness, target allocation units, account inclusion, and how corrections invalidate derived values.
+Retain exact quantities, fees, quote/rate dates, selected cost-basis/return method and economic-position identity. Instrument-specific quote freshness and direct-source rights remain gates. Current values recalculate after edits; snapshots show staleness. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

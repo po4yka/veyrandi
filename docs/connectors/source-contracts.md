@@ -5,8 +5,10 @@ Status: Planned. Provider behavior must be verified for each real adapter.
 ## Authorization and coverage
 
 Support declared native OAuth, scoped personal API keys, or an explicitly approved
-intermediary route. The latter introduces a recipient, fees, and often a backend;
-it is not a transparent local bank API. Native clients cannot protect embedded
+provider-hosted intermediary route with supported direct client authentication.
+The latter introduces a recipient and fees; it is not a transparent local bank
+API. A route requiring an operator backend is unavailable under the
+[product decisions](../product-decisions.md). Native clients cannot protect embedded
 client secrets. Never collect banking passwords or seed phrases, scrape login
 screens, or reuse browser cookies as integration credentials.
 

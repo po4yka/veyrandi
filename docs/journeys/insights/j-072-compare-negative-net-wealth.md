@@ -26,6 +26,10 @@ Debt is included and negative wealth is preserved. The country result has a boun
 
 An unknown liability, stale valuation, unsupported asset definition, or incompatible global basis stops the affected comparison. The user can correct inputs or keep only the valid country result.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose assets, pensions, joint ownership, and valuation adjustments. Explain global model estimates.
+Use reviewed owned assets minus liabilities, including negative values, explicit ownership shares and dated valuations. Pension inclusion follows the source metric. Show missing coverage and imputed global estimates; incompatible valuations cannot produce an exact rank.
+
+Follow [F-142](../../features/insights/f-142-net-wealth-distribution-position.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

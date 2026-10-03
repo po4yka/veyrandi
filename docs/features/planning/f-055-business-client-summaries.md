@@ -20,4 +20,4 @@ Separate user-recorded business activity from personal spending and provide insp
 
 ## Dependencies and decisions
 
-Needs spaces, counterparties, reports, and currency rules. Decide document scope, sharing permissions, deductible labels, jurisdiction-specific requirements, and whether any tax calculation is authorized beyond user-entered summaries.
+Business scope is user-entered client allocations, labels, rates, scenarios and export. EN/RU presentation covers target markets without country-specific tax liability, filing or payroll. Required missing classification is visible. Space authority governs shared summaries. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

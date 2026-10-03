@@ -29,4 +29,4 @@ A failed transfer keeps both accounts and the goal unchanged. Missing conversion
 
 ## Decisions
 
-Define multi-goal account allocation, recurring contribution approval, shared edit authority, and atomic save boundaries for cash and goal history.
+Use a shared FundingTarget across goals/plans with pooled or explicit account-unit backing. Recurring posting requires explicit deterministic approval. Transfer plus funding/history effects commit atomically; later shared rights cannot duplicate funds. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

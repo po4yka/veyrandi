@@ -21,4 +21,4 @@ Keep financial work usable when direct ChatGPT plan integration is unavailable.
 
 ## Dependencies and decisions
 
-Needs F-184/F-186, F-076, F-160/F-161/F-165. Decide supported handoff surfaces, clipboard and export controls, and answer provenance before implementation. Manual use does not establish direct integration approval or access to ChatGPT conversations, memories, cookies, or private application credentials.
+Needs F-184/F-186, F-076, F-160/F-161/F-165. Default to a reviewed local summary without automatic submission. Copy/export requires explicit destination and field approval; a manually supplied answer is labeled external and unverified. Supported handoff surfaces still need native runtime evidence. Manual use does not establish direct integration approval or access to ChatGPT conversations, memories, cookies, or private application credentials.

@@ -25,4 +25,4 @@ adapters, authorization, source contracts, sync, and contributor acceptance.
 
 ## Dependencies and decisions
 
-Depends on accounts (F-005), import review (F-024), privacy boundaries, and service status (F-089). Decide providers, regions, authentication method, fees, and account matching. Read-only consent grants no authority to move money or change bank records. Other supported account services can use this flow.
+Depends on accounts (F-005), import review (F-024), privacy boundaries, and service status (F-089). Target markets and no-server restrictions follow [product decisions](../../product-decisions.md). Account binding is explicit and identity-based under [source contracts](../../connectors/source-contracts.md); specific provider access, auth and fees require live source evidence. Read-only consent grants no authority to move money or change bank records. Other supported account services can use this flow.

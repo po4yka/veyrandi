@@ -13,6 +13,8 @@ Correct records and reuse common purchases without losing control of the resulti
 - Select several records for supported field edits or deletion.
 - Provide row actions with a visible equivalent and confirmation for destructive batches.
 - Show which records changed and preserve source information.
+- Keep grouped financial records in trash for 30 days; restore their effect once.
+- Make detailed audit optional while retaining technical revision and retry bookkeeping.
 
 ## Acceptance
 
@@ -22,4 +24,4 @@ Correct records and reuse common purchases without losing control of the resulti
 
 ## Dependencies and decisions
 
-Depends on manual records and account calculations. Decide deletion recovery, supported batch fields, shared-edit permissions, and whether batch changes are atomic or explicitly partial.
+Depends on accepted commands and revisions. Manual batches are atomic; import permits a reviewed subset. Trash keeps records for 30 days. Detailed audit is optional; technical revisions and replay outcomes are mandatory. Shared authority follows the later encrypted-sharing contract. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -29,4 +29,4 @@ Invalid shift times block save. Missing pay assumptions qualify the comparison. 
 
 ## Decisions
 
-Define overtime, deduction inputs, work-hour rounding, warranty date rules, goal linkage, and reminder replacement after correction.
+Effective pay terms support optional overtime, unpaid breaks and manual deductions. Selected pay/savings bases remain distinct. Warranty uses stated dates/proof; changed dates replace reminders. Missing pay or terms stays unresolved. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

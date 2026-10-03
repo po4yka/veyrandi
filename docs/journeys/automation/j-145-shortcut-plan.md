@@ -27,4 +27,4 @@ Missing estimates remain unresolved. A stale destination blocks saving; a retrie
 
 ## Decisions
 
-Choose initial planning actions, entity properties, draft/write policy, and defaults.
+Plans use typed recoverable drafts and reviewed commands under [domain rules](../../domain-model.md). Stable accessible entity IDs and explicit destination govern writes; generated input cannot select or confirm itself. Supported action parameters and review surfaces need runtime evidence.

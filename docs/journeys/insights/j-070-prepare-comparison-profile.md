@@ -26,6 +26,10 @@ The profile retains its original value, accepted allocation, period, and complet
 
 An unknown required component blocks comparison and offers profile correction. An incompatible unit requires a new reviewed basis. Cancellation discards unaccepted comparison inputs without changing records.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose required components, supported allocation rules, and profile retention. This example is a synthetic acceptance case, not a source-specific income formula.
+Collect only components needed by the selected income/consumption/net-wealth metric. Support explicit person/household allocation and ownership shares; retain the profile locally until changed/deleted. Incomplete components produce a warning or unavailable rank, never salary-as-total-income substitution.
+
+Follow [F-140](../../features/insights/f-140-comparison-profile-and-basis.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

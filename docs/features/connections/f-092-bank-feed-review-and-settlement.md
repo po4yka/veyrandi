@@ -25,4 +25,4 @@ adapters, authorization, source contracts, sync, and contributor acceptance.
 
 ## Dependencies and decisions
 
-Depends on connections (F-090–F-091), transfers (F-002), and reconciliation (F-022). Decide source precedence, pending contribution to totals, matching confidence, and correction handling. Ledger edits cannot modify the bank transaction. Provider state support must be disclosed.
+Depends on connections (F-090–F-091), transfers (F-002), and reconciliation (F-022). Pending evidence does not affect actual balances until accepted as an actual. User corrections remain authoritative; source changes become review candidates under [domain rules](../../domain-model.md) and [source contracts](../../connectors/source-contracts.md). Use proved linkage for automatic settlement matching and review uncertain similarities. Ledger edits cannot modify the bank transaction. Provider state support must be disclosed.

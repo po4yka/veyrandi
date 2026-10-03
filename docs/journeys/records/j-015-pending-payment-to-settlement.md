@@ -28,4 +28,4 @@ Without reliable source identity, the changed item remains a matching candidate.
 
 ## Decisions
 
-Choose whether pending items contribute to forecasts or totals, source precedence, and removal handling.
+Pending source evidence is excluded from confirmed balances and actual funding; it may appear separately in forecast. Source updates cannot overwrite accepted user values. Removal/reversal is proposed for review, not silently deleted. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

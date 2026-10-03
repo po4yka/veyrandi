@@ -19,6 +19,10 @@ Find possible service commitments in received transactions and let the user deci
 - Accepting a synthetic monthly candidate creates one tracking record linked to its evidence without adding another payment.
 - A duplicate, incomplete feed, or revoked connection cannot silently create or delete a service; manual tracking remains usable.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-060, F-068, F-090, F-092, and transaction reconciliation. Detection location, supported history, confidence rules, review frequency, and dismissal retention remain open. This plan selects no bank connector and grants no payment authority.
+Run detection locally over authorized accepted observations. Default candidates need three similar merchant/currency charges and an interval; variable-price evidence shows ranges. Recompute on new evidence, preserve dismissals by pattern, and require review before creating a contract. Direct bank sources remain individually gated.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

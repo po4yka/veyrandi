@@ -19,6 +19,10 @@ Give the user timely notice of service events and optional daily logging tasks.
 - Changing a plan date replaces obsolete pending reminders and shows the resulting schedule.
 - Denied notification permission produces an actionable status; the event remains available in Upcoming without a false delivery claim.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-061, F-065, F-077, and F-089. Decide local versus server scheduling, calendar limits, DST behavior, missed-event handling, and reminder retention. System delivery is not guaranteed; the app must distinguish scheduled, disabled, and unverified delivery states.
+Schedule on device with explicit timezone/DST semantics and local notification limits. Default missed reminders become an in-app overdue summary rather than a flood. Generic lock-safe text is default. Calendar exports require permission. There is no application-server scheduler.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

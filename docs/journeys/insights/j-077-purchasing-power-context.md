@@ -27,6 +27,10 @@ Can the user trace 88 to the amount and both indexes? Yes. The original ledger a
 
 A missing, nonpositive, revised, or incompatible index suppresses or qualifies the affected comparison. An older accepted snapshot retains its date; it is not presented as a current observation. Local ledger review remains available without external context.
 
-## Decisions
+## Selected defaults and activation gates
 
-Define allowed basket series, household versus individual scope, mean versus median, annual versus monthly indexes, revisions, rounding, and purchasing-power comparability before implementation.
+Only an approved matching basket/index and transformation can establish context. Keep annual/monthly, household/person, mean/median and price-year meanings explicit. No guessed item prices or unsupported geographic comparison. Snapshot source vintage and rounding.
+
+Follow [F-147](../../features/insights/f-147-published-cost-context.md) and the
+[product baseline](../../product-decisions.md). Synthetic values do not establish
+real population coverage or production provider approval.

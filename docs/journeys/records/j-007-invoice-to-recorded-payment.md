@@ -28,4 +28,4 @@ An encrypted or unsupported file offers manual entry without hidden records. Unc
 
 ## Decisions
 
-Choose supported document formats and partial-payment linkage. Document extraction and payment confirmation are separate actions.
+Document formats remain an adapter gate. Many partial payments may cover one obligation and one actual may cover several obligations within exact eligible limits. Extraction and payment acceptance are separate actions. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

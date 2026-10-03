@@ -27,4 +27,4 @@ If evidence is missing or incompatible, preserve the original report and identif
 
 ## Decisions
 
-Decide validation gates, correction wording, uncertainty, quality thresholds, and public behavior test boundaries.
+Validate money against Core results and citations against scoped stable evidence IDs. Missing, stale and incompatible evidence stays explicit under [output quality](../../features/ai/f-165-grounded-output-quality.md). Model-specific quality thresholds and unsupported task behavior need synthetic evaluation and provider evidence.

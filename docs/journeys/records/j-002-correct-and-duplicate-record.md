@@ -28,4 +28,4 @@ A stale shared edit shows the competing values before replacement. A failed save
 
 ## Decisions
 
-Choose deletion recovery and conflict handling. A duplicate is a new purchase only after acceptance.
+Trash is recoverable for 30 days. Expected revisions stop stale replacement. Technical retry identity remains even with detailed audit disabled. Duplicate remains a new draft until accepted. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

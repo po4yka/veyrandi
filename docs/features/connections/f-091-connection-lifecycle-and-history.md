@@ -25,4 +25,4 @@ adapters, authorization, source contracts, sync, and contributor acceptance.
 
 ## Dependencies and decisions
 
-Depends on connection setup (F-090), reconciliation (F-022), and scoped deletion (F-075). Decide refresh timing, provider replacement, account identity, cutover rules, and revocation confirmation. Do not promise continuous updates or a fixed history depth. History combination is separate from schema changes.
+Depends on connection setup (F-090), reconciliation (F-022), and scoped deletion (F-075). Foreground refresh is reliable entry; background timing is best effort. Preserve source-scoped identity and user edits during reviewed replacement under [source contracts](../../connectors/source-contracts.md). Source history depth and revocation confirmation require provider evidence. Do not promise continuous updates or a fixed history depth. History combination is separate from schema changes.

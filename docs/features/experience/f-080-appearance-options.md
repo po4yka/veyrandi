@@ -19,6 +19,10 @@ Let the user adjust presentation without losing meaning or accessibility.
 - Switching a presentation keeps amounts, labels, and actions equivalent across themes.
 - An unavailable image or unsupported style falls back to a readable system presentation; contrast and large text remain usable.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on F-079 and F-082. Decide the selected styles, defaults, asset storage, image privacy, typography limits, and paid boundaries. Native controls and accessible text take priority over decorative materials or animations.
+Follow DESIGN.md for palettes, system/light/dark appearance, native controls and accessible typography. Custom images stay protected locally and per person/space unless explicitly shared. Restore defaults changes presentation only. Paid appearance offers require configured entitlements.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

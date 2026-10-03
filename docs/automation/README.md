@@ -22,6 +22,16 @@ and exact versions, [action contracts](action-contracts.md) for candidate action
 inputs/outputs, and [implementation checks](implementation-plan.md) for privacy,
 execution, and validation. Detailed research and source samples remain ignored.
 
+## Accepted product decisions
+
+The [product decisions](../product-decisions.md) select EN/RU and the complete
+catalog as the target. Localized action titles and parameters must cover both
+languages. There is no operator service to execute workflows while devices are
+unavailable. Scheduling and external delivery remain best effort through supported
+device/provider routes, with explicit missed and unknown outcomes. Shared workflows
+contain templates and opaque references, never financial credentials or space
+keys; another person must bind accessible accounts and authorize their own run.
+
 ## Feature ownership
 
 | Features | Planned scope |

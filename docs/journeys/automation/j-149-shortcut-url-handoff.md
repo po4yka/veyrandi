@@ -28,4 +28,4 @@ A renamed or absent shortcut requires rebinding. No callback leaves an unknown s
 
 ## Decisions
 
-Select callback route validation, request identity and expiry, allowed input, no-return handling, and real-device foreground tests.
+Default to no outbound input; explicit content sharing needs field approval. Validate callback route against the pending request and stable operation identity; a missing return stays unknown. Resolve app-owned state before retry. Foreground callback and interruption behavior need real-device evidence.

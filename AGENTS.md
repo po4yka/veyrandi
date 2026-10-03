@@ -31,6 +31,10 @@ files only after the first App Store publication is confirmed.
 
 - Use `README.md` for setup and the supported validation commands.
 - For product screens, interaction, appearance, and accessibility, read `DESIGN.md`.
+- For financial rules, database design, or business objects, read
+  `docs/product-decisions.md`, `docs/domain-model.md`, and `docs/data-model.md`.
+  For sync, sharing, or key recovery, also read
+  `docs/architecture/security-and-recovery.md`.
 - Use `project.yml` for the Xcode graph and `Package.swift` for shared modules.
 - For agent setup, model selection, or skill changes, read
   `docs/agent-workflow.md` and the skill inventory it links to.

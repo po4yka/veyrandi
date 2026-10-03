@@ -27,4 +27,4 @@ Unavailable language/model/quota, fabricated values, malicious source instructio
 
 ## Decisions
 
-Define output fields, model/transcript exposure, review, system quotas, and quality checks.
+Generated values are provisional and proposals require separate ordinary review. Exact Core results and stable citations govern validation; selected output disclosure and F-166 history rules apply. Supported model/system quotas, transcript exposure and quality need runtime evidence.

@@ -25,6 +25,10 @@ Leaving does not delete the owner's book or the former member's private record. 
 
 An expired invitation cannot grant access. Revocation while offline shows stale authorization and preserves unresolved work until it can be handled safely. Family purchase access does not join a book.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose role rights, leave and removal rules, pending-edit treatment, invitation lifetime, and ownership transfer.
+Use owner, administrator, editor and viewer roles with separate invitation/export rights and explicit own/any-record edit scope. Invitations expire and ownership transfer is explicit. E2EE key distribution and CloudKit permission enforcement must pass security tests before sharing. Purchase sharing grants no book access.
+
+Follow [F-070](../../features/experience/f-070-shared-books.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

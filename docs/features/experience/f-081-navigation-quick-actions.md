@@ -19,6 +19,10 @@ Reduce repeated navigation while retaining visible and recoverable actions.
 - A gesture and its visible action open the same destination with the same selected space.
 - An accidental gesture or cancelled template leaves saved records unchanged and preserves any unfinished draft.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on entry contracts, F-069, F-079, and F-082. Hub structure, gesture defaults, haptics, template ownership, and carousel overflow remain open. Bubbles or other alternate insight layouts must retain readable amounts and an accessible list equivalent.
+Use five native destinations and a labeled Add chooser by default, with amount-first/full-form alternatives. Templates remain space-scoped; gesture shortcuts have visible accessible equivalents. Selection and draft ownership survive navigation and adaptive layout changes.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

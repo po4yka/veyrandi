@@ -20,4 +20,4 @@ Reuse minimal workflow state without turning system storage into the financial d
 
 ## Dependencies and decisions
 
-Uses F-072–F-076, F-222–F-224, F-228. Decide allowed storage values, lifetime, sync disclosure, and checkpoint policy. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).
+Uses F-072–F-076, F-222–F-224, F-228. Store only minimal opaque references and workflow checkpoints; financial records use app storage and mandatory encrypted sync under [security and recovery](../../architecture/security-and-recovery.md). Resolve current access on every reuse and remove invalid references. Supported system storage and cleanup need runtime evidence. See [automation contracts](../../automation/action-contracts.md) and [platform eligibility](../../automation/platform-capabilities.md).

@@ -20,4 +20,4 @@ Show what money is assigned to a plan without creating another account balance o
 
 ## Dependencies and decisions
 
-Uses F-040, F-100–F-102, F-200–F-203, F-207. Decide allocation granularity, shared roles, plan priority, cross-currency funding, and consumption of reservations when payments arrive.
+Plans, goals and envelopes share one target/allocation identity. Pooled backing is default; optional account-unit backing is explicit. Priority and partial funding are visible. Actual coverage consumes assignments once; unused protected reservations require reviewed release. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -13,8 +13,10 @@ The [connector family](../connectors/README.md) and
 
 A financial plugin is reviewed Swift source bundled in an application build.
 App composition registers a stable connector identifier, manifest, and factory.
-Users receive code through an app update. Remote configuration can enable a
-reviewed adapter; it cannot install executable code or arbitrary provider scripts.
+Users receive code through an app update. Local or reviewed data-only
+configuration can enable a bundled adapter; it cannot
+install executable code or arbitrary provider scripts. No operator configuration
+server is selected.
 
 The proposed contribution location is `Integrations/<connector-id>/Sources/`,
 with its manifest, source contract and tests beside it. A selected slice defines
@@ -55,8 +57,10 @@ typed outcomes; an unsupported dataset is not an empty successful response.
 
 Manual refresh is the reliable first entry. Background refresh is best effort,
 subject to system opportunity, protected-data access, and source limits. Show
-coverage and freshness. Webhooks or continuous receiving need a separately
-approved service; the app cannot promise delivery while suspended.
+coverage and freshness. Operator webhooks, continuous receiving and guaranteed
+scheduled delivery are unavailable under the accepted no-server boundary.
+A provider-owned subscription may be offered only through its approved direct
+client contract; the app cannot promise execution while suspended.
 
 ## One evidence and commit path
 
@@ -80,8 +84,10 @@ repeat the write. Cross-source similarities go through normal reconciliation.
 
 Preview identifies the selected valid subset, unresolved rows, exclusions, and
 predicted effects. Revalidate destination authority, draft versions and source
-state at commit. Define atomic or explicitly partial behavior for each use case;
-return actual committed and unresolved work. Do not claim universal atomicity
+state at commit. Bulk changes are atomic by default. Import can commit an
+explicitly selected valid subset while retaining unresolved rows. Define that
+subset and its atomic boundary before acceptance; return actual committed and
+unresolved work. Do not claim universal atomicity
 for every file or capture batch. [Capture reconciliation](../features/records/f-022-capture-review-and-reconciliation.md)
 and [file review](../features/records/f-024-file-import-review.md) own these decisions.
 
@@ -149,8 +155,32 @@ need their own authority and specifications; plugin registration grants none.
 Connecting a source also grants no AI recipient or implicit cloud synchronization.
 
 Disable sources with unresolved data rights, provider approval, costs, or required
-server secrets until those prerequisites are approved. This plan selects no backend.
+server secrets. The accepted infrastructure excludes an operator backend; a
+source that needs one stays unavailable with manual/file alternatives. A
+provider-hosted intermediary is eligible only if its supported direct client
+route needs no publisher secret in the app and has reviewed rights and recipients.
 Implement one bounded synthetic command path first, then one approved real source.
 Validate origins, scope, exact normalization, checkpoints, cross-page changes,
 commit failure, replay, revocation races and system handoff through public seams.
 Provider/device acceptance remains distinct from local contract tests.
+
+## Availability without an operator server
+
+The [product decisions](../product-decisions.md) retain the full catalog as the
+target. Availability is decided per supported route, not by catalog presence.
+
+| Feature | Eligible route | Required unavailable or conditional state |
+| --- | --- | --- |
+| Financial source | Approved direct native API or provider-hosted client route | Needs operator-held secret, unsupported region or absent provider approval |
+| App-funded AI/data service | Provider-supported native authentication and provider-enforced controls | Needs a publisher key in the app, an operator proxy, or unenforceable required spending/entitlement policy |
+| Personal data API | Reviewed foreground/local interface with scoped grants and App Intents/file alternatives | No always-on internet endpoint, operator token broker or guaranteed device reachability |
+| Spreadsheet/report destination | Direct authorized export with explicit recipient and delivery result | Provider requires confidential operator OAuth exchange or unsupported service access |
+| Scheduled external report | Best-effort authorized device execution, or independently configured recipient/provider automation | No guaranteed exact-time mail/delivery by an operator scheduler; missed work stays visible |
+| Browser access | Separately reviewed client-only key access and direct cloud capability | No operator-hosted finance backend, server plaintext rendering or remote key escrow |
+| Payment, mandate, card control or dispute | Explicit user confirmation through supported provider API/app handoff | No implied authority from ledger, read connector, model suggestion or callback |
+
+A conditional feature remains in the model and catalog. Preserve its request,
+coverage and result identity without pretending an unavailable external action
+occurred. Revoking app access does not cancel a provider mandate or recall an
+exported copy. Provider-owned mandates execute under provider authority, not an
+always-running local scheduler.

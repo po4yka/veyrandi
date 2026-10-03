@@ -20,6 +20,10 @@ Prepare a compatible value before comparison with a population distribution. Kee
 - Unknown components remain missing rather than zero, and incompatible or incomplete inputs block a personal rank.
 - Cancelling profile review changes no ledger data and needs no location permission.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Uses F-043, F-047, F-069, F-149, F-150, and F-152. Decide eligible measures, required components, profile retention, and supported allocation rules. Bank income, balances, and salary alone are not complete income or wealth measures.
+Collect only components needed by the selected income/consumption/net-wealth metric. Support explicit person/household allocation and ownership shares; retain the profile locally until changed/deleted. Incomplete components produce a warning or unavailable rank, never salary-as-total-income substitution.
+
+Use the [fact family](../../insights/README.md),
+[product baseline](../../product-decisions.md), and
+[domain calculation rules](../../domain-model.md).

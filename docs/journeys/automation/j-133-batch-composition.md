@@ -27,4 +27,4 @@ A save may complete before a response is interrupted; reconcile its operation fi
 
 ## Decisions
 
-Specify limits, atomicity, persistent operation identity, and retry classification.
+Use [domain batch and replay rules](../../domain-model.md): manual changes are atomic; imports may commit an explicitly reviewed valid selection atomically. Preserve unresolved rows and stable operation/row identities. Runtime payload limits and source retry rules need implementation evidence.

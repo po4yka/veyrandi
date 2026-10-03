@@ -22,4 +22,4 @@ Explain estimates, app allowances, provider charges, and failures separately.
 
 ## Dependencies and decisions
 
-Depends on F-076, F-088, F-160, F-166, and F-190 through F-194. Estimate margins, local spending guardrails, retry bounds, price refresh, and cost-history retention remain open. Provider credit differs from app subscriptions and consumer AI plans.
+Depends on F-076, F-088, F-160, F-166, and F-190 through F-194. User-funded and app-funded routes use distinct account, entitlement and cost identities under [provider contracts](../../ai/byok-providers.md). Estimate margins, local spending guardrails, provider-enforced limits, retry bounds and price refresh need implementation evidence; local caps cannot enforce a global app-funded quota. Provider credit differs from app subscriptions and consumer AI plans.

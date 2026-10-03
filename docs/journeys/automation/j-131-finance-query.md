@@ -27,4 +27,4 @@ No records gives a defined empty result; missing rates gives unavailable affecte
 
 ## Decisions
 
-Choose filters, field disclosure, limits, queries, and output protection.
+Queries use explicit scoped filters and deterministic Core results; disclose only reviewed minimal fields under [action contracts](../../automation/action-contracts.md). Limits, result types and protected output require SDK/runtime evidence.

@@ -25,6 +25,10 @@ The selected guest records remain identifiable exactly once. The destination rec
 
 Cancellation or failed sign-in returns to the guest book. A conflicting destination cannot trigger an undisclosed overwrite. Retry resumes the unresolved operation without importing another copy.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose account provider, reconciliation policy, scope, and recovery rules. Guest use must remain a complete path when linking is declined.
+Local use requires no application service account. iCloud linking is optional and later; existing local/cloud spaces remain separate by default. Any merge previews identity collisions and preserves records. Provider identities are separate connections, never a prerequisite for manual tracking.
+
+Follow [F-067](../../features/experience/f-067-onboarding-guest.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

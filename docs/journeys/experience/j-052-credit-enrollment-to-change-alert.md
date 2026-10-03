@@ -25,6 +25,10 @@ The report and change alert retain provenance. The manual balance remains a sepa
 
 Verification failure leaves manual credit tracking usable. An unavailable refresh shows the last report as dated, not current. Suspected errors cannot be edited as if the application controls the bureau report.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose provider, markets, report model, refresh and alert frequency, correction responsibility, and retention. This journey adds no credit decision or regulated service.
+Model provider-specific dated score/report observations, consent, coverage and user-enabled alerts. Store only required identifiers and support local purge. Native direct enrollment and bureau rights are required per market; no application backend, lending decision or guaranteed score improvement.
+
+Follow [F-114](../../features/experience-additions/f-114-credit-monitoring.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.

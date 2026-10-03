@@ -19,6 +19,10 @@ Keep dates and amounts unambiguous for the selected language and locale.
 - Changing language preserves custom payment-method names and displays an ambiguous dollar amount with its currency identity.
 - A locale change does not reinterpret a stored amount or silently move an event across its defined billing date.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on money values, F-061, F-064, F-065, and F-082. Supported languages, decimal entry rules, RTL layouts, timezone selection, and fallback translations remain open. A translated store listing is not evidence of app-language support; release claims must follow validated interface coverage.
+First release languages are EN/RU and markets EU/US/Russia/Georgia. Locale and currency are independent; parse locale-aware decimal input with visible fiat codes. Capture device timezone at entry and preserve stored date meanings after changes. Week start is configurable; future languages/RTL require their own coverage.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

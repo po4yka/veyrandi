@@ -28,4 +28,4 @@ A deadline cannot create a payment. If an import already contains the advance, m
 
 ## Decisions
 
-Choose commitment evidence, installment linking, cancellation handling, and allocation limits.
+A stage links its surviving obligation and accepted partial payments once. Cancellation retains actuals and commitments until explicitly settled/waived. Exact allocation limits apply; no deadline creates a payment. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

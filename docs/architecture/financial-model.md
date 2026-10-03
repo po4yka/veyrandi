@@ -1,149 +1,155 @@
 # Financial model
 
-Status: Proposed. These contracts guide future implementation. They do not
-describe a persistent ledger or behavior already implemented in the app.
+Status: Accepted target design, 2026-10-03. These contracts guide future
+implementation. The app does not yet have a persistent financial ledger.
 
-This model follows the [product brief](../product-brief.md), the records family,
-[planned spending rules](../planned-spending/calculation-rules.md), and the
-[personal financial facts](../insights/README.md). Storage is a separate concern
-in [storage and sync](storage-and-sync.md).
+The [product decisions](../product-decisions.md) records the owner's policy.
+[Domain model](../domain-model.md) defines terms and deterministic financial
+rules. [Logical data model](../data-model.md) defines identities, relations and
+integrity. This document explains their application boundary. Storage has its
+own contract in [storage and sync](storage-and-sync.md).
 
 ## Five data kinds
 
 | Kind | Meaning | Effect on confirmed account balances |
 | --- | --- | --- |
-| Actual ledger | Reviewed events that record money movement or an explicit opening or adjustment basis. | Account movements change the selected accounts. |
-| Source evidence | An external observation, document reference, or user-supplied basis for a candidate or record. | None before an accepted ledger command. |
-| Obligations | An amount due, recurring occurrence, installment, or other surviving commitment. | None merely because it is due. |
-| Plans and allocations | Intended spending, desired funding, and assignments of eligible existing funds. | No movement merely because money is assigned. |
-| Derived results | Balances, budgets, forecasts, valuations, comparisons, and AI explanations from stated inputs. | None; a result has no ledger-write authority. |
+| Actual ledger | Accepted events that record money movement; openings establish a separate dated basis. | Active movements affect the selected as-of balance once. |
+| Source evidence | An external observation, document reference, or user-supplied basis. | None before an accepted ledger command. |
+| Obligations | A due amount, recurring occurrence, installment or surviving commitment. | None merely because it is due. |
+| Plans and allocations | Intended spending, desired funding and assignments of received eligible money. | Assignment does not move money. |
+| Derived results | Balances, budgets, forecasts, valuations, comparisons and AI explanations. | None; results have no ledger-write authority. |
 
-A due bill, a proposed purchase, and its actual payment can refer to one cost.
-They remain different records with explicit links. A forecast must not count
-all three as separate future deductions. External payment execution, when in
-scope, is also separate from recording its observed outcome.
+A bill, purchase plan, and actual payment can refer to one cost. Link them without
+another deduction. External payment execution is separate from recording its
+observed outcome. A future-dated actual is accepted but lies outside today's
+as-of balance. Upcoming views distinguish it from an unpaid obligation.
 
-## Proposed entities
+## Core aggregates
 
-| Entity | Responsibility |
+| Aggregate | Responsibility |
 | --- | --- |
-| `Space` | Financial ownership and access boundary for a private or explicitly shared book. |
-| `Account` | Stable identity, account type, currency, opening-event reference, and inclusion policy. |
-| `LedgerEvent` | One accepted financial event with identity, type, source links, and revision. |
-| `AccountMovement` | The signed effect of that event on one account in that account's currency. |
-| `ClassificationSplit` | An apportioned report classification; it does not move an account again. |
-| `SourceEvidence` | Minimal provenance and retained source fields needed to explain or reconcile an observation. |
-| `Draft` | Editable candidate, validation errors, duplicate hints, and review state before commitment. |
-| `Obligation` | Due amount, occurrence identity, schedule basis, and links to paid coverage. |
-| `PlannedSpending` | Intention, estimate components, dates, lifecycle, and linked obligations or actuals. |
-| `FundingAllocation` | One assignment identity reused by budget, goal, and purchase-plan views. |
-| `Context` | A life event such as a trip, move, or renovation that links records and plans without another account effect. |
+| `Space` | Financial ownership and access boundary; local use needs no registration. |
+| `Account` and `AccountUnit` | Stable account identity and a separate balance unit for each currency. |
+| `AccountOpening` | Editable accepted balance at the start of one financial day per unit. |
+| `LedgerEvent` | Accepted financial event, date roles, components, movements and revision. |
+| `EventComponent` | Expense, receipt, fee, transfer or other typed part with its own monetary basis. |
+| `AccountMovement` | Nonzero signed effect on one account unit in that unit's currency. |
+| `ClassificationSplit` | Apportioned report classification with no second movement. |
+| `SourceEvidence` and `Draft` | Provenance and recoverable reviewed candidate before acceptance. |
+| `Obligation` and `PaidCoverage` | Due basis and exact many-to-many links to accepted payment portions. |
+| `FundingTarget` and `FundingAllocation` | Shared purpose and received-money assignment reused by goal, envelope and plan views. |
+| `PlannedSpending` and `Context` | Estimate/lifecycle and links across records without copying actual effects. |
+| `CommandResult` | Durable payload-bound operation outcome for retry after interruption. |
+| `TrashGroup` | Grouped removal and one restoration within 30 days. |
 
-These names are domain candidates, not SwiftData models or a final database
-schema. Use stable identifiers across adapters. Keep a record's owning space
-explicit; changing the active screen cannot change an operation's destination.
-Cross-space transfers and shared account ownership need a separate contract.
+These are logical business aggregates, not final SwiftData classes. Core owns
+exact values and deterministic rules. Application owns accepted commands and
+queries. Persistence owns atomic durable records, attachments and recovery.
+Integration DTOs and UI state cannot become the financial source of truth.
 
-## Money, dates, and provenance
+The full catalog also uses effective recurrence/subscription terms, budget
+periods, goal/plan estimates, debt settlements, card reserves, trades/positions,
+quotes/valuation methods and life-tool records. Their relations and financial
+constraints are in the domain/data models. Implement physical records when the
+corresponding bounded slice needs them.
 
-Use `Decimal` values or explicit integer minor units with a currency identifier.
-Fiat amounts carry an ISO currency code; asset quantities and crypto identifiers
-have their own precision and unit rules. Define parsing, sign, overflow, rounding,
-and precision before calculation. Display localization cannot reinterpret a
-stored amount. Do not use binary floating point for ledger money.
+## Money and time boundaries
 
-Retain transaction currency, original amount, account amount, and each accepted
-conversion basis. An FX basis includes direction, rate, source, reference date,
-retrieval time where applicable, and manual-override status. A current rate or
-market quote cannot rewrite an accepted historical account movement.
+Fiat money is the first supported monetary scope. Use checked exact base-ten
+values and explicit currency IDs, never binary floating point. Movements are
+nonzero; an opening may be zero. There is no product amount ceiling, but finite
+representation errors must reject a command without changed balances. The
+domain model defines entry precision, half-even conversion and residual-unit
+allocation. Asset quantities and rate precision have independent rules.
 
-Separate date-only due dates from observed instants. Preserve the effective
-financial date, optional event time, time-zone basis, source date, and recording
-time when present. A device time-zone change must not silently move an event to
-another reporting day. Missing dates, rates, or units remain missing.
+Retain original money, accepted account money and each conversion basis: direction,
+rate, source, reference date, observation time and manual override. Refreshing a
+rate cannot rewrite an accepted historical movement. The reporting currency is
+one application setting; changes affect reports, not account-unit identity.
 
-## Account effects and classification
+Retain required financial date, optional event instant and captured device zone,
+source local dates, booking/value dates and recorded instant separately. Reports
+default to financial date and may use another named basis. Device-zone changes
+do not silently move stored reporting days.
 
-The proposed event owns its account movements. An expense of 120 split into
-categories 80 and 40 still reduces its paying account by 120, not 240. Split
-amounts must reconcile with their eligible classification basis. Exclusions and
-tags change report scope; they do not alter the account movement.
+An opening anchors balance at the start of its day. Only movements on/after that
+day enter subsequent as-of balances. Earlier events remain in history/period
+reports without another contribution to the opening. Pre-anchor balances have
+an unknown or explicitly inferred basis. Opening edits preview recalculation;
+reconciliation adjustments remain separate accepted events.
 
-A transfer links source and destination movements as one event. Its principal
-is neither ordinary income nor spending. A fee has its own paying account and
-expense classification. A cross-currency transfer preserves both accepted
-amounts; equal numeric values are not required across different currencies.
-Opening balances and reviewed reconciliation adjustments remain distinguishable
-from period income and expenses. Count the referenced opening event once; an
-account field cannot introduce a second copy of that baseline.
+## Account effects, funding, and refunds
 
-Debt or credit-card principal and interest need distinct treatment. Recording a
-repayment cannot count the original purchase as another expense. An investment
-trade links exact units, price, fees, and cash movements; a contribution is not
-a market gain. A valuation uses dated prices and rates and does not create cash
-or eligible budget funding. Cost basis and return methods remain feature choices.
+An expense 120 split 80/40 reduces its account by 120 once. Split totals reconcile
+with eligible component amount, including an explicit uncategorized part.
+Category is optional. Tags and exclusions affect report scope, not cash movement.
+A mixed payment can contain expense and transfer components; one event amount
+cannot adequately represent all their effects.
 
-## Shared funding and paid coverage
+A transfer groups source and destination principal plus separately classified
+fees. Principal is neither income nor consumed expense. Cross-currency sides
+retain accepted amounts without requiring equal numeric values. Trash and restore
+apply to the whole group. Negative balances are valid and show a deficit. Default
+funding nets eligible signed balances, exposes shortages, and creates no credit
+funding. Expected pay, promised refunds and asset valuations are not received cash.
 
-Use one funding identity across a goal, funded category, and purchase plan.
-With 500 eligible cash and 300 assigned, unassigned cash is 200. Showing the
-same 300 in a goal and its linked plan does not create 600 of funding.
-Expected wages, unused credit, expected refunds, and asset valuations are not
-received cash. Account eligibility and negative-balance policy need explicit rules.
+With 500 eligible cash and one 300 assignment, unassigned cash is 200. The goal
+and linked plan refer to that same assignment rather than creating 600. A 300
+actual payment against an unchanged 900 obligation leaves 600 unpaid. The
+payment appears in its account once; paid coverage replaces that stage in the
+future deduction basis. Cross-plan allocations cannot exceed eligible actual
+amount. Consumption, reassignment and release are accepted commands.
 
-Link paid coverage by actual event and allocated amount. A confirmed advance of
-300 against an unchanged 900 obligation leaves 600 unpaid. The paid stage leaves
-the future deduction basis once; the account already includes its movement.
-Allocations of one transaction across plans cannot exceed its eligible amount.
-Consumption, reassignment, and release of funding are reviewed commands, not
-independent totals maintained by each screen.
+A cross-space transfer has a disclosed correlation and one event per space.
+Recheck authority over both sides and commit the local pair atomically; a later
+distributed route needs explicit pending/conflict outcomes. Never put foreign-space
+movements inside one event.
 
-A refund is its own actual record linked to the covered event or allocation.
-Gross paid, refunded, net spending, deposit exposure, and outstanding obligation
-are separate figures. An expected refund adds no balance. Cancelling or archiving
-a plan does not reverse actual records, cancel an external contract, or remove
-surviving debt. Provider reversals need review under the chosen settlement rules.
+Refund is a separate actual linked to the purchase when known. Default net
+spending uses the refund's own period; purchase detail also shows lifetime gross,
+refund and net. Over-refunds preserve received cash and show the discrepancy
+without clamping the actual amount. Deposit exposure, returned money, retained cost and outstanding
+obligation remain separate. Cancellation does not erase payments, surviving debt
+or an external contract. Debt principal repayment cannot duplicate purchase
+expense; interest/fees are distinct. Asset contributions are not market gains.
 
 ## Command and review lifecycle
 
-1. Receive user input or scoped source evidence into a draft with its destination.
-2. Validate money, dates, account rules, source links, and possible duplicates.
-3. Preview the exact changes, affected balances, classifications, and paid coverage.
-4. Submit one command with an operation identifier and expected record versions.
-5. Apply the declared commit policy through the persistence owner. Report success
-   only after the accepted effects and operation result are durably recorded.
-6. Publish new read projections and invalidate dependent results; retain a
-   recoverable draft or precise failed/partial outcome when commitment fails.
+1. Receive scoped user input or evidence into a recoverable draft with destination.
+2. Validate exact money, date roles, access, expected versions, references and matches.
+3. Preview changes to movements, classifications, paid coverage and funding.
+4. Submit one operation ID bound to the canonical reviewed payload.
+5. Commit accepted effects, affected versions and CommandResult atomically.
+6. Publish read projections only after durable acceptance; invalidate dependent
+   calculations. A failure retains a draft and precise outcome without false success.
 
-An operation identifier describes an attempted command, not an amount. Repeating
-that operation returns its known result without a second event. Two purchases
-with equal amounts can remain different. Source IDs are scoped to their source;
-content or time fingerprints identify possible matches, not confirmed duplicates.
-Bind the operation identity to its reviewed payload. A changed command cannot
-reuse that identity to create different effects.
+A repeat with the same ID and payload returns the known result. A changed payload
+with that ID conflicts. Two equal-amount purchases can have separate identities.
+External IDs are scoped to source/account; fingerprints suggest possible matches,
+not proof of duplicates. Provider corrections are reviewed; they cannot overwrite
+user-corrected history. Edits replace the previous financial effect once.
 
-User corrections have their own reason and revision. A provider's later source
-revision must not overwrite reviewed values silently. Present changes for
-reconciliation. Edits replace the prior financial effect exactly once; linked
-actuals, funding, forecasts, and facts are then recomputed or marked stale.
+Manual batches are atomic. Import supports an explicit reviewed valid selection;
+its accepted subset is atomic, or uses disclosed bounded atomic chunks with durable
+row outcomes. No undisclosed partial result is permitted. Detailed audit is optional;
+revision and idempotency bookkeeping always remain. Trash excludes effects immediately
+and is recoverable for 30 days, with reference validation before restoration.
 
-Keep minimum evidence sufficient for provenance and dispute review. Raw payloads
-and attachments need a defined purpose, retention, and scoped deletion policy.
-This model does not require an infinite raw archive. Deleting evidence cannot
-silently delete its ledger event; deletion authority and retained explanations
-must be defined before the feature is implemented.
+## Derived snapshots and implementation evidence
 
-## Derived snapshots and validation
+A result records access scope, input IDs/revisions, cutoff, date basis, formula
+version, currency/rates/quotes, source vintage, missing coverage and assumptions.
+Current views recalculate after correction; saved snapshots stay historical and
+show stale status. AI can explain a basis or prepare a draft; it cannot grant
+payment or ledger-write authority.
 
-A result records space and access scope, selected inputs, ledger revisions or
-cutoff, date range, formula version, rates and quote dates, statistical vintage,
-and assumptions where applicable. Keep observed totals separate from projections.
-Missing coverage, incompatible units, stale inputs, and uncertainty must be visible.
-An AI answer can explain this basis; it cannot become payment or ledger evidence.
+Use the independently worked examples in the domain model as test inputs. Before
+runtime acceptance, observe precision round-trip, linked transfer/fee failure,
+split reconciliation, repeated operation, distinct equal purchases, opening/date
+cutoff, deficit funding, paid-stage replacement, refund-period treatment, shared
+funding, trash/restore and stale snapshot handling. Storage must prove reopen,
+failed-save rollback and retry after interrupted acknowledgement.
 
-Before implementation, test transfer and fee failure, split sums, repeated
-operations, same-amount distinct purchases, paid-stage replacement, shared funding,
-refund revisions, and stale snapshot invalidation. Use synthetic values and fresh
-current-format stores. No migration, legacy decoder, or backward compatibility
-path is authorized before first confirmed App Store publication. This document
-does not authorize deletion of existing local data.
+Use synthetic values and fresh current-format stores. No migration, legacy
+decoder or backward compatibility path is authorized before first confirmed
+App Store publication. This document does not authorize deletion of existing data.

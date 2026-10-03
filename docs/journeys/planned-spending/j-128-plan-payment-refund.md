@@ -28,4 +28,4 @@ A changed or removed transaction invalidates totals. Partial allocations cannot 
 
 ## Decisions
 
-Define matching confidence, refund classification, completion, reservation release, and partial allocation conflicts.
+Use exact component payment/refund links, reviewed matching and capped partial allocations. Default refund-period expense and lifetime purchase net are separate. Completion/unused-fund release are reviewed; expected refund provides no funding. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

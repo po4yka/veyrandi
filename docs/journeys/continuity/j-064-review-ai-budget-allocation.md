@@ -27,4 +27,4 @@ Denied consent, offline processing, timeout, quota exhaustion, cancellation, and
 
 ## Decisions
 
-Choose the provider, permitted inputs, retention, calculation rules, category matching, and acceptance boundary before implementation. AI can propose amounts; it cannot fund accounts or perform financial actions.
+Core owns exact funding capacity and shared funding identity. AI creates a versioned proposal; the user selects items and confirms the ordinary command with current access/versions. F-166 owns saved history and [analysis architecture](../../architecture/ai-and-insights.md) owns consent. Provider task eligibility is conditional; AI cannot fund accounts or perform external actions.

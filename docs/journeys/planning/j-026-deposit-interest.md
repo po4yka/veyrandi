@@ -29,4 +29,4 @@ An invalid rate, missing basis, or unavailable conversion prevents calculation. 
 
 ## Decisions
 
-Define simple or compound interest, rate periods, rounding, withholding inputs, early closure, and receipt matching. No jurisdiction-specific tax calculation or bank payout is assumed.
+Support simple/compound methods, effective rates, selected day count, capitalization, user withholding and early-close terms. Estimates are separate from actual received interest. Match accepted receipts once; no jurisdiction-specific tax result or bank payout is assumed. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

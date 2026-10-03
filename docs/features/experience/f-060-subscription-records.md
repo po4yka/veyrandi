@@ -18,6 +18,10 @@ Track a service commitment without treating an expected charge as a confirmed pa
 - A valid record shows its original currency and next expected event without adding a ledger payment.
 - An invalid amount or schedule identifies the field to correct and preserves the unfinished entry.
 
-## Dependencies and decisions
+## Dependencies, defaults and gates
 
-Depends on money values, account references, and schedule rules. Supported intervals, variable charges, required fields, and the link to confirmed ledger entries remain open. [F-110](../experience-additions/f-110-ledger-subscription-discovery.md) plans reviewed discovery separately; manual entry must be a complete usable path.
+Support calendar and custom intervals, variable charges and effective-dated conditions. Name, fiat amount/range, currency and schedule basis are required; account and category are optional until an actual payment is recorded. Partial/combined payment links reuse accepted ledger identities. Manual entry remains complete offline.
+
+Use the [product baseline](../../product-decisions.md),
+[domain model](../../domain-model.md), and
+[security and recovery](../../architecture/security-and-recovery.md) as applicable.

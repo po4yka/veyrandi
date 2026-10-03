@@ -20,8 +20,9 @@ No implementation task is marked complete by this planning request.
 The first host slice uses a synthetic adapter as a test tool, not a shipped
 integration. Before a real-source slice, select its official contract, access
 rights, supported datasets, and credentials route. A backend-dependent source
-is unavailable until its separate service, cost, privacy and authority decisions
-are approved. Do not create a backend or acquire access in this task.
+is unavailable under the accepted no-operator-server architecture. A supported
+provider-hosted direct client route needs its own cost, privacy and authority
+evidence. Do not create a backend or acquire access in this task.
 
 ## Data flow review
 

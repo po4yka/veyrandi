@@ -25,6 +25,10 @@ The match remains a dated external finding. Review does not prove identity theft
 
 An unavailable lookup preserves local tracking. No match describes limited coverage rather than complete safety. Failed ownership verification cannot expose another person's lookup result.
 
-## Decisions
+## Selected defaults and activation gates
 
-Choose provider, identifier verification, monitoring cadence, retention, alert policy, and guidance responsibility before implementation.
+Model consented provider observations, identifier-verification references and opt-in alerts. Minimize identifiers and support purge/revocation. Regional rights, permitted native direct access, refresh limits and costs require evidence. No backend, hidden identity lookup or automatic account action.
+
+Follow [F-119](../../features/experience-additions/f-119-identity-breach-alerts.md) and the
+[product baseline](../../product-decisions.md). Synthetic steps are acceptance
+inputs; conditional provider/security routes need observed evidence.
