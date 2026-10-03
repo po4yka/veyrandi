@@ -1,0 +1,7 @@
+{
+  "sourcekit-lsp": {
+    "command": "/usr/bin/xcrun",
+    "args": ["sourcekit-lsp", "--default-workspace-type", "buildServer"],
+    "extensionToLanguage": { ".swift": "swift" }
+  }
+}

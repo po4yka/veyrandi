@@ -12,6 +12,8 @@
     "spec:check": "./tools/check-specs.sh"
   },
   "devDependencies": {
-    "@fission-ai/openspec": "1.14.0"
+    "@fission-ai/openspec": "1.14.0",
+    "@modelcontextprotocol/sdk": "1.32.0",
+    "lsp-mcp-server": "1.1.25"
   }
 }

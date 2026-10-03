@@ -1,0 +1,13 @@
+{
+  "name": "cost-of-life-agent-tools",
+  "owner": { "name": "po4yka" },
+  "metadata": { "description": "Pinned development tools for Cost Of Life." },
+  "plugins": [
+    {
+      "name": "swift-lsp",
+      "source": "./swift-lsp",
+      "version": "1.0.0",
+      "description": "SourceKit-LSP using the selected Xcode and the prepared iOS build server."
+    }
+  ]
+}

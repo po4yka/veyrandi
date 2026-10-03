@@ -24,3 +24,6 @@ repository gate. Use `docs/code-quality.md` for lint budgets and narrow exceptio
 
 Shared project skills are available through `.claude/skills`. For agent setup,
 model selection, and skill maintenance, use `docs/agent-workflow.md`.
+
+The project `swift-lsp` plugin uses SourceKit-LSP from the selected Xcode.
+Before setup, index refresh, or Swift semantic navigation, read `docs/swift-lsp.md`.

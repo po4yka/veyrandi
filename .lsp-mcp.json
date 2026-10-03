@@ -1,0 +1,16 @@
+{
+  "servers": [
+    {
+      "id": "swift",
+      "extensions": [".swift"],
+      "languageIds": ["swift"],
+      "command": "/usr/bin/xcrun",
+      "args": ["sourcekit-lsp", "--default-workspace-type", "buildServer"],
+      "rootPatterns": ["buildServer.json", "project.yml"]
+    }
+  ],
+  "autoStart": true,
+  "requestTimeout": 60000,
+  "logLevel": "warn",
+  "idleTimeout": 600000
+}

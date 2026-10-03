@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": {
+    "swift-lsp@cost-of-life-agent-tools": true
+  },
+  "extraKnownMarketplaces": {
+    "cost-of-life-agent-tools": {
+      "source": {
+        "source": "directory",
+        "path": "./.claude/plugins"
+      },
+      "autoUpdate": false
+    }
+  }
+}

@@ -73,6 +73,19 @@ Claude Code exposes `/opsx:propose`, `/opsx:apply`, and `/opsx:archive`. Codex u
 These agent workflows use the same tracked specs and the pre-release data policy.
 See [the development procedure](docs/development-workflow.md) for the full cycle.
 
+Swift semantic tools use Xcode's SourceKit-LSP: a tracked `swift-lsp` plugin for
+Claude Code and a locked MCP bridge for Codex. Prepare the unsigned iOS index:
+
+```sh
+./tools/prepare-swift-lsp.sh
+claude plugin marketplace add ./.claude/plugins --scope project
+claude plugin install swift-lsp@cost-of-life-agent-tools --scope project
+node tools/test-swift-lsp.mjs
+```
+
+Restart the agent client after setup. See [Swift LSP setup](docs/swift-lsp.md)
+for tool discovery, index refresh, and limitations.
+
 ## Tests
 
 | Layer | Framework | Current coverage |
@@ -103,6 +116,7 @@ prove tablet interaction; native macOS and watchOS targets still need adaptation
 - [Architecture and platform plan](docs/architecture.md)
 - [Apple and Swift research](docs/apple-platform-research.md)
 - [Agent workflow and model guidance](docs/agent-workflow.md)
+- [Swift LSP for Claude Code and Codex](docs/swift-lsp.md)
 - [Installed skills and provenance](docs/skills.md)
 - [Continuous integration](docs/ci.md)
 - [Validation evidence](docs/setup-validation.md)

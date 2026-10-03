@@ -17,6 +17,7 @@ and [Claude Code memory guide](https://code.claude.com/docs/en/memory).
 | Shared skills | `.agents/skills/` | Task-specific procedures and references |
 | Claude skill link | `.claude/skills` | Relative directory link to shared skills |
 | Repository checks | `tools/` | Repeatable validation |
+| Swift language intelligence | `.claude/plugins/`, `.codex/config.toml` | Native Claude LSP and a Codex MCP bridge |
 
 Codex discovers repository skills in `.agents/skills`. Claude Code discovers
 them in `.claude/skills`; both tools support symlinked skill folders. Keep link
@@ -25,6 +26,11 @@ repository. See the [Codex skills guide](https://learn.chatgpt.com/docs/build-sk
 and [Claude Code skills guide](https://code.claude.com/docs/en/skills).
 
 ## Task procedure
+
+For Swift definitions, references, types, or LSP setup, read `docs/swift-lsp.md`.
+The two clients share SourceKit-LSP and the prepared Xcode index. Their runtime
+registration differs. Install the tracked tools and restart the client after
+configuration changes; verify the tool catalog before claiming availability.
 
 For implementation, follow the mandatory OpenSpec SDD and TDD procedure in
 `docs/development-workflow.md`. Canonical behavior contracts live in

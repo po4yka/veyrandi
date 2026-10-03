@@ -1,0 +1,16 @@
+# Project trust and the user's normal permission policy still apply.
+[mcp_servers.swift-lsp]
+command = "/bin/bash"
+args = ["-c", 'exec "$(git rev-parse --show-toplevel)/tools/swift-lsp-mcp.sh"']
+startup_timeout_sec = 20
+tool_timeout_sec = 90
+enabled_tools = [
+  "lsp_server_status",
+  "lsp_hover",
+  "lsp_goto_definition",
+  "lsp_find_references",
+  "lsp_document_symbols",
+  "lsp_workspace_symbols",
+  "lsp_diagnostics",
+  "lsp_workspace_diagnostics",
+]

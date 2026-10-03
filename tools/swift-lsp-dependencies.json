@@ -1,0 +1,25 @@
+{
+  "claudePlugin": {
+    "repository": "https://github.com/anthropics/claude-plugins-official",
+    "revision": "d182ca456ca09d31d139f7d3818d1d333b103cce",
+    "version": "1.0.0",
+    "license": "Apache-2.0",
+    "adaptation": "Local marketplace, explicit manifest, xcrun launch, buildServer workspace selection."
+  },
+  "buildServer": {
+    "repository": "https://github.com/SolaWing/xcode-build-server",
+    "revision": "9846df051d7d5a12787e76f96f2527714e79a016",
+    "version": "1.3.0",
+    "license": "MIT",
+    "archive": "https://codeload.github.com/SolaWing/xcode-build-server/tar.gz/9846df051d7d5a12787e76f96f2527714e79a016",
+    "sha256": "40ec1875deb09a7f60da7d5688f6199edd37e03d1618d18e7a788955b01ae6c6"
+  },
+  "mcpBridge": {
+    "repository": "https://github.com/ProfessioneIT/lsp-mcp-server",
+    "revision": "0ead9c9d6e55d5eaa8e78d551eec798ec86130f7",
+    "package": "lsp-mcp-server",
+    "version": "1.1.25",
+    "license": "MIT",
+    "integritySource": "package-lock.json"
+  }
+}

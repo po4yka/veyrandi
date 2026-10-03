@@ -17,5 +17,9 @@ __pycache__/
 
 node_modules/
 
+# Machine-specific SourceKit-LSP build settings and index locations.
+/buildServer.json
+/.compile
+
 # Keep research reports and source media local.
 /docs/research/

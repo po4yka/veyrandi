@@ -34,6 +34,9 @@ files only after the first App Store publication is confirmed.
 - Use `project.yml` for the Xcode graph and `Package.swift` for shared modules.
 - For agent setup, model selection, or skill changes, read
   `docs/agent-workflow.md` and the skill inventory it links to.
+- For Swift symbol navigation, type inspection, or LSP setup, read
+  `docs/swift-lsp.md`. Prefer semantic tools when available; verify source and
+  index freshness. LSP diagnostics do not replace the validation gates.
 - For module boundaries or a new target, read `docs/architecture.md`. For Apple
   platform choices, use `docs/apple-platform-research.md` and its primary sources.
 
