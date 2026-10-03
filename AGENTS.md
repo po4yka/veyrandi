@@ -108,6 +108,8 @@ Run the smallest check that proves the change, then the applicable repository
 gate:
 
 - Repository guidance, skills, configuration, or Swift code: `./tools/check.sh`.
+- Swift source or build graph: `./tools/analyze.sh` for a clean unsigned test build
+  and semantic checks. Read `docs/code-quality.md` for limits and exceptions.
 - Shared Swift behavior: `swift test`, with regression tests for changed rules.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
 - Unit, UI, e2e, and screenshot tests: `./tools/test-ios.sh` with

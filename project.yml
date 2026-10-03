@@ -8,6 +8,7 @@ settings:
   base:
     SWIFT_VERSION: "6.0"
     SWIFT_STRICT_CONCURRENCY: complete
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: "YES"
     SWIFT_DEFAULT_ACTOR_ISOLATION: nonisolated
     SWIFT_APPROACHABLE_CONCURRENCY: "NO"
     MARKETING_VERSION: "0.1.0"
@@ -71,7 +72,8 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - UITests
+      - path: UITests
+        excludes: [.swiftlint.yml]
     dependencies:
       - target: CostOfLife
     settings:
@@ -82,7 +84,8 @@ targets:
     type: bundle.ui-testing
     platform: iOS
     sources:
-      - E2ETests
+      - path: E2ETests
+        excludes: [.swiftlint.yml]
     dependencies:
       - target: CostOfLife
     settings:
@@ -94,7 +97,7 @@ targets:
     platform: iOS
     sources:
       - path: SnapshotTests
-        excludes: [Baselines, README.md]
+        excludes: [Baselines, README.md, .swiftlint.yml]
     dependencies:
       - package: CostOfLife
         product: CostOfLifeUI

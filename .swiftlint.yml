@@ -1,3 +1,4 @@
+# Project policy and counting notes: docs/code-quality.md.
 included:
   - App
   - Sources
@@ -5,17 +6,76 @@ included:
   - UITests
   - E2ETests
   - SnapshotTests
+  - Package.swift
 excluded:
   - .build
+  - .local-output
   - .agents
   - .claude
+allow_zero_lintable_files: false
+check_for_updates: false
 opt_in_rules:
+  - array_init
+  - closure_body_length
+  - contains_over_filter_count
+  - contains_over_filter_is_empty
+  - contains_over_first_not_nil
   - empty_count
+  - empty_string
+  - first_where
   - force_unwrapping
+  - last_where
+  - overridden_super_call
+  - prohibited_super_call
   - sorted_imports
+  - unowned_variable_capture
+  - weak_delegate
+analyzer_rules:
+  - unused_import
+file_length:
+  warning: 400
+  error: 600
+  ignore_comment_only_lines: true
+type_body_length:
+  warning: 200
+  error: 300
+  excluded_types: []
+function_body_length:
+  warning: 50
+  error: 80
+closure_body_length:
+  warning: 40
+  error: 60
+function_parameter_count:
+  warning: 5
+  error: 8
+  ignores_default_parameters: false
+cyclomatic_complexity:
+  warning: 10
+  error: 15
+  ignores_case_statements: false
+nesting:
+  type_level:
+    warning: 1
+    error: 2
+  function_level:
+    warning: 2
+    error: 3
+  check_nesting_in_closures_and_statements: true
+  ignore_coding_keys: true
+large_tuple:
+  warning: 3
+  error: 4
+trailing_comma:
+  mandatory_comma: true
 line_length:
   warning: 120
   error: 160
 identifier_name:
   excluded:
     - id
+force_cast: error
+force_try: error
+force_unwrapping: error
+unused_import:
+  severity: error

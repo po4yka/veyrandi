@@ -30,6 +30,7 @@ mise install
 npm ci --ignore-scripts --no-audit --no-fund
 ./tools/check.sh
 ./tools/build.sh
+./tools/analyze.sh
 open CostOfLife.xcodeproj
 ```
 
@@ -96,6 +97,7 @@ prove tablet interaction; native macOS and watchOS targets still need adaptation
 - [Product design](DESIGN.md)
 
 - [SDD and TDD development procedure](docs/development-workflow.md)
+- [Swift lint and static analysis](docs/code-quality.md)
 - [Testing strategy and commands](docs/testing.md)
 - [Testing framework research](docs/testing-research.md)
 - [Architecture and platform plan](docs/architecture.md)

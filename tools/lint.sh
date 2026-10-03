@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 0 ]; then
+    echo 'Usage: ./tools/lint.sh' >&2
+    exit 2
+fi
+test "$(swiftlint version)" = '0.65.1' || { echo 'Use SwiftLint 0.65.1 from mise.' >&2; exit 1; }
+# An explicit --config suppresses nested test configs. Use root discovery.
+swiftlint lint --strict --quiet --no-cache
+xcrun swift-format lint --strict --recursive App Sources Tests UITests E2ETests SnapshotTests Package.swift

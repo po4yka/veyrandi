@@ -1,0 +1,16 @@
+# Tests inherit all safety rules. Only fixture and diagnostic-helper budgets differ.
+file_length:
+  warning: 800
+  error: 1000
+  ignore_comment_only_lines: true
+type_body_length:
+  warning: 400
+  error: 600
+  excluded_types: []
+function_body_length:
+  warning: 100
+  error: 150
+function_parameter_count:
+  warning: 8
+  error: 10
+  ignores_default_parameters: false

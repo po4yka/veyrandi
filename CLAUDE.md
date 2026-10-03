@@ -19,5 +19,8 @@ layers are Swift Testing unit tests, native XCTest UI and e2e tests, and reviewe
 SnapshotTesting image comparisons. Use the full Simulator gate for completion;
 baseline recording creates review candidates and never proves regression acceptance.
 
+For Swift source and build graph changes, run `./tools/analyze.sh` after the
+repository gate. Use `docs/code-quality.md` for lint budgets and narrow exceptions.
+
 Shared project skills are available through `.claude/skills`. For agent setup,
 model selection, and skill maintenance, use `docs/agent-workflow.md`.
