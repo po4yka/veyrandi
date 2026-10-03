@@ -4,7 +4,8 @@ An iOS application by **po4yka**. The bundle ID is `dev.po4yka.costoflive`.
 The product name is **Cost Of Live**. The repository name is `costoflife`.
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
-modules, tests, local validation tools, and shared agent skills. The planned scope covers personal finances, expenses, investments, service
+modules, tests, local validation tools, and shared agent skills. The planned
+scope covers personal finances, expenses, investments, service
 subscriptions, and AI analysis. See [the product brief](docs/product-brief.md).
 The first feature and its data model still need acceptance criteria.
 
@@ -42,6 +43,7 @@ Simulator work. For a physical device, set your own team in an ignored
 - [Apple and Swift research](docs/apple-platform-research.md)
 - [Agent workflow and model guidance](docs/agent-workflow.md)
 - [Installed skills and provenance](docs/skills.md)
+- [Continuous integration](docs/ci.md)
 - [Validation evidence](docs/setup-validation.md)
 
 Skills are tracked in `.agents/skills`; `.claude/skills` points to the same tree.

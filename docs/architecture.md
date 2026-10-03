@@ -25,7 +25,8 @@ the service boundary. Do not start unstructured tasks to hide isolation errors.
 | `config/` | Optional local signing configuration |
 
 The first core value contains product identity only. It does not define spending,
-currency, health, or other product behavior before the first feature contract exists. See `product-brief.md` for the
+currency, health, or other product behavior before the first feature contract
+exists. See `product-brief.md` for the
 owner's initial finance, investment, subscription, and AI scope.
 The initial screen displays the app identity and its setup status.
 
