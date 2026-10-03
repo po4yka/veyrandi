@@ -16,3 +16,6 @@ __pycache__/
 *.pyc
 
 node_modules/
+
+# Keep research reports and source media local.
+/docs/research/

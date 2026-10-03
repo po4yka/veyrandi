@@ -1,0 +1,23 @@
+# F-161 — Whole-data analysis scope and coverage
+
+Status: Planned.
+
+## Purpose
+
+Analyze all authorized financial domains while keeping the scope, gaps, and access boundaries inspectable.
+
+## Scope
+
+- Select private or shared books, time range, currencies, and domains; offer a reviewed all-authorized-data scope.
+- Include eligible ledger, balances, budgets, services, goals, debts, holdings, valuations, jobs, trips, business records, purchase context, and approved statistical facts.
+- Distinguish confirmed records, schedules, estimates, valuations, scenarios, and external observations. Show missing domains and incomplete periods.
+- Use permission-checked snapshots; exclude credentials and unrelated identifiers. Documents and images need their own processing selection and disclosure.
+
+## Acceptance
+
+- A selected whole-data scope reports each included and omitted domain; partial history cannot produce a claim about all lifetime spending.
+- A revoked shared book is excluded from new retrieval and derived results; another book cannot enter a request through a cached index.
+
+## Dependencies and decisions
+
+Uses F-069–F-076, F-140–F-153, F-160, and F-164. Decide snapshot cutoffs, document eligibility, field redaction, and scope retention. Whole-data availability does not mean every row must leave the device or fit one prompt.

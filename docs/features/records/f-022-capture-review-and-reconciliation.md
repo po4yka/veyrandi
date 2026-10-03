@@ -1,0 +1,25 @@
+# F-022 — Capture review and reconciliation
+
+Status: Planned.
+
+## Purpose
+
+Review assisted entry, missed events, and source evidence. Distinguish duplicate candidates from separate purchases.
+
+## Scope
+
+- Keep captured drafts in a review list with source, date, destination, and errors.
+- Compare candidate duplicates across automation, files, bank feeds, manual entry, and recurring plans.
+- Present paired values and the reason for a possible match.
+- Allow correction, confirmation, rejection, or linking to an existing record; review possible own-account transfer pairs and cash withdrawals.
+- Show capture status and support comparison with issuer statement records.
+
+## Acceptance
+
+- A repeated event or retried save does not create a second confirmed record without an explicit reviewed choice.
+- A possible duplicate can be kept when the evidence shows two separate purchases.
+- A missing trigger, partial capture, or cancelled review is visible and never presented as complete payment coverage.
+
+## Dependencies and decisions
+
+Depends on capture paths, plans, ledger sources, and spaces (F-069). Decide match signals, retry identifiers, retention, automatic acceptance, and links between plans and payments.

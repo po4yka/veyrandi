@@ -1,0 +1,24 @@
+# F-144 — Purchase and period-cost wage equivalents
+
+Status: Planned. This document defines future scope, not implemented behavior.
+
+## Purpose
+
+Explain purchase or period cost as an earnings equivalent, without treating it as lost life.
+
+## Scope
+
+- Select confirmed costs, linked refunds, currency, and earnings period; show source records.
+- Use a stated gross or net pay basis. Combine jobs through total earnings and eligible hours, not averaged rates.
+- Show work hours, working days with stated hours, and salary months or years with an observed period basis; label annualized estimates.
+- Keep purchase costs, loan principal, interest, and transfers distinct; do not count repayments as another purchase.
+- Recalculate after corrections and preserve cost and pay inputs.
+
+## Acceptance
+
+- A cost of 120 at 20 per eligible hour equals six hours. A linked refund of 20 changes the net cost to 100 and the equivalent to five hours.
+- Zero, negative, missing, or incompatible pay inputs show an unavailable estimate; records remain unchanged.
+
+## Dependencies and decisions
+
+Needs F-054/F-059 pay inputs and F-007 rates; F-140 population context is optional. Decide hours basis, observation coverage, variable pay, job selection, annualization, and rounding. Local calculation needs no AI.
