@@ -7,7 +7,8 @@ and planned product features are not runtime evidence.
 
 Local: Xcode 27.0 (`27A266a`), Simulator SDK 27.0, ARM64; dedicated iPhone 17 Pro
 `537C608B-BF3A-4CA7-8CEF-42E903AEBBCE`, iOS 26.5 (`23F77`).
-Profile: `xcode27-ios26.5`. Hosted profile validation is pending candidate review.
+Profile: `xcode27-ios26.5`. Hosted environment: Xcode 26.6 (`17F113`),
+SDK 26.5, ARM64, iPhone 17 Pro, iOS 26.5 (`23F77`), profile `xcode26.6-ios26.5`.
 
 ## Specification and test-first evidence
 
@@ -106,10 +107,24 @@ products is linked into the app or image test target. `xcodebuild
 -resolvePackageDependencies` and `./tools/build.sh` passed locally with strict
 resolution flags retained. Hosted candidate generation will be repeated.
 
+## Hosted candidate review
+
+[37120828870](https://github.com/po4yka/costoflife/actions/runs/37120828870),
+revision `4679aa29e3e2154432f6dfb60bbe5b9670230d84`, completed successfully in
+explicit candidate mode. The strict package build and fixed Simulator setup
+passed. The wrapper accepted exactly five record-mode failures and one passing
+readability test. Normal comparison was intentionally not run in this mode.
+
+Downloaded `snapshot-candidates-37120828870-1` and viewed all five images.
+Phone light/dark, the fully wrapped maximum-text title and description, and tablet
+portrait/landscape were readable and free of clipping. Copied these reviewed PNGs
+into `SnapshotTests/Baselines/xcode26.6-ios26.5/`. This establishes references;
+a separate normal CI run must now prove comparisons.
+
 ## Remaining work
 
-Generate and inspect hosted candidates, observe a full hosted comparison run,
-and record the final scoped commit and remote revision before archiving.
+Observe a full hosted comparison run, complete the final evidence, and archive
+the validated change after the scoped commits are pushed.
 
 The current shell has no financial transaction, storage, subscription, or AI
 journey. These tests do not prove those future features, native iPad interaction,

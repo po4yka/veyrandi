@@ -15,7 +15,7 @@
 
 - [x] 3.1 Add exact test-only SnapshotTesting, fixed profiles, and five home render tests; verify resolution and compilation.
 - [x] 3.1a Observe a public rendered-image readability test fail for the truncated maximum-text title, then make the title wrap and observe green.
-- [ ] 3.2 Verify unsupported environments fail, generate explicit candidates, inspect images, and track reviewed baselines.
+- [x] 3.2 Verify unsupported environments fail, generate explicit candidates, inspect images, and track reviewed baselines.
 - [x] 3.3 Verify missing references and a deliberate visual difference fail without accepting baselines; restore the intended references and observe green.
 - [x] 3.4 Document baseline review, diagnostics, and separate toolchain profiles.
 
