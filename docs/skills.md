@@ -26,11 +26,9 @@ helper at full commit revisions. Each folder includes the upstream `LICENSE`
 with its copyright notice. The three local skills were written for this project;
 they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
 
-The `cartory-ios` skill inventory was used to identify useful workflow categories.
-Its owner SDK, Stratum, location capture, and staged input procedures do not apply
-here. Its accessibility restriction does not apply: Cost Of Live supports Dynamic
-Type from the start. Data-layer and cloud skills can be selected after a concrete
-persistence and synchronization contract exists.
+Cost Of Life (CoL) supports Dynamic Type from the start. Data-layer and cloud
+skills can be selected after a concrete persistence and synchronization contract
+exists.
 
 SwiftUI 4.2.0 was selected for its iOS 26 guidance. Later upstream revisions add
 platform-specific APIs beyond this project's initial scope. The pin avoids

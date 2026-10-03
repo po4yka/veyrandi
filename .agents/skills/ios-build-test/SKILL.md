@@ -1,9 +1,9 @@
 ---
 name: ios-build-test
-description: Select and run Cost Of Live validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and unsigned Simulator builds.
+description: Select and run Cost Of Life (CoL) validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and unsigned Simulator builds.
 ---
 
-# Cost Of Live build and test
+# Cost Of Life (CoL) build and test
 
 Paths are relative to the repository root. Read `README.md` for tool versions and
 `docs/architecture.md` for module and platform boundaries.
@@ -12,13 +12,13 @@ For unit, UI, e2e, screenshot lanes, and baseline review, read `docs/testing.md`
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
 Xcode graph; run `xcodegen generate` after graph changes and review the generated
-`CostOfLive.xcodeproj` diff.
+`CostOfLife.xcodeproj` diff.
 
 For all four iOS test layers, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated Simulator and run:
 
 ```sh
-COST_OF_LIVE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 ```
 
 A chosen Simulator must not contain unrelated work. Keep build and test results

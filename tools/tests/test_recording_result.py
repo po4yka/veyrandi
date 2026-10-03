@@ -13,7 +13,7 @@ def recording_summary():
         "totalTestCount": 6, "failedTests": 5, "passedTests": 1,
         "skippedTests": 0, "expectedFailures": 0, "result": "Failed",
         "testFailures": [
-            {"testName": name + "()", "targetName": "CostOfLiveSnapshotTests",
+            {"testName": name + "()", "targetName": "CostOfLifeSnapshotTests",
              "failureText": "failed - Record mode is on. Automatically recorded snapshot"}
             for name in ("testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
                          "testIPadPortrait", "testIPadLandscape")

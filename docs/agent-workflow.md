@@ -37,7 +37,7 @@ For a small correction, inspect only the files needed for that correction.
 Use the commands in `README.md` to verify the result. The shared guide routes
 checks to `./tools/check.sh`, `swift test`, `./tools/build.sh`, and
 `./tools/test-ios.sh`. The check script includes package tests; the test script
-needs `COST_OF_LIVE_SIMULATOR_ID` for a dedicated Simulator. UI acceptance also
+needs `COST_OF_LIFE_SIMULATOR_ID` for a dedicated Simulator. UI acceptance also
 needs an observed Simulator flow or render. Give the final report the
 commands, outcomes, and material checks that did not run.
 

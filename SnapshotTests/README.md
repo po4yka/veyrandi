@@ -26,14 +26,14 @@ Use the snapshot runner documented in the root `README.md`. It must validate
 the profile against the selected Xcode build, SDK, iOS runtime build, Simulator
 device, and host architecture before it runs the tests.
 
-`COST_OF_LIVE_SNAPSHOT_PROFILE` is required. Baselines are stored under
+`COST_OF_LIFE_SNAPSHOT_PROFILE` is required. Baselines are stored under
 `SnapshotTests/Baselines/<profile>/`. A missing or invalid profile fails the
 test. Profile names accept ASCII letters, digits, dots, underscores, and hyphens,
 and start with a letter or digit. Tests select the directory; the runner verifies
 the environment that the name represents.
 
-Keep the local Xcode 27 and hosted Xcode 26.6/iOS 26.5 baselines in separate
-profiles. An iOS version label alone does not identify a runtime build. Compare
+Xcode 27 is the toolchain for both local and hosted validation. Keep iOS 26.5
+and iOS 27 runtime baselines in separate profiles. An iOS version label alone does not identify a runtime build. Compare
 only within the same profile. Do not select the newest installed runtime or
 relax image precision to accommodate an environment change. Point-Free warns
 that reference and comparison need the same Simulator environment. See the
@@ -48,7 +48,7 @@ the real app view and has no invented product data.
 
 Normal runs use `record: .never`. Missing baselines and changed pixels fail;
 tests do not write or update reference images. Only the explicit
-`COST_OF_LIVE_RECORD_SNAPSHOTS=1` flag selects `record: .all`.
+`COST_OF_LIFE_RECORD_SNAPSHOTS=1` flag selects `record: .all`.
 
 Use a separate recording run to generate candidates. A manually dispatched CI
 recording job can generate candidates for the hosted profile. Download and

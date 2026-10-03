@@ -1,4 +1,4 @@
-import CostOfLiveUI
+import CostOfLifeUI
 import Foundation
 import SnapshotTesting
 import SwiftUI
@@ -77,10 +77,10 @@ final class HomeSnapshotTests: XCTestCase {
         line: UInt = #line
     ) {
         let environment = ProcessInfo.processInfo.environment
-        guard let profile = environment["COST_OF_LIVE_SNAPSHOT_PROFILE"],
+        guard let profile = environment["COST_OF_LIFE_SNAPSHOT_PROFILE"],
             profile.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]*$"#, options: .regularExpression) != nil
         else {
-            XCTFail("Set COST_OF_LIVE_SNAPSHOT_PROFILE to a validated snapshot profile.", file: file, line: line)
+            XCTFail("Set COST_OF_LIFE_SNAPSHOT_PROFILE to a validated snapshot profile.", file: file, line: line)
             return
         }
         guard let timeZone = TimeZone(secondsFromGMT: 0) else {
@@ -114,7 +114,7 @@ final class HomeSnapshotTests: XCTestCase {
             .appendingPathComponent("Baselines", isDirectory: true)
             .appendingPathComponent(profile, isDirectory: true)
         let record: SnapshotTestingConfiguration.Record =
-            environment["COST_OF_LIVE_RECORD_SNAPSHOTS"] == "1" ? .all : .never
+            environment["COST_OF_LIFE_RECORD_SNAPSHOTS"] == "1" ? .all : .never
 
         let failure = verifySnapshot(
             of: controller,

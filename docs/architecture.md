@@ -2,8 +2,8 @@
 
 ## Decisions
 
-Cost Of Live starts with iOS 26, Swift 6 language mode, and SwiftUI. This follows
-the native stack in `cartory-ios`. SwiftPM owns reusable modules; XcodeGen owns
+Cost Of Life (CoL) starts with iOS 26, Swift 6 language mode, and SwiftUI.
+SwiftPM owns reusable modules; XcodeGen owns
 the application and test graph. Swift Testing covers module behavior. XCTest
 covers application launch and UI interaction.
 
@@ -17,8 +17,8 @@ the service boundary. Do not start unstructured tasks to hide isolation errors.
 | Path | Responsibility |
 | --- | --- |
 | `App/` | iOS entry point, scenes, capabilities, app composition |
-| `Sources/CostOfLiveCore/` | Platform-neutral values and behavior |
-| `Sources/CostOfLiveUI/` | Shared SwiftUI views and presentation |
+| `Sources/CostOfLifeCore/` | Platform-neutral values and behavior |
+| `Sources/CostOfLifeUI/` | Shared SwiftUI views and presentation |
 | `Tests/` | Swift Testing tests for portable modules |
 | `UITests/` | XCTest checks on iOS Simulator |
 | `project.yml` | Xcode targets, build settings, resources, schemes |
@@ -32,12 +32,13 @@ The initial screen displays the app identity and its setup status.
 
 ## Platform sequence
 
-1. iOS: develop and validate the first product flow.
-2. iPadOS: keep the current universal target; validate adaptive navigation,
-   resizing, keyboard input, large text, and multitasking as features arrive.
-3. macOS: add a native app target and platform shell. Reuse core behavior and
+1. iPhone and iPad: develop and validate the first product flow in the current
+   universal target. Validate adaptive navigation, resizing, keyboard input,
+   large text, and multitasking as features arrive. See the design baseline in
+   `../DESIGN.md`.
+2. macOS: add a native app target and platform shell. Reuse core behavior and
    suitable SwiftUI views. Design commands, windows, and pointer input explicitly.
-4. watchOS: add a small companion target for selected quick tasks. Reuse portable
+3. watchOS: add a small companion target for selected quick tasks. Reuse portable
    values; decide synchronization after the product and data contracts exist.
 
 SwiftPM declares iOS 26, macOS 26, and watchOS 26 compatibility for shared
@@ -50,7 +51,8 @@ Use system controls, semantic colors, localized strings, Dynamic Type, and
 VoiceOver in the shell. A design system dependency is not needed for setup.
 Persistence, networking, cloud sync, analytics, App Intents, widgets, and payment
 features must follow a concrete product need. If local persistence is selected,
-consider SwiftData at an adapter boundary and define migration and backup tests.
+consider SwiftData at an adapter boundary, use fresh development/test stores,
+and define backup tests. The pre-release data policy in AGENTS.md applies.
 Do not introduce a cloud entitlement or a server contract during this setup.
 
 ## Privacy and distribution

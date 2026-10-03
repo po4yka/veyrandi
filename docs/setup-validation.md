@@ -1,5 +1,11 @@
 # Setup validation
 
+Historical record. Product labels and command examples use the current naming.
+The examples are current-name equivalents of the original commands, not new
+executions. Original transcripts are retained in ignored local output. Current
+identity validation is recorded in the standardize-product-identity change.
+
+
 Observed on 2026-10-03. This record applies to the initial application shell.
 It is not acceptance evidence for future finance or AI features.
 
@@ -7,7 +13,7 @@ It is not acceptance evidence for future finance or AI features.
 
 - Xcode 27.0, build 27A266a; Apple Swift 6.4.
 - XcodeGen 2.46.0; SwiftLint 0.65.1; Xcode's `swift-format`.
-- Dedicated Simulator: Cost Of Live Development, iPhone 17 Pro, iOS 26.5.
+- Dedicated Simulator: Cost Of Life (CoL) Development, iPhone 17 Pro, iOS 26.5.
 - Simulator ID: `537C608B-BF3A-4CA7-8CEF-42E903AEBBCE` (local evidence only;
   use a dedicated device from your own inventory on another machine).
 
@@ -19,7 +25,7 @@ It is not acceptance evidence for future finance or AI features.
 | `./tools/check.sh` | Passed: project freshness, six skill hashes and resources, privacy plist, strict SwiftLint, strict swift-format, SwiftPM test |
 | `swift test` | One Swift Testing test passed; shared UI module compiled on macOS |
 | `./tools/build.sh` | Unsigned generic iOS Simulator build passed |
-| `COST_OF_LIVE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE ./tools/test-ios.sh` | All scheme tests passed: one Swift Testing unit test and one XCTest UI launch test |
+| `COST_OF_LIFE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE ./tools/test-ios.sh` | All scheme tests passed: one Swift Testing unit test and one XCTest UI launch test |
 | Skill frontmatter validation | Six of six passed the skill-creator validator |
 | Integrity failure smoke | In a temporary copy, an altered skill and an external Claude discovery link were both rejected |
 | Instruments helper smoke | Both upstream Python entry points accepted `--help`; profiling was not run |

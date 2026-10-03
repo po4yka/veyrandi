@@ -1,4 +1,4 @@
-import CostOfLiveCore
+import CostOfLifeCore
 import SwiftUI
 
 @MainActor

@@ -1,4 +1,4 @@
-name: CostOfLive
+name: CostOfLife
 options:
   minimumXcodeGenVersion: 2.46.0
   createIntermediateGroups: true
@@ -15,7 +15,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
 packages:
-  CostOfLive:
+  CostOfLife:
     path: .
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
@@ -30,93 +30,93 @@ packages:
     url: https://github.com/pointfreeco/xctest-dynamic-overlay
     exactVersion: 1.11.0
 targets:
-  CostOfLive:
+  CostOfLife:
     type: application
     platform: iOS
     sources:
       - App
     dependencies:
-      - package: CostOfLive
-        product: CostOfLiveUI
+      - package: CostOfLife
+        product: CostOfLifeUI
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflive
-        PRODUCT_NAME: CostOfLive
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife
+        PRODUCT_NAME: CostOfLife
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
         GENERATE_INFOPLIST_FILE: "YES"
-        INFOPLIST_KEY_CFBundleDisplayName: Cost Of Live
+        INFOPLIST_KEY_CFBundleDisplayName: Cost Of Life (CoL)
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-  CostOfLiveCoreTests:
+  CostOfLifeCoreTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/CostOfLiveCoreTests
+      - Tests/CostOfLifeCoreTests
     dependencies:
-      - package: CostOfLive
-        product: CostOfLiveCore
+      - package: CostOfLife
+        product: CostOfLifeCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflive.coretests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.coretests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLiveUITests:
+  CostOfLifeUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - UITests
     dependencies:
-      - target: CostOfLive
+      - target: CostOfLife
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflive.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.uitests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLiveE2ETests:
+  CostOfLifeE2ETests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - E2ETests
     dependencies:
-      - target: CostOfLive
+      - target: CostOfLife
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflive.e2etests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.e2etests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLiveSnapshotTests:
+  CostOfLifeSnapshotTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: SnapshotTests
         excludes: [Baselines, README.md]
     dependencies:
-      - package: CostOfLive
-        product: CostOfLiveUI
+      - package: CostOfLife
+        product: CostOfLifeUI
       - package: SnapshotTesting
         product: SnapshotTesting
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflive.snapshottests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.snapshottests
         GENERATE_INFOPLIST_FILE: "YES"
 schemes:
-  CostOfLive:
+  CostOfLife:
     build:
       targets:
-        CostOfLive: all
+        CostOfLife: all
     test:
       gatherCoverageData: true
       targets:
-        - CostOfLiveCoreTests
-        - CostOfLiveUITests
-        - CostOfLiveE2ETests
-        - CostOfLiveSnapshotTests
+        - CostOfLifeCoreTests
+        - CostOfLifeUITests
+        - CostOfLifeE2ETests
+        - CostOfLifeSnapshotTests
       environmentVariables:
-        COST_OF_LIVE_SNAPSHOT_PROFILE: $(COST_OF_LIVE_SNAPSHOT_PROFILE)
-        COST_OF_LIVE_RECORD_SNAPSHOTS: $(COST_OF_LIVE_RECORD_SNAPSHOTS)
+        COST_OF_LIFE_SNAPSHOT_PROFILE: $(COST_OF_LIFE_SNAPSHOT_PROFILE)
+        COST_OF_LIFE_RECORD_SNAPSHOTS: $(COST_OF_LIFE_RECORD_SNAPSHOTS)
         SNAPSHOT_ARTIFACTS: $(SNAPSHOT_ARTIFACTS)

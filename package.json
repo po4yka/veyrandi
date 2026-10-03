@@ -1,8 +1,8 @@
 {
-  "name": "cost-of-live-tooling",
+  "name": "cost-of-life-tooling",
   "version": "0.1.0",
   "private": true,
-  "description": "Development workflow tools for Cost Of Live",
+  "description": "Development workflow tools for Cost Of Life (CoL)",
   "license": "PolyForm-Noncommercial-1.0.0",
   "engines": {
     "node": ">=24.13.1 <25"

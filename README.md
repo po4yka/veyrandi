@@ -1,15 +1,15 @@
-# Cost Of Live
+# Cost Of Life (CoL)
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
-> Cost Of Live is in development, has not been published anywhere, and has no users.
+> Cost Of Life (CoL) is in development, has not been published anywhere, and has no users.
 > Until its first confirmed publication in the App Store, database migrations and
 > backward compatibility for earlier app versions, schemas, or stored data formats
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
 > `CLAUDE.md` until that publication is confirmed.
 
-An iOS application by **po4yka**. The bundle ID is `dev.po4yka.costoflive`.
-The product name is **Cost Of Live**. The repository name is `costoflife`.
+An Apple application for iPhone and iPad by **po4yka**. The bundle ID is `dev.po4yka.costoflife`.
+The product name is **Cost Of Life (CoL)**. The repository name is `costoflife`.
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
 modules, tests, local validation tools, and shared agent skills. The planned
@@ -19,7 +19,7 @@ The first feature and its data model still need acceptance criteria.
 
 ## Start
 
-Use macOS with Xcode 26 or later, Swift 6.2 or later, and an iOS 26 Simulator.
+Use macOS with Xcode 27.0 (27A266a), its bundled Swift compiler, and an iOS 27 Simulator.
 OpenSpec needs the Node 24.13.1 runtime pinned in `.mise.toml`.
 The initial app setup was checked with Xcode 27.0 and Swift 6.4. Select a compatible
 Xcode with `xcode-select` before using the tools. Install the versions of XcodeGen
@@ -30,19 +30,20 @@ mise install
 npm ci --ignore-scripts --no-audit --no-fund
 ./tools/check.sh
 ./tools/build.sh
-open CostOfLive.xcodeproj
+open CostOfLife.xcodeproj
 ```
 
 `project.yml` owns the Xcode project. After a graph change, run
 `xcodegen generate` and commit the generated project with the specification.
 
-For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Pro Simulator
-with iOS 26.5 (23F77). Screenshot profiles require the exact Xcode builds in
+For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Simulator
+with iOS 27.0 (24A434). A local iOS 26.5 profile also runs under Xcode 27.
+Screenshot profiles require the exact Xcode builds in
 `config/snapshot-environments.json`:
 
 ```sh
 xcrun simctl list devices available
-COST_OF_LIVE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 ```
 
 The tools use `.local-output/` for build logs and results. They do not publish or
@@ -91,6 +92,8 @@ need tests as they are implemented through OpenSpec and TDD. Tablet renders do n
 prove tablet interaction; native macOS and watchOS targets still need adaptation.
 
 ## Project guide
+
+- [Product design](DESIGN.md)
 
 - [SDD and TDD development procedure](docs/development-workflow.md)
 - [Testing strategy and commands](docs/testing.md)

@@ -1,16 +1,16 @@
-# Cost Of Live agent guide
+# Cost Of Life (CoL) agent guide
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
-> Cost Of Live is in development, has not been published anywhere, and has no users.
+> Cost Of Life (CoL) is in development, has not been published anywhere, and has no users.
 > Until its first confirmed publication in the App Store, database migrations and
 > backward compatibility for earlier app versions, schemas, or stored data formats
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
 > `CLAUDE.md` until that publication is confirmed.
 
-Cost Of Live is an iOS-first Apple application by `po4yka`. The bundle identifier
-prefix is `dev.po4yka`. iPadOS, macOS, and watchOS are future targets. Implement
-only the platforms and features in the current request.
+Cost Of Life (CoL) is an iOS-first Apple application by `po4yka`. The bundle identifier
+prefix is `dev.po4yka`. The first release targets iPhone and iPad. macOS and
+watchOS remain future targets. Implement only the features in the current request.
 
 ## Pre-release data policy
 
@@ -30,6 +30,7 @@ files only after the first App Store publication is confirmed.
 ## Sources and workflow
 
 - Use `README.md` for setup and the supported validation commands.
+- For product screens, interaction, appearance, and accessibility, read `DESIGN.md`.
 - Use `project.yml` for the Xcode graph and `Package.swift` for shared modules.
 - For agent setup, model selection, or skill changes, read
   `docs/agent-workflow.md` and the skill inventory it links to.
@@ -110,7 +111,7 @@ gate:
 - Shared Swift behavior: `swift test`, with regression tests for changed rules.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
 - Unit, UI, e2e, and screenshot tests: `./tools/test-ios.sh` with
-  `COST_OF_LIVE_SIMULATOR_ID` set to a dedicated Simulator UDID.
+  `COST_OF_LIFE_SIMULATOR_ID` set to a dedicated Simulator UDID.
 - UI appearance: run the affected Simulator flow and inspect the result.
 
 `./tools/check.sh` includes package tests. Do not repeat a passed check unless

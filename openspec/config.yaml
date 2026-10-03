@@ -1,7 +1,7 @@
 schema: spec-driven
 
 context: |
-  Cost Of Live is an iOS-first finance app by po4yka, bundle dev.po4yka.costoflive.
+  Cost Of Life (CoL) is an iOS-first finance app by po4yka, bundle dev.po4yka.costoflife.
   Planned scope: finances, expenses, investments, subscriptions, and AI analysis.
   Stack: Swift 6, SwiftUI, SwiftPM, XcodeGen, Swift Testing, XCTest UI tests.
   Read AGENTS.md and docs/development-workflow.md before any implementation.

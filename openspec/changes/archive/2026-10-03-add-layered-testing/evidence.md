@@ -1,5 +1,11 @@
 # Validation evidence
 
+Historical record. Product labels and command examples use the current naming.
+The examples are current-name equivalents of the original commands, not new
+executions. Original transcripts are retained in ignored local output. Current
+identity validation is recorded in the standardize-product-identity change.
+
+
 Observed on 2026-10-03. This file records executed checks; framework research
 and planned product features are not runtime evidence.
 
@@ -19,7 +25,7 @@ before its production change.
 - Command: `python3 -m unittest discover -s tools/tests -p test_test_lanes.py`.
   Red: unknown lane was ignored, and the command reported a missing device instead
   of a lane error. Green: the same test passed after argument validation.
-- Command: `COST_OF_LIVE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
+- Command: `COST_OF_LIFE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
   ./tools/test-ios.sh snapshot`.
   Red: `testLargestTextTitleIsReadable` reported OCR text `Ready to bui...`.
   Result: `.local-output/tests-snapshot-20261003T111804Z-68332.xcresult`.
@@ -49,7 +55,7 @@ wrong API call caused compilation failure; it was corrected to the upstream
 - `python3 tools/verify_recording.py .local-output/recording-verified.json
   SnapshotTests/Baselines/xcode27-ios26.5`: passed full recording failure inventory,
   candidate names, PNG signatures, and recording timestamps.
-- `COST_OF_LIVE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
+- `COST_OF_LIFE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
   ./tools/test-ios.sh`: passed all four layers. One Swift Testing unit test and
   eight XCTest cases ran: one UI, one lifecycle e2e, five images, one readability.
   `.local-output/tests-all-20261003T112409Z-80596.xcresult`.

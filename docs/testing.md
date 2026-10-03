@@ -1,6 +1,6 @@
 # Testing procedure
 
-Cost Of Live has four test layers. Run focused layers during development and
+Cost Of Life (CoL) has four test layers. Run focused layers during development and
 the complete gate before handing off changes that affect the app graph.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
@@ -10,10 +10,10 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLiveCoreTests` | Shared identity values through Swift Testing |
-| `ui` | `CostOfLiveUITests` | Installed app's home screen and visible state |
-| `e2e` | `CostOfLiveE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `CostOfLiveSnapshotTests` | Five fixed HomeView image comparisons |
+| `unit` | `CostOfLifeCoreTests` | Shared identity values through Swift Testing |
+| `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
+| `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
+| `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
 | `all` | All four targets | Complete Simulator gate; the default |
 
 UI tests check screen contracts. E2e tests check the real application shell
@@ -29,13 +29,14 @@ interaction. Mac and Watch runtime acceptance remain future work.
 ## Run tests
 
 Install the versions in `.mise.toml`, use the selected Xcode, and inspect the
-Simulator inventory. Set the exact UDID of a dedicated iPhone 17 Pro with iOS
-26.5, build `23F77`. Keep personal and unrelated Simulators out of this lane.
+Simulator inventory. Set the exact UDID of a dedicated iPhone 17 with iOS
+27.0, build `24A434`. The registered local iOS 26.5 profile is also available.
+Keep personal and unrelated Simulators out of this lane.
 
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
-export COST_OF_LIVE_SIMULATOR_ID='<dedicated-simulator-udid>'
+export COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/check.sh
 ./tools/build.sh
 ./tools/test-ios.sh
@@ -67,20 +68,18 @@ waits for UI actions; do not use fixed sleeps to hide a timing problem.
 SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel
 comparison. Each baseline profile binds all of these values:
 
-| Profile component | Local profile | Hosted profile |
+| Profile component | Local iOS 26.5 runtime | Local and hosted current runtime |
 | --- | --- | --- |
-| Profile name | `xcode27-ios26.5` | `xcode26.6-ios26.5` |
-| Xcode build | `27A266a` | `17F113` |
-| iOS Simulator SDK | `27.0` | `26.5` |
-| Simulator runtime | iOS `26.5` / `23F77` | iOS `26.5` / `23F77` |
-| Device type | iPhone 17 Pro | iPhone 17 Pro |
+| Profile name | `xcode27-ios26.5` | `xcode27-ios27` |
+| Xcode build | `27A266a` | `27A266a` |
+| iOS Simulator SDK | `27.0` | `27.0` |
+| Simulator runtime | iOS `26.5` / `23F77` | iOS `27.0` / `24A434` |
+| Device type | iPhone 17 Pro | iPhone 17 |
 | Host architecture | ARM64 | ARM64 |
 
-The graph also pins transitive CustomDump to 1.7.0 and XCTestDynamicOverlay to
-1.11.0. Later manifests
-use different package identities on Swift 6.4 and older compilers, which made the
-shared strict lock fail on Xcode 26.6. This pin keeps one graph for both toolchains;
-These packages and InlineSnapshotTesting are not linked into the app or image test target.
+Both profiles use Xcode 27. Earlier toolchain profiles are retired. The graph
+retains locked CustomDump 1.7.0 and XCTestDynamicOverlay 1.11.0. These test helper
+packages and InlineSnapshotTesting are not linked into the app or image test target.
 
 Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolchain,
 SDK, runtime build, device type, or architecture fails before comparison.
@@ -90,7 +89,7 @@ Five render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`), tablet portrait, and tablet
 landscape. Phone renders use the iPhone 13 Pro view configuration at 3x; tablet
 renders use the iPad Pro 11-inch view configuration at 2x. These dimensions do
-not change the required iPhone 17 Pro host Simulator. Each render fixes view
+not change the required host Simulator for the selected profile. Each render fixes view
 dimensions, theme, and content size category. Locale is `en_US_POSIX`;
 time zone is UTC. These images establish the shell's visual references, not
 acceptance of future screens.

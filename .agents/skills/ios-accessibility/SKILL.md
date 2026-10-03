@@ -1,9 +1,9 @@
 ---
 name: ios-accessibility
-description: Design or review SwiftUI accessibility in Cost Of Live, including Dynamic Type, VoiceOver, focus order, contrast, Reduce Motion, keyboard use, and adaptive layouts. Use when a UI change affects these behaviors.
+description: Design or review SwiftUI accessibility in Cost Of Life (CoL), including Dynamic Type, VoiceOver, focus order, contrast, Reduce Motion, keyboard use, and adaptive layouts. Use when a UI change affects these behaviors.
 ---
 
-# Cost Of Live accessibility
+# Cost Of Life (CoL) accessibility
 
 Use system controls and semantic colors. Give actions meaningful labels and
 stable accessibility identifiers for UI automation. Treat Dynamic Type,

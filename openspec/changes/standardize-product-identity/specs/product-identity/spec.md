@@ -1,0 +1,60 @@
+## ADDED Requirements
+
+### Requirement: Consistent public identity
+
+The shared identity and displayed home title SHALL use `Cost Of Life (CoL)`.
+The developer SHALL remain `po4yka`. The application bundle identifier SHALL be
+`dev.po4yka.costoflife`.
+
+#### Scenario: Read the shared identity
+
+- **WHEN** a caller reads the public AppIdentity values
+- **THEN** name is `Cost Of Life (CoL)`, developer is `po4yka`, and bundleIdentifier is `dev.po4yka.costoflife`
+
+#### Scenario: Open and restore the app
+
+- **WHEN** the application launches, returns from background, or relaunches
+- **THEN** the home title identifies `Cost Of Life (CoL)`
+- **AND** existing shell behavior remains available
+
+### Requirement: Consistent technical graph
+
+The package, module, target, scheme, project, and tooling names SHALL use the
+`CostOfLife`, `costoflife`, or `COST_OF_LIFE` form appropriate to their syntax.
+The generated project SHALL match project.yml. The four existing test lanes SHALL
+remain available without aliases for the previous unreleased technical names.
+
+#### Scenario: Generate and validate the renamed graph
+
+- **WHEN** XcodeGen generates the project and the current validation tools run
+- **THEN** the renamed modules resolve and the generated project matches project.yml
+- **AND** unit, UI, e2e, and image comparisons use the current identity
+
+### Requirement: Preserve data and truthful evidence
+
+The rename MUST NOT delete existing local application data or alter recorded
+validation outcomes. Normalized historical command examples MUST identify that
+they use current naming and are not transcripts of newly executed commands.
+
+#### Scenario: Rename an unpublished application
+
+- **WHEN** the development bundle identifier changes
+- **THEN** existing data containers are retained
+- **AND** current validation is recorded separately from historical evidence
+
+### Requirement: Xcode 27 validation
+
+Local and hosted validation SHALL use Xcode 27.0 build 27A266a and iOS Simulator
+SDK 27.0. Hosted CI SHALL select the xcode-27 ARM64 image. Rendering profiles SHALL
+retain exact runtime builds and device types. Earlier toolchain profiles SHALL
+be rejected, with no fallback or copied cross-profile baselines.
+
+#### Scenario: Select the current rendering toolchain
+
+- **WHEN** the observed rendering environment matches a supported Xcode 27 profile
+- **THEN** validation selects only that profile and its reviewed baselines
+
+#### Scenario: Use a retired rendering toolchain
+
+- **WHEN** the observed rendering environment uses an earlier Xcode toolchain
+- **THEN** validation fails before comparison with an unsupported-environment error

@@ -33,6 +33,16 @@ class SnapshotEnvironmentTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
                     select_profile(environment, self.profiles)
 
+    def test_retired_toolchain_is_rejected(self):
+        environment = {
+            "xcode_build": "17F113", "sdk": "26.5", "runtime": "26.5",
+            "runtime_build": "23F77",
+            "device_type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro",
+            "architecture": "arm64",
+        }
+        with self.assertRaisesRegex(ValueError, "Unsupported snapshot environment"):
+            select_profile(environment, self.profiles)
+
     def test_missing_references_fail_before_xcode(self):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(ValueError, "Missing snapshot baselines"):

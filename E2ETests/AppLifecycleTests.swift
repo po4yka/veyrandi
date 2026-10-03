@@ -38,7 +38,7 @@ final class AppLifecycleTests: XCTestCase {
             app.wait(for: .runningForeground, timeout: 10),
             "The app must be in the foreground at \(checkpoint)."
         )
-        XCTAssertTrue(app.navigationBars["Cost Of Live"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.navigationBars["Cost Of Life (CoL)"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["Ready to build"].waitForExistence(timeout: 10))
         XCTAssertTrue(
             app.staticTexts["The app is ready for its first feature."].waitForExistence(timeout: 10)

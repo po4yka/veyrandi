@@ -15,10 +15,10 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "787F40F6921123FDA419D70D"
-               BuildableName = "CostOfLive.app"
-               BlueprintName = "CostOfLive"
-               ReferencedContainer = "container:CostOfLive.xcodeproj">
+               BlueprintIdentifier = "45F3302B4924D4A4BB5A7FE0"
+               BuildableName = "CostOfLife.app"
+               BlueprintName = "CostOfLife"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -33,10 +33,10 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "787F40F6921123FDA419D70D"
-            BuildableName = "CostOfLive.app"
-            BlueprintName = "CostOfLive"
-            ReferencedContainer = "container:CostOfLive.xcodeproj">
+            BlueprintIdentifier = "45F3302B4924D4A4BB5A7FE0"
+            BuildableName = "CostOfLife.app"
+            BlueprintName = "CostOfLife"
+            ReferencedContainer = "container:CostOfLife.xcodeproj">
          </BuildableReference>
       </MacroExpansion>
       <Testables>
@@ -45,10 +45,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "2DF2DA9CB08581B1417B9553"
-               BuildableName = "CostOfLiveCoreTests.xctest"
-               BlueprintName = "CostOfLiveCoreTests"
-               ReferencedContainer = "container:CostOfLive.xcodeproj">
+               BlueprintIdentifier = "B7EED1EE326D487A1D680CC4"
+               BuildableName = "CostOfLifeCoreTests.xctest"
+               BlueprintName = "CostOfLifeCoreTests"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -56,10 +56,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "5CA48E7ABB9A5597CF3F9735"
-               BuildableName = "CostOfLiveUITests.xctest"
-               BlueprintName = "CostOfLiveUITests"
-               ReferencedContainer = "container:CostOfLive.xcodeproj">
+               BlueprintIdentifier = "465FA7F8128ACE81B6163473"
+               BuildableName = "CostOfLifeUITests.xctest"
+               BlueprintName = "CostOfLifeUITests"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -67,10 +67,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "0B5EC26679B108C42D79C67B"
-               BuildableName = "CostOfLiveE2ETests.xctest"
-               BlueprintName = "CostOfLiveE2ETests"
-               ReferencedContainer = "container:CostOfLive.xcodeproj">
+               BlueprintIdentifier = "3EB159AA662F275881AFB7D4"
+               BuildableName = "CostOfLifeE2ETests.xctest"
+               BlueprintName = "CostOfLifeE2ETests"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
             </BuildableReference>
          </TestableReference>
          <TestableReference
@@ -78,10 +78,10 @@
             parallelizable = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "E35EC16E9CE2093C3C47C19E"
-               BuildableName = "CostOfLiveSnapshotTests.xctest"
-               BlueprintName = "CostOfLiveSnapshotTests"
-               ReferencedContainer = "container:CostOfLive.xcodeproj">
+               BlueprintIdentifier = "D4EFBCCCEC4253FE5CC71DFC"
+               BuildableName = "CostOfLifeSnapshotTests.xctest"
+               BlueprintName = "CostOfLifeSnapshotTests"
+               ReferencedContainer = "container:CostOfLife.xcodeproj">
             </BuildableReference>
          </TestableReference>
       </Testables>
@@ -89,13 +89,13 @@
       </CommandLineArguments>
       <EnvironmentVariables>
          <EnvironmentVariable
-            key = "COST_OF_LIVE_RECORD_SNAPSHOTS"
-            value = "$(COST_OF_LIVE_RECORD_SNAPSHOTS)"
+            key = "COST_OF_LIFE_RECORD_SNAPSHOTS"
+            value = "$(COST_OF_LIFE_RECORD_SNAPSHOTS)"
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
-            key = "COST_OF_LIVE_SNAPSHOT_PROFILE"
-            value = "$(COST_OF_LIVE_SNAPSHOT_PROFILE)"
+            key = "COST_OF_LIFE_SNAPSHOT_PROFILE"
+            value = "$(COST_OF_LIFE_SNAPSHOT_PROFILE)"
             isEnabled = "YES">
          </EnvironmentVariable>
          <EnvironmentVariable
@@ -119,10 +119,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "787F40F6921123FDA419D70D"
-            BuildableName = "CostOfLive.app"
-            BlueprintName = "CostOfLive"
-            ReferencedContainer = "container:CostOfLive.xcodeproj">
+            BlueprintIdentifier = "45F3302B4924D4A4BB5A7FE0"
+            BuildableName = "CostOfLife.app"
+            BlueprintName = "CostOfLife"
+            ReferencedContainer = "container:CostOfLife.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -136,10 +136,10 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "787F40F6921123FDA419D70D"
-            BuildableName = "CostOfLive.app"
-            BlueprintName = "CostOfLive"
-            ReferencedContainer = "container:CostOfLive.xcodeproj">
+            BlueprintIdentifier = "45F3302B4924D4A4BB5A7FE0"
+            BuildableName = "CostOfLife.app"
+            BlueprintName = "CostOfLife"
+            ReferencedContainer = "container:CostOfLife.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

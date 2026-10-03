@@ -1,7 +1,7 @@
 # Testing framework research
 
 Research date: 2026-10-03. Scope: unit, UI, end-to-end (e2e), and screenshot
-checks for the current Cost Of Live shell. This research supports the
+checks for the current Cost Of Life (CoL) shell. This research supports the
 `add-layered-testing` specification. Execution evidence belongs in the change's
 `evidence.md`; framework selection is not proof that tests passed.
 
@@ -37,7 +37,7 @@ in parallel. Do not depend on execution order.
 Do not mix XCTest assertions into Swift Testing tests for this project. Xcode
 27 adds interoperability, but older package tools versions can use Limited mode,
 which reports an XCTest failure inside a Swift Testing test as a warning. The
-Xcode 26.6 and 27 lanes should use their own assertion APIs without relying on
+Xcode 27 lanes should use their bundled assertion APIs without relying on
 that new behavior. [Apple: Interoperability](https://developer.apple.com/videos/play/wwdc2026/267/).
 
 ## Image comparison decision
@@ -76,13 +76,10 @@ Sources: [Maestro CLI requirements](https://docs.maestro.dev/maestro-cli/how-to-
 [Uber snapshot project](https://github.com/uber/ios-snapshot-test-case),
 [Prefire setup](https://github.com/BarredEwe/Prefire/blob/main/README.md).
 
-## Reference project and platform limits
+## Platform and evidence limits
 
-The local `cartory-ios` reference uses Swift Testing alongside XCTest, native
-app lifecycle tests, and separate snapshot/UI golden lanes. Its verification
-matrix distinguishes compilation, app execution, image comparison, and system
-delivery. Reuse these evidence boundaries. Its private engine inputs, design
-catalogue, and provisioned test profiles are not requirements here.
+Compilation, app execution, image comparison, and system delivery have separate
+evidence requirements. A passing check in one layer does not prove the others.
 
 Portable unit tests can run on the Mac host. Simulator checks validate the iOS
 graph separately. XCTest with XCUIAutomation is the native UI tool; the local

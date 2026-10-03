@@ -3,7 +3,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 python3 tools/verify-project.py
 mkdir -p .local-output
-xcodebuild -project CostOfLive.xcodeproj -scheme CostOfLive \
+xcodebuild -project CostOfLife.xcodeproj -scheme CostOfLife \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -configuration Debug -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath .local-output/DerivedData CODE_SIGNING_ALLOWED=NO \

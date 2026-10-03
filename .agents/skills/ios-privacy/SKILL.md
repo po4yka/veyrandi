@@ -1,9 +1,9 @@
 ---
 name: ios-privacy
-description: Review data collection, storage, permissions, networking, diagnostics, SDK privacy declarations, and required-reason APIs in Cost Of Live. Use when a feature or dependency changes data access or transmission.
+description: Review data collection, storage, permissions, networking, diagnostics, SDK privacy declarations, and required-reason APIs in Cost Of Life (CoL). Use when a feature or dependency changes data access or transmission.
 ---
 
-# Cost Of Live privacy
+# Cost Of Life (CoL) privacy
 
 The initial shell has no data collection, tracking, network client, or protected
 resource access. Read `docs/architecture.md` for the current data and release

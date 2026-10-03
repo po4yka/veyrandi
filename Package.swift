@@ -2,16 +2,16 @@
 import PackageDescription
 
 let package = Package(
-    name: "CostOfLive",
+    name: "CostOfLife",
     platforms: [.iOS(.v26), .macOS(.v26), .watchOS(.v26)],
     products: [
-        .library(name: "CostOfLiveCore", targets: ["CostOfLiveCore"]),
-        .library(name: "CostOfLiveUI", targets: ["CostOfLiveUI"]),
+        .library(name: "CostOfLifeCore", targets: ["CostOfLifeCore"]),
+        .library(name: "CostOfLifeUI", targets: ["CostOfLifeUI"]),
     ],
     targets: [
-        .target(name: "CostOfLiveCore"),
-        .target(name: "CostOfLiveUI", dependencies: ["CostOfLiveCore"]),
-        .testTarget(name: "CostOfLiveCoreTests", dependencies: ["CostOfLiveCore"]),
+        .target(name: "CostOfLifeCore"),
+        .target(name: "CostOfLifeUI", dependencies: ["CostOfLifeCore"]),
+        .testTarget(name: "CostOfLifeCoreTests", dependencies: ["CostOfLifeCore"]),
     ],
     swiftLanguageModes: [.v6]
 )

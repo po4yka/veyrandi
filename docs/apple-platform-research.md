@@ -1,6 +1,6 @@
 # Apple platform setup research
 
-Research date: 2026-10-03. Owner: `po4yka`. Product name: **Cost Of Live**.
+Research date: 2026-10-03. Owner: `po4yka`. Product name: **Cost Of Life (CoL)**.
 Bundle namespace: `dev.po4yka`.
 
 This report separates observed repository settings from proposed decisions.
@@ -8,36 +8,10 @@ The owner specified finance, expense, investment, subscription tracking, and
 AI analysis during setup. See `product-brief.md`. The first flow and data model
 remain open; this setup does not create a ledger, backend, or sync requirement.
 
-## Reference project findings
-
-The local `cartory-ios` checkout uses these settings and patterns:
-
-| Area | Observed reference |
-| --- | --- |
-| Interface | SwiftUI app lifecycle and feature views |
-| Compiler baseline | Swift tools 6.2; complete concurrency checking |
-| Deployment | iOS 26.0 |
-| Isolation | Nonisolated default; explicit actors and UI actor ownership |
-| Project graph | XcodeGen 2.46.0; `project.yml` and generated project in Git |
-| Modules | Focused Swift packages; portable packages use Foundation |
-| Storage | SwiftData repositories with actor isolation |
-| Tests | Swift Testing for some unit tests; XCTest for unit, UI, and snapshot tests |
-| Static checks | SwiftLint and Apple's `xcrun swift-format` |
-
-Evidence came from `AGENTS.md`, `README.md`, `project.yml`, `Package.swift`,
-`docs/IOS_ARCHITECTURE.md`, `docs/IOS_ENGINEERING_RULES.md`, and the persistence
-and test sources in that checkout. These are reference findings, not a build
-verification of Cartory.
-
-Reuse the native stack, package boundaries, concurrency checks, and generated
-project workflow. Cartory's Rust SDK staging, Stratum design system, signing
-team, location services, entitlement policy, and screen catalogue belong to
-Cartory. They are not requirements for this product.
-
-## Proposed baseline
+## Project baseline
 
 Use Swift 6 language mode, SwiftUI, Observation, local Swift packages, and
-XcodeGen. Start with iOS 26.0 to match the reference deployment baseline.
+XcodeGen. The current manifests set the deployment floor to iOS 26.0.
 Do not raise the deployment target just because the local compiler is newer.
 This baseline excludes older iPhones that cannot run iOS 26; reconsider it
 before defining the product's supported device audience.
@@ -60,8 +34,9 @@ time. [Apple: Strict concurrency](https://developer.apple.com/documentation/swif
 
 SwiftData is the preferred native candidate when persistent product data is
 defined. Keep storage behind a repository boundary; test explicit saves and
-failure handling. Define migration, backup, and deletion behavior before the
-first persistent release. Do not add a model or CloudKit container now.
+failure handling. Use fresh development and test stores under the pre-release
+data policy; define backup and user-authorized deletion behavior when storage
+enters scope. Do not add a model or CloudKit container during setup.
 SwiftData supports in-memory stores for tests; cloud sync needs a CloudKit
 entitlement. [Apple: Persistent model data](https://developer.apple.com/documentation/swiftdata/preserving-your-apps-model-data-across-launches).
 
@@ -86,8 +61,7 @@ delivery as a correctness requirement. [Apple: Watch Connectivity](https://devel
 
 Use system text styles, semantic labels, native controls, and layouts that
 support Dynamic Type. Check VoiceOver, contrast, reduced motion, dark mode,
-keyboard focus, and clipped text as applicable. Cartory's large-text exclusion
-is not adopted here. [Apple: Accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility?changes=l__3&language=objc).
+keyboard focus, and clipped text as applicable. Support accessibility text sizes. [Apple: Accessibility guidance](https://developer.apple.com/design/human-interface-guidelines/accessibility?changes=l__3&language=objc).
 
 ## Tests, privacy, and dependencies
 
@@ -106,8 +80,8 @@ actual use and stay valid; it is not a substitute for a data policy or consent.
 
 ## Signing without paid membership
 
-Simulator development can start now. Do not copy Cartory's development team,
-commit signing identities, or invent a team ID. Keep unsigned local build
+Simulator development can start now. Do not commit signing identities or invent
+a team ID. Keep unsigned local build
 commands separate from future distribution commands.
 
 A free Apple Account can enable personal device testing through Xcode's
@@ -128,8 +102,9 @@ enrollment identity before store preparation. [Apple: Membership comparison](htt
 The setup host reported Xcode 27.0 (27A266a), Apple Swift 6.4, XcodeGen
 2.46.0, and SwiftLint 0.65.1. Apple's `xcrun swift-format` is present; its
 version command returned `main`, so no semantic version is inferred.
-Available runtimes include iOS 26.5 and watchOS 26.5. Existing Cartory
-Simulators belong to other work; use a dedicated Cost Of Live Simulator.
+At setup, available runtimes included iOS 26.5 and watchOS 26.5. Simulators for
+other work remain separate; use a dedicated Cost Of Life (CoL) Simulator. Current
+Xcode 27 profiles and runtime requirements are in `testing.md` and `ci.md`.
 
 These observations prove tool availability only. The setup handoff must
 separately report project generation, host tests, Simulator build, Simulator

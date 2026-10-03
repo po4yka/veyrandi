@@ -1,6 +1,6 @@
 # Specification-driven and test-driven development
 
-Cost Of Live uses **SDD through OpenSpec** to define the contract and **TDD** to
+Cost Of Life (CoL) uses **SDD through OpenSpec** to define the contract and **TDD** to
 implement observable behavior. This policy applies to features and bug fixes.
 The pre-release warning and data policy in `AGENTS.md` remain in force until the
 first confirmed App Store publication.

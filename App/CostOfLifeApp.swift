@@ -1,9 +1,9 @@
-import CostOfLiveUI
+import CostOfLifeUI
 import SwiftUI
 
 @main
 @MainActor
-struct CostOfLiveApp: App {
+struct CostOfLifeApp: App {
     var body: some Scene {
         WindowGroup {
             HomeView()

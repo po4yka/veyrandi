@@ -6,36 +6,36 @@
   "skills": {
     "ios-accessibility": {
       "files_sha256": {
-        "SKILL.md": "533c753a8a771a8febf5c9780cf23fecd6954fda86fcadac6bbef84f6d3217ea"
+        "SKILL.md": "e06a09e3c837e12e0be30bb0501519a130ef1d85a312ea5c3e1ab95a1276a461"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "0a2ae9e94a8a0cb90b98554ecbe6ba3b4ef5ebdcc4b1cfcae42b23fcfbd1d46f"
+      "tree_sha256": "84635e8c6714af5dfbc1ff2e5754f031a88385eef20d61cf15cad0e8831f4243"
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "e279c5f7371aa93dddc3528819a3d87fcb126856aeb3b95550b0a6b3376d7077"
+        "SKILL.md": "213b83aed680c2140f62969fe60e3a4f54293045079c51eb88237bbdc31169f3"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "5ff73cbcd5a9ba1853a60cf2be5d61bdf0b548b64f4cc3144d10771484821646"
+      "tree_sha256": "19b8f3142a8a3c214363cb25afe3ba0732b636c83a3a84034b39fef78bc25367"
     },
     "ios-privacy": {
       "files_sha256": {
-        "SKILL.md": "54b2efb23842c30e7854877364baf27e5e874bd09181b2865bbaaa6dc410fe85"
+        "SKILL.md": "d90ee7b54ca65dd5fc24d2653ab4d626de0feccaad8ef4e58fbcfc1b78388550"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "4f403850df22cfb2a8527ce338d7843ecd8721b60fe1d8ec856776994d7ad3b0"
+      "tree_sha256": "1c786eed47ea1fd449d35c5a52ed3eabc68022d6a2f5bc1fd395132fc0d27ad3"
     },
     "openspec-apply-change": {
       "files_sha256": {
