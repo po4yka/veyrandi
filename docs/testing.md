@@ -149,3 +149,15 @@ Add financial feature tests from authorized scenarios as those features arrive.
 Use public rule boundaries, numeric edge cases, storage failures, and synthetic
 data. Until the first confirmed App Store publication, use fresh stores rather
 than migrations or compatibility tests for earlier unreleased schemas.
+
+## Calculation foundation coverage
+
+Core tests exercise exact fractions, signed quantization, unit mismatches, outward
+interval bounds, error-bearing root evaluations and bounded solver failures. Unified
+execution tests cover common read identities, selected dates, dependency coverage,
+typed arithmetic, strict and partial missing data, immutable snapshots and stale
+query membership. Context tests resolve snapshots produced by actual execution.
+These are synthetic fixtures at public Core boundaries. They do not prove database
+isolation, cloud authorization or feature-specific report behavior. See the
+[numerical contract](numerical-contracts.md), [calculation foundation](calculation-foundation.md)
+and [analytic contract](numerical-analytics.md).

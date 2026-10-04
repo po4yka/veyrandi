@@ -88,9 +88,12 @@ struct AnalysisRecordsTests {
             try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1)),
             try RecordMetadata(spaceID: metadata.spaceID, state: .trashed(removedAt: Date())),
         ] {
-            let invalid = try CalculationSnapshot(
-                id: snapshot.id, metadata: changed,
-                definition: snapshot.definition, inputs: snapshot.inputs, result: snapshot.result)
+            let evaluation = try CalculationEvaluator.execute(
+                program: snapshot.program, basis: snapshot.basis,
+                currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
+            let invalid = try evaluation.makeSnapshot(
+                metadata: changed, id: snapshot.id,
+                currentReadBasis: snapshot.basis.readBasis)
             #expect(throws: DomainValidationError.self) {
                 try manifest.validate(run: run, resolvedInputs: [.init(snapshot: invalid, disclosure: scope)])
             }
@@ -107,10 +110,10 @@ struct AnalysisRecordsTests {
     func resolvedPrivateAttachment() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let pointer = EntityPointer(ScopedReference<CostOfLifeCore.Attachment>(spaceID: metadata.spaceID, id: .init()))
-        let base = try contextSnapshot(metadata: metadata, period: nil)
-        let snapshot = try CalculationSnapshot(
-            metadata: metadata, definition: base.definition,
-            inputs: [.init(reference: pointer, revision: .initial, values: [])], result: base.result)
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [.init(reference: pointer, revision: .initial, values: [])],
+            disclosure: CalculationDisclosure(domains: [.activity, .attachments], includesPrivateDocuments: true))
         let publicScope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .attachments])
         #expect(throws: DomainValidationError.scopeMismatch) {
             try ResolvedContextInput(snapshot: snapshot, disclosure: publicScope)
@@ -121,15 +124,68 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
     }
 
-    private func contextSnapshot(metadata: RecordMetadata, period: FinancialDateRange?) throws -> CalculationSnapshot {
-        try CalculationSnapshot(
-            metadata: metadata,
-            definition: .init(
-                formula: "synthetic", formulaVersion: .initial,
-                query: .init(
-                    kind: .cashFlow, dates: .init(cutoff: .init(year: 2026, month: 10, day: 31), period: period),
-                    reportingCurrency: .eur), calculatedAt: Date()), inputs: [],
-            result: .init(value: .money(Money("1", currency: .eur)), coverage: .complete))
+    @Test("Disclosure covers all retained input fields, including unused ones")
+    func snapshotDisclosureMatchesAllCapturedFields() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [
+                .init(reference: reference, revision: .initial, values: [.label(name: "plan", value: "Synthetic plan")])
+            ],
+            disclosure: CalculationDisclosure(domains: [.plans]))
+        let narrow = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try ResolvedContextInput(snapshot: snapshot, disclosure: narrow)
+        }
+        let sufficient = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .plans])
+        _ = try ResolvedContextInput(snapshot: snapshot, disclosure: sufficient)
     }
 
+    @Test("Private-document classification remains required without an attachment root")
+    func capturedPrivateFieldsCannotBeReclassifiedAsPublic() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let record = CalculationInputRevision(
+            reference: reference, revision: .initial,
+            values: [.label(name: "document", value: "Synthetic summary")])
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil, records: [record],
+            disclosure: CalculationDisclosure(domains: [.activity, .attachments], includesPrivateDocuments: true))
+        let publicScope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .attachments])
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try ResolvedContextInput(snapshot: snapshot, disclosure: publicScope)
+        }
+        let privateScope = try AnalysisScope(
+            spaces: [metadata.spaceID], domains: [.activity, .attachments],
+            includesPrivateDocuments: true)
+        _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
+    }
+
+    private func contextSnapshot(
+        metadata: RecordMetadata, period: FinancialDateRange?, records: [CalculationInputRevision] = [],
+        disclosure: CalculationDisclosure? = nil
+    ) throws -> CalculationSnapshot {
+        let read = try CalculationReadBasis(
+            spaceID: metadata.spaceID, principal: .init(), storeID: UUID(),
+            storeGeneration: .initial, accessRevision: AccessRevision(spaceID: metadata.spaceID, generation: .initial))
+        let day = try FinancialDate(year: 2026, month: 10, day: 31)
+        let inputs = try records.map { record in
+            try ResolvedCalculationInput(
+                record: record,
+                metadata: RecordMetadata(spaceID: metadata.spaceID, revision: record.revision), readBasis: read,
+                details: CalculationInputDetails(
+                    dates: DateRoles(financialDate: day),
+                    disclosure: disclosure ?? CalculationDisclosure(domains: [.activity])))
+        }
+        let query = try CalculationQuery(
+            kind: .cashFlow, dates: .init(cutoff: day, period: period),
+            reportingCurrency: .eur, selection: records.map(\.reference))
+        let basis = try CalculationBasis(query: query, readBasis: read, inputs: inputs)
+        let program = try CalculationProgram(
+            formula: "context-fixture", instructions: [],
+            output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
+        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
+            .makeSnapshot(metadata: metadata, currentReadBasis: read)
+    }
 }

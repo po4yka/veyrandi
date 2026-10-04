@@ -1,0 +1,109 @@
+# Numerical analytics
+
+Core has a separate binary numerical domain for estimates. This domain does not
+accept or post money. It has no conversion API to `Money` or `ExactDecimal`.
+Use exact arithmetic and explicit quantization for financial amounts. See
+[the business model boundary](business-models.md).
+
+## Public values
+
+`AnalyticScalar` contains one finite `Double`. It rejects NaN and infinity and
+normalizes both zero signs to positive zero. It does not assign a currency or
+physical unit to that value.
+
+`NumericalInterval` contains ordered finite endpoints. `midpoint` avoids the
+usual overflow from adding two large endpoints. `errorRadius()` returns an
+outward location bound about that representable midpoint. It rounds a positive
+maximum endpoint distance to its next greater representable value. A singleton
+has radius zero. If the outward bound is not finite, the method throws
+`unrepresentableBounds`; it does not return an infinite usable error bound.
+
+`NumericalEstimate(value:absoluteError:)` retains a function value, a finite
+nonnegative absolute evaluation error, and ordered evaluation bounds. Positive
+errors expand the computed lower bound with `nextDown` and the upper bound with
+`nextUp`. This prevents a small error from collapsing to a point through binary
+rounding. An unrepresentable expanded bound fails. A zero error retains a point
+bound. **The caller asserts the error bound.** Core does not derive it from the
+function or treat a floating-point zero as proof of an exact real evaluation.
+These intervals are not statistical confidence intervals.
+
+`NumericalTolerance(absolute:relative:)` requires finite nonnegative budgets,
+with at least one positive budget. Its finite threshold at `x` is
+`max(absolute, relative * abs(x))`, calculated in `Double`. An overflowing
+relative product fails explicitly. This policy controls location error; it does
+not use function residual as a substitute for location error.
+
+## Bounded root solving
+
+The public boundary is:
+
+```swift
+try BracketedRootSolver.solve(
+    bracket: interval,
+    tolerance: tolerance,
+    maximumIterations: 100,
+    function: { point in
+        try NumericalEstimate(value: evaluate(point), absoluteError: errorBound)
+    }
+)
+```
+
+The solver uses deterministic bisection, method `bisection`, version `1`. The
+caller must provide a deterministic function that is continuous on the initial
+bracket and correct evaluation errors. The solver retains these conditional
+assumptions. It cannot prove them from a closure.
+
+A function bound has positive sign only when its lower endpoint is above zero.
+It has negative sign only when its upper endpoint is below zero. The solver
+compares these signs without multiplying function values. Opposite verified
+endpoint signs establish the conditional starting bracket. An endpoint whose
+value and error are both zero can return immediately. A zero nominal value with
+positive error cannot take this shortcut.
+
+Each iteration calculates a midpoint and its evaluation. An exact evaluation
+can return a singleton bracket. Otherwise, a bracket with an outward radius at
+or below the selected threshold can return an estimate. This latter result may
+retain an uncertain residual: its location bound comes from the previously
+verified bracket. If the bracket is still too wide and the midpoint sign is
+uncertain, the solver fails and retains the bracket. It does not choose a sign
+from the nominal value.
+
+The iteration limit is `1...4096`, an execution resource limit. Endpoint
+evaluations do not count as iterations. At most `maximumIterations + 2` function
+calls occur. A newly narrowed bracket needs another midpoint evaluation before
+it can become a bracket-tolerance result. If the budget ends first, the solver
+reports nonconvergence with that narrowed bracket. An interior point that
+cannot be represented causes stagnation unless the existing bracket already
+meets the tolerance. Time is O(iterations), excluding the caller's evaluation
+cost; retained search state is O(1).
+
+`RootEstimate` retains the value, final bracket, outward location error,
+`NumericalEstimate` residual, iteration and evaluation counts, convergence
+reason, method/version and conditional assumptions. Its location error and all
+stored scalar bounds are finite. No result field asserts a unique root.
+
+## Failures and interpretation
+
+Constructor failures identify nonfinite values, negative or nonfinite errors,
+reversed intervals, invalid tolerances and unrepresentable bounds. Solver
+failures are typed and retain `RootFailureEvidence` with the final bracket,
+counts, last attempted point and available last evaluation:
+
+| Failure | Meaning |
+| --- | --- |
+| `noSignBracket` | The evaluated endpoint bounds have the same definite sign |
+| `uncertainEvaluation` | Evaluation bounds prevent the required sign decision |
+| `nonConverged` | The midpoint iteration budget ended |
+| `stagnation` | No distinct midpoint can be represented under the selected tolerance |
+| `evaluationFailed` | The caller's evaluator threw; failed attempts still count |
+| `boundsOverflow` | A finite outward location bound cannot be represented |
+| `toleranceOverflow` | A finite threshold cannot be represented |
+
+A missing sign bracket does not prove that the function has no root. For
+example, a tangent root can have equal endpoint signs. A found root does not
+prove that other roots are absent, inside or outside the initial bracket. A
+small residual does not establish a small location error without additional
+mathematical information. This kernel has no global search, uniqueness proof,
+statistical inference, investment-return workflow, persistence or service
+integration. Its caller must retain query, formula and trusted input evidence
+when it creates a financial calculation snapshot.

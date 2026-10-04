@@ -171,9 +171,12 @@ capability tests belong to [storage and sync](architecture/storage-and-sync.md)
 and [integrations](architecture/integrations.md). Feature inclusion is not proof
 that a provider offers a permitted direct route in every target market.
 
-CalculationSnapshot stores formula/version, typed query, input IDs and revisions,
+CalculationSnapshot is created from a completed typed calculation. It stores the
+common store/access read basis, exact step trace, formula/version, typed query, input IDs and revisions,
 cutoff/date basis, reporting currency, accepted rate/price basis, source vintage,
-coverage and result. Current read projections can be rebuilt. Historical retained
+coverage and result. Exact rational values remain exact until an explicit rounding
+step. Compare store and access generations before reusing a result as current.
+See [the calculation foundation](calculation-foundation.md). Current read projections can be rebuilt. Historical retained
 snapshots cannot silently acquire current rates, corrected input, or wider access.
 Attachments and sensitive profile/context bodies must follow the same disclosure
 scope as their owning records. Secrets remain in secure device storage.

@@ -1,6 +1,6 @@
 # Business model implementation
 
-Status: implemented Core values and records, 2026-10-03. This inventory maps the
+Status: implemented Core values, records and calculation foundation, 2026-10-04. This inventory maps the
 accepted [logical model](data-model.md) and [business rules](domain-model.md) to
 public Swift types. All types use the existing `CostOfLifeCore` package target.
 The product feature and journey registries remain Planned.
@@ -29,6 +29,20 @@ codes use the Foundation ISO inventory with non-fiat metal, fund and test units
 excluded. Historical fiat codes remain valid for dated records. The selected
 minor-unit metadata must be consistent in an accepted currency catalog; a currency
 code cannot create two units of the same account.
+
+The [numerical contract](numerical-contracts.md) adds exact rational arithmetic,
+explicit decimal quantization, units and outward intervals. Intermediate money
+quotients and conversions retain exact fractions until a caller selects rounding.
+The rational representation has a checked computational resource bound, separate
+from product amount rules. [Numerical analytics](numerical-analytics.md) uses finite
+floating-point estimates with explicit error bounds; it does not produce exact money.
+
+The [calculation foundation](calculation-foundation.md) resolves a common read basis,
+executes a typed arithmetic program and records its input and step trace. A snapshot
+can be created only from this execution. Store and access generation checks detect
+stale reads, including changed query membership. A trusted adapter supplies the read
+basis and disclosure assertions; these values do not prove storage isolation or
+remote authorization. Feature-specific reports and forecasts remain separate work.
 
 `FinancialDate` is a proleptic Gregorian date from year 1 through 9999. Day
 arithmetic does not use a device time zone. `DateRoles` keeps the financial day,
@@ -118,6 +132,27 @@ entry. Small embedded values do not require separate database tables.
 | [MoneyAllocation.swift](../Sources/CostOfLifeCore/Domain/Primitives/MoneyAllocation.swift) | `WeightedShare`, `AllocatedShare`, `MoneyAllocator` |
 | [RecordMetadata.swift](../Sources/CostOfLifeCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata`, `SpaceMode`, `Space` |
 | [TypedIdentity.swift](../Sources/CostOfLifeCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
+| [DecimalQuantization.swift](../Sources/CostOfLifeCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization`, `NumericResultPolicy` |
+| [ExactQuantity.swift](../Sources/CostOfLifeCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
+| [ExactRational.swift](../Sources/CostOfLifeCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
+| [MoneyCalculations.swift](../Sources/CostOfLifeCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations` |
+| [NumericUnits.swift](../Sources/CostOfLifeCore/Domain/Numerics/NumericUnits.swift) | `DurationUnit`, `CountUnit`, `NumericUnit` |
+| [QuantityInterval.swift](../Sources/CostOfLifeCore/Domain/Numerics/QuantityInterval.swift) | `QuantityInterval`, `QuantizedQuantityInterval` |
+| [QuantizedDecimal.swift](../Sources/CostOfLifeCore/Domain/Numerics/QuantizedDecimal.swift) | `QuantizedDecimal` |
+| [QuantizedMoney.swift](../Sources/CostOfLifeCore/Domain/Numerics/QuantizedMoney.swift) | `QuantizedMoney` |
+| [RationalInterval.swift](../Sources/CostOfLifeCore/Domain/Numerics/RationalInterval.swift) | `RationalInterval`, `QuantizedInterval` |
+| [CalculationBasis.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationBasis.swift) | `CalculationDateEligibility`, `CalculationBasis` |
+| [CalculationDatum.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationDatum.swift) | `CalculationDatum` |
+| [CalculationEvaluation.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationEvaluation.swift) | `CalculationEvaluation` |
+| [CalculationEvaluator.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationEvaluator.swift) | `CalculationTraceStep`, `CalculationEvaluator` |
+| [CalculationProgram.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationProgram.swift) | `CalculationStepID`, `CalculationOperand`, `CalculationSumPolicy`, `CalculationOperation`, `CalculationInstruction`, `CalculationProgramLimits`, `CalculationProgram` |
+| [CalculationReadBasis.swift](../Sources/CostOfLifeCore/Domain/Calculation/CalculationReadBasis.swift) | `CalculationReadBasis`, `CalculationProvenance`, `CalculationDisclosure` |
+| [ResolvedCalculationInput.swift](../Sources/CostOfLifeCore/Domain/Calculation/ResolvedCalculationInput.swift) | `CalculationFieldKey`, `CalculationGap`, `ResolvedCalculationInput`, `CalculationInputDetails` |
+| [AnalyticScalar.swift](../Sources/CostOfLifeCore/Domain/Analytics/AnalyticScalar.swift) | `AnalyticError`, `AnalyticScalar` |
+| [BracketedRootSolver.swift](../Sources/CostOfLifeCore/Domain/Analytics/BracketedRootSolver.swift) | `BracketedRootSolver` |
+| [NumericalEstimate.swift](../Sources/CostOfLifeCore/Domain/Analytics/NumericalEstimate.swift) | `NumericalInterval`, `NumericalEstimate` |
+| [NumericalTolerance.swift](../Sources/CostOfLifeCore/Domain/Analytics/NumericalTolerance.swift) | `NumericalTolerance` |
+| [RootEstimate.swift](../Sources/CostOfLifeCore/Domain/Analytics/RootEstimate.swift) | `RootConvergence`, `RootAssumption`, `RootFailureEvidence`, `RootEstimate` |
 
 ## Runtime limits and verification
 

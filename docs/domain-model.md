@@ -333,6 +333,12 @@ show stale status. AI proposals reference expected revisions and require a separ
 accepted command. Personal profile inputs are optional unless a chosen formula
 requires them. No profile value is inferred merely to fill a gap.
 
+The [calculation foundation](calculation-foundation.md) implements the common read
+basis and typed execution boundary. [Exact numerical contracts](numerical-contracts.md)
+keep fractions and units through intermediate steps. An explicit quantization policy
+selects the final decimal scale and rounding direction. [Numerical estimates](numerical-analytics.md)
+retain conditional error evidence and do not replace exact ledger amounts.
+
 ## Independently worked acceptance examples
 
 | Scenario | Expected result |

@@ -8,20 +8,47 @@ struct LifeBoundaryTests {
         let pointer = EntityPointer(ScopedReference<AccountUnit>(spaceID: metadata.spaceID, id: EntityID()))
         let input = CalculationInputRevision(
             reference: pointer, revision: Revision(2),
-            values: [.money(name: "balance", value: try Money("100", currency: .eur))])
+            values: [
+                .money(name: "balance", value: try Money("100", currency: .eur)),
+                .missing(name: "USD", reason: "USD rate"),
+            ])
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
         let query = try CalculationQuery(
-            kind: .balance, dates: CalculationDateScope(cutoff: FinancialDate(year: 2026, month: 10, day: 3)),
+            kind: .balance, dates: .init(cutoff: day),
             reportingCurrency: .eur, selection: [pointer])
-        let definition = try CalculationDefinition(
-            formula: "sum-eligible", formulaVersion: Revision(1), query: query,
-            calculatedAt: Date(timeIntervalSince1970: 10))
-        let snapshot = try CalculationSnapshot(
-            metadata: metadata, definition: definition, inputs: [input],
-            result: CalculationResult(
-                value: .money(Money("100", currency: .eur)), coverage: .partial(missing: ["USD rate"])))
+        let read = try CalculationReadBasis(
+            spaceID: metadata.spaceID, principal: .init(), storeID: UUID(),
+            storeGeneration: .initial, accessRevision: AccessRevision(spaceID: metadata.spaceID, generation: .initial))
+        let resolved = try ResolvedCalculationInput(
+            record: input,
+            metadata: RecordMetadata(spaceID: metadata.spaceID, revision: input.revision), readBasis: read,
+            details: CalculationInputDetails(
+                dates: DateRoles(financialDate: day),
+                disclosure: CalculationDisclosure(domains: [.accounts])))
+        let basis = try CalculationBasis(query: query, readBasis: read, inputs: [resolved])
+        let sum = try CalculationStepID("sum")
+        let instruction = try CalculationInstruction(
+            id: sum,
+            operation: .sum(
+                [
+                    .input(CalculationFieldKey(reference: pointer, name: "balance")),
+                    .input(CalculationFieldKey(reference: pointer, name: "USD")),
+                ], unit: .money(.eur), policy: .partial))
+        let program = try CalculationProgram(
+            formula: "sum-eligible", version: Revision(1),
+            instructions: [instruction], output: .step(sum))
+        let snapshot = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read,
+            calculatedAt: Date(timeIntervalSince1970: 10)
+        ).makeSnapshot(metadata: metadata, currentReadBasis: read)
         #expect(snapshot.inputs.first?.revision == Revision(2))
         #expect(snapshot.inputs.first?.values == input.values)
-        #expect(snapshot.result.coverage == .partial(missing: ["USD rate"]))
+        guard case .partial(let gaps) = snapshot.result.coverage else {
+            Issue.record("Expected retained partial coverage")
+            return
+        }
+        #expect(gaps.count == 1)
+        #expect(gaps[0].contains("USD rate"))
         #expect(throws: DomainValidationError.self) {
             try CalculationResult(value: .unavailable(reason: "no quote"), coverage: .complete)
         }
@@ -29,8 +56,9 @@ struct LifeBoundaryTests {
             reference: EntityPointer(ScopedReference<AccountUnit>(spaceID: SpaceID(), id: EntityID())),
             revision: Revision(1), values: [])
         #expect(throws: DomainValidationError.self) {
-            try CalculationSnapshot(
-                metadata: metadata, definition: definition, inputs: [foreign], result: snapshot.result)
+            try ResolvedCalculationInput(
+                record: foreign, metadata: metadata, readBasis: read,
+                details: CalculationInputDetails(disclosure: CalculationDisclosure(domains: [.accounts])))
         }
     }
 

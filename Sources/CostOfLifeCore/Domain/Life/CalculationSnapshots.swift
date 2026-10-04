@@ -33,7 +33,7 @@ public struct CalculationQuery: Hashable, Sendable {
         self.kind = kind
         self.dates = dates
         self.reportingCurrency = reportingCurrency
-        self.selection = selection
+        self.selection = selection.sorted { $0.calculationOrder < $1.calculationOrder }
     }
 }
 
@@ -63,6 +63,9 @@ public struct CalculationDefinition: Hashable, Sendable {
 public enum CalculationInputValue: Hashable, Sendable {
     case money(name: String, value: Money)
     case quantity(name: String, value: ExactDecimal)
+    case exact(name: String, value: ExactQuantity)
+    case ratio(name: String, value: ExactRatio)
+    case missing(name: String, reason: String)
     case rate(name: String, value: ExchangeRateBasis)
     case price(name: String, value: PriceBasis)
     case date(name: String, value: FinancialDate)
@@ -86,6 +89,8 @@ public enum CalculationCoverage: Hashable, Sendable {
 }
 public enum CalculationValue: Hashable, Sendable {
     case money(Money)
+    case exactQuantity(ExactQuantity)
+    case exactRatio(ExactRatio)
     case quantity(ExactDecimal)
     case ratio(ExactDecimal)
     case date(FinancialDate)
@@ -120,20 +125,20 @@ public struct CalculationSnapshot: DomainEntity, Hashable, Sendable {
     public let inputs: [CalculationInputRevision]
     public let result: CalculationResult
 
-    public init(
-        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, definition: CalculationDefinition,
-        inputs: [CalculationInputRevision], result: CalculationResult
-    ) throws {
-        try PlanningValidation.unique(inputs.map(\.reference))
-        for input in inputs { try input.reference.require(spaceID: metadata.spaceID) }
-        for selected in definition.query.selection { try selected.require(spaceID: metadata.spaceID) }
-        if case .money(let value) = result.value, value.currency != definition.query.reportingCurrency {
-            throw DomainValidationError.currencyMismatch
-        }
+    public let basis: CalculationBasis
+    public let program: CalculationProgram
+    public let trace: [CalculationTraceStep]
+    public let output: CalculationDatum
+
+    init(id: EntityID<Self>, metadata: RecordMetadata, evaluation: CalculationEvaluation) {
         self.id = id
         self.metadata = metadata
-        self.definition = definition
-        self.inputs = inputs
-        self.result = result
+        definition = evaluation.definition
+        inputs = evaluation.basis.inputs.map(\.record)
+        result = evaluation.result
+        basis = evaluation.basis
+        program = evaluation.program
+        trace = evaluation.trace
+        output = evaluation.output
     }
 }

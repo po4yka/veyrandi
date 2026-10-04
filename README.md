@@ -118,6 +118,9 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Domain model](docs/domain-model.md)
 - [Logical data model](docs/data-model.md)
 - [Business models in code](docs/business-models.md)
+- [Exact numerical contracts](docs/numerical-contracts.md)
+- [Unified calculation basis and execution](docs/calculation-foundation.md)
+- [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 
 - [SDD and TDD development procedure](docs/development-workflow.md)

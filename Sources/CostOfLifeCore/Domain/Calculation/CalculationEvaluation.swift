@@ -1,0 +1,40 @@
+public struct CalculationEvaluation: Hashable, Sendable {
+    public let program: CalculationProgram
+    public let basis: CalculationBasis
+    public let trace: [CalculationTraceStep]
+    public let output: CalculationDatum
+    public let definition: CalculationDefinition
+    public let result: CalculationResult
+
+    public func makeSnapshot(
+        metadata: RecordMetadata, id: EntityID<CalculationSnapshot> = EntityID(),
+        currentReadBasis: CalculationReadBasis
+    ) throws -> CalculationSnapshot {
+        try basis.requireCurrent(currentReadBasis)
+        try metadata.require(spaceID: basis.readBasis.spaceID)
+        return CalculationSnapshot(id: id, metadata: metadata, evaluation: self)
+    }
+}
+
+enum CalculationProjection {
+    static func result(
+        _ output: CalculationDatum, omissions: Set<CalculationGap>, currency: Currency
+    ) throws -> CalculationResult {
+        let coverage: CalculationCoverage = omissions.isEmpty ? .complete : .partial(missing: descriptions(omissions))
+        switch output {
+        case .missing(let gaps):
+            let reason = descriptions(gaps).joined(separator: "; ")
+            return try CalculationResult(value: .unavailable(reason: reason), coverage: .unavailable(reason: reason))
+        case .quantity(let value):
+            if case .money(let unit) = value.unit, unit != currency { throw DomainValidationError.currencyMismatch }
+            return try CalculationResult(value: .exactQuantity(value), coverage: coverage)
+        case .ratio(let value): return try CalculationResult(value: .exactRatio(value), coverage: coverage)
+        case .date(let value): return try CalculationResult(value: .date(value), coverage: coverage)
+        default: throw DomainValidationError.invalidValue("calculation output type")
+        }
+    }
+
+    static func descriptions(_ gaps: Set<CalculationGap>) -> [String] {
+        gaps.map(\.stableDescription).sorted()
+    }
+}
