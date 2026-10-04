@@ -131,6 +131,46 @@ derivation, each evidence leg and the quantization result. `applying(to:destinat
 produces an exact monetary quantity. Fetches and conversions never change a
 ledger operation, balance, accepted rate or recorded payment.
 
+## Manual operation rates
+
+`ExchangeRateBasis.manual(pair:rate:date:observedAt:)` accepts either an
+`ExactDecimal` or strict decimal text. A rate means destination currency units
+per one source currency unit. It supports every distinct fiat pair accepted by
+`Currency`, independently of source coverage. The basis records `Manual`, the
+explicit financial date, optional observation time, and `manualOverride = true`.
+A positive exact rate is required. An identity pair is rejected by currency code.
+
+Use the offline Application API for an operation preview:
+
+```swift
+let date = try FinancialDate(year: 2026, month: 10, day: 4)
+let preview = try OperationConversion.manual(
+    Money("100", currency: .usd), to: .gel, rate: "2.71", date: date)
+// preview.money is GEL 271. Attach preview.exchangeRate to the event annotations.
+```
+
+`OperationConversion.preview(_:using:)` uses the same calculation for an already
+selected basis. It requires a nonzero source amount with valid entry precision.
+The exact rational product is rounded once, with half-even rounding at destination
+minor units. `QuantizedMoney.quantization` retains the exact product and rounding
+policy. Signed movements are supported; a zero rounded movement is rejected.
+The ledger uses the same calculation when it validates converted movements.
+
+For transfers, record both the source debit and destination credit, and attach
+the returned basis in `LedgerEventAnnotations.conversionRates`. Each converted
+component requires the basis in its own source-to-movement direction. Inversion
+is never implied. Expenses, income, refunds, and other converted components use
+the same evidence contract. Correct an accepted operation through an existing
+ledger replacement command with expected revisions and the new movements and
+basis. Replaying that command does not add another effect. An older basis or
+retained report remains immutable.
+
+Manual conversion makes no network request and changes no provider basis,
+cache, or default. Decimal text uses a period with no grouping or exponent;
+future UI must normalize localized input and show the rate direction and rounded
+amount. Invalid or unrepresentable input produces a validation error. This
+change provides the models and API; it does not add an operation entry screen.
+
 ## Failure and privacy boundaries
 
 The built-in transport uses ephemeral URLSession with normal HTTPS validation,

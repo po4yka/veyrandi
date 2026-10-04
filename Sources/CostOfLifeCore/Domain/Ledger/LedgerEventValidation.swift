@@ -54,8 +54,7 @@ extension LedgerEvent {
         guard let basis = content.conversionRates.first(where: { $0.pair == pair }) else {
             throw DomainValidationError.missingReference("accepted conversion basis")
         }
-        let value = try amount.amount.multiplied(by: basis.rate)
-        return try Money(value, currency: currency).rounded()
+        return try MoneyCalculations.converted(amount, using: basis).money
     }
 
     private func validateDirection(_ movements: [AccountMovement], purpose: ComponentPurpose) throws {
