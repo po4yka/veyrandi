@@ -21,7 +21,9 @@ scope and the first local stage. The [domain model](docs/domain-model.md) and
 [Business models in code](docs/business-models.md) now provide the full Core model
 surface, exact calculation foundation and [financial engines](docs/financial-engines.md).
 Core executes accounting value commands, calendars, forecasts and funding rules.
-Financial UI, persistence, durable commands, sync and provider workflows remain Planned.
+[Currency rate integrations](docs/currency-rate-integrations.md) provide twelve direct
+source routes, exact conversion and a shared query service for future UI use.
+Financial UI, persistence, durable commands and sync remain Planned.
 
 ## Start
 

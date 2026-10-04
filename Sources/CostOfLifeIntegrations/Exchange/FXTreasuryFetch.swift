@@ -1,0 +1,64 @@
+import CostOfLifeApplication
+import CostOfLifeCore
+import Foundation
+
+extension FXProviderClient {
+    func treasurySnapshot(query: FXQuery, date: FinancialDate?, remaining: inout Int) async throws -> FXTable {
+        let discovery = try await limitedResponse(request(query, date: date), remaining: &remaining)
+        var parser = try FXJSONParser(data: discovery.data)
+        let root = try parser.parse()
+        let items = try root.required("data").array
+        guard let first = items.first else {
+            return try FXTable(source: source, observations: [], retrievedAt: dependencies.now())
+        }
+        let snapshotDate = try FXDateText.parse(first.required("record_date").text)
+        let initial = try await treasuryPage(query: query, snapshot: snapshotDate, page: 1, remaining: &remaining)
+        var pageParser = try FXJSONParser(data: initial.data)
+        let pageRoot = try pageParser.parse()
+        let pageCount = try pageRoot["meta"]?["total-pages"]?.text ?? "1"
+        guard let count = Int(pageCount), count > 0, count <= options.maximumRequests,
+            count - 1 <= remaining
+        else { throw FXError.resourceLimit }
+        let context = FXNormalization(source: source, query: query, retrievedAt: dependencies.now())
+        var tables = [try context.treasury(initial.data, mappings: options.treasuryMappings)]
+        if count > 1 {
+            for page in 2...count {
+                let response = try await treasuryPage(
+                    query: query, snapshot: snapshotDate, page: page, remaining: &remaining)
+                tables.append(try context.treasury(response.data, mappings: options.treasuryMappings))
+            }
+        }
+        guard tables.flatMap(\.observations).allSatisfy({ $0.evidence.referenceDate == snapshotDate }),
+            tables.flatMap(\.unmapped).allSatisfy({ $0.date == snapshotDate })
+        else { throw FXError.invalidResponse }
+        return try FXTable(
+            source: source, observations: Array(Set(tables.flatMap(\.observations))),
+            retrievedAt: dependencies.now(), unmapped: Array(Set(tables.flatMap(\.unmapped))))
+    }
+    private func treasuryPage(
+        query: FXQuery, snapshot: FinancialDate, page: Int,
+        remaining: inout Int
+    ) async throws -> FXHTTPResponse {
+        let original = try await request(query, date: snapshot, page: page)
+        var components = URLComponents(url: original.url, resolvingAgainstBaseURL: false)
+        var parameters = components?.queryItems ?? []
+        parameters.removeAll { $0.name == "filter" || $0.name == "date" }
+        parameters.append(URLQueryItem(name: "filter", value: "record_date:eq:\(FXDateText.string(snapshot))"))
+        components?.queryItems = parameters
+        guard let url = components?.url else { throw FXError.invalidRequest }
+        return try await limitedResponse(FXHTTPRequest(url: url, headers: original.headers), remaining: &remaining)
+    }
+    func limitedResponse(_ request: FXHTTPRequest, remaining: inout Int) async throws -> FXHTTPResponse {
+        guard remaining > 0 else { throw FXError.resourceLimit }; remaining -= 1
+        try Task.checkCancellation()
+        do {
+            let response = try await dependencies.transport.send(request)
+            try Task.checkCancellation()
+            try check(response)
+            return response
+        } catch is CancellationError { throw CancellationError() } catch let error as FXError { throw error } catch {
+            try Task.checkCancellation()
+            throw FXError.transport
+        }
+    }
+}

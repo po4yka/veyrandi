@@ -1,7 +1,8 @@
 # Module contracts
 
-Status: target architecture. The five modules below are a planned structure.
-This document creates no module, target, interface implementation, or dependency.
+Status: target architecture with four implemented shared modules. Persistence
+remains planned. Currency rate acquisition implements the first Application and
+Integrations boundary; see [runtime API](../currency-rate-integrations.md).
 
 Use the [architecture overview](../architecture.md) for the document map and
 [application structure](application-structure.md) for destinations and task state.
@@ -10,12 +11,14 @@ set scope. A catalog item does not authorize every module at once.
 
 ## Current graph and target graph
 
-[Package.swift](../../Package.swift) currently declares `CostOfLifeCore` and
-`CostOfLifeUI`. Core contains identity, all business model families and pure local
-checks. See the [code inventory](../business-models.md). UI contains the setup shell
+[Package.swift](../../Package.swift) currently declares `CostOfLifeCore`,
+`CostOfLifeApplication`, `CostOfLifeIntegrations` and `CostOfLifeUI`. Core contains
+identity, all business model families and pure local checks. See the [code inventory](../business-models.md). UI contains the setup shell
 and typography.
-UI depends on Core. The app composes the UI product. These observations do not
-establish financial workflows, persistent records, networking or AI execution.
+Application depends on Core. Integrations depends on Application and Core.
+UI depends on Core. The app composes the UI product; rate services are available
+for future app composition. Financial screens, persistent records and AI execution
+remain planned.
 
 The target graph has five Swift modules and one application composition root:
 
@@ -41,8 +44,7 @@ that Persistence and Integrations satisfy. UI cannot import those concrete
 adapters. Persistence and Integrations do not import each other. No module imports
 App. This keeps the graph free of cycles.
 
-Create `CostOfLifeApplication`, `CostOfLifePersistence`, and
-`CostOfLifeIntegrations` only when an authorized vertical slice needs them. Keep
+Create `CostOfLifePersistence` only when an authorized vertical slice needs it. Keep
 existing product names for Core and UI. [project.yml](../../project.yml) owns the
 Xcode graph; platform declarations alone do not prove another app exists.
 

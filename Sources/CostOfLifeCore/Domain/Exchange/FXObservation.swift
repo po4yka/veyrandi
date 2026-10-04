@@ -1,0 +1,123 @@
+import Foundation
+
+public struct FXContributor: Hashable, Sendable {
+    public let provider: String
+    public let date: FinancialDate
+    public let rate: ExactDecimal
+    public let excluded: Bool
+
+    public init(provider: String, date: FinancialDate, rate: ExactDecimal, excluded: Bool = false) throws {
+        guard !provider.isEmpty, rate.isPositive else { throw FXError.invalidResponse }
+        self.provider = provider
+        self.date = date
+        self.rate = rate
+        self.excluded = excluded
+    }
+}
+
+public struct FXQuote: Hashable, Sendable {
+    public let base: String
+    public let quote: String
+    public let value: ExactDecimal
+    public let nominal: ExactDecimal
+
+    public init(base: String, quote: String, value: ExactDecimal, nominal: ExactDecimal = .one) throws {
+        _ = try Currency(code: base, minorUnits: 0)
+        _ = try Currency(code: quote, minorUnits: 0)
+        guard base != quote, value.isPositive, nominal.isPositive else { throw FXError.invalidResponse }
+        self.base = base; self.quote = quote; self.value = value; self.nominal = nominal
+    }
+    public var multiplier: ExactRational {
+        get throws { try ExactRational(numerator: value, denominator: nominal) }
+    }
+}
+
+public enum FXDateRole: String, Sendable { case effective, observation, reporting }
+
+public struct FXPublication: Hashable, Sendable {
+    public let instant: Date?
+    public let rawDate: String?
+    public let dateRole: FXDateRole
+    public let seriesIdentifier: String?
+    public init(
+        instant: Date? = nil, rawDate: String? = nil, dateRole: FXDateRole = .effective,
+        seriesIdentifier: String? = nil
+    ) throws {
+        guard instant.map({ $0.timeIntervalSince1970.isFinite }) ?? true else { throw FXError.invalidResponse }
+        self.instant = instant; self.rawDate = rawDate
+        self.dateRole = dateRole; self.seriesIdentifier = seriesIdentifier
+    }
+}
+
+public struct FXEvidence: Hashable, Sendable {
+    public let provider: String
+    public let referenceDate: FinancialDate
+    public let kind: FXRateKind
+    public let publication: FXPublication?
+    public let contributors: [FXContributor]
+
+    public init(
+        provider: String, referenceDate: FinancialDate, kind: FXRateKind,
+        publication: FXPublication? = nil, contributors: [FXContributor] = []
+    ) throws {
+        guard !provider.isEmpty else { throw FXError.invalidResponse }
+        self.provider = provider; self.referenceDate = referenceDate; self.kind = kind
+        self.publication = publication; self.contributors = contributors
+    }
+}
+
+public struct FXObservation: Hashable, Sendable {
+    public let source: FXSource
+    public let quote: FXQuote
+    public let evidence: FXEvidence
+    public init(source: FXSource, quote: FXQuote, evidence: FXEvidence) {
+        self.source = source; self.quote = quote; self.evidence = evidence
+    }
+}
+
+public struct FXUnmappedCurrency: Hashable, Sendable {
+    public let identifier: String
+    public let reason: String
+    public let value: ExactDecimal?
+    public let date: FinancialDate?
+    public init(identifier: String, reason: String, value: ExactDecimal? = nil, date: FinancialDate? = nil) {
+        self.identifier = identifier; self.reason = reason; self.value = value; self.date = date
+    }
+}
+
+public struct FXTable: Hashable, Sendable {
+    public let source: FXSource
+    public let observations: [FXObservation]
+    public let retrievedAt: Date
+    public let nextUpdateAt: Date?
+    public let unmapped: [FXUnmappedCurrency]
+
+    public init(
+        source: FXSource, observations: [FXObservation], retrievedAt: Date,
+        nextUpdateAt: Date? = nil, unmapped: [FXUnmappedCurrency] = []
+    ) throws {
+        guard retrievedAt.timeIntervalSince1970.isFinite,
+            nextUpdateAt.map({ $0.timeIntervalSince1970.isFinite }) ?? true,
+            observations.allSatisfy({ $0.source == source })
+        else { throw FXError.invalidResponse }
+        guard Set(observations).count == observations.count else { throw FXError.conflict }
+        var values: [FXQuoteIdentity: ExactRational] = [:]
+        for row in observations {
+            let key = FXQuoteIdentity(
+                provider: row.evidence.provider, pair: row.quote.base + row.quote.quote,
+                date: row.evidence.referenceDate, kind: row.evidence.kind)
+            let rate = try row.quote.multiplier
+            if let previous = values[key], previous != rate { throw FXError.conflict }
+            values[key] = rate
+        }
+        self.source = source; self.observations = observations; self.retrievedAt = retrievedAt
+        self.nextUpdateAt = nextUpdateAt; self.unmapped = unmapped
+    }
+}
+
+private struct FXQuoteIdentity: Hashable {
+    let provider: String
+    let pair: String
+    let date: FinancialDate
+    let kind: FXRateKind
+}

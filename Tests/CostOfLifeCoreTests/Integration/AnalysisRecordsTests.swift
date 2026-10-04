@@ -86,7 +86,9 @@ struct AnalysisRecordsTests {
         }
         for changed in [
             try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1)),
-            try RecordMetadata(spaceID: metadata.spaceID, state: .trashed(removedAt: Date())),
+            try RecordMetadata(
+                spaceID: metadata.spaceID, createdAt: metadata.createdAt,
+                state: .trashed(removedAt: metadata.createdAt)),
         ] {
             let evaluation = try CalculationEvaluator.execute(
                 program: snapshot.program, basis: snapshot.basis,

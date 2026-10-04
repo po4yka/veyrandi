@@ -4,8 +4,9 @@ Status: target architecture, updated on 2026-10-04. The application
 contains a SwiftUI shell, test infrastructure and the complete Core business
 model surface, numerical foundation and deterministic financial engines. Core
 executes value-based accounting commands, calendars, forecasts and funding rules.
-Persistence, durable commands, connectors, sync and model analysis services are
-not implemented. This document records
+Currency rate queries and direct source adapters are implemented in Application
+and Integrations. Persistence, durable commands, account connectors, sync and
+model analysis services are not implemented. This document records
 the requested planning baseline; it does not set a first-release feature list.
 
 ## Document map
@@ -23,6 +24,7 @@ the requested planning baseline; it does not set a first-release feature list.
 | [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
 | [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |
 | [Integrations](architecture/integrations.md) | Capture, compiled connectors, system actions, and transport |
+| [Currency rate runtime](currency-rate-integrations.md) | Twelve source routes, queries, exact conversion and credentials |
 | [AI and insights](architecture/ai-and-insights.md) | Analysis, reviewed proposals, statistical data, and facts |
 | [Execution and privacy](architecture/execution-and-privacy.md) | Command flow, state, cancellation, access, and disclosure |
 | [Delivery plan](architecture/delivery-plan.md) | Vertical slices, acceptance gates, and approved defaults |
@@ -37,7 +39,7 @@ replace individual acceptance requirements.
 | Area | Observed state or controlling source |
 | --- | --- |
 | Entry point | `App/CostOfLifeApp.swift` creates the SwiftUI home scene |
-| Shared packages | `Package.swift` declares Core and UI; Core contains identity and all business model families with local invariant checks |
+| Shared packages | `Package.swift` declares Core, Application, Integrations and UI; Application and Integrations implement currency rate acquisition |
 | App graph | `project.yml` owns the universal iOS target and four test layers |
 | OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |
 | Visual work | Shell and typography work do not implement financial screens |
@@ -88,9 +90,9 @@ inputs, and exclusions.
 | `CostOfLifeUI` | Views, presentation state, navigation, and graphics |
 | `App/` | Concrete dependency composition, scenes, and platform setup |
 
-Only Core and UI exist today. Add a module when the selected slice needs its
-interface. Domain calculations do not depend on UI, storage models, or provider
-DTOs. Assemble concrete adapters in App. The dependency graph and contributor
+Core, Application, Integrations and UI exist today. Persistence remains planned.
+Add further interfaces only when a selected slice needs them. Domain calculations
+do not depend on UI, storage models, or provider DTOs. Assemble concrete adapters in App. The dependency graph and contributor
 paths are in [module contracts](architecture/module-contracts.md).
 
 ## Decisions and reasons

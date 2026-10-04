@@ -80,6 +80,30 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.typographytests
         GENERATE_INFOPLIST_FILE: "YES"
+  CostOfLifeApplicationTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/CostOfLifeApplicationTests
+    dependencies:
+      - package: CostOfLife
+        product: CostOfLifeApplication
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.applicationtests
+        GENERATE_INFOPLIST_FILE: "YES"
+  CostOfLifeIntegrationsTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/CostOfLifeIntegrationsTests
+    dependencies:
+      - package: CostOfLife
+        product: CostOfLifeIntegrations
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.integrationstests
+        GENERATE_INFOPLIST_FILE: "YES"
   CostOfLifeUITests:
     type: bundle.ui-testing
     platform: iOS
@@ -129,6 +153,8 @@ schemes:
       targets:
         - CostOfLifeCoreTests
         - CostOfLifeTypographyTests
+        - CostOfLifeApplicationTests
+        - CostOfLifeIntegrationsTests
         - CostOfLifeUITests
         - CostOfLifeE2ETests
         - CostOfLifeSnapshotTests
