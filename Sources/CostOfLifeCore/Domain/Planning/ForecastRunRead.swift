@@ -1,0 +1,75 @@
+public struct ForecastAssumption: Hashable, DomainEntity {
+    public let id: EntityID<Self>
+    public let metadata: RecordMetadata
+    public let money: Money?
+    public let date: FinancialDate?
+    public let replacedBy: ScopedReference<Obligation>?
+
+    public init(
+        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, money: Money?, date: FinancialDate?,
+        replacedBy: ScopedReference<Obligation>? = nil
+    ) throws {
+        try money?.requireNonzero()
+        try replacedBy?.require(spaceID: metadata.spaceID)
+        self.id = id
+        self.metadata = metadata
+        self.money = money
+        self.date = date
+        self.replacedBy = replacedBy
+    }
+}
+
+public struct ForecastRecords: Hashable, Sendable {
+    public var units: [AccountUnit] = []
+    public var startingBalances: [ScopedReference<AccountUnit>: BalanceBasis] = [:]
+    public var events: [LedgerEvent] = []
+    public var obligations: [Obligation] = []
+    public var coverage: [PaidCoverage] = []
+    public var settlements: [ScopedReference<Obligation>: ObligationSettlement] = [:]
+    public var assumptions: [ForecastAssumption] = []
+    public var rates: [ExchangeRateBasis] = []
+
+    public init() {}
+
+    func validate(spaceID: SpaceID) throws {
+        try AccountUnit.validateUnique(units)
+        try PlanningValidation.unique(events.map(\.id))
+        try PlanningValidation.unique(obligations.map(\.id))
+        try PlanningValidation.unique(coverage.map(\.id))
+        try PlanningValidation.unique(assumptions.map(\.id))
+        let metadata =
+            units.map(\.metadata) + events.map(\.metadata) + obligations.map(\.metadata)
+            + coverage.map(\.metadata) + assumptions.map(\.metadata)
+        for item in metadata { try item.require(spaceID: spaceID) }
+        for reference in startingBalances.keys { try reference.require(spaceID: spaceID) }
+        for reference in settlements.keys { try reference.require(spaceID: spaceID) }
+        try FundingArithmetic.validateRates(rates)
+    }
+}
+
+public struct ForecastRead: Hashable, Sendable {
+    public let basis: CalculationReadBasis
+    public let cutoff: FinancialDate
+    public let horizon: FinancialDateRange
+    public let reportingCurrency: Currency
+    public let balanceFloor: Money
+    public let records: ForecastRecords
+
+    public init(
+        basis: CalculationReadBasis, cutoff: FinancialDate, horizon: FinancialDateRange,
+        reportingCurrency: Currency, records: ForecastRecords = ForecastRecords(), balanceFloor: Money? = nil
+    ) throws {
+        guard horizon.start >= cutoff, horizon.start.days(to: horizon.end) <= 36_600 else {
+            throw DomainValidationError.outOfRange("forecast horizon")
+        }
+        let floor = balanceFloor ?? Money(.zero, currency: reportingCurrency)
+        try floor.require(currency: reportingCurrency)
+        try records.validate(spaceID: basis.spaceID)
+        self.basis = basis
+        self.cutoff = cutoff
+        self.horizon = horizon
+        self.reportingCurrency = reportingCurrency
+        self.balanceFloor = floor
+        self.records = records
+    }
+}

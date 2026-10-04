@@ -1,0 +1,122 @@
+import Foundation
+
+extension LedgerBook {
+    public func applying(_ command: LedgerCommand, at instant: Date = Date()) throws -> LedgerCommandApplication {
+        if let prior = journal.first(where: { $0.command.identity.operationID == command.identity.operationID }) {
+            guard prior.command == command else { throw DomainValidationError.conflict }
+            return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
+        }
+        let targets = try commandTargets(command)
+        guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
+        let existingTargets = Set(targets.filter { metadata(for: $0) != nil })
+        let expected = command.identity.expectedRevisions
+        guard Set(expected.map(\.target)) == existingTargets else { throw DomainValidationError.conflict }
+        for entry in expected {
+            try entry.target.requireLedgerSpace(spaceID)
+            guard metadata(for: entry.target)?.revision == entry.revision else { throw DomainValidationError.conflict }
+        }
+        let resultID = EntityID<CommandResult>(command.identity.operationID)
+        let resultReference = ScopedReference<CommandResult>(spaceID: spaceID, id: resultID)
+        var next = LedgerCommandWorkingRead(book: self)
+        for operation in command.operations { try next.apply(operation, command: resultReference, at: instant) }
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
+        let result = try CommandResult(
+            id: resultID, metadata: metadata, identity: command.identity, outcome: .committed(targets))
+        let record = LedgerCommandRecord(command: command, result: result)
+        var nextRevisions = revisions
+        for target in targets {
+            guard let updated = next.metadata(for: target) else {
+                throw DomainValidationError.missingReference("command target")
+            }
+            let change = command.detailedHistory ? detailedChange(target, next: next, reason: command.reason) : nil
+            nextRevisions.append(
+                try RevisionRecord(
+                    target: target, revision: updated.revision,
+                    command: resultReference, authorDeviceID: command.authorDeviceID, detailedChange: change))
+        }
+        let book = try LedgerBook(
+            spaceID: spaceID, generation: generation.advanced(), accounts: next.accounts,
+            units: next.units, openings: next.openings, events: next.events,
+            catalog: .init(categories: next.categories, counterparties: next.counterparties),
+            execution: .init(journal: journal + [record], trash: next.trash, revisions: nextRevisions))
+        return LedgerCommandApplication(book: book, result: result, replayed: false)
+    }
+
+    func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {
+        try command.operations.flatMap { operation -> [LedgerEntityReference] in
+            switch operation {
+            case .account(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.account(.init(spaceID: spaceID, id: value.id))]
+            case .unit(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.unit(.init(spaceID: spaceID, id: value.id))]
+            case .opening(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.opening(.init(spaceID: spaceID, id: value.id))]
+            case .event(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.event(.init(spaceID: spaceID, id: value.id))]
+            case .category(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.category(.init(spaceID: spaceID, id: value.id))]
+            case .counterparty(let value):
+                try value.metadata.require(spaceID: spaceID)
+                return [.counterparty(.init(spaceID: spaceID, id: value.id))]
+            case .trashEvents(let ids):
+                guard !ids.isEmpty else { throw DomainValidationError.invalidValue("empty event removal") }
+                return ids.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }.map {
+                    .event(.init(spaceID: spaceID, id: $0))
+                }
+            case .restore(let id):
+                guard let entry = trash.first(where: { $0.group.id == id }) else {
+                    throw DomainValidationError.missingReference("trash group")
+                }
+                return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
+            }
+        }
+    }
+
+    func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
+        switch target {
+        case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
+        case .unit(let ref): units.first { $0.id == ref.id }?.metadata
+        case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
+        case .event(let ref): events.first { $0.id == ref.id }?.metadata
+        case .category(let ref): catalog.categories.first { $0.id == ref.id }?.metadata
+        case .counterparty(let ref): catalog.counterparties.first { $0.id == ref.id }?.metadata
+        default: nil
+        }
+    }
+
+    private func detailedChange(
+        _ target: LedgerEntityReference, next: LedgerCommandWorkingRead, reason: String?
+    ) -> DetailedRevisionChange? {
+        let before: LedgerRevisionSnapshot?
+        let after: LedgerRevisionSnapshot?
+        switch target {
+        case .event(let ref):
+            before = events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }
+            after = next.events.first { $0.id == ref.id }.map { .event($0.content, $0.dates) }
+        case .opening(let ref):
+            before = openings.first { $0.id == ref.id }.map { .opening($0.amount, $0.date) }
+            after = next.openings.first { $0.id == ref.id }.map { .opening($0.amount, $0.date) }
+        case .account(let ref):
+            before = accounts.first { $0.id == ref.id }.map {
+                .account(name: $0.name, type: $0.type, inclusion: $0.inclusion)
+            }
+            after = next.accounts.first { $0.id == ref.id }.map {
+                .account(name: $0.name, type: $0.type, inclusion: $0.inclusion)
+            }
+        default: return nil
+        }
+        guard let before, let after else { return nil }
+        return DetailedRevisionChange(before: before, after: after, reason: reason)
+    }
+}
+
+extension LedgerEntityReference {
+    func requireLedgerSpace(_ expected: SpaceID) throws {
+        guard spaceID == expected else { throw DomainValidationError.scopeMismatch }
+    }
+}

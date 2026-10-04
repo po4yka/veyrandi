@@ -1,0 +1,71 @@
+/// A complete value read. An adapter must persist an applied replacement atomically.
+public struct LedgerBook: Hashable, Sendable {
+    public let spaceID: SpaceID
+    public let generation: Revision
+    public let accounts: [Account]
+    public let units: [AccountUnit]
+    public let openings: [AccountOpening]
+    public let events: [LedgerEvent]
+    public let catalog: LedgerCatalog
+    public let execution: LedgerExecutionState
+    public var journal: [LedgerCommandRecord] { execution.journal }
+    public var trash: [LedgerTrashEntry] { execution.trash }
+    public var revisions: [RevisionRecord] { execution.revisions }
+
+    public init(
+        spaceID: SpaceID, generation: Revision = .initial, accounts: [Account] = [],
+        units: [AccountUnit] = [], openings: [AccountOpening] = [], events: [LedgerEvent] = [],
+        catalog: LedgerCatalog = .init(), execution: LedgerExecutionState = .init()
+    ) throws {
+        self.spaceID = spaceID
+        self.generation = generation
+        self.accounts = accounts
+        self.units = units
+        self.openings = openings
+        self.events = events
+        self.catalog = catalog
+        self.execution = execution
+        for account in accounts { try account.metadata.require(spaceID: spaceID) }
+        for unit in units {
+            try unit.metadata.require(spaceID: spaceID)
+            guard accounts.contains(where: { $0.id == unit.account.id }) else {
+                throw DomainValidationError.missingReference("unit account")
+            }
+        }
+        for opening in openings { try opening.metadata.require(spaceID: spaceID) }
+        for event in events { try event.metadata.require(spaceID: spaceID) }
+        try validateRead()
+    }
+
+    public func balance(
+        for unit: ScopedReference<AccountUnit>, asOf cutoff: FinancialDate
+    ) throws -> LedgerUnitBalance {
+        try unit.require(spaceID: spaceID)
+        guard units.contains(where: { $0.id == unit.id }) else {
+            throw DomainValidationError.missingReference("balance unit")
+        }
+        guard let opening = openings.first(where: { $0.accountUnit == unit && $0.metadata.state.hasFinancialEffect })
+        else {
+            return LedgerUnitBalance(unit: unit, cutoff: cutoff, basis: .unavailableOpening, deficit: nil)
+        }
+        let basis = try LedgerBalance.asOf(cutoff, opening: opening, events: events)
+        let deficit: Money?
+        if case .anchored(let money) = basis {
+            deficit = try money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
+        } else {
+            deficit = nil
+        }
+        return LedgerUnitBalance(unit: unit, cutoff: cutoff, basis: basis, deficit: deficit)
+    }
+
+    public func balances(asOf cutoff: FinancialDate) throws -> [LedgerUnitBalance] {
+        try units.map { try balance(for: .init(spaceID: spaceID, id: $0.id), asOf: cutoff) }
+    }
+}
+
+public struct LedgerUnitBalance: Hashable, Sendable {
+    public let unit: ScopedReference<AccountUnit>
+    public let cutoff: FinancialDate
+    public let basis: BalanceBasis
+    public let deficit: Money?
+}

@@ -1,0 +1,107 @@
+public struct FundingReassignment: Hashable, Sendable {
+    public let use: EntityID<FundingUse>
+    public let destination: EntityID<FundingAllocation>
+
+    public init(use: EntityID<FundingUse>, destination: EntityID<FundingAllocation>) {
+        self.use = use
+        self.destination = destination
+    }
+}
+
+public struct FundingMutation: Hashable, Sendable {
+    public var allocations: [FundingAllocation] = []
+    public var uses: [FundingUse] = []
+    public var reassignments: [FundingReassignment] = []
+    public var confirmedReserveReductions: Set<ScopedReference<FundingTarget>> = []
+
+    public init() {}
+
+    var isConfirmedRelease: Bool {
+        allocations.isEmpty && reassignments.isEmpty
+            && uses.allSatisfy {
+                if case .released(let confirmed) = $0.kind { return confirmed }
+                return false
+            }
+    }
+}
+
+extension FundingEngine {
+    public static func accept(
+        run: FundingRun, mutation: FundingMutation, currentReadBasis: CalculationReadBasis
+    ) throws -> FundingRead {
+        try run.requireCurrent(currentReadBasis)
+        guard run.isComplete || mutation.isConfirmedRelease else {
+            throw DomainValidationError.invalidState("incomplete funding backing")
+        }
+        if mutation.allocations.isEmpty && mutation.uses.isEmpty && mutation.reassignments.isEmpty { return run.read }
+        var records = run.read.records
+        records.allocations += mutation.allocations
+        records.uses += mutation.uses
+        records.reassignments += mutation.reassignments
+        let previous = run.read.basis
+        let next = try CalculationReadBasis(
+            spaceID: previous.spaceID, principal: previous.principal, storeID: previous.storeID,
+            storeGeneration: previous.storeGeneration.advanced(), accessRevision: previous.accessRevision)
+        let read = try FundingRead(
+            basis: next, cutoff: run.read.cutoff, reportingCurrency: run.read.reportingCurrency, records: records)
+        let candidate = try evaluate(read: read, currentReadBasis: next)
+        let releaseWithoutNewGaps = mutation.isConfirmedRelease && candidate.gaps.isSubset(of: run.gaps)
+        guard candidate.isComplete || releaseWithoutNewGaps,
+            try FundingAcceptanceValidation.backing(
+                before: run, after: candidate, mutation: mutation)
+        else {
+            throw DomainValidationError.outOfRange("funding shortage")
+        }
+        try FundingAcceptanceValidation.reserves(before: run, after: candidate, mutation: mutation)
+        return read
+    }
+}
+
+enum FundingAcceptanceValidation {
+    static func backing(before: FundingRun, after: FundingRun, mutation: FundingMutation) throws -> Bool {
+        if after.exactShortage.value.isZero { return true }
+        guard mutation.allocations.isEmpty, mutation.reassignments.isEmpty,
+            try after.exactShortage.value.compared(to: before.exactShortage.value) != .orderedDescending
+        else { return false }
+        for (reference, capacity) in before.sourceRemaining {
+            let next = after.sourceRemaining[reference] ?? .zero
+            if try next.compared(to: capacity) == .orderedAscending { return false }
+        }
+        return true
+    }
+
+    static func reserves(before: FundingRun, after: FundingRun, mutation: FundingMutation) throws {
+        for reference in mutation.confirmedReserveReductions {
+            try reference.require(spaceID: before.read.basis.spaceID)
+            guard before.read.records.targets.contains(where: { $0.id == reference.id }) else {
+                throw DomainValidationError.missingReference("confirmed reserve target")
+            }
+        }
+        for target in after.read.records.targets {
+            guard let minimum = target.definition.minimumReserve else { continue }
+            let reference = ScopedReference(spaceID: after.read.basis.spaceID, id: target.id)
+            if mutation.confirmedReserveReductions.contains(reference) { continue }
+            let old = try funded(target: reference, currency: minimum.currency, run: before)
+            let next = try funded(target: reference, currency: minimum.currency, run: after)
+            let floor = try FundingArithmetic.minimum(old, ExactRational(minimum.amount))
+            guard try next.compared(to: floor) != .orderedAscending else {
+                throw DomainValidationError.invalidState("minimum reserve release requires confirmation")
+            }
+        }
+    }
+
+    static func funded(
+        target: ScopedReference<FundingTarget>, currency: Currency, run: FundingRun
+    ) throws -> ExactRational {
+        var amount: ExactRational = .zero
+        for allocation in run.read.records.allocations where allocation.target == target {
+            guard let remaining = run.outstanding[allocation.id] else { continue }
+            let rates = allocation.assignment.exchangeRate.map { [$0] } ?? []
+            guard let converted = try FundingArithmetic.converted(remaining, to: currency, rates: rates) else {
+                throw DomainValidationError.currencyMismatch
+            }
+            amount = try amount.adding(converted)
+        }
+        return amount
+    }
+}

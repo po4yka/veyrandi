@@ -1,0 +1,40 @@
+enum FundingArithmetic {
+    static func validateRates(_ rates: [ExchangeRateBasis]) throws {
+        try PlanningValidation.unique(rates.map(\.id))
+        try PlanningValidation.unique(rates.map(\.pair))
+        let currencies = rates.flatMap { [$0.pair.source, $0.pair.destination] }
+        try validateCurrencies(currencies)
+    }
+
+    static func validateCurrencies(_ currencies: [Currency]) throws {
+        var precisions: [String: Int] = [:]
+        for currency in currencies {
+            if let precision = precisions[currency.code], precision != currency.minorUnits {
+                throw DomainValidationError.currencyMismatch
+            }
+            precisions[currency.code] = currency.minorUnits
+        }
+    }
+
+    static func converted(_ money: Money, to currency: Currency, rates: [ExchangeRateBasis]) throws -> ExactRational? {
+        if money.currency == currency { return ExactRational(money.amount) }
+        guard let rate = rates.first(where: { $0.pair.source == money.currency && $0.pair.destination == currency })
+        else { return nil }
+        return try MoneyCalculations.convert(money, using: rate).value
+    }
+
+    static func money(
+        _ amount: ExactRational, currency: Currency, rounding: DecimalRounding = .halfEven
+    ) throws -> Money {
+        try MoneyCalculations.quantize(
+            ExactQuantity(value: amount, unit: .money(currency)),
+            using: DecimalQuantization(scale: currency.minorUnits, rounding: rounding)
+        ).money
+    }
+
+    static func positive(_ value: ExactRational) -> ExactRational { value.isNegative ? .zero : value }
+
+    static func minimum(_ left: ExactRational, _ right: ExactRational) throws -> ExactRational {
+        try left.compared(to: right) == .orderedDescending ? right : left
+    }
+}

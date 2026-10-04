@@ -1,0 +1,72 @@
+enum ForecastRunCoverage {
+    static func native(currency: Currency, read: ForecastRead, gaps: Set<ForecastGap>) -> CalculationCoverage {
+        let selected = gaps.filter { gap in
+            switch gap {
+            case .conversion: return false
+            case .balance(let unit): return read.records.units.contains { $0.id == unit.id && $0.currency == currency }
+            case .assumptionAmount(let reference), .assumptionDate(let reference):
+                let money = read.records.assumptions.first { $0.id == reference.id }?.money
+                return money == nil || money?.currency == currency
+            case .replacement(let reference), .coveredOutsideHorizon(let reference, _):
+                return read.records.obligations.first { $0.id == reference.id }?.terms.due.currency == currency
+            case .coverageActual(let reference):
+                let covered = read.records.coverage.filter { $0.actualComponent == reference }
+                return covered.contains { $0.amounts.obligationMoney.currency == currency }
+            }
+        }
+        return coverage(read: read, currency: currency, gaps: Set(selected))
+    }
+
+    static func reporting(read: ForecastRead, gaps: Set<ForecastGap>) -> CalculationCoverage {
+        coverage(read: read, currency: nil, gaps: gaps)
+    }
+
+    private static func coverage(
+        read: ForecastRead, currency: Currency?, gaps: Set<ForecastGap>
+    ) -> CalculationCoverage {
+        guard !gaps.isEmpty else { return .complete }
+        let knownBalance = read.records.units.contains { unit in
+            guard unit.metadata.state.hasFinancialEffect, currency == nil || unit.currency == currency else {
+                return false
+            }
+            let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
+            guard case .anchored = read.records.startingBalances[reference] else { return false }
+            if let currency { return unit.currency == currency }
+            return unit.currency == read.reportingCurrency
+                || read.records.rates.contains {
+                    $0.pair.source == unit.currency && $0.pair.destination == read.reportingCurrency
+                }
+        }
+        let missingBaseline = gaps.contains {
+            if case .balance = $0 { return true }; return false
+        }
+        let missingConversion = gaps.contains {
+            if case .conversion = $0 { return true }; return false
+        }
+        let descriptions = gaps.map(\.description).sorted()
+        if gaps.contains(where: {
+            if case .coverageActual = $0 { return true }; return false
+        }) {
+            return .unavailable(reason: descriptions.joined(separator: "; "))
+        }
+        if !knownBalance && (missingBaseline || missingConversion) {
+            return .unavailable(reason: descriptions.joined(separator: "; "))
+        }
+        return .partial(missing: descriptions)
+    }
+}
+
+extension ForecastGap {
+    var description: String {
+        switch self {
+        case .balance(let reference): return "missing balance: " + reference.id.rawValue.uuidString
+        case .conversion(let pair): return "missing conversion: " + pair.source.code + "/" + pair.destination.code
+        case .assumptionAmount(let reference): return "missing assumption amount: " + reference.id.rawValue.uuidString
+        case .assumptionDate(let reference): return "missing assumption date: " + reference.id.rawValue.uuidString
+        case .replacement(let reference): return "missing replacement: " + reference.id.rawValue.uuidString
+        case .coverageActual(let reference): return "missing coverage actual: " + reference.id.rawValue.uuidString
+        case .coveredOutsideHorizon(let obligation, let actual):
+            return "covered outside horizon: " + obligation.id.rawValue.uuidString + ":" + actual.id.rawValue.uuidString
+        }
+    }
+}

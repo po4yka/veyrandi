@@ -1,9 +1,11 @@
 # Application architecture
 
-Status: proposed target architecture, documented on 2026-10-03. The application
+Status: target architecture, updated on 2026-10-04. The application
 contains a SwiftUI shell, test infrastructure and the complete Core business
-model surface. Persistence, financial command execution, connectors, sync and
-model analysis services are not implemented. This document records
+model surface, numerical foundation and deterministic financial engines. Core
+executes value-based accounting commands, calendars, forecasts and funding rules.
+Persistence, durable commands, connectors, sync and model analysis services are
+not implemented. This document records
 the requested planning baseline; it does not set a first-release feature list.
 
 ## Document map

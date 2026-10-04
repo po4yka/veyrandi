@@ -1,0 +1,204 @@
+import CostOfLifeCore
+import Testing
+
+struct FundingEngineBoundaryTests {
+    @Test func confirmedReleaseDoesNotRequireUnknownOpeningCash() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis)
+        records.balances = [:]
+        let allocation = try #require(records.allocations.first)
+        let run = try fundingRun(basis: basis, records: records)
+        var mutation = FundingMutation()
+        let use = try FundingUse(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id), money: Money("20", currency: .eur),
+            kind: .released(confirmedProtectedRelease: true))
+        mutation.uses = [use]
+        let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
+        let next = try FundingEngine.evaluate(read: accepted, currentReadBasis: accepted.basis)
+        #expect(!next.isComplete)
+        #expect(next.assigned == (try Money("280", currency: .eur)))
+        #expect(next.gaps == run.gaps)
+    }
+    @Test func independentSourceShortagesAreSummedOnce() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "30", assigned: "50")
+        let original = try #require(records.allocations.first)
+        let first = try #require(records.units.first)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let firstAllocation = try FundingAllocation(
+            id: original.id, metadata: metadata, target: original.target,
+            assignment: FundingAssignment(
+                money: original.assignment.money,
+                source: .accountUnit(ScopedReference(spaceID: basis.spaceID, id: first.id))))
+        records.allocations = [firstAllocation]
+        for cash in ["30", "100"] {
+            let account = try Account(metadata: metadata, name: "Additional " + cash, type: .cash)
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
+            let reference = ScopedReference(spaceID: basis.spaceID, id: unit.id)
+            records.accounts.append(account)
+            records.units.append(unit)
+            records.balances[reference] = .anchored(try Money(cash, currency: .eur))
+            if cash == "30" {
+                let allocation = try FundingAllocation(
+                    metadata: metadata, target: original.target,
+                    assignment: FundingAssignment(money: Money("50", currency: .eur), source: .accountUnit(reference)))
+                records.allocations.append(allocation)
+            }
+        }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.shortage == (try Money("40", currency: .eur)))
+    }
+    @Test func releaseCanReduceAnExistingShortageWithoutInventingBacking() throws {
+        let basis = try executionBasis()
+        let records = try fundedRecords(basis: basis, cash: "70", assigned: "100")
+        let allocation = try #require(records.allocations.first)
+        let run = try fundingRun(basis: basis, records: records)
+        var mutation = FundingMutation()
+        let use = try FundingUse(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id), money: Money("20", currency: .eur),
+            kind: .released(confirmedProtectedRelease: true))
+        mutation.uses = [use]
+        let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
+        let next = try FundingEngine.evaluate(read: accepted, currentReadBasis: accepted.basis)
+        #expect(next.shortage == (try Money("10", currency: .eur)))
+        #expect(next.assigned == (try Money("80", currency: .eur)))
+    }
+    @Test func subminorReportingShortageCannotAcceptPhantomBacking() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "0.01", assigned: "0.01")
+        let target = try #require(records.targets.first)
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("0.1"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [rate]
+        let read = try FundingRead(basis: basis, cutoff: executionDay(), reportingCurrency: .usd, records: records)
+        let run = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
+        var mutation = FundingMutation()
+        let allocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+            assignment: FundingAssignment(money: Money("0.01", currency: .eur)))
+        mutation.allocations = [allocation]
+        #expect(throws: DomainValidationError.self) {
+            try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
+        }
+    }
+    @Test func shortageAcceptancePreservesPreviousRead() throws {
+        let basis = try executionBasis()
+        let records = try fundedRecords(basis: basis)
+        let target = try #require(records.targets.first)
+        let run = try fundingRun(basis: basis, records: records)
+        var mutation = FundingMutation()
+        let allocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+            assignment: FundingAssignment(money: Money("250", currency: .eur)))
+        mutation.allocations = [allocation]
+        #expect(throws: DomainValidationError.self) {
+            try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
+        }
+        #expect(run.read.records.allocations == records.allocations)
+    }
+
+    @Test func unknownBalanceBlocksProposal() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis)
+        records.balances = [:]
+        let target = try #require(records.targets.first)
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(!run.isComplete)
+        let request = try FundingRequest(
+            target: ScopedReference(spaceID: basis.spaceID, id: target.id), money: Money("1", currency: .eur))
+        #expect(throws: DomainValidationError.self) {
+            try FundingEngine.propose(run: run, requests: [request], currentReadBasis: basis)
+        }
+    }
+
+    @Test func creditAndInvestmentDoNotSupplyCashEvenWithLiquidOverride() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = FundingRecords()
+        for type in [AccountType.credit, .investment, .deposit] {
+            let account = try Account(
+                metadata: metadata, name: type.rawValue, type: type,
+                inclusion: AccountInclusionPolicy(liquidFunding: true))
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
+            records.accounts.append(account)
+            records.units.append(unit)
+            records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+                try Money("100", currency: .eur))
+        }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.available == (try Money("100", currency: .eur)))
+        #expect(run.excludedUnits.count == 2)
+    }
+
+    @Test func negativeNetHasZeroAvailabilityAndSeparateDeficit() throws {
+        let basis = try executionBasis()
+        let records = try fundedRecords(basis: basis, cash: "-30", assigned: "10")
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.available.isZero)
+        #expect(run.deficit == (try Money("30", currency: .eur)))
+        #expect(run.shortage == (try Money("10", currency: .eur)))
+    }
+
+    @Test func sourceAndPooledAssignmentsShareBacking() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "100", assigned: "60")
+        let target = try #require(records.targets.first)
+        let unit = try #require(records.units.first)
+        let allocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+            assignment: FundingAssignment(
+                money: Money("50", currency: .eur),
+                source: .accountUnit(ScopedReference(spaceID: basis.spaceID, id: unit.id))))
+        records.allocations.append(allocation)
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.assigned == (try Money("110", currency: .eur)))
+        #expect(run.shortage == (try Money("10", currency: .eur)))
+    }
+
+    @Test func sourceShortageCannotBorrowAnotherUnitsBacking() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "30", assigned: "20")
+        let target = try #require(records.targets.first)
+        let first = try #require(records.units.first)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let secondAccount = try Account(metadata: metadata, name: "Other", type: .cash)
+        let second = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: secondAccount.id), currency: .eur)
+        records.accounts.append(secondAccount)
+        records.units.append(second)
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: second.id)] = .anchored(
+            try Money("70", currency: .eur))
+        let allocation = try FundingAllocation(
+            metadata: metadata, target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+            assignment: FundingAssignment(
+                money: Money("50", currency: .eur),
+                source: .accountUnit(ScopedReference(spaceID: basis.spaceID, id: first.id))))
+        records.allocations.append(allocation)
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.unassigned == (try Money("30", currency: .eur)))
+        #expect(run.shortage == (try Money("20", currency: .eur)))
+    }
+
+    @Test func staleReadAndDuplicateAllocationAreRejected() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis)
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(throws: DomainValidationError.self) { try run.requireCurrent(executionBasis(spaceID: basis.spaceID)) }
+        let allocation = try #require(records.allocations.first)
+        records.allocations.append(allocation)
+        #expect(throws: DomainValidationError.self) { try fundingRun(basis: basis, records: records) }
+    }
+}
+
+func fundingRun(basis: CalculationReadBasis, records: FundingRecords) throws -> FundingRun {
+    let read = try FundingRead(basis: basis, cutoff: executionDay(), reportingCurrency: .eur, records: records)
+    return try FundingEngine.evaluate(read: read, currentReadBasis: basis)
+}

@@ -10,7 +10,7 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, all business model families and local invariant checks, bundled font registration, and glyphs through Swift Testing |
+| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, business records, numeric contracts, accounting, calendars, forecasts, funding, fonts and glyphs through Swift Testing |
 | `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
 | `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
 | `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
@@ -161,3 +161,13 @@ These are synthetic fixtures at public Core boundaries. They do not prove databa
 isolation, cloud authorization or feature-specific report behavior. See the
 [numerical contract](numerical-contracts.md), [calculation foundation](calculation-foundation.md)
 and [analytic contract](numerical-analytics.md).
+
+## Financial engine coverage
+
+Core tests exercise atomic value commands, correction and replay, transfer recovery,
+opening anchors, alternate-date activity, recurrence expansion and local clocks,
+obligation coverage, forecast replacement and funding backing. Cross-engine tests
+check ledger-derived balances, linked lifecycle review and common-read freshness.
+These tests use immutable synthetic values. They do not prove durable transaction
+rollback, saved-store restart or live financial screen interaction. See the
+[financial engines](financial-engines.md) and their OpenSpec evidence.

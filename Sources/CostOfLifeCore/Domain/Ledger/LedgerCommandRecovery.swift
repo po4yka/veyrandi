@@ -1,0 +1,57 @@
+import Foundation
+
+extension LedgerCommandWorkingRead {
+    mutating func removeEvents(
+        _ ids: Set<EntityID<LedgerEvent>>, command: ScopedReference<CommandResult>, at instant: Date
+    ) throws {
+        let selected = events.filter { ids.contains($0.id) }.sorted {
+            $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+        }
+        guard selected.count == ids.count else { throw DomainValidationError.missingReference("removed event") }
+        guard selected.allSatisfy({ $0.metadata.state.hasFinancialEffect }) else {
+            throw DomainValidationError.invalidState("already removed event")
+        }
+        let group = try TrashGroup(
+            id: .init(command.id.rawValue), metadata: RecordMetadata(spaceID: spaceID, createdAt: instant),
+            members: Set(selected.flatMap(\.ownedReferences)), removedAt: instant, removalCommand: command)
+        let updated = try selected.map {
+            try rebasedEvent($0, previous: $0, at: instant, state: .trashed(removedAt: instant))
+        }
+        events.removeAll { ids.contains($0.id) }
+        events.append(contentsOf: updated)
+        trash.append(LedgerTrashEntry(group: group, priorEvents: selected))
+    }
+
+    mutating func restoreEvents(_ id: EntityID<TrashGroup>, at instant: Date) throws {
+        guard let entry = trash.first(where: { $0.group.id == id }) else {
+            throw DomainValidationError.missingReference("trash group")
+        }
+        let ids = Set(entry.priorEvents.map(\.id))
+        let currentEvents = events.filter { ids.contains($0.id) }
+        try entry.group.requireRestorable(at: instant, availableMembers: Set(currentEvents.flatMap(\.ownedReferences)))
+        var restored: [LedgerEvent] = []
+        for prior in entry.priorEvents {
+            guard let current = currentEvents.first(where: { $0.id == prior.id }) else {
+                throw DomainValidationError.missingReference("restored event")
+            }
+            let expected = try rebasedEvent(
+                prior, previous: prior, at: entry.group.removedAt,
+                state: .trashed(removedAt: entry.group.removedAt))
+            guard current == expected else { throw DomainValidationError.conflict }
+            restored.append(try rebasedEvent(prior, previous: current, at: instant))
+        }
+        events.removeAll { ids.contains($0.id) }
+        events.append(contentsOf: restored)
+        trash.removeAll { $0.group.id == id }
+    }
+}
+
+extension LedgerEvent {
+    var ownedReferences: [LedgerEntityReference] {
+        let space = metadata.spaceID
+        return [.event(.init(spaceID: space, id: id))]
+            + components.map { .component(.init(spaceID: space, id: $0.id)) }
+            + movements.map { .movement(.init(spaceID: space, id: $0.id)) }
+            + content.classifications.map { .classification(.init(spaceID: space, id: $0.id)) }
+    }
+}

@@ -1,0 +1,91 @@
+struct FundingBackingState {
+    let read: FundingRead
+    var backing: [FundingBacking] = []
+    var excluded: [ScopedReference<AccountUnit>] = []
+    var gaps: Set<FundingGap> = []
+    var net: ExactRational = .zero
+    var assigned: ExactRational = .zero
+    var sources: [ScopedReference<AccountUnit>: ExactRational] = [:]
+    var outstanding: [EntityID<FundingAllocation>: Money] = [:]
+
+    mutating func resolveBalances() throws {
+        let currencies =
+            read.records.units.map(\.currency) + [read.reportingCurrency]
+            + read.records.rates.flatMap { [$0.pair.source, $0.pair.destination] }
+        try FundingArithmetic.validateCurrencies(currencies)
+        for unit in read.records.units.sorted(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) {
+            let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
+            guard let account = read.records.accounts.first(where: { $0.id == unit.account.id }) else {
+                throw DomainValidationError.missingReference("funding account")
+            }
+            guard eligible(account, unit: unit) else { excluded.append(reference); continue }
+            guard case .anchored(let balance) = read.records.balances[reference] else {
+                gaps.insert(.balance(reference)); continue
+            }
+            try balance.require(currency: unit.currency)
+            guard
+                let converted = try FundingArithmetic.converted(
+                    balance, to: read.reportingCurrency, rates: read.records.rates)
+            else {
+                gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
+                continue
+            }
+            net = try net.adding(converted)
+            sources[reference] = FundingArithmetic.positive(ExactRational(balance.amount))
+            backing.append(FundingBacking(unit: reference, balance: balance, reportingAmount: converted))
+        }
+    }
+
+    private func eligible(_ account: Account, unit: AccountUnit) -> Bool {
+        account.metadata.state.isActive && unit.metadata.state.isActive && account.inclusion.liquidFunding
+            && account.type != .credit && account.type != .investment
+    }
+
+    func shortage(unassigned: ExactRational) throws -> ExactRational {
+        let pool = try unassigned.isNegative ? unassigned.negated() : .zero
+        var accounts: ExactRational = .zero
+        for (reference, capacity) in sources where capacity.isNegative {
+            guard let unit = read.records.units.first(where: { $0.id == reference.id }),
+                let factor = try FundingArithmetic.converted(
+                    Money(.one, currency: unit.currency), to: read.reportingCurrency, rates: read.records.rates)
+            else { continue }
+            accounts = try accounts.adding(capacity.negated().multiplied(by: factor))
+        }
+        return try pool.compared(to: accounts) == .orderedAscending ? accounts : pool
+    }
+
+    mutating func resolveAllocations() throws {
+        let effectiveUses = try FundingUseResolution.effective(in: read)
+        let targets = Set(read.records.targets.map(\.id))
+        for allocation in read.records.allocations where allocation.metadata.state.hasFinancialEffect {
+            guard targets.contains(allocation.target.id) else {
+                throw DomainValidationError.missingReference("funding target")
+            }
+            let uses = effectiveUses.filter { $0.allocation.id == allocation.id }
+            let remaining = try allocation.remaining(after: uses)
+            outstanding[allocation.id] = remaining
+            try reserve(remaining, source: allocation.assignment.source)
+        }
+    }
+
+    private mutating func reserve(_ remaining: Money, source: FundingSource) throws {
+        guard
+            let converted = try FundingArithmetic.converted(
+                remaining, to: read.reportingCurrency, rates: read.records.rates)
+        else {
+            gaps.insert(.conversion(CurrencyPair(source: remaining.currency, destination: read.reportingCurrency)))
+            return
+        }
+        assigned = try assigned.adding(converted)
+        if case .accountUnit(let reference) = source {
+            guard let unit = read.records.units.first(where: { $0.id == reference.id }) else {
+                throw DomainValidationError.missingReference("funding source")
+            }
+            try remaining.require(currency: unit.currency)
+            guard let available = sources[reference] else {
+                gaps.insert(.balance(reference)); return
+            }
+            sources[reference] = try available.subtracting(ExactRational(remaining.amount))
+        }
+    }
+}

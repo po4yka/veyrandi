@@ -1,0 +1,54 @@
+extension ObligationCalendar {
+    static func validateExpansion(
+        rule: RecurrenceRule, terms: [AnchoredRecurrenceTerms], existing: [Occurrence],
+        overrides: [CalendarOverride], limit: Int
+    ) throws {
+        guard (1...100000).contains(limit) else { throw DomainValidationError.outOfRange("calendar slot limit") }
+        try PlanningValidation.unique(terms.map { $0.terms.id })
+        try PlanningValidation.unique(terms.map { $0.terms.metadata.revision })
+        guard Set(terms.map { $0.terms.id }) == Set(rule.terms.map(\.id)) else {
+            throw DomainValidationError.missingReference("recurrence terms")
+        }
+        for entry in terms {
+            try entry.terms.metadata.require(spaceID: rule.metadata.spaceID)
+            guard entry.anchor <= entry.terms.effective.end else {
+                throw DomainValidationError.outOfRange("recurrence anchor")
+            }
+        }
+        let ordered = terms.filter { $0.terms.metadata.state.hasFinancialEffect }
+            .sorted { $0.terms.effective.start < $1.terms.effective.start }
+        for pair in zip(ordered, ordered.dropFirst()) where pair.0.terms.effective.end >= pair.1.terms.effective.start {
+            throw DomainValidationError.invalidValue("overlapping recurrence terms")
+        }
+        try Occurrence.validateUniqueSlots(existing)
+        var economicSlots: Set<FinancialDate> = []
+        for occurrence in existing {
+            try occurrence.metadata.require(spaceID: rule.metadata.spaceID)
+            guard occurrence.key.rule.id == rule.id else {
+                throw DomainValidationError.missingReference("occurrence rule")
+            }
+            guard economicSlots.insert(occurrence.key.slot).inserted else {
+                throw DomainValidationError.duplicateIdentity
+            }
+        }
+        try validateOverrides(overrides, rule: rule, terms: terms)
+    }
+
+    static func validateOverrides(
+        _ overrides: [CalendarOverride], rule: RecurrenceRule, terms: [AnchoredRecurrenceTerms]
+    ) throws {
+        try PlanningValidation.unique(overrides.map(\.key))
+        for override in overrides {
+            guard let entry = terms.first(where: { $0.terms.metadata.revision == override.key.termsRevision }) else {
+                throw DomainValidationError.missingReference("override terms revision")
+            }
+            let slotWindow = try FinancialDateRange(start: override.key.slot, end: override.key.slot)
+            guard try calendarDates(entry: entry, window: slotWindow, limit: 1) == [override.key.slot] else {
+                throw DomainValidationError.invalidValue("override nominal slot")
+            }
+            try override.amount?.requirePositive()
+            try override.key.rule.require(spaceID: rule.metadata.spaceID)
+            guard override.key.rule.id == rule.id else { throw DomainValidationError.missingReference("override rule") }
+        }
+    }
+}

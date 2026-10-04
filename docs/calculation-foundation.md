@@ -113,4 +113,6 @@ arithmetic, currency conversion, rounding traces, strict and partial coverage,
 cycles, foreign asset and gap references, resource ceilings, and stale saving.
 The implementation evidence is in the active OpenSpec change. Parent validation
 covers the combined package and snapshot consumers. Storage capture, persistence,
-security authority, and downstream feature calculators remain separate work.
+security authority and durable application execution remain separate work.
+The [financial engines](financial-engines.md) implement accounting, calendars,
+forecasts and funding on this exact numeric and common-read foundation.

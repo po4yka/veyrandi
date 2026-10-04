@@ -19,8 +19,9 @@ The [product decision baseline](docs/product-decisions.md) records the full targ
 scope and the first local stage. The [domain model](docs/domain-model.md) and
 [data model](docs/data-model.md) define business objects and integrity rules.
 [Business models in code](docs/business-models.md) now provide the full Core model
-surface and pure local checks. Financial UI, persistence, command execution,
-sync and provider workflows remain Planned.
+surface, exact calculation foundation and [financial engines](docs/financial-engines.md).
+Core executes accounting value commands, calendars, forecasts and funding rules.
+Financial UI, persistence, durable commands, sync and provider workflows remain Planned.
 
 ## Start
 
@@ -120,6 +121,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Business models in code](docs/business-models.md)
 - [Exact numerical contracts](docs/numerical-contracts.md)
 - [Unified calculation basis and execution](docs/calculation-foundation.md)
+- [Accounting, obligation calendar, forecast and funding engines](docs/financial-engines.md)
 - [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 

@@ -1,0 +1,151 @@
+import Foundation
+
+struct LedgerCommandWorkingRead {
+    let spaceID: SpaceID
+    var accounts: [Account]
+    var units: [AccountUnit]
+    var openings: [AccountOpening]
+    var events: [LedgerEvent]
+    var trash: [LedgerTrashEntry]
+    var categories: [Category]
+    var counterparties: [Counterparty]
+
+    init(book: LedgerBook) {
+        spaceID = book.spaceID
+        accounts = book.accounts
+        units = book.units
+        openings = book.openings
+        events = book.events
+        trash = book.trash
+        categories = book.catalog.categories
+        counterparties = book.catalog.counterparties
+    }
+
+    func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
+        switch target {
+        case .account(let ref): accounts.first { $0.id == ref.id }?.metadata
+        case .unit(let ref): units.first { $0.id == ref.id }?.metadata
+        case .opening(let ref): openings.first { $0.id == ref.id }?.metadata
+        case .event(let ref): events.first { $0.id == ref.id }?.metadata
+        case .category(let ref): categories.first { $0.id == ref.id }?.metadata
+        case .counterparty(let ref): counterparties.first { $0.id == ref.id }?.metadata
+        default: nil
+        }
+    }
+
+    mutating func apply(
+        _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
+    ) throws {
+        switch operation {
+        case .account(let value):
+            let old = accounts.first { $0.id == value.id }
+            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+            let updated = try Account(
+                id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
+            accounts.removeAll { $0.id == value.id }
+            accounts.append(updated)
+        case .unit(let value):
+            let old = units.first { $0.id == value.id }
+            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+            let updated = try AccountUnit(
+                id: value.id, metadata: metadata, account: value.account, currency: value.currency)
+            units.removeAll { $0.id == value.id }
+            units.append(updated)
+        case .opening(let value):
+            let old = openings.first { $0.id == value.id }
+            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+            guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
+                throw DomainValidationError.missingReference("opening unit")
+            }
+            let updated = try AccountOpening(
+                id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
+            openings.removeAll { $0.id == value.id }
+            openings.append(updated)
+        case .event(let value):
+            let old = events.first { $0.id == value.id }
+            if let old, !old.metadata.state.hasFinancialEffect {
+                throw DomainValidationError.invalidState("correction of removed event")
+            }
+            let updated = try rebasedEvent(value, previous: old, at: instant)
+            events.removeAll { $0.id == value.id }
+            events.append(updated)
+        case .category(let value): try updateCategory(value, at: instant)
+        case .counterparty(let value): try updateCounterparty(value, at: instant)
+        case .trashEvents(let ids):
+            try removeEvents(ids, command: command, at: instant)
+        case .restore(let id):
+            try restoreEvents(id, at: instant)
+        }
+    }
+
+    mutating func updateCategory(_ value: Category, at instant: Date) throws {
+        let old = categories.first { $0.id == value.id }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let updated = try Category(
+            id: value.id, metadata: metadata, name: value.name, parent: value.parent,
+            applicability: value.applicability)
+        categories.removeAll { $0.id == value.id }
+        categories.append(updated)
+    }
+
+    mutating func updateCounterparty(_ value: Counterparty, at instant: Date) throws {
+        let old = counterparties.first { $0.id == value.id }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let updated = try Counterparty(id: value.id, metadata: metadata, name: value.name, roles: value.roles)
+        counterparties.removeAll { $0.id == value.id }
+        counterparties.append(updated)
+    }
+
+    func rebasedMetadata(
+        _ value: RecordMetadata, previous: RecordMetadata?, at instant: Date, state: LifecycleState? = nil
+    ) throws -> RecordMetadata {
+        if state == nil, !value.state.hasFinancialEffect {
+            throw DomainValidationError.invalidState("direct removed record")
+        }
+        let revision = try previous.map { try $0.revision.advanced() } ?? .initial
+        let createdAt = previous?.createdAt ?? value.createdAt
+        guard instant >= (previous?.updatedAt ?? value.updatedAt) else {
+            throw DomainValidationError.invalidValue("command timestamp")
+        }
+        return try RecordMetadata(
+            spaceID: spaceID, revision: revision, createdAt: createdAt,
+            updatedAt: instant, state: state ?? value.state)
+    }
+
+    func rebasedEvent(
+        _ value: LedgerEvent, previous: LedgerEvent?, at instant: Date, state: LifecycleState? = nil
+    ) throws -> LedgerEvent {
+        let metadata = try rebasedMetadata(value.metadata, previous: previous?.metadata, at: instant, state: state)
+        let components = try value.components.map { part in
+            try EventComponent(
+                id: part.id,
+                metadata: rebasedMetadata(
+                    part.metadata, previous: previous?.components.first { $0.id == part.id }?.metadata,
+                    at: instant, state: state), purpose: part.purpose, amount: part.amount,
+                counterparty: part.counterparty)
+        }
+        let movements = try value.movements.map { movement in
+            guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else {
+                throw DomainValidationError.missingReference("movement unit")
+            }
+            return try AccountMovement(
+                id: movement.id,
+                metadata: rebasedMetadata(
+                    movement.metadata, previous: previous?.movements.first { $0.id == movement.id }?.metadata,
+                    at: instant, state: state), component: movement.component, unit: unit, amount: movement.amount)
+        }
+        let classifications = try value.content.classifications.map { split in
+            try ClassificationSplit(
+                id: split.id,
+                metadata: rebasedMetadata(
+                    split.metadata, previous: previous?.content.classifications.first { $0.id == split.id }?.metadata,
+                    at: instant, state: state), component: split.component, amount: split.amount,
+                category: split.category)
+        }
+        return try LedgerEvent(
+            id: value.id, metadata: metadata, dates: value.dates,
+            content: .init(
+                components: components, movements: movements, classifications: classifications,
+                annotations: value.content.annotations))
+    }
+}

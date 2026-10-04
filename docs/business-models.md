@@ -42,7 +42,9 @@ executes a typed arithmetic program and records its input and step trace. A snap
 can be created only from this execution. Store and access generation checks detect
 stale reads, including changed query membership. A trusted adapter supplies the read
 basis and disclosure assertions; these values do not prove storage isolation or
-remote authorization. Feature-specific reports and forecasts remain separate work.
+remote authorization. The [financial engines](financial-engines.md) add accounting activity, obligation
+calendars, forecasts and funding over explicit immutable reads. Durable commands
+and financial screens remain separate work.
 
 `FinancialDate` is a proleptic Gregorian date from year 1 through 9999. Day
 arithmetic does not use a device time zone. `DateRoles` keeps the financial day,
@@ -75,6 +77,23 @@ entry. Small embedded values do not require separate database tables.
 
 | Source | Public models and values |
 | --- | --- |
+| [FinancialEngineRead.swift](../Sources/CostOfLifeCore/Domain/Calculation/FinancialEngineRead.swift) | `FinancialEngineRead` |
+| [FinancialPlanningRead.swift](../Sources/CostOfLifeCore/Domain/Calculation/FinancialPlanningRead.swift) | `FinancialPlanningRecords`, `FinancialPlanningRead`, `FinancialPlanningEvaluation` |
+| [LedgerBook.swift](../Sources/CostOfLifeCore/Domain/Ledger/LedgerBook.swift) | `LedgerBook`, `LedgerUnitBalance` |
+| [LedgerCommand.swift](../Sources/CostOfLifeCore/Domain/Ledger/LedgerCommand.swift) | `LedgerCommandOperation`, `LedgerCommand`, `LedgerCommandRecord`, `LedgerTrashEntry`, `LedgerCommandApplication`, `LedgerExecutionState`, `LedgerCatalog` |
+| [LedgerProjection.swift](../Sources/CostOfLifeCore/Domain/Ledger/LedgerProjection.swift) | `LedgerActivityTotal`, `LedgerActivity` |
+| [DailyAllowance.swift](../Sources/CostOfLifeCore/Domain/Planning/DailyAllowance.swift) | `DailyAllowanceResult`, `DailyAllowance` |
+| [ForecastRun.swift](../Sources/CostOfLifeCore/Domain/Planning/ForecastRun.swift) | `ForecastGap`, `ForecastSource`, `ForecastFlow`, `ForecastPoint`, `ForecastCurrencyPath`, `ForecastRun` |
+| [ForecastRunRead.swift](../Sources/CostOfLifeCore/Domain/Planning/ForecastRunRead.swift) | `ForecastAssumption`, `ForecastRecords`, `ForecastRead` |
+| [FundingAcceptance.swift](../Sources/CostOfLifeCore/Domain/Planning/FundingAcceptance.swift) | `FundingReassignment`, `FundingMutation` |
+| [FundingContributions.swift](../Sources/CostOfLifeCore/Domain/Planning/FundingContributions.swift) | `FundingContributionInput`, `FundingContribution`, `FundingContributionPlan` |
+| [FundingProposals.swift](../Sources/CostOfLifeCore/Domain/Planning/FundingProposals.swift) | `FundingRequest`, `FundingProposal`, `FundingPlan` |
+| [FundingRead.swift](../Sources/CostOfLifeCore/Domain/Planning/FundingRead.swift) | `FundingRead`, `FundingRecords` |
+| [FundingRun.swift](../Sources/CostOfLifeCore/Domain/Planning/FundingRun.swift) | `FundingGap`, `FundingBacking`, `FundingRun`, `FundingEngine` |
+| [ObligationCalendar.swift](../Sources/CostOfLifeCore/Domain/Planning/ObligationCalendar.swift) | `AnchoredRecurrenceTerms`, `CalendarClockAdjustment`, `CalendarSlotState`, `CalendarOverride`, `CalendarSlot`, `CalendarExpansionContext`, `ObligationCalendar` |
+| [ObligationCalendarPreparation.swift](../Sources/CostOfLifeCore/Domain/Planning/ObligationCalendarPreparation.swift) | `CalendarPreparationIDs`, `CalendarPreparation`, `CalendarPreparationRequest` |
+| [ObligationCalendarStatus.swift](../Sources/CostOfLifeCore/Domain/Planning/ObligationCalendarStatus.swift) | `ObligationSettlement`, `ObligationCalendarStatus`, `ObligationCalendarItem` |
+| [ObligationCalendarSummary.swift](../Sources/CostOfLifeCore/Domain/Planning/ObligationCalendarSummary.swift) | `CalendarCurrencyTotal`, `ObligationCalendarDay` |
 | [AssetLots.swift](../Sources/CostOfLifeCore/Domain/Capital/AssetLots.swift) | `LotBasis`, `CostLot`, `LotDisposal`, `CorporateActionKind`, `CorporateAction` |
 | [Assets.swift](../Sources/CostOfLifeCore/Domain/Capital/Assets.swift) | `AssetKind`, `CostBasisPolicy`, `ReturnMethod`, `AssetDefinition`, `Asset`, `PositionBasis`, `AssetPosition`, `AssetMovementKind`, `AssetMovementDefinition`, `AssetMovement`, `TradeSide`, `TradeTerms`, `Trade` |
 | [Debt.swift](../Sources/CostOfLifeCore/Domain/Capital/Debt.swift) | `DebtDirection`, `DebtDefinition`, `Debt`, `DebtTerms` |
