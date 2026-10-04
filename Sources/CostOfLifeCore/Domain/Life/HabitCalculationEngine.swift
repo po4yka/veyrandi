@@ -1,0 +1,110 @@
+extension LifeCalculationEngine {
+    public static func habit(
+        _ read: HabitCalculationRead, currentReadBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<HabitSummary> {
+        try read.source.context.requireCurrent(currentReadBasis)
+        try read.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
+        guard read.rule.metadata.state.hasFinancialEffect, read.schedule.rule.id == read.rule.recurrence.id else {
+            throw DomainValidationError.missingReference("effective habit recurrence")
+        }
+        try PlanningValidation.unique(read.history.occurrences.map(\.id))
+        try ObligationCalendar.validateExpansion(
+            rule: read.schedule.rule, terms: read.schedule.terms,
+            existing: [], overrides: [], limit: 10000)
+        let slots = try HabitCalculationState.slots(read)
+        var state = HabitCalculationState(read: read)
+        try state.validateOccurrences(slots: Set(slots))
+        for slot in slots { try state.include(slot) }
+        return try state.result(slots: slots)
+    }
+}
+
+struct HabitCalculationState {
+    let read: HabitCalculationRead
+    var avoided = 0
+    var consumed = 0
+    var unknown = 0
+    var longest = 0
+    var streak = 0
+    var savings: ExactRational = .zero
+    var gaps: [String] = []
+
+    static func slots(_ read: HabitCalculationRead) throws -> [FinancialDate] {
+        var dates: [FinancialDate] = []
+        for term in read.schedule.terms where term.terms.metadata.state.hasFinancialEffect {
+            let expanded = try ObligationCalendar.calendarDates(entry: term, window: read.history.period, limit: 10000)
+            dates += expanded.filter { day in !term.terms.pauses.contains { $0.contains(day) } }
+        }
+        try PlanningValidation.unique(dates)
+        guard dates.count <= 10000 else { throw DomainValidationError.outOfRange("habit slots") }
+        return dates.sorted()
+    }
+
+    func validateOccurrences(slots: Set<FinancialDate>) throws {
+        let occurrences = read.history.occurrences
+        try PlanningValidation.unique(occurrences.filter { $0.metadata.state.hasFinancialEffect }.map(\.slot))
+        var actuals: Set<ScopedReference<LedgerEvent>> = []
+        for occurrence in occurrences {
+            try occurrence.metadata.require(spaceID: read.source.context.basis.spaceID)
+            guard occurrence.rule.id == read.rule.id, slots.contains(occurrence.slot) else {
+                throw DomainValidationError.missingReference("habit nominal slot")
+            }
+            guard occurrence.metadata.state.hasFinancialEffect else { continue }
+            if case .consumed(let actual) = occurrence.outcome, let actual {
+                guard actuals.insert(actual).inserted,
+                    read.source.ledger.events.contains(where: {
+                        $0.id == actual.id && $0.metadata.state.hasFinancialEffect
+                            && $0.dates.financialDate <= read.source.context.cutoff
+                    })
+                else { throw DomainValidationError.invalidValue("habit actual coverage") }
+            }
+        }
+    }
+
+    mutating func include(_ slot: FinancialDate) throws {
+        guard slot <= read.source.context.cutoff else {
+            unknown += 1; streak = 0; gaps.append("habit-future-slot"); return
+        }
+        let outcome =
+            read.history.occurrences.first {
+                $0.slot == slot && $0.metadata.state.hasFinancialEffect
+            }?.outcome ?? .unknown
+        switch outcome {
+        case .unknown: unknown += 1; streak = 0; gaps.append("habit-unrecorded-outcome")
+        case .consumed(let actual):
+            consumed += 1; streak = 0
+            if actual == nil { gaps.append("habit-unlinked-consumption") }
+        case .avoided(let estimate):
+            avoided += 1; streak += 1; longest = max(longest, streak)
+            guard let amount = estimate ?? read.rule.baselineCost,
+                let value = try read.source.context.converted(amount)
+            else {
+                gaps.append("habit-unknown-estimate"); return
+            }
+            savings = try savings.adding(value.value)
+        }
+    }
+
+    func result(slots: [FinancialDate]) throws -> FinancialCalculationResult<HabitSummary> {
+        let space = read.source.context.basis.spaceID
+        let records =
+            [
+                FinancialInputCapture.record(.init(spaceID: space, id: read.rule.id), metadata: read.rule.metadata),
+                FinancialInputCapture.record(
+                    .init(spaceID: space, id: read.schedule.rule.id), metadata: read.schedule.rule.metadata),
+            ]
+            + read.schedule.terms.map {
+                FinancialInputCapture.record(.init(spaceID: space, id: $0.terms.id), metadata: $0.terms.metadata)
+            }
+            + read.history.occurrences.map {
+                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
+        return try .init(
+            context: read.source.context.capturing(records), formula: "habit-estimate",
+            value: .init(
+                read: read,
+                estimatedAvoidedCost: .init(value: savings, unit: .money(read.source.context.reportingCurrency)),
+                avoided: avoided, consumed: consumed, unknown: unknown, longestAvoidedStreak: longest,
+                currentAvoidedStreak: streak, slots: slots), gaps: gaps)
+    }
+}

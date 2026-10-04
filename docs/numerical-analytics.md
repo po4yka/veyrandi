@@ -104,6 +104,50 @@ example, a tangent root can have equal endpoint signs. A found root does not
 prove that other roots are absent, inside or outside the initial bracket. A
 small residual does not establish a small location error without additional
 mathematical information. This kernel has no global search, uniqueness proof,
-statistical inference, investment-return workflow, persistence or service
-integration. Its caller must retain query, formula and trusted input evidence
-when it creates a financial calculation snapshot.
+statistical inference, persistence or service integration. Its financial callers
+must retain the query, formula and input evidence. See
+[the financial runtime inventory](remaining-financial-calculations.md).
+
+## Money-weighted return caller
+
+`PortfolioReturnEngine.moneyWeighted` is a pure financial caller of this kernel.
+It requires the common current read, investor-signed dated flows and an explicit
+`MoneyWeightedPolicy`. Financial days use ACT/365 Fixed. Contributions are
+negative; withdrawals and terminal liquidation are positive. Aggregate exact
+flows on each date before sign analysis. With `t_i = elapsed days / 365`, solve:
+
+`NPV(r) = sum(c_i / (1+r)^t_i)`, with `r > -1`.
+
+Normalize by the largest absolute daily amount before binary evaluation. Exact
+ratios use half-even scale 15 at the coefficient conversion boundary. This
+normalization does not turn money into a numerical scalar that can be posted.
+The result retains original flows, policy, date basis and calculation context.
+
+The policy requires a positive absolute error for the normalized evaluator. The
+caller asserts that the error covers coefficient quantization, binary conversion,
+power evaluation and accumulation. Core does not derive a certified libm bound.
+Supplying zero error is not allowed at this seam. The bound is conditional
+mathematical evidence, not a statistical confidence interval.
+
+An initial nonzero flow followed only by flows of the opposite sign has the
+stated conditional uniqueness property for `r > -1`. Other sign patterns return
+ambiguity and do not select a first root as a unique answer. An absent verified
+sign bracket does not prove that no return exists. Numerical failure retains
+the root solver's bracket, residual, counts and reason.
+
+At an uncertain interior evaluation, an optional positive derivative lower bound
+can establish a location estimate:
+
+`radius <= (abs(estimated NPV) + absolute evaluation error) / derivative lower bound`.
+
+The caller asserts that the derivative bound holds throughout the verified
+bracket. Core intersects this interval with that bracket, rounds endpoints
+outward and accepts it only when the location tolerance permits it. The residual
+remains tied to the evaluated point. Without that assertion, a small nominal
+residual does not establish a small rate error.
+
+The request allows at most 4096 flows and 4096 root iterations. TWR is a separate
+exact ratio calculation over valuations around external flows; it does not use
+the binary root solver. Capital growth uses explicit periodic returns and exact
+arithmetic. Statistical distribution bands and population resolution bounds are
+also separate from numerical evaluation-error intervals.

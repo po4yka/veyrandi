@@ -1,0 +1,42 @@
+struct CashRetentionFragment: Hashable {
+    let origin: CashReceiptOrigin
+    var amount: ExactRational
+}
+
+struct CashRetentionQueue {
+    var fragments: [CashRetentionFragment] = []
+    var cursor = 0
+    var deficit = ExactRational.zero
+
+    mutating func receive(_ fragment: CashRetentionFragment) throws {
+        var amount = fragment.amount
+        if deficit.isPositive {
+            let payment = try Self.minimum(deficit, amount)
+            deficit = try deficit.subtracting(payment)
+            amount = try amount.subtracting(payment)
+        }
+        if amount.isPositive { fragments.append(CashRetentionFragment(origin: fragment.origin, amount: amount)) }
+    }
+
+    mutating func take(_ amount: ExactRational, fallback: CashReceiptOrigin) throws -> [CashRetentionFragment] {
+        var need = amount
+        var taken: [CashRetentionFragment] = []
+        while need.isPositive && cursor < fragments.count {
+            let piece = try Self.minimum(need, fragments[cursor].amount)
+            taken.append(CashRetentionFragment(origin: fragments[cursor].origin, amount: piece))
+            fragments[cursor].amount = try fragments[cursor].amount.subtracting(piece)
+            need = try need.subtracting(piece)
+            if fragments[cursor].amount.isZero { cursor += 1 }
+        }
+        if need.isPositive {
+            taken.append(CashRetentionFragment(origin: fallback, amount: need))
+            deficit = try deficit.adding(need)
+        }
+        return taken
+    }
+
+    var remaining: [CashRetentionFragment] { Array(fragments.dropFirst(cursor)) }
+    static func minimum(_ left: ExactRational, _ right: ExactRational) throws -> ExactRational {
+        try left.compared(to: right) == .orderedDescending ? right : left
+    }
+}

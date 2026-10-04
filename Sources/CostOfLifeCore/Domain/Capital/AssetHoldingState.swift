@@ -1,0 +1,110 @@
+struct AssetHoldingState {
+    let input: AssetPositionInput
+    let context: FinancialCalculationContext
+    var asset: ScopedReference<Asset>
+    var quantity: ExactDecimal
+    var basis: ExactQuantity?
+    var distributions: [Money] = []
+    var gaps: [String] = []
+    var asOf: FinancialDate
+
+    init(input: AssetPositionInput, context: FinancialCalculationContext) {
+        self.input = input
+        self.context = context
+        asOf = input.position.basis.asOf
+        if input.position.basis.cost == nil && input.position.basis.quantity.isPositive {
+            gaps.append("unknown opening basis")
+        }
+        asset = input.position.asset
+        quantity = input.position.basis.quantity
+        basis = input.position.basis.cost.map(MoneyCalculations.quantity)
+    }
+    var value: AssetHolding {
+        AssetHolding(
+            context: context, input: input, asOf: asOf, asset: asset, quantity: quantity,
+            ownership: input.position.basis.ownership,
+            openingBasis: basis, distributions: distributions)
+    }
+    mutating func reduce(to cutoff: FinancialDate) throws {
+        asOf = cutoff
+        let dates = Set(input.movements.map { $0.definition.date } + input.actions.map(\.date)).sorted()
+        for date in dates where date > input.position.basis.asOf && date <= cutoff {
+            let actions = input.actions.filter { $0.date == date && $0.metadata.state.hasFinancialEffect }
+                .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            for action in actions where action.asset == asset { try apply(action) }
+            let movements = input.movements.filter {
+                $0.definition.date == date && $0.metadata.state.hasFinancialEffect
+            }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            for movement in movements {
+                let increase = [.acquisition, .transferIn, .corporateAdjustment].contains(movement.definition.kind)
+                let oldQuantity = quantity
+                quantity =
+                    try increase
+                    ? quantity.adding(movement.definition.quantity)
+                    : quantity.subtracting(movement.definition.quantity)
+                guard !quantity.isNegative else { throw DomainValidationError.outOfRange("holding oversale") }
+                if let cost = input.movementCosts[movement.id], oldQuantity.isZero && increase {
+                    guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
+                    basis = cost
+                } else if let cost = input.movementCosts[movement.id], let previous = basis {
+                    guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
+                    basis = try increase ? previous.adding(cost) : previous.subtracting(cost)
+                    guard !(basis?.value.isNegative ?? false) else {
+                        throw DomainValidationError.outOfRange("movement basis cap")
+                    }
+                } else {
+                    basis = nil; gaps.append("movement cost not supplied")
+                }
+            }
+        }
+    }
+    private mutating func apply(_ action: CorporateAction) throws {
+        switch action.kind {
+        case .split(let ratio): quantity = try quantity.multiplied(by: ratio)
+        case .conversion(let target, let ratio):
+            quantity = try quantity.multiplied(by: ratio)
+            asset = target
+            try conversionBasis(action)
+        case .distribution(let money): distributions.append(money)
+        case .quantityAdjustment(let increase, let amount):
+            try adjust(action, increase: increase, amount: amount)
+        }
+    }
+
+    private mutating func conversionBasis(_ action: CorporateAction) throws {
+        switch input.conversionBasis[action.id] {
+        case .preserve: break
+        case .fraction(let fraction):
+            try PlanningValidation.fraction(fraction)
+            basis = try basis.map { try $0.scaled(by: ExactRational(fraction)) }
+        case .replacement(let cost):
+            if let cost {
+                guard case .money = cost.unit, !cost.value.isNegative else {
+                    throw DomainValidationError.invalidValue("replacement asset basis")
+                }
+                if let basis { try basis.unit.requireMatching(cost.unit) }
+            }
+            basis = cost
+            if cost == nil { gaps.append("unknown replacement basis") }
+        case .unknown, nil:
+            basis = nil
+            gaps.append("unknown conversion basis")
+        }
+    }
+    private mutating func adjust(_ action: CorporateAction, increase: Bool, amount: ExactDecimal) throws {
+        let old = quantity
+        quantity = try increase ? quantity.adding(amount) : quantity.subtracting(amount)
+        guard !quantity.isNegative else { throw DomainValidationError.outOfRange("corporate quantity") }
+        if increase {
+            if let cost = input.adjustmentCosts[action.id], let previous = basis {
+                try PlanningValidation.nonnegative(cost)
+                basis = try previous.adding(MoneyCalculations.quantity(cost))
+            } else {
+                basis = nil; gaps.append("unknown adjustment basis")
+            }
+        } else if let previous = basis, !old.isZero {
+            let ratio = try ExactRational(quantity).divided(by: ExactRational(old))
+            basis = try previous.scaled(by: ratio)
+        }
+    }
+}

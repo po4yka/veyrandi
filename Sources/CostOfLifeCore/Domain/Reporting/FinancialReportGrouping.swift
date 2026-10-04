@@ -1,0 +1,60 @@
+public enum FinancialReportGrouping: Hashable, Sendable { case day, category, counterparty, purpose, currency, account }
+public enum FinancialReportGroupKey: Hashable, Sendable {
+    case day(FinancialDate)
+    case category(ScopedReference<Category>?)
+    case counterparty(ScopedReference<Counterparty>?)
+    case purpose(ComponentPurpose)
+    case currency(Currency)
+    case account(ScopedReference<Account>?)
+}
+public struct FinancialReportGroup: Hashable, Sendable {
+    public let key: FinancialReportGroupKey
+    public let rows: [FinancialReportRow]
+    public let income: ExactQuantity
+    public let expenses: ExactQuantity
+    public let refunds: ExactQuantity
+    public let netSpending: ExactQuantity
+    public let cashInflow: ExactQuantity
+    public let cashOutflow: ExactQuantity
+    public let netCashFlow: ExactQuantity
+}
+
+extension FinancialReport {
+    public func grouped(by grouping: FinancialReportGrouping) throws -> [FinancialReportGroup] {
+        let groups = Dictionary(grouping: rows) { row in
+            Self.groupKey(row, grouping: grouping)
+        }
+        return try groups.map { key, rows in
+            var income = ExactQuantity(value: .zero, unit: totals.income.unit)
+            var expense = income
+            var refund = income
+            var cashInflow = income
+            var cashOutflow = income
+            for row in rows {
+                if let value = row.cashInflow { cashInflow = try cashInflow.adding(value) }
+                if let value = row.cashOutflow { cashOutflow = try cashOutflow.adding(value) }
+                guard let amount = row.value else { continue }
+                if row.income { income = try income.adding(amount) }
+                if row.expense { expense = try expense.adding(amount) }
+                if row.refund { refund = try refund.adding(amount) }
+            }
+            return try FinancialReportGroup(
+                key: key, rows: rows, income: income,
+                expenses: expense, refunds: refund, netSpending: expense.subtracting(refund),
+                cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow))
+        }.sorted { String(describing: $0.key) < String(describing: $1.key) }
+    }
+
+    private static func groupKey(
+        _ row: FinancialReportRow, grouping: FinancialReportGrouping
+    ) -> FinancialReportGroupKey {
+        switch grouping {
+        case .day: .day(row.date)
+        case .category: .category(row.category)
+        case .counterparty: .counterparty(row.counterparty)
+        case .purpose: .purpose(row.purpose)
+        case .currency: .currency(row.original.currency)
+        case .account: .account(row.accounts.first)
+        }
+    }
+}

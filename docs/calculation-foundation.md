@@ -111,8 +111,25 @@ Public tests cover mixed reads, duplicate fields, date coverage, missing
 selection and dependencies, query membership, bounded horizons, dimensional
 arithmetic, currency conversion, rounding traces, strict and partial coverage,
 cycles, foreign asset and gap references, resource ceilings, and stale saving.
-The implementation evidence is in the active OpenSpec change. Parent validation
+Implementation evidence is retained in OpenSpec change records. Parent validation
 covers the combined package and snapshot consumers. Storage capture, persistence,
 security authority and durable application execution remain separate work.
 The [financial engines](financial-engines.md) implement accounting, calendars,
 forecasts and funding on this exact numeric and common-read foundation.
+
+## Record calculation kernels
+
+The [financial calculation runtime](remaining-financial-calculations.md) uses
+`FinancialCalculationContext` for the same full read equality, financial cutoff,
+scoped revision capture and exact arithmetic. Record kernels retain their typed
+request in the result. Their formula revision identifies the kernel contract.
+They do not automatically compile each internal operation into the generic
+`CalculationProgram` instruction DAG.
+
+A complete exact kernel output can be projected with
+`FinancialCalculationResult.inputValue(name:)`. A trusted adapter can put that
+field in a resolved input, execute a program and create a snapshot through
+`CalculationEvaluation.makeSnapshot`. That snapshot traces the projection program;
+it does not claim an instruction trace of the record kernel. Retain the original
+kernel result with its read and formula evidence when that history is required.
+A partial kernel output becomes a missing field at this boundary.

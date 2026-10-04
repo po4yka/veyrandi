@@ -1,0 +1,48 @@
+struct BudgetCalculationState {
+    let input: BudgetCalculationInput
+    let context: FinancialCalculationContext
+    var carry: ExactQuantity
+    var carryKnown = true
+    var results: [BudgetPeriodCalculation] = []
+    var gaps: [String] = []
+    init(input: BudgetCalculationInput, context: FinancialCalculationContext) {
+        self.input = input
+        self.context = context
+        carry = PlanningEngineArithmetic.zero(input.budget.definition.currency)
+    }
+    mutating func include(_ period: BudgetPeriod) throws {
+        let priorGaps = gaps.count
+        let spending = try BudgetEngine.spend(input, period: period, context: context, gaps: &gaps)
+        let spendingKnown = priorGaps == gaps.count
+        let cash =
+            try input.budget.definition.mode == .cashAssignment
+            ? BudgetEngine.cashFunding(input, period: period, context: context, gaps: &gaps) : nil
+        let capacity =
+            try input.budget.definition.mode == .cashAssignment
+            ? cash?.assigned
+            : period.definition.limit.flatMap { try context.converted($0, to: input.budget.definition.currency) }
+        let effective =
+            try input.budget.definition.mode == .cashAssignment
+            ? capacity : capacity.flatMap { carryKnown ? try $0.adding(carry) : nil }
+        let remaining =
+            try input.budget.definition.mode == .cashAssignment
+            ? cash?.outstanding : (spendingKnown ? effective?.subtracting(spending) : nil)
+        let next =
+            try period.definition.rollover.mode == .none
+            ? PlanningEngineArithmetic.zero(input.budget.definition.currency)
+            : remaining.map { try BudgetEngine.rollover($0, policy: period.definition.rollover) }
+        carry = next ?? carry
+        carryKnown = next != nil
+        if effective == nil { gaps.append("budget capacity \(period.id.rawValue)") }
+        let ratio =
+            try spendingKnown
+            ? effective.flatMap { $0.value.isPositive ? try spending.value.divided(by: $0.value) : nil } : nil
+        let closed = input.retained.closedBases[period.id]
+        if let closed { try closed.unit.requireMatching(spending.unit) }
+        results.append(
+            BudgetPeriodCalculation(
+                period: period.id, spending: spending, capacity: effective,
+                remaining: remaining, carry: next, ratio: ratio, closedSpending: closed,
+                closedDivergence: try spendingKnown ? closed.map { try spending.subtracting($0) } : nil))
+    }
+}

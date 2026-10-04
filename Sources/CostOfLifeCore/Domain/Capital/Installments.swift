@@ -28,6 +28,12 @@ public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
         guard selected.count == principalObligations.count else {
             throw DomainValidationError.missingReference("installment principal")
         }
+        for obligation in selected {
+            try obligation.metadata.require(spaceID: metadata.spaceID)
+            guard obligation.terms.direction == .payable, obligation.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidValue("installment principal obligation")
+            }
+        }
         let sum = try PlanningValidation.total(selected.map(\.terms.due), currency: purchaseCost.currency)
         guard sum == purchaseCost else { throw DomainValidationError.invalidValue("installment principal total") }
     }

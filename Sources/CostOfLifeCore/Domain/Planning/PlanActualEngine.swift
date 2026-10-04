@@ -1,0 +1,131 @@
+public struct PlanActualRecords: Hashable, Sendable {
+    public var costs: [CostComponent] = []
+    public var links: [PlanActualLink] = []
+    public var exposures: [DepositExposure] = []
+    public var depositSettlements: [PlanDepositSettlement] = []
+    public var commitments: [ObligationCalendarItem] = []
+    public var commitmentPlans: [ScopedReference<Obligation>: ScopedReference<PlannedSpending>] = [:]
+    public init() {}
+}
+public struct PlanActualInput: Hashable, Sendable {
+    public let estimate: FinancialCalculationResult<PlanCostCalculation>
+    public let ledger: LedgerBook
+    public let records: PlanActualRecords
+    public init(
+        estimate: FinancialCalculationResult<PlanCostCalculation>, ledger: LedgerBook,
+        records: PlanActualRecords
+    ) {
+        self.estimate = estimate
+        self.ledger = ledger
+        self.records = records
+    }
+}
+public struct PlanActualCalculation: Hashable, Sendable {
+    public let grossPaid: ExactQuantity
+    public let refunded: ExactQuantity
+    public let netCashPaid: ExactQuantity
+    public let consumed: ExactQuantity
+    public let refundableExposure: ExactQuantity
+    public let disputed: ExactQuantity
+    public let variance: ExactQuantity?
+    public let unpaidCash: ExactQuantity?
+    public let survivingCommitments: ExactQuantity
+}
+public enum PlanActualEngine {
+    public static func evaluate(
+        _ input: PlanActualInput, context: FinancialCalculationContext,
+        current: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<PlanActualCalculation> {
+        try context.requireCurrent(current)
+        try input.estimate.requireCurrent(current)
+        guard input.ledger.spaceID == current.spaceID,
+            input.ledger.generation == current.storeGeneration
+        else { throw DomainValidationError.conflict }
+        let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
+        let context = try relatedContext.capturing(
+            PlanningEngineCapture.ledger(input.ledger)
+                + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.links.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.exposures.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+        var state = PlanActualState(context: context)
+        let actuals = try actualComponents(input.ledger, cutoff: nil)
+        let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
+        try validateLinks(input, actuals: actuals, space: context.basis.spaceID)
+        let selected = Set(input.estimate.value.map { Array($0.components.keys) } ?? [])
+        let links = input.records.links.filter { $0.metadata.state.hasFinancialEffect && selected.contains($0.cost.id) }
+        for link in links {
+            guard let part = currentActuals[link.actual.id] else { continue }
+            try state.include(
+                link, purpose: part.purpose,
+                intent: input.estimate.value?.intentComponents.contains(link.cost.id) == true)
+        }
+        var deposits = PlanDepositState(
+            context: context, input: input, actuals: actuals, currentActuals: currentActuals)
+        try deposits.validate()
+        try deposits.project(selected: selected)
+        state.exposure = deposits.exposure
+        state.disputed = deposits.disputed
+        state.gaps += deposits.gaps
+        try includeCommitments(input, state: &state)
+        return try FinancialCalculationResult(
+            context: context, formula: "plan-actual-v1",
+            value: state.result(estimate: input.estimate.value), gaps: input.estimate.gaps + state.gaps)
+    }
+    static func includeCommitments(_ input: PlanActualInput, state: inout PlanActualState) throws {
+        try PlanningValidation.unique(input.records.commitments.map(\.obligation))
+        let references = Set(input.records.commitments.map(\.obligation))
+        guard Set(input.records.commitmentPlans.keys).isSubset(of: references) else {
+            throw DomainValidationError.missingReference("plan commitment owner")
+        }
+        for commitment in input.records.commitments {
+            try commitment.obligation.require(spaceID: state.context.basis.spaceID)
+            let owner = input.records.commitmentPlans[commitment.obligation]
+            try owner?.require(spaceID: state.context.basis.spaceID)
+            let plan = owner?.id ?? input.estimate.value?.plan
+            guard let plan, let status = input.estimate.value?.plans[plan] else {
+                throw DomainValidationError.missingReference("commitment plan")
+            }
+            if commitment.direction == .payable {
+                try state.includeCommitment(commitment.remaining, cancelled: status == .cancelled)
+            }
+        }
+    }
+    typealias Components = [EntityID<EventComponent>: EventComponent]
+    static func actualComponents(
+        _ ledger: LedgerBook, cutoff: FinancialDate?
+    ) throws -> Components {
+        let parts = ledger.events.filter { event in
+            event.metadata.state.hasFinancialEffect && (cutoff.map { event.dates.financialDate <= $0 } ?? true)
+        }
+        .flatMap(\.components)
+        try PlanningValidation.unique(parts.map(\.id))
+        return Dictionary(uniqueKeysWithValues: parts.map { ($0.id, $0) })
+    }
+    static func validateLinks(
+        _ input: PlanActualInput, actuals: [EntityID<EventComponent>: EventComponent],
+        space: SpaceID
+    ) throws {
+        try PlanningValidation.unique(input.records.links.map(\.id))
+        try PlanningValidation.unique(input.records.costs.map(\.id))
+        let costs = Set(input.records.costs.map(\.id))
+        for cost in input.records.costs { try cost.metadata.require(spaceID: space) }
+        for link in input.records.links {
+            try link.metadata.require(spaceID: space)
+            guard costs.contains(link.cost.id) else { throw DomainValidationError.missingReference("plan cost") }
+        }
+        let grouped = Dictionary(
+            grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
+        for (reference, links) in grouped {
+            guard let actual = actuals[reference.id] else {
+                throw DomainValidationError.missingReference("active plan actual")
+            }
+            guard
+                [.expense, .fee, .refund, .depositExposure, .depositReturn, .retainedDeposit].contains(actual.purpose)
+            else {
+                throw DomainValidationError.invalidValue("ineligible plan actual")
+            }
+            try PlanActualLink.validate(links, actual: reference, available: actual.amount)
+        }
+    }
+}

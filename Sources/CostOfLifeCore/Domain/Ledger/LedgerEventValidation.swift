@@ -33,7 +33,10 @@ extension LedgerEvent {
                     total = try total.adding(movement.amount)
                     if movement.amount.isPositive { received = try received.adding(movement.amount) }
                 }
-                if component.purpose == .transferPrincipal, total.isZero {
+                if [.transferPrincipal, .debtPrincipal].contains(component.purpose), total.isZero {
+                    guard Set(group.map(\.accountUnit)).count >= 2 else {
+                        throw DomainValidationError.invalidValue("principal settlement sides")
+                    }
                     guard received == expected else { throw DomainValidationError.invalidValue("transfer amount") }
                 } else {
                     let magnitude = try total.isNegative ? total.negated() : total

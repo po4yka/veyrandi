@@ -1,4 +1,6 @@
-public enum DepositDayCount: String, Hashable, Sendable { case actual365, actual360, thirty360 }
+public enum DepositDayCount: String, Hashable, Sendable {
+    case actual365, actual360, thirty360ISDA, thirtyE360, thirtyU360
+}
 public enum DepositInterest: Hashable, Sendable { case simple, compound(capitalization: RecurrenceSchedule) }
 public enum EarlyWithdrawal: Hashable, Sendable {
     case prohibited, allowed, fee(Money), replacementAnnualRate(ExactDecimal)

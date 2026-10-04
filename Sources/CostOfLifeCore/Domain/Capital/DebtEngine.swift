@@ -1,0 +1,114 @@
+public enum DebtSettlementPortion: Hashable, Sendable { case principal, interest, fees }
+
+public struct DebtActualPart: Hashable, Sendable {
+    public let component: ScopedReference<EventComponent>
+    public let actualMoney: Money
+    public let portion: DebtSettlementPortion?
+    public init(
+        component: ScopedReference<EventComponent>, actualMoney: Money, portion: DebtSettlementPortion? = nil
+    ) throws {
+        try actualMoney.requirePositive()
+        self.component = component
+        self.actualMoney = actualMoney
+        self.portion = portion
+    }
+}
+
+public struct DatedDebtSettlement: Hashable, Sendable {
+    public let settlement: DebtSettlement
+    public let date: FinancialDate
+    public let actualParts: [DebtActualPart]
+    public init(_ settlement: DebtSettlement, date: FinancialDate, actualParts: [DebtActualPart] = []) {
+        self.settlement = settlement
+        self.date = date
+        self.actualParts = actualParts
+    }
+}
+
+public enum DebtAccrualPolicy: Hashable, Sendable { case datedTerms, interestFree }
+
+public struct DebtCalculationRecords: Hashable, Sendable {
+    public let terms: [DebtTerms]
+    public let settlements: [DatedDebtSettlement]
+    public let events: [LedgerEvent]
+    public init(terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = []) {
+        self.terms = terms
+        self.settlements = settlements
+        self.events = events
+    }
+}
+public struct DebtCalculationPolicy: Hashable, Sendable {
+    public let dayCount: DepositDayCount
+    public let accrual: DebtAccrualPolicy
+    public let initialFees: Money?
+    public init(
+        dayCount: DepositDayCount = .actual365, accrual: DebtAccrualPolicy = .datedTerms,
+        initialFees: Money? = nil
+    ) {
+        self.dayCount = dayCount
+        self.accrual = accrual
+        self.initialFees = initialFees
+    }
+}
+
+public struct DebtCalculationInput: Hashable, Sendable {
+    public let debt: Debt
+    public let opened: FinancialDate
+    public let terms: [DebtTerms]
+    public let settlements: [DatedDebtSettlement]
+    public let events: [LedgerEvent]
+    public let accrualPolicy: DebtAccrualPolicy
+    public let dayCount: DepositDayCount
+    public let initialFees: Money
+    public init(
+        debt: Debt, opened: FinancialDate, records: DebtCalculationRecords = .init(),
+        policy: DebtCalculationPolicy = .init()
+    ) throws {
+        self.debt = debt
+        self.opened = opened
+        terms = records.terms
+        settlements = records.settlements
+        events = records.events
+        dayCount = policy.dayCount
+        accrualPolicy = policy.accrual
+        initialFees = policy.initialFees ?? Money(.zero, currency: debt.definition.principal.currency)
+        try initialFees.require(currency: debt.definition.principal.currency)
+        try PlanningValidation.nonnegative(initialFees)
+    }
+}
+
+public struct DebtPosition: Hashable, Sendable {
+    public let input: DebtCalculationInput
+    public let principal: ExactQuantity
+    public let interest: ExactQuantity
+    public let fees: ExactQuantity
+    public let overpayment: ExactQuantity
+    public let paid: ExactQuantity
+    public let waived: ExactQuantity
+    public let writtenOff: ExactQuantity
+}
+
+public enum DebtEngine {
+    public static func evaluate(
+        _ input: DebtCalculationInput, context: FinancialCalculationContext,
+        currentBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<DebtPosition> {
+        try context.requireCurrent(currentBasis)
+        let captured = try context.capturing(
+            CapitalArithmetic.inputs([input.debt]) + CapitalArithmetic.inputs(input.terms)
+                + CapitalArithmetic.inputs(input.settlements.map(\.settlement)) + CapitalArithmetic.inputs(input.events)
+        )
+        try input.debt.metadata.require(spaceID: context.basis.spaceID)
+        guard input.opened <= context.cutoff, input.opened.days(to: context.cutoff) <= 36600 else {
+            throw DomainValidationError.outOfRange("debt horizon")
+        }
+        try DebtCalculationValidation.validate(input, space: context.basis.spaceID)
+        guard input.debt.metadata.state.hasFinancialEffect else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "debt-position", value: nil,
+                gaps: ["inactive debt"])
+        }
+        let value = try DebtCalculationState(input: input).position(at: context.cutoff)
+        return try FinancialCalculationResult(context: captured, formula: "debt-position", value: value)
+    }
+}

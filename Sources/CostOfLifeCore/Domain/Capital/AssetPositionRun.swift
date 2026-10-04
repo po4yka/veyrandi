@@ -1,0 +1,72 @@
+public enum CorporateBasisTreatment: Hashable, Sendable {
+    case preserve, fraction(ExactDecimal), replacement(ExactQuantity?), unknown
+}
+
+public struct AssetPositionInput: Hashable, Sendable {
+    public let position: AssetPosition
+    public let movements: [AssetMovement]
+    public let actions: [CorporateAction]
+    public let movementCosts: [EntityID<AssetMovement>: ExactQuantity]
+    public let conversionBasis: [EntityID<CorporateAction>: CorporateBasisTreatment]
+    public let adjustmentCosts: [EntityID<CorporateAction>: Money]
+    public init(
+        position: AssetPosition, movements: [AssetMovement] = [], actions: [CorporateAction] = [],
+        adjustmentCosts: [EntityID<CorporateAction>: Money] = [:],
+        movementCosts: [EntityID<AssetMovement>: ExactQuantity] = [:],
+        conversionBasis: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:]
+    ) {
+        self.position = position
+        self.movements = movements
+        self.actions = actions
+        self.adjustmentCosts = adjustmentCosts
+        self.movementCosts = movementCosts
+        self.conversionBasis = conversionBasis
+    }
+}
+
+public struct AssetHolding: Hashable, Sendable {
+    public let context: FinancialCalculationContext
+    public let input: AssetPositionInput
+    public let asOf: FinancialDate
+    public var position: ScopedReference<AssetPosition> {
+        ScopedReference(spaceID: input.position.metadata.spaceID, id: input.position.id)
+    }
+    public let asset: ScopedReference<Asset>
+    public let quantity: ExactDecimal
+    public let ownership: ExactDecimal
+    public let openingBasis: ExactQuantity?
+    public let distributions: [Money]
+}
+
+public enum AssetPositionRun {
+    public static func evaluate(
+        _ input: AssetPositionInput, context: FinancialCalculationContext,
+        currentBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<AssetHolding> {
+        try context.requireCurrent(currentBasis)
+        try input.position.metadata.require(spaceID: context.basis.spaceID)
+        try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
+        try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
+        let captured = try context.capturing(
+            CapitalArithmetic.inputs([input.position])
+                + CapitalArithmetic.inputs(input.movements) + CapitalArithmetic.inputs(input.actions))
+        guard input.position.basis.asOf <= context.cutoff else {
+            throw DomainValidationError.outOfRange("holding opening date")
+        }
+        for movement in input.movements {
+            guard movement.position.id == input.position.id, movement.definition.date > input.position.basis.asOf else {
+                throw DomainValidationError.invalidValue("holding movement owner or date")
+            }
+        }
+        guard input.position.metadata.state.hasFinancialEffect else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "asset-holding", value: nil,
+                gaps: ["inactive position"])
+        }
+        var state = AssetHoldingState(input: input, context: captured)
+        try state.reduce(to: context.cutoff)
+        return try FinancialCalculationResult(
+            context: captured, formula: "asset-holding", value: state.value,
+            gaps: state.gaps)
+    }
+}

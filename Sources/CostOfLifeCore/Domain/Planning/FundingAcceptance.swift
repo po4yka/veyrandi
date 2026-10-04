@@ -11,6 +11,8 @@ public struct FundingReassignment: Hashable, Sendable {
 public struct FundingMutation: Hashable, Sendable {
     public var allocations: [FundingAllocation] = []
     public var uses: [FundingUse] = []
+    public var consumptionRates: [EntityID<FundingUse>: ExchangeRateBasis] = [:]
+    public var consumptionQuantization: [EntityID<FundingUse>: DecimalQuantization] = [:]
     public var reassignments: [FundingReassignment] = []
     public var confirmedReserveReductions: Set<ScopedReference<FundingTarget>> = []
 
@@ -33,11 +35,19 @@ extension FundingEngine {
         guard run.isComplete || mutation.isConfirmedRelease else {
             throw DomainValidationError.invalidState("incomplete funding backing")
         }
+        let newUses = Set(mutation.uses.map(\.id))
+        guard Set(mutation.consumptionRates.keys).isSubset(of: newUses),
+            Set(mutation.consumptionQuantization.keys).isSubset(of: newUses)
+        else {
+            throw DomainValidationError.invalidValue("funding conversion mutation")
+        }
         if mutation.allocations.isEmpty && mutation.uses.isEmpty && mutation.reassignments.isEmpty { return run.read }
         var records = run.read.records
         records.allocations += mutation.allocations
         records.uses += mutation.uses
         records.reassignments += mutation.reassignments
+        for (id, basis) in mutation.consumptionRates { records.consumptionRates[id] = basis }
+        for (id, policy) in mutation.consumptionQuantization { records.consumptionQuantization[id] = policy }
         let previous = run.read.basis
         let next = try CalculationReadBasis(
             spaceID: previous.spaceID, principal: previous.principal, storeID: previous.storeID,
@@ -96,11 +106,14 @@ enum FundingAcceptanceValidation {
         var amount: ExactRational = .zero
         for allocation in run.read.records.allocations where allocation.target == target {
             guard let remaining = run.outstanding[allocation.id] else { continue }
-            let rates = allocation.assignment.exchangeRate.map { [$0] } ?? []
-            guard let converted = try FundingArithmetic.converted(remaining, to: currency, rates: rates) else {
+            let rates = allocation.assignment.exchangeRate.map { [$0] } ?? run.read.records.rates
+            let context = try FinancialCalculationContext(
+                basis: run.read.basis, cutoff: run.read.cutoff,
+                reportingCurrency: currency, rates: rates)
+            guard let converted = try context.converted(remaining) else {
                 throw DomainValidationError.currencyMismatch
             }
-            amount = try amount.adding(converted)
+            amount = try amount.adding(converted.value)
         }
         return amount
     }

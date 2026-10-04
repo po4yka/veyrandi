@@ -1,0 +1,67 @@
+public struct PortfolioReturnPeriod: Hashable, Sendable {
+    public let range: FinancialDateRange
+    public let opening: Money?
+    public let closingBeforeFlow: Money?
+    public let externalFlowAfter: Money
+    public init(range: FinancialDateRange, opening: Money?, closingBeforeFlow: Money?, externalFlowAfter: Money) {
+        self.range = range
+        self.opening = opening
+        self.closingBeforeFlow = closingBeforeFlow
+        self.externalFlowAfter = externalFlowAfter
+    }
+}
+
+public struct TimeWeightedReturn: Hashable, Sendable {
+    public let periods: [PortfolioReturnPeriod]
+    public let growthFactors: [ExactRational]
+    public let returnRatio: ExactRational
+}
+
+public enum PortfolioReturnEngine {
+    public static func timeWeighted(
+        context: FinancialCalculationContext, current: CalculationReadBasis, periods: [PortfolioReturnPeriod]
+    ) throws -> FinancialCalculationResult<TimeWeightedReturn> {
+        try context.requireCurrent(current)
+        guard !periods.isEmpty, periods.count <= 4096 else {
+            throw DomainValidationError.outOfRange("return periods")
+        }
+        var factors: [ExactRational] = []
+        var growth = ExactRational.one
+        var prior: PortfolioReturnPeriod?
+        for period in periods {
+            guard let opening = period.opening, let closing = period.closingBeforeFlow else {
+                return try .init(context: context, formula: "portfolio.twr", value: nil, gaps: ["missing valuation"])
+            }
+            try opening.requirePositive()
+            try closing.require(currency: opening.currency)
+            try period.externalFlowAfter.require(currency: opening.currency)
+            guard !closing.isNegative, period.range.start < period.range.end else {
+                throw DomainValidationError.invalidValue("portfolio valuation")
+            }
+            if let prior { try validateBoundary(prior, next: period, opening: opening) }
+            guard let first = try PortfolioReturnExchange.convert(opening, on: period.range.start, context: context),
+                let last = try PortfolioReturnExchange.convert(closing, on: period.range.end, context: context)
+            else {
+                return try .init(context: context, formula: "portfolio.twr", value: nil, gaps: ["valuation FX"])
+            }
+            let factor = try last.value.divided(by: first.value)
+            factors.append(factor)
+            growth = try growth.multiplied(by: factor)
+            prior = period
+        }
+        return try .init(
+            context: context, formula: "portfolio.twr",
+            value: TimeWeightedReturn(
+                periods: periods, growthFactors: factors, returnRatio: growth.subtracting(.one)))
+    }
+
+    private static func validateBoundary(
+        _ previous: PortfolioReturnPeriod, next: PortfolioReturnPeriod, opening: Money
+    ) throws {
+        guard previous.range.end == next.range.start, let priorClosing = previous.closingBeforeFlow,
+            try priorClosing.adding(previous.externalFlowAfter) == opening
+        else {
+            throw DomainValidationError.invalidValue("unmatched external flow boundary")
+        }
+    }
+}

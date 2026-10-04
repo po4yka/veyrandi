@@ -14,6 +14,7 @@ public struct FundingRun: Hashable, Sendable {
     public let backing: [FundingBacking]
     public let excludedUnits: [ScopedReference<AccountUnit>]
     public let outstanding: [EntityID<FundingAllocation>: Money]
+    public let actualCoverage: [FundingActualCoverage]
     public let gaps: Set<FundingGap>
     public let netCash: ExactQuantity
     public let available: Money
@@ -44,6 +45,7 @@ public enum FundingEngine {
         let shortage = try state.shortage(unassigned: unassigned)
         return try FundingRun(
             read: read, backing: state.backing, excludedUnits: state.excluded, outstanding: state.outstanding,
+            actualCoverage: state.actualCoverage,
             gaps: state.gaps,
             netCash: ExactQuantity(value: state.net, unit: .money(read.reportingCurrency)),
             available: FundingArithmetic.money(available, currency: read.reportingCurrency),

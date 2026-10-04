@@ -1,0 +1,183 @@
+extension LifeCalculationEngine {
+    public static func bill(
+        _ read: BillCalculationRead, currentReadBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<BillSummary> {
+        try read.source.context.requireCurrent(currentReadBasis)
+        try BillCalculationValidation.validate(read)
+        var state = BillCalculationState(read: read)
+        for settlement in read.settlements { try state.include(settlement) }
+        return try state.result()
+    }
+}
+
+enum BillCalculationValidation {
+    static func validate(_ read: BillCalculationRead) throws {
+        let space = read.source.context.basis.spaceID
+        try read.bill.metadata.require(spaceID: space)
+        guard read.bill.metadata.state.hasFinancialEffect else {
+            throw DomainValidationError.invalidState("inactive bill")
+        }
+        try PlanningValidation.unique(read.participants.map(\.id))
+        try PlanningValidation.unique(read.settlements.map(\.id))
+        guard read.settlements.count <= 100000 else { throw DomainValidationError.outOfRange("bill settlements") }
+        try PlanningValidation.unique(read.shares.map(\.id))
+        try PlanningValidation.unique(read.debts.map(\.id))
+        for share in read.shares { try share.metadata.require(spaceID: space) }
+        for debt in read.debts { try debt.metadata.require(spaceID: space) }
+        _ = try read.bill.reconciledShares(read.shares.filter { $0.metadata.state.hasFinancialEffect })
+        try validateParticipants(read)
+        try validateReceivables(read)
+        let actual = try read.source.component(read.bill.actual)
+        guard actual.component.purpose == .expense,
+            actual.movements.allSatisfy({ $0.amount.isNegative }), actual.component.amount == read.bill.total
+        else { throw DomainValidationError.invalidValue("bill actual cost") }
+    }
+
+    private static func validateParticipants(_ read: BillCalculationRead) throws {
+        let space = read.source.context.basis.spaceID
+        for participant in read.participants {
+            try participant.metadata.require(spaceID: space)
+            guard participant.metadata.state.hasFinancialEffect else { continue }
+            if let ref = participant.counterparty {
+                guard
+                    read.source.ledger.catalog.counterparties.contains(where: {
+                        $0.id == ref.id && $0.metadata.state.hasFinancialEffect
+                    })
+                else { throw DomainValidationError.missingReference("bill counterparty") }
+            }
+            guard participant.bill.id == read.bill.id else {
+                throw DomainValidationError.missingReference("participant bill")
+            }
+        }
+    }
+
+    private static func validateReceivables(_ read: BillCalculationRead) throws {
+        var debtCaps: [ScopedReference<Debt>: Money] = [:]
+        for share in read.shares where share.metadata.state.hasFinancialEffect {
+            if let ref = share.definition.receivable {
+                guard let debt = read.debts.first(where: { $0.id == ref.id && $0.metadata.state.hasFinancialEffect })
+                else { throw DomainValidationError.missingReference("bill receivable") }
+                guard debt.definition.direction == .receivable,
+                    debt.definition.principal.currency == share.amount.currency
+                else { throw DomainValidationError.invalidValue("bill receivable principal") }
+                let total = try (debtCaps[ref] ?? Money(.zero, currency: share.amount.currency)).adding(share.amount)
+                guard total.amount <= debt.definition.principal.amount else {
+                    throw DomainValidationError.outOfRange("bill receivable coverage")
+                }
+                debtCaps[ref] = total
+            }
+            guard
+                read.participants.contains(where: {
+                    $0.id == share.participant.id && $0.metadata.state.hasFinancialEffect
+                })
+            else { throw DomainValidationError.missingReference("bill participant") }
+        }
+    }
+
+}
+
+struct BillCalculationState {
+    let read: BillCalculationRead
+    var received: [EntityID<BillShare>: Money] = [:]
+    var forgiven: [EntityID<BillShare>: Money] = [:]
+    var disputed: [EntityID<BillShare>: Money] = [:]
+    var actualCaps: [ScopedReference<EventComponent>: ExactRational] = [:]
+
+    mutating func include(_ settlement: BillSettlement) throws {
+        try settlement.metadata.require(spaceID: read.source.context.basis.spaceID)
+        guard settlement.metadata.state.hasFinancialEffect, settlement.date <= read.source.context.cutoff else {
+            return
+        }
+        guard
+            let share = read.shares.first(where: {
+                $0.id == settlement.share.id && $0.metadata.state.hasFinancialEffect
+            }),
+            !share.definition.personal, settlement.amount.currency == share.amount.currency
+        else { throw DomainValidationError.invalidValue("bill settlement share") }
+        switch settlement.kind {
+        case .received(let ref):
+            let actual = try read.source.component(ref)
+            guard actual.component.purpose == .debtPrincipal, actual.event.dates.financialDate == settlement.date,
+                actual.movements.allSatisfy({ $0.amount.isPositive }), ref != read.bill.actual
+            else { throw DomainValidationError.invalidValue("bill repayment actual") }
+            guard
+                let amount = try read.source.context.converted(settlement.amount, to: actual.component.amount.currency)
+            else { throw DomainValidationError.currencyMismatch }
+            let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
+            guard try cap.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
+                throw DomainValidationError.outOfRange("bill actual coverage")
+            }
+            actualCaps[ref] = cap
+            received[share.id] = try (received[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
+                settlement.amount)
+        case .forgiven:
+            forgiven[share.id] = try (forgiven[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
+                settlement.amount)
+        case .disputed:
+            disputed[share.id] = try (disputed[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
+                settlement.amount)
+        }
+    }
+
+    func result() throws -> FinancialCalculationResult<BillSummary> {
+        let context = try capturedContext()
+        var rows: [BillParticipantSummary] = []
+        var personal = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
+        var receivable = personal
+        for share in read.shares where share.metadata.state.hasFinancialEffect {
+            guard let row = try summary(share, context: context) else {
+                return try .init(
+                    context: context, formula: "split-bill", value: nil,
+                    gaps: ["bill-rate:\(share.amount.currency.code)"])
+            }
+            rows.append(row)
+            if row.personal {
+                personal = try personal.adding(row.original)
+            } else {
+                receivable = try receivable.adding(row.outstanding)
+            }
+        }
+        return try .init(
+            context: context, formula: "split-bill",
+            value: .init(
+                read: read, personalCost: personal, receivable: receivable, participants: rows))
+    }
+
+    private func summary(_ share: BillShare, context: FinancialCalculationContext) throws -> BillParticipantSummary? {
+        let zero = Money(.zero, currency: share.amount.currency)
+        let paid = received[share.id] ?? zero
+        let waived = forgiven[share.id] ?? zero
+        let dispute = disputed[share.id] ?? zero
+        let remaining = try share.amount.subtracting(paid).subtracting(waived)
+        guard !remaining.isNegative, dispute.amount <= remaining.amount else {
+            throw DomainValidationError.outOfRange("bill share settlement")
+        }
+        guard let original = try context.converted(share.amount), let received = try context.converted(paid),
+            let forgiven = try context.converted(waived), let outstanding = try context.converted(remaining),
+            let disputed = try context.converted(dispute)
+        else { return nil }
+        return .init(
+            participant: share.participant, personal: share.definition.personal, original: original,
+            received: received, forgiven: forgiven, outstanding: outstanding, disputed: disputed)
+    }
+
+    private func capturedContext() throws -> FinancialCalculationContext {
+        let space = read.source.context.basis.spaceID
+        let records =
+            [FinancialInputCapture.record(.init(spaceID: space, id: read.bill.id), metadata: read.bill.metadata)]
+            + read.shares.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+            + read.participants.map {
+                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
+            + read.settlements.map {
+                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
+        let debts = read.debts.map {
+            FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        }
+        let counterparties = read.source.ledger.catalog.counterparties.filter { party in
+            read.participants.contains { $0.metadata.state.hasFinancialEffect && $0.counterparty?.id == party.id }
+        }.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+        return try read.source.context.capturing(records + debts + counterparties)
+    }
+}

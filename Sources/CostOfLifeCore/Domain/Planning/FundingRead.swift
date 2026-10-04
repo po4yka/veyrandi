@@ -9,6 +9,9 @@ public struct FundingRead: Hashable, Sendable {
         records: FundingRecords = FundingRecords()
     ) throws {
         try records.validate(spaceID: basis.spaceID)
+        guard records.rates.allSatisfy({ $0.provenance.date <= cutoff }) else {
+            throw DomainValidationError.outOfRange("future funding rate")
+        }
         self.basis = basis
         self.cutoff = cutoff
         self.reportingCurrency = reportingCurrency
@@ -26,6 +29,7 @@ public struct FundingRecords: Hashable, Sendable {
     public var events: [LedgerEvent] = []
     public var rates: [ExchangeRateBasis] = []
     public var consumptionRates: [EntityID<FundingUse>: ExchangeRateBasis] = [:]
+    public var consumptionQuantization: [EntityID<FundingUse>: DecimalQuantization] = [:]
     public var reassignments: [FundingReassignment] = []
 
     public init() {}
@@ -43,5 +47,14 @@ public struct FundingRecords: Hashable, Sendable {
         for item in metadata { try item.require(spaceID: spaceID) }
         for reference in balances.keys { try reference.require(spaceID: spaceID) }
         try FundingArithmetic.validateRates(rates)
+        let consumed = Set(
+            uses.filter {
+                if case .consumed = $0.kind { return true }; return false
+            }.map(\.id))
+        guard Set(consumptionRates.keys).isSubset(of: consumed),
+            Set(consumptionQuantization.keys).isSubset(of: consumed)
+        else {
+            throw DomainValidationError.missingReference("funding conversion use")
+        }
     }
 }

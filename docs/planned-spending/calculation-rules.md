@@ -1,6 +1,8 @@
 # Planned spending calculation boundaries
 
-Status: Planned. F-203–F-205 and F-207 own these rules. Amounts below are
+Status: Pure Core calculations are implemented. F-203–F-205 and F-207 own
+these rules; product UI and durable execution remain planned. See the
+[financial runtime](../remaining-financial-calculations.md). Amounts below are
 synthetic in one currency; they demonstrate planning checks, not user advice.
 
 ## Estimate and cash need
@@ -14,8 +16,9 @@ Low/target/high values use one disclosed scenario basis; low must not exceed
 target, and target must not exceed high. Do not combine mutually exclusive
 variants as simultaneous spending or describe the range as a probability.
 Retain original currencies and rate dates. Unknown conversions block the affected
-combined amount. Use checked exact decimal and half-even conversion; exact
-proportional parts use largest-remainder residual allocation with stable-ID ties.
+combined amount. Use checked exact arithmetic and retain rational conversion until an explicit
+quantization boundary. Posted proportional parts use largest-remainder residual
+allocation with stable-ID ties.
 
 For an unchanged 900 payment obligation, a confirmed 300 advance leaves 600
 unpaid. Link the advance once. A paid stage is replaced by its actual basis in

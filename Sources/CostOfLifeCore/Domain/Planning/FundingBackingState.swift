@@ -7,6 +7,7 @@ struct FundingBackingState {
     var assigned: ExactRational = .zero
     var sources: [ScopedReference<AccountUnit>: ExactRational] = [:]
     var outstanding: [EntityID<FundingAllocation>: Money] = [:]
+    var actualCoverage: [FundingActualCoverage] = []
 
     mutating func resolveBalances() throws {
         let currencies =
@@ -55,13 +56,14 @@ struct FundingBackingState {
     }
 
     mutating func resolveAllocations() throws {
-        let effectiveUses = try FundingUseResolution.effective(in: read)
+        let resolution = try FundingUseResolution.effective(in: read)
+        actualCoverage = resolution.coverage
         let targets = Set(read.records.targets.map(\.id))
         for allocation in read.records.allocations where allocation.metadata.state.hasFinancialEffect {
             guard targets.contains(allocation.target.id) else {
                 throw DomainValidationError.missingReference("funding target")
             }
-            let uses = effectiveUses.filter { $0.allocation.id == allocation.id }
+            let uses = resolution.uses.filter { $0.allocation.id == allocation.id }
             let remaining = try allocation.remaining(after: uses)
             outstanding[allocation.id] = remaining
             try reserve(remaining, source: allocation.assignment.source)

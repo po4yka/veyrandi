@@ -1,0 +1,119 @@
+struct DebtPayoffState {
+    let request: DebtPayoffRequest
+    let context: FinancialCalculationContext
+    let reportingMultipliers: [ExactRational]
+    var balances: [ExactRational]
+    var interests: [ExactRational]
+    var fees: [ExactRational]
+    var credits: [ExactRational]
+    var payments: [DebtPayoffPayment] = []
+    var negative: Set<ScopedReference<Debt>> = []
+    var gaps: [String] = []
+
+    init(request: DebtPayoffRequest, context: FinancialCalculationContext) throws {
+        self.request = request
+        self.context = context
+        reportingMultipliers = try request.loans.map { loan in
+            guard let unit = try context.converted(Money(.one, currency: loan.minimum.currency)) else {
+                throw DomainValidationError.missingReference("payoff FX")
+            }
+            return unit.value
+        }
+        try DebtPortfolioValidation.validateActualCaps(request.loans.map(\.input))
+        var positions: [DebtPosition] = []
+        for loan in request.loans {
+            guard loan.input.debt.definition.direction == .owed else {
+                throw DomainValidationError.invalidValue("payoff receivable")
+            }
+            let result = try DebtEngine.evaluate(loan.input, context: context, currentBasis: context.basis)
+            guard let position = result.value else { throw DomainValidationError.missingReference("payoff debt") }
+            positions.append(position)
+        }
+        balances = positions.map { $0.principal.value }
+        interests = positions.map { CapitalArithmetic.positive($0.interest.value) }
+        fees = positions.map { CapitalArithmetic.positive($0.fees.value) }
+        credits = try positions.map { position in
+            try position.overpayment.value.adding(CapitalArithmetic.positive(position.interest.value.negated()))
+                .adding(CapitalArithmetic.positive(position.fees.value.negated()))
+        }
+        if case .priority(let references) = request.strategy {
+            try PlanningValidation.unique(references)
+            guard Set(references) == Set(request.loans.map { reference($0) }) else {
+                throw DomainValidationError.invalidValue("payoff priority")
+            }
+        }
+    }
+
+    mutating func run() throws {
+        var previous = context.cutoff
+        let horizon = request.dates.last ?? context.cutoff
+        let dates = timeline(through: horizon)
+        for date in dates {
+            if try totalBalances().allSatisfy(\.isZero), !hasFutureSettlement(from: previous, through: horizon) {
+                break
+            }
+            let before = try totalBalances()
+            try accrue(from: previous, to: date)
+            try applyAcceptedSettlements(on: date)
+            guard request.dates.contains(date) else { previous = date; continue }
+            let minima = try activeMinima(date)
+            guard let budget = request.budgets[date] else { gaps.append("missing payoff budget"); break }
+            try budget.require(currency: context.reportingCurrency)
+            try PlanningValidation.nonnegative(budget)
+            let needed = try minima.reduce(ExactRational.zero) { try $0.adding($1) }
+            var available = ExactRational(budget.amount)
+            guard try available.compared(to: needed) != .orderedAscending else {
+                gaps.append("infeasible minimum payments"); break
+            }
+            for index in request.loans.indices {
+                available = try available.subtracting(pay(index, date: date, amount: minima[index]))
+            }
+            for index in try ordered(date: date) {
+                guard !request.loans[index].pauses.contains(where: { $0.contains(date) }) else { continue }
+                available = try available.subtracting(pay(index, date: date, amount: available))
+            }
+            for index in balances.indices where try total(index).compared(to: before[index]) == .orderedDescending {
+                negative.insert(reference(request.loans[index]))
+            }
+            previous = date
+
+        }
+        if try totalBalances().contains(where: { !$0.isZero }) { gaps.append("payoff horizon exhausted") }
+    }
+
+    func outcome() throws -> DebtPayoffOutcome {
+        var remaining: [ScopedReference<Debt>: Money] = [:]
+        var exact: [ScopedReference<Debt>: ExactQuantity] = [:]
+        for index in balances.indices {
+            exact[reference(request.loans[index])] = ExactQuantity(
+                value: try total(index), unit: .money(currency(index)))
+            remaining[reference(request.loans[index])] = try CapitalArithmetic.money(
+                total(index), currency: currency(index))
+        }
+        var creditValues: [ScopedReference<Debt>: ExactQuantity] = [:]
+        for index in credits.indices {
+            creditValues[reference(request.loans[index])] = ExactQuantity(
+                value: credits[index], unit: .money(currency(index)))
+        }
+        return DebtPayoffOutcome(
+            request: request, payments: payments, remaining: remaining, remainingExact: exact, credits: creditValues,
+            completed: exact.values.allSatisfy { $0.value.isZero }, negativeAmortization: negative)
+    }
+
+    private func reference(_ loan: DebtPayoffLoan) -> ScopedReference<Debt> {
+        ScopedReference(spaceID: context.basis.spaceID, id: loan.input.debt.id)
+    }
+    func currency(_ index: Int) -> Currency { request.loans[index].minimum.currency }
+    func total(_ index: Int) throws -> ExactRational {
+        try balances[index].adding(interests[index]).adding(fees[index])
+    }
+    private func totalBalances() throws -> [ExactRational] { try balances.indices.map { try total($0) } }
+
+    private func activeMinima(_ date: FinancialDate) throws -> [ExactRational] {
+        try request.loans.indices.map { index in
+            if request.loans[index].pauses.contains(where: { $0.contains(date) }) { return .zero }
+            return try CapitalArithmetic.minimum(ExactRational(request.loans[index].minimum.amount), total(index))
+                .multiplied(by: reportingMultipliers[index])
+        }
+    }
+}

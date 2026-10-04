@@ -205,3 +205,18 @@ revision and TrashGroup. Start with these and add later physical aggregates when
 their public contracts are implemented. The logical design already defines their
 links and invariants. No migration, legacy decoder or compatibility adapter is
 permitted before confirmed App Store publication; preserve existing local data.
+
+## Implemented calculation reads
+
+The [financial calculation runtime](remaining-financial-calculations.md) supplies
+typed value reads and pure results for all financial families. These are Core
+values, not physical database schemas. Reads contain effective terms, linked
+actuals, accepted conversion, selections and policies. Results preserve coverage
+and exact amounts. A durable adapter must save the complete request evidence
+and advance the shared store/access basis when relevant records change.
+
+Additional current-model inputs include dated debt portions, cost-lot disposals,
+reviewed card reserve links, explicit bill settlements, plan deposit settlements,
+subscription actual links and exact or interval-valued statistical observations.
+They use the same scoped identity and lifecycle contracts as the original records.
+They do not require an unreleased-format compatibility path.

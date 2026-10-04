@@ -1,0 +1,109 @@
+public enum EvidenceMatchingEngine {
+    public static func candidates(
+        context: FinancialCalculationContext, current: CalculationReadBasis,
+        records: EvidenceMatchingRecords, maximumCandidates: Int = 10000
+    ) throws -> FinancialCalculationResult<EvidenceMatchingResult> {
+        try context.requireCurrent(current)
+        guard records.evidence.count <= 4096, (1...100000).contains(maximumCandidates) else {
+            throw DomainValidationError.outOfRange("evidence matching limit")
+        }
+        try validate(records, spaceID: context.basis.spaceID)
+        let active = records.evidence.filter { $0.metadata.state.hasFinancialEffect }
+            .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+        let groups = group(active)
+        let reviewed = Set(records.decisions.flatMap { $0.evidence.map(\.id) })
+            .union(records.correctionLinks.map { $0.evidence.id })
+        var candidates: [EvidenceMatchCandidate] = []
+        for (index, first) in active.enumerated() {
+            for second in active.dropFirst(index + 1) {
+                guard !reviewed.contains(first.id), !reviewed.contains(second.id) else { continue }
+                guard let basis = candidateBasis(first, second, merchants: records.merchantLabels) else { continue }
+                guard candidates.count < maximumCandidates else {
+                    throw DomainValidationError.outOfRange("evidence candidate count")
+                }
+                candidates.append(
+                    EvidenceMatchCandidate(
+                        first: .init(spaceID: context.basis.spaceID, id: first.id),
+                        second: .init(spaceID: context.basis.spaceID, id: second.id), basis: basis))
+            }
+        }
+        let capture = try context.capturing(
+            records.evidence.map {
+                FinancialInputCapture.record(
+                    ScopedReference<SourceEvidence>(spaceID: context.basis.spaceID, id: $0.id),
+                    metadata: $0.metadata)
+            })
+        return try .init(
+            context: capture, formula: "evidence.candidates",
+            value: EvidenceMatchingResult(
+                records: records, identityGroups: groups, candidates: candidates))
+    }
+
+    private static func group(_ evidence: [SourceEvidence]) -> [EvidenceIdentityGroup] {
+        var groups: [EvidenceStableIdentity: [SourceEvidence]] = [:]
+        for item in evidence {
+            if let identity = item.externalIdentity {
+                groups[EvidenceStableIdentity(identity), default: []].append(item)
+            }
+        }
+        return groups.map { identity, observations in
+            EvidenceIdentityGroup(
+                identity: identity, observations: observations,
+                requiresReview: Set(observations.compactMap { $0.observation.amount }).count > 1)
+        }.sorted {
+            identityOrder($0.identity).lexicographicallyPrecedes(identityOrder($1.identity))
+        }
+    }
+
+    private static func identityOrder(_ identity: EvidenceStableIdentity) -> [String] {
+        [identity.sourceID, identity.sourceAccountID, identity.externalID]
+    }
+
+    private static func candidateBasis(
+        _ first: SourceEvidence, _ second: SourceEvidence, merchants: [EntityID<SourceEvidence>: String]
+    ) -> EvidenceCandidateBasis? {
+        if let left = first.externalIdentity, let right = second.externalIdentity {
+            if EvidenceStableIdentity(left) == EvidenceStableIdentity(right) { return .stableIdentity }
+        }
+        guard let left = fingerprint(first, merchant: merchants[first.id]),
+            let right = fingerprint(second, merchant: merchants[second.id]), left == right
+        else { return nil }
+        return left.merchant == nil ? .amountAndDate : .amountDateAndMerchant
+    }
+
+    private static func fingerprint(_ evidence: SourceEvidence, merchant: String?) -> EvidenceFingerprint? {
+        guard let amount = evidence.observation.amount, !amount.isZero,
+            let date = evidence.observation.dates?.financialDate
+        else { return nil }
+        let normalized = merchant?.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        return EvidenceFingerprint(amount: amount, date: date, merchant: normalized?.isEmpty == true ? nil : normalized)
+    }
+
+    private static func validate(_ records: EvidenceMatchingRecords, spaceID: SpaceID) throws {
+        try PlanningValidation.unique(records.evidence.map(\.id))
+        let ids = Set(records.evidence.map(\.id))
+        guard Set(records.merchantLabels.keys).isSubset(of: ids) else {
+            throw DomainValidationError.missingReference("evidence merchant")
+        }
+        for item in records.evidence {
+            try item.metadata.require(spaceID: spaceID)
+            try IntegrationValidation.requireFinite(item.observation.observedAt, field: "evidence observation")
+        }
+        for decision in records.decisions {
+            try IntegrationValidation.requireFinite(decision.reviewedAt, field: "evidence decision")
+            try PlanningValidation.name(decision.basis)
+            for reference in decision.evidence {
+                try reference.require(spaceID: spaceID)
+                guard ids.contains(reference.id) else {
+                    throw DomainValidationError.missingReference("decision evidence")
+                }
+            }
+        }
+        for link in records.correctionLinks {
+            try link.evidence.require(spaceID: spaceID)
+            guard link.target.spaceID == spaceID, ids.contains(link.evidence.id), link.relation == .correction else {
+                throw DomainValidationError.invalidValue("evidence correction link")
+            }
+        }
+    }
+}

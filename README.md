@@ -122,6 +122,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Exact numerical contracts](docs/numerical-contracts.md)
 - [Unified calculation basis and execution](docs/calculation-foundation.md)
 - [Accounting, obligation calendar, forecast and funding engines](docs/financial-engines.md)
+- [Complete financial calculation runtime](docs/remaining-financial-calculations.md)
 - [Bounded numerical analytics](docs/numerical-analytics.md)
 - [Security and recovery](docs/architecture/security-and-recovery.md)
 

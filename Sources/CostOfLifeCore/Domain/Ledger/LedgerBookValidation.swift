@@ -8,6 +8,7 @@ extension LedgerBook {
         try requireUnique(events.map(\.id))
         try validateUnitsAndAnchors()
         try validateMovementReferences()
+        try validateBalancedDebtAccounts()
         try validateCurrencies()
     }
 
@@ -72,5 +73,24 @@ extension LedgerBook {
 
     private func requireUnique<Value: Hashable>(_ values: [Value]) throws {
         guard Set(values).count == values.count else { throw DomainValidationError.duplicateIdentity }
+    }
+}
+
+extension LedgerBook {
+    private func validateBalancedDebtAccounts() throws {
+        for event in events {
+            for component in event.components where component.purpose == .debtPrincipal {
+                let related = event.movements.filter { $0.component.id == component.id }
+                let total = try PlanningValidation.total(related.map(\.amount), currency: component.amount.currency)
+                guard total.isZero else { continue }
+                let cards = related.filter { movement in
+                    guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
+                    return accounts.contains { $0.id == unit.account.id && $0.type == .credit }
+                }
+                guard !cards.isEmpty, cards.count < related.count,
+                    cards.allSatisfy({ $0.amount.isPositive }) || cards.allSatisfy({ $0.amount.isNegative })
+                else { throw DomainValidationError.invalidValue("balanced debt credit side") }
+            }
+        }
     }
 }

@@ -1,0 +1,118 @@
+enum DebtCalculationValidation {
+    static func validate(_ input: DebtCalculationInput, space: SpaceID) throws {
+        try CapitalArithmetic.scoped(input.terms, space: space)
+        try CapitalArithmetic.scoped(input.settlements.map(\.settlement), space: space)
+        try CapitalArithmetic.scoped(input.events, space: space)
+        try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
+        let terms = input.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
+            $0.effective.start < $1.effective.start
+        }
+        for (index, term) in terms.enumerated() {
+            guard term.debt.id == input.debt.id else {
+                throw DomainValidationError.missingReference("debt terms owner")
+            }
+            if index > 0, terms[index - 1].effective.end >= term.effective.start {
+                throw DomainValidationError.invalidValue("overlapping debt terms")
+            }
+        }
+        var actualUse: [ScopedReference<EventComponent>: Money] = [:]
+        for dated in input.settlements {
+            let settlement = dated.settlement
+            guard settlement.debt.id == input.debt.id, dated.date >= input.opened else {
+                throw DomainValidationError.invalidValue("dated debt settlement")
+            }
+            try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
+            guard settlement.metadata.state.hasFinancialEffect else { continue }
+            if case .payment(let reference) = settlement.kind {
+                try validateActual(dated, input: input, reference: reference, used: &actualUse)
+            } else if !dated.actualParts.isEmpty {
+                throw DomainValidationError.invalidValue("noncash actual parts")
+            }
+        }
+    }
+
+    private static func validateActual(
+        _ dated: DatedDebtSettlement, input: DebtCalculationInput,
+        reference: ScopedReference<EventComponent>,
+        used: inout [ScopedReference<EventComponent>: Money]
+    ) throws {
+        let parts = try actualParts(dated)
+        guard parts.contains(where: { $0.component == reference }), let actual = dated.settlement.amounts.actualMoney
+        else {
+            throw DomainValidationError.missingReference("debt payment root actual")
+        }
+        try PlanningValidation.unique(parts.map(\.component))
+        var amounts: [DebtSettlementPortion: Money] = [:]
+        for part in parts {
+            let purpose = try validatePart(part, date: dated.date, input: input, used: &used)
+            amounts[purpose] = try (amounts[purpose] ?? Money(.zero, currency: actual.currency)).adding(
+                part.actualMoney)
+        }
+        let total = try PlanningValidation.total(parts.map(\.actualMoney), currency: actual.currency)
+        guard total == actual else { throw DomainValidationError.invalidValue("debt actual part total") }
+        let targets: [(DebtSettlementPortion, Money)] = [
+            (.principal, dated.settlement.amounts.principal),
+            (.interest, dated.settlement.amounts.interest), (.fees, dated.settlement.amounts.fees),
+        ]
+        for (purpose, target) in targets {
+            let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
+            try PlanningValidation.conversion(
+                source: source, target: target, rate: dated.settlement.amounts.exchangeRate)
+        }
+    }
+
+    static func actualParts(_ dated: DatedDebtSettlement) throws -> [DebtActualPart] {
+        if !dated.actualParts.isEmpty { return dated.actualParts }
+        guard case .payment(let reference) = dated.settlement.kind,
+            let actual = dated.settlement.amounts.actualMoney
+        else { return [] }
+        return [try DebtActualPart(component: reference, actualMoney: actual)]
+    }
+
+    private static func validatePart(
+        _ part: DebtActualPart, date: FinancialDate, input: DebtCalculationInput,
+        used: inout [ScopedReference<EventComponent>: Money]
+    ) throws -> DebtSettlementPortion {
+        try part.component.require(spaceID: input.debt.metadata.spaceID)
+        guard let event = input.events.first(where: { $0.components.contains(where: { $0.id == part.component.id }) }),
+            event.metadata.state.hasFinancialEffect, event.dates.financialDate == date,
+            let component = event.components.first(where: { $0.id == part.component.id })
+        else {
+            throw DomainValidationError.missingReference("debt settlement actual")
+        }
+        let portion = try resolvedPortion(part, component: component, direction: input.debt.definition.direction)
+        let movements = event.movements.filter { $0.component.id == part.component.id }
+        let outgoing = input.debt.definition.direction == .owed
+        guard !movements.isEmpty, movements.allSatisfy({ $0.amount.isNegative == outgoing }) else {
+            throw DomainValidationError.invalidValue("debt settlement direction")
+        }
+        try part.actualMoney.require(currency: component.amount.currency)
+        let total = try (used[part.component] ?? Money(.zero, currency: part.actualMoney.currency)).adding(
+            part.actualMoney)
+        guard total.amount <= component.amount.amount else { throw DomainValidationError.outOfRange("debt actual cap") }
+        used[part.component] = total
+        return portion
+    }
+
+    private static func resolvedPortion(
+        _ part: DebtActualPart, component: EventComponent,
+        direction: DebtDirection
+    ) throws -> DebtSettlementPortion {
+        let inferred: DebtSettlementPortion
+        switch component.purpose {
+        case .debtPrincipal: inferred = .principal
+        case .interest: inferred = .interest
+        case .fee: inferred = .fees
+        case .income:
+            guard direction == .receivable, part.portion == .fees else {
+                throw DomainValidationError.invalidValue("debt income portion")
+            }
+            inferred = .fees
+        default: throw DomainValidationError.invalidValue("debt settlement purpose")
+        }
+        guard part.portion == nil || part.portion == inferred else {
+            throw DomainValidationError.invalidValue("debt actual portion mismatch")
+        }
+        return inferred
+    }
+}

@@ -18,6 +18,7 @@ the requested planning baseline; it does not set a first-release feature list.
 | [Domain model](domain-model.md) | Business objects and deterministic financial rules |
 | [Data model](data-model.md) | Logical records, relations and atomic integrity |
 | [Business models in code](business-models.md) | Public Core records, pure checks and runtime limits |
+| [Financial calculation runtime](remaining-financial-calculations.md) | Implemented calculation families, retained evidence and formulas |
 | [Security and recovery](architecture/security-and-recovery.md) | Mandatory E2EE, key recovery, retention and protected access |
 | [Financial model](architecture/financial-model.md) | Money, account effects, evidence, plans, and derived results |
 | [Storage and sync](architecture/storage-and-sync.md) | Local persistence, recovery, multiple processes, and shared data |

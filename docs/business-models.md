@@ -175,11 +175,17 @@ entry. Small embedded values do not require separate database tables.
 
 ## Runtime limits and verification
 
-The models do not encode, persist, execute commands, schedule recurrence, generate
-reports, encrypt data, synchronize with iCloud, call providers or implement UI.
-They define the complete model surface and local invariant checks for those later
-vertical slices. Domain records do not conform to `Codable`; future current-format
-adapters must construct validated records. No migration or legacy adapter exists.
+Core includes pure ledger execution, obligation expansion, forecasting, funding
+and the [complete financial calculation runtime](remaining-financial-calculations.md).
+These APIs cover planning, capital, analytics, reports and life tools. Results
+retain typed reads, exact quantities, scoped revisions and explicit coverage.
+Pure acceptance returns a replacement read; an adapter must save it atomically.
+
+Core does not persist, encrypt data, synchronize with iCloud, call providers or
+implement financial UI. Domain records do not conform to `Codable`; future
+current-format adapters must construct validated records. No migration or legacy
+adapter exists. The table above lists the original record surface; the runtime
+inventory names the implemented calculation families and their additional inputs.
 
 Unit tests exercise public constructors, relationship checks and pure results,
 including invalid and missing inputs. The implementation change records observed

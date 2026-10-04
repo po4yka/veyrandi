@@ -1,0 +1,42 @@
+struct WorkPayState {
+    var gross: ExactQuantity
+    var net: ExactQuantity
+    var hours: ExactRational = .zero
+    var gaps: [String] = []
+
+    init(currency: Currency) {
+        gross = MoneyCalculations.quantity(Money(.zero, currency: currency))
+        net = gross
+    }
+
+    mutating func include(_ entry: WorkPayEntry, term: PayTerms, context: FinancialCalculationContext) throws {
+        let seconds = try ExactDecimal(String(entry.shift.timing.paidSeconds))
+        guard entry.overtimeSeconds <= seconds else { throw DomainValidationError.outOfRange("overtime seconds") }
+        let paid = try ExactRational(seconds).divided(by: ExactRational(ExactDecimal("3600")))
+        hours = try hours.adding(paid)
+        let quantity: ExactRational
+        let rate: Money
+        switch term.definition.basis {
+        case .hourly(let money):
+            rate = money
+            let overtime = try ExactRational(entry.overtimeSeconds).divided(by: ExactRational(ExactDecimal("3600")))
+            quantity = try paid.subtracting(overtime).adding(
+                overtime.multiplied(by: ExactRational(term.definition.adjustments.overtimeMultiplier)))
+        case .fixed(let money):
+            guard entry.fixedPeriods.isPositive else { throw DomainValidationError.invalidValue("fixed pay periods") }
+            rate = money
+            quantity = ExactRational(entry.fixedPeriods)
+        case .piece(let money, _):
+            rate = money
+            quantity = ExactRational(entry.pieces)
+        }
+        guard let converted = try context.converted(rate) else {
+            gaps.append("work pay currency: " + rate.currency.code)
+            return
+        }
+        let amount = try converted.scaled(by: quantity)
+        gross = try gross.adding(amount)
+        let factor = try ExactRational.one.subtracting(ExactRational(term.definition.adjustments.userDeductionRate))
+        net = try net.adding(amount.scaled(by: factor))
+    }
+}

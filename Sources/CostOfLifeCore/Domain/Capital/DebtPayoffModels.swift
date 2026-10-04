@@ -1,0 +1,65 @@
+public enum DebtPayoffStrategy: Hashable, Sendable {
+    case avalanche, snowball, priority([ScopedReference<Debt>])
+}
+public enum DebtPaymentOrder: Hashable, Sendable { case feesInterestPrincipal, interestFeesPrincipal }
+
+public struct DebtPayoffLoan: Hashable, Sendable {
+    public let input: DebtCalculationInput
+    public let minimum: Money
+    public let feesByDate: [FinancialDate: Money]
+    public let pauses: [FinancialDateRange]
+    public init(
+        input: DebtCalculationInput, minimum: Money,
+        feesByDate: [FinancialDate: Money] = [:], pauses: [FinancialDateRange] = []
+    ) throws {
+        try minimum.require(currency: input.debt.definition.principal.currency)
+        try PlanningValidation.nonnegative(minimum)
+        for fee in feesByDate.values {
+            try fee.require(currency: minimum.currency)
+            try PlanningValidation.nonnegative(fee)
+        }
+        self.input = input
+        self.minimum = minimum
+        self.feesByDate = feesByDate
+        self.pauses = pauses
+    }
+}
+
+public struct DebtPayoffRequest: Hashable, Sendable {
+    public let loans: [DebtPayoffLoan]
+    public let dates: [FinancialDate]
+    public let budgets: [FinancialDate: Money]
+    public let strategy: DebtPayoffStrategy
+    public let order: DebtPaymentOrder
+    public init(
+        loans: [DebtPayoffLoan], dates: [FinancialDate], budgets: [FinancialDate: Money],
+        strategy: DebtPayoffStrategy = .avalanche, order: DebtPaymentOrder = .feesInterestPrincipal
+    ) {
+        self.loans = loans
+        self.dates = dates
+        self.budgets = budgets
+        self.strategy = strategy
+        self.order = order
+    }
+}
+
+public struct DebtPayoffPayment: Hashable, Sendable {
+    public let actualSettlement: ScopedReference<DebtSettlement>?
+    public let debt: ScopedReference<Debt>
+    public let date: FinancialDate
+    public let principal: Money
+    public let exactPrincipal: ExactQuantity
+    public let exactInterest: ExactQuantity
+    public let exactFees: ExactQuantity
+    public let interest: Money
+    public let fees: Money
+}
+public struct DebtPayoffOutcome: Hashable, Sendable {
+    public let request: DebtPayoffRequest
+    public let payments: [DebtPayoffPayment]
+    public let remaining: [ScopedReference<Debt>: Money]
+    public let remainingExact: [ScopedReference<Debt>: ExactQuantity]
+    public let credits: [ScopedReference<Debt>: ExactQuantity]
+    public let completed: Bool
+    public let negativeAmortization: Set<ScopedReference<Debt>>
+}

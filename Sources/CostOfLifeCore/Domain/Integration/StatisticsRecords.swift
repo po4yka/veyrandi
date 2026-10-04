@@ -51,15 +51,19 @@ public struct StatisticalProvenance: Hashable, Sendable {
     public let publisher: String
     public let seriesID: String
     public let releaseRevision: String
-    public let publishedAt: Date
+    public let publishedAt: Date?
     public let observedAt: Date
 
     public init(
-        publisher: String, seriesID: String, releaseRevision: String, publishedAt: Date, observedAt: Date
+        publisher: String, seriesID: String, releaseRevision: String, publishedAt: Date?, observedAt: Date
     ) throws {
-        try IntegrationValidation.requireFinite(publishedAt, field: "statistical publication instant")
+        if let publishedAt {
+            try IntegrationValidation.requireFinite(publishedAt, field: "statistical publication instant")
+        }
         try IntegrationValidation.requireFinite(observedAt, field: "statistical observation instant")
-        guard !publisher.isEmpty, !seriesID.isEmpty, !releaseRevision.isEmpty, observedAt >= publishedAt else {
+        guard !publisher.isEmpty, !seriesID.isEmpty, !releaseRevision.isEmpty,
+            publishedAt.map({ observedAt >= $0 }) ?? true
+        else {
             throw DomainValidationError.invalidValue("statistical provenance")
         }
         self.publisher = publisher
@@ -72,6 +76,7 @@ public struct StatisticalProvenance: Hashable, Sendable {
 
 public enum FormulaValue: Hashable, Sendable {
     case money(Money), quantity(ExactDecimal, unit: String), date(FinancialDate)
+    case exact(ExactQuantity), interval(QuantityInterval)
     case unknown(reason: String)
 }
 
@@ -88,6 +93,7 @@ public struct FormulaInput: Hashable, Sendable {
     }
 
     public func require(spaceID: SpaceID) throws {
+        try value.require(spaceID: spaceID)
         for reference in references { try reference.require(spaceID: spaceID) }
     }
 }
@@ -124,6 +130,11 @@ public struct FactResult: Hashable, Sendable {
         } else if precision == .unavailable {
             throw DomainValidationError.invalidValue("known unavailable fact")
         }
+        if case .interval = value {
+            guard precision == .band else { throw DomainValidationError.invalidValue("interval fact precision") }
+        } else if precision == .band {
+            throw DomainValidationError.invalidValue("band fact needs interval")
+        }
         self.value = value
         self.precision = precision
         self.warnings = warnings
@@ -143,10 +154,23 @@ public struct SavedFact: Hashable, DomainEntity {
     ) throws {
         try profile.require(spaceID: metadata.spaceID)
         try snapshot.require(spaceID: metadata.spaceID)
+        try result.value.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
         self.profile = profile
         self.snapshot = snapshot
         self.result = result
+    }
+}
+
+extension FormulaValue {
+    public func require(spaceID: SpaceID) throws {
+        let unit: NumericUnit?
+        switch self {
+        case .exact(let value): unit = value.unit
+        case .interval(let value): unit = value.unit
+        case .money, .quantity, .date, .unknown: unit = nil
+        }
+        if case .asset(let reference) = unit { try reference.require(spaceID: spaceID) }
     }
 }

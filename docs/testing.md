@@ -10,7 +10,7 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, business records, numeric contracts, accounting, calendars, forecasts, funding, fonts and glyphs through Swift Testing |
+| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, business records, numeric contracts, accounting, calendars, forecasts, funding, remaining financial kernels, fonts and glyphs through Swift Testing |
 | `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
 | `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
 | `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
@@ -171,3 +171,10 @@ check ledger-derived balances, linked lifecycle review and common-read freshness
 These tests use immutable synthetic values. They do not prove durable transaction
 rollback, saved-store restart or live financial screen interaction. See the
 [financial engines](financial-engines.md) and their OpenSpec evidence.
+
+The complete-financial-calculations evidence maps worked vectors and failure
+boundaries to planning, capital, analytics, reports and life tools. Record
+calculation tests check full read freshness, retained inputs, exact values,
+missing coverage, native actual caps, lifecycle and explicit quantization.
+Executed snapshot tests cover the exact projection boundary. They do not claim
+that the generic executor replays all internal record-kernel operations.

@@ -1,0 +1,105 @@
+public enum FinancialReportEngine {
+    public static func calculate(
+        _ read: FinancialReportRead, currentReadBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<FinancialReport> {
+        try read.source.context.requireCurrent(currentReadBasis)
+        try ReportSelectionValidation.validate(read)
+        var state = FinancialReportState(read: read)
+        if read.query.period.end > read.source.context.cutoff { state.gaps.append("report-future-period") }
+        let ordered = read.source.ledger.events.sorted {
+            $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+        }
+        for event in ordered where event.metadata.state.hasFinancialEffect {
+            try state.include(event)
+        }
+        let report = try FinancialReport(read: read, rows: state.rows, totals: state.totals())
+        return try .init(
+            context: ReportAssociationValidation.capturedContext(read), formula: "ledger-report", value: report,
+            gaps: state.gaps)
+    }
+
+    public static func compare(
+        previous: FinancialCalculationResult<FinancialReport>,
+        current: FinancialCalculationResult<FinancialReport>,
+        currentReadBasis: CalculationReadBasis
+    ) throws -> FinancialCalculationResult<FinancialPeriodComparison> {
+        try previous.requireCurrent(currentReadBasis)
+        try current.requireCurrent(currentReadBasis)
+        guard let old = previous.value, let next = current.value,
+            old.query.selection == next.query.selection, old.query.dateBasis == next.query.dateBasis,
+            previous.context.reportingCurrency == current.context.reportingCurrency
+        else { throw DomainValidationError.invalidValue("unaligned reports") }
+        let change = try next.totals.netSpending.subtracting(old.totals.netSpending)
+        let complete = previous.gaps.isEmpty && current.gaps.isEmpty
+        let relative =
+            try complete && old.totals.netSpending.value.isPositive
+            ? change.value.divided(by: old.totals.netSpending.value) : nil
+        let value = FinancialPeriodComparison(
+            previousContext: previous.context, currentContext: current.context,
+            previous: old, current: next, change: change,
+            relativeChange: relative,
+            sameDuration: old.query.period.start.days(to: old.query.period.end)
+                == next.query.period.start.days(to: next.query.period.end))
+        return try .init(
+            context: current.context.capturing(previous.context.inputs),
+            formula: "period-comparison", value: value, gaps: previous.gaps + current.gaps)
+    }
+}
+
+struct FinancialReportState {
+    let read: FinancialReportRead
+    var rows: [FinancialReportRow] = []
+    var gaps: [String] = []
+
+    mutating func include(_ event: LedgerEvent) throws {
+        guard event.dates.financialDate <= read.source.context.cutoff else { return }
+        guard let date = event.dates.day(for: read.query.dateBasis) else {
+            if try event.components.contains(where: {
+                try !ReportRowSelection.rows(event: event, component: $0, date: event.dates.financialDate, read: read)
+                    .isEmpty
+            }) {
+                gaps.append("report-date:\(event.id.rawValue)")
+            }
+            return
+        }
+        guard read.query.period.contains(date), date <= read.source.context.cutoff else { return }
+        for component in event.components {
+            let pieces = try ReportRowSelection.rows(event: event, component: component, date: date, read: read)
+            for row in pieces {
+                if row.value == nil { gaps.append("report-rate:\(row.original.currency.code)") }
+                if row.cashInflow == nil || row.cashOutflow == nil {
+                    gaps.append("report-cash-rate:\(row.component.id.rawValue)")
+                }
+            }
+            rows += pieces
+        }
+    }
+
+    func totals() throws -> FinancialReportTotals {
+        let zero = ExactQuantity(value: .zero, unit: .money(read.source.context.reportingCurrency))
+        var income = zero
+        var expenses = zero
+        var refunds = zero
+        var cashInflow = zero
+        var cashOutflow = zero
+        for row in rows {
+            if let value = row.cashInflow { cashInflow = try cashInflow.adding(value) }
+            if let value = row.cashOutflow { cashOutflow = try cashOutflow.adding(value) }
+            guard let amount = row.value else { continue }
+            if row.income { income = try income.adding(amount) }
+            if row.expense { expenses = try expenses.adding(amount) }
+            if row.refund { refunds = try refunds.adding(amount) }
+        }
+        let net = try expenses.subtracting(refunds)
+        let savings = try income.subtracting(net)
+        let days = ExactRational(
+            ExactDecimal(integer: Int64(read.query.period.start.days(to: read.query.period.end) + 1)))
+        return try FinancialReportTotals(
+            income: income, expenses: expenses, refunds: refunds, netSpending: net,
+            savings: savings,
+            savingsRate: gaps.isEmpty && income.value.isPositive
+                ? savings.value.divided(by: income.value) : nil,
+            averageDailySpending: net.scaled(by: ExactRational.one.divided(by: days)),
+            cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow))
+    }
+}

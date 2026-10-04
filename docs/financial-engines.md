@@ -141,3 +141,18 @@ limit up to the hard ceiling of 100,000. Contribution
 inputs have a ceiling of 4,096 slots. Forecast windows have a ceiling of 36,600
 elapsed days. These are checked computation limits, not product amount limits.
 A request above a ceiling fails explicitly rather than truncating a complete result.
+
+## Remaining financial families
+
+The [complete financial calculation runtime](remaining-financial-calculations.md)
+builds budgets, plans, subscriptions, goals, cards, capital, analytics, reports
+and life tools on these foundations. A balanced card principal component contains
+liquid cash out and credit account in. A foreign principal payment uses separate
+native parts with accepted conversion evidence. It is not another expense.
+
+Funding actual consumption retains exact native sums, one optional aggregate
+posting quantization and its rounding residual in `FundingRun.actualCoverage`.
+The aggregate posting cap applies once per component. Multiple small uses cannot
+each round to zero before that cap. Reporting FX observations must be dated on or
+before the funding cutoff. Accepted conversion is retained separately from the
+rate used to show a reserve in the reporting currency.
