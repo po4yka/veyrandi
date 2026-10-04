@@ -89,6 +89,18 @@ The technical identity is `CostOfLife`, with bundle identifier
 `dev.po4yka.costoflife`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.
 
+### Icon roles
+
+Use **SF Symbols** for navigation and actions, including tabs, toolbars, menus,
+and native controls. Use **Lucide** for category and context identity, including
+expense categories and trips. Keep one icon family within category and context
+collections. These content icons do not replace the symbols of native controls.
+
+An icon supports a readable name; it does not carry essential meaning through
+shape, color, or movement alone. Match optical size, stroke weight, and alignment
+to the surrounding content. See [iconography](docs/iconography.md) for asset
+preparation, licenses, and native integration requirements.
+
 ## 3. Information architecture
 
 | Destination | Primary job | Important content |
@@ -334,6 +346,31 @@ is local, interruptible, and tied to a state transition. Follow
 | Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
 | Confirmed save | Short result feedback and optional semantic haptic | Clear saved state; optional haptic remains |
 | AI package preview | Local highlighting of changed fields | Before/after text and static emphasis |
+
+### Icon motion and interactive feedback
+
+Use modest icon feedback for a selection, a relevant touch action, or a changed
+state. Inspect native feedback first; do not add a second press effect to a control
+that already supplies it. Frequent actions need restraint. Provide the same action
+and visible state through keyboard, pointer, and assistive input where applicable.
+
+Animate a whole Lucide icon with native SwiftUI scale, rotation, position, or
+opacity changes. Motion within the icon requires prepared native shapes or
+separate layers, or a custom symbol with the required animation annotations.
+An ordinary SVG does not gain SF Symbols effects automatically. Choose richer
+sequences for a small set of meaningful events, such as a trip, a saved expense,
+or an achieved goal. Do not loop category icons as decoration.
+
+Feedback must follow the actual state: show save success only after the save
+succeeds. Handle interruption, rapid repeated actions, cancellation, and task exit
+without stale or repeated feedback. An animation never blocks a financial action;
+canceling the visual effect does not undo a confirmed operation.
+
+With Reduce Motion, show a static final icon and clear state, or use a small fade
+when it helps explain the change. Remove nonessential spatial, spring, path, and
+3D movement.
+Meaning remains available without movement or haptics. Tune any proposed motion
+on the affected iPhone and iPad screens before acceptance.
 
 Present final calculated values to accessibility and actions immediately. A visual
 transition does not determine a financial result or delay saving. Errors and
