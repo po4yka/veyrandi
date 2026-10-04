@@ -65,6 +65,9 @@ public struct ForecastRead: Hashable, Sendable {
         let floor = balanceFloor ?? Money(.zero, currency: reportingCurrency)
         try floor.require(currency: reportingCurrency)
         try records.validate(spaceID: basis.spaceID)
+        guard records.rates.allSatisfy({ $0.provenance.date <= cutoff }) else {
+            throw DomainValidationError.outOfRange("future forecast rate")
+        }
         self.basis = basis
         self.cutoff = cutoff
         self.horizon = horizon

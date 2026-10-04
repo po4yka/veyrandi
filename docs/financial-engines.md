@@ -20,7 +20,11 @@ unchanged. Expected revisions prevent stale replacement. The operation identity
 is bound to its typed payload; identical retry returns the retained result without
 another effect. A correction replaces the original aggregate once. Transfer
 principal and fees remain one aggregate during trash and restore. Recovery ends
-exactly 30 elapsed UTC days after removal.
+exactly 30 elapsed UTC days after removal. Account type is stable once a unit
+has an opening or historical movement, including recoverable removed history.
+Name and explicit inclusion policy remain editable. Matched rules must share one
+space before ranking; removed rules cannot win. One interest component has one
+economic direction; incoming and outgoing interest need separate components.
 
 Period activity uses the selected financial, event, booking or value date. Missing
 alternate dates are disclosed, without fallback. It reduces components once:
@@ -48,7 +52,10 @@ current payment authority.
 
 `remaining = due - effective paid coverage - waived - cancelled`.
 
-Both obligation-side and actual-side coverage must fit the accepted basis. Dispute
+Both obligation-side and actual-side coverage must fit the accepted basis.
+The common ledger read validates all effective claims before selecting actuals
+on or before the current financial cutoff. A future payment cannot close a
+current obligation, but its claims must still fit both global limits today. Dispute
 is separate from settlement. Due today is not overdue; a positive remainder before
 today is overdue. Calendar totals separate payable and receivable denominations.
 
@@ -63,6 +70,7 @@ not 1,800. An unlinked equal amount is not proof of the same economic payment.
 Sort by financial day and stable source identity, sum each day, then emit end-of-day
 balances. This makes input order irrelevant and avoids an invented intraday order.
 Retain native currency paths; aggregate only with explicit reporting exchange rates.
+A forecast read rejects market observations after its cutoff.
 Keep conversion exact until a stated presentation boundary. Unknown openings,
 dates and rates remain missing coverage. Each path has explicit coverage; unavailable
 paths do not assert that their retained partial number is a known balance. Coverage whose actual lies outside the
@@ -80,6 +88,8 @@ backing. Net signed eligible balances before clamping:
 `net = sum(eligible signed balances)`;
 `available = max(0, net)`; `deficit = max(0, -net)`.
 
+All effective uses, including future consumption, must fit the original assignment
+before the current projection is calculated.
 Outstanding assignment is original assigned money minus effective consumed,
 released and reassigned uses. Count each allocation once even when a goal and plan
 share its target. Account and pooled allocations draw on the same backing. A fall

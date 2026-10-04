@@ -42,10 +42,21 @@ extension FinancialEngineRead {
             uniqueKeysWithValues: ledger.events.flatMap { $0.components }.map {
                 (ScopedReference(spaceID: basis.spaceID, id: $0.id), $0.amount)
             })
+        try CoverageValidation.validateActualCoverage(records.coverage, available: available)
+        for obligation in records.obligations where obligation.metadata.state.hasFinancialEffect {
+            let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
+            let settlement = records.settlements[reference] ?? .init()
+            _ = try obligation.remaining(
+                after: records.coverage.filter { $0.obligation.id == obligation.id },
+                waived: settlement.waived, cancelled: settlement.cancelled)
+        }
+        let currentActuals = Set(
+            ledger.events.filter { $0.dates.financialDate <= cutoff }.flatMap { $0.components.map(\.id) })
+        let currentCoverage = records.coverage.filter { currentActuals.contains($0.actualComponent.id) }
         let calendar = try records.obligations.map { obligation in
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
             return try ObligationCalendar.status(
-                obligation: obligation, coverage: records.coverage, availableActual: available,
+                obligation: obligation, coverage: currentCoverage, availableActual: available,
                 settlement: records.settlements[reference] ?? .init(), asOf: cutoff)
         }
         let captured = try fundingRead(cutoff: cutoff, reportingCurrency: reportingCurrency, records: records.funding)

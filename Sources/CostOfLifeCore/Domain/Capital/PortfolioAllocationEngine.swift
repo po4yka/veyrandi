@@ -31,7 +31,8 @@ public enum PortfolioAllocationEngine {
         for valuation in valuations {
             guard valuation.context.basis == context.basis, valuation.context.cutoff == context.cutoff,
                 valuation.context.reportingCurrency == context.reportingCurrency,
-                valuation.context.rates == context.rates
+                valuation.context.rates == context.rates,
+                valuation.context.exchangePolicy == context.exchangePolicy
             else { throw DomainValidationError.conflict }
             captured = try captured.capturing(valuation.context.inputs)
         }
@@ -56,7 +57,7 @@ public enum PortfolioAllocationEngine {
         }
         guard gaps.isEmpty, total.value.isPositive else {
             return try FinancialCalculationResult(
-                context: context, formula: "portfolio-allocation", value: nil,
+                context: captured, formula: "portfolio-allocation", value: nil,
                 gaps: gaps.isEmpty ? ["zero portfolio total"] : gaps)
         }
         let assets = Set(values.keys).union(targets.map(\.asset)).sorted {
@@ -72,7 +73,7 @@ public enum PortfolioAllocationEngine {
                 rebalanceValue: total.scaled(by: ExactRational(target)).subtracting(value))
         }
         return try FinancialCalculationResult(
-            context: context, formula: "portfolio-allocation",
+            context: captured, formula: "portfolio-allocation",
             value: PortfolioAllocation(valuations: valuations, targets: targets, total: total, lines: lines))
     }
 }

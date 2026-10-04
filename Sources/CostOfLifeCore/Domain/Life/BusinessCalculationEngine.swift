@@ -36,7 +36,7 @@ struct BusinessCalculationState {
         let flow = try ReportFlow.kind(component: actual.component, movements: actual.event.movements)
         try validatePurpose(allocation.definition.purpose, actual: actual, flow: flow)
         let acceptedContext = try FinancialCalculationContext(
-            basis: context.basis, cutoff: max(context.cutoff, actual.event.dates.financialDate),
+            basis: context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
         guard let native = try acceptedContext.converted(allocation.definition.share)
         else {
@@ -93,9 +93,9 @@ struct BusinessCalculationState {
                 .init(
                     context: finalContext, rule: choice.rule,
                     date: read.period.end, base: base), currentReadBasis: context.basis)
-            finalContext = result.context
-            if let amount = result.value { tax = try tax.adding(amount) }
-            gaps += result.gaps
+            finalContext = result.calculation.context
+            if let amount = result.calculation.value { tax = try tax.adding(amount) }
+            gaps += result.calculation.gaps
         }
         if read.period.end > context.cutoff { gaps.append("business-future-period") }
         let summary = try BusinessSummary(

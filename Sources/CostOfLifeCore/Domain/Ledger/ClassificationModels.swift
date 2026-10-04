@@ -213,11 +213,12 @@ public struct ClassificationRule: Hashable, DomainEntity {
 
     /// Input contains rules already matched to the candidate. Lower priority wins.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
-        guard let rank = rules.map(\.priority).min() else { return nil }
-        let candidates = rules.filter { $0.priority == rank }
-        guard Set(candidates.map(\.metadata.spaceID)).count <= 1 else {
+        guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
+        let effective = rules.filter { $0.metadata.state.hasFinancialEffect }
+        guard let rank = effective.map(\.priority).min() else { return nil }
+        let candidates = effective.filter { $0.priority == rank }
         guard let first = candidates.first else { return nil }
         guard candidates.allSatisfy({ $0.action == first.action }) else {
             throw DomainValidationError.conflict

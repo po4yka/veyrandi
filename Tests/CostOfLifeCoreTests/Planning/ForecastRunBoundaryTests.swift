@@ -2,6 +2,20 @@ import CostOfLifeCore
 import Testing
 
 struct ForecastRunBoundaryTests {
+    @Test func futureMarketRateCannotEnterForecastRead() throws {
+        let read = try coveredForecastRead()
+        var records = read.records
+        let futureRate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("2"),
+            provenance: .init(source: "Market observation", date: read.cutoff.adding(days: 1)))
+        records.rates = [futureRate]
+        #expect(throws: DomainValidationError.outOfRange("future forecast rate")) {
+            try ForecastRead(
+                basis: read.basis, cutoff: read.cutoff, horizon: read.horizon,
+                reportingCurrency: .usd, records: records)
+        }
+    }
+
     @Test func sameDayNetProducesOneEndOfDayDeficitAndFloor() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)

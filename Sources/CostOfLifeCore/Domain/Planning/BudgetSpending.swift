@@ -49,6 +49,7 @@ extension BudgetEngine {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
         for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
+            guard event.dates.financialDate <= context.cutoff else { continue }
             guard let day = event.dates.day(for: input.selection.dateBasis) else {
                 gaps.append("budget missing date \(event.id.rawValue)")
                 continue

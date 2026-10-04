@@ -82,16 +82,34 @@ enum DebtCalculationValidation {
         }
         let portion = try resolvedPortion(part, component: component, direction: input.debt.definition.direction)
         let movements = event.movements.filter { $0.component.id == part.component.id }
-        let outgoing = input.debt.definition.direction == .owed
-        guard !movements.isEmpty, movements.allSatisfy({ $0.amount.isNegative == outgoing }) else {
-            throw DomainValidationError.invalidValue("debt settlement direction")
-        }
+        let limit = try actualLimit(component: component, movements: movements, input: input)
         try part.actualMoney.require(currency: component.amount.currency)
         let total = try (used[part.component] ?? Money(.zero, currency: part.actualMoney.currency)).adding(
             part.actualMoney)
-        guard total.amount <= component.amount.amount else { throw DomainValidationError.outOfRange("debt actual cap") }
+        guard total.amount <= limit.amount else { throw DomainValidationError.outOfRange("debt actual cap") }
         used[part.component] = total
         return portion
+    }
+
+    static func actualLimit(
+        component: EventComponent, movements: [AccountMovement], input: DebtCalculationInput
+    ) throws -> Money {
+        let outgoing = input.debt.definition.direction == .owed
+        guard !movements.isEmpty else { throw DomainValidationError.missingReference("debt settlement movements") }
+        if movements.allSatisfy({ $0.amount.isNegative == outgoing }) { return component.amount }
+        guard component.purpose == .debtPrincipal, let anchor = input.debt.definition.liabilityAccount,
+            movements.allSatisfy({ $0.amount.currency == component.amount.currency })
+        else { throw DomainValidationError.invalidValue("debt settlement direction") }
+        let linked = movements.filter { $0.accountUnit == anchor }
+        guard !linked.isEmpty, linked.allSatisfy({ $0.amount.isNegative != outgoing }),
+            movements.contains(where: { $0.accountUnit != anchor && $0.amount.isNegative == outgoing })
+        else { throw DomainValidationError.invalidValue("debt settlement liability side") }
+        let net = try movements.reduce(Money(.zero, currency: component.amount.currency)) {
+            try $0.adding($1.amount)
+        }
+        guard net.isZero else { throw DomainValidationError.invalidValue("unbalanced debt settlement") }
+        let amount = try linked.reduce(Money(.zero, currency: component.amount.currency)) { try $0.adding($1.amount) }
+        return try amount.isNegative ? amount.negated() : amount
     }
 
     private static func resolvedPortion(

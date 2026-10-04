@@ -64,7 +64,7 @@ enum ReportRowSelection {
                 guard
                     let accepted = try ExchangeSelection.select(
                         pair: .init(source: movement.amount.currency, destination: component.amount.currency),
-                        asOf: read.source.context.cutoff, rates: event.content.conversionRates)
+                        asOf: event.dates.financialDate, rates: event.content.conversionRates)
                 else { throw DomainValidationError.currencyMismatch }
                 amount = try ExactRational(movement.amount.amount).multiplied(by: accepted.multiplier)
             }

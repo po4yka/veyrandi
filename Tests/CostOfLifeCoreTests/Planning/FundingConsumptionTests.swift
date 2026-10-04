@@ -2,6 +2,30 @@ import CostOfLifeCore
 import Testing
 
 struct FundingConsumptionTests {
+    @Test func futureConsumptionCannotExceedItsAllocation() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, assigned: "300")
+        let unit = try #require(records.units.first)
+        let allocation = try #require(records.allocations.first)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let component = try EventComponent(
+            metadata: metadata, purpose: .expense, amount: Money("400", currency: .eur))
+        let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: reference, unit: unit, amount: Money("-400", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: executionDay(6)),
+            content: .init(components: [component], movements: [movement]))
+        records.events = [event]
+        let use = try FundingUse(
+            metadata: metadata, allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+            money: Money("400", currency: .eur), kind: .consumed(reference))
+        records.uses = [use]
+        #expect(throws: DomainValidationError.outOfRange("funding use")) {
+            try fundingRun(basis: basis, records: records)
+        }
+    }
+
     @Test func transferPrincipalCannotConsumeReservedFunding() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis)

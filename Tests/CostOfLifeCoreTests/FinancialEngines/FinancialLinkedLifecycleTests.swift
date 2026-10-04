@@ -4,6 +4,30 @@ import Testing
 
 @Suite("Linked financial lifecycle")
 struct FinancialLinkedLifecycleTests {
+    @Test func futureActualDoesNotSettleTodayButStillValidatesGlobalCoverage() throws {
+        let fixture = try FinancialEngineFixture()
+        let event = try fixture.expense("100", on: fixture.day.adding(days: 1))
+        let ledger = try book(fixture, event: event)
+        var records = try planning(fixture, event: event)
+        let today = try evaluate(fixture, ledger: ledger, records: records)
+        #expect(today.calendar.first?.paid == (try Money("0", currency: .usd)))
+        #expect(today.calendar.first?.remaining == (try Money("100", currency: .usd)))
+        #expect(today.calendar.first?.status == .unpaid)
+        let read = try fixture.read(ledger: ledger)
+        let tomorrow = try read.validatePlanning(
+            read: .init(basis: read.basis, records: records), cutoff: fixture.day.adding(days: 1),
+            reportingCurrency: .usd, currentReadBasis: read.basis)
+        #expect(tomorrow.calendar.first?.status == .paid)
+        let coverage = try #require(records.coverage.first)
+        records.coverage.append(
+            try PaidCoverage(
+                metadata: fixture.metadata, obligation: coverage.obligation,
+                actualComponent: coverage.actualComponent, amounts: coverage.amounts))
+        #expect(throws: DomainValidationError.outOfRange("actual coverage")) {
+            try evaluate(fixture, ledger: ledger, records: records)
+        }
+    }
+
     @Test func correctionCannotRetainCoverageAboveChangedActual() throws {
         let fixture = try FinancialEngineFixture()
         let event = try fixture.expense("100")

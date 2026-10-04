@@ -28,6 +28,10 @@ request evidence retain typed reads, selections, policies or original scenarios.
 For example, report comparison retains both report bases, cash retention retains
 its ledger read and window, and a growth comparison retains both paths. Retained
 evidence is local data; a pure calculation does not create a saved database record.
+`LifeCalculationEngine.tax` returns `ManualTaxCalculation`: `read` retains the
+full base, date and rule; `calculation` holds the exact result and coverage.
+The captured rule fields retain its method and effective interval. This request
+stays available even when a fixed-amount conversion is missing.
 `FinancialLedgerRead` captures accounts, currency units, openings, catalog entries,
 events, components, movements and splits. Canonical captured fields include
 opening `date`/`amount`, event `financialDate`, and component/movement/split `amount`.
@@ -45,12 +49,14 @@ limit; calculations do not silently truncate inputs.
 the cutoff. Inversion is exact. The policy can restrict source, maximum age and
 manual precedence. Conflicting selected observations fail. Missing or stale FX
 does not become parity. TWR valuations and investor flows select rates on their
-own financial dates. Scenario FX is a retained assumption, not a future quote.
+own financial dates under the captured exchange policy. Scenario FX is a retained assumption, not a future quote.
 
 Accepted transaction conversion and reporting FX have different roles. A linked
 cash settlement must use its accepted event/request basis for native money caps.
 Card repayment evidence must not use a later market rate to change the recorded
-payment. An accepted observation must still satisfy the calculation cutoff.
+payment. Event conversion for native claims and account shares is selected on the
+linked actual's financial date. A later reporting cutoff cannot replace it. A
+separately reviewed single request conversion retains its stated request basis.
 Funding consumption sums the exact translated claims for an actual component,
 then applies one common posting quantization policy to that aggregate. Mixed
 policies fail. Per-use rounding cannot erase many small claims before the cap.
@@ -78,7 +84,7 @@ Missing origin, missing price or missing denominator is not known zero.
 | Deposits | `DepositEngine.evaluate`, `closeEarly` | Dated flows, terms, capitalization and early-close policy |
 | Holdings | `AssetPositionRun.evaluate` | Anchor, movements, ownership and corporate actions |
 | Cost basis | `CostBasisEngine.inventory`, `acquisitionCost`, `dispose`, `split`, `evaluate`; `CostBasisInventory.transferred` | Exact lots and, for history, trades and accepted cash selections |
-| Valuation | `ValuationEngine.evaluate`, `PortfolioAllocationEngine.evaluate` | Holding read, selected quote, freshness and target weights |
+| Valuation | `ValuationEngine.evaluate`, `PortfolioAllocationEngine.evaluate` | Holding read, selected quote, freshness, aligned exchange policy, merged inputs and target weights |
 | Economic wealth | `NetWorthEngine.evaluate` | Explicit economic identities and signed positions |
 | Returns | `PortfolioReturnEngine.timeWeighted`, `moneyWeighted` | Dated valuations/flows and numerical error policy |
 | Growth scenarios | `CapitalGrowthEngine.simulate`, `compare` | Period timing, fees, tax, inflation and original paths |
@@ -100,7 +106,8 @@ acceptance and common-read checks.
 
 Budget periods follow their original anchor. Monthly/yearly boundaries clamp an
 absent month day without moving the anchor for later periods. Expense-limit
-spending uses one component/split selection and confirmed refunds:
+spending uses one component/split selection and confirmed refunds. The financial
+cutoff applies before any selected bank or local date:
 
 `spending = eligible expense - eligible refund`
 
@@ -130,11 +137,15 @@ cost with the selected target. Unpaid cash includes surviving commitments.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
 cannot complete. Plan comparison requires the same horizon, cost inclusion and
-common calculation context.
+common calculation context, including the exchange policy. Its conservative
+difference range is `[left.low - right.high, left.target - right.target,
+left.high - right.low]`; paired endpoint differences are not interval bounds.
 `PlanDepositSettlement` states a return or retention share against one exposure
 and actual allocation. Partial and multiple payments must conserve their accepted
 allocation; future returns do not reduce current exposure. Disputed amounts remain
-a subset of refundable exposure, without a second subtraction.
+a subset of refundable exposure, without a second subtraction. Native foreign
+settlement uses the linked actual event conversion, including an exact inverse.
+A missing accepted rate stays a gap; later market FX cannot change that principal.
 
 For a goal, `funded` is outstanding backing once per target:
 `needed = max(target - funded, 0)`, `overfunded = max(funded - target, 0)`.
@@ -165,12 +176,15 @@ Opening, cutoff, rate changes and settlements create boundaries. Start is includ
 and end is excluded. Settlements apply before accrual on their financial day;
 noncash reductions precede cash payments at a shared date. Principal, interest
 and fee portions remain separate and linked actual portions have global caps.
+Balanced card principal resolves the debt's explicit linked liability unit.
+Local and portfolio-wide claims must fit both the component and that unit side.
 Overpayment is credit. A waiver/write-off cannot exceed the amount owed. Missing
 rate intervals fail unless the request explicitly selects interest-free terms.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
 explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not
-interest. Accepted future settlements apply before proposals. Mixed-currency
+interest. Intermediate dates do not round accrued interest or change the exact
+liability. Accepted future settlements apply before proposals. Mixed-currency
 budgets hold captured multipliers constant. Negative amortization, infeasible
 minimums and horizon exhaustion remain explicit. Exact balances decide allocation
 and completion; rounded money fields are displays. Avalanche is an ordering rule,

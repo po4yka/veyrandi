@@ -4,7 +4,10 @@ extension LifeCalculationEngine {
     ) throws -> FinancialCalculationResult<HabitSummary> {
         try read.source.context.requireCurrent(currentReadBasis)
         try read.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
-        guard read.rule.metadata.state.hasFinancialEffect, read.schedule.rule.id == read.rule.recurrence.id else {
+        try read.schedule.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
+        guard read.rule.metadata.state.hasFinancialEffect, read.schedule.rule.metadata.state.hasFinancialEffect,
+            read.schedule.rule.id == read.rule.recurrence.id
+        else {
             throw DomainValidationError.missingReference("effective habit recurrence")
         }
         try PlanningValidation.unique(read.history.occurrences.map(\.id))

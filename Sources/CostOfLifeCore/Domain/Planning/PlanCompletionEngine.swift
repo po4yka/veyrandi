@@ -194,9 +194,9 @@ public enum PlanComparisonEngine {
         let firstRange = try selected(first, included: bases[0].includedCosts, context: context)
         let secondRange = try selected(second, included: bases[1].includedCosts, context: context)
         let result = try ExactEstimateRange(
-            low: difference(firstRange.low, secondRange.low),
+            low: difference(firstRange.low, secondRange.high),
             target: difference(firstRange.target, secondRange.target),
-            high: difference(firstRange.high, secondRange.high))
+            high: difference(firstRange.high, secondRange.low))
         return try FinancialCalculationResult(
             context: context, formula: "plan-comparison-v1", value: result,
             gaps: left.gaps + right.gaps)

@@ -2,6 +2,36 @@ import CostOfLifeCore
 import Testing
 
 struct RemainingBudgetSelectionTests {
+    @Test func futureFinancialActualIsExcludedFromBankDateBudget() throws {
+        let fixture = try FinancialEngineFixture()
+        let future = try fixture.expense("100", on: fixture.day.adding(days: 1))
+        let event = try LedgerEvent(
+            id: future.id, metadata: future.metadata,
+            dates: .init(
+                financialDate: future.dates.financialDate,
+                bank: .init(booking: fixture.day), recordedAt: future.dates.recordedAt),
+            content: future.content)
+        let ledger = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
+            openings: [fixture.opening], events: [event])
+        let budget = try Budget(
+            metadata: fixture.metadata, definition: .init(name: "Expense", mode: .expenseLimit, currency: .usd))
+        let period = try BudgetPeriod(
+            metadata: fixture.metadata, budget: .init(spaceID: fixture.metadata.spaceID, id: budget.id),
+            definition: .init(
+                dates: .init(start: fixture.day, end: fixture.day), limit: Money("150", currency: .usd),
+                rollover: BudgetRollover()))
+        var selection = BudgetCalculationSelection()
+        selection.dateBasis = .bankBooking
+        let context = try FinancialCalculationContext(
+            basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)
+        let result = try BudgetEngine.evaluate(
+            .init(budget: budget, periods: [period], ledger: ledger, selection: selection),
+            context: context, current: fixture.basis)
+        #expect(result.value?.first?.spending.value == .zero)
+        #expect(result.gaps.isEmpty)
+    }
+
     @Test func exclusionOnlyRulesRetainDefaultInclusion() throws {
         let fixture = try FinancialEngineFixture()
         let excluded = try Category(metadata: fixture.metadata, name: "Excluded")

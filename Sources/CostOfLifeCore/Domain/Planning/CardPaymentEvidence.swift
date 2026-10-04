@@ -34,7 +34,8 @@ enum CardPaymentEvidence {
             let selected = try ExchangeSelection.select(
                 pair: .init(
                     source: actual.component.amount.currency,
-                    destination: total.currency), asOf: read.funding.cutoff, rates: actual.event.content.conversionRates
+                    destination: total.currency), asOf: actual.event.dates.financialDate,
+                rates: actual.event.content.conversionRates
             )
         else {
             throw DomainValidationError.missingReference("accepted card conversion")
@@ -56,10 +57,11 @@ enum CardPaymentEvidence {
             request.adjustment.amount.currency != actual.component.amount.currency
         else { return nil }
         let rates = request.adjustment.conversion.map { [$0] } ?? actual.event.content.conversionRates
+        let date = request.adjustment.conversion == nil ? actual.event.dates.financialDate : read.funding.cutoff
         guard
             let selected = try ExchangeSelection.select(
                 pair: .init(source: request.adjustment.amount.currency, destination: actual.component.amount.currency),
-                asOf: read.funding.cutoff, rates: rates)
+                asOf: date, rates: rates)
         else {
             throw DomainValidationError.missingReference("accepted reserve conversion")
         }
@@ -72,10 +74,11 @@ enum CardPaymentEvidence {
     ) throws -> ExactQuantity {
         if amount.currency == currency { return MoneyCalculations.quantity(amount) }
         let rates = explicit.map { [$0] } ?? event.content.conversionRates
+        let date = explicit == nil ? event.dates.financialDate : cutoff
         guard
             let rate = try ExchangeSelection.select(
                 pair: .init(source: amount.currency, destination: currency),
-                asOf: cutoff, rates: rates)
+                asOf: date, rates: rates)
         else { throw DomainValidationError.missingReference("accepted card conversion") }
         return try .init(value: ExactRational(amount.amount).multiplied(by: rate.multiplier), unit: .money(currency))
     }

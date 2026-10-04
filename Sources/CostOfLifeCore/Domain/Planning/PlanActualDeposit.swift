@@ -93,13 +93,29 @@ struct PlanDepositState {
         }
         var total = PlanningEngineArithmetic.zero(item.amounts.paid.currency)
         for record in selected {
-            guard let converted = try context.converted(record.basis.share, to: item.amounts.paid.currency) else {
+            guard let converted = try nativeSettlement(record, currency: item.amounts.paid.currency) else {
                 gaps.append("deposit settlement FX \(record.id.rawValue)")
                 return nil
             }
             total = try total.adding(converted)
         }
         return total
+    }
+    func nativeSettlement(_ record: PlanDepositSettlement, currency: Currency) throws -> ExactQuantity? {
+        let share = record.basis.share
+        if share.currency == currency { return MoneyCalculations.quantity(share) }
+        guard
+            let event = input.ledger.events.first(where: {
+                $0.components.contains { $0.id == record.basis.actual.id }
+            })
+        else { throw DomainValidationError.missingReference("deposit settlement event") }
+        guard
+            let conversion = try ExchangeSelection.select(
+                pair: .init(source: share.currency, destination: currency),
+                asOf: event.dates.financialDate, rates: event.content.conversionRates)
+        else { return nil }
+        return try .init(
+            value: ExactRational(share.amount).multiplied(by: conversion.multiplier), unit: .money(currency))
     }
     mutating func project(selected: Set<EntityID<CostComponent>>) throws {
         for item in input.records.exposures

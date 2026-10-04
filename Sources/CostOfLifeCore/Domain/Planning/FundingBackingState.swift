@@ -63,6 +63,8 @@ struct FundingBackingState {
             guard targets.contains(allocation.target.id) else {
                 throw DomainValidationError.missingReference("funding target")
             }
+            _ = try allocation.remaining(
+                after: read.records.uses.filter { $0.allocation.id == allocation.id })
             let uses = resolution.uses.filter { $0.allocation.id == allocation.id }
             let remaining = try allocation.remaining(after: uses)
             outstanding[allocation.id] = remaining

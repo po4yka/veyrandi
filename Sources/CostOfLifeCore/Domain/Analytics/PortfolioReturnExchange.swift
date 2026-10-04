@@ -7,7 +7,7 @@ enum PortfolioReturnExchange {
         guard date <= context.cutoff,
             let rate = try ExchangeSelection.select(
                 pair: CurrencyPair(source: money.currency, destination: context.reportingCurrency),
-                asOf: date, rates: context.rates)
+                asOf: date, rates: context.rates, policy: context.exchangePolicy)
         else { return nil }
         return ExactQuantity(
             value: try ExactRational(money.amount).multiplied(by: rate.multiplier),

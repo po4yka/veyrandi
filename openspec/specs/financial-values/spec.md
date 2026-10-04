@@ -58,3 +58,21 @@ Core SHALL compute cost/income, cost times hours/income and cost/positive saving
 #### Scenario: Earning and CPI equivalents
 - **WHEN** cost 2400 has net monthly earnings 1200 and matched hours 160, and amount 80 uses CPI 100 to 110
 - **THEN** cost equals two income periods and 320 hours; CPI-adjusted amount is 88.
+
+### Requirement: Return exchange policy preservation
+Portfolio return calculations SHALL apply the exchange selection policy retained in their common context, including allowed source, maximum age and manual precedence, at each requested conversion date. A disallowed observation SHALL not provide a complete result.
+
+#### Scenario: Stale foreign return observation
+- **WHEN** a portfolio return needs a foreign conversion and the only observation exceeds the context maximum age
+- **THEN** the result exposes missing conversion coverage instead of using the stale observation.
+
+### Requirement: Aligned allocation provenance
+Portfolio allocation SHALL require matching exchange policies in all supplied valuation contexts and retain their merged input basis in the returned result, including unavailable results.
+
+#### Scenario: Different valuation exchange policy
+- **WHEN** a valuation's exchange policy differs from the allocation context
+- **THEN** allocation fails alignment rather than accepting an incompatible value.
+
+#### Scenario: Valuation inputs retained
+- **WHEN** allocation uses valuations with captured position and quote revisions
+- **THEN** its returned context retains those revisions.

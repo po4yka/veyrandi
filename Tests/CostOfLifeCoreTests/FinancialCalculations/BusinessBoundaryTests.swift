@@ -145,3 +145,39 @@ extension BusinessBoundaryTests {
         }
     }
 }
+
+extension BusinessBoundaryTests {
+    @Test(arguments: [false, true])
+    func acceptedClaimRateIsSelectedOnActualDate(_ inverse: Bool) throws {
+        let base = try FinancialEngineFixture()
+        let later = try base.day.adding(days: 1)
+        let unit = try AccountUnit(metadata: base.metadata, account: base.unit.account, currency: .eur)
+        let component = try EventComponent(
+            metadata: base.metadata, purpose: .expense, amount: Money("32", currency: .eur))
+        let ref = ScopedReference(spaceID: base.metadata.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: ref, unit: unit, amount: Money("-32", currency: .eur))
+        let accepted = try ExchangeRateBasis(
+            pair: inverse ? .init(source: .eur, destination: .usd) : .init(source: .usd, destination: .eur),
+            rate: ExactDecimal(inverse ? "1.25" : "0.8"),
+            provenance: .init(source: "Accepted synthetic conversion", date: base.day))
+        let laterRate = try ExchangeRateBasis(
+            pair: inverse ? .init(source: .usd, destination: .eur) : .init(source: .eur, destination: .usd),
+            rate: .one, provenance: .init(source: "Later synthetic observation", date: later))
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(
+                components: [component], movements: [movement],
+                annotations: .init(conversionRates: [accepted, laterRate])))
+        let source = try FinancialLedgerRead(
+            context: .init(basis: base.basis, cutoff: later, reportingCurrency: .usd),
+            ledger: .init(spaceID: base.metadata.spaceID, accounts: [base.account], units: [unit], events: [event]))
+        let allocation = try BusinessAllocation(
+            metadata: base.metadata, component: ref,
+            definition: .init(purpose: .expense, share: Money("40", currency: .usd)))
+        let result = try LifeCalculationEngine.business(
+            .init(source: source, period: .init(start: base.day, end: later), allocations: [allocation]),
+            currentReadBasis: base.basis)
+        #expect(result.value?.expenses.value == (try ExactRational(ExactDecimal("40"))))
+    }
+}

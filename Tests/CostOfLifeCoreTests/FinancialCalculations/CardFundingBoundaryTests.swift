@@ -2,6 +2,42 @@ import CostOfLifeCore
 import Testing
 
 @Suite struct CardFundingBoundaryTests {
+    @Test func laterInverseObservationCannotExpandHistoricalCardCoverage() throws {
+        let fixture = try CardFundingFixture()
+        let base = fixture.base
+        let component = try EventComponent(
+            metadata: base.metadata, purpose: .expense, amount: Money("40", currency: .eur))
+        let reference = ScopedReference(spaceID: base.metadata.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: reference, unit: fixture.cardUnit,
+            amount: Money("-20", currency: .usd))
+        let accepted = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Accepted card transaction", date: base.day))
+        let later = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
+            provenance: .init(source: "Later inverse observation", date: base.day.adding(days: 1)))
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(
+                components: [component], movements: [movement],
+                annotations: .init(conversionRates: [accepted, later])))
+        var records = fixture.read.funding.records
+        records.events = [event]
+        records.balances[.init(spaceID: base.metadata.spaceID, id: fixture.cardUnit.id)] = .anchored(
+            try Money("-20", currency: .usd))
+        let read = CardFundingRead(
+            funding: try .init(
+                basis: base.basis, cutoff: base.day.adding(days: 2),
+                reportingCurrency: .usd, records: records), bindings: fixture.read.bindings)
+        let request = CardFundingRequest(
+            binding: fixture.request.binding, allocation: fixture.request.allocation, actual: reference,
+            adjustment: try .init(amount: Money("30", currency: .usd), action: .purchase))
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(request, read: read, currentReadBasis: base.basis)
+        }
+    }
+
     @Test(arguments: ["released", "destination", "protectedFlag"])
     func purchaseLinkMustMatchReviewedFundingUse(_ mismatch: String) throws {
         let fixture = try CardFundingFixture()

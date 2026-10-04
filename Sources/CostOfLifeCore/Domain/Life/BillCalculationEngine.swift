@@ -82,12 +82,11 @@ struct BillCalculationState {
     var forgiven: [EntityID<BillShare>: Money] = [:]
     var disputed: [EntityID<BillShare>: Money] = [:]
     var actualCaps: [ScopedReference<EventComponent>: ExactRational] = [:]
+    var shareClaims: [EntityID<BillShare>: Money] = [:]
 
     mutating func include(_ settlement: BillSettlement) throws {
         try settlement.metadata.require(spaceID: read.source.context.basis.spaceID)
-        guard settlement.metadata.state.hasFinancialEffect, settlement.date <= read.source.context.cutoff else {
-            return
-        }
+        guard settlement.metadata.state.hasFinancialEffect else { return }
         guard
             let share = read.shares.first(where: {
                 $0.id == settlement.share.id && $0.metadata.state.hasFinancialEffect
@@ -96,27 +95,49 @@ struct BillCalculationState {
         else { throw DomainValidationError.invalidValue("bill settlement share") }
         switch settlement.kind {
         case .received(let ref):
-            let actual = try read.source.component(ref)
-            guard actual.component.purpose == .debtPrincipal, actual.event.dates.financialDate == settlement.date,
-                actual.movements.allSatisfy({ $0.amount.isPositive }), ref != read.bill.actual
-            else { throw DomainValidationError.invalidValue("bill repayment actual") }
-            guard
-                let amount = try read.source.context.converted(settlement.amount, to: actual.component.amount.currency)
-            else { throw DomainValidationError.currencyMismatch }
-            let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
-            guard try cap.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
-                throw DomainValidationError.outOfRange("bill actual coverage")
-            }
-            actualCaps[ref] = cap
+            try claimActual(settlement, reference: ref)
+            try claim(settlement.amount, share: share)
+            guard settlement.date <= read.source.context.cutoff else { return }
             received[share.id] = try (received[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
                 settlement.amount)
         case .forgiven:
+            try claim(settlement.amount, share: share)
+            guard settlement.date <= read.source.context.cutoff else { return }
             forgiven[share.id] = try (forgiven[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
                 settlement.amount)
         case .disputed:
+            guard settlement.date <= read.source.context.cutoff else { return }
             disputed[share.id] = try (disputed[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
                 settlement.amount)
         }
+    }
+
+    private mutating func claimActual(
+        _ settlement: BillSettlement, reference ref: ScopedReference<EventComponent>
+    ) throws {
+        let actual = try read.source.component(ref, includeFuture: true)
+        guard actual.component.purpose == .debtPrincipal, actual.event.dates.financialDate == settlement.date,
+            actual.movements.allSatisfy({ $0.amount.isPositive }), ref != read.bill.actual
+        else { throw DomainValidationError.invalidValue("bill repayment actual") }
+        let accepted = try FinancialCalculationContext(
+            basis: read.source.context.basis, cutoff: actual.event.dates.financialDate,
+            reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
+        guard let amount = try accepted.converted(settlement.amount) else {
+            throw DomainValidationError.currencyMismatch
+        }
+        let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
+        guard try cap.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
+            throw DomainValidationError.outOfRange("bill actual coverage")
+        }
+        actualCaps[ref] = cap
+    }
+
+    private mutating func claim(_ amount: Money, share: BillShare) throws {
+        let total = try (shareClaims[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(amount)
+        guard total.amount <= share.amount.amount else {
+            throw DomainValidationError.outOfRange("bill share settlement")
+        }
+        shareClaims[share.id] = total
     }
 
     func result() throws -> FinancialCalculationResult<BillSummary> {

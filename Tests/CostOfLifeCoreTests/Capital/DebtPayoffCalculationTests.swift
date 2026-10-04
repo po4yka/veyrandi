@@ -216,3 +216,32 @@ extension DebtPayoffCalculationTests {
         #expect(result.value?.remaining[ref] == (try Money("5", currency: .usd)))
     }
 }
+
+extension DebtPayoffCalculationTests {
+    @Test func payoffAccrualRetainsSubMinorInterestAcrossPaymentDates() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let start = try CapitalCalculationFixture.date()
+        let middle = try CapitalCalculationFixture.date(6)
+        let end = try CapitalCalculationFixture.date(11)
+        let debt = try Debt(
+            metadata: metadata,
+            definition: DebtDefinition(name: "Exact", direction: .owed, principal: Money("1", currency: .usd)))
+        let reference = ScopedReference(spaceID: metadata.spaceID, id: debt.id)
+        let term = try DebtTerms(
+            metadata: metadata, debt: reference,
+            effective: FinancialDateRange(start: start, end: end), annualRate: ExactDecimal("0.365"))
+        let input = try DebtCalculationInput(
+            debt: debt, opened: start, records: DebtCalculationRecords(terms: [term]))
+        let loan = try DebtPayoffLoan(input: input, minimum: Money("0", currency: .usd))
+        let context = try CapitalCalculationFixture.context(metadata: metadata, cutoff: start)
+        let zero = try Money("0", currency: .usd)
+        let whole = try DebtPayoffEngine.evaluate(
+            DebtPayoffRequest(loans: [loan], dates: [end], budgets: [end: zero]),
+            context: context, currentBasis: context.basis)
+        let split = try DebtPayoffEngine.evaluate(
+            DebtPayoffRequest(loans: [loan], dates: [middle, end], budgets: [middle: zero, end: zero]),
+            context: context, currentBasis: context.basis)
+        #expect(split.value?.remainingExact[reference] == whole.value?.remainingExact[reference])
+        #expect(split.value?.remainingExact[reference]?.value == (try ExactRational(ExactDecimal("1.01"))))
+    }
+}

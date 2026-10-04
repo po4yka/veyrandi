@@ -128,3 +128,35 @@ struct PortfolioReturnTests {
     }
 
 }
+
+extension PortfolioReturnTests {
+    @Test func returnCalculationsApplyTheCapturedExchangeFreshnessPolicy() throws {
+        let fixture = try AnalyticsFixture()
+        let end = try fixture.day.adding(days: 365)
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1"),
+            provenance: RateProvenance(source: "manual", date: fixture.day, manualOverride: true))
+        let context = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: end, reportingCurrency: .usd, rates: [rate]
+        )
+        .applying(exchangePolicy: ExchangeSelectionPolicy(maximumAgeDays: 1))
+        let period = try PortfolioReturnPeriod(
+            range: FinancialDateRange(start: fixture.day, end: end),
+            opening: Money("100", currency: .eur), closingBeforeFlow: Money("110", currency: .eur),
+            externalFlowAfter: Money("0", currency: .eur))
+        let twr = try PortfolioReturnEngine.timeWeighted(context: context, current: context.basis, periods: [period])
+        #expect(twr.value == nil)
+        #expect(twr.gaps == ["valuation FX"])
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.3)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let mwr = try PortfolioReturnEngine.moneyWeighted(
+            context: context, current: context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: Money("-100", currency: .eur)),
+                InvestorCashFlow(date: end, amount: Money("110", currency: .eur)),
+            ], policy: policy)
+        #expect(mwr.value == nil)
+        #expect(mwr.gaps == ["cash flow FX"])
+    }
+}

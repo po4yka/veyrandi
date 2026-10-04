@@ -3,8 +3,7 @@ extension DebtPayoffState {
         for index in request.loans.indices {
             let input = request.loans[index].input
             let accrued = try DebtAccrual.interest(principal: balances[index], input: input, from: start, to: end)
-            let posted = try CapitalArithmetic.money(accrued, currency: currency(index))
-            interests[index] = try interests[index].adding(ExactRational(posted.amount))
+            interests[index] = try interests[index].adding(accrued)
             fees[index] = try fees[index].adding(ExactRational(request.loans[index].feesByDate[end]?.amount ?? .zero))
         }
     }

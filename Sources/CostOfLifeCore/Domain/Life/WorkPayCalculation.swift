@@ -54,6 +54,7 @@ public enum LifeCalculationEngine {
             try term.metadata.require(spaceID: read.context.basis.spaceID)
             guard term.job.id == read.job.id else { throw DomainValidationError.missingReference("pay job") }
         }
+        for entry in read.entries { try entry.shift.metadata.require(spaceID: read.context.basis.spaceID) }
         let captured = try WorkPayCapture.context(read)
         var state = WorkPayState(currency: read.context.reportingCurrency)
         for entry in read.entries where entry.shift.metadata.state.hasFinancialEffect {

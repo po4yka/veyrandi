@@ -59,6 +59,12 @@ extension LedgerEvent {
     }
 
     private func validateDirection(_ movements: [AccountMovement], purpose: ComponentPurpose) throws {
+        if purpose == .interest {
+            guard movements.allSatisfy({ $0.amount.isPositive }) || movements.allSatisfy({ $0.amount.isNegative })
+            else {
+                throw DomainValidationError.invalidValue("mixed interest direction")
+            }
+        }
         let debits: Set<ComponentPurpose> = [.expense, .fee, .depositExposure, .retainedDeposit]
         let credits: Set<ComponentPurpose> = [.income, .refund, .depositReturn]
         if debits.contains(purpose), !movements.allSatisfy({ $0.amount.isNegative }) {

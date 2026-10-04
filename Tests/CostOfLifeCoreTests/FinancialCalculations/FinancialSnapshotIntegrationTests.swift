@@ -12,7 +12,8 @@ import Testing
         let result = try LifeCalculationEngine.tax(
             .init(
                 context: context, rule: rule, date: base.day,
-                base: .init(value: amount, unit: .money(.usd))), currentReadBasis: base.basis)
+                base: .init(value: amount, unit: .money(.usd))), currentReadBasis: base.basis
+        ).calculation
         let reference = EntityPointer(ScopedReference<ManualTaxRule>(spaceID: base.metadata.spaceID, id: rule.id))
         let record = CalculationInputRevision(
             reference: reference, revision: rule.metadata.revision,

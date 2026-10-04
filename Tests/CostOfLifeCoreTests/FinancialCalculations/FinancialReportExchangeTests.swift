@@ -44,3 +44,44 @@ import Testing
         #expect(complete.value?.totals.netCashFlow.value == .zero)
     }
 }
+
+extension FinancialReportExchangeTests {
+    @Test func laterAcceptedObservationCannotRewriteHistoricalAccountShares() throws {
+        let base = try FinancialEngineFixture()
+        let later = try base.day.adding(days: 1)
+        let account = try Account(metadata: base.metadata, name: "Synthetic foreign bank", type: .bank)
+        let unit = try AccountUnit(
+            metadata: base.metadata, account: .init(spaceID: base.metadata.spaceID, id: account.id), currency: .eur)
+        let component = try EventComponent(
+            metadata: base.metadata, purpose: .transferPrincipal, amount: Money("10", currency: .usd))
+        let ref = ScopedReference(spaceID: base.metadata.spaceID, id: component.id)
+        let outgoing = try AccountMovement(
+            metadata: base.metadata, component: ref, unit: base.unit, amount: Money("-10", currency: .usd))
+        let incoming = try AccountMovement(
+            metadata: base.metadata, component: ref, unit: unit, amount: Money("8", currency: .eur))
+        let accepted = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.8"),
+            provenance: .init(source: "Synthetic accepted conversion", date: base.day))
+        let laterRate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: .one,
+            provenance: .init(source: "Synthetic later observation", date: later))
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(
+                components: [component], movements: [outgoing, incoming],
+                annotations: .init(conversionRates: [accepted, laterRate])))
+        let ledger = try LedgerBook(
+            spaceID: base.metadata.spaceID, accounts: [base.account, account], units: [base.unit, unit],
+            openings: [base.opening], events: [event])
+        let context = try FinancialCalculationContext(
+            basis: base.basis, cutoff: later, reportingCurrency: .usd, rates: [accepted])
+        let result = try FinancialReportEngine.calculate(
+            .init(
+                source: .init(context: context, ledger: ledger),
+                query: .init(period: try .init(start: base.day, end: later))), currentReadBasis: base.basis)
+        let rows = try #require(result.value).rows
+        #expect(rows.count == 2)
+        let half = try ExactRational(ExactDecimal("0.5"))
+        #expect(rows.allSatisfy { $0.share == half })
+    }
+}

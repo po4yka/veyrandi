@@ -120,3 +120,52 @@ extension AssetValuationCalculationTests {
         #expect(result.gaps.isEmpty)
     }
 }
+
+extension AssetValuationCalculationTests {
+    @Test func allocationRetainsValuationInputsAndRequiresTheSameExchangePolicy() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let position = try CapitalCalculationFixture.position(metadata)
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
+        let holding = try #require(
+            AssetPositionRun.evaluate(
+                AssetPositionInput(position: position), context: context, currentBasis: context.basis
+            ).value)
+        let quote = try PriceObservation(
+            metadata: metadata, asset: position.asset,
+            basis: PriceBasis(
+                unitPrice: Money("50", currency: .usd), financialDate: CapitalCalculationFixture.date(),
+                observedAt: Date(timeIntervalSince1970: 1), origin: .manual))
+        let valuation = try #require(
+            ValuationEngine.evaluate(
+                holding: holding, quotes: [quote],
+                policy: ValuationQuotePolicy(asOfInstant: Date(timeIntervalSince1970: 2)),
+                context: context, currentBasis: context.basis
+            ).value)
+        let targets = try [PortfolioAllocationTarget(asset: position.asset, weight: .one)]
+        let result = try PortfolioAllocationEngine.evaluate(
+            valuations: [valuation], targets: targets, context: context, currentBasis: context.basis)
+        #expect(result.context.inputs == valuation.context.inputs)
+        #expect(result.context.inputs.count == 2)
+        let foreignQuote = try PriceObservation(
+            metadata: metadata, asset: position.asset,
+            basis: PriceBasis(
+                unitPrice: Money("50", currency: .eur), financialDate: CapitalCalculationFixture.date(),
+                observedAt: Date(timeIntervalSince1970: 1), origin: .manual))
+        let missingFX = try #require(
+            ValuationEngine.evaluate(
+                holding: holding, quotes: [foreignQuote],
+                policy: ValuationQuotePolicy(asOfInstant: Date(timeIntervalSince1970: 2)),
+                context: context, currentBasis: context.basis
+            ).value)
+        let unavailable = try PortfolioAllocationEngine.evaluate(
+            valuations: [missingFX], targets: targets, context: context, currentBasis: context.basis)
+        #expect(unavailable.value == nil)
+        #expect(unavailable.context.inputs == missingFX.context.inputs)
+        let changedPolicy = try context.applying(exchangePolicy: ExchangeSelectionPolicy(maximumAgeDays: 1))
+        #expect(throws: DomainValidationError.self) {
+            try PortfolioAllocationEngine.evaluate(
+                valuations: [valuation], targets: targets, context: changedPolicy, currentBasis: context.basis)
+        }
+    }
+}

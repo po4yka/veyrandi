@@ -2,6 +2,7 @@ import Foundation
 
 struct LedgerCommandWorkingRead {
     let spaceID: SpaceID
+    let historicalUnits: Set<EntityID<AccountUnit>>
     var accounts: [Account]
     var units: [AccountUnit]
     var openings: [AccountOpening]
@@ -12,6 +13,8 @@ struct LedgerCommandWorkingRead {
 
     init(book: LedgerBook) {
         spaceID = book.spaceID
+        historicalUnits = Set(
+            book.openings.map(\.accountUnit.id) + book.events.flatMap { $0.movements.map(\.accountUnit.id) })
         accounts = book.accounts
         units = book.units
         openings = book.openings
@@ -37,20 +40,8 @@ struct LedgerCommandWorkingRead {
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
-        case .account(let value):
-            let old = accounts.first { $0.id == value.id }
-            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
-            let updated = try Account(
-                id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
-            accounts.removeAll { $0.id == value.id }
-            accounts.append(updated)
-        case .unit(let value):
-            let old = units.first { $0.id == value.id }
-            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
-            let updated = try AccountUnit(
-                id: value.id, metadata: metadata, account: value.account, currency: value.currency)
-            units.removeAll { $0.id == value.id }
-            units.append(updated)
+        case .account(let value): try updateAccount(value, at: instant)
+        case .unit(let value): try updateUnit(value, at: instant)
         case .opening(let value):
             let old = openings.first { $0.id == value.id }
             let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
@@ -76,6 +67,36 @@ struct LedgerCommandWorkingRead {
         case .restore(let id):
             try restoreEvents(id, at: instant)
         }
+    }
+
+    mutating func updateUnit(_ value: AccountUnit, at instant: Date) throws {
+        let old = units.first { $0.id == value.id }
+        if let old, old.account != value.account, unitHasHistory(old.id) {
+            throw DomainValidationError.invalidState("historical unit account")
+        }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let updated = try AccountUnit(
+            id: value.id, metadata: metadata, account: value.account, currency: value.currency)
+        units.removeAll { $0.id == value.id }
+        units.append(updated)
+    }
+
+    func unitHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
+        historicalUnits.contains(id) || openings.contains { $0.accountUnit.id == id }
+            || events.contains { $0.movements.contains { $0.accountUnit.id == id } }
+    }
+
+    mutating func updateAccount(_ value: Account, at instant: Date) throws {
+        let old = accounts.first { $0.id == value.id }
+        if let old, old.type != value.type {
+            guard !units.contains(where: { $0.account.id == value.id && unitHasHistory($0.id) })
+            else { throw DomainValidationError.invalidState("historical account type") }
+        }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        let updated = try Account(
+            id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
+        accounts.removeAll { $0.id == value.id }
+        accounts.append(updated)
     }
 
     mutating func updateCategory(_ value: Category, at instant: Date) throws {

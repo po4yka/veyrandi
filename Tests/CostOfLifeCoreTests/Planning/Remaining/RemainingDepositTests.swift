@@ -2,6 +2,86 @@ import CostOfLifeCore
 import Testing
 
 struct RemainingDepositTests {
+    @Test(arguments: [false, true])
+    func foreignSettlementUsesAcceptedEvidenceBeforeMarketValuation(advancedCutoff: Bool) throws {
+        let fixture = try RemainingDepositFixture()
+        let finance = fixture.plan.finance
+        let cost = try fixture.plan.cost("Deposit", price: "300", kind: .deposit)
+        let paid = try fixture.event("300", purpose: .depositExposure)
+        let payment = try #require(paid.components.first)
+        let foreign = try AccountUnit(metadata: finance.metadata, account: finance.unit.account, currency: .eur)
+        let refund = try EventComponent(
+            metadata: finance.metadata, purpose: .depositReturn, amount: Money("200", currency: .eur))
+        let reference = ScopedReference(spaceID: finance.metadata.spaceID, id: refund.id)
+        let movement = try AccountMovement(
+            metadata: finance.metadata, component: reference, unit: foreign, amount: refund.amount)
+        let accepted = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.5"),
+            provenance: .init(source: "Accepted settlement", date: finance.day))
+        let later = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
+            provenance: .init(source: "Later observation", date: finance.day.adding(days: 1)))
+        let returned = try LedgerEvent(
+            metadata: finance.metadata, dates: .init(financialDate: finance.day),
+            content: .init(
+                components: [refund], movements: [movement],
+                annotations: .init(conversionRates: [accepted, later])))
+        let paidLink = try fixture.link(cost, actual: payment, share: "300")
+        let refundLink = try PlanActualLink(
+            metadata: finance.metadata, cost: paidLink.cost, actual: reference, share: refund.amount)
+        let exposure = try fixture.exposure(paidLink, returned: "100")
+        var records = PlanActualRecords()
+        records.costs = [cost]
+        records.links = [paidLink, refundLink]
+        records.exposures = [exposure]
+        let settlement = try PlanDepositSettlement(
+            metadata: finance.metadata,
+            basis: .init(
+                exposure: .init(spaceID: finance.metadata.spaceID, id: exposure.id),
+                actual: reference, share: refund.amount, kind: .returned))
+        records.depositSettlements = [settlement]
+        let market = try ExchangeRateBasis(
+            pair: accepted.pair, rate: ExactDecimal("2"),
+            provenance: .init(source: "Reporting market", date: finance.day))
+        let context = try FinancialCalculationContext(
+            basis: finance.basis, cutoff: advancedCutoff ? finance.day.adding(days: 2) : finance.day,
+            reportingCurrency: .usd, rates: [market])
+        let estimate = try PlanCostEngine.evaluate(
+            .init(
+                plan: fixture.plan.plan, variants: [fixture.plan.variant], selected: [fixture.plan.variant.id],
+                components: [cost]), context: context, current: finance.basis)
+        let ledger = try LedgerBook(
+            spaceID: finance.metadata.spaceID, accounts: [finance.account], units: [finance.unit, foreign],
+            openings: [finance.opening], events: [paid, returned])
+        let result = try PlanActualEngine.evaluate(
+            .init(estimate: estimate, ledger: ledger, records: records), context: context, current: finance.basis)
+        #expect(result.value?.refundableExposure.value == ExactRational(try ExactDecimal("200")))
+        #expect(result.gaps.isEmpty)
+        let inverse = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("2"),
+            provenance: accepted.provenance)
+        for evidence in [[inverse], [], [later]] {
+            let revised = try LedgerEvent(
+                id: returned.id, metadata: returned.metadata, dates: returned.dates,
+                content: .init(
+                    components: returned.components, movements: returned.movements,
+                    annotations: .init(conversionRates: evidence)))
+            let revisedLedger = try LedgerBook(
+                spaceID: finance.metadata.spaceID, accounts: [finance.account], units: [finance.unit, foreign],
+                openings: [finance.opening], events: [paid, revised])
+            let recalculated = try PlanActualEngine.evaluate(
+                .init(estimate: estimate, ledger: revisedLedger, records: records),
+                context: context, current: finance.basis)
+            if evidence.isEmpty || evidence == [later] {
+                #expect(!recalculated.gaps.isEmpty)
+                #expect(recalculated.value?.variance == nil)
+            } else {
+                #expect(recalculated.value?.refundableExposure == result.value?.refundableExposure)
+                #expect(recalculated.gaps.isEmpty)
+            }
+        }
+    }
+
     @Test func partialDepositAllocationRetainsOnlyItsExposure() throws {
         let fixture = try RemainingPlanFixture()
         let cost = try fixture.cost("Deposit share", price: "150", kind: .deposit)

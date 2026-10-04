@@ -27,6 +27,7 @@ enum DebtPortfolioValidation {
     static func validateActualCaps(_ inputs: [DebtCalculationInput]) throws {
         try PlanningValidation.unique(inputs.flatMap { $0.settlements.map { $0.settlement.id } })
         var used: [ScopedReference<EventComponent>: Money] = [:]
+        var linkedUses: [DebtActualSide: Money] = [:]
         for input in inputs where input.debt.metadata.state.hasFinancialEffect {
             for dated in input.settlements where dated.settlement.metadata.state.hasFinancialEffect {
                 let parts = try DebtCalculationValidation.actualParts(dated)
@@ -43,8 +44,29 @@ enum DebtPortfolioValidation {
                         throw DomainValidationError.outOfRange("global debt settlement cap")
                     }
                     used[part.component] = total
+                    let event = input.events.first { $0.components.contains(where: { $0.id == part.component.id }) }
+                    let movements = event?.movements.filter { $0.component.id == part.component.id } ?? []
+                    let limit = try DebtCalculationValidation.actualLimit(
+                        component: component, movements: movements, input: input)
+                    let balanced =
+                        movements.contains(where: { $0.amount.isPositive })
+                        && movements.contains(where: { $0.amount.isNegative })
+                    if let anchor = input.debt.definition.liabilityAccount, balanced {
+                        let side = DebtActualSide(component: part.component, account: anchor)
+                        let claimed = try (linkedUses[side] ?? Money(.zero, currency: limit.currency))
+                            .adding(part.actualMoney)
+                        guard claimed.amount <= limit.amount else {
+                            throw DomainValidationError.outOfRange("global debt liability-side cap")
+                        }
+                        linkedUses[side] = claimed
+                    }
                 }
             }
         }
     }
+}
+
+private struct DebtActualSide: Hashable {
+    let component: ScopedReference<EventComponent>
+    let account: ScopedReference<AccountUnit>
 }
