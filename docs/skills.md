@@ -14,7 +14,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 
 | Skill | Use | Source and license |
 | --- | --- | --- |
-| `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 4.2.0](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9692ec5c3e78a0acc7757de2dbe8e64e519a72fb/skills/swiftui-expert-skill), MIT |
+| `swiftui-expert-skill` | State, composition, navigation, layout, rendering, performance | [AvdLee/SwiftUI-Agent-Skill 5.2.1](https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/9897311e3e42cc77e87603226e74bea711092fbd/skills/swiftui-expert-skill), MIT |
 | `swift-concurrency` | Swift 6 isolation, tasks, actors, Sendable, cancellation | [AvdLee/Swift-Concurrency-Agent-Skill](https://github.com/AvdLee/Swift-Concurrency-Agent-Skill/tree/d5770817d2622e1585b1f7eaebc791a9cb0959c8/skills/swift-concurrency), MIT |
 | `swift-testing-expert` | Swift Testing, async tests, isolation, parameterized tests | [AvdLee/Swift-Testing-Agent-Skill 1.2.0](https://github.com/AvdLee/Swift-Testing-Agent-Skill/tree/798e9b1a2bcac164d4f0c781908199e754f0bab6/swift-testing-expert), MIT |
 | `ios-build-test` | Local check, XcodeGen, unsigned builds, dedicated Simulator tests | Project-authored, PolyForm-Noncommercial-1.0.0 |
@@ -34,9 +34,11 @@ Cost Of Life (CoL) supports Dynamic Type from the start. Data-layer and cloud
 skills can be selected after a concrete persistence and synchronization contract
 exists.
 
-SwiftUI 4.2.0 was selected for its iOS 26 guidance. Later upstream revisions add
-platform-specific APIs beyond this project's initial scope. The pin avoids
-introducing those procedures during setup. Upstream recording scripts are
+SwiftUI 5.2.1 replaced the setup pin 4.2.0 on user request. It adds guidance
+for resizable layouts, safe areas, display scale, toolbars, and soft deprecation.
+Some references describe iOS 27 and iOS 27.1 APIs. The deployment target is
+iOS 26.0. Verify each API against the installed SDK and gate it with
+`#available` before use. Upstream recording scripts are
 optional tools; use them only for a requested profiling task and an authorized
 target. Their presence does not grant device or process access.
 
