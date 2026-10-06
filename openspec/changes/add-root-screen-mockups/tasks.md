@@ -49,3 +49,10 @@
 - [x] 7.3 Update the `ios-html-mockup` skill and its visual-system reference for the type roles, the dark tints, and the summary sentence card, and update the skill lock.
 - [x] 7.4 Apply the decisions to the shared layer and the affected modules, rebuild the mockup, run the smoke, token, and overflow checks, review screenshots, and update the evidence.
 - [x] 7.5 Compare three native SwiftUI renderings of the inline chip in an isolated local prototype, verify text sizes, EN and RU, hidden mode, and the accessibility label, and record the owner selection in DESIGN.md.
+
+## 8. Owner answers of 2026-10-06 (second round)
+
+- [x] 8.1 Record the owner answers in DESIGN.md (the Overview difference stays a hero figure, the Block content rule, story pages in scope) and the story scope of F-049, F-052, and F-104, with an independent review.
+- [x] 8.2 Remove the Overview hero review variant and apply the Block content rule to the root screens with the shared `blkGo` and `infoTip` helpers.
+- [x] 8.3 Add the September story page (month review) and its route from Analytics.
+- [x] 8.4 Rebuild the mockup, run the smoke, token, and sweep checks, review screenshots, and update the tracked file and evidence.

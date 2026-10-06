@@ -109,6 +109,16 @@ quality reference follow the new type roles. Tasks 7.3 and 7.4 apply the decisio
 `ios-html-mockup` skill and the mockup through shared helpers (`sumSent`, `sumChip`, a chip fit pass) and
 one summary sentence on each affected screen. `VeyrandiTypography` needs its own bounded change.
 
+## Owner answers of 2026-10-06 (second round)
+
+The owner kept the Overview difference as a hero figure, accepted the Block content rule (one
+question per block, scope once per screen, explanations in detail), and added story pages to the
+product scope. The mockup removes the hero review variant, adds two shared helpers (`blkGo` for a
+header route and `infoTip` for an explanation shown in place), applies the rule to the five root
+screens, and adds a September story page (screen `story`, part `35-story.js`) with a neutral cover,
+five short paragraphs in the summary sentence style, and exact source rows. An independent critic
+reviewed the DESIGN.md text and the mockup; the fixes are in the evidence.
+
 ## Validation
 
 Render every screen in every direction, state, layout, language, hidden mode, and interactive

@@ -16,6 +16,21 @@ Production TDD does not apply. The change adds a design artifact, agent guidance
 documentation. It adds no Swift source, test target, Xcode graph change, dependency, schema, or
 runtime behavior. The checks below verify the artifact and the guidance.
 
+## Mockup checks (second round of 2026-10-06, task group 8)
+
+`docs/design/mockups/root-screens.html`, 2,596,455 bytes, SHA-256
+`5a849b8aa85083486174400b3f99b1824201efeb7b857aec1fddecd064b4ec57`.
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `build.py` | `syntax ok` |
+| Render smoke test | `node smoke.js` at the default size, `DT=AX5`, and `DT=xxxL` | `renders: 77232, problems: 0` at each size |
+| Token check | `token-matrix.py` on the built file | Exit 0, no contrast failure; 21 advisory warnings, as in the first round |
+| Sweep | Chrome DevTools script: Overview A and B, Transactions A to C, Planning A to C, Capital A and B, Analytics A to C, story, trip page, insight detail; iPhone L, AX3, and AX5, iPad portrait and landscape L and AX5; EN and RU; amounts shown and hidden; dark on iPhone L | 512 renders, 288 summary sentences: no page overflow, no card, sentence, header button, or Info note outside the app (content of horizontal scrollers excluded), no split capsule, no chip in a hidden sentence, at most one summary sentence per screen outside the story page, no `undefined` or `NaN` text |
+| Text audits | Reference-product names, research links, the earlier product name, new gradient syntax, app text exclamation marks, a share action on the story page | None; gradient syntax unchanged (6) |
+| Screens | Before and after shots of each root screen (light, dark, hidden, RU AX3), Info notes open, Overview with Cash flow hidden, the story page (light, dark, RU AX3, hidden, partial, empty, error) | Inspected |
+| Review | Independent critic: DESIGN.md text and the mockup | No blocking finding. Fixed: a §4 example that repeated a hero value, a palette cover on a non-context story (now neutral), the Overview scope owner (the first visible block carries it), two identical chevrons in the Cash flow header (the title is now the route), the removed "Dated after today" row chip (restored), converted amounts on the secondary line on every screen, a misplaced Info sentence in Planning, "Net worth is not spending money." visible again, story RU copy, year review out of the story scope, and three §4 and §7 clarifications |
+
 ## Mockup checks (round of 2026-10-06, tasks 7.3 and 7.4)
 
 `docs/design/mockups/root-screens.html`, 2,522,604 bytes, SHA-256
