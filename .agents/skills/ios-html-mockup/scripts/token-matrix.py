@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Contrast and OKLCH hue matrix for the color tokens of a CoL HTML mockup.
+"""Contrast and OKLCH hue matrix for the color tokens of a Veyrandi HTML mockup.
 
-The script reads the CSS custom properties that the mockup declares on `.colapp` (and on
-`.colapp ... .elevated`). It resolves them for each appearance (light, dark), contrast setting
+The script reads the CSS custom properties that the mockup declares on `.veyrandiapp` (and on
+`.veyrandiapp ... .elevated`). It resolves them for each appearance (light, dark), contrast setting
 (standard, Increase Contrast), palette, and surface (card, elevated card). Then it prints:
 
 1. Contrast ratios against optional reference targets of 4.5:1 for text and 3:1 for graphics.
@@ -84,11 +84,11 @@ def css_rules(css):
     return rules
 
 
-SEL = re.compile(r'^\.colapp((?:\[data-(?:appearance|palette|contrast)="[^"]+"\])*)(\s+\.elevated)?$')
+SEL = re.compile(r'^\.veyrandiapp((?:\[data-(?:appearance|palette|contrast)="[^"]+"\])*)(\s+\.elevated)?$')
 
 
 def token_rules(css):
-    """Declarations of custom properties on .colapp contexts: (attrs, elevated, specificity, order, name, value)."""
+    """Declarations of custom properties on .veyrandiapp contexts: (attrs, elevated, specificity, order, name, value)."""
     out, order = [], 0
     for head, body in css_rules(css):
         decls = []
@@ -399,11 +399,11 @@ def main():
         return 2
     rules = token_rules(css)
     if not rules:
-        print('token-matrix: no .colapp custom properties found', file=sys.stderr)
+        print('token-matrix: no .veyrandiapp custom properties found', file=sys.stderr)
         return 2
     palettes = sorted({r[0]['palette'] for r in rules if 'palette' in r[0]})
     if not palettes:
-        print('token-matrix: no supported .colapp token palette found', file=sys.stderr)
+        print('token-matrix: no supported .veyrandiapp token palette found', file=sys.stderr)
         return 2
     tokens = sorted({r[4] for r in rules})
 
@@ -414,7 +414,7 @@ def main():
     warnings = []
 
     # 1. Contrast matrix -----------------------------------------------------------------------
-    print('CoL token matrix:', args.input)
+    print('Veyrandi token matrix:', args.input)
     print('Columns: L light, D dark, +IC Increase Contrast, /elev elevated card (dark sheets). '
           'Values are contrast ratios; "!" marks an advisory finding.')
     head = f'{"check":58} {"palette":9} ' + ' '.join(f'{colname(a, c, e):>10}' for a, c, e in cols)

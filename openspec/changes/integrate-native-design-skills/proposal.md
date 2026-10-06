@@ -2,7 +2,7 @@
 
 ## Why
 
-Cost Of Life (CoL) needs native procedures to design motion, review animations,
+Veyrandi needs native procedures to design motion, review animations,
 test difficult UI data, and compare design variants. The current skills cover
 SwiftUI APIs and validation, but do not define these four task outcomes.
 

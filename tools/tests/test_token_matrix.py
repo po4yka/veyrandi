@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 COMMAND = ROOT / ".agents/skills/ios-html-mockup/scripts/token-matrix.py"
 
 MOCKUP = """<!doctype html><html><head><style>
-.colapp {
+.veyrandiapp {
   --bg-card: #ffffff; --bg-card-2: #ffffff; --bg-grouped: #ffffff;
   --label: #999999; --label-2: #bbbbbb; --text-2: #999999;
   --text-currency: #999999; --fill-3: #eeeeee;
@@ -17,8 +17,8 @@ MOCKUP = """<!doctype html><html><head><style>
   --pos: #bb3333; --warn: #bb3333; --neg: #bb3333;
   --neutral: #bbbbbb; --chart-ink: #bbbbbb; --chart-track: #eeeeee;
 }
-.colapp[data-palette="lagoon"] { --tint: #999999; }
-</style></head><body><div class="colapp" data-palette="lagoon"
+.veyrandiapp[data-palette="lagoon"] { --tint: #999999; }
+</style></head><body><div class="veyrandiapp" data-palette="lagoon"
 style="color:var(--label);background:var(--bg-card)">Example amount</div></body></html>
 """
 
@@ -51,8 +51,8 @@ class TokenMatrixTests(unittest.TestCase):
     def test_unsupported_token_input_is_an_error(self):
         for markup, message in [
             ("<!doctype html><html><body>No tokens</body></html>", "no <style> block"),
-            ("<style>.other { color: #111111; }</style>", "no .colapp custom properties"),
-            ("<style>.colapp { --label: #111111; }</style>", "no supported .colapp token palette"),
+            ("<style>.other { color: #111111; }</style>", "no .veyrandiapp custom properties"),
+            ("<style>.veyrandiapp { --label: #111111; }</style>", "no supported .veyrandiapp token palette"),
         ]:
             with self.subTest(message=message), tempfile.TemporaryDirectory() as directory:
                 path = pathlib.Path(directory) / "unsupported.html"

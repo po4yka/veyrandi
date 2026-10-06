@@ -1,7 +1,7 @@
 # Motion vocabulary
 
 Use these terms to describe a testable state change. They are working definitions
-for CoL, not timing standards or requirements to use a particular API.
+for Veyrandi, not timing standards or requirements to use a particular API.
 
 | Term | Meaning and design question |
 | --- | --- |
@@ -21,7 +21,7 @@ for CoL, not timing standards or requirements to use a particular API.
 | Feedback | Visible, spoken, or tactile confirmation of a state. Is it tied to the actual result and understandable without a second channel? |
 | Lifecycle | Visibility and task/application activity. What stops when the surface disappears or becomes inactive? |
 
-## CoL examples
+## Veyrandi examples
 
 - Dashboard reorder uses direct manipulation and stable block identity. On release
   it can settle into place. Menu, keyboard, and VoiceOver actions reach the same

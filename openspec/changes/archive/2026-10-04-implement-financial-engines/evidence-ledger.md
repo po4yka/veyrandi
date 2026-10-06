@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Accounting evidence
 
 ## Boundary and scope
@@ -11,7 +16,7 @@ storage, encryption, authorization or relaunch of a financial UI.
 
 All fixtures are synthetic. Other contributors share the main checkout. After
 the first three loops, tests used a mirror of `git archive HEAD` under
-`.local-output/ledger-tdd/costoflife` with only owned Ledger source and tests
+`.local-output/ledger-tdd/veyrandi` with only owned Ledger source and tests
 overlaid. Compiler failures were repaired and were not counted as red evidence.
 No correct guard was removed to manufacture a red test.
 
@@ -36,8 +41,8 @@ Commands run from the repository root:
 
 ```sh
 swift test --filter LedgerBookExecutionTests
-swift test --package-path .local-output/ledger-tdd/costoflife --filter LedgerBookExecutionTests
-swift test --package-path .local-output/ledger-tdd/costoflife --filter LedgerBookProjectionTests
+swift test --package-path .local-output/ledger-tdd/veyrandi --filter LedgerBookExecutionTests
+swift test --package-path .local-output/ledger-tdd/veyrandi --filter LedgerBookProjectionTests
 ```
 
 The first command produced logs `ledger-red-1.log`, `ledger-green-1.log`,
@@ -58,8 +63,8 @@ The transfer test shows source -2 with deficit 2, destination 90, consumption 2,
 whole-group removal and one restoration effect.
 
 ```sh
-swift test --package-path .local-output/ledger-tdd/costoflife --filter LedgerBook
-swift test --package-path .local-output/ledger-tdd/costoflife --filter Ledger
+swift test --package-path .local-output/ledger-tdd/veyrandi --filter LedgerBook
+swift test --package-path .local-output/ledger-tdd/veyrandi --filter Ledger
 ```
 
 Observed: 15 new tests in 4 suites passed. The wider Ledger lane passed 51 tests

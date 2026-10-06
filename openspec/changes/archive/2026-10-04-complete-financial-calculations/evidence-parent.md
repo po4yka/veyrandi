@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Parent integration evidence
 
 ## Scope and method
@@ -17,7 +22,7 @@ Their separate evidence documents record their actual commands and process limit
 The wrapper strictly validated complete-financial-calculations before behavior
 changes. The ledger-models delta was validated before balanced card principal
 behavior changed. The stable parent mirror was created from Git archive with
-basename costoflife; intended source/tests were overlaid with shutil.copy2.
+basename veyrandi; intended source/tests were overlaid with shutil.copy2.
 Focused runs do not replace the combined repository and Simulator gates.
 
 ## Compiling red and green observations
@@ -25,7 +30,7 @@ Focused runs do not replace the combined repository and Simulator gates.
 Each command below has the prefix:
 
 ```sh
-swift test --package-path .local-output/remaining-parent-tdd/costoflife --filter '<filter>'
+swift test --package-path .local-output/remaining-parent-tdd/veyrandi --filter '<filter>'
 ```
 
 Logs are in .local-output. The table records runtime assertion failures, not

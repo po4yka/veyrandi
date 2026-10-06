@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Capital evidence
 
 Owner scope: Domain/Capital, Core Capital tests, this file and
@@ -8,8 +13,8 @@ Other workers and the owner's DESIGN.md/.omc/wireframe changes were preserved.
 ## Method and observed red/green
 
 The stable mirror was created with `git archive HEAD | tar -x -C
-.local-output/capital-tdd/costoflife`. Owned source/tests and the parent's common
-calculation files were copied into it. The basename remains costoflife.
+.local-output/capital-tdd/veyrandi`. Owned source/tests and the parent's common
+calculation files were copied into it. The basename remains veyrandi.
 The public seams are those in the approved capital spec and design.
 
 Compiling expectation failures below are real red evidence. Compiler failures
@@ -19,7 +24,7 @@ algorithm branch had a test-first cycle. Additional vectors are regression
 coverage. No correct guard was removed to manufacture red.
 
 All commands below have prefix `swift test --package-path
-.local-output/capital-tdd/costoflife --filter`; exact filters and logs follow.
+.local-output/capital-tdd/veyrandi --filter`; exact filters and logs follow.
 The final warnings-as-errors run includes every named red regression unchanged.
 
 | Public regression | Red filter/log and observed failure | Green evidence |
@@ -46,7 +51,7 @@ The final warnings-as-errors run includes every named red regression unchanged.
 The final command is:
 
 ```sh
-swift test --package-path .local-output/capital-tdd/costoflife \
+swift test --package-path .local-output/capital-tdd/veyrandi \
   -Xswiftc -warnings-as-errors \
   --filter 'Capital|DebtCalculation|DebtPayoffCalculation|CostBasis|DepositCalculation|AssetValuationCalculation|NetWorthCalculation'
 ```

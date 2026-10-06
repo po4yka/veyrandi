@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme
+   LastUpgradeVersion = "1430"
+   version = "1.7">
+   <BuildAction
+      parallelizeBuildables = "YES"
+      buildImplicitDependencies = "YES"
+      runPostActionsOnFailure = "NO">
+      <BuildActionEntries>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5BE2B922855E9EA5D50C673F"
+               BuildableName = "Veyrandi.app"
+               BlueprintName = "Veyrandi"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+      </BuildActionEntries>
+   </BuildAction>
+   <TestAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      shouldUseLaunchSchemeArgsEnv = "NO"
+      codeCoverageEnabled = "YES"
+      onlyGenerateCoverageForSpecifiedTargets = "NO">
+      <MacroExpansion>
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "5BE2B922855E9EA5D50C673F"
+            BuildableName = "Veyrandi.app"
+            BlueprintName = "Veyrandi"
+            ReferencedContainer = "container:Veyrandi.xcodeproj">
+         </BuildableReference>
+      </MacroExpansion>
+      <Testables>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "F90361B44C400F0D0501D81A"
+               BuildableName = "VeyrandiCoreTests.xctest"
+               BlueprintName = "VeyrandiCoreTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "DA37B6F5380C34476ED2E233"
+               BuildableName = "VeyrandiTypographyTests.xctest"
+               BlueprintName = "VeyrandiTypographyTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "E3F8B3F0BA3E588977789370"
+               BuildableName = "VeyrandiApplicationTests.xctest"
+               BlueprintName = "VeyrandiApplicationTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "1A26A48FE87BCB229DCB0154"
+               BuildableName = "VeyrandiIntegrationsTests.xctest"
+               BlueprintName = "VeyrandiIntegrationsTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "87E3B6914CB932C7C5DB61E0"
+               BuildableName = "VeyrandiUITests.xctest"
+               BlueprintName = "VeyrandiUITests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "5189305E4BC5B8AF5528CF0E"
+               BuildableName = "VeyrandiE2ETests.xctest"
+               BlueprintName = "VeyrandiE2ETests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+         <TestableReference
+            skipped = "NO"
+            parallelizable = "NO">
+            <BuildableReference
+               BuildableIdentifier = "primary"
+               BlueprintIdentifier = "698D5FE776848A4E1CF99602"
+               BuildableName = "VeyrandiSnapshotTests.xctest"
+               BlueprintName = "VeyrandiSnapshotTests"
+               ReferencedContainer = "container:Veyrandi.xcodeproj">
+            </BuildableReference>
+         </TestableReference>
+      </Testables>
+      <CommandLineArguments>
+      </CommandLineArguments>
+      <EnvironmentVariables>
+         <EnvironmentVariable
+            key = "SNAPSHOT_ARTIFACTS"
+            value = "$(SNAPSHOT_ARTIFACTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "VEYRANDI_RECORD_SNAPSHOTS"
+            value = "$(VEYRANDI_RECORD_SNAPSHOTS)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+         <EnvironmentVariable
+            key = "VEYRANDI_SNAPSHOT_PROFILE"
+            value = "$(VEYRANDI_SNAPSHOT_PROFILE)"
+            isEnabled = "YES">
+         </EnvironmentVariable>
+      </EnvironmentVariables>
+   </TestAction>
+   <LaunchAction
+      buildConfiguration = "Debug"
+      selectedDebuggerIdentifier = "Xcode.DebuggerFoundation.Debugger.LLDB"
+      selectedLauncherIdentifier = "Xcode.DebuggerFoundation.Launcher.LLDB"
+      launchStyle = "0"
+      useCustomWorkingDirectory = "NO"
+      ignoresPersistentStateOnLaunch = "NO"
+      debugDocumentVersioning = "YES"
+      debugServiceExtension = "internal"
+      allowLocationSimulation = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "5BE2B922855E9EA5D50C673F"
+            BuildableName = "Veyrandi.app"
+            BlueprintName = "Veyrandi"
+            ReferencedContainer = "container:Veyrandi.xcodeproj">
+         </BuildableReference>
+      </BuildableProductRunnable>
+   </LaunchAction>
+   <ProfileAction
+      buildConfiguration = "Release"
+      shouldUseLaunchSchemeArgsEnv = "YES"
+      savedToolIdentifier = ""
+      useCustomWorkingDirectory = "NO"
+      debugDocumentVersioning = "YES">
+      <BuildableProductRunnable
+         runnableDebuggingMode = "0">
+         <BuildableReference
+            BuildableIdentifier = "primary"
+            BlueprintIdentifier = "5BE2B922855E9EA5D50C673F"
+            BuildableName = "Veyrandi.app"
+            BlueprintName = "Veyrandi"
+            ReferencedContainer = "container:Veyrandi.xcodeproj">
+         </BuildableReference>
+      </BuildableProductRunnable>
+   </ProfileAction>
+   <AnalyzeAction
+      buildConfiguration = "Debug">
+   </AnalyzeAction>
+   <ArchiveAction
+      buildConfiguration = "Release"
+      revealArchiveInOrganizer = "YES">
+   </ArchiveAction>
+</Scheme>

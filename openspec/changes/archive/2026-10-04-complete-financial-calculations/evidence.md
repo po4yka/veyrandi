@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Combined acceptance evidence
 
 ## Implemented outcome
@@ -40,7 +45,7 @@ complete combined checks and final source review are observed evidence.
   25 tool tests, manifest/skill/privacy checks, strict lint/format and warnings-as-errors
   package run passed. Package result: 429 tests in 120 suites.
 - `./tools/build.sh`: passed; unsigned Simulator compilation.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
   passed in normal comparison mode. Dedicated iPhone 17, iOS 27.0 build 24A434.
   All five targets ran across unit/UI/e2e/screenshot layers. xcresult summary:
   438 tests passed, 0 failures, 0 skips; dynamic parameters make 478 device runs.

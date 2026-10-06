@@ -1,7 +1,7 @@
 # Calculation execution foundation
 
 This document describes the implemented public calculation boundary in
-`CostOfLifeCore`. The foundation executes bounded formulas. It does not implement
+`VeyrandiCore`. The foundation executes bounded formulas. It does not implement
 forecast generation, recurrence expansion, debt schedules, investment returns,
 or statistical provider services. See [numeric contracts](numerical-contracts.md)
 and [business models](business-models.md) for their input records.

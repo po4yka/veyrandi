@@ -1,15 +1,15 @@
 # Geist font resources
 
-Geist is the content typeface for Cost Of Life (CoL). These files are unchanged
+Geist is the content typeface for Veyrandi. These files are unchanged
 from the official v1.7.2 release. The owner authorized this asset dependency.
 The font files add 510,404 bytes; the license adds 4,383 bytes. There is no
 executable dependency, network request, or runtime download.
 
 Source: [official release](https://github.com/vercel/geist-font/releases/tag/v1.7.2).
 Specimen: [Geist](https://fonts.google.com/specimen/Geist).
-License: [OFL 1.1](../Sources/CostOfLifeUI/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
+License: [OFL 1.1](../Sources/VeyrandiUI/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
 
-Use `CoLTypography.font` for content. Its title, headline, body, callout, and
+Use `VeyrandiTypography.font` for content. Its title, headline, body, callout, and
 caption styles scale with native semantic styles. Keep native navigation and
 system-owned controls. Use `monospacedDigit()` on financial columns that need
 aligned figures. Keep system glyph fallback enabled.

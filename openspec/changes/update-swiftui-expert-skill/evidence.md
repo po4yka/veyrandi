@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Update evidence
 
 Observed on 2026-10-04. Upstream release 5.2.1, revision
@@ -48,7 +53,7 @@ its sorted two-space JSON format.
   test files, such as `RemainingPlanFixture.swift`. This change does not touch
   `project.yml`, sources, or tests.
 - An isolated export of `HEAD` plus only this change, in a folder named
-  `costoflife`, ran `./tools/check.sh`. Spec checks (23 and 7 items),
+  `veyrandi`, ran `./tools/check.sh`. Spec checks (23 and 7 items),
   25 tooling tests, the Xcode project check, the skill verifier, the privacy
   plist, and lint passed. `swift test` failed once with 1 issue in 257 tests:
   `resolvedSnapshotIntegrity` at `AnalysisRecordsTests.swift:67` caught

@@ -16,7 +16,7 @@ def verify_summary(summary):
     failures = summary.get("testFailures", [])
     names = {failure.get("testName", "").removesuffix("()") for failure in failures}
     if len(failures) != 5 or names != CASES or any(
-        failure.get("targetName") != "CostOfLifeSnapshotTests"
+        failure.get("targetName") != "VeyrandiSnapshotTests"
         or "Record mode is on. Automatically recorded snapshot" not in failure.get("failureText", "")
         for failure in failures
     ):

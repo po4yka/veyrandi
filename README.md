@@ -1,15 +1,19 @@
-# Cost Of Life (CoL)
+# Veyrandi
+
+Veyrandi – Фонетическая переработка Verðandi.
+
+Каждое финансовое решение определяет, как ты распоряжаешься временем своей жизни. Работа превращает время в деньги; покупки, подписки и накопления показывают, куда затем направляется этот ресурс.
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
-> Cost Of Life (CoL) is in development, has not been published anywhere, and has no users.
+> Veyrandi is in development, has not been published anywhere, and has no users.
 > Until its first confirmed publication in the App Store, database migrations and
 > backward compatibility for earlier app versions, schemas, or stored data formats
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
 > `CLAUDE.md` until that publication is confirmed.
 
-An Apple application for iPhone and iPad by **po4yka**. The bundle ID is `dev.po4yka.costoflife`.
-The product name is **Cost Of Life (CoL)**. The repository name is `costoflife`.
+An Apple application for iPhone and iPad by **po4yka**. The bundle ID is `dev.po4yka.veyrandi`.
+The product name is **Veyrandi**. The repository name is `veyrandi`.
 
 The repository contains a native SwiftUI application shell, portable SwiftPM
 modules, tests, local validation tools, and shared agent skills. The planned
@@ -39,7 +43,7 @@ npm ci --ignore-scripts --no-audit --no-fund
 ./tools/check.sh
 ./tools/build.sh
 ./tools/analyze.sh
-open CostOfLife.xcodeproj
+open Veyrandi.xcodeproj
 ```
 
 `project.yml` owns the Xcode project. After a graph change, run
@@ -52,7 +56,7 @@ Screenshot profiles require the exact Xcode builds in
 
 ```sh
 xcrun simctl list devices available
-COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 ```
 
 The tools use `.local-output/` for build logs and results. They do not publish or
@@ -89,7 +93,7 @@ Claude Code and a locked MCP bridge for Codex. Prepare the unsigned iOS index:
 ```sh
 ./tools/prepare-swift-lsp.sh
 claude plugin marketplace add ./.claude/plugins --scope project
-claude plugin install swift-lsp@cost-of-life-agent-tools --scope project
+claude plugin install swift-lsp@veyrandi-agent-tools --scope project
 node tools/test-swift-lsp.mjs
 ```
 

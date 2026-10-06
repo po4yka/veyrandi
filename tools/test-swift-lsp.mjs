@@ -18,7 +18,7 @@ const transport = new StdioClientTransport({
   cwd: root,
   stderr: "inherit",
 });
-const client = new Client({ name: "cost-of-life-lsp-check", version: "1.0.0" });
+const client = new Client({ name: "veyrandi-lsp-check", version: "1.0.0" });
 
 async function call(name, args) {
   const response = await client.callTool({ name, arguments: args }, undefined, { timeout: 90000 });
@@ -42,14 +42,14 @@ try {
   for (const name of ["lsp_goto_definition", "lsp_hover", "lsp_find_references", "lsp_diagnostics"]) {
     assert.ok(tools.some(tool => tool.name === name), `Missing MCP tool: ${name}`);
   }
-  const home = await position("App/CostOfLifeApp.swift", "HomeView()");
+  const home = await position("App/VeyrandiApp.swift", "HomeView()");
   const definition = await call("lsp_goto_definition", home);
-  assert.ok(definition.definitions.some(item => item.path === path.join(root, "Sources/CostOfLifeUI/HomeView.swift")),
+  assert.ok(definition.definitions.some(item => item.path === path.join(root, "Sources/VeyrandiUI/HomeView.swift")),
     `App-to-package definition failed: ${JSON.stringify(definition)}`);
-  const identity = await position("Sources/CostOfLifeUI/HomeView.swift", "AppIdentity.name");
+  const identity = await position("Sources/VeyrandiUI/HomeView.swift", "AppIdentity.name");
   const hover = await call("lsp_hover", identity);
   assert.ok(JSON.stringify(hover).includes("AppIdentity"), `Missing Swift hover: ${JSON.stringify(hover)}`);
-  const core = await position("Sources/CostOfLifeCore/AppIdentity.swift", "AppIdentity");
+  const core = await position("Sources/VeyrandiCore/AppIdentity.swift", "AppIdentity");
   const references = await call("lsp_find_references", { ...core, include_declaration: false });
   assert.ok(references.references.some(item => item.path === identity.file_path),
     `Core-to-UI references failed: ${JSON.stringify(references)}`);

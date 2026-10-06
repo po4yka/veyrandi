@@ -2,7 +2,7 @@
 
 Source: owner's clarification on 2026-10-03.
 
-Cost Of Life (CoL) will log and track personal finances, expenses, investments, and
+Veyrandi will log and track personal finances, expenses, investments, and
 service subscriptions. It will also provide AI analysis. The
 [feature registry](features/README.md) defines the planned functional scope.
 The [user journey registry](journeys/README.md) connects features into complete

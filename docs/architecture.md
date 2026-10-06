@@ -38,7 +38,7 @@ replace individual acceptance requirements.
 
 | Area | Observed state or controlling source |
 | --- | --- |
-| Entry point | `App/CostOfLifeApp.swift` creates the SwiftUI home scene |
+| Entry point | `App/VeyrandiApp.swift` creates the SwiftUI home scene |
 | Shared packages | `Package.swift` declares Core, Application, Integrations and UI; Application and Integrations implement currency rate acquisition |
 | App graph | `project.yml` owns the universal iOS target and four test layers |
 | OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |
@@ -83,11 +83,11 @@ inputs, and exclusions.
 
 | Module | Main responsibility |
 | --- | --- |
-| `CostOfLifeCore` | Exact values, domain rules, and deterministic calculations |
-| `CostOfLifeApplication` | Commands, queries, authority, and operation coordination |
-| `CostOfLifePersistence` | Durable records, attachments, atomic writes, and recovery |
-| `CostOfLifeIntegrations` | Source adapters, model routes, statistics, and prices |
-| `CostOfLifeUI` | Views, presentation state, navigation, and graphics |
+| `VeyrandiCore` | Exact values, domain rules, and deterministic calculations |
+| `VeyrandiApplication` | Commands, queries, authority, and operation coordination |
+| `VeyrandiPersistence` | Durable records, attachments, atomic writes, and recovery |
+| `VeyrandiIntegrations` | Source adapters, model routes, statistics, and prices |
+| `VeyrandiUI` | Views, presentation state, navigation, and graphics |
 | `App/` | Concrete dependency composition, scenes, and platform setup |
 
 Core, Application, Integrations and UI exist today. Persistence remains planned.

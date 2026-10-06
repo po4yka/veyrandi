@@ -1,9 +1,9 @@
 ---
 name: ios-build-test
-description: Select and run Cost Of Life (CoL) validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and unsigned Simulator builds.
+description: Select and run Veyrandi validation lanes, regenerate the XcodeGen project, and diagnose local build or Simulator test failures. Use for project graph changes, Swift checks, iOS tests, and unsigned Simulator builds.
 ---
 
-# Cost Of Life (CoL) build and test
+# Veyrandi build and test
 
 Paths are relative to the repository root. Read `README.md` for tool versions and
 `docs/architecture.md` for module and platform boundaries.
@@ -17,13 +17,13 @@ concurrency diagnostics, task lifetime, or Swift API advice, read
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
 Xcode graph; run `xcodegen generate` after graph changes and review the generated
-`CostOfLife.xcodeproj` diff.
+`Veyrandi.xcodeproj` diff.
 
 For all four iOS test layers, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated Simulator and run:
 
 ```sh
-COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
+VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 ```
 
 A chosen Simulator must not contain unrelated work. Keep build and test results

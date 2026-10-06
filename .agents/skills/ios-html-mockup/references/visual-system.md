@@ -1,4 +1,4 @@
-# iOS 27 visual system for CoL HTML screens
+# iOS 27 visual system for Veyrandi HTML screens
 
 Values come from Apple specifications, the iOS 27.0 Simulator, the Apple iOS 27 UI kit, and
 the repository. "Estimate" marks values that no source fixes. Re-measure when the SDK or the
@@ -57,7 +57,7 @@ rgba(235,235,245,.60); separator rgba(60,60,67,.12) / rgba(84,84,88,.50); groupe
 #F2F2F7 / #000; card #FFF / #1C1C1E; elevated card in dark sheets #2C2C2E on #1C1C1E; fills
 rgba(120,120,128,.20/.16) and rgba(118,118,128,.12) / dark .36/.32/.24.
 
-CoL caption text for financial meaning: rgba(60,60,67,.80) / rgba(235,235,245,.60), because
+Veyrandi caption text for financial meaning: rgba(60,60,67,.80) / rgba(235,235,245,.60), because
 secondaryLabel is only 3.44:1 on white.
 
 | Palette | Colors (deep, middle, pale) | Light tint | Dark tint (ink on it) |
@@ -110,7 +110,7 @@ hue distances between identity, status, and palette colors.
 | Use | Face | Size at L |
 | --- | --- | --- |
 | Content title / headline / body / callout / caption | Geist Bold / SemiBold / Regular / Medium / Regular | 22 / 17 / 17 / 16 / 12, line height 1.30 |
-| Hero amount (proposal, not in CoLTypography) | Geist Bold, tabular figures | 34 |
+| Hero amount (proposal, not in VeyrandiTypography) | Geist Bold, tabular figures | 34 |
 | System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack (SF Pro on Apple devices) | per component |
 
 Dynamic Type body sizes: L 17, xL 19, xxL 21, xxxL 23, AX1 28, AX3 40, AX5 53; large title
@@ -128,11 +128,11 @@ outer radius minus inset, at least 4 pt (a 26-pt card at an 8-pt inset gives 18 
 
 ## No gradients
 
-CoL uses no gradients (owner decision of 2026-10-04, DESIGN.md §1 and §9). Draw no gradient
+Veyrandi uses no gradients (owner decision of 2026-10-04, DESIGN.md §1 and §9). Draw no gradient
 zone, gradient block, gradient cover, animated palette layer, or gradient fill in charts,
 rings, avatars, or controls. A cover or empty-state artwork uses a solid palette color with a
 Lucide context icon. Hard-edged stripes for planned values are not a gradient. The CSS
-approximation of Liquid Glass chrome and the device frame finish are not CoL content and stay.
+approximation of Liquid Glass chrome and the device frame finish are not Veyrandi content and stay.
 
 ## Icon roles
 

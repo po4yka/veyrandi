@@ -24,14 +24,14 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
-| `ios-html-mockup` | Design CoL screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three Swift specialist folders were installed with the `skill-installer` GitHub
 helper at full commit revisions. Each folder includes the upstream `LICENSE`
 with its copyright notice. The local Apple skills were written for this project;
 they use the repository's [PolyForm Noncommercial 1.0.0 license](../LICENSE).
 
-Cost Of Life (CoL) supports Dynamic Type from the start. Data-layer and cloud
+Veyrandi supports Dynamic Type from the start. Data-layer and cloud
 skills can be selected after a concrete persistence and synchronization contract
 exists.
 
@@ -59,9 +59,9 @@ Use these procedures for distinct design and investigation tasks:
 - To outline or compare unresolved design options, use
   [ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md). A choice records
   a design decision; product integration follows the development workflow.
-- To design CoL screens as HTML (wireframe, mockup, or clickable prototype), use
+- To design Veyrandi screens as HTML (wireframe, mockup, or clickable prototype), use
   [ios-html-mockup](../.agents/skills/ios-html-mockup/SKILL.md). It requires the real
-  devices, iOS 27 Liquid Glass chrome, CoL palettes, Geist, SF Symbols, and Lucide.
+  devices, iOS 27 Liquid Glass chrome, Veyrandi palettes, Geist, SF Symbols, and Lucide.
 
 - To design or change a screen, a flow, or a unique UI or UX element, research
   references first with the Mobbin and 60fps MCP servers. See
@@ -86,7 +86,7 @@ a screenshot or a skill integrity check cannot establish those results.
 
 ## Design reference research
 
-CoL screen design uses two reference libraries through MCP servers. Use both when
+Veyrandi screen design uses two reference libraries through MCP servers. Use both when
 you design or change a screen, a flow, or a unique UI or UX element, in HTML or in
 SwiftUI.
 
@@ -105,7 +105,7 @@ The [procedure](../.agents/skills/ios-html-mockup/references/design-research.md)
 is shared by `ios-html-mockup`, `ios-ui-prototype`, and `ios-motion-design`.
 References inform proposals; DESIGN.md owner decisions stay fixed. Research
 reports, product names, links, and images stay in `.local-output/design-research/`.
-Tracked files describe patterns in CoL terms only. Treat 60fps SwiftUI samples as
+Tracked files describe patterns in Veyrandi terms only. Treat 60fps SwiftUI samples as
 references; production use needs a license review.
 
 ## Effective HTML artifacts
@@ -117,8 +117,8 @@ files unchanged, with a copy of the upstream copyright and license.
 
 | Skill | Project route |
 | --- | --- |
-| `html` | Route CoL app screens through `ios-html-mockup`; use the general route for reports, explainers, tools, and mixed artifacts |
-| `design-artifact` | Use the approved CoL visual system for app screens; choose an appropriate document direction for other artifacts |
+| `html` | Route Veyrandi app screens through `ios-html-mockup`; use the general route for reports, explainers, tools, and mixed artifacts |
+| `design-artifact` | Use the approved Veyrandi visual system for app screens; choose an appropriate document direction for other artifacts |
 | `html-wireframe` | Compare unresolved screen structure with simpler content and behavior while keeping approved components and appearance |
 | `html-prototype` | Show a bounded screen flow with explicit states, native component candidates, and simulation limits |
 | `html-plan` | Present existing OpenSpec scenarios, tasks, dependencies, and proposed checks; preserve source commitments and scope |
@@ -126,7 +126,7 @@ files unchanged, with a copy of the upstream copyright and license.
 
 Use these skills when a standalone HTML artifact is the requested output.
 `html` is the general router; specialists use explicit invocation or routing.
-For CoL app screens, `ios-html-mockup` takes priority over their visual defaults:
+For Veyrandi app screens, `ios-html-mockup` takes priority over their visual defaults:
 grayscale, invented device frames, page fonts, and placeholder glyphs are defects there.
 The generic skills still guide structure, review aids, and verification.
 Keep exploratory output in `.local-output/` unless the task requests a tracked

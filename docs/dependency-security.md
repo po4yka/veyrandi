@@ -32,7 +32,7 @@ pins. Do not merge until the affected checks pass.
 
 - For Swift test packages, edit `project.yml`, run `xcodegen generate`, and resolve
   workspace packages with Xcode 27. Commit the generated project and
-  `CostOfLife.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`
+  `Veyrandi.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`
   with the update. Review package identities and screenshot comparisons.
 - For mise tools, update explicit version assertions in `tools/check.sh`,
   `tools/lint.sh`, and `tools/analyze.sh` when relevant. Check documentation and

@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Card funding link boundaries
 
 Ownership: existing-link validation in CardFundingValidation.swift,
@@ -7,14 +12,14 @@ payment evidence, capture helper, funding rules and existing tests were preserve
 ## Observed public red and green
 
 The seam is `CardFundingEngine.summary`. A stable mirror was created from
-`git archive HEAD` at .local-output/card-boundaries/costoflife, overlaid with a
+`git archive HEAD` at .local-output/card-boundaries/veyrandi, overlaid with a
 snapshot of current sources and Card fixtures/tests. After that snapshot, only
 owned files were recopied.
 
 Before the validator change, this command compiled and failed:
 
 ```sh
-swift test --package-path .local-output/card-boundaries/costoflife \
+swift test --package-path .local-output/card-boundaries/veyrandi \
   --filter CardFundingBoundaryTests
 ```
 
@@ -64,7 +69,7 @@ credit 10 and debt zero. An unknown opening balance keeps debt, credit and
 unreserved debt nil with a card-balance gap.
 
 ```sh
-swift test --package-path .local-output/card-boundaries/costoflife \
+swift test --package-path .local-output/card-boundaries/veyrandi \
   -Xswiftc -warnings-as-errors --filter 'CardFundingBoundaryTests|CardFundingTests'
 ```
 

@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Validation evidence
 
 Observed on 2026-10-03. This change affects development tooling, not app behavior.
@@ -32,8 +37,8 @@ at their public boundaries.
   registered with `--scope project`; plugin installation succeeded and
   `claude plugin list --json` reported enabled project scope.
 - A fresh Claude Code print session restricted to the native `LSP` tool called
-  `goToDefinition` on `App/CostOfLifeApp.swift`, line 9, character 13. Its actual
-  tool result resolved `Sources/CostOfLifeUI/HomeView.swift` at the type and
+  `goToDefinition` on `App/VeyrandiApp.swift`, line 9, character 13. Its actual
+  tool result resolved `Sources/VeyrandiUI/HomeView.swift` at the type and
   initializer. An earlier line-8 probe resolved `WindowGroup` in SwiftUI; that
   was a probe-position error, not HomeView acceptance evidence.
 
@@ -44,7 +49,7 @@ at their public boundaries.
   the existing identity and concurrent typography Swift package tests.
 - Bash syntax, Node syntax, and `git diff --check` passed.
 - An isolated export of the intended Git index, with checkout basename
-  `costoflife`, passed `./tools/check.sh`: 25 tooling tests, generated project,
+  `veyrandi`, passed `./tools/check.sh`: 25 tooling tests, generated project,
   skill integrity, privacy, lint/format, and the identity Swift test.
   `./tools/prepare-swift-lsp.sh` built all seven first-party Swift files in that
   tree and generated a fresh iOS index. `node tools/test-swift-lsp.mjs` passed

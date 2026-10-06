@@ -22,7 +22,7 @@ fi
 # A clean build records compiler settings for every app and test target.
 build_directory=$(mktemp -d "$index_directory/build.XXXXXX")
 echo "Swift LSP build logs: $build_directory"
-xcodebuild -project CostOfLife.xcodeproj -scheme CostOfLife \
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$build_directory/DerivedData" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \

@@ -14,7 +14,7 @@ label proposed variants and unverified behavior. Working-comparison completion
 criteria apply only when construction and inspection are in scope.
 
 For a static or clickable HTML view of a screen, use
-[iOS HTML mockup](../ios-html-mockup/SKILL.md). It keeps the CoL devices, palettes,
+[iOS HTML mockup](../ios-html-mockup/SKILL.md). It keeps the Veyrandi devices, palettes,
 fonts, and icons; a SwiftUI comparison stays in this procedure.
 
 ## Define the comparison

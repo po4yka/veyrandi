@@ -2,7 +2,7 @@
 
 ## Purpose
 Define a shared development workflow that connects authorized requirements,
-observable tests, implementation, and recorded validation for Cost Of Life (CoL).
+observable tests, implementation, and recorded validation for Veyrandi.
 
 ## Requirements
 
@@ -150,15 +150,15 @@ or build graph changes, rather than every visual edit.
 
 ### Requirement: Project routing for HTML artifacts
 
-Contributors MUST use the project HTML adapter for CoL app screens, including
+Contributors MUST use the project HTML adapter for Veyrandi app screens, including
 wireframes and prototypes. Approved design decisions SHALL stay fixed at every
 fidelity. General reports, plans, and diagrams SHALL use the matching HTML
 specialist with the source documents that own their content. The pinned upstream
 skills SHALL remain unchanged.
 
-#### Scenario: Compare a CoL wireframe
+#### Scenario: Compare a Veyrandi wireframe
 
-- **WHEN** a contributor compares unresolved information structure for a CoL screen
+- **WHEN** a contributor compares unresolved information structure for a Veyrandi screen
 - **THEN** the wireframe keeps the approved visual system and simplifies content or behavior
 - **AND** its native component mapping distinguishes fixed render geometry from adaptive layout
 

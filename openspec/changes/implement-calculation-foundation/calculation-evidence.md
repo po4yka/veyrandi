@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Calculation foundation evidence
 
 Date: 2026-10-04. Scope: `Domain/Calculation`,
@@ -7,7 +12,7 @@ covers focused TDD, regression checks, and scoped lint only. Parent evidence rec
 
 ## Method
 
-All tests use the public `CostOfLifeCore` boundary with real source files. The
+All tests use the public `VeyrandiCore` boundary with real source files. The
 local scratch package links the repository Core source directory and the owned
 Calculation test directory. It has no fake production modules, service doubles,
 skipped tests, or replaced numeric implementation. The separate scratch path

@@ -1,4 +1,4 @@
-# Swift LSP for Cost Of Life
+# Swift LSP for Veyrandi
 
 Derived from Anthropic's `swift-lsp` 1.0.0 at
 `d182ca456ca09d31d139f7d3818d1d333b103cce`, under Apache-2.0.

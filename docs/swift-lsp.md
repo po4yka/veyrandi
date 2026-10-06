@@ -15,7 +15,7 @@ mise install
 npm ci --ignore-scripts --no-audit --no-fund
 ./tools/prepare-swift-lsp.sh
 claude plugin marketplace add ./.claude/plugins --scope project
-claude plugin install swift-lsp@cost-of-life-agent-tools --scope project
+claude plugin install swift-lsp@veyrandi-agent-tools --scope project
 node tools/test-swift-lsp.mjs
 ```
 
@@ -49,7 +49,7 @@ claude plugin validate .claude/plugins/swift-lsp
 claude plugin list --json
 ```
 
-The project plugin is `swift-lsp@cost-of-life-agent-tools`. In a new session,
+The project plugin is `swift-lsp@veyrandi-agent-tools`. In a new session,
 use the native `LSP` tool for `goToDefinition`, `findReferences`, hover, and
 symbols. Native tool positions are one-based.
 

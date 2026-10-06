@@ -1,7 +1,12 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Ledger model evidence
 
 Observed on 2026-10-03. Scope: immutable Core values and pure validators in
-`Sources/CostOfLifeCore/Domain/Ledger/`, with public-boundary Swift Testing tests.
+`Sources/VeyrandiCore/Domain/Ledger/`, with public-boundary Swift Testing tests.
 No persistence adapter, saved app ledger, network, sync, payment or UI behavior
 is implemented by these records.
 

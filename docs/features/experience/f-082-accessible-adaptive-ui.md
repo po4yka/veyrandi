@@ -11,7 +11,7 @@ Make the planned financial flows usable with assistive technology and different 
 - Support Dynamic Type, VoiceOver, meaningful labels, and logical focus order.
 - Use text or shape as well as color for status and event distinctions.
 - Provide accessible chart summaries and equivalent lists or tables.
-- Respect Reduce Motion and offer one Haptics switch for the haptics that CoL adds (DESIGN.md §10).
+- Respect Reduce Motion and offer one Haptics switch for the haptics that Veyrandi adds (DESIGN.md §10).
 - Plan compact and regular widths, orientation changes, keyboard use, and iPhone/iPad adaptation.
 
 ## Acceptance

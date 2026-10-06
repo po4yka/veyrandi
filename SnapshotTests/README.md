@@ -26,7 +26,7 @@ Use the snapshot runner documented in the root `README.md`. It must validate
 the profile against the selected Xcode build, SDK, iOS runtime build, Simulator
 device, and host architecture before it runs the tests.
 
-`COST_OF_LIFE_SNAPSHOT_PROFILE` is required. Baselines are stored under
+`VEYRANDI_SNAPSHOT_PROFILE` is required. Baselines are stored under
 `SnapshotTests/Baselines/<profile>/`. A missing or invalid profile fails the
 test. Profile names accept ASCII letters, digits, dots, underscores, and hyphens,
 and start with a letter or digit. Tests select the directory; the runner verifies
@@ -48,7 +48,7 @@ the real app view and has no invented product data.
 
 Normal runs use `record: .never`. Missing baselines and changed pixels fail;
 tests do not write or update reference images. Only the explicit
-`COST_OF_LIFE_RECORD_SNAPSHOTS=1` flag selects `record: .all`.
+`VEYRANDI_RECORD_SNAPSHOTS=1` flag selects `record: .all`.
 
 Use a separate recording run to generate candidates. A manually dispatched CI
 recording job can generate candidates for the hosted profile. Download and

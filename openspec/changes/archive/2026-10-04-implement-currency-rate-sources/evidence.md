@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Implementation evidence
 
 Date: 2026-10-04. Baseline: `1942b54fc5cb927b980ed6cf3d347dbf241a6d7b`
@@ -90,9 +95,9 @@ behavioral red test. The usage example was compiled in a local scratch executabl
 - `./tools/analyze.sh`: passed, log `fx-analyze-final3.log`, fresh unsigned test
   build and semantic coverage of all 405 first-party Swift files; zero violations.
 - `./tools/build.sh`: passed after the final TBC change, `fx-build-final3.log`.
-- `xcrun simctl list devices available`: confirmed dedicated CoL iOS 27 Validation
+- `xcrun simctl list devices available`: confirmed dedicated Veyrandi iOS 27 Validation
   Simulator `01E29249-CC31-49C5-B1E2-FDE826581239`.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
   passed after the final change, `fx-ios-closeout.log`, result bundle
   `.local-output/tests-all-20261004T141349Z-82699.xcresult`.
   Core, typography, Application and Integrations rules, UI launch, e2e launch
@@ -105,11 +110,11 @@ The final command was:
 
 ```sh
 ~/.codex/skills/autoreview/scripts/autoreview --mode local \
-  --output ~/GitHub/costoflife/.local-output/fx-autoreview-closeout.md \
-  --json-output ~/GitHub/costoflife/.local-output/fx-autoreview-closeout.json
+  --output ~/GitHub/veyrandi/.local-output/fx-autoreview-closeout.md \
+  --json-output ~/GitHub/veyrandi/.local-output/fx-autoreview-closeout.json
 ```
 
-Working directory: `.local-output/fx-review/costoflife`.
+Working directory: `.local-output/fx-review/veyrandi`.
 TruffleHog passed. Structured review returned no findings and exit zero, at the
 skill's default P0 threshold. No finding was accepted or rejected. This is a
 blocking-defect review, not proof that all lower-priority concerns are absent.

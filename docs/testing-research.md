@@ -1,7 +1,7 @@
 # Testing framework research
 
 Research date: 2026-10-03. Scope: unit, UI, end-to-end (e2e), and screenshot
-checks for the current Cost Of Life (CoL) shell. This research supports the
+checks for the current Veyrandi shell. This research supports the
 `add-layered-testing` specification. Execution evidence belongs in the change's
 `evidence.md`; framework selection is not proof that tests passed.
 

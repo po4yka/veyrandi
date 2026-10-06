@@ -24,7 +24,7 @@ and AI documents own semantics and states. The mockup applies them; it does not 
   goal chips extend the category-and-context role; the owner confirms that extension.
 - Keep review aids (annotations, stage tags) in a review-only color outside the app palette.
 - Keep the vendored HTML skills unchanged; add the project skill `ios-html-mockup` whose rules
-  override their visual defaults for CoL screens.
+  override their visual defaults for Veyrandi screens.
 - Use Mobbin MCP for screens and flows and 60fps MCP for motion and interaction references.
   Both are user-scope remote servers with personal accounts, so the repository documents the
   endpoints and the procedure and adds no shared MCP configuration. A pattern needs at least two
@@ -40,7 +40,7 @@ asked to record them in DESIGN.md. DESIGN.md marks them "Owner decision (2026-10
 owning sections. The mockup applies them where a tier 1 item needs them.
 
 1. Gradients: later the same day the owner removed gradients from the product, which replaces
-   this answer. CoL has no gradient element, zone, block, cover, or fill (DESIGN.md §1 and §9).
+   this answer. Veyrandi has no gradient element, zone, block, cover, or fill (DESIGN.md §1 and §9).
 2. "Soft and spring-like" means a spring with no overshoot for figures, chart marks, layout, and
    sheets; a small bounce only for selection indicators and the goal-reached moment.
 3. Hidden mode also hides direction words and the sign of a difference. Typed digits stay visible
@@ -77,10 +77,10 @@ stay in the local plan.
 ## Reference study of 2026-10-05
 
 The owner asked for a study of one open-source iOS expense tracker. Its code is GPL-3.0, so
-CoL takes ideas and principles only, never code, assets, or token tables. The report with the
+Veyrandi takes ideas and principles only, never code, assets, or token tables. The report with the
 product name and links stays in ignored local output. Five readers studied its source, a
 synthesis compared each idea with DESIGN.md and the mockup, and two independent verifiers
-checked source fidelity and CoL fit.
+checked source fidelity and Veyrandi fit.
 
 The owner accepted the tier 1 items, the recommended answers to twelve questions, and four
 principles: neutral-first color, concentric nested corners, a chart language (ink columns on

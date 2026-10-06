@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Design baseline evidence
 
 Date: 2026-10-03. Artifact: root DESIGN.md.
@@ -8,7 +13,7 @@ The completed owner interview defines the baseline. DESIGN.md records all
 confirmed choices, including iPhone and iPad, five sections, the modular dashboard,
 combined cash flow, palette selection, animated gradients, system appearance,
 entry modes, reports and AI dialogue, confirmed changes, contexts, setup, motion,
-spaces, and optional protection. The identity is Cost Of Life (CoL).
+spaces, and optional protection. The identity is Veyrandi.
 
 README.md, AGENTS.md, and architecture device guidance now agree with the
 confirmed first-release iPhone and iPad scope. Their earlier future-iPad wording

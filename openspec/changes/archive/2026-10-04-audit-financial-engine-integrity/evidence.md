@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Combined audit evidence
 
 ## Scope and acceptance
@@ -58,13 +63,13 @@ not shipped financial data. No extra review was run for a different verdict.
 | Specifications | `./tools/openspec.sh validate audit-financial-engine-integrity --strict` passed after the last scenario correction | CLI output and domain spec logs |
 | Repository check | `./tools/check.sh` passed in the exact intended isolated checkout: strict specs, 25 tool tests, project/skill/privacy checks, lint/format and 462 shared Swift tests in 126 suites with warnings as errors | `.local-output/audit-review/check-closeout.log` |
 | Semantic analysis | `./tools/analyze.sh` passed: a fresh unsigned test build covered all 375 first-party Swift files; strict semantic analysis found zero violations and zero serious violations | `.local-output/audit-analyze-closeout.log`; `.local-output/static-analysis.9Ae4CC/` |
-| Project graph | `xcodegen generate` completed; generated diff has 24 added lines for six new regression files, with no deletions. `tools/verify-project.py` passed in final gates | `CostOfLife.xcodeproj/project.pbxproj` and gate logs |
+| Project graph | `xcodegen generate` completed; generated diff has 24 added lines for six new regression files, with no deletions. `tools/verify-project.py` passed in final gates | `Veyrandi.xcodeproj/project.pbxproj` and gate logs |
 | Unsigned app build | `./tools/build.sh` passed after the final behavior fix and after the Simulator run | `.local-output/audit-build-closeout.log` |
-| Full Simulator | `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh` passed all four layers in comparison mode | `.local-output/audit-ios-closeout.log`; `.local-output/tests-all-20261004T111331Z-98909.xcresult` |
+| Full Simulator | `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh` passed all four layers in comparison mode | `.local-output/audit-ios-closeout.log`; `.local-output/tests-all-20261004T111331Z-98909.xcresult` |
 | Diff and formatting | Intended-path `git diff --check` and `./tools/lint.sh` passed after the ownership correction | `.local-output/audit-lint-unit-ownership.log` |
 
 The Simulator inventory was read before each run. The dedicated target was
-`CoL iOS 27 Validation`, iPhone 17, iOS 27.0 build 24A434, arm64. The final
+`Veyrandi iOS 27 Validation`, iPhone 17, iOS 27.0 build 24A434, arm64. The final
 xcresult summary reported 471 unique passed tests, zero failed, zero skipped,
 zero expected failures and no runtime warnings. The device/configuration total
 was 516 runs; 23 parameterized tests produced 68 runs. These counts have different

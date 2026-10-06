@@ -1,9 +1,9 @@
 {
   "enabledPlugins": {
-    "swift-lsp@cost-of-life-agent-tools": true
+    "swift-lsp@veyrandi-agent-tools": true
   },
   "extraKnownMarketplaces": {
-    "cost-of-life-agent-tools": {
+    "veyrandi-agent-tools": {
       "source": {
         "source": "directory",
         "path": "./.claude/plugins"

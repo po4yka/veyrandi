@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Evidence
 
 Dates: 2026-10-04 to 2026-10-06. Branch: `main`. The owner committed the earlier rounds in
@@ -91,7 +96,7 @@ of it was published. The module rules that still apply moved into the mockup con
 | Mobbin MCP | Six areas: Overview, Transactions, Planning, Capital, Analytics, chrome and surfaces | 85 screen and flow queries, 58 proposals | One adversarial verifier per area: 2 kept, 44 revised, 12 rejected |
 | 60fps MCP | Five motion themes: dashboard, charts and AI, entry, Capital and Planning, chrome | 51 searches, 40 shots, 25 motion breakdowns, no code samples | One adversarial verifier per theme: 1 kept, 30 revised, 6 rejected |
 | Synthesis | Merge, rank, and owner questions | 57 ranked items from 77 surviving proposals; 9 owner questions | An independent checker confirmed full coverage and no rejected item, and corrected 6 merged items |
-| Open-source reference app (2026-10-05) | Source study in five lanes: palette, components, log and entry, insights and budgets, platform | 125 ideas, 61 merged items, 12 owner questions | Two adversarial verifiers (source fidelity, CoL fit): 35 kept, 26 revised, 11 sub-proposals dropped; 15 tier 1 items |
+| Open-source reference app (2026-10-05) | Source study in five lanes: palette, components, log and entry, insights and budgets, platform | 125 ideas, 61 merged items, 12 owner questions | Two adversarial verifiers (source fidelity, Veyrandi fit): 35 kept, 26 revised, 11 sub-proposals dropped; 15 tier 1 items |
 
 Reports with product names and links stay in ignored local output, as DESIGN.md requires. A
 scan of the tracked files of this change found no reference-product name and no Mobbin or 60fps

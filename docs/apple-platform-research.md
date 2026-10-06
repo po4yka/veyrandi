@@ -1,6 +1,6 @@
 # Apple platform setup research
 
-Research date: 2026-10-03. Owner: `po4yka`. Product name: **Cost Of Life (CoL)**.
+Research date: 2026-10-03. Owner: `po4yka`. Product name: **Veyrandi**.
 Bundle namespace: `dev.po4yka`.
 
 This report separates observed repository settings from proposed decisions.
@@ -103,7 +103,7 @@ The setup host reported Xcode 27.0 (27A266a), Apple Swift 6.4, XcodeGen
 2.46.0, and SwiftLint 0.65.1. Apple's `xcrun swift-format` is present; its
 version command returned `main`, so no semantic version is inferred.
 At setup, available runtimes included iOS 26.5 and watchOS 26.5. Simulators for
-other work remain separate; use a dedicated Cost Of Life (CoL) Simulator. Current
+other work remain separate; use a dedicated Veyrandi Simulator. Current
 Xcode 27 profiles and runtime requirements are in `testing.md` and `ci.md`.
 
 These observations prove tool availability only. The setup handoff must

@@ -2,25 +2,25 @@
 
 ### Requirement: Consistent public identity
 
-The shared identity and displayed home title SHALL use `Cost Of Life (CoL)`.
+The shared identity and displayed home title SHALL use `Veyrandi`.
 The developer SHALL remain `po4yka`. The application bundle identifier SHALL be
-`dev.po4yka.costoflife`.
+`dev.po4yka.veyrandi`.
 
 #### Scenario: Read the shared identity
 
 - **WHEN** a caller reads the public AppIdentity values
-- **THEN** name is `Cost Of Life (CoL)`, developer is `po4yka`, and bundleIdentifier is `dev.po4yka.costoflife`
+- **THEN** name is `Veyrandi`, developer is `po4yka`, and bundleIdentifier is `dev.po4yka.veyrandi`
 
 #### Scenario: Open and restore the app
 
 - **WHEN** the application launches, returns from background, or relaunches
-- **THEN** the home title identifies `Cost Of Life (CoL)`
+- **THEN** the home title identifies `Veyrandi`
 - **AND** existing shell behavior remains available
 
 ### Requirement: Consistent technical graph
 
 The package, module, target, scheme, project, and tooling names SHALL use the
-`CostOfLife`, `costoflife`, or `COST_OF_LIFE` form appropriate to their syntax.
+`Veyrandi`, `veyrandi`, or `VEYRANDI` form appropriate to their syntax.
 The generated project SHALL match project.yml. The four existing test lanes SHALL
 remain available without aliases for the previous unreleased technical names.
 

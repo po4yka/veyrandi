@@ -27,7 +27,7 @@ The published plan-use path covers open-source and locally hosted applications.
 Commercial identity sign-in is a limited trial for selected partners; paid or
 remotely hosted plan-use applications must request access. The implementation
 article also describes selected private applications. These descriptions are
-access boundaries, not approval for Cost Of Life (CoL)'s eventual distribution or
+access boundaries, not approval for Veyrandi's eventual distribution or
 business model. [Plan-use overview](https://developers.openai.com/siwc/token-sharing-open-source),
 [client access](https://developers.openai.com/siwc/request-client-id),
 [implementation article](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt).

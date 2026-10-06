@@ -7,7 +7,7 @@ multiple fiat currencies, attachments and file import. Later sync/shared work
 requires E2EE. All external routes remain conditional on a supported backend-free
 mechanism. These planned paths are acceptance inputs, not execution evidence.
 
-Cost Of Life (CoL) planned user journeys: 141 paths. Updated 2026-10-03.
+Veyrandi planned user journeys: 141 paths. Updated 2026-10-03.
 
 All entries have status **Planned**. These paths join the scope in the
 [feature registry](../features/README.md); they do not describe implemented app

@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Bill relation and lifecycle review
 
 Ownership: BillCalculationEngine.swift, BillSettlementCalculation.swift,
@@ -9,13 +14,13 @@ The parent owns call-site updates, combined gates and publication.
 The public seam is `LifeCalculationEngine.bill`. A stable mirror was made from
 `git archive HEAD`, then overlaid with a snapshot of the current sources and the
 Bill tests plus their fixture dependencies. It remains at
-.local-output/bill-review/costoflife. Subsequent copies contained the owned files
+.local-output/bill-review/veyrandi. Subsequent copies contained the owned files
 and the parent's Bill initializer call-site update.
 
 Before the production changes, this command compiled and failed four tests:
 
 ```sh
-swift test --package-path .local-output/bill-review/costoflife \
+swift test --package-path .local-output/bill-review/veyrandi \
   --filter BillBoundaryTests
 ```
 
@@ -63,7 +68,7 @@ kept separately and personal cost 60 unchanged. The complete read is retained.
 ## Final observed validation
 
 ```sh
-swift test --package-path .local-output/bill-review/costoflife \
+swift test --package-path .local-output/bill-review/veyrandi \
   -Xswiftc -warnings-as-errors --filter 'BillBoundaryTests|BillCalculationTests'
 ```
 

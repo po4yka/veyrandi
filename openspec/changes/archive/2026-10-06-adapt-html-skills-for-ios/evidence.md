@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Evidence
 
 ## Scope and TDD applicability
@@ -49,7 +54,7 @@ not independent model evaluation or native acceptance.
 
 | Workflow scenario | Observed instruction review outcome |
 | --- | --- |
-| Compare a CoL wireframe | Screen route selects the project adapter; the transfer brief keeps approved design and separates fixed frames from adaptive content |
+| Compare a Veyrandi wireframe | Screen route selects the project adapter; the transfer brief keeps approved design and separates fixed frames from adaptive content |
 | Explain a plan or architecture | Technical brief selects plan/diagram specialists, source commitments, and proposed work labels without requiring a device frame |
 | Transfer with a fee | Independent exact calculation reconciles both accounts and the single fee; proposed checks cover all four native layers |
 | Missing rate or unaccepted proposal | Scenario selection preserves incomplete conversion and unchanged accepted cash for unpaid renewal, plan, and AI proposal |

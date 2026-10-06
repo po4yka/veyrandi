@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Implementation evidence
 
 Scope: all documented Core business model families, typed values and pure local
@@ -98,7 +103,7 @@ Observed final results on 2026-10-03:
 | ./tools/check.sh | Passed: strict specs, 25 tool tests, project parity, 22 skills, privacy manifest, strict SwiftLint/SwiftFormat, 117 host tests in 33 suites with warnings-as-errors |
 | ./tools/build.sh | Passed: unsigned Simulator application build |
 | ./tools/analyze.sh | Passed: fresh unsigned build-for-testing, compiler coverage of all 107 first-party Swift files, 0 analyzer violations |
-| COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh | Passed all lanes on dedicated CoL iOS 27 Validation, profile xcode27-ios27; Core 117 tests, typography 1 test, UI 1 test, e2e 1 test, snapshot layer 6 tests |
+| VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh | Passed all lanes on dedicated Veyrandi iOS 27 Validation, profile xcode27-ios27; Core 117 tests, typography 1 test, UI 1 test, e2e 1 test, snapshot layer 6 tests |
 | autoreview --mode local with output paths under /tmp/business-model-review.dlpUzU | Exit 0; TruffleHog clean; two complete bounded review passes, 0 accepted/actionable findings |
 | git diff --check and intended diff review | Passed; no unrelated paths or dependency/entitlement changes |
 

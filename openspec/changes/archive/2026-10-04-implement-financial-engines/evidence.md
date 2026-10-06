@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Financial engine implementation evidence
 
 ## Scope and ownership
@@ -49,7 +54,7 @@ project was regenerated for the new test inventory with `xcodegen generate`.
 - `./tools/build.sh`: passed, unsigned Simulator compilation. Log:
   `.local-output/financial-engines-final-build.log` and `.local-output/build.log`.
 
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`: passed all four layers on the dedicated iPhone 17, iOS 27.0 (24A434). The xcresult summary reports 266 tests, zero failures and zero skips; dynamic parameters produced 290 runs. Snapshot comparison passed without recording. Results: `.local-output/tests-all-20261004T081628Z-46355.xcresult`; log: `.local-output/financial-engines-final-ios.log`.
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`: passed all four layers on the dedicated iPhone 17, iOS 27.0 (24A434). The xcresult summary reports 266 tests, zero failures and zero skips; dynamic parameters produced 290 runs. Snapshot comparison passed without recording. Results: `.local-output/tests-all-20261004T081628Z-46355.xcresult`; log: `.local-output/financial-engines-final-ios.log`.
 
 - `./tools/analyze.sh`: final repeat passed. A clean unsigned build-for-testing covered all 209 first-party Swift files. Semantic analysis found zero violations. Log: `.local-output/financial-engines-final-analyze-2.log`; compiler and analyzer logs: `.local-output/static-analysis.9jEaMQ/`.
 - Canonical `ledger-models` and `planning-models` specs retain all prior content and exactly match the added executable contracts. `./tools/openspec.sh validate --specs --strict` passed all seven specs. Pre-release warnings remain in README.md, AGENTS.md and CLAUDE.md. `git diff --check` passed.

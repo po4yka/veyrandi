@@ -3,7 +3,7 @@
 ## Context
 
 SwiftLint 0.65.1 and Xcode's swift-format are already installed and run in check.sh.
-Swift 6 strict concurrency is configured. Parallel work uses CostOfLife names and
+Swift 6 strict concurrency is configured. Parallel work uses Veyrandi names and
 Xcode 27; preserve that graph. Periphery's OSS repository is archived and its new
 product needs a separate distribution/license decision.
 

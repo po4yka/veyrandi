@@ -1,4 +1,4 @@
-# Define the CoL product design
+# Define the Veyrandi product design
 
 ## Why
 

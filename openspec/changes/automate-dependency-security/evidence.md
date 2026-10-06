@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Validation evidence
 
 Initial local validation on 2026-10-06. This change adds declarative dependency and security
@@ -43,9 +48,9 @@ The authenticated repository API reported admin access and public visibility.
 The requested settings were enabled with these API operations:
 
 ```sh
-gh api --method PUT repos/po4yka/costoflife/vulnerability-alerts
-gh api --method PUT repos/po4yka/costoflife/automated-security-fixes
-gh api --method PUT repos/po4yka/costoflife/private-vulnerability-reporting
+gh api --method PUT repos/po4yka/veyrandi/vulnerability-alerts
+gh api --method PUT repos/po4yka/veyrandi/automated-security-fixes
+gh api --method PUT repos/po4yka/veyrandi/private-vulnerability-reporting
 ```
 
 Read-back confirmed alerts enabled, security updates enabled and not paused, and
@@ -81,15 +86,15 @@ The commit review command was `autoreview --mode commit --commit HEAD` with
 bounded task context. TruffleHog was clean; the structured review exited 0 with
 no accepted actionable findings in its default P0 scope.
 
-- [Security](https://github.com/po4yka/costoflife/actions/runs/37434577400): workflow
+- [Security](https://github.com/po4yka/veyrandi/actions/runs/37434577400): workflow
   checks passed; npm audit failed on the same four high severity entries.
-- [CodeQL](https://github.com/po4yka/costoflife/actions/runs/37434577481): Actions,
+- [CodeQL](https://github.com/po4yka/veyrandi/actions/runs/37434577481): Actions,
   Python, and JavaScript/TypeScript scans passed and uploaded results. Swift
   failed with exit 74 during package manifest execution: `Bad CPU type in
   executable (86)`. The installed CodeQL bundle was 2.27.1 on ARM64.
 - Dependabot's first npm and GitHub Actions update jobs completed successfully.
-  It opened [PR 1](https://github.com/po4yka/costoflife/pull/1) and
-  [PR 2](https://github.com/po4yka/costoflife/pull/2). Dependency review passed on
+  It opened [PR 1](https://github.com/po4yka/veyrandi/pull/1) and
+  [PR 2](https://github.com/po4yka/veyrandi/pull/2). Dependency review passed on
   PR 1. These PRs were not merged.
 - The code scanning API reported 13 open high severity findings, all in the
   existing `docs/design/mockups/root-screens.html`. These are scanner findings;
@@ -116,7 +121,7 @@ actionlint, zizmor, strict change validation, and `git diff --check` also passed
 
 Commit `1d002d7` passed its default P0 commit review and was published. Its
 CodeQL and Apple CI runs were cancelled by a concurrent documentation push.
-The next [CodeQL run](https://github.com/po4yka/costoflife/actions/runs/37436352732)
+The next [CodeQL run](https://github.com/po4yka/veyrandi/actions/runs/37436352732)
 at `eb31f64` passed Rosetta verification but repeated the same package manifest
 failure. Rosetta alone did not resolve the failure. The Actions, Python, and
 JavaScript/TypeScript jobs passed; the latter retained 13 scanner findings.
@@ -137,7 +142,7 @@ other repositories, so its access settings were not changed during inspection.
 ## Confirmed upstream blocker
 
 Commit `8008d0a` passed its default P0 commit review and was published. Its
-[CodeQL run](https://github.com/po4yka/costoflife/actions/runs/37437223011)
+[CodeQL run](https://github.com/po4yka/veyrandi/actions/runs/37437223011)
 passed package pre-resolution, then repeated the same `Bad CPU type` failure
 when Xcode evaluated the local manifest under tracing. All three Linux scans
 passed. Neither tested workaround restored Swift extraction.

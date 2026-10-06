@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Validation evidence
 
 Historical record. Product labels and command examples use the current naming.
@@ -25,7 +30,7 @@ before its production change.
 - Command: `python3 -m unittest discover -s tools/tests -p test_test_lanes.py`.
   Red: unknown lane was ignored, and the command reported a missing device instead
   of a lane error. Green: the same test passed after argument validation.
-- Command: `COST_OF_LIFE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
+- Command: `VEYRANDI_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
   ./tools/test-ios.sh snapshot`.
   Red: `testLargestTextTitleIsReadable` reported OCR text `Ready to bui...`.
   Result: `.local-output/tests-snapshot-20261003T111804Z-68332.xcresult`.
@@ -55,7 +60,7 @@ wrong API call caused compilation failure; it was corrected to the upstream
 - `python3 tools/verify_recording.py .local-output/recording-verified.json
   SnapshotTests/Baselines/xcode27-ios26.5`: passed full recording failure inventory,
   candidate names, PNG signatures, and recording timestamps.
-- `COST_OF_LIFE_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
+- `VEYRANDI_SIMULATOR_ID=537C608B-BF3A-4CA7-8CEF-42E903AEBBCE
   ./tools/test-ios.sh`: passed all four layers. One Swift Testing unit test and
   eight XCTest cases ran: one UI, one lifecycle e2e, five images, one readability.
   `.local-output/tests-all-20261003T112409Z-80596.xcresult`.
@@ -100,7 +105,7 @@ formatting, project and skill checks, and the host unit test.
 
 ## Hosted dependency correction
 
-Initial candidate run [37120262643](https://github.com/po4yka/costoflife/actions/runs/37120262643)
+Initial candidate run [37120262643](https://github.com/po4yka/veyrandi/actions/runs/37120262643)
 failed during the unsigned build. Strict resolution rejected an added
 `xctest-dynamic-overlay` identity: CustomDump 1.7.3 selects different manifests
 on Swift 6.4 and older compilers. The legacy overlay's newest releases also
@@ -115,7 +120,7 @@ resolution flags retained. Hosted candidate generation will be repeated.
 
 ## Hosted candidate review
 
-[37120828870](https://github.com/po4yka/costoflife/actions/runs/37120828870),
+[37120828870](https://github.com/po4yka/veyrandi/actions/runs/37120828870),
 revision `4679aa29e3e2154432f6dfb60bbe5b9670230d84`, completed successfully in
 explicit candidate mode. The strict package build and fixed Simulator setup
 passed. The wrapper accepted exactly five record-mode failures and one passing
@@ -129,7 +134,7 @@ a separate normal CI run must now prove comparisons.
 
 ## Hosted comparison and delivery
 
-Normal push run [37121250268](https://github.com/po4yka/costoflife/actions/runs/37121250268),
+Normal push run [37121250268](https://github.com/po4yka/veyrandi/actions/runs/37121250268),
 revision `cae45f8bf3f04c4d61325cc766709575975bcf49`, passed source checks,
 strict dependency build, all four test layers, result upload, and Simulator
 cleanup. The downloaded result summary reports **9 passed, 0 failed, 0 skipped**.

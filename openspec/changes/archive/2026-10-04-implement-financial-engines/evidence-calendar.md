@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Calendar engine evidence
 
 ## Boundary and scope
@@ -51,19 +56,19 @@ behavior was implemented before a compiling failing assertion was observed.
 That behavior is runtime-tested, but no historical test-first proof is claimed.
 No implementation guard was removed to manufacture red evidence.
 
-Later cycles used an isolated copy under `.local-output/calendar-tdd/costoflife`.
+Later cycles used an isolated copy under `.local-output/calendar-tdd/veyrandi`.
 The copy was made from `git archive HEAD` and overlaid only with owned calendar
 source and tests. Commands were:
 
 ```sh
-swift test --package-path .local-output/calendar-tdd/costoflife --filter <filter>
-swift test --package-path .local-output/calendar-tdd/costoflife --filter ObligationCalendar
+swift test --package-path .local-output/calendar-tdd/veyrandi --filter <filter>
+swift test --package-path .local-output/calendar-tdd/veyrandi --filter ObligationCalendar
 ```
 
-Cycle logs use `/tmp/col-calendar-red<N>.log` and
-`/tmp/col-calendar-green<N>.log`. The corrected compiling cycle 7 red is
-`/tmp/col-calendar-red7-valid.log`. The final result is
-`/tmp/col-calendar-final.log`.
+Cycle logs use `/tmp/veyrandi-calendar-red<N>.log` and
+`/tmp/veyrandi-calendar-green<N>.log`. The corrected compiling cycle 7 red is
+`/tmp/veyrandi-calendar-red7-valid.log`. The final result is
+`/tmp/veyrandi-calendar-final.log`.
 
 ## Coverage and final checks
 
@@ -80,8 +85,8 @@ archive and trash; and stable day totals with separate payment directions.
 Observed owned checks:
 
 ```sh
-swiftlint lint --strict --quiet Sources/CostOfLifeCore/Domain/Planning/ObligationCalendar*.swift Tests/CostOfLifeCoreTests/Planning/ObligationCalendar*.swift
-swift-format lint --strict Sources/CostOfLifeCore/Domain/Planning/ObligationCalendar*.swift Tests/CostOfLifeCoreTests/Planning/ObligationCalendar*.swift
+swiftlint lint --strict --quiet Sources/VeyrandiCore/Domain/Planning/ObligationCalendar*.swift Tests/VeyrandiCoreTests/Planning/ObligationCalendar*.swift
+swift-format lint --strict Sources/VeyrandiCore/Domain/Planning/ObligationCalendar*.swift Tests/VeyrandiCoreTests/Planning/ObligationCalendar*.swift
 ```
 
 Both checks passed. Final repository, unsigned build and Simulator gates belong

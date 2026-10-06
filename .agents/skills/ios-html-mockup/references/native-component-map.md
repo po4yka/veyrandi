@@ -1,6 +1,6 @@
 # Native components and adaptive layout
 
-Use this reference when a CoL HTML screen needs component choices or behavior at
+Use this reference when a Veyrandi HTML screen needs component choices or behavior at
 different window sizes. [DESIGN.md](../../../../DESIGN.md) owns appearance and
 navigation. [Native UI quality](../../ios-build-test/references/native-ui-quality.md)
 owns detailed native layout checks. Record the selected components in the

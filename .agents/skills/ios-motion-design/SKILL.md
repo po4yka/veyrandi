@@ -1,6 +1,6 @@
 ---
 name: ios-motion-design
-description: Plan native SwiftUI motion for Cost Of Life (CoL) on iPhone and iPad. Use when selecting transitions, gesture feedback, chart updates, or animation opportunities; produce a motion plan before implementation.
+description: Plan native SwiftUI motion for Veyrandi on iPhone and iPad. Use when selecting transitions, gesture feedback, chart updates, or animation opportunities; produce a motion plan before implementation.
 license: PolyForm-Noncommercial-1.0.0
 ---
 
@@ -54,7 +54,7 @@ Keep chart scope, period, units, selection, and source relationships clear while
 data changes. AI preview motion can highlight a proposal; saved feedback follows
 actual success. Preserve readable before/after values and unresolved states.
 
-Follow the DESIGN motion table for reduced motion. CoL uses no gradients and no
+Follow the DESIGN motion table for reduced motion. Veyrandi uses no gradients and no
 decorative loops; do not propose them. Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
 and dismissed tasks without stale callbacks or repeated success feedback.
 

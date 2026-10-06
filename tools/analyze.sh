@@ -11,7 +11,7 @@ mkdir -p .local-output
 analysis_directory=$(mktemp -d "$PWD/.local-output/static-analysis.XXXXXX")
 echo "Static analysis logs: $analysis_directory"
 # Fresh data prevents an incremental build from silently omitting compiler inputs.
-xcodebuild -project CostOfLife.xcodeproj -scheme CostOfLife \
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$analysis_directory/DerivedData" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \

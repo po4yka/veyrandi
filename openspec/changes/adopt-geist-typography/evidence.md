@@ -1,6 +1,11 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Validation evidence
 
-Date: 2026-10-03. Scope: the owner-selected Geist typeface in Cost Of Life (CoL).
+Date: 2026-10-03. Scope: the owner-selected Geist typeface in Veyrandi.
 No financial screen, data format, permission, dependency package, signing,
 commit, push, or publication is part of this change.
 
@@ -48,7 +53,7 @@ network client, protected resource, collected data, or new privacy declaration.
   The final gate includes 17 tooling tests, strict spec and archive checks,
   generated graph, skill integrity, privacy, lint, formatting, and two Swift
   Testing tests. Concurrent code-quality work was present and kept intact.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
   ./tools/test-ios.sh snapshot` observed five old-image differences and a passed
   maximum-text OCR assertion. The verbose diagnosis collector then stalled.
   The owned Xcode process was interrupted after the test suite finished. This
@@ -62,22 +67,22 @@ network client, protected resource, collected data, or new privacy declaration.
 - Official `xcodebuild -help` supports `-collect-test-diagnostics on-failure|never`.
   The recording script alone now uses `never`. No assertion, count validation,
   result bundle, or normal comparison diagnostic setting was removed.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
   ./tools/record-snapshots.sh` completed with five verified recording failures
   and one passed OCR assertion. Result:
   `.local-output/recording-20261003T142658Z-67340.xcresult`.
-- `COST_OF_LIFE_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749
+- `VEYRANDI_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749
   ./tools/record-snapshots.sh` completed with the same verified inventory. Result:
   `.local-output/recording-20261003T142839Z-70671.xcresult`.
 - All five final PNGs in each profile were directly inspected: phone light,
   phone dark, phone accessibility5, tablet portrait, and tablet landscape. The
   changed title and description are readable. The large title wraps at maximum
   text. Native navigation keeps its earlier system ellipsis at that category.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239
   ./tools/test-ios.sh all` passed all four layers in comparison mode:
   10 passed, 0 failed, 0 skipped. Result:
   `.local-output/tests-all-20261003T142958Z-78767.xcresult`.
-- `COST_OF_LIFE_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749
+- `VEYRANDI_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749
   ./tools/test-ios.sh all` passed with the same counts. Result:
   `.local-output/tests-all-20261003T143217Z-84155.xcresult`.
 - The four font files and license inside the unsigned application resource

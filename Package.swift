@@ -2,27 +2,27 @@
 import PackageDescription
 
 let package = Package(
-    name: "CostOfLife",
+    name: "Veyrandi",
     platforms: [.iOS(.v26), .macOS(.v26), .watchOS(.v26)],
     products: [
-        .library(name: "CostOfLifeCore", targets: ["CostOfLifeCore"]),
-        .library(name: "CostOfLifeUI", targets: ["CostOfLifeUI"]),
-        .library(name: "CostOfLifeApplication", targets: ["CostOfLifeApplication"]),
-        .library(name: "CostOfLifeIntegrations", targets: ["CostOfLifeIntegrations"]),
+        .library(name: "VeyrandiCore", targets: ["VeyrandiCore"]),
+        .library(name: "VeyrandiUI", targets: ["VeyrandiUI"]),
+        .library(name: "VeyrandiApplication", targets: ["VeyrandiApplication"]),
+        .library(name: "VeyrandiIntegrations", targets: ["VeyrandiIntegrations"]),
     ],
     targets: [
-        .target(name: "CostOfLifeCore"),
-        .target(name: "CostOfLifeApplication", dependencies: ["CostOfLifeCore"]),
-        .target(name: "CostOfLifeIntegrations", dependencies: ["CostOfLifeApplication", "CostOfLifeCore"]),
+        .target(name: "VeyrandiCore"),
+        .target(name: "VeyrandiApplication", dependencies: ["VeyrandiCore"]),
+        .target(name: "VeyrandiIntegrations", dependencies: ["VeyrandiApplication", "VeyrandiCore"]),
         .target(
-            name: "CostOfLifeUI",
-            dependencies: ["CostOfLifeCore"],
+            name: "VeyrandiUI",
+            dependencies: ["VeyrandiCore"],
             resources: [.process("Resources")]
         ),
-        .testTarget(name: "CostOfLifeCoreTests", dependencies: ["CostOfLifeCore"]),
-        .testTarget(name: "CostOfLifeTypographyTests", dependencies: ["CostOfLifeUI"]),
-        .testTarget(name: "CostOfLifeApplicationTests", dependencies: ["CostOfLifeApplication"]),
-        .testTarget(name: "CostOfLifeIntegrationsTests", dependencies: ["CostOfLifeIntegrations"]),
+        .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"]),
+        .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"]),
+        .testTarget(name: "VeyrandiApplicationTests", dependencies: ["VeyrandiApplication"]),
+        .testTarget(name: "VeyrandiIntegrationsTests", dependencies: ["VeyrandiIntegrations"]),
     ],
     swiftLanguageModes: [.v6]
 )

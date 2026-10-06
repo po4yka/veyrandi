@@ -7,11 +7,11 @@ for data rights, coverage, update schedules and official references.
 
 ## Public modules
 
-- `CostOfLifeCore` owns immutable quotes, nominal quantities, provenance, dates,
+- `VeyrandiCore` owns immutable quotes, nominal quantities, provenance, dates,
   exact conversions and accepted calculation bases.
-- `CostOfLifeApplication` owns queries, source capabilities, the rate service,
+- `VeyrandiApplication` owns queries, source capabilities, the rate service,
   explicit source enablement and cache interfaces.
-- `CostOfLifeIntegrations` owns API requests, JSON/XML/CSV normalization,
+- `VeyrandiIntegrations` owns API requests, JSON/XML/CSV normalization,
   URLSession transport and the device Keychain credential store.
 
 `FXCapabilities.registry` lists all twelve routes. No route is enabled by default.
@@ -55,9 +55,9 @@ exact values and record dates remain in `FXTable.unmapped`; they are not guessed
 ## UI integration example
 
 ```swift
-import CostOfLifeApplication
-import CostOfLifeCore
-import CostOfLifeIntegrations
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiIntegrations
 
 let credentials = try FXKeychainCredentials()
 let provider = try FXLiveProviders.make(

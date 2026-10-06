@@ -11,8 +11,8 @@ set scope. A catalog item does not authorize every module at once.
 
 ## Current graph and target graph
 
-[Package.swift](../../Package.swift) currently declares `CostOfLifeCore`,
-`CostOfLifeApplication`, `CostOfLifeIntegrations` and `CostOfLifeUI`. Core contains
+[Package.swift](../../Package.swift) currently declares `VeyrandiCore`,
+`VeyrandiApplication`, `VeyrandiIntegrations` and `VeyrandiUI`. Core contains
 identity, all business model families and pure local checks. See the [code inventory](../business-models.md). UI contains the setup shell
 and typography.
 Application depends on Core. Integrations depends on Application and Core.
@@ -44,7 +44,7 @@ that Persistence and Integrations satisfy. UI cannot import those concrete
 adapters. Persistence and Integrations do not import each other. No module imports
 App. This keeps the graph free of cycles.
 
-Create `CostOfLifePersistence` only when an authorized vertical slice needs it. Keep
+Create `VeyrandiPersistence` only when an authorized vertical slice needs it. Keep
 existing product names for Core and UI. [project.yml](../../project.yml) owns the
 Xcode graph; platform declarations alone do not prove another app exists.
 
@@ -134,7 +134,7 @@ must satisfy the [E2EE and recovery contract](security-and-recovery.md).
 
 The proposed contribution location is `Integrations/<id>/`, with source under
 `Sources/`, a manifest, source-contract notes, and tests under `Tests/`. Shared
-host code may live in `Sources/CostOfLifeIntegrations/`. The selected slice must
+host code may live in `Sources/VeyrandiIntegrations/`. The selected slice must
 wire these paths explicitly through SwiftPM or XcodeGen; this convention does
 not imply automatic source discovery or a separate target for every adapter.
 The identifier and its capability contract belong to the reviewed registry. No downloaded

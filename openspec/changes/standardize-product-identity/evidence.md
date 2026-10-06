@@ -1,10 +1,15 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Product identity and Xcode evidence
 
 Date: 2026-10-03. Working branch: main. No commit or push was requested.
 
 ## Authorized scope
 
-The owner required Cost Of Life (CoL) throughout the project, then requested
+The owner required Veyrandi throughout the project, then requested
 Xcode 27 throughout. AppIdentity, the display name, modules, targets, scheme,
 project paths, bundle identifiers, CI/tooling variables, current documents,
 and three local project skills use the selected identity. Package dependency
@@ -30,7 +35,7 @@ The generated Xcode project was regenerated from project.yml.
 
 ## Graph and repository checks
 
-- `xcodegen generate`: passed; generated project uses CostOfLife.
+- `xcodegen generate`: passed; generated project uses Veyrandi.
 - `./tools/build.sh`: passed, unsigned generic Simulator build on Xcode 27.0
   build 27A266a and SDK 27.0.
 - `./tools/check.sh`: passed before the Xcode profile addition: 10 current
@@ -46,15 +51,15 @@ The generated Xcode project was regenerated from project.yml.
 - `git diff --check`: passed at review.
 - The CI YAML parsed with the existing locked yaml package; the xcode-27 runner
   and Xcode_27.app selection matched the expected configuration.
-- The built Info.plist reports Cost Of Life (CoL) and dev.po4yka.costoflife.
+- The built Info.plist reports Veyrandi and dev.po4yka.veyrandi.
 
 ## Xcode 27 profile with iOS 26.5
 
-Dedicated device: CoL Identity Validation,
+Dedicated device: Veyrandi Identity Validation,
 175DA9BB-D823-45A1-9DF1-4FF3BB087749. Environment: Xcode 27A266a, SDK 27.0,
 iOS 26.5 (23F77), iPhone 17 Pro, ARM64. Inventory was inspected before creation.
 
-Commands use `COST_OF_LIFE_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749`:
+Commands use `VEYRANDI_SIMULATOR_ID=175DA9BB-D823-45A1-9DF1-4FF3BB087749`:
 
 1. `./tools/record-snapshots.sh`: the first attempt collided with a concurrent
    build in the shared DerivedData directory. Zero tests ran. It is not validation.
@@ -83,12 +88,12 @@ must be observed on a real hosted run.
 
 `xcodebuild -downloadPlatform iOS -buildVersion 27.0 -architectureVariant arm64`
 completed with exit 0. Runtime inventory confirmed iOS 27.0 (24A434). The new
-dedicated iPhone 17 device is CoL iOS 27 Validation,
+dedicated iPhone 17 device is Veyrandi iOS 27 Validation,
 01E29249-CC31-49C5-B1E2-FDE826581239. The exact environment selected xcode27-ios27
 without a fallback. A read-only agent review found no material CI/profile
 inconsistency. The deployment floor and dependency locks are unchanged.
 
-Commands use `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239`:
+Commands use `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239`:
 
 1. Initial `./tools/record-snapshots.sh`: the test log showed six completed tests,
    five intentional recording failures, and one OCR pass. The test process exited
@@ -104,7 +109,7 @@ Commands use `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239`:
    zero failures, zero skips. All four layers ran, including the five reviewed
    image comparisons and OCR readability. Results:
    tests-all-20261003T135350Z-91132.xcresult.
-5. `xcrun simctl launch <UDID> dev.po4yka.costoflife` succeeded. The first manual
+5. `xcrun simctl launch <UDID> dev.po4yka.veyrandi` succeeded. The first manual
    capture showed the launch transition; a subsequent capture showed the ready
    screen and the full product title. The ready screenshot was inspected and
    retained as ignored ios27-app-ready.png.

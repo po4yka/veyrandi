@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Manual operation conversion evidence
 
 Date: 2026-10-04. Branch: main. Scope: manual rate entry at the shared API boundary, operation preview, and accepted ledger effects. Existing design and skill edits were excluded.
@@ -30,7 +35,7 @@ The ledger regression uses EUR 10000000000000000000000000000000000.02 and a manu
 - `./tools/check.sh`: first failed on two test formatting rules. After the formatting fix, `./tools/check.sh` passed: 25 tooling tests, strict specs, graph, skills, privacy manifest, lint/format, and 505 host Swift test functions (475 Core, 8 Application, 21 Integrations, 1 typography), with warnings as errors.
 - `./tools/analyze.sh`: fresh unsigned test build and semantic analysis passed. Compiler evidence covered all 410 first-party Swift files; zero violations. Logs: `.local-output/static-analysis.uJ2c1O/`.
 - `./tools/build.sh`: unsigned Simulator build passed.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`: all layers passed on the dedicated CoL iOS 27 Validation Simulator (iPhone 17, iOS 27.0 build 24A434): 513 test functions, zero failed or skipped tests, including all six snapshot comparisons. Result: `.local-output/tests-all-20261004T144316Z-16438.xcresult`.
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`: all layers passed on the dedicated Veyrandi iOS 27 Validation Simulator (iPhone 17, iOS 27.0 build 24A434): 513 test functions, zero failed or skipped tests, including all six snapshot comparisons. Result: `.local-output/tests-all-20261004T144316Z-16438.xcresult`.
 - Structured autoreview: exit 0, no findings at the default P0 threshold. Review used an isolated clone with only intended files. TruffleHog passed. This is advisory source evidence; runtime tests above prove the changed boundary.
 
 ## Specification closeout

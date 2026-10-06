@@ -1,8 +1,8 @@
-# Cost Of Life (CoL) Claude Code entry point
+# Veyrandi Claude Code entry point
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
-> Cost Of Life (CoL) is in development, has not been published anywhere, and has no users.
+> Veyrandi is in development, has not been published anywhere, and has no users.
 > Until its first confirmed publication in the App Store, database migrations and
 > backward compatibility for earlier app versions, schemas, or stored data formats
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and

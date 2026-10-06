@@ -8,7 +8,7 @@ but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Cost Of Life (CoL) planned feature catalog: 190 features. Updated 2026-10-03.
+Veyrandi planned feature catalog: 190 features. Updated 2026-10-03.
 
 All entries have status **Planned**. Inclusion records the desired functional
 scope; it does not mean implemented, tested, or selected for the first release.

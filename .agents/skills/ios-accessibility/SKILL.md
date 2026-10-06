@@ -1,9 +1,9 @@
 ---
 name: ios-accessibility
-description: Design or review SwiftUI accessibility in Cost Of Life (CoL), including Dynamic Type, VoiceOver, focus order, contrast, Reduce Motion, keyboard use, and adaptive layouts. Use when a UI change affects these behaviors.
+description: Design or review SwiftUI accessibility in Veyrandi, including Dynamic Type, VoiceOver, focus order, contrast, Reduce Motion, keyboard use, and adaptive layouts. Use when a UI change affects these behaviors.
 ---
 
-# Cost Of Life (CoL) accessibility
+# Veyrandi accessibility
 
 Prefer system controls, semantic colors, and meaningful action labels. Add stable
 test identifiers when UI automation needs them. Let text wrap and controls grow;

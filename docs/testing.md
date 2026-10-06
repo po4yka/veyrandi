@@ -1,6 +1,6 @@
 # Testing procedure
 
-Cost Of Life (CoL) has four test layers. Select local checks for the changed
+Veyrandi has four test layers. Select local checks for the changed
 boundary and risk. Focused validation can complete a bounded change; broad app
 changes, release validation, and normal CI use the complete gate.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
@@ -12,9 +12,9 @@ the source-based selection.
 | Lane | Target | Current boundary |
 | --- | --- | --- |
 | `unit` | Core, Typography, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs through Swift Testing |
-| `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
-| `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
+| `ui` | `VeyrandiUITests` | Installed app's home screen and visible state |
+| `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch |
+| `snapshot` | `VeyrandiSnapshotTests` | Five fixed HomeView image comparisons |
 | `all` | All seven targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
@@ -62,7 +62,7 @@ Keep personal and unrelated Simulators out of this lane.
 ```sh
 xcrun simctl list devices available
 xcrun simctl list runtimes
-export COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>'
+export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/check.sh
 ./tools/build.sh
 ./tools/test-ios.sh

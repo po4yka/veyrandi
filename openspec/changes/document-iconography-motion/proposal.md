@@ -2,7 +2,7 @@
 
 ## Why
 
-The owner selected the icon sources for Cost Of Life (CoL). Contributors need one
+The owner selected the icon sources for Veyrandi. Contributors need one
 documented boundary between system symbols, category artwork, and custom motion.
 
 ## What Changes

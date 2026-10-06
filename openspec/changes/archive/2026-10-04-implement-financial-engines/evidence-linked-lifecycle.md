@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Linked lifecycle regression evidence
 
 ## Scope
@@ -28,17 +33,17 @@ adapter read isolation.
 
 ## Observed checks
 
-The isolated copy under `.local-output/calendar-tdd/costoflife` was overlaid with
+The isolated copy under `.local-output/calendar-tdd/veyrandi` was overlaid with
 the current Core source, the shared `FinancialEngineFixture` test type and the
 owned linked-lifecycle test file. It was used to avoid temporary edits by other
 workers in the shared checkout.
 
 ```sh
-swift test --package-path .local-output/calendar-tdd/costoflife --filter FinancialLinkedLifecycleTests
-swiftlint lint --strict --quiet Tests/CostOfLifeCoreTests/FinancialEngines/FinancialLinkedLifecycleTests.swift
-swift-format lint --strict Tests/CostOfLifeCoreTests/FinancialEngines/FinancialLinkedLifecycleTests.swift
+swift test --package-path .local-output/calendar-tdd/veyrandi --filter FinancialLinkedLifecycleTests
+swiftlint lint --strict --quiet Tests/VeyrandiCoreTests/FinancialEngines/FinancialLinkedLifecycleTests.swift
+swift-format lint --strict Tests/VeyrandiCoreTests/FinancialEngines/FinancialLinkedLifecycleTests.swift
 ```
 
 All 3 tests passed. Strict SwiftLint and swift-format passed. The final test log is
-`/tmp/col-linked-lifecycle-final.log`. Parent evidence owns the final repository
+`/tmp/veyrandi-linked-lifecycle-final.log`. Parent evidence owns the final repository
 and Simulator gates after all workers freeze.

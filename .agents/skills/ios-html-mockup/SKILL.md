@@ -1,15 +1,15 @@
 ---
 name: ios-html-mockup
-description: Design Cost Of Life screens as HTML wireframes, mockups, or prototypes and hand them off to native iOS development. Use for app screen HTML; project rules override generic HTML visual defaults.
+description: Design Veyrandi screens as HTML wireframes, mockups, or prototypes and hand them off to native iOS development. Use for app screen HTML; project rules override generic HTML visual defaults.
 license: PolyForm-Noncommercial-1.0.0
 ---
 
-# CoL HTML screen design
+# Veyrandi HTML screen design
 
-An HTML screen design of CoL must look like the iPhone and iPad app that the owner approved.
+An HTML screen design of Veyrandi must look like the iPhone and iPad app that the owner approved.
 Fidelity can stay low in content and behavior. It must not drop the confirmed design system.
 The generic HTML skills ask for grayscale, invented device frames, the page's own fonts,
-and placeholder glyphs. For CoL screens, those defaults are defects.
+and placeholder glyphs. For Veyrandi screens, those defaults are defects.
 
 ## Authority
 
@@ -30,8 +30,8 @@ Report a conflict when a lower source would change a higher decision.
 - **Chrome.** Use the iOS 27 Liquid Glass components: floating tab bar, glass toolbar buttons
   and groups, large title with a scroll edge effect, edge-to-edge iPad sidebar or top tab bar,
   inset glass sheets, glass menus. Content stays on solid surfaces (DESIGN.md §2).
-- **Color.** Use iOS system colors for both appearances and the CoL palettes. Lagoon is the
-  default; offer Verdant, Twilight, and Copper. CoL is neutral first (DESIGN.md §9). Content
+- **Color.** Use iOS system colors for both appearances and the Veyrandi palettes. Lagoon is the
+  default; offer Verdant, Twilight, and Copper. Veyrandi is neutral first (DESIGN.md §9). Content
   color marks a category, income, an error, or a warning. The palette tint marks controls
   (the prominent action, links, selection, toggles, focus), the current period of a trend
   line, and solid context covers and artwork. Every other element uses label, fill, and

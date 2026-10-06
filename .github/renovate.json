@@ -21,7 +21,7 @@
       "groupName": "Xcode test packages",
       "draftPR": true,
       "prBodyNotes": [
-        "Regenerate CostOfLife.xcodeproj from project.yml and refresh its workspace Package.resolved with Xcode 27. Review package identity changes and screenshot results."
+        "Regenerate Veyrandi.xcodeproj from project.yml and refresh its workspace Package.resolved with Xcode 27. Review package identity changes and screenshot results."
       ]
     },
     {

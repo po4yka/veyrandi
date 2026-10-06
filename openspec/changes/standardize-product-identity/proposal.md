@@ -2,14 +2,14 @@
 
 ## Why
 
-The owner selected Cost Of Life (CoL) and requires consistent naming throughout
+The owner selected Veyrandi and requires consistent naming throughout
 the project. The current shell, graph, tools, and documents use a different name.
 
 ## What Changes
 
-- Use `Cost Of Life (CoL)` as the displayed product name.
-- Use `CostOfLife` for technical product, module, target, scheme, and path names.
-- Use `dev.po4yka.costoflife` for the application bundle identifier.
+- Use `Veyrandi` as the displayed product name.
+- Use `Veyrandi` for technical product, module, target, scheme, and path names.
+- Use `dev.po4yka.veyrandi` for the application bundle identifier.
 - Update current documentation, local project skills, tooling variables, test
   contracts, and generated project output together.
 - Use Xcode 27.0 and SDK 27.0 for local and hosted validation; use the hosted

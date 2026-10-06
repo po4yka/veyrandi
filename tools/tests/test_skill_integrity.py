@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 
 class SkillIntegrityTests(unittest.TestCase):
     def setUp(self):
-        self.scratch = tempfile.TemporaryDirectory(prefix="cost-of-life-skills-")
+        self.scratch = tempfile.TemporaryDirectory(prefix="veyrandi-skills-")
         self.addCleanup(self.scratch.cleanup)
         self.root = pathlib.Path(self.scratch.name)
         shutil.copytree(ROOT / ".agents", self.root / ".agents")

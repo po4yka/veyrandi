@@ -8,7 +8,7 @@ provider, or implement a network adapter.
 ## Result and recommendation
 
 The app can obtain rates through direct HTTPS requests from the device.
-A Cost Of Life server is not needed for the public sources below. Use two
+A Veyrandi server is not needed for the public sources below. Use two
 separate source classes: daily reference rates for estimates and reports, and
 bank or transaction evidence for the actual conversion of money.
 
@@ -268,8 +268,8 @@ reference date, optional retrieval instant and manual override.
 `ExchangeSelection` handles direct and inverse rates, date cutoffs, source
 preference, maximum age and manual priority. It does not fetch network data
 or traverse a pivot graph. See
-[rate models](../Sources/CostOfLifeCore/Domain/Ledger/ExchangeRateModels.swift) and
-[selection](../Sources/CostOfLifeCore/Domain/Calculation/ExchangeSelection.swift).
+[rate models](../Sources/VeyrandiCore/Domain/Ledger/ExchangeRateModels.swift) and
+[selection](../Sources/VeyrandiCore/Domain/Calculation/ExchangeSelection.swift).
 
 For a later implementation slice:
 

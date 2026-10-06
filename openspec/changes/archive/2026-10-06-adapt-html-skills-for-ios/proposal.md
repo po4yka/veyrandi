@@ -2,7 +2,7 @@
 
 ## Why
 
-The CoL HTML adapter already preserves the approved appearance. It needs a clear
+The Veyrandi HTML adapter already preserves the approved appearance. It needs a clear
 route from a screen mockup to native components, exact financial examples, and
 OpenSpec scenarios with observed native checks.
 

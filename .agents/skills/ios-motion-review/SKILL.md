@@ -1,6 +1,6 @@
 ---
 name: ios-motion-review
-description: Review implemented SwiftUI motion in Cost Of Life (CoL) for state correctness, interruption, accessibility, and observed quality. Use for animation audits or motion regressions; report evidence and actionable findings without changing code.
+description: Review implemented SwiftUI motion in Veyrandi for state correctness, interruption, accessibility, and observed quality. Use for animation audits or motion regressions; report evidence and actionable findings without changing code.
 license: PolyForm-Noncommercial-1.0.0
 ---
 

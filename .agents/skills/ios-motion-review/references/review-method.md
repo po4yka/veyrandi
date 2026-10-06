@@ -40,7 +40,7 @@ using the affected domain contract.
 
 Use the DESIGN motion table with Reduce Motion enabled. Check the affected
 surface's readability with material and contrast settings. Report any gradient or
-decorative loop as a defect, because CoL uses none; chart marks remain stable.
+decorative loop as a defect, because Veyrandi uses none; chart marks remain stable.
 Focus, spoken values, and keyboard or menu equivalents carry the same meaning as
 touch movement. Read [ios-accessibility](../../ios-accessibility/SKILL.md) for
 those checks rather than treating reduced motion as the whole accessibility audit.

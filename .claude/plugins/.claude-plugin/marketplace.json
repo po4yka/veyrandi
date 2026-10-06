@@ -1,7 +1,7 @@
 {
-  "name": "cost-of-life-agent-tools",
+  "name": "veyrandi-agent-tools",
   "owner": { "name": "po4yka" },
-  "metadata": { "description": "Pinned development tools for Cost Of Life." },
+  "metadata": { "description": "Pinned development tools for Veyrandi." },
   "plugins": [
     {
       "name": "swift-lsp",

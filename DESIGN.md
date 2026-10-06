@@ -1,4 +1,4 @@
-# Cost Of Life (CoL) design
+# Veyrandi design
 
 Status: design baseline from the owner's interview on 2026-10-03, with owner
 decisions of 2026-10-04 and 2026-10-05.
@@ -12,7 +12,7 @@ concrete and can be refined without replacing the owner decisions.
 
 ## 1. Product purpose and confirmed decisions
 
-CoL helps a person understand their overall financial position and cash flow,
+Veyrandi helps a person understand their overall financial position and cash flow,
 where money goes, and what spending means in a personal context. It includes
 expenses, income, investments, subscriptions, planning, and AI-supported analysis.
 The tone is curious and lively. Clear data, interesting comparisons, expressive
@@ -20,7 +20,7 @@ graphics, and responsive motion work together.
 
 | Area | Owner decision |
 | --- | --- |
-| Identity | Cost Of Life (CoL), consistently throughout the project |
+| Identity | Veyrandi, consistently throughout the project |
 | Devices | iPhone and iPad in the first release |
 | Languages and markets | EN/RU; EU, US, Russia and Georgia |
 | Infrastructure | Device, iCloud and direct user connections; no application backend |
@@ -96,7 +96,7 @@ and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/
 Use **Geist** as the product content typeface. Bundle the Regular, Medium,
 SemiBold, and Bold faces locally with the original OFL 1.1 license; see the
 [font resource notice](docs/typography.md). Use semantic text styles
-and Dynamic Type through `CoLTypography.font`. Native navigation, system-owned
+and Dynamic Type through `VeyrandiTypography.font`. Native navigation, system-owned
 controls, and SF Symbols retain system typography and behavior. Keep native
 glyph fallback enabled for scripts outside the bundled font coverage.
 **Design default:** emphasize a main amount with size and weight,
@@ -117,7 +117,7 @@ reads one value. A currency code that is not the reporting currency stays at cap
 size or larger. In hidden mode, the symbol stays next to the hidden value. Ledger
 rows and other amounts use one style.
 
-**Owner decision (2026-10-05):** CoL has no global setting that hides minor units.
+**Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
 Lists and details show exact values. A compact surface, such as a widget or a chart
 axis, can show whole units; its accessible value stays exact.
 
@@ -129,8 +129,8 @@ lowercase «вы». Localize whole phrases with their case and plural forms. Do 
 translated parts or change the case of localized text in code. Show a name that a
 person entered exactly as typed.
 
-The technical identity is `CostOfLife`, with bundle identifier
-`dev.po4yka.costoflife`. SDK availability and the deployment floor remain manifest
+The technical identity is `Veyrandi`, with bundle identifier
+`dev.po4yka.veyrandi`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.
 
 ### Icon roles
@@ -140,7 +140,7 @@ and native controls. Use **Lucide** for category and context identity, including
 expense categories and trips. Keep one icon family within category and context
 collections. These content icons do not replace the symbols of native controls.
 
-**Owner decision (2026-10-05):** a category uses a Lucide icon; CoL offers no emoji
+**Owner decision (2026-10-05):** a category uses a Lucide icon; Veyrandi offers no emoji
 category icons. A category color comes from the validated identity set (section 9).
 
 An icon supports a readable name; it does not carry essential meaning through
@@ -174,7 +174,7 @@ when opening and returning from source records.
 
 ### System surfaces
 
-**Owner decision (2026-10-05):** CoL plans these system surfaces: Home Screen and
+**Owner decision (2026-10-05):** Veyrandi plans these system surfaces: Home Screen and
 Lock Screen widgets, quick actions on the app icon, App Intents for Shortcuts and
 Siri, alternate app icons, and an app lock that keeps the requested destination.
 Each surface uses the visual language, privacy rules, and hidden mode of the app.
@@ -603,7 +603,7 @@ tints, context covers and artwork, and the current period of trend lines. Select
 readable control tints for the changed screen during ordinary visual review. Keep
 chart series identifiable and status meanings stable across palette changes.
 
-**Owner decision (2026-10-05):** CoL is neutral first. Content color marks meaning
+**Owner decision (2026-10-05):** Veyrandi is neutral first. Content color marks meaning
 only: category identity, income, errors, and warnings. Other content uses the system
 label, secondary label, fill, and separator colors and a neutral chart ink. The chart
 ink is near the label color: near black in the light appearance and near white in
@@ -623,7 +623,7 @@ Financial text sits on a surface with reliable contrast. A cover or an
 illustration uses solid palette colors, a context icon, artwork, or a photo. Where
 text shares that region, provide a stable, validated backing.
 
-**Owner decision (2026-10-04):** CoL uses no gradients. CoL has no gradient
+**Owner decision (2026-10-04):** Veyrandi uses no gradients. Veyrandi has no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
 no chart, ring, or control uses a gradient fill. An expressive block gets its
 character from the main figure and its chart. Since 2026-10-05, solid palette
@@ -642,7 +642,7 @@ tuned in the actual adaptive layout.
 **Owner decision (2026-10-05):** nested corners are concentric. The inner radius of
 a nested custom shape is the outer radius minus the inset, with a minimum of 4
 points. For example, an outer radius of 28 points at an inset of 7.5 points gives
-20.5 points, and the next level gives 13 points. CoL takes insets from its spacing
+20.5 points, and the next level gives 13 points. Veyrandi takes insets from its spacing
 scale: a 26-point section at an 8-point inset gives 18 points. A capsule inside a
 capsule stays a capsule. Use the native concentric shape where it exists. Native
 controls keep their own radii.
@@ -665,7 +665,7 @@ stay neutral, and text never uses the category color on its own tile. When color
 repeat, the icon and the name keep the categories apart.
 
 **Owner decision (2026-10-05):** a person chooses a category color from the
-validated set only. CoL offers no free color picker.
+validated set only. Veyrandi offers no free color picker.
 
 ## 10. Motion and feedback
 
@@ -742,7 +742,7 @@ A haptic plays once for each result and stays on with Reduce Motion. Meaning nev
 depends on a haptic.
 
 **Owner decision (2026-10-05):** Settings has one Haptics switch, on by default. It
-controls all haptics that CoL adds and plays a sample when the person turns it on.
+controls all haptics that Veyrandi adds and plays a sample when the person turns it on.
 Native control feedback follows the system setting.
 
 Use no decorative loops; financial text and chart marks remain stable. Respect

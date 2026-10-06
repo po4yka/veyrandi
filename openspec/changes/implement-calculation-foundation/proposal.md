@@ -31,7 +31,7 @@ one checked, reproducible calculation over a consistent input basis.
 
 ## Impact
 
-Sources and public-boundary tests in CostOfLifeCore, existing snapshot consumers,
+Sources and public-boundary tests in VeyrandiCore, existing snapshot consumers,
 generated Xcode test source inventory and implementation documentation. No new
 target, production dependency, persistence, migration, UI, service, provider,
 cryptographic protocol or full downstream financial feature is added. The user

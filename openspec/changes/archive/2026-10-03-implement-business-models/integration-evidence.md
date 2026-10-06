@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Integration model evidence
 
 Scope: pure Core records and public validation only. No storage, credentials,
@@ -33,7 +38,7 @@ rights or cryptographic authenticity. The caller must supply current records.
 
 Each selected-package test used symlinks to the actual current production files
 and actual tests, without copied implementations or placeholder dependency types.
-The scratch manifest defines only CostOfLifeCore and its test target. The first
+The scratch manifest defines only VeyrandiCore and its test target. The first
 cycles selected primitives and the owned family; later cycles selected all Core
 Domain files. It exists under ignored .local-output/integration-domain-tests.
 

@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Forecast and funding evidence
 
 All fixtures use synthetic records. Tests observe public Core interfaces. No command below proves durable storage or device authorization. Initial empty-input behavior supplied a compiling boundary before each nonempty behavior test; it is not the completed implementation.
@@ -6,12 +11,12 @@ All fixtures use synthetic records. Tests observe public Core interfaces. No com
 
 1. `swift test --filter FundingEngineTests`: `signedEligibleBalancesAreNettedBeforeClamping` failed (available 0, expected 70) in `.local-output/funding-red-1.log`; after signed balance reducer, both tests passed in `funding-green-1.log`. An initial AccessRevision fixture compiler error was corrected before this observed assertion red; it is not red evidence.
 2. `swift test --filter FundingEngineTests.effectiveUsesReleaseBackingOnce`: failed (assigned 0 instead of 40, unassigned 70 instead of 30) in `funding-red-2.log`; `swift test --filter FundingEngineTests` passed three tests in `funding-green-2.log` after outstanding-use reduction.
-3. `swift test --package-path .local-output/forecast-funding-tdd/costoflife --filter FundingEngineTests.partialProposalShowsShortageWithoutChangingRead`: failed because no proposal existed (`funding-red-3.log`); same isolated package's `--filter FundingEngineTests` passed four tests in `funding-green-3.log`, with 200 suggested and 50 shortage.
+3. `swift test --package-path .local-output/forecast-funding-tdd/veyrandi --filter FundingEngineTests.partialProposalShowsShortageWithoutChangingRead`: failed because no proposal existed (`funding-red-3.log`); same isolated package's `--filter FundingEngineTests` passed four tests in `funding-green-3.log`, with 200 suggested and 50 shortage.
 4. Same isolated package, `--filter FundingEngineTests.acceptedAssignmentAdvancesOneReadGeneration`: failed unchanged generation and one allocation (`funding-red-4.log`); `--filter FundingEngineTests` passed five tests in `funding-green-4.log` after atomic acceptance validation.
 
 The isolated package is a `git archive HEAD` mirror with owned funding sources/tests copied before each run. It excludes temporary edits from other workers. Final repository gates use the shared checkout.
 
-5. `swift test --package-path .local-output/forecast-funding-tdd/costoflife --filter FundingContributionTests`: `byDateResidualSuggestionsConserveAllMinorUnits` failed with no suggestions (`funding-red-5.log`); passed after exact quotient and residual allocation (`funding-green-5.log`). Parent then took contribution ownership and extended boundary coverage.
+5. `swift test --package-path .local-output/forecast-funding-tdd/veyrandi --filter FundingContributionTests`: `byDateResidualSuggestionsConserveAllMinorUnits` failed with no suggestions (`funding-red-5.log`); passed after exact quotient and residual allocation (`funding-green-5.log`). Parent then took contribution ownership and extended boundary coverage.
 6. Same isolated package, `--filter ForecastRunTests`: `unpaidObligationReplacesAssumptionAndPaidPartUsesActualOnce` failed with zero flows and no final point (`forecast-red-1.log`); passed (`forecast-green-1.log`) after the dated exact merger. Opening 1000, accepted future actual -300 and residual obligation -600 produce 100; linked assumption is replaced.
 7. Same isolated package, `--filter ForecastRunTests.unknownAssumptionRetainsBothAmountAndDateGaps`: failed with one gap instead of two (`forecast-red-3.log`); all three forecast tests passed after retaining both gaps (`forecast-green-3.log`).
 8. Same isolated package, `--filter FundingEngineBoundaryTests.subminorReportingShortageCannotAcceptPhantomBacking`: expected rejection failed because rounded USD shortage was zero (`funding-red-6.log`); combined 23 tests passed (`funding-green-6.log`) after the exact shortage guard. The display shortage rounds upward; acceptance compares the exact rational basis.
@@ -31,6 +36,6 @@ Funding acceptance validates a complete immutable candidate before returning an 
 
 Owned source/test formatting and `swiftlint lint --strict --quiet --use-script-input-files` passed. `xcrun swift-format lint --strict` passed on owned files. Parent owns the final shared-checkout gates.
 
-12. Same isolated package, `--filter FundingEngineBoundaryTests.confirmedReleaseDoesNotRequireUnknownOpeningCash`: failed with incomplete-backing rejection (`funding-red-10.log`). A confirmed pure release can now preserve or reduce the same gaps and shortage; it cannot add allocations or reassignments. References, protected release and minimum reserves still validate. `swift test --package-path .local-output/forecast-funding-tdd/costoflife -Xswiftc -warnings-as-errors --filter 'FundingEngine|FundingConsumption|FundingAcceptedUse|FundingContribution|ForecastRun'` passed 31 tests in 7 suites (`forecast-funding-final-2.log`). The mirror copies the latest shared ForecastRunState, including the parent's separate direction fix; the parent records its red/green evidence.
+12. Same isolated package, `--filter FundingEngineBoundaryTests.confirmedReleaseDoesNotRequireUnknownOpeningCash`: failed with incomplete-backing rejection (`funding-red-10.log`). A confirmed pure release can now preserve or reduce the same gaps and shortage; it cannot add allocations or reassignments. References, protected release and minimum reserves still validate. `swift test --package-path .local-output/forecast-funding-tdd/veyrandi -Xswiftc -warnings-as-errors --filter 'FundingEngine|FundingConsumption|FundingAcceptedUse|FundingContribution|ForecastRun'` passed 31 tests in 7 suites (`forecast-funding-final-2.log`). The mirror copies the latest shared ForecastRunState, including the parent's separate direction fix; the parent records its red/green evidence.
 
 Final owned-file SwiftLint and swift-format checks passed after this release slice. All forecast/funding production methods contain executable rules. The worker has frozen these files for the parent's combined validation and publication.

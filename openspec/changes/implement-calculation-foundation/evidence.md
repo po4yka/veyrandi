@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Calculation foundation acceptance evidence
 
 Observed on 2026-10-04. This change implements pure Core numerical contracts and
@@ -63,11 +68,11 @@ under ignored .local-output. No remote CI or signed-device result is claimed.
   coverage of all 154 first-party Swift files; 0 analyzer violations.
   An initial semantic run identified two unused Foundation imports. Both were
   removed; no analyzer suppression or quality-policy change was made.
-- `COST_OF_LIFE_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
+- `VEYRANDI_SIMULATOR_ID=01E29249-CC31-49C5-B1E2-FDE826581239 ./tools/test-ios.sh`:
   passed for all five test targets and four layers: 189 tests, 213 parameterized
   executions, 0 failures and 0 skips. Result: tests-all-20261004T071257Z-97728.xcresult.
   The dedicated
-  CoL iOS 27 Validation device uses iOS 27.0 build 24A434 and xcode27-ios27
+  Veyrandi iOS 27 Validation device uses iOS 27.0 build 24A434 and xcode27-ios27
   screenshot profile. Normal validation compares images; recording remains 0.
 - Structured autoreview: exit 0, no actionable P0 finding, TruffleHog clean.
   It reviewed an isolated copy of only the intended 71-file scope, excluding

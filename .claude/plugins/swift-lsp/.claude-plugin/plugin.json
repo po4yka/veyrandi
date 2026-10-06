@@ -1,7 +1,7 @@
 {
   "name": "swift-lsp",
   "version": "1.0.0",
-  "description": "Swift code intelligence for the Cost Of Life iOS workspace.",
+  "description": "Swift code intelligence for the Veyrandi iOS workspace.",
   "author": { "name": "po4yka" },
   "license": "Apache-2.0"
 }

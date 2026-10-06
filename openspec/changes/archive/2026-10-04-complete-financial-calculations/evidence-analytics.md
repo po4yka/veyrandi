@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Analytics, statistical records, evidence and cash retention evidence
 
 The parent validated this change before behavior edits. This worker owns new
@@ -9,11 +14,11 @@ Others share the checkout; existing files outside this ownership were preserved.
 
 ## Stable test lane
 
-The mirror is `.local-output/analytics-tdd/costoflife`, created with:
+The mirror is `.local-output/analytics-tdd/veyrandi`, created with:
 
 ```sh
-mkdir -p .local-output/analytics-tdd/costoflife
-git archive HEAD | tar -x -C .local-output/analytics-tdd/costoflife
+mkdir -p .local-output/analytics-tdd/veyrandi
+git archive HEAD | tar -x -C .local-output/analytics-tdd/veyrandi
 ```
 
 Overlay owned source/tests and the parent-provided
@@ -22,7 +27,7 @@ with `shutil.copy2`. Do not overlay concurrent worker implementations. Every
 focused test command uses:
 
 ```sh
-swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter '<filter>'
+swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter '<filter>'
 ```
 
 The table names the exact filter, log in `.local-output/analytics-tdd/`, observed
@@ -104,7 +109,7 @@ is checked with the change's strict OpenSpec and repository documentation gates.
 Final observed command:
 
 ```sh
-swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter 'StatisticalComparisonTests|EvidenceMatchingTests|PortfolioReturnTests|CapitalGrowthTests|DistributionTests|PriceAlignmentTests|FinancialEquivalentTests|CashRetentionTests|CashRetentionMixedTransfersTests|ServiceOutcomeTests|AnalysisScopeTests'
+swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter 'StatisticalComparisonTests|EvidenceMatchingTests|PortfolioReturnTests|CapitalGrowthTests|DistributionTests|PriceAlignmentTests|FinancialEquivalentTests|CashRetentionTests|CashRetentionMixedTransfersTests|ServiceOutcomeTests|AnalysisScopeTests'
 ```
 
 Exit 0: 49 tests in 11 suites pass. Log:

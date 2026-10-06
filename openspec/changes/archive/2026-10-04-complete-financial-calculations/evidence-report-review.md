@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Report integration review evidence
 
 Scope: `Domain/Reporting/*.swift`, `FinancialReport*Tests.swift`,
@@ -34,7 +39,7 @@ compatibility fallback or migration is added.
 
 ## Isolated TDD lane
 
-The existing ignored mirror at `.local-output/analytics-tdd/costoflife` was created
+The existing ignored mirror at `.local-output/analytics-tdd/veyrandi` was created
 from `git archive HEAD`. This slice overlaid only Reporting, shared Calculation,
 the two parent Ledger validation files and necessary fixture/model files. Tests
 were compiled with warnings as errors. Other workers' unfinished calculation
@@ -45,9 +50,9 @@ Each command below ran with output redirected to the named ignored log.
 
 | Command/filter | Observed result | Log in `.local-output/analytics-tdd/` |
 | --- | --- | --- |
-| `swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter FinancialReportCutoffTests` | RED: 2 tests failed, 3 assertion issues | `report-cutoff-red.log` |
+| `swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter FinancialReportCutoffTests` | RED: 2 tests failed, 3 assertion issues | `report-cutoff-red.log` |
 | Same cutoff command after the financial-date guard | GREEN: 2 tests passed | `report-cutoff-green.log` |
-| `swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter FinancialReportCashFlowTests` | RED: 1 test failed, 4 assertion issues | `report-cash-red.log` |
+| `swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter FinancialReportCashFlowTests` | RED: 1 test failed, 4 assertion issues | `report-cash-red.log` |
 | CashFlow, Cutoff, base report and context filters below | GREEN: 6 tests in 4 suites | `report-cash-green.log` |
 | Same package/flags, filter `FinancialReportEvidenceTests` | RED: capture test failed with 4 missing-revision issues; comparison context test passed | `report-evidence-red.log` |
 | Filter adding Evidence tests to the previous green set | GREEN: 8 tests in 5 suites | `report-evidence-green.log` |
@@ -57,9 +62,9 @@ Each command below ran with output redirected to the named ignored log.
 Exact combined green commands:
 
 ```sh
-swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter 'FinancialReportCashFlowTests|FinancialReportCutoffTests|FinancialReportTests|ContextReportTests'
-swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter 'FinancialReportEvidenceTests|FinancialReportCashFlowTests|FinancialReportCutoffTests|FinancialReportTests|ContextReportTests'
-swift test --package-path .local-output/analytics-tdd/costoflife -Xswiftc -warnings-as-errors --filter 'FinancialReport.*Tests|ContextReportTests'
+swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter 'FinancialReportCashFlowTests|FinancialReportCutoffTests|FinancialReportTests|ContextReportTests'
+swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter 'FinancialReportEvidenceTests|FinancialReportCashFlowTests|FinancialReportCutoffTests|FinancialReportTests|ContextReportTests'
+swift test --package-path .local-output/analytics-tdd/veyrandi -Xswiftc -warnings-as-errors --filter 'FinancialReport.*Tests|ContextReportTests'
 ```
 
 The cash RED compiled after declaration of the public optional cash fields;
@@ -95,8 +100,8 @@ After source/test freeze, both commands exited zero over eight Reporting files
 and seven owned test files:
 
 ```sh
-swiftlint lint --strict --quiet --no-cache Sources/CostOfLifeCore/Domain/Reporting/*.swift Tests/CostOfLifeCoreTests/FinancialCalculations/FinancialReport*.swift Tests/CostOfLifeCoreTests/FinancialCalculations/ContextReportTests.swift
-xcrun swift-format lint --strict Sources/CostOfLifeCore/Domain/Reporting/*.swift Tests/CostOfLifeCoreTests/FinancialCalculations/FinancialReport*.swift Tests/CostOfLifeCoreTests/FinancialCalculations/ContextReportTests.swift
+swiftlint lint --strict --quiet --no-cache Sources/VeyrandiCore/Domain/Reporting/*.swift Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReport*.swift Tests/VeyrandiCoreTests/FinancialCalculations/ContextReportTests.swift
+xcrun swift-format lint --strict Sources/VeyrandiCore/Domain/Reporting/*.swift Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReport*.swift Tests/VeyrandiCoreTests/FinancialCalculations/ContextReportTests.swift
 ```
 
 Log: `.local-output/analytics-tdd/report-owned-lint.log`. One missing collection

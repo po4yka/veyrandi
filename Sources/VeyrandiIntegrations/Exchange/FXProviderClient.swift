@@ -1,0 +1,35 @@
+import Foundation
+import VeyrandiApplication
+import VeyrandiCore
+
+public struct FXDependencies: Sendable {
+    public let transport: any FXHTTPTransport
+    public let credentials: (any FXCredentialStore)?
+    public let now: @Sendable () -> Date
+    public init(
+        transport: any FXHTTPTransport, credentials: (any FXCredentialStore)? = nil,
+        now: @escaping @Sendable () -> Date = { Date() }
+    ) {
+        self.transport = transport; self.credentials = credentials; self.now = now
+    }
+}
+
+public struct FXProviderOptions: Sendable {
+    public let treasuryMappings: [String: String]
+    public let tbcSandbox: Bool
+    public let maximumRequests: Int
+    public init(treasuryMappings: [String: String] = [:], tbcSandbox: Bool = false, maximumRequests: Int = 32) throws {
+        guard (1...366).contains(maximumRequests) else { throw FXError.invalidRequest }
+        for code in treasuryMappings.values { _ = try Currency(code: code, minorUnits: 0) }
+        self.treasuryMappings = treasuryMappings; self.tbcSandbox = tbcSandbox; self.maximumRequests = maximumRequests
+    }
+}
+
+public struct FXProviderClient: FXRateProvider {
+    public let source: FXSource
+    let dependencies: FXDependencies
+    let options: FXProviderOptions
+    public init(source: FXSource, dependencies: FXDependencies, options: FXProviderOptions) {
+        self.source = source; self.dependencies = dependencies; self.options = options
+    }
+}

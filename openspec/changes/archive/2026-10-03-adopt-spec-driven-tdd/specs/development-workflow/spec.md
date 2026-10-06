@@ -1,7 +1,7 @@
 ## Purpose
 
 Define a shared development workflow that connects authorized requirements,
-observable tests, implementation, and recorded validation for Cost Of Life (CoL).
+observable tests, implementation, and recorded validation for Veyrandi.
 
 ## ADDED Requirements
 

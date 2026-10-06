@@ -1,0 +1,79 @@
+import Testing
+import VeyrandiCore
+
+struct FinancialEquivalentTests {
+    @Test func multipleJobsUseTotalHoursAndEarnings() throws {
+        let fixture = try AnalyticsFixture()
+        let jobs = try [
+            EarningsBasis(
+                period: fixture.range(0, 30), netIncome: fixture.money("100"), matchedHours: fixture.rational("10")),
+            EarningsBasis(
+                period: fixture.range(0, 30), netIncome: fixture.money("900"), matchedHours: fixture.rational("30")),
+        ]
+        let result = try FinancialEquivalentEngine.earning(
+            context: fixture.context,
+            current: fixture.context.basis, cost: fixture.money("100"), earnings: jobs)
+        #expect(try result.value?.workHours == fixture.rational("4"))
+        #expect(try result.value?.incomePeriods == fixture.rational("0.1"))
+    }
+    @Test func missingHoursPreserveKnownIncomeEquivalent() throws {
+        let fixture = try AnalyticsFixture()
+        let job = try EarningsBasis(period: fixture.range(0, 30), netIncome: fixture.money("1200"), matchedHours: nil)
+        let result = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis,
+            cost: fixture.money("2400"), earnings: [job])
+        #expect(try result.value?.incomePeriods == fixture.rational("2"))
+        #expect(result.value?.workHours == nil)
+        #expect(!result.gaps.isEmpty)
+    }
+
+    @Test func savingPaceNeedsPositiveDenominatorAndRetainsItsPeriod() throws {
+        let fixture = try AnalyticsFixture()
+        let pace = try SavingPace(amount: fixture.money("300"), observedPeriod: fixture.range(0, 30))
+        let result = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis,
+            need: fixture.money("1000"), pace: pace)
+        #expect(
+            try result.value?.periods == ExactRational(numerator: ExactDecimal("10"), denominator: ExactDecimal("3")))
+        #expect(result.value?.pace == pace)
+        let unavailable = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis,
+            need: fixture.money("1000"),
+            pace: SavingPace(amount: fixture.money("0"), observedPeriod: fixture.range(0, 30)))
+        #expect(unavailable.value == nil)
+    }
+
+    @Test func refundSurplusIsCreditAndPeriodsCannotBeInvented() throws {
+        let fixture = try AnalyticsFixture()
+        let credit = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis,
+            cost: fixture.money("-100"), earnings: [])
+        #expect(try credit.value?.credit == fixture.money("100"))
+        #expect(credit.value?.workHours == .zero)
+        let jobs = try [
+            EarningsBasis(period: fixture.range(0, 30), netIncome: fixture.money("100"), matchedHours: .one),
+            EarningsBasis(period: fixture.range(31, 60), netIncome: fixture.money("100"), matchedHours: .one),
+        ]
+        #expect(throws: DomainValidationError.self) {
+            try FinancialEquivalentEngine.earning(
+                context: fixture.context, current: fixture.context.basis,
+                cost: fixture.money("100"), earnings: jobs)
+        }
+    }
+
+    @Test func savingEquivalentUsesExplicitExactForeignExchange() throws {
+        let fixture = try AnalyticsFixture()
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: RateProvenance(source: "selected", date: fixture.day))
+        let context = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: fixture.day,
+            reportingCurrency: .usd, rates: [rate])
+        let pace = try SavingPace(amount: Money("10", currency: .eur), observedPeriod: fixture.range(0, 30))
+        let result = try FinancialEquivalentEngine.saving(
+            context: context, current: context.basis,
+            need: fixture.money("24"), pace: pace)
+        #expect(try result.value?.periods == fixture.rational("2"))
+    }
+
+}

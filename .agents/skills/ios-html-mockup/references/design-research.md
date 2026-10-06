@@ -1,6 +1,6 @@
 # Design reference research
 
-CoL screen design uses two reference libraries through MCP servers. Use both when you design
+Veyrandi screen design uses two reference libraries through MCP servers. Use both when you design
 or change a screen, a flow, or a unique UI or UX element: a chart, a custom control, a gesture,
 a transition, a celebration, or an empty state with artwork.
 
@@ -44,9 +44,9 @@ only for the strongest candidates.
 4. **Patterns.** A pattern needs at least two independent products. Record what the pattern
    does for the user, not how one product styles it.
 5. **Proposals.** For each proposal, record:
-   - the CoL screen and element, and its current state in the mockup or design;
+   - the Veyrandi screen and element, and its current state in the mockup or design;
    - the observed pattern and the references (local report only);
-   - the change, in CoL terms and with the CoL visual system;
+   - the change, in Veyrandi terms and with the Veyrandi visual system;
    - the decision level: design detail, **Design default**, or owner decision;
    - accessibility, Reduce Motion, Reduce Transparency, and hidden-amount behavior;
    - the effort and the risk.
@@ -62,9 +62,9 @@ only for the strongest candidates.
   `.local-output/design-research/`. Cite each Mobbin screen by its `mobbin_url` there.
 - Tracked files (DESIGN.md, mockups, skills, specifications) contain no reference-product names,
   links, screenshots, copied text, artwork, icons, or brand elements. Describe the pattern in
-  CoL terms.
-- Treat 60fps SwiftUI samples as motion references. Build CoL motion with native APIs and the
+  Veyrandi terms.
+- Treat 60fps SwiftUI samples as motion references. Build Veyrandi motion with native APIs and the
   [motion design](../../ios-motion-design/SKILL.md) procedure. A sample in production code
   needs a license review first.
-- A reference image does not prove CoL behavior. Native layout, accessibility, and motion still
+- A reference image does not prove Veyrandi behavior. Native layout, accessibility, and motion still
   need the checks of the development workflow.

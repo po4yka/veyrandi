@@ -15,7 +15,7 @@ the confirmed design system, so a project skill must also keep later screen work
   iPad Pro 13-inch, the global chrome, and the surfaces one tap away: dashboard customization,
   operation detail, account detail, fact detail, AI dialogue, first launch, Add, the trip page,
   and Settings.
-- Use iOS 27 Liquid Glass chrome, iOS system colors in both appearances, the four CoL palettes
+- Use iOS 27 Liquid Glass chrome, iOS system colors in both appearances, the four Veyrandi palettes
   (Lagoon by default), embedded Geist, SF Symbols outlines exported from the owner's SF Symbols
   app for navigation and commands, and pinned Lucide icons for categories and contexts.
 - Show two or three structurally different layout directions where DESIGN.md leaves the

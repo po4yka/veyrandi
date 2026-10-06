@@ -1,14 +1,14 @@
-# Cost Of Life (CoL) agent guide
+# Veyrandi agent guide
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
-> Cost Of Life (CoL) is in development, has not been published anywhere, and has no users.
+> Veyrandi is in development, has not been published anywhere, and has no users.
 > Until its first confirmed publication in the App Store, database migrations and
 > backward compatibility for earlier app versions, schemas, or stored data formats
 > are prohibited. Keep this warning and rule in `README.md`, `AGENTS.md`, and
 > `CLAUDE.md` until that publication is confirmed.
 
-Cost Of Life (CoL) is an iOS-first Apple application by `po4yka`. The bundle identifier
+Veyrandi is an iOS-first Apple application by `po4yka`. The bundle identifier
 prefix is `dev.po4yka`. The first release targets iPhone and iPad. macOS and
 watchOS remain future targets. Implement only the features in the current request.
 

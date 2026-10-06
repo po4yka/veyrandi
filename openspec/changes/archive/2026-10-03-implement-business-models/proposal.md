@@ -9,7 +9,7 @@ and application commands can use the complete model.
 ## What Changes
 
 - Add exact checked money, date-only values, typed IDs, scoped references, revisions,
-  lifecycle state, and financial space records to CostOfLifeCore.
+  lifecycle state, and financial space records to VeyrandiCore.
 - Add every business record named in the logical data model, including ledger,
   capture, planning, capital, life tools, services, security descriptors and settings.
 - Add pure public validation and calculations for each model's local invariants.
@@ -33,7 +33,7 @@ None. Existing executable service and UI behavior is unchanged.
 
 ## Impact
 
-Sources/CostOfLifeCore and Tests/CostOfLifeCoreTests gain public Swift values and
+Sources/VeyrandiCore and Tests/VeyrandiCoreTests gain public Swift values and
 rules. No production dependency, new module, UI, persistence engine, network
 client, cryptographic protocol, credential store or cloud entitlement is added.
 Records prepare all business model families; they do not implement every product

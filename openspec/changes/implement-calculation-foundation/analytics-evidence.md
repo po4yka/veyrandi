@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Analytic boundary evidence
 
 Observed on 2026-10-04. Ownership: `Domain/Analytics`, its public-boundary tests,
@@ -11,7 +16,7 @@ The ignored `.local-output/analytics-package` SwiftPM package symlinks the real
 owned source and test directories. It does not copy implementation code, inject
 stubs, or use focused tests as final repository acceptance. It avoids concurrent
 workers' package locks and intermediate source changes. Test imports use the
-public `CostOfLifeCore` module boundary.
+public `VeyrandiCore` module boundary.
 
 The common focused command prefix was:
 

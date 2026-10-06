@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Planning implementation evidence
 
 ## Boundary and isolation
@@ -8,7 +13,7 @@ network service, migration, dependency or automatic posting changed in this slic
 Swift Testing uses isolated synthetic financial records.
 
 A scratch package with the repository basename was created from `git archive HEAD`
-at task baseline `f2a2124`, under `.local-output/planning-calculations/costoflife`.
+at task baseline `f2a2124`, under `.local-output/planning-calculations/veyrandi`.
 `/tmp/overlay_planning.py` copies only this worker's Planning files and Remaining
 tests, plus the parent's three shared calculation context/capture/rate files.
 Other workers' unfinished source changes were excluded from focused TDD.
@@ -23,7 +28,7 @@ as red evidence. No production guard was removed to create a failure.
 The observed command for each row was:
 
 ```sh
-swift test --package-path .local-output/planning-calculations/costoflife \
+swift test --package-path .local-output/planning-calculations/veyrandi \
   --filter <test-or-suite> -Xswiftc -warnings-as-errors
 ```
 
@@ -52,7 +57,7 @@ not a shipped product artifact.
 | RemainingPlanComparisonTests/differingExchangePolicyCannotCombinePlans | policy-merge | Equal-rate contexts with different freshness policies cannot combine |
 | RemainingBudgetSelectionTests | budget-selection | Exclusion-only rules preserve default inclusion; ancestor category matches a split once |
 
-The test assertions are in `Tests/CostOfLifeCoreTests/Planning/Remaining`. Initial green for
+The test assertions are in `Tests/VeyrandiCoreTests/Planning/Remaining`. Initial green for
 included-deposit was interrupted by an unintended scratch-only source overlay;
 that source was removed from the scratch package, and the test passed in the final
 regression run. This interruption is not a product failure or a separate green claim.

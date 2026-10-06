@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Icon documentation evidence
 
 Date: 2026-10-04. Base commit: `3f53c26`.
@@ -32,9 +37,9 @@ when a screen imports or animates the selected assets.
   excluded from this documentation change.
 - The first isolated check used a checkout directory named `checkout` and also
   stopped at generated project verification. Diagnostic generation showed only
-  the local package reference changing from `costoflife` to `checkout`. The
-  validation copy was renamed to `costoflife`; diagnostic output was discarded.
-- `./tools/check.sh` in the isolated `costoflife` checkout with the base commit
+  the local package reference changing from `veyrandi` to `checkout`. The
+  validation copy was renamed to `veyrandi`; diagnostic output was discarded.
+- `./tools/check.sh` in the isolated `veyrandi` checkout with the base commit
   plus the intended documentation patch: passed. It validated 21 current
   specifications/changes and six archived changes, passed 25 tooling tests,
   verified the generated project and skill integrity, checked privacy and Swift

@@ -1,13 +1,18 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Exact numeric evidence
 
-Observed on 2026-10-04 in `~/GitHub/costoflife`, branch `main`.
+Observed on 2026-10-04 in `~/GitHub/veyrandi`, branch `main`.
 This file covers the numeric worker's owned exact kernel, units, intervals,
 public tests and numerical contract. The parent owns the money bridge and final
 repository acceptance. No commit or push was made by this worker.
 
 ## Test environment and public boundary
 
-Tests use Swift Testing through the public `CostOfLifeCore` API. During parallel
+Tests use Swift Testing through the public `VeyrandiCore` API. During parallel
 work, `.local-output/numeric-contract` contained symlinks to the actual finite
 decimal primitives and scalar numeric source files, plus actual scalar test
 files. `.local-output/numeric-domain-contract` uses the complete actual Core

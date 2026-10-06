@@ -1,3 +1,8 @@
+> Naming notice (2026-10-06): Product names, paths, and command examples
+> below use the current Veyrandi identity. These are normalized historical
+> examples, not new command runs. Recorded dates and outcomes are unchanged.
+> The original text is retained in `.local-output/veyrandi-rename/originals/`.
+
 # Integration evidence
 
 ## Public seams
@@ -28,32 +33,32 @@ Documentation has no executable behavior; TDD is not applicable to prose edits.
 All commands below used a stable isolated mirror made from `git archive HEAD`
 with the required current Core sources and parent tests overlaid. This prevented
 unfinished worker edits from changing the compiler input during a TDD cycle.
-The package path was `.local-output/contributions-tdd/costoflife`.
+The package path was `.local-output/contributions-tdd/veyrandi`.
 
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter DailyAllowanceTests`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter DailyAllowanceTests`:
   `remainingDaysIncludeTodayAndKeepRepeatingFractionExact` failed four assertions
   for missing days/quantity. Implemented inclusive days and exact 100/3. Same
   command passed. Logs: `.local-output/allowance-red.log` and `allowance-green.log`.
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter FundingContributionEdgeTests`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter FundingContributionEdgeTests`:
   `completedTargetNeedsNoContributionAfterItsDeadline` failed because an already
   met target was unavailable after its deadline. Resolve zero need before the
   deadline guard. Same test passed. Logs: `contribution-edge-red.log` and
   `contribution-edge-green.log` under `.local-output/`.
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter FinancialPlanningReadTests`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter FinancialPlanningReadTests`:
   `linkedCoverageNeedsReviewWhenActualIsTrashed` failed one assertion: active
   coverage survived a trashed actual. Add effective owner/actual checks; same
   test passed. Logs: `financial-planning-red.log` and `financial-planning-green.log`.
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter FinancialForecastIntegrationTests`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter FinancialForecastIntegrationTests`:
   `forecastUsesAcceptedLedgerCashAndReplacesThePaidStageOnce` failed five
   assertions: supplied 999 displaced the ledger opening 1000 and actual 300 was
   absent. Capture units, events and balances from the ledger. Same test passed:
   future actual 300 + unpaid 600 leave forecast 100; current funding remains 1000.
   Logs: `financial-forecast-red.log` and `financial-forecast-green.log`.
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter FinancialPlanningReadTests.receivedObligationCannotBeCoveredByAnExpense`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter FinancialPlanningReadTests.receivedObligationCannotBeCoveredByAnExpense`:
   failed one expected-error assertion. Added movement-direction validation;
   the complete planning-read suite passed 2 tests. Logs: `planning-direction-red.log`
   and `planning-direction-green.log`.
-- `swift test --package-path .local-output/contributions-tdd/costoflife --filter ForecastTransferCoverageTests`:
+- `swift test --package-path .local-output/contributions-tdd/veyrandi --filter ForecastTransferCoverageTests`:
   `ownAccountTransferCannotSettleAPayableObligation` failed one expected-error
   assertion. Require one component movement direction; mixed principal is
   ambiguous settlement. Same test passed. Logs: `forecast-direction-red.log` and

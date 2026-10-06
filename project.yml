@@ -1,4 +1,4 @@
-name: CostOfLife
+name: Veyrandi
 options:
   minimumXcodeGenVersion: 2.46.0
   createIntermediateGroups: true
@@ -16,7 +16,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
 packages:
-  CostOfLife:
+  Veyrandi:
     path: .
   SnapshotTesting:
     url: https://github.com/pointfreeco/swift-snapshot-testing
@@ -31,134 +31,134 @@ packages:
     url: https://github.com/pointfreeco/xctest-dynamic-overlay
     exactVersion: 1.11.0
 targets:
-  CostOfLife:
+  Veyrandi:
     type: application
     platform: iOS
     sources:
       - App
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeUI
+      - package: Veyrandi
+        product: VeyrandiUI
     configFiles:
       Debug: config/Signing.xcconfig
       Release: config/Signing.xcconfig
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife
-        PRODUCT_NAME: CostOfLife
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi
+        PRODUCT_NAME: Veyrandi
         TARGETED_DEVICE_FAMILY: "1,2"
         SUPPORTS_MACCATALYST: "NO"
         SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: "NO"
         GENERATE_INFOPLIST_FILE: "YES"
-        INFOPLIST_KEY_CFBundleDisplayName: Cost Of Life (CoL)
+        INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
-  CostOfLifeCoreTests:
+  VeyrandiCoreTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/CostOfLifeCoreTests
+      - Tests/VeyrandiCoreTests
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeCore
+      - package: Veyrandi
+        product: VeyrandiCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.coretests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.coretests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeTypographyTests:
+  VeyrandiTypographyTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/CostOfLifeTypographyTests
+      - Tests/VeyrandiTypographyTests
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeUI
+      - package: Veyrandi
+        product: VeyrandiUI
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.typographytests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.typographytests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeApplicationTests:
+  VeyrandiApplicationTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/CostOfLifeApplicationTests
+      - Tests/VeyrandiApplicationTests
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeApplication
+      - package: Veyrandi
+        product: VeyrandiApplication
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.applicationtests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.applicationtests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeIntegrationsTests:
+  VeyrandiIntegrationsTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - Tests/CostOfLifeIntegrationsTests
+      - Tests/VeyrandiIntegrationsTests
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeIntegrations
+      - package: Veyrandi
+        product: VeyrandiIntegrations
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.integrationstests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.integrationstests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeUITests:
+  VeyrandiUITests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: UITests
         excludes: [.swiftlint.yml]
     dependencies:
-      - target: CostOfLife
+      - target: Veyrandi
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.uitests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeE2ETests:
+  VeyrandiE2ETests:
     type: bundle.ui-testing
     platform: iOS
     sources:
       - path: E2ETests
         excludes: [.swiftlint.yml]
     dependencies:
-      - target: CostOfLife
+      - target: Veyrandi
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.e2etests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.e2etests
         GENERATE_INFOPLIST_FILE: "YES"
-  CostOfLifeSnapshotTests:
+  VeyrandiSnapshotTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: SnapshotTests
         excludes: [Baselines, README.md, .swiftlint.yml]
     dependencies:
-      - package: CostOfLife
-        product: CostOfLifeUI
+      - package: Veyrandi
+        product: VeyrandiUI
       - package: SnapshotTesting
         product: SnapshotTesting
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.costoflife.snapshottests
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.snapshottests
         GENERATE_INFOPLIST_FILE: "YES"
 schemes:
-  CostOfLife:
+  Veyrandi:
     build:
       targets:
-        CostOfLife: all
+        Veyrandi: all
     test:
       gatherCoverageData: true
       targets:
-        - CostOfLifeCoreTests
-        - CostOfLifeTypographyTests
-        - CostOfLifeApplicationTests
-        - CostOfLifeIntegrationsTests
-        - CostOfLifeUITests
-        - CostOfLifeE2ETests
-        - CostOfLifeSnapshotTests
+        - VeyrandiCoreTests
+        - VeyrandiTypographyTests
+        - VeyrandiApplicationTests
+        - VeyrandiIntegrationsTests
+        - VeyrandiUITests
+        - VeyrandiE2ETests
+        - VeyrandiSnapshotTests
       environmentVariables:
-        COST_OF_LIFE_SNAPSHOT_PROFILE: $(COST_OF_LIFE_SNAPSHOT_PROFILE)
-        COST_OF_LIFE_RECORD_SNAPSHOTS: $(COST_OF_LIFE_RECORD_SNAPSHOTS)
+        VEYRANDI_SNAPSHOT_PROFILE: $(VEYRANDI_SNAPSHOT_PROFILE)
+        VEYRANDI_RECORD_SNAPSHOTS: $(VEYRANDI_RECORD_SNAPSHOTS)
         SNAPSHOT_ARTIFACTS: $(SNAPSHOT_ARTIFACTS)

@@ -10,7 +10,7 @@ and [journey registry](../journeys/README.md) own functional scope. The
 
 ## Current structure and platform scope
 
-The current application opens `HomeView` through `App/CostOfLifeApp.swift`.
+The current application opens `HomeView` through `App/VeyrandiApp.swift`.
 Core contains product identity. UI contains the setup shell and typography.
 Five product destinations, financial storage, and their navigation state are
 not present in this shell. [Package.swift](../../Package.swift) and

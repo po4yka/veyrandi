@@ -18,7 +18,7 @@ These require distinct acceptance evidence and remain separate later work.
 
 ## Decisions
 
-- Keep all types in CostOfLifeCore, split by Primitives, Ledger, Planning, Capital,
+- Keep all types in VeyrandiCore, split by Primitives, Ledger, Planning, Capital,
   Life and Integration. The existing target consumes subdirectories. Add no module
   or package. Value structs/enums are Sendable; immutable fields protect accepted
   bases. Use reference classes only when identity/state actually requires one.

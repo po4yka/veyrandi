@@ -1,4 +1,4 @@
-# Iconography for Cost Of Life (CoL)
+# Iconography for Veyrandi
 
 Status: owner-approved design policy, recorded on 2026-10-04. This document
 defines asset and motion requirements. It does not claim that Lucide assets or
