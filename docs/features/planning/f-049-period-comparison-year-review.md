@@ -12,6 +12,7 @@ Explain change across time with comparable periods and a review that names its e
 - Compare totals, category trends, average spend, top merchants, and saving rates.
 - Produce a derived annual review from available records and identify partial coverage.
 - Optionally show a financial progress indicator with its defined inputs and formula.
+- Present a month review as a story page (DESIGN.md §7, owner decision of 2026-10-06).
 
 ## Acceptance
 

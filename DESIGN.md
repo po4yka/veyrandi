@@ -36,6 +36,8 @@ graphics, and responsive motion work together.
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks controls, the current period of a trend line, and context covers (2026-10-05) |
 | Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06) |
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
+| Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
+| Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
 | Gradients | None: no gradient elements, gradient zones, or gradient blocks (2026-10-04) |
 | Theme | Follow the system; allow manual light or dark appearance |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
@@ -68,7 +70,9 @@ Cash flow mode on Overview (section 5), one tint hue in both appearances (sectio
 and Geist only for hero figures and summary sentences (section 2). The sections
 below mark them **Owner decision (2026-10-06)**. After a native prototype on the same
 date, the owner also accepted the chip fit rule and the hidden-mode rule of section
-4. Section 11 also records a contrast decision of the same date.
+4. Later the same day, the owner kept the Overview difference as a hero figure,
+accepted the block content rule (section 4), and added story pages to the product
+scope (section 7). Section 11 also records a contrast decision of the same date.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -129,8 +133,9 @@ The locale sets the order, for example
 smaller as one unit, and a currency symbol never stands alone on a line. VoiceOver
 reads one value. A currency code that is not the reporting currency stays at caption
 size or larger. In hidden mode, the symbol stays next to the hidden value. Ledger
-rows and other amounts use one style. Section 15 keeps open whether the Overview
-difference stays a hero figure next to the summary sentence (section 4).
+rows and other amounts use one style. **Owner decision (2026-10-06):** the Overview
+difference stays a hero figure above the summary sentence, and the sentence does not
+repeat it.
 
 **Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
 Lists and details show exact values. A compact surface, such as a widget or a chart
@@ -258,7 +263,8 @@ space's value to another's, and the latest selection wins.
 a screen or a block in one or two short sentences. Data spans use the label color,
 and connective words use the secondary label color. Brightness, not hue, sets the
 hierarchy. A sentence can contain an inline chip that names an entity, such as a
-category, an account, or a trip. A screen shows at most one summary sentence card.
+category, an account, or a trip. A screen shows at most one summary sentence card;
+a story page (section 7) is its own form.
 Rows or a chart follow it.
 
 **Design defaults:**
@@ -266,13 +272,14 @@ Rows or a chart follow it.
 - Use: on Overview, the Cash flow block only; on Planning, the main budget block;
   on Capital, the net worth block; a trip or event page; and the detail of an
   insight. Other blocks on the same screen use a figure and a caption. Ledger rows,
-  tables, forms, and chart labels stay numeric. Section 15 keeps open whether the
-  Overview difference also shows as a standalone hero figure.
+  tables, forms, and chart labels stay numeric. On Overview, the Difference hero
+  sits above the sentence; the sentence gives Income, Expense, and the largest
+  category.
 - Content: at most three amounts or counts and one chip. Amounts are exact and use
   tabular digits. A name or a date can also use the label color. The sentence
   states a fact. It does not judge the person, and it needs no greeting.
-  Example, where bold marks the label color: "You earned **€3,410** and spent
-  **€1,378** this month. **€2,032** is left."
+  Example, where bold marks the label color: "You spent **€372.00** of your
+  **€400.00** limit through 24 Sep, with **7 days** left."
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
   with a line height of about 1.2. An amount in a sentence uses the sentence size
   and weight, with its currency at the same size; the hero figure style applies
@@ -311,6 +318,32 @@ Rows or a chart follow it.
   (section 10). Words do not animate. A replaced chip crossfades. A change of state,
   such as Incomplete, Estimate, or hidden mode, crossfades the whole sentence. No
   reveal, typing, or stagger on first view.
+
+### Block content
+
+**Owner decision (2026-10-06):** a block answers one question. It shows its title,
+its main result, and the rows or the chart that explain the result. The scope shows
+once for a screen, and explanations of rules and calculations move to the detail.
+
+**Design defaults:**
+
+- Scope: the screen header or its period control shows the period, the space, and the
+  reporting currency once. A block shows a scope line only when its scope differs
+  from the screen, for example "Next 14 days", as one short phrase. On Overview, the
+  first block in the arrangement carries the screen scope, and a block whose period
+  differs, such as a budget with a custom month start, keeps its period phrase.
+- Explanations: a rule or a calculation note, such as transfers that are not counted,
+  a conversion basis, or included records, moves to the detail or the report. Where
+  the rule changes how a person reads the shown figure, an Info button shows it in
+  place. A
+  status word that changes the meaning, such as Incomplete or Estimate, stays.
+- Navigation: the block header, with a chevron, opens the detail or the report.
+  Secondary routes, such as Open report, See all, and Show forecast, move to the
+  header menu, the context menu, and the detail. Show as list stays on the block
+  (owner decision of 2026-10-04). One action that resolves a state, such as Add
+  rate, Categorize, or Cover overspend, can stay as a button.
+- Rows: a row shows its name, one secondary line, and its amount. A converted amount
+  goes to the secondary line; further actions go to swipe actions and the row menu.
 
 ## 5. Cash flow and chart language
 
@@ -613,6 +646,36 @@ provisional. An amount shows only after financial validation; if validation fail
 the answer shows the failure state. The AI contract must define amounts as structured
 values, so hidden mode can mask them before they show. Cancel states what changed;
 for a local route with no applied change, it reads "Canceled. Nothing changed."
+
+### Story pages
+
+**Owner decision (2026-10-06):** story pages enter the product scope. A story page
+explains one result as a short story: a month review (F-049), a debt payoff
+plan (F-104), and a trip summary (F-052).
+
+**Design defaults:**
+
+- Route: the related report, plan, or trip page opens the story with native
+  navigation. A story never opens by itself, never plays automatically, and has no
+  timed slides.
+- Layout: a cover, then three to five short paragraphs, then the source rows or a
+  route to the report. A trip summary uses the context cover in solid palette
+  colors; a month review or a debt payoff uses a neutral cover with a neutral
+  icon, because the palette colors only context covers (section 9). No gradient.
+- Paragraphs: the summary sentence style of section 4. Data spans use the label
+  color, connective words use the secondary label color, and one paragraph can hold
+  at most three amounts or counts. A chip follows the chip rules of section 4.
+  Every paragraph states a fact from saved inputs and keeps the words Planned,
+  Estimate, or Incomplete where they apply. A story does not judge the person.
+- Each value in a story has its exact equivalent in the source rows or the report.
+- Hidden mode: the cover stays, and one sentence states that the story shows amounts
+  and that amounts are hidden. Paragraphs with amounts, signs, direction words, or
+  an entity chosen by rank do not show.
+- Partial data: a partial period or missing input gives a qualified paragraph, not a
+  fabricated result.
+- Motion: native navigation only; no typing, reveal, or stagger. VoiceOver reads the
+  title, then the paragraphs in order; the cover artwork is decorative.
+- Sharing: no image sharing in the first release (owner decision of 2026-10-05).
 
 ### AI change preview
 
@@ -999,10 +1062,9 @@ interaction. The [skill guide](docs/skills.md#design-reference-research) gives t
 procedure. A reference can propose a change; it does not replace an owner decision.
 Proposals from the 2026-10-04 research and the 2026-10-05 and 2026-10-06 reference
 studies that this document does not record remain proposals until the owner
-accepts them. Two questions from 2026-10-06 are open. The first is whether the
-Overview difference stays a standalone hero figure above the summary sentence or
-shows only in the sentence. The second is whether story pages, such as a month
-review, a debt payoff, or a trip summary, enter the product scope.
+accepts them. The owner answered both open questions of 2026-10-06: the Overview
+difference stays a hero figure (section 2), and story pages enter the product scope
+(section 7).
 
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No

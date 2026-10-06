@@ -13,6 +13,7 @@ Plan and review a trip independently from routine spending while preserving each
 - Review trip spending and trends without duplicating the underlying transaction.
 - Link planned tickets and other trip costs through F-202/F-207; payment deadlines, booking, actual payments, and travel dates remain separate. See [planned spending](../../planned-spending/README.md).
 - Optionally show destination public holidays and an active-trip Live Activity with Dynamic Island presentation where supported.
+- Present a trip summary as a story page (DESIGN.md §7, owner decision of 2026-10-06).
 
 ## Acceptance
 

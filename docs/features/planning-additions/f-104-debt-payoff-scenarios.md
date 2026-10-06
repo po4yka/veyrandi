@@ -13,6 +13,7 @@ Compare repayment schedules before the user changes a debt plan, with explicit i
 - Preview extra payments, payment priority, estimated completion dates, and total interest.
 - Show promotional-rate periods, payment pauses, and the assumptions needed to calculate them.
 - Apply a selected repayment plan separately from confirmed payment records.
+- Present a selected repayment plan as a story page (DESIGN.md §7, owner decision of 2026-10-06).
 
 ## Acceptance
 
