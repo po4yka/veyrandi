@@ -1,0 +1,110 @@
+# iOS 27 visual system for CoL HTML screens
+
+Values come from Apple specifications, the iOS 27.0 Simulator, the Apple iOS 27 UI kit, and
+the repository. "Estimate" marks values that no source fixes. Re-measure when the SDK or the
+device generation changes. DESIGN.md wins over this file.
+
+## Devices (1 CSS px = 1 pt at 100 %)
+
+| Item | iPhone 18 Pro Max | iPad Pro 13-inch (portrait / landscape) |
+| --- | --- | --- |
+| Screen | 440 x 956, radius 62 | 1032 x 1376 / 1376 x 1032, radius 30 |
+| Body | 471 x 987, radius 78; band 7.24, black border 8.21 | 1120 x 1464, radius 74 (estimate), bezel 44 |
+| Status bar | 62 high; time centered at x ≈ 89 | 32 high; time, date, and app name at x = 25 |
+| Dynamic Island | 94.67 x 36.67 at (172.67, 14), radius 18.33 | none |
+| Safe area | top 62, bottom 34 | top 32, bottom 25 (third-party report) |
+| Home indicator | 144 x 5, 8 above the bottom (offset estimate) | 314 x 5 |
+| Content margin | 20 | 20 |
+
+Hardware buttons (iPhone, from the body top): Action 186/41.7, volume up 258.6/67.6, volume
+down 344.3/67.6 on the left; side button 281.8/106.9 and a flush Camera Control strip
+623.4/103.2 on the right. Scale the device with `transform: scale()`, not `zoom`.
+
+## Chrome components
+
+| Component | Values |
+| --- | --- |
+| Tab bar (iPhone) | glass capsule 398 x 62 at 21 from the sides and bottom, radius 31; five tabs, 54-pt buttons; selected: lens + tint icon and label (SF 10 Semibold); filled symbol variant when it exists |
+| Toolbar row | y 62–116 (iPhone) or 32–86 (iPad); 44-pt glass circles and capsules; groups in one capsule; one prominent (tint) action per view |
+| Large title | SF 34 Bold, row 52, x = 20; inline title SF 17 Semibold after scroll |
+| Scroll edge | top band behind the toolbar appears after scroll: translucent fill, 20-pt blur, hairline |
+| iPad sidebar | edge-to-edge glass, 320 wide; header 54 with the space menu and `sidebar.leading`; rows 44, tint icons, selection `fill-4` capsule radius 22 |
+| iPad top tab bar | portrait: glass capsule 44 high at y = 32, items 36 high, selected lens with tint label |
+| Sheet | medium: inset 8, radii 38/54, glass; large: from y = 62, opaque grouped background; iPad: centered form sheet; class `elevated` |
+| Menu | glass, radius 31, rows 42, SF 17 |
+| Segmented control | track 32, radius 16, `fill-3`; white thumb radius 14 (dark: 30 % white) |
+| List section | radius 26 at margin 20; rows 52 (68 for two lines); separators inset to the text |
+| Buttons | content: filled tint 34.33 high, radius 17.17; large 50.33, radius 25.17 |
+
+Liquid Glass recipe (approximation; real glass refracts and adapts):
+
+```css
+.glass { background: rgba(250,250,253,.72); backdrop-filter: blur(16px) saturate(180%);
+  box-shadow: inset 0 0 0 .5px rgba(255,255,255,.95), inset 0 1px 0 rgba(255,255,255,.95),
+    0 0 0 .67px rgba(0,0,0,.10), 0 8px 24px rgba(0,0,0,.08), 0 1px 3px rgba(0,0,0,.06); }
+/* dark: fill rgba(255,255,255,.13), rims .35 / rgba(0,0,0,.40), shadow 0 8px 24px rgba(0,0,0,.40) */
+/* Reduce Transparency: opaque #FFF / #1C1C1E, no blur. Increase Contrast: 1-pt outer border. */
+```
+
+Do not give an ancestor of a glass element `opacity < 1`, `filter`, `mask`, or `clip-path`;
+each one stops the backdrop blur. The iOS 27 glass slider (clear to tinted) mixes the fill
+toward the card color.
+
+## Color tokens
+
+System (light / dark): label #000 / #FFF; secondaryLabel rgba(60,60,67,.60) /
+rgba(235,235,245,.60); separator rgba(60,60,67,.12) / rgba(84,84,88,.50); grouped background
+#F2F2F7 / #000; card #FFF / #1C1C1E; elevated card in dark sheets #2C2C2E on #1C1C1E; fills
+rgba(120,120,128,.20/.16) and rgba(118,118,128,.12) / dark .36/.32/.24.
+
+CoL caption text for financial meaning: rgba(60,60,67,.80) / rgba(235,235,245,.60), because
+secondaryLabel is only 3.44:1 on white.
+
+| Palette | Colors (deep, middle, pale) | Light tint | Dark tint (ink on it) |
+| --- | --- | --- | --- |
+| Lagoon (default) | #4358D8, #087F8C, #78DEC7 | #4358D8 | #78DEC7 (#111636) |
+| Verdant | #356B53, #76B798, #C1E3B8 | #356B53 | #76B798 (#0D1B15) |
+| Twilight | #6554C0, #526CCB, #BDA9E8 | #6554C0 | #BDA9E8 (#191530) |
+| Copper | #A45C43, #BD7E60, #E5BA96 | #97553E | #E5BA96 (#291711) |
+
+The tints are proposals. Review primary text and actions at their rendered size;
+numeric contrast ratios and separate Increase Contrast color overrides are optional.
+
+Status (light / dark, text-safe on cards): positive #00812F / #30D158; warning #B94E00 /
+#FF9230; negative #D41329 / #FF5B5D; information #1C65E0 / #149AFF; neutral #6C6C70 / #98989D.
+On a status chip, the symbol carries the status color and the text stays in label color.
+
+Category identity (light / dark) avoids status hues: housing brown #956D51 / #B78A66,
+groceries mint #008575 / #00DAC3, eating out yellow #A16A00 / #FFD600, transport cyan
+#007EAE / #3CD3FE, travel indigo #564ADE / #6D7CFF, subscriptions purple #B02FC2 / #DB34F2,
+health pink #E7124D / #FF375F, fees teal #008198 / #00D2E0, uncategorized gray. A category
+always shows its name and Lucide icon.
+
+## Typography
+
+| Use | Face | Size at L |
+| --- | --- | --- |
+| Content title / headline / body / callout / caption | Geist Bold / SemiBold / Regular / Medium / Regular | 22 / 17 / 17 / 16 / 12, line height 1.30 |
+| Hero amount (proposal, not in CoLTypography) | Geist Bold, tabular figures | 34 |
+| System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack (SF Pro on Apple devices) | per component |
+
+Dynamic Type body sizes: L 17, xL 19, xxL 21, xxxL 23, AX1 28, AX3 40, AX5 53; large title
+34 → 60 at AX5. Bar items keep their size and use the Large Content Viewer. Use tabular
+figures for amounts and keep currency and period visible.
+
+## No gradients
+
+CoL uses no gradients (owner decision of 2026-10-04, DESIGN.md §1 and §9). Draw no gradient
+zone, gradient block, gradient cover, animated palette layer, or gradient fill in charts,
+rings, avatars, or controls. A cover or empty-state artwork uses a solid palette color with a
+Lucide context icon. Hard-edged stripes for planned values are not a gradient. The CSS
+approximation of Liquid Glass chrome and the device frame finish are not CoL content and stay.
+
+## Icon roles
+
+SF Symbols: tabs (`square.grid.2x2`, `list.bullet.rectangle`, `calendar.badge.clock`,
+`building.classical.columns`, `chart.bar.xaxis`), toolbar commands, menus, list chevrons,
+status, and settings rows. Lucide: categories (`house`, `plane`, `shopping-basket`,
+`utensils`, `bus`, `calendar-sync`, `heart-pulse`, `receipt-text`, `circle-dashed`), trips
+(`luggage`), and identity chips for accounts, services, plans, and goals (extension of the
+role; owner to confirm).

@@ -12,6 +12,8 @@ context: |
   Use ./tools/openspec.sh for all CLI commands, including bare openspec examples.
   Repository specs and changes stay local to this repository; no external store.
   Feature and bug changes require specification-driven development and TDD.
+  Simple text and link corrections need no separate change or evidence file.
+  Select local validation by risk through docs/testing.md; normal CI keeps its full gate.
   Build one vertical slice at a time: scenario, observed red test, minimal green.
   Refactor only with green tests and rerun the affected checks.
   No database migrations or backward compatibility before confirmed App Store publication.
@@ -33,7 +35,7 @@ rules:
   tasks:
     - For each behavior slice, put a failing-test task before its minimal implementation task.
     - Test through the public boundary stated in the authorized specification.
-    - Record actual red and green commands, test names, outcomes, and reasons in evidence.md.
+    - Keep evidence.md concise; record actual red and green results for behavior changes and relevant checks for contract changes.
     - For documentation or dependency-only changes, record TDD as not applicable with a reason.
     - Mark a task done only after its stated check was run and observed.
 

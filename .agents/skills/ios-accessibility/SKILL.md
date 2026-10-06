@@ -5,23 +5,26 @@ description: Design or review SwiftUI accessibility in Cost Of Life (CoL), inclu
 
 # Cost Of Life (CoL) accessibility
 
-Use system controls and semantic colors. Give actions meaningful labels and
-stable accessibility identifiers for UI automation. Treat Dynamic Type,
-including accessibility text sizes, as part of each screen's layout contract.
-Allow text to wrap and controls to grow; keep key actions reachable at large sizes.
+Prefer system controls, semantic colors, and meaningful action labels. Add stable
+test identifiers when UI automation needs them. Let text wrap and controls grow;
+keep primary actions and financial values usable with larger text.
 
 ## Validation matrix
 
-This skill owns the accessibility matrix. Other UI procedures refer here.
-Select the rows affected by the task and record the exact cases observed.
+This is a menu of checks for the changed boundary, not a mandatory full matrix.
+For layout work, inspect normal text and one larger size on the affected layout.
+Use the largest sizes or another device when the layout risk calls for them.
+Run VoiceOver checks when spoken labels, focus, custom controls, or privacy change.
+Check Reduce Motion when custom motion changes, and visual access when colors or
+materials change. A small spacing or copy edit needs no complete assistive audit.
 
 | Dimension | Checks |
 | --- | --- |
-| Layout and text | Compact and regular widths; supported orientations and resizing; largest accessibility text sizes; wrapping, clipping, reachable actions, and touch targets |
+| Layout and text | Affected widths and larger text; wrapping, clipping, reachable actions, and touch targets; rotation or resizing when affected |
 | Difficult content | Long labels, extreme and negative amounts, missing values, multiple currencies, and RTL content where supported; preserve the domain contract and distinguish zero from unavailable |
 | Exact values | A readable route to complete sums, currency, sign, period, and scope; abbreviated charts and summaries expose their full values without relying on animation |
 | VoiceOver | Meaningful labels, logical reading order, actions, focus changes and return; hidden or locked data stays hidden in spoken values and hints |
-| Visual access | Contrast across themes, palettes, and material settings; meaning beyond color or icons; Reduce Transparency and Increased Contrast |
+| Visual access | Readability of changed colors or materials in relevant appearances; meaning beyond color; system contrast and transparency settings when affected |
 | Motion | The `DESIGN.md` Reduce Motion equivalent; final data and required actions remain available without decorative movement |
 | iPad input | Touch, keyboard, and pointer reach the same required actions; visible focus, standard editing commands, accessible alternatives to drag and hover, and usable keyboard insets |
 
@@ -34,6 +37,9 @@ Use SwiftUI previews for layout inspection, XCTest for interaction, and assistiv
 technology for spoken semantics. A screenshot cannot prove VoiceOver behavior.
 Read [ios-privacy](../ios-privacy/SKILL.md) when values are hidden, locked, or shared.
 
-Run the relevant repository lanes described in `README.md`. In the handoff,
-name the screen, sizes, platform, accessibility modes, and interactions observed.
-State which device or assistive-technology checks remain unverified.
+Use `docs/testing.md` to select local lanes. Report the checks performed and any
+material gap briefly. Exhaustive device, palette, text-size, and setting
+combinations are not required. Contrast has no mandatory numeric floor. Judge
+primary text and required actions at their rendered size; softer secondary and
+decorative colors are allowed when meaning stays clear. Separate Increase
+Contrast color overrides are optional. A token report is an advisory aid.

@@ -1,6 +1,7 @@
 # Cost Of Life (CoL) design
 
-Status: design baseline from the owner's interview on 2026-10-03.
+Status: design baseline from the owner's interview on 2026-10-03, with owner
+decisions of 2026-10-04 and 2026-10-05.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
@@ -32,7 +33,8 @@ graphics, and responsive motion work together.
 | Block size | Determined by content; no manual size presets |
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
 | Palette | Selectable palettes; unusual blue-to-turquoise shades by default |
-| Gradients | Animated gradients |
+| Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks controls, the current period of a trend line, and context covers (2026-10-05) |
+| Gradients | None: no gradient elements, gradient zones, or gradient blocks (2026-10-04) |
 | Theme | Follow the system; allow manual light or dark appearance |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -46,6 +48,18 @@ graphics, and responsive motion work together.
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views |
 
+On 2026-10-04 the owner accepted refinements from the design reference research.
+The owner also removed gradients from the product (the Gradients row above); this
+removal replaces the gradient refinement. The sections below mark these decisions
+**Owner decision (2026-10-04)**.
+
+On 2026-10-05 the owner accepted decisions from a reference study. They cover
+neutral-first color, concentric corners, the chart language of section 5, the
+system surfaces of section 3, and answers to twelve open questions. The sections
+below mark them **Owner decision (2026-10-05)**. Neutral first changes where the
+palette shows. The palette colors controls, the current period of a trend line, and
+context covers. It colors no other chart marks or content blocks.
+
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
 show deficits separately, original currencies and the single app reporting
@@ -58,6 +72,11 @@ and [journey catalog](docs/journeys/README.md) own the functional scope. This
 baseline sets the experience across that scope; it does not declare every catalog
 feature ready for release. The [development workflow](docs/development-workflow.md)
 requires bounded implementation specifications and observed tests.
+
+The [root-screen mockup](docs/design/mockups/root-screens.html) shows this baseline
+on iPhone and iPad in the iOS 27 design language, with layout directions, states,
+and annotations. It is a review aid; this document and the linked contracts keep
+ownership of the decisions.
 
 ## 2. Native foundation and identity
 
@@ -85,6 +104,31 @@ use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
 it does not judge the person's worth or present an estimate as certainty.
 
+**Design default:** a hero figure is the Overview difference, the budget Remaining,
+the figure at the top of an account, trip, or net worth page, or a report total. It
+shows its digits in Geist Bold with tabular figures. The currency symbol or code is
+smaller, at about 0.6 of the digit size, in Medium weight. It uses the caption color
+for financial text, selected for readable currency at its actual size. A readable
+system secondary label color is also suitable. It sits on the digit baseline.
+The locale sets the order, for example
+"€1,234.50" and "1 234,50 €". The sign stays with the digits. The figure becomes
+smaller as one unit, and a currency symbol never stands alone on a line. VoiceOver
+reads one value. A currency code that is not the reporting currency stays at caption
+size or larger. In hidden mode, the symbol stays next to the hidden value. Ledger
+rows and other amounts use one style.
+
+**Owner decision (2026-10-05):** CoL has no global setting that hides minor units.
+Lists and details show exact values. A compact surface, such as a widget or a chart
+axis, can show whole units; its accessible value stays exact.
+
+**Design default for copy:** a status banner has a title of two or three words and
+one action, for example "Moved to Trash · Undo". It stays until the next action or a
+dismiss and has no timer. An empty state puts its action in place. App text uses no
+exclamation marks and no emoji. Russian text uses sentence case, native words, and a
+lowercase «вы». Localize whole phrases with their case and plural forms. Do not join
+translated parts or change the case of localized text in code. Show a name that a
+person entered exactly as typed.
+
 The technical identity is `CostOfLife`, with bundle identifier
 `dev.po4yka.costoflife`. SDK availability and the deployment floor remain manifest
 concerns. An iOS 27 visual reference does not itself change supported OS versions.
@@ -95,6 +139,9 @@ Use **SF Symbols** for navigation and actions, including tabs, toolbars, menus,
 and native controls. Use **Lucide** for category and context identity, including
 expense categories and trips. Keep one icon family within category and context
 collections. These content icons do not replace the symbols of native controls.
+
+**Owner decision (2026-10-05):** a category uses a Lucide icon; CoL offers no emoji
+category icons. A category color comes from the validated identity set (section 9).
 
 An icon supports a readable name; it does not carry essential meaning through
 shape, color, or movement alone. Match optical size, stroke weight, and alignment
@@ -125,6 +172,23 @@ Add actions prefill the current account, event, or space visibly. A shortcut
 gesture can supplement the visible action. Reports keep their selected scope
 when opening and returning from source records.
 
+### System surfaces
+
+**Owner decision (2026-10-05):** CoL plans these system surfaces: Home Screen and
+Lock Screen widgets, quick actions on the app icon, App Intents for Shortcuts and
+Siri, alternate app icons, and an app lock that keeps the requested destination.
+Each surface uses the visual language, privacy rules, and hidden mode of the app.
+The [widgets](docs/features/experience/f-084-home-lock-widgets.md),
+[system entry and search](docs/features/experience/f-085-system-entry-search.md),
+[shortcut actions](docs/features/records/f-021-shortcuts-entry-actions.md),
+[appearance](docs/features/experience/f-080-appearance-options.md), and
+[private display](docs/features/experience/f-077-private-display-lock.md) features
+own the scope. Each surface needs its own specification before implementation.
+
+**Owner decision (2026-10-05):** the first release has one app icon. It is designed
+monochrome-first for the default, dark, clear, and tinted appearances. Alternate
+icons follow in a later release.
+
 ## 4. Modular dashboard
 
 The dashboard is a personal arrangement of content blocks. Each block has a
@@ -143,7 +207,7 @@ must not become a fabricated financial result.
 | Cash flow | Income, expense, difference for a selected period | Expressive summary and two chart modes |
 | Accounts | Named balances with currencies | Compact readable rows |
 | Upcoming payments | What is due, when, and why | Compact event list |
-| Categories | Where spending is concentrated | Ranked chart and exact values |
+| Categories | Where spending is concentrated | Share strip, ranked rows, and exact values |
 | Context | Cost, budget, and progress of a trip or event | Expressive cover and summary |
 | Insights | One supported personal observation | Fact, visual explanation, detail action |
 | Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
@@ -154,10 +218,24 @@ Drag has a clear handle and soft settling feedback. Menu-based movement and
 keyboard/VoiceOver equivalents offer the same result. Hiding a block changes
 presentation only; it retains source records.
 
+**Design default:** a Hide control states where the hidden content stays available.
+
+**Owner decision (2026-10-04):** on iPhone, Customize is one ordered list with
+native list reorder. It has the sections On the dashboard, Hidden, and Add blocks,
+and the actions Cancel and Done.
+
+**Design default:** do not add a custom lift or jiggle. The row menu and VoiceOver
+actions include Move up, Move down, Move to top, and Move to bottom. Announce the
+new position. Hide, Show, and Add change rows in place. A dashboard with all blocks
+hidden shows its own state with a route to Customize.
+
 **Design default:** layout preferences belong to the person and selected space.
 A participant's rearrangement does not rearrange another person's dashboard.
 Space changes are explicit and replace the visible scope together. Avoid showing
-stale values from the previous space during loading.
+stale values from the previous space during loading. At the selection, the old
+content leaves at once and the scroll goes to the top. The new content, or block
+frames with static placeholders, appears as one unit. No figure animates from one
+space's value to another's, and the latest selection wins.
 
 ## 5. Cash flow and chart language
 
@@ -167,10 +245,72 @@ and reporting currency. Its segmented mode control selects **Flow** or
 changes. **Design default:** start with the current month and Flow; remember a
 user's subsequent mode choice.
 
-Flow shows source-to-destination relationships. It can connect income sources
-to categories or contexts without representing an expense twice in one total.
+Flow shows how pooled income moves to categories or contexts and to the
+difference. It does not represent an expense twice in one total.
 Over time shows recorded income and expense over a readable time axis. Selecting
 a period, category, or context opens the relevant breakdown and source records.
+
+**Design default:** Flow pools the income sources into one Income node, then shows
+categories and a Difference node. It draws no band from a source to a category,
+because a recorded expense does not identify its source income. Uncategorized is
+its own node, small categories group into Other, and a shortfall is its own labeled
+node. The Income node and the source nodes use the positive color, and category
+nodes use their category colors. The Difference node and a shortfall node are
+neutral and keep their words. The Cash flow report uses the same Flow and Over time
+control and component as the block, and it opens in the mode last used on the block.
+In hidden mode, the Difference node and the shortfall node show as one neutral node.
+
+**Owner decision (2026-10-04):** Over time shows selection values in a fixed
+readout slot above the plot. The slot keeps a reserved height. At rest it shows the
+chart caption. With a selection it shows the dates, Income, Expense, and Difference,
+so the readout covers no column. The chips and Show as list stay. The chart has no
+7-day average rule.
+
+**Design default:** tap to select a range. Touch and hold, then drag, to scrub. The
+Selected card then shows the range records, Show operations, and Clear selection.
+Chips and list rows make the same selection.
+
+**Owner decision (2026-10-05):** charts are neutral first.
+
+- Columns and bars of a neutral measure use the neutral chart ink on a neutral
+  rounded track. Each column
+  has its own track from the baseline to the top of the plot. The column fills the
+  track from the bottom with the same corner shape. A track shows the scale of the
+  plot, not a limit.
+- A category breakdown shows a share strip above its ranked rows. The strip is one
+  row of solid category segments in rank order, with small gaps and rounded ends on
+  the whole strip.
+- A budget bar can show an even-pace marker: a thin tick in the label color at the
+  share of the period that has passed.
+- A trend line of one measure, such as net worth or a balance, draws the earlier
+  periods in a neutral color and the current period in the palette tint. These are
+  two solid lines that meet at the start of the current period.
+
+**Design defaults for these charts:**
+
+- Income uses the positive color, a category uses its category color, and other
+  measures use the ink. In a breakdown of income categories only, each category
+  uses its identity color. Where income and expense show together, as in Flow, Over
+  time, and ledger amounts, income uses the positive color.
+- The period that contains today is the current period. A period after today with
+  no planned or estimated value shows its track only and cannot be selected. Planned
+  or estimated values in such a period use the planned stripes in the series color.
+- A selection shows as a quiet neutral band behind the selected periods. The
+  columns do not change color, size, or opacity. In Over time, the readout slot
+  shows the values; other charts show them in their selected-value detail. In hidden
+  mode, the tracks stay and the marks hide.
+- The share strip uses the grouping of the rows. The rows are its legend and its
+  accessible equivalent. The strip does not show in hidden mode, with an incomplete
+  total, or when a category has a negative net amount. A caption gives the reason;
+  in hidden mode it says only that amounts are hidden. A selected row keeps its
+  segment at full strength, and the other segments become fainter.
+- The domain model defines the even-pace basis and which budgets are spread over
+  their period. Only a budget spread over its period shows the marker; a budget with
+  dated planned payments does not. On pace shows the tick only. "Ahead of even pace"
+  with a warning symbol shows when the spent share is above the even-pace share and
+  the limit is not reached. An over budget shows "Over" with the negative symbol and
+  no tick. Hidden mode hides the tick and the words about pace.
+- A progress ring uses the ink, or the category color for a category.
 
 Recorded cash movement, planned payments, transfers, investment valuations,
 available spending, and net worth have different meanings. Keep their labels
@@ -191,6 +331,77 @@ records and indicate missing or stale valuation/rate inputs.
   own accessible node order and relationships.
 - Use empty, insufficient-data, partial, and unavailable states with correct
   meanings. A valid zero differs from a missing value.
+- Planned and estimated parts of bars and areas use one striped pattern at 135
+  degrees in the series color. A line becomes dashed after a today divider. Where
+  recorded and planned values show together, the legend reads "Solid: recorded.
+  Striped or dashed: planned or estimate." Each such value keeps the word Planned
+  or Estimate in its text.
+- A period comparison shows cumulative expense lines on one day-of-month axis.
+  The complete earlier period is a thin, solid, neutral line. The current period is
+  a solid line in the palette tint up to today. A label shows the difference at
+  today. Keep the totals table.
+- Analytics reports use a Week, Month, and Year control and a named period stepper
+  with an In progress line. A custom range stays in Filters. A year in progress
+  shows a partial-year state. Week follows the person's week-start preference. The
+  scope caption shows once.
+- Every period stepper, including the one in Transactions, stops at the data
+  bounds. Previous turns off at the period that contains the earliest record,
+  including imported history and opening balances. Next turns off at the current
+  period, or at the latest period with a future-dated record. The accessible label
+  names the end, and the period menu still reaches any period.
+- A ring or a round-capped bar below its target keeps a visible gap. The arc gap is
+  at least two stroke widths, so at least one stroke width of track shows between
+  the round caps. Only a reached target closes the ring. A part smaller than its cap
+  stays hidden. The text and the accessible value stay exact.
+
+### Planning and Capital screens
+
+**Design defaults:**
+
+- The main budget block keeps Remaining (after overspend) as its main figure and
+  shows a compact pace chart: cumulative actual spending, an Even pace line, the
+  limit as a rule, and a today marker. With the forecast on,
+  only known planned items after today show, as dashed steps; the chart does not
+  extrapolate. The domain model defines the even-pace basis before implementation.
+- An envelope bar uses its category color, or the ink for a total budget, on a
+  neutral track, with the even-pace marker of the chart rules above. An over
+  envelope uses the negative color with its symbol and Over.
+- **Owner decision (2026-10-05):** a custom month start applies only to budget
+  periods. Reports and Cash flow keep calendar months until the domain model defines
+  report months.
+- An over envelope offers Cover overspend. It opens a reallocation preview with a
+  source picker (nothing preselected), an editable amount, and before and after
+  values. The confirm button names the amount. The assignments change only after
+  the save succeeds; a failed save keeps them and offers Retry. A protected reserve
+  is a source only after a reviewed release.
+- Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
+  the month grid. Selecting a day scrolls the list; list scroll does not change the
+  selected day.
+- Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
+  and Skip. Approve changes the status in place after success, and handled items
+  move to a collapsed group. Undo of an approval waits for a domain-model definition.
+- **Owner decision (2026-10-05):** a planned occurrence shows its category icon in
+  a solid ring of the category color, with no filled tile. This applies in every
+  list, including Overview Upcoming and Transactions. The ring remains visible on
+  its surface; no numeric contrast minimum applies. It is never dashed, so it
+  does not look like the
+  Uncategorized icon; an uncategorized planned occurrence uses a solid neutral ring.
+  The row keeps full opacity, and the amount stays in the label color. A
+  future-dated actual keeps the filled icon and the label "Dated after today".
+- Account detail shows the balance and its records first and puts account
+  management in a More menu.
+- An account unit below zero shows a Deficit status and its signed balance. The
+  Accounts footer keeps the signed total and adds a separate Deficits line. A
+  deficit shows per unit, never after conversion. Account detail offers Cover with a
+  transfer. It also offers Reconcile and Add a record, because a missing record can
+  cause a negative balance.
+- Net worth history keeps the two-point comparison below three snapshots. From
+  three snapshots it shows a line chart with a range control that offers only
+  covered ranges and All. A Snapshots list is the list equivalent. An incomplete
+  snapshot breaks the line. The line follows the trend-line rule above.
+- Debt detail shows a repayment timeline. A planned step never changes the
+  remaining amount. The repayment sheet offers the next planned amount, the remaining
+  amount, and a custom amount; an amount above the remaining amount asks for correction.
 
 ## 6. Entry, editing, and review
 
@@ -211,6 +422,66 @@ A visible Choose method action remains available after selecting a different
 default. Show current space and account before saving. Use localized exact amount
 entry with currency. Category, date, context, and optional details remain editable.
 Income, expense, transfer, and planning records retain distinct semantics.
+
+**Design defaults for entry:**
+
+- Add is one sheet with a navigation stack. It opens with the native zoom from the
+  toolbar Add item where available. The chooser uses the medium detent; manual
+  entry or a draft pushes the form and selects the large detent in the same update.
+  Back and dismiss never discard typed input without a Keep editing or Discard question.
+- The chooser keeps its method rows and adds Repeat recent after Drafts: up to three
+  distinct recent operations of the space in Saves to. A tap opens an unsaved draft
+  with today's date. Nothing saves before Save, and Repeat recent creates no recurrence.
+- Expense and Income forms in Amount first and the full form use one optional
+  category chip field. It shows the first six categories of the space and the record
+  type in Settings order, then All, which opens the native picker with search. Chips
+  wrap to at most two lines. A second tap on the selected chip clears the category.
+  A matching payee rule shows its result as selected, with "From rule:" and the
+  payee. At AX3 and larger, the form keeps the category row. The data model does not
+  yet define a category order; define it before implementation.
+- The amount uses the native field and decimal pad. Group separators apply when
+  editing ends. The figure stays on one line and steps down to the body size; it
+  never truncates or wraps. Validation shows in the helper line, without a shake.
+
+**Owner decision (2026-10-05):** in Amount first, the Payee field sits directly under
+the amount, in caption style. The space and the account stay visible. The full form
+keeps its order.
+
+**Design default:** for income, the field reads Payer. The field wraps and never
+truncates, and it opens the payee or payer choice.
+
+**Owner decision (2026-10-04):** a confirmed save shows the Saved state in the sheet
+with Done and Add another. After Done, the new row enters the list at its place.
+
+**Design defaults for records:** the Transactions list shows one summary row with
+Income, Expense, and Difference under the result line. It follows period, filters,
+and search, and it uses the labels and inclusion rules of the Cash flow block. A
+converted total shows an approximate sign. A total with a missing rate shows
+Incomplete in place of a value. Select mode shows the selected total next to the
+count with the same rules. The trailing swipe shows Trash outermost and Duplicate
+next; a full swipe moves the record to Trash. Change category is in the row menu.
+Operation detail edits Category, Trip or event, Note, Tags, Payee (Payer for income),
+and Attachment in place; a failure keeps the old value. Amount, Currency, Account,
+Type, and Dates stay behind Edit. A read-only space shows no inline controls. After a category change
+on a record with a payee, offer a payee rule and a reviewed batch for earlier records.
+History changes only after Apply in the batch preview.
+
+**Design default:** a ledger day header names Today or Yesterday before the date,
+for example "Today · Thu 24 Sep". Other days show the date, and the year shows
+outside the current year. The headers update at midnight and when the time zone
+changes. The accessible label keeps the full date.
+
+**Design default:** the record type sets the amount color. An expense uses the label
+color with a minus sign. Income uses the positive color with a plus sign. A
+transfer, refund, correction, or opening balance uses the label color with its sign.
+A difference also uses the label color with its sign. In hidden mode, amounts show
+no sign and no color.
+
+**Owner decision (2026-10-05):** search also matches amounts. When the query is a
+number in the current locale, the results include records with that amount at the
+shown precision, in the original or the reporting currency. A scope token shows the
+match, for example "Amount: 12.70". In hidden mode, amount matching is off, and a
+caption says so.
 
 From a report or insight, open related records, edit them, or add a record with
 visible prefilled context. Recompute the derived result from saved inputs. An
@@ -238,6 +509,11 @@ source date, estimate status, and unavailable results in detail. A short card
 may disclose those details progressively, but must retain the meaning needed to
 read its headline. Describe work or salary equivalents as monetary comparisons.
 
+**Owner decision (2026-10-04):** the work-time fact shows an hours bar against the
+paid hours of the selected pay period. Its label gives the share of that pay with
+its period and basis, for example "0.5 of a monthly net pay". The qualifier reads "A
+money comparison, not time lost". The fact uses no clock or hourglass imagery.
+
 The person can configure topics and comparison inputs, correct underlying data,
 and control sensitive wording and sharing. Request optional profile fields at
 the relevant feature. Ordinary reports and eligible local calculations remain
@@ -247,6 +523,19 @@ Follow the [AI analysis contract](docs/ai/README.md) for authorized scope,
 processing choice, consent, source access, and provider failure. This document
 selects no production provider. Display evidence-linked results and missing data.
 Keep the conversation's processing and progress states visible and cancellable.
+
+**Owner decision (2026-10-04):** Ask AI is a pushed page in the Analytics stack, and
+the change preview is a large sheet over it.
+
+**Design default:** from a card outside Analytics, Ask AI opens Analytics and pushes
+the page there. The preview never opens as a sheet on a sheet.
+
+**Design default:** the answer takes the place of the progress row and appears in
+reading order. A streamed answer shows complete sentences in order and marks them as
+provisional. An amount shows only after financial validation; if validation fails,
+the answer shows the failure state. The AI contract must define amounts as structured
+values, so hidden mode can mask them before they show. Cancel states what changed;
+for a local route with no applied change, it reads "Canceled. Nothing changed."
 
 ### AI change preview
 
@@ -265,13 +554,21 @@ Show which entries were actually saved and which remain unresolved. The batch
 atomicity policy belongs to its implementation contract; the interface must never
 report a complete package as saved after partial failure.
 
+**Design default:** the preview has a pinned footer with Cancel and "Apply N changes".
+An excluded change stays visible as excluded by the person. On Apply, the controls
+lock, and each row then shows its real result: Saved, Not saved with the reason, or
+Not changed. Derived rows show recomputed values only. The preview closes with Done.
+
 ## 8. Trips and other contexts
 
 A context such as a trip, move, or renovation has its own page. Show name, dates,
 space, budget, actual cost, linked operations, category breakdown, reports, and
 supported insights. Show planned or projected costs separately from actual costs.
 **Design default:** a clear summary precedes detail; Add and Link existing records
-are distinct visible actions.
+are distinct visible actions. Add sits in the trailing toolbar and opens entry with
+a removable context chip. A toolbar menu holds Link existing records and Close trip;
+Link existing records also stays as a content button.
+A read-only space hides the editing controls and states the reason in one line.
 
 Trips can have a cover and map. They enhance place and memory while text carries
 the financial meaning. A missing cover or denied location permission leaves the
@@ -290,32 +587,65 @@ Use system semantic backgrounds, foregrounds, separators, and native control
 states. System appearance is the default; Settings permits Light or Dark.
 The selected palette adapts to both appearances and the system material settings.
 
-The following are **selected design defaults** for decorative gradient stops.
-They are not pre-approved text/background contrast pairs.
+The following are **selected design defaults** for the palette colors. They are
+not pre-approved text/background contrast pairs. Each color is a solid fill; no
+gradient blends them.
 
-| Palette | First stop | Middle stop | Final stop | Character |
+| Palette | Deep color | Middle color | Pale color | Character |
 | --- | --- | --- | --- | --- |
 | Lagoon, default | `#4358D8` | `#087F8C` | `#78DEC7` | Cobalt, deep turquoise, pale aquamarine |
 | Verdant | `#356B53` | `#76B798` | `#C1E3B8` | Forest green, muted mint, pale leaf |
 | Twilight | `#6554C0` | `#526CCB` | `#BDA9E8` | Violet, periwinkle, pale lilac |
 | Copper | `#A45C43` | `#BD7E60` | `#E5BA96` | Copper, warm clay, pale apricot |
 
-Settings provides palette previews. Apply selection consistently to accents,
-expressive illustrations, and suitable chart emphasis. Select readable control
-tints from each palette during rendered contrast validation. Keep chart series
-identifiable and status meanings stable across palette changes.
+Settings provides palette previews. Apply the selection consistently to control
+tints, context covers and artwork, and the current period of trend lines. Select
+readable control tints for the changed screen during ordinary visual review. Keep
+chart series identifiable and status meanings stable across palette changes.
 
-Financial text sits on a surface with reliable contrast. Gradients may occupy a
-cover, an illustration, or a separated part of an expressive block. Where text
-shares that region, provide a stable, validated backing. Slow movement must not
-change the readability of an amount or legend.
+**Owner decision (2026-10-05):** CoL is neutral first. Content color marks meaning
+only: category identity, income, errors, and warnings. Other content uses the system
+label, secondary label, fill, and separator colors and a neutral chart ink. The chart
+ink is near the label color: near black in the light appearance and near white in
+the dark appearance. The palette tint marks interactive controls: the one prominent
+action, links, selection, toggles, and focus. It also marks the current period of a
+trend line and context covers and artwork. It does not color other chart marks, row
+icons, decorative tiles, or emphasis text. An information status and a reached goal
+are neutral and keep their symbol and word. Each colored element also has a text or
+symbol equivalent.
+
+**Owner decision (2026-10-05):** the four palettes stay as defined. A palette tint
+can be near a status hue, so a status always shows its symbol and word. The optional
+token report (section 11) can help assess these hue distances. Retune a category
+color when the rendered screen makes it look like a control or selected element.
+
+Financial text sits on a surface with reliable contrast. A cover or an
+illustration uses solid palette colors, a context icon, artwork, or a photo. Where
+text shares that region, provide a stable, validated backing.
+
+**Owner decision (2026-10-04):** CoL uses no gradients. CoL has no gradient
+element, gradient zone, gradient block, gradient cover, or animated gradient, and
+no chart, ring, or control uses a gradient fill. An expressive block gets its
+character from the main figure and its chart. Since 2026-10-05, solid palette
+colors appear only on context covers and artwork (neutral first, above). A striped
+pattern with hard edges, such as the planned-value stripes, is not a gradient.
+System materials such as Liquid Glass remain native. This decision replaces the
+earlier animated-gradient decision.
 
 ### Hierarchy, shape, and artwork
 
 **Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
 points as layout inputs. Let native controls determine their metrics. Use continuous
-content corners and concentric nested geometry. Let control shape reflect its
-function. Precise corner radii are tuned in the actual adaptive layout.
+content corners. Let control shape reflect its function. Precise corner radii are
+tuned in the actual adaptive layout.
+
+**Owner decision (2026-10-05):** nested corners are concentric. The inner radius of
+a nested custom shape is the outer radius minus the inset, with a minimum of 4
+points. For example, an outer radius of 28 points at an inset of 7.5 points gives
+20.5 points, and the next level gives 13 points. CoL takes insets from its spacing
+scale: a 26-point section at an 8-point inset gives 18 points. A capsule inside a
+capsule stays a capsule. Use the native concentric shape where it exists. Native
+controls keep their own radii.
 
 The main figure and chart have the strongest hierarchy. Supporting values use
 aligned labels and figures. Add whitespace around expressive content and compact
@@ -326,6 +656,17 @@ and color. Income/expense direction, due/paid status, warnings, and errors retai
 text or symbol equivalents. Artwork and palette never determine access or the
 calculation result.
 
+**Design default:** category colors remain readable in light and dark appearance
+and distinct from status and selection colors where meaning needs that distinction.
+OKLCH distances can help review; no numeric hue distance is an acceptance gate.
+A category has two color steps: the identity color for its glyph,
+bar, ring, and strip segment, and a tile color mixed with the actual surface. Tracks
+stay neutral, and text never uses the category color on its own tile. When colors
+repeat, the icon and the name keep the categories apart.
+
+**Owner decision (2026-10-05):** a person chooses a category color from the
+validated set only. CoL offers no free color picker.
+
 ## 10. Motion and feedback
 
 Motion is soft and spring-like. It explains cause, selection, changed data, and
@@ -333,19 +674,29 @@ navigation continuity. Conventional interactions use native motion. Custom motio
 is local, interruptible, and tied to a state transition. Follow
 [Apple Motion guidance](https://developer.apple.com/design/human-interface-guidelines/motion).
 
+**Owner decision (2026-10-04):** "soft and spring-like" means a soft spring with no
+overshoot for figures, chart marks, layout, and sheets. Only selection indicators
+and the goal-reached moment use a small bounce of about 0.1. Inspect new custom
+effects when their behavior or timing changes; routine edits need no device tuning.
+
+**Design defaults:** the table applies the owner decision on motion.
+
 | Interaction | Standard motion | Reduce Motion equivalent |
 | --- | --- | --- |
 | Card to detail | Source-linked expansion or native navigation | Native reduced transition or short fade |
-| Dashboard reorder | Direct drag response and soft settling | Immediate position update with clear target |
+| Dashboard reorder | Native list reorder; menu moves settle without overshoot | Immediate position update with clear target |
 | Palette change | Local color transition and updated preview | Immediate palette change |
-| Animated gradient | Slow, low-amplitude color/position movement | Static gradient |
-| Cash flow mode | Local transition preserving summary and scope | Immediate chart replacement or short fade |
-| Period/filter change | Smooth chart update with stable identities | Immediate values and selection update |
+| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger | Immediate chart replacement or short fade |
+| Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero; slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
-| Amount update | Brief numeric transition to the computed value | Immediate final value |
+| Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
+| Hide or show amounts | Hide replaces values and marks at once; show fades them in over about 0.2 s; a hide stops a running show | Immediate change in both directions |
+| Space change | The old content leaves at once; the new content appears as one unit | Immediate replacement |
+| App lock | The opaque cover appears at once; after authentication it fades out over about 0.2 s | Immediate cover and removal |
 | Context opening | Continuity between cover/summary and detail | Static cover and native reduced transition |
-| Confirmed save | Short result feedback and optional semantic haptic | Clear saved state; optional haptic remains |
-| AI package preview | Local highlighting of changed fields | Before/after text and static emphasis |
+| Confirmed save | The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done | Clear saved state; optional haptic remains |
+| Goal reached | Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state | Static reached state with its date |
+| AI package preview | Local highlighting of changed fields; per-change results after Apply | Before/after text and static emphasis |
 
 ### Icon motion and interactive feedback
 
@@ -369,18 +720,35 @@ canceling the visual effect does not undo a confirmed operation.
 With Reduce Motion, show a static final icon and clear state, or use a small fade
 when it helps explain the change. Remove nonessential spatial, spring, path, and
 3D movement.
-Meaning remains available without movement or haptics. Tune any proposed motion
-on the affected iPhone and iPad screens before acceptance.
+Meaning remains available without movement or haptics. Inspect new custom motion
+on a representative affected screen; expand to iPad when its layout or input differs.
 
 Present final calculated values to accessibility and actions immediately. A visual
 transition does not determine a financial result or delay saving. Errors and
 cancellation have clear states without relying on motion or haptics.
 
-Pause decorative gradients when offscreen or inactive. Keep their movement calm
-while financial text and chart marks remain stable. Avoid multiple competing
-loops. Respect Reduce Transparency and Increase Contrast with readable surfaces.
-Exact spring tuning, timing, and gradient paths require real-screen inspection;
-this baseline does not claim measured frame rates or approved timing constants.
+### Haptics
+
+**Design defaults:** a haptic follows the result of an action.
+
+| Result | Haptic |
+| --- | --- |
+| A durable save succeeds | Success |
+| Validation blocks Save; the helper message shows and focus moves to the field | Error |
+| The person scrubs a chart | Selection |
+| Typing, navigation, Add, chips, toggles, day selection, and native controls | Only the native feedback |
+
+A haptic plays once for each result and stays on with Reduce Motion. Meaning never
+depends on a haptic.
+
+**Owner decision (2026-10-05):** Settings has one Haptics switch, on by default. It
+controls all haptics that CoL adds and plays a sample when the person turns it on.
+Native control feedback follows the system setting.
+
+Use no decorative loops; financial text and chart marks remain stable. Respect
+Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
+tuning and timing require real-screen inspection; this baseline does not claim
+measured frame rates or approved timing constants.
 
 ## 11. iPhone, iPad, accessibility, and localization
 
@@ -405,20 +773,52 @@ Accessibility is part of every screen contract:
   Focus enters tasks predictably and returns to the initiating control.
 - Accessible chart values and relationships, a list/table equivalent, and a map
   equivalent. Drag, custom gestures, and color have usable alternatives.
-- Contrast validation in both themes, all palettes, material settings, and
-  accessibility combinations. Respect Reduce Motion, Reduce Transparency,
+- Readable contrast in the affected themes, colors, and materials.
+  Respect Reduce Motion, Reduce Transparency,
   Increase Contrast, and differentiation without color.
 - Keyboard and pointer operation on iPad, visible focus, and standard editing
   behavior. No essential action depends on a touch-only gesture.
 - Localized dates, number separators, currency, plurals, reading direction, and
   calendar conventions. Preserve ISO currency meaning behind localized display.
 
+**Owner decision (2026-10-06):** contrast has no mandatory numeric ratio or token gate.
+Keep primary text, financial values, and required actions readable at their actual
+size. Secondary labels, decorative borders, chart tracks, and category rings may
+use softer contrast when meaning stays clear. Separate colors for Increase
+Contrast are optional; use native behavior where suitable. Token and OKLCH
+reports can help review and do not decide acceptance. Check normal and one larger
+text size for layout changes. Select VoiceOver, contrast settings, input, and motion checks when those
+behaviors change. Use the [accessibility skill](.agents/skills/ios-accessibility/SKILL.md)
+for the available checks, without an exhaustive combination matrix.
+Menu actions have a reachable visible route; custom actions have meaningful labels.
+
 ## 12. Setup, spaces, and privacy
 
 First launch selects the primary currency, creates the first account, and records
 its opening balance before showing the dashboard. Validate input and explain
 which date the balance belongs to. **Design default:** start in a personal space.
-Shared-space creation and joining are accessible after setup.
+Shared-space creation and joining are accessible after setup. Each setup step has
+a docked primary button with the reason when it is off. The create action turns off
+at the first tap, so a second tap cannot create a second account. Completion shows
+only after the durable save; a failure shows that setup was not saved.
+
+**Owner decision (2026-10-05):** setup stays short and has no feature tour. A What's
+New sheet shows after an update with visible changes, starting with the first update
+after the first release. It never shows at first launch, over unsaved entry, or over
+the app lock.
+
+**Owner decision (2026-10-04):** the currency step shows a fixed Common currencies
+group (EUR, GEL, RUB, USD in code order) above the A to Z list. The group is the
+same for everyone, depends on no language, region, or location, and preselects nothing.
+
+**Owner decision (2026-10-04):** Settings groups its rows by scope. The current
+space owns categories and tags, payees, templates, Trash, and export. The person
+on all spaces owns appearance and palette, entry mode, reporting currency and rate
+sources, privacy and lock, language and region, notifications, backup, sync, and
+connections. Since 2026-10-05, the person on all spaces also owns haptics. The
+person in one space owns the dashboard layout and the default account.
+The product decisions and the data model do not yet define a default account for a
+person in one space; update them before implementation.
 
 Space membership follows [shared-book authority](docs/features/experience/f-070-shared-books.md).
 Show members and permitted actions. Invite previews identify the exact space and
@@ -434,11 +834,25 @@ Apply privacy to accessibility values, detail popovers, app previews, widgets,
 notifications, and share previews where implemented. A percentile remains
 sensitive even if exact money is hidden.
 
+**Owner decision (2026-10-04):** hidden mode also hides direction words and the
+sign of a difference, such as "less" or "more". It also hides a chart part that
+shows for only one sign, such as a Difference node that shows only when positive.
+Typed digits stay visible only in the active amount field while the person types;
+the saved result follows hiding.
+
+**Design default:** status words and labels that reveal a sign, such as Deficit,
+Over, the Deficits line, Cover overspend, and Cover with a transfer, show as a
+neutral status or stay hidden in hidden mode. Hide changes the hidden state in the model, the
+app snapshot, widgets, and previews before the screen changes.
+
 Follow [display privacy](docs/features/experience/f-077-private-display-lock.md)
 and [fact privacy](docs/features/insights/f-149-fact-privacy-controls.md).
 Hidden values do not alter stored inputs. Shares have an explicit preview.
 Country/profile disclosure and optional remote processing remain controlled
 choices; a provider failure does not authorize another recipient.
+
+**Owner decision (2026-10-05):** the first release does not share a day or a trip
+as an image. People share records through export.
 
 ## 13. State and recovery design
 
@@ -459,9 +873,9 @@ choices; a provider failure does not authorize another recipient.
 
 ## 14. Implementation acceptance flows
 
-These are future acceptance requirements, not test results from this document.
-Use synthetic data and the [testing procedure](docs/testing.md) for each bounded
-implementation change.
+These are acceptance scenarios for implemented features, not test results or a
+checklist for every edit. Select scenarios affected by the change. Use synthetic
+data and the [testing procedure](docs/testing.md) for local check selection.
 
 1. Complete short setup, reach the initial dashboard, and add the first operation.
 2. Add, hide, and reorder blocks; relaunch; verify the selected space's arrangement.
@@ -481,9 +895,12 @@ implementation change.
 10. Hide sensitive values and enable optional protection; verify detail, spoken
     values, previews, and implemented external surfaces.
 
-Inspect real iPhone and iPad screens at compact/regular widths and both iPad
-orientations. Record reviewed screenshot candidates and verify comparison mode.
-Native material, a screenshot, or a build alone does not prove these flows.
+Inspect the changed native screen on a representative Simulator. Add iPad,
+rotation, or other input checks when the change affects those layouts or actions.
+Compare existing snapshots when affected; new baselines are optional when they
+add useful regression coverage. Native material, a screenshot, or a build alone
+does not prove an interaction. Full acceptance flows belong to broad app changes
+and release validation.
 
 ## 15. Remaining implementation decisions
 
@@ -493,6 +910,13 @@ are settled. Use the [domain](docs/domain-model.md), [data](docs/data-model.md) 
 Source-specific statistical rights/coverage, provider routes, encrypted sync and
 remote role enforcement remain evidence gates. Rendering and external surfaces
 need bounded specifications and observed accessible interaction before release.
+
+Screen, flow, and unique-element design starts with reference research on the
+Mobbin and 60fps MCP servers: Mobbin for screens and flows, 60fps for motion and
+interaction. The [skill guide](docs/skills.md#design-reference-research) gives the
+procedure. A reference can propose a change; it does not replace an owner decision.
+Proposals from the 2026-10-04 research and the 2026-10-05 reference study that
+this document does not record remain proposals until the owner accepts them.
 
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No

@@ -24,6 +24,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-html-mockup` | Design CoL screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three Swift specialist folders were installed with the `skill-installer` GitHub
 helper at full commit revisions. Each folder includes the upstream `LICENSE`
@@ -58,6 +59,13 @@ Use these procedures for distinct design and investigation tasks:
 - To outline or compare unresolved design options, use
   [ios-ui-prototype](../.agents/skills/ios-ui-prototype/SKILL.md). A choice records
   a design decision; product integration follows the development workflow.
+- To design CoL screens as HTML (wireframe, mockup, or clickable prototype), use
+  [ios-html-mockup](../.agents/skills/ios-html-mockup/SKILL.md). It requires the real
+  devices, iOS 27 Liquid Glass chrome, CoL palettes, Geist, SF Symbols, and Lucide.
+
+- To design or change a screen, a flow, or a unique UI or UX element, research
+  references first with the Mobbin and 60fps MCP servers. See
+  [design reference research](#design-reference-research).
 
 The local skills use original project instructions. External research and media
 stay in ignored local output. No external UI library is needed for these skills.
@@ -75,6 +83,30 @@ Accessibility checks belong to `ios-accessibility`; data handling belongs to
 Motion and stress skills link to these owners rather than repeat their rules.
 Runtime motion, hardware haptics, and VoiceOver need their own observed evidence;
 a screenshot or a skill integrity check cannot establish those results.
+
+## Design reference research
+
+CoL screen design uses two reference libraries through MCP servers. Use both when
+you design or change a screen, a flow, or a unique UI or UX element, in HTML or in
+SwiftUI.
+
+| Server | Endpoint | Use |
+| --- | --- | --- |
+| Mobbin MCP | `https://api.mobbin.com/mcp` | Real iOS screens and flows: layout, hierarchy, density, states, and flow steps |
+| 60fps MCP | `https://mcp.60fps.design/mcp` | iOS interaction shots: motion, gestures, effects, and unique elements |
+
+Both are remote HTTP servers with OAuth and a personal subscription. They are not
+in the repository configuration. Add them in the client at user scope, for example
+`claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp`,
+and sign in with your own account. If a server is not available, report the
+research that did not run.
+
+The [procedure](../.agents/skills/ios-html-mockup/references/design-research.md)
+is shared by `ios-html-mockup`, `ios-ui-prototype`, and `ios-motion-design`.
+References inform proposals; DESIGN.md owner decisions stay fixed. Research
+reports, product names, links, and images stay in `.local-output/design-research/`.
+Tracked files describe patterns in CoL terms only. Treat 60fps SwiftUI samples as
+references; production use needs a license review.
 
 ## Effective HTML artifacts
 
@@ -94,6 +126,9 @@ files unchanged, with a copy of the upstream copyright and license.
 
 Use these skills when a standalone HTML artifact is the requested output.
 `html` is the general router; specialists use explicit invocation or routing.
+For CoL app screens, `ios-html-mockup` takes priority over their visual defaults:
+grayscale, invented device frames, page fonts, and placeholder glyphs are defects there.
+The generic skills still guide structure, review aids, and verification.
 Keep exploratory output in `.local-output/` unless the task requests a tracked
 artifact. Use synthetic financial examples and the established product design.
 Native app screens still use SwiftUI and the native skill routes. An HTML

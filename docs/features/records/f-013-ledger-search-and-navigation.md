@@ -8,7 +8,7 @@ Find a record, inspect its context, and select records for review. Search must w
 
 ## Scope
 
-- Search notes, merchant names, payees, categories, subcategories, and tags.
+- Search notes, merchant names, payees, categories, subcategories, tags, and amounts (DESIGN.md §6).
 - Combine account, type, date, currency, amount, and planned-state filters.
 - Browse sorted records by day and period, with a calendar or list view.
 - Show recent searches and allow them to be removed.
@@ -22,4 +22,4 @@ Find a record, inspect its context, and select records for review. Search must w
 
 ## Dependencies and decisions
 
-Depends on ledger storage, labels, dates, and privacy settings. Decide search indexing, amount matching, calendar display, and eligible system-search entities. Shared results must obey access rights.
+Depends on ledger storage, labels, dates, and privacy settings. Search matches amounts as DESIGN.md §6 defines, and hidden mode turns amount matching off. Decide search indexing, calendar display, and eligible system-search entities. Shared results must obey access rights.

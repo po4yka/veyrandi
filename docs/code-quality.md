@@ -2,8 +2,10 @@
 
 Run `./tools/lint.sh` for fast read-only checks. `./tools/check.sh` includes this
 command, tooling regressions, spec/integrity checks and host Swift tests with
-warnings as errors. Run `./tools/analyze.sh` after Swift source or graph changes;
-CI runs both gates. These tools do not record images or execute UI tests.
+warnings as errors. Run `./tools/analyze.sh` for compiler, concurrency, API,
+module, or build graph changes. Small visual edits can use lint, the app build,
+and focused inspection. Normal CI runs both gates. These tools do not record
+images or execute UI tests.
 
 ## Tools and scope
 

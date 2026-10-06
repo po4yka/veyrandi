@@ -29,7 +29,8 @@ COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>' ./tools/test-ios.sh
 A chosen Simulator must not contain unrelated work. Keep build and test results
 in `.local-output/`. Inspect the exact diagnostic before retrying a failed lane.
 The aggregate lane includes screenshot comparisons and needs an exact rendering
-profile. Use focused lanes only for development. Explicit recording produces
+profile. Select focused or full acceptance through `docs/testing.md`; a bounded
+change can complete with the relevant lane. Explicit recording produces
 review candidates; verify comparison mode after image review.
 A SwiftPM test pass proves portable behavior; an unsigned build proves compilation;
 a Simulator test proves only the flows and assertions that ran on that runtime.

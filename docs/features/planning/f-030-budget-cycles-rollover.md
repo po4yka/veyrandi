@@ -20,4 +20,4 @@ Plan spending over a period that matches the user's routine, with a clear start,
 
 ## Dependencies and decisions
 
-Support limit and cash-assignment modes, custom periods and selectable none/positive/signed rollover with optional caps. Historical views recalculate after correction; optional closed snapshots keep the old basis and display divergence. Use financial-day boundaries and disclosed month-end rules. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
+A custom month start applies only to budget periods; reports keep calendar months until the domain model defines report months (DESIGN.md §5). Support limit and cash-assignment modes, custom periods and selectable none/positive/signed rollover with optional caps. Historical views recalculate after correction; optional closed snapshots keep the old basis and display divergence. Use financial-day boundaries and disclosed month-end rules. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

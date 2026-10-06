@@ -42,8 +42,8 @@ instructions before writing it. State the scope, observable requirements,
 WHEN/THEN scenarios, public test boundaries, and completion checks. Reuse an
 existing capability instead of creating a second name for the same contract.
 
-The user's clear implementation request authorizes its scope. Resolve ambiguous
-requirements or a new public contract with the owner before testing or coding.
+The user's clear implementation request authorizes its scope. Ask only about
+ambiguity that materially changes scope, correctness, or external impact.
 Keep unrelated work outside the change. Specs describe requested behavior;
 they do not claim that planned finance or AI features already exist.
 
@@ -75,18 +75,18 @@ or an independent worked example. Cover failure paths and numeric boundaries
 when relevant. Do not test private methods or mock internal collaborators only
 to match the implementation. Do not write all tests, then all implementation.
 
-Use the existing validation lanes in `README.md`. A focused test is useful for
-a red/green cycle; it does not replace the required repository and app gates.
-Read `docs/testing.md` when selecting unit, UI, e2e, and screenshot coverage.
-For Swift or graph changes, run `./tools/analyze.sh`. Read `docs/code-quality.md`
-for size budgets, analyzer scope and justified local exceptions.
-For screen changes, compare reviewed images in the exact rendering environment.
+Use `docs/testing.md` to select local checks. A focused lane can complete a
+bounded change; broad app changes and normal CI use the full Simulator gate.
+Run `./tools/analyze.sh` for compiler, concurrency, API, module, or graph changes.
+Read `docs/code-quality.md` for analyzer scope and local exceptions.
+For screen changes, compare existing references when they are affected.
 Initial baseline recording is setup evidence, not a behavior red/green cycle.
 
 ## 3. Verify and archive
 
-Map every scenario to its test or explicit manual check in `evidence.md`.
-Record commands, observed outcomes, and unrun checks with their reasons. Mark
+Keep `evidence.md` concise: list the relevant commands, outcomes, and material
+gaps. For behavior changes, map scenarios to tests or manual checks; several
+scenarios can share one result. Keep logs in `.local-output/`. Mark
 tasks complete only after their stated checks pass. Review the diff for scope,
 privacy, incorrect data handling, and the current pre-release policy.
 
@@ -105,8 +105,11 @@ push, signing, release, or external-service authority.
 
 ## Changes without production behavior
 
-Documentation and dependency changes still use a bounded OpenSpec change and
-observed checks. If no spec-level contract changes, mark that change's
+Simple wording and link corrections need text and link review plus
+`git diff --check`; they need no separate OpenSpec artifacts or evidence file.
+Documentation that changes a product or workflow contract still uses a bounded
+OpenSpec change. Dependency changes use a change and relevant checks.
+If no spec-level contract changes in such a change, mark its
 `.openspec.yaml` with `skip_specs: true`, as supported by the installed CLI;
 do not invent product requirements merely to satisfy validation.
 

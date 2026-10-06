@@ -11,7 +11,7 @@ Give each record a useful classification without forcing the user to build a lar
 - Create, rename, reorder, and archive expense and income categories.
 - Organize categories into groups and add subcategories with a visible parent.
 - Allow uncategorized records and distinguish them in lists and summaries.
-- Choose category icons, emoji, and colors without relying on color alone.
+- Choose a Lucide category icon and a color from the validated identity set, without relying on color alone (DESIGN.md §2 and §9).
 - Open a category to inspect its subcategories and associated records.
 
 ## Acceptance

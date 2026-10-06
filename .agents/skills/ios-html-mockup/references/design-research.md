@@ -1,0 +1,70 @@
+# Design reference research
+
+CoL screen design uses two reference libraries through MCP servers. Use both when you design
+or change a screen, a flow, or a unique UI or UX element: a chart, a custom control, a gesture,
+a transition, a celebration, or an empty state with artwork.
+
+| Server | Endpoint | Gives | Use for |
+| --- | --- | --- | --- |
+| Mobbin MCP | `https://api.mobbin.com/mcp` | Real iOS screens and multi-step flows with previews | Layout, hierarchy, density, states, copy length, and flow steps |
+| 60fps MCP | `https://mcp.60fps.design/mcp` | iOS interaction shots with keyframes, filters, mood, and SwiftUI motion samples | Motion, gestures, effects, feedback, and unique elements |
+
+## Access
+
+Both servers are remote HTTP servers with OAuth and a personal subscription. They are not in
+the repository configuration. Add each server in the client at user scope, for example
+`claude mcp add --transport http --scope user mobbin https://api.mobbin.com/mcp`, and sign in
+with your own account. Do not commit tokens or account data.
+
+For 60fps, use OAuth: sign in with the license key in the browser. A key in an `Authorization`
+header uses one of the two device slots of the key, and the server rejects a third device. An
+OAuth connection through the client does not use a slot.
+
+If a server is not available, report which research did not run. Do not replace it with
+scraped pages or with guesses about how a product looks.
+
+60fps limits requests per minute and per day, motion breakdowns and code samples per day, and
+distinct shots per month. Plan the queries, reuse earlier results, and ask for shot details
+only for the strongest candidates.
+
+## Procedure
+
+1. **Questions.** Read DESIGN.md and the owner documents of the screen. Write the research
+   questions: the user task, the content, the states, and the elements that are open or
+   unusual. Name the owner decisions that stay fixed.
+2. **Screens and flows (Mobbin).** Use `search_screens` with platform `ios`, one screen intent
+   for each query, and the UI elements in plain words. Use `search_flows` for multi-step tasks
+   such as entry, review, onboarding, or export. Use the same `task_intent` and
+   `output_destination` for all queries of one task. Examine the images; do not judge a result
+   from its metadata.
+3. **Motion and elements (60fps).** Search shots by the interaction, then narrow with the
+   filters: gesture, effect, element, pattern, and the Finance category. Ask for shot details
+   (keyframes, mood) for the best candidates. Ask for a SwiftUI sample only when the motion
+   detail changes a decision.
+4. **Patterns.** A pattern needs at least two independent products. Record what the pattern
+   does for the user, not how one product styles it.
+5. **Proposals.** For each proposal, record:
+   - the CoL screen and element, and its current state in the mockup or design;
+   - the observed pattern and the references (local report only);
+   - the change, in CoL terms and with the CoL visual system;
+   - the decision level: design detail, **Design default**, or owner decision;
+   - accessibility, Reduce Motion, Reduce Transparency, and hidden-amount behavior;
+   - the effort and the risk.
+6. **Hand-off.** Give the owner the proposals ranked by value. Change DESIGN.md, a mockup, or
+   code only after the owner accepts a proposal; implementation follows the development
+   workflow.
+
+## Boundaries
+
+- DESIGN.md owner decisions stay fixed. A reference that conflicts with one becomes a question
+  for the owner, not a change.
+- Keep research reports, product names, links, preview images, shot details, and samples in
+  `.local-output/design-research/`. Cite each Mobbin screen by its `mobbin_url` there.
+- Tracked files (DESIGN.md, mockups, skills, specifications) contain no reference-product names,
+  links, screenshots, copied text, artwork, icons, or brand elements. Describe the pattern in
+  CoL terms.
+- Treat 60fps SwiftUI samples as motion references. Build CoL motion with native APIs and the
+  [motion design](../../ios-motion-design/SKILL.md) procedure. A sample in production code
+  needs a license review first.
+- A reference image does not prove CoL behavior. Native layout, accessibility, and motion still
+  need the checks of the development workflow.

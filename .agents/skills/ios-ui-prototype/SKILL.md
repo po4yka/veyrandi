@@ -13,11 +13,18 @@ trade-offs, and interaction/validation plan. Stop before constructing the harnes
 label proposed variants and unverified behavior. Working-comparison completion
 criteria apply only when construction and inspection are in scope.
 
+For a static or clickable HTML view of a screen, use
+[iOS HTML mockup](../ios-html-mockup/SKILL.md). It keeps the CoL devices, palettes,
+fonts, and icons; a SwiftUI comparison stays in this procedure.
+
 ## Define the comparison
 
 Read the relevant [design baseline](../../../DESIGN.md), feature contract, and
 surrounding view. Name the unresolved question and its fixed constraints. Existing
 owner decisions stay fixed unless the user asks to revise them.
+
+Before you name the variants, research references with the Mobbin and 60fps MCP
+servers. Follow [design reference research](../ios-html-mockup/references/design-research.md).
 
 Use two or three variants when they can give useful, different answers. Name each
 direction and its axis, such as hierarchy, density, or interaction. Color changes
@@ -71,7 +78,7 @@ Inspect each variant through the same selected scenarios. Use
 [accessibility](../ios-accessibility/SKILL.md) for adaptive layout and assistive
 behavior, [privacy](../ios-privacy/SKILL.md) for sensitive presentation, and
 [build and test](../ios-build-test/SKILL.md) for applicable execution and image
-checks. Keep the full environment matrix in those procedures.
+checks. Select the environments that can change the answer to the design question.
 
 Report the variant, axis, useful context, trade-off, and prototype location.
 State which interactions ran, which images were inspected, and which behavior

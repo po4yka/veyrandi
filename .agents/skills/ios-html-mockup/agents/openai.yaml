@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS HTML Mockup"
+  short_description: "Design CoL screens as HTML in the iOS 27 design language"
+  default_prompt: "Use $ios-html-mockup to design these Cost Of Life screens as an HTML mockup with the project's devices, palettes, fonts, and icons."

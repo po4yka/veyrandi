@@ -1,7 +1,8 @@
 # Testing procedure
 
-Cost Of Life (CoL) has four test layers. Run focused layers during development and
-the complete gate before handing off changes that affect the app graph.
+Cost Of Life (CoL) has four test layers. Select local checks for the changed
+boundary and risk. Focused validation can complete a bounded change; broad app
+changes, release validation, and normal CI use the complete gate.
 Use [the development workflow](development-workflow.md) for OpenSpec scenarios,
 TDD, and observed evidence. See [framework research](testing-research.md) for
 the source-based selection.
@@ -10,11 +11,36 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | `CostOfLifeCoreTests`, `CostOfLifeTypographyTests` | Identity, business records, numeric contracts, accounting, calendars, forecasts, funding, remaining financial kernels, fonts and glyphs through Swift Testing |
+| `unit` | Core, Typography, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs through Swift Testing |
 | `ui` | `CostOfLifeUITests` | Installed app's home screen and visible state |
 | `e2e` | `CostOfLifeE2ETests` | Launch, background, foreground, termination, and relaunch |
 | `snapshot` | `CostOfLifeSnapshotTests` | Five fixed HomeView image comparisons |
-| `all` | All five targets | Complete four-layer Simulator gate; the default |
+| `all` | All seven targets | Complete four-layer Simulator gate; the default |
+
+## Select local checks
+
+| Change | Local acceptance |
+| --- | --- |
+| Simple wording or links | Review the edited text and links; `git diff --check` |
+| Agent guidance, skills, workflow contracts, tooling, or configuration | `./tools/check.sh`; strict spec validation when a contract changes |
+| Isolated shared behavior | Relevant regression tests and `./tools/check.sh` |
+| One screen's appearance | `./tools/check.sh`, unsigned app build, and inspection of the changed screen; compare affected existing snapshots |
+| One app interaction | Repository check, app build, and the relevant UI or e2e lane |
+| Shared navigation, persistence, privacy, app graph, or release validation | Repository check, app build, full Simulator gate, and relevant manual checks |
+
+Add `./tools/analyze.sh` for compiler, concurrency, API, module, or build graph
+changes. Its fresh test build also supplies compilation evidence; no extra
+`build.sh` run is needed when analysis has already built the affected targets.
+Reuse a passed check unless new edits or unresolved results require another run.
+New snapshot baselines are useful for stable screens with regression risk; they
+are not mandatory for every visual edit. Keep existing assertions and normal CI.
+
+For layout changes, inspect the affected screen at normal and one larger text
+size. Select other accessibility checks from
+[ios-accessibility](../.agents/skills/ios-accessibility/SKILL.md) when relevant.
+Small edits do not require all combinations of devices, languages, themes,
+palettes, and assistive settings. Expand coverage when a defect or broad change
+justifies it. Keep privacy and financial failure checks at the affected boundary.
 
 UI tests check screen contracts. E2e tests check the real application shell
 across lifecycle transitions, with bounded state waits and a home assertion
@@ -44,7 +70,8 @@ export COST_OF_LIFE_SIMULATOR_ID='<dedicated-simulator-udid>'
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
 `snapshot`. With no argument it runs `all`. Unknown lanes fail before a build
-or device action. A focused pass does not replace the complete gate.
+or device action. A focused pass proves its tested boundary; full app acceptance
+and normal CI still require the complete gate.
 
 ```sh
 ./tools/test-ios.sh unit
@@ -127,7 +154,7 @@ references. A normal pull request or push runs comparison mode.
 2. Compare intentional changes with the specification and existing references.
 3. Accept only the reviewed profile images through the normal Git workflow.
 4. Run `./tools/test-ios.sh snapshot` in comparison mode for that profile.
-5. Run the complete gate before reporting app validation as complete.
+5. Run the relevant local checks. Use the complete gate for full app validation.
 
 Keep baseline changes separate from unexplained rendering drift. A toolchain
 update needs its own profile review. Do not overwrite another profile's images
@@ -140,8 +167,10 @@ Local commands save logs, `.xcresult` bundles, and snapshot diagnostics under
 Inspect failed output before rerunning; do not replace failures with skipped
 tests or approved recording output.
 
-Record the command, executed layers, toolchain/profile, test result, and coverage
-limits in the OpenSpec change's `evidence.md`. Report candidate generation,
+Report the command, result, and material coverage limits briefly. Add the
+destination or rendering profile when it affects the result. Behavior and workflow
+contract changes keep this report in `evidence.md`; simple documentation edits
+can use the handoff. Report candidate generation,
 baseline inspection, comparison, and hosted execution as separate observations.
 Report remote CI success only after inspecting that run at the intended commit.
 

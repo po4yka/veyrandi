@@ -23,7 +23,10 @@ Prefer native navigation, sheets, controls, and gesture behavior. Add custom
 motion when it serves a purpose that those mechanisms do not cover. Avoid
 stacking a custom press effect on feedback already supplied by a native control.
 Use [vocabulary.md](references/vocabulary.md) when describing custom behavior
-or comparing alternatives.
+or comparing alternatives. For custom motion, a gesture, or a unique element,
+first study interaction references on the 60fps MCP server (and related screens
+on Mobbin). Follow [design reference research](../ios-html-mockup/references/design-research.md);
+a reference informs the plan and does not replace the purpose test above.
 
 For each selected effect, specify:
 
@@ -51,9 +54,8 @@ Keep chart scope, period, units, selection, and source relationships clear while
 data changes. AI preview motion can highlight a proposal; saved feedback follows
 actual success. Preserve readable before/after values and unresolved states.
 
-Follow the DESIGN motion table for reduced motion and decorative gradients.
-Pause decorative work offscreen or inactive. Keep financial text and chart marks
-stable over moving decoration. Plan for resizing, background/foreground changes,
+Follow the DESIGN motion table for reduced motion. CoL uses no gradients and no
+decorative loops; do not propose them. Keep financial text and chart marks stable. Plan for resizing, background/foreground changes,
 and dismissed tasks without stale callbacks or repeated success feedback.
 
 ## Load only the affected references

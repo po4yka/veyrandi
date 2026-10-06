@@ -9,7 +9,7 @@ Bring selected records into the ledger through inspectable mapping. Product file
 ## Scope
 
 - Preview delimited, spreadsheet, or bank files; planned formats: CSV, TSV, TAB, TXT, XLS, XLSX, OFX, QFX, and QIF.
-- Map type, currencies, rate, account endpoints/types, categories, groups, emoji, tags, payees, notes, and recurrence.
+- Map type, currencies, rate, account endpoints/types, categories, groups, tags, payees, notes, and recurrence. An imported emoji maps to a Lucide category icon or is dropped (DESIGN.md §2).
 - Choose date formats, decimal notation, and amount-sign conventions explicitly.
 - Preview new accounts or labels before creating them.
 - Show row counts and validation errors, including missing conversion rates.

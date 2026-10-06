@@ -65,7 +65,9 @@ Simulator work. For a physical device, set your own team in an ignored
 Use **SDD through OpenSpec** and **TDD** for features and bug fixes. Define and
 validate the change first, then implement one scenario at a time with an observed
 failing test and minimal code that makes it pass. Refactor with green tests.
-Keep actual validation evidence with the change; archive only completed work.
+Keep a short validation report with the change; archive only completed work.
+Simple text and link corrections need no separate OpenSpec change. Select local
+checks by the changed boundary in `docs/testing.md`; normal CI retains the full gate.
 
 OpenSpec 1.14.0 is a locked development dependency. Use the local wrapper:
 
@@ -104,8 +106,8 @@ for tool discovery, index refresh, and limitations.
 | Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Five phone/tablet home renders |
 
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
-`e2e`, or `snapshot` for development. Normal screenshot tests use exact comparison
-and never record references. `./tools/record-snapshots.sh` creates candidates for
+`e2e`, or `snapshot` for focused validation of bounded changes. Normal screenshot
+tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).
 

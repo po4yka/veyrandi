@@ -14,13 +14,13 @@ Development follows OpenSpec SDD and TDD. Before implementation, read
 `docs/development-workflow.md` and the SDD/TDD rules imported above. Use
 `./tools/openspec.sh` for CLI examples in generated skills and commands.
 
-For features, screen changes, and test setup, read `docs/testing.md`. The required
-layers are Swift Testing unit tests, native XCTest UI and e2e tests, and reviewed
-SnapshotTesting image comparisons. Use the full Simulator gate for completion;
-baseline recording creates review candidates and never proves regression acceptance.
+For features, screen changes, and test setup, use `docs/testing.md` to select
+checks for the changed boundary. Focused lanes can complete bounded changes;
+broad app changes and normal CI use the full Simulator gate. Baseline recording
+creates review candidates and never proves regression acceptance.
 
-For Swift source and build graph changes, run `./tools/analyze.sh` after the
-repository gate. Use `docs/code-quality.md` for lint budgets and narrow exceptions.
+For compiler, concurrency, API, module, or build graph changes, run
+`./tools/analyze.sh`. Use `docs/code-quality.md` for lint budgets and exceptions.
 
 Shared project skills are available through `.claude/skills`. For agent setup,
 model selection, and skill maintenance, use `docs/agent-workflow.md`.

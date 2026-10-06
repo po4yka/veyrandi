@@ -57,7 +57,7 @@ Use Simplified Technical English for new English technical text.
 
 ## Specification-driven and test-driven development
 
-Use OpenSpec for implementation changes. Before editing behavior, read
+Use OpenSpec for product behavior and workflow contract changes. Before editing behavior, read
 `docs/development-workflow.md` and the relevant `openspec/specs/` contracts.
 Create or update a change under `openspec/changes/` with proposal, scenarios,
 design, and tasks. Validate it before changing production behavior.
@@ -65,20 +65,24 @@ design, and tasks. Validate it before changing production behavior.
 Use TDD at the public boundary stated in the authorized specification. Implement
 one vertical slice at a time: observe the expected red test, write minimal code,
 observe green, then refactor with green tests. Record actual commands, test names,
-results, and scenario coverage in the change's `evidence.md`. Documentation and
-dependency-only changes need checks and an explicit TDD applicability statement.
+results, and scenario coverage briefly in the change's `evidence.md`. Contract
+documentation and dependency-only changes need a TDD applicability statement.
 
 Run `./tools/openspec.sh` for all OpenSpec CLI commands. Bare `openspec` examples
 in generated skills mean this wrapper; use no global CLI or unpinned download.
 Keep project rules in `openspec/config.yaml` and this guide, not generated skills.
+Simple text corrections and documentation maintenance need no separate OpenSpec
+change. For contract changes without production behavior, state that TDD is not
+applicable and record the relevant checks briefly.
 Complete tasks and validate evidence before archiving. Preserve the pre-release
 policy even when an OpenSpec template suggests migration or compatibility work.
 
 For a feature, bug fix, new screen, or test dependency, read `docs/testing.md`.
 Use bundled Swift Testing for unit rules, XCTest/XCUIAutomation for UI and e2e,
-and test-only SnapshotTesting for reviewed image comparisons. Cover each changed
-boundary in its relevant layers; include failure and empty states. The default
-Simulator gate runs all four layers. Focused lanes support TDD, not completion.
+and test-only SnapshotTesting for reviewed image comparisons. Cover the changed
+boundary and relevant failure paths. Select local checks by risk using
+`docs/testing.md`; focused lanes can complete bounded changes. The default
+Simulator gate and normal CI still run all four layers.
 Keep synthetic data isolated. Fix waits and environment differences at their
 source. Record screenshot candidates explicitly, inspect them, and then verify
 comparison mode. Normal CI must compare without recording or accepting images.
@@ -94,9 +98,10 @@ Add an interface or shared module when a current use case needs it. Future
 platform support is a reason to preserve a boundary, not to add unused targets
 or abstractions. Use availability checks for platform-specific APIs.
 
-Use native navigation and controls. For UI work, cover Dynamic Type, VoiceOver,
-contrast, empty states, and error states. Render or run the affected screen
-when the environment supports it; report any visual check that did not run.
+Use native navigation and controls. For UI work, check the affected layout,
+actions, and values. Select additional accessibility checks from
+`.agents/skills/ios-accessibility/SKILL.md` when labels, colors, input, privacy,
+or motion change. Report material checks that could not run.
 
 Keep user data and credentials out of logs and test artifacts. A change to
 protected resources, entitlements, collected data, or required-reason APIs
@@ -111,16 +116,18 @@ explicit request and the required access.
 
 ## Validation and completion
 
-Run the smallest check that proves the change, then the applicable repository
-gate:
+Run checks that match the changed boundary and risk. `docs/testing.md` owns
+local check selection.
 
-- Repository guidance, skills, configuration, or Swift code: `./tools/check.sh`.
-- Swift source or build graph: `./tools/analyze.sh` for a clean unsigned test build
-  and semantic checks. Read `docs/code-quality.md` for limits and exceptions.
-- Shared Swift behavior: `swift test`, with regression tests for changed rules.
+- Simple documentation: review the text and links, then `git diff --check`.
+- Agent guidance, skills, tooling, configuration, or Swift code: `./tools/check.sh`.
+- Compiler, concurrency, API, module, or build graph changes: `./tools/analyze.sh`.
+  Read `docs/code-quality.md` for limits and exceptions.
+- Shared Swift behavior: relevant regression tests; `check.sh` includes package tests.
 - App source or Xcode graph: `./tools/build.sh` for an unsigned Simulator build.
-- Unit, UI, e2e, and screenshot tests: `./tools/test-ios.sh` with
-  `COST_OF_LIFE_SIMULATOR_ID` set to a dedicated Simulator UDID.
+- App interaction: relevant `./tools/test-ios.sh <lane>` checks on a dedicated
+  Simulator. Use the full gate for broad navigation, persistence, privacy, graph,
+  or release changes.
 - UI appearance: run the affected Simulator flow and inspect the result.
 
 `./tools/check.sh` includes package tests. Do not repeat a passed check unless

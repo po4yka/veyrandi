@@ -11,7 +11,7 @@ Make the planned financial flows usable with assistive technology and different 
 - Support Dynamic Type, VoiceOver, meaningful labels, and logical focus order.
 - Use text or shape as well as color for status and event distinctions.
 - Provide accessible chart summaries and equivalent lists or tables.
-- Respect Reduce Motion and offer controls for optional haptics.
+- Respect Reduce Motion and offer one Haptics switch for the haptics that CoL adds (DESIGN.md §10).
 - Plan compact and regular widths, orientation changes, keyboard use, and iPhone/iPad adaptation.
 
 ## Acceptance
@@ -21,7 +21,7 @@ Make the planned financial flows usable with assistive technology and different 
 
 ## Dependencies, defaults and gates
 
-First release supports iPhone and iPad with EN/RU. Verify compact/regular widths, rotation, keyboard focus, VoiceOver, Dynamic Type and Reduce Motion. Screenshots do not prove interaction. New controls need deployment availability checks; no companion target is added.
+First release supports iPhone and iPad with EN/RU. Select checks for the changed layout, labels, input, or motion through the [accessibility skill](../../../.agents/skills/ios-accessibility/SKILL.md); routine edits need no full device or settings matrix. Screenshots do not prove interaction. New controls need deployment availability checks; no companion target is added.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

@@ -110,18 +110,13 @@ All custom effects must meet these conditions:
 
 ## Implementation acceptance
 
-For each implemented icon or effect, record observed evidence for:
-
-- iPhone and iPad at the actual row and control sizes, with no clipping or
-  inconsistent optical weight.
-- Light and dark appearance, selectable palettes, and sufficient contrast.
-- Dynamic Type layouts and VoiceOver names, states, and focus order. Mark
-  duplicate decorative images as hidden from accessibility.
-- Touch and applicable keyboard/pointer activation, including disabled states.
-- Reduce Motion, rapid repeated input, cancellation, and scene inactivity.
-- Final financial values and saved state available before motion finishes.
-- Successful asset compilation, exact imported provenance, and bundled license
-  notices before distribution.
+For a new asset, verify compilation, provenance, license notices, and its visible
+size on a representative screen. For changed colors, inspect readability in the
+affected appearances. For new custom effects, check interruption, Reduce Motion,
+and final values independent of animation. Select label, focus, and input checks
+through [ios-accessibility](../.agents/skills/ios-accessibility/SKILL.md) when those
+behaviors change. Routine icon edits need no full device or palette matrix.
+Mark duplicate decorative images as hidden from accessibility.
 
 Source inspection and a successful build do not establish rendered interaction
 quality. Report unexecuted device or assistive-technology checks explicitly.
