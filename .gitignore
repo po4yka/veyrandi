@@ -17,6 +17,10 @@ __pycache__/
 
 node_modules/
 
+# Local agent orchestration state.
+.omc/
+.omo/
+
 # Machine-specific SourceKit-LSP build settings and index locations.
 /buildServer.json
 /.compile
