@@ -68,6 +68,9 @@ Linux jobs scan Actions, JavaScript/TypeScript, and Python with extended securit
 queries. Swift uses the existing Xcode 27 runner and a fresh unsigned Simulator
 build to scan the app and shared modules. It keeps locked package resolution and
 targets ARM64. It does not boot or install on a Simulator.
+The job verifies Intel process execution before CodeQL initialization and installs
+Rosetta on the temporary hosted runner if it is absent. This is a CodeQL
+[Apple Silicon prerequisite](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-the-command-line/set-up-codeql-cli).
 [Swift build options](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages).
 
 Check jobs use `contents: read`. CodeQL also uses `actions: read` and

@@ -1,6 +1,6 @@
 # Validation evidence
 
-Observed on 2026-10-06. This change adds declarative dependency and security
+Initial local validation on 2026-10-06. This change adds declarative dependency and security
 configuration. Production TDD is not applicable: app behavior, dependency
 versions, and custom tool algorithms are unchanged. No production red/green
 cycle or hosted success is claimed.
@@ -61,7 +61,7 @@ lists no patched braces version. The suggested forced OpenSpec downgrade was
 not applied. The audit job is expected to fail until a safe upstream update is
 available and accepted. No advisory exemption or warning-only gate was added.
 
-Configuration is local and uncommitted. Dependabot version updates and scheduled
+At initial validation, configuration was local and uncommitted. Dependabot version updates and scheduled
 workflows need publication on `main`. Renovate needs an authorized App
 installation for this repository. Installation state could not be established
 with the current OAuth token because the installations endpoint requires a
@@ -73,3 +73,41 @@ The next checks are the published revision's Security, CodeQL, and Apple CI runs
 and the first update PRs. App build and Simulator tests were not repeated: no
 app source, Xcode graph, or financial behavior changed. The pre-release data
 policy remains active.
+
+## First published checks
+
+Commit `d3851f6` was published to `main` after authorized commit and push.
+The commit review command was `autoreview --mode commit --commit HEAD` with
+bounded task context. TruffleHog was clean; the structured review exited 0 with
+no accepted actionable findings in its default P0 scope.
+
+- [Security](https://github.com/po4yka/costoflife/actions/runs/37434577400): workflow
+  checks passed; npm audit failed on the same four high severity entries.
+- [CodeQL](https://github.com/po4yka/costoflife/actions/runs/37434577481): Actions,
+  Python, and JavaScript/TypeScript scans passed and uploaded results. Swift
+  failed with exit 74 during package manifest execution: `Bad CPU type in
+  executable (86)`. The installed CodeQL bundle was 2.27.1 on ARM64.
+- Dependabot's first npm and GitHub Actions update jobs completed successfully.
+  It opened [PR 1](https://github.com/po4yka/costoflife/pull/1) and
+  [PR 2](https://github.com/po4yka/costoflife/pull/2). Dependency review passed on
+  PR 1. These PRs were not merged.
+- The code scanning API reported 13 open high severity findings, all in the
+  existing `docs/design/mockups/root-screens.html`. These are scanner findings;
+  exploitability was not reviewed as part of automation setup.
+- GitHub auto-dismissed the braces development dependency alert. The independent
+  npm audit still fails on it. No alert state or dismissal rule was changed.
+
+The Swift failure requires an environment check before claiming scan acceptance.
+The workflow now verifies Intel execution and installs Rosetta when absent.
+GitHub lists Rosetta as a
+[CodeQL prerequisite on Apple Silicon](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-the-command-line/set-up-codeql-cli).
+The corrective hosted run must establish whether this resolves the manifest
+failure. No sandbox or security check was disabled.
+
+The corrective `./tools/check.sh` first stopped on an unrelated, unfinished
+`adapt-html-skills-for-ios` change created concurrently in the shared checkout.
+Validation then used a temporary Git repository from `git archive d3851f6`, with
+only this change's four corrective files copied in and the existing locked npm
+installation linked. `./tools/check.sh` exited 0 there, including the 28 tooling
+tests and 505 Swift tests. The unrelated change was not modified or committed.
+actionlint, zizmor, strict change validation, and `git diff --check` also passed.

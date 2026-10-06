@@ -30,6 +30,9 @@ access token, deployment, automatic merge, or change to financial behavior.
 - All action refs use full SHAs. Read-only jobs do not write PR comments.
   CodeQL alone receives `security-events: write`; fork PR handling uses GitHub's
   code scanning permissions without `pull_request_target` or custom tokens.
+- Verify Rosetta before Swift CodeQL tracing on Apple Silicon. Install it only
+  on the temporary hosted runner when Intel process execution is absent. Keep
+  manifest and build sandboxing enabled.
 
 ## Validation boundary
 
