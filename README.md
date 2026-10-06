@@ -140,6 +140,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 - [Swift LSP for Claude Code and Codex](docs/swift-lsp.md)
 - [Installed skills and provenance](docs/skills.md)
 - [Continuous integration](docs/ci.md)
+- [Dependency updates and security checks](docs/dependency-security.md)
 - [Validation evidence](docs/setup-validation.md)
 
 Skills are tracked in `.agents/skills`; `.claude/skills` points to the same tree.

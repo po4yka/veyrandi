@@ -3,6 +3,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 test "$(xcodegen --version)" = 'Version: 2.46.0' || { echo 'Use XcodeGen 2.46.0.' >&2; exit 1; }
 ./tools/check-specs.sh
+actionlint
+zizmor --offline --no-progress --strict-collection --collect workflows dependabot -- .github
 python3 -m unittest discover -s tools/tests
 python3 tools/verify-project.py
 python3 tools/verify-skills.py
