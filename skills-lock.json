@@ -132,17 +132,17 @@
         "references/native-component-map.md": "ad2d61a521ffc21103ded9dbd1f8439a5a9916043a6c534184cfad41aa5d56bd",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/visual-system.md": "00bcc978a23acd4a48ffc3fd9044d1cb27e6a3fd061f0ca6646231d8b32b9dea",
+        "references/visual-system.md": "b90a6eaa9bc4bacf5f7f0175c27357a9ea49428a84d9c162aca2cbfc2dac5ac8",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
-        "scripts/token-matrix.py": "3f151ec89b38887cc0cb9e0294351dcd3a0a06047d9642a7cafdaed52ea52f75"
+        "scripts/token-matrix.py": "a7f15435e33f45998758faffe3e54dfb69dc55753153a4eaf0bd43703c3df7ee"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "d9cb2e882705ec72fd144885b590dfa417913dd2b19b79c2c1dae74c9f2af34a"
+      "tree_sha256": "cf570e765b1226309c0fd99edda4032d800f672579703ec35036c809ef9a7427"
     },
     "ios-motion-design": {
       "files_sha256": {

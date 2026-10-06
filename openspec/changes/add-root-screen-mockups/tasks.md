@@ -37,7 +37,7 @@
 ## 6. Reference study of 2026-10-05
 
 - [x] 6.1 Study the open-source reference app, verify the ideas against its source and DESIGN.md, and give the owner ranked proposals; keep the report in ignored local output.
-- [ ] 6.2 Record the owner decisions (neutral first, concentric corners, chart language, system surfaces, twelve answers) and the tier 1 rules in DESIGN.md, the feature documents, and the skills, with an independent review.
-- [ ] 6.3 Add the token check script to the `ios-html-mockup` skill and update the skill lock.
-- [ ] 6.4 Apply the principles, the tier 1 items, and the answers that change a root screen to the shared layer and the six modules, with an independent review of each module.
-- [ ] 6.5 Rebuild the mockup, run the smoke, token, and overflow checks, review screenshots, and update the tracked file and evidence.
+- [x] 6.2 Record the owner decisions (neutral first, concentric corners, chart language, system surfaces, twelve answers) and the tier 1 rules in DESIGN.md, the feature documents, and the skills, with an independent review.
+- [x] 6.3 Add the token check script to the `ios-html-mockup` skill and update the skill lock.
+- [x] 6.4 Apply the principles, the tier 1 items, and the answers that change a root screen to the shared layer and the six modules, with an independent review of each module.
+- [x] 6.5 Rebuild the mockup, run the smoke, token, and overflow checks, review screenshots, and update the tracked file and evidence.

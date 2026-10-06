@@ -1,8 +1,9 @@
 # Evidence
 
-Dates: 2026-10-04 and 2026-10-05. Branch: `main`; final checks on top of `96e768c`. Other
-contributors committed Swift work in the same checkout during this change; this change does not
-touch Swift sources, the package manifest, `project.yml`, or the Xcode project.
+Dates: 2026-10-04 to 2026-10-06. Branch: `main`. The owner committed the earlier rounds in
+`b7bbde9`; the reference-study round of 2026-10-05 and 2026-10-06 is on top of `ba3c3c2`. Other
+contributors committed Swift, CI, and skill work in the same checkout during this change; this
+change does not touch Swift sources, the package manifest, `project.yml`, or the Xcode project.
 
 ## TDD applicability
 
@@ -12,25 +13,20 @@ runtime behavior. The checks below verify the artifact and the guidance.
 
 ## Mockup checks (final file)
 
-`docs/design/mockups/root-screens.html`, 2,216,180 bytes, SHA-256
-`ab8c6463eeeacaecbe0963cc67fada67808f71f4c9c9ec18a53c6bed39579574`.
+`docs/design/mockups/root-screens.html`, 2,491,536 bytes, SHA-256
+`366e6435406d845e0b5c149a13edd85a7029bd6c28d391b95576ad662b20fbea`.
 
 | Check | Command or method | Result |
 | --- | --- | --- |
 | Build | `build.py` assembles the parts, embeds Geist and the icon outlines, and syntax-checks the script with Node | `syntax ok` |
-| Render smoke test | `node smoke.js`: every screen, direction, state, layout, language, hidden mode, and interface variant; fails on errors, `undefined`, `NaN`, unbalanced markup, and dead routes | `renders: 71184, problems: 0` at the default size, at `DT=AX5`, and at `DT=xxxL` |
-| Element overflow, all directions | Chrome DevTools script: 19 screens in 31 directions, iPhone, iPad portrait, and iPad landscape, Dynamic Type L, xxxL, AX3, and AX5, EN and RU; 6 states of each root screen at L and AX5; every screen in hidden mode at RU AX5 | 1,007 combinations, 0 elements outside the app frame, 0 `undefined` or `NaN` text |
-| Element overflow, all text sizes | The same script on iPhone at L, xL, xxL, xxxL, AX1, AX3, and AX5, and on iPad at L, xxxL, and AX5, EN and RU, with a check of segmented controls, chip rows, button rows, and toolbars | 936 combinations, 0 elements outside the frame, 0 items outside their control (after the fix below) |
-| Word breaks | Independent DOM checks at RU and EN AX5 on every screen, direction, and variant | No break inside a word that fits its line; hyphenation only where one word is wider than its whole line |
-| No gradients | Search of the built file for gradient syntax | Only hard-edged planned-value stripes and the scroll edge masks of the Liquid Glass chrome approximation, each with a comment; no gradient zone, block, cover, or fill |
-| Wireframe leftovers | Search for wireframe, low-fidelity, and grayscale wording and for the legacy token aliases | None |
-| Internal references | Search for scratch file names and research item numbers | None in visible text or comments; notes cite DESIGN.md and repository docs |
-| Reference names | Search for reference-product names and Mobbin or 60fps links | None |
+| Render smoke test | `node smoke.js`: every screen, direction, state, layout, language, hidden mode, and interface variant; fails on errors, `undefined`, `NaN`, unbalanced markup, and dead routes | `renders: 75792, problems: 0` at the default size, at `DT=AX5`, and at `DT=xxxL` |
+| Token check | `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py` on the built file | Exit 0, no contrast failure; 5 advisory warnings (hue distance of groceries, housing, and travel to some palette tints; unused tokens) |
+| Element overflow | Chrome DevTools script: 14 screens, iPhone, iPad portrait, and iPad landscape, Dynamic Type L, xxxL, AX3, and AX5, EN and RU, amounts shown and hidden | 672 renders, 0 elements outside the app frame (content of horizontal chip scrollers excluded), 0 `undefined` or `NaN` text |
+| Items past their control | Final QA sweep at L, xxxL, AX3, and AX5, EN and RU | No overlap. Cosmetic: a calendar day net 4 pt into the cell gap, Upcoming amounts 2 to 9 pt into the gap before the actions button at RU xxxL, and review-only markers on one gated row |
+| Word breaks | DOM check of every status chip and tag on the root screens at L to AX5, EN and RU | 0 breaks inside a word that fits its chip, after the large-text chip rule; 8 last-resort breaks of words wider than the whole chip |
+| No gradients | Search of the built file for gradient syntax | 6 matches: the planned-value stripes and the scroll edge masks of the Liquid Glass chrome approximation, each with a comment |
+| Text audits | Search for reference-product names, Mobbin or 60fps links, scratch file names, item codes, and wireframe wording; app text exclamation marks | None |
 | Network | Search of the built file for external `src`, `href`, `url()`, `@import`, and fetch calls | None; the only URL is in the Geist license notice |
-
-The final overflow pass found segmented controls with four or five segments that ran past the
-control at xxL and xxxL (Planning direction B, Analytics direction B). The large-text wrap rule
-now starts at xxL; the rerun shows no overflow.
 
 ## Review rounds
 
@@ -41,6 +37,8 @@ now starts at xxL; the rerun shows no overflow.
 | No gradients and DESIGN.md sync | Gradient removal, wireframe leftovers, DESIGN.md review refinements, shared requests | Gradients removed; Monday weeks reconcile with the ledger; hidden-mode sign words neutral |
 | Defect fixes | Add sheet dismissal, saved-record keys, August data reconciliation, cross-tab route, owner items on the work-time fact, Settings scopes, and the currency group | All items done and reviewed |
 | Last fixes | Large-text word breaks, AX5 overflow, one shared hours bar, August record edit, Settings scope order | All items done; an independent reviewer fixed 11 more large-text defects |
+| Reference study | Shared layer, then six modules with an independent reviewer each, then a final QA agent | All items done or not applicable; reviewers fixed the remaining gaps; QA applied 12 shared requests and 4 fixes |
+| Parent check | Chips at large text, the AI send glyph at AX5, the earlier-period line contrast, a stale comment | Fixed and rechecked |
 
 ## Guidance checks
 
@@ -48,7 +46,7 @@ now starts at xxL; the rerun shows no overflow.
 | --- | --- | --- |
 | Skill integrity and lock | `python3 tools/verify-skills.py` | `Verified 23 skills, licenses, resources, and discovery link.` |
 | Change validation | `./tools/openspec.sh validate add-root-screen-mockups --strict` | `Change 'add-root-screen-mockups' is valid` |
-| Repository gate | `./tools/check.sh` | Exit 0: specs (25 and 11 items), tool tests (25), project, skills, privacy manifest, lint, and `swift test` (475 tests in 129 suites, and the other test runs) pass |
+| Repository gate | `./tools/check.sh` | Exit 0 on 2026-10-06: tool tests (28, including the token check tests), project, skills, privacy manifest, lint, and `swift test` (475 tests in 129 suites, and the other test runs) pass |
 
 On 2026-10-04 the gate stopped at `tools/verify-project.py` with a stale Xcode project. A pristine
 worktree of `1942b54` showed the same stop without this change. The later Swift commits of the
@@ -62,6 +60,12 @@ other contributor resolved it; this change did not touch the project.
   confirmed the fixes.
 - No-gradients decision: DESIGN.md §1, §9, and §10; the `ios-html-mockup`, `ios-motion-design`,
   and `ios-motion-review` skills; F-080 and the feature coverage map. The skill lock is updated.
+- Reference-study decisions: an independent critic reviewed DESIGN.md, six feature documents,
+  the skill, and this change twice. The first review found 8 major findings (tier 3 detail in
+  §3, a selection rule that contradicted the 2026-10-04 Over time rule, a low-contrast currency
+  color, neutral-first wording, income-category color, future periods, the month-start range,
+  stale skill values). All were fixed; the second review accepted the result with minor
+  reservations, which were then fixed.
 
 ## Removed artifacts of the first grayscale wireframe
 
@@ -87,6 +91,7 @@ of it was published. The module rules that still apply moved into the mockup con
 | Mobbin MCP | Six areas: Overview, Transactions, Planning, Capital, Analytics, chrome and surfaces | 85 screen and flow queries, 58 proposals | One adversarial verifier per area: 2 kept, 44 revised, 12 rejected |
 | 60fps MCP | Five motion themes: dashboard, charts and AI, entry, Capital and Planning, chrome | 51 searches, 40 shots, 25 motion breakdowns, no code samples | One adversarial verifier per theme: 1 kept, 30 revised, 6 rejected |
 | Synthesis | Merge, rank, and owner questions | 57 ranked items from 77 surviving proposals; 9 owner questions | An independent checker confirmed full coverage and no rejected item, and corrected 6 merged items |
+| Open-source reference app (2026-10-05) | Source study in five lanes: palette, components, log and entry, insights and budgets, platform | 125 ideas, 61 merged items, 12 owner questions | Two adversarial verifiers (source fidelity, CoL fit): 35 kept, 26 revised, 11 sub-proposals dropped; 15 tier 1 items |
 
 Reports with product names and links stay in ignored local output, as DESIGN.md requires. A
 scan of the tracked files of this change found no reference-product name and no Mobbin or 60fps
@@ -106,6 +111,11 @@ client worked; the procedure records the OAuth route.
   structured AI amounts.
 - Mockup limits: the iPad Customize default is not decided; the context cover repeats the large
   title; reports do not include records saved in the mockup session; the swipe demo rows at AX5.
+- Reference-study points for the owner: in dark Lagoon, the groceries color is 4.4 degrees of
+  hue from the tint (owner answer 1 keeps the palettes, and the token check reports it); the
+  token check retuned travel to `#743DD4` because it read as the tint in light Lagoon; an EN
+  negative hero reads "−€1,250.00" and a credit card shows the word Owed, which is one reading of
+  "the sign stays with the digits".
 
 ## Limits
 

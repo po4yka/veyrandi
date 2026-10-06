@@ -71,14 +71,39 @@ The tints are proposals. Review primary text and actions at their rendered size;
 numeric contrast ratios and separate Increase Contrast color overrides are optional.
 
 Status (light / dark, text-safe on cards): positive #00812F / #30D158; warning #B94E00 /
-#FF9230; negative #D41329 / #FF5B5D; information #1C65E0 / #149AFF; neutral #6C6C70 / #98989D.
-On a status chip, the symbol carries the status color and the text stays in label color.
+#FF9230; negative #D41329 / #FF5B5D; neutral #6C6C70 / #98989D. Increase Contrast: light
+#046E28, #A14300, #BB0320, #555558; dark #4AD968, #FFA056, #FF7777, #AEAEB2. Information is
+neutral (DESIGN.md §9). On a status chip, the symbol carries the status color and the text
+stays in label color. Positive marks income only; a reached goal is neutral.
 
-Category identity (light / dark) avoids status hues: housing brown #956D51 / #B78A66,
-groceries mint #008575 / #00DAC3, eating out yellow #A16A00 / #FFD600, transport cyan
-#007EAE / #3CD3FE, travel indigo #564ADE / #6D7CFF, subscriptions purple #B02FC2 / #DB34F2,
-health pink #E7124D / #FF375F, fees teal #008198 / #00D2E0, uncategorized gray. A category
-always shows its name and Lucide icon.
+Category identity (light / dark / light Increase Contrast / dark Increase Contrast) keeps at
+least 20 degrees of OKLCH hue from each status hue (DESIGN.md §9):
+
+| Category | Light | Dark | Light IC | Dark IC |
+| --- | --- | --- | --- | --- |
+| Housing | #7D5B43 | #B78A66 | #674C39 | #C89E7C |
+| Groceries | #008575 | #00DAC3 | #037063 | #54DFCB |
+| Eating out | #A16A00 | #FFD600 | #8A5B04 | #FEDF43 |
+| Transport | #007EAE | #53D1FF | #066C95 | #78D7FF |
+| Travel | #743DD4 | #7788FF | #6528C1 | #A7AAFF |
+| Subscriptions | #B02FC2 | #E33EFA | #9B0EAD | #EA8DFF |
+| Health | #C4267A | #FF5FAE | #AD0168 | #FF8AC4 |
+| Fees | #02828F | #02D2E1 | #046D78 | #3BDDEC |
+| Uncategorized | #6C6C70 | #8E8E93 | #555558 | #AEAEB2 |
+
+The icon tile mixes the identity color with the actual surface: 14 % in light, 22 % in dark.
+Text never uses the category color on its own tile. A category always shows its name and
+Lucide icon. A planned occurrence draws the icon in a solid 1.5-pt ring of the category color
+with no tile fill.
+
+Chart tokens: chart ink #1D1D1F / #F2F2F7 (#000 / #FFF with Increase Contrast); track = fill 3;
+income = positive; current-period line = palette tint at 2.5 pt; earlier periods =
+secondary label at 2 pt (at least 3:1 on the card). Hero currency: the caption color for financial text, Medium, about
+0.6 of the digit size, on the digit baseline.
+
+Check the token set with `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py
+<built.html>`. It exits 1 on a contrast failure (4.5:1 text, 3:1 graphics) and reports OKLCH
+hue distances between identity, status, and palette colors.
 
 ## Typography
 
@@ -91,6 +116,15 @@ always shows its name and Lucide icon.
 Dynamic Type body sizes: L 17, xL 19, xxL 21, xxxL 23, AX1 28, AX3 40, AX5 53; large title
 34 → 60 at AX5. Bar items keep their size and use the Large Content Viewer. Use tabular
 figures for amounts and keep currency and period visible.
+
+## Neutral first and shape
+
+Content color marks a category, income, an error, or a warning. The palette tint marks
+controls, the current period of a trend line, and context covers and artwork. Lead circles,
+chart columns, bars, rings, and flow nodes of neutral measures use label colors, fills, and
+the chart ink. Each column has its own neutral track to the top of the plot; a selection is a
+quiet band, and columns do not fade. Nested custom corners are concentric: inner radius =
+outer radius minus inset, at least 4 pt (a 26-pt card at an 8-pt inset gives 18 pt).
 
 ## No gradients
 

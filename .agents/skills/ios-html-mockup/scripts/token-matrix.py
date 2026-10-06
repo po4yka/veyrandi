@@ -227,6 +227,8 @@ def parse_color(s):
         cols, pcts = [], []
         for p in parts[1:]:
             m2 = re.fullmatch(r'(.*?)(?:\s+((?:calc\(.*\))|[\d.]+%))?', p.strip(), re.DOTALL)
+            if m2 is None:
+                return None
             cols.append(parse_color(m2.group(1)))
             pcts.append(num(m2.group(2))[0] if m2.group(2) else None)
         if None in cols:
@@ -382,7 +384,7 @@ def evaluate(ctx, chk):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap = argparse.ArgumentParser(description=(__doc__ or '').split('\n')[0])
     ap.add_argument('input', type=pathlib.Path)
     ap.add_argument('--fail-only', action='store_true', help='show only advisory findings')
     ap.add_argument('--src', type=pathlib.Path, nargs='*', default=[], help='more files to scan for token uses')
