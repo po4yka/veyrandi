@@ -133,3 +133,30 @@ The authenticated GitHub installation page confirmed Renovate is already
 installed for all current and future `po4yka` repositories, including this one.
 No new App access is needed. Narrowing the existing installation would affect
 other repositories, so its access settings were not changed during inspection.
+
+## Confirmed upstream blocker
+
+Commit `8008d0a` passed its default P0 commit review and was published. Its
+[CodeQL run](https://github.com/po4yka/costoflife/actions/runs/37437223011)
+passed package pre-resolution, then repeated the same `Bad CPU type` failure
+when Xcode evaluated the local manifest under tracing. All three Linux scans
+passed. Neither tested workaround restored Swift extraction.
+
+The CodeQL product team's
+[upstream response](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)
+states that tracing cannot support macOS 27 and Xcode 27 because Apple removed
+Intel-compatible binaries. CodeQL CLI 2.27.1 was still the latest published
+release on 2026-10-06. The repository retains Xcode 27 and sandboxing. The two
+ineffective workaround steps were removed; the Swift job still fails visibly.
+Task 3.3 remains blocked. This change is not archived and no Swift scan
+acceptance is claimed. Retry with `gh workflow run codeql.yml` after upstream
+adds support, then verify a real Swift analysis upload before completing it.
+
+The owner authorized retention of the existing Renovate installation access
+after its scope was inspected. No access settings were changed. A hosted
+Renovate update PR is still unverified; the next scheduled window is Monday.
+The final configuration passed `./tools/check.sh` in the shared checkout,
+including 28 tooling tests, 505 Swift tests, workflow validators, and strict
+OpenSpec checks. `git diff --check` passed. The existing Apple CI at `8008d0a`
+was still running its semantic analysis and test-target build at this point;
+no completed hosted app validation is claimed for this setup.

@@ -30,13 +30,10 @@ access token, deployment, automatic merge, or change to financial behavior.
 - All action refs use full SHAs. Read-only jobs do not write PR comments.
   CodeQL alone receives `security-events: write`; fork PR handling uses GitHub's
   code scanning permissions without `pull_request_target` or custom tokens.
-- Verify Rosetta before Swift CodeQL tracing on Apple Silicon. Install it only
-  on the temporary hosted runner when Intel process execution is absent. Keep
-  manifest and build sandboxing enabled.
-- Resolve the locked package graph before CodeQL initialization. Reuse this
-  graph in the traced build directory, which has no compiled app objects yet.
-  Compile the app and shared modules after initialization so CodeQL extracts
-  their source. Do not trace package manifest evaluation.
+- Keep the Swift job visible while upstream CodeQL tracing is blocked on
+  macOS 27 and Xcode 27. Rosetta and pre-resolution did not fix the hosted
+  manifest failure; remove these ineffective steps. Do not disable sandboxing,
+  downgrade the app toolchain, skip the scan, or make it warning-only.
 
 ## Validation boundary
 
@@ -44,7 +41,8 @@ Validate configurations with the actual actionlint, zizmor, and Renovate
 validator. Run the repository check. Production TDD is not applicable: this
 change adds declarative CI and bot configuration, with no app behavior or custom
 tool algorithm. Observe failure-path probes through the real workflow validators.
-Hosted CodeQL extraction and bot PRs remain unverified until publication.
+Hosted Swift extraction needs a supported scanner. Dependabot PRs and the three
+Linux scans have been observed; the first Renovate update PR remains unverified.
 
 ## Risks / Trade-offs
 
@@ -56,3 +54,7 @@ Hosted CodeQL extraction and bot PRs remain unverified until publication.
   does not prove it runs; document and request that authority separately.
 - macOS CodeQL uses the existing preview image. Confirm extractor support for
   Xcode 27 in the first hosted run; do not substitute local builds for that proof.
+- Hosted CodeQL 2.27.1 cannot trace the current Xcode 27 toolchain. Upstream
+  [issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)
+  confirms this support gap. Swift scan acceptance remains blocked until an
+  upstream scanner supports this toolchain.

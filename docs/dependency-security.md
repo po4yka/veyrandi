@@ -66,15 +66,16 @@ actionlint does not yet list it as a built-in hosted label.
 `CodeQL` runs on PRs, pushes, manual dispatch, and Tuesday at 07:43 Asia/Tbilisi.
 Linux jobs scan Actions, JavaScript/TypeScript, and Python with extended security
 queries. Swift uses the existing Xcode 27 runner and a fresh unsigned Simulator
-build to scan the app and shared modules. It keeps locked package resolution and
-targets ARM64. It does not boot or install on a Simulator.
-The locked package graph is resolved before CodeQL initialization. The same
-build directory then compiles the app and shared modules under CodeQL tracing;
-package resolution does not precompile these targets. This separates SwiftPM
-manifest evaluation from source extraction and keeps sandboxing enabled.
-The job verifies Intel process execution before CodeQL initialization and installs
-Rosetta on the temporary hosted runner if it is absent. This is a CodeQL
-[Apple Silicon prerequisite](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-the-command-line/set-up-codeql-cli).
+build to attempt extraction of the app and shared modules. It keeps locked
+package resolution and targets ARM64. It does not boot or install on a Simulator.
+As of 2026-10-06, hosted CodeQL 2.27.1 fails while running the local SwiftPM
+manifest with `Bad CPU type in executable`. The CodeQL product team confirms
+that its tracer does not support macOS 27 and Xcode 27 in
+[issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893).
+Rosetta and package pre-resolution were tested and did not fix the failure.
+The Swift job remains failing and visible. Sandbox checks and the Xcode 27 app
+toolchain are retained. Retry Swift extraction when upstream adds support;
+there is no accepted Swift CodeQL coverage yet.
 [Swift build options](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages).
 
 Check jobs use `contents: read`. CodeQL also uses `actions: read` and
@@ -116,6 +117,11 @@ After publication, inspect the first Security, CodeQL, and Apple CI runs at the
 published revision. Confirm language uploads, Xcode extractor support, the
 dependency graph, and bot PRs. Local validation does not prove hosted scans or
 App activation. Record URLs and observed results in the change evidence.
+
+On 2026-10-06, the authenticated installation page confirmed that Renovate
+already covers this repository through an existing installation for all
+`po4yka` repositories. The owner authorized retention of that existing access.
+No new App access was granted. Its first update PR remains unverified.
 
 On 2026-10-06, npm audit reports four high severity entries through OpenSpec,
 fast-glob, micromatch, and braces. The underlying

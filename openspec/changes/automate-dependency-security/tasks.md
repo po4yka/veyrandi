@@ -18,3 +18,6 @@
   checks; record observed results and TDD applicability in evidence.md.
 - [x] 3.2 Enable requested Dependabot alerts and security updates, read back their
   state, and record remaining publication and Renovate installation requirements.
+- [ ] 3.3 Confirm successful hosted Swift extraction after upstream CodeQL adds
+  Xcode 27 support. Blocked by upstream issue 22742; see evidence.md. Keep this
+  change active until this coverage check passes.
