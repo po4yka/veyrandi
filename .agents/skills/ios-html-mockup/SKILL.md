@@ -1,6 +1,6 @@
 ---
 name: ios-html-mockup
-description: Make Cost Of Life (CoL) screen wireframes, mockups, or clickable prototypes as HTML in the iOS 27 design language. Use for any HTML screen design of the app; its rules override the visual defaults of html-wireframe, html-prototype, and design-artifact.
+description: Design Cost Of Life screens as HTML wireframes, mockups, or prototypes and hand them off to native iOS development. Use for app screen HTML; project rules override generic HTML visual defaults.
 license: PolyForm-Noncommercial-1.0.0
 ---
 
@@ -24,9 +24,9 @@ Report a conflict when a lower source would change a higher decision.
 
 ## Required visual system
 
-- **Devices.** Draw the current devices from published geometry: iPhone 18 Pro Max (440 x 956 pt,
-  screen radius 62, Dynamic Island) and iPad Pro 13-inch (1032 x 1376 pt, radius 30). Scale the
-  whole device with a transform; do not change layout points to fit the page.
+- **Devices.** Use the measured render profiles in the visual system reference. Scale the
+  whole frame with a transform for review. Check adaptive content separately at the available
+  size; scaling a fixed frame does not prove iPhone or iPad layout behavior.
 - **Chrome.** Use the iOS 27 Liquid Glass components: floating tab bar, glass toolbar buttons
   and groups, large title with a scroll edge effect, edge-to-edge iPad sidebar or top tab bar,
   inset glass sheets, glass menus. Content stays on solid surfaces (DESIGN.md §2).
@@ -57,7 +57,10 @@ Report a conflict when a lower source would change a higher decision.
 ## Procedure
 
 1. Read the screen's owner documents and DESIGN.md. List the content, states, routes, and the
-   open structure questions. Use the shared synthetic data; totals must reconcile.
+   open structure questions. Use [native component mapping](references/native-component-map.md)
+   for component choices, adaptive layout, and OS availability. For financial values, select
+   relevant examples from [financial scenarios and handoff](references/native-handoff.md);
+   use shared synthetic data with independently checked exact totals.
 2. Research references with the Mobbin and 60fps MCP servers before you choose a layout or a
    unique element. Follow [design reference research](references/design-research.md); keep
    product names, links, and images out of the tracked artifact.
@@ -83,9 +86,11 @@ Report a conflict when a lower source would change a higher decision.
      contrast or missing Increase Contrast overrides. Keep primary text and actions readable;
      softer secondary and decorative colors are allowed. Input errors still fail the command.
    - Check for unintended horizontal overflow at the smallest layout in scope.
-7. In the hand-off, name the measured and estimated values, the assets and their licenses,
-   and the checks that did not run. A mockup does not prove native behavior, real Liquid Glass
-   rendering, VoiceOver output, or performance.
+7. Deliver the companion [native handoff](references/native-handoff.md): connect sources,
+   states, expected data, components, decisions, and browser evidence to the selected native
+   checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native
+   behavior, real Liquid Glass rendering, VoiceOver output, or performance. Route decisions
+   that require those behaviors to the existing native prototype skill within authorized scope.
 
 ## Assets and licenses
 

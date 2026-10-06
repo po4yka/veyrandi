@@ -115,14 +115,14 @@ is installed at revision `2ac1dfecb0f2474e75260cb6d3c9b9d6d9b5062e` under MIT.
 Each folder keeps the upstream instructions, agent metadata, and referenced
 files unchanged, with a copy of the upstream copyright and license.
 
-| Skill | Use |
+| Skill | Project route |
 | --- | --- |
-| `html` | Route standalone HTML requests; create reports, explainers, tools, and mixed artifacts |
-| `design-artifact` | Choose the visual direction for an HTML artifact |
-| `html-wireframe` | Compare information structure and flows at low fidelity |
-| `html-prototype` | Create a static mockup or a working bounded HTML flow |
-| `html-plan` | Present a source-faithful plan or roadmap |
-| `html-diagram` | Explain relationships, sequence, state, or architecture |
+| `html` | Route CoL app screens through `ios-html-mockup`; use the general route for reports, explainers, tools, and mixed artifacts |
+| `design-artifact` | Use the approved CoL visual system for app screens; choose an appropriate document direction for other artifacts |
+| `html-wireframe` | Compare unresolved screen structure with simpler content and behavior while keeping approved components and appearance |
+| `html-prototype` | Show a bounded screen flow with explicit states, native component candidates, and simulation limits |
+| `html-plan` | Present existing OpenSpec scenarios, tasks, dependencies, and proposed checks; preserve source commitments and scope |
+| `html-diagram` | Explain documented modules, commands, state, concurrency, and data flows; distinguish proposed relationships from implemented ones |
 
 Use these skills when a standalone HTML artifact is the requested output.
 `html` is the general router; specialists use explicit invocation or routing.
@@ -133,6 +133,22 @@ Keep exploratory output in `.local-output/` unless the task requests a tracked
 artifact. Use synthetic financial examples and the established product design.
 Native app screens still use SwiftUI and the native skill routes. An HTML
 prototype does not prove native interaction, accessibility, or app acceptance.
+
+The project adapter has two conditional references:
+
+- [Native component mapping](../.agents/skills/ios-html-mockup/references/native-component-map.md)
+  for screen components, fixed render profiles, adaptive iPhone/iPad behavior,
+  supported OS versions, and questions that require a native prototype.
+- [Financial scenarios and native handoff](../.agents/skills/ios-html-mockup/references/native-handoff.md)
+  for exact synthetic inputs, affected failure/privacy states, and a companion
+  handoff that connects the artifact to OpenSpec scenarios and native checks.
+
+Keep project rules in this adapter and the owning design, finance, and workflow
+documents. Update local integrity hashes when it changes; keep upstream files,
+licenses, invocation metadata, and pins unchanged. The shared directory link
+gives Claude Code and Codex the same adaptation. Technical plans and diagrams
+need source traceability, not a simulated phone frame. Ordinary app implementation
+uses SwiftUI; HTML is used only when a standalone artifact is the deliverable.
 
 The collection needs no app dependency, global package, or plugin installation.
 Its optional public sharing tools remain uninstalled. Sharing or hosting an

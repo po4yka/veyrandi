@@ -147,3 +147,70 @@ or build graph changes, rather than every visual edit.
 - **WHEN** a change affects shared app navigation, persistence, privacy, or the build graph
 - **THEN** local acceptance includes the full Simulator gate and the relevant build checks
 - **AND** any blocked check remains explicit in the handoff
+
+### Requirement: Project routing for HTML artifacts
+
+Contributors MUST use the project HTML adapter for CoL app screens, including
+wireframes and prototypes. Approved design decisions SHALL stay fixed at every
+fidelity. General reports, plans, and diagrams SHALL use the matching HTML
+specialist with the source documents that own their content. The pinned upstream
+skills SHALL remain unchanged.
+
+#### Scenario: Compare a CoL wireframe
+
+- **WHEN** a contributor compares unresolved information structure for a CoL screen
+- **THEN** the wireframe keeps the approved visual system and simplifies content or behavior
+- **AND** its native component mapping distinguishes fixed render geometry from adaptive layout
+
+#### Scenario: Explain an implementation plan or architecture
+
+- **WHEN** a contributor creates an HTML plan or diagram
+- **THEN** the artifact preserves the source commitments or documented relationships
+- **AND** proposed work remains distinct from implemented behavior and observed evidence
+
+### Requirement: Financial presentation examples remain exact
+
+HTML screen artifacts MUST use synthetic examples selected from current financial
+contracts. Expected money values SHALL use exact decimal strings or independently
+checked values. Binary floating-point calculations SHALL NOT establish financial
+correctness. Affected failure, incomplete-data, and hidden states MUST preserve
+their contract meaning.
+
+#### Scenario: Transfer with a fee
+
+- **WHEN** a mockup shows a same-currency transfer and a fee
+- **THEN** principal moves between accounts without becoming income or expense
+- **AND** account totals reconcile and expense contains the fee once
+
+#### Scenario: Missing rate or unaccepted proposal
+
+- **WHEN** a mockup lacks a required conversion rate or shows a plan, renewal, or AI proposal
+- **THEN** a missing rate produces an incomplete combined total
+- **AND** an unaccepted intention or proposal leaves the accepted balance unchanged
+
+#### Scenario: Save fails or values are hidden
+
+- **WHEN** a mockup represents a failed save or hidden financial presentation
+- **THEN** a failed save retains the draft and does not claim a durable financial effect
+- **AND** hidden presentation conceals affected amounts and derived financial cues
+
+### Requirement: Native handoff separates design from acceptance
+
+A screen artifact handoff MUST identify source scenarios, native components,
+states, expected data, decisions, and evidence gaps. It SHALL select relevant
+unit, UI, e2e, and screenshot checks by risk and identify the first TDD slice.
+HTML evidence SHALL NOT prove native behavior. Decisions that require system
+interaction MUST use an authorized native prototype or remain explicitly unverified.
+
+#### Scenario: Hand off a bounded screen flow
+
+- **WHEN** a contributor delivers an HTML flow for later native implementation
+- **THEN** the handoff maps affected scenarios to proposed native checks and the first public test boundary
+- **AND** it distinguishes browser observations, simulated outcomes, and unrun native checks
+- **AND** an iOS design reference does not change the supported OS version
+
+#### Scenario: A decision depends on native interaction
+
+- **WHEN** the answer depends on VoiceOver, keyboard behavior, gestures, motion interruption, or real glass rendering
+- **THEN** the contributor routes the question to the native prototype workflow within authorized scope
+- **AND** browser screenshots alone do not mark that behavior accepted

@@ -47,6 +47,12 @@ ambiguity that materially changes scope, correctness, or external impact.
 Keep unrelated work outside the change. Specs describe requested behavior;
 they do not claim that planned finance or AI features already exist.
 
+When a screen change starts from an HTML artifact, read its companion
+[native handoff](../.agents/skills/ios-html-mockup/references/native-handoff.md).
+Use the source scenarios, exact expectations, and selected public checks to
+prepare the bounded change. Keep proposed checks and simulated outcomes separate
+from observed evidence; the artifact does not authorize production integration.
+
 ```sh
 ./tools/openspec.sh validate <change-name> --strict --no-interactive
 ./tools/openspec.sh status --change <change-name>

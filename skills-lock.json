@@ -126,9 +126,11 @@
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "9942887df497824e755a29b001df435ad4ac1f0310ce64e25fbcb4e04baaaf16",
-        "agents/openai.yaml": "8cc08d015c85f7c3c97f61fa71089b33b6abad1e36320c03a50d02813d7ec5a0",
+        "SKILL.md": "632209eb231bf56ad86a5bb9dbee16fd6af9cb198e25817539b7456bda0a5dfa",
+        "agents/openai.yaml": "4897259141785fe0b04d57e0a8a27b436e76d072067ae12409b87a3b5c83fddf",
         "references/design-research.md": "f653811a09b05a868c6837e12241d2aeec973309cc94ea0cfcf63fbd6abbe714",
+        "references/native-component-map.md": "ad2d61a521ffc21103ded9dbd1f8439a5a9916043a6c534184cfad41aa5d56bd",
+        "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
         "references/visual-system.md": "00bcc978a23acd4a48ffc3fd9044d1cb27e6a3fd061f0ca6646231d8b32b9dea",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
@@ -140,7 +142,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "cc5bf4e1a54269a6e5a438cf32d42f2aab50c6cd92a4bb8b6b95008c78d92bea"
+      "tree_sha256": "d9cb2e882705ec72fd144885b590dfa417913dd2b19b79c2c1dae74c9f2af34a"
     },
     "ios-motion-design": {
       "files_sha256": {

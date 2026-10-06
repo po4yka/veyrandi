@@ -31,6 +31,9 @@ files only after the first App Store publication is confirmed.
 
 - Use `README.md` for setup and the supported validation commands.
 - For product screens, interaction, appearance, and accessibility, read `DESIGN.md`.
+- For HTML app screens, use `.agents/skills/ios-html-mockup/SKILL.md`, including
+  its native component and handoff references. For other HTML artifacts, use the
+  routes in `docs/skills.md`.
 - For financial rules, database design, or business objects, read
   `docs/product-decisions.md`, `docs/domain-model.md`, and `docs/data-model.md`.
   For sync, sharing, or key recovery, also read
