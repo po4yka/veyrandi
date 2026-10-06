@@ -1,8 +1,10 @@
 # Veyrandi
 
-Veyrandi – Фонетическая переработка Verðandi.
+Veyrandi is a phonetic reworking of Verðandi.
 
-Каждое финансовое решение определяет, как ты распоряжаешься временем своей жизни. Работа превращает время в деньги; покупки, подписки и накопления показывают, куда затем направляется этот ресурс.
+Every financial decision shapes how you use the time you have in life.
+Work turns time into money. Purchases, subscriptions, and savings show where
+that resource goes next.
 
 > [!WARNING]
 > **In development: not published anywhere; no users.**
