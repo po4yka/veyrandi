@@ -132,7 +132,7 @@
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/visual-system.md": "4e285177b0199fdd395c024afbb05fb87151fc40008a4e0f2350b7a72ae2640f",
+        "references/visual-system.md": "e055eab67640ac8c82aac480fcbd5aca39227466c2a5c9da48de0f861cb218d7",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
         "scripts/token-matrix.py": "7ebf30e1b767f9349f08d2ebcf5e3652f9828f48eea57a6b2122d80980660689"
@@ -142,7 +142,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "4929418ef5a3ff59a7a057d9a56190adbacbad36740a890c7e3cd59918916d31"
+      "tree_sha256": "a75c0e80cfa60502ea679f575ea263839e849b74deaa47502d8c540046ec9eba"
     },
     "ios-motion-design": {
       "files_sha256": {

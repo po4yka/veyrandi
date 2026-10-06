@@ -122,7 +122,8 @@ hue distances between identity, status, and palette colors.
 
 Geist is the display face for hero figures and summary sentences only (owner decision of
 2026-10-06, DESIGN.md §2). In HTML, `--font-display` is Geist and `--font-content` is the system
-stack. `VeyrandiTypography` still maps all content styles to Geist and needs its own change.
+stack. `VeyrandiTypography` matches: system content styles and the Geist display styles `hero`,
+`summary`, and `summaryChip`.
 
 Dynamic Type body sizes: L 17, xL 19, xxL 21, xxxL 23, AX1 28, AX3 40, AX5 53; large title
 34 → 60 at AX5. Bar items keep their size and use the Large Content Viewer. Use tabular

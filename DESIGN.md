@@ -108,8 +108,8 @@ and summary sentences (section 4). Rows, forms, block titles, captions, chart
 labels, and other content use the system font with semantic text styles. Bundle
 the Regular, Medium, SemiBold, and Bold faces of Geist locally with the original
 OFL 1.1 license; see the [font resource notice](docs/typography.md). Use Dynamic
-Type for both faces. `VeyrandiTypography.font` currently maps all content styles
-to Geist; align it with this decision before content screens are implemented.
+Type for both faces. `VeyrandiTypography.font` gives the system content styles
+and the Geist display styles `hero`, `summary`, and `summaryChip`.
 Native navigation, system-owned controls, and SF Symbols retain system typography
 and behavior. Keep native glyph fallback enabled for scripts outside the bundled
 font coverage.

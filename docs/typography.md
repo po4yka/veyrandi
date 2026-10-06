@@ -11,7 +11,8 @@ Specimen: [Geist](https://fonts.google.com/specimen/Geist).
 License: [OFL 1.1](../Sources/VeyrandiUI/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
 
 Use `VeyrandiTypography.font` for content. Its title, headline, body, callout, and
-caption styles scale with native semantic styles. Keep native navigation and
+caption styles use the system font; its `hero`, `summary`, and `summaryChip` styles
+use Geist. All styles scale with native semantic styles. Keep native navigation and
 system-owned controls. Use `monospacedDigit()` on financial columns that need
 aligned figures. Keep system glyph fallback enabled.
 
