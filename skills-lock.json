@@ -113,7 +113,7 @@
     "ios-build-test": {
       "files_sha256": {
         "SKILL.md": "d5f272b627d32308cdd8a33b43e82d35f5bcaa2768d239fac13a08e02018731b",
-        "references/native-ui-quality.md": "81e9c6c95b3ff3abc95cd727b9273d29785b6afcb6e4c7e6a9968b41174b679d",
+        "references/native-ui-quality.md": "47b4e9c112fbf11713f3f70f7a960a163b35486ffc1e2027d311cfdd4007eda4",
         "references/swift-boundaries.md": "5f64f2443ccbbc9d57887d40399b4fa6dcc106b57edaab3b5e514ed2ff2837a2"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
@@ -121,18 +121,18 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "ca5dc08b03dfd31eedaa780be236b7c8698d35f275712ea1cdbb28bf345b9250"
+      "tree_sha256": "e6e172b9285d49ff932844ed7604bd699b65aad4e4cc87d3d90331974a788a7d"
     },
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "6a70183b24e38c6be7bc19e59e2dd0a9574e35621bc8d3b16a917688986647ea",
+        "SKILL.md": "bc56c64eb5a3de9b232b5b427ce25cd866750129c280d6c75cfeed71eef9e4d9",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/visual-system.md": "c9d9d2c9d0e3e5f6c2214d6c1c239cd47897b0c6c6bcbf93ed07a460351da1aa",
+        "references/visual-system.md": "4e285177b0199fdd395c024afbb05fb87151fc40008a4e0f2350b7a72ae2640f",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
         "scripts/token-matrix.py": "7ebf30e1b767f9349f08d2ebcf5e3652f9828f48eea57a6b2122d80980660689"
@@ -142,7 +142,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "80d3aa4f4731a7ea171c58101c1946ecb4267706de64799a4fbee4ff2810cff2"
+      "tree_sha256": "4929418ef5a3ff59a7a057d9a56190adbacbad36740a890c7e3cd59918916d31"
     },
     "ios-motion-design": {
       "files_sha256": {

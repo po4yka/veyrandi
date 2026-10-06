@@ -16,7 +16,26 @@ Production TDD does not apply. The change adds a design artifact, agent guidance
 documentation. It adds no Swift source, test target, Xcode graph change, dependency, schema, or
 runtime behavior. The checks below verify the artifact and the guidance.
 
-## Mockup checks (final file)
+## Mockup checks (round of 2026-10-06, tasks 7.3 and 7.4)
+
+`docs/design/mockups/root-screens.html`, 2,522,604 bytes, SHA-256
+`9e6f41ef1a69668d4c0c2aae208876f5898a4e31c27d94007e36e828fe3dec1f`.
+
+The parts of the earlier build came from a local working folder. A rebuild from them, after the
+product rename, was identical to the tracked file before any change. The parts now stay in ignored
+local output (`.local-output/root-screens-src/`).
+
+| Check | Command or method | Result |
+| --- | --- | --- |
+| Build | `build.py` | `syntax ok` |
+| Render smoke test | `node smoke.js` at the default size, `DT=AX5`, and `DT=xxxL` | `renders: 76224, problems: 0` at each size |
+| Token check | `token-matrix.py` on the built file | Exit 0, no contrast failure; 21 advisory warnings (dark tints on elevated dark surfaces and in selected chips, warning-color pairs, category hue distances) |
+| Summary sentence sweep | Chrome DevTools script: Overview A and B, Planning A and B, Capital A and B, trip page, insight detail, Analytics; iPhone L, AX3, and AX5, iPad portrait and landscape L and AX5; EN and RU; amounts shown and hidden | 252 renders, 168 sentences (34 capsule chips, 8 glyph-form chips): no sentence or chip outside its card, no split capsule, no page overflow, at most one sentence per screen, no chip in a hidden sentence |
+| Text audits | Search for reference-product names, Mobbin or 60fps links, the earlier product name, new gradient syntax, and app text exclamation marks | None; gradient syntax unchanged (6, all from the earlier round) |
+| Screens | EN light, dark, and hidden; RU AX3; RU AX5 for the trip page | Inspected: Overview (both review variants), Planning, Capital, trip page, insight detail, Analytics |
+| Review | Independent critic: owner decisions, copy, notes and markers, screenshots, skill text | Accept with reservations. Fixed: four amounts in the Sentence only variant, the hero default that anticipated the open question, stale notes, a missing marker, a note example, copy in EN and RU, a heading for the insight detail, and two overstated reference lines. Not changed: hidden subjects that are names use the label color (DESIGN.md §4 allows it); last-resort hyphenation of a long RU word at AX5; no smoke variant forces the Overview deficit sentence or a Capital fall outside the history example |
+
+## Mockup checks (first final file)
 
 `docs/design/mockups/root-screens.html`, 2,491,536 bytes, SHA-256
 `366e6435406d845e0b5c149a13edd85a7029bd6c28d391b95576ad662b20fbea`.
@@ -97,6 +116,7 @@ of it was published. The module rules that still apply moved into the mockup con
 | 60fps MCP | Five motion themes: dashboard, charts and AI, entry, Capital and Planning, chrome | 51 searches, 40 shots, 25 motion breakdowns, no code samples | One adversarial verifier per theme: 1 kept, 30 revised, 6 rejected |
 | Synthesis | Merge, rank, and owner questions | 57 ranked items from 77 surviving proposals; 9 owner questions | An independent checker confirmed full coverage and no rejected item, and corrected 6 merged items |
 | Open-source reference app (2026-10-05) | Source study in five lanes: palette, components, log and entry, insights and budgets, platform | 125 ideas, 61 merged items, 12 owner questions | Two adversarial verifiers (source fidelity, Veyrandi fit): 35 kept, 26 revised, 11 sub-proposals dropped; 15 tier 1 items |
+| Calm tracker apps (2026-10-06) | Store screenshots of three apps (iPhone and iPad), three owner images of summary sentence cards, the rendered mockup in light and dark | 15 Mobbin screen queries; 8 60fps searches and 6 motion breakdowns, no code samples | 10 ranked proposals, 6 owner questions; the owner accepted 4 decisions, and 2 questions stay open (DESIGN.md §15) |
 
 Reports with product names and links stay in ignored local output, as DESIGN.md requires. A
 scan of the tracked files of this change found no reference-product name and no Mobbin or 60fps
@@ -121,6 +141,38 @@ client worked; the procedure records the OAuth route.
   token check retuned travel to `#743DD4` because it read as the tint in light Lagoon; an EN
   negative hero reads "−€1,250.00" and a credit card shows the word Owed, which is one reading of
   "the sign stays with the digits".
+
+- DESIGN.md record of 2026-10-06: an independent critic found five major and six minor text
+  issues (an open question decided by a default, the one-card limit on Overview, income color
+  in a sentence, chip versus card tap target, stale Geist guidance). All were fixed in
+  DESIGN.md, `docs/typography.md`, and the `ios-build-test` UI quality reference; the skill
+  lock was updated. `git diff --check`, the strict change validation, the skill integrity
+  check, and `./tools/check.sh` passed.
+- Inline chip prototype of 2026-10-06 (task 7.5): a standalone SwiftUI app in ignored local
+  output, on a dedicated iPhone 18 Pro Max Simulator with iOS 27.0 and Xcode 27.0, compared
+  three renderings with one EN and RU string catalog: a `TextRenderer` capsule behind tagged
+  runs of one `Text`, a flow layout of word tokens, and a glyph without a capsule. Captures at
+  L, xxxL, AX3, and AX5, light and dark, long values, hidden mode, and an RU plural. The flow
+  layout split a word and grew the chip into a multi-line pill at AX5. The capsule broke
+  inside amounts until two rules were added: measure the chip against the line, and draw
+  the capsule only when the whole chip fits. An XCUITest showed one button with the full
+  sentence as its label in all variants, and a second test opened the detail by tap and the
+  category from the context menu. Not verified: spoken VoiceOver output, the custom action in
+  the rotor, motion, contrast settings, iPad, and Lucide glyph metrics. The owner selected
+  the capsule with the glyph fallback and a hidden variant without a ranked category; DESIGN.md
+  §4 records both.
+- Decisions of 2026-10-06 in the mockup (tasks 7.3 and 7.4): Geist for hero figures and summary
+  sentences only, the system font for other content; dark tints at OKLCH lightness 0.64 of each
+  deep hue with white text (Lagoon `#637FFE`, Verdant `#639A80`, Twilight `#8779E9`, Copper
+  `#C1765C`) and lightness 0.72 with a dark ink for Increase Contrast; the dark Travel color moved
+  from `#7788FF` to `#B082F7` (Increase Contrast `#CAA1FE`), away from the new Lagoon tint; Over
+  time first on Overview and in the Cash flow report; one summary sentence on Overview Cash flow,
+  the Planning main budget, Capital net worth, the trip page, and the insight detail. The token
+  check reports the dark tints as text on elevated dark surfaces at 3.9 to 4.3:1 and in selected
+  chips at 3.3 to 3.8:1; DESIGN.md §11 makes these advisory. Overview keeps the Difference hero
+  by default; a review variant shows "Sentence only" for the open question in DESIGN.md §15.
+- `VeyrandiTypography.font` maps all content styles to Geist; it needs a bounded change before
+  content screens are implemented.
 
 ## Limits
 

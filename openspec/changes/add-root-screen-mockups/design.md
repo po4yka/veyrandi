@@ -96,6 +96,19 @@ A new script in the `ios-html-mockup` skill checks the token set: WCAG contrast 
 graphics and OKLCH hue distances between identity, status, and palette colors in each
 appearance, palette, and contrast setting.
 
+## Reference study of 2026-10-06
+
+The owner asked for a calmer, more native look and for cards that mix text and data. The study
+compared the rendered mockup with store screenshots of three calm tracker apps and three owner
+images, and used Mobbin and 60fps for patterns and motion. The report with product names stays
+in ignored local output. The owner accepted four decisions: the summary sentence card, Over
+time as the first Cash flow mode on Overview, one tint hue in both appearances, and Geist only
+for hero figures and summary sentences. DESIGN.md marks them "Owner decision (2026-10-06)" and
+records the open questions in section 15. `docs/typography.md` and the `ios-build-test` UI
+quality reference follow the new type roles. Tasks 7.3 and 7.4 apply the decisions to the
+`ios-html-mockup` skill and the mockup through shared helpers (`sumSent`, `sumChip`, a chip fit pass) and
+one summary sentence on each affected screen. `VeyrandiTypography` needs its own bounded change.
+
 ## Validation
 
 Render every screen in every direction, state, layout, language, hidden mode, and interactive

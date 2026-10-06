@@ -1,7 +1,8 @@
 # Geist font resources
 
-Geist is the content typeface for Veyrandi. These files are unchanged
-from the official v1.7.2 release. The owner authorized this asset dependency.
+Geist is the display typeface for Veyrandi hero figures and summary sentences;
+other content uses the system font (DESIGN.md section 2). These files are
+unchanged from the official v1.7.2 release. The owner authorized this asset dependency.
 The font files add 510,404 bytes; the license adds 4,383 bytes. There is no
 executable dependency, network request, or runtime download.
 

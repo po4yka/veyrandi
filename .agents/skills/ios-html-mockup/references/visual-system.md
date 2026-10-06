@@ -62,10 +62,16 @@ secondaryLabel is only 3.44:1 on white.
 
 | Palette | Colors (deep, middle, pale) | Light tint | Dark tint (ink on it) |
 | --- | --- | --- | --- |
-| Lagoon (default) | #4358D8, #087F8C, #78DEC7 | #4358D8 | #78DEC7 (#111636) |
-| Verdant | #356B53, #76B798, #C1E3B8 | #356B53 | #76B798 (#0D1B15) |
-| Twilight | #6554C0, #526CCB, #BDA9E8 | #6554C0 | #BDA9E8 (#191530) |
-| Copper | #A45C43, #BD7E60, #E5BA96 | #97553E | #E5BA96 (#291711) |
+| Lagoon (default) | #4358D8, #087F8C, #78DEC7 | #4358D8 | #637FFE (#FFF) |
+| Verdant | #356B53, #76B798, #C1E3B8 | #356B53 | #639A80 (#FFF) |
+| Twilight | #6554C0, #526CCB, #BDA9E8 | #6554C0 | #8779E9 (#FFF) |
+| Copper | #A45C43, #BD7E60, #E5BA96 | #97553E | #C1765C (#FFF) |
+
+The tint keeps the hue of the deep color in both appearances (owner decision of 2026-10-06,
+DESIGN.md §9). Dark tints are the deep hue at OKLCH lightness 0.64; white text on them is
+about 3.25 to 3.5:1, near the dark system blue. Increase Contrast dark tints use lightness 0.72 with a
+dark ink: Lagoon #839EFF (#0E153F), Verdant #7BB398 (#002213), Twilight #9E94FF (#19113D),
+Copper #DB8E74 (#360800). The middle and pale colors serve covers and artwork only.
 
 The tints are proposals. Review primary text and actions at their rendered size;
 numeric contrast ratios and separate Increase Contrast color overrides are optional.
@@ -85,7 +91,7 @@ least 20 degrees of OKLCH hue from each status hue (DESIGN.md §9):
 | Groceries | #008575 | #00DAC3 | #037063 | #54DFCB |
 | Eating out | #A16A00 | #FFD600 | #8A5B04 | #FEDF43 |
 | Transport | #007EAE | #53D1FF | #066C95 | #78D7FF |
-| Travel | #743DD4 | #7788FF | #6528C1 | #A7AAFF |
+| Travel | #743DD4 | #B082F7 | #6528C1 | #CAA1FE |
 | Subscriptions | #B02FC2 | #E33EFA | #9B0EAD | #EA8DFF |
 | Health | #C4267A | #FF5FAE | #AD0168 | #FF8AC4 |
 | Fees | #02828F | #02D2E1 | #046D78 | #3BDDEC |
@@ -109,13 +115,32 @@ hue distances between identity, status, and palette colors.
 
 | Use | Face | Size at L |
 | --- | --- | --- |
-| Content title / headline / body / callout / caption | Geist Bold / SemiBold / Regular / Medium / Regular | 22 / 17 / 17 / 16 / 12, line height 1.30 |
-| Hero amount (proposal, not in VeyrandiTypography) | Geist Bold, tabular figures | 34 |
-| System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack (SF Pro on Apple devices) | per component |
+| Hero amount | Geist Bold, tabular figures | 34 |
+| Summary sentence | Geist SemiBold; chip text Geist Medium at the body size | 22 (Title 2), line height 1.28 |
+| Content title / headline / body / callout / caption, rows, forms, chart labels | system font stack (SF Pro on Apple devices) | 22 / 17 / 17 / 16 / 12, line height 1.30 |
+| System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack | per component |
+
+Geist is the display face for hero figures and summary sentences only (owner decision of
+2026-10-06, DESIGN.md §2). In HTML, `--font-display` is Geist and `--font-content` is the system
+stack. `VeyrandiTypography` still maps all content styles to Geist and needs its own change.
 
 Dynamic Type body sizes: L 17, xL 19, xxL 21, xxxL 23, AX1 28, AX3 40, AX5 53; large title
 34 → 60 at AX5. Bar items keep their size and use the Large Content Viewer. Use tabular
 figures for amounts and keep currency and period visible.
+
+## Summary sentence card
+
+DESIGN.md §4 owns the rules; these are the HTML values (`sumSent`, `sv`, `sumChip`).
+
+- One per screen. Data spans and amounts in label color; connective words in secondary label
+  (rgba(60,60,67,.60) / rgba(235,235,245,.60)). Income amounts stay in label color here.
+- Chip: capsule, padding .2em .55em, fill = identity color mixed with the card (14 % / 22 %),
+  or fill 3 for a neutral entity; Lucide glyph in the identity color (label color if neutral);
+  text in label color. No-break inside the chip and up to the punctuation after it.
+- Fit rule: after each render, a chip whose unit (chip and punctuation) is wider than the
+  sentence box loses the capsule (glyph form); the name and the space before the amount can
+  then break, the amount cannot. The native prototype of 2026-10-06 tested this rule at AX3 and AX5.
+- Hidden mode: a separate sentence (subject + amounts hidden), with no chip.
 
 ## Neutral first and shape
 

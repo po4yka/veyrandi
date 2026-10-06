@@ -1,7 +1,7 @@
 # Veyrandi design
 
 Status: design baseline from the owner's interview on 2026-10-03, with owner
-decisions of 2026-10-04 and 2026-10-05.
+decisions of 2026-10-04, 2026-10-05, and 2026-10-06.
 First release: iPhone and iPad. Visual direction: current native Apple design,
 with iOS 27 and iPadOS 27 as the design reference.
 
@@ -32,8 +32,10 @@ graphics, and responsive motion work together.
 | Composition | Expressive main blocks with compact supporting blocks |
 | Block size | Determined by content; no manual size presets |
 | Navigation | Overview, Transactions, Planning, Capital, Analytics |
-| Palette | Selectable palettes; unusual blue-to-turquoise shades by default |
+| Palette | Selectable palettes; unusual blue-to-turquoise shades by default; the tint keeps one hue in light and dark appearance (2026-10-06) |
 | Color use | Neutral first: content color marks categories, income, errors, and warnings; the palette tint marks controls, the current period of a trend line, and context covers (2026-10-05) |
+| Typography | Geist for hero figures and summary sentences; the system font for other content (2026-10-06) |
+| Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Gradients | None: no gradient elements, gradient zones, or gradient blocks (2026-10-04) |
 | Theme | Follow the system; allow manual light or dark appearance |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
@@ -46,7 +48,7 @@ graphics, and responsive motion work together.
 | Motion | Soft and spring-like |
 | Spaces | Personal and shared spaces with their own data and dashboards |
 | Protection | Normal opening; optional lock and quick sensitive-data hiding |
-| Cash flow block | Income, expense, and difference summary with Flow / Over time views |
+| Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
 On 2026-10-04 the owner accepted refinements from the design reference research.
 The owner also removed gradients from the product (the Gradients row above); this
@@ -59,6 +61,14 @@ system surfaces of section 3, and answers to twelve open questions. The sections
 below mark them **Owner decision (2026-10-05)**. Neutral first changes where the
 palette shows. The palette colors controls, the current period of a trend line, and
 context covers. It colors no other chart marks or content blocks.
+
+On 2026-10-06 the owner accepted four decisions from a reference study of calm,
+native tracker apps: the summary sentence card (section 4), Over time as the first
+Cash flow mode on Overview (section 5), one tint hue in both appearances (section 9),
+and Geist only for hero figures and summary sentences (section 2). The sections
+below mark them **Owner decision (2026-10-06)**. After a native prototype on the same
+date, the owner also accepted the chip fit rule and the hidden-mode rule of section
+4. Section 11 also records a contrast decision of the same date.
 
 The [product decisions](docs/product-decisions.md) record full-scope defaults and
 conditional service gates. Account balances can be negative and multi-currency;
@@ -93,12 +103,16 @@ functional group; keep content hierarchy and contrast clear. Follow
 [Apple Materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials)
 and [Apple brand guidance](https://developer.apple.com/videos/play/wwdc2026/251/).
 
-Use **Geist** as the product content typeface. Bundle the Regular, Medium,
-SemiBold, and Bold faces locally with the original OFL 1.1 license; see the
-[font resource notice](docs/typography.md). Use semantic text styles
-and Dynamic Type through `VeyrandiTypography.font`. Native navigation, system-owned
-controls, and SF Symbols retain system typography and behavior. Keep native
-glyph fallback enabled for scripts outside the bundled font coverage.
+**Owner decision (2026-10-06):** **Geist** is the display typeface for hero figures
+and summary sentences (section 4). Rows, forms, block titles, captions, chart
+labels, and other content use the system font with semantic text styles. Bundle
+the Regular, Medium, SemiBold, and Bold faces of Geist locally with the original
+OFL 1.1 license; see the [font resource notice](docs/typography.md). Use Dynamic
+Type for both faces. `VeyrandiTypography.font` currently maps all content styles
+to Geist; align it with this decision before content screens are implemented.
+Native navigation, system-owned controls, and SF Symbols retain system typography
+and behavior. Keep native glyph fallback enabled for scripts outside the bundled
+font coverage.
 **Design default:** emphasize a main amount with size and weight,
 use aligned digits where figures are compared, and keep currency and period
 visible. Use short, useful copy. A lively insight explains something specific;
@@ -115,7 +129,8 @@ The locale sets the order, for example
 smaller as one unit, and a currency symbol never stands alone on a line. VoiceOver
 reads one value. A currency code that is not the reporting currency stays at caption
 size or larger. In hidden mode, the symbol stays next to the hidden value. Ledger
-rows and other amounts use one style.
+rows and other amounts use one style. Section 15 keeps open whether the Overview
+difference stays a hero figure next to the summary sentence (section 4).
 
 **Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
 Lists and details show exact values. A compact surface, such as a widget or a chart
@@ -204,7 +219,7 @@ must not become a fabricated financial result.
 
 | Block | Main result | Presentation |
 | --- | --- | --- |
-| Cash flow | Income, expense, difference for a selected period | Expressive summary and two chart modes |
+| Cash flow | Income, expense, difference for a selected period | Summary sentence and two chart modes |
 | Accounts | Named balances with currencies | Compact readable rows |
 | Upcoming payments | What is due, when, and why | Compact event list |
 | Categories | Where spending is concentrated | Share strip, ranked rows, and exact values |
@@ -237,13 +252,75 @@ content leaves at once and the scroll goes to the top. The new content, or block
 frames with static placeholders, appears as one unit. No figure animates from one
 space's value to another's, and the latest selection wins.
 
+### Summary sentence card
+
+**Owner decision (2026-10-06):** a summary sentence card states the main result of
+a screen or a block in one or two short sentences. Data spans use the label color,
+and connective words use the secondary label color. Brightness, not hue, sets the
+hierarchy. A sentence can contain an inline chip that names an entity, such as a
+category, an account, or a trip. A screen shows at most one summary sentence card.
+Rows or a chart follow it.
+
+**Design defaults:**
+
+- Use: on Overview, the Cash flow block only; on Planning, the main budget block;
+  on Capital, the net worth block; a trip or event page; and the detail of an
+  insight. Other blocks on the same screen use a figure and a caption. Ledger rows,
+  tables, forms, and chart labels stay numeric. Section 15 keeps open whether the
+  Overview difference also shows as a standalone hero figure.
+- Content: at most three amounts or counts and one chip. Amounts are exact and use
+  tabular digits. A name or a date can also use the label color. The sentence
+  states a fact. It does not judge the person, and it needs no greeting.
+  Example, where bold marks the label color: "You earned **€3,410** and spent
+  **€1,378** this month. **€2,032** is left."
+- Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
+  with a line height of about 1.2. An amount in a sentence uses the sentence size
+  and weight, with its currency at the same size; the hero figure style applies
+  to a standalone figure only. All data spans use the label color, income
+  included. The chart and the rows below the sentence carry the positive color.
+- Chip: a capsule around an icon and short text, with its height set by the line.
+  The glyph uses the category color for a category (Lucide) or the label color for
+  another entity. The fill is the category tile color or a neutral fill. The chip
+  text uses the label color.
+- **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
+  with the punctuation after it, fits on one line. Then the chip does not break.
+  When it does not fit, the chip shows its glyph and words without the capsule, and
+  the line can break between the words of the name or before the amount. An amount
+  never breaks.
+- Surface: a card or a lead block at the top of the screen, on a solid surface. No
+  gradient, texture, or glass.
+- Action: the whole card opens the detail. A chip is not a separate control. Its
+  destination is a custom VoiceOver action and a context menu item of the card.
+  Other secondary actions are in the context menu and the detail, not in text
+  links on the card.
+- Localization: each sentence is one localized string with typed placeholders and
+  plural forms. Russian can change the order of the spans. Do not join parts. Put a
+  chip where a name keeps its typed form, for example after a dash or a colon,
+  because the app does not decline a name that a person entered.
+- Accessibility: VoiceOver reads the sentence as one element with exact values,
+  without icon names. The sentence wraps at all Dynamic Type sizes. Names and
+  amounts in a sentence do not truncate. At accessibility sizes a chip can move to
+  its own line.
+- **Owner decision (2026-10-06):** in hidden mode, a sentence has a hidden variant
+  that names the subject and states that amounts are hidden. It removes amounts,
+  signs, and direction words. It does not name a category or another entity by
+  rank, so it shows no chip.
+- States: empty, partial (Incomplete), estimate (the word Estimate), and error each
+  have their own sentence.
+- Motion: when a value changes, only the changed digits roll, as in Amount update
+  (section 10). Words do not animate. A replaced chip crossfades. A change of state,
+  such as Incomplete, Estimate, or hidden mode, crossfades the whole sentence. No
+  reveal, typing, or stagger on first view.
+
 ## 5. Cash flow and chart language
 
 The main block shows income, expense, and their difference, with period, scope,
-and reporting currency. Its segmented mode control selects **Flow** or
-**Over time**. Keep the summary and calculation scope stable while the chart
-changes. **Design default:** start with the current month and Flow; remember a
-user's subsequent mode choice.
+and reporting currency, with a summary sentence (section 4). Its segmented mode
+control selects **Flow** or **Over time**. Keep the summary and calculation scope
+stable while the chart changes. **Owner decision (2026-10-06):** on Overview, the
+block starts with the current month and Over time. Flow stays available in the mode
+control and in the Cash flow report. **Design default:** remember a user's
+subsequent mode choice.
 
 Flow shows how pooled income moves to categories or contexts and to the
 difference. It does not represent an expense twice in one total.
@@ -598,6 +675,11 @@ gradient blends them.
 | Twilight | `#6554C0` | `#526CCB` | `#BDA9E8` | Violet, periwinkle, pale lilac |
 | Copper | `#A45C43` | `#BD7E60` | `#E5BA96` | Copper, warm clay, pale apricot |
 
+**Owner decision (2026-10-06):** the tint keeps the hue of the deep color in both
+appearances. In the dark appearance, the tint is a lighter step of the same hue,
+selected for readable controls on dark surfaces during visual review. The middle
+and pale colors serve context covers and artwork; they are not control tints.
+
 Settings provides palette previews. Apply the selection consistently to control
 tints, context covers and artwork, and the current period of trend lines. Select
 readable control tints for the changed screen during ordinary visual review. Keep
@@ -915,8 +997,12 @@ Screen, flow, and unique-element design starts with reference research on the
 Mobbin and 60fps MCP servers: Mobbin for screens and flows, 60fps for motion and
 interaction. The [skill guide](docs/skills.md#design-reference-research) gives the
 procedure. A reference can propose a change; it does not replace an owner decision.
-Proposals from the 2026-10-04 research and the 2026-10-05 reference study that
-this document does not record remain proposals until the owner accepts them.
+Proposals from the 2026-10-04 research and the 2026-10-05 and 2026-10-06 reference
+studies that this document does not record remain proposals until the owner
+accepts them. Two questions from 2026-10-06 are open. The first is whether the
+Overview difference stays a standalone hero figure above the summary sentence or
+shows only in the sentence. The second is whether story pages, such as a month
+review, a debt payoff, or a trip summary, enter the product scope.
 
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No

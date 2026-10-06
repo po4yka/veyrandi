@@ -41,3 +41,11 @@
 - [x] 6.3 Add the token check script to the `ios-html-mockup` skill and update the skill lock.
 - [x] 6.4 Apply the principles, the tier 1 items, and the answers that change a root screen to the shared layer and the six modules, with an independent review of each module.
 - [x] 6.5 Rebuild the mockup, run the smoke, token, and overflow checks, review screenshots, and update the tracked file and evidence.
+
+## 7. Reference study of 2026-10-06
+
+- [x] 7.1 Study three calm tracker apps and the owner's summary sentence examples (store screenshots, Mobbin, 60fps), compare them with the rendered mockup, and give the owner ranked proposals; keep the report in ignored local output.
+- [x] 7.2 Record the four owner decisions (summary sentence card, Over time first on Overview, one tint hue in both appearances, Geist for hero figures and summary sentences) in DESIGN.md, with an independent review.
+- [x] 7.3 Update the `ios-html-mockup` skill and its visual-system reference for the type roles, the dark tints, and the summary sentence card, and update the skill lock.
+- [x] 7.4 Apply the decisions to the shared layer and the affected modules, rebuild the mockup, run the smoke, token, and overflow checks, review screenshots, and update the evidence.
+- [x] 7.5 Compare three native SwiftUI renderings of the inline chip in an isolated local prototype, verify text sizes, EN and RU, hidden mode, and the accessibility label, and record the owner selection in DESIGN.md.

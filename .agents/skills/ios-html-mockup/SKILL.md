@@ -45,8 +45,13 @@ Report a conflict when a lower source would change a higher decision.
   ink columns on neutral tracks, income in the positive color, categories in their colors, a
   category share strip, an even-pace marker on budget bars, and a trend line with neutral
   earlier periods and a tinted current period.
-- **Type.** Embed Geist from the pinned release for content. Use the system font stack for
-  system chrome. Never embed or host an Apple font.
+- **Type.** Embed Geist from the pinned release for hero figures and summary sentences only
+  (DESIGN.md §2). Use the system font stack for rows, forms, block titles, captions, chart
+  labels, and system chrome. Never embed or host an Apple font.
+- **Summary sentence.** At most one summary sentence card per screen (DESIGN.md §4): data
+  spans in the label color, connective words in the secondary label color, an optional chip
+  whose capsule shows only when the whole chip fits on one line. Follow the component rules in
+  [visual system](references/visual-system.md#summary-sentence-card).
 - **Icons.** Use real SF Symbols for navigation, commands, and system states. Use Lucide from
   the pinned revision for categories, trips, and other contexts. Never draw look-alike symbols.
   To get SF Symbol outlines, follow [SF Symbols export](references/sf-symbols-export.md).
