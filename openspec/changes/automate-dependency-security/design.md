@@ -33,6 +33,10 @@ access token, deployment, automatic merge, or change to financial behavior.
 - Verify Rosetta before Swift CodeQL tracing on Apple Silicon. Install it only
   on the temporary hosted runner when Intel process execution is absent. Keep
   manifest and build sandboxing enabled.
+- Resolve the locked package graph before CodeQL initialization. Reuse this
+  graph in the traced build directory, which has no compiled app objects yet.
+  Compile the app and shared modules after initialization so CodeQL extracts
+  their source. Do not trace package manifest evaluation.
 
 ## Validation boundary
 

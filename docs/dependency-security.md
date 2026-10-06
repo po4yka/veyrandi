@@ -68,6 +68,10 @@ Linux jobs scan Actions, JavaScript/TypeScript, and Python with extended securit
 queries. Swift uses the existing Xcode 27 runner and a fresh unsigned Simulator
 build to scan the app and shared modules. It keeps locked package resolution and
 targets ARM64. It does not boot or install on a Simulator.
+The locked package graph is resolved before CodeQL initialization. The same
+build directory then compiles the app and shared modules under CodeQL tracing;
+package resolution does not precompile these targets. This separates SwiftPM
+manifest evaluation from source extraction and keeps sandboxing enabled.
 The job verifies Intel process execution before CodeQL initialization and installs
 Rosetta on the temporary hosted runner if it is absent. This is a CodeQL
 [Apple Silicon prerequisite](https://docs.github.com/en/code-security/how-tos/find-and-fix-code-vulnerabilities/scan-from-the-command-line/set-up-codeql-cli).
@@ -101,9 +105,11 @@ security updates in repository Settings. Retain secret scanning and push
 protection. Enable private vulnerability reporting for
 [SECURITY.md](../.github/SECURITY.md).
 
-Authorize the [Renovate App](https://github.com/apps/renovate) for only this
-repository and complete onboarding. App installation grants external repository
-access and needs explicit approval. No token workaround is configured. Branch
+Check whether the [Renovate App](https://github.com/apps/renovate) already has
+access to this repository. If it does not, authorize only this repository and
+complete onboarding. App installation grants external repository access and
+needs explicit approval. Changes to an existing installation can affect other
+repositories and need separate approval. No token workaround is configured. Branch
 protection and required status checks are separate authority changes.
 
 After publication, inspect the first Security, CodeQL, and Apple CI runs at the

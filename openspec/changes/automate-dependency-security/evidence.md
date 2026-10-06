@@ -111,3 +111,25 @@ only this change's four corrective files copied in and the existing locked npm
 installation linked. `./tools/check.sh` exited 0 there, including the 28 tooling
 tests and 505 Swift tests. The unrelated change was not modified or committed.
 actionlint, zizmor, strict change validation, and `git diff --check` also passed.
+
+## Package resolution correction
+
+Commit `1d002d7` passed its default P0 commit review and was published. Its
+CodeQL and Apple CI runs were cancelled by a concurrent documentation push.
+The next [CodeQL run](https://github.com/po4yka/costoflife/actions/runs/37436352732)
+at `eb31f64` passed Rosetta verification but repeated the same package manifest
+failure. Rosetta alone did not resolve the failure. The Actions, Python, and
+JavaScript/TypeScript jobs passed; the latter retained 13 scanner findings.
+
+The workflow now resolves the locked package graph before CodeQL initialization
+and then compiles the app and shared modules under tracing in the same fresh
+build directory. Package resolution compiles no app targets. No sandbox or
+security check is disabled. Hosted extraction still needs a successful run.
+`./tools/check.sh` passed in the current checkout after this correction,
+including workflow validators, 28 tooling tests, and 505 Swift tests.
+`git diff --check` passed.
+
+The authenticated GitHub installation page confirmed Renovate is already
+installed for all current and future `po4yka` repositories, including this one.
+No new App access is needed. Narrowing the existing installation would affect
+other repositories, so its access settings were not changed during inspection.
