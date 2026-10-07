@@ -122,6 +122,7 @@ public struct ActionOutcomeEvidence: Hashable, DomainEntity {
         try authorization.require(spaceID: metadata.spaceID)
         try evidence?.require(spaceID: metadata.spaceID)
         try acceptedEvent?.require(spaceID: metadata.spaceID)
+        if acceptedEvent != nil, evidence == nil { throw DomainValidationError.missingReference("source evidence") }
         self.id = id
         self.metadata = metadata
         self.authorization = authorization
@@ -133,6 +134,9 @@ public struct ActionOutcomeEvidence: Hashable, DomainEntity {
         try result.metadata.require(spaceID: metadata.spaceID)
         guard result.id == authorization.id else {
             throw DomainValidationError.missingReference("authorization result")
+        }
+        guard result.metadata.state.hasFinancialEffect else {
+            throw DomainValidationError.invalidState("trashed authorization result")
         }
         guard acceptedEvent == nil || result.state == .confirmed else {
             throw DomainValidationError.invalidState("unconfirmed provider outcome")

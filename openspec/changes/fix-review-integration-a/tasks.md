@@ -157,8 +157,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 32. F543 Provider outcome evidence
 
-- [ ] 32.1 Add tests in `ServiceOutcomeTests.swift`: an accepted event without evidence fails at construction with `missingReference`; a trashed confirmed result fails `validate` with `invalidState`; an active confirmed result with evidence passes. Update the existing confirmation test, which builds an accepted event without evidence. Red.
-- [ ] 32.2 Add the evidence rule to `ActionOutcomeEvidence.init` and the lifecycle rule to `validate`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 32.1 Add tests in `ServiceOutcomeTests.swift`: an accepted event without evidence fails at construction with `missingReference`; a trashed confirmed result fails `validate` with `invalidState`; an active confirmed result with evidence passes. Update the existing confirmation test, which builds an accepted event without evidence. Red.
+- [x] 32.2 Add the evidence rule to `ActionOutcomeEvidence.init` and the lifecycle rule to `validate`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 33. Final checks
 

@@ -197,3 +197,6 @@ provider reference. Handed-off, failed, cancelled and unknown results may have n
 because the provider may not have answered. A result is never `draft`. Payment,
 transfer and exchange terms need an amount and a source account, and only an
 exchange carries a quote expiry.
+
+An outcome record that links an accepted ledger event must also reference its source
+evidence, and it validates only against an authorization result that is not trashed.

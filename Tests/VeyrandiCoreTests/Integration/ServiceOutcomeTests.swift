@@ -236,9 +236,11 @@ struct ServiceOutcomeTests {
         )
         let outcome = try ActionOutcomeEvidence(
             metadata: metadata, authorization: .init(spaceID: spaceID, id: result.id),
-            acceptedEvent: .init(spaceID: spaceID, id: .init())
+            evidence: .init(spaceID: spaceID, id: .init()), acceptedEvent: .init(spaceID: spaceID, id: .init())
         )
-        #expect(throws: DomainValidationError.self) { try outcome.validate(authorization: result) }
+        #expect(throws: DomainValidationError.invalidState("unconfirmed provider outcome")) {
+            try outcome.validate(authorization: result)
+        }
     }
 
     @Test("A confirmed provider result accepts its evidence and ledger event")
@@ -426,6 +428,35 @@ struct ServiceOutcomeTests {
         for state in [ExternalActionState.handedOff, .failed, .cancelled, .unknown] {
             let result = try AuthorizationResult(metadata: metadata, intent: intent, state: state)
             #expect(result.providerReference == nil)
+        }
+    }
+
+    @Test("An accepted ledger event needs source evidence and an active confirmed result")
+    func outcomeEvidence() throws {
+        let spaceID = SpaceID()
+        let metadata = try RecordMetadata(spaceID: spaceID)
+        let result = try AuthorizationResult(
+            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
+            providerReference: "ref-1")
+        let authorization = ScopedReference<AuthorizationResult>(spaceID: spaceID, id: result.id)
+        #expect(throws: DomainValidationError.missingReference("source evidence")) {
+            try ActionOutcomeEvidence(
+                metadata: metadata, authorization: authorization,
+                acceptedEvent: .init(spaceID: spaceID, id: .init()))
+        }
+        let outcome = try ActionOutcomeEvidence(
+            metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()),
+            acceptedEvent: .init(spaceID: spaceID, id: .init()))
+        try outcome.validate(authorization: result)
+        // Evidence without an accepted event stays valid.
+        _ = try ActionOutcomeEvidence(
+            metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()))
+        let trashed = try AuthorizationResult(
+            id: result.id,
+            metadata: RecordMetadata(spaceID: spaceID, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+            intent: result.intent, state: .confirmed, providerReference: "ref-1")
+        #expect(throws: DomainValidationError.invalidState("trashed authorization result")) {
+            try outcome.validate(authorization: trashed)
         }
     }
 }
