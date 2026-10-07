@@ -200,7 +200,9 @@ extension LedgerAccountTypeAuditTests {
         let command = try LedgerCommand(
             identity: CommandIdentity(
                 payloadDigest: "currency-unused",
-                expectedRevisions: [.init(target: .unit(.init(spaceID: book.spaceID, id: usd.id)), revision: .initial)]),
+                expectedRevisions: [
+                    .init(target: .unit(.init(spaceID: book.spaceID, id: usd.id)), revision: .initial)
+                ]),
             operations: [.unit(usd)], authorDeviceID: UUID())
         let application = try book.applying(command, at: Date(timeIntervalSince1970: 100))
         #expect(application.book.units.first?.currency == .usd)

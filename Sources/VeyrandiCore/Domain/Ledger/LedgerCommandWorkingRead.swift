@@ -40,11 +40,8 @@ struct LedgerCommandWorkingRead {
     /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
     func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
         for case .unit(let value) in operations {
-            if let old = units.first(where: { $0.id == value.id }), old.currency != value.currency,
-                historicalUnits.contains(old.id)
-            {
-                throw DomainValidationError.invalidState("historical unit currency")
-            }
+            guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
+            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
         }
     }
 
@@ -54,28 +51,8 @@ struct LedgerCommandWorkingRead {
         switch operation {
         case .account(let value): try updateAccount(value, at: instant)
         case .unit(let value): try updateUnit(value, at: instant)
-        case .opening(let value):
-            let old = openings.first { $0.id == value.id }
-            if let old, old.accountUnit.id != value.accountUnit.id {
-                throw DomainValidationError.invalidState("historical opening unit")
-            }
-            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
-            guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
-                throw DomainValidationError.missingReference("opening unit")
-            }
-            let updated = try AccountOpening(
-                id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
-            openings.upsert(updated, id: \.id)
-        case .event(let value):
-            let old = events.first { $0.id == value.id }
-            if let old, !old.metadata.state.hasFinancialEffect {
-                throw DomainValidationError.invalidState("correction of removed event")
-            }
-            if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
-                throw DomainValidationError.bilateralSideRequiresPairedCommand
-            }
-            let updated = try rebasedEvent(value, previous: old, at: instant)
-            events.upsert(updated, id: \.id)
+        case .opening(let value): try updateOpening(value, at: instant)
+        case .event(let value): try updateEvent(value, at: instant)
         case .category(let value): try updateCategory(value, at: instant)
         case .counterparty(let value): try updateCounterparty(value, at: instant)
         case .trashEvents(let ids):
@@ -83,6 +60,32 @@ struct LedgerCommandWorkingRead {
         case .restore(let id):
             try restoreEvents(id, at: instant)
         }
+    }
+
+    mutating func updateOpening(_ value: AccountOpening, at instant: Date) throws {
+        let old = openings.first { $0.id == value.id }
+        if let old, old.accountUnit.id != value.accountUnit.id {
+            throw DomainValidationError.invalidState("historical opening unit")
+        }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
+            throw DomainValidationError.missingReference("opening unit")
+        }
+        let updated = try AccountOpening(
+            id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
+        openings.upsert(updated, id: \.id)
+    }
+
+    mutating func updateEvent(_ value: LedgerEvent, at instant: Date) throws {
+        let old = events.first { $0.id == value.id }
+        if let old, !old.metadata.state.hasFinancialEffect {
+            throw DomainValidationError.invalidState("correction of removed event")
+        }
+        if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
+            throw DomainValidationError.bilateralSideRequiresPairedCommand
+        }
+        let updated = try rebasedEvent(value, previous: old, at: instant)
+        events.upsert(updated, id: \.id)
     }
 
     mutating func updateUnit(_ value: AccountUnit, at instant: Date) throws {

@@ -6,10 +6,7 @@ extension LedgerBook {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
-        // A trash group takes the ID of the command result, so a command can hold only one removal.
-        guard command.operations.filter({ if case .trashEvents = $0 { true } else { false } }).count <= 1 else {
-            throw DomainValidationError.invalidValue("multiple event removals")
-        }
+        try requireSingleRemoval(command)
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
         let existingTargets = Set(targets.filter { metadata(for: $0) != nil })
@@ -48,6 +45,12 @@ extension LedgerBook {
             catalog: .init(categories: next.categories, counterparties: next.counterparties),
             execution: .init(journal: journal + [record], trash: next.trash, revisions: nextRevisions))
         return LedgerCommandApplication(book: book, result: result, replayed: false)
+    }
+
+    /// A trash group takes the ID of the command result, so a command can hold only one removal.
+    private func requireSingleRemoval(_ command: LedgerCommand) throws {
+        let removals = command.operations.filter { if case .trashEvents = $0 { true } else { false } }
+        guard removals.count <= 1 else { throw DomainValidationError.invalidValue("multiple event removals") }
     }
 
     func commandTargets(_ command: LedgerCommand) throws -> [LedgerEntityReference] {

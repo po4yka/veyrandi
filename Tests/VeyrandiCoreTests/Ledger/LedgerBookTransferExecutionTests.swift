@@ -191,16 +191,15 @@ extension LedgerBookTransferExecutionTests {
         let group = try TrashGroup(
             id: .init(result.id.rawValue), metadata: fixture.ledger.metadata, members: members,
             removedAt: removedAt, removalCommand: reference)
+        let revision = try RevisionRecord(
+            target: target, revision: Revision(1), command: reference, authorDeviceID: UUID())
         let book = try LedgerBook(
             spaceID: space, generation: Revision(1), accounts: fixture.book.accounts, units: fixture.book.units,
             openings: fixture.book.openings, events: [trashed],
             execution: .init(
                 journal: [try LedgerCommandRecord(command: removal, result: result)],
                 trash: [try LedgerTrashEntry(group: group, priorEvents: [prior])],
-                revisions: [
-                    try RevisionRecord(
-                        target: target, revision: Revision(1), command: reference, authorDeviceID: UUID())
-                ]))
+                revisions: [revision]))
         let restore = try command(
             "restore-side", [.restore(group.id)], revisions: [.init(target: target, revision: Revision(1))])
         #expect(throws: Self.pairedCommandRequired) {

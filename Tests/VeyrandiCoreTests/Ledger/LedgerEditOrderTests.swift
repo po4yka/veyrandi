@@ -51,9 +51,9 @@ struct LedgerEditOrderTests {
         ).book
     }
 
-    private func edit(_ book: LedgerBook, _ label: String, _ updates: [(LedgerEntityReference, LedgerCommandOperation)])
-        throws -> LedgerBook
-    {
+    private typealias Update = (LedgerEntityReference, LedgerCommandOperation)
+
+    private func edit(_ book: LedgerBook, _ label: String, _ updates: [Update]) throws -> LedgerBook {
         try book.applying(
             LedgerCommand(
                 identity: CommandIdentity(
