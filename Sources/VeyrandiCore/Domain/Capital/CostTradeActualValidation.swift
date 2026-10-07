@@ -1,14 +1,16 @@
 enum CostTradeActualValidation {
-    static func validate(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
+    static func validate(
+        _ records: CostBasisRecords, index: CostBasisRecordIndex, cutoff: FinancialDate
+    ) throws {
         var used: Set<ScopedReference<EventComponent>> = []
         for trade in records.trades where trade.metadata.state.hasFinancialEffect && trade.terms.date <= cutoff {
-            guard let event = records.events.first(where: { $0.id == trade.cashEvent.id }),
+            guard let event = index.events[trade.cashEvent.id],
                 event.metadata.state.hasFinancialEffect, event.dates.financialDate == trade.terms.date
             else {
                 throw DomainValidationError.missingReference("trade actual event")
             }
             let selection =
-                records.cashSelections.first(where: { $0.trade.id == trade.id })?.components
+                index.selections[trade.id]?.components
                 ?? event.components.filter { [.assetPrincipal, .fee].contains($0.purpose) }
                 .map { ScopedReference(spaceID: event.metadata.spaceID, id: $0.id) }
             var gross = Money(.zero, currency: trade.terms.gross.currency)
