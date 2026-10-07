@@ -9,8 +9,19 @@ public struct ResolvedContextInput: Hashable, Sendable {
         let references =
             snapshot.inputs.map(\.reference) + snapshot.definition.query.selection
             + capturedInputs.flatMap { $0.dependencies }
-        for reference in references {
-            guard disclosure.spaces.contains(reference.spaceID) else { throw DomainValidationError.scopeMismatch }
+        // The computed basis below names only the snapshot space, so a reference elsewhere would leave it uncovered.
+        for reference in references { try reference.require(spaceID: snapshot.metadata.spaceID) }
+        if let period = disclosure.period {
+            // The query period alone does not bound the retained values: an input can lie outside it.
+            let basis = snapshot.definition.query.dates.dateBasis
+            for input in capturedInputs {
+                let dates = [
+                    CalculationDateValidation.selectedDate(input.dates, basis: basis), input.dates?.financialDate,
+                ]
+                for date in dates.compactMap({ $0 }) where !period.contains(date) {
+                    throw DomainValidationError.scopeMismatch
+                }
+            }
         }
         let privateDocuments =
             references.contains { $0.isTarget(Attachment.self) }

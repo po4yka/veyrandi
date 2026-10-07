@@ -117,7 +117,7 @@ struct StatisticalComparisonTests {
         #expect(throws: DomainValidationError.self) {
             try SavedFact(
                 metadata: metadata, profile: .init(spaceID: metadata.spaceID, id: .init()),
-                snapshot: .init(spaceID: metadata.spaceID, id: .init()), result: fact)
+                snapshot: .init(spaceID: metadata.spaceID, id: .init()), snapshotRevision: .initial, result: fact)
         }
     }
 

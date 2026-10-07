@@ -30,7 +30,7 @@ execution. It does not create an unavailable snapshot.
 All retained input fields and dependencies remain in a saved basis, including
 fields that the expression does not read. Any disclosure or export adapter must
 check this full retained basis. Checking only the final value or used fields is
-insufficient.
+insufficient. `ResolvedContextInput` also requires every reference to lie in the snapshot space, and with a disclosed period it requires the selected-basis date and the financial date of every dated retained input to lie inside that period.
 
 ## Dates and selection
 

@@ -50,13 +50,16 @@ struct AnalysisScopeTests {
         #expect(throws: DomainValidationError.self) {
             try EncryptedArchiveDescriptor(
                 manifest: .init(spaces: [SpaceID()], families: [.ledger]),
-                formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: invalid)
+                payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: invalid)
         }
         #expect(throws: DomainValidationError.self) {
             let metadata = try RecordMetadata(spaceID: SpaceID())
             return try ReminderDelivery(
                 metadata: metadata,
-                reminder: .init(spaceID: metadata.spaceID, id: .init()), state: .notified, deliveredAt: invalid)
+                reminder: .init(spaceID: metadata.spaceID, id: .init()),
+                occurrence: .init(
+                    date: FinancialDate(year: 2026, month: 10, day: 3), time: ReminderTimeOfDay(hour: 9, minute: 0)),
+                state: .notified, deliveredAt: invalid)
         }
         #expect(throws: DomainValidationError.self) {
             try ProviderActionTerms(kind: .payment, provider: .init(), quoteExpiresAt: invalid)

@@ -17,7 +17,7 @@ import VeyrandiCore
         let life = EntityPointer(ScopedReference<BillSettlement>(spaceID: source, id: .init()))
         for (reference, family) in planning.map({ ($0, RecordFamily.planning) }) + [(life, .life)] {
             let archive = try EncryptedArchiveDescriptor(
-                manifest: .init(spaces: [source], families: [family]), formatID: "synthetic",
+                manifest: .init(spaces: [source], families: [family]),
                 payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])), createdAt: Date())
             let review = try RestoreReview(
                 metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
@@ -31,7 +31,7 @@ import VeyrandiCore
         let destination = SpaceID()
         let reference = EntityPointer(ScopedReference<BillSettlement>(spaceID: source, id: .init()))
         let archive = try EncryptedArchiveDescriptor(
-            manifest: .init(spaces: [source], families: [.planning]), formatID: "synthetic",
+            manifest: .init(spaces: [source], families: [.planning]),
             payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])), createdAt: Date())
         let review = try RestoreReview(
             metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,

@@ -78,6 +78,8 @@ by inspecting its content. It does not establish remote enforcement or
 E2EE. Restore selections map source spaces to explicitly reviewed destinations and
 reject records outside archive coverage or explicitly excluded from the archive.
 
+`DashboardBlockKind` follows the DESIGN.md dashboard block table: `cashFlow`, `accounts`, `upcomingPayments`, `categories`, `context`, `insights`, `capital` and `plans`. The optional `budget`, `subscriptions`, `goals` and `debt` blocks are the ones the design text names for customization. A layout holds each kind at most once, in the person's order, with a hidden flag; an empty or fully hidden layout is valid.
+
 ## Model inventory
 
 Each row lists all public types in that source file, including embedded values
@@ -115,10 +117,10 @@ entry. Small embedded values do not require separate database tables.
 | [AnalysisScope.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift) | `FinancialDomain`, `ServicePayer`, `AnalysisScope`, `ConsentTerms`, `ConsentScope`, `AnalysisRequest`, `AIProfile`, `ModelCapability` |
 | [AutomationRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AutomationRecords.swift) | `LocalizedLabel`, `AutomationActionKind`, `ActionDefinition`, `AutomationPostingPolicy`, `AutomationProfile`, `ActionBinding`, `ActionInvocation`, `ReviewState`, `ReviewCheckpoint`, `AutomationOutcomeState`, `AutomationOutcome` |
 | [ConnectionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ConnectionRecords.swift) | `ServiceAuthentication`, `ServiceRoute`, `CredentialReference`, `ProviderProfile`, `SourceDataset`, `SourceAvailability`, `SourceEligibility`, `SourceCapability`, `ExternalAccountIdentity`, `FeedScope`, `FeedAcceptance`, `FeedProgress`, `FeedCheckpoint` |
-| [ExperienceRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ExperienceRecords.swift) | `AppLanguage`, `TargetMarket`, `CalendarPreferences`, `AppSettings`, `PrivacyPreferences`, `AppearancePreference`, `PresentationPreferences`, `PersonSettings`, `DashboardBlockKind`, `DashboardBlock`, `DashboardLayout`, `EntitlementState`, `EntitlementEvidence` |
+| [ExperienceRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ExperienceRecords.swift) | `AppLanguage`, `CalendarPreferences`, `AppSettings`, `PrivacyPreferences`, `AppearancePreference`, `PresentationPreferences`, `PersonSettings`, `DashboardBlockKind`, `DashboardBlock`, `DashboardLayout`, `EntitlementState`, `EntitlementEvidence` |
 | [IdentityAccess.swift](../Sources/VeyrandiCore/Domain/Integration/IdentityAccess.swift) | `LocalIdentity`, `SpacePermission`, `MembershipState`, `SpaceMember`, `GrantValidity`, `AccessRevision`, `AccessPolicy`, `RoleGrant`, `InvitationState`, `InvitationTerms`, `SpaceInvitation` |
 | [ProviderActionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ProviderActionRecords.swift) | `ProviderActionKind`, `ExternalActionState`, `ProviderActionTerms`, `ActionIntent`, `AuthorizationResult`, `ActionOutcomeEvidence` |
-| [ReminderRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ReminderRecords.swift) | `ReminderSchedule`, `ReminderDefinition`, `ReminderDeliveryState`, `ReminderDelivery` |
+| [ReminderRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ReminderRecords.swift) | `ReminderTimeOfDay`, `ReminderSchedule`, `ReminderTopic`, `ReminderDefinition`, `ReminderDeliveryState`, `ReminderOccurrence`, `ReminderOccurrenceKey`, `ReminderDelivery` |
 | [ResolvedContextInput.swift](../Sources/VeyrandiCore/Domain/Integration/ResolvedContextInput.swift) | `ResolvedContextInput` |
 | [SecurityRecords.swift](../Sources/VeyrandiCore/Domain/Integration/SecurityRecords.swift) | `ProtectedPayload`, `DeviceAccessState`, `DeviceAuthorization`, `KeyEpochState`, `SpaceKeyEpoch`, `KeyRecipient`, `KeyRecipientRecord`, `KeyGrantTerms`, `KeyGrant`, `EnvelopeDescriptor`, `EncryptedEnvelope`, `RecoveryDescriptor`, `ReplicaCheckpoint`, `SyncConflict` |
 | [StatisticsRecords.swift](../Sources/VeyrandiCore/Domain/Integration/StatisticsRecords.swift) | `ComparisonMetric`, `PopulationBasis`, `ComparisonDefinition`, `ComparisonProfile`, `StatisticalProvenance`, `FormulaValue`, `FormulaInput`, `StatisticalObservation`, `FactPrecision`, `FactResult`, `SavedFact` |

@@ -11,7 +11,10 @@ public struct EvidenceStableIdentity: Hashable, Sendable {
 
 public struct EvidenceIdentityGroup: Hashable, Sendable {
     public let identity: EvidenceStableIdentity
+    /// Observations ordered by instant, then external revision, then id; the latest observation is last.
     public let observations: [SourceEvidence]
+    /// True when the observations carry more than one amount or financial date. This flags the data only;
+    /// recorded decisions never clear it.
     public let requiresReview: Bool
 }
 
@@ -43,10 +46,12 @@ public struct EvidenceMatchingResult: Hashable, Sendable {
     public let records: EvidenceMatchingRecords
     public let identityGroups: [EvidenceIdentityGroup]
     public let candidates: [EvidenceMatchCandidate]
+    /// Live evidence with no non-zero amount or no financial date, sorted by id. It can still join an identity
+    /// group but never forms a fingerprint candidate.
+    public let notFingerprintable: [ScopedReference<SourceEvidence>]
 }
 
 struct EvidenceFingerprint: Hashable {
     let amount: Money
     let date: FinancialDate
-    let merchant: String?
 }
