@@ -37,8 +37,8 @@
 
 ## 8. Widget row counts follow actual visible rows
 
-- [ ] 8.1 Observe the focused regression fail for this scenario.
-- [ ] 8.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 8.1 Observe the focused regression fail for this scenario.
+- [x] 8.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 9. Repayment copy permits a confirmed credit balance
 

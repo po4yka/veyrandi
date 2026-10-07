@@ -87,3 +87,14 @@ private route. Overview category, selected Cash flow week, Analytics previous-we
 Cash flow, and Analytics category routes pass. All 92 root tests passed and
 `git diff --check` passed. Isolated structured review through P2 returned no
 accepted/actionable findings. Actual browser focus remains unrun.
+
+## 8. Visible row counts
+
+Two context regressions first failed for missing `3 of 6` and a missing count node.
+Upcoming medium now states 3 of 6 items beside its full EUR 828.89 period total;
+the three listed values remain EUR 756.99. Accounts and the other fitted lists
+also report shown/total counts. Tests supply controlled CSSOM bounds to exercise
+shrink-to-zero, row restoration, and repeated fitting without duplicate labels.
+This tests the algorithm, not rendered geometry. The parent reran the context and
+privacy suites: seven tests passed. `git diff --check` passed. Isolated structured
+review through P2 returned no accepted/actionable findings.

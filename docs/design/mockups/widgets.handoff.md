@@ -81,3 +81,18 @@ The focused regression failed on the missing Cash flow timestamp, then passed
 for all 14 widget layouts, fresh and stale states, hidden mode, and StandBy
 permission combinations. The context and privacy suites passed all five tests.
 These checks inspect generated labels. VoiceOver speech remains unrun.
+
+## P2 list count repair
+
+Upcoming medium starts with 3 of 6 items and keeps the total for all six. Account
+and other list captions also state shown and total counts. Category counts refer
+to the displayed groups, including Other. Height fitting updates the visible count
+and the accessible label. A new fit restores rows before checking their bounds,
+so more space restores the count without duplicate or stale announcements.
+Hidden labels retain safe counts without amounts or financial status.
+
+Both focused regressions failed before the repair. The context and privacy suites
+then passed all seven tests. The fit test supplies controlled CSSOM bounds to
+exercise shrinking, zero visible rows, restoration, and repeat fitting. These are
+policy checks, not rendered geometry or VoiceOver evidence. The native and browser
+checks listed above remain unrun.

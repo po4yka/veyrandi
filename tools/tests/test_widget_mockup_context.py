@@ -75,3 +75,53 @@ class WidgetMockupContextTests(unittest.TestCase):
               }
             }
         """)
+
+    def test_upcoming_medium_names_partial_list_and_keeps_full_total(self):
+        self.run_script("""
+            app.run('S.hidden=false;');
+            app.nodes.stage.innerHTML = app.run('WIDGETS.upcoming.m()');
+            const widget = app.document.querySelector('.w');
+            assert.ok(widget.textContent.includes('3 of 6 items'));
+            assert.ok(widget.textContent.includes('€828.89'));
+            assert.equal(widget.querySelectorAll('.row').length, 3);
+        """)
+
+    def test_fit_rows_updates_counts_and_restores_them_without_private_values(self):
+        self.run_script("""
+            // Controlled CSSOM values exercise the fit policy, not browser geometry.
+            app.run('globalThis.getComputedStyle = () => ({paddingBottom: "0"});');
+            for (const hidden of [false, true]) {
+              app.run(`S.hidden=${hidden}; S.stale=true;`);
+              for (const [name, size, total, unit, full] of [
+                ['upcoming', 'm', 6, 'items', 3], ['upcoming', 'l', 6, 'items', 6],
+                ['accounts', 'm', 4, 'accounts', 3], ['budget', 'l', 3, 'envelopes', 3],
+                ['cash', 'l', 4, 'category groups', 4]]) {
+                app.nodes.stage.innerHTML = app.run(`WIDGETS.${name}.${size}()`);
+                const widget = app.document.querySelector('.w');
+                const rows = widget.querySelectorAll('.row');
+                let bottom = 70;
+                widget.getBoundingClientRect = () => ({bottom});
+                rows.forEach((row, i) => {
+                  row.style = {};
+                  row.getBoundingClientRect = () => ({bottom: (i + 1) * 34});
+                });
+                for (const [height, shown] of [[70, 2], [0, 0], [1000, full], [70, 2]]) {
+                  bottom = height;
+                  app.run('fitRows();');
+                  const expected = `${shown} of ${total} ${unit}`;
+                  assert.equal(rows.filter(row => row.style.display !== 'none').length, shown);
+                  assert.equal(widget.querySelector('[data-row-count]').textContent, expected);
+                  const label = widget.getAttribute('aria-label');
+                  assert.ok(label.includes(expected), `${name} spoken count`);
+                  assert.equal((label.match(/\\d+ of \\d+ /g) || []).length, 1);
+                  assert.ok(label.includes('Personal'));
+                  assert.ok(label.includes('Updated 08:12'));
+                  if (name === 'upcoming' && !hidden) {
+                    assert.ok(label.includes('€828.89'));
+                    assert.ok(widget.textContent.includes('€828.89'));
+                  }
+                  if (hidden) assert.ok(!/€|₾|ahead|over by|largest|rising/i.test(label));
+                }
+              }
+            }
+        """)
