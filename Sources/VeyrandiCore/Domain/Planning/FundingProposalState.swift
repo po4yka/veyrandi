@@ -26,9 +26,6 @@ struct FundingProposalState {
         return requests.sorted {
             let left = targets[$0.target.id]?.definition
             let right = targets[$1.target.id]?.definition
-            let leftReserve = left?.minimumReserve?.isPositive ?? false
-            let rightReserve = right?.minimumReserve?.isPositive ?? false
-            if leftReserve != rightReserve { return leftReserve }
             if left?.priority != right?.priority { return (left?.priority ?? 0) > (right?.priority ?? 0) }
             if $0.order != $1.order { return $0.order < $1.order }
             return $0.target.id.rawValue.uuidString < $1.target.id.rawValue.uuidString

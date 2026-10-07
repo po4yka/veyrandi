@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -33,6 +34,73 @@ struct FundingProposalBoundaryTests {
         #expect(proposal.assignment == nil)
         #expect(proposal.shortage == (try Money("30", currency: .eur)))
         _ = try acceptAll(plan, run: run, basis: basis)
+    }
+}
+
+extension FundingProposalBoundaryTests {
+    @Test func priorityDecidesProposalOrderBeforeAnyReserve() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "100", assigned: "1")
+        records.allocations = []
+        let hundred = try Money("100", currency: .eur)
+        let reserved = try FundingTarget(
+            metadata: metadata, name: "Reserved",
+            definition: FundingDefinition(
+                purpose: .plan, target: hundred, priority: 0, minimumReserve: Money("10", currency: .eur)))
+        let urgent = try FundingTarget(
+            metadata: metadata, name: "Urgent",
+            definition: FundingDefinition(purpose: .plan, target: hundred, priority: 100))
+        records.targets = [reserved, urgent]
+        let run = try fundingRun(basis: basis, records: records)
+        func reference(_ target: FundingTarget) -> ScopedReference<FundingTarget> {
+            ScopedReference(spaceID: basis.spaceID, id: target.id)
+        }
+
+        let plan = try FundingEngine.propose(
+            run: run,
+            requests: [
+                FundingRequest(target: reference(reserved), money: hundred),
+                FundingRequest(target: reference(urgent), money: hundred),
+            ], currentReadBasis: basis)
+        #expect(plan.proposals.map(\.request.target) == [reference(urgent), reference(reserved)])
+        #expect(plan.proposals.map(\.suggested) == [hundred, Money(.zero, currency: .eur)])
+    }
+
+    @Test func equalPriorityUsesExplicitOrderThenIdentity() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "100", assigned: "1")
+        records.allocations = []
+        let hundred = try Money("100", currency: .eur)
+        func target(_ id: String) throws -> FundingTarget {
+            try FundingTarget(
+                id: EntityID(#require(UUID(uuidString: id))), metadata: metadata, name: id,
+                definition: FundingDefinition(purpose: .plan, target: hundred, priority: 5))
+        }
+        let low = try target("00000000-0000-0000-0000-000000000001")
+        let high = try target("00000000-0000-0000-0000-000000000002")
+        records.targets = [high, low]
+        let run = try fundingRun(basis: basis, records: records)
+        func reference(_ target: FundingTarget) -> ScopedReference<FundingTarget> {
+            ScopedReference(spaceID: basis.spaceID, id: target.id)
+        }
+
+        let byIdentity = try FundingEngine.propose(
+            run: run,
+            requests: [
+                FundingRequest(target: reference(high), money: hundred),
+                FundingRequest(target: reference(low), money: hundred),
+            ], currentReadBasis: basis)
+        #expect(byIdentity.proposals.map(\.request.target) == [reference(low), reference(high)])
+
+        let byOrder = try FundingEngine.propose(
+            run: run,
+            requests: [
+                FundingRequest(target: reference(low), money: hundred, order: 2),
+                FundingRequest(target: reference(high), money: hundred, order: 1),
+            ], currentReadBasis: basis)
+        #expect(byOrder.proposals.map(\.request.target) == [reference(high), reference(low)])
     }
 }
 

@@ -119,8 +119,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 24. F363 Reserve tier in proposal order
 
-- [ ] 24.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` case: a priority 0 target with a minimum reserve and a priority 100 target without one, with capacity for one, funds the priority 100 target; equal priority uses explicit order, then id. Red: the reserve target is funded first. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
-- [ ] 24.2 Remove the reserve comparison from `ordered` in `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift`. Add the order statement to `docs/financial-engines.md` if missing. Check: the same filter passes.
+- [x] 24.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` case: a priority 0 target with a minimum reserve and a priority 100 target without one, with capacity for one, funds the priority 100 target; equal priority uses explicit order, then id. Red: the reserve target is funded first. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
+- [x] 24.2 Remove the reserve comparison from `ordered` in `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift`. Add the order statement to `docs/financial-engines.md` if missing. Check: the same filter passes.
 
 ## 25. G-planning-funding-forecast-2 All-or-nothing shortage
 

@@ -100,7 +100,7 @@ block proposals that depend on them. A zero balance needs no rate, and a forecas
 an FX estimate changes target coverage only.
 Funding and forecast conversions use the dated direct-or-inverse rate selection, so an inverse-only rate converts and two same-day rates that disagree fail with `conflict`. A funding read rejects an effective allocation under a trashed target and an effective use of a trashed allocation (`invalidState`); the adapter trashes the whole group through reviewed redistribution. An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
 
-Proposals apply priority, explicit order and stable identity. Top-up requests the
+Proposals apply priority, explicit order and stable identity. Higher priority comes first, then lower explicit order, then identity; a minimum reserve does not change the order. Top-up requests the
 positive target gap; fixed contribution retains its stated amount. A fixed or recurring policy suggests nothing once the known need is zero; without a target amount the need is unknown and the stated amounts stay. Amount-by-date
 uses the actual remaining contribution slots and distributes residual minor units
 so that suggestions equal the gap. Recurring contributions require resolved slots
