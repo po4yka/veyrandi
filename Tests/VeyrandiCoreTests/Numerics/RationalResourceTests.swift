@@ -63,20 +63,22 @@ struct RationalResourceTests {
     func fractionIdentities(seed: UInt64, factorCount: Int) throws {
         // Each operand has two parts of 38 * factorCount digits: about 530, 990 and 1,980 digits in total.
         var generator = SplitMix64(seed: seed)
-        let x = try Self.fraction(factorCount, &generator)
-        let y = try Self.fraction(factorCount, &generator)
-        #expect(x.canonicalNumerator.count + x.canonicalDenominator.count >= 60 * factorCount)  // reduction removes only small common factors
-        #expect(try x.adding(y).subtracting(y) == x)
-        #expect(try x.multiplied(by: y).divided(by: y) == x)
-        #expect(try x.subtracting(y).adding(y) == x)
-        let sum = try x.adding(y)
-        #expect(try sum.compared(to: x) == .orderedDescending)
-        #expect(try x.compared(to: sum) == .orderedAscending)
-        let forward = try x.compared(to: y)
-        let backward = try y.compared(to: x)
+        let left = try Self.fraction(factorCount, &generator)
+        let right = try Self.fraction(factorCount, &generator)
+        // Reduction removes only small common factors, so the digits stay near 2 * 38 * factorCount.
+        let digits = left.canonicalNumerator.count + left.canonicalDenominator.count
+        #expect(digits >= 60 * factorCount)
+        #expect(try left.adding(right).subtracting(right) == left)
+        #expect(try left.multiplied(by: right).divided(by: right) == left)
+        #expect(try left.subtracting(right).adding(right) == left)
+        let sum = try left.adding(right)
+        #expect(try sum.compared(to: left) == .orderedDescending)
+        #expect(try left.compared(to: sum) == .orderedAscending)
+        let forward = try left.compared(to: right)
+        let backward = try right.compared(to: left)
         #expect(forward != .orderedSame)
         #expect(forward == (backward == .orderedAscending ? .orderedDescending : .orderedAscending))
-        #expect(try x.compared(to: x.adding(.zero)) == .orderedSame)
+        #expect(try left.compared(to: left.adding(.zero)) == .orderedSame)
     }
 
     @Test(
@@ -84,11 +86,12 @@ struct RationalResourceTests {
         .timeLimit(.minutes(1)))
     func integerIdentities() throws {
         var generator = SplitMix64(seed: 4)
-        let x = try Self.product(52, &generator)
-        let y = try Self.product(52, &generator)
-        #expect(x.canonicalNumerator.count >= 37 * 52)  // a product of n 38-digit integers has at least 37n + 1 digits
-        #expect(try x.multiplied(by: y).divided(by: y) == x)
-        #expect(try x.adding(y).subtracting(y) == x)
+        let left = try Self.product(52, &generator)
+        let right = try Self.product(52, &generator)
+        // A product of n 38-digit integers has at least 37n + 1 digits.
+        #expect(left.canonicalNumerator.count >= 37 * 52)
+        #expect(try left.multiplied(by: right).divided(by: right) == left)
+        #expect(try left.adding(right).subtracting(right) == left)
     }
 
     @Test(
@@ -97,21 +100,21 @@ struct RationalResourceTests {
         arguments: [(UInt64(5), 7), (UInt64(6), 26)])
     func quantizationBracket(seed: UInt64, factorCount: Int) throws {
         var generator = SplitMix64(seed: seed)
-        let x = try Self.fraction(factorCount, &generator)
+        let left = try Self.fraction(factorCount, &generator)
         let unit = try ExactRational(
             numerator: .one, denominator: ExactDecimal("1" + String(repeating: "0", count: 20)))
-        let down = try x.quantized(using: DecimalQuantization(scale: 20, rounding: .towardZero))
-        let up = try x.quantized(using: DecimalQuantization(scale: 20, rounding: .awayFromZero))
-        let nearest = try x.quantized(using: DecimalQuantization(scale: 20))
+        let down = try left.quantized(using: DecimalQuantization(scale: 20, rounding: .towardZero))
+        let away = try left.quantized(using: DecimalQuantization(scale: 20, rounding: .awayFromZero))
+        let nearest = try left.quantized(using: DecimalQuantization(scale: 20))
         let lower = ExactRational(down.value)
-        // lower <= x < lower + 10^-20 for a positive x, and the upper bound is one unit above the lower one.
-        #expect(try x.compared(to: lower) != .orderedAscending)
-        #expect(try x.compared(to: lower.adding(unit)) == .orderedAscending)
-        #expect(try ExactRational(up.value) == lower.adding(unit))
-        #expect(down.wasRounded && up.wasRounded && nearest.wasRounded)
-        #expect(nearest.value == down.value || nearest.value == up.value)
+        // lower <= left < lower + 10^-20 for a positive left, and the upper bound is one unit above the lower one.
+        #expect(try left.compared(to: lower) != .orderedAscending)
+        #expect(try left.compared(to: lower.adding(unit)) == .orderedAscending)
+        #expect(try ExactRational(away.value) == lower.adding(unit))
+        #expect(down.wasRounded && away.wasRounded && nearest.wasRounded)
+        #expect(nearest.value == down.value || nearest.value == away.value)
         // The negated value rounds to the negated bounds.
-        let mirrored = try x.negated().quantized(using: DecimalQuantization(scale: 20, rounding: .towardZero))
+        let mirrored = try left.negated().quantized(using: DecimalQuantization(scale: 20, rounding: .towardZero))
         #expect(try mirrored.value == down.value.negated())
     }
 }
