@@ -117,14 +117,9 @@ import VeyrandiCore
             let component = try EventComponent(
                 metadata: metadata, purpose: .debtPrincipal, amount: Money("32", currency: .eur))
             let ref = ScopedReference(spaceID: metadata.spaceID, id: component.id)
-            paid.append(
-                (
-                    component,
-                    [
-                        try AccountMovement(
-                            metadata: metadata, component: ref, unit: euro, amount: Money("-32", currency: .eur))
-                    ]
-                ))
+            let movement = try AccountMovement(
+                metadata: metadata, component: ref, unit: euro, amount: Money("-32", currency: .eur))
+            paid.append((component, [movement]))
         }
         let received = try EventComponent(
             metadata: metadata, purpose: .debtPrincipal, amount: Money("40", currency: .usd))
