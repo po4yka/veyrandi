@@ -53,11 +53,9 @@ public struct ConsentTerms: Hashable, Sendable {
     public init(
         scope: AnalysisScope, recipients: Set<String>, funding: ServicePayer, validity: GrantValidity
     ) throws {
-        guard recipients.allSatisfy({ !$0.isEmpty }) else {
-            throw DomainValidationError.invalidValue("empty recipient identity")
-        }
         self.scope = scope
-        self.recipients = recipients
+        self.recipients = Set(
+            try recipients.map { try IntegrationValidation.requireNonblank($0, field: "consent recipient") })
         self.funding = funding
         self.validity = validity
     }
@@ -93,11 +91,9 @@ public struct AnalysisRequest: Hashable, Sendable {
     public let funding: ServicePayer
 
     public init(scope: AnalysisScope, recipients: Set<String>, funding: ServicePayer) throws {
-        guard recipients.allSatisfy({ !$0.isEmpty }) else {
-            throw DomainValidationError.invalidValue("request recipient")
-        }
         self.scope = scope
-        self.recipients = recipients
+        self.recipients = Set(
+            try recipients.map { try IntegrationValidation.requireNonblank($0, field: "request recipient") })
         self.funding = funding
     }
 }
@@ -112,10 +108,9 @@ public struct AIProfile: Hashable, DomainEntity {
         id: EntityID<Self> = .init(), provider: EntityID<ProviderProfile>, modelID: String,
         funding: ServicePayer
     ) throws {
-        guard !modelID.isEmpty else { throw DomainValidationError.invalidValue("model identity") }
         self.id = id
         self.provider = provider
-        self.modelID = modelID
+        self.modelID = try IntegrationValidation.requireNonblank(modelID, field: "model identity")
         self.funding = funding
     }
 }
@@ -131,12 +126,13 @@ public struct ModelCapability: Hashable, DomainEntity {
         profile: EntityID<AIProfile>, supportedLanguages: Set<String>, contextTokenLimit: Int,
         observedAt: Date, supportsReadTools: Bool
     ) throws {
-        guard !supportedLanguages.isEmpty, supportedLanguages.allSatisfy({ !$0.isEmpty }), contextTokenLimit > 0 else {
+        guard !supportedLanguages.isEmpty, contextTokenLimit > 0 else {
             throw DomainValidationError.invalidValue("model capability")
         }
         try IntegrationValidation.requireFinite(observedAt, field: "model observation instant")
         self.profile = profile
-        self.supportedLanguages = supportedLanguages
+        self.supportedLanguages = Set(
+            try supportedLanguages.map { try IntegrationValidation.requireNonblank($0, field: "model language") })
         self.contextTokenLimit = contextTokenLimit
         self.observedAt = observedAt
         self.supportsReadTools = supportsReadTools

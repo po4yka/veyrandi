@@ -42,6 +42,47 @@ struct AnalysisScopeTests {
         #expect(!(try AnalysisScope(spaces: [SpaceID()], domains: [.activity])).includesPrivateDocuments)
     }
 
+    @Test("Recipient, model and language text is trimmed and never blank or hidden")
+    func normalizedIdentifiers() throws {
+        let spaceID = SpaceID()
+        let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
+        let validity = try GrantValidity(issuedAt: Date(timeIntervalSince1970: 100))
+        for bad in ["  ", "", "pro\u{0007}vider", "pro\u{200B}vider"] {
+            #expect(throws: DomainValidationError.self, "consent recipient \(bad.debugDescription)") {
+                try ConsentTerms(scope: scope, recipients: [bad], funding: .application, validity: validity)
+            }
+            #expect(throws: DomainValidationError.self, "request recipient \(bad.debugDescription)") {
+                try AnalysisRequest(scope: scope, recipients: [bad], funding: .application)
+            }
+            #expect(throws: DomainValidationError.self, "model \(bad.debugDescription)") {
+                try AIProfile(provider: .init(), modelID: bad, funding: .application)
+            }
+            #expect(throws: DomainValidationError.self, "language \(bad.debugDescription)") {
+                try ModelCapability(
+                    profile: .init(), supportedLanguages: [bad], contextTokenLimit: 1,
+                    observedAt: Date(timeIntervalSince1970: 100), supportsReadTools: true)
+            }
+        }
+        let terms = try ConsentTerms(
+            scope: scope, recipients: ["provider"], funding: .application, validity: validity)
+        let consent = ConsentScope(owner: .init(), terms: terms)
+        let padded = try AnalysisRequest(scope: scope, recipients: [" provider "], funding: .application)
+        #expect(padded.recipients == ["provider"])
+        try consent.requireAuthorized(padded, at: Date(timeIntervalSince1970: 200))
+        let paddedTerms = try ConsentTerms(
+            scope: scope, recipients: ["\nprovider\t"], funding: .application, validity: validity)
+        #expect(paddedTerms.recipients == ["provider"])
+        let otherCase = try AnalysisRequest(scope: scope, recipients: ["Provider"], funding: .application)
+        #expect(throws: DomainValidationError.self) {
+            try consent.requireAuthorized(otherCase, at: Date(timeIntervalSince1970: 200))
+        }
+        #expect(try AIProfile(provider: .init(), modelID: " model-1 ", funding: .application).modelID == "model-1")
+        let capability = try ModelCapability(
+            profile: .init(), supportedLanguages: [" en "], contextTokenLimit: 1,
+            observedAt: Date(timeIntervalSince1970: 100), supportsReadTools: true)
+        #expect(capability.supportedLanguages == ["en"])
+    }
+
     @Test("Provider capability observation and context cutoff require finite instants")
     func finiteObservations() {
         let invalid = Date(timeIntervalSince1970: .infinity)

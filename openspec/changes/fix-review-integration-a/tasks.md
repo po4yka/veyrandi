@@ -64,8 +64,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 13. F533 Recipient normalization
 
-- [ ] 13.1 Add tests in `AnalysisScopeTests.swift`: recipients "  " and one with a control character fail in `ConsentTerms` and `AnalysisRequest`; " provider " is stored as "provider" and matches consent "provider"; "Provider" does not match "provider". Red.
-- [ ] 13.2 Use `IntegrationValidation.requireNonblank` (task 20.2) for recipients, `modelID` and language codes in `AnalysisScope.swift`. Check: focused `AnalysisScopeTests` pass.
+- [x] 13.1 Add tests in `AnalysisScopeTests.swift`: recipients "  " and one with a control character fail in `ConsentTerms` and `AnalysisRequest`; " provider " is stored as "provider" and matches consent "provider"; "Provider" does not match "provider". Red.
+- [x] 13.2 Use `IntegrationValidation.requireNonblank` (task 20.2) for recipients, `modelID` and language codes in `AnalysisScope.swift`. Check: focused `AnalysisScopeTests` pass.
 
 ## 14. F556 Consent failure axes
 
