@@ -83,4 +83,27 @@ struct ExperienceRecordsTests {
         #expect(throws: DomainValidationError.expired) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 200)) }
         #expect(throws: DomainValidationError.self) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 99)) }
     }
+
+    @Test("Dashboard block kinds are the blocks of the design")
+    func dashboardKinds() {
+        let names = DashboardBlockKind.allCases.map { String(describing: $0) }
+        #expect(
+            Set(names)
+                == [
+                    "cashFlow", "accounts", "upcomingPayments", "categories", "context", "insights", "capital",
+                    "plans", "budget", "subscriptions", "goals", "debt",
+                ])
+        #expect(names.count == 12)
+    }
+
+    @Test("A layout of the default dashboard blocks keeps its order")
+    func defaultLayoutOrder() throws {
+        let kinds: [DashboardBlockKind] = [
+            .cashFlow, .accounts, .upcomingPayments, .categories, .context, .insights,
+        ]
+        let layout = try DashboardLayout(
+            metadata: RecordMetadata(spaceID: SpaceID()), owner: EntityID<LocalIdentity>(),
+            blocks: kinds.map { DashboardBlock(kind: $0) })
+        #expect(layout.blocks.map(\.kind) == kinds)
+    }
 }

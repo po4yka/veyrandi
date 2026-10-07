@@ -94,8 +94,11 @@ public struct PersonSettings: Hashable, DomainEntity {
     }
 }
 
-public enum DashboardBlockKind: Hashable, Sendable {
-    case accounts, activity, budget, plans, subscriptions, goals, capital, debt, facts, analysis
+/// The first eight kinds are the DESIGN.md dashboard block table; the last four are the optional blocks that
+/// the design text names (budget, subscriptions, goals, debt).
+public enum DashboardBlockKind: Hashable, Sendable, CaseIterable {
+    case cashFlow, accounts, upcomingPayments, categories, context, insights, capital, plans
+    case budget, subscriptions, goals, debt
 }
 
 public struct DashboardBlock: Hashable, Sendable {

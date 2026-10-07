@@ -78,6 +78,8 @@ by inspecting its content. It does not establish remote enforcement or
 E2EE. Restore selections map source spaces to explicitly reviewed destinations and
 reject records outside archive coverage or explicitly excluded from the archive.
 
+`DashboardBlockKind` follows the DESIGN.md dashboard block table: `cashFlow`, `accounts`, `upcomingPayments`, `categories`, `context`, `insights`, `capital` and `plans`. The optional `budget`, `subscriptions`, `goals` and `debt` blocks are the ones the design text names for customization.
+
 ## Model inventory
 
 Each row lists all public types in that source file, including embedded values

@@ -73,8 +73,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 15. F591 Dashboard block kinds
 
-- [ ] 15.1 Add a test that a layout of cash flow, accounts, upcoming payments, categories, context and insights is valid and keeps its order, and that `DashboardBlockKind.allCases` holds exactly the twelve kinds of the spec. Red: the new cases do not exist.
-- [ ] 15.2 Replace the enum cases and make it `CaseIterable`; update the DESIGN.md mapping in `docs/business-models.md`. Check: focused `ExperienceRecordsTests`.
+- [x] 15.1 Add a test that a layout of cash flow, accounts, upcoming payments, categories, context and insights is valid and keeps its order, and that `DashboardBlockKind.allCases` holds exactly the twelve kinds of the spec. Red: the new cases do not exist.
+- [x] 15.2 Replace the enum cases and make it `CaseIterable`; update the DESIGN.md mapping in `docs/business-models.md`. Check: focused `ExperienceRecordsTests`.
 
 ## 16. F607 Dashboard layout validation
 
