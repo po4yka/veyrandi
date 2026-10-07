@@ -155,7 +155,7 @@ Input and gap lookup during execution, rate selection for one conversion, and pl
 - **AND** it completes within the suite time limit
 
 ### Requirement: Single-direction coverage components
-An active paid coverage link SHALL reference an actual component whose movements all have the sign that matches the obligation direction: outflow for a payable obligation and inflow for a receivable obligation. A balanced component with movements of both signs, such as a card principal repayment or an own-account transfer, MUST be rejected as an invalid coverage direction. Card debt settlement uses the debt settlement channel, not paid coverage.
+An active paid coverage link SHALL reference an actual component whose movements all have the sign that matches the obligation direction: outflow for a payable obligation and inflow for a receivable obligation. A balanced component with movements of both signs, such as a card principal repayment or an own-account transfer, MUST be rejected as an invalid coverage direction. Whether a debt-owned obligation may be covered by such a component is an open question for the Planning area.
 
 #### Scenario: Balanced debt principal component
 - **WHEN** an active coverage link references a component with movements of -40 and +40 for a payable obligation
