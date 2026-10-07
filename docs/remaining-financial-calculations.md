@@ -214,7 +214,11 @@ divide a non-additive 30/360 segment into daily approximations.
 ## Holdings, valuation and wealth
 
 Dated holdings reduce quantities after the position anchor and reject overselling.
-A split multiplies quantity and preserves total cost. Conversion and quantity
+A split multiplies quantity and preserves total cost. A split or conversion
+ratio is an exact decimal of at most 38 digits, and a result that cannot be
+represented exactly fails with a precision loss instead of rounding. A reverse
+split by a non-terminating ratio, such as 1 for 3, is a quantity adjustment
+decrease with a basis treatment. Conversion and quantity
 adjustment need explicit cost treatment. A quantity adjustment names the one
 position it changes; a holding or cost history ignores an adjustment for another
 position. A distribution is an amount per unit. A holding reports each

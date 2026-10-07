@@ -48,8 +48,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 10. F280 Split ratios limited to finite decimals
 
-- [ ] 10.1 Add tests: ratio 0.5 on quantity 3 gives 1.5 with unchanged basis; ratio 0.33333333333333333333333333333333333333 (38 digits) on quantity 9 fails with a precision loss; the reverse split through a quantity adjustment decrease works (see 9.1). Passes today; record that.
-- [ ] 10.2 Document in `docs/remaining-financial-calculations.md` that ratios are exact decimals and that a non-terminating reverse split uses a quantity adjustment with a basis treatment. No source change.
+- [x] 10.1 (passes on current code; no red) Add tests: ratio 0.5 on quantity 3 gives 1.5 with unchanged basis; ratio 0.33333333333333333333333333333333333333 (38 digits) on quantity 9 fails with a precision loss; the reverse split through a quantity adjustment decrease works (see 9.1). Passes today; record that.
+- [x] 10.2 Document in `docs/remaining-financial-calculations.md` that ratios are exact decimals and that a non-terminating reverse split uses a quantity adjustment with a basis treatment. No source change.
 
 ## 11. G-capital-assets-10 Side maps not validated or captured
 
