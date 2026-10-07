@@ -75,8 +75,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 15. G-reporting-ui-app-3 Query-scoped validation
 
-- [ ] 15.1 Add tests in `ReportSelectionScopeTests.swift`: a context link to a missing event, a link to an unknown context, and a tag link to a missing target do not fail a report that selects none of them; the same links fail with a missing reference when selected. Red: the unselected cases throw.
-- [ ] 15.2 Restrict the existence checks in `ReportAssociationValidation` and `ContextReportAllocation.validate` to selected links; keep unique-id and space checks global. Check: focused `ReportSelectionScopeTests` and `ContextReportTests` pass.
+- [x] 15.1 Add tests in `ReportSelectionScopeTests.swift`: a context link to a missing event, a link to an unknown context, and a tag link to a missing target do not fail a report that selects none of them; the same links fail with a missing reference when selected. Red: the unselected cases throw.
+- [x] 15.2 Restrict the existence checks in `ReportAssociationValidation` and `ContextReportAllocation.validate` to selected links; keep unique-id and space checks global. Check: focused `ReportSelectionScopeTests` and `ContextReportTests` pass.
 
 ## 16. F634 Trashed tags and contexts (uncertain)
 

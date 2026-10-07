@@ -62,7 +62,8 @@ enum ReportSelectionValidation {
 
 enum ContextReportAllocation {
     static func validate(_ read: FinancialReportRead) throws {
-        let links = read.contextLinks.filter { $0.metadata.state.hasFinancialEffect }
+        let selected = read.query.selection.contexts
+        let links = read.contextLinks.filter { $0.metadata.state.hasFinancialEffect && selected.contains($0.context) }
         let grouped = Dictionary(grouping: links) { $0.target }
         for (target, group) in grouped {
             guard case .event(let ref) = target else { continue }

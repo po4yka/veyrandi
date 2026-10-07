@@ -13,12 +13,8 @@ enum ReportAssociationValidation {
             selection.tags.allSatisfy({ ref in read.associations.tags.contains { $0.id == ref.id } }),
             selection.contexts.allSatisfy({ ref in read.associations.contexts.contains { $0.id == ref.id } })
         else { throw DomainValidationError.missingReference("report selection") }
-        for link in read.tagLinks { try validateTag(link, read: read) }
-        for link in read.contextLinks {
-            guard read.associations.contexts.contains(where: { $0.id == link.context.id }) else {
-                throw DomainValidationError.missingReference("report context")
-            }
-        }
+        // Only links of selected tags can change the result. A selected context must exist (checked above).
+        for link in read.tagLinks where selection.tags.contains(link.tag) { try validateTag(link, read: read) }
     }
 
     private static func validateTag(_ link: TagLink, read: FinancialReportRead) throws {

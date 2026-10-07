@@ -40,8 +40,11 @@ import VeyrandiCore
                 target: .event(.init(spaceID: base.metadata.spaceID, id: event.id)),
                 attribution: .apportioned(Money("60", currency: .usd)))
         }
+        var selection = FinancialReportSelection()
+        selection.contexts = [.init(spaceID: base.metadata.spaceID, id: context.id)]
         let read = FinancialReportRead(
-            source: try fixture.source([event]), query: .init(period: try .init(start: base.day, end: base.day)),
+            source: try fixture.source([event]),
+            query: .init(period: try .init(start: base.day, end: base.day), selection: selection),
             associations: .init(contexts: [context], contextLinks: links))
         #expect(throws: DomainValidationError.outOfRange("context shares")) {
             try FinancialReportEngine.calculate(read, currentReadBasis: base.basis)
