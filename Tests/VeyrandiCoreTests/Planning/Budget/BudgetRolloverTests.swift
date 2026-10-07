@@ -49,16 +49,18 @@ struct BudgetRolloverTests {
     @Test func carryFromAnUnfinishedPeriodIsProvisionalAndPassesOn() throws {
         var scenario = try BudgetScenario()
         let rollover = try BudgetRollover(mode: .signed)
-        try scenario.addPeriod(0, 2, limit: "100", rollover: rollover)
-        try scenario.addPeriod(3, 5, limit: "100", rollover: rollover)
-        try scenario.addPeriod(6, 8, limit: "100", rollover: rollover)
+        let first = try scenario.addPeriod(0, 2, limit: "100", rollover: rollover)
+        let second = try scenario.addPeriod(3, 5, limit: "100", rollover: rollover)
+        let third = try scenario.addPeriod(6, 8, limit: "100", rollover: rollover)
         scenario.events = [try scenario.fixture.expense("30")]
         let result = try scenario.evaluate()
         let periods = try #require(result.value)
         #expect(periods[1].capacity?.value == (try rational("170")))
         #expect(periods[2].capacity?.value == (try rational("270")))
-        // Equal gap texts collapse into one entry until gaps carry the period id.
-        #expect(provisional(result.gaps) > 0)
+        #expect(result.gaps.contains("budget carry provisional period \(first.id.rawValue)") == false)
+        #expect(result.gaps.contains("budget carry provisional period \(second.id.rawValue)"))
+        #expect(result.gaps.contains("budget carry provisional period \(third.id.rawValue)"))
+        #expect(provisional(result.gaps) == 2)
     }
 
     @Test func carryFromAnEndedPeriodIsFinal() throws {
