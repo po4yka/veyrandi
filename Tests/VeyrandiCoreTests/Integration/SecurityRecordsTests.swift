@@ -70,11 +70,11 @@ struct SecurityRecordsTests {
             metadata: metadata,
             descriptor: .init(objectID: UUID(), revision: .initial, epoch: .init(spaceID: space, id: current.id)),
             payload: .init(formatID: "synthetic-envelope", bytes: Data([7])))
-        func epoch(_ state: KeyEpochState, record: LifecycleState = .active, in space: SpaceID = space)
-            throws -> SpaceKeyEpoch
-        {
+        func epoch(
+            _ state: KeyEpochState, record: LifecycleState = .active, in epochSpace: SpaceID? = nil
+        ) throws -> SpaceKeyEpoch {
             SpaceKeyEpoch(
-                id: current.id, metadata: try RecordMetadata(spaceID: space, state: record),
+                id: current.id, metadata: try RecordMetadata(spaceID: epochSpace ?? space, state: record),
                 generation: .initial, epochState: state)
         }
         try envelope.require(epoch: current, purpose: .write)

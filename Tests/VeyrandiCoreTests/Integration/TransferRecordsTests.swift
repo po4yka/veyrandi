@@ -68,8 +68,8 @@ extension TransferRecordsTests {
             .preparing, .ready, .delivering, .complete, .partial, .failed, .cancelled, .unknown,
         ]
         for (from, targets) in allowed {
-            for to in all {
-                #expect(from.canTransition(to: to) == targets.contains(to), "\(from) to \(to)")
+            for target in all {
+                #expect(from.canTransition(to: target) == targets.contains(target), "\(from) to \(target)")
             }
         }
         let ready = try created.advancing(to: .ready)

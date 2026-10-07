@@ -152,8 +152,8 @@ public struct KeyGrant: Hashable, DomainEntity {
     /// not a protocol value.
     static let issueTimeTolerance: TimeInterval = 300
 
-    /// Check local references, epoch, access generation, issue time, and recipient state. Each failure cause has its own
-    /// `KeyGrantValidationError`. This method does not verify encrypted material or remote authorization.
+    /// Check local references, epoch, access generation, issue time, and recipient state. Each failure cause has its
+    /// own `KeyGrantValidationError`. This method does not verify encrypted material or remote authorization.
     public func validate(
         epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
     ) throws {
