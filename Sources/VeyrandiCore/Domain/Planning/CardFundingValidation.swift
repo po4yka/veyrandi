@@ -1,5 +1,26 @@
+/// Lookups built once per validation, so each link resolves its event, use and sibling links without a scan.
+struct CardFundingIndex {
+    let components: [EntityID<EventComponent>: ResolvedFinancialComponent]
+    let uses: [EntityID<FundingUse>: FundingUse]
+    let linksByActual: [ScopedReference<EventComponent>: [CardReserveLink]]
+
+    init(_ read: CardFundingRead) {
+        var components: [EntityID<EventComponent>: ResolvedFinancialComponent] = [:]
+        for event in read.funding.records.events
+        where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= read.funding.cutoff {
+            for component in event.components where components[component.id] == nil {
+                components[component.id] = .init(event: event, component: component)
+            }
+        }
+        self.components = components
+        uses = Dictionary(read.funding.records.uses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        linksByActual = Dictionary(
+            grouping: read.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.request.actual)
+    }
+}
+
 enum CardFundingValidation {
-    static func validate(_ read: CardFundingRead) throws {
+    static func validate(_ read: CardFundingRead, index: CardFundingIndex) throws {
         let bindings = read.bindings.filter { $0.metadata.state.hasFinancialEffect }
         let links = read.links.filter { $0.metadata.state.hasFinancialEffect }
         try PlanningValidation.unique(read.bindings.map(\.id))
@@ -14,9 +35,9 @@ enum CardFundingValidation {
         for link in read.links { try link.metadata.require(spaceID: read.funding.basis.spaceID) }
         for link in links {
             let binding = try self.binding(link.request.binding, read: read)
-            let actual = try actual(link.request, binding: binding, read: read)
-            try coverage(link.request, actual: actual, read: read, includeNew: false)
-            guard let use = read.funding.records.uses.first(where: { $0.id == link.use }),
+            let actual = try actual(link.request, binding: binding, read: read, index: index)
+            try coverage(link.request, actual: actual, read: read, index: index, includeNew: false)
+            guard let use = index.uses[link.use],
                 use.metadata.state.hasFinancialEffect, use.allocation == link.request.allocation,
                 use.money == link.request.adjustment.amount
             else { throw DomainValidationError.conflict }
@@ -80,18 +101,15 @@ enum CardFundingValidation {
     }
 
     static func actual(
-        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead
+        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex
     ) throws -> ResolvedFinancialComponent {
         try request.actual.require(spaceID: read.funding.basis.spaceID)
         try request.allocation.require(spaceID: read.funding.basis.spaceID)
-        guard
-            let event = read.funding.records.events.first(where: { event in
-                event.metadata.state.hasFinancialEffect && event.dates.financialDate <= read.funding.cutoff
-                    && event.components.contains(where: { $0.id == request.actual.id })
-            }), let component = event.components.first(where: { $0.id == request.actual.id })
-        else {
+        guard let resolved = index.components[request.actual.id] else {
             throw DomainValidationError.missingReference("card actual")
         }
+        let event = resolved.event
+        let component = resolved.component
         let cardMovements = event.movements.filter { $0.component == request.actual && $0.accountUnit == binding.card }
         let valid: Bool
         switch request.adjustment.action {
@@ -112,13 +130,10 @@ enum CardFundingValidation {
 
     static func coverage(
         _ request: CardFundingRequest, actual: ResolvedFinancialComponent, read: CardFundingRead,
-        includeNew: Bool = true
+        index: CardFundingIndex, includeNew: Bool = true
     ) throws {
         var total: ExactRational = .zero
-        let requests =
-            read.links.filter { $0.metadata.state.hasFinancialEffect && $0.request.actual == request.actual }.map(
-                \.request)
-            + (includeNew ? [request] : [])
+        let requests = (index.linksByActual[request.actual] ?? []).map(\.request) + (includeNew ? [request] : [])
         for candidate in requests {
             let amount = try CardPaymentEvidence.converted(
                 candidate.adjustment.amount, to: actual.component.amount.currency,

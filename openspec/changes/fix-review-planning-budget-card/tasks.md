@@ -135,8 +135,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 27. F341 Card validation index
 
-- [ ] 27.1 Add a characterization test with 2000 links over 2000 events that accepts and summarizes within the normal test run. It passes before and after; red is not expected.
-- [ ] 27.2 Index events, uses and links by id once in `validate`. Check: all card tests pass unchanged.
+- [x] 27.1 Add a characterization test with 2000 links over 2000 events that accepts and summarizes within the normal test run. It passes before and after; red is not expected.
+- [x] 27.2 Index events, uses and links by id once in `validate`. Check: all card tests pass unchanged.
 
 ## 28. F353 Links after the cutoff
 

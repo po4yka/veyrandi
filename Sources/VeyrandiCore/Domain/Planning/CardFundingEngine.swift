@@ -4,10 +4,11 @@ public enum CardFundingEngine {
         currentReadBasis: CalculationReadBasis
     ) throws -> CardFundingRead {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
-        try CardFundingValidation.validate(read)
+        let index = CardFundingIndex(read)
+        try CardFundingValidation.validate(read, index: index)
         let binding = try CardFundingValidation.binding(request.binding, read: read)
-        let actual = try CardFundingValidation.actual(request, binding: binding, read: read)
-        try CardFundingValidation.coverage(request, actual: actual, read: read)
+        let actual = try CardFundingValidation.actual(request, binding: binding, read: read, index: index)
+        try CardFundingValidation.coverage(request, actual: actual, read: read, index: index)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let prepared = try CardFundingMutation.make(request, binding: binding, read: read)
         var mutation = prepared.0
@@ -27,7 +28,7 @@ public enum CardFundingEngine {
         currentReadBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<CardReserveSummary> {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
-        try CardFundingValidation.validate(read)
+        try CardFundingValidation.validate(read, index: CardFundingIndex(read))
         let binding = try CardFundingValidation.binding(reference, read: read)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let context = try CardFundingValidation.context(read)

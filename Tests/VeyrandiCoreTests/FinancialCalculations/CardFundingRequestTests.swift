@@ -143,4 +143,54 @@ import VeyrandiCore
             try CardFundingEngine.accept(fixture.request, read: read, currentReadBasis: read.funding.basis)
         }
     }
+
+    @Test func manyLinksAreAcceptedAndSummarizedInOneRun() throws {
+        let fixture = try CardFundingFixture()
+        let metadata = fixture.base.metadata
+        let space = metadata.spaceID
+        let count = 2000
+        let source = try #require(fixture.read.funding.records.allocations.first)
+        let binding = try #require(fixture.read.bindings.first)
+        let cent = try Money("0.01", currency: .usd)
+        var records = fixture.read.funding.records
+        records.events = []
+        var links: [CardReserveLink] = []
+        for _ in 0...count {
+            let component = try EventComponent(
+                metadata: metadata, purpose: .expense, amount: Money("1", currency: .usd))
+            let ref = ScopedReference(spaceID: space, id: component.id)
+            let movement = try AccountMovement(
+                metadata: metadata, component: ref, unit: fixture.cardUnit, amount: Money("-1", currency: .usd))
+            records.events.append(
+                try LedgerEvent(
+                    metadata: metadata, dates: .init(financialDate: fixture.base.day),
+                    content: .init(components: [component], movements: [movement])))
+            guard links.count < count else { continue }
+            let request = CardFundingRequest(
+                binding: fixture.request.binding, allocation: fixture.request.allocation, actual: ref,
+                adjustment: try .init(amount: cent, action: .purchase))
+            let destination = try FundingAllocation(
+                metadata: metadata, target: binding.target,
+                assignment: .init(money: cent, source: source.assignment.source))
+            let use = try FundingUse(
+                metadata: metadata, allocation: request.allocation, money: cent,
+                kind: .reassigned(binding.target, confirmedProtectedRelease: false))
+            records.allocations.append(destination); records.uses.append(use)
+            records.reassignments.append(.init(use: use.id, destination: destination.id))
+            links.append(CardReserveLink(metadata: metadata, request: request, use: use.id))
+        }
+        let read = CardFundingRead(
+            funding: try .init(
+                basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: fixture.read.bindings, links: links)
+        let last = try #require(records.events.last?.components.first)
+        let request = CardFundingRequest(
+            binding: fixture.request.binding, allocation: fixture.request.allocation,
+            actual: .init(spaceID: space, id: last.id), adjustment: try .init(amount: cent, action: .purchase))
+        let accepted = try CardFundingEngine.accept(request, read: read, currentReadBasis: fixture.base.basis)
+        #expect(accepted.links.count == count + 1)
+        let result = try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: accepted, currentReadBasis: accepted.funding.basis)
+        #expect(result.value?.reserve.value == (try ExactRational(ExactDecimal("20.01"))))
+    }
 }
