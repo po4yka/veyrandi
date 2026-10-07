@@ -82,4 +82,22 @@ struct FinancialEquivalentTests {
         #expect(try result.value?.periods == fixture.rational("2"))
     }
 
+    @Test func aLossMakingOrZeroIncomeJobMakesTheEquivalentUnavailable() throws {
+        let fixture = try AnalyticsFixture()
+        let period = try fixture.range(0, 30)
+        let profitable = try EarningsBasis(
+            period: period, netIncome: fixture.money("600"), matchedHours: fixture.rational("150"))
+        let loss = try EarningsBasis(
+            period: period, netIncome: fixture.money("-600"), matchedHours: fixture.rational("150"))
+        let zero = try EarningsBasis(
+            period: period, netIncome: fixture.money("0"), matchedHours: fixture.rational("10"))
+        let foreignLoss = try EarningsBasis(
+            period: period, netIncome: Money("-50", currency: .eur), matchedHours: fixture.rational("10"))
+        for jobs in [[profitable, loss], [profitable, zero], [profitable, foreignLoss]] {
+            let result = try FinancialEquivalentEngine.earning(
+                context: fixture.context, current: fixture.context.basis, cost: fixture.money("100"), earnings: jobs)
+            #expect(result.value == nil)
+            #expect(result.gaps == ["nonpositive job earnings"])
+        }
+    }
 }

@@ -77,8 +77,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. G-analytics-2 Nonpositive job earnings
 
-- [ ] 16.1 Add tests in `FinancialEquivalentTests`: jobs 600 for 150 hours and -600 for 150 hours give `value == nil` and the gap "nonpositive job earnings"; a zero-income job gives the same gap; the check applies to a foreign-currency job without a rate. Red: the first returns a blended rate.
-- [ ] 16.2 Check native job signs before conversion and totals. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
+- [x] 16.1 Add tests in `FinancialEquivalentTests`: jobs 600 for 150 hours and -600 for 150 hours give `value == nil` and the gap "nonpositive job earnings"; a zero-income job gives the same gap; the check applies to a foreign-currency job without a rate. Red: the first returns a blended rate.
+- [x] 16.2 Check native job signs before conversion and totals. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
 
 ## 17. F507 Negative saving need
 

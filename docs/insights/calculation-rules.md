@@ -95,7 +95,8 @@ explicit financial period. It uses native currency when all inputs share it;
 mixed currency needs the retained common FX basis. Missing hours can leave a
 known income-period ratio and an unavailable work-hour ratio. The result retains
 original job inputs. Jobs with different financial periods give no value and the gap
-`unmatched earnings periods`. There are at most 4096 earnings entries; more throw.
+`unmatched earnings periods`. A job with zero or negative net income, checked on its native
+amount before conversion, gives no value and the gap `nonpositive job earnings`. There are at most 4096 earnings entries; more throw.
 
 Do not assume hours, tax rates, paid days, or a constant annual salary. A chosen
 work-plus-commute measure needs separate user inputs and a distinct label.
