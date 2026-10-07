@@ -123,6 +123,12 @@ public struct KeyGrantTerms: Hashable, Sendable {
     }
 }
 
+/// The cause of a failed key grant check. Missing references and expiry keep `DomainValidationError`.
+public enum KeyGrantValidationError: Error, Hashable, Sendable {
+    case recipientRevoked, recipientSuspended, recipientInactive, staleAccessRevision
+    case epochRetired, epochPending, epochInactive, grantInactive
+}
+
 public struct KeyGrant: Hashable, DomainEntity {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
@@ -140,8 +146,8 @@ public struct KeyGrant: Hashable, DomainEntity {
         self.wrappedMaterial = wrappedMaterial
     }
 
-    /// Check local references, epoch, access generation, and recipient state.
-    /// This method does not verify encrypted material or remote authorization.
+    /// Check local references, epoch, access generation, and recipient state. Each failure cause has its own
+    /// `KeyGrantValidationError`. This method does not verify encrypted material or remote authorization.
     public func validate(
         epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
     ) throws {
@@ -150,24 +156,36 @@ public struct KeyGrant: Hashable, DomainEntity {
             guard device.id == reference.id, device.metadata.spaceID == metadata.spaceID else {
                 throw DomainValidationError.missingReference("key recipient")
             }
-            guard device.metadata.state == .active, device.accessState == .authorized,
-                device.accessRevision == accessRevision
-            else { throw DomainValidationError.conflict }
+            guard device.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+            switch device.accessState {
+            case .revoked: throw KeyGrantValidationError.recipientRevoked
+            case .suspended: throw KeyGrantValidationError.recipientSuspended
+            case .authorized: break
+            }
+            guard device.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
         case (.member(let reference), .member(let member)):
             guard member.id == reference.id, member.metadata.spaceID == metadata.spaceID else {
                 throw DomainValidationError.missingReference("key recipient")
             }
-            guard member.metadata.state == .active, member.membershipState == .active else {
-                throw DomainValidationError.invalidState("key recipient inactive")
+            guard member.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+            switch member.membershipState {
+            case .revoked: throw KeyGrantValidationError.recipientRevoked
+            case .suspended: throw KeyGrantValidationError.recipientSuspended
+            case .active: break
             }
         default: throw DomainValidationError.missingReference("key recipient")
         }
         guard epoch.id == terms.epoch.id, epoch.metadata.spaceID == metadata.spaceID else {
             throw DomainValidationError.missingReference("key epoch")
         }
-        guard epoch.metadata.state == .active, epoch.epochState == .current, terms.accessRevision == accessRevision,
-            metadata.state == .active
-        else { throw DomainValidationError.conflict }
+        guard epoch.metadata.state == .active else { throw KeyGrantValidationError.epochInactive }
+        switch epoch.epochState {
+        case .retired: throw KeyGrantValidationError.epochRetired
+        case .pending: throw KeyGrantValidationError.epochPending
+        case .current: break
+        }
+        guard terms.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
+        guard metadata.state == .active else { throw KeyGrantValidationError.grantInactive }
         try terms.validity.requireValid(at: instant)
     }
 }

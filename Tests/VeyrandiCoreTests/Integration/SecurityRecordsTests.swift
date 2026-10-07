@@ -32,14 +32,14 @@ struct SecurityRecordsTests {
         let revoked = try DeviceAuthorization(
             id: device.id, metadata: metadata, owner: device.owner,
             accessRevision: access, accessState: .revoked)
-        #expect(throws: DomainValidationError.self) {
+        #expect(throws: KeyGrantValidationError.recipientRevoked) {
             try grant.validate(epoch: epoch, recipient: .device(revoked), accessRevision: access, at: issuedAt)
         }
         let retired = SpaceKeyEpoch(id: epoch.id, metadata: metadata, generation: .initial, epochState: .retired)
-        #expect(throws: DomainValidationError.conflict) {
+        #expect(throws: KeyGrantValidationError.epochRetired) {
             try grant.validate(epoch: retired, recipient: .device(device), accessRevision: access, at: issuedAt)
         }
-        #expect(throws: DomainValidationError.conflict) {
+        #expect(throws: KeyGrantValidationError.staleAccessRevision) {
             try grant.validate(
                 epoch: epoch, recipient: .device(device),
                 accessRevision: .init(spaceID: spaceID, generation: Revision(1)), at: issuedAt
@@ -76,11 +76,11 @@ struct SecurityRecordsTests {
         let revoked = SpaceMember(
             id: member.id, metadata: metadata, identityID: member.identityID,
             membershipState: .revoked)
-        #expect(throws: DomainValidationError.self) {
+        #expect(throws: KeyGrantValidationError.recipientRevoked) {
             try grant.validate(epoch: epoch, recipient: .member(revoked), accessRevision: access, at: issuedAt)
         }
         let other = SpaceMember(metadata: metadata, identityID: .init())
-        #expect(throws: DomainValidationError.self) {
+        #expect(throws: DomainValidationError.missingReference("key recipient")) {
             try grant.validate(epoch: epoch, recipient: .member(other), accessRevision: access, at: issuedAt)
         }
     }
@@ -166,6 +166,73 @@ struct SecurityRecordsTests {
         ]
         for (name, epochs) in sets {
             #expect(throws: DomainValidationError.conflict, "\(name)") { try SpaceKeyEpoch.validate(epochs: epochs) }
+        }
+    }
+
+    /// A device grant with its fixtures; each case in `grantFailureCauses` changes one thing.
+    private struct DeviceFixture {
+        let space = SpaceID()
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        let access: AccessRevision
+        let epoch: SpaceKeyEpoch
+        let device: DeviceAuthorization
+        let grant: KeyGrant
+
+        init(grantState: LifecycleState = .active) throws {
+            let metadata = try RecordMetadata(spaceID: space)
+            access = AccessRevision(spaceID: space, generation: .initial)
+            epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
+            device = try DeviceAuthorization(metadata: metadata, owner: .init(), accessRevision: access)
+            grant = try KeyGrant(
+                metadata: RecordMetadata(spaceID: space, state: grantState),
+                terms: .init(
+                    epoch: .init(spaceID: space, id: epoch.id),
+                    recipient: .device(.init(spaceID: space, id: device.id)), accessRevision: access,
+                    validity: .init(issuedAt: issuedAt)),
+                wrappedMaterial: .init(formatID: "synthetic-wrapped", bytes: Data([1])))
+        }
+
+        func check(
+            epoch changedEpoch: SpaceKeyEpoch? = nil, device changedDevice: DeviceAuthorization? = nil,
+            accessRevision: AccessRevision? = nil
+        ) throws {
+            try grant.validate(
+                epoch: changedEpoch ?? epoch, recipient: .device(changedDevice ?? device),
+                accessRevision: accessRevision ?? access, at: issuedAt)
+        }
+    }
+
+    @Test("A key grant check reports each device failure cause")
+    func deviceFailureCauses() throws {
+        let fixture = try DeviceFixture()
+        try fixture.check()
+        func device(
+            _ state: DeviceAccessState = .authorized, record: LifecycleState = .active
+        ) throws -> DeviceAuthorization {
+            try DeviceAuthorization(
+                id: fixture.device.id, metadata: RecordMetadata(spaceID: fixture.space, state: record),
+                owner: fixture.device.owner, accessRevision: fixture.access, accessState: state)
+        }
+        func epoch(_ state: KeyEpochState, record: LifecycleState = .active) throws -> SpaceKeyEpoch {
+            SpaceKeyEpoch(
+                id: fixture.epoch.id, metadata: try RecordMetadata(spaceID: fixture.space, state: record),
+                generation: .initial, epochState: state)
+        }
+        let causes: [(KeyGrantValidationError, () throws -> Void)] = [
+            (.recipientRevoked, { try fixture.check(device: device(.revoked)) }),
+            (.recipientSuspended, { try fixture.check(device: device(.suspended)) }),
+            (.recipientInactive, { try fixture.check(device: device(record: .archived)) }),
+            (
+                .staleAccessRevision,
+                { try fixture.check(accessRevision: .init(spaceID: fixture.space, generation: Revision(1))) }
+            ),
+            (.epochRetired, { try fixture.check(epoch: epoch(.retired)) }),
+            (.epochPending, { try fixture.check(epoch: epoch(.pending)) }),
+            (.epochInactive, { try fixture.check(epoch: epoch(.current, record: .archived)) }),
+            (.grantInactive, { try DeviceFixture(grantState: .archived).check() }),
+        ]
+        for (cause, run) in causes {
+            #expect(throws: cause, "\(cause)") { try run() }
         }
     }
 }

@@ -127,8 +127,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 26. F584 Distinct key grant errors
 
-- [ ] 26.1 Update the two tests in `SecurityRecordsTests.swift` that expect `conflict` or any `DomainValidationError`, and add cases for each cause in the spec: revoked, suspended, inactive recipient record, stale access revision, retired epoch, pending epoch, inactive epoch record, inactive grant record. Red: all give `conflict` or `invalidState` without a cause.
-- [ ] 26.2 Add `KeyGrantValidationError` and throw it per cause. Check: focused `SecurityRecordsTests`.
+- [x] 26.1 Update the two tests in `SecurityRecordsTests.swift` that expect `conflict` or any `DomainValidationError`, and add cases for each cause in the spec: revoked, suspended, inactive recipient record, stale access revision, retired epoch, pending epoch, inactive epoch record, inactive grant record. Red: all give `conflict` or `invalidState` without a cause.
+- [x] 26.2 Add `KeyGrantValidationError` and throw it per cause. Check: focused `SecurityRecordsTests`.
 
 ## 27. F606 Member access binding and space check
 
