@@ -111,6 +111,7 @@ public enum PlanActualEngine {
         try PlanningValidation.unique(input.records.commitments.map(\.obligation.id))
         for commitment in input.records.commitments {
             try commitment.obligation.metadata.require(spaceID: state.context.basis.spaceID)
+            guard commitment.obligation.metadata.state.hasFinancialEffect else { continue }
             guard case .plan(let owner) = commitment.obligation.terms.owner,
                 let status = input.estimate.value?.plans[owner.id]
             else {

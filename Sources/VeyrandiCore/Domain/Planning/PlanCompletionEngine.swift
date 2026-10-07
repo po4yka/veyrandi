@@ -130,7 +130,9 @@ extension PlanCompletionEngine {
     static func unsettledStages(
         _ input: PlanCompletionInput, counted: Set<EntityID<CostComponent>>
     ) -> Set<EntityID<PaymentStage>> {
-        let statuses = Dictionary(uniqueKeysWithValues: input.records.obligations.map { ($0.item.obligation, $0.item) })
+        let statuses = Dictionary(
+            uniqueKeysWithValues: input.records.obligations.filter { $0.obligation.metadata.state.hasFinancialEffect }
+                .map { ($0.item.obligation, $0.item) })
         var unsettled: Set<EntityID<PaymentStage>> = []
         for stage in input.records.stages where stage.metadata.state.hasFinancialEffect {
             guard counted.contains(stage.component.id), !input.records.optionalStages.contains(stage.id)

@@ -95,6 +95,20 @@ struct PlanCompletionRulesTests {
         #expect(result.value?.unsettledStages == (passes.contains(status) ? [] : [scenario.stage.id]))
     }
 
+    // F442: a trashed obligation cannot settle a stage, even when its stale calendar item reads as paid.
+    @Test func trashedStageObligationDoesNotSettleItsStage() throws {
+        let scenario = try Scenario(status: .paid)
+        var records = try scenario.records()
+        let paid = scenario.commitment
+        let trashed = try Obligation(
+            id: paid.obligation.id, metadata: Scenario.trashed(scenario.fixture.finance.metadata),
+            terms: paid.obligation.terms)
+        records.obligations = [try PlanCommitment(obligation: trashed, item: paid.item)]
+        let result = try scenario.evaluate(records)
+        #expect(result.value?.canComplete == false)
+        #expect(result.value?.unsettledStages == [scenario.stage.id])
+    }
+
     @Test func settledStageWithACancelledAmountBlocksCompletion() throws {
         let scenario = try Scenario(status: .settled, cancelled: true)
         let result = try scenario.evaluate(scenario.records())
