@@ -352,7 +352,7 @@ const D = {
   budget: { limit: 400, spent: 372, remaining: 28, paceAmount: 320, ahead: 52, pace: 0.8,
     cum: [[2, 48.3], [3, 66.8], [5, 93.2], [6, 124.65], [9, 152.45], [10, 166.65], [12, 189.45], [13, 234.05], [17, 243.65], [20, 265.05], [22, 317.8], [23, 330.2], [24, 372]] },
   envelopes: [{ c: 'groceries', n: 'Groceries', limit: 250, spent: 243.10 }, { c: 'eating', n: 'Eating out', limit: 120, spent: 128.90 }, { c: 'transport', n: 'Transport', limit: 30, spent: 0 }],
-  accounts: [{ n: 'Everyday', s: 'Bank · EUR', ic: 'landmark', v: 2180 }, { n: 'Savings', s: 'Bank · EUR', ic: 'piggy-bank', v: 8695 }, { n: 'Lari account', s: '₾2,350.00 · Bank', ic: 'landmark', v: 822.50 }, { n: 'Cash', s: 'Cash · EUR + GEL', ic: 'banknote', v: 157.50 }],
+  accounts: [{ n: 'Everyday', s: 'Bank · EUR', ic: 'landmark', v: 2180 }, { n: 'Savings', s: 'Bank · EUR', ic: 'piggy-bank', v: 8695 }, { n: 'Lari account', s: 'Bank', original: { amount: '2350.00', currency: 'GEL', symbol: '₾' }, ic: 'landmark', v: 822.50 }, { n: 'Cash', s: 'Cash · EUR + GEL', ic: 'banknote', v: 157.50 }],
   accTotal: 11855,
   upcoming: [
     { n: 'Weekly groceries', c: 'groceries', v: 45, when: 'Sat 26 Sep', kind: 'planned' }, { n: 'Music streaming', c: 'subs', v: 9.99, when: 'Mon 28 Sep', kind: 'renews' },
@@ -430,7 +430,8 @@ const envRow = (e) => { const over = e.spent > e.limit;
   const st = S.hidden ? `€${HID}` : over ? `<span class="neg">${sf('exclamationmark.circle')}Over ${fmt(e.spent - e.limit)}</span>` : `${fmt(e.limit - e.spent)} left`;
   return `<div class="row">${glyph(e.c)}<div class="tx"><div class="t">${esc(e.n)}</div>${bar(e.spent / e.limit, { over, pace: D.budget.pace, cc: cc(e.c) })}</div><div class="a st">${st}</div></div>`; };
 const upRow = (u) => `<div class="row">${glyph(u.c, { ring: true })}<div class="tx"><div class="t">${esc(u.n)}</div><div class="s">${esc(u.when)} · ${u.kind}</div></div><div class="a">${fmt(u.v)}</div></div>`;
-const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(a.s)}</div></div><div class="a">${fmt(a.v)}</div></div>`;
+const accSubtitle = (a) => a.original ? `${a.original.symbol}${S.hidden ? HID : new Intl.NumberFormat('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a.original.amount)} · ${a.s}` : a.s;
+const accRow = (a) => `<div class="row"><div class="g">${lc(a.ic)}</div><div class="tx"><div class="t">${esc(a.n)}</div><div class="s">${esc(accSubtitle(a))}</div></div><div class="a">${fmt(a.v)}</div></div>`;
 const catRow = ([id, v]) => `<div class="row">${glyph(id)}<div class="tx"><div class="t">${esc(CAT[id][0])}</div></div><div class="a">${fmt(v)}</div></div>`;
 const otherRow = () => `<div class="row"><div class="g" style="--cc:var(--label2)">${sf('ellipsis')}</div><div class="tx"><div class="t">Other</div><div class="s">${D.cats.length - 3} categories</div></div><div class="a">${fmt(D.catsOther)}</div></div>`;
 const cover = (size) => `<div class="cover${S.stickers ? ' sticker' : ''}" style="--cs:${size}px">${lc('luggage')}</div>`;
