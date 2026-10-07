@@ -166,6 +166,7 @@ struct FundingEngineBoundaryTests {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
         var records = FundingRecords()
+        var references: [AccountType: ScopedReference<AccountUnit>] = [:]
         for type in [AccountType.credit, .investment, .deposit] {
             let account = try Account(
                 metadata: metadata, name: type.rawValue, type: type,
@@ -174,12 +175,43 @@ struct FundingEngineBoundaryTests {
                 metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
             records.accounts.append(account)
             records.units.append(unit)
+            references[type] = ScopedReference(spaceID: basis.spaceID, id: unit.id)
+            records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+                try Money("100", currency: .eur))
+        }
+        let run = try fundingRun(basis: basis, records: records)
+        // Only the deposit account with the liquid override supplies the 100 EUR.
+        #expect(run.available == (try Money("100", currency: .eur)))
+        #expect(
+            Set(run.excludedUnits) == [try #require(references[.credit]), try #require(references[.investment])])
+        #expect(run.backing.map(\.unit) == [try #require(references[.deposit])])
+    }
+
+    @Test func archivedAccountsAndUnitsDoNotSupplyCash() throws {
+        let basis = try executionBasis()
+        let active = try RecordMetadata(spaceID: basis.spaceID)
+        let archived = try RecordMetadata(spaceID: basis.spaceID, state: .archived)
+        var records = FundingRecords()
+        var references: [String: ScopedReference<AccountUnit>] = [:]
+        for (name, accountMetadata, unitMetadata) in [
+            ("active", active, active), ("archivedAccount", archived, active), ("archivedUnit", active, archived),
+        ] {
+            let account = try Account(metadata: accountMetadata, name: name, type: .bank)
+            let unit = try AccountUnit(
+                metadata: unitMetadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id),
+                currency: .eur)
+            records.accounts.append(account)
+            records.units.append(unit)
+            references[name] = ScopedReference(spaceID: basis.spaceID, id: unit.id)
             records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
                 try Money("100", currency: .eur))
         }
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.available == (try Money("100", currency: .eur)))
-        #expect(run.excludedUnits.count == 2)
+        #expect(
+            Set(run.excludedUnits) == [
+                try #require(references["archivedAccount"]), try #require(references["archivedUnit"]),
+            ])
     }
 
     @Test func negativeNetHasZeroAvailabilityAndSeparateDeficit() throws {

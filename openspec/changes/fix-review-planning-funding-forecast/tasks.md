@@ -179,8 +179,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 36. F817 Funding eligibility test is weak
 
-- [ ] 36.1 Strengthen the eligibility case in `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` to assert the exact excluded unit identities, and add cases for an archived account and an archived unit (both excluded). These pass on current code (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 36.2 No production change. A test-gap issue has one task.
+- [x] 36.1 Strengthen the eligibility case in `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` to assert the exact excluded unit identities, and add cases for an archived account and an archived unit (both excluded). These pass on current code (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 36.2 No production change. A test-gap issue has one task.
 
 ## 37. Final checks
 
