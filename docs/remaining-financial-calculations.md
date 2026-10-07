@@ -156,7 +156,8 @@ cost with the selected target. Unpaid cash includes surviving commitments.
 A `PlanCommitment` is an `Obligation` record with its calendar item (same
 obligation); the plan of a commitment is the plan named by the obligation owner.
 Any other owner, or a plan outside the estimate, is a missing reference, and the
-obligation record is a captured read input. An active link to a trashed cost is
+obligation record is a captured read input. A commitment whose obligation has no
+financial effect adds nothing, and such an obligation does not settle a stage. An active link to a trashed cost is
 invalid. An active link to a cost outside the selected estimate adds a gap that
 names the link. A trashed plan returns no value with the estimate gaps.
 A deposit exposure, and the exposure, return and retained deposit links, belong to
@@ -205,7 +206,9 @@ also a slot that is already paid; the actual view is separate. Paused/skipped sl
 do not add a charge. The nominal slot date selects the price term and is the reported
 date; a moved due date changes neither. A price term or recurrence term with financial
 effect (active or archived) counts, a trashed one does not, also in the overlap check.
-A recurrence rule without financial effect gives an unknown scheduled range and a gap.
+A recurrence rule that is not active (trashed or archived) gives an unknown scheduled
+range and a gap, because the calendar expands only active rules; archived recurrence
+terms do the same.
 Monthly normalization is dated at the earlier of the cutoff and the period end. If all
 terms ended before that date, it is a known zero; a hole between terms or a start
 after that date is a gap. Access days use
@@ -220,8 +223,10 @@ Discovery drops charges that an effective subscription actual link already owns.
 the rest by merchant and native currency and splits each group into amount clusters: a charge
 starts a new cluster when it is more than four times the smallest amount of the current cluster,
 so a variable price stays together and a one-off purchase of a very different size does not.
-A cluster needs at least three distinct charge dates and a stable calendar cadence. Charges on the
-same date count once for the cadence and all stay in the candidate. A monthly series sits on its
+A cluster needs at least three distinct charge dates and a stable calendar cadence. When a one-off
+purchase of a similar size breaks the cadence of the cluster, the cadence is read from the longest run
+of dates that has one, if that run holds more than half of the dates; the candidate keeps only the
+charges of that run. Charges on the same date count once for the cadence and all stay in the candidate. A monthly series sits on its
 largest observed day, or on the last day of a month that is shorter. Clusters of one merchant
 with the same cadence give one candidate, so a dismissal keeps one identity. The candidate keeps
 low/median/high charge values; the median of an even count is the exact midpoint of the middle

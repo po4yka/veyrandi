@@ -124,13 +124,23 @@
 
 ## 8. Docs
 
-- [ ] 8.1 Update `docs/remaining-financial-calculations.md`: minor-unit settlement comparison, settlement-backed refunds, refund gap, commitment ownership and names, unselected-variant completion, comparison basis with horizon, unknown empty selection, unavailable tax base, included child rules, optional and included-tax rules, scheduled view wording, nominal slot date, normalization date, and discovery clusters and tracking
-- [ ] 8.2 Update `docs/planned-spending/calculation-rules.md` for the refund bound, trashed records and deposit valuation
-- [ ] 8.3 Update `docs/business-models.md` for the changed public types (`PlanCommitment`, `PlanCompletionRecords`, `PlanComparisonBasis`, `PlanCostInput`, discovery input)
+- [x] 8.1 Update `docs/remaining-financial-calculations.md`: minor-unit settlement comparison, settlement-backed refunds, refund gap, commitment ownership and names, unselected-variant completion, comparison basis with horizon, unknown empty selection, unavailable tax base, included child rules, optional and included-tax rules, scheduled view wording, nominal slot date, normalization date, and discovery clusters and tracking
+- Removed after the independent review: `docs/planned-spending/calculation-rules.md` holds product rules, which the new engine rules do not change, and `docs/business-models.md` lists model types only, not engine inputs. Neither file names an old API, so `docs/remaining-financial-calculations.md` is the only document to change.
 
 ## 9. Verification
 
-- [ ] 9.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors`
-- [ ] 9.2 Format changed Swift files and run `./tools/lint.sh`
-- [ ] 9.3 Run `./tools/openspec.sh validate fix-review-planning-plans-subs --strict --no-interactive`
-- [ ] 9.4 Fill `evidence.md` with the issue, test, command, red and green result of every task group
+- [x] 9.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors`
+- [x] 9.2 Format changed Swift files and run `./tools/lint.sh`
+- [x] 9.3 Run `./tools/openspec.sh validate fix-review-planning-plans-subs --strict --no-interactive`
+- [x] 9.4 Fill `evidence.md` with the issue, test, command, red and green result of every task group
+
+## 10. Independent review corrections
+
+- [x] 10.1 Test first: an archived recurrence rule and archived recurrence terms give an unknown scheduled range and a gap, not a known zero (F430)
+- [x] 10.2 Fix: treat a rule or terms that are not active as an inactive recurrence in `SubscriptionCostEngine` (F430)
+- [x] 10.3 Test first: a trashed obligation adds no payable commitment and does not settle a payment stage (F442)
+- [x] 10.4 Fix: skip commitments without financial effect in `PlanActualEngine` and `PlanCompletionEngine` (F442)
+- [x] 10.5 Remove the default of `tracked` in `SubscriptionDiscovery.evaluate` and pin that a link of another space is rejected (F432)
+- [x] 10.6 Test first: a 9.99 monthly series with a 25 one-off purchase, a one-off purchase in the month of a charge, a weekly series with an off-cycle purchase, and an irregular shopper with a coincidental triple (F431)
+- [x] 10.7 Fix: read the cadence from the longest run of dates that holds more than half of the dates (F431)
+- [x] 10.8 Reword the four commit subjects over 72 characters

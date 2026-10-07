@@ -75,6 +75,10 @@ A plan commitment SHALL carry its `Obligation` record together with its calendar
 - **WHEN** a payable commitment of 40 belongs to a cancelled child plan
 - **THEN** it counts as a cancelled-plan commitment and unpaid cash includes it once
 
+#### Scenario: Commitment of a trashed obligation
+- **WHEN** the obligation of a payable commitment has no financial effect
+- **THEN** the commitment adds nothing to the payable total or to unpaid cash, and its item does not settle a payment stage
+
 #### Scenario: Commitment without a plan owner
 - **WHEN** a payable commitment has an independent obligation owner
 - **THEN** evaluation throws a missing-reference error
@@ -220,7 +224,7 @@ Selected components SHALL count in cash, consumed and intent totals whether or n
 - **THEN** the tax component value is 20 and cash does not add it
 
 ### Requirement: Subscription lifecycle effect
-Subscription cost SHALL use financial effect for price terms and recurrence terms, so archived terms keep their effect and trashed terms have none. Overlap validation of price terms SHALL ignore terms without financial effect. A recurrence rule without financial effect on a subscription with financial effect SHALL give an unknown scheduled range and a gap that names the inactive recurrence rule.
+Subscription cost SHALL use financial effect for price terms and recurrence terms, so archived terms keep their effect and trashed terms have none. Overlap validation of price terms SHALL ignore terms without financial effect. A recurrence rule that is not active (trashed or archived) on a subscription with financial effect SHALL give an unknown scheduled range and a gap that names the inactive recurrence rule, because the calendar expands only active rules. Archived recurrence terms SHALL give an unknown scheduled range and a gap that names the inactive recurrence terms.
 
 #### Scenario: Trashed term and its replacement overlap
 - **WHEN** a trashed price term overlaps the term that replaced it
@@ -229,6 +233,10 @@ Subscription cost SHALL use financial effect for price terms and recurrence term
 #### Scenario: Trashed recurrence rule
 - **WHEN** an active subscription has a trashed recurrence rule
 - **THEN** the scheduled range is unknown and a gap names the inactive recurrence rule
+
+#### Scenario: Archived recurrence rule or terms
+- **WHEN** an active subscription has an archived recurrence rule, or archived recurrence terms
+- **THEN** the scheduled range is unknown and a gap names the inactive recurrence rule or terms, not a known zero
 
 #### Scenario: Archived price term
 - **WHEN** a slot date lies in an archived price term
@@ -279,11 +287,15 @@ Monthly normalization SHALL use the earlier of the cutoff and the period end as 
 - **THEN** the normalized monthly range is zero and no normalization gap is added
 
 ### Requirement: Subscription discovery clusters and cadence
-Discovery SHALL group accepted expense charges by merchant and currency, sort each group by amount and start a new cluster when an amount exceeds 11/10 of the smallest amount of the current cluster. It SHALL read the cadence of each cluster from its distinct financial dates, so same-day charges do not break a series, and SHALL require at least three distinct dates. A monthly cadence SHALL take its nominal day as the largest observed day and accept a charge on that day or on the last day of a shorter month. One candidate SHALL exist per pattern: the cluster with the most distinct dates, then the latest last date, then the smallest amount. Each candidate SHALL list every charge of its cluster.
+Discovery SHALL group accepted expense charges by merchant and currency, sort each group by amount and start a new cluster when an amount exceeds 4 times the smallest amount of the current cluster, so a variable price stays together. It SHALL read the cadence of each cluster from its distinct financial dates, so same-day charges do not break a series, and SHALL require at least three distinct dates. When the cluster has no cadence as a whole, discovery SHALL read the cadence from the longest run of dates that has one, if that run holds more than half of the dates, so a one-off purchase of a similar size does not hide a subscription. A monthly cadence SHALL take its nominal day as the largest observed day and accept a charge on that day or on the last day of a shorter month. One candidate SHALL exist per pattern; clusters of one merchant with the same cadence are merged into it. Each candidate SHALL list every charge of its clusters that lies on the dates of the cadence.
 
 #### Scenario: Off-cycle purchase
 - **WHEN** a merchant has monthly charges of 9.99 and one purchase of 49.99
 - **THEN** discovery returns the monthly candidate of the 9.99 charges
+
+#### Scenario: Mid-size one-off purchase
+- **WHEN** a merchant has monthly charges of 9.99 and one purchase of 25 on another day
+- **THEN** discovery returns the monthly candidate of the 9.99 charges only
 
 #### Scenario: Two charges on one day
 - **WHEN** four monthly charges of 9.99 have one extra 9.99 charge on one of the same days
