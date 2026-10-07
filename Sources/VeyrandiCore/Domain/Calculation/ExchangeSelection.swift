@@ -69,10 +69,8 @@ public enum ExchangeSelection {
         }
         guard let best else { return nil }
         let result = try resolved(best, pair: pair)
-        for rate in rates
-        where rate.id != best.id && rate.provenance.date == best.provenance.date
-            && isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy)
-        {
+        for rate in rates where rate.id != best.id && rate.provenance.date == best.provenance.date {
+            guard isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy) else { continue }
             if selectedPolicy.preferManual, rate.provenance.manualOverride != best.provenance.manualOverride {
                 continue
             }
