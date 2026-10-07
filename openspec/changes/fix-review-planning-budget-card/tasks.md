@@ -120,8 +120,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 24. G-planning-budget-card-8 Shortage field and gap codes
 
-- [ ] 24.1 Add tests for the gap vocabulary ("card-balance", "funding-balance <id>", "funding-conversion SRC/DST", sorted) and for `readFundingShortage` on a fully funded card while other allocations exceed cash. Red.
-- [ ] 24.2 Rename the field, map gaps to stable codes, and document the field. Check: focused tests pass.
+- [x] 24.1 Add tests for the gap vocabulary ("card-balance", "funding-balance <id>", "funding-conversion SRC/DST", sorted) and for `readFundingShortage` on a fully funded card while other allocations exceed cash. Red.
+- [x] 24.2 Rename the field, map gaps to stable codes, and document the field. Check: focused tests pass.
 
 ## 25. F340 Purchase source
 

@@ -4,7 +4,8 @@ import VeyrandiCore
 @Suite struct CardFundingCaptureTests {
     private static let useID = EntityID<FundingUse>()
 
-    private func summaryInputs(_ read: CardFundingRead, _ fixture: CardFundingFixture) throws -> [CalculationInputRevision]
+    private func summaryInputs(_ read: CardFundingRead, _ fixture: CardFundingFixture) throws
+        -> [CalculationInputRevision]
     {
         try CardFundingEngine.summary(
             binding: fixture.request.binding, read: read, currentReadBasis: fixture.base.basis

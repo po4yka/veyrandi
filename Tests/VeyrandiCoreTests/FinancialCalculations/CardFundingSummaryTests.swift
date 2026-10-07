@@ -67,4 +67,34 @@ import VeyrandiCore
         #expect(!result.gaps.contains("card-debt-rate"))
         #expect(result.value?.unreservedDebt == ExactQuantity(value: .zero, unit: .money(.usd)))
     }
+
+    @Test func fundingGapsUseStableSortedCodes() throws {
+        let fixture = try CardFundingFixture()
+        var records = try estimatedEuroReserve(fixture, reportingRate: nil)
+        records.balances[fixture.base.reference] = .unavailableOpening
+        let envelope = try #require(fixture.read.funding.records.allocations.first)
+        records.allocations.append(envelope)
+        let result = try summary(fixture, records: records)
+        let unit = fixture.base.unit.id.rawValue.uuidString
+        let funding = result.gaps.filter { $0.hasPrefix("funding-") }
+        #expect(funding == ["funding-balance \(unit)", "funding-conversion EUR/USD"])
+        #expect(funding == funding.sorted())
+    }
+
+    @Test func fundingShortageIsTheShortageOfTheWholeRead() throws {
+        let fixture = try CardFundingFixture()
+        var records = fixture.read.funding.records
+        let reserve = try FundingAllocation(
+            metadata: fixture.base.metadata, target: fixture.read.bindings[0].target,
+            assignment: .init(money: Money("40", currency: .usd), source: .pool))
+        // Another target needs 5000 USD from 1000 USD of cash, so the read is short.
+        let other = try FundingAllocation(
+            metadata: fixture.base.metadata, target: fixture.read.funding.records.allocations[0].target,
+            assignment: .init(money: Money("5000", currency: .usd), source: .pool))
+        records.allocations = [reserve, other]
+        let result = try summary(fixture, records: records)
+        let value = try #require(result.value)
+        #expect(value.unreservedDebt?.value.isZero == true)
+        #expect(try value.readFundingShortage.value.compared(to: .zero) == .orderedDescending)
+    }
 }

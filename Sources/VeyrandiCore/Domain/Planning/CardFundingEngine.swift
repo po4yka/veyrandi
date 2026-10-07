@@ -52,10 +52,18 @@ public enum CardFundingEngine {
         let converted = try debt.flatMap {
             $0.isZero ? ExactQuantity(value: .zero, unit: .money(context.reportingCurrency)) : try context.converted($0)
         }
-        let unreserved = try reserveRateMissing ? nil : converted.map {
-            ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
-        }
-        var gaps = run.gaps.map { String(describing: $0) }
+        let unreserved =
+            try reserveRateMissing
+            ? nil
+            : converted.map {
+                ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
+            }
+        var gaps = run.gaps.map { gap -> String in
+            switch gap {
+            case .balance(let unit): "funding-balance \(unit.id.rawValue.uuidString)"
+            case .conversion(let pair): "funding-conversion \(pair.source.code)/\(pair.destination.code)"
+            }
+        }.sorted()
         if signed == nil { gaps.append("card-balance") }
         if debt != nil && converted == nil { gaps.append("card-debt-rate") }
         if reserveRateMissing { gaps.append("card-reserve-rate") }
@@ -64,7 +72,7 @@ public enum CardFundingEngine {
             value: .init(
                 read: read, signedBalance: signed,
                 debt: debt, credit: credit, reserve: .init(value: reserve, unit: .money(context.reportingCurrency)),
-                unreservedDebt: unreserved, fundingShortage: run.exactShortage), gaps: gaps)
+                unreservedDebt: unreserved, readFundingShortage: run.exactShortage), gaps: gaps)
     }
 }
 
