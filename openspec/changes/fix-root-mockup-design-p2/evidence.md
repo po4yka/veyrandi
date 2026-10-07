@@ -40,3 +40,22 @@ The VM has no layout engine: actual chip fallback, clipping, font layout, keyboa
 insets, responsive geometry, and iPad behavior remain unrun.
 Default P0-only structured autoreview passed for the adaptive change in an
 isolated staged snapshot. Actual visual inspection remains required.
+
+## Audit 13: Distinct root tasks
+
+`python3 -m unittest tools.tests.test_root_mockup_composition -q`: the initial
+four tests produced three failures before the fix. All six final tests pass.
+Parent integration passed 68 current mockup tests. Transactions puts visible
+search and filters before its compact matching-record summary. Analytics gives
+7–13 Sep EUR 185.62 versus 14–20 Sep EUR 227.98, a EUR 42.36 increase, and
+category contributions with scoped source expenses. Both periods are seven days.
+The unsupported August 9 percent claim is removed. Full-list routes use section
+headers; duplicate All controls are removed.
+
+An independent sub-agent found and reproduced two broader-scope routes. They
+were fixed: category contributions now show the two compared weeks, and Analytics
+report rows and sheets retain the selected range. The regression test checks
+14–20 Sep Difference EUR -17.98 and Eating out EUR 107.50. Privacy removes
+comparison values and routes. Browser and native acceptance remain unrun.
+Default P0-only structured autoreview passed for the composition change in an
+isolated staged snapshot. All six composition tests passed on the staged source.

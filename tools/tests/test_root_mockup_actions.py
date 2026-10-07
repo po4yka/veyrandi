@@ -247,7 +247,7 @@ console.log(JSON.stringify({source, missing, amount:page.document.getElementById
         self.assertEqual(result['amount'], '10,00')
         self.assertIn('value="groceries" selected', result['sourceOptions'])
 
-    def test_transaction_hero_counts_and_totals_matching_records(self):
+    def test_transaction_summary_counts_and_totals_matching_records(self):
         result = browser("""
 page.document.querySelector('[data-go="transactions"]').click();
 page.document.querySelector('[aria-label="Search"]').click();

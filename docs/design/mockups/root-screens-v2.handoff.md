@@ -149,3 +149,9 @@ compact profile is a synthetic iPhone content review, not measured hardware.
 Titles and row explanations wrap; controls grow. A measured oversized sentence
 chip loses its capsule and uses plain text. Profile and large-text checks cover
 source rules only; browser layout and the adaptive native iPad workspace are unrun.
+
+Transactions starts with visible search, filters, and a compact matching-record
+Income / Expense / Difference summary. Analytics explains expense change for
+two complete seven-day September periods, with category contributions and source
+records. It does not claim an August comparison without fixture records. Report
+rows and drilldowns keep their scope. Section headers provide full-list routes.

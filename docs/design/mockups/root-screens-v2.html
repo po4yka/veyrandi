@@ -326,6 +326,9 @@ svg.pace .lbl.delta{font-weight:600}
 .app.xl svg.pace .lbl{font-size:15px}
 
 
+.record-search button{width:100%;min-height:44px;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--lead-fill);color:var(--tint-lead);font:inherit;cursor:pointer}
+.record-summary p{font-size:15px;color:var(--lead-ink2)}.record-summary .figs{flex-wrap:wrap;gap:12px}.record-summary .f{flex:1;min-width:100px}
+.analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint-lead);cursor:pointer}
 /* Offline interaction previews stay inside the app frame. */
 .week button.d{border:0;background:none;color:inherit;font:inherit;min-height:44px;cursor:pointer;padding:0}
 .ai-page{font-size:15px;line-height:1.45}.ai-page label{display:block;margin:16px 0}.ai-page textarea{display:block;width:100%;box-sizing:border-box;min-height:90px;margin-top:8px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);color:var(--label);font:17px var(--font-content);padding:12px}
@@ -621,7 +624,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
 function screenOverview() {
   const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map(upRow).join('')}</div>
-    <div class="more"><button type="button" class="link" data-action="section:Upcoming">All ${D.upcoming.length} upcoming ${sf('chevron.forward')}</button></div>` });
+` });
   const total = D.expense;
   const cats = sec({ title: 'Categories', right: `${m(total)} <small>spent</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
   const ctx = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
@@ -647,12 +650,13 @@ function screenTransactions() {
   const filtered = !!UI.query || Object.keys(UI.filters).length > 0;
   const matching = filtered ? filteredRecords() : D.monthActual;
   const expense = actualSum(matching, -1) / 100;
+  const income = actualSum(matching, 1) / 100;
   const lead = `<div class="lead">
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
-    ${hero(-expense)}
-    <div class="cap">Spent · <b>${matching.length} ${filtered ? 'matching record' + (matching.length === 1 ? '' : 's') : 'transactions'}</b> · ${filtered ? 'September actual ledger' : '1–' + TODAY.label}</div>
+    <div class="record-search">${actionButton(UI.query ? 'Search: ' + UI.query : 'Search records', 'search')}</div>
+    ${recordFilters()}
+    <div class="record-summary" aria-label="Matching record summary"><p>${matching.length} ${filtered ? 'matching record' + (matching.length === 1 ? '' : 's') : 'transactions'} · September actual ledger · 1–${TODAY.label}</p><div class="figs"><div class="f"><div class="k">Income</div><div class="v pos">${m(income)}</div></div><div class="f"><div class="k">Expense</div><div class="v">${m(expense)}</div></div><div class="f"><div class="k">Difference</div><div class="v">${m(income - expense, 'EUR', { sign: true })}</div></div></div></div>
   </div>`;
-  const chips = recordFilters();
   const dates = [...new Set(D.monthActual.map((x) => x.date))].sort().reverse();
   const groups = dates.map((date) => {
     const records = D.monthActual.filter((x) => x.date === date);
@@ -669,7 +673,7 @@ function screenTransactions() {
     <div class="rows" style="margin-top:4px">${row({ lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: 'Souvenirs', s: 'Draft · amount missing · saved 23 Sep' })}</div>
     ${groups}
   </div>`;
-  return `${lead}${chips}${UI.query || Object.keys(UI.filters).length ? renderRecordList() : days}`;
+  return `${lead}${UI.query || Object.keys(UI.filters).length ? renderRecordList() : days}`;
 }
 
 /* ===== Planning ===== */
@@ -726,7 +730,7 @@ function screenPlanning() {
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `${week}${groups}` });
   const subs = sec({ title: 'Subscriptions', right: `${m(D.subsMonth)} <small>/ month</small>`, body: `<div class="rows">
       ${D.subs.slice(0, 3).map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: `Monthly · renews ${x.next}`, amt: m(x.v) })).join('')}
-    </div><div class="more"><button type="button" class="link" data-action="section:Subscriptions">All ${D.subs.length} · about ${fmt(D.subsYear)} a year ${sf('chevron.forward')}</button></div>` });
+    </div>` });
   const goal = sec({ title: 'Goals', body: `<div class="rows">${row({
     lead: `<div class="g ringrow"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="22" cy="22" r="17" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${0.6 * 106.8} 106.8" transform="rotate(-90 22 22)"/></svg></div>`,
     t: 'Emergency fund · 60%', s: `${m(3000)} of ${m(5000)} in Savings · next ${m(250)} on 1 Oct`,
@@ -788,6 +792,35 @@ function screenCapital() {
   return `${lead}<div class="page">${accounts}${inv}${debts}</div>`;
 }
 
+function analysisComparison() {
+  const records = analyticsScope().records;
+  const groups = [[7, 13], [14, 20]].map(([start, end]) => records.filter((r) => {
+    const day = Number(r.date.slice(-2)); return day >= start && day <= end;
+  }));
+  const scope = analyticsScope();
+  if (UI.range === 'Week' || !groups.every((r) => r.length)) return null;
+  const values = groups.map((r) => actualSum(r, -1));
+  const changes = Object.keys(CAT).map((id) => [id, actualSum(groups[1].filter((r) => r.category === id), -1) - actualSum(groups[0].filter((r) => r.category === id), -1)]).filter(([, v]) => v !== 0).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]));
+  return { groups, values, changes, delta: values[1] - values[0] };
+}
+function analysisComparisonCard() {
+  const c = analysisComparison();
+  return c ? `<section class="analysis-change" aria-label="Expense change"><h2>What changed in September?</h2><p>Expense ${m(c.values[0] / 100)} → ${m(c.values[1] / 100)} · ${m(c.delta / 100, 'EUR', { sign: true })}</p><p>7–13 Sep compared with 14–20 Sep · equal seven-day periods · all accounts · actual expenses · EUR.</p><p>Largest category change: ${esc(CAT[c.changes[0][0]][0])} ${m(c.changes[0][1] / 100, 'EUR', { sign: true })}.</p>${actionButton('Explain change and show records', 'analysis-comparison')}</section>` : '<p class="private-note">A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.</p>';
+}
+function analysisComparisonDetail() {
+  const c = analysisComparison();
+  if (!c || hiddenAmounts) { showSheet('Expense comparison', '<p>No complete comparison is available in this scope.</p>'); return; }
+  showSheet('Expense comparison', `<p>7–13 Sep ${m(c.values[0] / 100)} → 14–20 Sep ${m(c.values[1] / 100)} · Change ${m(c.delta / 100, 'EUR', { sign: true })}. Equal seven-day periods; all accounts; actual expenses; EUR. Income is excluded from this comparison.</p><h3>Category contributions to change</h3><div class="rows">${c.changes.map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], s: 'Second week minus first week', amt: m(value / 100, 'EUR', { sign: true }), route: 'comparison-category:' + id })).join('')}</div>${c.groups.map((records, i) => `<h3>${i ? '14–20' : '7–13'} Sep · source records</h3><div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(r.date)} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`).join('')}`);
+}
+
+function comparisonCategoryDetail(id) {
+  const c = analysisComparison();
+  if (!c || !Object.hasOwn(CAT, id) || hiddenAmounts) { showSheet('Expense comparison', '<p>No complete comparison is available in this scope.</p>'); return; }
+  const groups = c.groups.map((records) => records.filter((r) => r.category === id && r.amountMinor < 0));
+  const values = groups.map((records) => actualSum(records, -1));
+  showSheet(CAT[id][0] + ' · Expense comparison', `<p>7–13 Sep ${m(values[0] / 100)} → 14–20 Sep ${m(values[1] / 100)} · Change ${m((values[1] - values[0]) / 100, 'EUR', { sign: true })}. Equal seven-day periods; all accounts; actual expenses; EUR.</p>${groups.map((records, i) => `<h3>${i ? '14–20' : '7–13'} Sep · source expenses</h3>${records.length ? `<div class="rows">${records.map((r) => row({ lead: glyph(id), t: esc(r.title), s: `${esc(r.date)} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: 'record:' + r.id })).join('')}</div>` : '<p>No actual expense in this category for this week.</p>'}`).join('')}`);
+}
+
 /* ===== Analytics ===== */
 function screenAnalytics() {
   const scope = analyticsScope();
@@ -799,18 +832,19 @@ function screenAnalytics() {
     ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
     ${hero(-expense)}
-    <div class="cap">Spent · ${esc(scope.status)} · ${esc(scope.caption)}</div>
+    <div class="cap">Expense report · ${esc(scope.status)} · ${esc(scope.caption)}</div>
+    ${analysisComparisonCard()}
     ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
   const insights = sec({ title: 'Insights', right: `3 <small>new</small>`, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Laptop plan ≈ 80 work hours', s: 'About 0.5 of a monthly net pay · a money comparison, not time lost' })}
       ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: `${D.subs.length} subscriptions ≈ ${fmt(D.subsYear)} a year`, s: 'Local projection from the current monthly total' })}
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Eating out is 12% of September', s: 'Up from 9% in August · estimate until the month ends' })}
+      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'September coverage', s: 'Actual records through 24 Sep only. August has no comparison fixture.' })}
     </div>` });
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: 'Cash flow', s: `Difference ${fmt(D.diff, 'EUR', { sign: true })}` })}
-      ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: 'Categories', s: `Housing leads with ${fmt(D.cats[0][1])}` })}
-      ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: 'Compare periods', s: 'September against August' })}
+      ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: 'Cash flow', s: `${esc(scope.caption)} · Difference ${fmt((actualSum(records, 1) - actualSum(records, -1)) / 100, 'EUR', { sign: true })}`, route: 'analytics-flow' })}
+      ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: 'Categories', s: `${esc(scope.caption)} · ${esc(CAT[cats[0][0]][0])} leads with ${fmt(cats[0][1])}`, route: 'analytics-categories' })}
+      ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: 'Compare periods', s: 'Two covered September weeks · equal duration', route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: 'September story', s: 'Available after the month ends' })}
       ${row({ lead: `<div class="g">${lc('luggage')}</div>`, t: 'Trips and events', s: 'Tbilisi trip · planned' })}
     </div>` });
@@ -987,6 +1021,17 @@ function budgetScopeDetail() {
     <h3>Excluded actual source records</h3><div class="rows">${rows(D.budgetExcluded)}</div>`);
 }
 function handleAction(action, el) {
+  if (action === 'analytics-flow' || action === 'analytics-categories') {
+    if (hiddenAmounts) { showSheet('Report', ''); return; }
+    const scope = analyticsScope(), records = scope.records;
+    if (!records.length) { showSheet('Report', '<p>No actual records in this scope.</p>'); return; }
+    const expense = actualSum(records, -1), income = actualSum(records, 1);
+    if (action === 'analytics-categories') { const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((r) => r.category === id), -1) / 100]).filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]); showSheet('Categories', categoryValues(cats, expense / 100, scope, 'analytics')); }
+    else showSheet('Cash flow', `<p>${esc(scope.caption)} · ${esc(scope.status)} · All accounts · actual records · EUR</p>${cashValues({ incMinor: income, expMinor: expense, diffMinor: income - expense })}<div class="rows">${records.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(r.date)} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id })).join('')}</div>`);
+    return;
+  }
+  if (action.startsWith('comparison-category:')) { comparisonCategoryDetail(action.slice(20)); return; }
+  if (action === 'analysis-comparison') { analysisComparisonDetail(); return; }
   if (action === 'budget-scope') { budgetScopeDetail(); return; }
   if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
   if (action === 'capital-snapshots') { capitalSnapshotList(); return; }
@@ -1195,10 +1240,10 @@ function renderPanel() {
 }
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
-  transactions: 'The normal view contains the spent total, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
+  transactions: 'The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
   planning: 'The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
-  analytics: 'The normal view contains the period stepper, Week / Month / Year control, Spent hero, category share strip, insights, and report routes. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
+  analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
 };
 function renderNotes() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
@@ -1220,8 +1265,8 @@ function renderNotes() {
     <h2>Proposed · owner decision needed</h2>
     ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="proposed" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${shown ? 'Selected for this review' : 'Not active in this review'}; owner acceptance is pending.</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
-    <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
-    <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. A fixed CSS frame and text-size selector do not establish adaptive layout or Dynamic Type.</p>`;
+    <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
+    <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
 }
 readHash();
 window.addEventListener('hashchange', () => { readHash(); render(); });
