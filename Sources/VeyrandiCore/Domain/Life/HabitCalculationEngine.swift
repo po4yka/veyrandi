@@ -49,10 +49,14 @@ struct HabitCalculationState {
         var actuals: Set<ScopedReference<LedgerEvent>> = []
         for occurrence in occurrences {
             try occurrence.metadata.require(spaceID: read.source.context.basis.spaceID)
-            guard occurrence.rule.id == read.rule.id, slots.contains(occurrence.slot) else {
+            guard occurrence.metadata.state.hasFinancialEffect else { continue }
+            guard occurrence.rule.id == read.rule.id else {
                 throw DomainValidationError.missingReference("habit nominal slot")
             }
-            guard occurrence.metadata.state.hasFinancialEffect else { continue }
+            guard read.history.period.contains(occurrence.slot) else { continue }
+            guard slots.contains(occurrence.slot) else {
+                throw DomainValidationError.missingReference("habit nominal slot")
+            }
             if case .consumed(let actual) = occurrence.outcome, let actual {
                 guard actuals.insert(actual).inserted,
                     read.source.ledger.events.contains(where: {

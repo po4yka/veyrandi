@@ -1,0 +1,62 @@
+import Testing
+import VeyrandiCore
+
+@Suite struct HabitReviewTests {
+    // F463
+    @Test func removedOccurrenceOnAPausedDateHasNoEffect() throws {
+        let fixture = try HabitReviewFixture(pauses: [
+            .init(start: .init(year: 2026, month: 10, day: 2), end: .init(year: 2026, month: 10, day: 2))
+        ])
+        let removed = try fixture.occurrence(1, .avoided(estimatedCost: nil), metadata: fixture.removed())
+        let result = try fixture.calculate(fixture.read(occurrences: [removed]))
+        #expect(result.value?.slots.count == 4)
+    }
+
+    @Test func removedOccurrenceOfAnotherRuleHasNoEffect() throws {
+        let fixture = try HabitReviewFixture()
+        let other = ScopedReference<HabitRule>(spaceID: fixture.space, id: EntityID())
+        let removed = try fixture.occurrence(1, .avoided(estimatedCost: nil), metadata: fixture.removed(), rule: other)
+        let result = try fixture.calculate(fixture.read(occurrences: [removed]))
+        #expect(result.value?.avoided == 0)
+    }
+
+    @Test func effectiveOccurrenceOfAnotherRuleStillFails() throws {
+        let fixture = try HabitReviewFixture()
+        let other = ScopedReference<HabitRule>(spaceID: fixture.space, id: EntityID())
+        let occurrence = try fixture.occurrence(1, .avoided(estimatedCost: nil), rule: other)
+        #expect(throws: DomainValidationError.missingReference("habit nominal slot")) {
+            try fixture.calculate(fixture.read(occurrences: [occurrence]))
+        }
+    }
+
+    @Test func removedOccurrenceOfAnotherSpaceStillFails() throws {
+        let fixture = try HabitReviewFixture()
+        let foreign = SpaceID()
+        let occurrence = try fixture.occurrence(
+            1, .avoided(estimatedCost: nil), metadata: fixture.removed(space: foreign),
+            rule: .init(spaceID: foreign, id: EntityID()))
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try fixture.calculate(fixture.read(occurrences: [occurrence]))
+        }
+    }
+
+    // F723
+    @Test func effectiveOccurrenceAfterThePeriodEndIsIgnored() throws {
+        let fixture = try HabitReviewFixture(days: 10)
+        let inside = try fixture.occurrence(1, .avoided(estimatedCost: nil))
+        let after = try fixture.occurrence(7, .avoided(estimatedCost: nil))
+        let result = try fixture.calculate(fixture.read(cutoff: 9, periodDays: 5, occurrences: [inside, after]))
+        #expect(result.value?.slots.count == 5)
+        #expect(result.value?.avoided == 1)
+    }
+
+    @Test func effectiveOccurrenceOnAPausedDateInsideThePeriodFails() throws {
+        let paused = try FinancialDateRange(
+            start: .init(year: 2026, month: 10, day: 2), end: .init(year: 2026, month: 10, day: 2))
+        let fixture = try HabitReviewFixture(pauses: [paused])
+        let occurrence = try fixture.occurrence(1, .avoided(estimatedCost: nil))
+        #expect(throws: DomainValidationError.missingReference("habit nominal slot")) {
+            try fixture.calculate(fixture.read(occurrences: [occurrence]))
+        }
+    }
+}

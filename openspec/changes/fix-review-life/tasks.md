@@ -106,13 +106,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 20. F463 Trashed off-slot occurrence
 
-- [ ] 20.1 Add tests: a trashed occurrence whose date a pause removed, and a trashed occurrence of another rule in the same space, do not fail the calculation; a foreign-space trashed occurrence still fails. Red: `missingReference("habit nominal slot")`.
-- [ ] 20.2 In `validateOccurrences` keep the space check for every occurrence and move the rule and slot checks after the effect guard. Check: focused suites pass, `LifeAuditRegressionTests` included.
+- [x] 20.1 Add tests: a trashed occurrence whose date a pause removed, and a trashed occurrence of another rule in the same space, do not fail the calculation; a foreign-space trashed occurrence still fails. Red: `missingReference("habit nominal slot")`.
+- [x] 20.2 In `validateOccurrences` keep the space check for every occurrence and move the rule and slot checks after the effect guard. Check: focused suites pass, `LifeAuditRegressionTests` included.
 
 ## 21. F723 Occurrences outside the period (uncertain)
 
-- [ ] 21.1 Add tests: an effective occurrence after the period end is ignored; an effective occurrence on a paused date inside the period fails with `missingReference("habit nominal slot")`. Red: the first case throws. If it does not throw, stop and report that F723 does not reproduce.
-- [ ] 21.2 Skip effective occurrences whose slot is outside `history.period` in `validateOccurrences`. Check: focused suites pass.
+- [x] 21.1 Add tests: an effective occurrence after the period end is ignored; an effective occurrence on a paused date inside the period fails with `missingReference("habit nominal slot")`. Red: the first case throws. If it does not throw, stop and report that F723 does not reproduce.
+- [x] 21.2 Skip effective occurrences whose slot is outside `history.period` in `validateOccurrences`. Check: focused suites pass.
 
 ## 22. G-life-9 Consumed link must be an expense
 
