@@ -574,7 +574,7 @@ const VIEWS = { planned: PLANNED, recorded: RECORDED };
 const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x), o), {});
 
 /* ===== state ===== */
-const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, add: '', from: 'filled' };
+const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', add: '', from: 'filled' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (VIEWS[h.get('view')]) S.view = h.get('view');
@@ -582,9 +582,10 @@ function readHash() {
   if (h.get('size')) S.size = h.get('size');
   if (h.get('pal')) S.pal = h.get('pal');
   if (h.get('day')) S.day = +h.get('day');
+  if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   if (h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
-function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}${S.add ? '&add=' + S.add : ''}`); }
+function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}${S.add ? '&add=' + S.add : ''}`); }
 
 /* ===== parts ===== */
 function statusBar() {
@@ -597,12 +598,15 @@ function statusBar() {
 /* Sheet toolbar: Today leading, the inline title after the large title scrolls away, Close trailing. */
 const toolbar = () => `<div class="toolbar"><button class="tb glass today" type="button" data-today>Today</button><div class="ttl"><b>Upcoming</b><small>${MONTH.short} ${MONTH.year}</small></div><button class="tb glass close" type="button" aria-label="Close">${sf('xmark')}</button></div>`;
 
-/* The grid: Monday-first weeks; the days outside the month stay muted and empty; a tile shows one disc for its first item, a "+N" count for the rest, and the day number. */
+/* Week-start changes grid placement, never the financial date or its weekday. */
 function grid(items) {
   const map = byDay(items);
   const ring = S.view === 'planned';
   const cells = [];
-  for (let i = MONTH.firstDow; i > 0; i--) cells.push({ d: MONTH.prevDays - i + 1, out: true });
+  const start = S.weekStart === 'sunday' ? 6 : 0;
+  const offset = (MONTH.firstDow - start + 7) % 7;
+  const weekdays = [...WD.slice(start), ...WD.slice(0, start)];
+  for (let i = offset; i > 0; i--) cells.push({ d: MONTH.prevDays - i + 1, out: true });
   for (let d = 1; d <= MONTH.days; d++) cells.push({ d, items: map[d] || [] });
   for (let n = 1; cells.length % 7; n++) cells.push({ d: n, out: true });
   const cell = (c) => {
@@ -615,7 +619,7 @@ function grid(items) {
     const sel = c.d === S.day;
     return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" role="gridcell" data-day="${c.d}" aria-selected="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
   };
-  return `<div class="cal" role="grid" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" role="row">${WD.map((w) => `<span role="columnheader">${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
+  return `<div class="cal" role="grid" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" role="row">${weekdays.map((w) => `<span role="columnheader">${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
 }
 
 function lead() {
@@ -948,11 +952,13 @@ function renderPanel() {
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
+    <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Where it lives</h2><p style="margin:0;color:#555">Expand on the Upcoming week strip (Planning) opens this sheet. The Planned view is the agenda of the month: scheduled items, subscriptions, the weekly plan, and repayments. The Recorded view shows the expenses of the month on the same grid.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
     if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
+    if (k === 'weekStart' && ['monday', 'sunday'].includes(v)) S.weekStart = v;
     update();
   }));
 }
@@ -960,7 +966,7 @@ function renderNotes() {
   document.getElementById('notes').innerHTML = `
     <h2>The element</h2>
     <p><b>One sheet.</b> The lead sheet holds the title row with the period stepper, the Planned / Recorded control, the hero (the month total of the current view), one caption, two figures, and the grid; the page below is the day-grouped list. The block content rule holds: three figures, one chart, one list.</p>
-    <p><b>Grid.</b> Monday-first weeks, 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. The selected day has a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
+    <p><b>Grid.</b> The week-start preference controls weekday order and placement; Monday is the demo default and Sunday is an alternate review state. Financial dates and the selected day stay unchanged. The grid uses 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. The selected day has a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
     <p><b>Marks.</b> A subscription with a known merchant shows the merchant logo on a disc in the brand color (owner decision 2026-10-07); every other item shows the category glyph on a disc in the category color, so cash, markets, and items without a merchant keep a mark. The ring of a planned occurrence (owner decision 2026-10-05) stays in the list rows, where planned and recorded items can meet.</p>
     <p><b>Totals.</b> The hero is the sum of the rows in the list; the group headers are the day sums. The initial Recorded total equals the Overview expense of September (€1,378.22); adding a demo record changes only this page. The repayment appears in Planned, not in Recorded expense.</p>
     <p><b>Accessibility.</b> Each tile is one button with one label ("Tuesday 1 September, 3 planned, €761.90"). At the larger text size the tiles grow to 76 pt with larger discs and numbers.</p>

@@ -507,7 +507,8 @@ records and indicate missing or stale valuation/rate inputs.
   the month). The lead sheet holds the title row with the period stepper, the
   Planned / Recorded control, the hero (the month total of the current view), one
   caption, two figures, and the grid; the day-grouped list follows, with the day sum
-  in each group header. Weeks start on Monday. The grid uses square tiles with
+  in each group header. Weeks follow the person's week-start preference; Monday
+  is the mockup default. The grid uses square tiles with
   16 pt corners. A tile with an item takes a light tint of the item color and holds
   one round disc with a glass rim; a busy day adds a "+N" count; the day number sits
   small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription

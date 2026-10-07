@@ -207,6 +207,34 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             }
         """)
 
+    def test_week_start_changes_grid_order_without_changing_financial_days(self):
+        self.run_script("""
+            app.run("S.day=24; render();");
+            const dates=app.run('JSON.stringify(VIEWS)');
+            const selected=app.document.querySelector('[data-day="24"]').getAttribute('aria-label');
+            const sunday=app.document.querySelector('[data-act="weekStart:sunday"]');
+            assert.ok(sunday, 'Week-start preference is missing');
+            const headings=()=>app.document.querySelectorAll('.cal [role="columnheader"]').map(el=>el.textContent);
+            const dayOneOffset=()=>app.document.querySelectorAll('.cal .grid .c').findIndex(el=>el.dataset.day==='1');
+            assert.deepEqual(headings(), ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
+            assert.equal(dayOneOffset(),1);
+            sunday.click();
+            assert.deepEqual(headings(), ['Sun','Mon','Tue','Wed','Thu','Fri','Sat']);
+            assert.equal(dayOneOffset(),2);
+            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-label'),selected);
+            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-selected'),'true');
+            assert.equal(app.run('JSON.stringify(VIEWS)'),dates);
+            const saved=app.location.hash;
+            assert.equal(new URLSearchParams(saved.slice(1)).get('weekStart'),'sunday');
+            app.document.querySelector('[data-act="weekStart:monday"]').click();
+            assert.equal(dayOneOffset(),1);
+            app.location.hash=saved; app.run('readHash(); render();');
+            assert.equal(dayOneOffset(),2);
+            assert.equal(app.document.querySelector('[data-day="24"]').getAttribute('aria-selected'),'true');
+            app.location.hash='#weekStart=unsupported'; app.run('readHash(); render();');
+            assert.equal(dayOneOffset(),2);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

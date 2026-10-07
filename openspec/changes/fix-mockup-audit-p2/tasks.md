@@ -46,8 +46,8 @@
 
 ## 10. Calendar follows the week-start preference
 
-- [ ] 10.1 Observe the focused regression fail for this scenario.
-- [ ] 10.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 10.1 Observe the focused regression fail for this scenario.
+- [x] 10.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 11. Planning day selection uses one expandable agenda
 
@@ -61,4 +61,4 @@
 
 ## 13. Integration
 
-- [ ] 13.1 Run repository checks, strict validation, and scoped structured review; verify commits and preserved unrelated work.
+- [x] 13.1 Run repository checks, strict validation, and scoped structured review; verify commits and preserved unrelated work.

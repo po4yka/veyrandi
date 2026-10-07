@@ -31,6 +31,12 @@ evidence of production money arithmetic.
 
 ## Components and decisions
 
+The week-start review control offers Monday and Sunday. Monday is the demo
+default, not a global product rule; see [product decisions](../../product-decisions.md).
+It rotates weekday columns and month placement without changing financial dates,
+the selected day, or the datasets. The `weekStart` hash field keeps this review
+choice. Native settings remain owned by the calendar preference contract.
+
 Native implementation should use one sheet with a navigation title, a decimal
 amount field, a name field, scoped date/account/category rows, a save action, and
 a discard confirmation. Use native SwiftUI controls on the project deployment
@@ -66,6 +72,10 @@ the typed custom name. Both pass after the repair. A further regression observed
 that a clean form's Close action discarded newly typed input. An action-time dirty
 check now protects Close and the backdrop; explicit Discard and Saved Done remain
 direct. All six tests pass.
+The week-start regression then observed a missing preference control. After the
+repair, all seven tests pass. The added check covers Monday/Sunday order, the
+placement of 1 September, unchanged selected-day labels and financial data, hash
+round-trip, and rejection of an unsupported preference value.
 They cover repeat/back/save, service replacement, appearance changes, invalid
 amount recovery, and discard/keep editing. Test-local CSSOM values let the font-fit
 pass run in the existing VM; they do not establish actual size or layout.
@@ -89,4 +99,4 @@ The picker-preset regression observed `12.99` instead of the first Electricity
 candidate amount `50.50`. Picker presets now start without a selected service.
 The first candidate applies its amount and category; a later candidate keeps the
 edited amount, category, note, cycle, and trial. Review-panel and hash entry are
-covered. The current focused suite has 8 passing tests.
+covered. The current focused suite has 9 passing tests.

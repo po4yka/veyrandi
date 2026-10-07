@@ -164,3 +164,23 @@ result does not certify their integration. Concurrent Difference card and privat
 CI commits are also preserved. No browser or native acceptance was run.
 An independent agent mapped all final audit P2 findings to these twelve repairs
 and checked 41 owned local Markdown links without a missing target.
+
+## 10. Week-start preference
+
+The calendar regression first failed with `Week-start preference is missing`.
+Monday and Sunday controls now rotate weekday headings and cell offsets while
+retaining selected dates, labels, records, and totals. The validated weekStart
+hash field persists the preference; unsupported values are ignored. DESIGN.md
+now treats Monday as the demo default, consistent with product-decisions.md.
+The combined calendar suite passed nine tests. Isolated structured review through
+P2 returned no accepted/actionable findings. The complete owned set passed the
+138-Python / 506-Swift integration gate described above.
+
+## Completion
+
+All twelve atomic repairs correspond to confirmed findings in the final audit.
+Each repair has its own commit on main. No push, deployment, native implementation,
+or browser-policy workaround was performed. Final strict change validation and
+staged whitespace checks passed. Review results are scoped to owned source and
+mockup event/generated-content behavior; parallel shared-sheet edits remain
+separate from this acceptance.
