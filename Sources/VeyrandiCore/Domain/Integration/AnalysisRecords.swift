@@ -172,6 +172,16 @@ public struct ContextManifest: Hashable, DomainEntity {
         }
     }
 
+    /// The latest financial day that `cutoff` can denote in any time zone: the UTC calendar day plus one day.
+    /// The run carries no time zone, so this rejects only a snapshot that no zone could place before the cutoff.
+    private var latestFinancialCutoff: FinancialDate {
+        get throws {
+            let unixEpoch = try FinancialDate(year: 1970, month: 1, day: 1)
+            let utcDays = Int((cutoff.timeIntervalSince1970 / 86_400).rounded(.down))
+            return try GregorianDay.date(at: GregorianDay.index(unixEpoch) + utcDays + 1)
+        }
+    }
+
     private func require(_ input: SnapshotReference, resolved: ResolvedContextInput, in scope: AnalysisScope) throws {
         guard resolved.snapshot.metadata.revision == input.revision else { throw DomainValidationError.conflict }
         guard resolved.snapshot.metadata.state.hasFinancialEffect else {
@@ -179,6 +189,9 @@ public struct ContextManifest: Hashable, DomainEntity {
         }
         guard resolved.snapshot.definition.calculatedAt <= cutoff else {
             throw DomainValidationError.invalidState("context cutoff")
+        }
+        guard try resolved.snapshot.basis.query.dates.cutoff <= latestFinancialCutoff else {
+            throw DomainValidationError.invalidState("context financial cutoff")
         }
         guard resolved.disclosure.isContained(in: scope), resolved.disclosure.domains == input.domains,
             resolved.disclosure.domains.isDisjoint(with: omittedDomains)

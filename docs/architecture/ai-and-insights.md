@@ -17,7 +17,7 @@ selected spaces, domains, periods, currencies, source revisions, valuation dates
 and missing inputs. Confirmed activity, planned costs, estimates and scenarios
 stay distinct. A request for all authorized data does not send every database row.
 
-The context manifest of a run names every domain of the request scope as an input or as an omitted domain, and no domain is both. Each input lists every domain that its snapshot disclosed, which MUST equal the domains of the resolved disclosure. A manifest with no inputs is valid only when every domain is omitted. Its cutoff is at or after the calculation instant of each snapshot it covers.
+The context manifest of a run names every domain of the request scope as an input or as an omitted domain, and no domain is both. Each input lists every domain that its snapshot disclosed, which MUST equal the domains of the resolved disclosure. A manifest with no inputs is valid only when every domain is omitted. Its cutoff is at or after the calculation instant of each snapshot it covers, and no snapshot has a financial cutoff later than one day after the UTC day of the manifest cutoff.
 
 Core computes exact aggregates, conversions, scenarios and facts. Application
 retrieves bounded local evidence for the question and attaches stable references

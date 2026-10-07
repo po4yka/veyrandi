@@ -186,6 +186,31 @@ struct AnalysisRecordsTests {
         try exact.validate(run: run, resolvedInputs: resolved)
     }
 
+    @Test("A snapshot whose financial cutoff lies after the manifest cutoff is rejected")
+    func manifestFinancialCutoff() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        // 2026-09-30T12:00:00Z: calculated before the manifest cutoff, but for the financial cutoff 2026-10-31.
+        let earlier = Date(timeIntervalSince1970: 1_790_769_600)
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil, calculatedAt: earlier)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let future = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: earlier, inputs: [input])
+        #expect(throws: DomainValidationError.invalidState("context financial cutoff")) {
+            try future.validate(run: run, resolvedInputs: resolved)
+        }
+        // One day of slack covers every UTC offset, so the run needs no time zone: 2026-10-30T12:00Z allows 10-31.
+        let slack = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: earlier.addingTimeInterval(30 * 86_400),
+            inputs: [input])
+        try slack.validate(run: run, resolvedInputs: resolved)
+    }
+
     @Test("A manifest cannot list a domain as both an input and an omission")
     func manifestOverlapAtConstruction() throws {
         let spaceID = SpaceID()
@@ -317,8 +342,9 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
     }
 
-    private static let calculatedAt = Date(timeIntervalSince1970: 1_000)
-    private static let cutoff = Date(timeIntervalSince1970: 2_000)
+    /// 2026-11-01T00:00:00Z, one day after the financial cutoff 2026-10-31 that the fixture snapshots use.
+    private static let calculatedAt = Date(timeIntervalSince1970: 1_793_491_200)
+    private static let cutoff = calculatedAt.addingTimeInterval(1_000)
 
     private func contextSnapshot(
         metadata: RecordMetadata, period: FinancialDateRange?, records: [CalculationInputRevision] = [],

@@ -65,12 +65,16 @@ A context manifest SHALL cover every domain of the run request scope: the union 
 - **THEN** construction fails with a scope mismatch
 
 ### Requirement: Context cutoff covers its snapshots
-A context manifest cutoff SHALL NOT precede the calculation instant of any resolved snapshot. The financial-date cutoff of a snapshot is not compared with the instant cutoff.
+A context manifest cutoff SHALL NOT precede the calculation instant of any resolved snapshot. The financial-date cutoff of a snapshot SHALL NOT be later than the UTC calendar day of the manifest cutoff plus one day, because the run carries no time zone and one day covers every UTC offset.
 
 #### Scenario: Cutoff before calculation
 - **WHEN** the manifest cutoff is earlier than a snapshot's calculation instant
 - **THEN** validation fails as an invalid state
 - **AND** a cutoff equal to that instant is valid
+
+#### Scenario: Financial cutoff after the manifest cutoff
+- **WHEN** a snapshot was calculated before the manifest cutoff but its financial cutoff is more than one day after the UTC day of the manifest cutoff
+- **THEN** validation fails with `invalidState`
 
 ### Requirement: Proposal consistency and run link
 An analysis proposal SHALL carry at least one distinct evidence reference. Its proposed change MUST fit its target: a classification applies only to an event, a funding amount only to a funding target, a date to an event, plan or recurrence, an amount to an event, budget, plan or recurrence, and a note to any target. A proposal SHALL validate only against a validated, active run of the same ID whose request scope domains include a domain of the target.
