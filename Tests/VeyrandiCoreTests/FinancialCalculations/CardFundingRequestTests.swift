@@ -163,6 +163,32 @@ import VeyrandiCore
         }
     }
 
+    @Test func reserveAndDirectConsumptionOfOnePurchaseShareOneCap() throws {
+        let fixture = try CardFundingFixture()
+        // The 40 USD card purchase is already backed by 30 USD consumed directly from the envelope.
+        let consumption = try FundingUse(
+            metadata: fixture.base.metadata, allocation: fixture.request.allocation,
+            money: Money("30", currency: .usd), kind: .consumed(fixture.request.actual))
+        var records = fixture.read.funding.records
+        records.uses = [consumption]
+        let read = CardFundingRead(
+            funding: try .init(
+                basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: fixture.read.bindings)
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(
+                request(fixture, amount: "20"), read: read, currentReadBasis: fixture.base.basis)
+        }
+        let accepted = try CardFundingEngine.accept(
+            request(fixture, amount: "10"), read: read, currentReadBasis: fixture.base.basis)
+        #expect(accepted.links.count == 1)
+        // The remaining 0 USD of the actual cannot take another cent.
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(
+                request(fixture, amount: "0.01"), read: accepted, currentReadBasis: accepted.funding.basis)
+        }
+    }
+
     @Test func manyLinksAreAcceptedAndSummarizedInOneRun() throws {
         let fixture = try CardFundingFixture()
         let metadata = fixture.base.metadata

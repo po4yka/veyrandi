@@ -3,6 +3,9 @@ struct CardFundingIndex {
     let components: [EntityID<EventComponent>: ResolvedFinancialComponent]
     let uses: [EntityID<FundingUse>: FundingUse]
     let linksByActual: [ScopedReference<EventComponent>: [CardReserveLink]]
+    /// Native amount already consumed directly from funding, which shares the cap of a purchase with its reserve.
+    /// A failure stays unthrown until a purchase-side check needs it, so link checks keep their earlier errors.
+    let consumedByActual: Result<[ScopedReference<EventComponent>: ExactRational], any Error>
 
     init(_ read: CardFundingRead) {
         var components: [EntityID<EventComponent>: ResolvedFinancialComponent] = [:]
@@ -15,6 +18,13 @@ struct CardFundingIndex {
         uses = Dictionary(read.funding.records.uses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         linksByActual = Dictionary(
             grouping: read.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.request.actual)
+        consumedByActual = Result {
+            Dictionary(
+                try FundingUseResolution.effective(in: read.funding).coverage.map {
+                    ($0.component, $0.exactNative.value)
+                },
+                uniquingKeysWith: { first, _ in first })
+        }
     }
 }
 
@@ -32,15 +42,20 @@ enum CardFundingValidation {
             _ = try self.binding(.init(spaceID: read.funding.basis.spaceID, id: binding.id), read: read)
         }
         for link in read.links { try link.metadata.require(spaceID: read.funding.basis.spaceID) }
+        var checked: [(CardReserveLink, ResolvedFinancialComponent)] = []
         for link in links {
             let binding = try self.binding(link.request.binding, read: read)
             let actual = try actual(link.request, binding: binding, read: read, index: index, enforceCutoff: false)
-            try coverage(link.request, actual: actual, read: read, index: index, includeNew: false)
+            checked.append((link, actual))
             guard let use = index.uses[link.use],
                 use.metadata.state.hasFinancialEffect, use.allocation == link.request.allocation,
                 use.money == link.request.adjustment.amount
             else { throw DomainValidationError.conflict }
             try existingUse(use, request: link.request, binding: binding, read: read)
+        }
+        // Coverage runs after every link matches its use, so a wrong link reports a conflict before a cap error.
+        for (link, actual) in checked {
+            try coverage(link.request, actual: actual, read: read, index: index, includeNew: false)
         }
     }
 
@@ -165,8 +180,10 @@ enum CardFundingValidation {
         }
         let portion = try ExactRational(card.amount).divided(by: ExactRational(sideTotal.amount))
         let capacity = try ExactRational(actual.component.amount.amount).multiplied(by: portion)
+        let consumed = try index.consumedByActual.get()[request.actual] ?? .zero
         guard try cardReserved.compared(to: capacity) != .orderedDescending,
-            try total.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending
+            try total.adding(consumed).compared(to: ExactRational(actual.component.amount.amount))
+                != .orderedDescending
         else {
             throw DomainValidationError.outOfRange("card actual reserve coverage")
         }

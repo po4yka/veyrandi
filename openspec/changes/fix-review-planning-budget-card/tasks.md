@@ -145,8 +145,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 29. F339 Joint purchase cap
 
-- [ ] 29.1 Add tests: a card purchase of 40 with a consumed funding use of 30 rejects a reserve request of 20 and accepts 10; a repayment keeps its existing shared cap. Red for the first.
-- [ ] 29.2 Add the consumed native amount to the purchase coverage total, computed once per validation. Check: focused tests pass.
+- [x] 29.1 Add tests: a card purchase of 40 with a consumed funding use of 30 rejects a reserve request of 20 and accepts 10; a repayment keeps its existing shared cap. Red for the first.
+- [x] 29.2 Add the consumed native amount to the purchase coverage total, computed once per validation. Check: focused tests pass.
 
 ## 30. F336 Payment credited part
 
