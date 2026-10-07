@@ -449,15 +449,9 @@ const D = {
     { n: 'Music streaming', ic: 'music', v: 9.99, next: '28 Sep' }, { n: 'Video streaming', ic: 'tv-minimal-play', v: 12.99, next: '22 Oct' },
     { n: 'Mobile plan', ic: 'smartphone', v: 12, next: '7 Oct' }, { n: 'Internet', ic: 'calendar-sync', v: 24.90, next: '2 Oct' }, { n: 'Cloud storage', ic: 'cloud', v: 2.99, next: '12 Oct' },
   ],
-  /* September budget: the envelopes below; the budget ledger is the day list, so the chart, the envelopes, the sentence, and the hero derive from one source */
+  /* Expense-limit budget: all accounts, September actual expenses in these three categories. No rollover; income, drafts, and planned occurrences are excluded. */
   envelopes: [
     { c: 'groceries', n: 'Groceries', limit: 250 }, { c: 'eating', n: 'Eating out', limit: 120 }, { c: 'transport', n: 'Transport', limit: 30 },
-  ],
-  budgetDays: [
-    { d: 2, c: 'groceries', v: 48.30 }, { d: 3, c: 'eating', v: 18.50 }, { d: 5, c: 'eating', v: 26.40 }, { d: 6, c: 'groceries', v: 31.45 },
-    { d: 9, c: 'groceries', v: 27.80 }, { d: 10, c: 'eating', v: 14.20 }, { d: 12, c: 'eating', v: 22.80 }, { d: 13, c: 'groceries', v: 44.60 },
-    { d: 17, c: 'eating', v: 9.60 }, { d: 20, c: 'eating', v: 21.40 }, { d: 22, c: 'groceries', v: 52.75 }, { d: 23, c: 'eating', v: 12.40 },
-    { d: 24, c: 'groceries', v: 38.20 }, { d: 24, c: 'eating', v: 3.60 },
   ],
   budget: { days: 30 },
   trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]], /* net worth at month end; Sep is derived */
@@ -496,15 +490,20 @@ D.growth = r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff +
 D.upTotal = r2(D.upcoming.reduce((s, x) => s + x.v, 0)); /* 828.89 */
 D.subsMonth = r2(D.subs.reduce((s, x) => s + x.v, 0)); /* 62.87 */
 D.subsYear = r2(D.subsMonth * 12);
-D.envelopes.forEach((e) => { e.spent = r2(D.budgetDays.filter((x) => x.c === e.c).reduce((s, x) => s + x.v, 0)); }); /* 243.10, 128.90, 0 */
-D.budget.limit = r2(D.envelopes.reduce((s, e) => s + e.limit, 0)); /* 400.00 */
-D.budget.spent = r2(D.budgetDays.reduce((s, x) => s + x.v, 0)); /* 372.00 */
+const budgetCategories = new Set(D.envelopes.map((e) => e.c));
+D.budgetRecords = D.monthActual.filter((x) => x.amountMinor < 0 && budgetCategories.has(x.category));
+D.budgetExcluded = D.monthActual.filter((x) => x.amountMinor < 0 && !budgetCategories.has(x.category));
+D.envelopes.forEach((e) => { e.spent = actualSum(D.budgetRecords.filter((x) => x.category === e.c), -1) / 100; });
+D.budget.limit = D.envelopes.reduce((s, e) => s + actualMinor(e.limit.toFixed(2)), 0) / 100;
+D.budget.spent = actualSum(D.budgetRecords, -1) / 100;
+/* Synthetic evenly spread expense-limit illustration; native even-pace policy remains undefined. */
 D.budget.pace = TODAY.d / D.budget.days;
-D.budget.paceAmount = r2(D.budget.limit * D.budget.pace); /* 320.00 */
-D.budget.ahead = r2(D.budget.spent - D.budget.paceAmount); /* 52.00 */
-D.budget.remaining = r2(D.budget.limit - D.budget.spent); /* 28.00 */
-/* cumulative budget spending by day: [day, total through that day] */
-D.budgetCum = [...new Set(D.budgetDays.map((x) => x.d))].sort((a, b) => a - b).map((d) => [d, r2(D.budgetDays.filter((x) => x.d <= d).reduce((s, x) => s + x.v, 0))]);
+D.budget.paceAmount = Math.round(actualMinor(D.budget.limit.toFixed(2)) * TODAY.d / D.budget.days) / 100;
+D.budget.ahead = (actualMinor(D.budget.spent.toFixed(2)) - actualMinor(D.budget.paceAmount.toFixed(2))) / 100;
+D.budget.remaining = (actualMinor(D.budget.limit.toFixed(2)) - actualMinor(D.budget.spent.toFixed(2))) / 100;
+/* Daily cumulative actual spending derives from the same selected ledger IDs. */
+D.budgetCum = [...new Set(D.budgetRecords.map((x) => Number(x.date.slice(-2))))].sort((a, b) => a - b)
+  .map((d) => [d, actualSum(D.budgetRecords.filter((x) => Number(x.date.slice(-2)) <= d), -1) / 100]);
 D.over = D.envelopes.filter((e) => e.spent > e.limit).length;
 const upGroup = (u) => (u.mo === 'Sep' && u.d <= 27 ? 'This week' : (u.mo === 'Sep' || u.d <= 4) ? 'Next week' : 'Later');
 const upRow = (u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${u.wd} ${u.d} ${u.mo} · ${CAT[u.c][0]} · ${u.kind}`, amt: m(u.v) });
@@ -588,7 +587,8 @@ function screenTransactions() {
 /* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
 function paceChart(b) {
   const W = 400, H = 120, top = 18, base = H - 18, days = b.days;
-  const X = (d) => (d / days) * W, Y = (v) => base - (v / b.limit) * (base - top);
+  const domain = Math.max(b.limit, b.spent);
+  const X = (d) => (d / days) * W, Y = (v) => base - (v / domain) * (base - top);
   /* a day's spending posts at the start of that day, so the series holds its value through today and meets the marker flat */
   const path = `M0 ${Y(0).toFixed(1)} ` + D.budgetCum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(TODAY.d).toFixed(1)}`;
   const tx = X(TODAY.d), yS = Y(b.spent), yP = Y(b.paceAmount), yL = Y(b.limit), y0 = Y(0);
@@ -613,17 +613,18 @@ function screenPlanning() {
   const lead = `<div class="lead">
     ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
-    <div class="cap">Remaining · September budget</div>
+    <div class="cap">Remaining · Expense limit · September</div>
+    <p class="private-note">All accounts · EUR · Actual expenses 1–24 Sep<br>Groceries, Eating out, Transport · ${actionButton('Budget scope', 'budget-scope')}</p>
     <p class="sent">You spent <span class="v">${fmt(b.spent)}</span> of your <span class="v">${fmt(b.limit)}</span> limit through ${TODAY.label}, with <span class="v">${TODAY.daysLeft} days</span> left.</p>
     ${paceChart(b)}
-    <div class="foot" style="margin-top:14px">${statusChip('warn', 'Ahead of even pace')}<span class="legend">Even pace ${fmt(b.paceAmount)}</span></div>
+    <div class="foot" style="margin-top:14px">${b.spent > b.limit ? statusChip('neg', 'Over') : b.ahead > 0 ? statusChip('warn', 'Ahead of even pace') : ''}<span class="legend">Even pace ${fmt(b.paceAmount)}</span></div>
   </div>`;
   const env = sec({ title: 'Envelopes', right: `${D.envelopes.length} <small>· ${D.over} over</small>`, body: `<div class="rows">${D.envelopes.map((e) => {
     const over = e.spent > e.limit;
     return row({
       lead: glyph(e.c), t: esc(e.n), amt: m(e.spent), chev: false,
       s: over ? `<span class="neg">${sf('exclamationmark.circle', { size: 11 })} Over</span> by ${m(e.spent - e.limit)} of ${m(e.limit)}` : `${m(e.limit - e.spent)} left of ${m(e.limit)}`,
-      extra: mini(e.spent / e.limit, { over, pace: b.pace, cc: cc(e.c) }),
+      extra: mini(e.spent / e.limit, { over, pace: over ? undefined : b.pace, cc: cc(e.c) }),
       action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}">Cover</button>` : '',
     });
   }).join('')}</div>` });
@@ -859,7 +860,22 @@ function entryForm(kind, error = '') {
   if (hiddenAmounts && !error) UI.entry.amount = ''; /* Only active typed digits may remain visible. */
   showSheet(`Add ${kind.toLowerCase()}`, `<p>Enter a ${esc(kind.toLowerCase())} and inspect its review. This demo keeps no record after closing.</p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<label>Name<input id="entry-title" maxlength="80" value="${esc(UI.entry.title)}" autocomplete="off"></label><label>Amount · EUR<input id="entry-amount" inputmode="decimal" value="${esc(UI.entry.amount)}" autocomplete="off"></label><label>Date<input id="entry-date" type="date" value="${esc(UI.entry.date)}"></label><p>Account: Everyday${kind === 'Transfer' ? ' → Savings' : ''}. Use synthetic values only.</p><div class="preview-actions">${actionButton('Review', 'review-entry')}${actionButton('Cancel', 'close')}</div>`, true);
 }
+function budgetScopeDetail() {
+  const rows = (records) => records.map((record) => row({
+    lead: glyph(record.category), t: esc(record.title), s: `${esc(record.date)} · ${CAT[record.category][0]} · ${esc(record.account)}`,
+    amt: m(-record.amountMinor / 100), route: 'record:' + record.id,
+  })).join('');
+  const excludedCategories = D.cats.filter(([id]) => !budgetCategories.has(id));
+  showSheet('September budget scope', `<p>Expense limit · Personal · All accounts · EUR reporting values. Period 1–30 Sep; actual expense cutoff 24 Sep. No rollover. Even pace assumes the limit spreads evenly across 30 days; 24 days have passed.</p>
+    <p>Included: every actual expense in Groceries, Eating out, and Transport, once. Income, Drafts, future records, and planned occurrences are excluded.</p>
+    <div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: e.n, s: 'Included September actual expense', amt: m(e.spent), route: 'category:' + e.c })).join('')}</div>
+    <h3>Included source records · ${fmt(D.budget.spent)}</h3><div class="rows">${rows(D.budgetRecords)}</div>
+    <h3>Other categories excluded · ${fmt(actualSum(D.budgetExcluded, -1) / 100)}</h3>
+    <div class="rows">${excludedCategories.map(([id, amount]) => row({ lead: glyph(id), t: CAT[id][0], s: 'Outside this budget', amt: m(amount), route: 'category:' + id })).join('')}</div>
+    <h3>Excluded actual source records</h3><div class="rows">${rows(D.budgetExcluded)}</div>`);
+}
 function handleAction(action, el) {
+  if (action === 'budget-scope') { budgetScopeDetail(); return; }
 
   if (action === 'ai') { UI.page = 'ai'; UI.aiState = 'idle'; UI.aiQuery = ''; UI.sheet = null; render(); return; }
   if (action === 'ai-back') { UI.page = null; render(); return; }
@@ -954,7 +970,7 @@ function render() {
           <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
           ${tabbar()}${sheetMarkup()}
         </div></div></div>
-    <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries use one September ledger; planning and capital use separate illustration fixtures. The address stores review settings. No records are saved and no service is called. CSS material and the fixed frame do not prove native rendering. Browser layout and native checks are unrun.</div>`;
+    <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. CSS material and the fixed frame do not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
   const leadH = sc.querySelector('.lead').offsetHeight;
@@ -997,7 +1013,7 @@ function renderPanel() {
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and weekly expense columns with income markers. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
   transactions: 'The normal view contains the spent total, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'The normal view contains the Remaining hero, a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
+  planning: 'The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Spent hero, category share strip, insights, and report routes. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
 };

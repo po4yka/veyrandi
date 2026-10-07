@@ -7,6 +7,7 @@ It supports review of the five root screens and bounded actions from those scree
 The P1 repair changes URL handling, actual-record fixtures, and review routes.
 The P2 repair keeps view scroll state, corrects income styling, and makes
 review status explicit.
+The design P1 repair makes the budget inclusion rule and source records explicit.
 Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
 
 ## Sources
@@ -21,6 +22,9 @@ Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md
   and its [evidence](../../../openspec/changes/fix-root-mockup-p1/evidence.md).
 - [P2 repair change](../../../openspec/changes/fix-root-mockup-p2/proposal.md)
   and its [evidence](../../../openspec/changes/fix-root-mockup-p2/evidence.md).
+
+- [Design P1 repair](../../../openspec/changes/fix-root-mockup-design-p1/proposal.md)
+  and its [evidence](../../../openspec/changes/fix-root-mockup-design-p1/evidence.md).
 
 ## Components and scope
 
@@ -43,6 +47,20 @@ The actual fixture has 23 records with signed decimal-string money and integer
 minor-unit aggregates. September income is EUR 3410.00 and expense is EUR 1378.22.
 The expenses on 22–24 September are EUR 137.97; the same records supply the current
 week. Drafts and planned occurrences do not enter actual totals.
+
+The expense-limit budget includes all September actual expenses in Groceries,
+Eating out, and Transport across all accounts through 24 September, once.
+Category amounts are EUR 243.10, 168.40, and 96.22. Their EUR 507.72 sum uses the
+same actual ledger as reports. Limits total EUR 400.00, so Remaining is EUR -107.72.
+Other category expense of EUR 870.50 is outside this budget. The scope detail
+names the rule, source records, and excluded categories and opens actual details.
+Cover is an unsaved preview: a EUR 5.00 move from Groceries changes proposed
+limits from 250.00 to 245.00 and from 120.00 to 125.00, with no ledger effect.
+
+The daily step plot expands its domain to include overspend. Over envelopes have
+no pace tick. The even-pace example assumes a limit evenly spread over 30 days:
+400.00 × 24 / 30 = 320.00, so spending is 187.72 ahead. This is a synthetic
+illustration; the native domain policy for even pace remains to be specified.
 
 The fixture cutoff is 24 September 2026. All data is synthetic. EUR is the reporting
 currency. The original account and conversion example remains an illustration:
@@ -84,6 +102,7 @@ automation was used to bypass that restriction.
 | Scenario | Proposed native check | Status |
 | --- | --- | --- |
 | Source records match weekly and monthly values | Swift Testing at the report query boundary with independent exact expectations | Proposed, unrun |
+| Budget source selection reconciles with reports and excluded categories | Swift Testing at the budget query boundary with exact source IDs and EUR 507.72 / -107.72 expectations | Proposed, unrun |
 | Root command opens its task and dismissal returns | XCTest UI action and focus checks | Proposed, unrun |
 | Hidden mode covers values, charts, details, and spoken text | UI checks plus VoiceOver inspection | Proposed, unrun |
 | Entry validates and preserves an unsaved draft | UI failure-path checks; e2e only when persistence is implemented | Proposed, unrun |

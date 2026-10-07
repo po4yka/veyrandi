@@ -109,14 +109,16 @@ page.document.querySelector('[data-go="planning"]').click();
 const original = page.document.getElementById('scroll').textContent;
 const cover = page.document.querySelector('[data-action="cover:eating"]');
 require('node:assert').ok(cover, 'Cover must have an action route'); cover.click();
-page.document.getElementById('cover-source').value = 'transport';
+page.document.getElementById('cover-source').value = 'groceries';
+page.document.getElementById('cover-amount').value = '5.00';
 page.document.querySelector('[data-action="review-cover"]').click();
 const review = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="close"]').click();
 console.log(JSON.stringify({review, same:original === page.document.getElementById('scroll').textContent}));
 """)
-        self.assertIn('€8.90', result['review'])
-        self.assertIn('€128.90', result['review'])
+        self.assertIn('Move €5.00 from Groceries to Eating out', result['review'])
+        self.assertIn('€250.00 → €245.00', result['review'])
+        self.assertIn('€120.00 → €125.00', result['review'])
         self.assertIn('Nothing was saved', result['review'])
         self.assertTrue(result['same'])
 
