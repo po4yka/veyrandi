@@ -207,6 +207,28 @@ struct EvidenceMatchingTests {
         #expect(try flag([base, otherDate], decisions: [reviewed]) == true)
     }
 
+    @Test func matchingRecordsDefaultToEmptyAndTheResultEchoesThem() throws {
+        let fixture = try AnalyticsFixture()
+        let empty = EvidenceMatchingRecords(evidence: [])
+        #expect(empty.merchantLabels.isEmpty)
+        #expect(empty.decisions.isEmpty)
+        #expect(empty.correctionLinks.isEmpty)
+        let none = try run(fixture, empty)
+        #expect(none.records == empty)
+        #expect(none.identityGroups.isEmpty)
+        #expect(none.candidates.isEmpty)
+        #expect(none.notFingerprintable.isEmpty)
+
+        let first = try evidence(fixture, externalID: "one")
+        let second = try evidence(fixture, externalID: "two")
+        let labels = [first.id: "Cafe Roma"]
+        let records = EvidenceMatchingRecords(evidence: [first, second], merchantLabels: labels)
+        let result = try run(fixture, records)
+        #expect(result.records == records)
+        #expect(result.records.merchantLabels == labels)
+        #expect(result.candidates.map(\.basis) == [.amountAndDate])
+    }
+
     @Test func evidenceWithoutAFingerprintIsListed() throws {
         let fixture = try AnalyticsFixture()
         let zero = "00000000-0000-0000-0000-00000000000"

@@ -49,7 +49,7 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 10. F608 Evidence matching model tests
 
-- [ ] 10.1 Add Swift Testing cases in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift` for `EvidenceIdentityGroup.requiresReview` true and false, `EvidenceMatchingRecords` defaults, `EvidenceMatchCandidate` basis values and `EvidenceMatchingResult.records`. Test-only group; the cases pass on the finished code. Check: focused `EvidenceMatchingTests`.
+- [x] 10.1 Add Swift Testing cases in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift` for `EvidenceIdentityGroup.requiresReview` true and false, `EvidenceMatchingRecords` defaults, `EvidenceMatchCandidate` basis values and `EvidenceMatchingResult.records`. Test-only group; the cases pass on the finished code. Check: focused `EvidenceMatchingTests`.
 
 ## 11. G-integration-b-10 Dead TargetMarket and settings tests
 
