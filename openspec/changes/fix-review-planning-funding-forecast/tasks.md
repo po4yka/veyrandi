@@ -169,8 +169,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 34. G-planning-funding-forecast-7 Assignment estimate is not used (uncertain)
 
-- [ ] 34.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: an allocation with a retained estimate and a different live context rate yields funded at the live rate. The test pins current behavior, so it is expected to pass (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 34.2 Document in `docs/domain-model.md` that coverage uses live context rates and the retained target estimate is dated evidence. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
+- [x] 34.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: an allocation with a retained estimate and a different live context rate yields funded at the live rate. The test pins current behavior, so it is expected to pass (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 34.2 Document in `docs/domain-model.md` that coverage uses live context rates and the retained target estimate is dated evidence. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
 
 ## 35. G-planning-funding-forecast-11 Same gap for absent target and missing FX
 

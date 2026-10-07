@@ -103,6 +103,19 @@ extension GoalProgressBoundaryTests {
         #expect(try result.value?.needed == usd("375"))
     }
 
+    @Test func coverageUsesLiveContextRatesNotTheRetainedEstimate() throws {
+        // The assignment retained 135 USD at 1.5, and the live rate is 1.2: coverage is 108 USD.
+        var held = Allocation("90", .eur)
+        held.targetEstimate = try Money("135", currency: .usd)
+        held.retainedRate = try exchange(.eur, .usd, "1.5")
+        let result = try progress(
+            target: "500", allocations: [held], fundingReporting: .eur,
+            contextRates: [exchange(.eur, .usd, "1.2")])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("108"))
+        #expect(try result.value?.needed == usd("392"))
+    }
+
     @Test func fullyUsedAllocationInAnotherCurrencyNeedsNoRate() throws {
         let result = try progress(
             target: "500", allocations: [.init("100", .eur, released: true), .init("300", .usd)])

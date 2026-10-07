@@ -244,7 +244,9 @@ FundingAllocation owns the assignment; each view refers to it. A goal may be
 account-linked or pooled. Pooled is the default; account-linked allocations
 retain account-unit backing. Protected reserves require a reviewed release.
 Cross-currency assignments retain original assigned money and a dated target
-estimate; FX changes alter estimated coverage, not received cash. If backing
+estimate; FX changes alter estimated coverage, not received cash. Goal progress
+converts coverage with the live rates of the calculation context; the retained
+estimate is dated evidence and does not set coverage. If backing
 falls, show a shortage rather than silently inventing funding.
 
 Funding targets support fixed contributions, top-up, amount by date, recurring
