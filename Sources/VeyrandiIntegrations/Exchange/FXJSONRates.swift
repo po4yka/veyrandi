@@ -4,7 +4,7 @@ import VeyrandiCore
 
 extension FXNormalization {
     func json(_ data: Data) throws -> FXTable {
-        var parser = try FXJSONParser(data: data)
+        var parser = try FXJSONParser(data: data, source: source)
         let root = try parser.parse()
         try providerError(root)
         switch source {

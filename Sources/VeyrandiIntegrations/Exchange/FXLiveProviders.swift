@@ -6,7 +6,7 @@ public enum FXLiveProviders {
         source: FXSource, credentials: (any FXCredentialStore)? = nil,
         options: FXProviderOptions
     ) throws -> FXProviderClient {
-        let limits = try FXTransportLimits(maximumBytes: source == .ecb ? 32_000_000 : 4_000_000)
+        let limits = try FXTransportLimits(maximumBytes: FXResponseLimit.bytes(for: source))
         return FXProviderClient(
             source: source,
             dependencies: FXDependencies(transport: FXURLSessionTransport(limits: limits), credentials: credentials),

@@ -31,8 +31,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 6. F179 Duplicated size limits
 
-- [ ] 6.1 Add tests in `FXParsingTests.swift`: `FXResponseLimit.bytes(for:)` is 32,000,000 for ECB and 4,000,000 for every other source; a 4,000,001-byte response fails for NBG and a 4,000,001-byte ECB response does not fail the size check. Red: the symbol is missing.
-- [ ] 6.2 Add `FXResponseLimit` and use it in `FXLiveProviders`, `check()`, `FXJSONParser`, `FXXMLRates` and `FXCSV`. Check: `rg '4_000_000|32_000_000' Sources/VeyrandiIntegrations` shows only the definition and the `FXTransportLimits` default; contract tests pass.
+- [x] 6.1 Add tests in `FXParsingTests.swift`: `FXResponseLimit.bytes(for:)` is 32,000,000 for ECB and 4,000,000 for every other source; a 4,000,001-byte response fails for NBG and a 4,000,001-byte ECB response does not fail the size check. Red: the symbol is missing.
+- [x] 6.2 Add `FXResponseLimit` and use it in `FXLiveProviders`, `check()`, `FXJSONParser`, `FXXMLRates` and `FXCSV`. Check: `rg '4_000_000|32_000_000' Sources/VeyrandiIntegrations` shows only the definition and the `FXTransportLimits` default; contract tests pass.
 
 ## 7. F204 Keyless 401 and 403
 

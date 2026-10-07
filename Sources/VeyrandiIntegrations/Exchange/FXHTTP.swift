@@ -21,11 +21,18 @@ public protocol FXHTTPTransport: Sendable {
     func send(_ request: FXHTTPRequest) async throws -> FXHTTPResponse
 }
 
+/// The single source of the response size limits that the transport, the status check and the parsers share.
+enum FXResponseLimit {
+    static let standard = 4_000_000
+    static let ecb = 32_000_000
+    static func bytes(for source: FXSource) -> Int { source == .ecb ? ecb : standard }
+}
+
 public struct FXTransportLimits: Sendable {
     public let maximumBytes: Int
     public let timeout: TimeInterval
     public init(maximumBytes: Int = 4_000_000, timeout: TimeInterval = 30) throws {
-        guard (1...32_000_000).contains(maximumBytes), timeout.isFinite, (1...120).contains(timeout) else {
+        guard (1...FXResponseLimit.ecb).contains(maximumBytes), timeout.isFinite, (1...120).contains(timeout) else {
             throw FXError.invalidRequest
         }
         self.maximumBytes = maximumBytes; self.timeout = timeout

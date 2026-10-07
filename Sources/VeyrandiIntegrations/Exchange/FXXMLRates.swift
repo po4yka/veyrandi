@@ -12,7 +12,7 @@ final class FXXMLRates: NSObject, XMLParserDelegate {
 
     init(context: FXNormalization) { self.context = context }
     func decode(_ data: Data) throws -> FXTable {
-        guard data.count <= 32_000_000 else { throw FXError.responseTooLarge }
+        guard data.count <= FXResponseLimit.bytes(for: context.source) else { throw FXError.responseTooLarge }
         for marker in ["<!DOCTYPE", "<!ENTITY"] {
             for encoding in [String.Encoding.utf8, .utf16LittleEndian, .utf16BigEndian] {
                 if let token = marker.data(using: encoding), data.range(of: token) != nil {

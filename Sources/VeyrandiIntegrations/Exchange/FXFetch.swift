@@ -59,8 +59,7 @@ extension FXProviderClient {
         }
     }
     func check(_ response: FXHTTPResponse) throws {
-        let limit = source == .ecb ? 32_000_000 : 4_000_000
-        guard response.data.count <= limit else { throw FXError.responseTooLarge }
+        guard response.data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         switch response.status {
         case 200..<300: return
         case 401, 403: throw FXError.unauthorized

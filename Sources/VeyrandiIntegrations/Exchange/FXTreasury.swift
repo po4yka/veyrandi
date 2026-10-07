@@ -3,7 +3,7 @@ import VeyrandiCore
 
 extension FXNormalization {
     func treasury(_ data: Data, mappings: [String: String]) throws -> FXTable {
-        var parser = try FXJSONParser(data: data)
+        var parser = try FXJSONParser(data: data, source: source)
         let root = try parser.parse()
         var rows: [FXObservation] = [], unmapped: [FXUnmappedCurrency] = []
         let defaults = [

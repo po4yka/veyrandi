@@ -5,7 +5,7 @@ import VeyrandiCore
 extension FXProviderClient {
     func treasurySnapshot(query: FXQuery, date: FinancialDate?, remaining: inout Int) async throws -> FXTable {
         let discovery = try await limitedResponse(request(query, date: date), remaining: &remaining)
-        var parser = try FXJSONParser(data: discovery.data)
+        var parser = try FXJSONParser(data: discovery.data, source: source)
         let root = try parser.parse()
         let items = try root.required("data").array
         guard let first = items.first else {
@@ -13,7 +13,7 @@ extension FXProviderClient {
         }
         let snapshotDate = try FXDateText.parse(first.required("record_date").text)
         let initial = try await treasuryPage(query: query, snapshot: snapshotDate, page: 1, remaining: &remaining)
-        var pageParser = try FXJSONParser(data: initial.data)
+        var pageParser = try FXJSONParser(data: initial.data, source: source)
         let pageRoot = try pageParser.parse()
         let pageCount = try pageRoot["meta"]?["total-pages"]?.text ?? "1"
         guard let count = Int(pageCount), count > 0, count <= options.maximumRequests,

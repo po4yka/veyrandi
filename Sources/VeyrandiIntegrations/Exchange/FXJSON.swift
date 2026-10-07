@@ -29,8 +29,8 @@ struct FXJSONParser {
     private let bytes: [UInt8]
     private var index = 0
     private var nodes = 0
-    init(data: Data) throws {
-        guard data.count <= 4_000_000 else { throw FXError.responseTooLarge }
+    init(data: Data, source: FXSource) throws {
+        guard data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         bytes = Array(data)
     }
     mutating func parse() throws -> FXJSON {

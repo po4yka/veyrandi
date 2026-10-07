@@ -2,10 +2,9 @@ import Foundation
 import VeyrandiCore
 
 struct FXCSV {
-    static func parse(_ data: Data) throws -> [[String]] {
-        guard data.count <= 4_000_000, let text = String(data: data, encoding: .utf8) else {
-            throw FXError.invalidResponse
-        }
+    static func parse(_ data: Data, source: FXSource) throws -> [[String]] {
+        guard data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
+        guard let text = String(data: data, encoding: .utf8) else { throw FXError.invalidResponse }
         let chars = Array(text)
         var rows: [[String]] = [], row: [String] = [], field = ""
         var quoted = false, index = 0
@@ -36,7 +35,7 @@ struct FXCSV {
 
 extension FXNormalization {
     func federalReserve(_ data: Data) throws -> FXTable {
-        let csv = try FXCSV.parse(data)
+        let csv = try FXCSV.parse(data, source: source)
         guard let codes = csv.first(where: { $0.first == "Currency:" }),
             let identities = csv.first(where: { $0.first == "Unique Identifier:" }), codes.count == identities.count
         else {
