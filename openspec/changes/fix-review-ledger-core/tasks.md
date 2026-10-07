@@ -29,8 +29,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 6. F43 Foreign-currency debt principal
 
-- [ ] 6.1 F43: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: a 100 EUR debt principal with -110 USD on cash and +110 USD on a credit account and a 1.10 basis builds a book; a zero-sum USD pair between two non-credit units fails with `invalidValue("balanced debt credit side")`. Red: the first throws `currencyMismatch`.
-- [ ] 6.2 F43: Group by currency in `validateBalancedDebtAccounts`. Check: focused `LedgerTransferTests`.
+- [x] 6.1 F43: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: a 100 EUR debt principal with -110 USD on cash and +110 USD on a credit account and a 1.10 basis builds a book; a zero-sum USD pair between two non-credit units fails with `invalidValue("balanced debt credit side")`. Red: the first throws `currencyMismatch`.
+- [x] 6.2 F43: Group by currency in `validateBalancedDebtAccounts`. Check: focused `LedgerTransferTests`.
 
 ## 7. F46 Public record initializers
 

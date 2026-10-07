@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -125,6 +126,53 @@ struct LedgerTransferTests {
                 )
             )
         }
+    }
+
+    @Test("A foreign-currency debt principal reads in the movement currency and keeps the credit side rule")
+    func foreignDebtPrincipal() throws {
+        let fixture = try LedgerFixture()
+        let cash = try usdUnit(fixture, type: .cash)
+        let card = try usdUnit(fixture, type: .credit)
+        let bank = try usdUnit(fixture, type: .bank)
+        let event = try debtEvent(fixture, debit: cash.unit, credit: card.unit)
+        let book = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [cash.account, card.account], units: [cash.unit, card.unit],
+            events: [event])
+        #expect(book.events == [event])
+        let withoutCard = try debtEvent(fixture, debit: cash.unit, credit: bank.unit)
+        #expect(throws: DomainValidationError.invalidValue("balanced debt credit side")) {
+            try LedgerBook(
+                spaceID: fixture.metadata.spaceID, accounts: [cash.account, bank.account],
+                units: [cash.unit, bank.unit], events: [withoutCard])
+        }
+    }
+
+    private func usdUnit(_ fixture: LedgerFixture, type: AccountType) throws -> (account: Account, unit: AccountUnit) {
+        let account = try Account(metadata: fixture.metadata, name: "Synthetic \(type)", type: type)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: account.id),
+            currency: .usd)
+        return (account, unit)
+    }
+
+    /// A 100 EUR debt principal paid as 110 USD at an accepted 1.10 rate.
+    private func debtEvent(_ fixture: LedgerFixture, debit: AccountUnit, credit: AccountUnit) throws -> LedgerEvent {
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .debtPrincipal, amount: Money("100", currency: .eur))
+        let reference = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: component.id)
+        let movements = [
+            try AccountMovement(
+                metadata: fixture.metadata, component: reference, unit: debit, amount: Money("-110", currency: .usd)),
+            try AccountMovement(
+                metadata: fixture.metadata, component: reference, unit: credit, amount: Money("110", currency: .usd)),
+        ]
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"),
+            provenance: .init(source: "Synthetic accepted rate", date: date))
+        return try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: date),
+            content: .init(components: [component], movements: movements, annotations: .init(conversionRates: [rate])))
     }
 
     private func side(space: SpaceID, amount: Money, acknowledged: Bool = false) throws -> TransferSide {

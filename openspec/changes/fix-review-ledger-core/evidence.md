@@ -7,3 +7,4 @@ Record each behavior test with its real command and observed red and green resul
 | F67 | blankDigestRejected, replayIgnoresRevisionOrder | swift test --filter LedgerRecoveryTests | 3 digest cases returned an identity; reordered != identity and replay threw conflict | 9 tests passed |
 | F68 | unrepresentableTotalFailsAtomically, representableTotalsPass, trashedOversizedEventDoesNotCount | swift test --filter LedgerBookCommandSafetyTests | the second 38-digit expense and the restore were accepted (no error thrown) | 6 tests passed |
 | F127 | basisIDIsUniqueByValue | swift test --filter ManualExchangeRateTests | two events with one basis ID and rates 1.10 and 1.20 built a book | 5 tests passed; identical shared basis still passes |
+| F43 | foreignDebtPrincipal | swift test --filter LedgerTransferTests | book build threw currencyMismatch for 100 EUR principal with -110/+110 USD | 6 tests passed; zero-sum USD pair without a credit unit throws balanced debt credit side |

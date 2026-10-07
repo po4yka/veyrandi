@@ -116,15 +116,17 @@ extension LedgerBook {
         for event in events {
             for component in event.components where component.purpose == .debtPrincipal {
                 let related = event.movements.filter { $0.component.id == component.id }
-                let total = try PlanningValidation.total(related.map(\.amount), currency: component.amount.currency)
-                guard total.isZero else { continue }
-                let cards = related.filter { movement in
-                    guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
-                    return accounts.contains { $0.id == unit.account.id && $0.type == .credit }
+                for group in Dictionary(grouping: related, by: { $0.amount.currency }).values {
+                    let total = try PlanningValidation.total(group.map(\.amount), currency: group[0].amount.currency)
+                    guard total.isZero else { continue }
+                    let cards = group.filter { movement in
+                        guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
+                        return accounts.contains { $0.id == unit.account.id && $0.type == .credit }
+                    }
+                    guard !cards.isEmpty, cards.count < group.count,
+                        cards.allSatisfy({ $0.amount.isPositive }) || cards.allSatisfy({ $0.amount.isNegative })
+                    else { throw DomainValidationError.invalidValue("balanced debt credit side") }
                 }
-                guard !cards.isEmpty, cards.count < related.count,
-                    cards.allSatisfy({ $0.amount.isPositive }) || cards.allSatisfy({ $0.amount.isNegative })
-                else { throw DomainValidationError.invalidValue("balanced debt credit side") }
             }
         }
     }
