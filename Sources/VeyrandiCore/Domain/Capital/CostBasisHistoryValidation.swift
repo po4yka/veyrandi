@@ -21,8 +21,13 @@ enum CostBasisHistoryValidation {
         }
         for adjustment in records.corporateLots {
             try adjustment.action.require(spaceID: space)
-            guard records.actions.contains(where: { $0.id == adjustment.action.id }) else {
+            guard let action = records.actions.first(where: { $0.id == adjustment.action.id }) else {
                 throw DomainValidationError.missingReference("corporate lot selection")
+            }
+            switch action.kind {
+            case .conversion, .quantityAdjustment: break
+            case .split, .distribution:
+                throw DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")
             }
         }
         let position = ScopedReference(spaceID: space, id: records.position.id)

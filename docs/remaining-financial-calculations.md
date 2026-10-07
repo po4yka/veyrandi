@@ -270,6 +270,11 @@ increase adds its supplied cost to the basis, and on an empty position it adopts
 that cost. A movement is an acquisition, disposal, transfer in or transfer out;
 a quantity change from a corporate event is a quantity adjustment action.
 
+A conversion or quantity adjustment changes lots only through a reviewed lot
+adjustment for an effective action. A split and a distribution take no reviewed
+lots; history rejects them. Every replacement lot is acquired on or before the
+action date, and a lot ID that already exists keeps its acquisition date.
+
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical
 quantity reduction uses FIFO. Partial cost stays exact:

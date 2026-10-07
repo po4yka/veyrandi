@@ -15,6 +15,9 @@ extension CostBasisEngine {
         adjustment: CorporateLotAdjustment
     ) throws -> CostBasisInventory {
         try action.metadata.require(spaceID: inventory.position.spaceID)
+        guard action.metadata.state.hasFinancialEffect else {
+            throw DomainValidationError.invalidValue("corporate action lifecycle")
+        }
         guard adjustment.action == ScopedReference(spaceID: action.metadata.spaceID, id: action.id) else {
             throw DomainValidationError.missingReference("corporate lot action")
         }
@@ -27,6 +30,7 @@ extension CostBasisEngine {
         case .distribution: throw DomainValidationError.invalidValue("distribution does not replace lots")
         }
         guard !expected.isNegative else { throw DomainValidationError.outOfRange("corporate quantity cap") }
+        try requireAcquisitionDates(adjustment.lots, replacing: inventory, on: action.date)
         let replacement = try CostBasisInventory(
             position: inventory.position, currency: inventory.currency,
             lots: adjustment.lots, inputs: inventory.inputs + CapitalArithmetic.inputs([action]))
@@ -40,6 +44,18 @@ extension CostBasisEngine {
             throw DomainValidationError.invalidValue("corporate lot basis conservation")
         }
         return replacement
+    }
+
+    /// A reviewed lot cannot be acquired after the action, and a reused lot keeps its acquisition date.
+    private static func requireAcquisitionDates(
+        _ lots: [CostInventoryLot], replacing inventory: CostBasisInventory, on date: FinancialDate
+    ) throws {
+        for lot in lots {
+            guard lot.acquired <= date else { throw DomainValidationError.outOfRange("replacement lot acquisition") }
+            if let original = inventory.lots.first(where: { $0.lot == lot.lot }), original.acquired != lot.acquired {
+                throw DomainValidationError.invalidValue("replacement lot acquisition")
+            }
+        }
     }
 
     private static func totalCost(_ inventory: CostBasisInventory) throws -> ExactQuantity? {

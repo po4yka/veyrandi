@@ -95,8 +95,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 20. F281 Reviewed replacement lots
 
-- [ ] 20.1 Add tests: a replacement lot acquired after the action date fails; a reused lot ID with a changed acquisition date fails; a reviewed adjustment for a split action fails; a trashed action fails. Red.
-- [ ] 20.2 Add the checks in `CostBasisEngine.corporateAction` and the history validation.
+- [x] 20.1 Add tests: a replacement lot acquired after the action date fails; a reused lot ID with a changed acquisition date fails; a reviewed adjustment for a split action fails; a trashed action fails. Red.
+- [x] 20.2 Add the checks in `CostBasisEngine.corporateAction` and the history validation.
 
 ## 21. G-capital-assets-4 Same trade disposed twice
 

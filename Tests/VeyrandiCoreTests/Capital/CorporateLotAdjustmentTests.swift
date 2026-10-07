@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -226,5 +227,71 @@ struct CorporateLotAdjustmentTests {
             ])
         let result = try CostBasisEngine.evaluate(reviewed, context: context, currentBasis: context.basis)
         #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("6")])
+    }
+}
+
+struct ReviewedReplacementLotTests {
+    @Test func replacementLotAcquiredAfterTheActionDateIsRejected() throws {
+        let scenario = try LotAdjustmentScenario()
+        let split = try scenario.split()
+        let later = try CostInventoryLot(
+            lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: EntityID()),
+            acquired: CapitalCalculationFixture.date(3), quantity: ExactDecimal("6"),
+            cost: scenario.money("100"))
+        #expect(throws: DomainValidationError.outOfRange("replacement lot acquisition")) {
+            try scenario.apply(split, lots: [later], basis: .preserve)
+        }
+    }
+
+    @Test func reusedLotIdentifierKeepsItsAcquisitionDate() throws {
+        let scenario = try LotAdjustmentScenario()
+        let split = try scenario.split()
+        let moved = try CostInventoryLot(
+            lot: scenario.inventory.lots[0].lot, acquired: CapitalCalculationFixture.date(2),
+            quantity: ExactDecimal("6"), cost: scenario.money("100"))
+        #expect(throws: DomainValidationError.invalidValue("replacement lot acquisition")) {
+            try scenario.apply(split, lots: [moved], basis: .preserve)
+        }
+    }
+
+    @Test func newLotOnOrBeforeTheActionDateIsAllowed() throws {
+        let scenario = try LotAdjustmentScenario()
+        let split = try scenario.split()
+        let relotted = try CostInventoryLot(
+            lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: EntityID()),
+            acquired: CapitalCalculationFixture.date(2), quantity: ExactDecimal("6"),
+            cost: scenario.money("100"))
+        let result = try scenario.apply(split, lots: [relotted], basis: .preserve)
+        #expect(result.lots == [relotted])
+    }
+
+    @Test func trashedActionIsRejected() throws {
+        let scenario = try LotAdjustmentScenario()
+        let trashed = try RecordMetadata(
+            spaceID: scenario.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
+            state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        let split = try scenario.action(.split(ratio: ExactDecimal("2")), metadata: trashed)
+        #expect(throws: DomainValidationError.invalidValue("corporate action lifecycle")) {
+            try scenario.apply(
+                split, lots: [scenario.replacementLot(quantity: "6", cost: "100")], basis: .preserve)
+        }
+    }
+
+    @Test func historyRejectsReviewedLotsForASplit() throws {
+        let scenario = try LotAdjustmentScenario()
+        let split = try scenario.split()
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [scenario.lot]),
+            actions: [split], acquisitionTrades: [:],
+            corporateLots: [
+                scenario.adjustment(
+                    for: split, lots: [try scenario.replacementLot(quantity: "6", cost: "999")],
+                    basis: .replacement(try scenario.money("999")))
+            ])
+        let context = try CapitalCalculationFixture.context(
+            metadata: scenario.metadata, cutoff: CapitalCalculationFixture.date(3))
+        #expect(throws: DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")) {
+            try CostBasisEngine.evaluate(records, context: context, currentBasis: context.basis)
+        }
     }
 }
