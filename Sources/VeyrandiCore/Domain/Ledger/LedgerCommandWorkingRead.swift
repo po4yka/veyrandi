@@ -57,6 +57,9 @@ struct LedgerCommandWorkingRead {
             if let old, !old.metadata.state.hasFinancialEffect {
                 throw DomainValidationError.invalidState("correction of removed event")
             }
+            if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
+                throw DomainValidationError.bilateralSideRequiresPairedCommand
+            }
             let updated = try rebasedEvent(value, previous: old, at: instant)
             events.removeAll { $0.id == value.id }
             events.append(updated)

@@ -187,7 +187,7 @@ A correlation reference does not grant access to the other book.
 
 When both books are present in one trusted local store, recheck both access
 revisions and commit both side events, correlation and results atomically. Edit,
-trash and restore use the same bilateral boundary. If this boundary cannot be
+trash and restore use the same bilateral boundary. Until a paired command exists, a single-book command fails with `invalidState` when it edits, trashes or restores a bilateral side event or turns a local event into one; creating a side event stays allowed, and a book accepts at most one effective side event for each correlation and direction. If this boundary cannot be
 provided, do not claim a completed bilateral transfer. A later distributed
 adapter needs a reviewed pending/complete/conflict protocol and durable per-side
 acknowledgements. Unavailable or revoked authority preserves an explicit

@@ -58,8 +58,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 12. F75 Bilateral side events
 
-- [ ] 12.1 F75: Add tests in `LedgerBookTransferExecutionTests.swift`: trash, edit and restore of a bilateral side event fail with `invalidState("bilateral side requires a paired command")`; turning a local event into a side event fails; creating a side event succeeds; two effective events with one correlation and direction fail with `duplicateIdentity`. Red.
-- [ ] 12.2 F75: Reject those operations in `LedgerCommandExecution.swift` and `LedgerCommandRecovery.swift`, and add the correlation uniqueness check to `LedgerBookValidation.swift`. Check: focused `LedgerBookTransferExecutionTests` and `LedgerTransferTests`.
+- [x] 12.1 F75: Add tests in `LedgerBookTransferExecutionTests.swift`: trash, edit and restore of a bilateral side event fail with `invalidState("bilateral side requires a paired command")`; turning a local event into a side event fails; creating a side event succeeds; two effective events with one correlation and direction fail with `duplicateIdentity`. Red.
+- [x] 12.2 F75: Reject those operations in `LedgerCommandExecution.swift` and `LedgerCommandRecovery.swift`, and add the correlation uniqueness check to `LedgerBookValidation.swift`. Check: focused `LedgerBookTransferExecutionTests` and `LedgerTransferTests`.
 
 ## 13. F748 Two removal operations
 

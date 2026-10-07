@@ -8,6 +8,7 @@ extension LedgerBook {
         try requireUnique(events.map(\.id))
         try validateUnitsAndAnchors()
         try validateMovementReferences()
+        try requireUniqueBilateralSides()
         try validateBalancedDebtAccounts()
         try validateCurrencies()
         try validateRepresentableTotals()
@@ -106,6 +107,18 @@ extension LedgerBook {
         }
     }
 
+    /// One correlation and direction names at most one effective side event.
+    private func requireUniqueBilateralSides() throws {
+        var sides = Set<BilateralSideKey>()
+        for event in events where event.metadata.state.hasFinancialEffect {
+            guard case .bilateralSide(let correlation, let direction) = event.content.annotations.transferTopology
+            else { continue }
+            guard sides.insert(.init(correlation: correlation, direction: direction)).inserted else {
+                throw DomainValidationError.duplicateIdentity
+            }
+        }
+    }
+
     private func requireUnique<Value: Hashable>(_ values: [Value]) throws {
         guard Set(values).count == values.count else { throw DomainValidationError.duplicateIdentity }
     }
@@ -132,4 +145,9 @@ extension LedgerBook {
             }
         }
     }
+}
+
+private struct BilateralSideKey: Hashable {
+    let correlation: EntityID<CrossSpaceTransfer>
+    let direction: TransferDirection
 }
