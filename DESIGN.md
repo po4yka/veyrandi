@@ -279,6 +279,9 @@ Rows or a chart follow it. The
 shows the Overview hero and its sentence in every value, period, state, locale,
 text size, and surface case, and adds proposals for sticker styles and kinds,
 sentences with several stickers, and card surface styles.
+The [card use cases mockup](docs/design/mockups/card-use-cases.html) of 2026-10-07
+shows the same card on Planning, Capital, a trip, and an insight; stickers outside a
+sentence; system surfaces; and proposals for count, percent, days, and pace heroes.
 
 **Design defaults:**
 

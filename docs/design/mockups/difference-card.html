@@ -421,6 +421,8 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 
 /* glue: a white-ink card in the light page gives the sticker pill the fill, not white on white */
 .lead.cs-inkcard .chip.sticker{--chip-bg:var(--lead-fill)}
+.app:not(.dark):not(.ink) .card .chip.sticker{--chip-bg:var(--lead-fill)}
+.sent .chip:not(.plain){line-height:1.15}
 /* text sizes: L (default), xxL, AX3; the hero keeps one size per surface and scales down only to fit */
 .app.xxl{--hero:56px;--state:32px;--cap-s:18px;--sent:26px}
 .app.ax3{--hero:64px;--state:40px;--cap-s:24px;--sent:36px}
