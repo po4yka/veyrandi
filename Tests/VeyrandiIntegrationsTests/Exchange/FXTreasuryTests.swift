@@ -85,9 +85,9 @@ struct FXTreasuryTests {
 
     // MARK: Page order and completeness (F190)
 
-    private func snapshotClient(_ transport: FXScriptedTransport, mappings: [String: String] = [:]) throws
-        -> FXProviderClient
-    {
+    private func snapshotClient(
+        _ transport: FXScriptedTransport, mappings: [String: String] = [:]
+    ) throws -> FXProviderClient {
         FXProviderClient(
             source: .treasury,
             dependencies: FXDependencies(transport: transport, now: { FXTestClock.october4 }),

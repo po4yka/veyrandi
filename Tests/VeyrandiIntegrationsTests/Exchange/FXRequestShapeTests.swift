@@ -128,30 +128,32 @@ struct FXAcceptHeaderTests {
 }
 
 struct FXDateParameterTests {
-    private let day = FXPeriod.date(try! FinancialDate(year: 2026, month: 10, day: 1))
+    private var day: FXPeriod {
+        get throws { .date(try fxDay(2026, 10, 1)) }
+    }
 
     @Test(arguments: [
         FXSource.treasury, .federalReserve, .ecb, .exchangeRatePaid, .openExchangeRates,
     ])
     func sourcesWithoutADateParameterSendNone(_ source: FXSource) async throws {
-        let sent = try await firstRequest(source, period: day)
+        let sent = try await firstRequest(source, period: try day)
         let names = URLComponents(url: sent.url, resolvingAgainstBaseURL: false)?.queryItems?.map(\.name) ?? []
         #expect(!names.contains("date") && !names.contains("date_req"))
     }
 
     @Test(arguments: [FXSource.nbg, .frankfurter, .currencyAPI, .exchangeRateHost])
     func isoDateSourcesSendTheDate(_ source: FXSource) async throws {
-        let sent = try await firstRequest(source, period: day)
+        let sent = try await firstRequest(source, period: try day)
         #expect(sent.parameter("date") == "2026-10-01")
     }
 
     @Test func tbcOfficialSendsTheDate() async throws {
-        let sent = try await firstRequest(.tbc, period: day, variant: .tbcOfficial)
+        let sent = try await firstRequest(.tbc, period: try day, variant: .tbcOfficial)
         #expect(sent.parameter("date") == "2026-10-01")
     }
 
     @Test func cbrSendsDateReq() async throws {
-        let sent = try await firstRequest(.cbr, period: day)
+        let sent = try await firstRequest(.cbr, period: try day)
         #expect(sent.parameter("date_req") == "01/10/2026")
         #expect(sent.parameter("date") == nil)
     }
