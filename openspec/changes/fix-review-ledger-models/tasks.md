@@ -64,8 +64,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 13. F109 Archived rules and blank text condition
 
-- [ ] 13.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift`: an archived better-rank rule loses to an active rule and resolves to nil alone; `ClassificationRule` with `.textContains("  ")` throws `invalidValue("rule text condition")`; a rule with no conditions stays valid. Red: the archived rule wins and the blank text is accepted.
-- [ ] 13.2 Filter by `isActive` in `resolveMatched` and validate the text condition in `ClassificationRule.init`. Check: focused `LedgerRuleAuditTests` pass.
+- [x] 13.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift`: an archived better-rank rule loses to an active rule and resolves to nil alone; `ClassificationRule` with `.textContains("  ")` throws `invalidValue("rule text condition")`; a rule with no conditions stays valid. Red: the archived rule wins and the blank text is accepted.
+- [x] 13.2 Filter by `isActive` in `resolveMatched` and validate the text condition in `ClassificationRule.init`. Check: focused `LedgerRuleAuditTests` pass.
 
 ## 14. F96 Compatible action merge
 

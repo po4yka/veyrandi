@@ -222,6 +222,10 @@ public struct ClassificationRule: Hashable, DomainEntity {
             switch condition {
             case .account(let reference): try reference.require(spaceID: metadata.spaceID)
             case .counterparty(let reference): try reference.require(spaceID: metadata.spaceID)
+            case .textContains(let text):
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    throw DomainValidationError.invalidValue("rule text condition")
+                }
             default: break
             }
         }
@@ -232,12 +236,13 @@ public struct ClassificationRule: Hashable, DomainEntity {
         self.action = action
     }
 
-    /// Input contains rules already matched to the candidate. Lower priority wins.
+    /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
+    /// Lower priority wins.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
-        let effective = rules.filter { $0.metadata.state.hasFinancialEffect }
+        let effective = rules.filter { $0.metadata.state.isActive }
         guard let rank = effective.map(\.priority).min() else { return nil }
         let candidates = effective.filter { $0.priority == rank }
         guard let first = candidates.first else { return nil }
