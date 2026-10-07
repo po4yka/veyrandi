@@ -25,7 +25,7 @@ class RootMockupCategoryTests(unittest.TestCase):
 const chart = page.document.querySelector('#category-chart-overview');
 const list = page.document.querySelector('#category-values-overview');
 console.log(JSON.stringify({ledger:page.run('D.ledger'), chart:chart?.getAttribute('aria-describedby'), list:list?.textContent,
-  rows:list ? list.querySelectorAll('[data-action^="category-records:"]').map(x => ({action:x.dataset.action,text:x.textContent})) : [],
+  rows:list ? list.querySelectorAll('[data-action^="category-page:"]').map(x => ({action:x.dataset.action,text:x.textContent})) : [],
   segments:chart?.querySelectorAll('.strip i').length}));
 """)
         self.assertEqual(data['chart'], 'category-values-overview')
@@ -53,16 +53,18 @@ console.log(JSON.stringify({ledger:page.run('D.ledger'), chart:chart?.getAttribu
 page.run("S.screen='analytics'; UI.range='Week'; render()");
 const list = page.document.querySelector('#category-values-analytics');
 const before = list?.textContent;
-const rows = list ? list.querySelectorAll('[data-action^="category-records:"]').map(x => x.dataset.action) : [];
+const rows = list ? list.querySelectorAll('[data-action^="category-page:"]').map(x => x.dataset.action) : [];
 require('node:assert').ok(list, 'Analytics needs a full category equivalent');
-page.document.querySelector('[data-action="category-records:analytics:groceries"]').click();
-console.log(JSON.stringify({before,rows,dialog:page.document.querySelector('[role="dialog"]').textContent,
-  records:page.document.querySelectorAll('[role="dialog"] [data-action^="record:"]').map(x => x.dataset.action)}));
+page.document.querySelector('[data-action="category-page:groceries"]').click();
+console.log(JSON.stringify({before,rows,opened:page.run('UI.page'),dialog:page.document.getElementById('scroll').textContent,
+  records:page.document.getElementById('scroll').querySelectorAll('[data-action^="record:"]').map(x => x.dataset.action)}));
 """)
         self.assertEqual(len(data['rows']), 4)
         self.assertIn('21–24 Sep', data['before'])
         self.assertIn('€137.97', data['before'])
-        self.assertEqual(data['records'], ['record:market', 'record:supermarket'])
+        self.assertEqual(data['opened'], 'category:groceries')
+        self.assertEqual(data['records'], ['record:supermarket', 'record:market'])
+        self.assertIn('Groceries', data['dialog'])
         self.assertIn('€90.95', data['dialog'])
         self.assertNotIn('€243.10', data['dialog'])
         self.assertNotIn('Rent', data['dialog'])
@@ -73,20 +75,22 @@ page.run("S.screen='analytics'; UI.range='Week'; UI.period.analytics=-1; render(
 const list = page.document.querySelector('#category-values-analytics');
 require('node:assert').ok(list, 'Covered previous week needs a category equivalent');
 const text = list.textContent;
-page.document.querySelector('[data-action="category-records:analytics:eating"]').click();
-console.log(JSON.stringify({text,records:page.document.querySelectorAll('[role="dialog"] [data-action^="record:"]').map(x=>x.dataset.action),dialog:page.document.querySelector('[role="dialog"]').textContent}));
+page.document.querySelector('[data-action="category-page:eating"]').click();
+console.log(JSON.stringify({text,opened:page.run('UI.page'),records:page.document.getElementById('scroll').querySelectorAll('[data-action^="record:"]').map(x=>x.dataset.action),dialog:page.document.getElementById('scroll').textContent}));
 """)
         self.assertIn('14–20 Sep 2026', data['text'])
         self.assertIn('€227.98', data['text'])
         self.assertIn('47.15%', data['text'])
+        self.assertEqual(data['opened'], 'category:eating')
         self.assertEqual(data['records'], ['record:dinner-17'])
+        self.assertIn('Eating out', data['dialog'])
         self.assertIn('€107.50', data['dialog'])
 
     def test_categories_header_opens_same_complete_breakdown(self):
         data = browser("""
 page.document.querySelector('[data-action="section:Categories"]').click();
 console.log(JSON.stringify({dialog:page.document.querySelector('[role="dialog"]').textContent,
- rows:page.document.querySelectorAll('[role="dialog"] [data-action^="category-records:"]').length}));
+ rows:page.document.querySelectorAll('[role="dialog"] [data-action^="category-page:"]').length}));
 """)
         self.assertEqual(data['rows'], 7)
         self.assertIn('3.48%', data['dialog'])

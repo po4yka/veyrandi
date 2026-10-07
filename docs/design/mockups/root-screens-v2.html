@@ -511,6 +511,301 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .hero.hero-state{font-family:var(--font-content);font-size:24px;line-height:1.3;white-space:normal;overflow-wrap:anywhere;height:auto;min-width:0}
 .app.xl .hero.hero-state{font-size:28px}
 
+/* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
+/* --- flat (default): the original rules, unchanged --- */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
+.chip.neutral{background:var(--lead-fill)}
+.chip.neutral .lc{color:var(--lead-ink)}
+.chip.plain{display:inline;padding:0;margin:0;background:none;border-radius:0;white-space:normal;color:var(--lead-ink);font-weight:600;font-size:1em;vertical-align:baseline}
+.chip.plain .lc{width:.9em;height:.9em;vertical-align:-.08em;margin-right:.18em}
+.chip.plain.neutral .lc{color:var(--lead-ink)}
+
+/* --- mark tokens.
+   Light appearance: light identity colors, a white mark, a white keyline, and a drop shadow.
+   Dark and Ink: dark identity colors, a near-black mark, a keyline in the sheet color, and no shadow.
+   Ink does not set a dark neutral color, so the chip sets it for the near-black mark.
+   --stk-sh:initial makes each style use its own light shadow. --stk-fill is the sheet fill as a solid color. --- */
+.chip{--on-identity:#FFF;--stk-key:#FFF;--stk-sh:initial;--stk-fill:color-mix(in srgb,rgb(120 120 128) 14%,var(--lead))}
+.app.dark .chip,.app.ink:not(.dark) .chip{--on-identity:#1C1C1E;--stk-key:var(--lead);--stk-sh:0 0 #0000;--stk-fill:color-mix(in srgb,#FFF 10%,var(--lead));--c-uncat:#8E8E93}
+/* the page under an Ink sheet keeps the light identity colors, so its chips use the light marks */
+/* the Ink card in light appearance uses the dark identity colors, so its chips use the dark marks */
+
+/* --- words: the mark and the first word are one unit, so the plain form never leaves a mark at a line end.
+   In a capsule the wrappers have no box, so the capsule layout does not change. --- */
+.chip:not(.plain) .cx-lw,.chip .cx-nm{display:contents}
+.chip.plain .cx-lw{white-space:nowrap}
+/* a spoken form for text that VoiceOver cannot read well; the visible text is hidden from VoiceOver */
+.chip .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* --- shared parts of the other kinds and styles ---
+   Faces get their colors from inline variables: --fb face fill, --ff face mark, --gc glyph color.
+   Root rules of new styles use :not(.plain), so the plain form below still wins. */
+.chip.cx-ent:not(.plain){background:var(--lead-fill)}
+/* the words set the baseline of the chip, so a mark of any shape does not move the chip */
+.chip.cx:not(.plain){align-items:baseline}
+.chip.cx .cx-lw>i{align-self:center}
+/* the original flat chip takes its baseline from the bottom of its glyph; a new flat chip moves up by the same amount to align with it */
+.chip.cx-ent:not(.sticker):not([class*=" st-"]):not(.plain){vertical-align:.083em}
+/* a glyph in the text run */
+.chip .cx-gl{display:inline-flex;align-items:center;flex:none;color:var(--gc)}
+.chip .cx-gl .lc{color:var(--gc)}
+.chip .cx-gl .sf{font-size:1em;color:var(--gc)}
+/* a small solid badge in the text run */
+.chip .cx-bd{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.18em;height:1.18em;margin:-.09em 0 -.09em -.08em;background:var(--fb);color:var(--ff);border-radius:26%;overflow:hidden}
+.chip .cx-bd.cx-rd{border-radius:50%}
+.chip .cx-bd .lc{width:.72em;height:.72em;color:var(--ff);stroke-width:2.2}
+.chip .cx-bd .sf{font-size:.62em;color:var(--ff)}
+/* the inner box of a badge; it fills the badge and centers the content */
+.chip .cx-bd,.chip.st-disc .stk,.chip.st-stack .stk{position:relative}
+.chip .cx-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.chip .cx-row{display:inline-flex;align-items:center;gap:.1em;flex:none}
+.chip .cx-row .cx-bd{margin:-.09em 0}
+/* letters and initials use the face mark color */
+.chip .cx-t{font:700 .62em/1 var(--font-display);color:var(--ff);letter-spacing:0}
+.chip .cx-t.cx-t2{font-size:.5em}
+.chip .stk .cx-t{font-size:.64em}
+.chip .stk .cx-t.cx-t2{font-size:.5em}
+/* a tile face in sticker, tile, stack, and disc */
+.chip .stk.cx-f,.chip .cx-grp .cx-f{background:var(--fb);color:var(--ff)}
+.chip .stk.cx-f .lc,.chip .cx-grp .cx-f .lc{color:var(--ff)}
+.chip .stk.cx-f .sf,.chip .cx-grp .cx-f .sf{font-size:.64em;color:var(--ff)}
+.chip .stk.cx-rd{border-radius:50%}
+
+/* --- capsules with a tile (sticker, tile, stack, disc): not taller than the sentence line.
+   The capsule is 1.36 em of the chip font, and a tile is at most 1.18 em. A short trailing pad keeps punctuation close.
+   The .04 em lift centers the capsule in the line box, so the line does not grow. --- */
+.chip.st-stk:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:.04em}
+
+/* --- sticker: a tilted solid tile over the leading edge of a neutral pill. The pill is white on Paper. --- */
+.chip.st-stk:not(.plain){position:relative;padding-left:1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible}
+.app:not(.dark):not(.ink) .chip.st-stk{--chip-bg:#FFF}
+.card .chip.st-stk{--chip-bg:var(--lead-fill)}
+.chip.st-stk .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh,0 .16em .32em rgba(0,0,0,.28));z-index:1}
+.chip.st-stk .stk .lc{width:.75em;height:.75em;stroke-width:2.2}
+
+/* --- tile: an upright rounded-square tile over the leading edge of a neutral pill --- */
+.chip.st-tile:not(.plain){position:relative;padding-left:1.16em;margin-left:.46em;background:var(--lead-fill);overflow:visible}
+.chip.st-tile .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:26%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .1em var(--stk-key),var(--stk-sh,0 .08em .22em rgba(0,0,0,.18));z-index:1}
+.chip.st-tile .stk .lc{width:.74em;height:.74em;stroke-width:2.2}
+.chip.st-tile .stk.cx-rd{border-radius:50%}
+
+/* --- groups: two or three faces fan over the leading edge, the first on top --- */
+.chip:not(.plain) .stk.cx-grp{background:none;box-shadow:none;transform:none}
+.chip .cx-grp .cx-f{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:34%;box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh,0 .16em .32em rgba(0,0,0,.28))}
+.chip .cx-grp .cx-f:nth-child(1){z-index:3}
+.chip .cx-grp .cx-f:nth-child(2){left:.62em;z-index:2}
+.chip .cx-grp .cx-f:nth-child(3){left:1.24em;z-index:1}
+.chip.st-stk .cx-grp .cx-f:nth-child(1){transform:rotate(-8deg)}
+.chip.st-stk .cx-grp .cx-f:nth-child(2){transform:rotate(4deg)}
+.chip.st-stk .cx-grp .cx-f:nth-child(3){transform:rotate(8deg)}
+.chip.st-stk.cx-n2:not(.plain){padding-left:1.74em}
+.chip.st-stk.cx-n3:not(.plain){padding-left:2.36em}
+.chip.st-tile .cx-grp .cx-f{border-radius:26%;box-shadow:0 0 0 .1em var(--stk-key),var(--stk-sh,0 .08em .22em rgba(0,0,0,.18))}
+.chip.st-tile.cx-n2:not(.plain){padding-left:1.78em}
+.chip.st-tile.cx-n3:not(.plain){padding-left:2.4em}
+
+/* --- stack: a capsule in a capsule stays round. One entity shows one small disc inside the pill;
+   a group fans two or three discs over the edge. Each disc is offset by .7 em, so more than half of each disc shows outside the keyline of the disc on top. --- */
+.chip.st-stack:not(.plain){background:var(--stk-fill);padding-left:.2em;gap:.3em}
+.chip.st-stack .stk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.18em;height:1.18em;margin:-.09em 0;border-radius:50%}
+.chip.st-stack .stk .lc{width:.72em;height:.72em;stroke-width:2.2}
+.chip.st-stack .stk.cx-f .sf,.chip.st-stack .cx-grp .cx-f .sf{font-size:.6em}
+.chip.st-stack .stk .cx-t{font-size:.62em}
+.chip.st-stack .stk .cx-t.cx-t2{font-size:.5em}
+.chip.st-stack.cx-n2:not(.plain),.chip.st-stack.cx-n3:not(.plain){position:relative;margin-left:.42em;padding-left:1.76em;overflow:visible}
+.chip.st-stack.cx-n3:not(.plain){padding-left:2.46em}
+.chip.st-stack .stk.cx-grp{position:absolute;left:-.42em;top:50%;width:1.18em;height:1.18em;margin:-.59em 0 0}
+.chip.st-stack .cx-grp .cx-f{border-radius:50%;box-shadow:0 0 0 .1em var(--stk-fill)}
+.chip.st-stack .cx-grp .cx-f:nth-child(2){left:.7em}
+.chip.st-stack .cx-grp .cx-f:nth-child(3){left:1.4em}
+
+/* --- disc: a solid round disc inside the leading edge of a neutral pill --- */
+.chip.st-disc:not(.plain){background:var(--stk-fill);padding-left:.16em;gap:.3em}
+.chip.st-disc .stk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.18em;height:1.18em;margin:-.09em 0;border-radius:50%}
+.chip.st-disc .stk .lc{width:.7em;height:.7em;stroke-width:2.2}
+.chip.st-disc .stk.cx-f .sf,.chip.st-disc .cx-grp .cx-f .sf{font-size:.6em}
+.chip.st-disc .stk .cx-t{font-size:.6em}
+.chip.st-disc .stk .cx-t.cx-t2{font-size:.48em}
+.chip.st-disc .stk.cx-grp{width:auto}
+.chip.st-disc .cx-grp .cx-f{position:relative;flex:none;width:1.18em;height:1.18em;border-radius:50%;box-shadow:0 0 0 .09em var(--stk-fill);transform:none}
+.chip.st-disc .cx-grp .cx-f:nth-child(n){left:0}
+.chip.st-disc .cx-grp .cx-f+.cx-f{margin-left:-.42em}
+
+/* --- outline: a 1 pt keyline in the identity color at reduced opacity, no fill --- */
+.chip.st-outline:not(.plain){--klp:45%;background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--chipc) var(--klp),transparent)}
+.chip.st-outline.neutral:not(.plain),.chip.st-outline.cx-ent:not(.plain){--klp:26%}
+.chip.st-outline.ck-merchant:not(.plain){--klp:45%}
+
+/* --- tag: text only in the sheet fill (count, status, rate, space, date, app, account, person) --- */
+.chip.st-tag:not(.plain){background:var(--lead-fill);padding:.1em .55em}
+.chip.st-tag:not(.plain) .cx-gl{margin-right:.1em}
+
+/* --- mono: label-color marks on the sheet fill (the same kinds as tag; colors come from the faces) --- */
+.chip.st-mono:not(.plain){background:var(--lead-fill)}
+
+/* --- plain form: no capsule; one small inline mark, then the words --- */
+.chip.plain .cx-gl{display:inline;margin-right:.18em}
+.chip.plain .cx-gl .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;color:var(--gc)}
+.chip.plain .cx-gl .sf{font-size:.9em}
+.chip.plain .cx-row{display:inline;margin-right:.08em}
+.chip.plain .cx-row .cx-gl{margin-right:.1em}
+.chip.plain .stk{position:static;display:inline;transform:none;box-shadow:none;background:none;width:auto;height:auto;margin:0 .18em 0 0}
+.chip.plain .cx-bd,.chip.plain .stk.cx-b{display:inline-block;position:relative;width:1em;height:1em;margin:0 .2em 0 0;vertical-align:-.14em;transform:none;box-shadow:none;background:var(--fb)}
+.chip.plain .cx-row .cx-bd{margin-right:.1em}
+.chip.plain .stk.cx-b.cx-sq{border-radius:26%}
+.chip.plain .stk.cx-b.cx-rd{border-radius:50%}
+.chip.plain .stk.cx-b .lc,.chip.plain .cx-bd .lc{width:.64em;height:.64em;margin:0;vertical-align:0;color:var(--ff)}
+.chip.plain .stk.cx-b .sf,.chip.plain .cx-bd .sf{font-size:.56em;color:var(--ff)}
+.chip.plain .stk .cx-t,.chip.plain .cx-bd .cx-t{font-size:.56em}
+.chip.plain .stk .cx-t.cx-t2,.chip.plain .cx-bd .cx-t.cx-t2{font-size:.46em}
+.chip.plain .stk.cx-g{display:inline;position:static;width:auto;height:auto;margin:0 .18em 0 0;transform:none;box-shadow:none;background:none;border-radius:0}
+.chip.plain .stk.cx-g .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;stroke-width:2;color:var(--gc)}
+.chip.plain .stk.cx-g .sf{font-size:.9em;color:var(--gc)}
+.chip.plain .stk.cx-grp{display:inline;position:static;width:auto;height:auto;margin:0 .08em 0 0;transform:none;box-shadow:none;background:none}
+.chip.plain .cx-grp .cx-f{position:static;display:inline;width:auto;height:auto;margin:0 .1em 0 0;transform:none;box-shadow:none;background:none;border-radius:0}
+.chip.plain .cx-grp .cx-f .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;stroke-width:2;color:var(--gc)}
+/* the keyline rules above are more specific than the plain reset; the plain form has no keyline in any appearance */
+.app .chip.plain .stk,.app .chip.plain .stk.cx-f,.app .chip.plain .cx-grp .cx-f{box-shadow:none}
+/* the plain mark sits in the text run: no offsets from the tile styles, no overlap from the disc group */
+.chip.plain .stk.cx-b,.chip.plain .stk.cx-g{inset:auto}
+.chip.plain .cx-grp .cx-f+.cx-f{margin-left:0}
+
+
+/* ===== card system (ported from the card catalogs) ===== */
+.hero .unit{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-left:.2em}
+.hero .unit.pct{margin-left:.04em}.hero .unit.pct.ru{margin-left:.3em}
+.app.xl .hero .unit{font-size:32px}
+.lead .cap .cv{color:var(--lead-ink)}
+.lead .cap b{color:var(--lead-ink);font-weight:500}
+.lead .cap .su{white-space:nowrap;display:inline-flex;align-items:center;gap:.25em}
+.lead .cap .su i{display:inline-flex}.lead .cap .su.warn i{color:var(--lead-warn,var(--warn))}.lead .cap .su.neg i{color:var(--lead-neg,var(--neg))}
+.lead .cap .su .sf{font-size:1em}
+.nw{white-space:nowrap}
+.sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative;z-index:2}
+.sent .chip:not(.plain){line-height:1.15}
+/* cover title row (trip or event page) */
+.lead .cs-trow{align-items:center;flex-wrap:wrap;row-gap:4px}
+.lead .cs-cv-wrap{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 180px}
+.lead .cs-cv{width:44px;height:44px;border-radius:12px;background:var(--deep,var(--tint));color:#FFF;display:flex;align-items:center;justify-content:center;flex:none}
+.lead .cs-cv .lc{width:22px;height:22px;stroke-width:2}
+.lead .cs-cv.sticker{width:40px;height:40px;margin:2px;border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px var(--lead),0 3px 6px rgba(0,0,0,.28)}
+.dark .lead .cs-cv.sticker,.ink .lead .cs-cv.sticker{box-shadow:0 0 0 2.5px var(--lead)}
+.lead .cs-cv-text{display:flex;flex-direction:column;min-width:0}
+.lead .cs-cv-kind{font:400 13px/1.3 var(--font-content);color:var(--lead-ink2)}
+.lead .cs-cv-text h1{font-size:28px}
+.lead .cs-dates{font:500 15px var(--font-content);color:var(--lead-ink2);align-self:center}
+/* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
+.lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint-lead,var(--tint));font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
+.lead .act .sf{font-size:.85em}.lead .act .lc{width:1.1em;height:1.1em}
+.app:not(.dark):not(.ink) .lead .act{color:color-mix(in srgb,var(--tint-lead,var(--tint)) 86%,#000)}
+.app.dark[data-pal=lagoon]{--tint-text:#8FA3FF}.app.dark[data-pal=harbor]{--tint-text:#5FBFCD}.app.dark[data-pal=verdant]{--tint-text:#8CC7A8}.app.dark[data-pal=twilight]{--tint-text:#B3A6FF}.app.dark[data-pal=copper]{--tint-text:#E09A7E}
+.dark .lead .act{color:var(--tint-text,var(--tint-lead,var(--tint)))}
+.lead .act.prominent{background:var(--tint-lead,var(--tint));color:var(--on-tint,#FFF)}
+.dark .lead .act.prominent,.ink .lead .act.prominent{color:#1C1C1E}
+.app.xl .lead .act{font-size:18px;min-height:48px}
+
+/* LANE:planning CSS (owned by the planning lane; keep this block in place) */
+/* the merchant row mark: a 28 pt disc in the brand color with the logo glyph in the on-identity color (white in light; near black in Dark and on the Ink lead) */
+.pl-lead{width:40px;flex:none;display:flex;align-items:center;justify-content:center}
+.pl-mk{--on-identity:#FFF;width:28px;height:28px;border-radius:50%;background:var(--mb,var(--c-subs));display:inline-flex;align-items:center;justify-content:center;flex:none}
+.pl-mk .lc{width:16px;height:16px;stroke-width:2.2;color:var(--on-identity)}
+.app.dark .pl-mk,.app.ink:not(.dark) .lead .pl-mk{--on-identity:#1C1C1E}
+.app.xl .pl-mk{width:32px;height:32px}.app.xl .pl-mk .lc{width:18px;height:18px}
+/* the title mark of the subscription page: the merchant chip at the Title 2 size, Medium; .sent gives it the chip fit rule */
+.lead .sent.pl-title{margin:0;font-size:25.6px;line-height:1.28;color:var(--lead-ink)}
+.lead .sent.pl-title .chip.plain{font-size:.86em;font-weight:500}
+.app.xl .lead .sent.pl-title{font-size:30px}
+.pl-head{padding-top:14px}.pl-head .hero{margin-top:8px}
+/* a status symbol before a secondary line: the tone color on the symbol only */
+.row .s .pl-st{display:inline-flex;vertical-align:-.08em;font-style:normal}
+.row .s .pl-st.neg{color:var(--neg)}.row .s .pl-st.warn{color:var(--warn)}
+/* a section title without a route, and a static row (not a control) */
+.sec .sh h2.pl-h2{min-height:44px;align-items:center}
+.pl-row-static{min-height:44px}.pl-row-static .t{color:var(--label2)}
+/* /LANE:planning CSS */
+/* LANE:capital CSS (owned by the capital lane; keep this block in place) */
+/* lane capital: the title mark of an entity page (card-use-cases.html, Entity detail heroes) and the open control of a row */
+.lead .cp-title{margin:0;font:600 25.6px/1.28 var(--font-display);letter-spacing:-.012em;color:var(--lead-ink)}
+.lead .cp-title .chip{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+.lead .cp-title+.hero{margin-top:8px}
+.lead.cp-lead{padding-top:124px}
+.lead.cp-lead .sent-hidden{margin-top:12px}
+.app.xl .lead .cp-title{font-size:30px}
+.sec .sh .cp-count{font:400 13px var(--font-content);color:var(--label2)}
+.app.xl .sec .sh .cp-count{font-size:16px}
+/* /LANE:capital CSS */
+/* LANE:trips CSS (owned by the trips lane; keep this block in place) */
+/* Balance card in the page (g-settle): the card hero at 34, the caption in the page tokens, one capsule action */
+.tp-card{padding:2px 0 4px}
+.tp-card .hero{font-size:34px;line-height:1.1;margin-top:6px;color:var(--label)}
+.tp-card .hero .cur{font-size:20px;color:var(--label2)}
+.tp-card .hero .sign{font-size:20px;color:var(--label)}
+.tp-card .cap{font:400 15px/1.35 var(--font-content);color:var(--label2);margin-top:4px}
+.tp-card .cap b{color:var(--label);font-weight:500}
+.app .page .tp-card .chip.st-stk:not(.plain){--chip-bg:var(--fill2)}
+.tp-card .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:12px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
+.app.xl .tp-card .hero{font-size:40px}.app.xl .tp-card .hero .cur,.app.xl .tp-card .hero .sign{font-size:24px}.app.xl .tp-card .cap{font-size:18px}.app.xl .tp-card .act{font-size:18px;min-height:48px}
+/* a person in a row: a neutral circle with a monochrome initial (§9) */
+.tp-mk{width:28px;height:28px;border-radius:50%;background:var(--fill2);color:var(--label);display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 var(--font-display);letter-spacing:0}
+.app.xl .tp-mk{width:32px;height:32px;font-size:15px}
+/* request status (g-request): a 4 pt neutral track with a label-color fill, no tint */
+.tp-track{height:4px;border-radius:8px;background:var(--track);margin-top:8px;overflow:hidden;max-width:240px}
+.tp-track i{display:block;height:100%;border-radius:8px;background:var(--label)}
+/* entry context row (g-entry-chip): a small label over a 44 pt value row; the remove control is a 44 pt button outside the chip; the empty row shows Add with a tertiary chevron at the same height */
+.tp-fr{display:flex;flex-direction:column;gap:4px;margin:12px 0}
+.tp-fl{font:400 13px/1.3 var(--font-content);color:var(--label2)}
+.tp-ctx{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;min-height:44px;font-size:17px}
+.tp-ctx .chip{font-size:1em}
+.tp-fi{display:inline-flex;align-items:center;max-width:100%}
+.preview-sheet button.tp-x{flex:none;width:44px;height:44px;min-height:44px;margin:0;padding:0;border:0;border-radius:22px;background:none;color:var(--label2);display:inline-flex;align-items:center;justify-content:center;font-size:20px}
+.preview-sheet button.tp-x .sf{font-size:1em}
+.preview-sheet button.tp-add{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;padding:0;border:0;border-radius:0;background:none;font:400 17px/1.3 var(--font-content);color:var(--label);text-align:left}
+.preview-sheet button.tp-add .sf{color:var(--label3);font-size:.8em}
+.app.xl .tp-ctx,.app.xl .preview-sheet button.tp-add{font-size:21px}.app.xl .tp-fl{font-size:16px}.app.xl .preview-sheet button.tp-x{font-size:24px}
+/* hanging punctuation after a sticker chip paints above the positioned capsule (the shared .pn rule has no stacking order; scoped to this page until the shared rule changes) */
+.page-trip .sent .chip:not(.plain)+.pn{position:relative;z-index:2}
+/* /LANE:trips CSS */
+/* LANE:analytics CSS (owned by the analytics lane; keep this block in place) */
+/* AI change preview sheet (card-use-cases.html g-ai-preview): the scope line, the sentence at Title 2, one row per change with Before and After, the 44 pt include control, the note line */
+.an-pv-scope{font:400 13px/1.3 var(--font-content);color:var(--label2);margin:4px 0 0}
+.an-pv-sent.sent{color:var(--label2);margin-top:8px}
+.an-pv-sent .v{color:var(--label)}
+.an-pv-changes{margin-top:16px;border-top:.5px solid var(--sep)}
+.an-pv-chg{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid var(--sep)}
+.an-pv-body{flex:1 1 0;min-width:0}
+.an-pv-name{font:600 15px/1.3 var(--font-content);color:var(--label);overflow-wrap:anywhere;margin-bottom:2px}
+.an-pv-bar{display:flex;gap:4px 12px;align-items:baseline;padding:2px 0;font:400 15px/1.3 var(--font-content)}
+.an-pv-k{flex:none;width:4em;color:var(--label2)}
+.an-pv-v{flex:1 1 0;min-width:0;color:var(--label);overflow-wrap:anywhere}
+.an-pv-pv{white-space:nowrap}
+.an-pv-pk{color:var(--label2)}
+.an-pv-pn{font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.an-pv-pt{font-weight:600}
+.an-pv-dot{color:var(--label3)}
+.an-pv-excl .an-pv-name,.an-pv-excl .an-pv-v,.an-pv-excl .an-pv-pt,.an-pv-excl .an-pv-pn{color:var(--label2)}
+.an-pv-exs{font:500 13px/1.3 var(--font-content);color:var(--label);margin-top:2px}
+.preview-sheet .an-pv-x{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--tint);cursor:pointer}
+.an-pv-x .sf{font-size:22px}
+.preview-sheet .an-pv-x[aria-pressed=false]{color:var(--label2)}
+.preview-sheet .an-pv-x:disabled{opacity:1;color:var(--label3);cursor:default}
+.an-pv-note{display:flex;gap:6px;align-items:flex-start;margin:12px 0 0;font:400 13px/1.3 var(--font-content);color:var(--label)}
+.an-pv-note .sf{flex:none;font-size:1em;margin-top:.15em;color:var(--label2)}
+.ai-page .banner{margin-top:16px}
+.ai-page .banner .rows{margin-top:6px}
+/* report filter bar (g-filters): one control row that wraps; the Filters capsule is 32 pt in a 44 pt line with the count badge in the tint; each scope chip has a 44 pt remove control */
+.an-fbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:17px;margin:4px 0 6px}
+.preview-sheet .an-fbtn{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--tint);font:600 1em var(--font-content);cursor:pointer}
+.an-fcap{display:inline-flex;align-items:center;gap:.4em;min-height:32px;box-sizing:border-box;padding:0 12px 0 10px;border-radius:999px;background:var(--fill2)}
+.an-fcap .sf{font-size:.9em}
+.an-fcap b{font:600 .8em/1 var(--font-content);min-width:1.1em;padding:.25em .45em;border-radius:999px;background:var(--tint);color:var(--on-tint,#FFF);text-align:center;font-variant-numeric:tabular-nums}
+.an-fi{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
+.an-fi .chip{font-size:1em}
+.an-fi .chip:not(.plain){min-height:32px;box-sizing:border-box;align-items:center}
+.preview-sheet .an-fx{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
+.an-fx .sf{font-size:20px}
+.app.xl .an-pv-name,.app.xl .an-pv-bar{font-size:18px}.app.xl .an-pv-scope,.app.xl .an-pv-exs,.app.xl .an-pv-note{font-size:16px}.app.xl .an-fbar{font-size:21px}.app.xl .an-pv-x .sf{font-size:26px}
+/* /LANE:analytics CSS */
 </style>
 </head>
 <body>
@@ -578,6 +873,206 @@ function chip(id, text) {
 }
 const summarySentence = (content, action, category = '') => `<button type="button" class="sent" data-action="${action}" aria-haspopup="dialog"${category ? ` data-summary-category="${category}"` : ''}>${content}</button>`;
 const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
+/* ===== entity stickers, ported from card-use-cases.html (chip kinds: category, account, merchant, person, trip, date, count, status, rate, app, space) ===== */
+const STICKER_STYLES = [{ id: 'flat' }, { id: 'stk' }]; /* flat is the DESIGN.md default; stk is the sticker proposal (S.chips) */
+/* Tag and Mono remove the identity color, so they apply only to kinds without an identity color. */
+const STK_NEUTRAL_KINDS = ['count', 'status', 'rate', 'space', 'date', 'app', 'account', 'person'];
+
+/* --- helpers --- */
+const stkL = (x, lang) => (Array.isArray(x) ? x[lang === 'ru' ? 1 : 0] : x);
+/* A name with a dot is an SF Symbol. Other names are Lucide when Lucide has them. */
+function stkIcon(name) {
+  if (!name) return '';
+  if (!name.includes('.') && LUCIDE[name]) return lc(name);
+  return sf(name);
+}
+function stkName(spec, lang) {
+  const k = spec.kind || 'category';
+  const raw = stkL(spec.text !== undefined ? spec.text : spec.name, lang);
+  const n = raw === undefined || raw === null ? '' : String(raw);
+  return k === 'category' && lang === 'ru' && spec.id && CAT[spec.id] ? categoryName(spec.id) : n;
+}
+/* The mark and the first word are one unit (.cx-lw), so the plain form cannot wrap between them.
+   A date uses U+00A0, so the day and the month are one word.
+   With a spoken form, the visible words are hidden from VoiceOver and the .sr span gives the spoken words. */
+function stkWords(text, mark, spoken) {
+  const s = String(text);
+  const i = s.indexOf(' ');
+  const first = i < 0 ? s : s.slice(0, i);
+  const rest = i < 0 ? '' : s.slice(i);
+  const ah = spoken ? ' aria-hidden="true"' : '';
+  return `<span class="cx-lw">${mark}<span class="cx-nm"${ah}>${esc(first)}</span></span>`
+    + (rest ? `<span class="cx-nm"${ah}>${esc(rest)}</span>` : '')
+    + (spoken ? `<span class="sr">${esc(spoken)}</span>` : '');
+}
+/* status tones: the glyph or the tile can use the tone color; the words keep the label color */
+const STK_TONE = {
+  warn: ['var(--lead-warn)', 'exclamationmark.triangle'],
+  neg: ['var(--lead-neg)', 'exclamationmark.circle'],
+  pos: ['var(--lead-pos)', 'checkmark.seal'],
+  neutral: ['', 'info.circle'],
+};
+
+/* One face is one mark: a glyph ('g', a colored glyph in inline styles) or a badge ('b', a solid shape with a letter or a glyph).
+   A solid identity fill always carries the --on-identity mark: white in light appearance, near black in Dark and Ink.
+   Entity kinds use Lucide; status and app use SF Symbols. */
+function stkFace(spec, lang) {
+  const ON = 'var(--on-identity)', NB = 'var(--c-uncat)', L = 'var(--lead-ink)', FILL = 'var(--stk-fill)';
+  switch (spec.kind || 'category') {
+    case 'category': {
+      const c = spec.neutral ? NB : `var(--c-${spec.id || 'uncat'})`;
+      return { t: 'g', shape: 'sq', bg: c, fg: ON, gc: spec.neutral ? L : c, html: lc(spec.icon || 'circle-dashed') };
+    }
+    case 'account': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc(spec.icon || 'landmark') };
+    /* a merchant is its logo mark in white on a disc in the brand color (§5); a mockup draws the logo as a glyph, never an initial */
+    case 'merchant': return { t: 'b', shape: 'rd', bg: spec.color || NB, fg: ON, html: spec.icon ? stkIcon(spec.icon) : spec.mark ? `<b class="cx-t">${esc(spec.mark)}</b>` : lc('briefcase') };
+    /* a person is neutral: a circle in the sheet fill with a monochrome initial or the person glyph in the label color (§9: color marks meaning only) */
+    case 'person': {
+      const ini = String(spec.initials || '');
+      return { t: 'b', shape: 'rd', bg: FILL, fg: L, html: ini ? `<b class="cx-t${ini.length > 1 ? ' cx-t2' : ''}">${esc(ini)}</b>` : sf('person.circle') };
+    }
+    /* a trip is a context: a neutral tile in the sheet fill with a label-color glyph; the cover band belongs to the card styles */
+    case 'trip': return { t: 'g', shape: 'sq', bg: FILL, fg: L, gc: L, html: lc(spec.icon || 'plane') };
+    /* a date: the calendar glyph in the label color, or a label-color tile with the on-identity mark */
+    case 'date': return { t: 'g', shape: 'sq', bg: L, fg: ON, gc: L, html: sf('calendar') };
+    case 'count': return { t: 'g', shape: 'sq', bg: FILL, fg: L, gc: L, html: stkIcon(spec.icon || 'receipt-text') };
+    case 'status': {
+      const [c, icon] = STK_TONE[spec.tone] || STK_TONE.neutral;
+      return { t: 'g', shape: 'sq', bg: c || NB, fg: ON, gc: c || L, html: stkIcon(spec.icon || icon) };
+    }
+    case 'rate': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('arrow-left-right') };
+    case 'app': return { t: 'b', shape: 'sq', bg: L, fg: ON, html: stkIcon(spec.icon || 'doc.text') };
+    case 'space': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('handshake') };
+    default: return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('circle-dashed') };
+  }
+}
+/* A count can name a group: items is a list of category ids or specs, at most three marks. */
+function stkFaces(spec, lang, style) {
+  let fs = spec.kind === 'count' && Array.isArray(spec.items) && spec.items.length
+    ? spec.items.slice(0, 3).map((it) => stkFace(chipSpec(it), lang))
+    : [stkFace(spec, lang)];
+  if (style === 'mono') {
+    fs = fs.map((f) => {
+      if (f.t === 'g') return { ...f, gc: 'var(--lead-ink)', bg: 'var(--lead-ink)', fg: 'var(--on-identity)' };
+      if (f.bg === 'var(--stk-fill)') return f;
+      return { ...f, bg: 'var(--lead-ink)', fg: 'var(--on-identity)' };
+    });
+  }
+  /* tile shows a merchant as an app-icon square; stack shows every mark as a disc */
+  if (style === 'tile') fs = fs.map((f) => (spec.kind === 'merchant' ? { ...f, shape: 'sq' } : f));
+  if (style === 'stack') fs = fs.map((f) => ({ ...f, shape: 'rd' }));
+  return fs;
+}
+/* A badge holds its content in an absolute inner box, so its baseline is its bottom edge, as for an SVG glyph. Text in the badge then does not move the chip down. */
+const stkBody = (f) => (f.t === 'b' ? `<b class="cx-in">${f.html}</b>` : f.html);
+function stkVars(f) {
+  return esc(`--fb:${f.bg};--ff:${f.fg};--gc:${f.gc || f.fg}`);
+}
+/* inline styles (flat, outline, mono): a glyph sits in the text run; a badge is a small solid shape */
+function stkInline(f, tag) {
+  if (f.t === 'g') return `<${tag} class="cx-gl" aria-hidden="true" style="${stkVars(f)}">${f.html}</${tag}>`;
+  return `<${tag} class="cx-bd cx-b cx-${f.shape}" aria-hidden="true" style="${stkVars(f)}">${stkBody(f)}</${tag}>`;
+}
+
+/* ===== the chip =====
+   spec.kind: category, account, merchant, person, trip, date, count, status, rate, app, space.
+   spec.spoken: optional words for VoiceOver when the visible text is not speakable, such as a rate.
+   spec.link is ignored: a route lives in the context menu and the custom actions of the card.
+   style: the argument, else spec.style, else the panel style. The root keeps the class chip. */
+function renderChip(spec, lang, style) {
+  spec = spec || {};
+  style = style || spec.style || (S.chips === 'sticker' ? 'stk' : 'flat');
+  if (!STICKER_STYLES.some((x) => x.id === style)) style = 'flat';
+  const k = spec.kind || 'category';
+  if ((style === 'tag' || style === 'mono') && !STK_NEUTRAL_KINDS.includes(k)) style = 'flat';
+  const name = stkName(spec, lang);
+  const spoken = spec.spoken ? stkL(spec.spoken, lang) : '';
+  /* the flat category keeps the original look; the word wrapper has no box in the capsule */
+  if (k === 'category' && style === 'flat') {
+    const nc = spec.neutral ? ' neutral' : '';
+    return `<span class="chip${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
+  }
+  const fs = stkFaces(spec, lang, style);
+  const chipc = k === 'category' ? `var(--c-${spec.id || 'uncat'})` : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
+  const cls = ['chip', 'cx', style === 'flat' ? '' : 'st-' + style, 'ck-' + k,
+    k === 'category' ? (spec.neutral ? 'neutral' : '') : 'cx-ent', fs.length > 1 ? 'cx-n' + fs.length : ''].filter(Boolean).join(' ');
+  let mark = '';
+  if (style === 'flat' || style === 'outline' || style === 'mono') {
+    mark = fs.length > 1 ? `<i class="cx-row" aria-hidden="true">${fs.map((f) => stkInline(f, 'b')).join('')}</i>` : stkInline(fs[0], 'i');
+  } else if (style === 'tag') {
+    /* a status keeps its symbol in every style (§9: each colored element also has a symbol) */
+    if (k === 'status' && spec.tone && spec.tone !== 'neutral') mark = stkInline(fs[0], 'i');
+  } else {
+    mark = fs.length > 1
+      ? `<i class="stk cx-grp" aria-hidden="true">${fs.map((f) => `<b class="cx-f cx-${f.t} cx-${f.shape}" style="${stkVars(f)}">${stkBody(f)}</b>`).join('')}</i>`
+      : `<i class="stk cx-f cx-${fs[0].t} cx-${fs[0].shape}" aria-hidden="true" style="${stkVars(fs[0])}">${stkBody(fs[0])}</i>`;
+  }
+  return `<span class="${cls}" style="--chipc:${esc(chipc)}">${stkWords(name, mark, spoken)}</span>`;
+}
+
+
+/* ===== card system helpers (ported from the card catalogs): chips of any kind, hero units, caption parts, the status unit, the cover title row ===== */
+function chipSpec(cat) {
+  if (cat && cat.kind) return cat;
+  const [name, icon] = typeof cat === 'string' ? CAT[cat] : [cat.name, cat.icon || 'circle-dashed'];
+  const id = typeof cat === 'string' ? cat : cat.id || 'uncat';
+  return { kind: 'category', id, name, icon, neutral: id === 'uncat' };
+}
+/* echip(spec): a chip of any kind in the panel's chip style; the sentence fit rule applies when it sits in .sent */
+const echip = (spec) => renderChip(chipSpec(spec), S.lang);
+/* punctuation right after a capsule chip hangs into the capsule padding */
+const pn = (p) => (p ? `<span class="pn">${esc(p)}</span>` : '');
+const L2 = (x) => (Array.isArray(x) ? x[S.lang === 'ru' ? 1 : 0] : x);
+/* Russian plural: ruPlural(5, ['день', 'дня', 'дней']) */
+function ruPlural(n, forms) { n = Math.abs(Math.round(n)); const m10 = n % 10, m100 = n % 100; return m10 === 1 && m100 !== 11 ? forms[0] : m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14) ? forms[1] : forms[2]; }
+/* hero kinds beyond an amount: count, days, percent (the unit at 0.58 of the digits, Medium, caption color, on the baseline), pace (an amount with a per-day unit) */
+function heroUnit(kind, value, unit, o = {}) {
+  const n = hiddenAmounts && o.hide ? '••' : Math.abs(Math.round(value)).toLocaleString(appLocale());
+  const u = (text, cls = '') => `<span class="unit${cls}">${esc(L2(text) || '')}</span>`;
+  if (kind === 'percent') return `<div class="hero hero-unit hero-percent" aria-label="${esc(n + ' ' + (S.lang === 'ru' ? ruPlural(value, ['процент', 'процента', 'процентов']) : 'percent'))}"><span>${n}</span>${u('%', S.lang === 'ru' ? ' pct ru' : ' pct')}</div>`;
+  if (kind === 'pace') return hero(value, o.cur || 'EUR').replace('class="hero"', 'class="hero hero-pace"').replace(/<\/div>$/, `${u(unit || ['a day', 'в день'])}</div>`);
+  return `<div class="hero hero-unit hero-${kind}" aria-label="${esc(n + ' ' + (L2(o.spoken || unit) || ''))}"><span>${n}</span>${u(unit)}</div>`;
+}
+/* caption parts: a string (secondary, no break inside), { b } (label color, Medium: a status word or the lead word), { v } (a value in the label color),
+   { su: [tone, word, amount] } (the status unit: symbol, word, and amount as one unbreakable unit; tone warn or neg), { html } (raw). Joined with " · " that sticks to the next part. */
+function capLine(parts, o = {}) {
+  const part = (p) => {
+    if (p == null || p === '') return '';
+    if (typeof p === 'string' || Array.isArray(p)) return `<span class="nw">${esc(tr(L2(p)))}</span>`;
+    if (p.b !== undefined) return `<b class="nw">${esc(tr(L2(p.b)))}</b>`;
+    if (p.v !== undefined) return `<span class="cv nw">${esc(L2(p.v))}</span>`;
+    if (p.su) { const [tone, word, amount] = p.su; return `<b class="su ${tone}"><i aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(tr(L2(word)))}${amount ? '\u00A0' + esc(amount) : ''}</b>`; }
+    if (p.html !== undefined) return p.html;
+    return '';
+  };
+  const html = parts.map((p) => [part(p), !!(p && p.su)]).filter(([h]) => h).map(([h, su], i) => (i === 0 ? h : su ? `<span class="nw"> ·\u00A0${h}</span>` : ` ·\u00A0${h}`)).join('');
+  return `<div class="cap${o.cls ? ' ' + o.cls : ''}">${html}</div>`;
+}
+/* the context cover of a trip or event page: the 44 pt cover tile, the kind word, the name as the title, and the dates at the trailing edge */
+function coverRow(o) {
+  const tile = `<div class="cs-cv${S.chips === 'sticker' ? ' sticker' : ''}" aria-hidden="true">${lc(o.icon || 'luggage')}</div>`;
+  return `<div class="trow cs-trow"><div class="cs-cv-wrap">${tile}<div class="cs-cv-text"><span class="cs-cv-kind">${esc(tr(L2(o.kind || ['Trip', 'Поездка'])))}</span><h1>${esc(L2(o.name))}</h1></div></div>${o.right ? `<span class="per cs-dates nw">${esc(L2(o.right))}</span>` : ''}</div>`;
+}
+/* one resolving action on a card: a capsule; prominent = the tint fill with on-tint text */
+const actCapsule = (label, action, o = {}) => `<button type="button" class="act${o.prominent ? ' prominent' : ''}" data-action="${esc(action)}"${o.extra ? ' ' + o.extra : ''}>${o.icon ? (SF[o.icon] ? sf(o.icon) : lc(o.icon)) : ''}${esc(tr(L2(label)))}</button>`;
+/* a value span of a summary sentence */
+const vs = (x) => `<span class="v">${x}</span>`;
+
+/* ===== page and action registries: a lane adds a pushed page or an action without editing the dispatcher =====
+   PAGES[key] = { body(arg), toolbar(arg)?, cls? }; UI.page = key or key + ':' + arg. ACTION_HANDLERS[name](arg, el, action) for data-action="name" or "name:arg"; a handler that returns false falls through to the built-in dispatcher. */
+const PAGES = {};
+const ACTION_HANDLERS = {};
+function pageDef() {
+  if (!UI.page) return null;
+  const key = Object.keys(PAGES).find((k) => UI.page === k || UI.page.startsWith(k + ':'));
+  return key ? { key, def: PAGES[key], arg: UI.page.length > key.length ? UI.page.slice(key.length + 1) : '' } : null;
+}
+ACTION_HANDLERS['page-close'] = () => { UI.page = null; UI.sheet = null; render(); };
+const backToolbar = (title, back = 'page-close', right = '') => `<div class="toolbar">
+    <button class="tb glass back" type="button" data-action="${esc(back)}">${sf('chevron.backward')}<span>${esc(T(S.screen))}</span></button>
+    <div class="ttl"><b>${esc(tr(L2(title)))}</b></div>${right}
+  </div>`;
+
 function sec(o) {
   const h = `<div class="sh"><h2><button type="button" data-action="section:${esc(o.title)}">${esc(tr(o.title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
   return `<section class="sec" aria-label="${esc(tr(o.title))}">${h}${o.body}</section>`;
@@ -826,7 +1321,7 @@ const accountRow = (a) => {
   return row({
     key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(tr(a.s)) + (accountDeficit(a) ? ' · ' + tr('Deficit') : ''),
     amt: foreign ? m(a.gel, 'GEL') : mixed ? `${m(a.v)} + ${m(a.gelPart, 'GEL')}` : m(a.v),
-    amt2: foreign || mixed ? `≈ ${fmt(total)}` : '', route: 'detail',
+    amt2: foreign || mixed ? `≈ ${fmt(total)}` : '', route: 'account-page:' + a.n, /* the row opens the account page (lane capital) */
   });
 };
 const approxTotal = (value, approx) => `<span class="tab">${approx && value !== null && !hiddenAmounts ? '≈ ' : ''}${fmtTotal(value)}</span>`;
@@ -835,7 +1330,7 @@ function categoryScope(origin) {
   return origin === 'analytics' ? analyticsScope() : { records: D.monthActual, get caption() { return dateRange(1, 24, 'Sep', 2026); }, status: 'in progress' };
 }
 function categoryValues(cats, total, scope, origin, id = '') {
-  return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: msg('categoryShare', {value:localizedPercent(total > 0 ? amount / total * 100 : 0)}), amt: m(amount), route: `category-records:${origin}:${category}` })}</li>`).join('')}</ul></div>`;
+  return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: msg('categoryShare', {value:localizedPercent(total > 0 ? amount / total * 100 : 0)}), amt: m(amount), route: `category-page:${category}` })}</li>`).join('')}</ul></div>`;
 }
 function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const valuesId = 'category-values-' + origin;
@@ -1026,8 +1521,9 @@ function planningAgenda() {
 const subscriptionISO = (next) => { const [d, mo] = next.split(' '); return `2026-${mo === 'Sep' ? '09' : '10'}-${String(d).padStart(2, '0')}`; };
 function envelopeRow(e, b) {
   const over = e.spent > e.limit, ahead = !over && e.limit > 0 && e.spent / e.limit > b.pace;
-  const s = over ? msg('envelopeOver', { symbol: sf('exclamationmark.circle', { size: 11 }), delta: m(e.spent - e.limit), limit: m(e.limit) })
-    : ahead ? msg('envelopeAhead', { symbol: sf('exclamationmark.triangle', { size: 11 }), spent: m(e.spent), limit: m(e.limit) })
+  /* the status word with its symbol as the secondary line; the tone color sits on the symbol only (card catalog, rows) */
+  const s = over ? msg('plEnvelopeOverRow', { symbol: plStatusSymbol('neg'), limit: m(e.limit) })
+    : ahead ? msg('plEnvelopeAheadRow', { symbol: plStatusSymbol('warn'), spent: m(e.spent), limit: m(e.limit) })
     : msg('envelopeSpent', { spent: m(e.spent), limit: m(e.limit) });
   return row({
     key: 'envelope:' + e.c, lead: glyph(e.c), t: esc(tr(e.n)), s,
@@ -1037,22 +1533,22 @@ function envelopeRow(e, b) {
   });
 }
 function screenPlanning() {
-  const b = D.budget, over = b.spent > b.limit;
+  const b = D.budget;
   const toCover = D.envelopes.filter((e) => e.spent > e.limit).reduce((sum, e) => sum + actualMinor(e.spent.toFixed(2)) - actualMinor(e.limit.toFixed(2)), 0) / 100;
+  const worst = plMostOverEnvelope();
+  /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit · Even pace amount · status unit; the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
   const lead = `<div class="lead">
     ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
-    <div class="cap">${tr("Remaining · Expense limit")} <button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button></div>
-    ${summarySentence(msg('planningSummary', {spent:fmt(b.spent),limit:fmt(b.limit),date:fixtureDate(TODAY.label, 'long'),days:countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней')}), 'planning-summary')}
+    ${plBudgetCaption(b)}
+    ${summarySentence(plBudgetSentence(b, worst), 'planning-summary')}
+    ${worst && !isReadOnly() ? actCapsule('Cover overspend', 'cover:' + worst.c, { icon: 'arrow.left.arrow.right' }) : ''}
     ${paceChart(b)}
-    <div class="foot">${over ? statusChip('neg', 'Over') : b.ahead > 0 ? statusChip('warn', 'Ahead of even pace') : ''}<span class="legend"><i class="sw lim" aria-hidden="true"></i>${tr('Limit')} ${fmt(b.limit)}${over ? '' : ` · <i class="sw pace" aria-hidden="true"></i>${tr('Even pace')} ${fmt(b.paceAmount)}`}</span></div>
+    <div class="foot">${plPaceLegend(b)}</div>
   </div>`;
   const env = sec({ title: 'Envelopes', right: D.over ? msg('envelopesSummary', { over: D.over, amount: fmt(toCover) }) : tr('All within limit'), body: `<div class="rows">${D.envelopes.map((e) => envelopeRow(e, b)).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: planningAgenda() });
-  const subsSorted = [...D.subs].sort((a, c) => subscriptionISO(a.next).localeCompare(subscriptionISO(c.next)));
-  const subs = sec({ title: 'Subscriptions', right: `${m(D.subsMonth)} <small>${tr("/ month")}</small>`, body: `<div class="rows">
-      ${subsSorted.slice(0, 3).map((x) => row({ key: 'subscription:' + x.n, lead: glyph('subs'), t: esc(x.n), s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}
-    </div>` });
+  const subs = sec({ title: 'Subscriptions', right: plSubsHeaderValue(), body: `<div class="rows">${plSubsSorted().slice(0, 3).map(plSubRow).join('')}</div>` });
   const goal = sec({ title: 'Goals', body: `<div class="rows">${row({
     lead: `<div class="g ringrow" role="img" aria-label="${esc(msg('goalRing', { share: '60%' }))}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--track)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(0.6 * 106.8).toFixed(1)} 106.8" transform="rotate(-90 20 20)"/></svg>${lc('piggy-bank', { size: 18 })}</div>`,
     key:'emergency-fund', t: esc(tr('Emergency fund')), s: msg('goalSummary', {next:m(250),date:fixtureDate('1 Oct')}), amt: m(3000), amt2: msg('goalOf', {share:'60%',target:fmt(5000)}),
@@ -1062,10 +1558,12 @@ function screenPlanning() {
 /* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
 function privatePlanning() {
   const b = D.budget;
-  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${tr("Remaining · Expense limit")}</div><p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  /* the same structure as screenPlanning: the caption drops the even-pace amount and the status unit (they reveal the pace and the sign); no Cover overspend; the subscription rows keep names and dates */
+  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}${plHiddenHero()}${plBudgetCaption(b, { hidden: true })}<p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<div class="foot">${plPaceLegend(b, { hidden: true })}</div><p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
-  return `${lead}<div class="page">${env}${upcoming}</div>`;
+  const subs = sec({ title: 'Subscriptions', chev: false, right: plSubsHeaderValue(), body: `<div class="rows">${plSubsSorted().slice(0, 3).map(plSubRow).join('')}</div>` });
+  return `${lead}<div class="page">${env}${upcoming}${subs}</div>`;
 }
 
 /* ===== Capital ===== */
@@ -1210,7 +1708,7 @@ function capitalSentence() {
   const date = fixtureDate('31 Aug', 'long');
   const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.';
   if (D.growth === 0) return msg('capitalFlat', { date });
-  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: fmt(Math.abs(D.growth)), date, explanation });
+  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: fmt(Math.abs(D.growth)), date, explanation }) + cpGrewMost();
 }
 /* The Accounts block is the same on Overview and Capital: the converted total carries ≈, the footer carries the Deficits line (DESIGN.md §5, §6). */
 function accountsSection() {
@@ -1229,9 +1727,9 @@ function screenCapital() {
   const lead = `<div class="lead">
     ${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}
     ${hero(D.netWorth)}
-    <div class="cap">${tr('Net worth')} · ${tr(incomplete ? 'incomplete' : 'estimate')} <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button></div>
+    ${capLine([{ b: 'Net worth' }, { v: cpAsOf() }, { html: `<b class="nw">${esc(tr(incomplete ? 'Incomplete' : 'Estimate'))}</b> <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button>` }])}
     ${sentence}
-    ${incomplete ? `<div class="foot"><button type="button" class="actbtn" data-action="valuation-basis">${esc(tr(D.rateGEL === null ? 'Add rate' : 'Add price'))}</button></div>` : ''}
+    ${incomplete ? actCapsule(D.rateGEL === null ? 'Add rate' : 'Add price', 'valuation-basis').replace('class="act"', 'class="act actbtn"') : ''}
     <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${approx && D.assets !== null ? '≈ ' : ''}${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
@@ -1246,7 +1744,7 @@ function screenCapital() {
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${tr('Net worth')}</div><p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p><div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div>${capLine([{ b: 'Net worth' }, { v: cpAsOf() }])}<p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p><div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return `${lead}<div class="page">${sec({ title: 'Accounts', chev: false, body: hiddenRows(D.accounts) })}${sec({ title: 'Investments', chev: false, body: hiddenRows(D.investments) })}${sec({ title: 'Debts', chev: false, body: hiddenRows(D.debts) })}</div>`;
 }
@@ -1295,11 +1793,8 @@ function screenAnalytics() {
     ${analysisComparisonCard()}
     ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
-  const insights = sec({ title: 'Insights', right: `3 <small>${tr("new")}</small>`, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay") })}
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'subscriptions-projection', t: msg('subscriptionsYear', {count:D.subs.length,amount:fmt(D.subsYear)}), s: tr("Local projection from the current monthly total") })}
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'september-coverage', t: tr("September coverage"), s: tr("Records through 24 Sep. No August records to compare.") })}
-    </div>` });
+  const insightRows = anInsightRows(); /* LANE:analytics: each Insights row routes to its insight page */
+  const insights = sec({ title: 'Insights', right: `${insightRows.length} <small>${tr("new")}</small>`, body: `<div class="rows">${insightRows.join('')}</div>` });
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
@@ -2035,6 +2530,7 @@ function statusBar() {
 }
 /* Toolbar: the inline title with the space as its subtitle (shown after the large title scrolls away), one trailing glass group (context item + More), and the labeled tinted Add (DESIGN.md §3). */
 function toolbar() {
+  const pd = pageDef(); if (pd && pd.def.toolbar) return pd.def.toolbar(pd.arg);
   if (UI.page && UI.page.startsWith('record:')) return recordToolbar(recordView(UI.page.slice(7)));
   const s = SCREENS[S.screen];
   const ctx = { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen] || ['eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
@@ -2152,6 +2648,7 @@ function recordMenu() {
 function openRecord(id, el) {
   const r = recordView(id); if (!r) return;
   if (UI.sheet) { showSheet(() => payeeOf(recordView(id)), () => { const v = recordView(id); return recordHead(v) + recordBody(v, { inSheet: true }); }, false, el, { raw: true, key: 'record:' + id }); return; }
+  UI.pageReturn = pageDef() ? UI.page : null;
   UI.page = 'record:' + id; UI.recordMenu = false; UI.rule = null; render();
   document.querySelector('[data-action="page-back"]')?.focus({ preventScroll: true });
 }
@@ -2159,7 +2656,7 @@ const currentRecordId = () => UI.sheet && UI.sheet.key && UI.sheet.key.startsWit
 function fieldSheet(title, body, el, o = {}) { showSheet(title, body, false, el, { key: 'field', nav: o.nav, raw: o.raw }); }
 function recordActions(action, el) {
   if (UI.recordMenu && action !== 'record-menu') UI.recordMenu = false;
-  if (action === 'page-back') { const id = UI.page.slice(7); UI.page = null; UI.rule = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return true; }
+  if (action === 'page-back') { const id = UI.page.slice(7); UI.page = UI.pageReturn || null; UI.pageReturn = null; UI.rule = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return true; }
   if (action.startsWith('open-record:')) { const id = action.slice(12); UI.sheet = null; S.screen = 'transactions'; openRecord(id, el); return true; }
   if (action === 'record-menu') { UI.recordMenu = !UI.recordMenu; render(); if (!UI.recordMenu) document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
   if (action === 'menu-close') { UI.recordMenu = false; render(); document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
@@ -2259,7 +2756,7 @@ const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
-  return `<div class="lead">${trow(tr('Ask AI'), '')}<p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>${actionButton('Back to Analytics', 'ai-back')}</div><div class="page ai-page"><p>${tr("Use the fixture example, or enter a question to inspect the unavailable-provider state. Nothing is sent or saved.")}</p>${actionButton('What did I spend in September?', 'ai-example')}${answer}<label>${tr("Question")}<textarea id="ai-query" maxlength="200" rows="3">${esc(UI.aiQuery)}</textarea></label>${actionButton('Preview provider state', 'ai-submit')}</div>`;
+  return `<div class="lead">${trow(tr('Ask AI'), '')}<p class="private-note">${tr("No AI provider is connected. This is an offline conversation preview in Analytics.")}</p>${actionButton('Back to Analytics', 'ai-back')}</div><div class="page ai-page"><p>${tr("Use the fixture example, or enter a question to inspect the unavailable-provider state. Nothing is sent or saved.")}</p>${actionButton('What did I spend in September?', 'ai-example')}${actionButton('Example: recategorize', 'ai-example-move')}${answer}${anAiStateBlock()}<label>${tr("Question")}<textarea id="ai-query" maxlength="200" rows="3">${esc(UI.aiQuery)}</textarea></label>${actionButton('Preview provider state', 'ai-submit')}</div>`;
 }
 
 const BLOCK_NAMES = { cashflow: 'Cash flow', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
@@ -2435,7 +2932,7 @@ function closeSheet(discard = false) {
 function entryForm(kind, error = '') {
   UI.entry ||= { kind, title: '', amount: '', date: '2026-09-24' };
   if (hiddenAmounts && !error) UI.entry.amount = ''; /* Only active typed digits may remain visible. */
-  showSheet(() => msg('entryTitle', {kind:S.lang === 'ru' ? tr(kind) : kind.toLowerCase()}),() => `<p>${msg('entryIntro', {kind:esc(S.lang === 'ru' ? tr(kind) : kind.toLowerCase())})}</p>${error ? `<p class="error" role="alert">${esc(tr(error))}</p>` : ''}<label>${tr("Name")}<input id="entry-title" maxlength="80" value="${esc(UI.entry.title)}" autocomplete="off"></label><label>${tr("Amount · EUR")}<input id="entry-amount" inputmode="decimal" value="${esc(UI.entry.amount)}" autocomplete="off"></label><label>${tr("Date")}<input id="entry-date" type="date" value="${esc(UI.entry.date)}"></label><p>${msg('entryAccount', {transfer:kind === 'Transfer' ? ' → Savings' : ''})}</p><div class="preview-actions">${actionButton('Review', 'review-entry')}${actionButton('Cancel', 'close')}</div>`, true);
+  showSheet(() => msg('entryTitle', {kind:S.lang === 'ru' ? tr(kind) : kind.toLowerCase()}),() => `<p>${msg('entryIntro', {kind:esc(S.lang === 'ru' ? tr(kind) : kind.toLowerCase())})}</p>${error ? `<p class="error" role="alert">${esc(tr(error))}</p>` : ''}<label>${tr("Name")}<input id="entry-title" maxlength="80" value="${esc(UI.entry.title)}" autocomplete="off"></label><label>${tr("Amount · EUR")}<input id="entry-amount" inputmode="decimal" value="${esc(UI.entry.amount)}" autocomplete="off"></label>${tpEntryContext()}<label>${tr("Date")}<input id="entry-date" type="date" value="${esc(UI.entry.date)}"></label><p>${msg('entryAccount', {transfer:kind === 'Transfer' ? ' → Savings' : ''})}</p><div class="preview-actions">${actionButton('Review', 'review-entry')}${actionButton('Cancel', 'close')}</div>`, true);
 }
 function budgetScopeDetail() {
   const rows = (records) => records.map((record) => row({
@@ -2454,6 +2951,8 @@ function budgetScopeDetail() {
 }
 function handleAction(action, el) {
   if (recordActions(action, el)) return;
+  const hk = action.split(':')[0];
+  if (ACTION_HANDLERS[hk] && ACTION_HANDLERS[hk](action.includes(':') ? action.slice(hk.length + 1) : '', el, action) !== false) return;
   if (action.startsWith('untrash:')) { TRASHED.delete(action.slice(8)); rederive(); UI.notice = null; render(); document.querySelector(`[data-action="record:${cssq(action.slice(8))}"]`)?.focus({ preventScroll: true }); return; }
   if (action === 'overview-summary') {
     const scope = categoryScope('overview');
@@ -2632,9 +3131,9 @@ function render() {
     <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, no records are saved</div>
     <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
-          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') ? recordPage(UI.page.slice(7)) : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
+          <div class="scroll" id="scroll" data-view="${view}">${pageDef() ? pageDef().def.body(pageDef().arg) : UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') ? recordPage(UI.page.slice(7)) : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
           ${tabbar()}${recordMenu()}${sheetMarkup()}${trashAsk()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
@@ -2763,6 +3262,704 @@ function renderNotes() {
     <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
 }
+/* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
+/* ===== Planning lane: the budget board, the subscriptions block, and the subscription page (card catalog: Planning · Budget, Subscriptions) ===== */
+Object.assign(RU_COPY, {
+  'Remaining': 'Остаток', 'Expense limit': 'лимит расходов', 'Cover overspend': 'Покрыть перерасход',
+  'Renews': 'Продление', 'Payments': 'Платежи', 'No payment yet this month': 'В этом месяце платежа ещё не было',
+  'Open merchant': 'Открыть продавца', 'Pause': 'Приостановить', 'Cancel subscription': 'Отменить подписку',
+  'Not available in this preview.': 'Недоступно в этом примере.', 'Unknown subscription': 'Неизвестная подписка',
+});
+Object.assign(MESSAGES, {
+  /* the over form of the Planning · Budget sentence: three amounts and one chip, so the days clause gives way to the envelope sentence (card catalog, one envelope over) */
+  plSpentThrough: ['You spent {spent} of your {limit} limit through {date}.', 'Вы потратили {spent} из лимита {limit} по {date}.'],
+  plEnvelopeOver: ['{chip} is {over} over.', 'Перерасход — {chip}{colon} {over}.'],
+  plEnvelopeOverRow: ['{symbol}Over · limit {limit}', '{symbol}Перерасход · лимит {limit}'],
+  plEnvelopeAheadRow: ['{symbol}Ahead · {spent} of {limit}', '{symbol}Опережение · {spent} из {limit}'],
+  plSubsCount: ['{count} · {total} <small>/ month</small>', '{count} · {total} <small>/ месяц</small>'],
+});
+/* the status unit words of the caption: the shared "Over" key names an envelope row state, so the caption pair carries its own Russian (card catalog: Перерасход, Опережение) */
+const PL_OVER = ['Over', 'Перерасход'], PL_AHEAD = ['Ahead', 'Опережение'];
+/* a status symbol before a secondary line: the tone color on the symbol only (card catalog, rows) */
+const plStatusSymbol = (tone) => `<i class="pl-st ${tone}" aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle', { size: 11 })}</i> `;
+/* synthetic merchant marks of the subscription fixtures: a logo glyph on a brand disc and the paying account (DESIGN.md §5, owner decision 2026-10-07); never an initial */
+const PL_MERCHANTS = {
+  'Music streaming': { icon: 'music', color: '#D63B4A', account: 'Everyday' },
+  'Video streaming': { icon: 'tv-minimal-play', color: '#6E2C70', account: 'Credit card' },
+  'Mobile plan': { icon: 'smartphone', color: '#1F6FD1', account: 'Everyday' },
+  'Internet': { icon: 'zap', color: '#1C8A5A', account: 'Everyday' },
+  'Cloud storage': { icon: 'cloud', color: '#2B7DD6', account: 'Everyday' },
+};
+const plMerchant = (x) => { const fx = PL_MERCHANTS[x.n] || {}; return { kind: 'merchant', name: x.n, icon: fx.icon || x.ic || 'briefcase', color: fx.color || 'var(--c-subs)', account: fx.account || ACCOUNTS[0] }; };
+/* the row mark: the logo glyph in the on-identity color on a 28 pt disc in the brand color, in the 40 pt lead column of the row */
+const plMark = (spec) => `<i class="pl-lead" aria-hidden="true"><b class="pl-mk" style="--mb:${esc(spec.color)}">${lc(spec.icon)}</b></i>`;
+const plSubsSorted = () => [...D.subs].sort((a, c) => subscriptionISO(a.next).localeCompare(subscriptionISO(c.next)));
+const plSubsHeaderValue = () => msg('plSubsCount', { count: D.subs.length, total: m(D.subsMonth) });
+/* a subscription row: the merchant disc, the name, "Renews date · account", the monthly amount; the row opens the subscription page */
+function plSubRow(x) {
+  const spec = plMerchant(x);
+  return row({ key: 'subscription:' + x.n, lead: plMark(spec), t: esc(x.n), s: `${tr('Renews')} ${fixtureDate(x.next)} · ${esc(spec.account)}`, amt: m(x.v), route: 'subscription:' + x.n });
+}
+const plMostOverEnvelope = () => D.envelopes.filter((e) => e.spent > e.limit).sort((a, c) => (c.spent - c.limit) - (a.spent - a.limit))[0] || null;
+/* the budget caption: Remaining · Expense limit (with the scope route) · Even pace amount, once · the status unit; hidden mode keeps the first two parts only */
+function plBudgetCaption(b, o = {}) {
+  const info = `<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button>`;
+  const parts = [{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }];
+  if (!o.hidden) {
+    parts.push({ v: `${tr('Even pace')} ${fmt(b.paceAmount)}` });
+    if (b.spent > b.limit) parts.push({ su: ['neg', PL_OVER, fmt(b.spent - b.limit)] });
+    else if (b.ahead > 0) parts.push({ su: ['warn', PL_AHEAD, fmt(b.ahead)] });
+  }
+  return capLine(parts);
+}
+/* the budget sentence: spent, limit, and the days left; with an over envelope the second sentence names it with one chip and its over amount, and the days clause gives way (three amounts, one chip) */
+function plBudgetSentence(b, worst) {
+  const date = fixtureDate(TODAY.label, 'long');
+  if (!worst) return msg('planningSummary', { spent: fmt(b.spent), limit: fmt(b.limit), date, days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') });
+  return `${msg('plSpentThrough', { spent: vs(fmt(b.spent)), limit: vs(fmt(b.limit)), date })} ${msg('plEnvelopeOver', { chip: echip(worst.c), colon: pn(':'), over: vs(fmt(worst.spent - worst.limit)) })}`;
+}
+/* the chart legend: the limit rule and the even-pace line by name; the amounts stay where they are stated once (the sentence, the caption) */
+const plPaceLegend = (b, o = {}) => `<span class="legend"><i class="sw lim" aria-hidden="true"></i>${tr('Limit')}${o.hidden || b.spent > b.limit ? '' : ` · <i class="sw pace" aria-hidden="true"></i>${tr('Even pace')}`}</span>`;
+const plHiddenHero = () => `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}">${hiddenHeroInner()}</div>`;
+const plHero = (v) => hiddenAmounts ? plHiddenHero() : hero(v);
+/* a section without a detail route: the title is text, not a control */
+const plSec = (title, body, right = '') => `<section class="sec" aria-label="${esc(tr(title))}"><div class="sh"><h2 class="pl-h2">${esc(tr(title))}</h2><span class="sp"></span>${right ? `<span class="v">${right}</span>` : ''}</div>${body}</section>`;
+/* the subscription page: the merchant sticker as the title mark, the monthly amount as the hero, a caption (the period and next renewal in the form of the row, then the account), no sentence; Payments from the September ledger; routes in the More menu */
+PAGES['subscription'] = {
+  cls: 'pl-page-sub',
+  body: (name) => {
+    const x = D.subs.find((s) => s.n === name);
+    if (!x) return `<div class="lead"><div class="pl-head"><p class="sent pl-title">${esc(tr('Unknown subscription'))}</p></div></div><div class="page"></div>`;
+    const spec = plMerchant(x);
+    const lead = `<div class="lead"><div class="pl-head"><p class="sent pl-title">${echip(spec)}</p>${plHero(x.v)}${capLine([{ html: msg('monthlyRenews', { date: fixtureDate(x.next) }) }, spec.account])}${hiddenAmounts ? `<p class="cap">${tr('Amounts are hidden')}</p>` : ''}</div></div>`;
+    const payments = D.monthActual.filter((r) => payeeOf(r) === x.n && r.amountMinor < 0);
+    const rows = payments.length
+      ? payments.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: 'record:' + r.id })).join('')
+      : `<div class="row pl-row-static"><div class="tx"><div class="t">${esc(tr('No payment yet this month'))}</div></div></div>`;
+    return `${lead}<div class="page">${plSec('Payments', `<div class="rows">${rows}</div>`, payments.length ? m(payments.reduce((s, r) => s + r.amountMinor, 0) / 100) : '')}</div>`;
+  },
+  toolbar: (name) => backToolbar(name, 'page-close', `<div class="tb glass group"><button class="ib" type="button" data-action="pl-sub-menu:${esc(name)}" aria-label="${esc(tr('More'))}" aria-haspopup="dialog">${sf('ellipsis')}</button></div>`),
+};
+ACTION_HANDLERS['subscription'] = (name) => {
+  if (!D.subs.some((s) => s.n === name)) return false;
+  UI.page = 'subscription:' + name; UI.sheet = null; UI.recordMenu = false; render();
+  document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
+};
+/* the More menu of the page as a sheet: Open merchant, Pause, Cancel subscription; a read-only space keeps the route only */
+ACTION_HANDLERS['pl-sub-menu'] = (name) => {
+  const items = isReadOnly() ? ['Open merchant'] : ['Open merchant', 'Pause', 'Cancel subscription'];
+  showSheet(() => name, () => `<div class="preview-actions">${items.map((k) => actionButton(k, 'pl-sub-noop:' + k)).join('')}</div>`, true, null, { raw: true, key: 'pl-sub-menu' });
+};
+ACTION_HANDLERS['pl-sub-noop'] = (label, el) => { showSheet(() => label, () => `<p>${esc(tr('Not available in this preview.'))}</p>`, true, el); };
+/* /LANE:planning JS */
+/* LANE:capital JS (owned by the capital lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
+/* ===== lane capital: the Capital lead caption, the account page, and the category page.
+   Ported from card-use-cases.html, boards "Capital · Net worth" (g-networth) and "Entity detail heroes" (g-entity).
+   An entity page opens with its chip as the title mark, a hero figure, and a caption (§2); the rows under them open a record. ===== */
+Object.assign(RU_COPY, {
+  'Estimate': 'Оценка', 'Open': 'Открыть', 'Records': 'Операции', 'Recent records': 'Последние операции', 'Spent': 'Потрачено',
+  'No records in this period.': 'В этом периоде нет операций.', 'This account is no longer available.': 'Этот счёт больше недоступен.',
+});
+Object.assign(MESSAGES, {
+  /* the chip clause carries no amount: the sentence keeps the §4 limit of three amounts */
+  cpGrewMost: ['{chip} grew the most.', 'Наибольший рост — {chip}.'],
+  cpAsOf: ['as of {date}', 'на {date}'],
+  cpLeftOf: ['{left} left of {limit}', '{left} осталось из {limit}'],
+  cpShare: ['{value}% of expense', '{value} % расходов'],
+  cpLargest: ['The largest record is {payee} <span class="v">{amount}</span> on {date}.', 'Самая крупная операция — {payee} <span class="v">{amount}</span>, {date}.'],
+  cpHiddenEntity: ['{name}. Amounts are hidden.', '{name}. Суммы скрыты.'],
+});
+/* Russian month short forms without a period; the day and the month are one word (U+00A0). */
+const CP_MONTHS_RU = { Jan: 'янв', Feb: 'фев', Mar: 'мар', Apr: 'апр', May: 'мая', Jun: 'июн', Jul: 'июл', Aug: 'авг', Sep: 'сен', Oct: 'окт', Nov: 'ноя', Dec: 'дек' };
+function cpShortDate(label) {
+  const [d, mo] = String(label).split(' ');
+  return S.lang === 'ru' ? `${d} ${CP_MONTHS_RU[mo] || mo}` : `${d} ${mo}`;
+}
+function cpAsOf() { return msg('cpAsOf', { date: cpShortDate(TODAY.label) }); }
+/* the title mark of an entity page: the chip at title size; a long name wraps inside the capsule (the fit rule of §4) */
+const cpTitleMark = (spec) => `<p class="cp-title">${echip(spec)}</p>`;
+const cpHiddenHero = (cur = 'EUR') => `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}">${S.lang === 'ru' ? `<span>••••</span><span class="cur">${SYM[cur] || cur}</span>` : `<span class="cur">${SYM[cur] || cur}</span><span>••••</span>`}</div>`;
+const cpHiddenSentence = (name) => `<p class="sent-hidden">${msg('cpHiddenEntity', { name: esc(name) })}</p>`;
+/* a record row of an entity page: the category glyph, the payee, one secondary line, the amount; hidden mode drops the amount and the sign */
+function cpRecordRow(r, secondary) {
+  return row({
+    lead: glyph(r.category), t: esc(payeeOf(r)), s: hiddenAmounts ? tr('Amounts are hidden') : secondary,
+    amt: hiddenAmounts ? undefined : m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: !hiddenAmounts && r.amountMinor > 0 ? 'pos' : '',
+    amt2: hiddenAmounts ? '' : esc(originalMoney(r.originalAmount)), route: 'record:' + r.id,
+  });
+}
+const cpRecordCount = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
+function cpRecordsSection(title, records, secondary) {
+  const body = records.length ? `<div class="rows">${records.map((r) => cpRecordRow(r, secondary(r))).join('')}</div>` : `<p class="secfoot">${tr('No records in this period.')}</p>`;
+  return sec({ title, chev: false, right: records.length ? `<span class="cp-count">${esc(cpRecordCount(records.length))}</span>` : '', body });
+}
+function cpPageMissing(screen, text) {
+  return `<div class="lead">${trow(T(screen), '')}</div><div class="page"><p class="private-note">${esc(tr(text))}</p></div>`;
+}
+
+/* the entity that grew the most since the 31 Aug snapshot: an account by its net cash flow in September, the single investment by its valuation change.
+   One account chip after the capital sentence; nothing when no entity grew. Hidden mode never calls this (privateCapital). */
+function cpGrewMost() {
+  const prev = D.trend[D.trend.length - 1][2];
+  const flows = D.accounts.map((a) => ({ name: a.n, icon: a.ic, change: D.monthActual.filter((x) => x.account === a.n).reduce((s, x) => s + x.amountMinor, 0) / 100 }));
+  if (D.investments.length === 1 && D.investments[0].v !== null && prev && prev.investment !== undefined) flows.push({ name: D.investments[0].n, icon: D.investments[0].ic, change: r2(D.investments[0].v - prev.investment) });
+  const best = flows.filter((f) => f.change > 0).sort((a, b) => b.change - a.change)[0];
+  if (!best) return '';
+  return ' ' + msg('cpGrewMost', { chip: echip({ kind: 'account', name: best.name, icon: best.icon }), amount: fmt(best.change, 'EUR', { sign: true }) });
+}
+
+/* --- the account page: the account chip as the title mark, the balance in its native currency as the hero, the as-of date and the currency in the caption --- */
+const cpAccount = (name) => D.accounts.find((a) => a.n === name);
+function cpAccountRecords(name) {
+  return D.monthActual.map((x) => recordView(x.id)).filter((r) => r && r.account === name).reverse(); /* the ledger is in date order; newest first */
+}
+PAGES['account'] = {
+  cls: 'cp-page',
+  body: (name) => {
+    const a = cpAccount(name);
+    if (!a) return cpPageMissing('capital', 'This account is no longer available.');
+    const foreign = a.gel !== undefined, mixed = a.gelPart !== undefined;
+    const total = foreign ? a.v : mixed ? (D.rateGEL === null ? null : r2(a.v + a.gelPart * D.rateGEL)) : a.v;
+    const needsRate = (foreign || mixed) && D.rateGEL === null;
+    const heroHtml = hiddenAmounts ? cpHiddenHero(foreign ? 'GEL' : 'EUR') : foreign ? hero(a.gel, 'GEL') : hero(a.v);
+    const cap = capLine([
+      { v: cpAsOf() }, foreign ? 'GEL' : 'EUR',
+      mixed && !hiddenAmounts ? { v: `+ ${fmt(a.gelPart, 'GEL')}` } : '',
+      (foreign || mixed) && !hiddenAmounts && total !== null ? { v: `≈ ${fmt(total)}` } : '',
+      needsRate && !hiddenAmounts ? { b: 'Incomplete' } : '',
+      accountDeficit(a) && !hiddenAmounts ? { b: 'Deficit' } : '',
+    ]);
+    const action = needsRate && !hiddenAmounts ? actCapsule('Add rate', 'valuation-basis') : '';
+    const sentence = hiddenAmounts ? cpHiddenSentence(a.n) : '';
+    const lead = `<div class="lead cp-lead">${cpTitleMark({ kind: 'account', name: a.n, icon: a.ic })}${heroHtml}${cap}${sentence}${action}</div>`;
+    const records = cpRecordsSection('Recent records', cpAccountRecords(a.n), (r) => `${esc(recordDate(r.date))} · ${esc(categoryName(r.category))}`);
+    return `${lead}<div class="page">${records}</div>`;
+  },
+  toolbar: (name) => backToolbar(name),
+};
+ACTION_HANDLERS['account-page'] = (name) => {
+  if (!cpAccount(name)) return false;
+  UI.sheet = null; UI.page = 'account:' + name; render();
+  document.querySelector('.toolbar .back')?.focus({ preventScroll: true });
+};
+
+/* --- the category page: the category chip as the title mark, Spent in the current scope as the hero, the period and the envelope remainder or the share in the caption,
+   one sentence that names the largest record (this page has no other summary sentence), and the records of the scope --- */
+function cpCategoryScope() {
+  const origin = S.screen === 'analytics' ? 'analytics' : 'overview';
+  return { origin, scope: categoryScope(origin) };
+}
+PAGES['category'] = {
+  cls: 'cp-page',
+  body: (id) => {
+    if (!Object.hasOwn(CAT, id)) return cpPageMissing('overview', 'No records in this period.');
+    const { origin, scope } = cpCategoryScope();
+    const records = scope.records.filter((x) => x.category === id && x.amountMinor < 0).map((x) => recordView(x.id)).filter(Boolean).reverse();
+    const spent = actualSum(records, -1) / 100, expense = actualSum(scope.records, -1) / 100;
+    const env = origin === 'overview' ? D.envelopes.find((e) => e.c === id) : null; /* the envelope is a monthly limit, so it applies to the month scope only */
+    let tail = '';
+    if (!hiddenAmounts) {
+      if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
+      else tail = { v: msg('cpShare', { value: localizedPercent(expense > 0 ? spent / expense * 100 : 0) }) };
+    }
+    const cap = capLine([{ b: 'Spent' }, { v: scope.caption }, tail]);
+    const largest = records.reduce((best, r) => (best && best.amountMinor <= r.amountMinor ? best : r), null);
+    const sentence = hiddenAmounts ? cpHiddenSentence(categoryName(id))
+      : largest ? summarySentence(msg('cpLargest', { payee: esc(payeeOf(largest)), amount: fmt(-largest.amountMinor / 100), date: cpShortDate(isoLabel(largest.date)) }), `category-records:${origin}:${id}`) : '';
+    const lead = `<div class="lead cp-lead">${cpTitleMark(id)}${hiddenAmounts ? cpHiddenHero() : hero(spent)}${cap}${sentence}</div>`;
+    const list = cpRecordsSection('Records', records, (r) => `${esc(recordDate(r.date))} · ${esc(r.account)}`);
+    return `${lead}<div class="page">${list}</div>`;
+  },
+  toolbar: (id) => backToolbar(categoryName(id)),
+};
+ACTION_HANDLERS['category-page'] = (id) => {
+  if (!Object.hasOwn(CAT, id)) return false;
+  UI.sheet = null; UI.page = 'category:' + id; render();
+  document.querySelector('.toolbar .back')?.focus({ preventScroll: true });
+};
+/* /LANE:capital JS */
+/* LANE:trips JS (owned by the trips lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
+/* ===== Trips lane: the trip page, the shared-space Balance card, the request status row, and the entry context chip.
+   Ported from card-use-cases.html boards g-trip (before the trip), g-settle, g-request, g-entry-chip, g-conditions (Read-only), and the days hero kind. ===== */
+Object.assign(RU_COPY, {
+  'Trip': 'Поездка', 'Linked records': 'Связанные операции', 'Plan by category': 'План по категориям', 'Members': 'Участники',
+  'Balance': 'Баланс', 'Settle up': 'Рассчитаться', 'Close trip': 'Закрыть поездку', 'Link existing records': 'Связать имеющиеся операции',
+  'Context': 'Контекст', 'Request status': 'Статус запроса', 'Confirm': 'Подтвердить', 'Settled in this preview': 'Рассчитано в этом превью',
+  'Read-only': 'Только чтение', 'You': 'Вы', 'Owner': 'Владелец', 'Member': 'Участник', "Anna's share": 'Доля Анны',
+  'No unlinked records.': 'Несвязанных операций нет.', 'Not now': 'Не сейчас',
+  'Select a record to link it to the trip. The link stays in this browser preview only.': 'Выберите операцию, чтобы связать её с поездкой. Связь действует только в этом превью.',
+  'Close trip moves the trip to the past and stops new records from joining it. Linked records stay as they are. Nothing is saved in this preview.': 'Закрытие переводит поездку в прошедшие и останавливает добавление новых операций. Связанные операции остаются без изменений. В этом превью ничего не сохраняется.',
+  'No record changes. This preview does not change the ledger.': 'Операции не меняются. Это превью не изменяет журнал.',
+  'Planned amounts by category. No actual records are counted before the trip starts.': 'Плановые суммы по категориям. До начала поездки фактические операции не учитываются.',
+});
+Object.assign(MESSAGES, {
+  tpSentence: ['{total} is already linked: the first booked item is {chip} {amount} on {date}.', 'Уже связано {total}. Первая бронь — {chip} {amount}, {date}.'],
+  tpSentenceHidden: ['The first booked item is {chip} on {date}. Amounts are hidden.', 'Первая бронь — {chip} {date}. Суммы скрыты.'],
+  tpSentenceNone: ['No records are linked yet. Add the first one or link existing records.', 'Связанных операций пока нет. Добавьте первую или свяжите имеющиеся.'],
+  tpOwesYou: ['{chip} owes you', 'Вам должны: {chip}'],
+  tpYouOwe: ['You owe {chip}', 'Вы должны: {chip}'],
+  tpNothingToSettle: ['Nothing to settle with {chip}', 'Долгов нет — {chip}'],
+  tpAccess: ['access: {name}', 'доступ: {name}'],
+  tpRemove: ['Remove: {name}', 'Убрать: {name}'],
+  tpReqLine: ['{received} of {requested} received · requested {date}', 'получено {received} из {requested} · запрошено {date}'],
+  tpReqHidden: ['requested {date}', 'запрошено {date}'],
+  tpReqSpoken: ['{percent} percent received', '{percent} процентов получено'],
+  tpMemberLine: ['{role} · paid {paid} · share {share}', '{role} · оплачено {paid} · доля {share}'],
+  tpPlanLine: ['Planned · no actual records yet', 'По плану · фактических операций пока нет'],
+  tpPays: ['pays', 'платит'], tpReceives: ['receive', 'получаете'],
+  tpSettleIntro: ['The settle-up preview moves the net amount in one step.', 'Превью расчёта переводит итоговую сумму одним шагом.'],
+});
+/* synthetic trip fixture: a shared trip before its start; every amount derives from the linked ledger records */
+const TP = {
+  key: 'Tbilisi trip', name: ['Tbilisi trip', 'Поездка в Тбилиси'], icon: 'luggage',
+  dates: ['3–9 Oct', '3–9 окт'], days: 7, daysToStart: 9, /* today is 24 Sep; the trip starts 3 Oct */
+  planned: '900.00',
+  plan: [['travel', '480.00'], ['eating', '220.00'], ['transport', '90.00'], ['groceries', '70.00'], ['health', '40.00']],
+  anna: { kind: 'person', name: ['Anna', 'Анна'], initials: 'A' },
+  merchants: { 'Nordlight Air': { icon: 'plane', color: '#2F6FE4' } },
+  request: { received: '10.00', requested: '2026-09-20' },
+  settled: false,
+};
+/* the two base links: the September ledger has no flight record, so the train ticket of 14 Sep carries the airline as its payee */
+Object.assign(RECORD_EXTRAS, {
+  'transport-14': { ...(RECORD_EXTRAS['transport-14'] || {}), trip: TP.key, payee: 'Nordlight Air' },
+  pharmacy: { ...(RECORD_EXTRAS.pharmacy || {}), trip: TP.key },
+});
+const TP_MONTHS = { Jan: 'янв', Feb: 'фев', Mar: 'мар', Apr: 'апр', May: 'мая', Jun: 'июн', Jul: 'июл', Aug: 'авг', Sep: 'сен', Oct: 'окт', Nov: 'ноя', Dec: 'дек' };
+/* a date with the day and the month as one word (U+00A0); the Russian short month has no period */
+function tpDate(iso) {
+  const d = new Date(iso + 'T00:00:00Z'), mo = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getUTCMonth()];
+  return `${d.getUTCDate()} ${S.lang === 'ru' ? TP_MONTHS[mo] : mo}`;
+}
+/* linked records: every ledger record whose Trip or event field names the trip (base links from RECORD_EXTRAS, user links from the record page or Link existing records) */
+function tpLinked() {
+  return D.monthActual.map((x) => recordView(x.id)).filter((r) => r && r.trip === TP.key).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+}
+const tpSumMinor = (records) => records.reduce((s, r) => s + Math.abs(r.amountMinor), 0);
+/* the shared split: you paid every linked record; Anna owes half, rounded to the cent; a request cannot receive more than its share */
+function tpShare() {
+  const total = tpSumMinor(tpLinked());
+  const anna = Math.round(total / 2), received = Math.min(actualMinor(TP.request.received), anna);
+  return { total, anna, you: total - anna, received, net: anna - received };
+}
+const tpMerchant = (r) => ({ kind: 'merchant', name: payeeOf(r), ...(TP.merchants[payeeOf(r)] || {}) });
+const tpPerson = (spec) => `<div class="g"><span class="tp-mk" aria-hidden="true">${esc(spec.initials)}</span></div>`;
+const tpYouMark = () => `<div class="g">${sf('person.circle')}</div>`;
+const tpAmount = (minor) => fmt(minor / 100);
+/* the Balance caption: the person chip and the direction words; in hidden mode only the person stays (no direction words) */
+function tpBalanceCaption(sh) {
+  const chip = echip(TP.anna);
+  if (hiddenAmounts) return chip;
+  return msg(sh.net > 0 ? 'tpOwesYou' : sh.net < 0 ? 'tpYouOwe' : 'tpNothingToSettle', { chip });
+}
+function tpLead() {
+  const ro = isReadOnly(), linked = tpLinked(), first = linked[0];
+  const cap = [{ b: ['Planned', 'План'] }, { v: tpAmount(actualMinor(TP.planned)) }, countText(TP.days, 'day', 'days', 'день', 'дня', 'дней')];
+  if (ro) cap.push({ b: ['Read-only', 'Только чтение'] }, msg('tpAccess', { name: L2(TP.anna.name) }));
+  const chip = first ? echip(tpMerchant(first)) + (S.lang === 'ru' ? pn(':') : '') : '';
+  const sentence = !first ? esc(msg('tpSentenceNone'))
+    : hiddenAmounts ? msg('tpSentenceHidden', { chip, date: tpDate(first.date) })
+    : msg('tpSentence', { total: vs(tpAmount(tpSumMinor(linked))), chip, amount: vs(tpAmount(Math.abs(first.amountMinor))), date: tpDate(first.date) });
+  return `<div class="lead">${coverRow({ name: TP.name, kind: ['Trip', 'Поездка'], icon: TP.icon, right: TP.dates })}${heroUnit('days', TP.daysToStart, ['days to start', 'дней до начала'])}${capLine(cap)}${summarySentence(sentence, 'trip-summary')}${ro ? '' : actCapsule('Link existing records', 'trip-link')}</div>`;
+}
+const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: `${esc(tpDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: route || 'record:' + r.id });
+const tpLinkedRows = (linked) => linked.length ? `<div class="rows">${linked.map((r) => tpLinkedRow(r)).join('')}</div>` : `<p class="private-note">${esc(msg('tpSentenceNone'))}</p>`;
+const tpPlanRows = () => `<div class="rows">${TP.plan.map(([c, v]) => row({ key: 'tp-plan:' + c, lead: glyph(c, { ring: true }), t: esc(categoryName(c)), s: esc(msg('tpPlanLine')), amt: m(actualMinor(v) / 100) })).join('')}</div>`;
+function tpMemberRows(sh) {
+  const line = (role, paid, share) => hiddenAmounts ? esc(tr(role)) : esc(msg('tpMemberLine', { role: tr(role), paid: tpAmount(paid), share: tpAmount(share) }));
+  return `<div class="rows">${row({ key: 'tp-member:you', lead: tpYouMark(), t: esc(tr('You')), s: line('Owner', sh.total, sh.you) })}${row({ key: 'tp-member:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: line('Member', sh.received, sh.anna) })}</div>`;
+}
+/* the request status row (g-request): the received share of the requested share, one secondary line, a 4 pt neutral track with a label-color fill; hidden mode keeps the track and drops the fill */
+function tpRequestRow(sh) {
+  const pct = sh.anna > 0 ? Math.round(sh.received / sh.anna * 1000) / 10 : 0;
+  const s = hiddenAmounts ? msg('tpReqHidden', { date: tpDate(TP.request.requested) }) : msg('tpReqLine', { received: tpAmount(sh.received), requested: tpAmount(sh.anna), date: tpDate(TP.request.requested) });
+  const track = `<div class="tp-track" role="img" aria-label="${esc(hiddenAmounts ? tr('Amounts are hidden') : msg('tpReqSpoken', { percent: Math.round(pct) }))}">${hiddenAmounts ? '' : `<i style="width:${pct}%"></i>`}</div>`;
+  return `<div class="rows">${row({ key: 'tp-request:anna', lead: tpPerson(TP.anna), t: esc(tr("Anna's share")), s: esc(s), extra: track })}</div>`;
+}
+/* the Balance card (g-settle): the block header chevron opens the Balance sheet; the hero is the unsigned net amount, the caption carries the direction, Settle up is the one action */
+function tpBalanceCard(sh) {
+  const ro = isReadOnly();
+  return `<div class="tp-card">${hero(Math.abs(sh.net) / 100)}${capLine([{ html: tpBalanceCaption(sh) }])}${ro || sh.net === 0 ? '' : actCapsule('Settle up', 'trip-settle')}</div>`;
+}
+function tpPage() {
+  const linked = tpLinked(), sh = tpShare();
+  return `${tpLead()}<div class="page">
+    ${sec({ title: 'Linked records', right: m(sh.total / 100), body: tpLinkedRows(linked) })}
+    ${sec({ title: 'Plan by category', right: `${m(actualMinor(TP.planned) / 100)} <small>${esc(L2(['planned', 'по плану']))}</small>`, body: tpPlanRows() })}
+    ${sec({ title: 'Balance', body: tpBalanceCard(sh) })}
+    ${sec({ title: 'Members', body: tpMemberRows(sh) })}
+    ${sec({ title: 'Request status', body: tpRequestRow(sh) })}
+  </div>`;
+}
+function tpToolbar() {
+  const more = `<div class="tb glass group"><button class="ib" type="button" data-action="trip-more" aria-label="${esc(tr('More'))}">${sf('ellipsis')}</button></div>`;
+  const add = isReadOnly() ? '' : `<button class="tb add" type="button" data-action="trip-add" aria-label="${esc(T('add'))}">${sf('plus')}<span>${esc(T('add'))}</span></button>`;
+  return backToolbar(TP.name, 'page-close', more + add);
+}
+PAGES['trip'] = { body: () => tpPage(), toolbar: () => tpToolbar(), cls: 'page-trip' };
+function tpOpen() {
+  UI.page = 'trip'; UI.sheet = null; UI.recordMenu = false; render();
+  document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
+}
+/* the entry context row (g-entry-chip): the trip sticker with a 44 pt remove control outside the chip; after a remove the row keeps its label and shows Add with a chevron, so the form height does not change */
+function tpEntryContext() {
+  if (!UI.entry || UI.entry.context === undefined) return '';
+  const label = `<span class="tp-fl">${esc(tr('Context'))}</span>`;
+  if (!UI.entry.context) return `<div class="tp-fr">${label}<button type="button" class="tp-add" data-action="entry-context-add" aria-label="${esc(tr('Context'))}: ${esc(tr('Add'))}">${esc(tr('Add'))}${sf('chevron.forward')}</button></div>`;
+  const remove = isReadOnly() ? '' : `<button type="button" class="tp-x" data-action="entry-context-remove" aria-label="${esc(msg('tpRemove', { name: L2(TP.name) }))}">${sf('xmark.circle.fill')}</button>`;
+  return `<div class="tp-fr">${label}<div class="tp-ctx"><span class="tp-fi">${echip({ kind: 'trip', name: TP.name, icon: TP.icon })}${remove}</span></div></div>`;
+}
+function tpEntryContextSet(value) {
+  if (!UI.entry) return;
+  retainReviewDraft(); UI.entry.context = value; entryForm(UI.entry.kind);
+  document.querySelector(`[data-action="${value ? 'entry-context-remove' : 'entry-context-add'}"]`)?.focus();
+}
+/* sheets */
+function tpBalanceSheet() {
+  const sh = tpShare();
+  showSheet(() => 'Balance', () => `${hero(Math.abs(sh.net) / 100)}<p class="cap">${tpBalanceCaption(sh)}</p>${tpMemberRows(sh)}${sh.net === 0 || isReadOnly() ? '' : `<div class="preview-actions">${actionButton('Settle up', 'trip-settle')}</div>`}`, false, null, { key: 'tp-balance' });
+}
+function tpSettleSheet() {
+  const sh = tpShare(), net = Math.abs(sh.net), annaPays = sh.net >= 0;
+  const payer = annaPays ? row({ key: 'tp-settle:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: esc(msg('tpPays')), amt: m(net / 100), chev: false }) : row({ key: 'tp-settle:you', lead: tpYouMark(), t: esc(tr('You')), s: esc(msg('tpPays')), amt: m(net / 100), chev: false });
+  const payee = annaPays ? row({ key: 'tp-settle:you', lead: tpYouMark(), t: esc(tr('You')), s: esc(msg('tpReceives')), amt: m(net / 100), chev: false }) : row({ key: 'tp-settle:anna', lead: tpPerson(TP.anna), t: esc(L2(TP.anna.name)), s: esc(msg('tpReceives')), amt: m(net / 100), chev: false });
+  showSheet(() => 'Settle up', () => `${TP.settled ? `<div class="banner" role="status">${esc(tr('Settled in this preview'))}</div>` : `<p>${esc(msg('tpSettleIntro'))}</p>`}${hero(net / 100)}<p class="cap">${tpBalanceCaption(sh)}</p><div class="rows">${payer}${payee}</div><p>${esc(tr('No record changes. This preview does not change the ledger.'))}</p>`,
+    false, null, { key: 'tp-settle', nav: TP.settled ? undefined : { left: { label: 'Cancel', action: 'close' }, right: { label: 'Confirm', action: 'trip-settle-confirm', primary: true } } });
+}
+function tpLinkSheet() {
+  const linkedIds = new Set(tpLinked().map((r) => r.id));
+  const candidates = D.monthActual.filter((x) => x.amountMinor < 0 && !linkedIds.has(x.id)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6).map((x) => recordView(x.id));
+  showSheet(() => 'Link existing records', () => `<p>${esc(tr('Select a record to link it to the trip. The link stays in this browser preview only.'))}</p>${candidates.length ? `<div class="rows">${candidates.map((r) => tpLinkedRow(r, 'trip-link-record:' + r.id)).join('')}</div>` : `<p>${esc(tr('No unlinked records.'))}</p>`}`, false, null, { key: 'tp-link' });
+}
+function tpLinkedSheet() { showSheet(() => 'Linked records', () => tpLinkedRows(tpLinked()), false, null, { key: 'tp-linked' }); }
+/* actions. The Overview row and the section headers are shared actions: the handler intercepts its own keys and chains to the earlier handler or the dispatcher. */
+const tpPrevDetail = ACTION_HANDLERS['detail'];
+ACTION_HANDLERS['detail'] = (arg, el, action) => {
+  if (el && el.dataset && el.dataset.detailKey === 'context:tbilisi-trip') { tpOpen(); return; }
+  return tpPrevDetail ? tpPrevDetail(arg, el, action) : false;
+};
+const tpPrevSection = ACTION_HANDLERS['section'];
+ACTION_HANDLERS['section'] = (title, el, action) => {
+  if (pageDef()?.key === 'trip') {
+    if (title === 'Balance') { tpBalanceSheet(); return; }
+    if (title === 'Linked records') { tpLinkedSheet(); return; }
+    if (title === 'Plan by category') { showSheet(() => 'Plan by category', () => `<p>${esc(tr('Planned amounts by category. No actual records are counted before the trip starts.'))}</p>${tpPlanRows()}`); return; }
+    if (title === 'Members') { showSheet(() => 'Members', () => tpMemberRows(tpShare())); return; }
+    if (title === 'Request status') { showSheet(() => 'Request status', () => tpRequestRow(tpShare())); return; }
+  }
+  return tpPrevSection ? tpPrevSection(title, el, action) : false;
+};
+ACTION_HANDLERS['trip-summary'] = () => tpLinkedSheet();
+ACTION_HANDLERS['trip-link'] = () => { if (isReadOnly()) return; tpLinkSheet(); };
+ACTION_HANDLERS['trip-link-record'] = (id) => {
+  if (isReadOnly() || !recordView(id)) return;
+  editRecord(id, { trip: TP.key }); UI.sheet = null; render();
+  document.querySelector('[data-action="trip-link"]')?.focus({ preventScroll: true });
+};
+ACTION_HANDLERS['trip-add'] = () => {
+  if (isReadOnly()) return;
+  UI.entry = { kind: 'Expense', title: '', amount: '', date: '2026-09-24', context: TP.key };
+  entryForm('Expense');
+};
+ACTION_HANDLERS['entry-context-remove'] = () => tpEntryContextSet('');
+ACTION_HANDLERS['entry-context-add'] = () => tpEntryContextSet(TP.key);
+ACTION_HANDLERS['trip-settle'] = () => { if (isReadOnly()) return; TP.settled = false; tpSettleSheet(); };
+ACTION_HANDLERS['trip-settle-confirm'] = () => { TP.settled = true; tpSettleSheet(); document.querySelector('[role="dialog"]')?.focus(); };
+ACTION_HANDLERS['trip-more'] = () => showSheet(() => 'More', () => `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${isReadOnly() ? '' : actionButton('Link existing records', 'trip-link') + actionButton('Close trip', 'trip-close')}${actionButton('About this preview', 'about')}</div>`, true);
+ACTION_HANDLERS['trip-close'] = () => { if (isReadOnly()) return; showSheet(() => 'Close trip', () => `<p>${esc(tr('Close trip moves the trip to the past and stops new records from joining it. Linked records stay as they are. Nothing is saved in this preview.'))}</p><div class="preview-actions">${actionButton('Not now', 'close')}</div>`, true); };
+/* /LANE:trips JS */
+/* LANE:analytics JS (owned by the analytics lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
+/* ===== Analytics lane: insight detail pages (card-use-cases.html g-insight), the AI change preview (g-ai-preview, DESIGN.md §7), the report filter bar (g-filters). Prefix an. ===== */
+Object.assign(RU_COPY, {
+  'Insight': 'Наблюдение',
+  'Laptop plan': 'План покупки ноутбука',
+  'Subscriptions a year': 'Подписки за год',
+  'Share of expense': 'Доля расходов',
+  'largest category': 'крупнейшая категория',
+  'Source records': 'Исходные операции',
+  'Latest covered records': 'Последние учтённые операции',
+  'Records in the category': 'Операции категории',
+  'Exclude a record': 'Исключить операцию',
+  'Categorize': 'Указать категорию',
+  'No subscriptions in this scope.': 'В этой выборке нет подписок.',
+  'This insight is no longer available.': 'Это наблюдение больше недоступно.',
+  'Example: recategorize': 'Пример: сменить категорию',
+  'Change preview': 'Предпросмотр изменений',
+  'Before': 'До', 'After': 'После', 'Result': 'Итог',
+  'Excluded by you': 'Исключено вами',
+  'Not changed': 'Без изменений',
+  'Include this change': 'Включить это изменение',
+  'Proposed change': 'Предлагаемое изменение',
+  'Open the preview': 'Открыть предпросмотр',
+  'Canceled. Nothing changed.': 'Отменено. Ничего не изменилось.',
+  'Filters': 'Фильтры',
+  'Add a filter': 'Добавить фильтр',
+  'Restore the period': 'Вернуть период',
+  'Selected': 'Выбрано',
+});
+Object.assign(MESSAGES, {
+  anLaptopSentence: ['The plan of {amount} is half of the net pay of {pay}, recorded as {chip} on {date}.', 'План — {amount}, половина дохода после налогов {pay}. Категория записи от {date} — {chip}.'],
+  anLaptopNoPay: ['No net pay record in this scope, so the plan of {amount} has no comparison.', 'В этой выборке нет записи о доходе, поэтому план {amount} не с чем сравнить.'],
+  anLaptopHidden: ['The laptop plan compared with the monthly net pay. Amounts are hidden.', 'План покупки ноутбука в сравнении с месячным доходом после налогов. Суммы скрыты.'],
+  anLaptopBasis: ['Basis: the planned purchase of {amount} against the net pay of {pay} for 160 paid hours in September. Work hours are a money comparison, not time lost.', 'Основа: планируемая покупка {amount} в сравнении с доходом после налогов {pay} за 160 оплаченных часов в сентябре. Рабочие часы — сравнение денег, а не потерянного времени.'],
+  anLaptopRow: ['Planned purchase · not a record', 'Планируемая покупка · не операция'],
+  anSubsSentence: ['{count} in {chip} cost {month} a month; the largest is {name} at {max}.', '{count} — {chip} {month} в месяц; самая дорогая — {name}, {max}.'],
+  anSubsHidden: ['Subscriptions a year, from the current monthly total. Amounts are hidden.', 'Подписки за год по текущей месячной сумме. Суммы скрыты.'],
+  anSubsBasis: ['Basis: {count} with a monthly total of {month}, multiplied by 12. The projection is an estimate and includes no price change.', 'Основа: {count} с месячной суммой {month}, умноженной на 12. Прогноз — оценка; изменения цен не учитываются.'],
+  anNextPayment: ['Next payment {date}', 'Следующий платёж {date}'],
+  anCoverageSentence: ['{count} through {date}, {expense} of expense; {chip} is the largest part at {amount}.', '{count} по {date}, расходы — {expense}; крупнейшая часть — {chip} {amount}.'],
+  anCoverageHidden: ['Covered September records through {date}. Amounts are hidden.', 'Учтённые операции сентября по {date}. Суммы скрыты.'],
+  anCoverageBasis: ['Basis: actual records from {range}. The month has {days} left, and there are no August records to compare.', 'Основа: учтённые операции за {range}; до конца месяца {days}. Операций за август для сравнения нет.'],
+  anDaysLeft: ['{count} left', 'осталось {count}'],
+  anAllRecords: ['All {count}', 'Все {count}'],
+  anShareRow: ['{category} is {pct} of expense', '{category} — {pct} расходов'],
+  anShareSentence: ['{chip} took {amount} of the {expense} expense through {date}, in {count}.', 'Категория — {chip} {amount} из {expense} расходов по {date}, {count}.'],
+  anShareHidden: ['Share of the largest category in September. Amounts are hidden.', 'Доля крупнейшей категории за сентябрь. Суммы скрыты.'],
+  anShareBasis: ['Basis: the expense of {category} divided by all actual expense through {date}.', 'Основа: расходы категории «{category}», делённые на все учтённые расходы по {date}.'],
+  anLimitCategorize: ['Categorize opens the records of this fact to put one in another category. This offline preview does not change a record from here. Open a record to change its category.', 'Команда «Указать категорию» открывает операции этого наблюдения, чтобы перенести одну в другую категорию. В этом офлайн-предпросмотре отсюда операции не меняются. Откройте операцию, чтобы сменить её категорию.'],
+  anLimitExclude: ['Exclude a record removes one record from this fact and recomputes it. This offline preview keeps every record. Open a record to move it to Trash.', 'Команда «Исключить операцию» убирает одну операцию из наблюдения и пересчитывает его. В этом офлайн-предпросмотре все операции сохраняются. Откройте операцию, чтобы переместить её в корзину.'],
+  anPvSentence: ['Move {amount} from {source} to {chip}', 'Перенести {amount} из категории «{source}». Куда — {chip}'],
+  anPvHidden: ['Move the record of {date} from {source} to {chip} Amounts are hidden.', 'Перенести операцию от {date} из категории «{source}». Куда — {chip} Суммы скрыты.'],
+  anPvConflict: ['{name} is already in {category}. The preview was refreshed.', '{name} уже в категории «{category}». Предпросмотр обновлён.'],
+  anPvMissing: ['{name} is no longer available. The preview was refreshed.', '{name} больше недоступна. Предпросмотр обновлён.'],
+  anApplyLabel: ['Apply {count}', 'Применить {count}'],
+  anApplied: ['{count} applied', 'Применено: {count}'],
+  anPrepared: ['The request prepared {count}. Nothing is applied before Apply in the preview.', 'Запрос подготовил {count}. До нажатия «Применить» в предпросмотре ничего не меняется.'],
+  anIncludeLabel: ['Include this change: {name}', 'Включить это изменение: {name}'],
+  anRemoveLabel: ['Remove: {name}', 'Убрать: {name}'],
+  anFiltersLabel: ['Filters, {n}', 'Фильтры, {n}'],
+  anFilteredSummary: ['{dates} · {status} · {filters} · recorded expense · EUR. Total {total}. Shares are rounded to two decimals.', '{dates} · {status} · {filters} · учтённые расходы · EUR. Всего {total}. Доли округлены до двух знаков после запятой.'],
+  anPvReadOnly: ['Read-only space. Ask the owner for edit access to apply.', 'Пространство только для чтения. Запросите у владельца право на изменение, чтобы применить.'],
+  anFilterIntro: ['Add one account or category filter. The report keeps the ledger scope and narrows its rows in this preview only.', 'Добавьте фильтр по счёту или категории. Отчёт сохраняет выборку журнала и сужает строки только в этом предпросмотре.'],
+});
+
+/* --- shared helpers of the lane --- */
+const AN = { ai: null, report: { period: true, account: null, category: null } };
+const AN_LAPTOP = { amount: 1600, hours: 80 }; /* the planned purchase: 0.5 of the September net pay of 3200.00 for 160 paid hours */
+const AN_AI_EXAMPLE = [{ id: 'market', source: 'groceries', target: 'travel' }]; /* the Lari market record of 22 Sep: Groceries → Travel */
+const AN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const AN_MON_RU = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+/* day and month joined with U+00A0; the Russian month without a period */
+const anDate = (iso) => { const d = Number(iso.slice(8, 10)), mo = Number(iso.slice(5, 7)) - 1; return `${d} ${S.lang === 'ru' ? AN_MON_RU[mo] : AN_MON[mo]}`; };
+const anToday = () => anDate('2026-09-' + String(TODAY.d).padStart(2, '0'));
+const anPct = (n) => (S.lang === 'ru' ? `${n} %` : `${n}%`);
+const anRecords = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
+const anChanges = (n) => countText(n, 'change', 'changes', 'изменение', 'изменения', 'изменений');
+const anSubsCount = (n) => countText(n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок');
+const anHiddenHero = () => `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}"><span class="cur">€</span><span>••••</span></div>`;
+const anCatTotal = (id) => actualSum(D.monthActual.filter((x) => x.category === id), -1) / 100;
+/* one resolving action as a capsule with an SF Symbol (actCapsule routes a dotless name to Lucide) */
+const anAct = (label, action, icon) => `<button type="button" class="act" data-action="${esc(action)}">${icon ? sf(icon) : ''}${esc(tr(L2(label)))}</button>`;
+const anRecordRow = (r, o = {}) => row({ lead: glyph(r.category), t: esc(r.title), s: o.category ? `${esc(categoryName(r.category))} · ${esc(recordDate(r.date))}` : `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100, 'EUR', { sign: r.amountMinor > 0 }), amtCls: r.amountMinor > 0 ? 'pos' : '', route: 'record:' + r.id });
+
+/* ===== 1. Insight detail: the title row, the fact hero, the basis caption, one sentence with one chip, one correcting action, the source rows ===== */
+function anInsight(key) {
+  const hid = hiddenAmounts, today = anToday();
+  if (key === 'laptop') {
+    const pay = D.monthActual.find((x) => x.id === 'salary'), payValue = pay ? pay.amountMinor / 100 : null;
+    return {
+      title: ['Laptop plan', 'План покупки ноутбука'],
+      hero: payValue === null ? hero(null) : heroUnit('count', AN_LAPTOP.hours, ['work hours', 'рабочих часов'], { hide: true }),
+      cap: [{ v: ['monthly net pay', 'месячный доход после налогов'] }, { v: ['160 paid hours', '160 оплаченных часов'] }, ['A money comparison, not time lost', 'Сравнение денег, а не потерянного времени']],
+      sentence: hid ? msg('anLaptopHidden') : payValue === null ? msg('anLaptopNoPay', { amount: vs(fmt(AN_LAPTOP.amount)) }) : msg('anLaptopSentence', { amount: vs(fmt(AN_LAPTOP.amount)), pay: vs(fmt(payValue)), chip: echip('income'), date: vs(esc(anDate(pay.date))) }),
+      basis: msg('anLaptopBasis', { amount: fmt(AN_LAPTOP.amount), pay: payValue === null ? tr('Unavailable') : fmt(payValue) }),
+      action: { label: ['Exclude a record', 'Исключить операцию'], icon: 'minus.circle', limit: 'anLimitExclude' },
+      sections: [{ title: 'Source records', rows: `${pay ? anRecordRow(pay) : ''}${row({ lead: `<div class="g">${lc('laptop')}</div>`, t: tr('Laptop plan'), s: esc(msg('anLaptopRow')), amt: m(AN_LAPTOP.amount), chev: false })}` }],
+    };
+  }
+  if (key === 'subscriptions') {
+    const subs = D.subs, top = [...subs].sort((a, b) => b.v - a.v)[0];
+    return {
+      title: ['Subscriptions a year', 'Подписки за год'],
+      hero: hid ? anHiddenHero() : hero(D.subsYear),
+      cap: [{ b: ['Estimate', 'Оценка'] }, { v: ['12 months at the current monthly total', '12 месяцев по текущей месячной сумме'] }],
+      sentence: hid ? msg('anSubsHidden') : top ? msg('anSubsSentence', { count: vs(anSubsCount(subs.length)), chip: echip('subs') + (S.lang === 'ru' ? pn(':') : ''), month: vs(fmt(D.subsMonth)), name: vs(esc(tr(top.n))), max: vs(fmt(top.v)) }) : tr('No subscriptions in this scope.'),
+      basis: msg('anSubsBasis', { count: anSubsCount(subs.length), month: fmt(D.subsMonth) }),
+      action: { label: ['Categorize', 'Указать категорию'], icon: 'tag', limit: 'anLimitCategorize' },
+      sections: [{ title: 'Source records', rows: subs.map((s) => row({ lead: `<div class="g">${lc(s.ic)}</div>`, t: esc(tr(s.n)), s: esc(msg('anNextPayment', { date: fixtureDate(s.next) })), amt: m(s.v), chev: false })).join('') }],
+    };
+  }
+  if (key === 'coverage') {
+    const latest = D.monthActual.filter((x) => x.date >= '2026-09-22'), top = D.cats[0];
+    const range = dateRange(1, TODAY.d), days = countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней');
+    return {
+      title: ['September coverage', 'Данные за сентябрь'],
+      hero: heroUnit('days', TODAY.d, S.lang === 'ru' ? ruPlural(TODAY.d, ['день', 'дня', 'дней']) : 'days'),
+      cap: [{ v: range }, { v: msg('anDaysLeft', { count: days }) }, ['No August records', 'Нет операций за август']],
+      sentence: hid ? msg('anCoverageHidden', { date: today }) : top ? msg('anCoverageSentence', { count: vs(anRecords(D.transactionCount)), date: vs(esc(today)), expense: vs(fmt(D.expense)), chip: echip(top[0]) + (S.lang === 'ru' ? pn(':') : ''), amount: vs(fmt(top[1])) }) : tr('No recorded expense in this scope.'),
+      basis: msg('anCoverageBasis', { range, days }),
+      action: { label: ['Add a record', 'Добавить операцию'], icon: 'plus', action: 'add' },
+      sections: [{ title: 'Latest covered records', rows: `${latest.map((r) => anRecordRow(r)).join('')}${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: esc(msg('anAllRecords', { count: anRecords(D.transactionCount) })), s: esc(range), route: 'overview-summary' })}` }],
+    };
+  }
+  if (key === 'share') {
+    const top = D.cats[0]; if (!top || !(D.expense > 0)) return null;
+    const [id, amount] = top, pct = Math.round(amount / D.expense * 100);
+    const records = D.monthActual.filter((x) => x.category === id && x.amountMinor < 0);
+    return {
+      title: ['Share of expense', 'Доля расходов'],
+      hero: heroUnit('percent', pct, '%', { hide: true }),
+      cap: hid ? [{ v: ['September', 'сентябрь'] }] : [{ b: categoryName(id) }, { v: ['September', 'сентябрь'] }],
+      sentence: hid ? msg('anShareHidden') : msg('anShareSentence', { chip: echip(id) + (S.lang === 'ru' ? pn(':') : ''), amount: vs(fmt(amount)), expense: vs(fmt(D.expense)), date: vs(esc(today)), count: vs(anRecords(records.length)) }),
+      basis: msg('anShareBasis', { category: categoryName(id), date: today }),
+      action: { label: ['Categorize', 'Указать категорию'], icon: 'tag', limit: 'anLimitCategorize' },
+      sections: [{ title: 'Records in the category', rows: records.map((r) => anRecordRow(r)).join('') }],
+    };
+  }
+  return null;
+}
+/* the Insights rows of the Analytics root: each row routes to its page */
+function anInsightRows() {
+  const lead = `<div class="g">${sf('lightbulb')}</div>`;
+  const rows = [
+    row({ lead, t: tr("Laptop plan ≈ 80 work hours"), s: tr("About 0.5 of a monthly net pay"), route: 'insight-page:laptop' }),
+    row({ lead, t: msg('subscriptionsYear', { count: D.subs.length, amount: fmt(D.subsYear) }), s: tr("Local projection from the current monthly total"), route: 'insight-page:subscriptions' }),
+    row({ lead, t: tr("September coverage"), s: tr("Records through 24 Sep. No August records to compare."), route: 'insight-page:coverage' }),
+  ];
+  const top = D.cats[0];
+  if (top && D.expense > 0) rows.push(row({ lead, t: esc(msg('anShareRow', { category: categoryName(top[0]), pct: anPct(Math.round(top[1] / D.expense * 100)) })), s: `${esc(L2(['September', 'сентябрь']))} · ${tr('largest category')}`, route: 'insight-page:share' }));
+  return rows;
+}
+const anSheetSections = (ins) => ins.sections.map((s) => `<h3>${esc(tr(s.title))}</h3><div class="rows">${s.rows}</div>`).join('');
+function anInsightPage(key) {
+  const ins = anInsight(key);
+  if (!ins) return `<div class="lead">${trow(tr('Insight'), '')}<p class="private-note">${tr('This insight is no longer available.')}</p></div><div class="page"></div>`;
+  const act = ins.action;
+  return `<div class="lead">${trow(tr(L2(ins.title)), '')}${ins.hero}${capLine(ins.cap)}${summarySentence(ins.sentence, 'an-insight-basis:' + key)}${anAct(act.label, act.action || 'an-insight-limit:' + key, act.icon)}</div>`
+    + `<div class="page">${ins.sections.map((s) => sec({ title: s.title, chev: false, body: `<div class="rows">${s.rows}</div>` })).join('')}</div>`;
+}
+/* the Ask AI page in the registry, so a record opened from its banner returns to it (the page return of the base) */
+PAGES['ai'] = { body: aiPage };
+PAGES['insight'] = { cls: 'page-insight', body: anInsightPage, toolbar: (key) => { const ins = anInsight(key); return backToolbar(ins ? ins.title : 'Insight', 'page-close'); } };
+ACTION_HANDLERS['insight-page'] = (key) => { UI.page = 'insight:' + key; UI.sheet = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); };
+/* the sentence opens the basis with the source rows; in hidden mode the basis is the hidden sentence only (no entity by rank) */
+ACTION_HANDLERS['an-insight-basis'] = (key) => { const ins = anInsight(key); if (!ins) return; showSheet(() => L2(ins.title), () => (hiddenAmounts ? `<p>${ins.sentence}</p>` : `<p>${esc(ins.basis)}</p>${anSheetSections(ins)}`), true); };
+/* Categorize and Exclude a record: this offline preview explains the limit and offers the source rows (a record opens a level above with Back) */
+ACTION_HANDLERS['an-insight-limit'] = (key) => { const ins = anInsight(key); if (!ins) return; showSheet(() => L2(ins.action.label), () => `<p>${esc(msg(ins.action.limit))}</p>${hiddenAmounts ? '' : anSheetSections(ins)}`, true); };
+
+/* ===== 2. AI change preview (DESIGN.md §7): a sheet over the Ask AI page; nothing applies before Apply ===== */
+function anAiChanges() {
+  return (AN.ai ? AN.ai.changes : []).map((c) => {
+    const r = recordView(c.id);
+    const state = !r ? 'missing' : isReadOnly() ? 'readonly' : r.category === c.target ? 'conflict' : 'ok';
+    const name = r ? `${r.title} · ${recordDate(r.date)} · ${fmt(Math.abs(r.amountMinor) / 100)}` : c.id;
+    return { ...c, r, state, name, included: state === 'ok' && c.included };
+  });
+}
+function anAiPreviewBody() {
+  const changes = anAiChanges(), first = changes[0];
+  const amount = changes.reduce((sum, c) => sum + (c.r ? Math.abs(c.r.amountMinor) : 0), 0) / 100;
+  const sentence = hiddenAmounts
+    ? msg('anPvHidden', { date: vs(esc(first.r ? anDate(first.r.date) : '')), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') })
+    : msg('anPvSentence', { amount: vs(fmt(amount)), source: vs(esc(categoryName(first.source))), chip: echip(first.target) + pn('.') });
+  const bar = (k, html) => `<div class="an-pv-bar"><span class="an-pv-k">${esc(tr(k))}</span><span class="an-pv-v">${html}</span></div>`;
+  const val = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(tr(k))}</span> <b class="an-pv-pt">${esc(v)}</b></span>`;
+  const money = (k, v) => `<span class="an-pv-pv"><span class="an-pv-pk">${esc(k)}</span> <b class="an-pv-pn">${esc(fmt(v))}</b></span>`;
+  const dot = '<span class="an-pv-dot" aria-hidden="true"> · </span>';
+  const rows = changes.map((c) => {
+    const delta = c.r ? Math.abs(c.r.amountMinor) / 100 : 0;
+    const result = c.state === 'ok' ? bar('Result', [money(categoryName(c.r.category), anCatTotal(c.r.category) - delta), money(categoryName(c.target), anCatTotal(c.target) + delta)].join(dot)) : '';
+    const ctl = `<button type="button" class="an-pv-x" data-action="an-ai-toggle:${esc(c.id)}" aria-pressed="${c.included ? 'true' : 'false'}" aria-label="${esc(msg('anIncludeLabel', { name: c.name }))}"${c.state === 'ok' ? '' : ' disabled'}>${sf(c.included ? 'checkmark.circle.fill' : 'circle')}</button>`;
+    const excluded = c.included ? '' : `<div class="an-pv-exs">${tr(c.state === 'ok' ? 'Excluded by you' : 'Not changed')}</div>`;
+    return `<div class="an-pv-chg${c.included ? '' : ' an-pv-excl'}"><div class="an-pv-body"><div class="an-pv-name">${esc(c.name)}</div>${bar('Before', val('Category', c.r ? categoryName(c.r.category) : tr('Unavailable')))}${bar('After', val('Category', categoryName(c.target)))}${result}${excluded}</div>${ctl}</div>`;
+  }).join('');
+  const notes = changes.filter((c) => c.state !== 'ok' && c.state !== 'readonly').map((c) => `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(c.state === 'missing' ? msg('anPvMissing', { name: c.name }) : msg('anPvConflict', { name: c.name, category: categoryName(c.target) }))}</span></p>`).join('')
+    + (isReadOnly() ? `<p class="an-pv-note">${sf('exclamationmark.circle')}<span>${esc(msg('anPvReadOnly'))}</span></p>` : '');
+  return `<div class="an-pv"><p class="an-pv-scope">${esc(`${T('space')} · ${anRecords(changes.length)}`)}</p><p class="sent an-pv-sent">${sentence}</p><div class="an-pv-changes">${rows}</div>${notes}</div>`;
+}
+/* the sheet nav holds the pinned pair: Cancel at the left, the prominent Apply with the count of the included changes at the right */
+function anAiSheet() {
+  if (!AN.ai) return;
+  const n = anAiChanges().filter((c) => c.included).length;
+  showSheet(() => 'Change preview', anAiPreviewBody, true, null, { key: 'an-ai', nav: { left: { label: 'Cancel', action: 'an-ai-cancel' }, right: { label: msg('anApplyLabel', { count: anChanges(n) }), action: 'an-ai-apply', primary: true } } });
+}
+function anAiPrepare() { AN.ai = { changes: AN_AI_EXAMPLE.map((c) => ({ ...c, included: true })), result: null }; UI.aiState = 'preview'; render(); anAiSheet(); }
+/* the state block of the Ask AI page: the prepared change, the applied banner with the record rows, or the cancel statement */
+function anAiStateBlock() {
+  if (UI.aiState === 'preview' && AN.ai) return `<section aria-label="${esc(tr('Proposed change'))}"><h2>${tr('Proposed change')}</h2><p>${esc(msg('anPrepared', { count: anChanges(AN.ai.changes.length) }))}</p>${actionButton('Open the preview', 'an-ai-open')}</section>`;
+  if (UI.aiState === 'applied' && AN.ai && AN.ai.result) return `<div class="banner an-ai-banner" role="status"><b>${esc(msg('anApplied', { count: anChanges(AN.ai.result.applied.length) }))}</b><div class="rows">${AN.ai.result.applied.map((id) => { const r = recordView(id); return r ? anRecordRow(r, { category: true }) : ''; }).join('')}</div></div>`;
+  if (UI.aiState === 'canceled') return `<div class="banner" role="status">${tr('Canceled. Nothing changed.')}</div>`;
+  return '';
+}
+ACTION_HANDLERS['ai'] = () => { UI.page = 'ai'; UI.aiState = 'idle'; UI.aiQuery = ''; UI.sheet = null; AN.ai = null; render(); };
+ACTION_HANDLERS['ai-back'] = () => { UI.page = null; render(); };
+ACTION_HANDLERS['ai-example'] = () => { UI.aiState = 'example'; UI.aiQuery = ''; render(); };
+ACTION_HANDLERS['ai-example-move'] = () => { UI.aiQuery = ''; anAiPrepare(); };
+ACTION_HANDLERS['ai-submit'] = () => {
+  const query = (document.getElementById('ai-query')?.value || '').trim();
+  UI.aiQuery = query;
+  if (/move|перенес/i.test(query)) { anAiPrepare(); return; }
+  UI.aiState = 'unavailable'; render();
+};
+ACTION_HANDLERS['an-ai-open'] = () => { anAiSheet(); };
+ACTION_HANDLERS['an-ai-toggle'] = (id) => { const c = AN.ai && AN.ai.changes.find((x) => x.id === id); if (!c) return; c.included = !c.included; anAiSheet(); document.querySelector(`[data-action="an-ai-toggle:${cssq(id)}"]`)?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['an-ai-cancel'] = () => { if (AN.ai) AN.ai.result = { applied: [], canceled: true }; UI.aiState = 'canceled'; UI.sheet = null; render(); document.querySelector('[data-action="ai-example-move"]')?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['an-ai-apply'] = () => {
+  if (!AN.ai) return;
+  const included = anAiChanges().filter((c) => c.included);
+  if (!included.length) { ACTION_HANDLERS['an-ai-cancel'](); return; }
+  included.forEach((c) => editRecord(c.id, { category: c.target }));
+  AN.ai.result = { applied: included.map((c) => c.id), canceled: false };
+  UI.aiState = 'applied'; UI.sheet = null; render();
+  document.querySelector('.an-ai-banner [data-action]')?.focus({ preventScroll: true });
+};
+
+/* ===== 3. Report filter bar on the Categories report: the Filters capsule with the count, then each scope sticker with its 44 pt remove control; the bar wraps ===== */
+function anReportScope() {
+  const base = AN.report.period ? analyticsScope() : { caption: dateRange(1, TODAY.d), status: 'in progress', records: D.monthActual };
+  let records = base.records;
+  if (AN.report.account) records = records.filter((x) => x.account === AN.report.account);
+  if (AN.report.category) records = records.filter((x) => x.category === AN.report.category);
+  return { caption: base.caption, status: base.status, records };
+}
+function anFilterChips() {
+  const chips = [];
+  if (AN.report.period) { const caption = String(analyticsScope().caption); chips.push({ id: 'period', spec: { kind: 'date', name: caption.replace(/ /g, ' ') }, name: caption }); }
+  if (AN.report.account) chips.push({ id: 'account', spec: { kind: 'account', name: AN.report.account, icon: 'landmark' }, name: AN.report.account });
+  if (AN.report.category) chips.push({ id: 'category', spec: AN.report.category, name: categoryName(AN.report.category) });
+  return chips;
+}
+function anFilterBar() {
+  const chips = anFilterChips(), n = chips.length, f = tr('Filters');
+  const button = `<button type="button" class="an-fbtn" data-action="an-filter-add" aria-label="${esc(n ? msg('anFiltersLabel', { n }) : f)}"><span class="an-fcap">${sf('line.3.horizontal.decrease')}${esc(f)}${n ? `<b aria-hidden="true">${n}</b>` : ''}</span></button>`;
+  const items = chips.map((c) => `<span class="an-fi">${echip(c.spec)}<button type="button" class="an-fx" data-action="an-filter-remove:${c.id}" aria-label="${esc(msg('anRemoveLabel', { name: c.name }))}">${sf('xmark.circle.fill')}</button></span>`).join('');
+  return `<div class="an-fbar" role="group" aria-label="${esc(f)}">${button}${items}</div>`;
+}
+/* the category list of the report: the built-in categoryValues when no account or category filter is set; the same list with the filter names in the summary line otherwise */
+function anCategoryValues(cats, total, scope) {
+  const filters = [AN.report.account, AN.report.category ? categoryName(AN.report.category) : ''].filter(Boolean);
+  if (!filters.length) return categoryValues(cats, total, scope, 'analytics');
+  return `<div><p class="private-note">${msg('anFilteredSummary', { dates: esc(scope.caption), status: esc(tr(scope.status)), filters: esc(filters.join(' · ')), total: m(total) })}</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: msg('categoryShare', { value: localizedPercent(total > 0 ? amount / total * 100 : 0) }), amt: m(amount), route: `category-records:analytics:${category}` })}</li>`).join('')}</ul></div>`;
+}
+/* the Categories report of Analytics (the built-in branch of handleAction, with the filter bar at the top); the rows stay the ledger scope */
+function anCategoriesReport() {
+  if (hiddenAmounts) { showSheet(() => 'Report', () => ''); return; }
+  if (AN.report.period && !analyticsScope().records.length) { showSheet(() => 'Report', () => `<p>${tr("No actual records in this scope.")}</p>`); return; }
+  showSheet(() => 'Categories', () => {
+    const scope = anReportScope(), records = scope.records, expense = actualSum(records, -1);
+    const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((r) => r.category === id), -1) / 100]).filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]);
+    return `${anFilterBar()}${records.length ? anCategoryValues(cats, expense / 100, scope) : `<p>${tr("No actual records in this scope.")}</p>`}`;
+  });
+}
+ACTION_HANDLERS['analytics-categories'] = () => { anCategoriesReport(); };
+ACTION_HANDLERS['an-filter-remove'] = (id) => {
+  if (id === 'period') AN.report.period = false; else if (id === 'account' || id === 'category') AN.report[id] = null; else return;
+  render(); document.querySelector('[data-action="an-filter-add"]')?.focus({ preventScroll: true });
+};
+ACTION_HANDLERS['an-filter-set'] = (arg) => {
+  const i = arg.indexOf(':'), field = arg.slice(0, i), value = arg.slice(i + 1);
+  if (field === 'period') AN.report.period = true; else if (field === 'account' || field === 'category') AN.report[field] = value; else return;
+  anCategoriesReport(); document.querySelector('[data-action="an-filter-add"]')?.focus({ preventScroll: true });
+};
+ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
+  const base = AN.report.period ? analyticsScope().records : D.monthActual;
+  const accounts = [...new Set(base.map((x) => x.account))];
+  const cats = Object.keys(CAT).filter((id) => base.some((x) => x.category === id && x.amountMinor < 0));
+  showSheet(() => 'Add a filter', () => `<p>${esc(msg('anFilterIntro'))}</p>${AN.report.period ? '' : `<div class="preview-actions">${actionButton('Restore the period', 'an-filter-set:period:1')}</div>`}`
+    + `<h3>${tr('Account')}</h3><div class="rows">${accounts.map((a) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(a), s: AN.report.account === a ? tr('Selected') : '', route: 'an-filter-set:account:' + a, chev: false })).join('')}</div>`
+    + `<h3>${tr('Category')}</h3><div class="rows">${cats.map((id) => row({ lead: glyph(id), t: esc(categoryName(id)), s: AN.report.category === id ? tr('Selected') : '', route: 'an-filter-set:category:' + id, chev: false })).join('')}</div>`, false, el);
+};
+/* /LANE:analytics JS */
 readHash();
 window.addEventListener('hashchange', () => { retainReviewDraft(); readHash(); render(); });
 render();

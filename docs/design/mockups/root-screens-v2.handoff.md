@@ -11,6 +11,9 @@ The design P1 repair makes the budget inclusion rule and source records explicit
 and shows income magnitude with exact week selection and a list equivalent.
 The design P2 repair adds dated history, complete chart lists, two content widths,
 Russian application copy, distinct record and report tasks, and review scenarios.
+The card system integration of 2026-10-07 adds the subscription, account, category,
+trip, and insight pages, the AI change preview sheet, the report filter bar, the entry
+context chip, and the Balance and Request status cards of a shared trip.
 Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
 
 ## Sources
@@ -94,6 +97,35 @@ Income rows keep an explicit sign and label plus a surface-specific income color
 These state and CSS source checks do not prove browser scrolling or contrast.
 Hidden mode removes displayed amounts and derived financial cues without
 changing source records. Its active entry field exception follows DESIGN.md.
+
+## Card system integration (2026-10-07)
+
+The cards, stickers, and surfaces of the
+[Difference card](difference-card.html) and [card use cases](card-use-cases.html)
+catalogs now sit in the prototype as working flows. The chip registry (category,
+account, merchant, person, trip, date, count, status, rate, app, space), the hero
+kinds (count, days, percent, pace), the caption parts with the status unit, the
+cover title row, and the capsule action are shared helpers in the script. Pages
+register in `PAGES` and actions in `ACTION_HANDLERS`, so a pushed page needs no
+change to the dispatcher. A record opened from a pushed page returns to that page.
+
+| HTML surface | Native candidate | First check |
+| --- | --- | --- |
+| Planning lead: Remaining hero, caption with the even-pace amount and the status unit (Ahead or Over with its symbol), the summary sentence with one category chip when an envelope is over, Cover overspend capsule | Text hero; caption HStack with a Label for the status unit (fixedSize); one summary Text with an inline chip; a Button capsule | Remaining equals limit minus spent; the even-pace amount and each status word appear once on the screen; the capsule is absent in a read-only space |
+| Envelope rows | HStack 34 pt: category glyph, name, secondary Text with a leading Image in the tone color, trailing amount and word | The symbol, not the words, carries the color in both appearances |
+| Subscriptions block and page | Section header with count and monthly total; rows with a 28 pt Circle in the brand color and the logo Image; NavigationLink to the subscription page with the merchant chip as the title mark, the amount hero, the caption, and the Payments List filtered by payee; a More menu | "5 · €62.87 / month" matches the fixture sum; hidden mode masks the hero and the rows and shows one "Amounts are hidden" line; read-only shows Open merchant only |
+| Trip page: cover row, days hero, Planned caption, sentence with one merchant chip, Link existing records capsule | NavigationStack push from the Overview "Trips and events" row; a trip summary view with the days hero and one Button capsule | VoiceOver reads the cover, hero, and caption as one element and the sentence as a button with the chip as text; the linked total equals the sum of the records whose Trip field names the trip |
+| Linked records and Plan by category sections | List sections; linked rows push the record detail and pop back to the trip | Back returns to the trip page, not the root |
+| Balance card with the header chevron, Settle up, and the settle sheet | A card Section whose header is a NavigationLink; one capsule; a sheet with Cancel and Confirm | Confirm shows the settled state and writes no transaction |
+| Request status row with the 4 pt track | A row with a ProgressView restyled to a neutral track with a label-color fill; accessibilityValue "41 percent received" | Hidden mode removes the fill and the amounts |
+| Entry Context row | A form row with the trip chip as text and a 44 pt Button "Remove: Tbilisi trip"; the empty state shows "Add" with a chevron at the same height | The form does not change height between the two states |
+| Read-only space on the trip page | The caption status word with "access: Anna"; every mutating control removed from the toolbar, lead, card, and entry | No verb inferred from the member name in Russian |
+| Capital caption with the status word and the info button; the sentence with the account chip that grew the most | NavigationStack title with a caption HStack of Text views and an Info Button; one summary Text with an inline chip | The caption reads "Net worth · as of 24 Sep · Estimate" once; Incomplete when net worth is nil; the chip names the entity with the largest change since 31 Aug |
+| Account page | NavigationLink destination from the account row; the entity chip as the title mark, the hero in the native currency, the caption with the converted total; a List of the account's records | The GEL account keeps the lari in the hero and the euro estimate in the caption; Add rate appears only when the rate is missing; hidden mode masks the hero and the rows with one "Amounts are hidden" statement |
+| Category page | NavigationLink destination from the category rows of Overview and Analytics; the category chip as the title mark, Spent in the scope as the hero, the caption with the envelope remainder or the Over status unit, one sentence naming the largest record, the scope's records | The Analytics scope uses the selected week; the envelope remainder shows only for the month scope |
+| Insight detail page | NavigationStack push with a lead (title, fact hero as count, days, percent, or amount, caption with the basis, one sentence, one capsule) and a List of source rows | At most one chip in the sentence; hidden mode shows the hidden sentence and masks the count or percent hero |
+| AI change preview | A large sheet over the Ask AI page with a toolbar Cancel and "Apply N changes" pair and 44 pt include toggles per change; Apply writes the included changes and shows the applied banner with a route to the record | The Apply label counts the included changes; nothing is written before Apply; a conflict refreshes the preview and locks the toggle |
+| Report filter bar | A wrapping flow layout of the Filters button, the scope chips, and 44 pt remove buttons on the report sheet | VoiceOver order Filters, chip, Remove; the bar wraps instead of scrolling; removing the period widens the report to the covered ledger |
 
 ## Checked: source and template evidence
 

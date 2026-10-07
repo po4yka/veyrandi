@@ -151,19 +151,20 @@ console.log(JSON.stringify({html:root.innerHTML, text:root.textContent, sections
     def test_rows_keep_native_units_and_the_sentence_names_its_state(self):
         data = browser("""
 const cash = page.document.querySelector('[data-title="Cash"]');
-const normal = page.document.querySelector('.sent').textContent;
+const sent = () => page.document.querySelector('.sent').textContent.replace(/\s+/g, ' ');
+const normal = sent();
 const total = page.document.querySelector('.sec .sh').textContent;
 page.document.querySelector('[data-act="scenario:negative"]').click();
-const negative = page.document.querySelector('.sent').textContent;
+const negative = sent();
 page.document.querySelector('[data-act="scenario:missing-rate"]').click();
 const missing = page.document.querySelector('.sent');
 console.log(JSON.stringify({amount:cash.dataset.value, route:cash.dataset.action, total, normal, negative, missing:missing.textContent, missingAction:missing.dataset.action, resolve:page.document.querySelector('.lead .actbtn').textContent}));
 """)
         self.assertEqual(data['amount'], '€140.00 + ₾50.00 · ≈ €157.50')
-        self.assertEqual(data['route'], 'detail')
+        self.assertEqual(data['route'], 'account-page:Cash')
         self.assertEqual(data['total'], 'Accounts≈ €11,855.00')
-        self.assertEqual(data['normal'], 'Your estimated net worth grew by €2,075.78 since 31 Aug: +€2,031.78 from cash flow and +€44.00 from valuation.')
-        self.assertEqual(data['negative'], 'Your estimated net worth fell by €1,334.22 since 31 Aug: −€1,378.22 from cash flow and +€44.00 from valuation.')
+        self.assertEqual(data['normal'], 'Your estimated net worth grew by €2,075.78 since 31 Aug: +€2,031.78 from cash flow and +€44.00 from valuation. Everyday grew the most.')
+        self.assertEqual(data['negative'], 'Your estimated net worth fell by €1,334.22 since 31 Aug: −€1,378.22 from cash flow and +€44.00 from valuation. Global equity index fund grew the most.')
         self.assertEqual(data['missing'], 'Your net worth is incomplete: a current GEL rate is unavailable.')
         self.assertEqual(data['missingAction'], 'valuation-basis')
         self.assertEqual(data['resolve'], 'Add rate')

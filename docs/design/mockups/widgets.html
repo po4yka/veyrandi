@@ -296,6 +296,82 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app.xl .w-m .cols2 .wh small{display:none}
 .sf-missing{display:inline-block;width:1em;height:1em;background:var(--review);border-radius:2px}
 
+/* LANE:widgets CSS */
+/* --- system surfaces of the card catalog: the Lock Screen material, the Dynamic Island, the notification banner, the Siri snippet. 1 CSS px = 1 pt. The system draws the frames; the app draws the content. --- */
+.sy-sys{--sy-mat:rgba(255,255,255,.86);--sy-edge:rgba(0,0,0,.08);--sy-track:rgba(120,120,128,.22);--sy-ink:var(--label);--sy-ink2:var(--label2);--sy-on:#FFF;--sy-hero:36px;
+  border-radius:30px;padding:20px;background:#CBD3DF;display:flex;flex-direction:column;gap:14px;color:var(--sy-ink);font-family:var(--font-content);-webkit-font-smoothing:antialiased}
+.app.dark .sy-sys{--sy-mat:rgba(44,44,46,.92);--sy-edge:rgba(255,255,255,.08);--sy-track:rgba(255,255,255,.22);--sy-on:#1C1C1E;background:#1F2430}
+.sy-sys+.sy-sys{margin-top:14px}
+/* the Lock Screen: the wallpaper of the Lock Screen board, the dark material, white ink in every appearance */
+.sy-sys.sy-lock{background:var(--lockbg);--sy-mat:rgba(255,255,255,.14);--sy-edge:rgba(255,255,255,.10);--sy-track:rgba(255,255,255,.22);--sy-ink:#FFF;--sy-ink2:rgba(235,235,245,.6);--sy-on:#1C1C1E}
+.sy-note{font:400 11px/1.3 var(--font-content);color:#8E8E93;display:block}
+.sy-lock .sy-note{color:rgba(255,255,255,.62)}
+.sy-item{display:flex;flex-direction:column;gap:6px}
+.sy-item .sy-note.sy-q{color:var(--sy-ink2)}
+/* the app icon placeholder: a rounded tile (22 % corners) in the label color with the vault glyph in the surface color */
+.sy-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;width:var(--is,24px);height:var(--is,24px);border-radius:22%;background:var(--sy-ink);color:var(--sy-on)}
+.sy-icon .lc{width:62%;height:62%;stroke-width:2}
+/* the hero on a system surface: Geist Bold, the currency or the unit at 0.58 in the caption color on the baseline */
+.sy-sys .hero{display:flex;align-items:baseline;font:700 var(--sy-hero)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--sy-ink);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
+.sy-sys .hero .cur,.sy-sys .hero .unit{font:500 .58em var(--font-display);color:var(--sy-ink2);letter-spacing:0}
+.sy-sys .hero .cur{margin-right:.09em}
+.sy-sys .hero .unit{margin-left:.2em}
+.sy-sys .hero.hid span:last-child{font-size:.62em;letter-spacing:.08em}
+.sy-cap{font:400 13px/1.35 var(--font-content);color:var(--sy-ink2);margin-top:4px}
+.sy-cap b{color:var(--sy-ink);font-weight:500}
+.sy-cap .cv{color:var(--sy-ink)}
+.sy-cap .sf{font-size:11px}
+/* --- Live Activity: the banner within 160 pt; the cover tile in the palette deep color (section 9) --- */
+.sy-la{background:var(--sy-mat);box-shadow:0 0 0 .5px var(--sy-edge);border-radius:20px;padding:12px 16px 14px;max-width:390px;box-sizing:border-box;align-self:stretch}
+.sy-lah{display:flex;align-items:center;gap:12px}
+.sy-cov{flex:none;width:40px;height:40px;border-radius:22%;background:var(--deep);color:#FFF;display:inline-flex;align-items:center;justify-content:center}
+.sy-cov .lc{width:22px;height:22px;stroke-width:1.9}
+.sy-lat{display:flex;flex-direction:column;min-width:0}
+.sy-lan{font:600 15px/1.25 var(--font-content);color:var(--sy-ink)}
+.sy-lad{font:400 13px/1.25 var(--font-content);color:var(--sy-ink2)}
+.sy-track{height:6px;border-radius:3px;background:var(--sy-track);margin-top:10px;overflow:hidden}
+.sy-track span{display:block;height:100%;border-radius:3px;background:var(--sy-ink)}
+/* the Dynamic Island: black, white ink; the Home backdrop keeps the island edge in Dark */
+.sy-di{gap:12px}
+.sy-dirow{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.sy-isl{background:#000;color:#FFF;--sy-mat:#000;--sy-edge:transparent;--sy-ink:#FFF;--sy-ink2:rgba(235,235,245,.6);--sy-track:rgba(255,255,255,.22)}
+.sy-isl-m{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%}
+.sy-isl-c{display:flex;align-items:center;gap:8px;width:max-content;max-width:100%;height:37px;padding:0 14px;border-radius:999px;font:600 14px/1 var(--font-content);box-sizing:border-box}
+.sy-isl-l{display:inline-flex;align-items:center}
+.sy-isl-s{flex:none;width:126px;height:37px}
+.sy-isl-r{white-space:nowrap}
+/* expanded: leading, center, and trailing on the first row; bottom spans the width */
+.sy-isl-x{display:grid;grid-template-columns:auto 1fr auto;grid-template-areas:"l c t" "b b b";column-gap:12px;align-items:center;border-radius:44px;padding:14px 20px 16px;align-self:stretch;max-width:390px;box-sizing:border-box}
+.sy-xl{grid-area:l;display:inline-flex}
+.sy-xc{grid-area:c;min-width:0;overflow-wrap:anywhere}
+.sy-xt{grid-area:t;text-align:right;white-space:nowrap}
+.sy-xb{grid-area:b;min-width:0}
+/* --- notification: the icon at 38, the title with the time at the trailing edge, the body; no app-name line --- */
+.sy-nt{display:flex;gap:10px;align-items:flex-start;background:var(--sy-mat);box-shadow:0 0 0 .5px var(--sy-edge);border-radius:22px;padding:12px 14px 12px 12px;max-width:420px;box-sizing:border-box;color:var(--sy-ink)}
+.sy-ntt{flex:1;min-width:0}
+.sy-nth{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.sy-ntti{font:600 15px/1.3 var(--font-content);overflow-wrap:anywhere}
+.sy-ntb{font:400 15px/1.3 var(--font-content);overflow-wrap:anywhere}
+.sy-time{font:400 13px/1.3 var(--font-content);color:var(--sy-ink2);white-space:nowrap;flex:none}
+.sy-stack{position:relative;z-index:0;max-width:420px}
+.sy-peek{position:relative;z-index:-1;height:14px;margin:-6px auto 0;width:calc(100% - 24px);border-radius:0 0 18px 18px;background:var(--sy-mat);box-shadow:0 0 0 .5px var(--sy-edge);filter:brightness(.94)}
+/* --- Siri snippet: a 20 pt material card; the hero at 34 like a card; the sentence at Title 2 in Geist with data spans in the label color --- */
+.sy-snip{background:var(--sy-mat);box-shadow:0 0 0 .5px var(--sy-edge);border-radius:20px;padding:12px 16px 16px;box-sizing:border-box;--sy-hero:34px}
+.sy-sh{display:flex;align-items:center;gap:8px;font:400 13px/1.3 var(--font-content);color:var(--sy-ink2)}
+.sy-app{font-weight:600}
+.sy-sent{font:600 22px/1.28 var(--font-display);color:var(--sy-ink2);margin:8px 0 0;letter-spacing:-.012em}
+.sy-sent .v{color:var(--sy-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+/* a flat chip in the sentence: the glyph in the category color on a light fill of the same color; no route of its own */
+.sy-chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--cc) 14%,transparent);color:var(--sy-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
+.sy-chip .lc{width:1em;height:1em;color:var(--cc);flex:none}
+/* larger text (xxL): the figure and the caption stay, the track drops (section 16) */
+.app.xl .sy-sys{--sy-hero:42px}.app.xl .sy-snip{--sy-hero:40px}
+.app.xl .sy-track{display:none}
+.app.xl .sy-lan,.app.xl .sy-ntti,.app.xl .sy-ntb{font-size:17px}
+.app.xl .sy-lad,.app.xl .sy-cap,.app.xl .sy-sh,.app.xl .sy-time{font-size:15px}
+.app.xl .sy-sent{font-size:25px}
+.app.xl .sy-isl-c{font-size:16px}
+/* /LANE:widgets CSS */
 </style>
 </head>
 <body>
@@ -588,6 +664,7 @@ function render() {
     board('Control Center', 'Add entry control, 1×1 and 2×1', ccBoard()),
     board('StandBy', 'small layouts at system scale, full color and night', standbyBoard()),
     board('States', 'placeholder · locked · empty · Incomplete', statesBoard()),
+    ...syBoards(),
   ];
   document.getElementById('stage').innerHTML = `<div class="meta">iPhone 18 Pro Max families: small 170 × 170, medium 364 × 170, large 364 × 382, corner 22, content margin 16 · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.look} look, ${S.hidden ? 'hidden mode' : 'amounts shown'}, Lock Screen ${S.lockAmounts ? 'amounts' : 'generic'}, ${S.stale ? 'stale' : 'fresh'}, ${S.size}</div>
     <div class="app${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.hidden ? ' hid' : ''} look-${S.look}" data-pal="${S.pal}" style="--htint:#8FA3FF;background:transparent"><div class="boards">${boards.join('')}</div></div>`;
@@ -626,9 +703,114 @@ function renderNotes() {
     <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> adds the update time; space, period, and totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
     <h2>Open for the owner</h2>
-    <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>`;
+    <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>
+    ${syNotes()}`;
 }
 function update() { writeHash(); render(); renderPanel(); }
+/* LANE:widgets JS */
+/* ===== System surfaces of the card catalog (card-use-cases.html: groups live, notification, siri), integrated 2026-10-07.
+   The system draws the frames: the Lock Screen material, the Dynamic Island shape, the notification banner, the Siri snippet card.
+   The app draws the content: a figure with a caption on a Live Activity (section 16, no sentence), plain strings in a notification,
+   one sentence with one chip or a figure with a caption in a Siri snippet. Every figure comes from the widget fixture D. ===== */
+/* the app icon placeholder: a neutral rounded tile in the label color with the vault glyph in the surface color; the real icon artwork replaces it */
+function syIcon(size) { return `<span class="sy-icon" style="--is:${size}px" aria-hidden="true">${lc('vault')}</span>`; }
+/* the mid-trip state of the fixture trip (3–9 Oct is 7 days): day 3, the planned amount of D.trip, spent as on the catalog board la-lock,
+   because D.trip records nothing before the start. A Live Activity exists only during the trip. */
+function syTrip() { return { n: D.trip.n, day: 3, days: 7, planned: D.trip.planned, spent: 412 }; }
+/* Lock Screen amounts need the permission and hidden mode off, as lockBoard() applies (section 16) */
+function syLockAmounts() { return S.lockAmounts && !S.hidden; }
+function syMaskedHero() { return `<div class="hero hid"><span class="cur">€</span><span>${HID}</span></div>`; }
+function syReviewNote(text, cls = '') { return `<span class="sy-note${cls ? ' ' + cls : ''}">${esc(text)}</span>`; }
+
+/* --- Live Activity (a trip): the figure and the caption mask without the permission and in hidden mode; the day count and the cover stay --- */
+function syLiveFigure(t, amounts) {
+  const figure = amounts ? hero(t.spent) : syMaskedHero();
+  const capTxt = amounts ? `of ${fmt(t.planned)} planned` : S.hidden ? 'Amounts are hidden' : 'Open to view';
+  const mark = amounts ? `<span style="width:${Math.min(100, Math.round((t.spent / t.planned) * 100))}%"></span>` : '';
+  return `${figure}<div class="sy-cap">${per(esc(capTxt))}</div><div class="sy-track" aria-hidden="true">${mark}</div>`;
+}
+function syLiveSpoken(t, amounts) {
+  const fig = amounts ? `${exact(t.spent)} of ${exact(t.planned)} planned` : S.hidden ? 'amounts hidden' : 'open to view';
+  return `${t.n}, Day ${t.day} of ${t.days}, ${fig}${S.stale ? '; Updated 08:12' : ''}`;
+}
+function syLiveBoard() {
+  const t = syTrip(), amounts = syLockAmounts();
+  const dayTxt = `Day ${t.day} of ${t.days}`, dayShort = `Day ${t.day}`;
+  /* the trip tile carries the context cover color (section 9): the palette deep color with the white plane glyph */
+  const cover = `<span class="sy-cov" aria-hidden="true">${lc('plane')}</span>`;
+  const fig = syLiveFigure(t, amounts), reads = syLiveSpoken(t, amounts);
+  const banner = `<div class="sy-la" role="group" aria-label="${esc(reads)}"><div class="sy-lah">${cover}<div class="sy-lat"><span class="sy-lan">${esc(t.n)}</span><span class="sy-lad">${esc(dayTxt)}</span></div></div>${fig}</div>`;
+  const minimal = `<div class="sy-isl sy-isl-m" role="group" aria-label="${esc(t.n)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 18 })}</span></div>`;
+  const compact = `<div class="sy-isl sy-isl-c" role="group" aria-label="${esc(`${t.n}, ${dayShort}`)}"><span class="sy-isl-l" aria-hidden="true">${lc('plane', { size: 16 })}</span><span class="sy-isl-s" aria-hidden="true"></span><span class="sy-isl-r">${esc(dayShort)}</span></div>`;
+  /* the expanded island regions: leading, center, trailing on the first row; bottom spans the width */
+  const expanded = `<div class="sy-isl sy-isl-x" role="group" aria-label="${esc(reads)}"><span class="sy-xl">${cover}</span><span class="sy-xc"><span class="sy-lan">${esc(t.n)}</span></span><span class="sy-xt"><span class="sy-lad">${esc(dayTxt)}</span></span><div class="sy-xb">${fig}</div></div>`;
+  return `<div class="sy-sys sy-lock lockui">${banner}${syReviewNote('Lock Screen banner, within 160 pt')}</div>
+    <div class="sy-sys sy-di"><div class="sy-dirow">${minimal}${syReviewNote('Minimal: the glyph only')}</div><div class="sy-dirow">${compact}${syReviewNote('Compact: the glyph leading, the day count trailing, a 126 pt sensor gap')}</div><div class="sy-dirow">${expanded}${syReviewNote('Expanded: leading, center, trailing, bottom')}</div></div>`;
+}
+
+/* --- Notifications: plain strings; generic by default (section 12); the amount and the account only with the permission; hidden mode replaces the amount before delivery --- */
+function syMessages() {
+  const rent = D.upcoming.find((u) => u.n === 'Rent'), account = D.accounts[0].n, over = D.envelopes.find((e) => e.spent > e.limit);
+  const hidden = { title: 'Rent is due tomorrow', body: `From ${account}. Amounts are hidden.`, time: 'now' };
+  return {
+    generic: { title: 'Planned payment', body: 'A planned payment is due tomorrow.', time: 'now' },
+    rent: S.hidden ? hidden : { title: 'Rent is due tomorrow', body: `${fmt(rent.v)} from ${account}.`, time: 'now' },
+    next: { title: `${over.n} envelope` },
+    hidden,
+  };
+}
+function syBanner(m) {
+  const reads = `Veyrandi, ${m.time}, ${m.title}, ${m.body.replace(/\.$/, '')}`;
+  return `<div class="sy-nt" role="group" aria-label="${esc(reads)}">${syIcon(38)}<div class="sy-ntt"><div class="sy-nth"><span class="sy-ntti">${esc(m.title)}</span><span class="sy-time">${esc(m.time)}</span></div><div class="sy-ntb">${esc(m.body)}</div></div></div>`;
+}
+function syNotificationBoard() {
+  const m = syMessages();
+  const item = (html, label) => `<div class="sy-item">${html}${syReviewNote(label)}</div>`;
+  const stack = `<div class="sy-stack">${syBanner(m.rent)}<div class="sy-peek" aria-hidden="true"></div></div>`;
+  return `<div class="sy-sys">${item(syBanner(m.generic), 'Default privacy: no amount, no name')}${item(syBanner(m.rent), S.hidden ? 'Permitted, hidden mode: the amount is replaced before delivery' : 'Permitted: the amount and the account')}${item(stack, `Grouped stack: 1 more, ${m.next.title}`)}${item(syBanner(m.hidden), 'Hidden mode with the permission')}</div>`;
+}
+
+/* --- Siri and App Intents snippet: the system card with the icon tile and the app name; one sentence with one chip, or a hero with a caption --- */
+function sySnippet(content, reads, question) {
+  return `<div class="sy-item">${question ? syReviewNote(`“${question}”`, 'sy-q') : ''}<div class="sy-snip" role="group" aria-label="${esc(`Veyrandi. ${reads}`)}"><div class="sy-sh">${syIcon(24)}<span class="sy-app">Veyrandi</span></div>${content}</div></div>`;
+}
+/* a flat category chip in a sentence: the glyph in the category color on a light fill of the same color; decorative, the whole snippet opens the app */
+function syChip(id) { return `<span class="sy-chip" style="${cc(id)}">${lc(CAT[id][1])}<span>${esc(CAT[id][0])}</span></span>`; }
+function sySiriBoard() {
+  const groceries = D.cats.find((c) => c[0] === 'groceries')[1];
+  const subs = D.upcoming.filter((u) => u.kind === 'renews'), subsMonthly = r2(subs.reduce((s, u) => s + u.v, 0));
+  const period = `1–${TODAY.d} Sep`;
+  const sentence = sySnippet(`<p class="sy-sent">You spent <span class="v">${fmt(groceries)}</span> on ${syChip('groceries')} this month.</p>`,
+    S.hidden ? 'Groceries this month, amounts hidden' : `You spent ${exact(groceries)} on Groceries this month`, 'How much did I spend on groceries this month?');
+  const remaining = S.hidden
+    ? sySnippet(`${syMaskedHero()}<div class="sy-cap">Amounts are hidden</div>`, 'Amounts are hidden', 'What is my budget left?')
+    : sySnippet(`${hero(D.budget.remaining)}<div class="sy-cap"><b>Remaining</b> · <span class="cv">${period}</span> · <span class="cv">${TODAY.daysLeft} days left</span></div>`, `${exact(D.budget.remaining)}, Remaining, ${period}, ${TODAY.daysLeft} days left`, 'What is my budget left?');
+  const countHero = `<div class="hero sy-count"><span>${subs.length}</span><span class="unit">subscriptions</span></div>`;
+  const count = S.hidden
+    ? sySnippet(`${countHero}<div class="sy-cap"><span class="cv">Sep 2026</span> · Amounts are hidden</div>`, `${subs.length} subscriptions, September 2026, amounts hidden`, 'How many subscriptions?')
+    : sySnippet(`${countHero}<div class="sy-cap"><span class="cv">${fmt(subsMonthly)} a month</span> · <span class="cv">Sep 2026</span></div>`, `${subs.length} subscriptions, ${exact(subsMonthly)} a month, September 2026`, 'How many subscriptions?');
+  const hidden = sySnippet(`${syMaskedHero()}<div class="sy-cap">Amounts are hidden</div>`, 'Amounts are hidden', 'Hidden mode on the Lock Screen');
+  return `<div class="sy-sys">${sentence}${remaining}${count}</div><div class="sy-sys sy-lock lockui">${hidden}</div>`;
+}
+
+function syBoards() {
+  return [
+    board('Live Activity', 'trip · Lock Screen banner · Dynamic Island minimal, compact, expanded · proposal: DESIGN.md defines no Live Activity', syLiveBoard()),
+    board('Notifications', 'generic by default (section 12): no amount and no name until the Settings permission; hidden mode replaces the amount before delivery', syNotificationBoard()),
+    board('Siri and App Intents snippet', 'one sentence with one chip, or a figure with a caption; the whole snippet opens the app', sySiriBoard()),
+  ];
+}
+function syNotes() {
+  return `<h2>System surfaces (card catalog, integrated 2026-10-07)</h2>
+    <table><tr><th>Surface</th><th>Shows</th><th>Opens</th></tr>
+    <tr><th>Live Activity</th><td>The trip tile in the cover color, the name, Day 3 of 7, the spent figure at 36 with "of planned" and a neutral track. The Dynamic Island shows the glyph (minimal), the glyph and the day count (compact), and the four regions (expanded). The Lock Screen permission applies: without it, and in hidden mode, the figure masks and the day count stays. Stale adds the update time to the caption.</td><td>The trip page</td></tr>
+    <tr><th>Notification</th><td>Plain strings: the 38 pt icon, the title with the time at the trailing edge, the body; no app-name line, no sticker, no symbol. Generic by default; the amount and the account only with the permission; hidden mode replaces the amount before delivery and drops the status word.</td><td>The record</td></tr>
+    <tr><th>Siri snippet</th><td>The system card at 20 pt with the icon tile and the app name in the footnote style; one sentence at Title 2 with one chip, or a hero at 34 with a caption. Hidden mode masks the figure and gives one caption.</td><td>Veyrandi</td></tr></table>
+    <p><b>Figures.</b> Groceries, Remaining, the days left, the subscription count with its monthly total, Rent, and the Everyday account come from the widget fixture. The Live Activity is the mid-trip state of the same trip: day 3 of 7, the planned amount of the fixture, and spent as on the catalog board, because the fixture records nothing before the start.</p>
+    <p><b>Open for the owner.</b> The compact island trailing content: the day count (drawn) or the spent figure, which would show an amount on the Lock Screen. The Live Activity is a proposal. The icon tile is a placeholder for the real icon artwork.</p>`;
+}
+/* /LANE:widgets JS */
+
 readHash(); renderNotes(); update();
 window.addEventListener('hashchange', () => { readHash(); update(); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { fitHeroes(); fitRows(); });

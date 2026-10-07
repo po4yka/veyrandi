@@ -197,16 +197,17 @@ console.log(JSON.stringify({ru,en,search,searchEn:page.document.querySelector('[
         data = browser("""
 const results = [];
 const task = (screen, action, preparation='') => {
- page.run(`UI.sheet = null; S.lang = 'en'; S.screen = '${screen}'; ${preparation}; render()`);
+ page.run(`UI.sheet = null; UI.page = null; S.lang = 'en'; S.screen = '${screen}'; ${preparation}; render()`);
  page.document.querySelector(`[data-action="${action}"]`).click();
- const before = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:ru"]').click(); const ru = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:en"]').click(); const en = page.document.querySelector('[role="dialog"]').textContent;
+ const read = () => (page.document.querySelector('[role="dialog"]') || page.document.getElementById('scroll')).textContent;
+ const before = read();
+ page.document.querySelector('[data-act="lang:ru"]').click(); const ru = read();
+ page.document.querySelector('[data-act="lang:en"]').click(); const en = read();
  results.push({action,before,ru,en});
 };
 task('planning','budget-scope');
-task('analytics','category-records:analytics:eating', "UI.range = 'Week'; UI.period.analytics = 0");
-task('analytics','category-records:analytics:eating', "UI.range = 'Week'; UI.period.analytics = -1");
+task('analytics','category-page:eating', "UI.range = 'Week'; UI.period.analytics = 0");
+task('analytics','category-page:eating', "UI.range = 'Week'; UI.period.analytics = -1");
 task('capital','capital-snapshots');
 page.document.querySelector('[data-action="capital-snapshot:2026-09-24"]').click();
 const snapshotBefore = page.document.querySelector('[role="dialog"]').textContent;
@@ -255,17 +256,20 @@ console.log(JSON.stringify({states,debtRu,debtEn}));
         data = browser("""
 const results = {};
 for (const name of ['Everyday','Savings']) {
- page.run("UI.sheet=null; S.screen='capital'; S.lang='en'; render()");
+ page.run("UI.sheet=null; UI.page=null; S.screen='capital'; S.lang='en'; render()");
  page.document.querySelector(`[data-title="${name}"]`).click();
- const before = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:ru"]').click();const ru = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:en"]').click();const en = page.document.querySelector('[role="dialog"]').textContent;
- results[name] = {before,ru,en};
+ const scroll = () => page.document.getElementById('scroll').textContent;
+ const before = scroll(), opened = page.run('UI.page');
+ page.document.querySelector('[data-act="lang:ru"]').click();const ru = scroll();
+ page.document.querySelector('[data-act="lang:en"]').click();const en = scroll();
+ results[name] = {before,ru,en,opened};
 }
 console.log(JSON.stringify(results));
 """)
         for name, en_amount, ru_amount in (('Everyday', '€2,180.00', '2\xa0180,00'), ('Savings', '€8,695.00', '8\xa0695,00')):
+            self.assertEqual(data[name]['opened'], 'account:' + name)
             self.assertIn(name, data[name]['before'])
+            self.assertIn('Recent records', data[name]['before'])
             self.assertIn(en_amount, data[name]['before'])
             self.assertIn(ru_amount, data[name]['ru'])
             self.assertIn(name, data[name]['ru'])
@@ -276,12 +280,14 @@ console.log(JSON.stringify(results));
         data = browser("""
 const results = [];
 for (const index of [0,1]) {
- page.run("UI.sheet=null; S.screen='planning'; S.lang='en'; render()");
+ page.run("UI.sheet=null; UI.page=null; S.screen='planning'; S.lang='en'; render()");
  const music = page.document.querySelectorAll('[data-title="Music streaming"]');
  const selectedKey = music[index].dataset.detailKey; music[index].click();
- const before = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:ru"]').click();const ru = page.document.querySelector('[role="dialog"]').textContent;
- page.document.querySelector('[data-act="lang:en"]').click();const en = page.document.querySelector('[role="dialog"]').textContent;
+ /* the occurrence opens a detail sheet; the subscription pushes its page, so the detail is read from the page body */
+ const detail = () => (page.document.querySelector('[role="dialog"]') || page.document.getElementById('scroll')).textContent;
+ const before = detail();
+ page.document.querySelector('[data-act="lang:ru"]').click();const ru = detail();
+ page.document.querySelector('[data-act="lang:en"]').click();const en = detail();
  results.push({selectedKey,before,ru,en});
 }
 console.log(JSON.stringify(results));

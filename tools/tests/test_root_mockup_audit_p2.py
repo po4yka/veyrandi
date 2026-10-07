@@ -107,10 +107,10 @@ class RootMockupAuditP2Tests(unittest.TestCase):
     def test_record_back_restores_source_scope_scroll_and_focus(self):
         self.run_script("""
             const routes = [
-              ['overview', ['category-records:overview:groceries']],
+              ['overview', ['category-page:groceries', 'category-records:overview:groceries']], /* the category row pushes its page; the page sentence opens the records */
               ['overview', ['cash-week:3', 'cash-operations']],
               ['analytics', ['segment:Period:Week', 'period:previous', 'analytics-flow']],
-              ['analytics', ['segment:Period:Month', 'category-records:analytics:eating']],
+              ['analytics', ['segment:Period:Month', 'category-page:eating', 'category-records:analytics:eating']],
             ];
             for (const [root, actions] of routes) {
               page.document.querySelector('[data-act="scenario:normal"]').click();
@@ -118,8 +118,8 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               for (const action of actions) click(action);
               const parent = page.document.querySelector('[role="dialog"]');
               const sourceText = parent.textContent;
-              const scope = page.document.querySelector('.stepper').textContent;
-              const space = page.document.querySelector('.spacebtn').textContent;
+              const scope = page.document.querySelector('.stepper')?.textContent || '';
+              const space = page.document.querySelector('.spacebtn')?.textContent || '';
               parent.scrollTop = 217;
               const recordAction = parent.querySelector('[data-action^="record:"]').dataset.action;
               click(recordAction);
@@ -130,13 +130,13 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               assert.equal(restored.textContent, sourceText);
               assert.equal(restored.scrollTop, 217);
               assert.equal(page.document.activeElement.dataset.action, recordAction);
-              assert.equal(page.document.querySelector('.stepper').textContent, scope);
-              assert.equal(page.document.querySelector('.spacebtn').textContent, space);
+              assert.equal(page.document.querySelector('.stepper')?.textContent || '', scope);
+              assert.equal(page.document.querySelector('.spacebtn')?.textContent || '', space);
               click(recordAction); click('close');
               assert.equal(page.document.querySelector('[role="dialog"]'), null, 'Close exits the whole task');
             }
             page.document.querySelector('[data-go="overview"]').click();
-            click('category-records:overview:groceries'); click('record:market');
+            click('category-page:groceries'); click('category-records:overview:groceries'); click('record:market');
             page.document.querySelector('[data-act="scenario:hidden"]').click();
             click('private-detail');
             const hidden = page.document.querySelector('[role="dialog"]');
