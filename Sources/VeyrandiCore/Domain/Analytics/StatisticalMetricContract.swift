@@ -105,7 +105,10 @@ public struct StatisticalApprovedTransform: Hashable, Sendable {
         source: StatisticalMetricContract, target: StatisticalMetricContract,
         factor: ExactRational, authorization: String
     ) throws {
-        guard factor.isPositive, !authorization.isEmpty else {
+        // A contract ties its unit kind to its metric, so equal metrics also give equal unit kinds.
+        guard factor.isPositive, !authorization.isEmpty,
+            source.scope.definition.metric == target.scope.definition.metric
+        else {
             throw DomainValidationError.invalidValue("statistical transform")
         }
         self.source = source

@@ -152,8 +152,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 31. F494 Transform scope
 
-- [ ] 31.1 Add tests in `StatisticalComparisonTests`: a transform from an income contract to a net wealth contract throws; a transform between a money contract and a duration contract throws; the existing gross-to-net transform stays valid. Red: both invalid transforms construct.
-- [ ] 31.2 Require equal metric and unit kind in `StatisticalApprovedTransform.init`. Check: focused `StatisticalComparisonTests`.
+- [x] 31.1 Add tests in `StatisticalComparisonTests`: a transform from an income contract to a net wealth contract throws; a transform between a money contract and a duration contract throws; the existing gross-to-net transform stays valid. Red: both invalid transforms construct.
+- [x] 31.2 Require equal metric and unit kind in `StatisticalApprovedTransform.init`. Check: focused `StatisticalComparisonTests`.
 
 ## 32. F510 Cash retention and return coverage
 

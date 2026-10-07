@@ -21,7 +21,8 @@ struct StatisticalComparisonTests {
         _ fixture: AnalyticsFixture, metric: ComparisonMetric = .income, geography: String = "US",
         referenceYear: Int = 2026, vintage: String = "2026-release-1", income: StatisticalIncomeBasis = .net,
         cohort: String = "all adults", components: Set<String> = ["disposable"],
-        priceBasis: String = "nominal 2026 USD", normalization: String = "annual"
+        priceBasis: String = "nominal 2026 USD", normalization: String = "annual",
+        unit: NumericUnit = .money(.usd)
     ) throws -> StatisticalMetricContract {
         try StatisticalMetricContract(
             scope: StatisticalMetricScope(
@@ -31,7 +32,7 @@ struct StatisticalComparisonTests {
                 vintage: vintage),
             meaning: StatisticalMetricMeaning(
                 incomeBasis: income, cohort: cohort, components: components,
-                priceBasis: priceBasis, normalization: normalization), unit: .money(.usd))
+                priceBasis: priceBasis, normalization: normalization), unit: unit)
     }
 
     func gaps(
@@ -108,6 +109,29 @@ struct StatisticalComparisonTests {
         _ = try variant(fixture, income: .net)
         _ = try variant(fixture, metric: .consumption, income: .notApplicable)
         _ = try variant(fixture, metric: .netWealth, income: .notApplicable)
+    }
+
+    @Test func aTransformCannotConvertOneMetricIntoAnother() throws {
+        let fixture = try AnalyticsFixture()
+        let income = try variant(fixture, income: .gross)
+        let wealth = try variant(fixture, metric: .netWealth, income: .notApplicable)
+        let workTime = try variant(fixture, metric: .workTime, income: .notApplicable, unit: .duration(.hour))
+        #expect(throws: DomainValidationError.self) {
+            try StatisticalApprovedTransform(
+                source: income, target: wealth, factor: .one, authorization: "synthetic")
+        }
+        #expect(throws: DomainValidationError.self) {
+            try StatisticalApprovedTransform(
+                source: income, target: workTime, factor: fixture.rational("0.5"), authorization: "synthetic")
+        }
+        #expect(throws: DomainValidationError.self) {
+            try StatisticalApprovedTransform(
+                source: workTime, target: income, factor: fixture.rational("0.5"), authorization: "synthetic")
+        }
+        let net = try variant(fixture, income: .net)
+        let transform = try StatisticalApprovedTransform(
+            source: income, target: net, factor: fixture.rational("0.8"), authorization: "synthetic")
+        #expect(try transform.factor == fixture.rational("0.8"))
     }
 
     @Test func populationDisplayBoundsRoundOutward() throws {

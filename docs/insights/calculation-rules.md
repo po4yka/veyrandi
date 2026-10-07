@@ -35,7 +35,8 @@ composition, per-capita division, and equivalence scales follow the selected
 statistical definition; the app must not invent them from missing information.
 `StatisticalComparisonEngine.compare` requires complete contract equality or an
 explicit approved positive scalar transformation from the source contract to
-the target contract. It retains that transformation. A mismatch gives an
+the target contract of the same metric; a transform never converts one metric into
+another. It retains that transformation. A mismatch gives an
 unavailable comparison that names the first differing field ("incompatible metric
 contract: geography"), checked in this order: metric, geography, population,
 reference year, currency, period, vintage, income basis, cohort, components, price
