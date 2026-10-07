@@ -91,7 +91,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 19. F830 Corporate lot adjustment untested
 
-- [ ] 19.1 Add `CorporateLotAdjustmentTests`: wrong replacement quantity, wrong total cost per treatment, `.fraction`, `.replacement(nil)`, `.unknown`, quantity adjustment decrease past zero, distribution rejection, missing reviewed adjustment in history. Test-only.
+- [x] 19.1 Add `CorporateLotAdjustmentTests`: wrong replacement quantity, wrong total cost per treatment, `.fraction`, `.replacement(nil)`, `.unknown`, quantity adjustment decrease past zero, distribution rejection, missing reviewed adjustment in history. Test-only.
 
 ## 20. F281 Reviewed replacement lots
 
