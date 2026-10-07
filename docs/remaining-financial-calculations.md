@@ -155,10 +155,18 @@ a subset of refundable exposure, without a second subtraction. Native foreign
 settlement uses the linked actual event conversion, including an exact inverse.
 A missing accepted rate stays a gap; later market FX cannot change that principal.
 
-For a goal, `funded` is outstanding backing once per target:
+For a goal, `funded` is outstanding backing once per target. Amounts use the
+target currency; a goal without a target amount uses the reporting currency, and
+its gap is "goal target missing". An allocation in the target currency needs no
+rate. Other allocations convert with the context rates, and a missing rate adds
+the gap "goal assignment FX SRC/DST" and hides `needed`, `overfunded` and
+`ratio`. An allocation with zero outstanding money is skipped. The context
+reporting currency must equal the funding reporting currency.
 `needed = max(target - funded, 0)`, `overfunded = max(funded - target, 0)`.
 `ratio = funded / target` requires a positive known target. Incomplete backing
-remains a coverage gap. Shared references do not create another wealth position.
+remains a coverage gap. A positive funding shortage adds the gap "funding
+shortage", because `funded` counts assigned money that is not fully backed.
+Shared references do not create another wealth position.
 
 Subscription cost separates paid actuals, calendar-expanded future charges and
 monthly normalization. Paused/skipped slots do not add a charge. Access days use

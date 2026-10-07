@@ -47,6 +47,7 @@ public struct FundingRecords: Hashable, Sendable {
         for item in metadata { try item.require(spaceID: spaceID) }
         for reference in balances.keys { try reference.require(spaceID: spaceID) }
         try FundingArithmetic.validateRates(rates)
+        try validateLifecycle()
         let consumed = Set(
             uses.filter {
                 if case .consumed = $0.kind { return true }; return false
@@ -56,5 +57,20 @@ public struct FundingRecords: Hashable, Sendable {
         else {
             throw DomainValidationError.missingReference("funding conversion use")
         }
+    }
+
+    private func validateLifecycle() throws {
+        let removedTargets = Set(targets.filter { !$0.metadata.state.hasFinancialEffect }.map(\.id))
+        guard
+            !allocations.contains(where: {
+                $0.metadata.state.hasFinancialEffect && removedTargets.contains($0.target.id)
+            })
+        else { throw DomainValidationError.invalidState("effective allocation under a trashed target") }
+        let removedAllocations = Set(allocations.filter { !$0.metadata.state.hasFinancialEffect }.map(\.id))
+        guard
+            !uses.contains(where: {
+                $0.metadata.state.hasFinancialEffect && removedAllocations.contains($0.allocation.id)
+            })
+        else { throw DomainValidationError.invalidState("effective use of a trashed allocation") }
     }
 }

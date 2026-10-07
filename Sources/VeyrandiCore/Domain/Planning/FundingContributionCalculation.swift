@@ -11,7 +11,7 @@ struct FundingContributionCalculation {
         var desired = target.definition.target
         if let reserve = target.definition.minimumReserve {
             try funded.require(currency: reserve.currency)
-            if desired == nil || reserve.amount > (desired?.amount ?? .zero) { desired = reserve }
+            if reserve.isPositive, desired == nil || reserve.amount > (desired?.amount ?? .zero) { desired = reserve }
         }
         if let desired {
             try funded.require(currency: desired.currency)
@@ -52,6 +52,7 @@ struct FundingContributionCalculation {
     }
 
     private func recurring(slots: [FinancialDate]) throws -> FundingContributionResult {
+        if need?.isZero == true { return FundingContributionResult(suggestions: [], unavailable: nil) }
         guard !slots.isEmpty else { return .unavailable("no remaining contribution slot") }
         guard slots.allSatisfy({ input.recurringAmounts[$0] != nil }) else {
             return .unavailable("missing recurring contribution amount")
@@ -70,6 +71,7 @@ struct FundingContributionCalculation {
 
     private func fixed(_ money: Money, slots: [FinancialDate]) throws -> FundingContributionResult {
         try money.requireEntryPrecision()
+        if need?.isZero == true { return FundingContributionResult(suggestions: [], unavailable: nil) }
         guard !slots.isEmpty else { return .unavailable("no remaining contribution slot") }
         return FundingContributionResult(
             suggestions: slots.map { FundingContribution(date: $0, money: money) }, unavailable: nil)

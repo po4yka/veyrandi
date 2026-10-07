@@ -1,5 +1,6 @@
 public enum FundingGap: Hashable, Sendable {
     case balance(ScopedReference<AccountUnit>)
+    case ineligibleSource(ScopedReference<AccountUnit>)
     case conversion(CurrencyPair)
 }
 
@@ -48,11 +49,11 @@ public enum FundingEngine {
             actualCoverage: state.actualCoverage,
             gaps: state.gaps,
             netCash: ExactQuantity(value: state.net, unit: .money(read.reportingCurrency)),
-            available: FundingArithmetic.money(available, currency: read.reportingCurrency),
+            available: FundingArithmetic.money(available, currency: read.reportingCurrency, rounding: .floor),
             deficit: FundingArithmetic.money(deficit, currency: read.reportingCurrency),
             assigned: FundingArithmetic.money(state.assigned, currency: read.reportingCurrency),
             unassigned: FundingArithmetic.money(
-                FundingArithmetic.positive(unassigned), currency: read.reportingCurrency),
+                FundingArithmetic.positive(unassigned), currency: read.reportingCurrency, rounding: .floor),
             shortage: FundingArithmetic.money(shortage, currency: read.reportingCurrency, rounding: .ceiling),
             exactShortage: ExactQuantity(value: shortage, unit: .money(read.reportingCurrency)),
             exactUnassigned: FundingArithmetic.positive(unassigned), sourceRemaining: state.sources)
