@@ -110,6 +110,8 @@ provider completion and financial validation succeed. A timeout may hide remote
 completion. Cancellation stops local work and cannot guarantee zero disclosure
 or zero charges. See [AI implementation boundaries](../ai/implementation-plan.md).
 
+Core authorizes a run in one gate, `AnalysisRun.validate`. It requires an active run and conversation, an open run state (preparing, authorized, generating or provisional), a consent that the acting principal owns, an AI profile and provider that match the conversation, profile funding equal to request funding, a provider credential owned by the principal, and the provider service identifier in the recipients of a non-local route. Payer and authority stay independent: a user-account payer need not own the consent.
+
 Show dated estimates, provider-reported usage and settled or unknown cost as
 different values. Local caps do not reserve account quota or guarantee a bill.
 Use bounded suitable retries; ambiguous attempts remain visible. Never switch

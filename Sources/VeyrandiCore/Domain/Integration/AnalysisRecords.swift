@@ -41,7 +41,11 @@ public struct AnalysisRun: Hashable, DomainEntity {
         self.runState = runState
     }
 
-    public func validate(consent: ConsentScope, conversation: AIConversation, at instant: Date) throws {
+    /// The single authorization gate for a run. The caller supplies the principal it authenticated.
+    public func validate(
+        consent: ConsentScope, conversation: AIConversation, profile: AIProfile, provider: ProviderProfile,
+        principal: EntityID<LocalIdentity>, at instant: Date
+    ) throws {
         try conversation.metadata.require(spaceID: metadata.spaceID)
         guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive run") }
         guard conversation.metadata.state == .active else {
@@ -57,6 +61,16 @@ public struct AnalysisRun: Hashable, DomainEntity {
         }
         guard conversation.consent == consent.id else {
             throw DomainValidationError.missingReference("conversation consent")
+        }
+        guard consent.owner == principal else { throw DomainValidationError.invalidValue("consent owner") }
+        guard profile.id == conversation.profile else { throw DomainValidationError.missingReference("ai profile") }
+        guard provider.id == profile.provider else { throw DomainValidationError.missingReference("provider profile") }
+        guard profile.funding == request.funding else { throw DomainValidationError.invalidValue("profile funding") }
+        if let credential = provider.credential, credential.owner != principal {
+            throw DomainValidationError.invalidValue("credential owner")
+        }
+        if provider.route != .local, !request.recipients.contains(provider.serviceID) {
+            throw DomainValidationError.invalidValue("provider recipient")
         }
         try consent.requireAuthorized(request, at: instant)
     }

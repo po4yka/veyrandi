@@ -6,24 +6,63 @@ import VeyrandiCore
 struct AnalysisRecordsTests {
     @Test("A run cannot replace its approved conversation consent")
     func consentIdentity() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
-        let terms = try ConsentTerms(
-            scope: scope, recipients: ["provider"], funding: .application,
-            validity: .init(issuedAt: Date(timeIntervalSince1970: 100))
-        )
-        let consent = ConsentScope(owner: .init(), terms: terms)
-        let otherConsent = ConsentScope(owner: .init(), terms: terms)
-        let conversation = AIConversation(metadata: metadata, profile: .init(), consent: consent.id)
-        let run = try AnalysisRun(
-            metadata: metadata, conversation: .init(spaceID: spaceID, id: conversation.id),
-            request: .init(scope: scope, recipients: ["provider"], funding: .application)
-        )
+        let fixture = try AuthorizationFixture()
+        let otherConsent = ConsentScope(owner: fixture.principal, terms: fixture.consent.terms)
         #expect(throws: DomainValidationError.missingReference("conversation consent")) {
-            try run.validate(consent: otherConsent, conversation: conversation, at: Date(timeIntervalSince1970: 200))
+            try fixture.validate(consent: otherConsent)
         }
-        try run.validate(consent: consent, conversation: conversation, at: Date(timeIntervalSince1970: 200))
+        try fixture.validate()
+    }
+
+    @Test("The AI profile, provider and funding must match the conversation and the request")
+    func profileProviderFunding() throws {
+        let funded = try AuthorizationFixture(requestFunding: .application, profileFunding: .userAccount(.init()))
+        #expect(throws: DomainValidationError.invalidValue("profile funding")) { try funded.validate() }
+
+        let fixture = try AuthorizationFixture()
+        let otherProfile = try AIProfile(provider: fixture.provider.id, modelID: "model-1", funding: .application)
+        #expect(throws: DomainValidationError.missingReference("ai profile")) {
+            try fixture.validate(profile: otherProfile)
+        }
+        let otherProvider = try ProviderProfile(serviceID: "provider", label: "Other", route: .providerHosted)
+        #expect(throws: DomainValidationError.missingReference("provider profile")) {
+            try fixture.validate(provider: otherProvider)
+        }
+        try fixture.validate()
+    }
+
+    @Test("A remote provider must appear in the request recipients and a local one needs none")
+    func providerRecipients() throws {
+        for route in [ServiceRoute.providerHosted, .direct] {
+            let empty = try AuthorizationFixture(route: route, recipients: [])
+            #expect(throws: DomainValidationError.invalidValue("provider recipient")) { try empty.validate() }
+            let other = try AuthorizationFixture(route: route, recipients: ["other"])
+            #expect(throws: DomainValidationError.invalidValue("provider recipient")) { try other.validate() }
+            try AuthorizationFixture(route: route, recipients: ["provider"]).validate()
+        }
+        try AuthorizationFixture(route: .local, recipients: []).validate()
+    }
+
+    @Test("The acting principal must own the consent and any provider credential")
+    func actingPrincipal() throws {
+        let fixture = try AuthorizationFixture()
+        try fixture.validate(principal: fixture.principal)
+        #expect(throws: DomainValidationError.invalidValue("consent owner")) {
+            try fixture.validate(principal: .init())
+        }
+        let foreignConsent = try AuthorizationFixture(consentOwner: .init())
+        #expect(throws: DomainValidationError.invalidValue("consent owner")) { try foreignConsent.validate() }
+
+        let foreignCredential = try AuthorizationFixture(route: .direct, credentialOwner: .init())
+        #expect(throws: DomainValidationError.invalidValue("credential owner")) { try foreignCredential.validate() }
+        let me = EntityID<LocalIdentity>()
+        try AuthorizationFixture(route: .direct, principal: me, credentialOwner: me).validate()
+    }
+
+    @Test("A user-account payer other than the consent owner stays authorized")
+    func payerIsIndependentOfAuthority() throws {
+        let payer = ServicePayer.userAccount(.init())
+        try AuthorizationFixture(requestFunding: payer).validate()
     }
 
     @Test("A run authorizes only while the run and its conversation are active and the run state is open")
@@ -189,33 +228,52 @@ struct AnalysisRecordsTests {
 
     private struct AuthorizationFixture {
         let spaceID = SpaceID()
+        let principal: EntityID<LocalIdentity>
         let consent: ConsentScope
+        let provider: ProviderProfile
+        let profile: AIProfile
         let conversation: AIConversation
         let run: AnalysisRun
         let at = Date(timeIntervalSince1970: 200)
 
         init(
             runState: AnalysisRunState = .preparing, runLifecycle: LifecycleState = .active,
-            conversationLifecycle: LifecycleState = .active
+            conversationLifecycle: LifecycleState = .active, route: ServiceRoute = .providerHosted,
+            recipients: Set<String> = ["provider"], requestFunding: ServicePayer = .application,
+            profileFunding: ServicePayer? = nil, principal: EntityID<LocalIdentity> = .init(),
+            credentialOwner: EntityID<LocalIdentity>? = nil,
+            consentOwner: EntityID<LocalIdentity>? = nil
         ) throws {
+            self.principal = principal
             let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
             let terms = try ConsentTerms(
-                scope: scope, recipients: ["provider"], funding: .application,
+                scope: scope, recipients: ["provider"], funding: requestFunding,
                 validity: .init(issuedAt: Date(timeIntervalSince1970: 100)))
-            consent = ConsentScope(owner: .init(), terms: terms)
+            consent = ConsentScope(owner: consentOwner ?? principal, terms: terms)
+            let credential = try credentialOwner.map {
+                try CredentialReference(serviceID: "provider", owner: $0, authentication: .userAPIKey)
+            }
+            provider = try ProviderProfile(
+                serviceID: "provider", label: "Synthetic", route: route, credential: credential)
+            profile = try AIProfile(
+                provider: provider.id, modelID: "model-1", funding: profileFunding ?? requestFunding)
+            let created = Date(timeIntervalSince1970: 50)
             conversation = AIConversation(
-                metadata: try RecordMetadata(
-                    spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 50), state: conversationLifecycle),
-                profile: .init(), consent: consent.id)
+                metadata: try RecordMetadata(spaceID: spaceID, createdAt: created, state: conversationLifecycle),
+                profile: profile.id, consent: consent.id)
             run = try AnalysisRun(
-                metadata: RecordMetadata(
-                    spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 50), state: runLifecycle),
+                metadata: RecordMetadata(spaceID: spaceID, createdAt: created, state: runLifecycle),
                 conversation: .init(spaceID: spaceID, id: conversation.id),
-                request: .init(scope: scope, recipients: ["provider"], funding: .application), runState: runState)
+                request: .init(scope: scope, recipients: recipients, funding: requestFunding), runState: runState)
         }
 
-        func validate() throws {
-            try run.validate(consent: consent, conversation: conversation, at: at)
+        func validate(
+            consent override: ConsentScope? = nil, profile otherProfile: AIProfile? = nil,
+            provider otherProvider: ProviderProfile? = nil, principal otherPrincipal: EntityID<LocalIdentity>? = nil
+        ) throws {
+            try run.validate(
+                consent: override ?? consent, conversation: conversation, profile: otherProfile ?? profile,
+                provider: otherProvider ?? provider, principal: otherPrincipal ?? principal, at: at)
         }
     }
 
