@@ -51,8 +51,8 @@
 
 ## 11. Payoff drops fee dates and budgets silently (F296)
 
-- [ ] 11.1 Failing test, issue F296: Add tests: a fee on or before the cutoff, a fee after the last request date, and a budget keyed outside `request.dates` each throw. Red: accepted silently. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffValidationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 11.2 Fix, issue F296: Validate fee dates and budget keys in `DebtPayoffEngine.evaluate` before building the state (decision 8). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 11.1 Failing test, issue F296: Add tests: a fee on or before the cutoff, a fee after the last request date, and a budget keyed outside `request.dates` each throw. Red: accepted silently. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffValidationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 11.2 Fix, issue F296: Validate fee dates and budget keys in `DebtPayoffEngine.evaluate` before building the state (decision 8). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 12. 30/360 interest changes with zero-effect dates (F308)
 

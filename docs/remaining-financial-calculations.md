@@ -203,7 +203,7 @@ explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not
 interest. Intermediate dates do not round accrued interest or change the exact
 liability. Accepted future settlements apply before proposals. Mixed-currency
 budgets hold captured multipliers constant. Negative amortization, infeasible
-minimums and horizon exhaustion remain explicit. Exact balances decide allocation
+minimums and horizon exhaustion remain explicit. A fee date must be after the cutoff and not after the last request date, and a budget date must be a request date; otherwise the request fails. Exact balances decide allocation
 and completion; rounded money fields are displays. Avalanche is an ordering rule,
 not an optimality proof under arbitrary fees.
 
