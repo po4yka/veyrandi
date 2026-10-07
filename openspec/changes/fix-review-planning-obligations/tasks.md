@@ -149,7 +149,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. F420 Calendar test gaps
 
-- [ ] 28.1 Add parameterized tests in `ObligationCalendarBoundaryTests.swift`: monthly every 2 and 3 and yearly every 2 and 4 with a window that starts mid-phase; weekly every 2 and 3 with a Wednesday anchor, several weekdays and a window that starts mid-cycle; the result sort order for equal due dates; the slot limit at exactly the limit and one above. Expected dates are worked by hand in the test. Check: the tests pass on current code; if one is red, file it as a new finding and stop.
+- [x] 28.1 Add parameterized tests in `ObligationCalendarBoundaryTests.swift`: monthly every 2 and 3 and yearly every 2 and 4 with a window that starts mid-phase; weekly every 2 and 3 with a Wednesday anchor, several weekdays and a window that starts mid-cycle; the result sort order for equal due dates; the slot limit at exactly the limit and one above. Expected dates are worked by hand in the test. Check: the tests pass on current code; if one is red, file it as a new finding and stop.
 
 ## 29. F842 Planning boundary tests
 

@@ -152,4 +152,116 @@ struct ObligationCalendarBoundaryTests {
         }
     }
 
+    typealias YMD = [Int]
+
+    struct PhaseCase: Sendable, CustomTestStringConvertible {
+        let name: String
+        let schedule: RecurrenceSchedule
+        let anchor: YMD
+        let effectiveStart: YMD
+        let window: [YMD]
+        let expected: [YMD]
+        var testDescription: String { name }
+    }
+
+    /// Expected dates are worked by hand from the anchor phase and checked with an independent day-by-day count.
+    static let phaseCases: [PhaseCase] = [
+        PhaseCase(
+            name: "monthly every 2, window starts off phase", schedule: .monthly(every: 2, day: 15),
+            anchor: [2024, 1, 1], effectiveStart: [2024, 1, 1], window: [[2024, 4, 10], [2024, 12, 31]],
+            expected: [[2024, 5, 15], [2024, 7, 15], [2024, 9, 15], [2024, 11, 15]]),
+        PhaseCase(
+            name: "monthly every 2, window starts after the slot day", schedule: .monthly(every: 2, day: 15),
+            anchor: [2024, 1, 1], effectiveStart: [2024, 1, 1], window: [[2024, 5, 16], [2024, 9, 30]],
+            expected: [[2024, 7, 15], [2024, 9, 15]]),
+        PhaseCase(
+            name: "monthly every 3 clamps to the month end", schedule: .monthly(every: 3, day: 31),
+            anchor: [2024, 1, 1], effectiveStart: [2024, 1, 1], window: [[2024, 2, 15], [2025, 2, 1]],
+            expected: [[2024, 4, 30], [2024, 7, 31], [2024, 10, 31], [2025, 1, 31]]),
+        PhaseCase(
+            name: "yearly every 2", schedule: .yearly(every: 2, month: 3, day: 10),
+            anchor: [2024, 1, 1], effectiveStart: [2024, 1, 1], window: [[2025, 1, 1], [2029, 12, 31]],
+            expected: [[2026, 3, 10], [2028, 3, 10]]),
+        PhaseCase(
+            name: "yearly every 4", schedule: .yearly(every: 4, month: 3, day: 10),
+            anchor: [2024, 1, 1], effectiveStart: [2024, 1, 1], window: [[2025, 6, 1], [2033, 1, 1]],
+            expected: [[2028, 3, 10], [2032, 3, 10]]),
+        PhaseCase(
+            name: "yearly every 2 keeps the phase of an earlier anchor", schedule: .yearly(every: 2, month: 3, day: 10),
+            anchor: [2023, 6, 1], effectiveStart: [2024, 1, 1], window: [[2024, 1, 1], [2028, 12, 31]],
+            expected: [[2025, 3, 10], [2027, 3, 10]]),
+        PhaseCase(
+            name: "weekly every 2 from a Wednesday anchor", schedule: .weekly(every: 2, weekdays: [1, 3, 5]),
+            anchor: [2024, 1, 3], effectiveStart: [2024, 1, 3], window: [[2024, 1, 1], [2024, 2, 4]],
+            expected: [
+                [2024, 1, 3], [2024, 1, 5], [2024, 1, 15], [2024, 1, 17], [2024, 1, 19], [2024, 1, 29],
+                [2024, 1, 31], [2024, 2, 2],
+            ]),
+        PhaseCase(
+            name: "weekly every 2, window starts mid-cycle", schedule: .weekly(every: 2, weekdays: [1, 3, 5]),
+            anchor: [2024, 1, 3], effectiveStart: [2024, 1, 3], window: [[2024, 1, 24], [2024, 2, 18]],
+            expected: [[2024, 1, 29], [2024, 1, 31], [2024, 2, 2], [2024, 2, 12], [2024, 2, 14], [2024, 2, 16]]),
+        PhaseCase(
+            name: "weekly every 3 with Wednesday and Sunday", schedule: .weekly(every: 3, weekdays: [3, 7]),
+            anchor: [2024, 1, 3], effectiveStart: [2024, 1, 3], window: [[2024, 1, 10], [2024, 2, 18]],
+            expected: [[2024, 1, 24], [2024, 1, 28], [2024, 2, 14], [2024, 2, 18]]),
+    ]
+
+    func date(_ parts: YMD) throws -> FinancialDate { try fixture.day(parts[0], parts[1], parts[2]) }
+
+    func entry(
+        schedule: RecurrenceSchedule, anchor: FinancialDate, start: FinancialDate, end: FinancialDate
+    ) throws -> (RecurrenceRule, AnchoredRecurrenceTerms) {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let settings = try RecurrenceSettings(schedule: schedule, clock: ScheduleClock(timeZoneIdentifier: "UTC"))
+        let terms = try RecurrenceTerms(
+            metadata: metadata, effective: FinancialDateRange(start: start, end: end), settings: settings)
+        let rule = try RecurrenceRule(
+            metadata: metadata, name: "Phase", terms: [ScopedReference(spaceID: metadata.spaceID, id: terms.id)])
+        return (rule, AnchoredRecurrenceTerms(terms: terms, anchor: anchor))
+    }
+
+    @Test(arguments: phaseCases) func intervalsKeepThePhaseOfTheAnchor(_ phase: PhaseCase) throws {
+        let (rule, anchored) = try entry(
+            schedule: phase.schedule, anchor: date(phase.anchor), start: date(phase.effectiveStart),
+            end: fixture.day(2040, 12, 31))
+        let window = try FinancialDateRange(start: date(phase.window[0]), end: date(phase.window[1]))
+        let slots = try ObligationCalendar.expand(rule: rule, terms: [anchored], within: window)
+        #expect(try slots.map(\.dueDate) == phase.expected.map(date))
+    }
+
+    @Test func slotsWithEqualDueDatesSortByNominalSlot() throws {
+        let (rule, anchored, _) = try fixture.fixture(schedule: .daily(every: 1))
+        let ruleRef = ScopedReference<RecurrenceRule>(spaceID: rule.metadata.spaceID, id: rule.id)
+        let termsRef = ScopedReference<RecurrenceTerms>(spaceID: rule.metadata.spaceID, id: anchored.terms.id)
+        let third = OccurrenceKey(rule: ruleRef, terms: termsRef, slot: try fixture.day(2024, 1, 3))
+        let moved = CalendarOverride(key: third, dueDate: try fixture.day(2024, 1, 1))
+        let window = try FinancialDateRange(start: fixture.day(2024, 1, 1), end: fixture.day(2024, 1, 3))
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [anchored], within: window, context: CalendarExpansionContext(overrides: [moved]))
+        #expect(try slots.map(\.key.slot) == [date([2024, 1, 1]), date([2024, 1, 3]), date([2024, 1, 2])])
+        #expect(try slots.map(\.dueDate) == [date([2024, 1, 1]), date([2024, 1, 1]), date([2024, 1, 2])])
+    }
+
+    @Test(arguments: [
+        (RecurrenceSchedule.daily(every: 1), [2024, 1, 5], 5), (.interval(days: 2), [2024, 1, 9], 5),
+        (.weekly(every: 1, weekdays: [1, 3]), [2024, 1, 14], 4), (.monthly(every: 1, day: 5), [2024, 4, 30], 4),
+        (.yearly(every: 1, month: 1, day: 1), [2027, 12, 31], 4),
+    ])
+    func slotLimitAcceptsExactlyTheCountAndRejectsOneBelow(
+        schedule: RecurrenceSchedule, windowEnd: YMD, count: Int
+    ) throws {
+        let (rule, anchored) = try entry(
+            schedule: schedule, anchor: fixture.day(2024, 1, 1), start: fixture.day(2024, 1, 1),
+            end: fixture.day(2040, 12, 31))
+        let window = try FinancialDateRange(start: fixture.day(2024, 1, 1), end: date(windowEnd))
+        let exact = try ObligationCalendar.expand(
+            rule: rule, terms: [anchored], within: window, context: CalendarExpansionContext(maximumSlots: count))
+        #expect(exact.count == count)
+        #expect(throws: DomainValidationError.outOfRange("calendar slot limit")) {
+            try ObligationCalendar.expand(
+                rule: rule, terms: [anchored], within: window,
+                context: CalendarExpansionContext(maximumSlots: count - 1))
+        }
+    }
 }
