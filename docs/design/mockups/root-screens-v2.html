@@ -754,7 +754,7 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
@@ -939,6 +939,9 @@ function bindActions() {
 }
 
 function render() {
+  const previousScroll = document.getElementById('scroll');
+  if (previousScroll) UI.scroll[previousScroll.dataset.view] = previousScroll.scrollTop;
+  const view = S.screen + (UI.page ? ':' + UI.page : '');
   const s = SCREENS[S.screen];
   document.getElementById('stage').innerHTML = `
     <div class="meta">${esc(s[0])} · iPhone 18 Pro Max · 440 × 956 pt · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
@@ -946,7 +949,7 @@ function render() {
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
-          <div class="scroll" id="scroll">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
+          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
           ${tabbar()}${sheetMarkup()}
         </div></div></div>
     <div class="foot">The address keeps the current view. Figures are synthetic and every total is derived from one data set. Actions are offline previews; no records are saved and no service is called. Glass is a CSS approximation; real Liquid Glass refracts and adapts.</div>`;
@@ -960,6 +963,8 @@ function render() {
     app.classList.toggle('in-lead', y < leadH - 100);
     app.classList.toggle('past-lead', y >= leadH - 100);
   };
+  sc.scrollTop = UI.scroll[view] || 0;
+  onScroll();
   sc.addEventListener('scroll', onScroll);
   document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; update(); }));
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
