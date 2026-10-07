@@ -98,10 +98,11 @@ public enum KeyRecipient: Hashable, Sendable {
     }
 }
 
-/// Current local records supplied by the caller, without remote proof.
+/// Current local records supplied by the caller, without remote proof. A member is bound to the role grant that
+/// holds its access revision.
 public enum KeyRecipientRecord: Hashable, Sendable {
     case device(DeviceAuthorization)
-    case member(SpaceMember)
+    case member(SpaceMember, RoleGrant)
 }
 
 public struct KeyGrantTerms: Hashable, Sendable {
@@ -151,6 +152,7 @@ public struct KeyGrant: Hashable, DomainEntity {
     public func validate(
         epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
     ) throws {
+        guard accessRevision.spaceID == metadata.spaceID else { throw DomainValidationError.scopeMismatch }
         switch (terms.recipient, recipient) {
         case (.device(let reference), .device(let device)):
             guard device.id == reference.id, device.metadata.spaceID == metadata.spaceID else {
@@ -163,7 +165,7 @@ public struct KeyGrant: Hashable, DomainEntity {
             case .authorized: break
             }
             guard device.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
-        case (.member(let reference), .member(let member)):
+        case (.member(let reference), .member(let member, let roleGrant)):
             guard member.id == reference.id, member.metadata.spaceID == metadata.spaceID else {
                 throw DomainValidationError.missingReference("key recipient")
             }
@@ -172,6 +174,14 @@ public struct KeyGrant: Hashable, DomainEntity {
             case .revoked: throw KeyGrantValidationError.recipientRevoked
             case .suspended: throw KeyGrantValidationError.recipientSuspended
             case .active: break
+            }
+            guard roleGrant.policy.member.id == member.id else {
+                throw DomainValidationError.missingReference("key recipient")
+            }
+            try roleGrant.metadata.require(spaceID: metadata.spaceID)
+            guard roleGrant.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+            guard roleGrant.policy.accessRevision == accessRevision else {
+                throw KeyGrantValidationError.staleAccessRevision
             }
         default: throw DomainValidationError.missingReference("key recipient")
         }

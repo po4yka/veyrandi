@@ -132,8 +132,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 27. F606 Member access binding and space check
 
-- [ ] 27.1 Add tests: a member grant with a role grant whose access revision differs throws `staleAccessRevision`; another member in the role grant throws `missingReference`; an inactive role grant throws `recipientInactive`; an access revision from another space throws `scopeMismatch` for both recipient kinds. Red: the member cases pass.
-- [ ] 27.2 Change `KeyRecipientRecord.member` to carry the role grant and bind it; add the space check. Update `memberRecipient` in `SecurityRecordsTests.swift`. Check: focused `SecurityRecordsTests`.
+- [x] 27.1 Add tests: a member grant with a role grant whose access revision differs throws `staleAccessRevision`; another member in the role grant throws `missingReference`; an inactive role grant throws `recipientInactive`; an access revision from another space throws `scopeMismatch` for both recipient kinds. Red: the member cases pass.
+- [x] 27.2 Change `KeyRecipientRecord.member` to carry the role grant and bind it; add the space check. Update `memberRecipient` in `SecurityRecordsTests.swift`. Check: focused `SecurityRecordsTests`.
 
 ## 28. G-integration-b-8 Grant issue time and retired-epoch decision
 

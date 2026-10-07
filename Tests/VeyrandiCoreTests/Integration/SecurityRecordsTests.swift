@@ -64,6 +64,7 @@ struct SecurityRecordsTests {
         let access = AccessRevision(spaceID: metadata.spaceID, generation: .initial)
         let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
         let member = SpaceMember(metadata: metadata, identityID: .init())
+        let roleGrant = try roleGrant(for: member, access: access, metadata: metadata)
         let issuedAt = Date(timeIntervalSince1970: 100)
         let grant = try KeyGrant(
             metadata: metadata,
@@ -72,16 +73,17 @@ struct SecurityRecordsTests {
                 recipient: .member(.init(spaceID: metadata.spaceID, id: member.id)), accessRevision: access,
                 validity: .init(issuedAt: issuedAt)),
             wrappedMaterial: .init(formatID: "synthetic-wrapped", bytes: Data([1])))
-        try grant.validate(epoch: epoch, recipient: .member(member), accessRevision: access, at: issuedAt)
+        try grant.validate(epoch: epoch, recipient: .member(member, roleGrant), accessRevision: access, at: issuedAt)
         let revoked = SpaceMember(
             id: member.id, metadata: metadata, identityID: member.identityID,
             membershipState: .revoked)
         #expect(throws: KeyGrantValidationError.recipientRevoked) {
-            try grant.validate(epoch: epoch, recipient: .member(revoked), accessRevision: access, at: issuedAt)
+            try grant.validate(
+                epoch: epoch, recipient: .member(revoked, roleGrant), accessRevision: access, at: issuedAt)
         }
         let other = SpaceMember(metadata: metadata, identityID: .init())
         #expect(throws: DomainValidationError.missingReference("key recipient")) {
-            try grant.validate(epoch: epoch, recipient: .member(other), accessRevision: access, at: issuedAt)
+            try grant.validate(epoch: epoch, recipient: .member(other, roleGrant), accessRevision: access, at: issuedAt)
         }
     }
 
@@ -233,6 +235,72 @@ struct SecurityRecordsTests {
         ]
         for (cause, run) in causes {
             #expect(throws: cause, "\(cause)") { try run() }
+        }
+    }
+
+    private func roleGrant(
+        for member: SpaceMember, access: AccessRevision, metadata: RecordMetadata
+    ) throws -> RoleGrant {
+        try RoleGrant(
+            metadata: metadata,
+            policy: AccessPolicy(
+                member: .init(spaceID: metadata.spaceID, id: member.id), permissions: [.read],
+                accessRevision: access, validity: .init(issuedAt: Date(timeIntervalSince1970: 0))))
+    }
+
+    @Test("A member grant is bound to the role grant that holds its access revision")
+    func memberBinding() throws {
+        let space = SpaceID()
+        let metadata = try RecordMetadata(spaceID: space)
+        let access = AccessRevision(spaceID: space, generation: .initial)
+        let newer = AccessRevision(spaceID: space, generation: Revision(1))
+        let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
+        let member = SpaceMember(metadata: metadata, identityID: .init())
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        let grant = try KeyGrant(
+            metadata: metadata,
+            terms: .init(
+                epoch: .init(spaceID: space, id: epoch.id), recipient: .member(.init(spaceID: space, id: member.id)),
+                accessRevision: access, validity: .init(issuedAt: issuedAt)),
+            wrappedMaterial: .init(formatID: "synthetic-wrapped", bytes: Data([1])))
+        func check(_ role: RoleGrant, revision: AccessRevision? = nil) throws {
+            try grant.validate(
+                epoch: epoch, recipient: .member(member, role), accessRevision: revision ?? access, at: issuedAt)
+        }
+        try check(roleGrant(for: member, access: access, metadata: metadata))
+        #expect(throws: KeyGrantValidationError.staleAccessRevision) {
+            try check(roleGrant(for: member, access: newer, metadata: metadata))
+        }
+        let stranger = SpaceMember(metadata: metadata, identityID: .init())
+        #expect(throws: DomainValidationError.missingReference("key recipient")) {
+            try check(roleGrant(for: stranger, access: access, metadata: metadata))
+        }
+        let archived = try RecordMetadata(spaceID: space, state: .archived)
+        #expect(throws: KeyGrantValidationError.recipientInactive) {
+            try check(roleGrant(for: member, access: access, metadata: archived))
+        }
+        let role = try roleGrant(for: member, access: access, metadata: metadata)
+        let suspended = SpaceMember(
+            id: member.id, metadata: metadata, identityID: member.identityID, membershipState: .suspended)
+        #expect(throws: KeyGrantValidationError.recipientSuspended) {
+            try grant.validate(
+                epoch: epoch, recipient: .member(suspended, role), accessRevision: access, at: issuedAt)
+        }
+        let trashedMember = SpaceMember(id: member.id, metadata: archived, identityID: member.identityID)
+        #expect(throws: KeyGrantValidationError.recipientInactive) {
+            try grant.validate(
+                epoch: epoch, recipient: .member(trashedMember, role), accessRevision: access, at: issuedAt)
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try check(role, revision: .init(spaceID: SpaceID(), generation: .initial))
+        }
+    }
+
+    @Test("A device grant rejects an access revision from another space")
+    func deviceAccessRevisionSpace() throws {
+        let fixture = try DeviceFixture()
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try fixture.check(accessRevision: .init(spaceID: SpaceID(), generation: .initial))
         }
     }
 }
