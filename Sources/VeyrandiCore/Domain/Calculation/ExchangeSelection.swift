@@ -32,7 +32,8 @@ public enum ExchangeSelection {
                 rate.pair == pair
                 || (rate.pair.source == pair.destination && rate.pair.destination == pair.source)
             return matches && rate.provenance.date <= asOf
-                && (selectedPolicy.preferredSource == nil || rate.provenance.source == selectedPolicy.preferredSource)
+                && (selectedPolicy.preferredSource.map { sourceMatches(source: rate.provenance.source, preferred: $0) }
+                    ?? true)
                 && (selectedPolicy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
         }
         let ordered = eligible.sorted {
@@ -53,6 +54,12 @@ public enum ExchangeSelection {
             }
         }
         return result
+    }
+
+    /// A preferred source without `:` names the source part of a provenance such as `nbg:officialReference/NBG`;
+    /// a preferred source with `:` must equal the whole provenance source.
+    private static func sourceMatches(source: String, preferred: String) -> Bool {
+        source == preferred || (!preferred.contains(":") && source.prefix(while: { $0 != ":" }) == preferred)
     }
 
     private static func resolved(_ rate: ExchangeRateBasis, pair: CurrencyPair) throws -> SelectedExchangeRate {

@@ -104,10 +104,10 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 21. G-x-invariants-api-14 Preferred source matches accepted bases
 
-- [ ] 21.1 Add a Core test that selects an accepted NBG basis with `ExchangeSelectionPolicy(preferredSource: "nbg")` and with the full provenance string, and does not select it with `"cbr"`. Red: "nbg" selects nothing.
-- [ ] 21.2 Match `preferredSource` in `ExchangeSelection.select` against the text before the first `:` unless the policy value contains `:`. Check: focused `FXAcceptedBasisTests` and the existing `ExchangeSelection` tests pass.
-- [ ] 21.3 Document the rule in `docs/currency-rate-integrations.md`. Check: `rg preferredSource docs` shows one consistent description.
-- [ ] 21.4 Confirm no other code builds a provenance source for an FX basis: `rg "RateProvenance\(source" Sources` lists only manual rates and `FXConversion.provenanceSource`.
+- [x] 21.1 Add a Core test that selects an accepted NBG basis with `ExchangeSelectionPolicy(preferredSource: "nbg")` and with the full provenance string, and does not select it with `"cbr"`. Red: "nbg" selects nothing.
+- [x] 21.2 Match `preferredSource` in `ExchangeSelection.select` against the text before the first `:` unless the policy value contains `:`. Check: focused `FXAcceptedBasisTests` and the existing `ExchangeSelection` tests pass.
+- [x] 21.3 Document the rule in `docs/currency-rate-integrations.md`. Check: `rg preferredSource docs` shows one consistent description.
+- [x] 21.4 Confirm no other code builds a provenance source for an FX basis: `rg "RateProvenance\(source" Sources` lists only manual rates and `FXConversion.provenanceSource`.
 
 ## 22. F155 Stable basis identifier (uncertain)
 

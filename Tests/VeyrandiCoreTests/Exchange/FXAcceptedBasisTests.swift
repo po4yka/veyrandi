@@ -69,4 +69,26 @@ struct FXAcceptedBasisTests {
         #expect(pivoted.basis.provenance.observedAt == instant)
         #expect(crossed.basis.provenance.observedAt == nil)
     }
+
+    @Test func preferredSourceMatchesTheSourceOfAnAcceptedBasis() throws {
+        let nbg = try Self.table([Self.observation("USD", "2.6")])
+        let conversion = try FXConversion.resolve(
+            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+        let pair = CurrencyPair(source: .usd, destination: .gel)
+        let accepted = try conversion.acceptedBasis(
+            pair: pair, quantization: DecimalQuantization(scale: 6, rounding: .halfEven))
+        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day)
+
+        func selected(_ preferred: String) throws -> ExchangeRateBasis? {
+            try ExchangeSelection.select(
+                pair: pair, asOf: Self.day, rates: [accepted.basis, manual],
+                policy: ExchangeSelectionPolicy(preferredSource: preferred, preferManual: false)
+            )?.observation
+        }
+        #expect(try selected("nbg") == accepted.basis)
+        #expect(try selected(accepted.basis.provenance.source) == accepted.basis)
+        #expect(try selected("cbr") == nil)
+        #expect(try selected("nbg:officialReference/OTHER") == nil)
+        #expect(try selected("Manual") == manual)
+    }
 }
