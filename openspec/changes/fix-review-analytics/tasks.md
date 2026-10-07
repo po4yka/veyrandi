@@ -142,8 +142,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 29. F508 Statistical contract reasons
 
-- [ ] 29.1 Add tests in `StatisticalComparisonTests`: contracts that differ only in geography give "incompatible metric contract: geography"; differing vintage and price basis name vintage; a whitespace-only vintage, cohort, component, price basis and normalization each throw; surrounding whitespace is trimmed and equal. Red: the generic gap and the accepted blanks.
-- [ ] 29.2 Add `firstDifference`, use `DomainText.label` in the scope and meaning initializers, and name the field in `compare`. Update `docs/insights/calculation-rules.md`. Check: focused `StatisticalComparisonTests`.
+- [x] 29.1 Add tests in `StatisticalComparisonTests`: contracts that differ only in geography give "incompatible metric contract: geography"; differing vintage and price basis name vintage; a whitespace-only vintage, cohort, component, price basis and normalization each throw; surrounding whitespace is trimmed and equal. Red: the generic gap and the accepted blanks.
+- [x] 29.2 Add `firstDifference`, use `DomainText.label` in the scope and meaning initializers, and name the field in `compare`. Update `docs/insights/calculation-rules.md`. Check: focused `StatisticalComparisonTests`.
 
 ## 30. G-analytics-10 Income basis
 

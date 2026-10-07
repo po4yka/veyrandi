@@ -17,6 +17,84 @@ struct StatisticalComparisonTests {
                 incomeBasis: income, cohort: "all adults", components: ["disposable"],
                 priceBasis: "nominal 2026 USD", normalization: "annual"), unit: .money(.usd))
     }
+    func variant(
+        _ fixture: AnalyticsFixture, metric: ComparisonMetric = .income, geography: String = "US",
+        referenceYear: Int = 2026, vintage: String = "2026-release-1", income: StatisticalIncomeBasis = .net,
+        cohort: String = "all adults", components: Set<String> = ["disposable"],
+        priceBasis: String = "nominal 2026 USD", normalization: String = "annual"
+    ) throws -> StatisticalMetricContract {
+        try StatisticalMetricContract(
+            scope: StatisticalMetricScope(
+                definition: ComparisonDefinition(
+                    metric: metric, geography: geography, population: .adult,
+                    referenceYear: referenceYear, reportingCurrency: .usd), period: fixture.range(0, 364),
+                vintage: vintage),
+            meaning: StatisticalMetricMeaning(
+                incomeBasis: income, cohort: cohort, components: components,
+                priceBasis: priceBasis, normalization: normalization), unit: .money(.usd))
+    }
+
+    func gaps(
+        _ fixture: AnalyticsFixture, selected: StatisticalMetricContract, reference: StatisticalMetricContract
+    ) throws -> [String] {
+        let distribution = try EmpiricalDistribution(observations: [
+            WeightedDistributionValue(value: .one, weight: .one)
+        ])
+        let value = try StatisticalSelectedValue(
+            contract: selected, value: ExactQuantity(value: .one, unit: .money(.usd)))
+        return try StatisticalComparisonEngine.compare(
+            context: fixture.context, current: fixture.context.basis,
+            selected: value, reference: (reference, .empirical(distribution))
+        ).gaps
+    }
+
+    @Test func anIncompatibleContractNamesTheFirstDifferingField() throws {
+        let fixture = try AnalyticsFixture()
+        let base = try variant(fixture)
+        #expect(
+            try gaps(fixture, selected: variant(fixture, geography: "DE"), reference: base)
+                == ["incompatible metric contract: geography"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, vintage: "2025", priceBasis: "real"), reference: base)
+                == ["incompatible metric contract: vintage"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, referenceYear: 2025), reference: base)
+                == ["incompatible metric contract: reference year"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, income: .gross), reference: base)
+                == ["incompatible metric contract: income basis"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, cohort: "retired"), reference: base)
+                == ["incompatible metric contract: cohort"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, components: ["market"]), reference: base)
+                == ["incompatible metric contract: components"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, priceBasis: "real"), reference: base)
+                == ["incompatible metric contract: price basis"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, normalization: "monthly"), reference: base)
+                == ["incompatible metric contract: normalization"])
+        #expect(
+            try gaps(fixture, selected: variant(fixture, metric: .consumption, income: .notApplicable), reference: base)
+                == ["incompatible metric contract: metric"])
+    }
+
+    @Test func contractIdentityTextIsVisibleAndTrimmed() throws {
+        let fixture = try AnalyticsFixture()
+        #expect(throws: DomainValidationError.self) { try variant(fixture, vintage: "   ") }
+        #expect(throws: DomainValidationError.self) { try variant(fixture, cohort: " \n") }
+        #expect(throws: DomainValidationError.self) { try variant(fixture, components: ["disposable", "  "]) }
+        #expect(throws: DomainValidationError.self) { try variant(fixture, priceBasis: "\t") }
+        #expect(throws: DomainValidationError.self) { try variant(fixture, normalization: " ") }
+        let padded = try variant(
+            fixture, vintage: " 2026-release-1 ", cohort: " all adults\n", components: [" disposable "])
+        #expect(padded == (try variant(fixture)))
+        #expect(padded.meaning.cohort == "all adults")
+        #expect(padded.meaning.components == ["disposable"])
+        #expect(padded.scope.vintage == "2026-release-1")
+    }
+
     @Test func populationDisplayBoundsRoundOutward() throws {
         let fixture = try AnalyticsFixture()
         let definition = try contract(fixture)
@@ -141,7 +219,7 @@ struct StatisticalComparisonTests {
             context: fixture.context, current: fixture.context.basis,
             selected: selected, reference: (referenceContract, .empirical(distribution)))
         #expect(result.value == nil)
-        #expect(result.gaps == ["incompatible metric contract"])
+        #expect(result.gaps == ["incompatible metric contract: population"])
     }
 
     @Test func approvedTransformationRetainsExactFactorAndAuthority() throws {
