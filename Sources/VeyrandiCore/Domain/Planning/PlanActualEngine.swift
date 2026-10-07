@@ -1,10 +1,21 @@
+/// An obligation record together with its calendar item. The obligation owner names the plan of the commitment.
+public struct PlanCommitment: Hashable, Sendable {
+    public let obligation: Obligation
+    public let item: ObligationCalendarItem
+    public init(obligation: Obligation, item: ObligationCalendarItem) throws {
+        guard item.obligation == ScopedReference(spaceID: obligation.metadata.spaceID, id: obligation.id) else {
+            throw DomainValidationError.missingReference("commitment obligation")
+        }
+        self.obligation = obligation
+        self.item = item
+    }
+}
 public struct PlanActualRecords: Hashable, Sendable {
     public var costs: [CostComponent] = []
     public var links: [PlanActualLink] = []
     public var exposures: [DepositExposure] = []
     public var depositSettlements: [PlanDepositSettlement] = []
-    public var commitments: [ObligationCalendarItem] = []
-    public var commitmentPlans: [ScopedReference<Obligation>: ScopedReference<PlannedSpending>] = [:]
+    public var commitments: [PlanCommitment] = []
     public init() {}
 }
 public struct PlanActualInput: Hashable, Sendable {
@@ -41,20 +52,17 @@ public enum PlanActualEngine {
         guard input.ledger.spaceID == current.spaceID,
             input.ledger.generation == current.storeGeneration
         else { throw DomainValidationError.conflict }
-        let records = input.records
-        guard
-            [
-                records.costs.count, records.links.count, records.exposures.count,
-                records.depositSettlements.count, records.commitments.count,
-            ].allSatisfy({ $0 <= 10000 })
-        else { throw DomainValidationError.outOfRange("plan calculation size") }
+        try requireBounded(input.records)
         let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
         let context = try relatedContext.capturing(
             PlanningEngineCapture.ledger(input.ledger)
                 + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.links.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.exposures.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.commitments.map {
+                    PlanningEngineCapture.record($0.obligation.id, $0.obligation.metadata)
+                })
         var state = PlanActualState(context: context)
         let actuals = try actualComponents(input.ledger, cutoff: nil)
         let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
@@ -86,22 +94,24 @@ public enum PlanActualEngine {
             context: context, formula: "plan-actual-v1",
             value: state.result(estimate: input.estimate.value), gaps: input.estimate.gaps + state.gaps)
     }
+    static func requireBounded(_ records: PlanActualRecords) throws {
+        let sizes = [
+            records.costs.count, records.links.count, records.exposures.count,
+            records.depositSettlements.count, records.commitments.count,
+        ]
+        guard sizes.allSatisfy({ $0 <= 10000 }) else { throw DomainValidationError.outOfRange("plan calculation size") }
+    }
     static func includeCommitments(_ input: PlanActualInput, state: inout PlanActualState) throws {
-        try PlanningValidation.unique(input.records.commitments.map(\.obligation))
-        let references = Set(input.records.commitments.map(\.obligation))
-        guard Set(input.records.commitmentPlans.keys).isSubset(of: references) else {
-            throw DomainValidationError.missingReference("plan commitment owner")
-        }
+        try PlanningValidation.unique(input.records.commitments.map(\.obligation.id))
         for commitment in input.records.commitments {
-            try commitment.obligation.require(spaceID: state.context.basis.spaceID)
-            let owner = input.records.commitmentPlans[commitment.obligation]
-            try owner?.require(spaceID: state.context.basis.spaceID)
-            let plan = owner?.id ?? input.estimate.value?.plan
-            guard let plan, let status = input.estimate.value?.plans[plan] else {
+            try commitment.obligation.metadata.require(spaceID: state.context.basis.spaceID)
+            guard case .plan(let owner) = commitment.obligation.terms.owner,
+                let status = input.estimate.value?.plans[owner.id]
+            else {
                 throw DomainValidationError.missingReference("commitment plan")
             }
-            if commitment.direction == .payable {
-                try state.includeCommitment(commitment.remaining, cancelled: status == .cancelled)
+            if commitment.item.direction == .payable {
+                try state.includeCommitment(commitment.item.remaining, cancelled: status == .cancelled)
             }
         }
     }

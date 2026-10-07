@@ -134,6 +134,12 @@ Plan actuals validate eligible linked components and shared actual caps.
 cost, while returned deposits reduce cash exposure. Retained deposits become
 consumed cost through a separate settlement. Variance compares known consumed
 cost with the selected target. Unpaid cash includes surviving commitments.
+A `PlanCommitment` is an `Obligation` record with its calendar item (same
+obligation); the plan of a commitment is the plan named by the obligation owner.
+Any other owner, or a plan outside the estimate, is a missing reference, and the
+obligation record is a captured read input. An active link to a trashed cost is
+invalid. An active link to a cost outside the selected estimate adds a gap that
+names the link. A trashed plan returns no value with the estimate gaps.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
 cannot complete. Plan comparison requires the same horizon, cost inclusion and
