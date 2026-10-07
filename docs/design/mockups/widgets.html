@@ -217,34 +217,48 @@ main.stage{padding:22px 24px 60px;overflow:auto}
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.45),0 8px 24px rgba(0,0,0,.18);backdrop-filter:blur(18px);text-shadow:0 1px 2px rgba(0,0,0,.25)}
 .look-clear .w .bar i.over{background:#FFF}
 
-/* --- Lock Screen board: vibrant rendering, monochrome white on the wallpaper; one accessory row of four slots --- */
-.lock{--lockbg:#4A5670;position:relative;height:430px;border-radius:30px;background:var(--lockbg);color:#fff;padding:22px 20px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;overflow:hidden}
-.app.dark .lock{--lockbg:#1B1F2A}
-.lock .date{font:500 17px var(--font-content);color:rgba(255,255,255,.9)}
-.lock .inline{display:flex;align-items:center;gap:5px;font:500 14px var(--font-content);color:rgba(255,255,255,.9);margin-top:6px;white-space:nowrap}
-.lock .inline .sf{font-size:12px}
-.lock .time{font:600 84px/1 var(--font-content);letter-spacing:-.02em;margin-top:4px;color:#fff;font-variant-numeric:tabular-nums}
-.lock .acc{display:flex;gap:10px;margin-top:16px;align-items:stretch}
-.lock .circ{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:#fff}
-.lock .circ svg.ringsvg{position:absolute;inset:0}
-.lock .circ .cv{font:600 17px var(--font-content);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.lock .circ .cv small{font-size:13px;font-weight:500;margin-left:1px}
-.lock .circ .cv.big{font-size:24px;line-height:1}
-.lock .circ .ck{margin-top:2px}.lock .circ .ck .sf{font-size:13px;color:rgba(255,255,255,.85)}
-.lock .rect{width:172px;height:76px;border-radius:16px;background:rgba(255,255,255,.14);padding:9px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;color:#fff;gap:3px}
-.lock .rect .rt{font:600 13px/1.2 var(--font-content);display:flex;align-items:center;gap:5px;white-space:nowrap}
-.lock .rect .rt .sf{font-size:11px;color:rgba(255,255,255,.8)}
-.lock .rect .rs{font:400 12px/1.2 var(--font-content);color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.lock .rect .rs b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
-.lock .rect .rs .sf{font-size:11px}
-.lock .rect .bar{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:2px}
-.lock .rect .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
-.lock .rect .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 2px var(--lockbg)}
-.lock .alt{display:flex;align-items:center;gap:10px;margin-top:14px}
-.lock .alt>span{font:400 11px var(--font-content);color:rgba(255,255,255,.6);width:76px;text-align:right}
-.lock .bottom{position:absolute;left:0;right:0;bottom:22px;display:flex;justify-content:space-between;padding:0 44px}
-.lock .bottom span{width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:20px}
-.lock .bottom span.ctlbtn{background:rgba(255,255,255,.9);color:#1B1F2A}
+/* --- Lock Screen board: the iPhone 18 Pro Max frame of the root mockup (1 CSS px = 1 pt), a solid wallpaper, vibrant rendering (monochrome white); one accessory row of four slots; the rectangular alternative sits under the device --- */
+.board.wide{width:471px}
+.lockboard{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.device{position:relative;width:471px;height:987px;border-radius:78px;background:#0B0B0D;box-shadow:0 30px 60px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);flex:none}
+.device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+.device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
+.device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
+.screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--lockbg)}
+.island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
+.lockui{--lockbg:#4A5670;color:#fff;font-family:var(--font-content);-webkit-font-smoothing:antialiased}
+.app.dark .lockui{--lockbg:#1B1F2A}
+.lock{position:absolute;inset:0;background:var(--lockbg);display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.lock .sbar{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center;color:#fff}
+.lock .sbar svg{display:block;fill:currentColor}
+.lock .glyph{margin-top:64px;height:18px;display:flex;align-items:center;color:rgba(255,255,255,.92)}
+.lock .glyph .sf{font-size:15px}
+.lock .daterow{display:flex;align-items:center;gap:8px;margin-top:14px;font:500 21px/1.2 var(--font-content);color:rgba(255,255,255,.92);white-space:nowrap}
+.lock .inline{display:inline-flex;align-items:center;gap:5px}
+.lock .inline .sf{font-size:16px}
+.lock .time{font:600 100px/1 var(--font-content);letter-spacing:-.025em;margin-top:6px;color:#fff;font-variant-numeric:tabular-nums}
+.lock .acc{display:flex;gap:10px;margin-top:18px;align-items:stretch}
+.lockui .circ{width:76px;height:76px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;color:#fff}
+.lockui .circ svg.ringsvg{position:absolute;inset:0}
+.lockui .circ .cv{font:600 17px var(--font-content);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.lockui .circ .cv small{font-size:13px;font-weight:500;margin-left:1px}
+.lockui .circ .cv.big{font-size:24px;line-height:1}
+.lockui .circ .ck{margin-top:2px}.lockui .circ .ck .sf{font-size:13px;color:rgba(255,255,255,.85)}
+.lockui .rect{width:172px;height:76px;border-radius:16px;background:rgba(255,255,255,.14);padding:9px 12px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;color:#fff;gap:3px}
+.lockui .rect .rt{font:600 13px/1.2 var(--font-content);display:flex;align-items:center;gap:5px;white-space:nowrap}
+.lockui .rect .rt .sf{font-size:11px;color:rgba(255,255,255,.8)}
+.lockui .rect .rs{font:400 12px/1.2 var(--font-content);color:rgba(255,255,255,.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lockui .rect .rs b{font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.lockui .rect .rs .sf{font-size:11px}
+.lockui .rect .bar{position:relative;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin-top:2px}
+.lockui .rect .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:#fff}
+.lockui .rect .bar b{position:absolute;top:-2px;bottom:-2px;width:2px;margin-left:-1px;background:#fff;box-shadow:0 0 0 2px var(--lockbg)}
+.lock .bottom{position:absolute;left:0;right:0;bottom:62px;display:flex;justify-content:space-between;padding:0 46px}
+.lock .bottom span{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;font-size:21px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.3)}
+.lock .bottom span.ctlbtn{background:rgba(255,255,255,.92);color:#1B1F2A}
+.lock .homeind{position:absolute;left:50%;bottom:8px;width:134px;height:5px;margin-left:-67px;border-radius:3px;background:rgba(255,255,255,.9)}
+.lockalt{width:471px;box-sizing:border-box;border-radius:22px;background:var(--lockbg);padding:16px 20px;display:flex;align-items:center;gap:12px}
+.lockalt>span{font:400 12px/1.3 var(--font-content);color:rgba(255,255,255,.7);width:96px}
 
 /* --- Control Center board: the system platter, the symbol in the tint, the title --- */
 .cc{border-radius:30px;background:#4A5670;padding:20px;display:flex;gap:16px;align-items:flex-start}
@@ -465,6 +479,7 @@ function ring(frac, inner) {
 function lockBoard() {
   const amounts = S.lockAmounts && !S.hidden;
   const upd = S.stale ? `<div class="rs">${sf('clock.arrow.circlepath')} 08:12 · not refreshed</div>` : '';
+  /* the inline widget shares the date row; the system shortens the date when the row carries a widget */
   const inline = amounts ? `${sf('chart.pie')} Budget ${esc(fmt(D.budget.remaining, { whole: true }))} left · ${TODAY.daysLeft} days` : `${sf('chart.pie')} Budget · ${TODAY.daysLeft} days left`;
   const circ1 = amounts ? ring(D.budget.spent / D.budget.limit, `<div class="cv">${esc(fmt(D.budget.remaining, { whole: true }))}</div>`) : ring(TODAY.d / TODAY.days, `<div class="cv">${TODAY.daysLeft}<small>d</small></div>`);
   const circ2 = `<div class="cv big">2</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
@@ -474,10 +489,16 @@ function lockBoard() {
   const rect2 = amounts
     ? `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs"><b>Rent</b> · Thu 1 Oct · <b>${esc(fmt(702, { whole: true }))}</b></div><div class="rs">Next: Internet, Fri 2 Oct</div>${upd}`
     : `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs">2 planned this week</div><div class="rs">Next: Thu 1 Oct</div>${upd}`;
-  return `<div class="lock"><div class="date">Thursday 24 September</div><div class="inline">${inline}</div><div class="time">9:41</div>
+  const sbar = `<div class="sbar">
+    <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+    <svg width="17" height="12" viewBox="0 0 17 12"><path d="M8.5 9.6a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2zm0-3.3c1.6 0 3 .6 4.1 1.6l-1.4 1.4a3.9 3.9 0 0 0-5.4 0L4.4 7.9a5.8 5.8 0 0 1 4.1-1.6zm0-3.3c2.5 0 4.8 1 6.5 2.6l-1.4 1.4A7.3 7.3 0 0 0 8.5 4.9c-2 0-3.8.8-5.1 2.1L2 5.6A9.2 9.2 0 0 1 8.5 3z" transform="translate(0 -3)"/></svg>
+    <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" stroke-opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><path d="M25 4.5v4a2 2 0 0 0 0-4z" fill-opacity=".4"/></svg></div>`;
+  const device = (screen) => `<div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span><div class="screen"><div class="island"></div>${screen}</div></div>`;
+  const screen = `<div class="lock lockui" aria-label="Lock Screen">${sbar}<div class="glyph">${sf('lock.fill')}</div>
+    <div class="daterow"><span class="date">Thu 24 Sep</span><span class="inline">${inline}</span></div><div class="time">9:41</div>
     <div class="acc"><div class="circ">${circ1}</div><div class="circ">${circ2}</div><div class="rect">${rect}</div></div>
-    <div class="alt"><span>Rectangular alternative</span><div class="rect">${rect2}</div></div>
-    <div class="bottom"><span class="ctlbtn" title="Add entry control">${sf('plus')}</span><span>${sf('camera')}</span></div></div>`;
+    <div class="bottom"><span class="ctlbtn" title="Add entry control">${sf('plus')}</span><span>${sf('camera')}</span></div><div class="homeind"></div></div>`;
+  return `<div class="lockboard">${device(screen)}<div class="lockalt lockui"><span>Rectangular alternative for the same slot</span><div class="rect">${rect2}</div></div></div>`;
 }
 /* Control Center: the system draws the platter; the app gives the symbol, the title, and the tint. */
 const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${sf('plus')}</span></div><div class="ctl wide"><span class="sym">${sf('plus')}</span><span class="lb">Add entry<small>${SPACE}</small></span></div></div>`;
@@ -520,7 +541,7 @@ function readHash() {
   if (h.get('pal')) S.pal = h.get('pal'); if (h.get('size')) S.size = h.get('size'); if (h.get('stickers')) S.stickers = h.get('stickers') === '1';
 }
 function writeHash() { history.replaceState(null, '', `#mode=${S.dark ? 'dark' : 'light'}&look=${S.look}&hidden=${S.hidden ? 1 : 0}&lock=${S.lockAmounts ? 'amounts' : 'generic'}&stale=${S.stale ? 1 : 0}&pal=${S.pal}&size=${S.size}&stickers=${S.stickers ? 1 : 0}`); }
-function board(title, sub, inner) { return `<section class="board"><h3>${esc(title)}<small>${esc(sub)}</small></h3>${inner}</section>`; }
+function board(title, sub, inner, cls) { return `<section class="board${cls ? ' ' + cls : ''}"><h3>${esc(title)}<small>${esc(sub)}</small></h3>${inner}</section>`; }
 function render() {
   const w = WIDGETS;
   const home = (inner) => `<div class="home">${inner}</div>`;
@@ -529,7 +550,7 @@ function render() {
     board('Budget', 'small above · medium · large', home(`${w.budget.m()}${w.budget.l()}`)),
     board('Accounts and Net worth', 'small · medium', home(`<div class="wrow">${w.accounts.s()}${w.networth.s()}</div>${w.accounts.m()}${w.networth.m()}`)),
     board('Upcoming and Trip', 'small · medium · large', home(`<div class="wrow">${w.trip.s()}<div style="flex:1"></div></div>${w.upcoming.m()}${w.trip.m()}${w.upcoming.l()}`)),
-    board('Lock Screen', 'inline · circular 76 · rectangular 172 × 76 (vibrant); the Add control in the bottom-left slot', lockBoard()),
+    board('Lock Screen', 'iPhone 18 Pro Max · inline · circular 76 · rectangular 172 × 76 (vibrant); the Add control in the bottom-left slot', lockBoard(), 'wide'),
     board('Control Center', 'Add entry control, 1×1 and 2×1', ccBoard()),
     board('StandBy', 'small layouts at system scale, full color and night', standbyBoard()),
     board('States', 'placeholder · locked · empty · Incomplete', statesBoard()),
