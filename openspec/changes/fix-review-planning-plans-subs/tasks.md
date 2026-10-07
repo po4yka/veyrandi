@@ -143,4 +143,3 @@
 - [x] 10.5 Remove the default of `tracked` in `SubscriptionDiscovery.evaluate` and pin that a link of another space is rejected (F432)
 - [x] 10.6 Test first: a 9.99 monthly series with a 25 one-off purchase, a one-off purchase in the month of a charge, a weekly series with an off-cycle purchase, and an irregular shopper with a coincidental triple (F431)
 - [x] 10.7 Fix: read the cadence from the longest run of dates that holds more than half of the dates (F431)
-- [x] 10.8 Reword the four commit subjects over 72 characters
