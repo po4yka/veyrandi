@@ -31,7 +31,7 @@ extension BudgetEngine {
     static func validateMode(_ input: BudgetCalculationInput) throws {
         switch input.budget.definition.mode {
         case .cashAssignment:
-            let ignored = input.periods.contains {
+            let ignored = input.periods.filter { $0.metadata.state.hasFinancialEffect }.contains {
                 $0.definition.limit != nil || $0.definition.rollover.mode != .none
             }
             guard !ignored else {

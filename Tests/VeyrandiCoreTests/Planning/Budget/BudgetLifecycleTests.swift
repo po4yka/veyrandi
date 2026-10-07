@@ -19,6 +19,21 @@ struct BudgetLifecycleTests {
         #expect(throws: DomainValidationError.self) { try scenario.evaluate() }
     }
 
+    @Test func trashedCashPeriodWithALimitDoesNotFailValidation() throws {
+        var scenario = try BudgetScenario(mode: .cashAssignment)
+        let active = try scenario.addPeriod(0, 4)
+        try scenario.addPeriod(
+            10, 14, limit: "50", rollover: BudgetRollover(mode: .signed), state: BudgetScenario.trashed)
+        let result = try scenario.evaluate()
+        #expect(result.value?.map(\.period) == [active.id])
+    }
+
+    @Test func effectiveCashPeriodWithALimitStillThrows() throws {
+        var scenario = try BudgetScenario(mode: .cashAssignment)
+        try scenario.addPeriod(0, 4, limit: "50")
+        #expect(throws: DomainValidationError.self) { try scenario.evaluate() }
+    }
+
     @Test func archivedIncludeRuleStillRestrictsSpending() throws {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")
