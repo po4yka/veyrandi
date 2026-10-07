@@ -6,8 +6,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 1. F177 CSV quadratic work
 
-- [ ] 1.1 Add a test in `FXParsingTests.swift` (`@testable import`): `FXCSV.parse` of one line of 200,000 non-ASCII characters throws `resourceLimit` in under two seconds (measure with `ContinuousClock`); a quoted field with an embedded comma, newline and doubled quote, CRLF rows and a final row without a newline still parse. Red: the first case takes many seconds.
-- [ ] 1.2 Parse over `data.utf8` with integer counters for field bytes and rows (design: Single place for limits). Check: `FXParsingTests` passes.
+- [x] 1.1 Add a test in `FXParsingTests.swift` (`@testable import`): `FXCSV.parse` of one line of 200,000 non-ASCII characters throws `resourceLimit` in under two seconds (measure with `ContinuousClock`); a quoted field with an embedded comma, newline and doubled quote, CRLF rows and a final row without a newline still parse. Red: the first case takes many seconds.
+- [x] 1.2 Parse over `data.utf8` with integer counters for field bytes and rows (design: Single place for limits). Check: `FXParsingTests` passes.
 
 ## 2. F165 Treasury range
 

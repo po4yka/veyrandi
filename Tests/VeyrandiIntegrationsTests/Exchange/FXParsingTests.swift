@@ -54,4 +54,27 @@ struct FXParsingTests {
             options: try FXProviderOptions())
         await #expect(throws: FXError.invalidResponse) { try await client.fetch(FXQuery(source: .ecb)) }
     }
+
+    @Test func csvFieldLimitIsEnforcedInLinearTime() {
+        let line = Data(String(repeating: "\u{E9}", count: 200_000).utf8)
+        let clock = ContinuousClock()
+        let elapsed = clock.measure {
+            #expect(throws: FXError.resourceLimit) { try FXCSV.parse(line, source: .federalReserve) }
+        }
+        #expect(elapsed < .seconds(2))
+    }
+
+    @Test func csvParsesQuotesNewlinesAndRowEndings() throws {
+        let text = "a,\"b,\"\"c\"\"\nd\",e\r\nf,g\n\"\u{E9}\",\u{44F}"
+        let rows = try FXCSV.parse(Data(text.utf8), source: .federalReserve)
+        #expect(rows == [["a", "b,\"c\"\nd", "e"], ["f", "g"], ["\u{E9}", "\u{44F}"]])
+    }
+
+    @Test func csvAllowsAFieldAtTheLimit() throws {
+        let rows = try FXCSV.parse(Data(String(repeating: "x", count: 100_000).utf8), source: .federalReserve)
+        #expect(rows.first?.first?.count == 100_000)
+        #expect(throws: FXError.resourceLimit) {
+            try FXCSV.parse(Data(String(repeating: "x", count: 100_001).utf8), source: .federalReserve)
+        }
+    }
 }

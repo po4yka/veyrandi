@@ -5,3 +5,4 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F179 | FXParsingTests.csvOverTheSharedLimitIsTooLarge, xmlOfAnotherSourceUsesTheStandardLimit, clientRejectsResponsesOverTheSourceLimit | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FXParsingTests` | CSV oversize threw `invalidResponse` and CBR XML oversize threw `invalidResponse` instead of `responseTooLarge` | all 7 tests pass; `rg 4_000_000\|32_000_000 Sources` shows the definition and the `FXTransportLimits` default only |
+| F177 | FXParsingTests.csvFieldLimitIsEnforcedInLinearTime, csvParsesQuotesNewlinesAndRowEndings, csvAllowsAFieldAtTheLimit | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FXParsingTests` | 200,000 non-ASCII characters took 35.5 s (bound 2 s); a 100,000-byte ASCII field took 12.4 s | 0.016 s and 0.023 s; quote, newline and row-ending test unchanged and green |
