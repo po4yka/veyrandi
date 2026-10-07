@@ -39,14 +39,19 @@ extension LedgerBook {
 
     func validateExecution() throws {
         try validateReplayState()
+        let resultIDs = Set(journal.map(\.result.id))
+        let eventsByID = Dictionary(events.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         for entry in trash {
             try entry.group.metadata.require(spaceID: spaceID)
             let priorMembers = entry.group.members
             for prior in entry.priorEvents { try prior.metadata.require(spaceID: spaceID) }
-            guard journal.contains(where: { $0.result.id == entry.group.removalCommand.id }) else {
+            guard resultIDs.contains(entry.group.removalCommand.id) else {
                 throw DomainValidationError.missingReference("trash removal command")
             }
-            let current = events.filter { priorMembers.contains(.event(.init(spaceID: spaceID, id: $0.id))) }
+            let current = priorMembers.compactMap { member -> LedgerEvent? in
+                if case .event(let reference) = member { return eventsByID[reference.id] }
+                return nil
+            }
             guard Set(current.flatMap(\.ownedReferences)) == priorMembers,
                 current.allSatisfy({ $0.metadata.state == .trashed(removedAt: entry.group.removedAt) })
             else { throw DomainValidationError.invalidState("trash current effects") }
@@ -55,7 +60,7 @@ extension LedgerBook {
         for record in revisions {
             try record.target.requireLedgerSpace(spaceID)
             try record.command.require(spaceID: spaceID)
-            guard journal.contains(where: { $0.result.id == record.command.id }) else {
+            guard resultIDs.contains(record.command.id) else {
                 throw DomainValidationError.missingReference("revision command")
             }
         }

@@ -89,6 +89,23 @@ extension LedgerBook {
         }
     }
 
+    /// Metadata of every entity by reference, built once per read. The first record wins on a duplicate ID.
+    func metadataIndex() -> [LedgerEntityReference: RecordMetadata] {
+        var index: [LedgerEntityReference: RecordMetadata] = [:]
+        func add(_ reference: LedgerEntityReference, _ metadata: RecordMetadata) {
+            if index[reference] == nil { index[reference] = metadata }
+        }
+        for value in accounts { add(.account(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in units { add(.unit(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in openings { add(.opening(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in events { add(.event(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in catalog.categories { add(.category(.init(spaceID: spaceID, id: value.id)), value.metadata) }
+        for value in catalog.counterparties {
+            add(.counterparty(.init(spaceID: spaceID, id: value.id)), value.metadata)
+        }
+        return index
+    }
+
     private func detailedChange(
         _ target: LedgerEntityReference, next: LedgerCommandWorkingRead, reason: String?
     ) -> DetailedRevisionChange? {

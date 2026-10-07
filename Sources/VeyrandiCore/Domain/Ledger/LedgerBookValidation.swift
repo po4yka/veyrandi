@@ -113,6 +113,8 @@ extension LedgerBook {
 
 extension LedgerBook {
     private func validateBalancedDebtAccounts() throws {
+        let unitsByID = Dictionary(units.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let creditAccounts = Set(accounts.filter { $0.type == .credit }.map(\.id))
         for event in events {
             for component in event.components where component.purpose == .debtPrincipal {
                 let related = event.movements.filter { $0.component.id == component.id }
@@ -120,8 +122,8 @@ extension LedgerBook {
                     let total = try PlanningValidation.total(group.map(\.amount), currency: group[0].amount.currency)
                     guard total.isZero else { continue }
                     let cards = group.filter { movement in
-                        guard let unit = units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
-                        return accounts.contains { $0.id == unit.account.id && $0.type == .credit }
+                        guard let unit = unitsByID[movement.accountUnit.id] else { return false }
+                        return creditAccounts.contains(unit.account.id)
                     }
                     guard !cards.isEmpty, cards.count < group.count,
                         cards.allSatisfy({ $0.amount.isPositive }) || cards.allSatisfy({ $0.amount.isNegative })

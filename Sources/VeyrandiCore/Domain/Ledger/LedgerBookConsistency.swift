@@ -2,9 +2,13 @@
 extension LedgerBook {
     /// Each trashed event belongs to exactly one trash group.
     func validateTrashCoverage() throws {
+        var groupCounts: [LedgerEntityReference: Int] = [:]
+        for entry in trash {
+            for member in entry.group.members { groupCounts[member, default: 0] += 1 }
+        }
         for event in events where !event.metadata.state.hasFinancialEffect {
             let reference = LedgerEntityReference.event(.init(spaceID: spaceID, id: event.id))
-            let groups = trash.filter { $0.group.members.contains(reference) }.count
+            let groups = groupCounts[reference, default: 0]
             guard groups > 0 else { throw DomainValidationError.invalidState("trashed event without group") }
             guard groups == 1 else { throw DomainValidationError.duplicateIdentity }
         }
@@ -30,8 +34,9 @@ extension LedgerBook {
         }
         var revisionKeys = Set<RevisionKey>()
         var commandKeys = Set<CommandTargetKey>()
+        let entities = metadataIndex()
         for record in revisions {
-            guard let entity = metadata(for: record.target) else {
+            guard let entity = entities[record.target] else {
                 throw DomainValidationError.missingReference("revision entity")
             }
             guard record.revision <= entity.revision else {

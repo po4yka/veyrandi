@@ -175,3 +175,41 @@ extension LedgerBookExecutionTests {
         }
     }
 }
+
+extension LedgerBookExecutionTests {
+    /// Smoke test for the validator cost of F62. No time budget is set, so it cannot be red on slow code.
+    @Test("A book with 1,500 events and 1,500 journal records accepts one more command")
+    func largeBookAcceptsCommand() throws {
+        let fixture = try LedgerExecutionFixture()
+        let space = fixture.book.spaceID
+        var events: [LedgerEvent] = []
+        var journal: [LedgerCommandRecord] = []
+        var revisions: [RevisionRecord] = []
+        for index in 0..<1500 {
+            let event = try fixture.ledger.expense("1", date: fixture.day)
+            let target = LedgerEntityReference.event(.init(spaceID: space, id: event.id))
+            let command = try LedgerCommand(
+                identity: CommandIdentity(payloadDigest: "seed-\(index)"), operations: [.event(event)],
+                authorDeviceID: UUID())
+            let result = try CommandResult(
+                id: .init(command.identity.operationID), metadata: fixture.ledger.metadata,
+                identity: command.identity, outcome: .committed([target]))
+            events.append(event)
+            journal.append(try LedgerCommandRecord(command: command, result: result))
+            revisions.append(
+                try RevisionRecord(
+                    target: target, revision: .initial, command: .init(spaceID: space, id: result.id),
+                    authorDeviceID: command.authorDeviceID))
+        }
+        let book = try LedgerBook(
+            spaceID: space, generation: Revision(1500), accounts: fixture.book.accounts, units: fixture.book.units,
+            openings: fixture.book.openings, events: events,
+            execution: .init(journal: journal, trash: [], revisions: revisions))
+        let extra = try fixture.ledger.expense("2", date: fixture.day)
+        let command = try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: "one-more"), operations: [.event(extra)], authorDeviceID: UUID())
+        let applied = try book.applying(command, at: fixture.instant)
+        #expect(applied.book.events.count == 1501)
+        #expect(applied.book.journal.count == 1501)
+    }
+}

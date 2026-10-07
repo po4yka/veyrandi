@@ -48,8 +48,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 10. F62 Validator cost
 
-- [ ] 10.1 F62: Add a smoke test in `LedgerBookExecutionTests.swift`: a book with 1,500 events and 1,500 journal records accepts one more command. Expected: green before and after; record that no red is possible without a time assertion, and that no time budget is set.
-- [ ] 10.2 F62: Replace repeated linear scans in `LedgerBookValidation.swift` and `LedgerBookRetainedState.swift` with dictionaries and sets built once per read. Check: whole `Ledger` folder green; measure the smoke test before and after and record both times.
+- [x] 10.1 F62: Add a smoke test in `LedgerBookExecutionTests.swift`: a book with 1,500 events and 1,500 journal records accepts one more command. Expected: green before and after; record that no red is possible without a time assertion, and that no time budget is set. (green on first run, 1.972 s)
+- [x] 10.2 F62: Replace repeated linear scans in `LedgerBookValidation.swift` and `LedgerBookRetainedState.swift` with dictionaries and sets built once per read. Check: whole `Ledger` folder green; measure the smoke test before and after and record both times. (0.243 s after)
 
 ## 11. F77 Detailed history
 
