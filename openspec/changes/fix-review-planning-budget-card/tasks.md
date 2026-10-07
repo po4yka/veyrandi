@@ -115,8 +115,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 23. F354 Zero card debt
 
-- [ ] 23.1 Add a test: a card with balance 0 EUR and no rate gives unreserved debt zero in the reporting currency and no "card-debt-rate" gap. Red.
-- [ ] 23.2 Short-circuit a zero debt. Check: focused tests pass.
+- [x] 23.1 Add a test: a card with balance 0 EUR and no rate gives unreserved debt zero in the reporting currency and no "card-debt-rate" gap. Red.
+- [x] 23.2 Short-circuit a zero debt. Check: focused tests pass.
 
 ## 24. G-planning-budget-card-8 Shortage field and gap codes
 

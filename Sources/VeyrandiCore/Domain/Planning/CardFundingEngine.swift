@@ -49,7 +49,9 @@ public enum CardFundingEngine {
         }
         let debt = try signed.map { try $0.isNegative ? $0.negated() : Money(.zero, currency: $0.currency) }
         let credit = signed.map { $0.isPositive ? $0 : Money(.zero, currency: $0.currency) }
-        let converted = try debt.flatMap { try context.converted($0) }
+        let converted = try debt.flatMap {
+            $0.isZero ? ExactQuantity(value: .zero, unit: .money(context.reportingCurrency)) : try context.converted($0)
+        }
         let unreserved = try reserveRateMissing ? nil : converted.map {
             ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
         }

@@ -55,4 +55,16 @@ import VeyrandiCore
         #expect(result.value?.unreservedDebt == nil)
         #expect(result.value?.debt == (try Money("40", currency: .usd)))
     }
+
+    @Test(arguments: ["0", "10"])
+    func zeroDebtInAForeignCurrencyNeedsNoRate(_ balance: String) throws {
+        let fixture = try CardFundingFixture()
+        var records = fixture.read.funding.records
+        records.allocations = []
+        let card = ScopedReference(spaceID: fixture.base.metadata.spaceID, id: fixture.cardUnit.id)
+        records.balances[card] = .anchored(try Money(balance, currency: .eur))
+        let result = try summary(fixture, records: records)
+        #expect(!result.gaps.contains("card-debt-rate"))
+        #expect(result.value?.unreservedDebt == ExactQuantity(value: .zero, unit: .money(.usd)))
+    }
 }
