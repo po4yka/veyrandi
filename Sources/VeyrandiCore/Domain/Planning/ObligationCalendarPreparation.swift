@@ -18,14 +18,18 @@ public enum CalendarPreparation: Hashable, Sendable {
 public struct CalendarPreparationRequest: Hashable, Sendable {
     public let slot: CalendarSlot
     public let terms: ObligationTerms
+    /// The metadata of the new obligation and draft. It must be at the initial revision.
     public let metadata: RecordMetadata
     public let candidate: DraftCandidate
     public let identities: CalendarPreparationIDs
+    /// The revision of the occurrence that the caller read. It is required when the slot has an occurrence.
+    public let expectedOccurrenceRevision: Revision?
 
     public init(
         slot: CalendarSlot, terms: ObligationTerms, metadata: RecordMetadata, candidate: DraftCandidate,
-        identities: CalendarPreparationIDs
+        identities: CalendarPreparationIDs, expectedOccurrenceRevision: Revision? = nil
     ) {
+        self.expectedOccurrenceRevision = expectedOccurrenceRevision
         self.slot = slot
         self.terms = terms
         self.metadata = metadata
@@ -67,7 +71,9 @@ extension ObligationCalendar {
             candidate.dates?.financialDate == slot.dueDate,
             candidate.purpose == (terms.direction == .payable ? .expense : .income)
         else { throw DomainValidationError.invalidValue("calendar preparation basis") }
-        let occurrenceMetadata = try preparedMetadata(metadata: metadata, previous: previous)
+        guard metadata.revision == .initial else { throw DomainValidationError.invalidValue("new record revision") }
+        let occurrenceMetadata = try preparedMetadata(
+            metadata: metadata, previous: previous, expectedRevision: request.expectedOccurrenceRevision)
         let obligation = try Obligation(id: identities.obligation, metadata: metadata, terms: terms)
         let draft = try Draft(id: identities.draft, metadata: metadata, candidate: candidate)
         let occurrence = try Occurrence(
@@ -96,9 +102,11 @@ extension ObligationCalendar {
         }
     }
 
-    static func preparedMetadata(metadata: RecordMetadata, previous: Occurrence?) throws -> RecordMetadata {
+    static func preparedMetadata(
+        metadata: RecordMetadata, previous: Occurrence?, expectedRevision: Revision?
+    ) throws -> RecordMetadata {
         guard let previous else { return metadata }
-        guard metadata.revision == previous.metadata.revision else { throw DomainValidationError.conflict }
+        guard expectedRevision == previous.metadata.revision else { throw DomainValidationError.conflict }
         return try RecordMetadata(
             spaceID: metadata.spaceID, revision: previous.metadata.revision.advanced(),
             createdAt: previous.metadata.createdAt, updatedAt: metadata.updatedAt)

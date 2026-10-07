@@ -186,7 +186,8 @@ struct ObligationCalendarTests {
         let ids = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let pending = try Occurrence(metadata: rule.metadata, key: slot.key)
         let request = CalendarPreparationRequest(
-            slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate, identities: ids)
+            slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate, identities: ids,
+            expectedOccurrenceRevision: pending.metadata.revision)
         let result = try ObligationCalendar.prepare(request, existing: [pending])
         guard case .prepared(let occurrence, _, _) = result else {
             Issue.record("Pending occurrence must prepare")

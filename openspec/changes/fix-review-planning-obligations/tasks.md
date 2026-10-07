@@ -64,9 +64,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 12. F396 Separate occurrence revision
 
-- [ ] 12.1 Add tests: a failed occurrence at revision 3 retried with expected revision 3 and new-record metadata at the initial revision returns an occurrence at revision 4 and new records at the initial revision; expected revision 2 fails with `conflict`; new-record metadata at revision 3 fails with `invalidValue("new record revision")`; no previous occurrence needs no expected revision. Red: fresh metadata at revision 0 conflicts against revision 3.
-- [ ] 12.2 Add `expectedOccurrenceRevision` to `CalendarPreparationRequest`, create the obligation and draft from initial-revision metadata, and update the existing request builders in tests. Check: focused suites pass.
-- [ ] 12.3 Describe the request fields in `docs/financial-engines.md` (Preparation paragraph).
+- [x] 12.1 Add tests: a failed occurrence at revision 3 retried with expected revision 3 and new-record metadata at the initial revision returns an occurrence at revision 4 and new records at the initial revision; expected revision 2 fails with `conflict`; new-record metadata at revision 3 fails with `invalidValue("new record revision")`; no previous occurrence needs no expected revision. Red: fresh metadata at revision 0 conflicts against revision 3.
+- [x] 12.2 Add `expectedOccurrenceRevision` to `CalendarPreparationRequest`, create the obligation and draft from initial-revision metadata, and update the existing request builders in tests. Check: focused suites pass.
+- [x] 12.3 Describe the request fields in `docs/financial-engines.md` (Preparation paragraph).
 
 ## 13. F401 Cutoff filter in status
 

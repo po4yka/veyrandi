@@ -59,7 +59,11 @@ retroactive day change, stays in the result as an existing slot with its recorde
 key and a due date equal to the slot. Pending and failed occurrences of such a slot
 are dropped. Retained slots count toward the slot limit. Default preparation creates an
 obligation and review draft. Neither a due date nor a posting-policy label proves
-current payment authority.
+current payment authority. The caller passes the existing occurrences of the rule
+explicitly. The request metadata belongs to the new obligation and draft and must be
+at the initial revision. When the slot already has an occurrence, the caller also
+passes the revision it read as `expectedOccurrenceRevision`; a different value fails
+with a conflict, and the prepared occurrence advances that revision by one.
 
 `remaining = due - effective paid coverage - waived - cancelled`.
 

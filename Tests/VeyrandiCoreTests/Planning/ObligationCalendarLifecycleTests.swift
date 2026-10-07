@@ -87,14 +87,18 @@ struct ObligationCalendarLifecycleTests {
         return try Occurrence(metadata: metadata(rule.metadata.spaceID, state), key: key, outcome: outcome)
     }
 
-    func preparationRequest(for slot: CalendarSlot, in rule: RecurrenceRule) throws -> CalendarPreparationRequest {
+    func preparationRequest(
+        for slot: CalendarSlot, in rule: RecurrenceRule, metadata: RecordMetadata? = nil,
+        expectedOccurrenceRevision: Revision? = nil
+    ) throws -> CalendarPreparationRequest {
         let due = try Money("60", currency: .eur)
         return CalendarPreparationRequest(
             slot: slot, terms: try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate),
-            metadata: rule.metadata,
+            metadata: metadata ?? rule.metadata,
             candidate: DraftCandidate(
                 purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate)),
-            identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
+            identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()),
+            expectedOccurrenceRevision: expectedOccurrenceRevision)
     }
 
     @Test func trashedOccurrenceDoesNotRecordTheSlot() throws {
@@ -153,6 +157,50 @@ struct ObligationCalendarLifecycleTests {
         #expect(throws: DomainValidationError.missingReference("captured occurrence")) {
             try ObligationCalendar.prepare(request, existing: [])
         }
+    }
+
+    @Test func retryChecksTheOccurrenceRevisionAndCreatesNewRecordsAtTheInitialRevision() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let slot = try #require(ObligationCalendar.expand(rule: rule, terms: [entry], within: window).first)
+        let spaceID = rule.metadata.spaceID
+        let failedMetadata = try RecordMetadata(
+            spaceID: spaceID, revision: Revision(3), createdAt: Date(timeIntervalSince1970: 0))
+        let failed = try Occurrence(metadata: failedMetadata, key: slot.key, outcome: .failed(reason: "Save failed"))
+        let fresh = try metadata(spaceID)
+        let request = try preparationRequest(
+            for: slot, in: rule, metadata: fresh, expectedOccurrenceRevision: Revision(3))
+        let result = try ObligationCalendar.prepare(request, existing: [failed], retryFailed: true)
+        guard case .prepared(let occurrence, let obligation, let draft) = result else {
+            Issue.record("Expected a prepared retry")
+            return
+        }
+        #expect(occurrence.id == failed.id)
+        #expect(occurrence.metadata.revision == Revision(4))
+        #expect(obligation.metadata.revision == .initial)
+        #expect(draft.metadata.revision == .initial)
+
+        let stale = try preparationRequest(
+            for: slot, in: rule, metadata: fresh, expectedOccurrenceRevision: Revision(2))
+        #expect(throws: DomainValidationError.conflict) {
+            try ObligationCalendar.prepare(stale, existing: [failed], retryFailed: true)
+        }
+        let missing = try preparationRequest(for: slot, in: rule, metadata: fresh)
+        #expect(throws: DomainValidationError.conflict) {
+            try ObligationCalendar.prepare(missing, existing: [failed], retryFailed: true)
+        }
+        let advanced = try RecordMetadata(
+            spaceID: spaceID, revision: Revision(3), createdAt: Date(timeIntervalSince1970: 0))
+        let wrongNew = try preparationRequest(
+            for: slot, in: rule, metadata: advanced, expectedOccurrenceRevision: Revision(3))
+        #expect(throws: DomainValidationError.invalidValue("new record revision")) {
+            try ObligationCalendar.prepare(wrongNew, existing: [failed], retryFailed: true)
+        }
+        let first = try preparationRequest(for: slot, in: rule, metadata: fresh)
+        guard case .prepared(let created, _, _) = try ObligationCalendar.prepare(first, existing: []) else {
+            Issue.record("Expected a first preparation")
+            return
+        }
+        #expect(created.metadata.revision == .initial)
     }
 
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.

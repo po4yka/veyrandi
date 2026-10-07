@@ -90,7 +90,8 @@ struct ObligationCalendarBoundaryTests {
             purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate))
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
-            identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
+            identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()),
+            expectedOccurrenceRevision: failed.metadata.revision)
         #expect(try ObligationCalendar.prepare(request, existing: [failed]) == .existing(failed))
         let retry = try ObligationCalendar.prepare(request, existing: [failed], retryFailed: true)
         guard case .prepared(let occurrence, _, _) = retry else { Issue.record("Retry must prepare"); return }
