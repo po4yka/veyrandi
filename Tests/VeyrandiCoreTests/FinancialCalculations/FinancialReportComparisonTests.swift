@@ -37,8 +37,7 @@ import VeyrandiCore
     }
 
     @Test(arguments: [(10...19, 0...9), (0...9, 5...14), (0...9, 9...18), (0...9, 0...9)])
-    func periodsThatAreNotInOrderWithoutOverlapAreRejected(previous: ClosedRange<Int>, current: ClosedRange<Int>) throws
-    {
+    func misorderedOrOverlappingPeriodsAreRejected(previous: ClosedRange<Int>, current: ClosedRange<Int>) throws {
         let periods = try Periods()
         #expect(throws: DomainValidationError.invalidValue("unaligned reports")) {
             try periods.compare(previous: previous, current: current)

@@ -150,7 +150,7 @@ struct RecognizedLine {
 }
 
 enum RecognizedText {
-    /// Vision gives no order guarantee. Its boxes use a bottom-left origin, so reading order is descending minY, then minX.
+    /// Vision gives no order guarantee. Its boxes have a bottom-left origin: read by descending minY, then minX.
     static func reading(_ lines: [RecognizedLine]) -> String {
         lines
             .sorted { first, second in

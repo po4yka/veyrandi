@@ -81,7 +81,8 @@ public struct FinancialReportTotals: Hashable, Sendable {
     public let netSpending: ExactQuantity
     public let savings: ExactQuantity
     public let savingsRate: ExactRational?
-    /// Net spending per elapsed day, from the period start through the earlier of its end and the cutoff. Nil before the period starts.
+    /// Net spending per elapsed day, from the period start through the earlier of its end and the cutoff.
+    /// Nil when the cutoff is before the period start.
     public let averageDailySpending: ExactQuantity?
     public let cashInflow: ExactQuantity
     public let cashOutflow: ExactQuantity

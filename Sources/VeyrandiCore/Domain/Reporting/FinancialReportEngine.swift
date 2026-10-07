@@ -16,7 +16,8 @@ public enum FinancialReportEngine {
             gaps: state.gaps)
     }
 
-    /// Report order: selected date, financial date, recording instant, then event id. An undated event sorts by its financial date.
+    /// Report order: selected date, financial date, recording instant, then event id.
+    /// An undated event sorts by its financial date.
     private static func precedes(_ first: LedgerEvent, _ second: LedgerEvent, basis: LedgerDateBasis) -> Bool {
         let firstDate = first.dates.day(for: basis) ?? first.dates.financialDate
         let secondDate = second.dates.day(for: basis) ?? second.dates.financialDate
