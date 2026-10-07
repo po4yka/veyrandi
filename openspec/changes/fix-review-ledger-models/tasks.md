@@ -74,8 +74,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 15. F718 Rule rank direction
 
-- [ ] 15.1 Rewrite the rule tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift` and `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift` to build `ClassificationRule(rank:)` and assert that rank 1 beats rank 2. Red: compile failure, the label is still `priority`.
-- [ ] 15.2 Rename the field and initializer label to `rank`, update the doc comment, and add to `docs/domain-model.md` that classification rank is lowest-first while funding and budget priority is highest-first. Check: `swift build --build-tests` and focused rule suites pass. Handoff: tell the Planning area that its `priority` fields keep the old name.
+- [x] 15.1 Rewrite the rule tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift` and `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift` to build `ClassificationRule(rank:)` and assert that rank 1 beats rank 2. Red: compile failure, the label is still `priority`.
+- [x] 15.2 Rename the field and initializer label to `rank`, update the doc comment, and add to `docs/domain-model.md` that classification rank is lowest-first while funding and budget priority is highest-first. Check: `swift build --build-tests` and focused rule suites pass. Handoff: tell the Planning area that its `priority` fields keep the old name.
 
 ## 16. F83 Entry precision of transfer sides
 

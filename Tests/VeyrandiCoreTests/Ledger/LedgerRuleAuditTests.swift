@@ -11,9 +11,9 @@ struct LedgerRuleAuditTests {
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let high = try ClassificationRule(
-            metadata: removed, priority: 0, conditions: [], action: .init(excludedFromReports: true))
+            metadata: removed, rank: 0, conditions: [], action: .init(excludedFromReports: true))
         let effective = try ClassificationRule(
-            metadata: fixture.metadata, priority: 1, conditions: [], action: .init(excludedFromReports: false))
+            metadata: fixture.metadata, rank: 1, conditions: [], action: .init(excludedFromReports: false))
         #expect(try ClassificationRule.resolveMatched([high, effective]) == effective.action)
         #expect(try ClassificationRule.resolveMatched([high]) == nil)
     }
@@ -24,9 +24,9 @@ struct LedgerRuleAuditTests {
         let archived = try RecordMetadata(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: .archived)
         let better = try ClassificationRule(
-            metadata: archived, priority: 0, conditions: [], action: .init(excludedFromReports: true))
+            metadata: archived, rank: 0, conditions: [], action: .init(excludedFromReports: true))
         let active = try ClassificationRule(
-            metadata: fixture.metadata, priority: 1, conditions: [], action: .init(excludedFromReports: false))
+            metadata: fixture.metadata, rank: 1, conditions: [], action: .init(excludedFromReports: false))
         #expect(try ClassificationRule.resolveMatched([better, active]) == active.action)
         #expect(try ClassificationRule.resolveMatched([better]) == nil)
     }
@@ -36,16 +36,16 @@ struct LedgerRuleAuditTests {
         let fixture = try LedgerFixture()
         #expect(throws: DomainValidationError.invalidValue("rule text condition")) {
             try ClassificationRule(
-                metadata: fixture.metadata, priority: 1, conditions: [.textContains("  ")], action: .init())
+                metadata: fixture.metadata, rank: 1, conditions: [.textContains("  ")], action: .init())
         }
         #expect(throws: DomainValidationError.invalidValue("rule text condition")) {
             try ClassificationRule(
-                metadata: fixture.metadata, priority: 1, conditions: [.currency(.eur), .textContains("")],
+                metadata: fixture.metadata, rank: 1, conditions: [.currency(.eur), .textContains("")],
                 action: .init())
         }
         _ = try ClassificationRule(
-            metadata: fixture.metadata, priority: 1, conditions: [.textContains("coffee")], action: .init())
-        _ = try ClassificationRule(metadata: fixture.metadata, priority: 1, conditions: [], action: .init())
+            metadata: fixture.metadata, rank: 1, conditions: [.textContains("coffee")], action: .init())
+        _ = try ClassificationRule(metadata: fixture.metadata, rank: 1, conditions: [], action: .init())
     }
 
     @Test("Equal-rank compatible actions merge field by field in any input order")
@@ -57,7 +57,7 @@ struct LedgerRuleAuditTests {
         let tagX = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
         let tagY = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
         func rule(_ action: RuleAction) throws -> ClassificationRule {
-            try ClassificationRule(metadata: fixture.metadata, priority: 1, conditions: [], action: action)
+            try ClassificationRule(metadata: fixture.metadata, rank: 1, conditions: [], action: action)
         }
         let withCategory = try rule(.init(category: categoryA, tags: [tagX]))
         let withTag = try rule(.init(tags: [tagY]))
@@ -79,14 +79,25 @@ struct LedgerRuleAuditTests {
         #expect(try ClassificationRule.resolveMatched([excluding, withCategory]) == merged)
     }
 
+    @Test("Rank 1 beats rank 2 in either input order")
+    func lowerRankWins() throws {
+        let fixture = try LedgerFixture()
+        let first = try ClassificationRule(
+            metadata: fixture.metadata, rank: 1, conditions: [], action: .init(excludedFromReports: true))
+        let second = try ClassificationRule(
+            metadata: fixture.metadata, rank: 2, conditions: [], action: .init(excludedFromReports: false))
+        #expect(try ClassificationRule.resolveMatched([first, second]) == first.action)
+        #expect(try ClassificationRule.resolveMatched([second, first]) == first.action)
+    }
+
     @Test("All matched rules must belong to one space before ranking")
     func foreignLowerPriorityRuleFails() throws {
         let fixture = try LedgerFixture()
         let local = try ClassificationRule(
-            metadata: fixture.metadata, priority: 0, conditions: [], action: .init())
+            metadata: fixture.metadata, rank: 0, conditions: [], action: .init())
         let foreign = try ClassificationRule(
             metadata: RecordMetadata(spaceID: SpaceID(), createdAt: fixture.metadata.createdAt),
-            priority: 1, conditions: [], action: .init())
+            rank: 1, conditions: [], action: .init())
         #expect(throws: DomainValidationError.scopeMismatch) {
             try ClassificationRule.resolveMatched([local, foreign])
         }

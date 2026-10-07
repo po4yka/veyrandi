@@ -22,4 +22,4 @@ Reduce repeated categorization while keeping the result inspectable. Rules and o
 
 ## Dependencies and decisions
 
-Rules have explicit priority. Contradictory actions at equal priority require review; stable ID only orders compatible results. Rules cannot silently rewrite accepted history. Automatic acceptance needs an explicit deterministic route policy; AI suggestions need separate consent and review. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
+Rules have an explicit rank and the lowest rank wins. Contradictory actions at equal rank require review; compatible actions at equal rank merge. Archived rules do not apply. Rules cannot silently rewrite accepted history. Automatic acceptance needs an explicit deterministic route policy; AI suggestions need separate consent and review. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

@@ -209,13 +209,14 @@ public struct RuleAction: Hashable, Sendable {
 public struct ClassificationRule: Hashable, DomainEntity {
     public let id: EntityID<ClassificationRule>
     public let metadata: RecordMetadata
-    public let priority: Int
+    /// Lower rank wins. Funding and budget `priority` fields rank the other way: higher wins.
+    public let rank: Int
     public let conditions: [RuleCondition]
     public let action: RuleAction
 
     public init(
         id: EntityID<ClassificationRule> = .init(), metadata: RecordMetadata,
-        priority: Int, conditions: [RuleCondition], action: RuleAction
+        rank: Int, conditions: [RuleCondition], action: RuleAction
     ) throws {
         try action.require(spaceID: metadata.spaceID)
         for condition in conditions {
@@ -231,24 +232,24 @@ public struct ClassificationRule: Hashable, DomainEntity {
         }
         self.id = id
         self.metadata = metadata
-        self.priority = priority
+        self.rank = rank
         self.conditions = conditions
         self.action = action
     }
 
     /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
-    /// Lower priority wins. Actions of equal priority merge: tags are united, exclusion is on when any action
+    /// Lower rank wins. Actions of equal rank merge: tags are united, exclusion is on when any action
     /// is on, and categories must agree or be absent, otherwise the result is a conflict.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
         let effective = rules.filter { $0.metadata.state.isActive }
-        guard let rank = effective.map(\.priority).min() else { return nil }
+        guard let best = effective.map(\.rank).min() else { return nil }
         var category: ScopedReference<Category>?
         var tags = Set<ScopedReference<Tag>>()
         var excluded = false
-        for rule in effective where rule.priority == rank {
+        for rule in effective where rule.rank == best {
             if let next = rule.action.category {
                 guard category == nil || category == next else { throw DomainValidationError.conflict }
                 category = next

@@ -108,20 +108,20 @@ struct LedgerClassificationTests {
         #expect(stored.content.annotations.excludedFromReports)
     }
 
-    @Test("Equal priority contradictory classification rules require review")
+    @Test("Equal rank contradictory classification rules require review")
     func ruleConflict() throws {
         let fixture = try LedgerFixture()
         let first = try ClassificationRule(
-            metadata: fixture.metadata, priority: 1, conditions: [.currency(.eur)],
+            metadata: fixture.metadata, rank: 1, conditions: [.currency(.eur)],
             action: .init(category: .init(spaceID: fixture.metadata.spaceID, id: .init()))
         )
         let second = try ClassificationRule(
-            metadata: fixture.metadata, priority: 1, conditions: [.currency(.eur)],
+            metadata: fixture.metadata, rank: 1, conditions: [.currency(.eur)],
             action: .init(category: .init(spaceID: fixture.metadata.spaceID, id: .init()))
         )
         #expect(throws: DomainValidationError.conflict) { try ClassificationRule.resolveMatched([first, second]) }
         let later = try ClassificationRule(
-            metadata: fixture.metadata, priority: 2, conditions: [.currency(.eur)], action: second.action
+            metadata: fixture.metadata, rank: 2, conditions: [.currency(.eur)], action: second.action
         )
         #expect(try ClassificationRule.resolveMatched([later, first]) == first.action)
     }
