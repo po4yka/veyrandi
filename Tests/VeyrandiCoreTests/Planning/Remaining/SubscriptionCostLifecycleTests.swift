@@ -160,7 +160,7 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.value?.actual.value == (try Self.decimal("120")))
     }
 
-    // F430: a price term that is archived still has financial effect, and an archived rule agrees with the calendar.
+    // F430: a price term that is archived still has financial effect.
     @Test func archivedPriceTermIsUsedBySlots() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -174,7 +174,8 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.isEmpty)
     }
 
-    @Test func archivedRuleAgreesWithTheCalendarExpansion() throws {
+    // F430: the calendar skips an archived rule, so the engine reports an unknown schedule and a gap, not a zero.
+    @Test func archivedRuleGivesAnUnknownScheduledRangeAndAGap() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
             termsEffective: FinancialDateRange(start: Self.date(2026, 1, 1), end: Self.date(2026, 12, 31)),
@@ -185,8 +186,23 @@ struct SubscriptionCostLifecycleTests {
             rule: scenario.rule, terms: scenario.recurrenceTerms, within: scenario.period)
         let result = try scenario.evaluate()
         #expect(slots.isEmpty)
-        #expect(result.value?.scheduled.target?.value == .zero)
-        #expect(result.value?.scheduledDates.isEmpty == true)
+        #expect(result.value?.scheduled.target == nil)
+        #expect(result.gaps.contains("subscription inactive recurrence rule"))
+    }
+
+    @Test func archivedRecurrenceTermsGiveAnUnknownScheduledRangeAndAGap() throws {
+        var scenario = try Self.yearlyScenario()
+        let archived = try RecurrenceTerms(
+            id: scenario.terms.id,
+            metadata: Scenario.metadata(scenario.finance, state: .archived), effective: scenario.terms.effective,
+            settings: scenario.terms.settings)
+        scenario.recurrenceTerms = [.init(terms: archived)]
+        let slots = try ObligationCalendar.expand(
+            rule: scenario.rule, terms: scenario.recurrenceTerms, within: scenario.period)
+        let result = try scenario.evaluate()
+        #expect(slots.isEmpty)
+        #expect(result.value?.scheduled.target == nil)
+        #expect(result.gaps.contains("subscription inactive recurrence terms"))
     }
 
     // G-planning-plans-subs-14: a slot without effective terms keeps its date.

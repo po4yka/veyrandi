@@ -57,11 +57,18 @@ public enum SubscriptionCostEngine {
                 gaps: ["inactive subscription"])
         }
         var state = SubscriptionCostState(context: context)
-        if input.rule.metadata.state.hasFinancialEffect {
+        // The calendar expands only an active rule and active terms; anything else would read as a known zero.
+        if input.rule.metadata.state.isActive {
             try scheduleSlots(input, state: &state)
         } else {
             state.scheduled.append(ExactEstimateRange())
             state.gaps.append("subscription inactive recurrence rule")
+        }
+        if input.records.recurrenceTerms.contains(where: {
+            $0.terms.metadata.state.hasFinancialEffect && !$0.terms.metadata.state.isActive
+        }) {
+            state.scheduled.append(ExactEstimateRange())
+            state.gaps.append("subscription inactive recurrence terms")
         }
         try includeActuals(input, context: context, state: &state)
         let days = try accessDays(input.records.access, subscription: input.subscription, within: input.period)
