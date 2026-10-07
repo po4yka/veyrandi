@@ -109,6 +109,7 @@ reassignment needs confirmation. Proposals are read-only until separately accept
 complete replacement, exact shortages, source capacities and protected release
 before returning one new read generation. A valid release can reduce an existing
 shortage without requiring all shortage to disappear.
+While a shortage exists, acceptance allows only a release or use that does not worsen the shortage or any source capacity. It rejects a new allocation and a reassignment, because a reassignment adds a destination allocation. Acceptance rejects a candidate with a new funding gap as incomplete backing (`invalidState`), and only a real shortage as `outOfRange`. A new allocation, and the destination of a reassignment, must use an existing active target. The minimum reserve check values outstanding allocations at the read rates; a retained estimate rate is evidence for target coverage only.
 
 Daily allowance divides nonnegative remaining capacity by remaining financial days,
 including today. A negative capacity has a separate deficit. Zero remaining days

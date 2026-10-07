@@ -54,18 +54,18 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 11. F370 Incomplete backing reported as shortage
 
-- [ ] 11.1 Create `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift`: a mutation that adds an allocation in a currency without a reporting rate to a complete run throws `invalidState("incomplete funding backing")`; a real shortage still throws `outOfRange`. Red: the first case throws `outOfRange`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
-- [ ] 11.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` throw `invalidState("incomplete funding backing")` when the candidate is incomplete and not a release without new gaps, before the backing check. Check: the same filter passes.
+- [x] 11.1 Create `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift`: a mutation that adds an allocation in a currency without a reporting rate to a complete run throws `invalidState("incomplete funding backing")`; a real shortage still throws `outOfRange`. Red: the first case throws `outOfRange`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
+- [x] 11.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` throw `invalidState("incomplete funding backing")` when the candidate is incomplete and not a release without new gaps, before the backing check. Check: the same filter passes.
 
 ## 12. F382 Shortage blocks conserving reassignment (uncertain)
 
-- [ ] 12.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` case: with an account-source shortage of 50, a reassignment of 10 throws `outOfRange` and a confirmed release is accepted. The test pins current behavior, so it is expected to pass (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
-- [ ] 12.2 Add the shortage rule (only non-worsening releases and uses; no new allocation or reassignment) to the Funding section of `docs/financial-engines.md`. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
+- [x] 12.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` case: with an account-source shortage of 50, a reassignment of 10 throws `outOfRange` and a confirmed release is accepted. The test pins current behavior, so it is expected to pass (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
+- [x] 12.2 Add the shortage rule (only non-worsening releases and uses; no new allocation or reassignment) to the Funding section of `docs/financial-engines.md`. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
 
 ## 13. F371 Reserve check uses retained rate
 
-- [ ] 13.1 Add `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` cases: an allocation with a retained estimate rate and a different read rate to the reserve currency is valued at the read rate; a retained estimate whose destination differs from the reserve currency does not throw. Red: wrong value and `currencyMismatch`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
-- [ ] 13.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` `funded`, build the context from `run.read.records.rates` only. Check: the same filter passes.
+- [x] 13.1 Add `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` cases: an allocation with a retained estimate rate and a different read rate to the reserve currency is valued at the read rate; a retained estimate whose destination differs from the reserve currency does not throw. Red: wrong value and `currencyMismatch`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
+- [x] 13.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` `funded`, build the context from `run.read.records.rates` only. Check: the same filter passes.
 
 ## 14. F383 Inconsistent exchange-rate resolution
 
@@ -84,8 +84,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. G-planning-funding-forecast-1 Acceptance allows inactive targets
 
-- [ ] 17.1 Add `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` cases: a mutation adding an allocation to an archived target, and one adding an allocation to a trashed target, throw `invalidState`; a reassignment to an allocation of an archived target throws `invalidState`. Red: all are accepted when backing suffices. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
-- [ ] 17.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` require each new allocation target and each new reassignment destination target to exist in the records and be active, before evaluation. Check: the same filter passes.
+- [x] 17.1 Add `Tests/VeyrandiCoreTests/Planning/FundingAcceptanceBoundaryTests.swift` cases: a mutation adding an allocation to an archived target, and one adding an allocation to a trashed target, throw `invalidState`; a reassignment to an allocation of an archived target throws `invalidState`. Red: all are accepted when backing suffices. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingAcceptanceBoundaryTests`.
+- [x] 17.2 In `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` require each new allocation target and each new reassignment destination target to exist in the records and be active, before evaluation. Check: the same filter passes.
 
 ## 18. F362 Trashed targets and allocations still count
 

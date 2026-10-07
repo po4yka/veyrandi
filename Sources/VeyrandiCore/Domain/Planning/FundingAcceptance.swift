@@ -42,6 +42,7 @@ extension FundingEngine {
             throw DomainValidationError.invalidValue("funding conversion mutation")
         }
         if mutation.allocations.isEmpty && mutation.uses.isEmpty && mutation.reassignments.isEmpty { return run.read }
+        try FundingAcceptanceValidation.activeTargets(run: run, mutation: mutation)
         try FundingAcceptanceValidation.protectedReserves(run: run, mutation: mutation)
         var records = run.read.records
         records.allocations += mutation.allocations
@@ -57,10 +58,10 @@ extension FundingEngine {
             basis: next, cutoff: run.read.cutoff, reportingCurrency: run.read.reportingCurrency, records: records)
         let candidate = try evaluate(read: read, currentReadBasis: next)
         let releaseWithoutNewGaps = mutation.isConfirmedRelease && candidate.gaps.isSubset(of: run.gaps)
-        guard candidate.isComplete || releaseWithoutNewGaps,
-            try FundingAcceptanceValidation.backing(
-                before: run, after: candidate, mutation: mutation)
-        else {
+        guard candidate.isComplete || releaseWithoutNewGaps else {
+            throw DomainValidationError.invalidState("incomplete funding backing")
+        }
+        guard try FundingAcceptanceValidation.backing(before: run, after: candidate, mutation: mutation) else {
             throw DomainValidationError.outOfRange("funding shortage")
         }
         try FundingAcceptanceValidation.reserves(before: run, after: candidate, mutation: mutation)
@@ -79,6 +80,26 @@ enum FundingAcceptanceValidation {
             if try next.compared(to: capacity) == .orderedAscending { return false }
         }
         return true
+    }
+
+    static func activeTargets(run: FundingRun, mutation: FundingMutation) throws {
+        let records = run.read.records
+        var references = mutation.allocations.map(\.target)
+        for link in mutation.reassignments {
+            let destination =
+                (mutation.allocations + records.allocations).first { $0.id == link.destination }
+            guard let destination else { throw DomainValidationError.missingReference("reassignment destination") }
+            references.append(destination.target)
+        }
+        for reference in references {
+            try reference.require(spaceID: run.read.basis.spaceID)
+            guard let target = records.targets.first(where: { $0.id == reference.id }) else {
+                throw DomainValidationError.missingReference("funding target")
+            }
+            guard target.metadata.state.isActive else {
+                throw DomainValidationError.invalidState("inactive funding target")
+            }
+        }
     }
 
     static func protectedReserves(run: FundingRun, mutation: FundingMutation) throws {
@@ -116,10 +137,9 @@ enum FundingAcceptanceValidation {
         var amount: ExactRational = .zero
         for allocation in run.read.records.allocations where allocation.target == target {
             guard let remaining = run.outstanding[allocation.id] else { continue }
-            let rates = allocation.assignment.exchangeRate.map { [$0] } ?? run.read.records.rates
             let context = try FinancialCalculationContext(
                 basis: run.read.basis, cutoff: run.read.cutoff,
-                reportingCurrency: currency, rates: rates)
+                reportingCurrency: currency, rates: run.read.records.rates)
             guard let converted = try context.converted(remaining) else {
                 throw DomainValidationError.currencyMismatch
             }
