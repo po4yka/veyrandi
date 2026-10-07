@@ -21,9 +21,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F399 Retained occurrences
 
-- [ ] 4.1 Add tests: a prepared occurrence whose slot is no longer generated after a retroactive monthly day change returns as an existing slot with its key, due date equal to the nominal slot and no instant; a pending and a failed orphan are dropped; orphans count toward `maximumSlots`; an orphan outside the window is not returned. Red: the orphan is missing.
-- [ ] 4.2 Add the orphan pass to `expand` as in design. Check: focused suites pass, the subscription cost tests included.
-- [ ] 4.3 Document the rule in `docs/financial-engines.md`.
+- [x] 4.1 Add tests: a prepared occurrence whose slot is no longer generated after a retroactive monthly day change returns as an existing slot with its key, due date equal to the nominal slot and no instant; a pending and a failed orphan are dropped; orphans count toward `maximumSlots`; an orphan outside the window is not returned. Red: the orphan is missing.
+- [x] 4.2 Add the orphan pass to `expand` as in design. Check: focused suites pass, the subscription cost tests included.
+- [x] 4.3 Document the rule in `docs/financial-engines.md`.
 
 ## 5. F412 Clock only for preparable slots
 

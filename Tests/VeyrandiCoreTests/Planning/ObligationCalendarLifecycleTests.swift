@@ -139,4 +139,63 @@ struct ObligationCalendarLifecycleTests {
         let effective = try occurrence(rule: rule, slot: slot.key.slot, revision: 7, outcome: .skipped)
         #expect(try ObligationCalendar.prepare(request, existing: [removed, effective]) == .existing(effective))
     }
+
+    /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
+    func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
+        let metadata = try metadata(SpaceID())
+        let window = try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 3, 31))
+        let (rule, terms) = try rule(metadata: metadata, schedule: .monthly(every: 1, day: 15), ranges: [window])
+        return (rule, AnchoredRecurrenceTerms(terms: terms[0], anchor: window.start), window)
+    }
+
+    @Test func processedOccurrenceOfARemovedSlotStaysVisible() throws {
+        let (rule, entry, window) = try retroactiveMonthlyFixture()
+        let spaceID = rule.metadata.spaceID
+        let outcome = OccurrenceOutcome.prepared(
+            obligation: ScopedReference(spaceID: spaceID, id: EntityID()),
+            draft: ScopedReference(spaceID: spaceID, id: EntityID()))
+        let orphan = try occurrence(rule: rule, slot: day(2024, 1, 31), revision: 4, outcome: outcome)
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [orphan]))
+        #expect(
+            slots.map(\.dueDate) == [
+                try day(2024, 1, 15), try day(2024, 1, 31), try day(2024, 2, 15), try day(2024, 3, 15),
+            ])
+        let kept = slots[1]
+        #expect(kept.key == orphan.key)
+        #expect(kept.state == .existing(outcome))
+        #expect(kept.instant == nil)
+        #expect(kept.clockAdjustment == .none)
+        #expect(kept.amountOverride == nil)
+    }
+
+    @Test func pendingAndFailedOrphansAreDropped() throws {
+        let (rule, entry, window) = try retroactiveMonthlyFixture()
+        let pending = try occurrence(rule: rule, slot: day(2024, 1, 31), outcome: .pending)
+        let failed = try occurrence(
+            rule: rule, slot: day(2024, 2, 29), revision: 1, outcome: .failed(reason: "Save failed"))
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window,
+            context: CalendarExpansionContext(existing: [pending, failed]))
+        #expect(slots.map(\.dueDate) == [try day(2024, 1, 15), try day(2024, 2, 15), try day(2024, 3, 15)])
+    }
+
+    @Test func orphansCountTowardTheSlotLimitAndOutsideOrphansAreIgnored() throws {
+        let (rule, entry, window) = try retroactiveMonthlyFixture()
+        let orphan = try occurrence(rule: rule, slot: day(2024, 1, 31), outcome: .skipped)
+        #expect(throws: DomainValidationError.outOfRange("calendar slot limit")) {
+            try ObligationCalendar.expand(
+                rule: rule, terms: [entry], within: window,
+                context: CalendarExpansionContext(existing: [orphan], maximumSlots: 3))
+        }
+        let exact = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window,
+            context: CalendarExpansionContext(existing: [orphan], maximumSlots: 4))
+        #expect(exact.count == 4)
+        let outside = try occurrence(rule: rule, slot: day(2023, 12, 31), revision: 2, outcome: .skipped)
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window,
+            context: CalendarExpansionContext(existing: [outside], maximumSlots: 3))
+        #expect(slots.count == 3)
+    }
 }

@@ -87,11 +87,38 @@ public enum ObligationCalendar {
                         amountOverride: override?.amount))
             }
         }
+        result += try retainedSlots(
+            existing: recordedSlots.values, generated: Set(result.map(\.key.slot)), within: window,
+            used: result.count, limit: maximumSlots)
         return result.sorted {
             if $0.dueDate != $1.dueDate { return $0.dueDate < $1.dueDate }
             return $0.key.slot < $1.key.slot
         }
     }
+    /// A processed occurrence whose slot no terms generate any more is a recorded fact and stays visible.
+    /// Pending and failed occurrences hold no outcome, so they are dropped with their slot.
+    static func retainedSlots(
+        existing: Dictionary<FinancialDate, Occurrence>.Values, generated: Set<FinancialDate>,
+        within window: FinancialDateRange, used: Int, limit: Int
+    ) throws -> [CalendarSlot] {
+        var count = used
+        var retained: [CalendarSlot] = []
+        for occurrence in existing.sorted(by: { $0.key.slot < $1.key.slot })
+        where window.contains(occurrence.key.slot) && !generated.contains(occurrence.key.slot) {
+            switch occurrence.outcome {
+            case .pending, .failed: continue
+            default: break
+            }
+            guard count < limit else { throw DomainValidationError.outOfRange("calendar slot limit") }
+            count += 1
+            retained.append(
+                CalendarSlot(
+                    key: occurrence.key, dueDate: occurrence.key.slot, instant: nil, clockAdjustment: .none,
+                    state: .existing(occurrence.outcome), amountOverride: nil))
+        }
+        return retained
+    }
+
     static func slotState(recorded: Occurrence?, paused: Bool, skipped: Bool) -> CalendarSlotState {
         if let recorded {
             switch recorded.outcome {

@@ -50,7 +50,11 @@ not rewrite the schedule zone or financial day.
 Preparation retains nominal occurrence identity across overrides and term changes.
 An already processed economic slot is reused. A trashed occurrence records nothing,
 and preparation of a slot whose only record is trashed fails closed: restore or
-permanently remove the record first. An archived occurrence still records its slot. Default preparation creates an
+permanently remove the record first. An archived occurrence still records its slot. A processed occurrence whose
+nominal slot lies in the window but is no longer generated, for example after a
+retroactive day change, stays in the result as an existing slot with its recorded
+key and a due date equal to the slot. Pending and failed occurrences of such a slot
+are dropped. Retained slots count toward the slot limit. Default preparation creates an
 obligation and review draft. Neither a due date nor a posting-policy label proves
 current payment authority.
 
