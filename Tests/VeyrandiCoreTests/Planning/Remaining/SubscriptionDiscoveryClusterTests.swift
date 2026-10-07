@@ -16,6 +16,47 @@ struct SubscriptionDiscoveryClusterTests {
         #expect(candidate.charges == monthly)
     }
 
+    // F431: a one-off purchase of a similar size sits in the amount cluster; the cadence ignores it.
+    @Test func midSizeOneOffPurchaseDoesNotHideAMonthlySubscription() throws {
+        var scenario = try SubscriptionDiscoveryScenario()
+        var monthly: Set<EntityID<EventComponent>> = []
+        for month in 1...4 { monthly.insert(try scenario.charge("9.99", 2026, month, 5).id) }
+        try scenario.charge("25", 2026, 2, 17)
+        let candidates = try scenario.evaluate()
+        let candidate = try #require(candidates.first)
+        #expect(candidates.count == 1)
+        #expect(candidate.pattern.cadence == .months(1))
+        #expect(candidate.charges == monthly)
+    }
+
+    @Test func oneOffPurchaseInTheMonthOfAChargeDoesNotHideTheSubscription() throws {
+        var scenario = try SubscriptionDiscoveryScenario()
+        var monthly: Set<EntityID<EventComponent>> = []
+        for month in 1...4 { monthly.insert(try scenario.charge("9.99", 2026, month, 5).id) }
+        try scenario.charge("12", 2026, 3, 2)
+        let candidate = try #require(try scenario.evaluate().first)
+        #expect(candidate.pattern.cadence == .months(1))
+        #expect(candidate.charges == monthly)
+    }
+
+    @Test func midSizeOneOffPurchaseDoesNotHideADailyStepSubscription() throws {
+        var scenario = try SubscriptionDiscoveryScenario()
+        var weekly: Set<EntityID<EventComponent>> = []
+        for day in [1, 8, 15, 22] { weekly.insert(try scenario.charge("5", 2026, 1, day).id) }
+        try scenario.charge("9", 2026, 1, 10)
+        let candidate = try #require(try scenario.evaluate().first)
+        #expect(candidate.pattern.cadence == .days(7))
+        #expect(candidate.charges == weekly)
+    }
+
+    @Test func irregularPurchasesWithACoincidentalTripleAreNoSubscription() throws {
+        var scenario = try SubscriptionDiscoveryScenario()
+        for (month, day) in [(1, 1), (1, 8), (1, 15), (1, 20), (2, 3), (2, 27), (3, 10)] {
+            try scenario.charge("4.5", 2026, month, day)
+        }
+        #expect(try scenario.evaluate().isEmpty)
+    }
+
     @Test func unrelatedAmountsSevenDaysApartAreNoSubscription() throws {
         var scenario = try SubscriptionDiscoveryScenario()
         try scenario.charge("5", 2026, 1, 1)

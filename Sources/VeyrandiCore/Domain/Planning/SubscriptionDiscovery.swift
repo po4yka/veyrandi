@@ -68,9 +68,11 @@ public enum SubscriptionDiscovery {
         for (key, charges) in grouped {
             for cluster in try amountClusters(charges) {
                 let dates = Set(cluster.map(\.day)).sorted()
-                guard dates.count >= 3, let cadence = cadence(dates) else { continue }
-                let pattern = SubscriptionPattern(merchant: key.merchant, currency: key.currency, cadence: cadence)
-                patterns[pattern, default: []].append(contentsOf: cluster)
+                guard dates.count >= 3, let found = dominantCadence(dates) else { continue }
+                let kept = Set(found.dates)
+                let pattern = SubscriptionPattern(
+                    merchant: key.merchant, currency: key.currency, cadence: found.cadence)
+                patterns[pattern, default: []].append(contentsOf: cluster.filter { kept.contains($0.day) })
             }
         }
         return patterns
