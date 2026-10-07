@@ -85,6 +85,29 @@ struct LedgerClassificationTests {
         try Category.validateHierarchy([archivedParent, activeChild])
     }
 
+    @Test("The report exclusion flag survives a replace command")
+    func exclusionSurvivesReplacement() throws {
+        let fixture = try LedgerExecutionFixture()
+        let original = try fixture.ledger.expense("20", date: fixture.day)
+        let excluded = try LedgerEvent(
+            id: original.id, metadata: original.metadata, dates: original.dates,
+            content: .init(
+                components: original.components, movements: original.movements,
+                annotations: .init(excludedFromReports: true)))
+        #expect(excluded.content.annotations.excludedFromReports)
+        let add = try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: "add"), operations: [.event(excluded)], authorDeviceID: UUID())
+        let added = try fixture.book.applying(add, at: fixture.instant).book
+        let target = LedgerEntityReference.event(.init(spaceID: added.spaceID, id: excluded.id))
+        let replace = try LedgerCommand(
+            identity: CommandIdentity(
+                payloadDigest: "replace", expectedRevisions: [.init(target: target, revision: .initial)]),
+            operations: [.event(excluded)], authorDeviceID: UUID())
+        let replaced = try added.applying(replace, at: fixture.instant).book
+        let stored = try #require(replaced.events.first { $0.id == excluded.id })
+        #expect(stored.content.annotations.excludedFromReports)
+    }
+
     @Test("Equal priority contradictory classification rules require review")
     func ruleConflict() throws {
         let fixture = try LedgerFixture()

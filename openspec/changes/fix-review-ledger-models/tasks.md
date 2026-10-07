@@ -59,8 +59,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 12. F612 Report exclusion
 
-- [ ] 12.1 Add tests: in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift` a `LedgerEvent` with `annotations.excludedFromReports` equal to true keeps the flag through a replace command; in `Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReportTests.swift` a report over a period with an excluded expense has no row and no gap for it while `LedgerBook` balance still includes it, and a missing-date excluded event adds no `report-date` gap. Red: compile failure for the annotation, then the report still lists the row.
-- [ ] 12.2 Add `excludedFromReports` to `LedgerEventAnnotations`, return early in `FinancialReportState.include` (`Sources/VeyrandiCore/Domain/Reporting/FinancialReportEngine.swift`, one guard) and add a sentence to `docs/domain-model.md` (report exclusion wins). Check: focused `FinancialReportTests` and ledger suites pass.
+- [x] 12.1 Add tests: in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift` a `LedgerEvent` with `annotations.excludedFromReports` equal to true keeps the flag through a replace command; in `Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReportTests.swift` a report over a period with an excluded expense has no row and no gap for it while `LedgerBook` balance still includes it, and a missing-date excluded event adds no `report-date` gap. Red: compile failure for the annotation, then the report still lists the row.
+- [x] 12.2 Add `excludedFromReports` to `LedgerEventAnnotations`, return early in `FinancialReportState.include` (`Sources/VeyrandiCore/Domain/Reporting/FinancialReportEngine.swift`, one guard) and add a sentence to `docs/domain-model.md` (report exclusion wins). Check: focused `FinancialReportTests` and ledger suites pass.
 
 ## 13. F109 Archived rules and blank text condition
 

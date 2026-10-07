@@ -144,6 +144,8 @@ Counterparties use one identity with merchant, recipient, person, or client role
 confirmed aliases merge only after review. Ordered classification rules use explicit priority. Equal-priority contradictory
 actions require review; stable ID orders only compatible results. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
+An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
+and reconciliation still include it. Explicit exclusion wins over every other report selection.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
