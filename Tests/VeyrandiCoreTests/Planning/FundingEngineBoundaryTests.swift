@@ -308,6 +308,39 @@ extension FundingEngineBoundaryTests {
         #expect(rated.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
     }
 
+    @Test func fullyUsedAllocationsLeaveNoGaps() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis)
+        let target = try #require(records.targets.first)
+        let targetReference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+
+        let dollars = try FundingAllocation(
+            metadata: metadata, target: targetReference,
+            assignment: FundingAssignment(money: Money("40", currency: .usd)))
+        let archived = try RecordMetadata(spaceID: basis.spaceID, state: .archived)
+        let account = try Account(metadata: archived, name: "Old bank", type: .bank)
+        let unit = try AccountUnit(
+            metadata: archived, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
+        let source = ScopedReference(spaceID: basis.spaceID, id: unit.id)
+        let sourced = try FundingAllocation(
+            metadata: metadata, target: targetReference,
+            assignment: FundingAssignment(money: Money("25", currency: .eur), source: .accountUnit(source)))
+        records.accounts.append(account)
+        records.units.append(unit)
+        records.allocations.append(contentsOf: [dollars, sourced])
+        for allocation in [dollars, sourced] {
+            records.uses.append(
+                try FundingUse(
+                    metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
+                    money: allocation.assignment.money, kind: .released(confirmedProtectedRelease: false)))
+        }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.isComplete)
+        #expect(run.outstanding[dollars.id]?.isZero == true)
+        #expect(run.assigned == (try Money("300", currency: .eur)))
+    }
+
     @Test func effectiveRecordsCannotHangUnderTrashedParents() throws {
         let basis = try executionBasis()
         let trashed = try RecordMetadata(

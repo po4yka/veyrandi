@@ -80,6 +80,7 @@ struct FundingBackingState {
             _ = try allocation.remaining(after: recorded[allocation.id] ?? [])
             let remaining = try allocation.remaining(after: effective[allocation.id] ?? [])
             outstanding[allocation.id] = remaining
+            if remaining.isZero { continue }
             try reserve(remaining, source: allocation.assignment.source)
         }
     }

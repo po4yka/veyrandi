@@ -94,8 +94,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. F379 Zero-remaining allocations create gaps
 
-- [ ] 19.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: a fully consumed foreign-currency allocation without a rate and a fully released allocation on an archived source unit leave the run complete. Red: a conversion gap and a balance gap. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 19.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` `resolveAllocations`, record the outstanding value and skip `reserve` when it is zero. Check: the same filter passes.
+- [x] 19.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: a fully consumed foreign-currency allocation without a rate and a fully released allocation on an archived source unit leave the run complete. Red: a conversion gap and a balance gap. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 19.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` `resolveAllocations`, record the outstanding value and skip `reserve` when it is zero. Check: the same filter passes.
 
 ## 20. F377 Misleading balance gap for an ineligible source
 
