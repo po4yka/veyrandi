@@ -14,11 +14,7 @@ public enum DebtPayoffEngine {
         try PlanningValidation.unique(request.loans.map { $0.input.debt.id })
         var captured = context
         for loan in request.loans {
-            captured = try captured.capturing(
-                CapitalArithmetic.inputs([loan.input.debt])
-                    + CapitalArithmetic.inputs(loan.input.terms)
-                    + CapitalArithmetic.inputs(loan.input.settlements.map(\.settlement))
-                    + CapitalArithmetic.inputs(loan.input.events))
+            captured = try captured.capturing(DebtInputCapture.inputs(loan.input))
         }
         let missingFX = try request.loans.first { loan in
             try context.converted(Money(.one, currency: loan.minimum.currency)) == nil

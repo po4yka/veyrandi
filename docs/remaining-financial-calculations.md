@@ -189,7 +189,9 @@ selects interest-free terms.
 Dated fee charges add to the fee portion on their financial day, before that day's
 settlements. A fee earns no interest, so a charge does not start or split an
 accrual segment. A fee dated before opening, in another currency or beyond entry
-precision fails.
+precision fails. A debt result captures the opening date, settlement dates and
+amounts, actual parts, rates, accrual policy, day count, initial fees, fee charges
+and the event movements that bound actual portions.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
 explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not

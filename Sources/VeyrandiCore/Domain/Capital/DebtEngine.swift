@@ -114,10 +114,7 @@ public enum DebtEngine {
         currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<DebtPosition> {
         try context.requireCurrent(currentBasis)
-        let captured = try context.capturing(
-            CapitalArithmetic.inputs([input.debt]) + CapitalArithmetic.inputs(input.terms)
-                + CapitalArithmetic.inputs(input.settlements.map(\.settlement)) + CapitalArithmetic.inputs(input.events)
-        )
+        let captured = try context.capturing(DebtInputCapture.inputs(input))
         try input.debt.metadata.require(spaceID: context.basis.spaceID)
         guard input.opened <= context.cutoff, input.opened.days(to: context.cutoff) <= 36600 else {
             throw DomainValidationError.outOfRange("debt horizon")

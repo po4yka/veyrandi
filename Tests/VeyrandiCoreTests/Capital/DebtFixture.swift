@@ -34,10 +34,10 @@ struct DebtFixture {
 
     func input(
         terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = [],
-        fees: [DatedDebtFee] = [], policy: DebtCalculationPolicy = .init()
+        fees: [DatedDebtFee] = [], opened openedOffset: Int = 0, policy: DebtCalculationPolicy = .init()
     ) throws -> DebtCalculationInput {
         try DebtCalculationInput(
-            debt: debt, opened: opened,
+            debt: debt, opened: day(openedOffset),
             records: DebtCalculationRecords(terms: terms, settlements: settlements, events: events, fees: fees),
             policy: policy)
     }
