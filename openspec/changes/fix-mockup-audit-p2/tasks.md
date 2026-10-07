@@ -51,8 +51,8 @@
 
 ## 11. Planning day selection uses one expandable agenda
 
-- [ ] 11.1 Observe the focused regression fail for this scenario.
-- [ ] 11.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 11.1 Observe the focused regression fail for this scenario.
+- [x] 11.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 12. Root summary sentences open details and handoff maps ownership
 

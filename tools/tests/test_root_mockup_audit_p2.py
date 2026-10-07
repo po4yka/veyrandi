@@ -145,6 +145,57 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             assert.equal(hidden.querySelector('[data-action="sheet-back"]'), null);
         """)
 
+    def test_planning_days_scroll_one_agenda_and_expand_without_changing_scope(self):
+        self.run_script("""
+            page.document.querySelector('[data-go="planning"]').click();
+            assert.ok(page.document.querySelector('#planning-agenda'), 'Planning needs one day-grouped agenda');
+            const requests = [];
+            page.nodes.scroll.constructor.prototype.scrollIntoView = function () { requests.push(this.id); };
+            const records = () => page.document.querySelectorAll('#planning-agenda [data-detail-key]').map(x => x.dataset.detailKey);
+            const originalRecords = records();
+            const scope = page.document.querySelector('.stepper').textContent;
+            const space = page.document.querySelector('.spacebtn').textContent;
+            click('agenda-day:2026-09-26');
+            assert.equal(page.document.querySelector('[role="dialog"]'), null);
+            assert.equal(requests.at(-1), 'agenda-2026-09-26');
+            assert.equal(page.document.activeElement.id, 'agenda-2026-09-26');
+            assert.equal(page.document.querySelector('[data-action="agenda-day:2026-09-26"]').getAttribute('aria-pressed'), 'true');
+            page.nodes.scroll.scrollTop = 444;
+            page.nodes.scroll.dispatchEvent({type:'scroll'});
+            assert.equal(page.document.querySelector('[data-action="agenda-day:2026-09-26"]').getAttribute('aria-pressed'), 'true');
+            click('agenda-expand');
+            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').getAttribute('aria-expanded'), 'true');
+            assert.ok(page.document.querySelector('[data-action="agenda-day:2026-09-01"]'));
+            assert.equal(page.document.querySelector('[data-weekday]').getAttribute('data-weekday'), '1');
+            const firstDayIndex = () => [...page.document.querySelector('#planning-calendar').children].findIndex(x => x.dataset.action === 'agenda-day:2026-09-01');
+            assert.equal(firstDayIndex(), 8, 'Tuesday 1 Sep follows one Monday-first gap');
+            const selectedDate = '2026-09-30';
+            click('agenda-day:' + selectedDate);
+            assert.equal(requests.at(-1), 'agenda-' + selectedDate);
+            for (const variant of ['weekStart:sunday', 'lang:ru', 'mode:dark', 'profile:compact']) {
+              page.document.querySelector('[data-act="' + variant + '"]').click();
+              assert.equal(page.document.querySelector('[data-action="agenda-day:' + selectedDate + '"]').getAttribute('aria-pressed'), 'true');
+              assert.deepEqual(records(), originalRecords);
+            }
+            assert.equal(page.document.querySelector('[data-weekday]').getAttribute('data-weekday'), '0');
+            assert.equal(firstDayIndex(), 9, 'Tuesday 1 Sep follows two Sunday-first gaps');
+            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').textContent, 'Свернуть');
+            assert.ok(page.location.hash.includes('weekStart=sunday'));
+            click('agenda-expand');
+            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').getAttribute('aria-expanded'), 'false');
+            assert.equal(page.document.querySelectorAll('#planning-calendar [data-action^="agenda-day:"]').length, 7);
+            assert.equal(page.document.querySelector('[data-action="agenda-day:' + selectedDate + '"]').getAttribute('aria-pressed'), 'true');
+            page.document.querySelector('[data-act="lang:en"]').click();
+            assert.equal(page.document.querySelector('.stepper').textContent, scope);
+            assert.equal(page.document.querySelector('.spacebtn').textContent, space);
+            assert.deepEqual(records(), originalRecords);
+            assert.ok(page.document.getElementById('agenda-' + selectedDate).textContent.includes('No planned payment'));
+            click('agenda-day:2026-10-01');
+            assert.equal(requests.at(-1), 'agenda-2026-10-01');
+            assert.ok(page.document.getElementById('agenda-2026-10-01').textContent.includes('Rent'));
+            assert.deepEqual(records(), originalRecords);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

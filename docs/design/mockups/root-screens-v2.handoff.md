@@ -199,3 +199,20 @@ temporary scroll position, and focus on the opened record. Period and space stay
 unchanged. Close still exits the whole task. Hidden mode clears the open route;
 it cannot restore a prior financial list. The source harness checks route state
 and requested focus, not browser scrolling or screen-reader announcements.
+
+## Planning agenda selection
+
+Planning uses one day-grouped agenda for the six planned items from 24 September
+through 7 October. Selecting a calendar day requests a scroll to that day's group
+and focuses its heading. A selected day without a fixture item shows an explicit
+empty message; it does not change the agenda's source records or totals. Manual
+scrolling does not change the selected day.
+
+Expand changes the inline calendar from the selected week to its month. Collapse
+keeps the selected date. The review preference supports Monday and Sunday with
+the same `weekStart` setting as the detailed calendar artifact; Monday is the
+demo default. Appearance, language, and content-width changes retain the selection.
+This root view demonstrates agenda selection and calendar extent. The separate
+Upcoming calendar remains the reference for detailed month-sheet composition and
+Planned/Recorded tasks. Event tests inspect day groups, focus and scroll requests,
+scope, and both week starts. Browser geometry and scrolling remain unrun.

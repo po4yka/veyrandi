@@ -98,3 +98,18 @@ shrink-to-zero, row restoration, and repeated fitting without duplicate labels.
 This tests the algorithm, not rendered geometry. The parent reran the context and
 privacy suites: seven tests passed. `git diff --check` passed. Isolated structured
 review through P2 returned no accepted/actionable findings.
+
+## 11. One expandable agenda
+
+`test_planning_days_scroll_one_agenda_and_expand_without_changing_scope` failed
+with `Planning needs one day-grouped agenda` before the repair. The day button
+now requests scroll and focus on one agenda group without opening a dialog.
+Expand/Collapse retain selection, records, period, and space; Monday/Sunday order
+and month offsets follow the review preference. Empty dates state fixture limits.
+All 93 root tests passed; strengthened focused checks passed four tests. An
+independent agent also checked October expansion, Rent on 1 October, and hidden
+mode. A structured claim that fmt leaks hidden values was rejected against the
+existing formatter and private root template; review with those dependencies
+confirmed passed with no actionable P0-P2 findings. Actual scroll geometry remains
+unrun. This validation used the owned snapshot; later concurrent root-sheet edits
+in the shared checkout are outside this repair.

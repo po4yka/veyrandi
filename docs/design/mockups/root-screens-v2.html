@@ -306,6 +306,11 @@ svg.pace .lbl.delta{font-weight:600}
 .week .d.today .n{background:var(--tint);color:var(--on-tint)}
 .week .d .dots{height:8px;display:flex;justify-content:center;gap:3px;margin-top:3px}
 .week .d .dots i{width:6px;height:6px;border-radius:3px;background:var(--cc)}
+.week .d[aria-pressed="true"]{outline:2px solid var(--label);outline-offset:-2px;border-radius:16px}
+.week.month .d{aspect-ratio:1;min-height:44px;border-radius:16px;background:var(--fill)}
+.agenda-placeholder{color:var(--label3);align-self:center}.agenda-day{scroll-margin-top:110px}
+.agenda-day:focus{outline:2px solid var(--tint);outline-offset:4px;border-radius:4px}
+.agenda-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .ringrow svg{width:44px;height:44px;flex:none}
 .empty{color:var(--label2);font-size:15px;line-height:1.4;padding:4px 0}
 .center{text-align:center;padding:4px 0 0}
@@ -619,7 +624,6 @@ function valuationBasis() {
   const missingRate = D.rateGEL === null, missingInvestment = D.invTotal === null;
   showSheet(() => 'Valuation basis',() => `<p>${tr("Current balance illustration · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current synthetic exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p><div class="preview-actions">${actionButton('Return to normal fixture', 'scenario-reset')}</div>`);
 }
-const upGroup = (u) => (u.mo === 'Sep' && u.d <= 27 ? 'This week' : (u.mo === 'Sep' || u.d <= 4) ? 'Next week' : 'Later');
 const upRow = (u) => row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind)}`, amt: m(u.v) });
 
 /* ===== Overview ===== */
@@ -757,6 +761,43 @@ function paceChart(b) {
       <text x="${tx}" y="${H - 3}" text-anchor="middle" class="lbl">${tr("Today")}</text>
       <text x="${W}" y="${H - 3}" text-anchor="end" class="lbl">${days} ${tr(TODAY.mo)}</text></svg>`;
 }
+const agendaISO = (date) => date.toISOString().slice(0, 10);
+const agendaDate = (iso, options = {}) => new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', ...options });
+const upcomingISO = (item) => `2026-${item.mo === 'Sep' ? '09' : '10'}-${String(item.d).padStart(2, '0')}`;
+function agendaCalendar() {
+  const selected = new Date(UI.agendaDay + 'T00:00:00Z');
+  const firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
+  const month = selected.getUTCMonth();
+  const first = UI.agendaExpanded ? new Date(Date.UTC(2026, month, 1)) : selected;
+  const offset = (first.getUTCDay() - firstWeekday + 7) % 7;
+  const start = new Date(first); start.setUTCDate(start.getUTCDate() - offset);
+  const monthDays = new Date(Date.UTC(2026, month + 1, 0)).getUTCDate();
+  const count = UI.agendaExpanded ? Math.ceil((offset + monthDays) / 7) * 7 : 7;
+  const headings = Array.from({length:7}, (_, i) => {
+    const weekday = (firstWeekday + i) % 7;
+    const label = new Date(Date.UTC(2026, 8, 20 + weekday)).toLocaleDateString(appLocale(), {weekday:'short',timeZone:'UTC'});
+    return `<span class="w" data-weekday="${weekday}">${esc(label)}</span>`;
+  }).join('');
+  const days = Array.from({length:count}, (_, i) => {
+    const date = new Date(start); date.setUTCDate(date.getUTCDate() + i);
+    const iso = agendaISO(date);
+    if ((UI.agendaExpanded && date.getUTCMonth() !== month) || ![8, 9].includes(date.getUTCMonth())) return `<span class="agenda-placeholder" aria-hidden="true">${date.getUTCDate()}</span>`;
+    const items = D.upcoming.filter((item) => upcomingISO(item) === iso);
+    const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
+    const label = `${agendaDate(iso, {weekday:'long'})} · ${countText(items.length, 'planned item', 'planned items', 'плановый платёж', 'плановых платежа', 'плановых платежей')}${items.length ? ' · ' + fmt(total) : ''}`;
+    return `<button type="button" class="d${iso === '2026-09-24' ? ' today' : ''}" data-action="agenda-day:${iso}" aria-label="${esc(label)}" aria-pressed="${iso === UI.agendaDay}"><div class="n">${date.getUTCDate()}</div><div class="dots" aria-hidden="true">${items.map((item) => `<i style="${cc(item.c)}"></i>`).join('')}</div></button>`;
+  }).join('');
+  return `<div class="agenda-controls"><b>${esc(selected.toLocaleDateString(appLocale(), {month:'long',year:'numeric',timeZone:'UTC'}))}</b><button class="btn-mini" type="button" data-action="agenda-expand" aria-expanded="${UI.agendaExpanded}" aria-controls="planning-calendar">${tr(UI.agendaExpanded ? 'Collapse' : 'Expand')}</button></div><div id="planning-calendar" class="week${UI.agendaExpanded ? ' month' : ''}" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${headings}${days}</div>`;
+}
+function planningAgenda() {
+  const dates = [...new Set([...D.upcoming.map(upcomingISO), UI.agendaDay])].sort();
+  const groups = dates.map((date) => {
+    const items = D.upcoming.filter((item) => upcomingISO(item) === date);
+    const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
+    return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short'}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : `<p class="private-note">${tr('No planned payment in the demo fixture for this day.')}</p>`}</section>`;
+  }).join('');
+  return `${agendaCalendar()}<p class="private-note">${tr('Planned fixture coverage: 24 Sep–7 Oct 2026. Calendar selection does not filter the agenda.')}</p><div id="planning-agenda">${groups}</div>`;
+}
 function screenPlanning() {
   const b = D.budget;
   const lead = `<div class="lead">
@@ -777,13 +818,7 @@ function screenPlanning() {
       action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}">${tr("Cover")}</button>` : '',
     });
   }).join('')}</div>` });
-  const days = [['Thu', 24, true], ['Fri', 25], ['Sat', 26], ['Sun', 27], ['Mon', 28], ['Tue', 29], ['Wed', 30]];
-  const week = `<div class="week">${days.map(([w, n, t]) => `<button type="button" class="d${t ? ' today' : ''}" data-action="day:${n}" aria-label="${esc(tr(w))} ${fixtureDate(n + ' Sep')}"><div class="w">${tr(w)}</div><div class="n">${n}</div><div class="dots">${D.upcoming.filter((u) => u.mo === 'Sep' && u.d === n).map((u) => `<i style="${cc(u.c)}"></i>`).join('')}</div></button>`).join('')}</div>`;
-  const groups = ['This week', 'Next week', 'Later'].map((g) => {
-    const items = D.upcoming.filter((u) => upGroup(u) === g);
-    return items.length ? `<div class="gh"><b>${tr(g)}</b><span class="tab">${fmt(items.reduce((s, u) => s + u.v, 0))}</span></div><div class="rows">${items.map(upRow).join('')}</div>` : '';
-  }).join('');
-  const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${week}${groups}` });
+  const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: planningAgenda() });
   const subs = sec({ title: 'Subscriptions', right: `${m(D.subsMonth)} <small>${tr("/ month")}</small>`, body: `<div class="rows">
       ${D.subs.slice(0, 3).map((x) => row({ key: 'subscription:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}
     </div>` });
@@ -1081,6 +1116,10 @@ const RU_COPY = {
   "Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.": "Суммы скрыты. Финансовые отметки, сравнения и чувствительные данные тоже скрыты.",
   "Details": "Подробности",
   "Offline demo · no records are saved": "Локальный пример · операции не сохраняются",
+  "Expand": "Развернуть",
+  "Collapse": "Свернуть",
+  "Upcoming calendar": "Календарь предстоящих платежей",
+  "Planned fixture coverage: 24 Sep–7 Oct 2026. Calendar selection does not filter the agenda.": "Плановые платежи примера: 24 сентября — 7 октября 2026 года. Выбор даты не фильтрует список.",
   "Close": "Закрыть",
   "Back to source records": "Назад к исходным операциям",
   "Discard this entry?": "Не сохранять эту запись?",
@@ -1507,7 +1546,7 @@ function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', weekStart: 'monday' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
@@ -1518,10 +1557,12 @@ function readHash() {
   if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
   if (['sticker', 'flat'].includes(h.get('chips'))) S.chips = h.get('chips');
   if (Object.hasOwn(PROFILES, h.get('profile'))) S.profile = h.get('profile');
+  if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
 }
 function writeHash() {
   const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips });
   if (S.profile !== 'large') h.set('profile', S.profile);
+  if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   history.replaceState(null, '', '#' + h.toString());
 }
 function statusBar() {
@@ -1546,7 +1587,7 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { scroll: {}, sheet: null, entryDismissal: null, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', agendaExpanded: false, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
@@ -1805,7 +1846,17 @@ function handleAction(action, el) {
   if (action === 'detail' && el.dataset.title === tr('Compare periods')) { showSheet(() => 'Compare periods',() => `<p>${tr("September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.")}</p>`); return; }
   if (action === 'detail' && el.dataset.title === tr('September story')) { showSheet(() => 'September story',() => `<p>${tr("The demo date is 24 September. The month is still in progress. A completed month story is unavailable in this fixture.")}</p>`); return; }
   if (action === 'detail') { const key = el.dataset.detailKey; const detail = () => ROW_DETAILS.get(key) || {title:el.dataset.title,description:el.dataset.description,value:el.dataset.value}; showSheet(() => detail().title || 'Details',() => `<p>${esc(detail().description)}</p><p>${esc(detail().value)}</p><p>${tr("Read-only demo detail. Changes to this item are not included in this preview.")}</p>`); return; }
-  if (action.startsWith('day:')) { const day = Number(action.slice(4)), items = D.upcoming.filter((x) => x.mo === 'Sep' && x.d === day); showSheet(() => msg('upcomingTitle', {day}),() => items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : `<p>${tr("No planned payment in the demo fixture for this day.")}</p>`); return; }
+  if (action === 'agenda-expand') { UI.agendaExpanded = !UI.agendaExpanded; render(); document.querySelector('[data-action="agenda-expand"]')?.focus({preventScroll:true}); return; }
+  if (action.startsWith('agenda-day:')) {
+    const day = action.slice(11);
+    const date = new Date(day + 'T00:00:00Z');
+    if (!/^2026-(09|10)-\d{2}$/.test(day) || !Number.isFinite(date.getTime()) || agendaISO(date) !== day) return;
+    UI.agendaDay = day; render();
+    const group = document.getElementById('agenda-' + day);
+    group?.scrollIntoView({block:'start',behavior:'instant'});
+    group?.focus({preventScroll:true});
+    return;
+  }
   if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Search uses the September demo ledger, including EUR amounts and original GEL amounts.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>`, true); return; }
   if (action === 'apply-search') { UI.query = document.getElementById('search-query').value.trim(); UI.searchDraft = null; UI.sheet = null; render(); return; }
   if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
@@ -1950,6 +2001,7 @@ function renderPanel() {
     <h2>Content width</h2><div class="opt">${b(S.profile === 'large', '440 × 956', 'profile:large')}${b(S.profile === 'compact', '375 × 812', 'profile:compact')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
+    <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Application language</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU', 'lang:ru')}</div>
     <h2>Shown direction</h2><p style="margin:0;color:#555">Normal root views compare a solid grouped-background lead surface with plain supporting sections and inset hairlines. In Overview, the first visible Customize block supplies the lead. Titles, periods, figures, sentences, and charts follow each screen's content. The earlier prototype (root-screens.html) contains other flow and iPad examples; those examples do not prove native behavior.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
@@ -1957,7 +2009,7 @@ function renderPanel() {
     const [k, v] = el.dataset.act.split(':');
     if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
