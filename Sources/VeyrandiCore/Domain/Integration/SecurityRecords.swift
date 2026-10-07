@@ -154,37 +154,57 @@ public struct KeyGrant: Hashable, DomainEntity {
     ) throws {
         guard accessRevision.spaceID == metadata.spaceID else { throw DomainValidationError.scopeMismatch }
         switch (terms.recipient, recipient) {
-        case (.device(let reference), .device(let device)):
-            guard device.id == reference.id, device.metadata.spaceID == metadata.spaceID else {
-                throw DomainValidationError.missingReference("key recipient")
-            }
-            guard device.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
-            switch device.accessState {
-            case .revoked: throw KeyGrantValidationError.recipientRevoked
-            case .suspended: throw KeyGrantValidationError.recipientSuspended
-            case .authorized: break
-            }
-            guard device.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
+        case (.device(let reference), .device(let device)): try requireDevice(device, reference, accessRevision)
         case (.member(let reference), .member(let member, let roleGrant)):
-            guard member.id == reference.id, member.metadata.spaceID == metadata.spaceID else {
-                throw DomainValidationError.missingReference("key recipient")
-            }
-            guard member.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
-            switch member.membershipState {
-            case .revoked: throw KeyGrantValidationError.recipientRevoked
-            case .suspended: throw KeyGrantValidationError.recipientSuspended
-            case .active: break
-            }
-            guard roleGrant.policy.member.id == member.id else {
-                throw DomainValidationError.missingReference("key recipient")
-            }
-            try roleGrant.metadata.require(spaceID: metadata.spaceID)
-            guard roleGrant.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
-            guard roleGrant.policy.accessRevision == accessRevision else {
-                throw KeyGrantValidationError.staleAccessRevision
-            }
+            try requireMember(member, roleGrant, reference, accessRevision)
         default: throw DomainValidationError.missingReference("key recipient")
         }
+        try requireEpoch(epoch)
+        guard terms.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
+        guard metadata.state == .active else { throw KeyGrantValidationError.grantInactive }
+        try terms.validity.requireValid(at: instant)
+    }
+
+    private func requireDevice(
+        _ device: DeviceAuthorization, _ reference: ScopedReference<DeviceAuthorization>,
+        _ accessRevision: AccessRevision
+    ) throws {
+        guard device.id == reference.id, device.metadata.spaceID == metadata.spaceID else {
+            throw DomainValidationError.missingReference("key recipient")
+        }
+        guard device.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+        switch device.accessState {
+        case .revoked: throw KeyGrantValidationError.recipientRevoked
+        case .suspended: throw KeyGrantValidationError.recipientSuspended
+        case .authorized: break
+        }
+        guard device.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
+    }
+
+    private func requireMember(
+        _ member: SpaceMember, _ roleGrant: RoleGrant, _ reference: ScopedReference<SpaceMember>,
+        _ accessRevision: AccessRevision
+    ) throws {
+        guard member.id == reference.id, member.metadata.spaceID == metadata.spaceID else {
+            throw DomainValidationError.missingReference("key recipient")
+        }
+        guard member.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+        switch member.membershipState {
+        case .revoked: throw KeyGrantValidationError.recipientRevoked
+        case .suspended: throw KeyGrantValidationError.recipientSuspended
+        case .active: break
+        }
+        guard roleGrant.policy.member.id == member.id else {
+            throw DomainValidationError.missingReference("key recipient")
+        }
+        try roleGrant.metadata.require(spaceID: metadata.spaceID)
+        guard roleGrant.metadata.state == .active else { throw KeyGrantValidationError.recipientInactive }
+        guard roleGrant.policy.accessRevision == accessRevision else {
+            throw KeyGrantValidationError.staleAccessRevision
+        }
+    }
+
+    private func requireEpoch(_ epoch: SpaceKeyEpoch) throws {
         guard epoch.id == terms.epoch.id, epoch.metadata.spaceID == metadata.spaceID else {
             throw DomainValidationError.missingReference("key epoch")
         }
@@ -194,9 +214,6 @@ public struct KeyGrant: Hashable, DomainEntity {
         case .pending: throw KeyGrantValidationError.epochPending
         case .current: break
         }
-        guard terms.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
-        guard metadata.state == .active else { throw KeyGrantValidationError.grantInactive }
-        try terms.validity.requireValid(at: instant)
     }
 }
 

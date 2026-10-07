@@ -35,7 +35,7 @@ public struct ReminderOccurrenceKey: Hashable, Sendable {
 }
 
 public enum ReminderSchedule: Hashable, Sendable {
-    case day(FinancialDate, at: ReminderTimeOfDay, timeZoneID: String)
+    case day(FinancialDate, time: ReminderTimeOfDay, timeZoneID: String)
     case recurrence(ScopedReference<RecurrenceRule>)
 
     public func require(spaceID: SpaceID) throws {
@@ -159,6 +159,8 @@ public struct ReminderDelivery: Hashable, DomainEntity {
         let advanced = try RecordMetadata(
             spaceID: metadata.spaceID, revision: metadata.revision.advanced(), createdAt: metadata.createdAt,
             updatedAt: metadata.updatedAt, state: metadata.state)
-        return try Self(id: id, metadata: advanced, reminder: reminder, occurrence: occurrence, state: next, deliveredAt: deliveredAt)
+        return try Self(
+            id: id, metadata: advanced, reminder: reminder, occurrence: occurrence, state: next,
+            deliveredAt: deliveredAt)
     }
 }

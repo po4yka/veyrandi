@@ -10,11 +10,11 @@ struct ReminderRecordsTests {
         let nine = try ReminderTimeOfDay(hour: 9, minute: 0)
         let space = SpaceID()
         for zone in ["America/New_York", "Europe/Berlin", "UTC"] {
-            try ReminderSchedule.day(day, at: nine, timeZoneID: zone).require(spaceID: space)
+            try ReminderSchedule.day(day, time: nine, timeZoneID: zone).require(spaceID: space)
         }
         for zone in ["EST", "PST", "IST", ""] {
             #expect(throws: DomainValidationError.invalidValue("reminder time zone"), "\(zone)") {
-                try ReminderSchedule.day(day, at: nine, timeZoneID: zone).require(spaceID: space)
+                try ReminderSchedule.day(day, time: nine, timeZoneID: zone).require(spaceID: space)
             }
         }
     }
@@ -27,7 +27,9 @@ struct ReminderTopicTests {
     ) throws -> ReminderDefinition {
         try ReminderDefinition(
             metadata: RecordMetadata(spaceID: space), topic: topic, target: target,
-            schedule: .day(FinancialDate(year: 2026, month: 10, day: 3), at: ReminderTimeOfDay(hour: 9, minute: 0), timeZoneID: "UTC"))
+            schedule: .day(
+                FinancialDate(year: 2026, month: 10, day: 3), time: ReminderTimeOfDay(hour: 9, minute: 0),
+                timeZoneID: "UTC"))
     }
 
     private func pointer<Entity: DomainEntity>(_ type: Entity.Type, in space: SpaceID) -> EntityPointer {
@@ -88,8 +90,14 @@ struct ReminderTopicTests {
 
 @Suite("Reminder delivery")
 struct ReminderDeliveryTests {
-    private let day = try! FinancialDate(year: 2026, month: 10, day: 3)
-    private let nine = try! ReminderTimeOfDay(hour: 9, minute: 0)
+    private let day: FinancialDate
+    private let nine: ReminderTimeOfDay
+
+    init() throws {
+        day = try FinancialDate(year: 2026, month: 10, day: 3)
+        nine = try ReminderTimeOfDay(hour: 9, minute: 0)
+    }
+
     private var occurrence: ReminderOccurrence { .init(date: day, time: nine) }
     private let instant = Date(timeIntervalSince1970: 1_800_000_000)
 
@@ -97,7 +105,7 @@ struct ReminderDeliveryTests {
         try ReminderDefinition(
             metadata: RecordMetadata(spaceID: space), topic: .obligation,
             target: EntityPointer(ScopedReference<Obligation>(spaceID: space, id: .init())),
-            schedule: .day(day, at: nine, timeZoneID: "UTC"), enabled: enabled)
+            schedule: .day(day, time: nine, timeZoneID: "UTC"), enabled: enabled)
     }
 
     private func delivery(
@@ -156,8 +164,10 @@ struct ReminderDeliveryTests {
             .missed: [],
         ]
         for from in all {
-            for to in all {
-                #expect(from.canTransition(to: to) == allowed[from]!.contains(to), "\(from) to \(to)")
+            for target in all {
+                #expect(
+                    from.canTransition(to: target) == allowed[from, default: []].contains(target),
+                    "\(from) to \(target)")
             }
         }
     }
@@ -181,7 +191,9 @@ struct ReminderDeliveryTests {
 
 @Suite("Reminder occurrence")
 struct ReminderOccurrenceTests {
-    private let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+    private let day: FinancialDate
+
+    init() throws { day = try FinancialDate(year: 2026, month: 10, day: 3) }
 
     @Test("A time of day has an hour from 0 to 23 and a minute from 0 to 59")
     func timeOfDayRange() throws {
@@ -203,7 +215,7 @@ struct ReminderOccurrenceTests {
         let reminder = try ReminderDefinition(
             metadata: RecordMetadata(spaceID: space), topic: .subscription,
             target: EntityPointer(ScopedReference<Subscription>(spaceID: space, id: .init())),
-            schedule: .day(day, at: nine, timeZoneID: "Europe/Berlin"))
+            schedule: .day(day, time: nine, timeZoneID: "Europe/Berlin"))
         func delivery(_ occurrence: ReminderOccurrence) throws -> ReminderDelivery {
             try ReminderDelivery(
                 metadata: RecordMetadata(spaceID: space), reminder: .init(spaceID: space, id: reminder.id),
