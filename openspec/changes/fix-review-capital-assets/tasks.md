@@ -33,8 +33,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 7. F248 Known basis dropped on decrease
 
-- [ ] 7.1 Add tests: average policy, quantity 4, basis 100, disposal 1 gives basis 75; FIFO policy gives unknown basis and the gap; transfer out follows the same rule. Red for average.
-- [ ] 7.2 Consult `PositionBasis.costPolicy` in `AssetHoldingState`: average reduces pro rata, other policies keep the gap.
+- [x] 7.1 Add tests: average policy, quantity 4, basis 100, disposal 1 gives basis 75; FIFO policy gives unknown basis and the gap; transfer out follows the same rule. Red for average.
+- [x] 7.2 Consult `PositionBasis.costPolicy` in `AssetHoldingState`: average reduces pro rata, other policies keep the gap.
 
 ## 8. G-capital-assets-5 Distribution amount
 

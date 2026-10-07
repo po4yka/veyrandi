@@ -68,6 +68,9 @@ struct AssetHoldingState {
             guard !(basis?.value.isNegative ?? false) else {
                 throw DomainValidationError.outOfRange("movement basis cap")
             }
+        } else if !increase, input.position.basis.costPolicy == .average, let previous = basis {
+            // Only the average policy has a basis per unit; lot policies need lot data that a holding lacks.
+            basis = try previous.scaled(by: ExactRational(quantity).divided(by: ExactRational(oldQuantity)))
         } else {
             basis = nil
             gaps.append("movement cost not supplied")

@@ -234,7 +234,9 @@ A supplied movement or adjustment cost is a non-negative money amount in the one
 cost currency of the position; another currency or a scalar unit fails. A
 disposal or transfer out that brings the quantity to zero removes the whole
 basis and reports no cost gap; a supplied cost that differs from the known basis
-fails.
+fails. When a decrease supplies no cost, the average policy reduces the known
+basis in proportion to the quantity; the FIFO and selected-lot policies keep the
+basis unknown with a gap because a holding has no lot data.
 
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical

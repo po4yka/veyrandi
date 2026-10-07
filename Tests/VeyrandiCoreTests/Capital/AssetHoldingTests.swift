@@ -346,3 +346,40 @@ struct HoldingFullDisposalTests {
         #expect(result.gaps == ["unknown opening basis"])
     }
 }
+
+struct HoldingDecreaseBasisTests {
+    @Test(arguments: [AssetMovementKind.disposal, .transferOut])
+    func averagePolicyReducesTheKnownBasisProRata(kind: AssetMovementKind) throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100", policy: .average)
+        let exit = try scenario.movement(kind, "1", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [exit]))
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
+        #expect(result.value?.openingBasis == (try HoldingExpect.usd("75")))
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test(arguments: [CostBasisPolicy.fifo, .selectedLots])
+    func lotPoliciesKeepTheBasisUnknownWithAGap(policy: CostBasisPolicy) throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100", policy: policy)
+        let sale = try scenario.movement(.disposal, "1", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
+        #expect(result.value?.openingBasis == nil)
+        #expect(result.gaps == ["movement cost not supplied"])
+    }
+
+    @Test func averagePolicyStaysUnknownWhenTheBasisIsUnknown() throws {
+        let scenario = try HoldingScenario(quantity: "4", policy: .average)
+        let sale = try scenario.movement(.disposal, "1", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
+        #expect(result.value?.openingBasis == nil)
+    }
+
+    @Test func averagePolicyIncreaseWithoutCostStaysUnknown() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100", policy: .average)
+        let purchase = try scenario.movement(.acquisition, "1", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [purchase]))
+        #expect(result.value?.openingBasis == nil)
+        #expect(result.gaps == ["movement cost not supplied"])
+    }
+}
