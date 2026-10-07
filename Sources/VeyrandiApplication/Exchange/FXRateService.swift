@@ -102,11 +102,12 @@ public actor FXRateService {
             table = fetched
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
-            let safe = error as? FXError ?? .transport
-            guard policy.allowsOfflineCache, let cached = try await cache.load(query), cached.source == query.source
-            else {
-                throw safe
-            }
+            // An adapter must throw `FXError`. Any other error is a broken reply, not a retryable transport fault.
+            let safe = error as? FXError ?? .invalidResponse
+            // A failing cache must not replace the provider error the caller needs to see.
+            let loaded = policy.allowsOfflineCache ? try? await cache.load(query) : nil
+            try Task.checkCancellation()
+            guard let cached = loaded, cached.source == query.source else { throw safe }
             return result(table: cached, query: query, asOf: asOf, policy: policy, failure: safe)
         }
         // The cache holds public data. A failed save must not discard rates that were just fetched.

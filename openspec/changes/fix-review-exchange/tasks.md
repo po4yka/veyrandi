@@ -49,13 +49,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F137 Unknown errors and failing cache load
 
-- [ ] 10.1 Add tests: a provider that throws an untyped error with no cache entry throws `invalidResponse`; a provider that throws `quotaExceeded` with a cache whose `load` throws still throws `quotaExceeded`. Red: the first throws `transport` and the second throws the cache error.
-- [ ] 10.2 Map non-`FXError` errors to `invalidResponse` and use `try?` for the fallback load. Check: focused `FXServiceTests` pass. Update the error paragraph in `docs/currency-rate-integrations.md`.
+- [x] 10.1 Add tests: a provider that throws an untyped error with no cache entry throws `invalidResponse`; a provider that throws `quotaExceeded` with a cache whose `load` throws still throws `quotaExceeded`. Red: the first throws `transport` and the second throws the cache error.
+- [x] 10.2 Map non-`FXError` errors to `invalidResponse` and use `try?` for the fallback load. Check: focused `FXServiceTests` pass. Update the error paragraph in `docs/currency-rate-integrations.md`.
 
 ## 11. F159 Cancellation during the cache fallback
 
-- [ ] 11.1 Add a test with a failing provider and a cache whose `load` awaits a gate: cancel the read while the load waits, release the gate, and expect `CancellationError`, not a cached result. Red.
-- [ ] 11.2 Add `Task.checkCancellation()` after the load. Check: focused `FXServiceTests` pass.
+- [x] 11.1 Add a test with a failing provider and a cache whose `load` awaits a gate: cancel the read while the load waits, release the gate, and expect `CancellationError`, not a cached result. Red.
+- [x] 11.2 Add `Task.checkCancellation()` after the load. Check: focused `FXServiceTests` pass.
 
 ## 12. F132 UTC-stamped latest reads
 

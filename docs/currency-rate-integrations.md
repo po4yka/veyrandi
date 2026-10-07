@@ -105,7 +105,10 @@ The supplied cache is bounded memory storage. It lasts only for the service
 process. A future durable adapter can implement `FXRateCache`; persistence,
 iCloud and sync are not part of this implementation. A failed refresh can use
 cached evidence if allowed, but keeps its original dates and records the failure.
-Cancellation propagates and does not return cached success.
+Cancellation propagates and does not return cached success, also when the cancel
+arrives while the cache loads. An adapter must throw `FXError`; the service maps
+any other error to `invalidResponse`. A cache that fails to load never replaces
+the provider error: the caller sees the original typed error.
 
 The normalizers accept the Core fiat registry, including historical fiat codes.
 They exclude metals, fund units and codes outside that registry from monetary
