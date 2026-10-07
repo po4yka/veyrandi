@@ -61,12 +61,18 @@ today is overdue. Calendar totals separate payable and receivable denominations.
 
 ## Forecast run
 
-The current balance is the starting basis. The basis is the net position: it sums the opening balance of every unit with financial effect per currency, so a credit unit lowers it and an investment unit raises it. A liquid-cash forecast would need account types in the forecast read and is not defined. A run merges accepted future actuals,
+The current balance is the starting basis. The basis is the net position: it
+sums the opening balance of every unit with financial effect per currency, so a
+credit unit lowers it and an investment unit raises it. A liquid-cash forecast
+would need account types in the forecast read and is not defined. A run merges
+accepted future actuals,
 remaining obligations and unmaterialized assumptions. Explicit source links replace
 an assumption by its obligation and covered obligation portions by actuals. A due
 900 obligation covered by actual 300 contributes actual 300 plus remaining 600,
 not 1,800. An unlinked equal amount is not proof of the same economic payment.
-A dispute does not change any forecast flow; the run checks its currency and sign but not its size against the remaining amount, which the obligation calendar validates for the current date.
+A dispute does not change any forecast flow; the run checks its currency and
+sign but not its size against the remaining amount, which the obligation
+calendar validates for the current date.
 
 Sort by financial day and stable source identity, sum each day, then emit end-of-day
 balances. This makes input order irrelevant and avoids an invented intraday order.
@@ -76,7 +82,9 @@ Keep conversion exact until a stated presentation boundary. Unknown openings,
 dates and rates remain missing coverage. Each path has explicit coverage; unavailable
 paths do not assert that their retained partial number is a known balance. Coverage whose actual lies outside the
 run horizon must not hide an expected payment without an explicit gap.
-A native currency path reports a replacement gap in the currency of the replaced assumption, and a covered-outside-horizon gap in the obligation and covered actual currencies. An assumption without an amount marks every path.
+A native currency path reports a replacement gap in the currency of the replaced
+assumption, and a covered-outside-horizon gap in the obligation and covered
+actual currencies. An assumption without an amount marks every path.
 
 Scenario assumptions and overrides affect only their run. They never post actuals,
 change obligations or make expected income available for today's funding.
@@ -96,20 +104,54 @@ Outstanding assignment is original assigned money minus effective consumed,
 released and reassigned uses. Count each allocation once even when a goal and plan
 share its target. Account and pooled allocations draw on the same backing. A fall
 in backing exposes shortage instead of creating credit. Missing balances or rates
-block proposals that depend on them. A zero balance needs no rate, and a forecast currency with a zero start and no flows adds no conversion gap. An allocation with no outstanding money reserves no backing and adds no gap. Outstanding money on an archived or otherwise ineligible source unit reports an `ineligibleSource` gap, and a missing balance is reported only for an eligible unit. Original assigned denomination stays fixed;
-an FX estimate changes target coverage only. The run rounds each display independently to the reporting minor unit: available and unassigned round down, assigned and deficit round half-even, and shortage rounds up. A display can differ from exact arithmetic by less than one minor unit, so available, assigned and unassigned need not add up; `netCash`, `exactShortage` and the proposal and acceptance checks use exact values, and a rounded-down display never shows more money than a proposal can assign.
-Funding and forecast conversions use the dated direct-or-inverse rate selection, so an inverse-only rate converts and two same-day rates that disagree fail with `conflict`. A funding read rejects an effective allocation under a trashed target and an effective use of a trashed allocation (`invalidState`); the adapter trashes the whole group through reviewed redistribution. An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
+block proposals that depend on them. A zero balance needs no rate, and a
+forecast currency with a zero start and no flows adds no conversion gap. An
+allocation with no outstanding money reserves no backing and adds no gap.
+Outstanding money on an archived or otherwise ineligible source unit reports an
+`ineligibleSource` gap, and a missing balance is reported only for an eligible
+unit. Original assigned denomination stays fixed;
+an FX estimate changes target coverage only. The run rounds each display
+independently to the reporting minor unit: available and unassigned round down,
+assigned and deficit round half-even, and shortage rounds up. A display can
+differ from exact arithmetic by less than one minor unit, so available, assigned
+and unassigned need not add up; `netCash`, `exactShortage` and the proposal and
+acceptance checks use exact values, and a rounded-down display never shows more
+money than a proposal can assign.
+Funding and forecast conversions use the dated direct-or-inverse rate selection,
+so an inverse-only rate converts and two same-day rates that disagree fail with
+`conflict`. A funding read rejects an effective allocation under a trashed
+target and an effective use of a trashed allocation (`invalidState`); the
+adapter trashes the whole group through reviewed redistribution. An allocation
+period scopes budget cash funding to one budget period. The funding run reserves
+backing for every effective allocation, whatever its period, so current and
+future period allocations all reduce the unassigned pool.
 
-Proposals apply priority, explicit order and stable identity. Higher priority comes first, then lower explicit order, then identity; a minimum reserve does not change the order. Top-up requests the
-positive target gap; fixed contribution retains its stated amount. A fixed or recurring policy suggests nothing once the known need is zero; without a target amount the need is unknown and the stated amounts stay. Amount-by-date
+Proposals apply priority, explicit order and stable identity. Higher priority
+comes first, then lower explicit order, then identity; a minimum reserve does
+not change the order. Top-up requests the
+positive target gap; fixed contribution retains its stated amount. A fixed or
+recurring policy suggests nothing once the known need is zero; without a target
+amount the need is unknown and the stated amounts stay. Amount-by-date
 uses the actual remaining contribution slots and distributes residual minor units
 so that suggestions equal the gap. Recurring contributions require resolved slots
-and amounts. Minimum and protected reserves stay explicit. A protected-reserve target makes every proposed assignment protected, and acceptance rejects a new unprotected allocation to it. A proposal in a currency other than the target currency keeps a target estimate only when a direct rate exists; without one the assignment has no estimate. A protected release or
+and amounts. Minimum and protected reserves stay explicit. A protected-reserve
+target makes every proposed assignment protected, and acceptance rejects a new
+unprotected allocation to it. A proposal in a currency other than the target
+currency keeps a target estimate only when a direct rate exists; without one the
+assignment has no estimate. A protected release or
 reassignment needs confirmation. Proposals are read-only until separately accepted. Core acceptance validates the
 complete replacement, exact shortages, source capacities and protected release
 before returning one new read generation. A valid release can reduce an existing
-shortage without requiring all shortage to disappear. A proposal suggests no money while a shortage exists, because acceptance rejects a new allocation then.
-While a shortage exists, acceptance allows only a release or use that does not worsen the shortage or any source capacity. It rejects a new allocation and a reassignment, because a reassignment adds a destination allocation. Acceptance rejects a candidate with a new funding gap as incomplete backing (`invalidState`), and only a real shortage as `outOfRange`. A new allocation, and the destination of a reassignment, must use an existing active target. The minimum reserve check values outstanding allocations at the read rates; a retained estimate rate is evidence for target coverage only.
+shortage without requiring all shortage to disappear. A proposal suggests no
+money while a shortage exists, because acceptance rejects a new allocation then.
+While a shortage exists, acceptance allows only a release or use that does not
+worsen the shortage or any source capacity. It rejects a new allocation and a
+reassignment, because a reassignment adds a destination allocation. Acceptance
+rejects a candidate with a new funding gap as incomplete backing
+(`invalidState`), and only a real shortage as `outOfRange`. A new allocation,
+and the destination of a reassignment, must use an existing active target. The
+minimum reserve check values outstanding allocations at the read rates; a
+retained estimate rate is evidence for target coverage only.
 
 Daily allowance divides nonnegative remaining capacity by remaining financial days,
 including today. A negative capacity has a separate deficit. Zero remaining days
