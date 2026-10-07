@@ -140,6 +140,21 @@ struct ObligationCalendarLifecycleTests {
         #expect(try ObligationCalendar.prepare(request, existing: [removed, effective]) == .existing(effective))
     }
 
+    @Test func preparationOfAProcessedSlotNeedsItsOccurrenceList() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let processed = try occurrence(rule: rule, slot: window.start, outcome: .skipped)
+        let slot = try #require(
+            ObligationCalendar.expand(
+                rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [processed])
+            ).first)
+        #expect(slot.state == .existing(.skipped))
+        let request = try preparationRequest(for: slot, in: rule)
+        #expect(try ObligationCalendar.prepare(request, existing: [processed]) == .existing(processed))
+        #expect(throws: DomainValidationError.missingReference("captured occurrence")) {
+            try ObligationCalendar.prepare(request, existing: [])
+        }
+    }
+
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())

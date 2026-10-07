@@ -54,8 +54,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. G-planning-obligations-2 Explicit occurrence list
 
-- [ ] 10.1 In `ObligationCalendarPreparationTests.swift` add a test that preparation of a slot with a processed occurrence returns that occurrence when the list is passed. Update the existing `prepare(request)` calls to pass `existing: []`. Red: compile failure is the only red; record that.
-- [ ] 10.2 Remove the default of `existing` in `prepare`. Check: focused suites pass.
+- [x] 10.1 In `ObligationCalendarPreparationTests.swift` add a test that preparation of a slot with a processed occurrence returns that occurrence when the list is passed. Update the existing `prepare(request)` calls to pass `existing: []`. Red: compile failure is the only red; record that.
+- [x] 10.2 Remove the default of `existing` in `prepare`. Check: focused suites pass.
 
 ## 11. F414 Stale update time
 

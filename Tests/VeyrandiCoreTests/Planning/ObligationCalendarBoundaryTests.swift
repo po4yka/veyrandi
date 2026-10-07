@@ -107,7 +107,7 @@ struct ObligationCalendarBoundaryTests {
             slot: slot, terms: terms, metadata: rule.metadata,
             candidate: DraftCandidate(purpose: .income, amount: due, dates: try DateRoles(financialDate: slot.dueDate)),
             identities: request.identities)
-        #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(wrong) }
+        #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(wrong, existing: []) }
     }
 
     @Test func paidWaivedCancelledAndArchiveStates() throws {

@@ -158,7 +158,7 @@ struct ObligationCalendarTests {
         let identities = CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID())
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate, identities: identities)
-        let result = try ObligationCalendar.prepare(request)
+        let result = try ObligationCalendar.prepare(request, existing: [])
         guard case .prepared(let occurrence, let obligation, let draft) = result else {
             Issue.record("Expected prepared intent")
             return
@@ -290,7 +290,7 @@ struct ObligationCalendarTests {
         let request = CalendarPreparationRequest(
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
-        #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(request) }
+        #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(request, existing: []) }
         let trashed = try RecordMetadata(
             spaceID: rule.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))

@@ -36,7 +36,7 @@ public struct CalendarPreparationRequest: Hashable, Sendable {
 
 extension ObligationCalendar {
     public static func prepare(
-        _ request: CalendarPreparationRequest, existing: [Occurrence] = [], retryFailed: Bool = false
+        _ request: CalendarPreparationRequest, existing: [Occurrence], retryFailed: Bool = false
     ) throws -> CalendarPreparation {
         let slot = request.slot
         let terms = request.terms
