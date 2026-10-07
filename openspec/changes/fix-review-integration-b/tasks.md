@@ -182,18 +182,18 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 37. G-integration-b-3 Replace restore source spaces (uncertain)
 
-- [ ] 37.1 Add a test: a replace restore that maps two source spaces to one destination throws `invalidState`; one source space passes; reviewed merge with two sources still passes. Red: the replace case is accepted.
-- [ ] 37.2 Require one source space for `replaceReviewedSpace`. Record in `docs/architecture/security-and-recovery.md` that revisions, overwrite set, preview and authority wait for the restore executor. Check: focused `TransferRecordsTests`.
+- [x] 37.1 Add a test: a replace restore that maps two source spaces to one destination throws `invalidState`; one source space passes; reviewed merge with two sources still passes. Red: the replace case is accepted.
+- [x] 37.2 Require one source space for `replaceReviewedSpace`. Record in `docs/architecture/security-and-recovery.md` that revisions, overwrite set, preview and authority wait for the restore executor. Check: focused `TransferRecordsTests`.
 
 ## 38. F603 Empty restore selection
 
-- [ ] 38.1 Add a test: an empty `references` set throws `invalidValue`. Red: it is accepted. Update any fixture that passes an empty set.
-- [ ] 38.2 Require a non-empty set in `RestoreSelection.init`. Check: focused `TransferRecordsTests` and `ServiceOutcomeTests`.
+- [x] 38.1 Add a test: an empty `references` set throws `invalidValue`. Red: it is accepted. Update any fixture that passes an empty set.
+- [x] 38.2 Require a non-empty set in `RestoreSelection.init`. Check: focused `TransferRecordsTests` and `ServiceOutcomeTests`.
 
 ## 39. G-integration-b-1 New-space destination inside the archive
 
-- [ ] 39.1 Add a test: a new-space review whose destination is a second space of the manifest passes the initializer and fails `validate(archive:)`. Red: it passes.
-- [ ] 39.2 Throw `invalidState` in `validate(archive:)` when the mode is new space and the manifest spaces contain the destination. Check: focused `TransferRecordsTests`.
+- [x] 39.1 Add a test: a new-space review whose destination is a second space of the manifest passes the initializer and fails `validate(archive:)`. Red: it passes.
+- [x] 39.2 Throw `invalidState` in `validate(archive:)` when the mode is new space and the manifest spaces contain the destination. Check: focused `TransferRecordsTests`.
 
 ## 40. Closeout
 

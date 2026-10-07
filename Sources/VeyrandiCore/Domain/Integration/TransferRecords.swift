@@ -145,6 +145,7 @@ public struct RestoreSelection: Hashable, Sendable {
 
     public init(sourceToDestination: [SpaceID: SpaceID], references: Set<EntityPointer>) throws {
         guard !sourceToDestination.isEmpty else { throw DomainValidationError.invalidValue("empty restore mapping") }
+        guard !references.isEmpty else { throw DomainValidationError.invalidValue("empty restore selection") }
         for reference in references {
             guard sourceToDestination[reference.spaceID] != nil else {
                 throw DomainValidationError.missingReference("restore source space")
@@ -172,6 +173,9 @@ public struct RestoreReview: Hashable, DomainEntity {
         guard mode != .newSpace || selection.sourceToDestination[metadata.spaceID] == nil else {
             throw DomainValidationError.invalidState("new-space restore reuses source space")
         }
+        guard mode != .replaceReviewedSpace || selection.sourceToDestination.count == 1 else {
+            throw DomainValidationError.invalidState("replace restore needs one source space")
+        }
         self.id = id
         self.metadata = metadata
         self.archive = archive
@@ -185,6 +189,9 @@ public struct RestoreReview: Hashable, DomainEntity {
             selection.references.isDisjoint(with: descriptor.manifest.excludedReferences)
         else {
             throw DomainValidationError.scopeMismatch
+        }
+        guard mode != .newSpace || !descriptor.manifest.spaces.contains(metadata.spaceID) else {
+            throw DomainValidationError.invalidState("new-space restore targets archive space")
         }
         for reference in selection.references {
             guard !reference.isNonRestorableTarget,

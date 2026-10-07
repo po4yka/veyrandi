@@ -118,6 +118,8 @@ provider tokens. [Keychain access](https://developer.apple.com/documentation/sec
 
 An archive never restores device-local, credential-bound or sync-state records: device authorizations, replica checkpoints, sync conflicts, key grants, encrypted envelopes, feed checkpoints, provider profiles and statistical observations. A restoring device gets a new authorization and key grant, reconnects its sources and rebuilds its checkpoints. A restore review that selects one of these records fails with a scope mismatch, whatever families the archive lists. Space members, invitations, role grants, key epochs and recovery descriptors are user-held access records and stay in the access family.
 
+A restore review selects at least one record. A replace restore has one source space and a new-space restore never targets a space that the archive covers; a reviewed merge may combine several source spaces. Per-record revisions, an overwrite set, a preview and the authority check wait for the restore executor, which is not designed yet.
+
 Sync encryption does not extend to a selected AI provider, spreadsheet service,
 mail recipient, payment provider, or readable export after authorized disclosure.
 Review recipients, fields, destination, funding and permissions independently.

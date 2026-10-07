@@ -93,3 +93,65 @@ extension TransferRecordsTests {
         #expect(archive.formatID == archive.payload.formatID)
     }
 }
+
+extension TransferRecordsTests {
+    private func pointer(in space: SpaceID) -> EntityPointer {
+        EntityPointer(ScopedReference<LedgerEvent>(spaceID: space, id: .init()))
+    }
+
+    @Test("A replace restore has one source space and a reviewed merge may have several")
+    func replaceSourceSpaces() throws {
+        let first = SpaceID()
+        let second = SpaceID()
+        let destination = SpaceID()
+        let both = try RestoreSelection(
+            sourceToDestination: [first: destination, second: destination],
+            references: [pointer(in: first), pointer(in: second)])
+        #expect(throws: DomainValidationError.invalidState("replace restore needs one source space")) {
+            try RestoreReview(
+                metadata: .init(spaceID: destination), archive: .init(), mode: .replaceReviewedSpace,
+                selection: both)
+        }
+        _ = try RestoreReview(
+            metadata: .init(spaceID: destination), archive: .init(), mode: .reviewedMerge, selection: both)
+        let single = try RestoreSelection(
+            sourceToDestination: [first: destination], references: [pointer(in: first)])
+        _ = try RestoreReview(
+            metadata: .init(spaceID: destination), archive: .init(), mode: .replaceReviewedSpace,
+            selection: single)
+    }
+
+    @Test("A restore selection needs at least one record")
+    func emptyRestoreSelection() throws {
+        let source = SpaceID()
+        #expect(throws: DomainValidationError.invalidValue("empty restore selection")) {
+            try RestoreSelection(sourceToDestination: [source: SpaceID()], references: [])
+        }
+    }
+
+    @Test("A new-space restore cannot target a space that the archive covers")
+    func newSpaceDestinationInArchive() throws {
+        let first = SpaceID()
+        let second = SpaceID()
+        let archive = try EncryptedArchiveDescriptor(
+            manifest: CoverageManifest(spaces: [first, second], families: [.ledger]),
+            payload: .init(formatID: "synthetic-archive-v1", bytes: Data([1])),
+            createdAt: Date(timeIntervalSince1970: 100))
+        let selection = try RestoreSelection(
+            sourceToDestination: [first: second], references: [pointer(in: first)])
+        let review = try RestoreReview(
+            metadata: .init(spaceID: second), archive: archive.id, mode: .newSpace, selection: selection)
+        #expect(throws: DomainValidationError.invalidState("new-space restore targets archive space")) {
+            try review.validate(archive: archive)
+        }
+        let merge = try RestoreReview(
+            metadata: .init(spaceID: second), archive: archive.id, mode: .reviewedMerge, selection: selection)
+        try merge.validate(archive: archive)
+        let freshDestination = SpaceID()
+        let fresh = try RestoreSelection(
+            sourceToDestination: [first: freshDestination], references: [pointer(in: first)])
+        try RestoreReview(
+            metadata: .init(spaceID: freshDestination), archive: archive.id, mode: .newSpace, selection: fresh
+        ).validate(archive: archive)
+    }
+}
