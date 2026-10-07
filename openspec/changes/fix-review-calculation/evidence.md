@@ -4,3 +4,5 @@ Record each behavior test with its real command and observed red and green resul
 
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
+| F218 | `CalculationFailureTests.invalidOperandsFailWhetherOrNotASiblingIsMissing` | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'CalculationFailureTests\|CalculationArithmeticTests'` | label plus missing input and strict USD sum with an EUR operand and a missing sibling returned unavailable results (2 issues) | pass |
+| F238 | `CalculationArithmeticTests.conversionOperandsFailWithTheirOwnError` | same command | scalar amount and label rate both threw `currencyMismatch` instead of `invalidValue` (2 issues) | pass |

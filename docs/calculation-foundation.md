@@ -74,6 +74,12 @@ orders ready steps by stable step identifier. Query selection, captured inputs,
 instructions, and gap descriptions have stable order. Numeric contracts impose
 separate representation limits and return errors when arithmetic exceeds them.
 
+The executor checks the kind of every present operand before it handles a missing
+operand. A label in an addition, a scalar as the money amount of a conversion, or
+a non-rate rate operand fails whether or not another operand is missing. A sum
+adds its present operands to the declared unit before a strict sum returns the
+missing result, so a unit mismatch fails with complete or incomplete data.
+
 ## Coverage and trace
 
 Strict operations propagate missing input. A `.partial` sum is the sole explicit

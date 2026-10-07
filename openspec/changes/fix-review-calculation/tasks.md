@@ -4,13 +4,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F218 Operand checks before the missing short-circuit
 
-- [ ] 1.1 Add tests in `CalculationFailureTests.swift`: a label literal added to a missing input fails with `invalidValue("quantity operand")` and fails the same way when the input is present; a strict sum that declares USD with an EUR operand and a missing sibling fails with `currencyMismatch`; a valid addition with one missing operand stays unavailable. Red: the first two return an unavailable result today.
-- [ ] 1.2 Add `requireOperandKinds` to `CalculationArithmetic.apply` before the missing guard, and make `sum` add its present operands before the strict short-circuit. Check: focused `CalculationFailureTests` and `CalculationArithmeticTests` pass. Update the typed execution paragraph in `docs/calculation-foundation.md`.
+- [x] 1.1 Add tests in `CalculationFailureTests.swift`: a label literal added to a missing input fails with `invalidValue("quantity operand")` and fails the same way when the input is present; a strict sum that declares USD with an EUR operand and a missing sibling fails with `currencyMismatch`; a valid addition with one missing operand stays unavailable. Red: the first two return an unavailable result today.
+- [x] 1.2 Add `requireOperandKinds` to `CalculationArithmetic.apply` before the missing guard, and make `sum` add its present operands before the strict short-circuit. Check: focused `CalculationFailureTests` and `CalculationArithmeticTests` pass. Update the typed execution paragraph in `docs/calculation-foundation.md`.
 
 ## 2. F238 Conversion operand errors
 
-- [ ] 2.1 Add tests in `CalculationArithmeticTests.swift`: a scalar amount and a label as the rate each fail with an invalid value; EUR 10 with a USD to GBP rate fails with `currencyMismatch`. Red: the first two fail with `currencyMismatch`.
-- [ ] 2.2 Remove the combined guard in `convert`; the kind check from task 1.2 throws the invalid values, and the guard keeps only the currency comparison. Check: focused `CalculationArithmeticTests` pass.
+- [x] 2.1 Add tests in `CalculationArithmeticTests.swift`: a scalar amount and a label as the rate each fail with an invalid value; EUR 10 with a USD to GBP rate fails with `currencyMismatch`. Red: the first two fail with `currencyMismatch`.
+- [x] 2.2 Remove the combined guard in `convert`; the kind check from task 1.2 throws the invalid values, and the guard keeps only the currency comparison. Check: focused `CalculationArithmeticTests` pass.
 
 ## 3. F220 Missing field is not a label
 
