@@ -31,7 +31,11 @@ These intervals are not statistical confidence intervals.
 with at least one positive budget. Its finite threshold at `x` is
 `max(absolute, relative * abs(x))`, calculated in `Double`. An overflowing
 relative product fails explicitly. This policy controls location error; it does
-not use function residual as a substitute for location error.
+not use function residual as a substitute for location error. A relative-only budget
+shrinks with the root, so it cannot locate a root at zero: bisection toward zero stays
+unconverged until the interval reaches the smallest representable numbers, about 1,000
+halvings, and an evaluation with a positive error bound never proves it. `MoneyWeightedPolicy`
+therefore requires `absolute > 0` and throws `invalidTolerance` otherwise.
 
 ## Bounded root solving
 

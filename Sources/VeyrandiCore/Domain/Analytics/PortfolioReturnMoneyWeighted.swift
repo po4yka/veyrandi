@@ -23,6 +23,8 @@ public struct MoneyWeightedPolicy: Hashable, Sendable {
         maximumIterations: Int = 256, normalizedEvaluationError: Double,
         monotonicDerivativeLowerBound: AnalyticScalar? = nil
     ) throws {
+        // A relative-only budget shrinks with the root, so it cannot locate a return of zero.
+        guard tolerance.absolute > 0 else { throw AnalyticError.invalidTolerance }
         guard bracket.lower.rawValue > -1, normalizedEvaluationError.isFinite,
             normalizedEvaluationError > 0, (1...4096).contains(maximumIterations)
         else {

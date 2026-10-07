@@ -87,8 +87,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 18. F516 Relative-only tolerance
 
-- [ ] 18.1 Add tests: in `BracketedRootSolverTests` a function `x` on `[-1, 2]` with a relative-only tolerance of 1e-8 never succeeds (assert it throws an `AnalyticError`); in `PortfolioReturnTests` a policy with absolute 0 throws `invalidTolerance`, and flows -100 and +100 one year apart with absolute 1e-8 give a conditionally unique root within 1e-8 of 0. Red: the policy test constructs.
-- [ ] 18.2 Require `tolerance.absolute > 0` in `MoneyWeightedPolicy.init`. Add the relative-only sentence to `docs/numerical-analytics.md`. Check: focused `BracketedRootSolverTests` and `PortfolioReturnTests`.
+- [x] 18.1 Add tests: in `BracketedRootSolverTests` a function `x` on `[-1, 2]` with a relative-only tolerance of 1e-8 never succeeds (assert it throws an `AnalyticError`); in `PortfolioReturnTests` a policy with absolute 0 throws `invalidTolerance`, and flows -100 and +100 one year apart with absolute 1e-8 give a conditionally unique root within 1e-8 of 0. Red: the policy test constructs.
+- [x] 18.2 Require `tolerance.absolute > 0` in `MoneyWeightedPolicy.init`. Add the relative-only sentence to `docs/numerical-analytics.md`. Check: focused `BracketedRootSolverTests` and `PortfolioReturnTests`.
 
 ## 19. G-analytics-4 Population reach reasons
 

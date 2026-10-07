@@ -123,6 +123,15 @@ struct BracketedRootSolverTests {
         }
     }
 
+    @Test func aRelativeOnlyToleranceCannotLocateARootAtZero() throws {
+        #expect(throws: AnalyticError.self) {
+            try BracketedRootSolver.solve(
+                bracket: NumericalInterval(lower: AnalyticScalar(-1), upper: AnalyticScalar(2)),
+                tolerance: NumericalTolerance(absolute: 0, relative: 1e-8), maximumIterations: 256
+            ) { try NumericalEstimate(value: $0, absoluteError: 0) }
+        }
+    }
+
     @Test func aNarrowVerifiedBracketCanKeepAnUncertainResidual() throws {
         let result = try BracketedRootSolver.solve(
             bracket: NumericalInterval(lower: AnalyticScalar(-1), upper: AnalyticScalar(1)),

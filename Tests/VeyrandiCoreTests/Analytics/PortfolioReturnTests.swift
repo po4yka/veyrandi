@@ -178,4 +178,28 @@ extension PortfolioReturnTests {
         #expect(mwr.value == nil)
         #expect(mwr.gaps == ["cash flow FX"])
     }
+
+    @Test func theMoneyWeightedPolicyNeedsAnAbsoluteBudgetForRootsAtZero() throws {
+        let fixture = try AnalyticsFixture()
+        let bracket = try NumericalInterval(lower: AnalyticScalar(-0.3), upper: AnalyticScalar(0.5))
+        #expect(throws: AnalyticError.invalidTolerance) {
+            try MoneyWeightedPolicy(
+                bracket: bracket, tolerance: NumericalTolerance(absolute: 0, relative: 1e-8),
+                normalizedEvaluationError: 1e-12)
+        }
+        let policy = try MoneyWeightedPolicy(
+            bracket: bracket, tolerance: NumericalTolerance(absolute: 1e-8, relative: 0),
+            normalizedEvaluationError: 1e-12, monotonicDerivativeLowerBound: AnalyticScalar(0.5))
+        let result = try PortfolioReturnEngine.moneyWeighted(
+            context: fixture.context, current: fixture.context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
+                InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("100")),
+            ], policy: policy)
+        guard case .conditionallyUnique(let root) = result.value?.outcome else {
+            Issue.record("A zero return with an absolute budget must converge")
+            return
+        }
+        #expect(abs(root.value.rawValue) <= 1e-8)
+    }
 }
