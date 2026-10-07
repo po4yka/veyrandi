@@ -1,6 +1,7 @@
 name: Veyrandi
 options:
   minimumXcodeGenVersion: 2.46.0
+  xcodeVersion: "27.0"
   createIntermediateGroups: true
   deploymentTarget:
     iOS: "26.0"
@@ -15,6 +16,8 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     CODE_SIGN_STYLE: Automatic
     ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: "YES"
+    STRING_CATALOG_GENERATE_SYMBOLS: "YES"
 packages:
   Veyrandi:
     path: .
