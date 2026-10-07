@@ -126,7 +126,7 @@ table never hides a bad row (fail closed).
 A quote means `value` units of the quote currency for `nominal` units of the base
 currency. Both are exact decimal tokens. Normalization never passes a rate
 through a binary floating-point value. Division, inversion and pivot conversion
-use `ExactRational`. JSON decimal exponents and XML decimal commas are supported.
+use `ExactRational`. JSON decimal exponents and the Bank of Russia decimal comma (one comma between digits, CBR only) are supported. Other decimal text, a timestamp that is not plain digits and a date text with a malformed time part fail the read. A provider instant before 1990-01-01 fails the read. Observations and unmapped entries are sorted by every field they hold, so the table does not depend on input or hash order.
 
 `FXEvidence.referenceDate` is the source's date. `FXPublication.dateRole` explains
 whether that date means an effective date, an observation day or a reporting

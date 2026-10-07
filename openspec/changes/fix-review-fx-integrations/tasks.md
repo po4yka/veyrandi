@@ -125,18 +125,18 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 25. F737 Total table order
 
-- [ ] 25.1 Add tests in `FXContractTests.swift`: an NBG payload with two items of equal code, rate and date but different item `date` text gives the same table for both item orders, ordered by raw date; two Treasury unmapped entries with equal identifiers and different values keep value order. Run the test several times to record a red run (hash seeding is per process).
-- [ ] 25.2 Extend the `table()` comparator and the unmapped sort to the full key (design: Deterministic order). Check: `FXContractTests` passes in 10 repeated runs.
+- [x] 25.1 Add tests in `FXContractTests.swift`: an NBG payload with two items of equal code, rate and date but different item `date` text gives the same table for both item orders, ordered by raw date; two Treasury unmapped entries with equal identifiers and different values keep value order. Run the test several times to record a red run (hash seeding is per process).
+- [x] 25.2 Extend the `table()` comparator and the unmapped sort to the full key (design: Deterministic order). Check: `FXContractTests` passes in 10 repeated runs.
 
 ## 26. F209 Timestamp lower bound
 
-- [ ] 26.1 Add tests in `FXParsingTests.swift` and `FXContractTests.swift`: timestamp 0, 1 and 631151999 fail with `invalidResponse`; 631152000 is accepted. Red: 0 gives a 1970 table.
-- [ ] 26.2 Add the lower bound to `stamp()`. Check: the tests pass.
+- [x] 26.1 Add tests in `FXParsingTests.swift` and `FXContractTests.swift`: timestamp 0, 1 and 631151999 fail with `invalidResponse`; 631152000 is accepted. Red: 0 gives a 1970 table.
+- [x] 26.2 Add the lower bound to `stamp()`. Check: the tests pass.
 
 ## 27. F192 Strict numeric and date text
 
-- [ ] 27.1 Add tests in `FXParsingTests.swift`: a non-CBR rate string "1,234" fails; CBR "80,5000" is exactly 80.5 and CBR "1,2,3" and "1,234,5" fail; "1-2e1", "--1e1", "1e+", "1e1e1" and "0x1p3" as timestamp fail; "1e2", "-1.5E-3" pass; a date text "2026-10-03Tgarbage" fails and "2026-10-03T00:00:00.000Z", "2026-10-03T10:00+04:00" pass. Red: all failing cases are accepted.
-- [ ] 27.2 Apply the stricter grammars (design: Provider text and dates). Check: `FXParsingTests` and the contract tests pass.
+- [x] 27.1 Add tests in `FXParsingTests.swift`: a non-CBR rate string "1,234" fails; CBR "80,5000" is exactly 80.5 and CBR "1,2,3" and "1,234,5" fail; "1-2e1", "--1e1", "1e+", "1e1e1" and "0x1p3" as timestamp fail; "1e2", "-1.5E-3" pass; a date text "2026-10-03Tgarbage" fails and "2026-10-03T00:00:00.000Z", "2026-10-03T10:00+04:00" pass. Red: all failing cases are accepted.
+- [x] 27.2 Apply the stricter grammars (design: Provider text and dates). Check: `FXParsingTests` and the contract tests pass.
 
 ## 28. F181 Accept header
 
