@@ -41,7 +41,10 @@ extension FXNormalization {
         let date = try FXDateText.day(instant)
         try requireNotAfterRequestedDay(date)
         let rows = try indicativeRows(root, date: date, publication: FXPublication(instant: instant))
-        let next = try root["time_next_update_unix"].map(stamp)
+        let next = try root["time_next_update_unix"].flatMap { value -> Date? in
+            if case .null = value { return nil }
+            return try stamp(value)
+        }
         return try table(rows, next: next)
     }
     /// The ExchangeRate-API historical response has no timestamp. The day is in `year`, `month` and `day`, and it
@@ -82,7 +85,7 @@ extension FXNormalization {
                     rows.append(
                         try row(
                             quote, date: date, kind: .officialReference,
-                            publication: FXPublication(rawDate: try item["date"]?.text)))
+                            publication: FXPublication(rawDate: try item["date"]?.textOrNil)))
                 }
             }
         }

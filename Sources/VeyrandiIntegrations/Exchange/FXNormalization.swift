@@ -22,13 +22,18 @@ struct FXNormalization {
                 provider: provider ?? source.rawValue, referenceDate: date,
                 kind: kind, publication: publication))
     }
-    func quote(base: String, code: String, value: String, nominal: String = "1") throws -> FXQuote? {
+    /// Checks the registry before it reads the value, so a null, object or bad number for a code that is dropped
+    /// anyway never fails the table. A bad value for a registered code still fails it.
+    func quote(
+        base: String, code: String, value: @autoclosure () throws -> String,
+        nominal: @autoclosure () throws -> String = "1"
+    ) throws -> FXQuote? {
         guard code != base else { return nil }
         guard (try? Currency(code: code)) != nil,
             (try? Currency(code: base)) != nil
         else { return nil }
         return try FXQuote(
-            base: base, quote: code, value: FXNumeric.decimal(value), nominal: FXNumeric.decimal(nominal))
+            base: base, quote: code, value: FXNumeric.decimal(try value()), nominal: FXNumeric.decimal(try nominal()))
     }
     /// A dated read may get an earlier publication, because the provider returns its latest one before the day. A
     /// publication from after the day is a wrong answer and is never filtered into an empty table.

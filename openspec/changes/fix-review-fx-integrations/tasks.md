@@ -85,8 +85,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 17. F185 Registry check before value
 
-- [ ] 17.1 Add tests in `FXContractTests.swift`: rates `{"XYZ": null, "EUR": 0.9}`, `{"XAU": {"a":1}}` and a boolean for an unregistered code still return EUR; `"time_next_update_unix": null` and an NBG item `"date": null` are accepted; `"EUR": 0`, `"EUR": -1` and a 40-digit EUR value fail with `invalidResponse`. Red: the first four cases throw.
-- [ ] 17.2 Make `quote(base:code:value:nominal:)` take autoclosures and check the registry first; map null metadata to nil. Check: `FXContractTests` passes. Add the fail-closed sentence to `docs/currency-rate-integrations.md`.
+- [x] 17.1 Add tests in `FXContractTests.swift`: rates `{"XYZ": null, "EUR": 0.9}`, `{"XAU": {"a":1}}` and a boolean for an unregistered code still return EUR; `"time_next_update_unix": null` and an NBG item `"date": null` are accepted; `"EUR": 0`, `"EUR": -1` and a 40-digit EUR value fail with `invalidResponse`. Red: the first four cases throw.
+- [x] 17.2 Make `quote(base:code:value:nominal:)` take autoclosures and check the registry first; map null metadata to nil. Check: `FXContractTests` passes. Add the fail-closed sentence to `docs/currency-rate-integrations.md`.
 
 ## 18. F202 Date role of timestamp rows
 

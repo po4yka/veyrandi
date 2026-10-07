@@ -116,6 +116,10 @@ Cancellation propagates and does not return cached success.
 The normalizers accept the Core fiat registry, including historical fiat codes.
 They exclude metals, fund units and codes outside that registry from monetary
 quotes. Treasury human labels use the separate unmapped evidence path above.
+The registry check runs before the value is read: a null, object, zero or
+malformed value for an excluded code is ignored. A malformed, zero or negative
+value for a registered code fails the whole read with an invalid response, so a
+table never hides a bad row (fail closed).
 
 ## Dates and exact calculations
 

@@ -233,3 +233,46 @@ struct FXDatedTimestampTests {
         #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 1)])
     }
 }
+
+/// A bad value for a code outside the registry is ignored; a bad value for a registered code fails the read (F185).
+struct FXRowValidationTests {
+    private func rates(_ rates: String, source: FXSource = .openExchangeRates) async throws -> FXTable {
+        let payload = #"{"timestamp":1790985600,"base":"USD","rates":\#(rates)}"#
+        return try await fxClient(source, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: source))
+    }
+
+    @Test(arguments: [
+        #"{"XYZ":null,"EUR":0.9}"#, #"{"XAU":{"a":1},"EUR":0.9}"#, #"{"XYZ":true,"EUR":0.9}"#,
+        #"{"XYZ":"n/a","EUR":0.9}"#, #"{"XYZ":0,"EUR":0.9}"#,
+    ])
+    func badValueForAnUnregisteredCodeKeepsTheOtherRows(_ rates: String) async throws {
+        let table = try await self.rates(rates)
+        #expect(table.observations.map(\.quote.quote) == ["EUR"])
+    }
+
+    @Test(arguments: [#"{"EUR":0}"#, #"{"EUR":-1}"#, #"{"EUR":1234567890123456789012345678901234567890}"#])
+    func badValueForARegisteredCodeFailsTheRead(_ rates: String) async throws {
+        await #expect(throws: FXError.invalidResponse) { try await self.rates(rates) }
+    }
+
+    @Test func nullNextUpdateIsAbsent() async throws {
+        let payload = """
+            {"result":"success","base_code":"USD","time_last_update_unix":1790985600,\
+            "time_next_update_unix":null,"rates":{"EUR":0.9}}
+            """
+        let table = try await fxClient(.exchangeRateOpen, transport: FXFixtureTransport(payload))
+            .fetch(FXQuery(source: .exchangeRateOpen))
+        #expect(table.nextUpdateAt == nil)
+        #expect(table.observations.count == 1)
+    }
+
+    @Test func nullItemDateKeepsTheBatchDate() async throws {
+        let payload = """
+            [{"date":"2026-10-03T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
+            "validFromDate":"2026-10-03T00:00:00.000Z","date":null}]}]
+            """
+        let table = try await fxClient(.nbg, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: .nbg))
+        #expect(table.observations.count == 1)
+        #expect(table.observations.first?.evidence.publication?.rawDate == nil)
+    }
+}
