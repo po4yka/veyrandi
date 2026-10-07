@@ -34,6 +34,41 @@ struct FundingEngineBoundaryTests {
         #expect(run.assigned == (try Money("300", currency: .eur)))
         #expect(run.unassigned == (try Money("200", currency: .eur)))
     }
+    @Test func protectedReserveTargetDerivesProtectionAndRejectsUnprotectedAllocation() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let reserve = try FundingTarget(
+            metadata: metadata, name: "Emergency",
+            definition: FundingDefinition(purpose: .protectedReserve, target: Money("600", currency: .eur)))
+        records.targets.append(reserve)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: reserve.id)
+        let run = try fundingRun(basis: basis, records: records)
+
+        let plan = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("100", currency: .eur))],
+            currentReadBasis: basis)
+        #expect(try #require(plan.proposals.first?.assignment).protected)
+
+        var unprotected = FundingMutation()
+        unprotected.allocations = [
+            try FundingAllocation(
+                metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("50", currency: .eur))
+            )
+        ]
+        #expect(throws: DomainValidationError.invalidState("protected reserve allocation must be protected")) {
+            try FundingEngine.accept(run: run, mutation: unprotected, currentReadBasis: basis)
+        }
+
+        var protectedMutation = FundingMutation()
+        protectedMutation.allocations = [
+            try FundingAllocation(
+                metadata: metadata, target: reference,
+                assignment: FundingAssignment(money: Money("50", currency: .eur), protected: true))
+        ]
+        _ = try FundingEngine.accept(run: run, mutation: protectedMutation, currentReadBasis: basis)
+    }
+
     @Test func independentSourceShortagesAreSummedOnce() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, cash: "30", assigned: "50")

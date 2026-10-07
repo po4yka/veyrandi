@@ -44,8 +44,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. G-planning-funding-forecast-3 Protected reserve purpose
 
-- [ ] 9.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: a proposal without a protected flag for a protected-reserve target returns a protected assignment; `accept` rejects a hand-built unprotected allocation to such a target with `invalidState`. Red: the assignment is unprotected and acceptance succeeds. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 9.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` set `protected` from the request or the target purpose; in `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` reject a new unprotected allocation to a protected-reserve target. Check: the same filter passes.
+- [x] 9.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: a proposal without a protected flag for a protected-reserve target returns a protected assignment; `accept` rejects a hand-built unprotected allocation to such a target with `invalidState`. Red: the assignment is unprotected and acceptance succeeds. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 9.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` set `protected` from the request or the target purpose; in `Sources/VeyrandiCore/Domain/Planning/FundingAcceptance.swift` reject a new unprotected allocation to a protected-reserve target. Check: the same filter passes.
 
 ## 10. F391 FundingAvailability duplicates engine logic
 

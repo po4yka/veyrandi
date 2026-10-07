@@ -70,11 +70,12 @@ struct FundingProposalState {
         guard let target = run.read.records.targets.first(where: { $0.id == request.target.id }) else {
             throw DomainValidationError.missingReference("funding target")
         }
+        let protected = request.protected || target.definition.purpose == .protectedReserve
         let currency =
             target.definition.target?.currency ?? target.definition.minimumReserve?.currency
             ?? suggested.currency
         if currency == suggested.currency {
-            return try FundingAssignment(money: suggested, source: request.source, protected: request.protected)
+            return try FundingAssignment(money: suggested, source: request.source, protected: protected)
         }
         guard
             let rate = run.read.records.rates.first(where: {
@@ -82,7 +83,7 @@ struct FundingProposalState {
             })
         else { throw DomainValidationError.currencyMismatch }
         return try FundingAssignment(
-            money: suggested, source: request.source, protected: request.protected,
+            money: suggested, source: request.source, protected: protected,
             targetEstimate: MoneyCalculations.converted(suggested, using: rate).money, exchangeRate: rate)
     }
 }
