@@ -39,8 +39,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F23 Entity ordering key
 
-- [ ] 8.1 Add a test in `CalculationBasisTests.swift`: two inputs of different record types and several IDs sort by type tag then UUID for any input permutation, and the gap description uses the same key. This test passes today; it is the missing evidence, so no red is expected. Record that in evidence.md.
-- [ ] 8.2 Document in `docs/calculation-foundation.md` that the order and gap text are in-process and that a persisting adapter stores its own type tag, and name the stable-tag recommendation in the handoff. TDD is not applicable to the documentation sentence.
+- [x] 8.1 Add a test in `CalculationBasisTests.swift`: two inputs of different record types and several IDs sort by type tag then UUID for any input permutation, and the gap description uses the same key. This test passes today; it is the missing evidence, so no red is expected. Record that in evidence.md.
+- [x] 8.2 Document in `docs/calculation-foundation.md` that the order and gap text are in-process and that a persisting adapter stores its own type tag, and name the stable-tag recommendation in the handoff. TDD is not applicable to the documentation sentence.
 
 ## 9. F241 Exchange selection cost
 

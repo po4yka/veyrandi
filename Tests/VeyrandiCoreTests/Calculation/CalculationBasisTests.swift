@@ -18,6 +18,56 @@ struct CalculationBasisTests {
         try basis.requireCurrent(fixture.readBasis)
     }
 
+    @Test func mixedRecordTypesSortByTypeTagThenIdentifierInEveryPermutation() throws {
+        let fixture = try CalculationFixture()
+        let original = try fixture.input(amount: "1")
+        func pointers() -> [EntityPointer] {
+            (0..<3).flatMap { _ in
+                [
+                    EntityPointer(ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())),
+                    EntityPointer(ScopedReference<Asset>(spaceID: fixture.space, id: EntityID())),
+                    EntityPointer(ScopedReference<VeyrandiCore.Category>(spaceID: fixture.space, id: EntityID())),
+                ]
+            }
+        }
+        func key(_ pointer: EntityPointer) -> String { pointer.typeName + ":" + pointer.rawValue.uuidString }
+        let references = pointers()
+        let expected = references.map(key).sorted()
+        #expect(Set(references.map(\.typeName)).count == 3)
+        let inputs = try references.map { reference in
+            try ResolvedCalculationInput(
+                record: CalculationInputRevision(
+                    reference: reference, revision: original.record.revision,
+                    values: [.money(name: "amount", value: try Money("1", currency: .eur))]),
+                metadata: original.metadata, readBasis: fixture.readBasis,
+                details: CalculationInputDetails(dates: original.dates, disclosure: original.disclosure))
+        }
+        for permutation in [inputs, inputs.reversed(), inputs.shuffled()] {
+            let basis = try CalculationBasis(
+                query: fixture.query(selection: references), readBasis: fixture.readBasis, inputs: permutation)
+            #expect(basis.inputs.map { key($0.record.reference) } == expected)
+        }
+        let absent = pointers()
+        let basis = try CalculationBasis(
+            query: fixture.query(selection: absent), readBasis: fixture.readBasis, inputs: [])
+        let operands = try absent.map {
+            CalculationOperand.input(try CalculationFieldKey(reference: $0, name: "amount"))
+        }
+        let step = try CalculationStepID("sum")
+        let program = try CalculationProgram(
+            formula: "gap order",
+            instructions: [
+                CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: .strict))
+            ], output: .step(step))
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        guard case .unavailable(let reason) = evaluation.result.coverage else {
+            Issue.record("strict sum with gaps was not unavailable")
+            return
+        }
+        #expect(reason == absent.map { "missing record: " + key($0) }.sorted().joined(separator: "; "))
+    }
+
     @Test func duplicateFieldNamesCannotChooseAnArbitraryValue() throws {
         let fixture = try CalculationFixture()
         let original = try fixture.input(amount: "12")

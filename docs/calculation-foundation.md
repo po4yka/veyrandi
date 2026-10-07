@@ -74,6 +74,12 @@ orders ready steps by stable step identifier. Query selection, captured inputs,
 instructions, and gap descriptions have stable order. Numeric contracts impose
 separate representation limits and return errors when arithmetic exceeds them.
 
+The order of captured inputs and the text of gap descriptions use the key "type
+tag, colon, identifier". The type tag is the reflected Swift type name of the
+record, so the order is stable inside one build and one process. It is not a
+persistence format. An adapter that stores a selection list must store its own
+type tag. A stable tag on `DomainEntity` is a recommended later change.
+
 The executor checks the kind of every present operand before it handles a missing
 operand. A label in an addition, a scalar as the money amount of a conversion, or
 a non-rate rate operand fails whether or not another operand is missing. A sum
