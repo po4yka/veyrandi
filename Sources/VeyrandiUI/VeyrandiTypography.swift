@@ -41,15 +41,46 @@ public enum VeyrandiTypography {
         }
     }
 
-    private static let registered: Bool = {
-        let names = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"]
-        return names.allSatisfy { name in
-            guard let url = Bundle.module.url(forResource: name, withExtension: "ttf") else {
-                return false
-            }
-            return CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    static let faceNames = ["Geist-Regular", "Geist-Medium", "Geist-SemiBold", "Geist-Bold"]
+
+    private static let availableFaces: Set<String> = register(names: faceNames, in: resourceBundle())
+
+    private final class BundleToken {}
+
+    /// The SwiftPM resource bundle of this module, or nil when it is not packaged.
+    ///
+    /// `Bundle.module` stops the process when the bundle is missing, so the lookup checks the places that
+    /// SwiftPM and Xcode use: the app resources, the app bundle and the bundle that holds this code.
+    static func resourceBundle(named name: String = "Veyrandi_VeyrandiUI") -> Bundle? {
+        let own = Bundle(for: BundleToken.self)
+        let roots = [
+            Bundle.main.resourceURL, Bundle.main.bundleURL, own.resourceURL,
+            own.bundleURL.deletingLastPathComponent(),
+        ]
+        for root in roots.compactMap({ $0 }) {
+            if let bundle = Bundle(url: root.appendingPathComponent("\(name).bundle")) { return bundle }
         }
-    }()
+        return nil
+    }
+
+    /// Registers every face and returns the names that are available. A face that is already registered
+    /// counts as available, and a missing or failing face does not stop the others.
+    static func register(names: [String], in bundle: Bundle?) -> Set<String> {
+        guard let bundle else { return [] }
+        var available: Set<String> = []
+        for name in names {
+            guard let url = bundle.url(forResource: name, withExtension: "ttf") else { continue }
+            var error: Unmanaged<CFError>?
+            if CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
+                available.insert(name)
+            } else if let failure = error?.takeRetainedValue(),
+                CFErrorGetCode(failure) == CTFontManagerError.alreadyRegistered.rawValue
+            {
+                available.insert(name)
+            }
+        }
+        return available
+    }
 
     /// The selected face (nil for the system font), native text style, and weight of a style.
     public struct Specification: Equatable, Sendable {
@@ -70,7 +101,7 @@ public enum VeyrandiTypography {
 
     public static func font(_ style: Style) -> Font {
         let system = Font.system(style.textStyle, weight: style.systemWeight)
-        guard let display = style.display, registered else {
+        guard let display = style.display, availableFaces.contains(display.name) else {
             return system
         }
         return .custom(display.name, size: display.size, relativeTo: style.textStyle)

@@ -105,13 +105,13 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 21. F774 Font registration
 
-- [ ] 21.1 Add tests in `TypographyTests.swift`: with `Geist-Regular` registered first, `register` makes all four faces available; a nil bundle gives an empty set. Red.
-- [ ] 21.2 Replace `allSatisfy` with a non-short-circuit `register(names:in:)`; treat already registered as available. Check: focused `VeyrandiTypographyTests` pass.
+- [x] 21.1 Add tests in `TypographyTests.swift`: with `Geist-Regular` registered first, `register` makes all four faces available; a nil bundle gives an empty set. Red.
+- [x] 21.2 Replace `allSatisfy` with a non-short-circuit `register(names:in:)`; treat already registered as available. Check: focused `VeyrandiTypographyTests` pass.
 
 ## 22. F740 Bundle lookup
 
-- [ ] 22.1 Extend the group 21 tests: an absent resource bundle gives the system font and does not trap (the test calls the lookup with a missing bundle name). Red: `Bundle.module` traps.
-- [ ] 22.2 Resolve the bundle with a non-trapping lookup in `VeyrandiTypography`. Check: focused `VeyrandiTypographyTests` pass.
+- [x] 22.1 Extend the group 21 tests: an absent resource bundle gives the system font and does not trap (the test calls the lookup with a missing bundle name). Red: the lookup returned `Bundle.module`, which traps when the bundle is missing. The SwiftPM bundle is named `Veyrandi_VeyrandiUI` (package name plus target name).
+- [x] 22.2 Resolve the bundle with a non-trapping lookup in `VeyrandiTypography`. Check: focused `VeyrandiTypographyTests` pass.
 
 ## 23. F821 Tautological identity test
 

@@ -1,7 +1,7 @@
 import CoreText
 import SwiftUI
 import Testing
-import VeyrandiUI
+@testable import VeyrandiUI
 
 private typealias Spec = VeyrandiTypography.Specification
 
@@ -35,5 +35,33 @@ func displayTextRegistersGeist() {
         var glyphs = [CGGlyph](repeating: 0, count: characters.count)
         #expect(CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count))
         #expect(glyphs.allSatisfy { $0 != 0 })
+    }
+}
+
+@Suite("Font registration") @MainActor struct FontRegistrationTests {
+    @Test("A face that is already registered does not stop the others")
+    func registrationSurvivesAnAlreadyRegisteredFace() throws {
+        let bundle = try #require(VeyrandiTypography.resourceBundle())
+        let names = VeyrandiTypography.faceNames
+        #expect(VeyrandiTypography.register(names: ["Geist-Regular"], in: bundle) == ["Geist-Regular"])
+        #expect(VeyrandiTypography.register(names: names, in: bundle) == Set(names))
+        #expect(VeyrandiTypography.register(names: names, in: bundle) == Set(names))
+    }
+
+    @Test("A face that is missing from the bundle is left out and the rest still register")
+    func aMissingFaceIsLeftOut() throws {
+        let bundle = try #require(VeyrandiTypography.resourceBundle())
+        let result = VeyrandiTypography.register(names: ["Geist-Missing", "Geist-Bold"], in: bundle)
+        #expect(result == ["Geist-Bold"])
+    }
+
+    @Test("No bundle gives no faces")
+    func noBundleGivesNoFaces() {
+        #expect(VeyrandiTypography.register(names: VeyrandiTypography.faceNames, in: nil).isEmpty)
+    }
+
+    @Test("An absent resource bundle is nil and does not trap")
+    func anAbsentResourceBundleIsNil() {
+        #expect(VeyrandiTypography.resourceBundle(named: "VeyrandiUI_DoesNotExist") == nil)
     }
 }
