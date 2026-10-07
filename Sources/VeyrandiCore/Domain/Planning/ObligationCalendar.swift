@@ -70,6 +70,7 @@ public enum ObligationCalendar {
         var result: [CalendarSlot] = []
         for entry in terms.sorted(by: { $0.terms.effective.start < $1.terms.effective.start }) {
             guard entry.terms.metadata.state.hasFinancialEffect else { continue }
+            let clockResolver = try ClockResolver(entry.terms.settings.clock)
             for date in try calendarDates(entry: entry, window: window, limit: maximumSlots) {
                 guard result.count < maximumSlots else { throw DomainValidationError.outOfRange("calendar slot limit") }
                 let key = OccurrenceKey(
@@ -80,7 +81,9 @@ public enum ObligationCalendar {
                 let recorded = recordedSlots[key.slot]
                 let paused = entry.terms.pauses.contains { $0.contains(date) }
                 let state = slotState(recorded: recorded, paused: paused, skipped: override?.skipped == true)
-                let clock = try resolveClock(entry.terms.settings.clock, day: dueDate)
+                // Only slots that `prepare` can accept need an instant.
+                let clock =
+                    try canPrepare(state, retryFailed: true) ? clockResolver.resolve(day: dueDate) : (nil, .none)
                 result.append(
                     CalendarSlot(
                         key: key, dueDate: dueDate, instant: clock.0, clockAdjustment: clock.1, state: state,

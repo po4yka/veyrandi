@@ -1,13 +1,26 @@
 import Foundation
 
-extension ObligationCalendar {
-    static func resolveClock(_ clock: ScheduleClock, day: FinancialDate) throws -> (Date?, CalendarClockAdjustment) {
-        guard let hour = clock.hour, let minute = clock.minute else { return (nil, .none) }
+/// Resolves local wall-clock times of one terms entry. It validates the zone once.
+struct ClockResolver {
+    private let hour: Int?
+    private let minute: Int?
+    private let calendar: Calendar
+
+    init(_ clock: ScheduleClock) throws {
         var calendar = Calendar(identifier: .gregorian)
-        guard let zone = TimeZone(identifier: clock.timeZoneIdentifier) else {
-            throw DomainValidationError.invalidValue("calendar timezone")
+        if clock.hour != nil {
+            guard let zone = TimeZone(identifier: clock.timeZoneIdentifier) else {
+                throw DomainValidationError.invalidValue("calendar timezone")
+            }
+            calendar.timeZone = zone
         }
-        calendar.timeZone = zone
+        hour = clock.hour
+        minute = clock.minute
+        self.calendar = calendar
+    }
+
+    func resolve(day: FinancialDate) throws -> (Date?, CalendarClockAdjustment) {
+        guard let hour, let minute else { return (nil, .none) }
         let requested = DateComponents(
             year: day.year, month: day.month, day: day.day, hour: hour, minute: minute, second: 0)
         let midnightComponents = DateComponents(year: day.year, month: day.month, day: day.day)

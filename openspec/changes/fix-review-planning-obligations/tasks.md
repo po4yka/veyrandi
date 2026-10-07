@@ -27,8 +27,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F412 Clock only for preparable slots
 
-- [ ] 5.1 Add tests in `ObligationCalendarClockTests.swift`: a paused slot and a skipped slot have no instant and adjustment none; a processed slot has none; planned, pending and failed slots have an instant. Add a 20,000-slot daily timed expansion that completes inside the suite time limit. Red: paused and skipped slots have instants.
-- [ ] 5.2 Add `ClockResolver` (built once per terms entry, holds the validated `TimeZone`) in `ObligationCalendarClock.swift` and resolve only for planned, pending and failed slots in `expand`. Check: focused suites pass.
+- [x] 5.1 Add tests in `ObligationCalendarClockTests.swift`: a paused slot and a skipped slot have no instant and adjustment none; a processed slot has none; planned, pending and failed slots have an instant. Add a 20,000-slot daily timed expansion that completes inside the suite time limit. Red: paused and skipped slots have instants.
+- [x] 5.2 Add `ClockResolver` (built once per terms entry, holds the validated `TimeZone`) in `ObligationCalendarClock.swift` and resolve only for planned, pending and failed slots in `expand`. Check: focused suites pass.
 
 ## 6. F402 and G-x-crash-surface-13 Proleptic day
 
