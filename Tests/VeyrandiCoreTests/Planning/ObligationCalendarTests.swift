@@ -108,8 +108,9 @@ struct ObligationCalendarTests {
             metadata: metadata, obligation: ScopedReference(spaceID: metadata.spaceID, id: obligation.id),
             actualComponent: component, amounts: CoverageAmounts(obligationMoney: payment, actualMoney: payment))
         let result = try ObligationCalendar.status(
-            obligation: obligation, coverage: [coverage], availableActual: [component: payment],
-            actualDates: [component: try day(2024, 1, 1)], asOf: day(2024, 1, 2))
+            obligation: obligation, coverage: [coverage],
+            actuals: CalendarActuals(available: [component: payment], dates: [component: try day(2024, 1, 1)]),
+            asOf: day(2024, 1, 2))
         #expect(result.remaining.amount.canonicalString == "600")
         #expect(result.paid == payment)
         #expect(result.overdue == result.remaining)
@@ -124,7 +125,7 @@ struct ObligationCalendarTests {
         let cancelled = try Money("25", currency: .eur)
         let waived = try Money("75", currency: .eur)
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
+            obligation: obligation, coverage: [], actuals: .none,
             settlement: ObligationSettlement(waived: waived, cancelled: cancelled), asOf: day(2024, 1, 1))
         #expect(item.remaining.amount.isZero)
         #expect(item.status == .settled)
@@ -132,7 +133,7 @@ struct ObligationCalendarTests {
         #expect(item.cancelled == cancelled)
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
+                obligation: obligation, coverage: [], actuals: .none,
                 settlement: ObligationSettlement(disputed: Money("101", currency: .eur)), asOf: day(2024, 1, 2))
         }
         let actual = ScopedReference<EventComponent>(spaceID: metadata.spaceID, id: EntityID())
@@ -147,8 +148,10 @@ struct ObligationCalendarTests {
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.status(
                 obligation: obligation, coverage: [first, second],
-                availableActual: [actual: Money("100", currency: .eur)],
-                actualDates: [actual: try day(2024, 1, 1)], asOf: day(2024, 1, 2))
+
+                actuals: CalendarActuals(
+                    available: [actual: Money("100", currency: .eur)], dates: [actual: try day(2024, 1, 1)]),
+                asOf: day(2024, 1, 2))
         }
     }
 
@@ -204,7 +207,7 @@ struct ObligationCalendarTests {
             state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))
         let obligation = try Obligation(metadata: trashed, terms: terms)
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:], actualDates: [:], asOf: slot.dueDate)
+            obligation: obligation, coverage: [], actuals: .none, asOf: slot.dueDate)
         #expect(item.status == .inactive)
         #expect(item.remaining.amount.isZero)
     }
@@ -218,7 +221,7 @@ struct ObligationCalendarTests {
                 metadata: metadata,
                 terms: ObligationTerms(direction: direction, due: Money(amount, currency: .eur), dueDate: date))
             items.append(
-                try ObligationCalendar.status(obligation: obligation, coverage: [], availableActual: [:], actualDates: [:], asOf: date))
+                try ObligationCalendar.status(obligation: obligation, coverage: [], actuals: .none, asOf: date))
         }
         let window = try FinancialDateRange(start: date, end: date)
         let summary = try ObligationCalendar.summarize(items: items.reversed(), within: window)
@@ -304,7 +307,9 @@ struct ObligationCalendarTests {
         let foreign = ScopedReference<EventComponent>(spaceID: SpaceID(), id: EntityID())
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [], availableActual: [foreign: due], actualDates: [:], asOf: slot.dueDate)
+                obligation: obligation, coverage: [],
+                actuals: CalendarActuals(available: [foreign: due], dates: [:]),
+                asOf: slot.dueDate)
         }
     }
 

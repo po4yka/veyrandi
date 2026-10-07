@@ -21,6 +21,21 @@ public struct ObligationSettlement: Hashable, Sendable {
     }
 }
 
+/// The actual side of coverage: the amount each actual component offers and the financial date of its event.
+public struct CalendarActuals: Hashable, Sendable {
+    public let available: [ScopedReference<EventComponent>: Money]
+    public let dates: [ScopedReference<EventComponent>: FinancialDate]
+
+    public init(
+        available: [ScopedReference<EventComponent>: Money], dates: [ScopedReference<EventComponent>: FinancialDate]
+    ) {
+        self.available = available
+        self.dates = dates
+    }
+
+    public static let none = CalendarActuals(available: [:], dates: [:])
+}
+
 public enum ObligationCalendarStatus: String, Hashable, Sendable {
     case unpaid, partial, paid, waived, cancelled, settled, inactive
 }
@@ -44,20 +59,19 @@ extension ObligationCalendar {
     /// All supplied coverage still has to fit the available actual amounts.
     public static func status(
         obligation: Obligation, coverage: [PaidCoverage],
-        availableActual: [ScopedReference<EventComponent>: Money],
-        actualDates: [ScopedReference<EventComponent>: FinancialDate],
+        actuals: CalendarActuals,
         settlement: ObligationSettlement = .init(), asOf: FinancialDate
     ) throws -> ObligationCalendarItem {
         let zero = Money(.zero, currency: obligation.terms.due.currency)
         for item in coverage { try item.metadata.require(spaceID: obligation.metadata.spaceID) }
-        for (reference, amount) in availableActual {
+        for (reference, amount) in actuals.available {
             try reference.require(spaceID: obligation.metadata.spaceID)
             try PlanningValidation.nonnegative(amount)
         }
-        try CoverageValidation.validateActualCoverage(coverage, available: availableActual)
+        try CoverageValidation.validateActualCoverage(coverage, available: actuals.available)
         let selected = try coverage.filter { $0.obligation.id == obligation.id }.filter { item in
             guard item.metadata.state.hasFinancialEffect else { return false }
-            guard let date = actualDates[item.actualComponent] else {
+            guard let date = actuals.dates[item.actualComponent] else {
                 throw DomainValidationError.missingReference("actual coverage date")
             }
             return date <= asOf

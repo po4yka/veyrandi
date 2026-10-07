@@ -71,7 +71,7 @@ The prepared occurrence advances that revision by one.
 
 Both obligation-side and actual-side coverage must fit the accepted basis.
 The common ledger read validates all effective claims. `status` then counts only
-coverage whose actual date, passed in `actualDates`, is on or before the cutoff;
+coverage whose actual date, passed in `actuals`, is on or before the cutoff;
 effective coverage without a date fails with a missing reference. A future payment
 cannot close a current obligation, but its claims must still fit both global limits today. Dispute
 is separate from settlement: it may cover any part of the standing claim (due less

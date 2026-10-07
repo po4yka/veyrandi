@@ -36,15 +36,17 @@ struct ObligationCalendarStatusTests {
         let payment = try coverage(of: obligation, on: actual, amount: "60")
         let future = try day(2024, 1, 10)
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [payment], availableActual: [actual: Money("60", currency: .eur)],
-            actualDates: [actual: future], asOf: day(2024, 1, 5))
+            obligation: obligation, coverage: [payment],
+            actuals: CalendarActuals(available: [actual: Money("60", currency: .eur)], dates: [actual: future]),
+            asOf: day(2024, 1, 5))
         #expect(item.paid.amount.isZero)
         #expect(item.remaining == obligation.terms.due)
         #expect(item.status == .unpaid)
         #expect(throws: DomainValidationError.outOfRange("actual coverage")) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [payment], availableActual: [actual: Money("50", currency: .eur)],
-                actualDates: [actual: future], asOf: day(2024, 1, 5))
+                obligation: obligation, coverage: [payment],
+                actuals: CalendarActuals(available: [actual: Money("50", currency: .eur)], dates: [actual: future]),
+                asOf: day(2024, 1, 5))
         }
     }
 
@@ -54,8 +56,9 @@ struct ObligationCalendarStatusTests {
         let payment = try coverage(of: obligation, on: actual, amount: "60")
         let cutoff = try day(2024, 1, 5)
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [payment], availableActual: [actual: Money("60", currency: .eur)],
-            actualDates: [actual: cutoff], asOf: cutoff)
+            obligation: obligation, coverage: [payment],
+            actuals: CalendarActuals(available: [actual: Money("60", currency: .eur)], dates: [actual: cutoff]),
+            asOf: cutoff)
         #expect(try item.paid == Money("60", currency: .eur))
         #expect(item.status == .partial)
     }
@@ -66,14 +69,16 @@ struct ObligationCalendarStatusTests {
         let payment = try coverage(of: obligation, on: actual, amount: "60")
         #expect(throws: DomainValidationError.missingReference("actual coverage date")) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [payment], availableActual: [actual: Money("60", currency: .eur)],
-                actualDates: [:], asOf: day(2024, 1, 5))
+                obligation: obligation, coverage: [payment],
+                actuals: CalendarActuals(available: [actual: Money("60", currency: .eur)], dates: [:]),
+                asOf: day(2024, 1, 5))
         }
         let removed = try coverage(
             of: obligation, on: actual, amount: "60", state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [removed], availableActual: [actual: Money("60", currency: .eur)],
-            actualDates: [:], asOf: day(2024, 1, 5))
+            obligation: obligation, coverage: [removed],
+            actuals: CalendarActuals(available: [actual: Money("60", currency: .eur)], dates: [:]),
+            asOf: day(2024, 1, 5))
         #expect(item.paid.amount.isZero)
         #expect(item.status == .unpaid)
     }
@@ -85,8 +90,10 @@ struct ObligationCalendarStatusTests {
         let actual = component()
         let payments = try amount.map { [try coverage(of: obligation, on: actual, amount: $0)] } ?? []
         return try ObligationCalendar.status(
-            obligation: obligation, coverage: payments, availableActual: [actual: Money("100", currency: .eur)],
-            actualDates: [actual: day(2024, 1, 2)], settlement: settlement, asOf: day(2024, 1, 5))
+            obligation: obligation, coverage: payments,
+            actuals: CalendarActuals(
+                available: [actual: Money("100", currency: .eur)], dates: [actual: day(2024, 1, 2)]),
+            settlement: settlement, asOf: day(2024, 1, 5))
     }
 
     @Test func disputeMayCoverTheSettledPartOfTheClaim() throws {
@@ -102,7 +109,8 @@ struct ObligationCalendarStatusTests {
     @Test func disputeIsBoundedByTheStandingClaim() throws {
         let waived = try Money("20", currency: .eur)
         #expect(throws: DomainValidationError.outOfRange("disputed obligation")) {
-            try status(paying: nil, settlement: ObligationSettlement(waived: waived, disputed: Money("81", currency: .eur)))
+            try status(
+                paying: nil, settlement: ObligationSettlement(waived: waived, disputed: Money("81", currency: .eur)))
         }
         let edge = try status(
             paying: nil, settlement: ObligationSettlement(waived: waived, disputed: Money("80", currency: .eur)))
@@ -112,23 +120,31 @@ struct ObligationCalendarStatusTests {
         }
     }
 
+    struct Entry {
+        let direction: ObligationDirection
+        let currency: Currency
+        let due: String
+        let disputed: String
+    }
+
+    func item(_ entry: Entry, date: FinancialDate) throws -> ObligationCalendarItem {
+        let obligation = try Obligation(
+            metadata: RecordMetadata(spaceID: spaceID),
+            terms: ObligationTerms(
+                direction: entry.direction, due: Money(entry.due, currency: entry.currency), dueDate: date))
+        return try ObligationCalendar.status(
+            obligation: obligation, coverage: [], actuals: .none,
+            settlement: ObligationSettlement(disputed: Money(entry.disputed, currency: entry.currency)), asOf: date)
+    }
+
     @Test func dayTotalsSplitDisputesByDirectionAndCurrency() throws {
         let date = try day(2024, 1, 1)
-        func item(_ direction: ObligationDirection, _ currency: Currency, due: String, disputed: String) throws
-            -> ObligationCalendarItem
-        {
-            let obligation = try Obligation(
-                metadata: RecordMetadata(spaceID: spaceID),
-                terms: ObligationTerms(direction: direction, due: Money(due, currency: currency), dueDate: date))
-            return try ObligationCalendar.status(
-                obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
-                settlement: ObligationSettlement(disputed: Money(disputed, currency: currency)), asOf: date)
-        }
-        let items = [
-            try item(.payable, .eur, due: "60", disputed: "30"),
-            try item(.receivable, .eur, due: "20", disputed: "10"),
-            try item(.payable, .usd, due: "50", disputed: "5"),
+        let entries = [
+            Entry(direction: .payable, currency: .eur, due: "60", disputed: "30"),
+            Entry(direction: .receivable, currency: .eur, due: "20", disputed: "10"),
+            Entry(direction: .payable, currency: .usd, due: "50", disputed: "5"),
         ]
+        let items = try entries.map { try item($0, date: date) }
         let days = try ObligationCalendar.summarize(items: items, within: FinancialDateRange(start: date, end: date))
         let totals = try #require(days.first?.totals)
         let eur = try #require(totals.first { $0.currency == .eur })

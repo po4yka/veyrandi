@@ -57,8 +57,8 @@ extension FinancialEngineRead {
         let calendar = try records.obligations.map { obligation in
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
             return try ObligationCalendar.status(
-                obligation: obligation, coverage: records.coverage, availableActual: available,
-                actualDates: actualDates,
+                obligation: obligation, coverage: records.coverage,
+                actuals: CalendarActuals(available: available, dates: actualDates),
                 settlement: records.settlements[reference] ?? .init(), asOf: cutoff)
         }
         let captured = try fundingRead(cutoff: cutoff, reportingCurrency: reportingCurrency, records: records.funding)
