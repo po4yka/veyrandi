@@ -163,11 +163,44 @@ public enum EvidenceMatchingEngine {
                 }
             }
         }
+        try requireConsistent(records.decisions)
         for link in records.correctionLinks {
             try link.evidence.require(spaceID: spaceID)
             guard link.target.spaceID == spaceID, ids.contains(link.evidence.id), link.relation == .correction else {
                 throw DomainValidationError.invalidValue("evidence correction link")
             }
         }
+    }
+
+    /// A separate decision names a pair; one evidence item has one event; no pair is both separated and matched.
+    private static func requireConsistent(_ decisions: [MatchDecision]) throws {
+        var events: [EntityID<SourceEvidence>: ScopedReference<LedgerEvent>] = [:]
+        var matchedPairs: Set<Set<EntityID<SourceEvidence>>> = []
+        var separatedPairs: Set<Set<EntityID<SourceEvidence>>> = []
+        for decision in decisions {
+            let members = decision.evidence.map(\.id).sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }
+            switch decision.outcome {
+            case .separate:
+                guard members.count >= 2 else {
+                    throw DomainValidationError.invalidValue("evidence separate decision")
+                }
+            case .matched(let event):
+                for member in members {
+                    guard events.updateValue(event, forKey: member).map({ $0 == event }) ?? true else {
+                        throw DomainValidationError.conflict
+                    }
+                }
+            }
+            for (index, first) in members.enumerated() {
+                for second in members.dropFirst(index + 1) {
+                    if case .separate = decision.outcome {
+                        separatedPairs.insert([first, second])
+                    } else {
+                        matchedPairs.insert([first, second])
+                    }
+                }
+            }
+        }
+        guard separatedPairs.isDisjoint(with: matchedPairs) else { throw DomainValidationError.conflict }
     }
 }

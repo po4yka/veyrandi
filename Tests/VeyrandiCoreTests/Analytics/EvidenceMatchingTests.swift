@@ -228,6 +228,35 @@ struct EvidenceMatchingTests {
                 == [noAmount, zeroAmount, noDate].map { reference(fixture, $0) })
     }
 
+    @Test func contradictingDecisionsAreRejected() throws {
+        let fixture = try AnalyticsFixture()
+        let space = fixture.context.basis.spaceID
+        let first = try evidence(fixture, externalID: nil)
+        let second = try evidence(fixture, externalID: nil)
+        let third = try evidence(fixture, externalID: nil)
+        let eventX = ScopedReference<LedgerEvent>(spaceID: space, id: .init())
+        let eventY = ScopedReference<LedgerEvent>(spaceID: space, id: .init())
+        let items = [first, second, third]
+        func attempt(_ decisions: [MatchDecision]) throws {
+            _ = try EvidenceMatchingEngine.candidates(
+                context: fixture.context, current: fixture.context.basis,
+                records: EvidenceMatchingRecords(evidence: items, decisions: decisions))
+        }
+        let lonely = try decision(fixture, [first])
+        #expect(throws: DomainValidationError.invalidValue("evidence separate decision")) { try attempt([lonely]) }
+
+        let toX = try decision(fixture, [first, second], outcome: .matched(eventX))
+        let toY = try decision(fixture, [first, third], outcome: .matched(eventY))
+        #expect(throws: DomainValidationError.conflict) { try attempt([toX, toY]) }
+
+        let separate = try decision(fixture, [second, first])
+        #expect(throws: DomainValidationError.conflict) { try attempt([toX, separate]) }
+
+        let sameEventAgain = try decision(fixture, [first, third], outcome: .matched(eventX))
+        let apart = try decision(fixture, [second, third])
+        try attempt([toX, sameEventAgain, apart])
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")

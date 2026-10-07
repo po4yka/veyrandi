@@ -343,7 +343,10 @@ stay in their group. A group orders its observations by instant, external
 revision and id, and its review flag is set when the observations carry more
 than one amount or financial date. The flag describes the data only; decisions
 never clear it. Explicit match/separate decisions suppress only the pairs they
-name, by stable identity, so a provider refresh keeps the decision. Correction
+name, by stable identity, so a provider refresh keeps the decision. A set of
+decisions fails when a separate decision names fewer than two evidence items,
+when one evidence item is matched to two events, or when one pair is both
+separated and matched. Correction
 links silence the whole identity. Live evidence without a non-zero amount or a
 financial date is listed as not fingerprintable. Pending evidence and
 candidates do not become accepted actuals.
