@@ -64,7 +64,8 @@ public enum ObligationCalendar {
         let maximumSlots = context.maximumSlots
         try validateExpansion(rule: rule, terms: terms, existing: existing, overrides: overrides, limit: maximumSlots)
         guard rule.metadata.state.hasFinancialEffect else { return [] }
-        let recordedSlots = Dictionary(uniqueKeysWithValues: existing.map { ($0.key.slot, $0) })
+        let recordedSlots = Dictionary(
+            uniqueKeysWithValues: existing.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.key.slot, $0) })
         let slotOverrides = Dictionary(uniqueKeysWithValues: overrides.map { ($0.key, $0) })
         var result: [CalendarSlot] = []
         for entry in terms.sorted(by: { $0.terms.effective.start < $1.terms.effective.start }) {

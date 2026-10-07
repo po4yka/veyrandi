@@ -47,8 +47,12 @@ extension ObligationCalendar {
         try Occurrence.validateUniqueSlots(existing)
         for occurrence in existing { try occurrence.metadata.require(spaceID: metadata.spaceID) }
         let matches = existing.filter { $0.key.rule == slot.key.rule && $0.key.slot == slot.key.slot }
-        guard matches.count <= 1 else { throw DomainValidationError.duplicateIdentity }
-        let previous = matches.first
+        let effective = matches.filter { $0.metadata.state.hasFinancialEffect }
+        guard effective.count <= 1 else { throw DomainValidationError.duplicateIdentity }
+        guard !effective.isEmpty || matches.isEmpty else {
+            throw DomainValidationError.invalidState("unavailable occurrence")
+        }
+        let previous = effective.first
         if case .existing = slot.state, previous == nil {
             throw DomainValidationError.missingReference("captured occurrence")
         }

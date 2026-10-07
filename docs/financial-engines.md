@@ -48,7 +48,9 @@ to the first valid instant. Results disclose clock adjustment. Device travel doe
 not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
-An already processed economic slot is reused. Default preparation creates an
+An already processed economic slot is reused. A trashed occurrence records nothing,
+and preparation of a slot whose only record is trashed fails closed: restore or
+permanently remove the record first. An archived occurrence still records its slot. Default preparation creates an
 obligation and review draft. Neither a due date nor a posting-policy label proves
 current payment authority.
 

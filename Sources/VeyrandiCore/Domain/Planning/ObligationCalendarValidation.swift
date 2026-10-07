@@ -27,6 +27,7 @@ extension ObligationCalendar {
             guard occurrence.key.rule.id == rule.id else {
                 throw DomainValidationError.missingReference("occurrence rule")
             }
+            guard occurrence.metadata.state.hasFinancialEffect else { continue }
             guard economicSlots.insert(occurrence.key.slot).inserted else {
                 throw DomainValidationError.duplicateIdentity
             }

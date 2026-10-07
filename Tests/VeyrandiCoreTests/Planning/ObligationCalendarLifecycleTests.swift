@@ -76,4 +76,67 @@ struct ObligationCalendarLifecycleTests {
             #expect(slots.count == count, "rule \(ruleState), terms \(termsState)")
         }
     }
+
+    func occurrence(
+        rule: RecurrenceRule, slot: FinancialDate, revision: UInt64 = 0, state: LifecycleState = .active,
+        outcome: OccurrenceOutcome = .pending
+    ) throws -> Occurrence {
+        let key = OccurrenceKey(
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id), termsRevision: Revision(revision),
+            slot: slot)
+        return try Occurrence(metadata: metadata(rule.metadata.spaceID, state), key: key, outcome: outcome)
+    }
+
+    func preparationRequest(for slot: CalendarSlot, in rule: RecurrenceRule) throws -> CalendarPreparationRequest {
+        let due = try Money("60", currency: .eur)
+        return CalendarPreparationRequest(
+            slot: slot, terms: try ObligationTerms(direction: .payable, due: due, dueDate: slot.dueDate),
+            metadata: rule.metadata,
+            candidate: DraftCandidate(
+                purpose: .expense, amount: due, dates: try DateRoles(financialDate: slot.dueDate)),
+            identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
+    }
+
+    @Test func trashedOccurrenceDoesNotRecordTheSlot() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let first = try day(2024, 1, 1)
+        let skipped = try occurrence(rule: rule, slot: first, state: trashedState, outcome: .skipped)
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [skipped]))
+        #expect(slots.first?.state == .planned)
+        let effective = try occurrence(rule: rule, slot: first, revision: 7, outcome: .skipped)
+        let both = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window,
+            context: CalendarExpansionContext(existing: [skipped, effective]))
+        #expect(both.first?.state == .existing(.skipped))
+        let archived = try occurrence(rule: rule, slot: first, state: .archived, outcome: .skipped)
+        let kept = try ObligationCalendar.expand(
+            rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [archived]))
+        #expect(kept.first?.state == .existing(.skipped))
+    }
+
+    @Test func preparationRejectsTrashedMatchWhateverItsOutcome() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let slot = try #require(ObligationCalendar.expand(rule: rule, terms: [entry], within: window).first)
+        let request = try preparationRequest(for: slot, in: rule)
+        let spaceID = rule.metadata.spaceID
+        let outcomes: [OccurrenceOutcome] = [
+            .pending, .skipped, .failed(reason: "Save failed"),
+            .obligation(ScopedReference(spaceID: spaceID, id: EntityID())),
+            .actual(ScopedReference(spaceID: spaceID, id: EntityID())),
+            .draft(ScopedReference(spaceID: spaceID, id: EntityID())),
+            .prepared(
+                obligation: ScopedReference(spaceID: spaceID, id: EntityID()),
+                draft: ScopedReference(spaceID: spaceID, id: EntityID())),
+        ]
+        for outcome in outcomes {
+            let removed = try occurrence(rule: rule, slot: slot.key.slot, state: trashedState, outcome: outcome)
+            #expect(throws: DomainValidationError.invalidState("unavailable occurrence")) {
+                try ObligationCalendar.prepare(request, existing: [removed], retryFailed: true)
+            }
+        }
+        let removed = try occurrence(rule: rule, slot: slot.key.slot, state: trashedState, outcome: .skipped)
+        let effective = try occurrence(rule: rule, slot: slot.key.slot, revision: 7, outcome: .skipped)
+        #expect(try ObligationCalendar.prepare(request, existing: [removed, effective]) == .existing(effective))
+    }
 }

@@ -16,8 +16,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F397 Trashed occurrences
 
-- [ ] 3.1 Add tests: a trashed skipped occurrence leaves its slot planned; a trashed occurrence does not trigger the duplicate-slot error against an effective one on the same slot; an archived prepared occurrence keeps the slot existing; `prepare` fails with `invalidState("unavailable occurrence")` for a trashed matched occurrence of every outcome. Red: the slot is existing and `prepare` returns the trashed occurrence.
-- [ ] 3.2 In `expand` build `recordedSlots` and the economic-slot check from occurrences with financial effect only; in `prepare` reject a matched occurrence without effect. Check: focused suites pass.
+- [x] 3.1 Add tests: a trashed skipped occurrence leaves its slot planned; a trashed occurrence does not trigger the duplicate-slot error against an effective one on the same slot; an archived prepared occurrence keeps the slot existing; `prepare` fails with `invalidState("unavailable occurrence")` for a trashed matched occurrence of every outcome. Red: the slot is existing and `prepare` returns the trashed occurrence.
+- [x] 3.2 In `expand` build `recordedSlots` and the economic-slot check from occurrences with financial effect only; in `prepare` reject a matched occurrence without effect. Check: focused suites pass.
 
 ## 4. F399 Retained occurrences
 
