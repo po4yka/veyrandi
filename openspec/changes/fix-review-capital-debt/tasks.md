@@ -6,8 +6,8 @@
 
 ## 2. Dated debt fee charges (G-capital-debt-2)
 
-- [ ] 2.1 Failing test, issue G-capital-debt-2: Add tests: a fee charged on day 10 then waived on day 20 gives fees zero and waived 25; a payment of fees on the charge day charges first; a fee dated before opening throws. Red: waiver throws `noncash debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 2.2 Fix, issue G-capital-debt-2: Add `DatedDebtFee` and `DebtCalculationRecords.fees`; validate them; apply fees dated up to each boundary before that boundary's settlements in `DebtCalculationState.position` without adding boundaries; capture them (see 7). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 2.1 Failing test, issue G-capital-debt-2: Add tests: a fee charged on day 10 then waived on day 20 gives fees zero and waived 25; a payment of fees on the charge day charges first; a fee dated before opening throws. Red: waiver throws `noncash debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 2.2 Fix, issue G-capital-debt-2: Add `DatedDebtFee` and `DebtCalculationRecords.fees`; validate them; apply fees dated up to each boundary before that boundary's settlements in `DebtCalculationState.position` without adding boundaries; capture them (see 7). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 3. Zero principal after the last term (F311)
 

@@ -15,6 +15,10 @@ enum DebtCalculationValidation {
                 throw DomainValidationError.invalidValue("overlapping debt terms")
             }
         }
+        for fee in input.fees {
+            try fee.amount.require(currency: input.debt.definition.principal.currency)
+            guard fee.date >= input.opened else { throw DomainValidationError.invalidValue("debt fee date") }
+        }
         var actualUse: [ScopedReference<EventComponent>: Money] = [:]
         for dated in input.settlements {
             let settlement = dated.settlement

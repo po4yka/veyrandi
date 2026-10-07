@@ -11,8 +11,15 @@ struct DebtCalculationState {
             $0.settlement.metadata.state.hasFinancialEffect && $0.date <= cutoff
         }
         let ordered = settlements.sorted(by: DebtSettlementOrder.before)
+        let charges = input.fees.sorted { $0.date < $1.date }
+        var nextCharge = 0
         let boundaries = try dates(to: cutoff)
         for (index, date) in boundaries.enumerated() {
+            // A fee earns no interest, so it joins the balance at the first boundary on or after its date.
+            while nextCharge < charges.count, charges[nextCharge].date <= date {
+                fees = try fees.adding(ExactRational(charges[nextCharge].amount.amount))
+                nextCharge += 1
+            }
             for dated in ordered where dated.date == date {
                 let amounts = dated.settlement.amounts
                 try requireNoncashCap(dated.settlement, principal: principal, interest: interest, fees: fees)

@@ -27,14 +27,31 @@ public struct DatedDebtSettlement: Hashable, Sendable {
 
 public enum DebtAccrualPolicy: Hashable, Sendable { case datedTerms, interestFree }
 
+/// A fee charged to the debt after its opening. Fees earn no interest, so a charge never splits an accrual segment.
+public struct DatedDebtFee: Hashable, Sendable {
+    public let date: FinancialDate
+    public let amount: Money
+    public init(date: FinancialDate, amount: Money) throws {
+        try PlanningValidation.nonnegative(amount)
+        try amount.requireEntryPrecision()
+        self.date = date
+        self.amount = amount
+    }
+}
+
 public struct DebtCalculationRecords: Hashable, Sendable {
     public let terms: [DebtTerms]
     public let settlements: [DatedDebtSettlement]
     public let events: [LedgerEvent]
-    public init(terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = []) {
+    public let fees: [DatedDebtFee]
+    public init(
+        terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = [],
+        fees: [DatedDebtFee] = []
+    ) {
         self.terms = terms
         self.settlements = settlements
         self.events = events
+        self.fees = fees
     }
 }
 public struct DebtCalculationPolicy: Hashable, Sendable {
@@ -57,6 +74,7 @@ public struct DebtCalculationInput: Hashable, Sendable {
     public let terms: [DebtTerms]
     public let settlements: [DatedDebtSettlement]
     public let events: [LedgerEvent]
+    public let fees: [DatedDebtFee]
     public let accrualPolicy: DebtAccrualPolicy
     public let dayCount: DepositDayCount
     public let initialFees: Money
@@ -69,6 +87,7 @@ public struct DebtCalculationInput: Hashable, Sendable {
         terms = records.terms
         settlements = records.settlements
         events = records.events
+        fees = records.fees
         dayCount = policy.dayCount
         accrualPolicy = policy.accrual
         initialFees = policy.initialFees ?? Money(.zero, currency: debt.definition.principal.currency)

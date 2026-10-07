@@ -31,11 +31,16 @@ struct DebtFixture {
 
     func input(
         terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = [],
-        policy: DebtCalculationPolicy = .init()
+        fees: [DatedDebtFee] = [], policy: DebtCalculationPolicy = .init()
     ) throws -> DebtCalculationInput {
         try DebtCalculationInput(
             debt: debt, opened: opened,
-            records: DebtCalculationRecords(terms: terms, settlements: settlements, events: events), policy: policy)
+            records: DebtCalculationRecords(terms: terms, settlements: settlements, events: events, fees: fees),
+            policy: policy)
+    }
+
+    func fee(_ amount: String, on offset: Int) throws -> DatedDebtFee {
+        try DatedDebtFee(date: day(offset), amount: Money(amount, currency: .usd))
     }
 
     func evaluate(_ input: DebtCalculationInput, cutoff: Int) throws -> FinancialCalculationResult<DebtPosition> {
