@@ -208,7 +208,7 @@ fields, historical dates and page requests are bounded. XML entity declarations
 and duplicate JSON keys are rejected. Task cancellation is checked during
 fetches and streaming. No TLS exceptions are installed.
 
-`FXError` separates missing credentials, authentication, quotas, HTTP status,
+`FXError` separates missing credentials, authentication, credential-store failures, quotas, HTTP status,
 malformed data, size limits, conflicts, stale evidence, missing rates and disabled
 sources. Raw response bodies, full authenticated URLs and provider errors do not
 enter these failures. `FXHTTPRequest.description`, its debug description, `dump` and the
@@ -217,8 +217,11 @@ reflection `Mirror` expose only the host. Avoid logging the public `url` or
 need a credential. A keyless source reports the HTTP status, because a block by
 the provider is not a rejected key.
 
-`FXKeychainCredentials` stores each source key with
+`FXKeychainCredentials` stores each source key in the data protection Keychain
+(`kSecUseDataProtectionKeychain`, so macOS behaves like iOS) with
 `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and synchronization disabled.
+A locked or unavailable store, a Keychain status error and a damaged item throw
+`FXError.credentialStoreUnavailable`; `unauthorized` is reserved for a key that the provider rejects.
 Credential replacement and removal affect only this store's service and source
 account. No protected resource, entitlement or privacy manifest entry was added.
 The future app composition must repeat the privacy review when it activates

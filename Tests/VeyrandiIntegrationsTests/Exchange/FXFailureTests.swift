@@ -29,7 +29,9 @@ struct FXFailureTests {
             source: .currencyAPI,
             dependencies: FXDependencies(transport: FXFailedTransport(), credentials: FXFailedCredential()),
             options: try FXProviderOptions())
-        await #expect(throws: FXError.unauthorized) { try await client.fetch(FXQuery(source: .currencyAPI)) }
+        await #expect(throws: FXError.credentialStoreUnavailable) {
+            try await client.fetch(FXQuery(source: .currencyAPI))
+        }
     }
 
     @Test func treasuryInvalidDecimalIsTyped() async throws {

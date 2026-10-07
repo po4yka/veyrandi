@@ -10,7 +10,7 @@ struct FXKeychainTests {
     private static func service() -> String { "dev.po4yka.veyrandi.tests.\(UUID().uuidString.lowercased())" }
 
     private func withStore(_ body: (FXKeychainCredentials) async throws -> Void) async throws {
-        let store = try FXKeychainCredentials(service: Self.service())
+        let store = try FXKeychainCredentials(service: Self.service(), dataProtection: false)
         do {
             try await body(store)
         } catch {
@@ -52,8 +52,8 @@ struct FXKeychainTests {
     }
 
     @Test func twoServicesDoNotCollide() async throws {
-        let first = try FXKeychainCredentials(service: Self.service())
-        let second = try FXKeychainCredentials(service: Self.service())
+        let first = try FXKeychainCredentials(service: Self.service(), dataProtection: false)
+        let second = try FXKeychainCredentials(service: Self.service(), dataProtection: false)
         try await first.save("token-first", for: .currencyAPI)
         let other = try await second.credential(for: .currencyAPI)
         try await first.remove(for: .currencyAPI)
@@ -62,7 +62,7 @@ struct FXKeychainTests {
 
     @Test func storedItemIsNotSynchronized() async throws {
         let service = Self.service()
-        let store = try FXKeychainCredentials(service: service)
+        let store = try FXKeychainCredentials(service: service, dataProtection: false)
         try await store.save("synthetic-token", for: .currencyAPI)
         let query: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword, kSecAttrService: service,
@@ -90,5 +90,42 @@ struct FXKeychainTests {
     @Test(arguments: ["", String(repeating: "s", count: 201)])
     func invalidServiceNamesAreRejected(_ service: String) {
         #expect(throws: FXError.invalidRequest) { try FXKeychainCredentials(service: service) }
+    }
+
+    // MARK: Credential-store errors (F169)
+
+    @Test(arguments: [errSecInteractionNotAllowed, errSecAuthFailed, errSecDecode, errSecParam, errSecNotAvailable])
+    func storeFailuresAreCredentialStoreErrors(_ status: OSStatus) {
+        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.found(status) }
+    }
+
+    @Test func successAndMissingItemAreNotErrors() throws {
+        #expect(try FXKeychainCredentials.found(errSecSuccess))
+        #expect(try !FXKeychainCredentials.found(errSecItemNotFound))
+    }
+
+    @Test(arguments: [nil, Data([0xFF, 0xFE, 0xFD])])
+    func damagedPayloadIsACredentialStoreError(_ data: Data?) {
+        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.token(data) }
+    }
+
+    @Test func utf8PayloadIsReturned() throws {
+        #expect(try FXKeychainCredentials.token(Data("synthetic-token".utf8)) == "synthetic-token")
+    }
+
+    // MARK: Data protection Keychain (F182)
+
+    @Test func productionQueryUsesTheDataProtectionKeychainOnThisDeviceOnly() throws {
+        let store = try FXKeychainCredentials(service: Self.service())
+        let identity = store.identity(.currencyAPI)
+        #expect(identity[kSecUseDataProtectionKeychain] as? Bool == true)
+        #expect(identity[kSecAttrSynchronizable] as? Bool == false)
+        let attributes = FXKeychainCredentials.attributes(for: "synthetic-token")
+        #expect(attributes[kSecAttrAccessible] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    }
+
+    @Test func testQueryTurnsDataProtectionOff() throws {
+        let store = try FXKeychainCredentials(service: Self.service(), dataProtection: false)
+        #expect(store.identity(.currencyAPI)[kSecUseDataProtectionKeychain] == nil)
     }
 }

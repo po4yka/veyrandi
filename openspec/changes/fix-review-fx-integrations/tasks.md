@@ -115,13 +115,13 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 23. F169 Credential-store errors
 
-- [ ] 23.1 Add tests in `FXKeychainTests.swift` for the internal status mapping (`errSecInteractionNotAllowed`, `errSecAuthFailed`, `errSecDecode`, `errSecParam` give `credentialStoreUnavailable`; `errSecItemNotFound` gives nil or success) and a non-UTF-8 payload test through the internal decoder. Change `foreignCredentialErrorIsSanitized` in `FXFailureTests.swift` to expect `credentialStoreUnavailable`. Red: the case does not exist.
-- [ ] 23.2 Add `FXError.credentialStoreUnavailable` in `Sources/VeyrandiCore/Domain/Exchange/FXSource.swift`, one status-mapping function in `FXKeychainCredentials`, and use it in `credential`, `save` and `remove`; map foreign store errors in `FXRequests.credential()`. Check: `FXKeychainTests`, `FXFailureTests` and `FXServiceTests` pass.
+- [x] 23.1 Add tests in `FXKeychainTests.swift` for the internal status mapping (`errSecInteractionNotAllowed`, `errSecAuthFailed`, `errSecDecode`, `errSecParam` give `credentialStoreUnavailable`; `errSecItemNotFound` gives nil or success) and a non-UTF-8 payload test through the internal decoder. Change `foreignCredentialErrorIsSanitized` in `FXFailureTests.swift` to expect `credentialStoreUnavailable`. Red: the case does not exist.
+- [x] 23.2 Add `FXError.credentialStoreUnavailable` in `Sources/VeyrandiCore/Domain/Exchange/FXSource.swift`, one status-mapping function in `FXKeychainCredentials`, and use it in `credential`, `save` and `remove`; map foreign store errors in `FXRequests.credential()`. Check: `FXKeychainTests`, `FXFailureTests` and `FXServiceTests` pass.
 
 ## 24. F182 Data protection keychain
 
-- [ ] 24.1 Covered by the query assertion in task 10.2 (red until the flag exists).
-- [ ] 24.2 Add `kSecUseDataProtectionKeychain: true` to `identity()` with the internal `dataProtection` option. Check: `FXKeychainTests` passes. Update the Keychain paragraph in `docs/currency-rate-integrations.md`.
+- [x] 24.1 Covered by the query assertion in task 10.2 (red until the flag exists). (covered by `productionQueryUsesTheDataProtectionKeychainOnThisDeviceOnly`)
+- [x] 24.2 Add `kSecUseDataProtectionKeychain: true` to `identity()` with the internal `dataProtection` option. Check: `FXKeychainTests` passes. Update the Keychain paragraph in `docs/currency-rate-integrations.md`.
 
 ## 25. F737 Total table order
 

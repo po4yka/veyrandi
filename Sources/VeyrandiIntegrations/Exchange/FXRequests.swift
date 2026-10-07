@@ -42,7 +42,7 @@ extension FXProviderClient {
             throw CancellationError()
         } catch let error as FXError { throw error } catch {
             try Task.checkCancellation()
-            throw FXError.unauthorized
+            throw FXError.credentialStoreUnavailable
         }
         guard let key = loaded, !key.isEmpty,
             key.count <= 512, key.utf8.allSatisfy({ (33...126).contains($0) })
