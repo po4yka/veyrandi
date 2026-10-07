@@ -36,6 +36,18 @@ struct LedgerCommandWorkingRead {
         }
     }
 
+    /// Pre-command history protects a unit currency whatever the order of the operations, so an earlier
+    /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
+    func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
+        for case .unit(let value) in operations {
+            if let old = units.first(where: { $0.id == value.id }), old.currency != value.currency,
+                historicalUnits.contains(old.id)
+            {
+                throw DomainValidationError.invalidState("historical unit currency")
+            }
+        }
+    }
+
     mutating func apply(
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
@@ -44,6 +56,9 @@ struct LedgerCommandWorkingRead {
         case .unit(let value): try updateUnit(value, at: instant)
         case .opening(let value):
             let old = openings.first { $0.id == value.id }
+            if let old, old.accountUnit.id != value.accountUnit.id {
+                throw DomainValidationError.invalidState("historical opening unit")
+            }
             let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
             guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
                 throw DomainValidationError.missingReference("opening unit")
@@ -74,6 +89,9 @@ struct LedgerCommandWorkingRead {
         let old = units.first { $0.id == value.id }
         if let old, old.account != value.account, unitHasHistory(old.id) {
             throw DomainValidationError.invalidState("historical unit account")
+        }
+        if let old, old.currency != value.currency, unitHasHistory(old.id) {
+            throw DomainValidationError.invalidState("historical unit currency")
         }
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try AccountUnit(

@@ -22,6 +22,7 @@ extension LedgerBook {
         let resultID = EntityID<CommandResult>(command.identity.operationID)
         let resultReference = ScopedReference<CommandResult>(spaceID: spaceID, id: resultID)
         var next = LedgerCommandWorkingRead(book: self)
+        try next.requireStableHistoricalCurrencies(in: command.operations)
         for operation in command.operations { try next.apply(operation, command: resultReference, at: instant) }
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
         let result = try CommandResult(

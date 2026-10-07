@@ -73,13 +73,13 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 15. F48 Unit currency and opening unit
 
-- [ ] 15.1 F48: Add tests in `LedgerAccountTypeAuditTests.swift`: a command that changes a unit currency and rewrites its opening and events fails with `invalidState("historical unit currency")`; an unused unit can change currency; moving an existing opening to another unit fails with `invalidState("historical opening unit")`. Red.
-- [ ] 15.2 F48: Add both guards in `LedgerCommandWorkingRead.swift`. Check: focused `LedgerAccountTypeAuditTests`.
+- [x] 15.1 F48: Add tests in `LedgerAccountTypeAuditTests.swift`: a command that changes a unit currency and rewrites its opening and events fails with `invalidState("historical unit currency")`; an unused unit can change currency; moving an existing opening to another unit fails with `invalidState("historical opening unit")`. Red.
+- [x] 15.2 F48: Add both guards in `LedgerCommandWorkingRead.swift`. Check: focused `LedgerAccountTypeAuditTests`.
 
 ## 16. F70 Operation order and error
 
-- [ ] 16.1 F70: Add tests in `LedgerAccountTypeAuditTests.swift`: a currency change on a unit with pre-command history reports `invalidState("historical unit currency")` and not `currencyMismatch`, in both operation orders; pre-command history protects the unit even when an earlier operation moves the movement away. Red for the error name; the order test pins the existing rule.
-- [ ] 16.2 F70: No extra production change beyond task 15.2. Update the wording in `docs/domain-model.md` so it says history is measured on the pre-command and working records. TDD is not applicable to the sentence.
+- [x] 16.1 F70: Add tests in `LedgerAccountTypeAuditTests.swift`: a currency change on a unit with pre-command history reports `invalidState("historical unit currency")` and not `currencyMismatch`, in both operation orders; pre-command history protects the unit even when an earlier operation moves the movement away. Red for the error name; the order test pins the existing rule.
+- [x] 16.2 F70: One extra production guard before the operations (order independence of the history error), beyond task 15.2. Update the wording in `docs/data-model.md` so it says history is measured on the pre-command and working records. TDD is not applicable to the sentence.
 
 ## 17. F61 Clock errors
 

@@ -33,7 +33,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | --- | --- | --- |
 | `Space` | ID, name, private/shared mode, owner reference, revision | Financial ownership boundary; local private identity needs no registration. |
 | `Account` | space, name, type, order, archive state, inclusion/liquidity policy | Existing activity cannot be reinterpreted by changing type. |
-| `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account. |
+| `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account and a change of currency. History is measured on the records before the command and on the records the command has built so far, so the order of operations can add protection but never remove it. An existing opening cannot move to another unit. |
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |
 | `EventComponent` | event, purpose, original money, conversion basis, optional counterparty | Expense, income, transfer principal, fee, refund, asset/debt principal or adjustment basis. |
