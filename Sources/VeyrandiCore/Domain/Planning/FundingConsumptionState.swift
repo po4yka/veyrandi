@@ -17,7 +17,8 @@ struct FundingConsumptionState {
         components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)], cutoff: FinancialDate
     ) throws -> [FundingActualCoverage] {
         var result: [FundingActualCoverage] = []
-        for (reference, subtotal) in exact {
+        for reference in exact.keys.sorted(by: PlanningValidation.identifierOrder) {
+            let subtotal = exact[reference, default: .zero]
             guard let component = components[reference]?.0 else {
                 throw DomainValidationError.missingReference("funding actual cap")
             }

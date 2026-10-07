@@ -201,7 +201,9 @@ and interval schedules with a date-only or captured local-time basis. Missing
 month days clamp to the last valid day; a rule may choose skip instead. For
 ambiguous local times choose the earlier occurrence; shift a nonexistent local
 time to the first valid time and disclose the adjustment. Each occurrence has
-one identity from rule, effective rule revision, and scheduled slot.
+one identity from rule, effective terms record, and scheduled slot. The terms
+record is provenance: an edit of it keeps its occurrences, and the economic
+identity is the rule and the slot.
 
 Due processing creates an obligation and review draft by default. An explicit
 automation profile may post fully determined inputs; no due date or model

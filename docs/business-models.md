@@ -148,7 +148,7 @@ entry. Small embedded values do not require separate database tables.
 | [Obligations.swift](../Sources/VeyrandiCore/Domain/Planning/Obligations.swift) | `ObligationDirection`, `ObligationOwner`, `ObligationTerms`, `Obligation`, `CoverageAmounts`, `PaidCoverage`, `CoverageValidation` |
 | [PlanPayments.swift](../Sources/VeyrandiCore/Domain/Planning/PlanPayments.swift) | `MilestoneStatus`, `PaymentStage`, `Milestone`, `PlanActualLink`, `DepositExposureAmounts`, `DepositExposure`, `ScenarioAssumption`, `Scenario` |
 | [PlannedSpending.swift](../Sources/VeyrandiCore/Domain/Planning/PlannedSpending.swift) | `PlanKind`, `PlanStatus`, `PlanDefinition`, `PlannedSpending`, `EstimateRange`, `PlanVariant`, `PlanVariantGroup` |
-| [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `DuePostingPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
+| [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
 | [Subscriptions.swift](../Sources/VeyrandiCore/Domain/Planning/Subscriptions.swift) | `Subscription`, `SubscriptionTerms`, `ServiceIntervalKind`, `ServiceInterval` |
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
 | [CurrencyCatalog.swift](../Sources/VeyrandiCore/Domain/Primitives/CurrencyCatalog.swift) | `CurrencyCatalog` (internal pinned fiat codes and minor units) |

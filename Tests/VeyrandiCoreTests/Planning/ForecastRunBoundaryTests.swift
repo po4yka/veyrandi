@@ -116,6 +116,26 @@ struct ForecastRunBoundaryTests {
         #expect(run.reportingPath.points.last?.balance == MoneyCalculations.quantity(try Money("700", currency: .eur)))
     }
 
+    @Test func disputeIsBoundedByTheStandingClaimNotTheRemainder() throws {
+        let read = try coveredForecastRead()
+        let obligation = try #require(read.records.obligations.first)
+        let reference = ScopedReference(spaceID: read.basis.spaceID, id: obligation.id)
+        func evaluate(disputed: String) throws -> ForecastRun {
+            var records = read.records
+            records.settlements[reference] = try ObligationSettlement(disputed: Money(disputed, currency: .eur))
+            let changed = try ForecastRead(
+                basis: read.basis, cutoff: read.cutoff, horizon: read.horizon, reportingCurrency: .eur,
+                records: records)
+            return try ForecastRun.evaluate(read: changed, currentReadBasis: read.basis)
+        }
+        // The obligation is 900 with 300 paid, so 600 remains: a dispute of 900 covers the paid part too.
+        let base = try ForecastRun.evaluate(read: read, currentReadBasis: read.basis)
+        #expect(try evaluate(disputed: "900").flows == base.flows)
+        #expect(throws: DomainValidationError.outOfRange("disputed obligation")) {
+            try evaluate(disputed: "901")
+        }
+    }
+
     @Test func duplicateInputsScopeAndStaleReadFail() throws {
         let read = try coveredForecastRead()
         let run = try ForecastRun.evaluate(read: read, currentReadBasis: read.basis)

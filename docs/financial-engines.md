@@ -34,30 +34,63 @@ principal retain their own purposes. Financial openings are not bank-date anchor
 ## Obligation calendar
 
 Generate nominal slots from an explicit stable anchor, rather than adding months
-to an already clamped day. January 31 therefore becomes February's last day and
-March 31. The selected skip policy omits the invalid month day. Weekly schedules
-use ISO weekdays, Monday 1 through Sunday 7. Effective terms cannot overlap.
-Pauses skip slots and preserve phase. A bounded request fails if its limit is
+to an already clamped day. The caller passes the anchor with every terms record
+and keeps it unchanged across terms revisions, so the phase survives a terms
+change. The anchor is on or before the start of each effective range, so it never
+hides a slot. January 31 therefore becomes February's last day and March 31. The
+selected skip policy omits the invalid month day. Weekly schedules use ISO
+weekdays, Monday 1 through Sunday 7. Effective terms cannot overlap. Pauses skip
+slots and preserve phase. Archived rules and terms keep their calendar effect;
+trashed rules and terms generate no slots. A bounded request fails if its limit is
 exceeded; it cannot silently return a complete-looking truncated calendar.
 
 Date-only schedules retain no invented instant. Timed schedules use their stored
 zone. A repeated local time selects the earlier instant; a missing local time moves
-to the first valid instant. Results disclose clock adjustment. Device travel does
+to the first valid instant. The local day is a proleptic Gregorian day, with no
+1582 cutover, and the zone offset may include seconds, as in historical local mean
+time. Results disclose clock adjustment. Device travel does
 not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
-An already processed economic slot is reused. Default preparation creates an
-obligation and review draft. Neither a due date nor a posting-policy label proves
-current payment authority.
+The step `every` of a schedule is at most the span of the representable years,
+counted in its own unit: 3,652,059 days, 521,723 weeks, 119,988 months or 9,999
+years. A larger step never yields a second slot, so schedule creation rejects it.
+A slot override either skips the slot or changes its due date or amount; an
+override that skips and also sets a due date or an amount is invalid. An override
+belongs to the nominal slot of its rule: the terms record in its key is provenance
+only, so an override follows its slot when another terms record generates it
+today. An override for a nominal slot that no effective terms generate is invalid,
+and two overrides for one nominal slot are a duplicate. An already processed
+economic slot is reused. A trashed occurrence records nothing, and preparation of
+a slot whose only record is trashed fails closed: restore or permanently remove
+the record first. An archived occurrence still records its slot. A processed
+occurrence whose nominal slot lies in the window but is no longer generated, for
+example after a retroactive day change, stays in the result as an existing slot
+with its recorded key and a due date equal to the slot. Pending and failed
+occurrences of such a slot are dropped. Retained slots count toward the slot
+limit. Default preparation creates an obligation and review draft. Neither a due
+date nor a posting-policy label proves current payment authority. The caller
+passes the existing occurrences of the rule explicitly. The request metadata
+belongs to the new obligation and draft and must be at the initial revision. When
+the slot already has an occurrence, the caller also passes the revision it read as
+`expectedOccurrenceRevision`; a different value fails with a conflict, as does a
+request time earlier than the occurrence's last update. The prepared occurrence
+advances that revision by one.
 
 `remaining = due - effective paid coverage - waived - cancelled`.
 
 Both obligation-side and actual-side coverage must fit the accepted basis.
-The common ledger read validates all effective claims before selecting actuals
-on or before the current financial cutoff. A future payment cannot close a
-current obligation, but its claims must still fit both global limits today. Dispute
-is separate from settlement. Due today is not overdue; a positive remainder before
-today is overdue. Calendar totals separate payable and receivable denominations.
+Coverage without financial effect is ignored in every check, including the check
+that its actual component exists. Components are checked in identifier order, so
+the same invalid input always gives the same error. The common ledger read
+validates all effective claims. `status` then counts only coverage whose actual
+date, passed in `actuals`, is on or before the cutoff; effective coverage without
+a date fails with a missing reference. A future payment cannot close a current
+obligation, but its claims must still fit both global limits today. Dispute is
+separate from settlement: it may cover any part of the standing claim (due less
+waived and cancelled), paid or open, and it never changes the remainder. Due today
+is not overdue; a positive remainder before today is overdue. Calendar totals
+separate payable and receivable denominations.
 
 ## Forecast run
 

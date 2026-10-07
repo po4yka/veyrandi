@@ -5,9 +5,9 @@ public struct AnchoredRecurrenceTerms: Hashable, Sendable {
     public let terms: RecurrenceTerms
     public let anchor: FinancialDate
 
-    public init(terms: RecurrenceTerms, anchor: FinancialDate? = nil) {
+    public init(terms: RecurrenceTerms, anchor: FinancialDate) {
         self.terms = terms
-        self.anchor = anchor ?? terms.effective.start
+        self.anchor = anchor
     }
 }
 
@@ -63,34 +63,65 @@ public enum ObligationCalendar {
         let overrides = context.overrides
         let maximumSlots = context.maximumSlots
         try validateExpansion(rule: rule, terms: terms, existing: existing, overrides: overrides, limit: maximumSlots)
-        guard rule.metadata.state.isActive else { return [] }
-        let recordedSlots = Dictionary(uniqueKeysWithValues: existing.map { ($0.key.slot, $0) })
-        let slotOverrides = Dictionary(uniqueKeysWithValues: overrides.map { ($0.key, $0) })
+        guard rule.metadata.state.hasFinancialEffect else { return [] }
+        let recordedSlots = Dictionary(
+            uniqueKeysWithValues: existing.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.key.slot, $0) })
+        let slotOverrides = Dictionary(uniqueKeysWithValues: overrides.map { ($0.key.slot, $0) })
         var result: [CalendarSlot] = []
         for entry in terms.sorted(by: { $0.terms.effective.start < $1.terms.effective.start }) {
-            guard entry.terms.metadata.state.isActive else { continue }
+            guard entry.terms.metadata.state.hasFinancialEffect else { continue }
+            let clockResolver = try ClockResolver(entry.terms.settings.clock)
             for date in try calendarDates(entry: entry, window: window, limit: maximumSlots) {
                 guard result.count < maximumSlots else { throw DomainValidationError.outOfRange("calendar slot limit") }
                 let key = OccurrenceKey(
                     rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
-                    termsRevision: entry.terms.metadata.revision, slot: date)
-                let override = slotOverrides[key]
+                    terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: date)
+                let override = slotOverrides[date]
                 let dueDate = override?.dueDate ?? date
                 let recorded = recordedSlots[key.slot]
                 let paused = entry.terms.pauses.contains { $0.contains(date) }
                 let state = slotState(recorded: recorded, paused: paused, skipped: override?.skipped == true)
-                let clock = try resolveClock(entry.terms.settings.clock, day: dueDate)
+                // Only slots that `prepare` can accept need an instant.
+                let clock =
+                    try canPrepare(state, retryFailed: true) ? clockResolver.resolve(day: dueDate) : (nil, .none)
                 result.append(
                     CalendarSlot(
                         key: key, dueDate: dueDate, instant: clock.0, clockAdjustment: clock.1, state: state,
                         amountOverride: override?.amount))
             }
         }
+        result += try retainedSlots(
+            existing: recordedSlots.values, generated: Set(result.map(\.key.slot)), within: window,
+            used: result.count, limit: maximumSlots)
         return result.sorted {
             if $0.dueDate != $1.dueDate { return $0.dueDate < $1.dueDate }
             return $0.key.slot < $1.key.slot
         }
     }
+    /// A processed occurrence whose slot no terms generate any more is a recorded fact and stays visible.
+    /// Pending and failed occurrences hold no outcome, so they are dropped with their slot.
+    static func retainedSlots(
+        existing: Dictionary<FinancialDate, Occurrence>.Values, generated: Set<FinancialDate>,
+        within window: FinancialDateRange, used: Int, limit: Int
+    ) throws -> [CalendarSlot] {
+        var count = used
+        var retained: [CalendarSlot] = []
+        for occurrence in existing.sorted(by: { $0.key.slot < $1.key.slot })
+        where window.contains(occurrence.key.slot) && !generated.contains(occurrence.key.slot) {
+            switch occurrence.outcome {
+            case .pending, .failed: continue
+            default: break
+            }
+            guard count < limit else { throw DomainValidationError.outOfRange("calendar slot limit") }
+            count += 1
+            retained.append(
+                CalendarSlot(
+                    key: occurrence.key, dueDate: occurrence.key.slot, instant: nil, clockAdjustment: .none,
+                    state: .existing(occurrence.outcome), amountOverride: nil))
+        }
+        return retained
+    }
+
     static func slotState(recorded: Occurrence?, paused: Bool, skipped: Bool) -> CalendarSlotState {
         if let recorded {
             switch recorded.outcome {

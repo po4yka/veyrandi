@@ -7,6 +7,14 @@ enum PlanningValidation {
         }
     }
 
+    /// A total order by space and component identifier text, for errors that must not depend on hashing.
+    static func identifierOrder(
+        _ lhs: ScopedReference<EventComponent>, _ rhs: ScopedReference<EventComponent>
+    ) -> Bool {
+        (lhs.spaceID.rawValue.uuidString, lhs.id.rawValue.uuidString)
+            < (rhs.spaceID.rawValue.uuidString, rhs.id.rawValue.uuidString)
+    }
+
     static func nonnegative(_ money: Money) throws {
         guard !money.amount.isNegative else { throw DomainValidationError.outOfRange("negative amount") }
     }
@@ -25,11 +33,8 @@ enum PlanningValidation {
 
     static func conversion(source: Money, target: Money, rate: ExchangeRateBasis?) throws {
         if source.currency == target.currency {
-            guard source == target,
-                rate.map({
-                    $0.rate == .one && $0.pair.source == source.currency && $0.pair.destination == target.currency
-                }) ?? true
-            else {
+            // An exchange rate cannot exist for one currency, so any rate here is a caller error.
+            guard source == target, rate == nil else {
                 throw DomainValidationError.invalidValue("same-currency coverage")
             }
             return
@@ -37,8 +42,9 @@ enum PlanningValidation {
         guard let rate, rate.pair.source == source.currency, rate.pair.destination == target.currency else {
             throw DomainValidationError.currencyMismatch
         }
-        let converted = try source.amount.multiplied(by: rate.rate).rounded(scale: target.currency.minorUnits)
-        guard converted == target.amount else { throw DomainValidationError.invalidValue("converted coverage") }
+        guard try MoneyCalculations.converted(source, using: rate).money == target else {
+            throw DomainValidationError.invalidValue("converted coverage")
+        }
     }
 
     static func total(_ amounts: [Money], currency: Currency) throws -> Money {

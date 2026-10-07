@@ -108,8 +108,8 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 
 | Entity | Relations and fields | Required integrity |
 | --- | --- | --- |
-| `RecurrenceRule`, `RecurrenceTerms` | schedule, zone/date basis, effective interval, pause/posting policy | Version terms; unique rule-version-slot occurrence; no retrospective paid rewrite. |
-| `Occurrence` | rule/version/slot, status, obligation, accepted actual or draft | Processing and retry have one durable occurrence outcome. |
+| `RecurrenceRule`, `RecurrenceTerms` | schedule, zone/date basis, effective interval, pause intervals, missing-day policy | Version terms; unique rule-slot occurrence (the terms record is provenance); no retrospective paid rewrite. |
+| `Occurrence` | rule/terms record/slot, status, obligation, accepted actual or draft | Processing and retry have one durable occurrence outcome. |
 | `Obligation` | direction, exact due money, due date, terms/plan/subscription/debt owner | Amount, paid coverage, waived/cancelled portions reconcile. |
 | `PaidCoverage` | obligation, actual component, exact obligation money, actual money/rate | Many-to-many; caps apply to both sides; no duplicate forecast deduction. |
 | `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |

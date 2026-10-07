@@ -52,21 +52,19 @@ extension FinancialEngineRead {
                 after: coverageByObligation[obligation.id] ?? [],
                 waived: settlement.waived, cancelled: settlement.cancelled)
         }
-        let currentActuals = Set(
-            ledger.events.filter { $0.dates.financialDate <= cutoff }.flatMap { $0.components.map(\.id) })
-        let currentByObligation = Dictionary(
-            grouping: records.coverage.filter { currentActuals.contains($0.actualComponent.id) },
-            by: { $0.obligation.id })
-        // The global coverage check above already covers every obligation, so each status call receives
-        // only its own coverage and the actual amounts that coverage uses.
+        let actualDates = Dictionary(
+            uniqueKeysWithValues: ledger.events.flatMap { event in
+                event.components.map { (ScopedReference(spaceID: basis.spaceID, id: $0.id), event.dates.financialDate) }
+            })
         let calendar = try records.obligations.map { obligation in
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
-            let coverage = currentByObligation[obligation.id] ?? []
+            let coverage = coverageByObligation[obligation.id] ?? []
             let used = Dictionary(
                 coverage.compactMap { link in available[link.actualComponent].map { (link.actualComponent, $0) } },
                 uniquingKeysWith: { first, _ in first })
             return try ObligationCalendar.status(
-                obligation: obligation, coverage: coverage, availableActual: used,
+                obligation: obligation, coverage: coverage,
+                actuals: CalendarActuals(available: used, dates: actualDates),
                 settlement: records.settlements[reference] ?? .init(), asOf: cutoff)
         }
         let captured = try fundingRead(cutoff: cutoff, reportingCurrency: reportingCurrency, records: records.funding)

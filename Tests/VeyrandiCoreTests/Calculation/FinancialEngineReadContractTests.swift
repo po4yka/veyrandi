@@ -184,9 +184,14 @@ struct FinancialEngineReadContractTests {
             uniqueKeysWithValues: planning.events.flatMap(\.components).map {
                 (reference(fixture, $0.id), $0.amount)
             })
+        let dates = Dictionary(
+            uniqueKeysWithValues: planning.events.flatMap { event in
+                event.components.map { (reference(fixture, $0.id), event.dates.financialDate) }
+            })
         for obligation in planning.obligations.prefix(30) {
             let direct = try ObligationCalendar.status(
-                obligation: obligation, coverage: planning.coverage, availableActual: available, asOf: fixture.day)
+                obligation: obligation, coverage: planning.coverage,
+                actuals: CalendarActuals(available: available, dates: dates), asOf: fixture.day)
             let item = try #require(evaluation.calendar.first { $0.obligation.id == obligation.id })
             #expect(item == direct)
             #expect(item.paid.amount.isPositive)

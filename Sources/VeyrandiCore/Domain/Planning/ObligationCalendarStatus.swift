@@ -8,6 +8,32 @@ public struct ObligationSettlement: Hashable, Sendable {
         self.cancelled = cancelled
         self.disputed = disputed
     }
+
+    /// A dispute is tracked apart from settlement. It may cover any part of the standing claim,
+    /// which is the due amount less the waived and cancelled amounts, whether paid or still open.
+    func requireDisputeFits(due: Money) throws {
+        guard let disputed else { return }
+        try disputed.require(currency: due.currency)
+        try PlanningValidation.nonnegative(disputed)
+        let claim = try due.subtracting(waived ?? Money(.zero, currency: due.currency))
+            .subtracting(cancelled ?? Money(.zero, currency: due.currency))
+        guard disputed.amount <= claim.amount else { throw DomainValidationError.outOfRange("disputed obligation") }
+    }
+}
+
+/// The actual side of coverage: the amount each actual component offers and the financial date of its event.
+public struct CalendarActuals: Hashable, Sendable {
+    public let available: [ScopedReference<EventComponent>: Money]
+    public let dates: [ScopedReference<EventComponent>: FinancialDate]
+
+    public init(
+        available: [ScopedReference<EventComponent>: Money], dates: [ScopedReference<EventComponent>: FinancialDate]
+    ) {
+        self.available = available
+        self.dates = dates
+    }
+
+    public static let none = CalendarActuals(available: [:], dates: [:])
 }
 
 public enum ObligationCalendarStatus: String, Hashable, Sendable {
@@ -29,19 +55,27 @@ public struct ObligationCalendarItem: Hashable, Sendable {
 }
 
 extension ObligationCalendar {
+    /// Coverage counts as paid only when its actual is dated on or before `asOf`.
+    /// All supplied coverage still has to fit the available actual amounts.
     public static func status(
         obligation: Obligation, coverage: [PaidCoverage],
-        availableActual: [ScopedReference<EventComponent>: Money],
+        actuals: CalendarActuals,
         settlement: ObligationSettlement = .init(), asOf: FinancialDate
     ) throws -> ObligationCalendarItem {
         let zero = Money(.zero, currency: obligation.terms.due.currency)
         for item in coverage { try item.metadata.require(spaceID: obligation.metadata.spaceID) }
-        for (reference, amount) in availableActual {
+        for (reference, amount) in actuals.available {
             try reference.require(spaceID: obligation.metadata.spaceID)
             try PlanningValidation.nonnegative(amount)
         }
-        try CoverageValidation.validateActualCoverage(coverage, available: availableActual)
-        let selected = coverage.filter { $0.obligation.id == obligation.id }
+        try CoverageValidation.validateActualCoverage(coverage, available: actuals.available)
+        let selected = try coverage.filter { $0.obligation.id == obligation.id }.filter { item in
+            guard item.metadata.state.hasFinancialEffect else { return false }
+            guard let date = actuals.dates[item.actualComponent] else {
+                throw DomainValidationError.missingReference("actual coverage date")
+            }
+            return date <= asOf
+        }
         let waived = settlement.waived ?? zero
         let cancelled = settlement.cancelled ?? zero
         let disputed = settlement.disputed ?? zero
@@ -58,7 +92,7 @@ extension ObligationCalendar {
         }
         let remaining = try obligation.remaining(after: selected, waived: waived, cancelled: cancelled)
         let paid = try obligation.terms.due.subtracting(remaining).subtracting(waived).subtracting(cancelled)
-        guard disputed.amount <= remaining.amount else { throw DomainValidationError.outOfRange("disputed obligation") }
+        try settlement.requireDisputeFits(due: obligation.terms.due)
         let state = settlementStatus(
             due: obligation.terms.due, paid: paid, remaining: remaining, waived: waived, cancelled: cancelled)
         return ObligationCalendarItem(

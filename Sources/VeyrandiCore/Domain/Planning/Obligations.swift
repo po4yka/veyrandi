@@ -108,19 +108,20 @@ public struct PaidCoverage: DomainEntity, Hashable, Sendable {
 }
 
 public enum CoverageValidation {
+    /// Coverage without financial effect is ignored. Components are checked in identifier order for a stable error.
     public static func validateActualCoverage(
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {
         try PlanningValidation.unique(coverage.map(\.id))
-        let active = Dictionary(
+        let byComponent = Dictionary(
             grouping: coverage.filter { $0.metadata.state.hasFinancialEffect }, by: \.actualComponent)
-        for (reference, money) in available {
-            let assigned = (active[reference] ?? []).map(\.amounts.actualMoney)
-            let sum = try PlanningValidation.total(assigned, currency: money.currency)
-            guard sum.amount <= money.amount else { throw DomainValidationError.outOfRange("actual coverage") }
-        }
-        for item in coverage where available[item.actualComponent] == nil {
-            throw DomainValidationError.missingReference("actual coverage basis")
+        for reference in byComponent.keys.sorted(by: PlanningValidation.identifierOrder) {
+            guard let limit = available[reference] else {
+                throw DomainValidationError.missingReference("actual coverage basis")
+            }
+            let sum = try PlanningValidation.total(
+                byComponent[reference, default: []].map(\.amounts.actualMoney), currency: limit.currency)
+            guard sum.amount <= limit.amount else { throw DomainValidationError.outOfRange("actual coverage") }
         }
     }
 }
