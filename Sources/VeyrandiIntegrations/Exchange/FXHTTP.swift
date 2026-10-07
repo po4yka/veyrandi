@@ -46,9 +46,13 @@ public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
     private let session: URLSession
     private let limits: FXTransportLimits
 
-    public init(limits: FXTransportLimits) {
+    public convenience init(limits: FXTransportLimits) {
+        self.init(limits: limits, configuration: .ephemeral)
+    }
+
+    /// Tests inject a configuration whose `protocolClasses` serve the responses.
+    init(limits: FXTransportLimits, configuration config: URLSessionConfiguration) {
         self.limits = limits
-        let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = limits.timeout
         config.timeoutIntervalForResource = limits.timeout
         config.httpShouldSetCookies = false
