@@ -45,8 +45,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 9. F333 Period expansion at calendar limits
 
-- [ ] 9.1 Add tests in `BudgetPeriodBoundaryTests`: monthly periods for December 9999; a 9000-year cycle from 2026; an anchor at 0001-01-01; `.years(Int.max)` still throws. Red for the first two.
-- [ ] 9.2 Clamp the final end to 9999-12-31 and stop the loop. Check: focused tests and the existing period tests pass.
+- [x] 9.1 Add tests in `BudgetPeriodBoundaryTests`: monthly periods for December 9999; a 9000-year cycle from 2026; an anchor at 0001-01-01; `.years(Int.max)` still throws. Red for the first two.
+- [x] 9.2 Clamp the final end to 9999-12-31 and stop the loop. Check: focused tests and the existing period tests pass.
 
 ## 10. F319 Trashed budget periods
 

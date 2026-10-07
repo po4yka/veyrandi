@@ -105,7 +105,9 @@ acceptance and common-read checks.
 ## Budgets, plans, goals and subscriptions
 
 Budget periods follow their original anchor. Monthly/yearly boundaries clamp an
-absent month day without moving the anchor for later periods. Expense-limit
+absent month day without moving the anchor for later periods. When the next
+boundary lies after 9999-12-31, the last period ends on 9999-12-31 and no
+later period exists; a cycle size that overflows is still rejected. Expense-limit
 spending uses one component/split selection and confirmed refunds. The financial
 cutoff applies before any selected bank or local date:
 
