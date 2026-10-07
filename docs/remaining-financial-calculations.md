@@ -50,8 +50,8 @@ limit; calculations do not silently truncate inputs.
 
 `ExchangeSelection.select` considers direct and inverse observations on or before
 the cutoff. Inversion is exact. The policy can restrict source (the allowed source
-filters every observation, a manual override included), maximum age and manual
-precedence. The order is manual first when preferred, then the latest date, then a
+filters every observation, a manual override included; a name without `:` matches the part of the
+provenance source before its first `:`), maximum age and manual precedence. The order is manual first when preferred, then the latest date, then a
 direct quote before an inverted one, then the lower observation ID. Observations
 that differ only in orientation never conflict, because a rounded reciprocal is not
 a second quote. Unequal observations of the same date, manual status and

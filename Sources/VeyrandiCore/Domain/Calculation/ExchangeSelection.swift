@@ -90,7 +90,7 @@ public enum ExchangeSelection {
             rate.pair == pair
             || (rate.pair.source == pair.destination && rate.pair.destination == pair.source)
         return matches && rate.provenance.date <= asOf
-            && (policy.allowedSource == nil || rate.provenance.source == policy.allowedSource)
+            && (policy.allowedSource.map { sourceMatches(source: rate.provenance.source, allowed: $0) } ?? true)
             && (policy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
     }
 
@@ -105,6 +105,12 @@ public enum ExchangeSelection {
         if lhs.provenance.date != rhs.provenance.date { return lhs.provenance.date > rhs.provenance.date }
         if (lhs.pair == pair) != (rhs.pair == pair) { return lhs.pair == pair }
         return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
+    }
+
+    /// An allowed source without `:` names the source part of a provenance such as `nbg:officialReference/NBG`;
+    /// an allowed source with `:` must equal the whole provenance source.
+    private static func sourceMatches(source: String, allowed: String) -> Bool {
+        source == allowed || (!allowed.contains(":") && source.prefix(while: { $0 != ":" }) == allowed)
     }
 
     private static func resolved(_ rate: ExchangeRateBasis, pair: CurrencyPair) throws -> SelectedExchangeRate {

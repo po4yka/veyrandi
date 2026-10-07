@@ -83,18 +83,49 @@ state. The caller supplies its financial date, normally derived from the device
 calendar. The adapter uses UTC only to interpret provider timestamps. It does
 not infer the user's financial date or bank event date.
 
+Some adapters stamp rows with the UTC day of a provider instant or of the retrieval
+time: `exchangeRateOpen`, `exchangeRatePaid`, `openExchangeRates`, `currencyAPI`,
+`exchangeRateHost` and the standard `tbc` variant (`FXCapabilities.stampsUTCDay`).
+For a caller west of UTC that day can be one day ahead of the caller's financial
+date. A latest read of these sources therefore uses the cutoff `min(max(asOf, UTC
+day of retrievedAt), asOf + 1 day)`. Dated sources and `tbcOfficial` keep `asOf`,
+so a next-day table from them is still excluded. Date and range reads keep `asOf`.
+
+`FXMemoryCache` keeps one table for each source, period and variant. The currency
+set is not part of the key. When the cache is full, it removes the least recently
+used entry. It never replaces a table with an older one, and an empty table never
+replaces a table that has rows.
+
+`FXRateService.read` rejects a date, or a range start, that is after the caller's
+financial date with `invalidRequest`. It cuts a range that ends after that date
+back to it before any request. The cut query is the provider argument and the
+cache key. Concurrent reads of the same source, period and variant share one
+provider request.
+
 `FXRead` exposes network/cache origin, attribution URL, missing currencies,
 stale currencies, availability and a safe refresh error. Availability describes
-currency coverage. It does not promise that every pair has a coherent path.
+currency coverage: `complete` when every requested currency has a row, `partial`
+when some do, and `unavailable` when none do. It does not promise that every pair
+has a coherent path. `FXRead.table` holds only the rows up to the cutoff, with the
+source, retrieval time, next update time and unmapped evidence of the fetched table.
+`FXRead.conversion` and `FXRead.bankConversion` resolve at the cutoff, which for a
+range read is the range end. For per-day pricing inside a range, call
+`FXConversion.resolve` or `bankResolve` with `read.table` and an explicit `asOf`.
 Conversion can still report `unavailable` or `conflict`. The default age limit
 is four days; choose a different limit explicitly for quarterly reporting or
 other source schedules. Stale conversions fail unless `allowsStale` is true.
+`stale` and `staleCurrencies` judge each currency by its newest row. A conversion
+needs both legs on one date, so it can fail as `stale` or `unavailable` while no
+currency is stale; the conversion result is the pair check.
 
 The supplied cache is bounded memory storage. It lasts only for the service
 process. A future durable adapter can implement `FXRateCache`; persistence,
 iCloud and sync are not part of this implementation. A failed refresh can use
 cached evidence if allowed, but keeps its original dates and records the failure.
-Cancellation propagates and does not return cached success.
+Cancellation propagates and does not return cached success, also when the cancel
+arrives while the cache loads. An adapter must throw `FXError`; the service maps
+any other error to `invalidResponse`. A cache that fails to load never replaces
+the provider error: the caller sees the original typed error.
 
 The normalizers accept the Core fiat registry, including historical fiat codes.
 They exclude metals, fund units and codes outside that registry from monetary
@@ -121,14 +152,21 @@ an authoritative effective date are required.
 Generic conversions require matching provider, date and rate kind. They support
 one direct/inverse leg or two legs through a common pivot. They do not combine
 an official rate with a bank rate, mix providers, or use a future observation.
-Conflicting normalized values fail. `bankConversion` sells the source at the
-bank's buy rate and purchases the destination at its sell rate. Generic cross
-conversion is disabled for individual bank buy/sell kinds.
+A direct or inverse observation of the pair wins; a pivot path is used only when none exists on that date. Conflicting normalized values fail, including a direct row against its inverse row. Among equal paths the conversion picks the fewest legs, then the first row by provider, pair, kind, value and nominal, so the result does not depend on row order. `bankConversion` sells the source at the
+bank's buy rate and purchases the destination at its sell rate. The generic
+`FXConversion.resolve` and `FXRead.conversion(pair:kind:)` reject the bank
+buy and sell kinds with `invalidRequest`; use `bankResolve` or `bankConversion`.
 
 `FXConversion.acceptedBasis(pair:quantization:)` requires an explicit
 `DecimalQuantization` for the existing `ExchangeRateBasis`. It returns the exact
-derivation, each evidence leg and the quantization result. `applying(to:destination:)`
-produces an exact monetary quantity. Fetches and conversions never change a
+derivation, each evidence leg and the quantization result. The basis rate is the
+quantized value; a rate that quantizes to zero fails with `precisionLoss`. `applying(to:destination:)`
+produces an exact monetary quantity from the derivation, not from the quantized rate.
+The basis provenance source reads `<source>:<kind>/<provider>`, with one `kind/provider` part per leg joined by `+`, for example `tbc:bankBuy/TBC+bankSell/TBC`. Its `observedAt` is the publication instant of the first leg when the provider gives one. The nominal, raw precision and other legs' instants stay in the derivation.
+`acceptedBasis` and both `ExchangeRateBasis.manual` overloads take an optional `id:`; pass a stored identifier to derive an equal basis again, otherwise each call creates a new identity.
+`ExchangeSelectionPolicy.allowedSource` without `:` matches the text before the first `:` of the provenance source, so `nbg` selects `nbg:officialReference/NBG`; a value with `:` must equal the whole provenance source.
+
+Fetches and conversions never change a
 ledger operation, balance, accepted rate or recorded payment.
 
 ## Manual operation rates

@@ -118,7 +118,9 @@ Use the v2 API. A description of the older ECB-only API is not a current
 coverage statement. The service has no stated daily or monthly quota but has
 abuse limits. Provider routes avoid the default blend. `expand=providers`
 exposes the underlying rates and their dates. Do not use an aggregate's date
-as the publication date of every constituent. [API documentation](https://frankfurter.dev/),
+as the publication date of every constituent. The age of a blended rate is the
+oldest date of its non-excluded constituents, so a blend is no fresher than its
+stalest input. [API documentation](https://frankfurter.dev/),
 [NBG coverage](https://frankfurter.dev/providers/nbg/),
 [CBR coverage](https://frankfurter.dev/providers/cbr/).
 
@@ -279,7 +281,9 @@ For a later implementation slice:
   also contain historical codes, metals, crypto or statistical units.
 - Retain rate kind, original provider, feed, nominal units, effective date,
   publication time when defined, retrieval time, raw decimal precision and
-  derivation inputs. These details exceed the current provenance fields.
+  derivation inputs. An accepted basis records the source, rate kind, every leg
+  provider and the first leg's publication instant in its provenance; the other
+  details stay in the exact derivation.
 - Parse decimal tokens without binary floating-point conversion. Derive rates
   with exact rational arithmetic. If a saved decimal is required, define its
   precision and rounding explicitly; a reciprocal can be non-terminating.

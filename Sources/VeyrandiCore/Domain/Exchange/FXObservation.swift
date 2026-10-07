@@ -66,12 +66,48 @@ public struct FXEvidence: Hashable, Sendable {
     }
 }
 
+extension FXEvidence {
+    /// The date used to judge how old the rate is. A blend is no fresher than its stalest input, so for the
+    /// blended kind it is the oldest non-excluded contributor date, capped at the reference date.
+    public var freshnessDate: FinancialDate {
+        guard kind == .blendedReference,
+            let oldest = contributors.filter({ !$0.excluded }).map(\.date).min()
+        else { return referenceDate }
+        return min(referenceDate, oldest)
+    }
+}
+
 public struct FXObservation: Hashable, Sendable {
     public let source: FXSource
     public let quote: FXQuote
     public let evidence: FXEvidence
     public init(source: FXSource, quote: FXQuote, evidence: FXEvidence) {
         self.source = source; self.quote = quote; self.evidence = evidence
+    }
+
+    /// An order on observations: provider, pair, kind, the published value and nominal, then the publication
+    /// evidence (instant, raw date, series, date role) and the contributor count. Rows that still compare equal
+    /// differ only in contributor detail beyond the count; they carry the same rate, so either one is a valid choice.
+    static func ordersBefore(_ lhs: Self, _ rhs: Self) -> Bool {
+        func key(_ row: Self) -> [String] {
+            [row.evidence.provider, row.quote.base, row.quote.quote, row.evidence.kind.rawValue]
+        }
+        let (leftKey, rightKey) = (key(lhs), key(rhs))
+        if leftKey != rightKey { return leftKey.lexicographicallyPrecedes(rightKey) }
+        if lhs.quote.value != rhs.quote.value { return lhs.quote.value < rhs.quote.value }
+        if lhs.quote.nominal != rhs.quote.nominal { return lhs.quote.nominal < rhs.quote.nominal }
+        let (left, right) = (lhs.evidence.publication, rhs.evidence.publication)
+        if (left?.instant) != (right?.instant) {
+            return (left?.instant ?? .distantPast) < (right?.instant ?? .distantPast)
+        }
+        let (leftText, rightText) = (
+            [left?.rawDate, left?.seriesIdentifier, left?.dateRole.rawValue],
+            [right?.rawDate, right?.seriesIdentifier, right?.dateRole.rawValue]
+        )
+        if leftText != rightText {
+            return leftText.map { $0 ?? "" }.lexicographicallyPrecedes(rightText.map { $0 ?? "" })
+        }
+        return lhs.evidence.contributors.count < rhs.evidence.contributors.count
     }
 }
 
@@ -101,14 +137,17 @@ public struct FXTable: Hashable, Sendable {
             observations.allSatisfy({ $0.source == source })
         else { throw FXError.invalidResponse }
         guard Set(observations).count == observations.count else { throw FXError.conflict }
-        var values: [FXQuoteIdentity: ExactRational] = [:]
+        // Keep the first quote per identity; compare exact rationals only when a later quote differs as published.
+        var firstQuotes: [FXQuoteIdentity: FXQuote] = [:]
         for row in observations {
             let key = FXQuoteIdentity(
                 provider: row.evidence.provider, pair: row.quote.base + row.quote.quote,
                 date: row.evidence.referenceDate, kind: row.evidence.kind)
-            let rate = try row.quote.multiplier
-            if let previous = values[key], previous != rate { throw FXError.conflict }
-            values[key] = rate
+            guard let first = firstQuotes[key] else {
+                firstQuotes[key] = row.quote
+                continue
+            }
+            if first != row.quote, try first.multiplier != row.quote.multiplier { throw FXError.conflict }
         }
         self.source = source; self.observations = observations; self.retrievedAt = retrievedAt
         self.nextUpdateAt = nextUpdateAt; self.unmapped = unmapped
