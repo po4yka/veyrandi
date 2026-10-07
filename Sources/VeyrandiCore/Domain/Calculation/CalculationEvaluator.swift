@@ -49,6 +49,14 @@ public enum CalculationEvaluator {
 struct CalculationResolver {
     let basis: CalculationBasis
     var steps: [CalculationStepID: CalculationDatum] = [:]
+    private let inputsByReference: [EntityPointer: ResolvedCalculationInput]
+    private let gapsByReference: [EntityPointer: [CalculationGap]]
+
+    init(basis: CalculationBasis) {
+        self.basis = basis
+        inputsByReference = Dictionary(uniqueKeysWithValues: basis.inputs.map { ($0.record.reference, $0) })
+        gapsByReference = Dictionary(grouping: basis.gaps, by: \.reference)
+    }
 
     func value(_ operand: CalculationOperand) throws -> CalculationDatum {
         switch operand {
@@ -67,7 +75,7 @@ struct CalculationResolver {
 
     private func input(_ key: CalculationFieldKey) throws -> CalculationDatum {
         try key.reference.require(spaceID: basis.readBasis.spaceID)
-        guard let input = basis.inputs.first(where: { $0.record.reference == key.reference }) else {
+        guard let input = inputsByReference[key.reference] else {
             guard basis.query.selection.contains(key.reference) else {
                 throw DomainValidationError.missingReference("unselected calculation input")
             }
@@ -76,10 +84,11 @@ struct CalculationResolver {
         guard let field = input.record.values.first(where: { $0.fieldName == key.name }) else {
             throw DomainValidationError.missingReference("calculation field \(key.name)")
         }
-        let gaps = basis.gaps.filter { gap in
-            if case .missingField(let field, _) = gap { return field == key }
-            return gap.reference == key.reference
-        }
+        let gaps = Set(
+            (gapsByReference[key.reference] ?? []).filter { gap in
+                if case .missingField(let field, _) = gap { return field == key }
+                return true
+            })
         if !gaps.isEmpty { return .missing(gaps) }
         if case .missing(_, let reason) = field { return .missing([.missingField(key, reason: reason)]) }
         guard let datum = field.datum else { throw DomainValidationError.invalidState("calculation field value") }

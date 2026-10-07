@@ -29,8 +29,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. F221 Resolver lookups
 
-- [ ] 6.1 Add a test in `CalculationExecutionTests.swift` with `.timeLimit(.minutes(1))`: a sum of 2,000 operands over 2,000 captured inputs and 500 gaps (strict and partial) returns the total and gap set computed directly from the fixture. Record the run time on the unchanged code. Red: slow rather than wrong; if the measured time is below one second, record that the test is an equivalence guard only.
-- [ ] 6.2 Build input and gap dictionaries in a `CalculationResolver` initializer and use them in `input(_:)`. Check: focused `CalculationExecutionTests` pass and the time is recorded.
+- [x] 6.1 Add a test in `CalculationExecutionTests.swift` with `.timeLimit(.minutes(1))`: a sum of 2,000 operands over 2,000 captured inputs and 500 gaps (strict and partial) returns the total and gap set computed directly from the fixture. Record the run time on the unchanged code. Red: slow rather than wrong; if the measured time is below one second, record that the test is an equivalence guard only.
+- [x] 6.2 Build input and gap dictionaries in a `CalculationResolver` initializer and use them in `input(_:)`. Check: focused `CalculationExecutionTests` pass and the time is recorded.
 
 ## 7. F769 Graph error precedence
 
