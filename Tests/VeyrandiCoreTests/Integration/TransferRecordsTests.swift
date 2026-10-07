@@ -81,3 +81,15 @@ extension TransferRecordsTests {
         }
     }
 }
+
+extension TransferRecordsTests {
+    @Test("An archive descriptor reports the format of its payload")
+    func archiveFormat() throws {
+        let archive = try EncryptedArchiveDescriptor(
+            manifest: CoverageManifest(spaces: [SpaceID()], families: [.ledger]),
+            payload: .init(formatID: "synthetic-archive-v1", bytes: Data([1])),
+            createdAt: Date(timeIntervalSince1970: 100))
+        #expect(archive.formatID == "synthetic-archive-v1")
+        #expect(archive.formatID == archive.payload.formatID)
+    }
+}

@@ -50,7 +50,7 @@ struct AnalysisScopeTests {
         #expect(throws: DomainValidationError.self) {
             try EncryptedArchiveDescriptor(
                 manifest: .init(spaces: [SpaceID()], families: [.ledger]),
-                formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: invalid)
+                payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: invalid)
         }
         #expect(throws: DomainValidationError.self) {
             let metadata = try RecordMetadata(spaceID: SpaceID())

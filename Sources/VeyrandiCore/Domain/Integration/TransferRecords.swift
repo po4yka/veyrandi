@@ -119,19 +119,17 @@ public struct ExportDefinition: Hashable, Sendable {
 public struct EncryptedArchiveDescriptor: Hashable, DomainEntity {
     public let id: EntityID<Self>
     public let manifest: CoverageManifest
-    public let formatID: String
     public let payload: ProtectedPayload
     public let createdAt: Date
+    /// The archive format is the format of its protected payload, so the two cannot disagree.
+    public var formatID: String { payload.formatID }
 
     public init(
-        id: EntityID<Self> = .init(), manifest: CoverageManifest, formatID: String,
-        payload: ProtectedPayload, createdAt: Date
+        id: EntityID<Self> = .init(), manifest: CoverageManifest, payload: ProtectedPayload, createdAt: Date
     ) throws {
         try IntegrationValidation.requireFinite(createdAt, field: "archive creation instant")
-        guard !formatID.isEmpty else { throw DomainValidationError.invalidValue("archive format") }
         self.id = id
         self.manifest = manifest
-        self.formatID = formatID
         self.payload = payload
         self.createdAt = createdAt
     }

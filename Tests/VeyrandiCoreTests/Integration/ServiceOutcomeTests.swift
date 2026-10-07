@@ -87,7 +87,7 @@ struct ServiceOutcomeTests {
         let source = SpaceID()
         let ref = EntityPointer(ScopedReference<LedgerEvent>(spaceID: source, id: .init()))
         let archive = try EncryptedArchiveDescriptor(
-            manifest: .init(spaces: [source], families: [.ledger], excludedReferences: [ref]), formatID: "synthetic",
+            manifest: .init(spaces: [source], families: [.ledger], excludedReferences: [ref]),
             payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         let destination = SpaceID()
         let review = try RestoreReview(
@@ -105,7 +105,7 @@ struct ServiceOutcomeTests {
         let attachment = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: source, id: .init()))
         let archive = try EncryptedArchiveDescriptor(
             manifest: .init(spaces: [source], families: [.ledger, .sourceEvidence]),
-            formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
+            payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         let destination = SpaceID()
         for rejected in [wrongFamily, draft, attachment] {
             let review = try RestoreReview(
@@ -115,7 +115,7 @@ struct ServiceOutcomeTests {
         }
         let withAttachments = try EncryptedArchiveDescriptor(
             manifest: .init(spaces: [source], families: [.sourceEvidence, .attachments], includesDrafts: true),
-            formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
+            payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         for accepted in [draft, attachment] {
             try RestoreReview(
                 metadata: .init(spaceID: destination), archive: withAttachments.id, mode: .newSpace,

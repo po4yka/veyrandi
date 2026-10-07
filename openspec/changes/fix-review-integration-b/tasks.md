@@ -177,8 +177,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 36. F581 Archive format
 
-- [ ] 36.1 Add a test: an archive descriptor reports `formatID` equal to its payload format. Remove the `formatID:` argument from every `EncryptedArchiveDescriptor(` call in `AnalysisScopeTests.swift`, `ServiceOutcomeTests.swift` and `ArchiveRecordFamilyAuditTests.swift`. Red: the call sites do not compile against the new test until 36.2 (record the compile error).
-- [ ] 36.2 Make `formatID` a computed property over `payload.formatID` and remove the init parameter. Check: focused `TransferRecordsTests`, `ServiceOutcomeTests`, `ArchiveRecordFamilyAuditTests` and `AnalysisScopeTests`.
+- [x] 36.1 Add a test: an archive descriptor reports `formatID` equal to its payload format. Remove the `formatID:` argument from every `EncryptedArchiveDescriptor(` call in `AnalysisScopeTests.swift`, `ServiceOutcomeTests.swift` and `ArchiveRecordFamilyAuditTests.swift`. Red: the call sites do not compile against the new test until 36.2 (record the compile error).
+- [x] 36.2 Make `formatID` a computed property over `payload.formatID` and remove the init parameter. Check: focused `TransferRecordsTests`, `ServiceOutcomeTests`, `ArchiveRecordFamilyAuditTests` and `AnalysisScopeTests`.
 
 ## 37. G-integration-b-3 Replace restore source spaces (uncertain)
 

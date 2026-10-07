@@ -65,7 +65,7 @@ struct RecordFamilyCoverageTests {
         let archive = try EncryptedArchiveDescriptor(
             manifest: CoverageManifest(
                 spaces: [source], families: families),
-            formatID: "synthetic", payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])),
+            payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])),
             createdAt: Date())
         let review = try RestoreReview(
             metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
