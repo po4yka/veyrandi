@@ -29,4 +29,4 @@ A failed save leaves the occurrence pending. Repeated processing keeps one resul
 
 ## Decisions
 
-Use rule-version-slot identity and durable command result. Due processing defaults to review draft; early/partial actuals cover the obligation once. Pause skips its interval, optional catch-up is reviewed, and rule edits default to future unpaid occurrences. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
+Use rule-slot identity (the terms record is provenance) and durable command result. Due processing defaults to review draft; early/partial actuals cover the obligation once. Pause skips its interval, optional catch-up is reviewed, and rule edits default to future unpaid occurrences. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
