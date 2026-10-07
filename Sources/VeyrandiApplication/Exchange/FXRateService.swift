@@ -193,12 +193,14 @@ public actor FXRateService {
         case .range(let range): cutoff = min(range.end, asOf)
         }
         let eligible = table.observations.filter { $0.evidence.referenceDate <= cutoff }
-        let codes = Set(eligible.flatMap { [$0.quote.base, $0.quote.quote] })
-        let missing = query.currencies.subtracting(codes)
+        var newest: [String: FinancialDate] = [:]
+        for row in eligible {
+            let freshness = row.evidence.freshnessDate
+            for code in [row.quote.base, row.quote.quote] { newest[code] = max(newest[code] ?? freshness, freshness) }
+        }
+        let missing = query.currencies.subtracting(newest.keys)
         let staleCodes = query.currencies.filter { code in
-            let latest = eligible.filter { $0.quote.base == code || $0.quote.quote == code }
-                .map(\.evidence.freshnessDate).max()
-            return latest.map { $0.days(to: cutoff) > policy.maximumAgeDays } ?? false
+            newest[code].map { $0.days(to: cutoff) > policy.maximumAgeDays } ?? false
         }
         let stale = !staleCodes.isEmpty
         let availability: FXReadAvailability =

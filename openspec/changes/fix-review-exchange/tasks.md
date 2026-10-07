@@ -69,8 +69,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F152 Single-pass staleness
 
-- [ ] 14.1 Add a test with 3 currencies and rows on several dates that pins `staleCurrencies`, `missingCurrencies` and a partly covered set. Green before the change; the cost is not measured by a test.
-- [ ] 14.2 Replace the per-currency filter with one pass that builds a currency-to-newest-freshness dictionary. Check: the test from 14.1 and `FXServiceTests` pass unchanged.
+- [x] 14.1 Add a test with 3 currencies and rows on several dates that pins `staleCurrencies`, `missingCurrencies` and a partly covered set. Green before the change; the cost is not measured by a test.
+- [x] 14.2 Replace the per-currency filter with one pass that builds a currency-to-newest-freshness dictionary. Check: the test from 14.1 and `FXServiceTests` pass unchanged.
 
 ## 15. F157 Availability for disjoint coverage
 
