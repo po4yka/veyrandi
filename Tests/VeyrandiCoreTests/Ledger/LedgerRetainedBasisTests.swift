@@ -123,9 +123,9 @@ struct LedgerRetainedBasisTests {
                 refund: fixture.componentReference, purchase: fixture.componentReference,
                 amount: Money("10", currency: .eur), coverageBasis: .init(purchaseMoney: Money("10", currency: .eur)))
         }
-        func link(_ amount: String, purchase: ScopedReference<EventComponent>, state: LifecycleState = .active) throws
-            -> RefundLink
-        {
+        func link(
+            _ amount: String, purchase: ScopedReference<EventComponent>, state: LifecycleState = .active
+        ) throws -> RefundLink {
             try RefundLink(
                 metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
                 allocation: .init(

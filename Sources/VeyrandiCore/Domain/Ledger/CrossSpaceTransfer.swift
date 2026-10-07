@@ -61,40 +61,53 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
         guard source.amount.isNegative, destination.amount.isPositive else {
             throw DomainValidationError.invalidValue("bilateral transfer direction")
         }
-        if source.amount.currency == destination.amount.currency {
-            guard terms.conversionBasis == nil else {
-                throw DomainValidationError.invalidValue("bilateral conversion basis")
-            }
-            guard try source.amount.adding(destination.amount).amount.isZero else {
-                throw DomainValidationError.invalidValue("bilateral principal")
-            }
-        }
-        if source.amount.currency != destination.amount.currency {
-            guard let basis = terms.conversionBasis,
-                basis.pair == CurrencyPair(source: source.amount.currency, destination: destination.amount.currency)
-            else { throw DomainValidationError.missingReference("bilateral conversion") }
-            let converted = try MoneyCalculations.converted(source.amount.negated(), using: basis).money
-            guard converted == destination.amount else {
-                throw DomainValidationError.invalidValue("bilateral converted amount")
-            }
-        }
+        try Self.validateAmounts(source: source, destination: destination, basis: terms.conversionBasis)
         guard terms.disclosure.permittedReaderSpaces.isSubset(of: [source.event.spaceID, destination.event.spaceID])
         else {
             throw DomainValidationError.scopeMismatch
         }
-        guard terms.state != .complete || (source.acknowledged && destination.acknowledged) else {
-            throw DomainValidationError.invalidState("unacknowledged bilateral result")
-        }
-        if terms.state == .pending, source.acknowledged, destination.acknowledged {
-            throw DomainValidationError.invalidState("acknowledged pending bilateral result")
-        }
-        if case .conflict(let reason) = terms.state, DomainText.label(reason, maximumLength: 256) == nil {
-            throw DomainValidationError.invalidValue("bilateral conflict reason")
-        }
+        try Self.validateState(terms.state, source: source, destination: destination)
         self.id = id
         self.source = source
         self.destination = destination
         self.terms = terms
+    }
+
+    private static func validateAmounts(
+        source: TransferSide, destination: TransferSide, basis: ExchangeRateBasis?
+    ) throws {
+        if source.amount.currency == destination.amount.currency {
+            guard basis == nil else { throw DomainValidationError.invalidValue("bilateral conversion basis") }
+            guard try source.amount.adding(destination.amount).amount.isZero else {
+                throw DomainValidationError.invalidValue("bilateral principal")
+            }
+            return
+        }
+        guard let basis,
+            basis.pair == CurrencyPair(source: source.amount.currency, destination: destination.amount.currency)
+        else { throw DomainValidationError.missingReference("bilateral conversion") }
+        let converted = try MoneyCalculations.converted(source.amount.negated(), using: basis).money
+        guard converted == destination.amount else {
+            throw DomainValidationError.invalidValue("bilateral converted amount")
+        }
+    }
+
+    private static func validateState(
+        _ state: CrossSpaceTransferState, source: TransferSide, destination: TransferSide
+    ) throws {
+        let bothAcknowledged = source.acknowledged && destination.acknowledged
+        switch state {
+        case .complete:
+            guard bothAcknowledged else { throw DomainValidationError.invalidState("unacknowledged bilateral result") }
+        case .pending:
+            guard !bothAcknowledged else {
+                throw DomainValidationError.invalidState("acknowledged pending bilateral result")
+            }
+        case .conflict(let reason):
+            guard DomainText.label(reason, maximumLength: 256) != nil else {
+                throw DomainValidationError.invalidValue("bilateral conflict reason")
+            }
+        }
     }
 
     public func requireAuthority(_ revisions: [SpaceID: Revision]) throws {
