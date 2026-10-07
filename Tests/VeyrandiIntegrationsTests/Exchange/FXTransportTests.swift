@@ -105,6 +105,45 @@ struct FXTransportTests {
         while !loader.isStopped { try await Task.sleep(for: .milliseconds(5)) }
     }
 
+    @Test func cancellationBeforeStartResumesTheContinuationAtStart() async throws {
+        let collector = FXBodyCollector(maximumBytes: 1_000)
+        collector.cancel()
+        await #expect(throws: CancellationError.self) {
+            try await withCheckedThrowingContinuation { collector.start($0) }
+        }
+    }
+
+    @Test func completionBeforeStartIsDeliveredAtStart() async throws {
+        let collector = FXBodyCollector(maximumBytes: 1_000)
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let task = session.dataTask(with: try #require(URL(string: "https://example.invalid/rates")))
+        collector.urlSession(session, task: task, didCompleteWithError: URLError(.cancelled))
+        await #expect(throws: CancellationError.self) {
+            try await withCheckedThrowingContinuation { collector.start($0) }
+        }
+    }
+
+    @Test func immediateCancellationNeverHangs() async throws {
+        let host = FXStubProtocol.register { loader in
+            loader.respond(status: 200)
+            while !loader.isStopped { Thread.sleep(forTimeInterval: 0.005) }
+        }
+        let url = try #require(URL(string: "https://\(host)/rates"))
+        let transport = try transport()
+        for _ in 0..<50 {
+            let operation = Task { try await transport.send(FXHTTPRequest(url: url)) }
+            await Task.yield()
+            operation.cancel()
+            await #expect(throws: CancellationError.self) { try await operation.value }
+        }
+    }
+
+    @Test func standardLimitHasOneSource() throws {
+        #expect(FXResponseLimit.standard == FXTransportLimits.standardMaximumBytes)
+        #expect(try FXTransportLimits().maximumBytes == FXTransportLimits.standardMaximumBytes)
+    }
+
     @Test func largeBodyInChunksIsReturnedWhole() async throws {
         let chunk = Data(count: 65_536)
         let chunks = 46
