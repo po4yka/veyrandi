@@ -30,11 +30,15 @@ public struct Account: Hashable, DomainEntity {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("account name")
         }
+        let inclusion = inclusion ?? .standard(for: type)
+        guard !inclusion.liquidFunding || (type != .credit && type != .investment) else {
+            throw DomainValidationError.invalidValue("account liquid funding")
+        }
         self.id = id
         self.metadata = metadata
         self.name = name
         self.type = type
-        self.inclusion = inclusion ?? .standard(for: type)
+        self.inclusion = inclusion
     }
 }
 

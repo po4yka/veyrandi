@@ -9,8 +9,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 2. F94 Liquid funding on credit and investment accounts
 
-- [ ] 2.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerAccountPolicyTests.swift`: `Account` with `.credit` or `.investment` and `liquidFunding: true` throws `invalidValue("account liquid funding")`; `.deposit` with the override and default `.bank` succeed. Red: credit and investment are accepted. Rewrite `creditAndInvestmentDoNotSupplyCashEvenWithLiquidOverride` in `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` to build only the deposit account with the override and to assert the construction failure for credit and investment; keep its funding assertions for the deposit account.
-- [ ] 2.2 Reject the setting in `Account.init`. Check: focused `LedgerAccountPolicyTests`, `FundingEngineBoundaryTests` and `LedgerAccountTypeAuditTests` pass.
+- [x] 2.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerAccountPolicyTests.swift`: `Account` with `.credit` or `.investment` and `liquidFunding: true` throws `invalidValue("account liquid funding")`; `.deposit` with the override and default `.bank` succeed. Red: credit and investment are accepted. Rewrite `creditAndInvestmentDoNotSupplyCashEvenWithLiquidOverride` in `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` to build only the deposit account with the override and to assert the construction failure for credit and investment; keep its funding assertions for the deposit account.
+- [x] 2.2 Reject the setting in `Account.init`. Check: focused `LedgerAccountPolicyTests`, `FundingEngineBoundaryTests` and `LedgerAccountTypeAuditTests` pass.
 
 ## 3. F114 Repeated scans in balances
 
