@@ -444,13 +444,99 @@ count.
 ## Holdings, valuation and wealth
 
 Dated holdings reduce quantities after the position anchor and reject overselling.
-A split multiplies quantity and preserves total cost. Conversion and quantity
-adjustment need explicit cost treatment. Distributions are separate cash values;
-they do not add quantity or external contributions. Ownership remains explicit.
+A split multiplies quantity and preserves total cost. A split or conversion
+ratio is an exact decimal of at most 38 digits, and a result that cannot be
+represented exactly fails with a precision loss instead of rounding. A reverse
+split by a non-terminating ratio, such as 1 for 3, is a quantity adjustment
+decrease with a basis treatment. Conversion and quantity
+adjustment need explicit cost treatment. A quantity adjustment names the one
+position it changes; a holding or cost history ignores an adjustment for another
+position. A distribution is an amount per unit. A holding reports each
+distribution as a dated exact value: the quantity held at the start of that day
+times ownership times the per-unit amount, and none when that quantity is zero.
+Distributions are separate cash values; they do not add quantity or external
+contributions. Ownership remains explicit.
+
+Dates carry no time of day, so one date has a fixed order. Corporate actions
+apply first to the quantity held at the start of the day. Then acquisitions and
+transfers in apply, then disposals and transfers out; the record ID is only the
+last tiebreak inside a group. A split, conversion or quantity adjustment for one
+position on one date is ambiguous because their order changes the result, so a
+second one on that date fails as an invalid value.
+Cost history follows the same rule: corporate actions, then opening lots, then
+all buys, then all sells, with the record ID as the last tiebreak inside a group.
+A sell on a date may draw from a lot bought on that date, and the average cost
+of a sell never depends on the order of IDs.
+At the position anchor the known costs of the held lots must equal the position
+cost; when a lot cost is unknown, the known costs must not exceed it and the
+history reports the cost gap. A position without a cost states no check.
+The lots of a buy trade follow the same rule against gross plus fees: equal when
+every lot cost is known, and not above it when one is unknown. An active lot
+bought after the anchor needs a buy trade with financial effect. These lot,
+trade cash and disposal date checks apply only to records dated on or before the
+cutoff, so a later incomplete record does not fail an earlier calculation; links,
+owner and scope checks still cover every record.
+
+Each supplied movement cost, adjustment cost and basis treatment must be keyed by
+an effective record of the right kind in the same input: a movement, a quantity
+adjustment increase of the position, and a conversion or a quantity adjustment
+decrease of the position. A key that matches none fails as an invalid value
+instead of being dropped. The supplied values are part of the captured input
+evidence of both the holding and its valuation.
+A movement that states a cash event needs that event in the holding input. The
+event must have financial effect and the date of the movement, and its principal
+cash must move out for an acquisition and in for a disposal. A transfer states
+no cash event. When the position states an account, the principal and fee cash
+movements of its movements and trades must belong to that account through the
+supplied account units. `CapitalReconciliation.requireMatching` fails with a
+conflict when a holding and a cost history of one position at one date report
+different quantities.
+The retained evidence of every capital calculation that reads ledger events
+includes each event, component and account movement with its revision and
+amount, because those movements decide settlement and trade checks.
+A movement dated before the anchor or owned by another position fails the
+evaluation only when it has financial effect; a trashed stray movement is
+ignored.
+
+A supplied movement or adjustment cost is a non-negative money amount in the one
+cost currency of the position; another currency or a scalar unit fails. A
+disposal or transfer out that brings the quantity to zero removes the whole
+basis and reports no cost gap; a supplied cost that differs from the known basis
+fails. When a decrease supplies no cost, the average policy reduces the known
+basis in proportion to the quantity; the FIFO and selected-lot policies keep the
+basis unknown with a gap because a holding has no lot data.
+
+A quantity adjustment decrease uses the same basis treatments as a conversion
+(preserve, fraction, replacement or unknown); without one the basis is unknown
+and the gap "unknown adjustment basis" is reported. A quantity adjustment
+increase adds its supplied cost to the basis, and on an empty position it adopts
+that cost. A movement is an acquisition, disposal, transfer in or transfer out;
+a quantity change from a corporate event is a quantity adjustment action.
+
+Cost history starts at `initialAsset`, the asset of the lots when they were
+acquired. Effective actions up to the cutoff, in date order, must follow the
+conversion chain from that asset (A to B, then B to C); an action of any other
+asset fails as an invalid value. Every action of one date belongs to the asset
+held at the start of that date, so a distribution of the old asset on the date
+of a conversion is valid whatever the record IDs. Trashed actions and actions
+after the cutoff are not checked. A conversion dated while the history holds no
+positive quantity changes no lot and needs no reviewed lot adjustment; it still
+moves the asset chain. A quantity adjustment dated then is skipped only when it
+has no reviewed lot adjustment; a reviewed one is applied, so the review decides
+whether the quantity may change. A cutoff before the position anchor fails as
+an out-of-range value.
+
+A conversion or quantity adjustment changes lots only through a reviewed lot
+adjustment for an effective action. A split and a distribution take no reviewed
+lots; history rejects them. Every replacement lot is acquired on or before the
+action date, and a lot ID that already exists keeps its acquisition date.
 
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
-the sold quantity. Average cost is total known basis/total quantity; physical
-quantity reduction uses FIFO. Partial cost stays exact:
+the sold quantity. Average cost is total basis/total quantity and exists only
+when every held lot has a known cost; physical quantity reduction uses FIFO.
+When a lot cost is unknown, the average is undefined: the disposed basis and
+gain are unknown, the lots the disposal touched become unknown, and the lots it
+did not touch keep their known cost. Partial cost stays exact:
 `1 sold from 3 costing 100 -> disposed basis 100/3, remaining basis 200/3`.
 `net proceeds = gross proceeds - sale fees`; `gain = net proceeds - disposed basis`.
 Unknown opening basis makes gain unknown. History resolves accepted trade cash
@@ -458,16 +544,18 @@ and prevents another trade from reusing it. Pure lot transforms alone do not
 establish an accepted cash link.
 
 Valuation selects a live dated quote under source age, observation and expiry
-rules. `owned value = quantity * ownership * unit price`. Provider quotes need
+rules. `owned value = quantity * ownership * unit price`. A zero owned quantity
+values to zero in the reporting currency without a quote and without a gap. Provider quotes need
 an explicit maximum age. Equal-priority conflicting prices fail. Missing/stale
 price or FX is unavailable. Portfolio allocation requires complete positive total
-value and target weights summing to one:
+value and target weights summing to one. Every target asset needs a valuation, and the caller lists
+each held asset that has no valuation in `unpriced`. Either case gives a gap and no weights:
 `weight = value / total`, `difference = weight - target`,
 `rebalance value = total * target - value`.
 
 Economic net worth is `signed cash + owned assets + receivables - distinct debt`.
 Explicit economic identities reduce linked account/debt/position representations
-once. Conflicting duplicate values fail. Funding and goals add no wealth. Negative
+once; an identity with a value in any representation is not missing. Conflicting duplicate values fail. Funding and goals add no wealth. Negative
 wealth is valid. Missing valuations retain a known subtotal and a gap. An adapter
 must supply valid economic links; an identity label is not access authorization.
 

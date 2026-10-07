@@ -107,7 +107,6 @@ extension EntityPointer {
             isTarget(LotDisposal.self),
             isTarget(PriceObservation.self),
             isTarget(Trade.self),
-            isTarget(ValuationInput.self),
         ].contains(true)
     }
 

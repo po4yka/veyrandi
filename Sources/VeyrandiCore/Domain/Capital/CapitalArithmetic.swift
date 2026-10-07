@@ -27,6 +27,11 @@ enum CapitalArithmetic {
                         ScopedReference(spaceID: component.metadata.spaceID, id: component.id),
                         metadata: component.metadata, values: [.money(name: "amount", value: component.amount)])
                 }
+                + event.movements.map { movement in
+                    FinancialInputCapture.record(
+                        ScopedReference(spaceID: movement.metadata.spaceID, id: movement.id),
+                        metadata: movement.metadata, values: [.money(name: "amount", value: movement.amount)])
+                }
         }
     }
     static func inputs<T: CapitalReadRecord>(_ values: [T]) throws -> [CalculationInputRevision] {
@@ -94,5 +99,7 @@ extension LotDisposal: CapitalReadRecord {}
 extension PriceObservation: CapitalReadRecord {}
 extension Debt: CapitalReadRecord {}
 extension AssetPosition: CapitalReadRecord {}
+extension AccountUnit: CapitalReadRecord {}
+extension Asset: CapitalReadRecord {}
 extension DepositAgreement: CapitalReadRecord {}
 extension Trade: CapitalReadRecord {}

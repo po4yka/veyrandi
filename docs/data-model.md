@@ -130,8 +130,8 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | --- | --- | --- |
 | Debt/cards | `Debt`, `DebtTerms`, `DebtSettlement`, `CardStatement`, repayment FundingTarget | Principal/interest/fee distinct; linked liability account counted once; overpayment explicit. |
 | Installments | `InstallmentAgreement`, principal/fee/interest Obligation links | Purchase is one consumed cost; principal repayments do not duplicate it. |
-| Investments | `Asset`, `AssetPosition`, `AssetMovement`, `Trade`, `CostLot`, `LotDisposal`, `CorporateAction` | Position quantity derived from accepted unit movements; cash event link and exact fees retained. |
-| Valuation | `PriceObservation`, `ValuationInput`, CalculationSnapshot | Dates, ownership share, quote priority, rate and cost-basis method explicit; no cash created. |
+| Investments | `Asset`, `AssetPosition`, `AssetMovement`, `Trade`, `CostLot`, `LotDisposal`, `CorporateAction` | Position quantity derived from accepted unit movements; cash event link and exact fees retained. A holding input validates a movement cash event (present, effective, same date, principal cash outward for an acquisition and inward for a disposal, none for a transfer). When the position states an account, the cash movements of its movements and trades must belong to it through supplied account units. `CapitalReconciliation.requireMatching` fails with a conflict when a holding and a cost history of one position at one date report different quantities. |
+| Valuation | `PriceObservation`, CalculationSnapshot | Dates explicit on the quote; ownership share on the position; quote priority and explicit quote in the valuation policy; rate in the calculation context; cost-basis method on the position; no cash created. |
 | Deposits | `DepositAgreement`, effective `DepositTerms`, scenario and interest-actual links | Forecast interest distinct from received interest and liquidity eligibility. |
 | Contexts | `Context`, typed ContextLink, optional apportioned share, `Place` | Full references not added as independent totals; share basis explicitly reconciles. |
 | Work | `Job`, `PayTerms`, `Shift`, `WorkEstimate`, income links | Effective rate/time basis; estimated work does not create income. |
@@ -140,6 +140,14 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | Groceries | `ShoppingList`, `ShoppingItem`, checkout actual link | Quantity/unit/discount/tax estimates separate from purchase amount. |
 | Habits | `HabitRule`, `HabitOccurrence`, comparison snapshot | Avoided cost is estimate, not income or funding. |
 | Warranty | `OwnedItem`, `WarrantyTerms`, attachment/actual/plan links | No duplicated purchase expense/asset; reminders use stated terms. |
+
+An asset states a quantity precision from 0 through 38 decimal places. A
+holding input carries the asset of its position, and the opening quantity, every
+movement quantity, every quantity adjustment amount and the final quantity must
+fit that precision; the final quantity is not checked after a conversion because
+the target asset definition is not part of the input. Quantities of cost lots and
+trades are not checked against the precision; the reconciliation with the
+holding quantity covers their total.
 
 Assets can be fiat-denominated without being fiat money. Later crypto/security
 support has asset unit precision and instrument identities; it must not change

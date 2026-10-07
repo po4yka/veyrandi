@@ -47,8 +47,7 @@ enum CostDisposalState {
             let sold = allocations.first(where: { $0.lot == lot.lot })?.quantity ?? .zero
             let remaining = try lot.quantity.subtracting(sold)
             guard !remaining.isNegative else { throw DomainValidationError.outOfRange("selected lot cap") }
-            let cost =
-                policy == .average ? try average.map { try $0.scaled(by: ExactRational(lot.quantity)) } : lot.cost
+            let cost = try Self.cost(of: lot, policy: policy, average: average, sold: sold)
             let removed = try cost.map { quantity in
                 guard !lot.quantity.isZero else { return quantity }
                 return try quantity.scaled(by: ExactRational(sold).divided(by: ExactRational(lot.quantity)))
@@ -69,6 +68,16 @@ enum CostDisposalState {
                 inputs: inventory.inputs + CapitalArithmetic.inputs([trade])), allocations: allocations,
             disposedBasis: known ? disposed : nil, netProceeds: proceeds,
             realizedGain: known ? proceeds.subtracting(disposed) : nil)
+    }
+
+    /// The cost of a lot before the disposal. The average policy values every lot at the average cost. When an
+    /// unknown cost leaves the average undefined, a lot that the disposal does not touch keeps its own cost.
+    private static func cost(
+        of lot: CostInventoryLot, policy: CostBasisPolicy, average: ExactQuantity?, sold: ExactDecimal
+    ) throws -> ExactQuantity? {
+        guard policy == .average else { return lot.cost }
+        if let average { return try average.scaled(by: ExactRational(lot.quantity)) }
+        return sold.isPositive ? nil : lot.cost
     }
 
     private static func averageCost(_ inventory: CostBasisInventory) throws -> ExactQuantity? {

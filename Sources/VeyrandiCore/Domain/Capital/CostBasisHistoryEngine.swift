@@ -9,6 +9,7 @@ extension CostBasisEngine {
             CapitalArithmetic.inputs([records.position])
                 + CapitalArithmetic.inputs(records.lots) + CapitalArithmetic.inputs(records.trades)
                 + CapitalArithmetic.inputs(records.disposals) + CapitalArithmetic.inputs(records.events)
+                + CapitalArithmetic.inputs(records.accountUnits)
                 + CapitalArithmetic.inputs(records.actions))
         guard records.position.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(

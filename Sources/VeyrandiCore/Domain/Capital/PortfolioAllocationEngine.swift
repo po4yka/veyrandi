@@ -23,28 +23,22 @@ public struct PortfolioAllocation: Hashable, Sendable {
 }
 public enum PortfolioAllocationEngine {
     public static func evaluate(
-        valuations: [AssetValuation], targets: [PortfolioAllocationTarget],
+        valuations: [AssetValuation], targets: [PortfolioAllocationTarget], unpriced: [ScopedReference<Asset>],
         context: FinancialCalculationContext, currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<PortfolioAllocation> {
         try context.requireCurrent(currentBasis)
-        var captured = context
-        for valuation in valuations {
-            guard valuation.context.basis == context.basis, valuation.context.cutoff == context.cutoff,
-                valuation.context.reportingCurrency == context.reportingCurrency,
-                valuation.context.rates == context.rates,
-                valuation.context.exchangePolicy == context.exchangePolicy
-            else { throw DomainValidationError.conflict }
-            captured = try captured.capturing(valuation.context.inputs)
-        }
-        try PlanningValidation.unique(valuations.map { $0.holding.position })
-        guard valuations.allSatisfy({ $0.holding.asOf == context.cutoff }) else { throw DomainValidationError.conflict }
+        let captured = try capturing(valuations, context: context)
         try PlanningValidation.unique(targets.map(\.asset))
         let sum = try targets.reduce(ExactDecimal.zero) { try $0.adding($1.weight) }
         guard sum == .one else { throw DomainValidationError.invalidValue("portfolio target weights") }
         for target in targets { try target.asset.require(spaceID: context.basis.spaceID) }
+        for asset in unpriced { try asset.require(spaceID: context.basis.spaceID) }
         var values: [ScopedReference<Asset>: ExactQuantity] = [:]
         var total = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
         var gaps: [String] = []
+        let valued = Set(valuations.map(\.holding.asset))
+        let unvalued = Set(targets.map(\.asset)).subtracting(valued).union(unpriced)
+        gaps.append(contentsOf: unvalued.map { _ in "missing portfolio valuation" })
         for valuation in valuations {
             try valuation.holding.asset.require(spaceID: context.basis.spaceID)
             guard let value = valuation.reportingValue else { gaps.append("missing portfolio valuation"); continue }
@@ -75,5 +69,22 @@ public enum PortfolioAllocationEngine {
         return try FinancialCalculationResult(
             context: captured, formula: "portfolio-allocation",
             value: PortfolioAllocation(valuations: valuations, targets: targets, total: total, lines: lines))
+    }
+
+    private static func capturing(
+        _ valuations: [AssetValuation], context: FinancialCalculationContext
+    ) throws -> FinancialCalculationContext {
+        var captured = context
+        for valuation in valuations {
+            guard valuation.context.basis == context.basis, valuation.context.cutoff == context.cutoff,
+                valuation.context.reportingCurrency == context.reportingCurrency,
+                valuation.context.rates == context.rates,
+                valuation.context.exchangePolicy == context.exchangePolicy
+            else { throw DomainValidationError.conflict }
+            captured = try captured.capturing(valuation.context.inputs)
+        }
+        try PlanningValidation.unique(valuations.map { $0.holding.position })
+        guard valuations.allSatisfy({ $0.holding.asOf == context.cutoff }) else { throw DomainValidationError.conflict }
+        return captured
     }
 }

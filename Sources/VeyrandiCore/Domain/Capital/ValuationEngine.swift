@@ -23,7 +23,7 @@ public struct ValuationQuotePolicy: Hashable, Sendable {
 public struct AssetValuation: Hashable, Sendable {
     public let context: FinancialCalculationContext
     public let holding: AssetHolding
-    public let quote: PriceObservation
+    public let quote: PriceObservation?
     public let originalValue: ExactQuantity
     public let reportingValue: ExactQuantity?
 }
@@ -38,12 +38,18 @@ public enum ValuationEngine {
             throw DomainValidationError.conflict
         }
         let captured = try context.capturing(
-            CapitalArithmetic.inputs([holding.input.position])
-                + CapitalArithmetic.inputs(holding.input.movements) + CapitalArithmetic.inputs(holding.input.actions)
-                + CapitalArithmetic.inputs(quotes))
+            holding.input.capturedRecords + CapitalArithmetic.inputs(quotes))
         try holding.asset.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(quotes, space: context.basis.spaceID)
         try policy.explicitQuote?.require(spaceID: context.basis.spaceID)
+        let owned = try ExactRational(holding.quantity).multiplied(by: ExactRational(holding.ownership))
+        if owned.isZero {
+            let zero = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
+            return try FinancialCalculationResult(
+                context: captured, formula: "owned-asset-valuation",
+                value: AssetValuation(
+                    context: captured, holding: holding, quote: nil, originalValue: zero, reportingValue: zero))
+        }
         let candidates = quotes.filter { quote in
             quote.asset == holding.asset && quote.metadata.state.hasFinancialEffect
                 && quote.basis.financialDate <= context.cutoff
@@ -55,8 +61,7 @@ public enum ValuationEngine {
                 context: captured, formula: "owned-asset-valuation", value: nil,
                 gaps: ["missing or stale price"])
         }
-        let amount = try ExactRational(holding.quantity).multiplied(by: ExactRational(holding.ownership))
-            .multiplied(by: ExactRational(quote.basis.unitPrice.amount))
+        let amount = try owned.multiplied(by: ExactRational(quote.basis.unitPrice.amount))
         let original = ExactQuantity(value: amount, unit: .money(quote.basis.unitPrice.currency))
         let reporting = try converted(original, context: context)
         return try FinancialCalculationResult(

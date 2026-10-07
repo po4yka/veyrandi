@@ -71,12 +71,7 @@ struct CapitalBoundaryTests {
         #expect(try lot.remainingQuantity(after: []) == ExactDecimal("2"))
     }
 
-    @Test func absentQuoteDoesNotBecomeZeroValuation() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
-        let input = try ValuationInput(
-            metadata: metadata, position: ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
-        #expect(input.quote == nil)
-        #expect(input.reportingRate == nil)
+    @Test func negativePositionQuantityIsRejected() throws {
         #expect(throws: DomainValidationError.self) {
             try PositionBasis(quantity: ExactDecimal("-1"), asOf: FinancialDate(year: 2026, month: 10, day: 3))
         }

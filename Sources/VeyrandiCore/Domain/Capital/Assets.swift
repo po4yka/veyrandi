@@ -12,12 +12,19 @@ public struct AssetDefinition: Hashable, Sendable {
     public init(name: String, kind: AssetKind, symbol: String? = nil, unitName: String, quantityPrecision: Int) throws {
         try PlanningValidation.name(name)
         try PlanningValidation.name(unitName)
-        guard quantityPrecision >= 0 else { throw DomainValidationError.outOfRange("asset precision") }
+        guard (0...38).contains(quantityPrecision) else { throw DomainValidationError.outOfRange("asset precision") }
         self.name = name
         self.kind = kind
         self.symbol = symbol
         self.unitName = unitName
         self.quantityPrecision = quantityPrecision
+    }
+
+    /// A quantity of this asset has at most `quantityPrecision` decimal places.
+    public func requireQuantity(_ quantity: ExactDecimal) throws {
+        guard try quantity.rounded(scale: quantityPrecision) == quantity else {
+            throw DomainValidationError.outOfRange("asset quantity precision")
+        }
     }
 }
 
@@ -77,7 +84,11 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
 }
 
 public enum AssetMovementKind: String, Hashable, Sendable {
-    case acquisition, disposal, transferIn, transferOut, corporateAdjustment
+    case acquisition, disposal, transferIn, transferOut
+}
+
+extension AssetMovementKind {
+    var isIncrease: Bool { self == .acquisition || self == .transferIn }
 }
 
 public struct AssetMovementDefinition: Hashable, Sendable {

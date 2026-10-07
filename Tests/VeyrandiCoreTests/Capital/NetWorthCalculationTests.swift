@@ -52,3 +52,22 @@ extension NetWorthCalculationTests {
         }
     }
 }
+
+extension NetWorthCalculationTests {
+    @Test func identityResolvedByOneRepresentationIsNotMissing() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date())
+        let positions = try [
+            EconomicPosition(identity: "card", spaceID: metadata.spaceID, kind: .signedCash, value: nil),
+            EconomicPosition(
+                identity: "card", spaceID: metadata.spaceID, kind: .liability,
+                value: MoneyCalculations.quantity(Money("30", currency: .usd))),
+        ]
+        let result = try NetWorthEngine.evaluate(positions, context: context, currentBasis: context.basis)
+        #expect(result.value?.knownTotal.value == ExactRational(try ExactDecimal("-30")))
+        #expect(result.value?.identities == ["card"])
+        #expect(result.value?.missingIdentities.isEmpty == true)
+        #expect(result.gaps.isEmpty)
+    }
+}
