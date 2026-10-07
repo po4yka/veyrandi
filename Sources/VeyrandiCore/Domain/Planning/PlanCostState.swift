@@ -5,10 +5,15 @@ struct PlanCostState {
     var parents: [EntityID<CostComponent>: EntityID<CostComponent>] = [:]
     var excluded: Set<EntityID<CostComponent>> = []
     var gaps: [String] = []
+    var gapKinds: [String: CostKind] = [:]
+    mutating func gap(_ text: String, kind: CostKind) {
+        gaps.append(text)
+        gapKinds[text] = kind
+    }
     mutating func include(_ cost: CostComponent, selected: Set<EntityID<CostComponent>>) throws {
         if cost.definition.pricing.includedInParent {
             guard let parent = cost.definition.parent, selected.contains(parent.id) else {
-                gaps.append("included cost missing parent \(cost.id.rawValue)")
+                gap("included cost missing parent \(cost.id.rawValue)", kind: cost.definition.kind)
                 return
             }
             excluded.insert(cost.id)
@@ -25,7 +30,7 @@ struct PlanCostState {
                 target: pricing.estimate.target.flatMap { try context.converted($0) },
                 high: pricing.estimate.high.flatMap { try context.converted($0) })
         }
-        if range.target == nil { gaps.append("unknown plan cost \(cost.id.rawValue)") }
+        if range.target == nil { gap("unknown plan cost \(cost.id.rawValue)", kind: cost.definition.kind) }
         components[cost.id] = range
         kinds[cost.id] = cost.definition.kind
     }
@@ -54,7 +59,7 @@ struct PlanCostState {
             excluded.insert(cost.id)
             parents[cost.id] = parent.id
         }
-        if range.target == nil { gaps.append("unknown tax base \(cost.id.rawValue)") }
+        if range.target == nil { gap("unknown tax base \(cost.id.rawValue)", kind: .tax) }
     }
     func total(_ ranges: [ExactEstimateRange]) throws -> ExactEstimateRange {
         try ExactEstimateRange(
@@ -68,7 +73,8 @@ struct PlanCostState {
     }
     func result(
         plan: EntityID<PlannedSpending>, status: PlanStatus, selected: Set<EntityID<PlanVariant>>,
-        owners: [EntityID<CostComponent>: EntityID<PlannedSpending>], statuses: [EntityID<PlannedSpending>: PlanStatus]
+        owners: [EntityID<CostComponent>: EntityID<PlannedSpending>], statuses: [EntityID<PlannedSpending>: PlanStatus],
+        horizon: FinancialDateRange?
     ) throws -> PlanCostCalculation {
         let included = components.filter { !excluded.contains($0.key) }
         var consumed = try total(included.filter { kinds[$0.key] != .deposit }.map(\.value))
@@ -91,7 +97,7 @@ struct PlanCostState {
             intentComponents: Set(components.keys.filter { owners[$0].flatMap { statuses[$0] } != .cancelled }),
             selected: selected, cash: total(Array(included.values)),
             consumed: consumed, refundable: refundable, components: components, kinds: kinds,
-            additive: Set(included.keys))
+            additive: Set(included.keys), horizon: horizon, gapKinds: gapKinds)
     }
     func add(_ left: ExactEstimateRange, _ right: ExactEstimateRange) throws -> ExactEstimateRange {
         try total([left, right])

@@ -26,6 +26,8 @@ public struct PlanCostInput: Hashable, Sendable {
     public let components: [CostComponent]
     public let tax: [EntityID<CostComponent>: PlanTaxBasis]
     public var descendants: [PlannedSpending] = []
+    /// The period the estimate describes. A comparison needs both sides to name the same period.
+    public var horizon: FinancialDateRange?
     public init(
         plan: PlannedSpending, variants: [PlanVariant], selected: Set<EntityID<PlanVariant>>,
         components: [CostComponent], tax: [EntityID<CostComponent>: PlanTaxBasis] = [:]
@@ -51,6 +53,9 @@ public struct PlanCostCalculation: Hashable, Sendable {
     public let components: [EntityID<CostComponent>: ExactEstimateRange]
     public let kinds: [EntityID<CostComponent>: CostKind]
     public let additive: Set<EntityID<CostComponent>>
+    public let horizon: FinancialDateRange?
+    /// The cost kind of each gap that names one cost, by gap text.
+    public let gapKinds: [String: CostKind]
 }
 public enum PlanCostEngine {
     public static func evaluate(
@@ -81,7 +86,7 @@ public enum PlanCostEngine {
             context: context, formula: "plan-cost-v1",
             value: state.result(
                 plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
-                owners: owners(input), statuses: statuses(input)), gaps: state.gaps)
+                owners: owners(input), statuses: statuses(input), horizon: input.horizon), gaps: state.gaps)
     }
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })

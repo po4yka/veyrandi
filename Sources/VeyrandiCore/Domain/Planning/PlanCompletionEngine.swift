@@ -201,7 +201,8 @@ extension PlanCompletionEngine {
 public struct PlanComparisonBasis: Hashable, Sendable {
     public let horizon: FinancialDateRange
     public let includedCosts: Set<CostKind>
-    public init(horizon: FinancialDateRange, includedCosts: Set<CostKind>) {
+    public init(horizon: FinancialDateRange, includedCosts: Set<CostKind>) throws {
+        guard !includedCosts.isEmpty else { throw DomainValidationError.invalidValue("plan comparison scope") }
         self.horizon = horizon
         self.includedCosts = includedCosts
     }
@@ -209,29 +210,34 @@ public struct PlanComparisonBasis: Hashable, Sendable {
 public enum PlanComparisonEngine {
     public static func compare(
         _ left: FinancialCalculationResult<PlanCostCalculation>,
-        _ right: FinancialCalculationResult<PlanCostCalculation>, bases: [PlanComparisonBasis],
+        _ right: FinancialCalculationResult<PlanCostCalculation>, basis: PlanComparisonBasis,
         current: CalculationReadBasis
     ) throws -> FinancialCalculationResult<ExactEstimateRange> {
         try left.requireCurrent(current)
         try right.requireCurrent(current)
         let context = try PlanningEngineCapture.merge(left.context, right.context)
-        guard bases.count == 2, bases[0] == bases[1] else {
-            throw DomainValidationError.invalidValue("incompatible plan comparison")
-        }
         guard let first = left.value, let second = right.value else {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-comparison-v1", value: nil,
                 gaps: left.gaps + right.gaps + ["missing comparison cost"])
         }
-        let firstRange = try selected(first, included: bases[0].includedCosts, context: context)
-        let secondRange = try selected(second, included: bases[1].includedCosts, context: context)
+        guard first.horizon == basis.horizon, second.horizon == basis.horizon else {
+            throw DomainValidationError.invalidValue("incompatible plan comparison")
+        }
+        let firstRange = try selected(first, included: basis.includedCosts, context: context)
+        let secondRange = try selected(second, included: basis.includedCosts, context: context)
         let result = try ExactEstimateRange(
             low: difference(firstRange.low, secondRange.high),
             target: difference(firstRange.target, secondRange.target),
             high: difference(firstRange.high, secondRange.low))
         return try FinancialCalculationResult(
             context: context, formula: "plan-comparison-v1", value: result,
-            gaps: left.gaps + right.gaps)
+            gaps: gaps(first, left.gaps, included: basis.includedCosts)
+                + gaps(second, right.gaps, included: basis.includedCosts))
+    }
+    /// The gaps of included cost kinds and the gaps that name no cost.
+    static func gaps(_ value: PlanCostCalculation, _ gaps: [String], included: Set<CostKind>) -> [String] {
+        gaps.filter { gap in value.gapKinds[gap].map { included.contains($0) } ?? true }
     }
     static func selected(
         _ value: PlanCostCalculation, included: Set<CostKind>,
