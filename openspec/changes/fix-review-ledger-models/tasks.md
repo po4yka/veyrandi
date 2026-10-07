@@ -152,11 +152,11 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 31. Documentation closeout
 
-- [ ] 31.1 Re-read `docs/domain-model.md`, `docs/data-model.md` and `docs/features/records/f-005-accounts.md` against the changed rules; each sentence stays on one line per paragraph. Check: `git diff --check` and link review.
+- [x] 31.1 Re-read `docs/domain-model.md`, `docs/data-model.md` and `docs/features/records/f-005-accounts.md` against the changed rules; each sentence stays on one line per paragraph. Check: `git diff --check` and link review.
 
 ## 32. Final validation
 
-- [ ] 32.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. All tests pass.
-- [ ] 32.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`. No violation.
-- [ ] 32.3 Run `./tools/openspec.sh validate fix-review-ledger-models --strict --no-interactive`. Passes.
-- [ ] 32.4 Complete evidence.md for every issue and inspect the final diff for placeholder notes, skipped tests and weakened assertions.
+- [x] 32.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. All tests pass.
+- [x] 32.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`. No violation.
+- [x] 32.3 Run `./tools/openspec.sh validate fix-review-ledger-models --strict --no-interactive`. Passes.
+- [x] 32.4 Complete evidence.md for every issue and inspect the final diff for placeholder notes, skipped tests and weakened assertions.

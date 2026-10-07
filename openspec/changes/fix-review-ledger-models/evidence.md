@@ -34,3 +34,14 @@ Record each behavior test with its real command and observed red and green resul
 | F88 | `LedgerRetainedBasisTests.purchaseExcessAggregatesLinks`, `originalCurrencyRefundCoverage`; `LedgerRecoveryTests.overRefund` | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'LedgerRetainedBasisTests\|LedgerRecoveryTests'` | compile error first (function missing); with a zero-returning stub: 4 issues (120 vs 100 gave 0 instead of 20, currency mismatch not thrown) | 15 tests in 2 suites passed |
 | F119 | `LedgerScopedModelTests` (entryTemplateScope, linksStayInOneSpace, aliasNeedsAName, splitTotalValidation); `selectedRows` with an empty selection is already covered by `LedgerCaptureTests` | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'LedgerScopedModelTests'` | test-only: no red, all boundaries already enforced | 4 tests in 1 suite passed |
 | F834 | `LedgerTransferTests.foreignBilateralNeedsBasis` (success, 91 USD, reversed pair, no basis), `scopedDisclosureAndConflict` | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'LedgerTransferTests'` | test-only: no red, the accepting path and all four refusals already behave as specified | 11 tests in 1 suite passed |
+
+## Closeout
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Full suite | `swift test --jobs 3 -Xswiftc -warnings-as-errors` | 572 tests in 135 suites passed, no failures |
+| Lint | `./tools/lint.sh` | exit 0 |
+| OpenSpec | `./tools/openspec.sh validate fix-review-ledger-models --strict --no-interactive` | change is valid |
+| Whitespace and placeholders | `git diff --check main...HEAD`; scan of the Sources and Tests diff for TODO, FIXME, skip markers | clean |
+
+Follow-ups for other areas: draft acceptance and rule application must copy `excludedFromReports` onto `LedgerEventAnnotations` (F612); bilateral commit assembly must call `requireSideEvents` and the evidence and attachment link validators (F84); Planning should rename its `priority` fields to say "higher first" and drop the redundant credit and investment liquid-funding predicates (F718, F94); `ReconciliationBasis.dateBasis` accepts only `.financial` and can be removed once non-financial bases exist (F97). Two one-line Reporting edits (FinancialReportEngine.swift and ReportAssociationValidation.swift) are disclosed in design.md.
