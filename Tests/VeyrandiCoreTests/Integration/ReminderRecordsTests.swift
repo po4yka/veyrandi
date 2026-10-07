@@ -7,13 +7,14 @@ struct ReminderRecordsTests {
     @Test("A day schedule accepts canonical time zones and rejects legacy abbreviations")
     func scheduleTimeZone() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        let nine = try ReminderTimeOfDay(hour: 9, minute: 0)
         let space = SpaceID()
         for zone in ["America/New_York", "Europe/Berlin", "UTC"] {
-            try ReminderSchedule.day(day, timeZoneID: zone).require(spaceID: space)
+            try ReminderSchedule.day(day, at: nine, timeZoneID: zone).require(spaceID: space)
         }
         for zone in ["EST", "PST", "IST", ""] {
             #expect(throws: DomainValidationError.invalidValue("reminder time zone"), "\(zone)") {
-                try ReminderSchedule.day(day, timeZoneID: zone).require(spaceID: space)
+                try ReminderSchedule.day(day, at: nine, timeZoneID: zone).require(spaceID: space)
             }
         }
     }
@@ -26,7 +27,7 @@ struct ReminderTopicTests {
     ) throws -> ReminderDefinition {
         try ReminderDefinition(
             metadata: RecordMetadata(spaceID: space), topic: topic, target: target,
-            schedule: .day(FinancialDate(year: 2026, month: 10, day: 3), timeZoneID: "UTC"))
+            schedule: .day(FinancialDate(year: 2026, month: 10, day: 3), at: ReminderTimeOfDay(hour: 9, minute: 0), timeZoneID: "UTC"))
     }
 
     private func pointer<Entity: DomainEntity>(_ type: Entity.Type, in space: SpaceID) -> EntityPointer {
@@ -88,13 +89,15 @@ struct ReminderTopicTests {
 @Suite("Reminder delivery")
 struct ReminderDeliveryTests {
     private let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+    private let nine = try! ReminderTimeOfDay(hour: 9, minute: 0)
+    private var occurrence: ReminderOccurrence { .init(date: day, time: nine) }
     private let instant = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func definition(in space: SpaceID, enabled: Bool = true) throws -> ReminderDefinition {
         try ReminderDefinition(
             metadata: RecordMetadata(spaceID: space), topic: .obligation,
             target: EntityPointer(ScopedReference<Obligation>(spaceID: space, id: .init())),
-            schedule: .day(day, timeZoneID: "UTC"), enabled: enabled)
+            schedule: .day(day, at: nine, timeZoneID: "UTC"), enabled: enabled)
     }
 
     private func delivery(
@@ -103,7 +106,7 @@ struct ReminderDeliveryTests {
         let space = space ?? definition.metadata.spaceID
         return try ReminderDelivery(
             metadata: RecordMetadata(spaceID: space),
-            reminder: .init(spaceID: space, id: definition.id), state: state,
+            reminder: .init(spaceID: space, id: definition.id), occurrence: occurrence, state: state,
             deliveredAt: state == .notified ? instant : nil)
     }
 
@@ -125,7 +128,7 @@ struct ReminderDeliveryTests {
         let otherSpace = SpaceID()
         let foreign = try ReminderDelivery(
             metadata: RecordMetadata(spaceID: otherSpace),
-            reminder: .init(spaceID: otherSpace, id: reminder.id), state: .scheduled)
+            reminder: .init(spaceID: otherSpace, id: reminder.id), occurrence: occurrence, state: .scheduled)
         #expect(throws: DomainValidationError.scopeMismatch) { try foreign.validate(definition: reminder) }
     }
 
@@ -173,5 +176,66 @@ struct ReminderDeliveryTests {
         #expect(throws: DomainValidationError.invalidState("reminder delivery evidence")) {
             try scheduled.advancing(to: .notified)
         }
+    }
+}
+
+@Suite("Reminder occurrence")
+struct ReminderOccurrenceTests {
+    private let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+
+    @Test("A time of day has an hour from 0 to 23 and a minute from 0 to 59")
+    func timeOfDayRange() throws {
+        for (hour, minute) in [(0, 0), (9, 30), (23, 59)] {
+            let time = try ReminderTimeOfDay(hour: hour, minute: minute)
+            #expect(time.hour == hour && time.minute == minute)
+        }
+        for (hour, minute) in [(24, 0), (25, 0), (-1, 0), (0, 60), (12, -1)] {
+            #expect(throws: DomainValidationError.invalidValue("reminder time of day"), "\(hour):\(minute)") {
+                try ReminderTimeOfDay(hour: hour, minute: minute)
+            }
+        }
+    }
+
+    @Test("A delivery follows the day and time of a day schedule")
+    func deliveryMatchesDaySchedule() throws {
+        let space = SpaceID()
+        let nine = try ReminderTimeOfDay(hour: 9, minute: 0)
+        let reminder = try ReminderDefinition(
+            metadata: RecordMetadata(spaceID: space), topic: .subscription,
+            target: EntityPointer(ScopedReference<Subscription>(spaceID: space, id: .init())),
+            schedule: .day(day, at: nine, timeZoneID: "Europe/Berlin"))
+        func delivery(_ occurrence: ReminderOccurrence) throws -> ReminderDelivery {
+            try ReminderDelivery(
+                metadata: RecordMetadata(spaceID: space), reminder: .init(spaceID: space, id: reminder.id),
+                occurrence: occurrence, state: .scheduled)
+        }
+        try delivery(.init(date: day, time: nine)).validate(definition: reminder)
+        let nextDay = try day.adding(days: 1)
+        let later = try ReminderTimeOfDay(hour: 9, minute: 1)
+        for wrong in [ReminderOccurrence(date: nextDay, time: nine), .init(date: day, time: later)] {
+            #expect(throws: DomainValidationError.invalidValue("reminder occurrence")) {
+                try delivery(wrong).validate(definition: reminder)
+            }
+        }
+    }
+
+    @Test("Deliveries of one occurrence share a key and other occurrences differ")
+    func occurrenceKey() throws {
+        let space = SpaceID()
+        let nine = try ReminderTimeOfDay(hour: 9, minute: 0)
+        let definition = ScopedReference<ReminderDefinition>(spaceID: space, id: .init())
+        func delivery(
+            _ reminder: ScopedReference<ReminderDefinition>, _ date: FinancialDate
+        ) throws -> ReminderDelivery {
+            try ReminderDelivery(
+                metadata: RecordMetadata(spaceID: space), reminder: reminder,
+                occurrence: .init(date: date, time: nine), state: .scheduled)
+        }
+        let first = try delivery(definition, day)
+        let duplicate = try delivery(definition, day)
+        #expect(first.id != duplicate.id)
+        #expect(first.occurrenceKey == duplicate.occurrenceKey)
+        #expect(try first.occurrenceKey != delivery(definition, day.adding(days: 1)).occurrenceKey)
+        #expect(try first.occurrenceKey != delivery(.init(spaceID: space, id: .init()), day).occurrenceKey)
     }
 }

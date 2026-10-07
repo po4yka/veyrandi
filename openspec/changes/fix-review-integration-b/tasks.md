@@ -102,8 +102,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 21. F605 Occurrence key and time of day
 
-- [ ] 21.1 Add tests: a day schedule with hour 24 or minute 60 throws; two deliveries of one definition with the same occurrence have equal `occurrenceKey`; different occurrences differ. Update the existing `ReminderDelivery` call in `AnalysisScopeTests.swift` for the new parameters. Red: the types do not exist.
-- [ ] 21.2 Add `ReminderTimeOfDay`, `ReminderOccurrence` and `occurrenceKey`; add the time to `.day`. Update `docs/business-models.md` type lists. Check: focused `ReminderRecordsTests` and `AnalysisScopeTests`.
+- [x] 21.1 Add tests: a day schedule with hour 24 or minute 60 throws; two deliveries of one definition with the same occurrence have equal `occurrenceKey`; different occurrences differ. Update the existing `ReminderDelivery` call in `AnalysisScopeTests.swift` for the new parameters. Red: the types do not exist.
+- [x] 21.2 Add `ReminderTimeOfDay`, `ReminderOccurrence` and `occurrenceKey`; add the time to `.day`. Update `docs/business-models.md` type lists. Check: focused `ReminderRecordsTests` and `AnalysisScopeTests`.
 
 ## 22. F578 Foreign space references
 
