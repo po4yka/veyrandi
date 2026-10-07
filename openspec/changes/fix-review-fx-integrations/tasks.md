@@ -70,8 +70,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 14. F172 In-body error identifiers
 
-- [ ] 14.1 Add cases to the group 13 parametrized test: `inactive-account` to unauthorized, `plan-upgrade-required` to unsupported, `no-data-available` to unavailable. Red: all three give `invalidResponse`.
-- [ ] 14.2 Extend `providerError`. Check: `FXProviderErrorTests` passes.
+- [x] 14.1 Add cases to the group 13 parametrized test: `inactive-account` to unauthorized, `plan-upgrade-required` to unsupported, `no-data-available` to unavailable. Red: all three give `invalidResponse`.
+- [x] 14.2 Extend `providerError`. Check: `FXProviderErrorTests` passes.
 
 ## 15. F166 ExchangeRate-API history
 

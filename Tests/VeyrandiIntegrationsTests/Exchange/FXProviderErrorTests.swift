@@ -24,6 +24,9 @@ struct FXProviderErrorTests {
         Case(body: #"{"success":false}"#, expected: .invalidResponse),
         Case(body: #"{"result":"error","error-type":"something-new"}"#, expected: .invalidResponse),
         Case(body: #"{"success":false,"error":{"code":999,"type":"something_new"}}"#, expected: .invalidResponse),
+        Case(body: #"{"result":"error","error-type":"inactive-account"}"#, expected: .unauthorized),
+        Case(body: #"{"result":"error","error-type":"plan-upgrade-required"}"#, expected: .unsupported),
+        Case(body: #"{"result":"error","error-type":"no-data-available"}"#, expected: .unavailable),
     ]
 
     @Test(arguments: cases) func errorBodyMapsToATypedError(_ item: Case) async throws {

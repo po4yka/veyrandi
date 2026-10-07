@@ -26,9 +26,12 @@ extension FXNormalization {
             let identifier =
                 (try? root["error-type"]?.text) ?? (try? root["error"]?["code"]?.text) ?? (try? root["status"]?.text)
                 ?? ""
-            if ["invalid-key", "101", "102", "401"].contains(identifier) { throw FXError.unauthorized }
+            if ["invalid-key", "inactive-account", "101", "102", "401"].contains(identifier) {
+                throw FXError.unauthorized
+            }
             if ["quota-reached", "104", "429"].contains(identifier) { throw FXError.quotaExceeded }
-            if identifier == "unsupported-code" { throw FXError.unsupported }
+            if ["unsupported-code", "plan-upgrade-required"].contains(identifier) { throw FXError.unsupported }
+            if identifier == "no-data-available" { throw FXError.unavailable }
             throw FXError.invalidResponse
         }
     }
