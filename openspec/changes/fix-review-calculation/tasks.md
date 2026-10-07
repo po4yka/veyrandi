@@ -99,8 +99,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 20. F236 Mixed-sign coverage components (uncertain)
 
-- [ ] 20.1 Add tests in `FinancialEngineReadContractTests.swift`: an active coverage link on a component with movements -40 and +40 for a payable obligation fails with `invalidValue("coverage actual direction")`; an outflow component for a payable obligation and an inflow component for a receivable obligation are accepted. The rejection is the intended rule, so the first case passes today; record that no code fix applies.
-- [ ] 20.2 Add the rule and the debt settlement channel to the coverage paragraph of `docs/financial-engines.md`. Check: focused `FinancialEngineReadContractTests` pass.
+- [x] 20.1 Add tests in `FinancialEngineReadContractTests.swift`: an active coverage link on a component with movements -40 and +40 for a payable obligation fails with `invalidValue("coverage actual direction")`; an outflow component for a payable obligation and an inflow component for a receivable obligation are accepted. The rejection is the intended rule, so the first case passes today; record that no code fix applies.
+- [x] 20.2 Add the rule and the debt settlement channel to the coverage paragraph of `docs/financial-engines.md`. Check: focused `FinancialEngineReadContractTests` pass.
 
 ## 21. F226 Exchange selection boundaries
 

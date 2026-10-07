@@ -192,4 +192,67 @@ struct FinancialEngineReadContractTests {
             #expect(item.paid.amount.isPositive)
         }
     }
+
+    private func event(
+        _ fixture: FinancialEngineFixture, purpose: ComponentPurpose, amount: String,
+        movements: [(unit: AccountUnit, amount: String)]
+    ) throws -> LedgerEvent {
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: purpose, amount: Money(amount, currency: .usd))
+        let moves = try movements.map {
+            try AccountMovement(
+                metadata: fixture.metadata, component: reference(fixture, component.id), unit: $0.unit,
+                amount: Money($0.amount, currency: .usd))
+        }
+        return try LedgerEvent(
+            metadata: fixture.metadata,
+            dates: DateRoles(financialDate: fixture.day, recordedAt: fixture.metadata.createdAt),
+            content: LedgerEventContent(components: [component], movements: moves))
+    }
+
+    private func validate(
+        direction: ObligationDirection, event: LedgerEvent, fixture: FinancialEngineFixture,
+        extra: (account: Account, unit: AccountUnit)? = nil
+    ) throws -> FinancialPlanningEvaluation {
+        let ledger = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account] + (extra.map { [$0.account] } ?? []),
+            units: [fixture.unit] + (extra.map { [$0.unit] } ?? []),
+            openings: [fixture.opening], events: [event])
+        let read = try fixture.read(ledger: ledger)
+        let money = try Money("10", currency: .usd)
+        let obligation = try Obligation(
+            metadata: fixture.metadata, terms: ObligationTerms(direction: direction, due: money, dueDate: fixture.day))
+        let component = try #require(event.components.first)
+        let coverage = try PaidCoverage(
+            metadata: fixture.metadata, obligation: reference(fixture, obligation.id),
+            actualComponent: reference(fixture, component.id),
+            amounts: CoverageAmounts(obligationMoney: money, actualMoney: money))
+        var records = FinancialPlanningRecords()
+        records.obligations = [obligation]
+        records.coverage = [coverage]
+        return try read.validatePlanning(
+            read: FinancialPlanningRead(basis: read.basis, records: records), cutoff: fixture.day,
+            reportingCurrency: .usd, currentReadBasis: read.basis)
+    }
+
+    @Test func aBalancedMixedSignComponentCannotBackPaidCoverage() throws {
+        let fixture = try FinancialEngineFixture()
+        let cardAccount = try Account(metadata: fixture.metadata, name: "Card", type: .credit)
+        let card = try AccountUnit(
+            metadata: fixture.metadata, account: reference(fixture, cardAccount.id), currency: .usd)
+        let event = try event(
+            fixture, purpose: .debtPrincipal, amount: "40", movements: [(fixture.unit, "-40"), (card, "40")])
+        #expect(throws: DomainValidationError.invalidValue("coverage actual direction")) {
+            try validate(direction: .payable, event: event, fixture: fixture, extra: (cardAccount, card))
+        }
+    }
+
+    @Test func anOutflowCoversAPayableAndAnInflowCoversAReceivable() throws {
+        let fixture = try FinancialEngineFixture()
+        let outflow = try validate(direction: .payable, event: try fixture.expense("10"), fixture: fixture)
+        #expect(outflow.calendar.map(\.status) == [.paid])
+        let income = try event(fixture, purpose: .income, amount: "10", movements: [(fixture.unit, "10")])
+        let inflow = try validate(direction: .receivable, event: income, fixture: fixture)
+        #expect(inflow.calendar.map(\.status) == [.paid])
+    }
 }
