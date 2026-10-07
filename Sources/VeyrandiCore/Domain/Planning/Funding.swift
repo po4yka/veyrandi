@@ -33,6 +33,11 @@ public struct FundingDefinition: Hashable, Sendable {
         if let target, let minimumReserve, target.currency != minimumReserve.currency {
             throw DomainValidationError.currencyMismatch
         }
+        if case .fixed(let amount) = policy, let currency = target?.currency ?? minimumReserve?.currency,
+            amount.currency != currency
+        {
+            throw DomainValidationError.currencyMismatch
+        }
         self.purpose = purpose
         self.target = target
         self.policy = policy

@@ -29,13 +29,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. G-planning-funding-forecast-5 Fixed contribution currency
 
-- [ ] 6.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` case: target 500 EUR with fixed 50 USD throws currency mismatch; fixed 50 USD with only a USD reserve is accepted; top-up without target is accepted and its plan reports "missing target amount". Red: the first case is accepted. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests`.
-- [ ] 6.2 In `Sources/VeyrandiCore/Domain/Planning/Funding.swift` `FundingDefinition.init`, require the fixed currency to equal the target currency, or the reserve currency when there is no target. Check: the same filter passes.
+- [x] 6.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` case: target 500 EUR with fixed 50 USD throws currency mismatch; fixed 50 USD with only a USD reserve is accepted; top-up without target is accepted and its plan reports "missing target amount". Red: the first case is accepted. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests`.
+- [x] 6.2 In `Sources/VeyrandiCore/Domain/Planning/Funding.swift` `FundingDefinition.init`, require the fixed currency to equal the target currency, or the reserve currency when there is no target. Check: the same filter passes.
 
 ## 7. G-x-invariants-api-16 Definition cross-field currency checks
 
-- [ ] 7.1 Covered by the test and fix of G-planning-funding-forecast-5, which is the same defect in `FundingDefinition`. Confirm the case with a mismatch between fixed and reserve currency when a target exists is in that test. The optional budget limit and statement basis checks are not done (see design.md).
-- [ ] 7.2 No further code change. TDD is not applicable beyond group 6.
+- [x] 7.1 Covered by the test and fix of G-planning-funding-forecast-5, which is the same defect in `FundingDefinition`. Confirm the case with a mismatch between fixed and reserve currency when a target exists is in that test. The optional budget limit and statement basis checks are not done (see design.md).
+- [x] 7.2 No further code change. TDD is not applicable beyond group 6.
 
 ## 8. F692 Unused allocation period
 

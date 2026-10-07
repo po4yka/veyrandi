@@ -120,3 +120,34 @@ extension FundingTests {
             balanceFloor: whole)
     }
 }
+
+extension FundingTests {
+    @Test func fixedContributionMustUseTheTargetCurrency() throws {
+        let eur = try Money("500", currency: .eur)
+        let fixedUSD = ContributionPolicy.fixed(try Money("50", currency: .usd))
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try FundingDefinition(purpose: .goal, target: eur, policy: fixedUSD)
+        }
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try FundingDefinition(
+                purpose: .goal, target: eur, policy: fixedUSD, minimumReserve: Money("100", currency: .eur))
+        }
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try FundingDefinition(purpose: .goal, policy: fixedUSD, minimumReserve: Money("100", currency: .eur))
+        }
+        let accepted = try FundingDefinition(
+            purpose: .goal, policy: fixedUSD, minimumReserve: Money("100", currency: .usd))
+        #expect(accepted.policy == fixedUSD)
+        _ = try FundingDefinition(purpose: .goal, policy: fixedUSD)
+    }
+
+    @Test func topUpWithoutTargetStaysValidAndReportsMissingTarget() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let target = try FundingTarget(
+            metadata: metadata, name: "Open", definition: FundingDefinition(purpose: .goal, policy: .topUp))
+        let input = try FundingContributionInput(asOf: executionDay(), slots: [executionDay(5)])
+        let plan = try FundingEngine.contributions(target: target, funded: Money(.zero, currency: .eur), input: input)
+        #expect(plan.unavailable == "missing target amount")
+        #expect(plan.suggestions.isEmpty)
+    }
+}
