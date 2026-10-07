@@ -17,7 +17,7 @@ import VeyrandiCore
         let reference = EntityPointer(ScopedReference<ManualTaxRule>(spaceID: base.metadata.spaceID, id: rule.id))
         let record = CalculationInputRevision(
             reference: reference, revision: rule.metadata.revision,
-            values: [try result.inputValue(name: "calculatedTax")])
+            values: [try result.inputValue(name: "calculatedTax", currentReadBasis: base.basis)])
         let resolved = try ResolvedCalculationInput(
             record: record, metadata: rule.metadata, readBasis: base.basis,
             details: .init(dates: .init(financialDate: base.day), disclosure: .init(domains: [.activity])))
@@ -40,6 +40,8 @@ import VeyrandiCore
         let result = try FinancialCalculationResult(
             context: context, formula: "Partial subtotal",
             value: ExactQuantity(value: .one, unit: .money(.usd)), gaps: ["Unknown cost"])
-        #expect(try result.inputValue(name: "amount") == .missing(name: "amount", reason: "Unknown cost"))
+        #expect(
+            try result.inputValue(name: "amount", currentReadBasis: base.basis)
+                == .missing(name: "amount", reason: "Unknown cost"))
     }
 }

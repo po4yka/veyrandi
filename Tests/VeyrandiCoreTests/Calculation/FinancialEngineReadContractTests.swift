@@ -82,4 +82,46 @@ struct FinancialEngineReadContractTests {
         #expect(forecast.records.assumptions == [assumption])
         #expect(forecast.records.rates == [rate])
     }
+
+    private func result(
+        generation: Revision, gaps: [String] = []
+    ) throws -> (FinancialCalculationResult<ExactQuantity>, FinancialEngineFixture) {
+        let fixture = try FinancialEngineFixture()
+        let basis = try CalculationReadBasis(
+            spaceID: fixture.basis.spaceID, principal: fixture.basis.principal, storeID: fixture.basis.storeID,
+            storeGeneration: generation, accessRevision: fixture.basis.accessRevision)
+        let context = try FinancialCalculationContext(basis: basis, cutoff: fixture.day, reportingCurrency: .usd)
+        let value = ExactQuantity(value: .one, unit: .money(.usd))
+        return (
+            try FinancialCalculationResult(context: context, formula: "Projection", value: value, gaps: gaps), fixture
+        )
+    }
+
+    private func basis(_ fixture: FinancialEngineFixture, generation: Revision) throws -> CalculationReadBasis {
+        try CalculationReadBasis(
+            spaceID: fixture.basis.spaceID, principal: fixture.basis.principal, storeID: fixture.basis.storeID,
+            storeGeneration: generation, accessRevision: fixture.basis.accessRevision)
+    }
+
+    @Test func aStaleResultCannotBeProjectedIntoAnInputField() throws {
+        let (stale, fixture) = try result(generation: Revision(5))
+        let current = try basis(fixture, generation: Revision(7))
+        #expect(throws: DomainValidationError.conflict) {
+            try stale.inputValue(name: "amount", currentReadBasis: current)
+        }
+    }
+
+    @Test func aCurrentCompleteResultProjectsToTheSameExactValue() throws {
+        let (current, fixture) = try result(generation: Revision(5))
+        let projected = try current.inputValue(
+            name: "amount", currentReadBasis: basis(fixture, generation: Revision(5)))
+        #expect(projected == .exact(name: "amount", value: ExactQuantity(value: .one, unit: .money(.usd))))
+    }
+
+    @Test func aCurrentPartialResultStillProjectsToAMissingField() throws {
+        let (partial, fixture) = try result(generation: Revision(5), gaps: ["Unknown cost"])
+        let projected = try partial.inputValue(
+            name: "amount", currentReadBasis: basis(fixture, generation: Revision(5)))
+        #expect(projected == .missing(name: "amount", reason: "Unknown cost"))
+    }
 }

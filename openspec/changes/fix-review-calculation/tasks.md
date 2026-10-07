@@ -89,8 +89,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 18. F240 Stale result projection (uncertain)
 
-- [ ] 18.1 Add tests in `FinancialEngineReadContractTests.swift`: a result computed on store generation 5 projected with a current basis of generation 7 throws `conflict`; a current result projects to the same `.exact` value as before; a partial result still projects to `.missing`. Run the first case against the unchanged API and record that the method accepts no basis and returns a value for the stale result.
-- [ ] 18.2 Change `inputValue(name:)` to `inputValue(name:currentReadBasis:)` and call `requireCurrent`. Update the four test call sites and the projection paragraph in `docs/calculation-foundation.md`. Check: focused `FinancialSnapshotIntegrationTests`, `ManualTaxCalculationTests`, `LifeWorkTests` pass.
+- [x] 18.1 Add tests in `FinancialEngineReadContractTests.swift`: a result computed on store generation 5 projected with a current basis of generation 7 throws `conflict`; a current result projects to the same `.exact` value as before; a partial result still projects to `.missing`. Run the first case against the unchanged API and record that the method accepts no basis and returns a value for the stale result.
+- [x] 18.2 Change `inputValue(name:)` to `inputValue(name:currentReadBasis:)` and call `requireCurrent`. Update the four test call sites and the projection paragraph in `docs/calculation-foundation.md`. Check: focused `FinancialSnapshotIntegrationTests`, `ManualTaxCalculationTests`, `LifeWorkTests` pass.
 
 ## 19. F228 Planning validation cost
 

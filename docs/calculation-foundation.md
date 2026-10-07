@@ -145,7 +145,7 @@ They do not automatically compile each internal operation into the generic
 `CalculationProgram` instruction DAG.
 
 A complete exact kernel output can be projected with
-`FinancialCalculationResult.inputValue(name:)`. A trusted adapter can put that
+`FinancialCalculationResult.inputValue(name:currentReadBasis:)`, which fails with a conflict when the result's read is not the current read. A trusted adapter can put that
 field in a resolved input, execute a program and create a snapshot through
 `CalculationEvaluation.makeSnapshot`. That snapshot traces the projection program;
 it does not claim an instruction trace of the record kernel. Retain the original
