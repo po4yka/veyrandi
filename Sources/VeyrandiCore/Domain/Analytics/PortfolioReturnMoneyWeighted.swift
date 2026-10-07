@@ -102,6 +102,10 @@ extension PortfolioReturnEngine {
         let signChanges = zip(values, values.dropFirst()).filter { $0.value.isNegative != $1.value.isNegative }.count
         guard signChanges == 1 else { return .ambiguousSignPattern }
         let coefficients = try normalizedCoefficients(values, start: first.date)
+        // Quantizing to 15 decimals can drop the only flow of one sign; no root can then be bracketed.
+        guard coefficients.contains(where: { $0.value < 0 }), coefficients.contains(where: { $0.value > 0 }) else {
+            return .numericalFailure(.coefficientUnderflow)
+        }
         do {
             let root = try BracketedRootSolver.solve(
                 bracket: policy.bracket, tolerance: policy.tolerance,

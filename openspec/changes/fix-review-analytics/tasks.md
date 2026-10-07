@@ -127,8 +127,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F505 Coefficient underflow
 
-- [ ] 26.1 Add tests in `PortfolioReturnTests`: flows -10000000000000000 and +1 one year apart give `numericalFailure(.coefficientUnderflow)`; flows -1000000, +1000000, -1 where the tiny flow is dropped but both signs remain still solve. Red: the first gives `noSignBracket`.
-- [ ] 26.2 Check quantized coefficients for both signs and add `AnalyticError.coefficientUnderflow`. Update the normalization paragraph in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
+- [x] 26.1 Add tests in `PortfolioReturnTests`: flows -10000000000000000 and +1 one year apart give `numericalFailure(.coefficientUnderflow)`; flows -1000000, +1000000, -1 where the tiny flow is dropped but both signs remain still solve. Red: the first gives `noSignBracket`.
+- [x] 26.2 Check quantized coefficients for both signs and add `AnalyticError.coefficientUnderflow`. Update the normalization paragraph in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
 
 ## 27. F837 Cutoff for CPI and PPP
 

@@ -400,4 +400,25 @@ extension PortfolioReturnTests {
             return
         }
     }
+
+    @Test func aFlowThatQuantizesAwayWithItsOnlyOppositeSignIsAnUnderflow() throws {
+        let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 400)
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.3)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let result = try PortfolioReturnEngine.moneyWeighted(
+            context: context, current: context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: fixture.money("-10000000000000000")),
+                InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("1")),
+            ], policy: policy)
+        #expect(result.value?.outcome == .numericalFailure(.coefficientUnderflow))
+    }
+
+    @Test func aDroppedTinyFlowStillSolvesWhileBothSignsRemain() throws {
+        // The +1 flow is 1e-16 of the largest flow and quantizes to zero; it is inside the asserted error.
+        let found = try uniqueRoot([(0, "-10000000000000000"), (180, "1"), (365, "11000000000000000")])
+        #expect(abs(found.root.value.rawValue - 0.1) <= 1e-7)
+    }
 }

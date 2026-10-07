@@ -125,6 +125,10 @@ flows on each date before sign analysis. With `t_i = elapsed days / 365`, solve:
 Normalize by the largest absolute daily amount before binary evaluation. Exact
 ratios use half-even scale 15 at the coefficient conversion boundary. This
 normalization does not turn money into a numerical scalar that can be posted.
+If quantization removes every flow of one sign, such as a flow smaller than
+`5e-16` of the largest one that is the only flow of its sign, the outcome is the
+numerical failure `coefficientUnderflow`. A dropped flow that leaves both signs
+is inside the asserted evaluation error.
 The result retains original flows, policy, date basis and calculation context.
 
 The policy requires a positive absolute error for the normalized evaluator. The
