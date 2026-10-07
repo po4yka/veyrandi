@@ -66,7 +66,7 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 13. F789 Error bodies and dated requests
 
-- [ ] 13.1 Add `FXProviderErrorTests.swift`: a parametrized test with one body per mapped identifier (`invalid-key`, `101`, `102`, `401` to unauthorized; `quota-reached`, `104`, `429` to quotaExceeded; `unsupported-code` to unsupported; `success:false` and `result:error` with an unknown identifier to invalidResponse). Add dated-request-shape tests in `FXRequestShapeTests.swift` that capture the URL for CBR (`date_req=DD/MM/YYYY`), ExchangeRate-API history (path `/history/USD/2026/10/1`), Open Exchange Rates (`/historical/2026-10-01.json`), Federal Reserve, Treasury, ECB (`eurofxref-hist.xml`), NBG, Frankfurter, currencyAPI and exchangeRateHost. Add an ECB range filter test and a multi-day range merge test. Group 13 tests pass on current code unless noted; record any red.
+- [x] 13.1 Add `FXProviderErrorTests.swift`: a parametrized test with one body per mapped identifier (`invalid-key`, `101`, `102`, `401` to unauthorized; `quota-reached`, `104`, `429` to quotaExceeded; `unsupported-code` to unsupported; `success:false` and `result:error` with an unknown identifier to invalidResponse). Add dated-request-shape tests in `FXRequestShapeTests.swift` that capture the URL for CBR (`date_req=DD/MM/YYYY`), ExchangeRate-API history (path `/history/USD/2026/10/1`), Open Exchange Rates (`/historical/2026-10-01.json`), Federal Reserve, Treasury, ECB (`eurofxref-hist.xml`), NBG, Frankfurter, currencyAPI and exchangeRateHost. Add an ECB range filter test and a multi-day range merge test. Group 13 tests pass on current code unless noted; record any red.
 
 ## 14. F172 In-body error identifiers
 

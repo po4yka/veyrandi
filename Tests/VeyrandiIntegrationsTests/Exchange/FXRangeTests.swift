@@ -130,3 +130,38 @@ struct FXRangeTests {
         #expect(table.observations.isEmpty)
     }
 }
+
+struct FXRangeMergeTests {
+    @Test func ecbRangeKeepsOnlyTheDatesInsideIt() async throws {
+        let history = """
+            <Envelope><Cube>\
+            <Cube time="2026-10-02"><Cube currency="USD" rate="1.12" /></Cube>\
+            <Cube time="2026-10-01"><Cube currency="USD" rate="1.11" /></Cube>\
+            <Cube time="2026-09-30"><Cube currency="USD" rate="1.10" /></Cube>\
+            </Cube></Envelope>
+            """
+        let transport = FXScriptedTransport { _ in FXHTTPResponse(status: 200, data: Data(history.utf8)) }
+        let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 2))
+        let table = try await fxClient(.ecb, transport: transport).fetch(FXQuery(source: .ecb, period: period))
+        #expect(
+            Set(table.observations.map(\.evidence.referenceDate)) == [try fxDay(2026, 10, 1), try fxDay(2026, 10, 2)])
+        #expect(await transport.recorded().count == 1)
+    }
+
+    @Test func daysOfAPerDayRangeMergeIntoOneTable() async throws {
+        let transport = FXScriptedTransport { request in
+            let date = request.parameter("date") ?? ""
+            let body =
+                "[{\"date\":\"\(date)T00:00:00.000Z\",\"currencies\":[{\"code\":\"USD\",\"quantity\":1,\"rate\":2.6,"
+                + "\"validFromDate\":\"\(date)T00:00:00.000Z\"}]}]"
+            return FXHTTPResponse(status: 200, data: Data(body.utf8))
+        }
+        let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 3))
+        let table = try await fxClient(.nbg, transport: transport).fetch(FXQuery(source: .nbg, period: period))
+        #expect(
+            table.observations.map(\.evidence.referenceDate) == [
+                try fxDay(2026, 10, 1), try fxDay(2026, 10, 2), try fxDay(2026, 10, 3),
+            ])
+        #expect(await transport.recorded().count == 3)
+    }
+}

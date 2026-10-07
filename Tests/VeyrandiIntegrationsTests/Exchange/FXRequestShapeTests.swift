@@ -34,3 +34,56 @@ struct FXRequestShapeTests {
         #expect(String(reflecting: request).contains(try #require(request.url.host)))
     }
 }
+
+/// What each source asks for on a dated read. The request is built before the response is decoded, so these tests
+/// read the recorded request and do not depend on the response shape.
+struct FXDatedRequestTests {
+    private func request(_ source: FXSource, on date: FinancialDate) async throws -> FXHTTPRequest {
+        let transport = FXScriptedTransport { _ in
+            FXHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
+        }
+        _ = try? await fxClient(source, transport: transport).fetch(FXQuery(source: source, period: .date(date)))
+        return try #require(await transport.recorded().first)
+    }
+
+    @Test func cbrUsesDateReqInDayMonthYearOrder() async throws {
+        let sent = try await request(.cbr, on: fxDay(2026, 10, 1))
+        #expect(sent.url.path == "/scripts/XML_daily.asp")
+        #expect(sent.parameter("date_req") == "01/10/2026")
+    }
+
+    @Test func exchangeRatePaidPutsTheDateInThePath() async throws {
+        let sent = try await request(.exchangeRatePaid, on: fxDay(2026, 10, 1))
+        #expect(sent.url.path == "/v6/synthetic-token/history/USD/2026/10/1")
+        #expect(sent.url.query == nil)
+    }
+
+    @Test func openExchangeRatesPutsTheDateInThePath() async throws {
+        let sent = try await request(.openExchangeRates, on: fxDay(2026, 10, 1))
+        #expect(sent.url.path == "/api/historical/2026-10-01.json")
+    }
+
+    @Test(arguments: [
+        (FXSource.nbg, "/gw/api/ct/monetarypolicy/currencies/en/json"),
+        (.frankfurter, "/v2/rates"),
+        (.currencyAPI, "/v3/historical"),
+        (.exchangeRateHost, "/historical"),
+    ])
+    func isoDateParameterSources(_ source: FXSource, _ path: String) async throws {
+        let sent = try await request(source, on: fxDay(2026, 10, 1))
+        #expect(sent.url.path == path)
+        #expect(sent.parameter("date") == "2026-10-01")
+    }
+
+    @Test func ecbDatedReadUsesTheHistoryFile() async throws {
+        let sent = try await request(.ecb, on: fxDay(2026, 10, 1))
+        #expect(sent.url.path == "/stats/eurofxref/eurofxref-hist.xml")
+    }
+
+    @Test func federalReserveAndTreasuryDatedReadsBoundTheWindowByTheDate() async throws {
+        let fed = try await request(.federalReserve, on: fxDay(2026, 10, 1))
+        #expect(fed.parameter("to") == "2026-10-01")
+        let treasury = try await request(.treasury, on: fxDay(2026, 10, 1))
+        #expect(treasury.parameter("filter") == "record_date:lte:2026-10-01")
+    }
+}
