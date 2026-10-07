@@ -139,14 +139,16 @@ struct FXProviderTests {
           }
         }
         """#,
+        // Shaped like the live Data Download Program file: quoted cells and the label `Unique Identifier: ` with a
+        // trailing space. `RXI$US` is dollars per euro and `RXI` is Canadian dollars per US dollar.
         .federalReserve: """
-        Series Description,Euro per US dollar
-        Unit:,Currency
-        Multiplier:,One
-        Currency:,EUR
-        Unique Identifier:,H10/H10/RXI$US_N.B.EU
-        Time Period,RXI_N.B.EU
-        2026-10-03,1.10
+        "Series Description","Euro area / U.S. dollar","Canadian dollar / U.S. dollar"
+        "Unit:","Currency:_Per_EUR","Currency:_Per_USD"
+        "Multiplier:","1","1"
+        "Currency:","EUR","CAD"
+        "Unique Identifier: ","H10/H10/RXI$US_N.B.EU","H10/H10/RXI_N.B.CA"
+        "Time Period","RXI$US_N.B.EU","RXI_N.B.CA"
+        2026-10-02,1.1367,1.4169
         """,
         .treasury: #"""
         {

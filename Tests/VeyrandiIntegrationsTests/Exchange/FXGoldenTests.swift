@@ -161,4 +161,197 @@ struct FXGoldenTests {
         #expect(row.quote.value == (try ExactDecimal("0.03")))
         #expect(row.quote.nominal == ExactDecimal(integer: 1))
     }
+
+    // MARK: Per-source golden rows (F184, F785)
+
+    /// One line per observation: pair, value, nominal, reference date, kind and provider. The expected lines are
+    /// worked by hand from the fixture text and the provider documentation, in the table order: date, base, quote,
+    /// then kind.
+    private func lines(_ table: FXTable) -> [String] {
+        table.observations.map { row in
+            let quote = row.quote
+            return "\(quote.base)/\(quote.quote) \(quote.value.canonicalString) x\(quote.nominal.canonicalString) "
+                + "\(FXDateText.string(row.evidence.referenceDate)) \(row.evidence.kind.rawValue) "
+                + row.evidence.provider
+        }
+    }
+
+    private func read(_ source: FXSource, _ payload: String, period: FXPeriod = .latest) async throws -> FXTable {
+        try await fxClient(source, transport: FXFixtureTransport(payload))
+            .fetch(FXQuery(source: source, period: period))
+    }
+
+    private func fixture(_ source: FXSource, _ period: FXPeriod = .latest) async throws -> [String] {
+        lines(try await read(source, FXProviderTests.payload(source), period: period))
+    }
+
+    @Test func nbgFixtureReadsGelPerUnitOfEachCurrency() async throws {
+        #expect(
+            try await fixture(.nbg) == [
+                "EUR/GEL 2.86 x1 2026-10-03 officialReference nbg",
+                "USD/GEL 2.6 x1 2026-10-03 officialReference nbg",
+            ])
+    }
+
+    @Test func nbgKeepsTheQuantityAsTheNominal() async throws {
+        let payload = """
+            [{"date":"2026-10-03T00:00:00.000Z","currencies":[\
+            {"code":"JPY","quantity":100,"rate":1.8,"validFromDate":"2026-10-03T00:00:00.000Z"},\
+            {"code":"RUB","quantity":100,"rate":3.25,"validFromDate":"2026-10-03T00:00:00.000Z"}]}]
+            """
+        #expect(
+            lines(try await read(.nbg, payload)) == [
+                "JPY/GEL 1.8 x100 2026-10-03 officialReference nbg",
+                "RUB/GEL 3.25 x100 2026-10-03 officialReference nbg",
+            ])
+    }
+
+    @Test func nbgDatedReadKeepsTheDateOfTheTableThatCameBack() async throws {
+        let payload = """
+            [{"date":"2026-09-15T00:00:00.000Z","currencies":[\
+            {"code":"USD","quantity":1,"rate":2.7,"validFromDate":"2026-09-15T00:00:00.000Z"}]}]
+            """
+        let table = try await read(.nbg, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/GEL 2.7 x1 2026-09-15 officialReference nbg"])
+    }
+
+    @Test func cbrFixtureReadsRublesPerNominalWithADecimalComma() async throws {
+        #expect(
+            try await fixture(.cbr) == [
+                "EUR/RUB 88 x1 2026-10-03 officialReference cbr",
+                "USD/RUB 80 x1 2026-10-03 officialReference cbr",
+            ])
+    }
+
+    @Test func cbrKeepsTheNominalOfAHundredUnitCurrency() async throws {
+        let payload = """
+            <ValCurs Date="03.10.2026"><Valute><CharCode>JPY</CharCode><Nominal>100</Nominal>\
+            <Value>55,1234</Value></Valute></ValCurs>
+            """
+        #expect(lines(try await read(.cbr, payload)) == ["JPY/RUB 55.1234 x100 2026-10-03 officialReference cbr"])
+    }
+
+    @Test func cbrDatedReadKeepsTheDateOfTheTableThatCameBack() async throws {
+        let payload = """
+            <ValCurs Date="15.09.2026"><Valute><CharCode>USD</CharCode><Nominal>1</Nominal>\
+            <Value>81,5</Value></Valute></ValCurs>
+            """
+        let table = try await read(.cbr, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/RUB 81.5 x1 2026-09-15 officialReference cbr"])
+    }
+
+    @Test func ecbFixtureReadsForeignUnitsPerEuro() async throws {
+        #expect(try await fixture(.ecb) == ["EUR/USD 1.1 x1 2026-10-03 officialReference ecb"])
+    }
+
+    @Test func ecbDatedReadTakesTheLatestPublicationOnOrBeforeTheDay() async throws {
+        let payload = """
+            <Envelope><Cube>\
+            <Cube time="2026-10-02"><Cube currency="USD" rate="1.12"/></Cube>\
+            <Cube time="2026-09-30"><Cube currency="USD" rate="1.10"/><Cube currency="JPY" rate="160.5"/></Cube>\
+            <Cube time="2026-09-29"><Cube currency="USD" rate="1.09"/></Cube>\
+            </Cube></Envelope>
+            """
+        let table = try await read(.ecb, payload, period: .date(fxDay(2026, 10, 1)))
+        #expect(
+            lines(table) == [
+                "EUR/JPY 160.5 x1 2026-09-30 officialReference ecb",
+                "EUR/USD 1.1 x1 2026-09-30 officialReference ecb",
+            ])
+    }
+
+    @Test func frankfurterFixtureReadsOneBlendedRowPerPair() async throws {
+        #expect(try await fixture(.frankfurter) == ["USD/EUR 0.9 x1 2026-10-03 blendedReference Frankfurter blend"])
+    }
+
+    @Test func frankfurterDatedReadKeepsTheAggregateDate() async throws {
+        let payload = #"[{"date":"2026-09-15","base":"USD","quote":"EUR","rate":0.88}]"#
+        let table = try await read(.frankfurter, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 blendedReference Frankfurter blend"])
+    }
+
+    /// 1790985600 is 2026-10-03T00:00:00Z and 1791072000 is 2026-10-04T00:00:00Z.
+    @Test(arguments: [
+        (FXSource.exchangeRateOpen, true), (.exchangeRatePaid, false), (.openExchangeRates, false),
+    ])
+    func midpointFixturesReadUnitsPerBaseAtTheProviderInstant(_ source: FXSource, _ hasNextUpdate: Bool) async throws {
+        let table = try await read(source, FXProviderTests.payload(source))
+        #expect(lines(table) == ["USD/EUR 0.9 x1 2026-10-03 indicativeMidpoint \(source.rawValue)"])
+        #expect(table.nextUpdateAt == (hasNextUpdate ? Date(timeIntervalSince1970: 1_791_072_000) : nil))
+        #expect(table.observations.first?.evidence.publication?.instant == Date(timeIntervalSince1970: 1_790_985_600))
+    }
+
+    @Test func openExchangeRatesDatedReadKeepsTheProviderDay() async throws {
+        let payload = #"{"timestamp":1789430400,"base":"USD","rates":{"EUR":0.88}}"#
+        let table = try await read(.openExchangeRates, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 indicativeMidpoint openExchangeRates"])
+    }
+
+    @Test func currencyAPIFixtureReadsUnspecifiedKindAgainstUSD() async throws {
+        #expect(try await fixture(.currencyAPI) == ["USD/EUR 0.9 x1 2026-10-03 unspecified currencyAPI"])
+    }
+
+    @Test func currencyAPIDatedReadKeepsTheDayOfTheTimestamp() async throws {
+        let payload = #"{"meta":{"last_updated_at":"2026-09-15T23:59:59Z"},"data":{"EUR":{"code":"EUR","value":0.88}}}"#
+        let table = try await read(.currencyAPI, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 unspecified currencyAPI"])
+    }
+
+    @Test func exchangeRateHostFixtureSplitsTheUSDEURPair() async throws {
+        #expect(
+            try await fixture(.exchangeRateHost) == ["USD/EUR 0.9 x1 2026-10-03 indicativeMidpoint exchangeRateHost"])
+    }
+
+    @Test func exchangeRateHostDatedReadKeepsTheProviderDay() async throws {
+        let payload = #"{"success":true,"timestamp":1789430400,"source":"USD","quotes":{"USDEUR":0.88}}"#
+        let table = try await read(.exchangeRateHost, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/EUR 0.88 x1 2026-09-15 indicativeMidpoint exchangeRateHost"])
+    }
+
+    /// `RXI$US` is US dollars per euro, so the base is EUR. `RXI` is Canadian dollars per US dollar, base USD.
+    @Test func federalReserveFixtureReadsBothQuoteDirections() async throws {
+        #expect(
+            try await fixture(.federalReserve) == [
+                "EUR/USD 1.1367 x1 2026-10-02 officialReference Federal Reserve H.10",
+                "USD/CAD 1.4169 x1 2026-10-02 officialReference Federal Reserve H.10",
+            ])
+    }
+
+    @Test func federalReserveDatedReadDropsNoDataCellsFromTheLatestDayOnOrBefore() async throws {
+        let csv = """
+            "Series Description","Euro area / U.S. dollar","Canadian dollar / U.S. dollar"
+            "Unit:","Currency:_Per_EUR","Currency:_Per_USD"
+            "Multiplier:","1","1"
+            "Currency:","EUR","CAD"
+            "Unique Identifier: ","H10/H10/RXI$US_N.B.EU","H10/H10/RXI_N.B.CA"
+            "Time Period","RXI$US_N.B.EU","RXI_N.B.CA"
+            2026-09-30,1.1300,1.4200
+            2026-10-01,ND,1.4150
+            """
+        let table = try await read(.federalReserve, csv, period: .date(fxDay(2026, 10, 2)))
+        #expect(lines(table) == ["USD/CAD 1.415 x1 2026-10-01 officialReference Federal Reserve H.10"])
+    }
+
+    @Test func treasuryFixtureReadsForeignUnitsPerUSDAsReporting() async throws {
+        let table = try await read(.treasury, FXProviderTests.payload(.treasury))
+        #expect(lines(table) == ["USD/EUR 0.9 x1 2026-09-30 reporting US Treasury"])
+        #expect(table.observations.first?.evidence.publication?.dateRole == .reporting)
+        #expect(table.unmapped.isEmpty)
+    }
+
+    @Test func treasuryDatedReadKeepsTheQuarterEndThatCameBack() async throws {
+        let payload = FXProviderTests.payload(.treasury).replacingOccurrences(of: "2026-09-30", with: "2026-06-30")
+        let table = try await read(.treasury, payload, period: .date(fxDay(2026, 9, 15)))
+        #expect(lines(table) == ["USD/EUR 0.9 x1 2026-06-30 reporting US Treasury"])
+    }
+
+    @Test func tbcFixtureKeepsBuyAndSellAsSeparateRowsOnTheRetrievalDay() async throws {
+        #expect(
+            try await fixture(.tbc) == [
+                "EUR/GEL 2.86 x1 2026-10-04 bankBuy tbc",
+                "EUR/GEL 2.97 x1 2026-10-04 bankSell tbc",
+                "USD/GEL 2.6 x1 2026-10-04 bankBuy tbc",
+                "USD/GEL 2.7 x1 2026-10-04 bankSell tbc",
+            ])
+    }
 }

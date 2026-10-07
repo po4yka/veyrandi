@@ -185,15 +185,15 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 37. F198 Parser and numeric gaps
 
-- [ ] 37.1 Add the remaining unit tests that no other group covers: `FXJSONParser` (depth 17 and 100,001 nodes fail with `resourceLimit`, trailing text, invalid escapes, `\u0000`-style strings, leading zeros, duplicate keys), `FXXMLRates` (entity markers in UTF-16, size cap), `FXCSV` (unterminated quote), `FXDateText` and `FXNumeric` corners not in group 27, in `FXParsingTests.swift`. Groups 1, 10, 13, 15 and 27 close the other listed gaps; record which tests close which gap.
+- [x] 37.1 Add the remaining unit tests that no other group covers: `FXJSONParser` (depth 17 and 100,001 nodes fail with `resourceLimit`, trailing text, invalid escapes, `\u0000`-style strings, leading zeros, duplicate keys), `FXXMLRates` (entity markers in UTF-16, size cap), `FXCSV` (unterminated quote), `FXDateText` and `FXNumeric` corners not in group 27, in `FXParsingTests.swift`. Groups 1, 10, 13, 15 and 27 close the other listed gaps; record which tests close which gap.
 
 ## 38. F184 Provider semantics tests
 
-- [ ] 38.1 Add `FXGoldenTests.swift` with one golden test per source for the existing fixtures: exact base, quote, value, nominal, referenceDate, kind and provider for every row (CBR 80,00 with nominal and 100-nominal RUB, NBG rate and quantity with RUB 100, ECB EUR base, Frankfurter blend with contributors, exchangeRateHost USDEUR, Treasury reporting kind, TBC buy and sell). Add one historical fixture per dated route.
+- [x] 38.1 Add `FXGoldenTests.swift` with one golden test per source for the existing fixtures: exact base, quote, value, nominal, referenceDate, kind and provider for every row (CBR 80,00 with nominal and 100-nominal RUB, NBG rate and quantity with RUB 100, ECB EUR base, Frankfurter blend with contributors, exchangeRateHost USDEUR, Treasury reporting kind, TBC buy and sell). Add one historical fixture per dated route.
 
 ## 39. F785 Fixture direction and per-source assertions
 
-- [ ] 39.1 Replace the Federal Reserve fixture in `FXProviderTests.swift` with the live-shaped sample (design: Fixtures): add golden assertions for one `RXI$US` series (1 EUR = 1.1367 USD, base EUR) and one `RXI` series (1 USD = 1.4169 CAD, base USD). Fix the header text that said "Euro per US dollar". Red for the old fixture: assert the header and identifier agree; the old pair did not.
+- [x] 39.1 Replace the Federal Reserve fixture in `FXProviderTests.swift` with the live-shaped sample (design: Fixtures): add golden assertions for one `RXI$US` series (1 EUR = 1.1367 USD, base EUR) and one `RXI` series (1 USD = 1.4169 CAD, base USD). Fix the header text that said "Euro per US dollar". Red for the old fixture: assert the header and identifier agree; the old pair did not.
 
 ## 40. Docs and final gates
 
