@@ -306,6 +306,25 @@ extension ForecastRunBoundaryTests {
     }
 }
 
+extension ForecastRunBoundaryTests {
+    @Test func idleCurrencyWithoutRateAddsNoConversionGap() throws {
+        let read = try coveredForecastRead()
+        var records = read.records
+        let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: read.basis.spaceID, id: EntityID()), currency: .usd)
+        records.units.append(unit)
+        let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
+        records.startingBalances[reference] = .anchored(try Money("0", currency: .usd))
+        let idle = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
+        #expect(idle.isComplete)
+
+        records.startingBalances[reference] = .anchored(try Money("1", currency: .usd))
+        let funded = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
+        #expect(funded.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
+    }
+}
+
 private func forecastRead(_ read: ForecastRead, records: ForecastRecords) throws -> ForecastRead {
     try ForecastRead(
         basis: read.basis, cutoff: read.cutoff, horizon: read.horizon,

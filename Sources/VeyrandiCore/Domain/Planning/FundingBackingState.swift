@@ -24,11 +24,14 @@ struct FundingBackingState {
                 gaps.insert(.balance(reference)); continue
             }
             try balance.require(currency: unit.currency)
-            guard
-                let converted = try FundingArithmetic.converted(
-                    balance, to: read.reportingCurrency, rates: read.records.rates,
-                    asOf: read.cutoff)
-            else {
+            let converted: ExactRational
+            if balance.isZero {
+                converted = .zero
+            } else if let rated = try FundingArithmetic.converted(
+                balance, to: read.reportingCurrency, rates: read.records.rates, asOf: read.cutoff)
+            {
+                converted = rated
+            } else {
                 gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
                 continue
             }

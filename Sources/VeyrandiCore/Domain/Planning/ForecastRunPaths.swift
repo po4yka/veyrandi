@@ -29,7 +29,9 @@ struct ForecastRunPaths {
                     Money(.one, currency: currency), to: read.reportingCurrency, rates: read.records.rates,
                     asOf: read.cutoff)
             else {
-                gaps.insert(.conversion(CurrencyPair(source: currency, destination: read.reportingCurrency)))
+                if !start.isZero || changes.values.contains(where: { !$0.isZero }) {
+                    gaps.insert(.conversion(CurrencyPair(source: currency, destination: read.reportingCurrency)))
+                }
                 continue
             }
             reportingInitial = try reportingInitial.adding(start.multiplied(by: factor))

@@ -287,6 +287,28 @@ extension FundingEngineBoundaryTests {
         #expect(throws: DomainValidationError.conflict) { try fundingRun(basis: basis, records: records) }
     }
 
+    @Test func zeroBalanceWithoutRateDoesNotBlockTheRun() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis)
+        let account = try Account(metadata: metadata, name: "Empty dollars", type: .cash)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .usd)
+        records.accounts.append(account)
+        records.units.append(unit)
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("0", currency: .usd))
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.isComplete)
+        #expect(run.available == (try Money("500", currency: .eur)))
+        #expect(run.backing.count == 2)
+
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("1", currency: .usd))
+        let rated = try fundingRun(basis: basis, records: records)
+        #expect(rated.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
+    }
+
     private func eurToUsd(_ value: String) throws -> ExchangeRateBasis {
         try ExchangeRateBasis(
             pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal(value),

@@ -79,8 +79,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F366 Zero balance without a rate blocks the run
 
-- [ ] 16.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` and `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: an eligible unit with an anchored zero balance in a currency without a rate leaves the funding run complete; a forecast currency with zero start and no flows adds no conversion gap. Red: both runs are incomplete. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 16.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` skip the rate lookup for a zero balance (backing amount zero); in `Sources/VeyrandiCore/Domain/Planning/ForecastRunPaths.swift` skip the conversion gap when start and all changes are zero. Check: the same filter passes.
+- [x] 16.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` and `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: an eligible unit with an anchored zero balance in a currency without a rate leaves the funding run complete; a forecast currency with zero start and no flows adds no conversion gap. Red: both runs are incomplete. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 16.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` skip the rate lookup for a zero balance (backing amount zero); in `Sources/VeyrandiCore/Domain/Planning/ForecastRunPaths.swift` skip the conversion gap when start and all changes are zero. Check: the same filter passes.
 
 ## 17. G-planning-funding-forecast-1 Acceptance allows inactive targets
 
