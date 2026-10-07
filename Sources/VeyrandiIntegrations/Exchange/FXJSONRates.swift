@@ -40,8 +40,7 @@ extension FXNormalization {
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
         let date = try FXDateText.day(instant)
         try requireNotAfterRequestedDay(date)
-        let rows = try midpoints(
-            root, date: date, publication: FXPublication(instant: instant, dateRole: .observation))
+        let rows = try midpoints(root, date, FXPublication(instant: instant, dateRole: .observation))
         let next = try root["time_next_update_unix"].flatMap { value -> Date? in
             if case .null = value { return nil }
             return try stamp(value)
