@@ -237,19 +237,26 @@ public struct ClassificationRule: Hashable, DomainEntity {
     }
 
     /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
-    /// Lower priority wins.
+    /// Lower priority wins. Actions of equal priority merge: tags are united, exclusion is on when any action
+    /// is on, and categories must agree or be absent, otherwise the result is a conflict.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
         let effective = rules.filter { $0.metadata.state.isActive }
         guard let rank = effective.map(\.priority).min() else { return nil }
-        let candidates = effective.filter { $0.priority == rank }
-        guard let first = candidates.first else { return nil }
-        guard candidates.allSatisfy({ $0.action == first.action }) else {
-            throw DomainValidationError.conflict
+        var category: ScopedReference<Category>?
+        var tags = Set<ScopedReference<Tag>>()
+        var excluded = false
+        for rule in effective where rule.priority == rank {
+            if let next = rule.action.category {
+                guard category == nil || category == next else { throw DomainValidationError.conflict }
+                category = next
+            }
+            tags.formUnion(rule.action.tags)
+            excluded = excluded || rule.action.excludedFromReports
         }
-        return first.action
+        return RuleAction(category: category, tags: tags, excludedFromReports: excluded)
     }
 }
 

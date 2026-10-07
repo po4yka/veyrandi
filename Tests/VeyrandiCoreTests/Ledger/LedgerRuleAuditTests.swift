@@ -48,6 +48,37 @@ struct LedgerRuleAuditTests {
         _ = try ClassificationRule(metadata: fixture.metadata, priority: 1, conditions: [], action: .init())
     }
 
+    @Test("Equal-rank compatible actions merge field by field in any input order")
+    func compatibleActionsMerge() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let categoryA = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: .init())
+        let categoryB = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: .init())
+        let tagX = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
+        let tagY = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
+        func rule(_ action: RuleAction) throws -> ClassificationRule {
+            try ClassificationRule(metadata: fixture.metadata, priority: 1, conditions: [], action: action)
+        }
+        let withCategory = try rule(.init(category: categoryA, tags: [tagX]))
+        let withTag = try rule(.init(tags: [tagY]))
+        let expected = RuleAction(category: categoryA, tags: [tagX, tagY])
+        #expect(try ClassificationRule.resolveMatched([withCategory, withTag]) == expected)
+        #expect(try ClassificationRule.resolveMatched([withTag, withCategory]) == expected)
+
+        let other = try rule(.init(category: categoryB))
+        #expect(throws: DomainValidationError.conflict) {
+            try ClassificationRule.resolveMatched([withCategory, other])
+        }
+        #expect(throws: DomainValidationError.conflict) {
+            try ClassificationRule.resolveMatched([other, withCategory])
+        }
+
+        let excluding = try rule(.init(excludedFromReports: true))
+        let merged = try ClassificationRule.resolveMatched([withCategory, excluding])
+        #expect(merged == RuleAction(category: categoryA, tags: [tagX], excludedFromReports: true))
+        #expect(try ClassificationRule.resolveMatched([excluding, withCategory]) == merged)
+    }
+
     @Test("All matched rules must belong to one space before ranking")
     func foreignLowerPriorityRuleFails() throws {
         let fixture = try LedgerFixture()

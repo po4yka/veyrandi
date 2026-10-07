@@ -69,8 +69,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 14. F96 Compatible action merge
 
-- [ ] 14.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift`: equal-rank actions (category A, tags {x}) and (no category, tags {y}) resolve to category A with tags {x, y}; (category A) and (category B) throw `conflict`; exclusion on in one action gives exclusion on; the result is the same for both input orders. Red: the first resolves to `conflict`.
-- [ ] 14.2 Replace the equality check in `resolveMatched` with the field-wise merge. Document the merge in `docs/domain-model.md` (rules paragraph). Check: focused `LedgerRuleAuditTests` and `LedgerClassificationTests` pass.
+- [x] 14.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRuleAuditTests.swift`: equal-rank actions (category A, tags {x}) and (no category, tags {y}) resolve to category A with tags {x, y}; (category A) and (category B) throw `conflict`; exclusion on in one action gives exclusion on; the result is the same for both input orders. Red: the first resolves to `conflict`.
+- [x] 14.2 Replace the equality check in `resolveMatched` with the field-wise merge. Document the merge in `docs/domain-model.md` (rules paragraph). Check: focused `LedgerRuleAuditTests` and `LedgerClassificationTests` pass.
 
 ## 15. F718 Rule rank direction
 

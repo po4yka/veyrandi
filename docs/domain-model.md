@@ -141,8 +141,10 @@ or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. Tags are many-to-many.
 Counterparties use one identity with merchant, recipient, person, or client roles;
-confirmed aliases merge only after review. Ordered classification rules use explicit priority. Equal-priority contradictory
-actions require review; stable ID orders only compatible results. Suggestions remain
+confirmed aliases merge only after review. Ordered classification rules use explicit priority and only active rules apply; an archived rule is disabled.
+Equal-priority actions merge field by field: tags are united, exclusion is on when any action is on, and
+categories must agree or be absent. Contradictory categories require review, and the merge gives the same
+result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
 An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
 and reconciliation still include it. Explicit exclusion wins over every other report selection.
