@@ -160,4 +160,63 @@ struct PlanCostRulesTests {
         }
     }
 
+    @Test func trashedSelectedVariantFailsOnlyAnEffectivePlan() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let variant = try PlanVariant(
+            id: fixture.variant.id, metadata: trashed(metadata), plan: fixture.variant.plan, name: "Selected")
+        let cost = try fixture.cost("Item", price: "100")
+        let inactive = try PlannedSpending(
+            id: fixture.plan.id, metadata: trashed(metadata), definition: fixture.plan.definition)
+        let result = try evaluate(
+            fixture, .init(plan: inactive, variants: [variant], selected: [variant.id], components: [cost]))
+        #expect(result.value == nil)
+        #expect(result.gaps == ["inactive plan"])
+        #expect(throws: DomainValidationError.invalidState("selected variant")) {
+            try evaluate(
+                fixture, .init(plan: fixture.plan, variants: [variant], selected: [variant.id], components: [cost]))
+        }
+    }
+
+    @Test func componentsOfATrashedDescendantPlanAddNothing() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let space = metadata.spaceID
+        let own = try fixture.cost("Own", price: "50")
+        func descendant(
+            _ name: String, status: PlanStatus, metadata: RecordMetadata, kind: CostKind, price: String
+        ) throws -> (plan: PlannedSpending, variant: PlanVariant, cost: CostComponent) {
+            let plan = try PlannedSpending(
+                metadata: metadata,
+                definition: .init(
+                    name: name, kind: .purchase, status: status, parent: .init(spaceID: space, id: fixture.plan.id)))
+            let variant = try PlanVariant(
+                metadata: fixture.finance.metadata, plan: .init(spaceID: space, id: plan.id), name: name)
+            let cost = try CostComponent(
+                metadata: fixture.finance.metadata, variant: .init(spaceID: space, id: variant.id),
+                definition: .init(
+                    name: name, kind: kind,
+                    pricing: .init(unitPrice: Money(price, currency: .usd), estimate: EstimateRange())))
+            return (plan, variant, cost)
+        }
+        let gone = try descendant("Trashed", status: .active, metadata: trashed(metadata), kind: .item, price: "100")
+        let goneDeposit = try descendant(
+            "Trashed deposit", status: .active, metadata: trashed(metadata), kind: .deposit, price: "20")
+        let cancelled = try descendant("Cancelled", status: .cancelled, metadata: metadata, kind: .item, price: "70")
+        var input = PlanCostInput(
+            plan: fixture.plan,
+            variants: [fixture.variant, gone.variant, goneDeposit.variant, cancelled.variant],
+            selected: [fixture.variant.id, gone.variant.id, goneDeposit.variant.id, cancelled.variant.id],
+            components: [own, gone.cost, goneDeposit.cost, cancelled.cost])
+        input.descendants = [gone.plan, goneDeposit.plan, cancelled.plan]
+        let value = try #require(try evaluate(fixture, input).value)
+        #expect(value.cash.target?.value == (try decimal("120")))
+        #expect(value.consumed.target?.value == (try decimal("120")))
+        #expect(value.refundable.target?.value == .zero)
+        #expect(value.intentCash.target?.value == (try decimal("50")))
+        #expect(value.components[gone.cost.id] == nil)
+        #expect(value.components[goneDeposit.cost.id] == nil)
+        #expect(value.components[cancelled.cost.id]?.target?.value == (try decimal("70")))
+    }
+
 }

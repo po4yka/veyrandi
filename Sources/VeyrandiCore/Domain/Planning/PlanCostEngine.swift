@@ -73,13 +73,19 @@ public enum PlanCostEngine {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["inactive plan"])
         }
+        // Only an effective plan needs live selections; a trashed plan returns above.
+        guard input.variants.allSatisfy({ !input.selected.contains($0.id) || $0.metadata.state.hasFinancialEffect })
+        else { throw DomainValidationError.invalidState("selected variant") }
         guard !input.selected.isEmpty else {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["no selected variant"])
         }
         var state = PlanCostState(context: context)
+        let activePlans = Set(([input.plan] + input.descendants).filter(\.metadata.state.hasFinancialEffect).map(\.id))
+        let owners = owners(input)
         let selected = input.components.filter {
             input.selected.contains($0.variant.id) && $0.metadata.state.hasFinancialEffect
+                && owners[$0.id].map(activePlans.contains) == true
         }
         let identifiers = Set(selected.map(\.id))
         for cost in selected where cost.definition.kind != .tax || input.tax[cost.id] == nil {
@@ -90,7 +96,7 @@ public enum PlanCostEngine {
             context: context, formula: "plan-cost-v1",
             value: state.result(
                 plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
-                owners: owners(input), statuses: statuses(input), horizon: input.horizon), gaps: state.gaps)
+                owners: owners, statuses: statuses(input), horizon: input.horizon), gaps: state.gaps)
     }
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })
@@ -150,9 +156,6 @@ public enum PlanCostEngine {
                 throw DomainValidationError.missingReference("variant plan")
             }
             if input.selected.contains(variant.id) {
-                guard variant.metadata.state.hasFinancialEffect else {
-                    throw DomainValidationError.invalidState("selected variant")
-                }
                 if let group = variant.exclusiveGroup, !groups.insert(group).inserted {
                     throw DomainValidationError.invalidValue("exclusive variants")
                 }
