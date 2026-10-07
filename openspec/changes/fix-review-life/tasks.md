@@ -75,9 +75,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F487 Negative net expense (uncertain)
 
-- [ ] 14.1 Add a test: income 100, expense 20, refund 50 gives expenses -30, the gap `business-net-negative-expense` and a positive-profit tax base of 100. Red: no gap and a base of 130. If the numbers already hold, stop and report that F487 does not reproduce.
-- [ ] 14.2 Add the gap and the `max(expenses, 0)` tax profit base in `BusinessCalculationState.result`. Check: focused suites pass.
-- [ ] 14.3 Document the refund rule in `docs/remaining-financial-calculations.md`.
+- [x] 14.1 Add a test: income 100, expense 20, refund 50 gives expenses -30, the gap `business-net-negative-expense` and a positive-profit tax base of 100. Red: no gap and a base of 130. If the numbers already hold, stop and report that F487 does not reproduce.
+- [x] 14.2 Add the gap and the `max(expenses, 0)` tax profit base in `BusinessCalculationState.result`. Check: focused suites pass.
+- [x] 14.3 Document the refund rule in `docs/remaining-financial-calculations.md`.
 
 ## 15. F484 Tax rule coverage
 

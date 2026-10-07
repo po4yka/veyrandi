@@ -95,8 +95,11 @@ struct BusinessCalculationState {
         let profit = try income.subtracting(expense)
         var tax = ExactQuantity(value: .zero, unit: unit)
         var finalContext = context
+        if expense.value.isNegative { gaps.append("business-net-negative-expense") }
+        let taxProfit = try income.subtracting(
+            expense.value.isNegative ? ExactQuantity(value: .zero, unit: unit) : expense)
         for choice in read.taxes {
-            let base = taxBase(choice.base, income: income, profit: profit)
+            let base = taxBase(choice.base, income: income, profit: taxProfit)
             let result = try LifeCalculationEngine.tax(
                 .init(
                     context: finalContext, rule: choice.rule,

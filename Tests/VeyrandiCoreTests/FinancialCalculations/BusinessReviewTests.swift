@@ -133,4 +133,31 @@ import VeyrandiCore
             ScopedReference<Counterparty>(spaceID: fixture.base.metadata.spaceID, id: party.id))
         #expect(result.context.inputs.contains { $0.reference == pointer && $0.revision == party.metadata.revision })
     }
+
+    // F487
+    @Test func refundLargerThanExpensesIsDisclosedAndNeverRaisesTheTaxBase() throws {
+        let fixture = try LifeCalculationFixture()
+        let base = fixture.base
+        let income = try fixture.event(.income, amount: "100")
+        let expense = try base.expense("20")
+        let refund = try fixture.event(.refund, amount: "50")
+        let events = [income, expense, refund]
+        let purposes: [BusinessPurpose] = [.income, .expense, .expense]
+        let allocations = try zip(events, purposes).map { event, purpose in
+            let component = try #require(event.components.first)
+            return try BusinessAllocation(
+                metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
+                definition: .init(purpose: purpose, share: component.amount))
+        }
+        let period = try FinancialDateRange(start: base.day, end: base.day)
+        let rule = try ManualTaxRule(
+            metadata: base.metadata, name: "User rate", effective: period, method: .rate(ExactDecimal("0.1")))
+        let read = BusinessCalculationRead(
+            source: try fixture.source(events), period: period, allocations: allocations,
+            taxes: [.init(rule: rule, base: .positiveProfit)])
+        let result = try LifeCalculationEngine.business(read, currentReadBasis: base.basis)
+        #expect(result.value?.expenses.value == (try ExactRational(ExactDecimal("-30"))))
+        #expect(result.gaps == ["business-net-negative-expense"])
+        #expect(result.value?.estimatedTax.value == (try ExactRational(ExactDecimal("10"))))
+    }
 }
