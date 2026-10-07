@@ -147,8 +147,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 30. F559 Provider action terms
 
-- [ ] 30.1 Add tests in `ServiceOutcomeTests.swift`: 10.005 USD fails with `precisionLoss`; payment, transfer and exchange without an amount or a source account fail; a quote expiry on a payment and an amount on a card control or a cancellation fail with `invalidValue`; a dispute and a mandate accept an optional amount; a complete exchange with a quote passes. Red.
-- [ ] 30.2 Add the precision and per-kind rules to `ProviderActionTerms.init`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 30.1 Add tests in `ServiceOutcomeTests.swift`: 10.005 USD fails with `precisionLoss`; payment, transfer and exchange without an amount or a source account fail; a quote expiry on a payment and an amount on a card control or a cancellation fail with `invalidValue`; a dispute and a mandate accept an optional amount; a complete exchange with a quote passes. Red.
+- [x] 30.2 Add the precision and per-kind rules to `ProviderActionTerms.init`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 31. F542 Authorization result reference
 

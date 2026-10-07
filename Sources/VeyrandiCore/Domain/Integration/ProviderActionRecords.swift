@@ -21,8 +21,21 @@ public struct ProviderActionTerms: Hashable, Sendable {
         quoteExpiresAt: Date? = nil
     ) throws {
         try amount?.requirePositive()
+        try amount?.requireEntryPrecision()
         if let quoteExpiresAt {
             try IntegrationValidation.requireFinite(quoteExpiresAt, field: "provider quote expiry")
+            guard kind == .exchange else { throw DomainValidationError.invalidValue("provider quote expiry") }
+        }
+        switch kind {
+        case .payment, .transfer, .exchange:
+            guard amount != nil else { throw DomainValidationError.missingReference("provider action amount") }
+            guard sourceAccount != nil else {
+                throw DomainValidationError.missingReference("provider action source account")
+            }
+        case .cardControl, .cancellation:
+            guard amount == nil else { throw DomainValidationError.invalidValue("provider action amount") }
+        case .mandate, .dispute:
+            break
         }
         self.kind = kind
         self.provider = provider

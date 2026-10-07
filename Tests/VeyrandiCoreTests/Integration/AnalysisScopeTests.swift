@@ -151,7 +151,9 @@ struct AnalysisScopeTests {
                 reminder: .init(spaceID: metadata.spaceID, id: .init()), state: .notified, deliveredAt: invalid)
         }
         #expect(throws: DomainValidationError.self) {
-            try ProviderActionTerms(kind: .payment, provider: .init(), quoteExpiresAt: invalid)
+            try ProviderActionTerms(
+                kind: .exchange, provider: .init(), sourceAccount: .init(spaceID: SpaceID(), id: .init()),
+                amount: Money("100.00", currency: .usd), quoteExpiresAt: invalid)
         }
     }
 
