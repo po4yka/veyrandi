@@ -52,6 +52,7 @@ not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
 A slot override either skips the slot or changes its due date or amount; an override that skips and also sets a due date or an amount is invalid.
+An override belongs to the nominal slot of its rule: the terms record in its key is provenance only, so an override follows its slot when another terms record generates it today. An override for a nominal slot that no effective terms generate is invalid, and two overrides for one nominal slot are a duplicate.
 An already processed economic slot is reused. A trashed occurrence records nothing,
 and preparation of a slot whose only record is trashed fails closed: restore or
 permanently remove the record first. An archived occurrence still records its slot. A processed occurrence whose

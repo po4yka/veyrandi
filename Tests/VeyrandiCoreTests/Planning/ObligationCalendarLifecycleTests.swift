@@ -298,6 +298,48 @@ struct ObligationCalendarLifecycleTests {
         #expect(postponed?.state == .planned)
     }
 
+    @Test func overrideFollowsTheNominalSlotAcrossTermsRecords() throws {
+        let metadata = try metadata(SpaceID())
+        let first = try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 1, 31))
+        let second = try FinancialDateRange(start: day(2024, 2, 1), end: day(2024, 2, 29))
+        let (rule, terms) = try rule(metadata: metadata, schedule: .daily(every: 1), ranges: [first, second])
+        let entries = terms.map { AnchoredRecurrenceTerms(terms: $0, anchor: first.start) }
+        let window = try FinancialDateRange(start: day(2024, 1, 30), end: day(2024, 2, 2))
+        let ruleReference = ScopedReference(spaceID: metadata.spaceID, id: rule.id)
+        // The override names terms A, but only terms B generates February 1.
+        let stale = OccurrenceKey(
+            rule: ruleReference, terms: ScopedReference(spaceID: metadata.spaceID, id: terms[0].id),
+            slot: try day(2024, 2, 1))
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: entries, within: window,
+            context: CalendarExpansionContext(overrides: [CalendarOverride(key: stale, skipped: true)]))
+        let target = try #require(slots.first { $0.key.slot == stale.slot })
+        #expect(target.state == .skipped)
+        #expect(target.key.terms.id == terms[1].id)
+        #expect(slots.filter { $0.state == .skipped }.count == 1)
+    }
+
+    @Test func overrideNamingAnUngeneratedSlotFailsAndDuplicatesAreRejected() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let spaceID = rule.metadata.spaceID
+        let ruleReference = ScopedReference(spaceID: spaceID, id: rule.id)
+        let termsReference = ScopedReference(spaceID: spaceID, id: entry.terms.id)
+        func expand(_ overrides: [CalendarOverride]) throws -> [CalendarSlot] {
+            try ObligationCalendar.expand(
+                rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(overrides: overrides))
+        }
+        let outside = OccurrenceKey(rule: ruleReference, terms: termsReference, slot: try day(2024, 2, 1))
+        #expect(throws: DomainValidationError.invalidValue("override nominal slot")) {
+            try expand([CalendarOverride(key: outside, skipped: true)])
+        }
+        let inside = OccurrenceKey(rule: ruleReference, terms: termsReference, slot: try day(2024, 1, 2))
+        let otherTerms = OccurrenceKey(
+            rule: ruleReference, terms: ScopedReference(spaceID: spaceID, id: EntityID()), slot: inside.slot)
+        #expect(throws: DomainValidationError.duplicateIdentity) {
+            try expand([CalendarOverride(key: inside, skipped: true), CalendarOverride(key: otherTerms, dueDate: nil)])
+        }
+    }
+
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())

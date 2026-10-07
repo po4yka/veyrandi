@@ -34,24 +34,26 @@ extension ObligationCalendar {
         try validateOverrides(overrides, rule: rule, terms: terms)
     }
 
+    /// An override belongs to the nominal slot of its rule. The terms reference in its key is provenance only.
     static func validateOverrides(
         _ overrides: [CalendarOverride], rule: RecurrenceRule, terms: [AnchoredRecurrenceTerms]
     ) throws {
-        try PlanningValidation.unique(overrides.map(\.key))
         for override in overrides {
-            guard let entry = terms.first(where: { $0.terms.id == override.key.terms.id }) else {
-                throw DomainValidationError.missingReference("override terms")
-            }
-            let slotWindow = try FinancialDateRange(start: override.key.slot, end: override.key.slot)
-            guard try calendarDates(entry: entry, window: slotWindow, limit: 1) == [override.key.slot] else {
-                throw DomainValidationError.invalidValue("override nominal slot")
-            }
+            try override.key.rule.require(spaceID: rule.metadata.spaceID)
+            guard override.key.rule.id == rule.id else { throw DomainValidationError.missingReference("override rule") }
             guard !override.skipped || (override.dueDate == nil && override.amount == nil) else {
                 throw DomainValidationError.invalidValue("skipped override")
             }
             try override.amount?.requirePositive()
-            try override.key.rule.require(spaceID: rule.metadata.spaceID)
-            guard override.key.rule.id == rule.id else { throw DomainValidationError.missingReference("override rule") }
+        }
+        try PlanningValidation.unique(overrides.map(\.key.slot))
+        let generators = terms.filter { $0.terms.metadata.state.hasFinancialEffect }
+        for override in overrides {
+            let slotWindow = try FinancialDateRange(start: override.key.slot, end: override.key.slot)
+            let generated = try generators.contains {
+                try calendarDates(entry: $0, window: slotWindow, limit: 1) == [override.key.slot]
+            }
+            guard generated else { throw DomainValidationError.invalidValue("override nominal slot") }
         }
     }
 }

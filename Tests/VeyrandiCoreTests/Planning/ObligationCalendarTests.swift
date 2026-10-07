@@ -260,7 +260,7 @@ struct ObligationCalendarTests {
         }
     }
 
-    @Test func pausedPendingSlotCannotPrepareAndUnknownOverrideFails() throws {
+    @Test func pausedPendingSlotCannotPrepare() throws {
         let (rule, entry, window) = try fixture(schedule: .monthly(every: 1, day: 31))
         let term = try RecurrenceTerms(
             id: entry.terms.id, metadata: entry.terms.metadata, effective: window, settings: entry.terms.settings,
@@ -273,13 +273,6 @@ struct ObligationCalendarTests {
             rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window,
             context: CalendarExpansionContext(existing: [pending]))
         #expect(slots.first?.state == .paused)
-        let unknown = OccurrenceKey(
-            rule: key.rule, terms: ScopedReference(spaceID: rule.metadata.spaceID, id: EntityID()), slot: key.slot)
-        #expect(throws: DomainValidationError.self) {
-            try ObligationCalendar.expand(
-                rule: rule, terms: [entry], within: window,
-                context: CalendarExpansionContext(overrides: [CalendarOverride(key: unknown, skipped: true)]))
-        }
     }
 
     @Test func capturedPendingRequiresResolvedOccurrenceAndInactiveChecksScope() throws {

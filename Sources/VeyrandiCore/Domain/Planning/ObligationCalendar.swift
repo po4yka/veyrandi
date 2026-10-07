@@ -66,7 +66,7 @@ public enum ObligationCalendar {
         guard rule.metadata.state.hasFinancialEffect else { return [] }
         let recordedSlots = Dictionary(
             uniqueKeysWithValues: existing.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.key.slot, $0) })
-        let slotOverrides = Dictionary(uniqueKeysWithValues: overrides.map { ($0.key, $0) })
+        let slotOverrides = Dictionary(uniqueKeysWithValues: overrides.map { ($0.key.slot, $0) })
         var result: [CalendarSlot] = []
         for entry in terms.sorted(by: { $0.terms.effective.start < $1.terms.effective.start }) {
             guard entry.terms.metadata.state.hasFinancialEffect else { continue }
@@ -76,7 +76,7 @@ public enum ObligationCalendar {
                 let key = OccurrenceKey(
                     rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
                     terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: date)
-                let override = slotOverrides[key]
+                let override = slotOverrides[date]
                 let dueDate = override?.dueDate ?? date
                 let recorded = recordedSlots[key.slot]
                 let paused = entry.terms.pauses.contains { $0.contains(date) }
