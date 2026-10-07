@@ -147,6 +147,11 @@ from the accepted native settlements converted once to the reporting currency, s
 a cost without an active exposure adds a gap. A refund above the payments of its cost
 adds a gap and hides variance and unpaid cash. `payableCommitments` is the total of
 payable commitments and `survivingCommitments` is the subtotal of cancelled plans.
+Completion counts only active required costs of selected variants (`selectedVariants`)
+that have financial effect, owned by an active plan that is not cancelled; the same
+costs decide which required stages must be settled. A milestone without financial
+effect never blocks. The stage obligation records are captured read inputs, and the
+result lists the optional stages and the required milestones.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
 cannot complete. Plan comparison requires the same horizon, cost inclusion and

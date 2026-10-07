@@ -8,6 +8,7 @@ struct PlanCompletionSizeTests {
         let fixture = try RemainingPlanFixture()
         var records = PlanCompletionRecords()
         records.variants = [fixture.variant]
+        records.selectedVariants = [fixture.variant.id]
         records.costs = try (0..<costCount).map { try fixture.cost("Cost \($0)", price: "1") }
         let input = PlanCompletionInput(plan: fixture.plan, records: records)
         if costCount <= 10_000 {
