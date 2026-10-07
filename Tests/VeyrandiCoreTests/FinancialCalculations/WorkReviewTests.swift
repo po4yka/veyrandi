@@ -188,4 +188,65 @@ import VeyrandiCore
         #expect(totals.net.value == (try ExactRational(ExactDecimal("29.7"))))
         #expect(result.gaps.isEmpty)
     }
+
+    // F488
+    private struct QuantityCase: Sendable, CustomTestStringConvertible {
+        let name: String
+        let piece: Bool
+        let fixed: Bool
+        let overtime: String
+        let pieces: String
+        let periods: String
+        let error: DomainValidationError?
+        var testDescription: String { name }
+    }
+
+    private static let quantityCases: [QuantityCase] = [
+        .init(
+            name: "piece pay without pieces", piece: true, fixed: false, overtime: "0", pieces: "0", periods: "0",
+            error: .invalidValue("piece count")),
+        .init(
+            name: "fixed pay without periods", piece: false, fixed: true, overtime: "0", pieces: "0", periods: "0",
+            error: .invalidValue("fixed pay periods")),
+        .init(
+            name: "hourly pay with pieces", piece: false, fixed: false, overtime: "0", pieces: "3", periods: "0",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "hourly pay with periods", piece: false, fixed: false, overtime: "0", pieces: "0", periods: "1",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "fixed pay with pieces", piece: false, fixed: true, overtime: "0", pieces: "2", periods: "1",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "fixed pay with overtime", piece: false, fixed: true, overtime: "60", pieces: "0", periods: "1",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "piece pay with periods", piece: true, fixed: false, overtime: "0", pieces: "2", periods: "1",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "piece pay with overtime", piece: true, fixed: false, overtime: "60", pieces: "2", periods: "0",
+            error: .invalidValue("unused work quantity")),
+        .init(
+            name: "piece pay with pieces", piece: true, fixed: false, overtime: "0", pieces: "2", periods: "0",
+            error: nil),
+        .init(
+            name: "fixed pay with periods", piece: false, fixed: true, overtime: "0", pieces: "0", periods: "1",
+            error: nil),
+        .init(
+            name: "hourly pay with overtime only", piece: false, fixed: false, overtime: "60", pieces: "0",
+            periods: "0", error: nil),
+    ]
+
+    @Test(arguments: quantityCases) private func quantitiesMustMatchThePayBasis(_ item: QuantityCase) throws {
+        let money = try Money("10", currency: .usd)
+        let basis: PayBasis = item.piece ? .piece(money, unitName: "item") : item.fixed ? .fixed(money) : .hourly(money)
+        let parts = try Parts(basis: basis)
+        let entry = try parts.entry(
+            parts.shift(0, 3600), overtime: item.overtime, pieces: item.pieces, periods: item.periods)
+        if let error = item.error {
+            #expect(throws: error) { try parts.calculate([entry]) }
+        } else {
+            #expect(try parts.calculate([entry]).value != nil)
+        }
+    }
 }

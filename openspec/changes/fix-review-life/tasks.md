@@ -175,9 +175,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 34. F488 Quantities per pay basis
 
-- [ ] 34.1 Add tests for the three messages in the spec: piece pay with zero pieces, hourly pay with 3 pieces, fixed pay with pieces and with overtime, piece pay with fixed periods. Red: piece pay with zero pieces gives zero gross.
-- [ ] 34.2 Validate quantities per basis in `WorkPayState.include`. Check: focused suites pass.
-- [ ] 34.3 Document the quantity rules in `docs/remaining-financial-calculations.md`.
+- [x] 34.1 Add tests for the three messages in the spec: piece pay with zero pieces, hourly pay with 3 pieces, fixed pay with pieces and with overtime, piece pay with fixed periods. Red: piece pay with zero pieces gives zero gross.
+- [x] 34.2 Validate quantities per basis in `WorkPayState.include`. Check: focused suites pass.
+- [x] 34.3 Document the quantity rules in `docs/remaining-financial-calculations.md`.
 
 ## 35. F810 Business test coverage
 
