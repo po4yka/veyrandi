@@ -255,4 +255,19 @@ struct FinancialEngineReadContractTests {
         let inflow = try validate(direction: .receivable, event: income, fixture: fixture)
         #expect(inflow.calendar.map(\.status) == [.paid])
     }
+
+    @Test func aLedgerComponentIsNeverNegativeSoPlanningValidationNeedsNoObligation() throws {
+        let fixture = try FinancialEngineFixture()
+        #expect(throws: DomainValidationError.self) {
+            try EventComponent(metadata: fixture.metadata, purpose: .expense, amount: Money("-1", currency: .usd))
+        }
+        let ledger = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
+            openings: [fixture.opening], events: [try fixture.expense("10")])
+        let read = try fixture.read(ledger: ledger)
+        let evaluation = try read.validatePlanning(
+            read: FinancialPlanningRead(basis: read.basis, records: FinancialPlanningRecords()),
+            cutoff: fixture.day, reportingCurrency: .usd, currentReadBasis: read.basis)
+        #expect(evaluation.calendar.isEmpty)
+    }
 }
