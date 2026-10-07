@@ -71,8 +71,8 @@
 
 ## 15. Misleading error for a trashed loan in payoff (G-capital-debt-3)
 
-- [ ] 15.1 Failing test, issue G-capital-debt-3: Add tests: a trashed loan and a loan opened after the cutoff each throw `invalidValue` that contains the debt identity. Red: `missing reference`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffValidationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 15.2 Fix, issue G-capital-debt-3: Check in `DebtPayoffEngine.evaluate` (decision 8); remove the unreachable `payoff debt` throw in the state initializer. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 15.1 Failing test, issue G-capital-debt-3: Add tests: a trashed loan and a loan opened after the cutoff each throw `invalidValue` that contains the debt identity. Red: `missing reference`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffValidationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 15.2 Fix, issue G-capital-debt-3: Check in `DebtPayoffEngine.evaluate` (decision 8); remove the unreachable `payoff debt` throw in the state initializer. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 16. Position and payoff disagree on overpaid interest (F310)
 

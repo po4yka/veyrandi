@@ -39,4 +39,32 @@ struct DebtPayoffValidationTests {
         let result = try evaluate(fixture, fees: [3: "5", 4: "1"])
         #expect(result.value?.remaining[fixture.reference] == (try Money("106", currency: .usd)))
     }
+
+    @Test func trashedLoanThrowsAnErrorThatNamesTheDebt() throws {
+        let fixture = try DebtFixture(principal: "100", state: .trashedNow)
+        let error = try #require(throws: DomainValidationError.self) { try evaluate(fixture) }
+        guard case .invalidValue(let message) = error else {
+            Issue.record("expected invalidValue, got \(error)")
+            return
+        }
+        #expect(message.contains(fixture.debt.id.rawValue.uuidString))
+    }
+
+    @Test func loanOpenedAfterTheCutoffThrowsAnErrorThatNamesTheDebt() throws {
+        let fixture = try DebtFixture(principal: "100")
+        let input = try fixture.input(opened: 3, policy: DebtCalculationPolicy(accrual: .interestFree))
+        let loan = try DebtPayoffLoan(input: input, minimum: Money("0", currency: .usd))
+        let zero = try Money("0", currency: .usd)
+        let date = try fixture.day(5)
+        let request = DebtPayoffRequest(loans: [loan], dates: [date], budgets: [date: zero])
+        let context = try fixture.context(cutoff: fixture.day(1))
+        let error = try #require(throws: DomainValidationError.self) {
+            try DebtPayoffEngine.evaluate(request, context: context, currentBasis: context.basis)
+        }
+        guard case .invalidValue(let message) = error else {
+            Issue.record("expected invalidValue, got \(error)")
+            return
+        }
+        #expect(message.contains(fixture.debt.id.rawValue.uuidString))
+    }
 }

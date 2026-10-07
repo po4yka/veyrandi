@@ -30,7 +30,8 @@ struct DebtPayoffState {
                 throw DomainValidationError.invalidValue("payoff receivable")
             }
             let result = try DebtEngine.evaluate(loan.input, context: context, currentBasis: context.basis)
-            guard let position = result.value else { throw DomainValidationError.missingReference("payoff debt") }
+            // The engine rejects inactive and not-yet-open loans, so a position always exists here.
+            guard let position = result.value else { throw DomainValidationError.invalidValue("payoff debt") }
             positions.append(position)
         }
         balances = positions.map { $0.principal.value }
