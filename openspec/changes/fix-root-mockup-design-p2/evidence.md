@@ -59,3 +59,31 @@ report rows and sheets retain the selected range. The regression test checks
 comparison values and routes. Browser and native acceptance remain unrun.
 Default P0-only structured autoreview passed for the composition change in an
 isolated staged snapshot. All six composition tests passed on the staged source.
+
+## Audit 14: Difficult-data fixtures
+
+`python3 -m unittest tools.tests.test_root_mockup_scenarios -q`: six tests failed
+on the original worker baseline, then passed. Three extended assertions reproduced
+missing Incomplete total labels and the negative account Deficit label before
+their fixes. Parent integration passed 76 current mockup tests.
+
+Seven review-only controls choose normal, empty actual period, expense-only
+negative difference, unavailable current GEL rate, unavailable investment value,
+hidden amounts, and long names. All use cloned immutable ordinary inputs and
+`deriveFixture`; no scenario is saved or added to the URL. Normal restores all
+derived data and the original 23-record ledger. The negative case gives Income
+EUR 0, Expense EUR 1378.22, Difference EUR -1378.22, Everyday EUR -1230, and
+Net worth EUR 7649. Missing current quotes keep accepted historical expense
+EUR 52.75 and original GEL 150.71 unchanged; incomplete current totals stay null.
+The history stops before the missing current point and retains exact historical
+snapshots. The basis sheet names the missing input and offers a normal-fixture
+reset; it does not claim a provider or saved correction.
+
+Independent review found two valid-zero crashes: equal weekly category expense
+and an income-only period. Two new boundary tests failed before their guards and
+pass after them. No category change is a valid zero; no expense category is
+invented for income-only data. Eight scenario tests now pass. A worker template
+sweep exercised 105 scenario/root/range combinations without NaN or undefined;
+this is not browser layout evidence.
+Default P0-only structured autoreview passed for the scenario change in an
+isolated staged snapshot. No browser or native recovery is claimed.

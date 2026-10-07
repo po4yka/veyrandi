@@ -155,3 +155,12 @@ Income / Expense / Difference summary. Analytics explains expense change for
 two complete seven-day September periods, with category contributions and source
 records. It does not claim an August comparison without fixture records. Report
 rows and drilldowns keep their scope. Section headers provide full-list routes.
+
+The review panel offers isolated empty, negative, missing-current-rate, incomplete
+valuation, hidden, and long-name fixtures. They pass cloned inputs through the
+normal calculation boundary and reset to the original data. Missing current
+quotes do not erase accepted historical conversions. Aggregates show Incomplete,
+individual missing quotes show Unavailable, and the current history point is
+omitted. The negative account shows Deficit with a signed balance. Valid zero
+category changes and income-only periods have explicit text. These fixtures do
+not implement native recovery, persist data, or connect a provider.

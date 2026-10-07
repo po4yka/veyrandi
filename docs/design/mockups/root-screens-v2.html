@@ -401,13 +401,18 @@ const r2 = (v) => Math.round(v * 100) / 100;
 let hiddenAmounts = false;
 function fmt(v, cur = 'EUR', o = {}) {
   if (hiddenAmounts) return `${SYM[cur] || cur + ' '}••••`;
+  if (v === null) return 'Unavailable';
   const n = Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sign = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
   return `${sign}${SYM[cur] || cur + ' '}${n}`;
 }
 function m(v, cur = 'EUR', o = {}) { return `<span class="tab">${fmt(v, cur, o)}</span>`; }
+/* A consolidated sum is incomplete when any required component is unavailable. */
+function fmtTotal(value) { return !hiddenAmounts && value === null ? 'Incomplete' : fmt(value); }
+function totalAmount(value) { return `<span class="tab">${fmtTotal(value)}</span>`; }
 /* Hero figure: Geist Bold digits, one size on every screen; currency at 0.58 of the digits in the caption color; the sign at 0.8 (DESIGN.md §2). */
 function hero(v, cur = 'EUR', o = {}) {
+  if (v === null) return '<div class="hero" aria-label="Current value is incomplete">Incomplete</div>';
   const abs = Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
   return `<div class="hero" aria-label="${esc(fmt(v, cur, o))}">${sign}<span class="cur">${SYM[cur] || cur}</span><span>${abs}</span></div>`;
@@ -457,7 +462,8 @@ const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 
 /* ===== synthetic data: one set, every total derived from it (EUR reporting currency; 1 GEL = 0.35 EUR) ===== */
 const TODAY = { d: 24, mo: 'Sep', label: '24 Sep', daysLeft: 6 }; /* 25–30 Sep */
-const D = {
+const FIXTURE_INPUT = {
+  rateGEL: 0.35,
   /* Signed decimal strings are the source values. All actual sums use integer cents. */
   ledger: [
     { id: 'salary', date: '2026-09-01', category: 'income', title: 'Salary', account: 'Everyday', amount: '3200.00' },
@@ -524,6 +530,14 @@ function actualMinor(amount) {
   return amount.startsWith('-') ? -minor : minor;
 }
 const actualSum = (records, sign) => records.reduce((total, x) => total + (sign * x.amountMinor > 0 ? sign * x.amountMinor : 0), 0);
+/* Every review scenario passes ordinary input through this derivation boundary. */
+function freezeFixture(value) {
+  if (value && typeof value === 'object') { Object.values(value).forEach(freezeFixture); Object.freeze(value); }
+  return value;
+}
+freezeFixture(FIXTURE_INPUT);
+function deriveFixture(input) {
+  const D = JSON.parse(JSON.stringify(input));
 D.ledger.forEach((x) => { x.amountMinor = actualMinor(x.amount); });
 D.monthActual = D.ledger.filter((x) => x.date.startsWith('2026-09-') && x.date <= `2026-09-${String(TODAY.d).padStart(2, '0')}`);
 D.transactionCount = D.monthActual.length; /* Drafts and planned occurrences are separate. */
@@ -536,15 +550,14 @@ D.weeks.forEach((w) => {
   w.inc = actualSum(records, 1) / 100;
   w.exp = actualSum(records, -1) / 100;
 });
-const GEL = 0.35;
 D.diff = (actualSum(D.monthActual, 1) - actualSum(D.monthActual, -1)) / 100; /* 2,031.78 */
-D.accounts.forEach((a) => { if (a.gel) a.v = r2(a.gel * GEL); });
-D.accTotal = r2(D.accounts.reduce((s, a) => s + a.v + (a.gelPart ? a.gelPart * GEL : 0), 0)); /* 11,855.00 */
-D.invTotal = r2(D.investments.reduce((s, x) => s + x.v, 0));
-D.assets = r2(D.accTotal + D.invTotal); /* 12,979.00 */
+D.accounts.forEach((a) => { if (a.gel !== undefined) a.v = D.rateGEL === null ? null : r2(a.gel * D.rateGEL); });
+D.accTotal = D.accounts.some((a) => a.v === null || (a.gelPart !== undefined && D.rateGEL === null)) ? null : r2(D.accounts.reduce((s, a) => s + a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0), 0)); /* 11,855.00 */
+D.invTotal = D.investments.some((x) => x.v === null) ? null : r2(D.investments.reduce((s, x) => s + x.v, 0));
+D.assets = D.accTotal === null || D.invTotal === null ? null : r2(D.accTotal + D.invTotal); /* 12,979.00 */
 D.liabilities = r2(D.debts.reduce((s, x) => s + x.v, 0)); /* 1,920.00 */
-D.netWorth = r2(D.assets - D.liabilities); /* 11,059.00 */
-D.growth = r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff + valuation */
+D.netWorth = D.assets === null ? null : r2(D.assets - D.liabilities); /* 11,059.00 */
+D.growth = D.netWorth === null ? null : r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff + valuation */
 D.upTotal = r2(D.upcoming.reduce((s, x) => s + x.v, 0)); /* 828.89 */
 D.subsMonth = r2(D.subs.reduce((s, x) => s + x.v, 0)); /* 62.87 */
 D.subsYear = r2(D.subsMonth * 12);
@@ -563,6 +576,43 @@ D.budget.remaining = (actualMinor(D.budget.limit.toFixed(2)) - actualMinor(D.bud
 D.budgetCum = [...new Set(D.budgetRecords.map((x) => Number(x.date.slice(-2))))].sort((a, b) => a - b)
   .map((d) => [d, actualSum(D.budgetRecords.filter((x) => Number(x.date.slice(-2)) <= d), -1) / 100]);
 D.over = D.envelopes.filter((e) => e.spent > e.limit).length;
+  return D;
+}
+let D = deriveFixture(FIXTURE_INPUT);
+let reviewScenario = 'normal';
+const REVIEW_SCENARIOS = [['normal', 'Normal'], ['empty', 'Empty actual period'], ['negative', 'Negative difference'], ['missing-rate', 'Missing current GEL rate'], ['incomplete', 'Incomplete investment value'], ['hidden', 'Hidden amounts'], ['long', 'Long names']];
+function scenarioInput(name) {
+  const input = JSON.parse(JSON.stringify(FIXTURE_INPUT));
+  if (name === 'empty') input.ledger = [];
+  if (name === 'negative') {
+    const removedIncome = input.ledger.filter((x) => actualMinor(x.amount) > 0).reduce((sum, x) => sum + actualMinor(x.amount), 0);
+    input.ledger = input.ledger.filter((x) => actualMinor(x.amount) < 0);
+    input.accounts[0].v -= removedIncome / 100;
+  }
+  if (name === 'missing-rate') input.rateGEL = null;
+  if (name === 'incomplete') { input.investments[0].v = null; input.investments[0].gain = null; input.investments[0].s = '10 units · current price unavailable'; }
+  if (name === 'long') {
+    const accountNames = new Map(input.accounts.map((a) => [a.n, a.n + ' — household emergency fund and travel reserve']));
+    input.accounts.forEach((a) => { a.n = accountNames.get(a.n); });
+    input.ledger.forEach((record) => { record.account = accountNames.get(record.account) || record.account; record.title += ' — a very long household expense name for the September review'; });
+    input.upcoming.forEach((item) => { item.n += ' — household and extended family recurring payment'; });
+    input.investments[0].n += ' — household retirement investment and long-term reserve';
+  }
+  return input;
+}
+function selectReviewScenario(name) {
+  if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
+  reviewScenario = name; D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden';
+  UI.sheet = null; UI.entry = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
+}
+function emptyActualPeriod() {
+  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">No actual records · September 2026 · all accounts. This empty synthetic period has no recorded income or expense. Planned payments and balance illustrations remain separate.</p>${actionButton('Add a record', 'add')}</div>`;
+}
+function valuationBasis() {
+  if (hiddenAmounts) { showSheet('Valuation basis', ''); return; }
+  const missingRate = D.rateGEL === null, missingInvestment = D.invTotal === null;
+  showSheet('Valuation basis', `<p>Current balance illustration · as of 24 Sep 2026 · EUR.</p>${missingRate ? `<p>Current GEL exchange rate is unavailable. Lari account ${m(D.accounts.find((x) => x.gel !== undefined).gel, 'GEL')} and Cash ${m(D.accounts.find((x) => x.gelPart !== undefined).gelPart, 'GEL')} cannot be included in the EUR total. Accepted historical EUR expense values remain unchanged.</p><p>Enter a current GEL rate to complete the balance valuation.</p>` : '<p>Current synthetic exchange rate: 1 GEL = 0.35 EUR.</p>'}${missingInvestment ? '<p>Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.</p><p>Enter an investment price to complete the balance valuation.</p>' : `<p>Investment value ${m(D.invTotal)} · synthetic entered price.</p>`}<p>${D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.'} No provider is connected and no change is saved.</p><div class="preview-actions">${actionButton('Return to normal fixture', 'scenario-reset')}</div>`);
+}
 const upGroup = (u) => (u.mo === 'Sep' && u.d <= 27 ? 'This week' : (u.mo === 'Sep' || u.d <= 4) ? 'Next week' : 'Later');
 const upRow = (u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${u.wd} ${u.d} ${u.mo} · ${CAT[u.c][0]} · ${u.kind}`, amt: m(u.v) });
 
@@ -601,14 +651,14 @@ function leadOverview() {
     ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">Difference · 1–${TODAY.label} · in progress</div>
-    <p class="sent">You earned <span class="v">${fmt(D.income)}</span> and spent <span class="v">${fmt(D.expense)}</span>. The largest share went to ${chip('housing', 'Housing')} <span class="v">${fmt(D.cats[0][1])}</span>.</p>
+    <p class="sent">You earned <span class="v">${fmt(D.income)}</span> and spent <span class="v">${fmt(D.expense)}</span>. ${D.cats.length ? `The largest share went to ${chip(D.cats[0][0], CAT[D.cats[0][0]][0])} <span class="v">${fmt(D.cats[0][1])}</span>.` : 'No recorded expense in this scope.'}</p>
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts'}</span></div>
     ${UI.flow === 'Flow' ? flowList() : cashChart()}
   </div>`;
 }
 const accountRow = (a) => row({
-  lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(a.s), amt: a.gel ? m(a.gel, 'GEL') : m(a.v),
-  amt2: a.gel ? `≈ ${fmt(a.v)}` : a.gelPart ? `${fmt(a.gelPart, 'GEL')} ≈ ${fmt(a.gelPart * GEL)}` : '',
+  lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(a.s) + ((a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0) ? ' · Deficit' : ''), amt: a.gel ? m(a.gel, 'GEL') : m(a.v),
+  amt2: a.gel ? `≈ ${fmt(a.v)}` : a.gelPart ? `${fmt(a.gelPart, 'GEL')} ≈ ${fmt(D.rateGEL === null ? null : a.gelPart * D.rateGEL)}` : '', route: a.gel !== undefined || a.gelPart !== undefined ? 'valuation-basis' : 'detail',
 });
 /* Complete category equivalent: the strip and list use the same ordered ledger totals. */
 function categoryScope(origin) {
@@ -622,7 +672,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
   return `<div id="category-chart-${origin}" role="group" aria-label="Recorded expense by category" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${cats.map(([id, value]) => `<i style="flex:${value};${cc(id)}"></i>`).join('')}</div></div>${categoryValues(cats, total, scope, origin, valuesId)}`;
 }
 function screenOverview() {
-  const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
+  const accounts = sec({ title: 'Accounts', right: totalAmount(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map(upRow).join('')}</div>
 ` });
   const total = D.expense;
@@ -747,13 +797,13 @@ function capitalSnapshots() {
 }
 function capitalSnapshotList() {
   showSheet('Snapshots', `<p>All covered snapshots · EUR. Synthetic illustration fixtures.</p><div class="rows">${capitalSnapshots().map((x) => row({
-    t: x.label + ' 2026', s: x.current ? 'Current period · estimate' : 'Completed month end', amt: m(x.value), route: 'capital-snapshot:' + x.date,
+    t: x.label + ' 2026', s: x.current ? x.value === null ? 'Current period · unavailable' : 'Current period · estimate' : 'Completed month end', amt: m(x.value), route: 'capital-snapshot:' + x.date,
   })).join('')}</div>`);
 }
 function capitalHistory() {
   const snapshots = capitalSnapshots().slice(UI.capitalRange === 'recent' ? 1 : 0);
   const pts = snapshots.map((x) => x.value);
-  const top = Math.ceil(Math.max(...pts) / 1000) * 1000;
+  const top = Math.ceil(Math.max(...pts.filter((value) => value !== null)) / 1000) * 1000;
   const X = (i) => 12 + i * (376 / (pts.length - 1)), Y = (v) => 88 - (v / top) * 84;
   const path = (arr, off) => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i + off).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
   const historical = pts.slice(0, -1);
@@ -762,14 +812,14 @@ function capitalHistory() {
     <svg class="line" viewBox="0 0 400 92" aria-hidden="true">
       <line x1="0" y1="88" x2="400" y2="88" stroke="var(--lead-track)" stroke-width="1"/>
       <path d="${path(historical, 0)}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${path(pts.slice(-2), pts.length - 2)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>
-      ${snapshots.map((x, i) => x.current
+      ${D.netWorth === null ? '' : `<path d="${path(pts.slice(-2), pts.length - 2)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>`}
+      ${snapshots.map((x, i) => x.value === null ? '' : x.current
         ? `<rect data-snapshot-date="${x.date}" data-snapshot-kind="current" x="${X(i) - 4}" y="${Y(x.value) - 4}" width="8" height="8" fill="var(--tint-lead)"/>`
         : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${X(i)}" cy="${Y(x.value)}" r="3" fill="var(--lead)" stroke="var(--lead-ink2)" stroke-width="2"/>`).join('')}
     </svg>
     <div class="ax">${snapshots.map((x) => `<span class="${x.current ? 'cur' : ''}">${x.label}</span>`).join('')}</div>
     <div class="cap2"><span>${snapshots[0].label}–24 Sep 2026 · from 0</span><span>${fmt(pts[0])} → ${fmt(D.netWorth)}</span></div>
-    <p class="cap">Month-end snapshots (circles); current snapshot as of 24 Sep 2026 (square) · estimate.</p>
+    <p class="cap">Month-end snapshots (circles); current snapshot as of 24 Sep 2026 ${D.netWorth === null ? 'is unavailable; the line stops before the missing point' : '(square) · estimate'}.</p>
     <div class="preview-actions">${actionButton('Snapshots', 'capital-snapshots')}</div>
   </div>`;
 }
@@ -777,14 +827,14 @@ function screenCapital() {
   const lead = `<div class="lead">
     ${trow(T('capital'), asof(`As of ${TODAY.label}`))}
     ${hero(D.netWorth)}
-    <div class="cap">Net worth · estimate</div>
-    <p class="sent">Since 1 Sep your net worth grew by <span class="v">${fmt(D.growth, 'EUR', { sign: true })}</span>: cash flow <span class="v">${fmt(D.diff, 'EUR', { sign: true })}</span> and valuation <span class="v">${fmt(D.valuation, 'EUR', { sign: true })}</span>.</p>
-    <div class="figs"><div class="f"><div class="k">Assets</div><div class="v">${fmt(D.assets)}</div></div><div class="f"><div class="k">Liabilities</div><div class="v">${fmt(D.liabilities)}</div></div></div>
+    <div class="cap">Net worth · ${D.netWorth === null ? 'unavailable current valuation' : 'estimate'}</div>
+    ${D.netWorth === null ? `<p class="private-note">Current net worth is incomplete because a current rate or investment price is unavailable. ${actionButton('Valuation basis', 'valuation-basis')}</p>` : `<p class="sent">Since 31 Aug the balance illustration changed by <span class="v">${fmt(D.growth, 'EUR', { sign: true })}</span>. ${r2(D.diff + D.valuation) === D.growth ? `Cash flow <span class="v">${fmt(D.diff, 'EUR', { sign: true })}</span> and valuation <span class="v">${fmt(D.valuation, 'EUR', { sign: true })}</span>.` : 'The current record fixture does not reconcile this snapshot change.'}</p>`}
+    <div class="figs"><div class="f"><div class="k">Assets</div><div class="v">${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">Liabilities</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
-  const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
-  const inv = sec({ title: 'Investments', right: m(D.invTotal), body: `<div class="rows">
-      ${D.investments.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(x.s), amt: m(x.v), amt2: `${fmt(x.gain, 'EUR', { sign: true })} since purchase` })).join('')}
+  const accounts = sec({ title: 'Accounts', right: totalAmount(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
+  const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `<div class="rows">
+      ${D.investments.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(x.s), amt: m(x.v), amt2: x.gain === null ? 'Current price unavailable' : `${fmt(x.gain, 'EUR', { sign: true })} since purchase`, route: 'valuation-basis' })).join('')}
     </div>` });
   const debts = sec({ title: 'Debts', right: m(D.liabilities), body: `<div class="rows">
       ${D.debts.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.s, amt: m(x.v) })).join('')}
@@ -805,7 +855,7 @@ function analysisComparison() {
 }
 function analysisComparisonCard() {
   const c = analysisComparison();
-  return c ? `<section class="analysis-change" aria-label="Expense change"><h2>What changed in September?</h2><p>Expense ${m(c.values[0] / 100)} → ${m(c.values[1] / 100)} · ${m(c.delta / 100, 'EUR', { sign: true })}</p><p>7–13 Sep compared with 14–20 Sep · equal seven-day periods · all accounts · actual expenses · EUR.</p><p>Largest category change: ${esc(CAT[c.changes[0][0]][0])} ${m(c.changes[0][1] / 100, 'EUR', { sign: true })}.</p>${actionButton('Explain change and show records', 'analysis-comparison')}</section>` : '<p class="private-note">A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.</p>';
+  return c ? `<section class="analysis-change" aria-label="Expense change"><h2>What changed in September?</h2><p>Expense ${m(c.values[0] / 100)} → ${m(c.values[1] / 100)} · ${m(c.delta / 100, 'EUR', { sign: true })}</p><p>7–13 Sep compared with 14–20 Sep · equal seven-day periods · all accounts · actual expenses · EUR.</p><p>${c.changes.length ? `Largest category change: ${esc(CAT[c.changes[0][0]][0])} ${m(c.changes[0][1] / 100, 'EUR', { sign: true })}.` : 'No category change between the two weeks.'}</p>${actionButton('Explain change and show records', 'analysis-comparison')}</section>` : '<p class="private-note">A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.</p>';
 }
 function analysisComparisonDetail() {
   const c = analysisComparison();
@@ -843,7 +893,7 @@ function screenAnalytics() {
     </div>` });
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: 'Cash flow', s: `${esc(scope.caption)} · Difference ${fmt((actualSum(records, 1) - actualSum(records, -1)) / 100, 'EUR', { sign: true })}`, route: 'analytics-flow' })}
-      ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: 'Categories', s: `${esc(scope.caption)} · ${esc(CAT[cats[0][0]][0])} leads with ${fmt(cats[0][1])}`, route: 'analytics-categories' })}
+      ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: 'Categories', s: `${esc(scope.caption)} · ${cats.length ? `${esc(CAT[cats[0][0]][0])} leads with ${fmt(cats[0][1])}` : 'No recorded expense in this scope.'}`, route: 'analytics-categories' })}
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: 'Compare periods', s: 'Two covered September weeks · equal duration', route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: 'September story', s: 'Available after the month ends' })}
       ${row({ lead: `<div class="g">${lc('luggage')}</div>`, t: 'Trips and events', s: 'Tbilisi trip · planned' })}
@@ -906,7 +956,7 @@ function tabbar() {
 const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
-  const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
+  const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${D.cats.length ? `${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.` : 'No recorded expense in this scope.'}</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
   return `<div class="lead">${trow('Ask AI', '')}<p class="private-note">No AI provider is connected. This is an offline conversation preview in Analytics.</p>${actionButton('Back to Analytics', 'ai-back')}</div><div class="page ai-page"><p>Use the fixture example, or enter a question to inspect the unavailable-provider state. Nothing is sent or saved.</p>${actionButton('What did I spend in September?', 'ai-example')}${answer}<label>Question<textarea id="ai-query" maxlength="200" rows="3">${esc(UI.aiQuery)}</textarea></label>${actionButton('Preview provider state', 'ai-submit')}</div>`;
 }
 
@@ -1011,6 +1061,7 @@ function budgetScopeDetail() {
     lead: glyph(record.category), t: esc(record.title), s: `${esc(record.date)} · ${CAT[record.category][0]} · ${esc(record.account)}`,
     amt: m(-record.amountMinor / 100), route: 'record:' + record.id,
   })).join('');
+  const budgetCategories = new Set(D.envelopes.map((envelope) => envelope.c));
   const excludedCategories = D.cats.filter(([id]) => !budgetCategories.has(id));
   showSheet('September budget scope', `<p>Expense limit · Personal · All accounts · EUR reporting values. Period 1–30 Sep; actual expense cutoff 24 Sep. No rollover. Even pace assumes the limit spreads evenly across 30 days; 24 days have passed.</p>
     <p>Included: every actual expense in Groceries, Eating out, and Transport, once. Income, Drafts, future records, and planned occurrences are excluded.</p>
@@ -1031,12 +1082,15 @@ function handleAction(action, el) {
     return;
   }
   if (action.startsWith('comparison-category:')) { comparisonCategoryDetail(action.slice(20)); return; }
+  if (action === 'valuation-basis') { valuationBasis(); return; }
+  if (action === 'scenario-reset') { selectReviewScenario('normal'); render(); return; }
   if (action === 'analysis-comparison') { analysisComparisonDetail(); return; }
   if (action === 'budget-scope') { budgetScopeDetail(); return; }
   if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
   if (action === 'capital-snapshots') { capitalSnapshotList(); return; }
   if (action.startsWith('capital-snapshot:')) {
     const snapshot = capitalSnapshots().find((x) => x.date === action.slice(17));
+    if (snapshot?.value === null) { valuationBasis(); return; }
     if (snapshot) showSheet(snapshot.label + ' 2026', `<p>${snapshot.current ? 'Current period · estimate' : 'Completed month end'} · Net worth ${m(snapshot.value)}</p><p>Synthetic read-only illustration. Historical assets and liabilities are not supplied by this fixture.</p><div class="preview-actions">${actionButton('Back to Snapshots', 'capital-snapshots')}</div>`);
     return;
   }
@@ -1156,7 +1210,7 @@ function render() {
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
-          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
+          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
           ${tabbar()}${sheetMarkup()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
@@ -1223,6 +1277,7 @@ function renderPanel() {
   const b = (on, label, act, cls = '') => `<button type="button" class="${cls}" aria-pressed="${on}" data-act="${act}">${label}</button>`;
   document.getElementById('panel').innerHTML = `
     <h2>Screen</h2><div class="list">${Object.entries(SCREENS).map(([id, s]) => `<button type="button" aria-pressed="${id === S.screen}" data-act="screen:${id}">${s[0]}</button>`).join('')}</div>
+    <h2>Difficult-data fixtures</h2><div class="opt">${REVIEW_SCENARIOS.map(([key, label]) => b(reviewScenario === key, label, 'scenario:' + key)).join('')}</div><p class="credits">Review-only synthetic inputs. Changes stay in memory. Normal restores the original fixture.</p>
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
@@ -1234,8 +1289,10 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
+    if (k === 'scenario') selectReviewScenario(v);
     if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
+    if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
 }
 const NOTES = {
@@ -1258,6 +1315,7 @@ function renderNotes() {
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
     ${S.screen === 'overview' ? `<p data-shown-lead="${esc(shownLead)}">${esc(leadNote)}</p>` : ''}
     <p>The root view, hidden state, missing-period state, and any open preview can change what is displayed. These notes describe HTML content and routes, not browser or native acceptance.</p>
+    <p>Difficult-data fixtures in the review panel use isolated cloned inputs and the ordinary calculation boundary. Normal restores the fixture. Current missing quotes remain unavailable; accepted actual ledger conversions do not change.</p>
     <h2>Shown · visual structure</h2>
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
     <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
