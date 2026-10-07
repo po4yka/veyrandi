@@ -27,17 +27,7 @@ public enum PortfolioAllocationEngine {
         context: FinancialCalculationContext, currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<PortfolioAllocation> {
         try context.requireCurrent(currentBasis)
-        var captured = context
-        for valuation in valuations {
-            guard valuation.context.basis == context.basis, valuation.context.cutoff == context.cutoff,
-                valuation.context.reportingCurrency == context.reportingCurrency,
-                valuation.context.rates == context.rates,
-                valuation.context.exchangePolicy == context.exchangePolicy
-            else { throw DomainValidationError.conflict }
-            captured = try captured.capturing(valuation.context.inputs)
-        }
-        try PlanningValidation.unique(valuations.map { $0.holding.position })
-        guard valuations.allSatisfy({ $0.holding.asOf == context.cutoff }) else { throw DomainValidationError.conflict }
+        let captured = try capturing(valuations, context: context)
         try PlanningValidation.unique(targets.map(\.asset))
         let sum = try targets.reduce(ExactDecimal.zero) { try $0.adding($1.weight) }
         guard sum == .one else { throw DomainValidationError.invalidValue("portfolio target weights") }
@@ -79,5 +69,22 @@ public enum PortfolioAllocationEngine {
         return try FinancialCalculationResult(
             context: captured, formula: "portfolio-allocation",
             value: PortfolioAllocation(valuations: valuations, targets: targets, total: total, lines: lines))
+    }
+
+    private static func capturing(
+        _ valuations: [AssetValuation], context: FinancialCalculationContext
+    ) throws -> FinancialCalculationContext {
+        var captured = context
+        for valuation in valuations {
+            guard valuation.context.basis == context.basis, valuation.context.cutoff == context.cutoff,
+                valuation.context.reportingCurrency == context.reportingCurrency,
+                valuation.context.rates == context.rates,
+                valuation.context.exchangePolicy == context.exchangePolicy
+            else { throw DomainValidationError.conflict }
+            captured = try captured.capturing(valuation.context.inputs)
+        }
+        try PlanningValidation.unique(valuations.map { $0.holding.position })
+        guard valuations.allSatisfy({ $0.holding.asOf == context.cutoff }) else { throw DomainValidationError.conflict }
+        return captured
     }
 }
