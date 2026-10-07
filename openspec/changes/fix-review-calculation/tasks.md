@@ -34,8 +34,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 7. F769 Graph error precedence
 
-- [ ] 7.1 Add tests in `CalculationFailureTests.swift`: instructions {a, b}, output a, a reads unknown z gives `missingReference` with and without a third unreachable instruction; an unreachable instruction without a dangling reference gives `invalidValue("unreachable calculation step")`. Red: the two dangling cases may give different errors; record the actual results.
-- [ ] 7.2 Check dangling references first in `CalculationGraph.ordered` and count only known ids in `requireReachable`. Check: focused `CalculationFailureTests` pass.
+- [x] 7.1 Add tests in `CalculationFailureTests.swift`: instructions {a, b}, output a, a reads unknown z gives `missingReference` with and without a third unreachable instruction; an unreachable instruction without a dangling reference gives `invalidValue("unreachable calculation step")`. Red: the two dangling cases may give different errors; record the actual results.
+- [x] 7.2 Check dangling references first in `CalculationGraph.ordered` and count only known ids in `requireReachable`. Check: focused `CalculationFailureTests` pass.
 
 ## 8. F23 Entity ordering key
 

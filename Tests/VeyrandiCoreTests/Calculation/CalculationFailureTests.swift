@@ -170,6 +170,28 @@ struct CalculationFailureTests {
         #expect(!missing.contains { $0.contains("more gaps") })
     }
 
+    @Test func aDanglingStepReferenceHasOnePrecedenceOverUnreachableSteps() throws {
+        let fixture = try CalculationFixture()
+        let basis = try CalculationBasis(query: fixture.query(selection: []), readBasis: fixture.readBasis, inputs: [])
+        let one = CalculationOperand.literal(.quantity(ExactQuantity(value: .one, unit: .scalar)))
+        let reader = try CalculationInstruction(
+            id: CalculationStepID("a"), operation: .add(.step(CalculationStepID("z")), one))
+        let spare = try CalculationInstruction(id: CalculationStepID("b"), operation: .add(one, one))
+        let third = try CalculationInstruction(id: CalculationStepID("c"), operation: .add(one, one))
+        for instructions in [[reader, spare], [reader, spare, third]] {
+            let program = try CalculationProgram(
+                formula: "dangling", instructions: instructions, output: .step(CalculationStepID("a")))
+            #expect(throws: DomainValidationError.missingReference("calculation step z")) {
+                try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+            }
+        }
+        let clean = try CalculationProgram(
+            formula: "unreachable", instructions: [spare, third], output: .step(CalculationStepID("b")))
+        #expect(throws: DomainValidationError.invalidValue("unreachable calculation step")) {
+            try CalculationEvaluator.execute(program: clean, basis: basis, currentReadBasis: fixture.readBasis)
+        }
+    }
+
     @Test func cyclesAndForeignAssetUnitsFail() throws {
         let fixture = try CalculationFixture()
         let basis = try CalculationBasis(query: fixture.query(selection: []), readBasis: fixture.readBasis, inputs: [])
