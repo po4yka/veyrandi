@@ -64,6 +64,27 @@ struct LedgerClassificationTests {
         }
     }
 
+    @Test("An effective category cannot sit under a trashed parent")
+    func trashedParentNeedsTrashedChild() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let trashed = try RecordMetadata(
+            spaceID: space, createdAt: fixture.metadata.createdAt,
+            state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
+        let archived = try RecordMetadata(spaceID: space, createdAt: fixture.metadata.createdAt, state: .archived)
+        let parentID = EntityID<VeyrandiCore.Category>()
+        let removedParent = try Category(id: parentID, metadata: trashed, name: "Parent")
+        let archivedParent = try Category(id: parentID, metadata: archived, name: "Parent")
+        let parentReference = ScopedReference<VeyrandiCore.Category>(spaceID: space, id: parentID)
+        let activeChild = try Category(metadata: fixture.metadata, name: "Child", parent: parentReference)
+        let removedChild = try Category(metadata: trashed, name: "Child", parent: parentReference)
+        #expect(throws: DomainValidationError.invalidState("removed category parent")) {
+            try Category.validateHierarchy([removedParent, activeChild])
+        }
+        try Category.validateHierarchy([removedParent, removedChild])
+        try Category.validateHierarchy([archivedParent, activeChild])
+    }
+
     @Test("Equal priority contradictory classification rules require review")
     func ruleConflict() throws {
         let fixture = try LedgerFixture()

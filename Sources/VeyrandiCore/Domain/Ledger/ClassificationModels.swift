@@ -57,6 +57,9 @@ public struct Category: Hashable, DomainEntity {
                         throw DomainValidationError.missingReference("category parent")
                     }
                     try target.metadata.require(spaceID: node.metadata.spaceID)
+                    if node.metadata.state.hasFinancialEffect, !target.metadata.state.hasFinancialEffect {
+                        throw DomainValidationError.invalidState("removed category parent")
+                    }
                     current = target
                 } else {
                     current = nil

@@ -54,8 +54,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 11. F128 Active child under a trashed parent (uncertain)
 
-- [ ] 11.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift`: `Category.validateHierarchy` with an active child under a trashed parent throws `invalidState("removed category parent")`; a trashed child under a trashed parent and an active child under an archived parent pass. Fix only if the first test is red; if it passes, record that in evidence.md and keep the tests.
-- [ ] 11.2 Add the parent lifecycle check to the parent walk in `Category.validateHierarchy`. Check: focused `LedgerClassificationTests` and `LedgerBookCommandSafetyTests` pass.
+- [x] 11.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift`: `Category.validateHierarchy` with an active child under a trashed parent throws `invalidState("removed category parent")`; a trashed child under a trashed parent and an active child under an archived parent pass. Fix only if the first test is red; if it passes, record that in evidence.md and keep the tests.
+- [x] 11.2 Add the parent lifecycle check to the parent walk in `Category.validateHierarchy`. Check: focused `LedgerClassificationTests` and `LedgerBookCommandSafetyTests` pass.
 
 ## 12. F612 Report exclusion
 
