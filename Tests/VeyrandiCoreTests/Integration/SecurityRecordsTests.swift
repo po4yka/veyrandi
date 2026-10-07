@@ -123,4 +123,49 @@ struct SecurityRecordsTests {
         }
         #expect(payload.bytes == secret)
     }
+
+    private func epoch(
+        _ generation: UInt64, _ state: KeyEpochState, in space: SpaceID, id: EntityID<SpaceKeyEpoch> = .init()
+    ) throws -> SpaceKeyEpoch {
+        SpaceKeyEpoch(
+            id: id, metadata: try RecordMetadata(spaceID: space), generation: Revision(generation), epochState: state)
+    }
+
+    @Test("A valid set of epochs has one current, one pending above it and retired below it")
+    func validEpochSet() throws {
+        let space = SpaceID()
+        try SpaceKeyEpoch.validate(epochs: [])
+        try SpaceKeyEpoch.validate(epochs: [epoch(2, .current, in: space)])
+        try SpaceKeyEpoch.validate(epochs: [
+            epoch(0, .retired, in: space), epoch(1, .retired, in: space), epoch(2, .current, in: space),
+            epoch(3, .pending, in: space),
+        ])
+    }
+
+    @Test("An inconsistent set of epochs is a conflict")
+    func invalidEpochSet() throws {
+        let space = SpaceID()
+        let shared = EntityID<SpaceKeyEpoch>()
+        let sets: [(String, [SpaceKeyEpoch])] = [
+            ("two current", [try epoch(1, .current, in: space), try epoch(2, .current, in: space)]),
+            ("one generation", [try epoch(1, .retired, in: space), try epoch(1, .current, in: space)]),
+            ("retired above current", [try epoch(1, .current, in: space), try epoch(2, .retired, in: space)]),
+            ("pending below current", [try epoch(2, .current, in: space), try epoch(1, .pending, in: space)]),
+            (
+                "two pending",
+                [
+                    try epoch(2, .current, in: space), try epoch(3, .pending, in: space),
+                    try epoch(4, .pending, in: space),
+                ]
+            ),
+            ("two spaces", [try epoch(1, .current, in: space), try epoch(0, .retired, in: SpaceID())]),
+            (
+                "one identifier",
+                [try epoch(0, .retired, in: space, id: shared), try epoch(1, .current, in: space, id: shared)]
+            ),
+        ]
+        for (name, epochs) in sets {
+            #expect(throws: DomainValidationError.conflict, "\(name)") { try SpaceKeyEpoch.validate(epochs: epochs) }
+        }
+    }
 }

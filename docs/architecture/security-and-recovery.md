@@ -45,7 +45,7 @@ wire formats. The [data model](../data-model.md) maps their ownership.
 | Record | Meaning and permitted contents |
 | --- | --- |
 | `EncryptedEnvelope` | Opaque object and scope identity, declared current format, key epoch, object revision, assembly dependencies, ciphertext and authentication material; no readable financial content |
-| `SpaceKeyEpoch` | Key generation identity and activation/retirement state for one space; no raw key in an ordinary database field |
+| `SpaceKeyEpoch` | Key generation identity and current, pending or retired state for one space; a pending epoch is an interrupted rotation and backs no key grant; `SpaceKeyEpoch.validate(epochs:)` requires unique identifiers and generations, at most one current and one pending epoch, retired generations below the current one and a pending generation above it; no raw key in an ordinary database field |
 | `DeviceAuthorization` | Device identity, authorization evidence, status, capabilities and generation; a display name or iCloud login alone cannot grant a space key |
 | `KeyGrant` | Key material wrapped for a verified authorized device or participant, tied to space, recipient, epoch and current grant; never a plaintext shared key |
 | `RecoveryDescriptor` | Recovery identity, public parameters, and protected recovery material needed by the selected protocol; the recovery secret remains user-held |

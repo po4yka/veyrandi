@@ -48,8 +48,9 @@ public struct DeviceAuthorization: Hashable, DomainEntity {
     }
 }
 
+/// `pending` stands for a rotation that started and has not finished. A pending epoch cannot back a key grant.
 public enum KeyEpochState: Hashable, Sendable {
-    case current, retired
+    case current, pending, retired
 }
 
 public struct SpaceKeyEpoch: Hashable, DomainEntity {
@@ -66,6 +67,22 @@ public struct SpaceKeyEpoch: Hashable, DomainEntity {
         self.metadata = metadata
         self.generation = generation
         self.epochState = epochState
+    }
+
+    /// Checks the epochs of one space as a set: one space, unique identifiers and generations, at most one current
+    /// and one pending epoch, retired generations below the current one and a pending generation above it.
+    public static func validate(epochs: [SpaceKeyEpoch]) throws {
+        guard Set(epochs.map(\.metadata.spaceID)).count <= 1,
+            Set(epochs.map(\.id)).count == epochs.count,
+            Set(epochs.map(\.generation)).count == epochs.count
+        else { throw DomainValidationError.conflict }
+        let current = epochs.filter { $0.epochState == .current }
+        let pending = epochs.filter { $0.epochState == .pending }
+        guard current.count <= 1, pending.count <= 1 else { throw DomainValidationError.conflict }
+        guard let generation = current.first?.generation else { return }
+        let retiredAbove = epochs.contains { $0.epochState == .retired && $0.generation > generation }
+        let pendingBelow = pending.contains { $0.generation < generation }
+        guard !retiredAbove, !pendingBelow else { throw DomainValidationError.conflict }
     }
 }
 

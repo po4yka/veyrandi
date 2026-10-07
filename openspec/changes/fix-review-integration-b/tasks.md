@@ -122,8 +122,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 25. F586 Key epoch lifecycle
 
-- [ ] 25.1 Add tests: two current epochs, two epochs with one generation, a retired generation above the current, a pending generation below the current, two pending epochs and mixed spaces each throw `conflict`; a valid current, pending and retired set passes; a grant against a pending epoch throws `epochPending`. Red: the state and API do not exist.
-- [ ] 25.2 Add `KeyEpochState.pending` and `SpaceKeyEpoch.validate(epochs:)`. Check: focused `SecurityRecordsTests`.
+- [x] 25.1 Add tests: two current epochs, two epochs with one generation, a retired generation above the current, a pending generation below the current, two pending epochs and mixed spaces each throw `conflict`; a valid current, pending and retired set passes; a grant against a pending epoch throws `epochPending`. Red: the state and API do not exist.
+- [x] 25.2 Add `KeyEpochState.pending` and `SpaceKeyEpoch.validate(epochs:)`. Check: focused `SecurityRecordsTests`.
 
 ## 26. F584 Distinct key grant errors
 
