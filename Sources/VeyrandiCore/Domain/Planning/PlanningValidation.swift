@@ -7,6 +7,13 @@ enum PlanningValidation {
         }
     }
 
+    /// A total order by space and component identifier text, for errors that must not depend on hashing.
+    static func identifierOrder(_ lhs: ScopedReference<EventComponent>, _ rhs: ScopedReference<EventComponent>) -> Bool
+    {
+        (lhs.spaceID.rawValue.uuidString, lhs.id.rawValue.uuidString)
+            < (rhs.spaceID.rawValue.uuidString, rhs.id.rawValue.uuidString)
+    }
+
     static func nonnegative(_ money: Money) throws {
         guard !money.amount.isNegative else { throw DomainValidationError.outOfRange("negative amount") }
     }

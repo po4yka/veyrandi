@@ -104,18 +104,18 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. F703 Error order
 
-- [ ] 19.1 Add a test with two components that each violate a limit in different ways, repeated 50 times with shuffled input: the same error every time and for the lower identifier. Red: the error varies between runs.
-- [ ] 19.2 In `Obligations.swift` and `FundingConsumptionState.validate` walk components sorted by space id and component id string. Check: focused suites and funding tests pass.
+- [x] 19.1 Add a test with two components that each violate a limit in different ways, repeated 50 times with shuffled input: the same error every time and for the lower identifier. Red: the error varies between runs.
+- [x] 19.2 In `Obligations.swift` and `FundingConsumptionState.validate` walk components sorted by space id and component id string. Check: focused suites and funding tests pass.
 
 ## 20. G-x-crash-surface-15 Quadratic coverage validation
 
-- [ ] 20.1 Add a test with 20,000 components and 20,000 coverage records that completes inside the suite time limit and returns the same result as a small known case. Red: record the measured time before the change.
-- [ ] 20.2 Group effective coverage with `Dictionary(grouping:)` once in `validateActualCoverage`. Check: focused test passes and the old coverage tests stay green.
+- [x] 20.1 Add a test with 20,000 components and 20,000 coverage records that completes inside the suite time limit and returns the same result as a small known case. Red: record the measured time before the change.
+- [x] 20.2 Group effective coverage with `Dictionary(grouping:)` once in `validateActualCoverage`. Check: focused test passes and the old coverage tests stay green.
 
 ## 21. F408 Trashed coverage
 
-- [ ] 21.1 Add tests: trashed coverage naming an absent component passes; effective coverage naming an absent component fails with `missingReference("actual coverage basis")`; trashed coverage does not count toward a limit. Red: the trashed case throws.
-- [ ] 21.2 Skip coverage without effect in the missing-basis check (done by the grouping of 20.2; keep the test green). Check: focused suites pass.
+- [x] 21.1 Add tests: trashed coverage naming an absent component passes; effective coverage naming an absent component fails with `missingReference("actual coverage basis")`; trashed coverage does not count toward a limit. Red: the trashed case throws.
+- [x] 21.2 Skip coverage without effect in the missing-basis check (done by the grouping of 20.2; keep the test green). Check: focused suites pass.
 
 ## 22. G-planning-obligations-4 Movement capture
 

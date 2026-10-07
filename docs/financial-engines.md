@@ -70,7 +70,7 @@ The prepared occurrence advances that revision by one.
 
 `remaining = due - effective paid coverage - waived - cancelled`.
 
-Both obligation-side and actual-side coverage must fit the accepted basis.
+Both obligation-side and actual-side coverage must fit the accepted basis. Coverage without financial effect is ignored in every check, including the check that its actual component exists. Components are checked in identifier order, so the same invalid input always gives the same error.
 The common ledger read validates all effective claims. `status` then counts only
 coverage whose actual date, passed in `actuals`, is on or before the cutoff;
 effective coverage without a date fails with a missing reference. A future payment
