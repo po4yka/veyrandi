@@ -141,8 +141,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 27. G-life-6 Unconsumed links (uncertain)
 
-- [ ] 27.1 Add tests that a foreign-space `checkout`, `Job` income component, `OwnedItem` purchase and `WorkEstimate` link each fail creation with a scope error, if a test for it does not exist. Expected result: green.
-- [ ] 27.2 State in `docs/business-models.md` that these links are scope-checked only and that command validation owns existence. No code change.
+- [x] 27.1 (not reproduced: the tests pass on the current code) Add tests that a foreign-space `checkout`, `Job` income component, `OwnedItem` purchase and `WorkEstimate` link each fail creation with a scope error, if a test for it does not exist. Expected result: green.
+- [x] 27.2 State in `docs/business-models.md` that these links are scope-checked only and that command validation owns existence. No code change.
 
 ## 28. F475 Shopping list items
 

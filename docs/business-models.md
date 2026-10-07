@@ -189,6 +189,8 @@ entry. Small embedded values do not require separate database tables.
 
 Context shares follow two rules. A financial report accepts partial shares: `ContextReportAllocation` only requires that the shares of one event do not exceed its component total, so a context view can cover a part of an event. A caller that claims a fully apportioned event calls `ContextLink.validateFullyApportioned`: the effective shares must come from distinct contexts and sum to exactly the available amount.
 
+Some life records only link to other records by reference: `ShoppingList.checkout`, `Job.incomeComponents`, `OwnedItem` purchase and asset position, and the `Job` of a `WorkEstimate`. Their constructors check the space of each reference and nothing else. The existence, state and type of the target are checked by command validation and by the calculations that read the link.
+
 ## Runtime limits and verification
 
 Core includes pure ledger execution, obligation expansion, forecasting, funding

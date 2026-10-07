@@ -136,4 +136,41 @@ import VeyrandiCore
             }
         }
     }
+
+    // G-life-6: these links are scope-checked on creation; command validation owns their existence.
+    @Test func linksToAnotherSpaceAreRejectedOnCreation() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let foreign = SpaceID()
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try ShoppingList(
+                metadata: metadata, name: "List", checkout: .init(spaceID: foreign, id: EntityID()))
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try Job(metadata: metadata, name: "Job", incomeComponents: [.init(spaceID: foreign, id: EntityID())])
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try OwnedItem(
+                metadata: metadata,
+                definition: .init(name: "Item", purchase: .init(spaceID: foreign, id: EntityID())))
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try WorkEstimate(
+                metadata: metadata, job: .init(spaceID: foreign, id: EntityID()),
+                period: FinancialDateRange(start: day, end: day))
+        }
+    }
+
+    @Test func linksInTheSameSpaceAreAcceptedWithoutAnExistenceCheck() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        let space = metadata.spaceID
+        _ = try ShoppingList(metadata: metadata, name: "List", checkout: .init(spaceID: space, id: EntityID()))
+        _ = try Job(metadata: metadata, name: "Job", incomeComponents: [.init(spaceID: space, id: EntityID())])
+        _ = try OwnedItem(
+            metadata: metadata, definition: .init(name: "Item", purchase: .init(spaceID: space, id: EntityID())))
+        _ = try WorkEstimate(
+            metadata: metadata, job: .init(spaceID: space, id: EntityID()),
+            period: FinancialDateRange(start: day, end: day))
+    }
 }
