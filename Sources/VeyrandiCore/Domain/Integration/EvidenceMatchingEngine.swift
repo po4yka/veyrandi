@@ -12,12 +12,16 @@ public enum EvidenceMatchingEngine {
             .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
         let groups = group(effective)
         let active = effective.filter { ![.removed, .reversed].contains($0.observation.status) }
-        let reviewed = Set(records.decisions.flatMap { $0.evidence.map(\.id) })
-            .union(records.correctionLinks.map { $0.evidence.id })
+        let keys = Dictionary(uniqueKeysWithValues: records.evidence.map { ($0.id, reviewKey($0)) })
+        let corrected = Set(records.correctionLinks.compactMap { keys[$0.evidence.id] })
+        let separated = decidedPairs(records.decisions, keys: keys)
         var candidates: [EvidenceMatchCandidate] = []
         for (index, first) in active.enumerated() {
             for second in active.dropFirst(index + 1) {
-                guard !reviewed.contains(first.id), !reviewed.contains(second.id) else { continue }
+                guard let left = keys[first.id], let right = keys[second.id],
+                    !corrected.contains(left), !corrected.contains(right),
+                    !separated.contains([left, right])
+                else { continue }
                 guard let basis = candidateBasis(first, second, merchants: records.merchantLabels) else { continue }
                 guard candidates.count < maximumCandidates else {
                     throw DomainValidationError.outOfRange("evidence candidate count")
@@ -38,6 +42,30 @@ public enum EvidenceMatchingEngine {
             context: capture, formula: "evidence.candidates",
             value: EvidenceMatchingResult(
                 records: records, identityGroups: groups, candidates: candidates))
+    }
+
+    /// A review key is the stable identity of an observation, else its own id, so a decision survives a provider refresh.
+    private enum ReviewKey: Hashable {
+        case identity(EvidenceStableIdentity)
+        case evidence(EntityID<SourceEvidence>)
+    }
+
+    private static func reviewKey(_ evidence: SourceEvidence) -> ReviewKey {
+        evidence.externalIdentity.map { .identity(EvidenceStableIdentity($0)) } ?? .evidence(evidence.id)
+    }
+
+    /// Unordered pairs of review keys that one decision names together.
+    private static func decidedPairs(
+        _ decisions: [MatchDecision], keys: [EntityID<SourceEvidence>: ReviewKey]
+    ) -> Set<Set<ReviewKey>> {
+        var pairs: Set<Set<ReviewKey>> = []
+        for decision in decisions {
+            let members = Array(Set(decision.evidence.compactMap { keys[$0.id] }))
+            for (index, first) in members.enumerated() {
+                for second in members.dropFirst(index + 1) { pairs.insert([first, second]) }
+            }
+        }
+        return pairs
     }
 
     private static func group(_ evidence: [SourceEvidence]) -> [EvidenceIdentityGroup] {

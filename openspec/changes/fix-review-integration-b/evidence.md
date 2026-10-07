@@ -6,3 +6,5 @@ Record each behavior test with its real command and observed red and green resul
 | --- | --- | --- | --- | --- |
 | F572 | EvidenceMatchingTests.removedAndReversedObservationsFormNoCandidateButStayInGroups | swift test --filter EvidenceMatchingTests | 4 issues: removed and reversed observations gave amountAndDate and stableIdentity candidates | passed |
 | F573 | EvidenceMatchingTests.groupObservationsFollowInstantThenRevisionThenId | swift test --filter EvidenceMatchingTests | order followed the id string, expectation failed | passed |
+| F568 | EvidenceMatchingTests.decisionSuppressesOnlyItsOwnPair | swift test --filter EvidenceMatchingTests | pair and triple expectations failed (all members silenced) | passed |
+| F122 | EvidenceMatchingTests.decisionsFollowStableIdentityAcrossProviderRefreshes | swift test --filter EvidenceMatchingTests | refreshed observation paired with the decided partner; correction-linked identity still paired | passed |

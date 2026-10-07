@@ -14,13 +14,13 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 3. F122 Decisions follow stable identity
 
-- [ ] 3.1 Add a test: evidence A and B have a separate decision; a new observation A2 with the identity of A and the same amount and date arrives; no pair of A2 and B is a candidate. Add the same case for a correction link on A and an observation A2. Red: A2 and B is a candidate.
-- [ ] 3.2 Compute a review key per evidence item (stable identity, else its own id) and apply decisions and correction links to the keys, together with group 4. Check: focused `EvidenceMatchingTests`.
+- [x] 3.1 Add a test: evidence A and B have a separate decision; a new observation A2 with the identity of A and the same amount and date arrives; no pair of A2 and B is a candidate. Add the same case for a correction link on A and an observation A2. Red: A2 and B is a candidate.
+- [x] 3.2 Compute a review key per evidence item (stable identity, else its own id) and apply decisions and correction links to the keys, together with group 4. Check: focused `EvidenceMatchingTests`.
 
 ## 4. F568 Pair-level suppression
 
-- [ ] 4.1 Add a test: A and B have a separate decision, C has the same amount and date as B; the candidates are exactly B with C and A with C. Add a matched decision case with three members. Red: no candidate involving A or B remains.
-- [ ] 4.2 Replace the flat reviewed set with a set of unordered review-key pairs from each decision; correction-linked keys keep forming no candidate. Check: focused `EvidenceMatchingTests`, including the existing correction and decision tests.
+- [x] 4.1 Add a test: A and B have a separate decision, C has the same amount and date as B; the candidates are exactly B with C and A with C. Add a matched decision case with three members. Red: no candidate involving A or B remains.
+- [x] 4.2 Replace the flat reviewed set with a set of unordered review-key pairs from each decision; correction-linked keys keep forming no candidate. Check: focused `EvidenceMatchingTests`, including the existing correction and decision tests.
 
 ## 5. F575 Quadratic pair scan
 
@@ -29,8 +29,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 6. F571 Identity group conflict flag
 
-- [ ] 6.1 Add tests: one identity, equal amounts, different financial dates gives `requiresReview == true`; equal amounts and dates gives false; two amounts gives true; a decision on the group does not change the flag. Red: the date case is false.
-- [ ] 6.2 Include distinct financial dates in the conflict test and document the flag as a raw data-state flag in a doc comment and in `docs/remaining-financial-calculations.md`. Check: focused `EvidenceMatchingTests`.
+- [x] 6.1 Add tests: one identity, equal amounts, different financial dates gives `requiresReview == true`; equal amounts and dates gives false; two amounts gives true; a decision on the group does not change the flag. Red: the date case is false.
+- [x] 6.2 Include distinct financial dates in the conflict test and document the flag as a raw data-state flag in a doc comment and in `docs/remaining-financial-calculations.md`. Check: focused `EvidenceMatchingTests`.
 
 ## 7. F569 Merchant label and candidates
 

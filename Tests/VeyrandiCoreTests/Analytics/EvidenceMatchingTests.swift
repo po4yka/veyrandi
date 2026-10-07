@@ -102,6 +102,58 @@ struct EvidenceMatchingTests {
         #expect(order == [early.id, tieLow.id, tieHigh.id, latest.id])
     }
 
+    func reference(_ fixture: AnalyticsFixture, _ item: SourceEvidence) -> ScopedReference<SourceEvidence> {
+        .init(spaceID: fixture.context.basis.spaceID, id: item.id)
+    }
+
+    func pairs(_ result: EvidenceMatchingResult) -> Set<Set<EntityID<SourceEvidence>>> {
+        Set(result.candidates.map { [$0.first.id, $0.second.id] })
+    }
+
+    func decision(
+        _ fixture: AnalyticsFixture, _ items: [SourceEvidence], outcome: MatchOutcome = .separate
+    ) throws -> MatchDecision {
+        try MatchDecision(
+            evidence: Set(items.map { reference(fixture, $0) }), outcome: outcome, basis: "reviewed",
+            reviewedAt: Date(timeIntervalSince1970: 0))
+    }
+
+    @Test func decisionSuppressesOnlyItsOwnPair() throws {
+        let fixture = try AnalyticsFixture()
+        let first = try evidence(fixture, externalID: nil)
+        let second = try evidence(fixture, externalID: nil)
+        let third = try evidence(fixture, externalID: nil)
+        let separate = try decision(fixture, [first, second])
+        let result = try run(
+            fixture, EvidenceMatchingRecords(evidence: [first, second, third], decisions: [separate]))
+        #expect(pairs(result) == [[first.id, third.id], [second.id, third.id]])
+
+        let fourth = try evidence(fixture, externalID: nil)
+        let event = ScopedReference<LedgerEvent>(spaceID: fixture.context.basis.spaceID, id: .init())
+        let matched = try decision(fixture, [first, second, third], outcome: .matched(event))
+        let triple = try run(
+            fixture, EvidenceMatchingRecords(evidence: [first, second, third, fourth], decisions: [matched]))
+        #expect(pairs(triple) == [[first.id, fourth.id], [second.id, fourth.id], [third.id, fourth.id]])
+    }
+
+    @Test func decisionsFollowStableIdentityAcrossProviderRefreshes() throws {
+        let fixture = try AnalyticsFixture()
+        let first = try evidence(fixture, externalID: "a")
+        let second = try evidence(fixture, externalID: "b")
+        let refreshed = try evidence(fixture, externalID: "a", observedAt: 5, externalRevision: "r2")
+        let separate = try decision(fixture, [first, second])
+        let result = try run(
+            fixture, EvidenceMatchingRecords(evidence: [first, second, refreshed], decisions: [separate]))
+        #expect(pairs(result) == [[first.id, refreshed.id]])
+
+        let correction = try EvidenceLink(
+            evidence: reference(fixture, first),
+            target: .event(.init(spaceID: fixture.context.basis.spaceID, id: .init())), relation: .correction)
+        let corrected = try run(
+            fixture, EvidenceMatchingRecords(evidence: [first, second, refreshed], correctionLinks: [correction]))
+        #expect(corrected.candidates.isEmpty)
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")
