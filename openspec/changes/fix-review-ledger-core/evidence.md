@@ -33,3 +33,15 @@ Record each behavior test with its real command and observed red and green resul
 | F816 | twoSeparatePurchases (renamed from correctionAndSeparatePurchase, LedgerBalanceTests) | swift test --filter LedgerBalanceTests | not applicable: name and display text change only, no behavior change | passed; the correction rule stays covered by `replacementAndReplay`. The four other mislabelled tests of the finding (`LifeBoundaryTests`, `AssetValuationCalculationTests`, `BusinessCalculationTests`, `RemainingPlanRegressionTests`) belong to other areas and are reported there |
 | F58 | depositExposureLifecycle (LedgerBookExecutionTests) | swift test --filter LedgerBookExecutionTests | test gap: green on first run; expected balances 60, 100, 60 come from the 100 opening and a 40 exposure. The retained deposit and return events are pinned by F50 (`depositMovements`), multi-removal by group 13 and the clock errors by `restoreClockBoundaries` and `restoreCommandClock` (F61). Category applicability is not tested because no rule states a mismatch result | 10 tests passed |
 | F802 | classificationTotalRejected, missingConversionRejected, invalidExpenseMovement (2 rows), rateObservationFinite, zeroMovementRejected, componentDirection (5 rows), mixedDenominationComponent, principalSettlementSides (LedgerBoundaryTests); localSideRequired, foreignBilateralNeedsBasis (LedgerTransferTests); negativeDraftRejected (LedgerRecoveryTests) | swift test --filter LedgerBoundaryTests | test gap: green on first run; each `(any Error).self` matcher now names its exact `DomainValidationError`, and the "120" expense row names the direction error instead of the amount error. `transfer amount` was already named in `principalNetting`. `invalidRate` in ManualExchangeRateTests keeps the generic matcher because its rows fail in different parsers | 12 tests passed; mutation check: disabling the debit and credit direction checks turned 7 cases red |
+
+## Final verification
+
+| check | command | result |
+| --- | --- | --- |
+| full suite | swift test --jobs 3 -Xswiftc -warnings-as-errors | 602 tests in 135 suites passed, 0 failures |
+| lint | ./tools/lint.sh | exit 0 |
+| specification | ./tools/openspec.sh validate fix-review-ledger-core --strict --no-interactive | change is valid |
+| text | git diff --check | no output |
+| docs | docs/domain-model.md and docs/data-model.md changed; docs/financial-engines.md and docs/business-models.md need no edit (F71 row) | checked |
+
+Not run: all Simulator lanes (`./tools/test-ios.sh`), `./tools/build.sh`, `./tools/analyze.sh`. The change touches only the Swift package and documentation, and the task forbids Simulator commands.

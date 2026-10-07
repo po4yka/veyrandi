@@ -145,7 +145,7 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 30. Documentation and integration
 
-- [ ] 30.1 Update `docs/domain-model.md`, `docs/financial-engines.md` and `docs/business-models.md` for every rule listed in the tasks above; check links with `git diff --check`.
-- [ ] 30.2 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`.
-- [ ] 30.3 Format the changed Swift files with `xcrun swift-format format -i`, then run `./tools/lint.sh`.
-- [ ] 30.4 Run `./tools/openspec.sh validate fix-review-ledger-core --strict --no-interactive` and record the results, including the unrun Simulator lanes.
+- [x] 30.1 Update `docs/domain-model.md`, `docs/financial-engines.md` and `docs/business-models.md` for every rule listed in the tasks above; check links with `git diff --check`.
+- [x] 30.2 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`.
+- [x] 30.3 Format the changed Swift files with `xcrun swift-format format -i`, then run `./tools/lint.sh`.
+- [x] 30.4 Run `./tools/openspec.sh validate fix-review-ledger-core --strict --no-interactive` and record the results, including the unrun Simulator lanes.
