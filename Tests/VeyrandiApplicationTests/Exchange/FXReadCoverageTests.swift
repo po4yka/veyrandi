@@ -59,4 +59,22 @@ struct FXReadCoverageTests {
         #expect(read.availability == .partial)
         #expect(read.missingCurrencies == ["RUB"])
     }
+
+    @Test func readTableHoldsOnlyRowsUpToTheCutoffAndKeepsItsMetadata() async throws {
+        let unmapped = FXUnmappedCurrency(identifier: "XAU", reason: "metal")
+        let next = Date(timeIntervalSince1970: 500)
+        let read = try await Self.read(
+            rows: [Self.row("USD", "GEL", offset: 0), Self.row("EUR", "GEL", offset: 1)],
+            currencies: ["USD", "GEL"],
+            table: {
+                try FXTable(
+                    source: $0.source, observations: $0.observations, retrievedAt: Date(timeIntervalSince1970: 100),
+                    nextUpdateAt: next, unmapped: [unmapped])
+            })
+        #expect(read.table.observations.map(\.quote.base) == ["USD"])
+        #expect(read.table.source == .nbg)
+        #expect(read.table.retrievedAt == Date(timeIntervalSince1970: 100))
+        #expect(read.table.nextUpdateAt == next)
+        #expect(read.table.unmapped == [unmapped])
+    }
 }

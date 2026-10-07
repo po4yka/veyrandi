@@ -79,8 +79,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F162 Cutoff-filtered read table
 
-- [ ] 16.1 Add a test: a provider table with rows after `asOf` gives a read whose `table.observations` holds only rows up to the cutoff, and keeps `source`, `retrievedAt`, `nextUpdateAt` and `unmapped`. Red.
-- [ ] 16.2 Rebuild the table from the eligible rows in `result()`, make `result()` throwing, and call it outside the fetch `do` block. Check: focused `FXServiceTests` pass.
+- [x] 16.1 Add a test: a provider table with rows after `asOf` gives a read whose `table.observations` holds only rows up to the cutoff, and keeps `source`, `retrievedAt`, `nextUpdateAt` and `unmapped`. Red.
+- [x] 16.2 Rebuild the table from the eligible rows in `result()`, make `result()` throwing, and call it outside the fetch `do` block. Check: focused `FXServiceTests` pass.
 
 ## 17. F786 Read-conversion tests
 

@@ -106,7 +106,8 @@ provider request.
 stale currencies, availability and a safe refresh error. Availability describes
 currency coverage: `complete` when every requested currency has a row, `partial`
 when some do, and `unavailable` when none do. It does not promise that every pair
-has a coherent path.
+has a coherent path. `FXRead.table` holds only the rows up to the cutoff, with the
+source, retrieval time, next update time and unmapped evidence of the fetched table.
 Conversion can still report `unavailable` or `conflict`. The default age limit
 is four days; choose a different limit explicitly for quarterly reporting or
 other source schedules. Stale conversions fail unless `allowsStale` is true.

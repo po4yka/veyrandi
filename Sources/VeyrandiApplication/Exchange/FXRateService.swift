@@ -95,11 +95,13 @@ public actor FXRateService {
         let query = try Self.bounded(requested, asOf: asOf)
         try Task.checkCancellation()
         let table: FXTable
+        let failure: FXError?
         do {
             let fetched = try await sharedFetch(provider, query)
             try Task.checkCancellation()
             guard fetched.source == query.source else { throw FXError.invalidResponse }
             table = fetched
+            failure = nil
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
             // An adapter must throw `FXError`. Any other error is a broken reply, not a retryable transport fault.
@@ -108,11 +110,14 @@ public actor FXRateService {
             let loaded = policy.allowsOfflineCache ? try? await cache.load(query) : nil
             try Task.checkCancellation()
             guard let cached = loaded, cached.source == query.source else { throw safe }
-            return result(table: cached, query: query, asOf: asOf, policy: policy, failure: safe)
+            table = cached
+            failure = safe
         }
-        // The cache holds public data. A failed save must not discard rates that were just fetched.
-        try? await cache.save(table, for: query)
-        return result(table: table, query: query, asOf: asOf, policy: policy, failure: nil)
+        if failure == nil {
+            // The cache holds public data. A failed save must not discard rates that were just fetched.
+            try? await cache.save(table, for: query)
+        }
+        return try result(table: table, query: query, asOf: asOf, policy: policy, failure: failure)
     }
 
     /// Rejects a period that starts after `asOf` and clamps a range end to it, so no request asks for the future.
@@ -185,7 +190,7 @@ public actor FXRateService {
     private func result(
         table: FXTable, query: FXQuery, asOf: FinancialDate,
         policy: FXReadPolicy, failure: FXError?
-    ) -> FXRead {
+    ) throws -> FXRead {
         let cutoff: FinancialDate
         switch query.period {
         case .latest: cutoff = Self.latestCutoff(table: table, query: query, asOf: asOf)
@@ -193,6 +198,9 @@ public actor FXRateService {
         case .range(let range): cutoff = min(range.end, asOf)
         }
         let eligible = table.observations.filter { $0.evidence.referenceDate <= cutoff }
+        let visible = try FXTable(
+            source: table.source, observations: eligible, retrievedAt: table.retrievedAt,
+            nextUpdateAt: table.nextUpdateAt, unmapped: table.unmapped)
         var newest: [String: FinancialDate] = [:]
         for row in eligible {
             let freshness = row.evidence.freshnessDate
@@ -206,7 +214,7 @@ public actor FXRateService {
         let availability: FXReadAvailability =
             missing.count == query.currencies.count ? .unavailable : (missing.isEmpty ? .complete : .partial)
         return FXRead(
-            cutoff: cutoff, maximumAgeDays: policy.maximumAgeDays, table: table,
+            cutoff: cutoff, maximumAgeDays: policy.maximumAgeDays, table: visible,
             origin: failure == nil ? .network : .cache, stale: stale,
             staleCurrencies: staleCodes, missingCurrencies: missing, refreshError: failure,
             attributionURL: FXCapabilities.describe(query.source).attributionURL, availability: availability)
