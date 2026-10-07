@@ -86,7 +86,7 @@ extension ObligationCalendar {
     }
 
     static func ceilingDivision(_ value: Int, by divisor: Int) -> Int {
-        value / divisor + (value % divisor == 0 ? 0 : 1)
+        value / divisor + (value % divisor > 0 ? 1 : 0)
     }
 
     static func seekIndex(base: Int, offset: Int, stride: Int) throws -> Int {

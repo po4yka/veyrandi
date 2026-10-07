@@ -49,8 +49,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F410 Ceiling division
 
-- [ ] 9.1 Add a `@testable` test for `ceilingDivision`: (7,2) is 4, (6,2) is 3, (-5,2) is -2, (-4,2) is -2, (0,3) is 0, (-1,3) is 0. Red: (-5,2) gives -1.
-- [ ] 9.2 Return the quotient plus one only when the remainder is positive. Check: focused test passes and the monthly, yearly and weekly expansion tests still pass.
+- [x] 9.1 Add a `@testable` test for `ceilingDivision`: (7,2) is 4, (6,2) is 3, (-5,2) is -2, (-4,2) is -2, (0,3) is 0, (-1,3) is 0. Red: (-5,2) gives -1.
+- [x] 9.2 Return the quotient plus one only when the remainder is positive. Check: focused test passes and the monthly, yearly and weekly expansion tests still pass.
 
 ## 10. G-planning-obligations-2 Explicit occurrence list
 
