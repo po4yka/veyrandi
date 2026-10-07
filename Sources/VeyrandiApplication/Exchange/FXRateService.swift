@@ -88,10 +88,11 @@ public actor FXRateService {
         self.providers = Dictionary(uniqueKeysWithValues: providers.map { ($0.source, $0) })
         self.cache = cache; self.enabledSources = enabledSources
     }
-    public func read(_ query: FXQuery, asOf: FinancialDate, policy: FXReadPolicy) async throws -> FXRead {
-        guard enabledSources.contains(query.source) else { throw FXError.sourceDisabled }
-        guard let provider = providers[query.source] else { throw FXError.unsupported }
-        try FXCapabilities.describe(query.source).validate(query)
+    public func read(_ requested: FXQuery, asOf: FinancialDate, policy: FXReadPolicy) async throws -> FXRead {
+        guard enabledSources.contains(requested.source) else { throw FXError.sourceDisabled }
+        guard let provider = providers[requested.source] else { throw FXError.unsupported }
+        try FXCapabilities.describe(requested.source).validate(requested)
+        let query = try Self.bounded(requested, asOf: asOf)
         try Task.checkCancellation()
         do {
             let table = try await sharedFetch(provider, query)
@@ -107,6 +108,23 @@ public actor FXRateService {
                 throw safe
             }
             return result(table: table, query: query, asOf: asOf, policy: policy, failure: safe)
+        }
+    }
+
+    /// Rejects a period that starts after `asOf` and clamps a range that ends after it, so no request asks for the future.
+    private static func bounded(_ query: FXQuery, asOf: FinancialDate) throws -> FXQuery {
+        switch query.period {
+        case .latest:
+            return query
+        case .date(let day):
+            guard day <= asOf else { throw FXError.invalidRequest }
+            return query
+        case .range(let range):
+            guard range.start <= asOf else { throw FXError.invalidRequest }
+            guard range.end > asOf else { return query }
+            return try FXQuery(
+                source: query.source, period: .range(FinancialDateRange(start: range.start, end: asOf)),
+                currencies: query.currencies, variant: query.variant)
         }
     }
 

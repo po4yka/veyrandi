@@ -88,6 +88,12 @@ set is not part of the key. When the cache is full, it removes the least recentl
 used entry. It never replaces a table with an older one, and an empty table never
 replaces a table that has rows.
 
+`FXRateService.read` rejects a date, or a range start, that is after the caller's
+financial date with `invalidRequest`. It cuts a range that ends after that date
+back to it before any request. The cut query is the provider argument and the
+cache key. Concurrent reads of the same source, period and variant share one
+provider request.
+
 `FXRead` exposes network/cache origin, attribution URL, missing currencies,
 stale currencies, availability and a safe refresh error. Availability describes
 currency coverage. It does not promise that every pair has a coherent path.

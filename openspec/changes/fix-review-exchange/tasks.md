@@ -39,8 +39,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F161 Future dates and ranges
 
-- [ ] 8.1 Add tests with a recording provider: a `.date` after `asOf` and a `.range` starting after `asOf` throw `invalidRequest` with zero provider calls; a range ending after `asOf` reaches the provider clamped to `asOf` and is cached under the clamped key; a date equal to `asOf` is accepted. Red.
-- [ ] 8.2 Derive the fetch query in `FXRateService.read` before the provider call and use it as provider argument and cache key. Check: focused `FXServiceTests` pass.
+- [x] 8.1 Add tests with a recording provider: a `.date` after `asOf` and a `.range` starting after `asOf` throw `invalidRequest` with zero provider calls; a range ending after `asOf` reaches the provider clamped to `asOf` and is cached under the clamped key; a date equal to `asOf` is accepted. Red.
+- [x] 8.2 Derive the fetch query in `FXRateService.read` before the provider call and use it as provider argument and cache key. Check: focused `FXServiceTests` pass.
 
 ## 9. F130 Cache save failure
 
