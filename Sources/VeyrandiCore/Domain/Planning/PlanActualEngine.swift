@@ -41,6 +41,13 @@ public enum PlanActualEngine {
         guard input.ledger.spaceID == current.spaceID,
             input.ledger.generation == current.storeGeneration
         else { throw DomainValidationError.conflict }
+        let records = input.records
+        guard
+            [
+                records.costs.count, records.links.count, records.exposures.count,
+                records.depositSettlements.count, records.commitments.count,
+            ].allSatisfy({ $0 <= 10000 })
+        else { throw DomainValidationError.outOfRange("plan calculation size") }
         let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
         let context = try relatedContext.capturing(
             PlanningEngineCapture.ledger(input.ledger)
@@ -116,7 +123,7 @@ public enum PlanActualEngine {
         }
         let grouped = Dictionary(
             grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
-        for (reference, links) in grouped {
+        for (reference, links) in grouped.inIdentifierOrder() {
             guard let actual = actuals[reference.id] else {
                 throw DomainValidationError.missingReference("active plan actual")
             }

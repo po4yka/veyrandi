@@ -1,15 +1,15 @@
 ## 1. Plan actual and deposit evidence (PlanActualDeposit.swift, PlanActualDepositValidation.swift)
 
-- [ ] 1.1 Test first: a foreign settlement without accepted evidence on an unselected or post-cutoff deposit leaves variance and unpaid cash available, and adds no duplicate gap (F454)
-- [ ] 1.2 Fix: the undated validation pass skips the comparison and adds no gap; only `project` adds the gap for current settlements of selected costs (F454)
-- [ ] 1.3 Test first: oversized plan actual input (10,001 links) is rejected and 10,000 is accepted (F456)
-- [ ] 1.4 Fix: add the 10,000 record limit to plan actual input and replace the per-record scans with dictionaries built once (F456)
-- [ ] 1.5 Test first: a 100 USD deposit with a 100 EUR return at a 3 EUR per USD observation passes with declared 33.33 and fails with declared 33.34 (F422)
-- [ ] 1.6 Fix: sum the exact converted shares per exposure and kind, quantize once to the exposure currency minor units with half-even rounding, compare with the declared amount, and use the quantized total in the projection (F422)
-- [ ] 1.7 Test first: a trashed settlement whose exposure and return event are also trashed does not throw (F421)
-- [ ] 1.8 Fix: for a settlement without financial effect run only the space check and continue before the exposure and actual lookups (F421)
-- [ ] 1.9 Test first: with two defective actuals the thrown error is the one of the smaller identifier, for both input orders and a set of generated identifiers (F459)
-- [ ] 1.10 Fix: iterate the actual, settlement and link groups in ascending identifier order (F459)
+- [x] 1.1 Test first: a foreign settlement without accepted evidence on an unselected or post-cutoff deposit leaves variance and unpaid cash available, and adds no duplicate gap (F454)
+- [x] 1.2 Fix: the undated validation pass skips the comparison and adds no gap; only `project` adds the gap for current settlements of selected costs (F454)
+- [x] 1.3 Test first: oversized plan actual input (10,001 links) is rejected and 10,000 is accepted (F456)
+- [x] 1.4 Fix: add the 10,000 record limit to plan actual input and replace the per-record scans with dictionaries built once (F456)
+- [x] 1.5 Test first: a 100 USD deposit with a 100 EUR return at a 3 EUR per USD observation passes with declared 33.33 and fails with declared 33.34 (F422)
+- [x] 1.6 Fix: sum the exact converted shares per exposure and kind, quantize once to the exposure currency minor units with half-even rounding, compare with the declared amount, and use the quantized total in the projection (F422)
+- [x] 1.7 Test first: a trashed settlement whose exposure and return event are also trashed does not throw (F421)
+- [x] 1.8 Fix: for a settlement without financial effect run only the space check and continue before the exposure and actual lookups (F421)
+- [x] 1.9 Test first: with two defective actuals the thrown error is the one of the smaller identifier, for both input orders and a set of generated identifiers (F459)
+- [x] 1.10 Fix: iterate the actual, settlement and link groups in ascending identifier order (F459)
 
 ## 2. Plan actual engine and state (PlanActualEngine.swift, PlanActualState.swift)
 
@@ -47,8 +47,8 @@
 - [ ] 3.11 Fix: retain the cost kind of each component gap and return the gaps of included kinds and the gaps of no cost (F443)
 - [ ] 3.12 Test first: a comparison basis with no included cost kind is rejected (G-planning-plans-subs-18)
 - [ ] 3.13 Fix: make `PlanComparisonBasis.init` throw `invalidValue("plan comparison scope")` for an empty set and update the call sites (G-planning-plans-subs-18)
-- [ ] 3.14 Test first: a completion input with 10,001 costs is rejected and 10,000 completes (F456)
-- [ ] 3.15 Fix: add the 10,000 record limit to completion input and index fulfilment by component and variants by identifier (F456)
+- [x] 3.14 Test first: a completion input with 10,001 costs is rejected and 10,000 completes (F456)
+- [x] 3.15 Fix: add the 10,000 record limit to completion input and index fulfilment by component and variants by identifier (F456)
 
 ## 4. Plan costs and hierarchy (PlanCostEngine.swift, PlanCostHierarchy.swift, PlanCostState.swift)
 

@@ -145,7 +145,14 @@ and actual allocation. Partial and multiple payments must conserve their accepte
 allocation; future returns do not reduce current exposure. Disputed amounts remain
 a subset of refundable exposure, without a second subtraction. Native foreign
 settlement uses the linked actual event conversion, including an exact inverse.
-A missing accepted rate stays a gap; later market FX cannot change that principal.
+The exact converted shares of one exposure and kind are summed and quantized once
+to the exposure currency minor unit (half even); that total is compared with the
+declared amount and is the native settled amount in the projection. A missing
+accepted rate stays a gap; later market FX cannot change that principal. Only a
+settlement dated on or before the cutoff of a selected cost adds that gap; the
+undated consistency check skips the comparison without a gap. A settlement without
+financial effect needs only its space. Validation reports the defect of the
+smallest actual identifier first.
 
 For a goal, `funded` is outstanding backing once per target:
 `needed = max(target - funded, 0)`, `overfunded = max(funded - target, 0)`.
@@ -347,6 +354,7 @@ Pending evidence and candidates do not become accepted actuals.
 | Common captured inputs | 100000 scoped inputs |
 | Budget period expansion | Default 10000, requested maximum 100000 |
 | Plan cost calculation | 10000 components and 10000 variants |
+| Plan actual and completion input | 10000 records per collection |
 | Plan tax dependency graph | 100000 dependency edges |
 | Debt/deposit horizon | 36600 elapsed days for debt accrual and deposit scenarios |
 | Debt payoff | 128 loans, 4096 dates, 36600 elapsed days |
