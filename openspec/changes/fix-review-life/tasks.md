@@ -151,7 +151,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 29. F845 Split bill tests
 
-- [ ] 29.1 Add tests in `SplitBillTests.swift`: shares summing to less than the total fail with `invalidValue("bill shares total")`; two effective shares of one participant fail with a duplicate-identity error; a share whose bill id differs fails with `missingReference("split bill")`. Check: all pass on current code; a red case is a new finding.
+- [x] 29.1 Add tests in `SplitBillTests.swift`: shares summing to less than the total fail with `invalidValue("bill shares total")`; two effective shares of one participant fail with a duplicate-identity error; a share whose bill id differs fails with `missingReference("split bill")`. Check: all pass on current code; a red case is a new finding.
 
 ## 30. F493 Warranty days remaining
 
