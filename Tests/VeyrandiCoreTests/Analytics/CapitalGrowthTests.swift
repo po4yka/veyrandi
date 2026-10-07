@@ -32,20 +32,56 @@ struct CapitalGrowthTests {
         #expect(try result.value?.path.last?.tax.value == fixture.rational("3.36"))
     }
 
+    private func period(
+        _ fixture: AnalyticsFixture, day: Int, beginning: String = "0", fixedFee: String = "0"
+    ) throws -> CapitalGrowthPeriod {
+        try CapitalGrowthPeriod(
+            date: fixture.day.adding(days: day), returnRate: .zero, inflationRate: .zero,
+            flows: CapitalGrowthFlows(beginning: fixture.money(beginning), ending: fixture.money("0")),
+            costs: CapitalGrowthCosts(
+                fixedFee: fixture.money(fixedFee), feeRate: .zero, taxRateOnPositiveGain: .zero))
+    }
+
     @Test func emptyScenarioAndUnfundedWithdrawalAreDistinct() throws {
         let fixture = try AnalyticsFixture()
         let empty = try CapitalGrowthEngine.simulate(
             context: fixture.context, current: fixture.context.basis,
             initial: fixture.money("100"), start: fixture.day, periods: [])
         #expect(empty.value?.path.isEmpty == true)
-        let period = try CapitalGrowthPeriod(
-            date: fixture.day.adding(days: 30), returnRate: .zero, inflationRate: .zero,
-            flows: CapitalGrowthFlows(beginning: fixture.money("-101"), ending: fixture.money("0")),
-            costs: CapitalGrowthCosts(fixedFee: fixture.money("0"), feeRate: .zero, taxRateOnPositiveGain: .zero))
+        #expect(empty.value?.depletion == nil)
+        #expect(empty.gaps.isEmpty)
+        let depleted = try CapitalGrowthEngine.simulate(
+            context: fixture.context, current: fixture.context.basis,
+            initial: fixture.money("100"), start: fixture.day,
+            periods: [period(fixture, day: 30, beginning: "-101")])
+        #expect(depleted.value?.path.isEmpty == true)
+        #expect(depleted.value?.depletion?.cause == .withdrawal)
+        #expect(depleted.value?.depletion?.periodIndex == 0)
+        let thirtieth = try fixture.day.adding(days: 30)
+        #expect(depleted.value?.depletion?.date == thirtieth)
+        #expect(depleted.gaps == ["withdrawal exceeds capital: period 1"])
+    }
+
+    @Test func costsThatExceedCapitalStopThePathAndKeepEarlierPeriods() throws {
+        let fixture = try AnalyticsFixture()
+        let periods = try (1...4).map { try period(fixture, day: $0, fixedFee: "30") }
+        let result = try CapitalGrowthEngine.simulate(
+            context: fixture.context, current: fixture.context.basis,
+            initial: fixture.money("100"), start: fixture.day, periods: periods)
+        let expected = try ["70", "40", "10"].map { try fixture.rational($0) }
+        #expect(result.value?.path.map(\.nominal.value) == expected)
+        #expect(result.value?.depletion?.cause == .costs)
+        #expect(result.value?.depletion?.periodIndex == 3)
+        #expect(result.gaps == ["costs exceed capital: period 4"])
+    }
+
+    @Test func aRepeatedDateIsStillInvalidInput() throws {
+        let fixture = try AnalyticsFixture()
+        let periods = try [period(fixture, day: 1), period(fixture, day: 1)]
         #expect(throws: DomainValidationError.self) {
             try CapitalGrowthEngine.simulate(
                 context: fixture.context, current: fixture.context.basis,
-                initial: fixture.money("100"), start: fixture.day, periods: [period])
+                initial: fixture.money("100"), start: fixture.day, periods: periods)
         }
     }
 

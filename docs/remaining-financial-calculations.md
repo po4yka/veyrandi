@@ -267,7 +267,7 @@ every period the closing capital and the cumulative inflation factor are
 quantized to 20 decimals, half-even, so a path of up to 4096 periods stays inside
 the exact-number limits. Each growth point records `stateRounded`, and the
 scenario retains the quantization policy. A terminating product such as
-1.10 * 1.05 is never rounded. These paths do not record actual gains, interest
+1.10 * 1.05 is never rounded. A period whose opening capital or closing capital would be negative stops the path: the scenario keeps the earlier points, records a depletion with the cause (`withdrawal` or `costs`) and the gap `withdrawal exceeds capital: period N` or `costs exceed capital: period N`, counted from 1. A negative initial amount, a currency mismatch and a non-increasing date still throw. These paths do not record actual gains, interest
 or user tax payments.
 
 Earning equivalents combine matched jobs by total income and total hours.

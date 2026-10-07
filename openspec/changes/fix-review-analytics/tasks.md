@@ -14,8 +14,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. G-analytics-6 Capital depletion
 
-- [ ] 3.1 Rewrite `emptyScenarioAndUnfundedWithdrawalAreDistinct` and add cases: withdrawal larger than capital in period 1 gives an empty path, a depletion with cause withdrawal and the gap "withdrawal exceeds capital: period 1"; a fixed fee of 30 on capital 100 gives capital 70, 40, 10 and a costs depletion at period 4; a repeated date still throws `invalidValue("growth date order")`. Red: the first two throw.
-- [ ] 3.2 Add `CapitalGrowthDepletion` and make `simulate` stop and return the partial path with the gap; keep the invalid-input throws. Update the growth paragraph in `docs/remaining-financial-calculations.md`. Check: focused `CapitalGrowthTests`.
+- [x] 3.1 Rewrite `emptyScenarioAndUnfundedWithdrawalAreDistinct` and add cases: withdrawal larger than capital in period 1 gives an empty path, a depletion with cause withdrawal and the gap "withdrawal exceeds capital: period 1"; a fixed fee of 30 on capital 100 gives capital 70, 40, 10 and a costs depletion at period 4; a repeated date still throws `invalidValue("growth date order")`. Red: the first two throw.
+- [x] 3.2 Add `CapitalGrowthDepletion` and make `simulate` stop and return the partial path with the gap; keep the invalid-input throws. Update the growth paragraph in `docs/remaining-financial-calculations.md`. Check: focused `CapitalGrowthTests`.
 
 ## 4. F812 Capital growth coverage
 
