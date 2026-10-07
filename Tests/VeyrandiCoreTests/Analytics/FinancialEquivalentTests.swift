@@ -54,10 +54,16 @@ struct FinancialEquivalentTests {
             EarningsBasis(period: fixture.range(0, 30), netIncome: fixture.money("100"), matchedHours: .one),
             EarningsBasis(period: fixture.range(31, 60), netIncome: fixture.money("100"), matchedHours: .one),
         ]
+        let mismatched = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis,
+            cost: fixture.money("100"), earnings: jobs)
+        #expect(mismatched.value == nil)
+        #expect(mismatched.gaps == ["unmatched earnings periods"])
+        let tooMany = try Array(repeating: #require(jobs.first), count: 4097)
         #expect(throws: DomainValidationError.self) {
             try FinancialEquivalentEngine.earning(
                 context: fixture.context, current: fixture.context.basis,
-                cost: fixture.money("100"), earnings: jobs)
+                cost: fixture.money("100"), earnings: tooMany)
         }
     }
 

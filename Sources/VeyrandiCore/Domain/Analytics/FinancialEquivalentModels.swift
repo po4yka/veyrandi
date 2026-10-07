@@ -35,7 +35,8 @@ public enum FinancialEquivalentEngine {
             return try .init(context: context, formula: "equivalent.earnings", value: nil, gaps: ["earnings"])
         }
         guard earnings.allSatisfy({ $0.period == first.period }) else {
-            throw DomainValidationError.invalidValue("unmatched earnings periods")
+            return try .init(
+                context: context, formula: "equivalent.earnings", value: nil, gaps: ["unmatched earnings periods"])
         }
         let currency =
             earnings.allSatisfy { $0.netIncome.currency == cost.currency }

@@ -72,8 +72,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 15. G-analytics-1 Earning period mismatch
 
-- [ ] 15.1 Change `refundSurplusIsCreditAndPeriodsCannotBeInvented` in `FinancialEquivalentTests`: two jobs with different periods give `value == nil` and the gap "unmatched earnings periods"; more than 4,096 entries still throw. Red: the call throws.
-- [ ] 15.2 Return the gap instead of throwing. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
+- [x] 15.1 Change `refundSurplusIsCreditAndPeriodsCannotBeInvented` in `FinancialEquivalentTests`: two jobs with different periods give `value == nil` and the gap "unmatched earnings periods"; more than 4,096 entries still throw. Red: the call throws.
+- [x] 15.2 Return the gap instead of throwing. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
 
 ## 16. G-analytics-2 Nonpositive job earnings
 
