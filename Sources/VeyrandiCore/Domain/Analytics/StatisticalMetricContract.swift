@@ -40,15 +40,7 @@ public struct StatisticalMetricContract: Hashable, Sendable {
     public let meaning: StatisticalMetricMeaning
     public let unit: NumericUnit
     public init(scope: StatisticalMetricScope, meaning: StatisticalMetricMeaning, unit: NumericUnit) throws {
-        if case .money(let currency) = unit {
-            guard currency == scope.definition.reportingCurrency else { throw DomainValidationError.currencyMismatch }
-        }
-        switch scope.definition.metric {
-        case .income, .consumption, .netWealth:
-            guard case .money = unit else { throw DomainValidationError.invalidValue("monetary statistical metric") }
-        case .workTime, .savingTime:
-            guard case .duration = unit else { throw DomainValidationError.invalidValue("time statistical metric") }
-        }
+        try StatisticalValueRules.require(unit: unit, definition: scope.definition)
         self.scope = scope
         self.meaning = meaning
         self.unit = unit

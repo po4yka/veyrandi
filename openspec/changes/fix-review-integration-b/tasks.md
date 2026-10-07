@@ -152,8 +152,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 31. F600 Statistical observation validation
 
-- [ ] 31.1 Add tests in the new `Tests/VeyrandiCoreTests/Integration/StatisticsRecordsTests.swift`: a USD money value under an EUR income definition throws `currencyMismatch`; a money value for work time, a duration for income, `unknown` and a date each throw `invalidValue`; matching values pass. Red: all are accepted.
-- [ ] 31.2 Add `StatisticalValueRules`, call it from `StatisticalMetricContract` and from a throwing `StatisticalObservation.init`; update the call sites. Check: focused `StatisticsRecordsTests` and `StatisticalComparisonTests`.
+- [x] 31.1 Add tests in the new `Tests/VeyrandiCoreTests/Integration/StatisticsRecordsTests.swift`: a USD money value under an EUR income definition throws `currencyMismatch`; a money value for work time, a duration for income, `unknown` and a date each throw `invalidValue`; matching values pass. Red: all are accepted.
+- [x] 31.2 Add `StatisticalValueRules`, call it from `StatisticalMetricContract` and from a throwing `StatisticalObservation.init`; update the call sites. Check: focused `StatisticsRecordsTests` and `StatisticalComparisonTests`.
 
 ## 32. G-integration-b-5 Saved fact owner (uncertain)
 
