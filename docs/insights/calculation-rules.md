@@ -121,8 +121,9 @@ An index move from 100 to 110 makes 100 base-period units equal 110 target-perio
 units under that basket. The basket cannot prove the price change of a specific
 item. PPP comparison and market FX conversion serve different purposes; do not
 substitute one for the other. Source definitions decide the required basis.
-`PriceAlignmentEngine.cpi` checks series, base definition, geography and population
-before dividing positive indexes. `PriceAlignmentEngine.ppp` checks the stated
+`PriceAlignmentEngine.cpi` checks series, base definition, geography, population and
+observation frequency (monthly, quarterly or annual) before dividing positive indexes.
+A base period after the target period is valid and deflates to earlier prices. `PriceAlignmentEngine.ppp` checks the stated
 purpose and positive factor; its international unit retains purpose and benchmark
 year.
 Identified series, coverage and reference periods follow the requirements in

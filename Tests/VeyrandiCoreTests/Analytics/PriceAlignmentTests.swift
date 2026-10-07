@@ -6,10 +6,10 @@ struct PriceAlignmentTests {
         let fixture = try AnalyticsFixture()
         let base = try ConsumerPriceIndex(
             seriesID: "CPI", baseDefinition: "2020=100", geography: "US",
-            population: "all", observation: (fixture.range(0, 30), fixture.rational("100")))
+            population: "all", frequency: .monthly, observation: (fixture.range(0, 30), fixture.rational("100")))
         let target = try ConsumerPriceIndex(
             seriesID: "CPI", baseDefinition: "2020=100", geography: "US",
-            population: "all", observation: (fixture.range(31, 60), fixture.rational("110")))
+            population: "all", frequency: .monthly, observation: (fixture.range(31, 60), fixture.rational("110")))
         let result = try PriceAlignmentEngine.cpi(
             context: fixture.context, current: fixture.context.basis,
             amount: fixture.money("80"), base: base, target: target)
@@ -35,10 +35,10 @@ struct PriceAlignmentTests {
         let fixture = try AnalyticsFixture()
         let base = try ConsumerPriceIndex(
             seriesID: "A", baseDefinition: "2020=100", geography: "US",
-            population: "all", observation: (fixture.range(0, 30), fixture.rational("100")))
+            population: "all", frequency: .monthly, observation: (fixture.range(0, 30), fixture.rational("100")))
         let target = try ConsumerPriceIndex(
             seriesID: "B", baseDefinition: "2020=100", geography: "US",
-            population: "all", observation: (fixture.range(31, 60), fixture.rational("110")))
+            population: "all", frequency: .monthly, observation: (fixture.range(31, 60), fixture.rational("110")))
         let result = try PriceAlignmentEngine.cpi(
             context: fixture.context, current: fixture.context.basis,
             amount: fixture.money("80"), base: base, target: target)
@@ -46,14 +46,48 @@ struct PriceAlignmentTests {
         #expect(throws: DomainValidationError.self) {
             try ConsumerPriceIndex(
                 seriesID: "A", baseDefinition: "2020=100", geography: "US",
-                population: "all", observation: (fixture.range(0, 30), .zero))
+                population: "all", frequency: .monthly, observation: (fixture.range(0, 30), .zero))
         }
+    }
+
+    func index(
+        _ fixture: AnalyticsFixture, _ first: Int, _ last: Int, _ value: String,
+        frequency: CPIObservationFrequency
+    ) throws -> ConsumerPriceIndex {
+        try ConsumerPriceIndex(
+            seriesID: "CPI", baseDefinition: "2020=100", geography: "US",
+            population: "all", frequency: frequency, observation: (fixture.range(first, last), fixture.rational(value)))
+    }
+
+    @Test func aMonthlyAndAnAnnualObservationAreIncompatible() throws {
+        let fixture = try AnalyticsFixture()
+        let result = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            base: index(fixture, 0, 30, "100", frequency: .monthly),
+            target: index(fixture, 31, 60, "110", frequency: .annual))
+        #expect(result.value == nil)
+        #expect(result.gaps == ["incompatible CPI"])
+        let same = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            base: index(fixture, 0, 30, "100", frequency: .annual),
+            target: index(fixture, 31, 60, "110", frequency: .annual))
+        #expect(try same.value?.amount.value == fixture.rational("88"))
+    }
+
+    @Test func aBasePeriodAfterTheTargetDeflatesToEarlierPrices() throws {
+        let fixture = try AnalyticsFixture()
+        let result = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("88"),
+            base: index(fixture, 31, 60, "110", frequency: .monthly),
+            target: index(fixture, 0, 30, "100", frequency: .monthly))
+        #expect(try result.value?.amount.value == fixture.rational("80"))
     }
 
     func index(_ fixture: AnalyticsFixture, _ first: Int, _ last: Int, _ value: String) throws -> ConsumerPriceIndex {
         try ConsumerPriceIndex(
             seriesID: "CPI", baseDefinition: "2020=100", geography: "US",
-            population: "all", observation: (fixture.range(first, last), fixture.rational(value)))
+            population: "all", frequency: .monthly,
+            observation: (fixture.range(first, last), fixture.rational(value)))
     }
 
     @Test func cpiPeriodsAfterTheCutoffMakeTheAlignmentUnavailable() throws {

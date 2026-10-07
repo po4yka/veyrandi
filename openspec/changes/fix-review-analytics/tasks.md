@@ -137,8 +137,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. F509 CPI frequency
 
-- [ ] 28.1 Add tests in `PriceAlignmentTests`: a monthly and an annual observation with equal series give "incompatible CPI"; a base period after the target gives 80 for amount 88 with base 110 and target 100. Update the existing CPI tests to pass a frequency. Red: compile failure on the new parameter.
-- [ ] 28.2 Add `CPIObservationFrequency` and the `frequency` parameter, store it, and compare it in `cpi`. Update `docs/insights/calculation-rules.md`. Check: focused `PriceAlignmentTests`.
+- [x] 28.1 Add tests in `PriceAlignmentTests`: a monthly and an annual observation with equal series give "incompatible CPI"; a base period after the target gives 80 for amount 88 with base 110 and target 100. Update the existing CPI tests to pass a frequency. Red: compile failure on the new parameter.
+- [x] 28.2 Add `CPIObservationFrequency` and the `frequency` parameter, store it, and compare it in `cpi`. Update `docs/insights/calculation-rules.md`. Check: focused `PriceAlignmentTests`.
 
 ## 29. F508 Statistical contract reasons
 
