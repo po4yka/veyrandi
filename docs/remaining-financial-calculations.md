@@ -313,13 +313,14 @@ Valuation selects a live dated quote under source age, observation and expiry
 rules. `owned value = quantity * ownership * unit price`. Provider quotes need
 an explicit maximum age. Equal-priority conflicting prices fail. Missing/stale
 price or FX is unavailable. Portfolio allocation requires complete positive total
-value and target weights summing to one:
+value and target weights summing to one. Every target asset needs a valuation, and the caller lists
+each held asset that has no valuation in `unpriced`. Either case gives a gap and no weights:
 `weight = value / total`, `difference = weight - target`,
 `rebalance value = total * target - value`.
 
 Economic net worth is `signed cash + owned assets + receivables - distinct debt`.
 Explicit economic identities reduce linked account/debt/position representations
-once. Conflicting duplicate values fail. Funding and goals add no wealth. Negative
+once; an identity with a value in any representation is not missing. Conflicting duplicate values fail. Funding and goals add no wealth. Negative
 wealth is valid. Missing valuations retain a known subtotal and a gap. An adapter
 must supply valid economic links; an identity label is not access authorization.
 

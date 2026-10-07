@@ -21,7 +21,8 @@ struct PortfolioAllocationTests {
         let position = try AssetPosition(
             metadata: metadata, asset: asset,
             basis: PositionBasis(
-                quantity: ExactDecimal("1"), cost: Money(price, currency: .usd), asOf: CapitalCalculationFixture.date()))
+                quantity: ExactDecimal("1"), cost: Money(price, currency: .usd), asOf: CapitalCalculationFixture.date())
+        )
         let holding = try #require(
             AssetPositionRun.evaluate(
                 AssetPositionInput(
@@ -42,10 +43,12 @@ struct PortfolioAllocationTests {
     }
 
     func allocate(
-        _ valuations: [AssetValuation], targets: [PortfolioAllocationTarget]
+        _ valuations: [AssetValuation], targets: [PortfolioAllocationTarget],
+        unpriced: [ScopedReference<Asset>] = []
     ) throws -> FinancialCalculationResult<PortfolioAllocation> {
         try PortfolioAllocationEngine.evaluate(
-            valuations: valuations, targets: targets, context: context, currentBasis: context.basis)
+            valuations: valuations, targets: targets, unpriced: unpriced, context: context,
+            currentBasis: context.basis)
     }
 
     func target(_ asset: ScopedReference<Asset>, _ weight: String) throws -> PortfolioAllocationTarget {
@@ -123,5 +126,42 @@ struct PortfolioAllocationTests {
             originalValue: good.originalValue,
             reportingValue: ExactQuantity(value: try rational("-5"), unit: .money(.usd)))
         #expect(throws: DomainValidationError.self) { try allocate([negative], targets: [target(only, "1")]) }
+    }
+
+    @Test func targetWithoutAValuationGivesAGapAndNoValue() throws {
+        let priced = asset()
+        let missing = asset()
+        let result = try allocate(
+            [valuation(priced, price: "60")], targets: [target(priced, "0.5"), target(missing, "0.5")])
+        #expect(result.value == nil)
+        #expect(result.gaps == ["missing portfolio valuation"])
+    }
+
+    @Test func listedUnpricedHoldingGivesAGapAndNoWeights() throws {
+        let priced = asset()
+        let unpriced = asset()
+        let result = try allocate(
+            [valuation(priced, price: "60")], targets: [target(priced, "1")], unpriced: [unpriced])
+        #expect(result.value == nil)
+        #expect(result.gaps == ["missing portfolio valuation"])
+    }
+
+    @Test func fullyPricedAllocationIgnoresAnEmptyUnpricedList() throws {
+        let first = asset()
+        let second = asset()
+        let result = try allocate(
+            [valuation(first, price: "60"), valuation(second, price: "40")],
+            targets: [target(first, "0.5"), target(second, "0.5")], unpriced: [])
+        #expect(result.gaps.isEmpty)
+        #expect(result.value?.lines.count == 2)
+    }
+
+    @Test func unpricedAssetOfAnotherSpaceThrows() throws {
+        let only = asset()
+        let foreign = ScopedReference<Asset>(spaceID: SpaceID(), id: EntityID())
+        let valuations = try [valuation(only, price: "10")]
+        #expect(throws: DomainValidationError.self) {
+            try allocate(valuations, targets: [target(only, "1")], unpriced: [foreign])
+        }
     }
 }

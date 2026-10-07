@@ -187,8 +187,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 39. F263 Unpriced holdings in allocation
 
-- [ ] 39.1 Add tests: target Y without a valuation gives a gap and no value; a listed unpriced asset gives a gap; a fully priced allocation is unchanged. Red.
-- [ ] 39.2 Add the required `unpriced` argument and the target check to `PortfolioAllocationEngine`; update call sites.
+- [x] 39.1 Add tests: target Y without a valuation gives a gap and no value; a listed unpriced asset gives a gap; a fully priced allocation is unchanged. Red.
+- [x] 39.2 Add the required `unpriced` argument and the target check to `PortfolioAllocationEngine`; update call sites.
 
 ## 40. G-capital-assets-9 Zero-quantity valuation
 

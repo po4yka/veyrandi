@@ -41,7 +41,7 @@ struct AssetValuationCalculationTests {
         #expect(throws: DomainValidationError.self) {
             try PortfolioAllocationEngine.evaluate(
                 valuations: [valuation, valuation],
-                targets: [PortfolioAllocationTarget(asset: position.asset, weight: .one)],
+                targets: [PortfolioAllocationTarget(asset: position.asset, weight: .one)], unpriced: [],
                 context: context, currentBasis: context.basis)
         }
     }
@@ -155,7 +155,7 @@ extension AssetValuationCalculationTests {
             ).value)
         let targets = try [PortfolioAllocationTarget(asset: position.asset, weight: .one)]
         let result = try PortfolioAllocationEngine.evaluate(
-            valuations: [valuation], targets: targets, context: context, currentBasis: context.basis)
+            valuations: [valuation], targets: targets, unpriced: [], context: context, currentBasis: context.basis)
         #expect(result.context.inputs == valuation.context.inputs)
         #expect(result.context.inputs.count == 3)
         let foreignQuote = try PriceObservation(
@@ -170,13 +170,14 @@ extension AssetValuationCalculationTests {
                 context: context, currentBasis: context.basis
             ).value)
         let unavailable = try PortfolioAllocationEngine.evaluate(
-            valuations: [missingFX], targets: targets, context: context, currentBasis: context.basis)
+            valuations: [missingFX], targets: targets, unpriced: [], context: context, currentBasis: context.basis)
         #expect(unavailable.value == nil)
         #expect(unavailable.context.inputs == missingFX.context.inputs)
         let changedPolicy = try context.applying(exchangePolicy: ExchangeSelectionPolicy(maximumAgeDays: 1))
         #expect(throws: DomainValidationError.self) {
             try PortfolioAllocationEngine.evaluate(
-                valuations: [valuation], targets: targets, context: changedPolicy, currentBasis: context.basis)
+                valuations: [valuation], targets: targets, unpriced: [], context: changedPolicy,
+                currentBasis: context.basis)
         }
     }
 }

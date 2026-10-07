@@ -23,7 +23,7 @@ public struct PortfolioAllocation: Hashable, Sendable {
 }
 public enum PortfolioAllocationEngine {
     public static func evaluate(
-        valuations: [AssetValuation], targets: [PortfolioAllocationTarget],
+        valuations: [AssetValuation], targets: [PortfolioAllocationTarget], unpriced: [ScopedReference<Asset>],
         context: FinancialCalculationContext, currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<PortfolioAllocation> {
         try context.requireCurrent(currentBasis)
@@ -42,9 +42,13 @@ public enum PortfolioAllocationEngine {
         let sum = try targets.reduce(ExactDecimal.zero) { try $0.adding($1.weight) }
         guard sum == .one else { throw DomainValidationError.invalidValue("portfolio target weights") }
         for target in targets { try target.asset.require(spaceID: context.basis.spaceID) }
+        for asset in unpriced { try asset.require(spaceID: context.basis.spaceID) }
         var values: [ScopedReference<Asset>: ExactQuantity] = [:]
         var total = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
         var gaps: [String] = []
+        let valued = Set(valuations.map(\.holding.asset))
+        let unvalued = Set(targets.map(\.asset)).subtracting(valued).union(unpriced)
+        gaps.append(contentsOf: unvalued.map { _ in "missing portfolio valuation" })
         for valuation in valuations {
             try valuation.holding.asset.require(spaceID: context.basis.spaceID)
             guard let value = valuation.reportingValue else { gaps.append("missing portfolio valuation"); continue }
