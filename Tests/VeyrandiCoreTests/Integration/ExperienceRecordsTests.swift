@@ -1,0 +1,60 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+@Suite("Experience records")
+struct ExperienceRecordsTests {
+    @Test("Calendar preferences accept weekdays 1 to 7 and reject others")
+    func weekdayRange() throws {
+        for weekday in 1...7 {
+            #expect(try CalendarPreferences(firstWeekday: weekday, timeZoneID: "UTC").firstWeekday == weekday)
+        }
+        for weekday in [0, 8, -1] {
+            #expect(throws: DomainValidationError.invalidValue("calendar preferences")) {
+                try CalendarPreferences(firstWeekday: weekday, timeZoneID: "UTC")
+            }
+        }
+    }
+
+    @Test("Settings records keep their values and the default privacy is the most private")
+    func settingsValues() throws {
+        let calendar = try CalendarPreferences(firstWeekday: 1, timeZoneID: "Europe/Berlin")
+        let eur = try Currency(code: "EUR")
+        let settings = AppSettings(language: .russian, reportingCurrency: eur, calendar: calendar)
+        #expect(settings.language == .russian)
+        #expect(settings.reportingCurrency == eur)
+        #expect(settings.calendar == calendar)
+
+        let owner = EntityID<LocalIdentity>()
+        let person = PersonSettings(owner: owner)
+        #expect(person.owner == owner)
+        #expect(person.privacy == PrivacyPreferences())
+        #expect(!person.privacy.hideAmounts && !person.privacy.diagnosticsEnabled)
+        #expect(person.presentation == PresentationPreferences())
+        #expect(person.presentation.appearance == .system && person.presentation.showSignedAmounts)
+    }
+
+    @Test("Entitlement evidence rejects an empty product and is current only in state and interval")
+    func entitlements() throws {
+        let owner = EntityID<LocalIdentity>()
+        let issued = Date(timeIntervalSince1970: 100)
+        let open = try GrantValidity(issuedAt: issued)
+        #expect(throws: DomainValidationError.invalidValue("entitlement product")) {
+            try EntitlementEvidence(owner: owner, productID: "", validity: open, state: .current)
+        }
+        for state in [EntitlementState.observed, .expired, .revoked, .unknown] {
+            let evidence = try EntitlementEvidence(owner: owner, productID: "pro", validity: open, state: state)
+            #expect(throws: DomainValidationError.invalidState("entitlement not current")) {
+                try evidence.requireCurrent(at: issued)
+            }
+        }
+        let current = try EntitlementEvidence(owner: owner, productID: "pro", validity: open, state: .current)
+        try current.requireCurrent(at: issued)
+
+        let limited = try GrantValidity(issuedAt: issued, expiresAt: Date(timeIntervalSince1970: 200))
+        let lapsed = try EntitlementEvidence(owner: owner, productID: "pro", validity: limited, state: .current)
+        try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 199))
+        #expect(throws: DomainValidationError.expired) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 200)) }
+        #expect(throws: DomainValidationError.self) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 99)) }
+    }
+}

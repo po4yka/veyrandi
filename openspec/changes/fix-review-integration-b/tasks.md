@@ -53,8 +53,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 11. G-integration-b-10 Dead TargetMarket and settings tests
 
-- [ ] 11.1 Confirm with `rg TargetMarket Sources Tests App` that only the declaration and `docs/business-models.md` name it. TDD is not applicable to dead-code removal; the build is the check. Add validator tests in the new `Tests/VeyrandiCoreTests/Integration/ExperienceRecordsTests.swift` for `CalendarPreferences` (range and defaults), `AppSettings`, `PersonSettings` and `EntitlementEvidence` (empty product id, `requireCurrent` for each state and for an expired validity). They pass today.
-- [ ] 11.2 Delete `TargetMarket`; remove it from the `docs/business-models.md` row. Add a note to the docs that the DESIGN.md settings fields wait for the settings feature. Check: `swift build --build-tests` and `rg TargetMarket Sources Tests docs` finds nothing.
+- [x] 11.1 Confirm with `rg TargetMarket Sources Tests App` that only the declaration and `docs/business-models.md` name it. TDD is not applicable to dead-code removal; the build is the check. Add validator tests in the new `Tests/VeyrandiCoreTests/Integration/ExperienceRecordsTests.swift` for `CalendarPreferences` (range and defaults), `AppSettings`, `PersonSettings` and `EntitlementEvidence` (empty product id, `requireCurrent` for each state and for an expired validity). They pass today.
+- [x] 11.2 Delete `TargetMarket`; remove it from the `docs/business-models.md` row. Add a note to the docs that the DESIGN.md settings fields wait for the settings feature. Check: `swift build --build-tests` and `rg TargetMarket Sources Tests docs` finds nothing.
 
 ## 12. F696 ISO weekday for the week start
 

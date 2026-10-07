@@ -4,10 +4,6 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
     case english = "en", russian = "ru"
 }
 
-public enum TargetMarket: Hashable, Sendable, CaseIterable {
-    case europeanUnion, unitedStates, russia, georgia
-}
-
 public struct CalendarPreferences: Hashable, Sendable {
     public let firstWeekday: Int
     public let timeZoneID: String
