@@ -43,6 +43,21 @@ struct BillReviewFixture {
             event: event, bill: bill, owner: owner, guest: guest, personal: personalShare, shared: sharedShare)
     }
 
+    var removedMetadata: RecordMetadata {
+        get throws {
+            try RecordMetadata(
+                spaceID: space, createdAt: base.metadata.createdAt, state: .trashed(removedAt: base.metadata.createdAt))
+        }
+    }
+
+    func removedShare(of bill: ScopedReference<SplitBill>) throws -> BillShare {
+        try BillShare(
+            metadata: removedMetadata, bill: bill,
+            definition: .init(
+                participant: .init(spaceID: space, id: EntityID<BillParticipant>()),
+                amount: Money("7", currency: .usd), personal: false))
+    }
+
     func debt(
         principal: String, liabilityAccount: AccountUnit? = nil, direction: DebtDirection = .receivable
     ) throws -> Debt {

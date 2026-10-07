@@ -54,7 +54,7 @@ enum BillCalculationValidation {
         try PlanningValidation.unique(read.debts.map(\.id))
         for share in read.shares { try share.metadata.require(spaceID: space) }
         for debt in read.debts { try debt.metadata.require(spaceID: space) }
-        _ = try read.bill.reconciledShares(read.shares.filter { $0.metadata.state.hasFinancialEffect })
+        _ = try read.bill.reconciledShares(read.shares)
         try validateParticipants(read)
         try validateReceivables(read, coverage: &coverage)
         let actual = try read.source.component(read.bill.actual, includeFuture: true)

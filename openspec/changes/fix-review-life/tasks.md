@@ -20,9 +20,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F470 Removed shares
 
-- [ ] 4.1 Add tests: a trashed share of another bill fails with `missingReference("split bill")`; an effective settlement of a trashed share of the same bill fails with `invalidValue("bill settlement share")`; a trashed settlement of a trashed share succeeds. Red: the first case passes the bill check today.
-- [ ] 4.2 Pass `read.shares` to `reconciledShares` in `validate`. Check: focused suites pass.
-- [ ] 4.3 Document the settlement-of-removed-share rule in `docs/remaining-financial-calculations.md`.
+- [x] 4.1 Add tests: a trashed share of another bill fails with `missingReference("split bill")`; an effective settlement of a trashed share of the same bill fails with `invalidValue("bill settlement share")`; a trashed settlement of a trashed share succeeds. Red: the first case passes the bill check today.
+- [x] 4.2 Pass `read.shares` to `reconciledShares` in `validate`. Check: focused suites pass.
+- [x] 4.3 Document the settlement-of-removed-share rule in `docs/remaining-financial-calculations.md`.
 
 ## 5. F469 Cross-bill actual claims (uncertain)
 

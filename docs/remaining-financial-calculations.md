@@ -339,6 +339,8 @@ A bill whose actual expense is dated after the cutoff is valid input. The result
 
 `LifeCalculationEngine.validateBillPortfolio` checks several bills together. Bill ids must be unique. For each receivable Debt, the effective share amounts of all supplied bills must not exceed the Debt principal. A single-bill calculation keeps its per-bill checks. The caller that holds several bills runs the portfolio check before it accepts a share.
 
+Bill validation checks the space and bill identity of every supplied share, including removed ones; a removed share of another bill fails with a missing-reference error. An effective settlement that names a removed share fails with `invalidValue("bill settlement share")`, so a user removes the settlement together with its share. A removed settlement is ignored.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.

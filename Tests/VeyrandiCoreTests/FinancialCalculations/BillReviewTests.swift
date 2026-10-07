@@ -175,4 +175,45 @@ import VeyrandiCore
                 fixture.read(parts, source: source, settlements: [settlement]), currentReadBasis: fixture.base.basis)
         }
     }
+
+    // F470
+    @Test func removedShareOfAnotherBillIsRejected() throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: EntityID<SplitBill>()))
+        let read = fixture.read(
+            parts, source: try fixture.source([parts.event]), shares: [parts.personal, parts.shared, removed])
+        #expect(throws: DomainValidationError.missingReference("split bill")) {
+            try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func activeSettlementOfARemovedShareOfTheSameBillIsRejected() throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: parts.bill.id))
+        let settlement = try BillSettlement(
+            metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: removed.id),
+            date: fixture.base.day, amount: Money("5", currency: .usd), kind: .forgiven(reason: "Agreement"))
+        let read = fixture.read(
+            parts, source: try fixture.source([parts.event]), shares: [parts.personal, parts.shared, removed],
+            settlements: [settlement])
+        #expect(throws: DomainValidationError.invalidValue("bill settlement share")) {
+            try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func removedSettlementOfARemovedShareHasNoEffect() throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: parts.bill.id))
+        let settlement = try BillSettlement(
+            metadata: fixture.removedMetadata, share: .init(spaceID: fixture.space, id: removed.id),
+            date: fixture.base.day, amount: Money("5", currency: .usd), kind: .forgiven(reason: "Agreement"))
+        let read = fixture.read(
+            parts, source: try fixture.source([parts.event]), shares: [parts.personal, parts.shared, removed],
+            settlements: [settlement])
+        let result = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+        #expect(result.value?.receivable.value == (try ExactRational(ExactDecimal("40"))))
+    }
 }
