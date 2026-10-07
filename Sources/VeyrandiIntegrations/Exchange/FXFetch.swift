@@ -28,6 +28,9 @@ extension FXProviderClient {
             tables.append(try await read(query, span: span, remaining: &remaining))
             try Task.checkCancellation()
         }
+        if let followUp = try nextDayFollowUp(query, tables: tables) {
+            tables.append(try await read(query, span: followUp, remaining: &remaining))
+        }
         let rows = Set(tables.flatMap(\.observations))
         let unmapped = Set(tables.flatMap(\.unmapped))
         let observed = Set(rows.map(\.evidence.referenceDate)).union(unmapped.compactMap(\.date))
@@ -66,6 +69,16 @@ extension FXProviderClient {
     private func minimumRequests(_ span: FXRequestSpan) -> Int {
         guard source == .treasury, span.isSnapshot else { return 1 }
         return 2
+    }
+
+    /// NBG and CBR publish the next day's table early, so a latest read can hold only dates after the retrieval day.
+    /// The follow-up asks for the table that was in force on the retrieval day.
+    private func nextDayFollowUp(_ query: FXQuery, tables: [FXTable]) throws -> FXRequestSpan? {
+        guard case .latest = query.period, source == .nbg || source == .cbr,
+            let earliest = tables.flatMap(\.observations).map(\.evidence.referenceDate).min(),
+            earliest > (try FXDateText.day(dependencies.now()))
+        else { return nil }
+        return .day(try earliest.adding(days: -1))
     }
 
     private func decode(_ data: Data, context: FXNormalization) throws -> FXTable {

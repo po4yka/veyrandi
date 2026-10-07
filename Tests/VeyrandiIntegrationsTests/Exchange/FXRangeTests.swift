@@ -35,6 +35,59 @@ struct FXRangeTests {
         }
     }
 
+    // MARK: Next-day publication (F199)
+
+    private func nbg(_ date: String) -> FXHTTPResponse {
+        ok(
+            """
+            [{"date":"\(date)T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
+            "validFromDate":"\(date)T00:00:00.000Z"}]}]
+            """)
+    }
+
+    private func cbr(_ date: String) -> FXHTTPResponse {
+        ok(
+            """
+            <ValCurs Date="\(date)"><Valute><CharCode>USD</CharCode><Nominal>1</Nominal>\
+            <Value>80,00</Value></Valute></ValCurs>
+            """)
+    }
+
+    @Test func nbgLatestAfterTheRetrievalDayAlsoReadsTheTableInForce() async throws {
+        let transport = FXScriptedTransport { [self] request in
+            request.parameter("date") == nil ? nbg("2026-10-04") : nbg("2026-10-03")
+        }
+        let table = try await fxClient(.nbg, transport: transport, now: FXTestClock.october3)
+            .fetch(FXQuery(source: .nbg))
+        let requests = await transport.recorded()
+        #expect(requests.map { $0.parameter("date") } == [nil, "2026-10-03"])
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 3), try fxDay(2026, 10, 4)])
+    }
+
+    @Test func cbrLatestAfterTheRetrievalDayAlsoReadsTheTableInForce() async throws {
+        let transport = FXScriptedTransport { [self] request in
+            request.parameter("date_req") == nil ? cbr("04.10.2026") : cbr("03.10.2026")
+        }
+        let table = try await fxClient(.cbr, transport: transport, now: FXTestClock.october3)
+            .fetch(FXQuery(source: .cbr))
+        #expect(await transport.recorded().map { $0.parameter("date_req") } == [nil, "03/10/2026"])
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 3), try fxDay(2026, 10, 4)])
+    }
+
+    @Test func nbgLatestOnTheRetrievalDayIsOneRequest() async throws {
+        let transport = FXScriptedTransport { [self] _ in nbg("2026-10-03") }
+        _ = try await fxClient(.nbg, transport: transport, now: FXTestClock.october3).fetch(FXQuery(source: .nbg))
+        #expect(await transport.recorded().count == 1)
+    }
+
+    @Test func followUpReadCountsAgainstTheRequestBudget() async throws {
+        let transport = FXScriptedTransport { [self] _ in nbg("2026-10-04") }
+        await #expect(throws: FXError.resourceLimit) {
+            try await fxClient(.nbg, transport: transport, now: FXTestClock.october3, maximumRequests: 1)
+                .fetch(FXQuery(source: .nbg))
+        }
+    }
+
     // MARK: Federal Reserve windows (F188)
 
     private static let federalReserveHeader = """

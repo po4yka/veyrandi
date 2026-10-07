@@ -52,6 +52,12 @@ failed day fails the whole read; a partial table is never returned. Split long
 periods into explicit queries and choose a budget that respects provider
 quotas. There are no silent retries or automatic source changes.
 
+NBG and CBR publish the next day's table early. When a latest read holds only
+dates after the retrieval day in UTC, the client sends one more dated request
+for the day before the earliest date and merges both tables, so a conversion at
+today's cutoff finds the table in force. The extra request counts against the
+budget.
+
 A Federal Reserve date read requests the ten days that end on the date and keeps
 the latest observation at or before it, so weekends and holidays resolve to the
 previous business day. A Federal Reserve range reads exactly the range.

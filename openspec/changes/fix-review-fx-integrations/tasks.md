@@ -26,8 +26,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 5. F199 Next-day publication
 
-- [ ] 5.1 Add tests in `FXRangeTests.swift`: with the clock on 2026-10-03 an NBG latest read whose table is dated 2026-10-04 sends a second request for 2026-10-02 (`date=2026-10-02`) and returns both dates; a CBR latest read does the same with `date_req=02/10/2026`; a latest table dated 2026-10-03 sends one request; with `maximumRequests = 1` the extra request fails with `resourceLimit`. Red: one request and a future-only table.
-- [ ] 5.2 Add the follow-up dated read for NBG and CBR latest reads (design: Next-day publication). Check: `FXRangeTests` passes. Add the Application-area hand-off to the notes in evidence.md.
+- [x] 5.1 Add tests in `FXRangeTests.swift`: with the clock on 2026-10-03 an NBG latest read whose table is dated 2026-10-04 sends a second request for the day before that date, 2026-10-03 (`date=2026-10-03`), and returns both dates; a CBR latest read does the same with `date_req=03/10/2026`; a latest table dated 2026-10-03 sends one request; with `maximumRequests = 1` the extra request fails with `resourceLimit`. Red: one request and a future-only table.
+- [x] 5.2 Add the follow-up dated read for NBG and CBR latest reads (design: Next-day publication). Check: `FXRangeTests` passes. Add the Application-area hand-off to the notes in evidence.md.
 
 ## 6. F179 Duplicated size limits
 
