@@ -185,6 +185,10 @@ entry. Small embedded values do not require separate database tables.
 | [NumericalTolerance.swift](../Sources/VeyrandiCore/Domain/Analytics/NumericalTolerance.swift) | `NumericalTolerance` |
 | [RootEstimate.swift](../Sources/VeyrandiCore/Domain/Analytics/RootEstimate.swift) | `RootConvergence`, `RootAssumption`, `RootFailureEvidence`, `RootEstimate` |
 
+## Life record rules
+
+Context shares follow two rules. A financial report accepts partial shares: `ContextReportAllocation` only requires that the shares of one event do not exceed its component total, so a context view can cover a part of an event. A caller that claims a fully apportioned event calls `ContextLink.validateFullyApportioned`: the effective shares must come from distinct contexts and sum to exactly the available amount.
+
 ## Runtime limits and verification
 
 Core includes pure ledger execution, obligation expansion, forecasting, funding

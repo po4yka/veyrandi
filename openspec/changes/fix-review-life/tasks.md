@@ -101,8 +101,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. F841 Apportionment rules
 
-- [ ] 19.1 Add tests with two distinct contexts: shares 30 and 20 of 100 pass `ContextReportAllocation` (cap) and fail `validateFullyApportioned`; shares 60 and 40 pass both.
-- [ ] 19.2 Document the cap rule and the full-total rule in `docs/domain-model.md` and `docs/business-models.md`. Check: tests pass; no code change beyond group 18.
+- [x] 19.1 (test-gap: the tests pass on the current code) Add tests with two distinct contexts: shares 30 and 20 of 100 pass `ContextReportAllocation` (cap) and fail `validateFullyApportioned`; shares 60 and 40 pass both.
+- [x] 19.2 Document the cap rule and the full-total rule in `docs/domain-model.md` and `docs/business-models.md`. Check: tests pass; no code change beyond group 18.
 
 ## 20. F463 Trashed off-slot occurrence
 

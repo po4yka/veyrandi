@@ -315,7 +315,7 @@ calculations are outside the owner-approved scope.
 
 Contexts link operations, plans, obligations and places without copying actuals.
 Default context links reference full records; optional shares must reconcile
-when the view claims apportioned totals: each context holds one effective share of the target, and the shares sum to the available amount. Overlapping full-reference contexts
+when the view claims apportioned totals: each context holds one effective share of the target, and the shares sum to the available amount. A report view only caps the shares at the available amount, so partial shares are valid there. Overlapping full-reference contexts
 are not summed into a global total. Sharing a context cannot bypass space access.
 Locations are optional manually supplied values or permission-based captures;
 no background tracking is implied. Retain supplied accuracy and deletion scope.
