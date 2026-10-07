@@ -16,20 +16,25 @@ import VeyrandiCore
 
     @Test func aTrashedEventHidesItsComponentAndAFutureOneThrows() throws {
         let base = try FinancialEngineFixture()
-        let trashedMetadata = try RecordMetadata(
-            spaceID: base.metadata.spaceID, createdAt: base.metadata.createdAt,
-            state: .trashed(removedAt: base.metadata.createdAt))
         let live = try base.expense("5")
-        let money = try Money("7", currency: .usd)
-        let trashedComponent = try EventComponent(metadata: trashedMetadata, purpose: .expense, amount: money)
-        let trashedMovement = try AccountMovement(
-            metadata: trashedMetadata, component: .init(spaceID: base.metadata.spaceID, id: trashedComponent.id),
-            unit: base.unit, amount: money.negated())
-        let trashed = try LedgerEvent(
-            metadata: trashedMetadata, dates: live.dates,
-            content: .init(components: [trashedComponent], movements: [trashedMovement]))
+        let trashed = try base.expense("7")
         let future = try base.expense("9", on: base.day.adding(days: 3))
-        let read = try ledgerRead(base, events: [live, trashed, future])
+        let empty = try LedgerBook(
+            spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit], openings: [base.opening])
+        let created = try empty.applying(
+            command("create", [.event(live), .event(trashed), .event(future)]), at: base.metadata.createdAt
+        ).book
+        let target = LedgerEntityReference.event(.init(spaceID: base.metadata.spaceID, id: trashed.id))
+        let book = try created.applying(
+            command("remove", [.trashEvents([trashed.id])], revisions: [.init(target: target, revision: .initial)]),
+            at: base.metadata.createdAt
+        ).book
+        let basis = try CalculationReadBasis(
+            spaceID: base.basis.spaceID, principal: base.basis.principal, storeID: base.basis.storeID,
+            storeGeneration: book.generation, accessRevision: base.basis.accessRevision)
+        let read = try FinancialLedgerRead(
+            context: try FinancialCalculationContext(basis: basis, cutoff: base.day, reportingCurrency: .usd),
+            ledger: book)
         let space = base.metadata.spaceID
 
         let found = try read.component(.init(spaceID: space, id: try #require(live.components.first).id))
@@ -41,6 +46,14 @@ import VeyrandiCore
             spaceID: space, id: try #require(future.components.first).id)
         #expect(throws: DomainValidationError.invalidState("future actual")) { try read.component(futureReference) }
         #expect(try read.component(futureReference, includeFuture: true).event.id == future.id)
+    }
+
+    private func command(
+        _ label: String, _ operations: [LedgerCommandOperation], revisions: [ExpectedLedgerRevision] = []
+    ) throws -> LedgerCommand {
+        try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: label, expectedRevisions: revisions),
+            operations: operations, authorDeviceID: UUID())
     }
 
     private func ledgerRead(_ base: FinancialEngineFixture, events: [LedgerEvent]) throws -> FinancialLedgerRead {
