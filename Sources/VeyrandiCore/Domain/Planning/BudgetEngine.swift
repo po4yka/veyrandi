@@ -2,8 +2,8 @@ public struct BudgetCalculationSelection: Hashable, Sendable {
     public var rules: [BudgetRule] = []
     public var dateBasis: LedgerDateBasis = .financial
     public var includeCategoryDescendants = true
-    public var tags: [EntityID<ClassificationSplit>: Set<ScopedReference<Tag>>] = [:]
-    public var contexts: [EntityID<ClassificationSplit>: Set<ScopedReference<Context>>] = [:]
+    public var tagLinks: [TagLink] = []
+    public var contextLinks: [ContextLink] = []
     public init() {}
 }
 public struct BudgetRetainedBasis: Hashable, Sendable {
@@ -56,6 +56,7 @@ public enum BudgetEngine {
             [budgetCapture(input)]
             + input.periods.map { periodCapture($0, input: input) }
             + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
             + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
         let context = try context.capturing(captured)
         guard input.budget.metadata.state.hasFinancialEffect else {
@@ -97,8 +98,7 @@ extension BudgetEngine {
             values: [
                 .label(name: "dateBasis", value: selection.dateBasis.rawValue),
                 .label(name: "includeCategoryDescendants", value: String(selection.includeCategoryDescendants)),
-                .label(name: "tags", value: canonical(selection.tags)),
-                .label(name: "contexts", value: canonical(selection.contexts)),
+                .label(name: "tagLinks", value: canonical(selection.tagLinks)),
             ])
     }
     static func periodCapture(_ period: BudgetPeriod, input: BudgetCalculationInput) -> CalculationInputRevision {
@@ -113,11 +113,15 @@ extension BudgetEngine {
             ScopedReference(spaceID: period.metadata.spaceID, id: period.id), metadata: period.metadata,
             values: values)
     }
-    private static func canonical<Record: DomainEntity>(
-        _ associations: [EntityID<ClassificationSplit>: Set<ScopedReference<Record>>]
-    ) -> String {
-        associations.map { split, references in
-            split.rawValue.uuidString + "=" + references.map(\.id.rawValue.uuidString).sorted().joined(separator: ",")
+    private static func canonical(_ links: [TagLink]) -> String {
+        links.map { link in
+            let target: String
+            switch link.target {
+            case .event(let reference): target = "event:" + reference.id.rawValue.uuidString
+            case .component(let reference): target = "component:" + reference.id.rawValue.uuidString
+            case .split(let reference): target = "split:" + reference.id.rawValue.uuidString
+            }
+            return target + "=" + link.tag.id.rawValue.uuidString
         }
         .sorted().joined(separator: ";")
     }

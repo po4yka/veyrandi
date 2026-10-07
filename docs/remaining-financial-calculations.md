@@ -147,8 +147,18 @@ by the user into the next allocation and a carry would count it twice. An
 expense-limit budget takes no cash funding. Input that does not fit the mode is
 rejected instead of ignored.
 
+Trashed budget periods have no result and do not take part in the overlap
+check; two active periods that overlap are rejected. An event without the
+selected date raises a "budget missing date" gap only when it has a consumption
+component. Budget rules read tag links on the event, the component or the split,
+and effective context links on the event, the same records the report engine
+reads. A link must point at an existing ledger record. A context link with an
+apportioned amount cannot be counted, because the budget has no share rule: a
+slice that matches a rule only through such a link raises a "budget context
+share" gap and is not counted.
+
 A budget result captures, besides record revisions, the date basis, the
-category descendant flag, the tag and context associations, and per period the
+category descendant flag, the tag links, the context links, and per period the
 closed basis and the cash funding target as named input values. Two runs that
 differ in any of them have different captured inputs.
 

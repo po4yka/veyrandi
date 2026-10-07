@@ -50,15 +50,37 @@ extension BudgetEngine {
         else {
             throw DomainValidationError.missingReference("budget retained period")
         }
-        let splitIDs = Set(input.ledger.events.flatMap { $0.content.classifications }.map(\.id))
-        guard Set(input.selection.tags.keys).isSubset(of: splitIDs),
-            Set(input.selection.contexts.keys).isSubset(of: splitIDs)
-        else {
-            throw DomainValidationError.missingReference("budget classification association")
-        }
-        for tag in input.selection.tags.values.flatMap({ $0 }) { try tag.require(spaceID: context.basis.spaceID) }
-        for item in input.selection.contexts.values.flatMap({ $0 }) { try item.require(spaceID: context.basis.spaceID) }
+        try validateLinks(input, context: context)
         for source in input.retained.cashFunding.values { try source.funding.requireCurrent(context.basis) }
+    }
+    /// Requires every tag and context link to stay in the Space and to point at an existing ledger record.
+    static func validateLinks(_ input: BudgetCalculationInput, context: FinancialCalculationContext) throws {
+        let space = context.basis.spaceID
+        let events = input.ledger.events
+        let eventIDs = Set(events.map(\.id))
+        let componentIDs = Set(events.flatMap(\.components).map(\.id))
+        let splitIDs = Set(events.flatMap { $0.content.classifications }.map(\.id))
+        for link in input.selection.tagLinks {
+            try link.tag.require(spaceID: space)
+            let exists: Bool
+            switch link.target {
+            case .event(let reference): exists = eventIDs.contains(reference.id)
+            case .component(let reference): exists = componentIDs.contains(reference.id)
+            case .split(let reference): exists = splitIDs.contains(reference.id)
+            }
+            guard link.target.spaceID == space, exists else {
+                throw DomainValidationError.missingReference("budget tag target")
+            }
+        }
+        try PlanningValidation.unique(input.selection.contextLinks.map(\.id))
+        for link in input.selection.contextLinks {
+            try link.metadata.require(spaceID: space)
+            if case .event(let reference) = link.target {
+                guard eventIDs.contains(reference.id) else {
+                    throw DomainValidationError.missingReference("budget context target")
+                }
+            }
+        }
     }
     static func spend(
         _ input: BudgetCalculationInput, period: BudgetPeriod,
@@ -66,6 +88,7 @@ extension BudgetEngine {
     ) throws -> ExactQuantity {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
+        let links = BudgetLinkIndex(input.selection)
         for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
             guard event.dates.financialDate <= context.cutoff else { continue }
             guard let day = event.dates.day(for: input.selection.dateBasis) else {
@@ -81,8 +104,12 @@ extension BudgetEngine {
                 let relatedAccounts = Set(
                     event.movements.filter { $0.component.id == part.id }
                         .compactMap { accounts[$0.accountUnit.id] })
+                let eventTargets = links.targets(event: event, component: part)
+                let contexts = links.contexts(event: event)
                 if splits.isEmpty {
-                    let slice = BudgetSliceSelection(categories: [], accounts: relatedAccounts, tags: [], contexts: [])
+                    let slice = BudgetSliceSelection(
+                        categories: [], accounts: relatedAccounts, tags: links.tags(eventTargets),
+                        contexts: contexts.full, sharedContexts: contexts.shared)
                     if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                         try add(
                             part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
@@ -91,8 +118,9 @@ extension BudgetEngine {
                     for split in splits where split.metadata.state.hasFinancialEffect {
                         let slice = BudgetSliceSelection(
                             categories: categories(split.category, input: input), accounts: relatedAccounts,
-                            tags: input.selection.tags[split.id] ?? [],
-                            contexts: input.selection.contexts[split.id] ?? [])
+                            tags: links.tags(
+                                eventTargets.union([.split(.init(spaceID: event.metadata.spaceID, id: split.id))])),
+                            contexts: contexts.full, sharedContexts: contexts.shared)
                         if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                             try add(
                                 split.amount, refund: part.purpose == .refund,
@@ -149,7 +177,15 @@ extension BudgetEngine {
             return (select.categories.isEmpty || !select.categories.isDisjoint(with: slice.categories))
                 && (select.accounts.isEmpty || !select.accounts.isDisjoint(with: slice.accounts))
                 && (select.tags.isEmpty || !select.tags.isDisjoint(with: slice.tags))
-                && (select.contexts.isEmpty || !select.contexts.isDisjoint(with: slice.contexts))
+                && (select.contexts.isEmpty
+                    || !select.contexts.isDisjoint(with: slice.contexts.union(slice.sharedContexts)))
+        }
+        // A budget has no share rule, so a match through an apportioned link cannot be counted.
+        if matching.contains(where: {
+            !$0.selection.contexts.isEmpty && $0.selection.contexts.isDisjoint(with: slice.contexts)
+        }) {
+            gaps.append("budget context share")
+            return false
         }
         if let priority = matching.map(\.priority).max() {
             let top = matching.filter { $0.priority == priority }
@@ -166,4 +202,44 @@ struct BudgetSliceSelection {
     let accounts: Set<ScopedReference<Account>>
     let tags: Set<ScopedReference<Tag>>
     let contexts: Set<ScopedReference<Context>>
+    /// Contexts that reach the slice only through an apportioned link.
+    let sharedContexts: Set<ScopedReference<Context>>
+}
+
+/// Tag and context links of one evaluation, indexed by target.
+struct BudgetLinkIndex {
+    private let tagsByTarget: [ClassificationTarget: Set<ScopedReference<Tag>>]
+    private let contextsByEvent:
+        [EntityID<LedgerEvent>: (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>)]
+
+    init(_ selection: BudgetCalculationSelection) {
+        tagsByTarget = Dictionary(grouping: selection.tagLinks, by: \.target).mapValues { Set($0.map(\.tag)) }
+        var contexts:
+            [EntityID<LedgerEvent>: (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>)] = [:]
+        for link in selection.contextLinks where link.metadata.state.hasFinancialEffect {
+            guard case .event(let reference) = link.target else { continue }
+            var entry = contexts[reference.id] ?? ([], [])
+            if link.attribution == .fullReference {
+                entry.full.insert(link.context)
+            } else {
+                entry.shared.insert(link.context)
+            }
+            contexts[reference.id] = entry
+        }
+        contextsByEvent = contexts
+    }
+
+    func targets(event: LedgerEvent, component: EventComponent) -> Set<ClassificationTarget> {
+        let space = event.metadata.spaceID
+        return [.event(.init(spaceID: space, id: event.id)), .component(.init(spaceID: space, id: component.id))]
+    }
+
+    func tags(_ targets: Set<ClassificationTarget>) -> Set<ScopedReference<Tag>> {
+        targets.reduce(into: []) { $0.formUnion(tagsByTarget[$1] ?? []) }
+    }
+
+    func contexts(event: LedgerEvent) -> (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>) {
+        let entry = contextsByEvent[event.id] ?? ([], [])
+        return (entry.full, entry.shared.subtracting(entry.full))
+    }
 }

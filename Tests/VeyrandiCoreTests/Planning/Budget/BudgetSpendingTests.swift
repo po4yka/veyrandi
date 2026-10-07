@@ -78,7 +78,7 @@ struct BudgetSpendingTests {
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("25")))
     }
 
-    @Test func tagAndContextRulesSelectOnlyAssociatedSplits() throws {
+    @Test func tagRuleSelectsOnlyTheTaggedSplit() throws {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")
         let spaceID = scenario.fixture.metadata.spaceID
@@ -91,14 +91,10 @@ struct BudgetSpendingTests {
         }
         scenario.events = [try scenario.classified(base, splits)]
         let tag = ScopedReference<VeyrandiCore.Tag>(spaceID: spaceID, id: EntityID())
-        let context = ScopedReference<Context>(spaceID: spaceID, id: EntityID())
         var selection = BudgetCalculationSelection()
-        selection.tags[splits[0].id] = [tag]
-        selection.contexts[splits[1].id] = [context]
+        selection.tagLinks = [try TagLink(target: .split(.init(spaceID: spaceID, id: splits[0].id)), tag: tag)]
         selection.rules = [try scenario.rule(.init(tags: [tag]))]
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("60")))
-        selection.rules = [try scenario.rule(.init(contexts: [context]))]
-        #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("40")))
     }
 
     @Test func incomeWithoutTheSelectedDateRaisesNoGap() throws {

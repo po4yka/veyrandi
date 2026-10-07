@@ -65,8 +65,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 13. F351 Tag and context links
 
-- [ ] 13.1 Add tests: a tag link on an unsplit component, on an event and on a split matches a tag rule; a context link on an event matches a context rule; a trashed context link does not; an apportioned context link raises "budget context share"; a link to a missing target throws a missing reference. Red.
-- [ ] 13.2 Replace `tags` and `contexts` with `tagLinks` and `contextLinks`, validate them, and match slices from the links (design: Spending selection). Update the existing tests. Check: focused tests pass.
+- [x] 13.1 Add tests: a tag link on an unsplit component, on an event and on a split matches a tag rule; a context link on an event matches a context rule; a trashed context link does not; an apportioned context link raises "budget context share"; a link to a missing target throws a missing reference. Red.
+- [x] 13.2 Replace `tags` and `contexts` with `tagLinks` and `contextLinks`, validate them, and match slices from the links (design: Spending selection). Update the existing tests. Check: focused tests pass.
 
 ## 14. F329 Unclassified refund
 

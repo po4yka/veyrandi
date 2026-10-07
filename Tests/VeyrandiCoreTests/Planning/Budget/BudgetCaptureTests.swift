@@ -14,23 +14,29 @@ struct BudgetCaptureTests {
         return (scenario, split)
     }
 
-    @Test func differentTagAssociationsGiveDifferentCapturedInputs() throws {
+    @Test func differentTagLinksGiveDifferentCapturedInputs() throws {
         let (scenario, split) = try splitScenario()
         let spaceID = scenario.fixture.metadata.spaceID
+        let target = ClassificationTarget.split(.init(spaceID: spaceID, id: split.id))
         var first = BudgetCalculationSelection()
-        first.tags[split.id] = [.init(spaceID: spaceID, id: EntityID<VeyrandiCore.Tag>())]
+        first.tagLinks = [try TagLink(target: target, tag: .init(spaceID: spaceID, id: EntityID()))]
         var second = BudgetCalculationSelection()
-        second.tags[split.id] = [.init(spaceID: spaceID, id: EntityID<VeyrandiCore.Tag>())]
+        second.tagLinks = [try TagLink(target: target, tag: .init(spaceID: spaceID, id: EntityID()))]
         #expect(
             try scenario.evaluate(selection: first).context.inputs
                 != scenario.evaluate(selection: second).context.inputs)
     }
 
-    @Test func differentContextAssociationsGiveDifferentCapturedInputs() throws {
-        let (scenario, split) = try splitScenario()
+    @Test func differentContextLinksGiveDifferentCapturedInputs() throws {
+        let (scenario, _) = try splitScenario()
         let spaceID = scenario.fixture.metadata.spaceID
+        let event = try #require(scenario.events.first)
         var first = BudgetCalculationSelection()
-        first.contexts[split.id] = [.init(spaceID: spaceID, id: EntityID<Context>())]
+        first.contextLinks = [
+            try ContextLink(
+                metadata: scenario.fixture.metadata, context: .init(spaceID: spaceID, id: EntityID()),
+                target: .event(.init(spaceID: spaceID, id: event.id)))
+        ]
         let second = BudgetCalculationSelection()
         #expect(
             try scenario.evaluate(selection: first).context.inputs
