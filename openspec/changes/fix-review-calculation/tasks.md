@@ -69,13 +69,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F230 Rates order
 
-- [ ] 14.1 Add tests in `FinancialCalculationContextTests.swift`: contexts built with the same rates in opposite order are equal and hash equal; `PlanningEngineCapture.merge` of such contexts succeeds. Red: the contexts are unequal and merge throws `conflict`.
-- [ ] 14.2 Sort rates by observation ID string in `FinancialCalculationContext.init`. Check: focused `FinancialCalculationContextTests` and `CommonFinancialBoundaryTests` pass.
+- [x] 14.1 Add tests in `FinancialCalculationContextTests.swift`: contexts built with the same rates in opposite order are equal and hash equal; `PlanningEngineCapture.merge` of such contexts succeeds. Red: the contexts are unequal and merge throws `conflict`.
+- [x] 14.2 Sort rates by observation ID string in `FinancialCalculationContext.init`. Check: focused `FinancialCalculationContextTests` and `CommonFinancialBoundaryTests` pass.
 
 ## 15. F227 Captured field order
 
-- [ ] 15.1 Add tests in `FinancialCalculationContextTests.swift`: a record with fields b and a, captured once and captured twice, gives equal contexts with fields in the order a, b; `merge(a, b)` equals `merge(b, a)`. Red: the single capture keeps b, a.
-- [ ] 15.2 Sort each input's values by field name in `FinancialCalculationContext.init`. Check: focused `FinancialCalculationContextTests`, `CommonFinancialBoundaryTests` and `CapitalGrowth` tests pass.
+- [x] 15.1 Add tests in `FinancialCalculationContextTests.swift`: a record with fields b and a, captured once and captured twice, gives equal contexts with fields in the order a, b; `merge(a, b)` equals `merge(b, a)`. Red: the single capture keeps b, a.
+- [x] 15.2 Sort each input's values by field name in `FinancialCalculationContext.init`. Check: focused `FinancialCalculationContextTests`, `CommonFinancialBoundaryTests` and `CapitalGrowth` tests pass.
 
 ## 16. F224 Ledger authority in engine reads
 

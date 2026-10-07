@@ -15,8 +15,9 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         self.basis = basis
         self.cutoff = cutoff
         self.reportingCurrency = reportingCurrency
-        self.rates = rates
-        rateIndex = ExchangeRateIndex(rates)
+        let orderedRates = rates.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+        self.rates = orderedRates
+        rateIndex = ExchangeRateIndex(orderedRates)
         exchangePolicy = nil
         guard inputs.count <= 100000 else { throw DomainValidationError.outOfRange("financial inputs") }
         try PlanningValidation.unique(inputs.map(\.reference))
@@ -25,7 +26,12 @@ public struct FinancialCalculationContext: Hashable, Sendable {
             try PlanningValidation.unique(input.values.map(\.fieldName))
             for field in input.values { try field.datum?.requireScope(basis.spaceID) }
         }
-        self.inputs = inputs.sorted { $0.reference.calculationOrder < $1.reference.calculationOrder }
+        // The context is canonical: equal captures compare equal whatever order the caller used.
+        self.inputs = inputs.sorted { $0.reference.calculationOrder < $1.reference.calculationOrder }.map {
+            CalculationInputRevision(
+                reference: $0.reference, revision: $0.revision, values: $0.values.sorted { $0.fieldName < $1.fieldName }
+            )
+        }
     }
 
     public func capturing(_ records: [CalculationInputRevision]) throws -> Self {

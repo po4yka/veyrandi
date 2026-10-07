@@ -12,7 +12,9 @@ activation. See [the domain model](domain-model.md),
 
 `FinancialCalculationContext` retains `CalculationReadBasis`, financial cutoff,
 reporting currency, supplied FX observations, optional exchange-selection policy
-and scoped `CalculationInputRevision` values. Freshness requires equality of the
+and scoped `CalculationInputRevision` values. The context is canonical: rates are ordered by
+observation ID, inputs by reference and each input's values by field name, so contexts
+built from the same data are equal in any caller order. Freshness requires equality of the
 whole read: space, principal, store identity, store generation and access revision.
 A matching generation alone does not prove freshness or access authority.
 
