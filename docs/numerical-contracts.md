@@ -57,7 +57,10 @@ mode is `.halfEven`. Other modes are `.floor`, `.ceiling`, `.towardZero` and
 `.awayFromZero`. Invalid scales return `outOfRange("decimal scale")`.
 
 For `x = sign * n/d`, quantization obtains the exact integer quotient and
-remainder of `n * 10^scale / d`. Half-even increments when the remainder exceeds
+remainder of `n * 10^scale / d` by long division: it divides `n` by `d`, then
+continues past the radix point in chunks of at most nine digits. The product
+`n * 10^scale` is never built, so only accepted magnitudes are bounded by the
+4,096-digit limit; each chunk step uses one extra scratch limb. Half-even increments when the remainder exceeds
 its complement, or when both are equal and the quotient is odd. Directed modes
 use the sign and a nonzero remainder. The result is assembled as decimal digits
 and validated by `ExactDecimal`. There is one rounding step. If that finite

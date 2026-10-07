@@ -1,6 +1,7 @@
 struct UnsignedMagnitude: Hashable, Comparable, Sendable {
     static let base: UInt64 = 1_000_000_000
     static let maximumDigits = 4096
+    static let digitsPerLimb = 9
     let limbs: [UInt32]
 
     static let zero = Self(unchecked: [])
@@ -124,6 +125,21 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
             result[left + other.limbs.count] = UInt32(carry)
         }
         return try Self(checked: result)
+    }
+
+    /// Multiplies by 10^exponent for at most `digitsPerLimb` digits. The result is scratch: it is not range checked.
+    func scratchMultiplied(byPowerOfTen exponent: Int) -> Self {
+        var factor: UInt64 = 1
+        for _ in 0..<exponent { factor *= 10 }
+        var carry: UInt64 = 0
+        var result: [UInt32] = []
+        for limb in limbs {
+            let value = UInt64(limb) * factor + carry
+            result.append(UInt32(value % Self.base))
+            carry = value / Self.base
+        }
+        if carry > 0 { result.append(UInt32(carry)) }
+        return Self(unchecked: result)
     }
 
     func scaledByPowerOfTen(_ exponent: Int) throws -> Self {

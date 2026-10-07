@@ -24,8 +24,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F31 Quantization intermediate bound
 
-- [ ] 5.1 Add a test in `Tests/VeyrandiCoreTests/Numerics/DecimalQuantizationTests.swift`: quantize `(10^4064 + 1) / 10^4064` at scale 127 returns 1 with `wasRounded`; the 4,096-digit limit still throws `outOfRange("rational representation")`. Red: the first case throws.
-- [ ] 5.2 Replace the `n * 10^scale` step with long division past the radix point in chunks of at most nine digits (design: Rational and big-integer layer). Check: focused `DecimalQuantizationTests` pass. Update the resource paragraph of `docs/numerical-contracts.md`.
+- [x] 5.1 Add a test in `Tests/VeyrandiCoreTests/Numerics/DecimalQuantizationTests.swift`: quantize `(10^4064 + 1) / 10^4064` at scale 127 returns 1 with `wasRounded`; the 4,096-digit limit still throws `outOfRange("rational representation")`. Red: the first case throws.
+- [x] 5.2 Replace the `n * 10^scale` step with long division past the radix point in chunks of at most nine digits (design: Rational and big-integer layer). Check: focused `DecimalQuantizationTests` pass. Update the resource paragraph of `docs/numerical-contracts.md`.
 
 ## 6. F34 Reduced rational invariant
 
