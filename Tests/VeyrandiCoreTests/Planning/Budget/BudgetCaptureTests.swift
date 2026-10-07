@@ -32,11 +32,10 @@ struct BudgetCaptureTests {
         let spaceID = scenario.fixture.metadata.spaceID
         let event = try #require(scenario.events.first)
         var first = BudgetCalculationSelection()
-        first.contextLinks = [
-            try ContextLink(
-                metadata: scenario.fixture.metadata, context: .init(spaceID: spaceID, id: EntityID()),
-                target: .event(.init(spaceID: spaceID, id: event.id)))
-        ]
+        let link = try ContextLink(
+            metadata: scenario.fixture.metadata, context: .init(spaceID: spaceID, id: EntityID()),
+            target: .event(.init(spaceID: spaceID, id: event.id)))
+        first.contextLinks = [link]
         let second = BudgetCalculationSelection()
         #expect(
             try scenario.evaluate(selection: first).context.inputs
