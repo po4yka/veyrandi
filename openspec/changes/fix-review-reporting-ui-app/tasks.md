@@ -120,11 +120,11 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 24. F621 Report formula and branch coverage
 
-- [ ] 24.1 Add tests in `FinancialReportTotalsTests.swift` and `FinancialReportBoundaryTests.swift`: tag selection through event, component and split links; `includeDescendants == false`; each date basis (`eventLocal`, `bankValue`, `bankBooking`); each purpose; a mixed-currency event with a context link (shared with group 20). Expected to pass at once except the mixed-currency case; record each result.
+- [x] 24.1 Add tests in `FinancialReportTotalsTests.swift` and `FinancialReportBoundaryTests.swift`: tag selection through event, component and split links; `includeDescendants == false`; each date basis (`eventLocal`, `bankValue`, `bankBooking`); each purpose; a mixed-currency event with a context link (shared with group 20). Expected to pass at once except the mixed-currency case; record each result. The tests live in an extension of `FinancialReportBoundaryTests.swift`; the totals and the mixed-currency case were added under groups 7 and 20.
 
 ## 25. F784 Grouping coverage
 
-- [ ] 25.1 Covered by tasks 7.1 and 12.1 (day, currency, purpose grouping). The multi-trash, same-revision terms and long-compounding items belong to the Ledger and Planning areas and are not part of this change; record that in evidence.md.
+- [x] 25.1 Covered by tasks 7.1 and 12.1 (day, currency, purpose grouping). The multi-trash, same-revision terms and long-compounding items belong to the Ledger and Planning areas and are not part of this change; record that in evidence.md.
 
 ## 26. F625 Shell test coupling
 
