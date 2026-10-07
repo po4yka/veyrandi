@@ -203,6 +203,30 @@ struct ObligationCalendarLifecycleTests {
         #expect(created.metadata.revision == .initial)
     }
 
+    @Test func staleRequestTimeConflictsAndEqualTimePasses() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let slot = try #require(ObligationCalendar.expand(rule: rule, terms: [entry], within: window).first)
+        let spaceID = rule.metadata.spaceID
+        func stamp(_ seconds: Double) -> Date { Date(timeIntervalSince1970: seconds) }
+        let previousMetadata = try RecordMetadata(
+            spaceID: spaceID, createdAt: stamp(20), updatedAt: stamp(100))
+        let previous = try Occurrence(metadata: previousMetadata, key: slot.key)
+        func attempt(created: Double, updated: Double) throws -> CalendarPreparation {
+            let incoming = try RecordMetadata(spaceID: spaceID, createdAt: stamp(created), updatedAt: stamp(updated))
+            let request = try preparationRequest(
+                for: slot, in: rule, metadata: incoming, expectedOccurrenceRevision: previous.metadata.revision)
+            return try ObligationCalendar.prepare(request, existing: [previous])
+        }
+        #expect(throws: DomainValidationError.conflict) { try attempt(created: 20, updated: 50) }
+        #expect(throws: DomainValidationError.conflict) { try attempt(created: 10, updated: 10) }
+        guard case .prepared(let occurrence, _, _) = try attempt(created: 20, updated: 100) else {
+            Issue.record("Equal update time must prepare")
+            return
+        }
+        #expect(occurrence.metadata.updatedAt == stamp(100))
+        #expect(occurrence.metadata.createdAt == stamp(20))
+    }
+
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())

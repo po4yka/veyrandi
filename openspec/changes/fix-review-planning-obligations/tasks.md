@@ -59,8 +59,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 11. F414 Stale update time
 
-- [ ] 11.1 Add tests: a request `updatedAt` earlier than the previous occurrence's `updatedAt` fails with `conflict`; an equal `updatedAt` passes. Red: an earlier time fails with `invalidValue("record timestamps")` or passes.
-- [ ] 11.2 Check the order in `preparedMetadata`. Check: focused suites pass.
+- [x] 11.1 Add tests: a request `updatedAt` earlier than the previous occurrence's `updatedAt` fails with `conflict`; an equal `updatedAt` passes. Red: an earlier time fails with `invalidValue("record timestamps")` or passes.
+- [x] 11.2 Check the order in `preparedMetadata`. Check: focused suites pass.
 
 ## 12. F396 Separate occurrence revision
 

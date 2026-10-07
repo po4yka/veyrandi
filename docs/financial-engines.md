@@ -63,7 +63,8 @@ current payment authority. The caller passes the existing occurrences of the rul
 explicitly. The request metadata belongs to the new obligation and draft and must be
 at the initial revision. When the slot already has an occurrence, the caller also
 passes the revision it read as `expectedOccurrenceRevision`; a different value fails
-with a conflict, and the prepared occurrence advances that revision by one.
+with a conflict, as does a request time earlier than the occurrence's last update.
+The prepared occurrence advances that revision by one.
 
 `remaining = due - effective paid coverage - waived - cancelled`.
 

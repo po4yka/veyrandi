@@ -107,6 +107,7 @@ extension ObligationCalendar {
     ) throws -> RecordMetadata {
         guard let previous else { return metadata }
         guard expectedRevision == previous.metadata.revision else { throw DomainValidationError.conflict }
+        guard metadata.updatedAt >= previous.metadata.updatedAt else { throw DomainValidationError.conflict }
         return try RecordMetadata(
             spaceID: metadata.spaceID, revision: previous.metadata.revision.advanced(),
             createdAt: previous.metadata.createdAt, updatedAt: metadata.updatedAt)
