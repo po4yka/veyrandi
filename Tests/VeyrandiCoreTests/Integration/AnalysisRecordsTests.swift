@@ -55,8 +55,8 @@ struct AnalysisRecordsTests {
 
         let foreignCredential = try AuthorizationFixture(route: .direct, credentialOwner: .init())
         #expect(throws: DomainValidationError.invalidValue("credential owner")) { try foreignCredential.validate() }
-        let me = EntityID<LocalIdentity>()
-        try AuthorizationFixture(route: .direct, principal: me, credentialOwner: me).validate()
+        let owner = EntityID<LocalIdentity>()
+        try AuthorizationFixture(route: .direct, principal: owner, credentialOwner: owner).validate()
     }
 
     @Test("A user-account payer other than the consent owner stays authorized")
@@ -257,12 +257,10 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.scopeMismatch) {
             try partial.validate(run: run, resolvedInputs: resolved)
         }
+        let allDomains = try SnapshotReference(
+            snapshot: reference, revision: .initial, domains: [.activity, .attachments])
         let full = try ContextManifest(
-            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff,
-            inputs: [
-                try SnapshotReference(
-                    snapshot: reference, revision: .initial, domains: [.activity, .attachments])
-            ])
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [allDomains])
         try full.validate(run: run, resolvedInputs: resolved)
         #expect(throws: DomainValidationError.invalidValue("snapshot domains")) {
             try SnapshotReference(snapshot: reference, revision: .initial, domains: [])
@@ -336,7 +334,7 @@ struct AnalysisRecordsTests {
         let profile: AIProfile
         let conversation: AIConversation
         let run: AnalysisRun
-        let at = Date(timeIntervalSince1970: 200)
+        let instant = Date(timeIntervalSince1970: 200)
 
         init(
             runState: AnalysisRunState = .preparing, runLifecycle: LifecycleState = .active,
@@ -374,8 +372,10 @@ struct AnalysisRecordsTests {
             provider otherProvider: ProviderProfile? = nil, principal otherPrincipal: EntityID<LocalIdentity>? = nil
         ) throws {
             try run.validate(
-                consent: override ?? consent, conversation: conversation, profile: otherProfile ?? profile,
-                provider: otherProvider ?? provider, principal: otherPrincipal ?? principal, at: at)
+                .init(
+                    consent: override ?? consent, conversation: conversation, profile: otherProfile ?? profile,
+                    provider: otherProvider ?? provider),
+                principal: otherPrincipal ?? principal, at: instant)
         }
     }
 

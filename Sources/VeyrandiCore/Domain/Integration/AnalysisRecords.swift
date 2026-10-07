@@ -43,9 +43,21 @@ public struct AnalysisRun: Hashable, DomainEntity {
 
     /// The single authorization gate for a run. The caller supplies the principal it authenticated.
     public func validate(
-        consent: ConsentScope, conversation: AIConversation, profile: AIProfile, provider: ProviderProfile,
-        principal: EntityID<LocalIdentity>, at instant: Date
+        _ records: RunAuthorizationRecords, principal: EntityID<LocalIdentity>, at instant: Date
     ) throws {
+        try requireOpen(conversation: records.conversation)
+        guard records.conversation.id == conversation.id else {
+            throw DomainValidationError.missingReference("conversation")
+        }
+        guard records.conversation.consent == records.consent.id else {
+            throw DomainValidationError.missingReference("conversation consent")
+        }
+        guard records.consent.owner == principal else { throw DomainValidationError.invalidValue("consent owner") }
+        try requireRoute(records, principal: principal)
+        try records.consent.requireAuthorized(request, at: instant)
+    }
+
+    private func requireOpen(conversation: AIConversation) throws {
         try conversation.metadata.require(spaceID: metadata.spaceID)
         guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive run") }
         guard conversation.metadata.state == .active else {
@@ -56,14 +68,13 @@ public struct AnalysisRun: Hashable, DomainEntity {
         case .validated, .refused, .failed, .cancelled, .unknown:
             throw DomainValidationError.invalidState("run state")
         }
-        guard conversation.id == self.conversation.id else {
-            throw DomainValidationError.missingReference("conversation")
+    }
+
+    private func requireRoute(_ records: RunAuthorizationRecords, principal: EntityID<LocalIdentity>) throws {
+        let (profile, provider) = (records.profile, records.provider)
+        guard profile.id == records.conversation.profile else {
+            throw DomainValidationError.missingReference("ai profile")
         }
-        guard conversation.consent == consent.id else {
-            throw DomainValidationError.missingReference("conversation consent")
-        }
-        guard consent.owner == principal else { throw DomainValidationError.invalidValue("consent owner") }
-        guard profile.id == conversation.profile else { throw DomainValidationError.missingReference("ai profile") }
         guard provider.id == profile.provider else { throw DomainValidationError.missingReference("provider profile") }
         guard profile.funding == request.funding else { throw DomainValidationError.invalidValue("profile funding") }
         if let credential = provider.credential, credential.owner != principal {
@@ -72,7 +83,21 @@ public struct AnalysisRun: Hashable, DomainEntity {
         if provider.route != .local, !request.recipients.contains(provider.serviceID) {
             throw DomainValidationError.invalidValue("provider recipient")
         }
-        try consent.requireAuthorized(request, at: instant)
+    }
+}
+
+/// The records a caller loads to authorize one run.
+public struct RunAuthorizationRecords: Hashable, Sendable {
+    public let consent: ConsentScope
+    public let conversation: AIConversation
+    public let profile: AIProfile
+    public let provider: ProviderProfile
+
+    public init(consent: ConsentScope, conversation: AIConversation, profile: AIProfile, provider: ProviderProfile) {
+        self.consent = consent
+        self.conversation = conversation
+        self.profile = profile
+        self.provider = provider
     }
 }
 
@@ -136,17 +161,7 @@ public struct ContextManifest: Hashable, DomainEntity {
             guard let resolved = resolvedBySnapshot[input.snapshot] else {
                 throw DomainValidationError.missingReference("context snapshot")
             }
-            guard resolved.snapshot.metadata.revision == input.revision else { throw DomainValidationError.conflict }
-            guard resolved.snapshot.metadata.state.hasFinancialEffect else {
-                throw DomainValidationError.invalidState("trashed context snapshot")
-            }
-            guard resolved.snapshot.definition.calculatedAt <= cutoff else {
-                throw DomainValidationError.invalidState("context cutoff")
-            }
-            guard resolved.disclosure.isContained(in: analysis.request.scope),
-                resolved.disclosure.domains == input.domains,
-                resolved.disclosure.domains.isDisjoint(with: omittedDomains)
-            else { throw DomainValidationError.scopeMismatch }
+            try require(input, resolved: resolved, in: analysis.request.scope)
         }
         guard omittedDomains.isSubset(of: analysis.request.scope.domains) else {
             throw DomainValidationError.scopeMismatch
@@ -157,6 +172,18 @@ public struct ContextManifest: Hashable, DomainEntity {
         }
     }
 
+    private func require(_ input: SnapshotReference, resolved: ResolvedContextInput, in scope: AnalysisScope) throws {
+        guard resolved.snapshot.metadata.revision == input.revision else { throw DomainValidationError.conflict }
+        guard resolved.snapshot.metadata.state.hasFinancialEffect else {
+            throw DomainValidationError.invalidState("trashed context snapshot")
+        }
+        guard resolved.snapshot.definition.calculatedAt <= cutoff else {
+            throw DomainValidationError.invalidState("context cutoff")
+        }
+        guard resolved.disclosure.isContained(in: scope), resolved.disclosure.domains == input.domains,
+            resolved.disclosure.domains.isDisjoint(with: omittedDomains)
+        else { throw DomainValidationError.scopeMismatch }
+    }
 }
 
 public enum ProposalTarget: Hashable, Sendable {

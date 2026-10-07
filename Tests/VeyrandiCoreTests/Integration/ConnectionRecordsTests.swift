@@ -31,21 +31,19 @@ struct ConnectionRecordsTests {
         let connection = EntityID<ProviderProfile>()
         let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: connection, accountID: "ext-1")
         let other = try ExternalAccountIdentity(connectorID: "source-a", connection: connection, accountID: "ext-2")
-        func binding(_ source: ExternalAccountIdentity, state: LifecycleState = .active) throws
-            -> ExternalAccountBinding
-        {
+        func bind(_ id: ExternalAccountIdentity, _ state: LifecycleState = .active) throws -> ExternalAccountBinding {
             try ExternalAccountBinding(
-                metadata: RecordMetadata(spaceID: spaceID, state: state), source: source,
+                metadata: RecordMetadata(spaceID: spaceID, state: state), source: id,
                 account: .init(spaceID: spaceID, id: .init()))
         }
-        let first = try binding(identity)
-        try ExternalAccountBinding.requireUnique([first, binding(other)])
+        let first = try bind(identity)
+        try ExternalAccountBinding.requireUnique([first, bind(other)])
         #expect(throws: DomainValidationError.duplicateIdentity) {
-            try ExternalAccountBinding.requireUnique([first, binding(identity)])
+            try ExternalAccountBinding.requireUnique([first, bind(identity)])
         }
-        try ExternalAccountBinding.requireUnique([first, binding(identity, state: .archived)])
+        try ExternalAccountBinding.requireUnique([first, bind(identity, .archived)])
         try ExternalAccountBinding.requireUnique([
-            first, binding(identity, state: .trashed(removedAt: Date())),
+            first, bind(identity, .trashed(removedAt: Date())),
         ])
     }
 }
