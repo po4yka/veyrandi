@@ -61,7 +61,7 @@ device zone and remain in the record. Future financial dates remain valid.
 Archive retains financial effects. Trash excludes them. A balance before its
 opening is unknown, and a trashed opening is unavailable. Negative balances are
 valid; `FundingAvailability` separates available funding from deficit. The
-`TrashGroup` recovery window is exactly 30 UTC days. Detailed revision payloads
+`TrashGroup` recovery window is exactly 30 UTC days, from `LifecycleState.recoveryWindow`. A `Space` name is trimmed, has 1 through 100 characters, and holds no control or format characters. Detailed revision payloads
 are optional; command identity, expected revisions and replay outcome remain
 explicit. Pure replay checks do not establish a durable transaction.
 

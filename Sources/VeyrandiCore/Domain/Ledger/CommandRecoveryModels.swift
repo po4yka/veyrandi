@@ -118,7 +118,7 @@ public struct TrashGroup: Hashable, DomainEntity {
     public let members: Set<LedgerEntityReference>
     public let removedAt: Date
     public let removalCommand: ScopedReference<CommandResult>
-    public var purgeAfter: Date { removedAt.addingTimeInterval(30 * 24 * 60 * 60) }
+    public var purgeAfter: Date { removedAt.addingTimeInterval(LifecycleState.recoveryWindow) }
 
     public init(
         id: EntityID<TrashGroup> = .init(), metadata: RecordMetadata,
@@ -126,7 +126,7 @@ public struct TrashGroup: Hashable, DomainEntity {
     ) throws {
         guard !members.isEmpty else { throw DomainValidationError.invalidValue("empty trash group") }
         guard removedAt.timeIntervalSince1970.isFinite,
-            removedAt.addingTimeInterval(30 * 24 * 60 * 60).timeIntervalSince1970.isFinite
+            removedAt.addingTimeInterval(LifecycleState.recoveryWindow).timeIntervalSince1970.isFinite
         else { throw DomainValidationError.invalidValue("trash removal time") }
         guard members.allSatisfy({ $0.spaceID == metadata.spaceID }) else {
             throw DomainValidationError.scopeMismatch

@@ -111,13 +111,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. F8 Trash recovery window
 
-- [ ] 22.1 Add a test in `RecordMetadataTests.swift`: `LifecycleState.recoveryWindow` equals 30 days in seconds. Red: the symbol does not exist (compile failure counts as red).
-- [ ] 22.2 Add `LifecycleState.recoveryWindow` and use it in the two places of `CommandRecoveryModels.swift`. Check: focused `RecordMetadataTests` and the ledger trash tests.
+- [x] 22.1 Add a test in `RecordMetadataTests.swift`: `LifecycleState.recoveryWindow` equals 30 days in seconds. Red: the symbol does not exist (compile failure counts as red).
+- [x] 22.2 Add `LifecycleState.recoveryWindow` and use it in the two places of `CommandRecoveryModels.swift`. Check: focused `RecordMetadataTests` and the ledger trash tests.
 
 ## 23. F21 Space names
 
-- [ ] 23.1 Add tests in `RecordMetadataTests.swift`: "  Home  " stores "Home"; U+200B only, whitespace only and 101 characters throw `invalidValue("space name")`. Red.
-- [ ] 23.2 Use `DomainText.label` in `Space.init` with a 100 character bound. Check: focused `RecordMetadataTests`.
+- [x] 23.1 Add tests in `RecordMetadataTests.swift`: "  Home  " stores "Home"; U+200B only, whitespace only and 101 characters throw `invalidValue("space name")`. Red.
+- [x] 23.2 Use `DomainText.label` in `Space.init` with a 100 character bound. Check: focused `RecordMetadataTests`.
 
 ## 24. F742 Large-operand rational tests
 
