@@ -135,17 +135,10 @@ struct ExactRationalTests {
                 "-9763244160839084437", "6910592820499118921"
             ),
         ])
-    func multiLimbReduction(
-        numerator: String, denominator: String, reducedNumerator: String, reducedDenominator: String
-    )
-        throws
-    {
-        let value = try ExactRational(numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator))
-        #expect(value.canonicalNumerator == reducedNumerator)
-        #expect(value.canonicalDenominator == reducedDenominator)
-        let flipped = try ExactRational(
-            numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator)
-        ).negated()
-        #expect(flipped.canonicalDenominator == reducedDenominator)
+    func multiLimbReduction(top: String, bottom: String, lowTop: String, lowBottom: String) throws {
+        let value = try ExactRational(numerator: ExactDecimal(top), denominator: ExactDecimal(bottom))
+        #expect(value.canonicalNumerator == lowTop)
+        #expect(value.canonicalDenominator == lowBottom)
+        #expect(try value.negated().canonicalDenominator == lowBottom)
     }
 }
