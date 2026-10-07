@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Veyrandi",
+    defaultLocalization: "en",
     platforms: [.iOS(.v26), .macOS(.v26), .watchOS(.v26)],
     products: [
         .library(name: "VeyrandiCore", targets: ["VeyrandiCore"]),

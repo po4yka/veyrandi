@@ -30,8 +30,33 @@ final class HomeSnapshotTests: XCTestCase {
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["en-US"]
         try VNImageRequestHandler(cgImage: image).perform([request])
-        let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        let lines = (request.results ?? []).compactMap { observation in
+            observation.topCandidates(1).first.map {
+                RecognizedLine(text: $0.string, boundingBox: observation.boundingBox)
+            }
+        }
+        let text = RecognizedText.reading(lines)
         XCTAssertTrue(text.contains("Ready to build"), "The full empty-state title must be readable. OCR: \(text)")
+    }
+
+    func testRecognizedTextReadsTopToBottomWhateverTheObservationOrder() {
+        let lines = [
+            RecognizedLine(text: "build", boundingBox: CGRect(x: 0.1, y: 0.60, width: 0.3, height: 0.05)),
+            RecognizedLine(text: "Ready  to", boundingBox: CGRect(x: 0.1, y: 0.70, width: 0.4, height: 0.05)),
+            RecognizedLine(text: "Add accounts", boundingBox: CGRect(x: 0.1, y: 0.40, width: 0.5, height: 0.05)),
+        ]
+        XCTAssertEqual(RecognizedText.reading(lines), "Ready to build Add accounts")
+    }
+
+    func testRecognizedTextReadsOneVisualLineLeftToRight() {
+        // "to" has no descender and sits slightly higher than "Ready" and "build", but all three share one line.
+        let lines = [
+            RecognizedLine(text: "build", boundingBox: CGRect(x: 0.55, y: 0.69, width: 0.2, height: 0.06)),
+            RecognizedLine(text: "to", boundingBox: CGRect(x: 0.40, y: 0.71, width: 0.1, height: 0.04)),
+            RecognizedLine(text: "Ready", boundingBox: CGRect(x: 0.10, y: 0.70, width: 0.25, height: 0.05)),
+            RecognizedLine(text: "Add accounts", boundingBox: CGRect(x: 0.10, y: 0.40, width: 0.5, height: 0.05)),
+        ]
+        XCTAssertEqual(RecognizedText.reading(lines), "Ready to build Add accounts")
     }
 
     @MainActor
@@ -127,5 +152,34 @@ final class HomeSnapshotTests: XCTestCase {
         if let failure {
             XCTFail(failure, file: file, line: line)
         }
+    }
+}
+
+struct RecognizedLine {
+    let text: String
+    let boundingBox: CGRect
+}
+
+enum RecognizedText {
+    /// Vision gives no order guarantee. Its boxes have a bottom-left origin. A line whose vertical centre falls
+    /// inside the range of the current row belongs to that row, so descenders and mixed heights do not split a
+    /// visual line. Rows read from top to bottom and the lines of a row from left to right.
+    static func reading(_ lines: [RecognizedLine]) -> String {
+        var rows: [(range: ClosedRange<CGFloat>, lines: [RecognizedLine])] = []
+        for line in lines.sorted(by: { $0.boundingBox.maxY > $1.boundingBox.maxY }) {
+            let box = line.boundingBox
+            if let last = rows.last, last.range.contains(box.midY) {
+                rows[rows.count - 1] = (
+                    min(last.range.lowerBound, box.minY)...max(last.range.upperBound, box.maxY), last.lines + [line]
+                )
+            } else {
+                rows.append((box.minY...box.maxY, [line]))
+            }
+        }
+        return
+            rows
+            .flatMap { $0.lines.sorted { $0.boundingBox.minX < $1.boundingBox.minX } }
+            .flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
+            .joined(separator: " ")
     }
 }

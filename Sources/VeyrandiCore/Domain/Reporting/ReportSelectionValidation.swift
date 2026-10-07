@@ -1,5 +1,5 @@
 enum ReportSelectionValidation {
-    static func validate(_ read: FinancialReportRead) throws {
+    static func validate(_ read: FinancialReportRead) throws -> ReportIndex {
         let space = read.source.context.basis.spaceID
         let selection = read.query.selection
         for ref in selection.categories { try ref.require(spaceID: space) }
@@ -16,25 +16,21 @@ enum ReportSelectionValidation {
         }
         try PlanningValidation.unique(read.contextLinks.map(\.id))
         for link in read.contextLinks { try link.metadata.require(spaceID: space) }
-        try ReportAssociationValidation.validate(read)
-        try ContextReportAllocation.validate(read)
+        let index = ReportIndex(read)
+        try ReportAssociationValidation.validate(read, index: index)
+        try ContextReportAllocation.validate(read, index: index)
+        return index
     }
 
     static func matches(
         event: LedgerEvent, component: EventComponent, split: ClassificationSplit?,
-        read: FinancialReportRead
+        read: FinancialReportRead, index: ReportIndex
     ) throws -> Bool {
-        guard categoryMatches(split?.category, read: read) else { return false }
+        guard categoryMatches(split?.category, read: read, index: index) else { return false }
         let space = event.metadata.spaceID
         let selection = read.query.selection
-        if !selection.contexts.isEmpty {
-            let eventRef = ScopedReference(spaceID: space, id: event.id)
-            guard
-                read.contextLinks.contains(where: {
-                    $0.metadata.state.hasFinancialEffect && $0.target == .event(eventRef)
-                        && selection.contexts.contains($0.context)
-                })
-            else { return false }
+        if !selection.contexts.isEmpty, index.contextLinksByEvent[.init(spaceID: space, id: event.id)] == nil {
+            return false
         }
         guard !selection.tags.isEmpty else { return true }
         var targets: Set<ClassificationTarget> = [
@@ -42,59 +38,62 @@ enum ReportSelectionValidation {
             .component(.init(spaceID: space, id: component.id)),
         ]
         if let split { targets.insert(.split(.init(spaceID: space, id: split.id))) }
-        return read.tagLinks.contains { targets.contains($0.target) && selection.tags.contains($0.tag) }
+        return !index.taggedTargets.isDisjoint(with: targets)
     }
 
-    private static func categoryMatches(_ category: ScopedReference<Category>?, read: FinancialReportRead) -> Bool {
-        let selection = read.query.selection
-        guard !selection.categories.isEmpty else { return true }
-        guard var node = category else { return false }
-        if selection.categories.contains(node) { return true }
-        guard selection.includeDescendants else { return false }
-        let lookup = Dictionary(uniqueKeysWithValues: read.source.ledger.catalog.categories.map { ($0.id, $0) })
-        while let parent = lookup[node.id]?.parent {
-            if selection.categories.contains(parent) { return true }
-            node = parent
-        }
-        return false
+    private static func categoryMatches(
+        _ category: ScopedReference<Category>?, read: FinancialReportRead, index: ReportIndex
+    ) -> Bool {
+        guard !read.query.selection.categories.isEmpty else { return true }
+        guard let category else { return false }
+        return index.matchingCategories.contains(category)
     }
 }
 
+/// An apportioned share is an amount in one currency. It covers the components of the event in that
+/// currency only, and the shares of one currency may not exceed those components together.
 enum ContextReportAllocation {
-    static func validate(_ read: FinancialReportRead) throws {
-        let links = read.contextLinks.filter { $0.metadata.state.hasFinancialEffect }
-        let grouped = Dictionary(grouping: links) { $0.target }
-        for (target, group) in grouped {
-            guard case .event(let ref) = target else { continue }
-            guard let event = read.source.ledger.events.first(where: { $0.id == ref.id }) else {
+    static func validate(_ read: FinancialReportRead, index: ReportIndex) throws {
+        // Lower event ids first, so the reported error does not depend on dictionary order.
+        let targets = index.contextLinksByEvent.sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
+        for (ref, group) in targets {
+            guard let event = index.eventsByID[ref.id] else {
                 throw DomainValidationError.missingReference("context event")
             }
-            let shares = group.compactMap { link -> Money? in
-                if case .apportioned(let amount) = link.attribution { return amount }
-                return nil
+            for (currency, shares) in sharesByCurrency(group) {
+                let available = try componentsTotal(event, currency: currency)
+                let total = try PlanningValidation.total(shares, currency: currency)
+                guard total.amount <= available.amount else { throw DomainValidationError.outOfRange("context shares") }
             }
-            guard let currency = shares.first?.currency else { continue }
-            let available = try PlanningValidation.total(event.components.map(\.amount), currency: currency)
-            let total = try PlanningValidation.total(shares, currency: currency)
-            guard total.amount <= available.amount else { throw DomainValidationError.outOfRange("context shares") }
         }
     }
 
-    static func factor(event: LedgerEvent, read: FinancialReportRead) throws -> ExactRational {
+    /// The part of one component that the selected contexts claim: 1 for a full reference, the shares in the
+    /// component's currency over the event's components in that currency, and 0 when no share has that currency.
+    static func factor(
+        event: LedgerEvent, component: EventComponent, read: FinancialReportRead, index: ReportIndex
+    ) throws -> ExactRational {
         let selected = read.query.selection.contexts
         guard !selected.isEmpty else { return .one }
-        let ref = ScopedReference(spaceID: event.metadata.spaceID, id: event.id)
-        let links = read.contextLinks.filter {
-            $0.target == .event(ref) && $0.metadata.state.hasFinancialEffect && selected.contains($0.context)
-        }
+        let links = index.contextLinksByEvent[.init(spaceID: event.metadata.spaceID, id: event.id)] ?? []
         if links.contains(where: { $0.attribution == .fullReference }) { return .one }
-        let shares = links.compactMap { link -> Money? in
-            if case .apportioned(let amount) = link.attribution { return amount }
-            return nil
-        }
-        guard let currency = shares.first?.currency else { return .zero }
-        let available = try PlanningValidation.total(event.components.map(\.amount), currency: currency)
+        let currency = component.amount.currency
+        guard let shares = sharesByCurrency(links)[currency] else { return .zero }
+        let available = try componentsTotal(event, currency: currency)
         let selectedAmount = try PlanningValidation.total(shares, currency: currency)
         return try ExactRational(selectedAmount.amount).divided(by: ExactRational(available.amount))
+    }
+
+    private static func sharesByCurrency(_ links: [ContextLink]) -> [Currency: [Money]] {
+        var shares: [Currency: [Money]] = [:]
+        for link in links {
+            if case .apportioned(let amount) = link.attribution { shares[amount.currency, default: []].append(amount) }
+        }
+        return shares
+    }
+
+    private static func componentsTotal(_ event: LedgerEvent, currency: Currency) throws -> Money {
+        try PlanningValidation.total(
+            event.components.map(\.amount).filter { $0.currency == currency }, currency: currency)
     }
 }

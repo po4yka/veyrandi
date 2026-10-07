@@ -9,16 +9,18 @@ public struct HomeView: View {
         NavigationStack {
             ContentUnavailableView {
                 Label {
-                    Text("Ready to build")
+                    Text("Ready to build", bundle: VeyrandiTypography.localizationBundle)
                         .font(VeyrandiTypography.font(.title))
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("home.title")
                 } icon: {
                     Image(systemName: "hammer")
                 }
             } description: {
-                Text("The app is ready for its first feature.")
+                Text("The app is ready for its first feature.", bundle: VeyrandiTypography.localizationBundle)
                     .font(VeyrandiTypography.font(.body))
+                    .accessibilityIdentifier("home.description")
             }
             .navigationTitle(AppIdentity.name)
         }

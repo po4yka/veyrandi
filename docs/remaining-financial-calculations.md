@@ -306,7 +306,13 @@ unknown. See [fact calculation rules](insights/calculation-rules.md).
 Report totals and drill-down use the same component/split selection for accounts,
 categories, descendant categories, tags, counterparties, contexts, purposes,
 currency and date role. Account shares conserve each selected component.
+`FinancialReport.drillDown` lists one source per component and split in row order: the
+event, component, optional split, the original amount (split amount or component amount)
+and `share`, the sum of the row shares. The selected amount is `original * share`.
 `net spending = expense - refund`; `savings = income - net spending`.
+`average daily spending = net spending / elapsed days`, where elapsed days run from the
+period start through the earlier of the period end and the cutoff. It is unavailable
+when the cutoff is before the period start.
 `cash inflow` and `cash outflow` use the selected signed native movements, converted
 with the reporting read. Each is scaled by `split amount / component amount` and
 the context attribution factor. `net cash flow = cash inflow - cash outflow`.
@@ -314,13 +320,29 @@ This cash calculation does not reuse the economic account-share weight: balanced
 principal cash -40/card +40 has global net cash flow zero, while a cash-only view
 has -40 and zero expense. Each row has optional signed `cashFlow`; missing cash
 FX leaves it unavailable and adds a gap. Grouping uses these same row amounts.
-Savings rate requires positive known income; relative period change requires
-positive known previous spending. A selected event with a missing requested date
+A group total skips rows with an unknown value or cash side; `unknownValueRows` and
+`unknownCashRows` count them, so a caller can tell a partial group total.
+`FinancialReport.flowTotalsComplete` is true when every income, expense and refund
+row has a value and a date. A cash-rate gap, or a gap on a row that is none of
+these (for example a transfer principal without a rate), does not clear it.
+Savings rate requires positive known income and `flowTotalsComplete`. Relative
+period change requires positive known previous spending, `flowTotalsComplete` in
+both reports and no `report-future-period` gap in either report. A selected event with a missing requested date
 creates a gap. Both its financial date and selected report date must be on or
 before cutoff. An earlier bank date cannot include a future financial actual.
 An event that selection excludes does not reduce coverage.
+A report validates only the links its query can use: tag links of selected tags and
+context links of selected contexts (target existence and the apportionment cap). A stale
+link of another tag or context cannot fail the report. Unique ids and space checks stay global.
+Selecting a tag or context whose record is trashed fails with `invalidState`; a trashed
+context link is ignored.
 Full-reference contexts are overlapping views; they do not multiply global cost.
-Apportioned context shares have caps. Comparison retains both selected bases.
+Report totals are exact and unquantized; the practical row limit is in "Resource limits".
+Apportioned context shares have caps. A share is an amount in one currency: it covers only the components of the event in that currency, the shares of one currency may not exceed those components together, and a component in another currency gets a share of zero, so it gives no row and no rate gap. Comparison retains both selected bases.
+A comparison needs the same selection, date basis and reporting currency, and the
+previous period must end before the current period starts. Unequal period lengths
+are allowed; `sameDuration` reports the difference. Merged gap ids carry a
+`previous:` or `current:` prefix, so the comparison alone names the incomplete side.
 `FinancialReport.read` retains the full typed request. A period comparison retains
 `previousContext` and `currentContext`, including different as-of cutoffs and FX
 observations, rather than replacing the previous conversion evidence.
@@ -407,6 +429,7 @@ candidates do not become accepted actuals.
 | Empirical/threshold distribution | 100000 rows |
 | Cash retention | Requested events 1...100000; 100000 total movements |
 | Report read | 100000 events, tag links and context links per collection |
+| Report validation and row selection | Linear: one `ReportIndex` per calculation; a descendant category match is a set lookup; cancellation is checked per event |
 | Card links, business allocations, bill settlements | 100000 per collection |
 | Work entries, shopping items, habit slots | 10000 per collection |
 | Subscription access horizon | Fewer than 36600 elapsed days |
@@ -414,6 +437,14 @@ candidates do not become accepted actuals.
 
 The common captured-input limit can bind before a family-specific limit. A large
 request must not be interpreted as successful partial execution when it fails.
+
+The report read bound of 100000 events is not the practical bound for exact report
+totals. Report totals are exact rationals and are not quantized. Rows with distinct
+split, account-share or context-share denominators (for example one category on one
+account over many prime-valued purchases) make the sum exceed the 4096-digit rational
+limit. One synthetic set fails at 683 rows. The report then fails with
+`outOfRange("rational representation")` and returns no partial report. A
+quantization boundary for report totals is a product decision that is still open.
 
 The change retains actual commands and observed red/green scenarios in
 [analytics evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-analytics.md)
