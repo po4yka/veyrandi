@@ -48,4 +48,24 @@ extension DebtPayoffCalculationTests {
         #expect(above.remaining[fixture.reference] == (try Money("990", currency: .usd)))
         #expect(above.negativeAmortization.isEmpty)
     }
+
+    @Test func flagDoesNotDependOnDatesBetweenRequestDates() throws {
+        let fixture = try DebtFixture(principal: "1000")
+        let terms = try fixture.terms("0.365", from: 0, to: 10)
+        let plain = try fixture.input(terms: [terms])
+        // A waiver of 100 on day 5 and a fee on day 5 add dates between the cutoff and the request date.
+        let waiver = try fixture.noncash(principal: "100", on: 5)
+        let withWaiver = try fixture.input(terms: [terms], settlements: [waiver])
+        for payment in ["5", "20"] {
+            let base = try run(fixture, input: plain, minimum: payment, budget: payment, date: 10)
+            let split = try run(
+                fixture, input: withWaiver, minimum: payment, budget: payment, feesByDate: [5: "5"], date: 10)
+            #expect(split.negativeAmortization == base.negativeAmortization)
+        }
+        // Interest is 9.5 after the waiver: a payment of 5 leaves growth, a payment of 20 does not.
+        let small = try run(fixture, input: withWaiver, minimum: "5", budget: "5", feesByDate: [5: "5"], date: 10)
+        #expect(small.negativeAmortization == [fixture.reference])
+        let large = try run(fixture, input: withWaiver, minimum: "20", budget: "20", feesByDate: [5: "5"], date: 10)
+        #expect(large.negativeAmortization.isEmpty)
+    }
 }

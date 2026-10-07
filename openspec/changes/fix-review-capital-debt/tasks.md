@@ -90,13 +90,13 @@
 
 ## 19. Negative amortization depends on non-request dates (F297)
 
-- [ ] 19.1 Failing test, issue F297: Add a test: the flag for the same plan is equal with and without an intermediate accepted-settlement date or fee date. Red: differs. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 19.2 Fix, issue F297: Share the 18 implementation: the snapshot moves only at request dates. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 19.1 Failing test, issue F297: Add a test: the flag for the same plan is equal with and without an intermediate accepted-settlement date or fee date. Red: differs. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`. (already fixed by d506861 (F312): green at once)
+- [x] 19.2 Fix, issue F297: Share the 18 implementation: the snapshot moves only at request dates. Verify: the same filter is green; record green in `evidence.md`. (no code change, F312 snapshot moves only at request dates)
 
 ## 20. Early stop adds a misleading horizon gap (G-capital-debt-1)
 
-- [ ] 20.1 Failing test, issue G-capital-debt-1: Add tests with exact gap arrays: a missing budget stop gives only `missing payoff budget`; an infeasible stop gives only `infeasible minimum payments`; a full run with balance left gives `payoff horizon exhausted`. Red: extra horizon gap. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffBranchTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 20.2 Fix, issue G-capital-debt-1: Track whether the loop stopped early and append the horizon gap only after a full run (decision 14). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 20.1 Failing test, issue G-capital-debt-1: Add tests with exact gap arrays: a missing budget stop gives only `missing payoff budget`; an infeasible stop gives only `infeasible minimum payments`; a full run with balance left gives `payoff horizon exhausted`. Red: extra horizon gap. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffBranchTests'`; record red or the stated reason in `evidence.md`.
+- [x] 20.2 Fix, issue G-capital-debt-1: Track whether the loop stopped early and append the horizon gap only after a full run (decision 14). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 21. Accepted payments do not consume the budget (uncertain) (F299)
 

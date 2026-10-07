@@ -67,6 +67,7 @@ struct DebtPayoffState {
 
     mutating func run() throws {
         var previous = context.cutoff
+        var stoppedEarly = false
         for date in timelineDates {
             if try totalBalances().allSatisfy(\.isZero), !hasFutureSettlement(after: previous) {
                 break
@@ -75,13 +76,15 @@ struct DebtPayoffState {
             try applyAcceptedSettlements(on: date)
             guard requestDates.contains(date) else { previous = date; continue }
             let minima = try activeMinima(date)
-            guard let budget = request.budgets[date] else { gaps.append("missing payoff budget"); break }
+            guard let budget = request.budgets[date] else {
+                gaps.append("missing payoff budget"); stoppedEarly = true; break
+            }
             try budget.require(currency: context.reportingCurrency)
             try PlanningValidation.nonnegative(budget)
             let needed = try minima.reduce(ExactRational.zero) { try $0.adding($1) }
             var available = ExactRational(budget.amount)
             guard try available.compared(to: needed) != .orderedAscending else {
-                gaps.append("infeasible minimum payments"); break
+                gaps.append("infeasible minimum payments"); stoppedEarly = true; break
             }
             for index in request.loans.indices {
                 available = try available.subtracting(pay(index, date: date, amount: minima[index]))
@@ -94,7 +97,10 @@ struct DebtPayoffState {
             previous = date
 
         }
-        if try totalBalances().contains(where: { !$0.isZero }) { gaps.append("payoff horizon exhausted") }
+        // An early stop already has its own gap; the horizon is exhausted only when every date was processed.
+        if !stoppedEarly, try totalBalances().contains(where: { !$0.isZero }) {
+            gaps.append("payoff horizon exhausted")
+        }
     }
 
     /// Fees are outside the comparison, and an accepted reduction is added back, so only interest that the

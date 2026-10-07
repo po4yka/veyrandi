@@ -216,7 +216,11 @@ accepted settlements. Mixed-currency budgets hold captured multipliers
 constant. Negative amortization is set when principal plus interest after the
 proposed payments is above its value at the previous request date (the cutoff
 at first) once accepted reductions are added back; fees and non-request dates
-do not change it. Infeasible minimums and horizon exhaustion remain explicit.
+do not change it. Infeasible minimums, a missing budget and horizon exhaustion
+remain explicit. A missing budget or infeasible minimums stop the run with only
+that gap; the outcome then shows the state at the stop date, and later accrual,
+settlements and fees do not apply. Horizon exhaustion is reported only after the
+run has processed every date.
 Exact balances decide allocation and completion; rounded money fields are
 displays. Avalanche is an ordering rule, not an optimality proof under
 arbitrary fees.

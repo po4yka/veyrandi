@@ -52,7 +52,7 @@ struct DebtPayoffBranchTests {
         let request = try DebtPayoffRequest(
             loans: [DebtPayoffLoan(input: input, minimum: zero())], dates: [fixture.day(2)], budgets: [:])
         let result = try evaluate(fixture, request: request)
-        #expect(result.gaps.contains("missing payoff budget"))
+        #expect(result.gaps == ["missing payoff budget"])
         #expect(result.value?.completed == false)
     }
 
@@ -63,7 +63,19 @@ struct DebtPayoffBranchTests {
         let request = try DebtPayoffRequest(
             loans: [DebtPayoffLoan(input: input, minimum: zero())], dates: [due], budgets: [due: zero()])
         let result = try evaluate(fixture, request: request)
-        #expect(result.gaps.contains("payoff horizon exhausted"))
+        #expect(result.gaps == ["payoff horizon exhausted"])
+        #expect(result.value?.completed == false)
+    }
+
+    @Test func infeasibleMinimumStopsTheRunWithoutAHorizonGap() throws {
+        let fixture = try DebtFixture(principal: "100")
+        let input = try fixture.input(policy: DebtCalculationPolicy(accrual: .interestFree))
+        let due = try fixture.day(2)
+        let request = try DebtPayoffRequest(
+            loans: [DebtPayoffLoan(input: input, minimum: Money("30", currency: .usd))], dates: [due],
+            budgets: [due: Money("10", currency: .usd)])
+        let result = try evaluate(fixture, request: request)
+        #expect(result.gaps == ["infeasible minimum payments"])
         #expect(result.value?.completed == false)
     }
 
