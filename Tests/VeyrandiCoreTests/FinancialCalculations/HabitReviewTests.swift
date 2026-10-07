@@ -90,4 +90,20 @@ import VeyrandiCore
         #expect(result.gaps.isEmpty)
         #expect(result.coverage == .complete)
     }
+
+    // F485: characterization of the occurrence and event lookups on a large history.
+    @Test func largeHistoryKeepsExactCounts() throws {
+        let fixture = try HabitReviewFixture(days: 5000)
+        let events = try (0..<5000).map { _ in try fixture.event(.expense, amount: "1") }
+        let occurrences = try events.enumerated().map { try fixture.consumed($0.offset, by: $0.element) }
+        let read = try fixture.read(occurrences: occurrences, events: events)
+        let result = try fixture.calculate(read)
+        let summary = try #require(result.value)
+        #expect(summary.consumed == 5000)
+        #expect(summary.avoided == 0)
+        #expect(summary.unknown == 0)
+        #expect(summary.upcoming == 0)
+        #expect(summary.slots.count == 5000)
+        #expect(result.gaps.isEmpty)
+    }
 }

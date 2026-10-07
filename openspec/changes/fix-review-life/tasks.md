@@ -126,8 +126,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 24. F485 Lookup indexes
 
-- [ ] 24.1 Add a characterization test with 5000 daily slots and 5000 consumed links; assert the exact counts. TDD is not applicable as red-green: record the run time before the change.
-- [ ] 24.2 Index occurrences by slot and events by id once. Record the run time after the change; the counts must be equal.
+- [x] 24.1 Add a characterization test with 5000 daily slots and 5000 consumed links; assert the exact counts. TDD is not applicable as red-green: record the run time before the change.
+- [x] 24.2 Index occurrences by slot and events by id once. Record the run time after the change; the counts must be equal.
 
 ## 25. F462 Estimate gaps
 

@@ -32,6 +32,15 @@ struct HabitCalculationState {
     var streak = 0
     var savings: ExactRational = .zero
     var gaps: [String] = []
+    /// Outcome of the effective occurrence of each slot, built once.
+    private let outcomes: [FinancialDate: HabitOutcome]
+
+    init(read: HabitCalculationRead) {
+        self.read = read
+        outcomes = Dictionary(
+            read.history.occurrences.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.slot, $0.outcome) },
+            uniquingKeysWith: { first, _ in first })
+    }
 
     static func slots(_ read: HabitCalculationRead) throws -> [FinancialDate] {
         var dates: [FinancialDate] = []
@@ -48,6 +57,9 @@ struct HabitCalculationState {
         let occurrences = read.history.occurrences
         try PlanningValidation.unique(occurrences.filter { $0.metadata.state.hasFinancialEffect }.map(\.slot))
         var actuals: Set<ScopedReference<LedgerEvent>> = []
+        let events = Dictionary(
+            read.source.ledger.events.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first })
         for occurrence in occurrences {
             try occurrence.metadata.require(spaceID: read.source.context.basis.spaceID)
             guard occurrence.metadata.state.hasFinancialEffect else { continue }
@@ -59,11 +71,8 @@ struct HabitCalculationState {
                 throw DomainValidationError.missingReference("habit nominal slot")
             }
             if case .consumed(let actual) = occurrence.outcome, let actual {
-                guard actuals.insert(actual).inserted,
-                    try read.source.ledger.events.contains(where: {
-                        try $0.id == actual.id && $0.metadata.state.hasFinancialEffect
-                            && $0.dates.financialDate <= read.source.context.cutoff && Self.hasExpense($0)
-                    })
+                guard actuals.insert(actual).inserted, let event = events[actual.id],
+                    event.dates.financialDate <= read.source.context.cutoff, try Self.hasExpense(event)
                 else { throw DomainValidationError.invalidValue("habit actual coverage") }
             }
         }
@@ -81,10 +90,7 @@ struct HabitCalculationState {
         guard slot <= read.source.context.cutoff else {
             upcoming += 1; return
         }
-        let outcome =
-            read.history.occurrences.first {
-                $0.slot == slot && $0.metadata.state.hasFinancialEffect
-            }?.outcome ?? .unknown
+        let outcome = outcomes[slot] ?? .unknown
         switch outcome {
         case .unknown: unknown += 1; streak = 0; gaps.append("habit-unrecorded-outcome")
         case .consumed(let actual):
