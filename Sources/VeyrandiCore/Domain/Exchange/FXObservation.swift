@@ -84,6 +84,17 @@ public struct FXObservation: Hashable, Sendable {
     public init(source: FXSource, quote: FXQuote, evidence: FXEvidence) {
         self.source = source; self.quote = quote; self.evidence = evidence
     }
+
+    /// A total order on observations: provider, pair, kind, then the published value and nominal.
+    static func ordersBefore(_ lhs: Self, _ rhs: Self) -> Bool {
+        func key(_ row: Self) -> [String] {
+            [row.evidence.provider, row.quote.base, row.quote.quote, row.evidence.kind.rawValue]
+        }
+        let (left, right) = (key(lhs), key(rhs))
+        if left != right { return left.lexicographicallyPrecedes(right) }
+        if lhs.quote.value != rhs.quote.value { return lhs.quote.value < rhs.quote.value }
+        return lhs.quote.nominal < rhs.quote.nominal
+    }
 }
 
 public struct FXUnmappedCurrency: Hashable, Sendable {

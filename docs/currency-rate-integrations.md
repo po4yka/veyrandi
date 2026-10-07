@@ -152,7 +152,7 @@ an authoritative effective date are required.
 Generic conversions require matching provider, date and rate kind. They support
 one direct/inverse leg or two legs through a common pivot. They do not combine
 an official rate with a bank rate, mix providers, or use a future observation.
-Conflicting normalized values fail. `bankConversion` sells the source at the
+Conflicting normalized values fail. Among equal paths the conversion picks the fewest legs, then the first row by provider, pair, kind, value and nominal, so the result does not depend on row order. `bankConversion` sells the source at the
 bank's buy rate and purchases the destination at its sell rate. Generic cross
 conversion is disabled for individual bank buy/sell kinds.
 

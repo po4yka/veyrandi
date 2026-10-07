@@ -19,9 +19,10 @@ public struct FXConversion: Hashable, Sendable {
         }
         let eligible = table.observations.filter { $0.evidence.referenceDate <= asOf && $0.evidence.kind == kind }
         for date in Set(eligible.map(\.evidence.referenceDate)).sorted(by: >) {
-            let rows = eligible.filter { $0.evidence.referenceDate == date }
+            let rows = eligible.filter { $0.evidence.referenceDate == date }.sorted(by: FXObservation.ordersBefore)
             let paths = try candidates(rows: rows, from: from, to: destination)
-            guard let first = paths.first else { continue }
+            // Candidates come in row order, so on equal leg counts the first one is the smallest by row key.
+            guard let first = paths.min(by: { $0.legs.count < $1.legs.count }) else { continue }
             guard paths.allSatisfy({ $0.multiplier == first.multiplier }) else { throw FXError.conflict }
             return first
         }

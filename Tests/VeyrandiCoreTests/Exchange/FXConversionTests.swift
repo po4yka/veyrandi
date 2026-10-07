@@ -104,3 +104,58 @@ extension FXConversionTests {
         }
     }
 }
+
+extension FXConversionTests {
+    private static let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+
+    private func quote(
+        _ base: String, _ value: String, provider: String, quote: String = "GEL", nominal: String = "1"
+    ) throws -> FXObservation {
+        FXObservation(
+            source: .nbg,
+            quote: try FXQuote(base: base, quote: quote, value: ExactDecimal(value), nominal: ExactDecimal(nominal)),
+            evidence: try FXEvidence(provider: provider, referenceDate: Self.day, kind: .officialReference))
+    }
+
+    private func permutations<T>(_ items: [T]) -> [[T]] {
+        guard let first = items.first else { return [[]] }
+        let rest = permutations(Array(items.dropFirst()))
+        return rest.flatMap { tail in
+            (0...tail.count).map { index in Array(tail[..<index]) + [first] + Array(tail[index...]) }
+        }
+    }
+
+    private func resolve(_ rows: [FXObservation], from: String, to destination: String) throws -> FXConversion {
+        let table = try FXTable(source: .nbg, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
+        return try FXConversion.resolve(
+            table: table, from: from, to: destination, asOf: Self.day, kind: .officialReference)
+    }
+
+    @Test func equalDirectPathsChooseTheSameLegWhateverTheRowOrder() throws {
+        let rows = [try quote("USD", "2.5", provider: "B"), try quote("USD", "2.5", provider: "A")]
+        for ordered in permutations(rows) {
+            let result = try resolve(ordered, from: "USD", to: "GEL")
+            #expect(result.legs.map(\.evidence.provider) == ["A"])
+        }
+    }
+
+    @Test func equalPivotPathsChooseTheSameLegsWhateverTheRowOrder() throws {
+        let rows = [
+            try quote("USD", "2.5", provider: "B"), try quote("EUR", "5", provider: "B"),
+            try quote("USD", "2.5", provider: "A"), try quote("EUR", "5", provider: "A"),
+        ]
+        for ordered in permutations(rows) {
+            let result = try resolve(ordered, from: "USD", to: "EUR")
+            #expect(result.legs.map(\.evidence.provider) == ["A", "A"])
+            #expect(result.legs.map(\.quote.base) == ["USD", "EUR"])
+        }
+    }
+
+    @Test func equalRatesWithDifferentNominalsChooseTheSameRow() throws {
+        let rows = [
+            try quote("USD", "250", provider: "A", nominal: "100"), try quote("USD", "2.5", provider: "A"),
+        ]
+        let chosen = try Set(permutations(rows).map { try resolve($0, from: "USD", to: "GEL").legs })
+        #expect(chosen.count == 1)
+    }
+}

@@ -121,8 +121,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 24. F149 Deterministic equal-path choice
 
-- [ ] 24.1 Add Core tests: two providers publish equal USD/GEL rows (and a two-leg pivot tie) in both row orders, 20 shuffles each; the chosen provider and legs are the same. Red on some shuffles.
-- [ ] 24.2 Sort rows by the total key before building paths and pick the first path by fewest legs and key order. Check: focused `FXConversionTests` pass.
+- [x] 24.1 Add Core tests: two providers publish equal USD/GEL rows (and a two-leg pivot tie) in both row orders, 20 shuffles each; the chosen provider and legs are the same. Red on some shuffles.
+- [x] 24.2 Sort rows by the total key before building paths and pick the first path by fewest legs and key order. Check: focused `FXConversionTests` pass.
 
 ## 25. F714 Direct observation over triangle (uncertain)
 
