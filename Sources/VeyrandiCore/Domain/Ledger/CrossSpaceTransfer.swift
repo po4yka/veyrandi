@@ -85,6 +85,12 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
         guard terms.state != .complete || (source.acknowledged && destination.acknowledged) else {
             throw DomainValidationError.invalidState("unacknowledged bilateral result")
         }
+        if terms.state == .pending, source.acknowledged, destination.acknowledged {
+            throw DomainValidationError.invalidState("acknowledged pending bilateral result")
+        }
+        if case .conflict(let reason) = terms.state, DomainText.label(reason, maximumLength: 256) == nil {
+            throw DomainValidationError.invalidValue("bilateral conflict reason")
+        }
         self.id = id
         self.source = source
         self.destination = destination

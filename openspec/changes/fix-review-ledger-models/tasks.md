@@ -104,8 +104,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 21. F85 Bilateral state consistency
 
-- [ ] 21.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: pending with both sides acknowledged throws `invalidState("acknowledged pending bilateral result")`; `.conflict("  ")` throws `invalidValue("bilateral conflict reason")`; pending with one acknowledgement and conflict with a reason pass. Red: all invalid states are accepted.
-- [ ] 21.2 Add the two guards to `CrossSpaceTransfer.init`. Check: focused `LedgerTransferTests` pass.
+- [x] 21.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: pending with both sides acknowledged throws `invalidState("acknowledged pending bilateral result")`; `.conflict("  ")` throws `invalidValue("bilateral conflict reason")`; pending with one acknowledgement and conflict with a reason pass. Red: all invalid states are accepted.
+- [x] 21.2 Add the two guards to `CrossSpaceTransfer.init`. Check: focused `LedgerTransferTests` pass.
 
 ## 22. F115 Evidence record validation
 

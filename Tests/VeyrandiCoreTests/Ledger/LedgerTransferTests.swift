@@ -128,6 +128,35 @@ struct LedgerTransferTests {
         _ = try transfer(rate: "0.5", destination: "617.28")
     }
 
+    @Test("Bilateral state agrees with acknowledgements and carries a conflict reason")
+    func bilateralStateIsConsistent() throws {
+        let sourceSpace = SpaceID()
+        let destinationSpace = SpaceID()
+        let amount = try Money("100", currency: .eur)
+        let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: [sourceSpace, destinationSpace])
+        func transfer(
+            sourceAcknowledged: Bool, destinationAcknowledged: Bool, state: CrossSpaceTransferState
+        ) throws -> CrossSpaceTransfer {
+            try CrossSpaceTransfer(
+                source: side(space: sourceSpace, amount: amount.negated(), acknowledged: sourceAcknowledged),
+                destination: side(space: destinationSpace, amount: amount, acknowledged: destinationAcknowledged),
+                terms: .init(disclosure: disclosure, state: state))
+        }
+        #expect(throws: DomainValidationError.invalidState("acknowledged pending bilateral result")) {
+            try transfer(sourceAcknowledged: true, destinationAcknowledged: true, state: .pending)
+        }
+        #expect(throws: DomainValidationError.invalidValue("bilateral conflict reason")) {
+            try transfer(sourceAcknowledged: false, destinationAcknowledged: false, state: .conflict("  "))
+        }
+        #expect(throws: DomainValidationError.invalidValue("bilateral conflict reason")) {
+            try transfer(sourceAcknowledged: true, destinationAcknowledged: false, state: .conflict(""))
+        }
+        _ = try transfer(sourceAcknowledged: true, destinationAcknowledged: false, state: .pending)
+        _ = try transfer(sourceAcknowledged: false, destinationAcknowledged: false, state: .pending)
+        _ = try transfer(sourceAcknowledged: true, destinationAcknowledged: true, state: .complete)
+        _ = try transfer(sourceAcknowledged: true, destinationAcknowledged: false, state: .conflict("Amount differs"))
+    }
+
     @Test("Bilateral completion needs both acknowledgements and current authority")
     func bilateralCompletion() throws {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur), acknowledged: true)
