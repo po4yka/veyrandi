@@ -196,7 +196,11 @@ unknown-cost gap. Included children and included taxes do not add cost twice. Ex
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop
 future intent cost while surviving commitments remain payable.
-Descendant plans roll up once; cancellation excludes only the cancelled plan's
+`PlanCostEngine` does not read `EstimateRevision` records or quote expiry
+(`EstimateBasis.expiresAt`) yet. It prices a component from its current
+definition, so an expired quote does not mark the result stale. Marking stale
+costs needs an effective-revision rule and an as-of instant, and is a later
+slice. Descendant plans roll up once; cancellation excludes only the cancelled plan's
 intent costs. Active descendants retain their intentions. Required surviving
 payment stages still need settlement.
 

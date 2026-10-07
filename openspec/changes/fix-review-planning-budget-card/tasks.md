@@ -175,7 +175,7 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 35. F345 Estimate revisions and expiry
 
-- [ ] 35.1 Test not applicable: no behavior changes. State in `docs/remaining-financial-calculations.md` that `PlanCostEngine` does not read estimate revisions or quote expiry and that stale marking is a later slice.
+- [x] 35.1 Test not applicable: no behavior changes. State in `docs/remaining-financial-calculations.md` that `PlanCostEngine` does not read estimate revisions or quote expiry and that stale marking is a later slice.
 
 ## 36. F347 Card and budget edge tests
 
