@@ -202,3 +202,49 @@ struct HoldingCorporateActionTests {
         )
     }
 }
+
+struct HoldingSameDayOrderTests {
+    private static let low = UUID(uuidString: "00000000-0000-0000-0000-000000000001")
+    private static let high = UUID(uuidString: "00000000-0000-0000-0000-000000000002")
+
+    @Test(arguments: [true, false])
+    func sameDayAcquisitionAndDisposalNetOutInEitherIDOrder(acquisitionSortsFirst: Bool) throws {
+        let first = EntityID<AssetMovement>(try #require(Self.low))
+        let second = EntityID<AssetMovement>(try #require(Self.high))
+        let scenario = try HoldingScenario(quantity: "0")
+        let acquisition = try scenario.movement(.acquisition, "5", day: 2, id: acquisitionSortsFirst ? first : second)
+        let disposal = try scenario.movement(.disposal, "5", day: 2, id: acquisitionSortsFirst ? second : first)
+        let result = try scenario.evaluate(
+            AssetPositionInput(position: scenario.position, movements: [disposal, acquisition]))
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("0")))
+    }
+
+    @Test(arguments: [true, false])
+    func sameDaySplitAppliesToTheStartOfDayQuantity(actionSortsFirst: Bool) throws {
+        let actionID = EntityID<CorporateAction>(try #require(actionSortsFirst ? Self.low : Self.high))
+        let movementID = EntityID<AssetMovement>(try #require(actionSortsFirst ? Self.high : Self.low))
+        let scenario = try HoldingScenario(quantity: "2", cost: "20")
+        let split = try scenario.action(.split(ratio: HoldingExpect.decimal("2")), day: 2, id: actionID)
+        let acquisition = try scenario.movement(.acquisition, "3", day: 2, id: movementID)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [acquisition], actions: [split],
+            movementCosts: [acquisition.id: try HoldingExpect.usd("30")])
+        let result = try scenario.evaluate(input)
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("7")))
+        #expect(result.value?.openingBasis == (try HoldingExpect.usd("50")))
+    }
+
+    @Test func splitAndQuantityAdjustmentOnOneDateAreRejected() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "40")
+        let split = try scenario.action(.split(ratio: HoldingExpect.decimal("2")), day: 2)
+        let adjustment = try scenario.action(
+            .quantityAdjustment(
+                position: scenario.positionReference, increase: false, quantity: HoldingExpect.decimal("1")),
+            day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, actions: [split, adjustment], conversionBasis: [adjustment.id: .preserve])
+        #expect(throws: DomainValidationError.invalidValue("same-day corporate actions")) {
+            try scenario.evaluate(input)
+        }
+    }
+}

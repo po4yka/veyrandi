@@ -13,8 +13,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 3. F247 Same-day holding order
 
-- [ ] 3.1 Add parameterized tests with fixed UUIDs in both orders: acquisition 5 then disposal 5 on a zero position; split 2-for-1 with acquisition 3 on quantity 2 gives 7; split plus quantity adjustment on one date fails. Red.
-- [ ] 3.2 Implement the order in `AssetHoldingState.reduce`: actions, increases, decreases, ID last; reject two quantity-changing actions per position and date. Update `docs/remaining-financial-calculations.md` (Holdings section) with the same-day rule.
+- [x] 3.1 Add parameterized tests with fixed UUIDs in both orders: acquisition 5 then disposal 5 on a zero position; split 2-for-1 with acquisition 3 on quantity 2 gives 7; split plus quantity adjustment on one date fails. Red.
+- [x] 3.2 Implement the order in `AssetHoldingState.reduce`: actions, increases, decreases, ID last; reject two quantity-changing actions per position and date. Update `docs/remaining-financial-calculations.md` (Holdings section) with the same-day rule.
 
 ## 4. F275 corporateAdjustment movement kind
 

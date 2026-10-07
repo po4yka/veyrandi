@@ -80,6 +80,10 @@ public enum AssetMovementKind: String, Hashable, Sendable {
     case acquisition, disposal, transferIn, transferOut, corporateAdjustment
 }
 
+extension AssetMovementKind {
+    var isIncrease: Bool { self == .acquisition || self == .transferIn || self == .corporateAdjustment }
+}
+
 public struct AssetMovementDefinition: Hashable, Sendable {
     public let kind: AssetMovementKind
     public let quantity: ExactDecimal

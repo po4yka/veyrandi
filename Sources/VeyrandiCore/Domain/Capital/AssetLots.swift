@@ -72,6 +72,14 @@ public enum CorporateActionKind: Hashable, Sendable {
     case quantityAdjustment(position: ScopedReference<AssetPosition>, increase: Bool, quantity: ExactDecimal)
 }
 
+extension CorporateActionKind {
+    /// Actions that change the held quantity do not commute, so two of them on one date have no defined order.
+    var changesQuantity: Bool {
+        if case .distribution = self { return false }
+        return true
+    }
+}
+
 public struct CorporateAction: DomainEntity, Hashable, Sendable {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata

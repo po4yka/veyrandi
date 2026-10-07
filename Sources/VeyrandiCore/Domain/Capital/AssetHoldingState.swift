@@ -29,36 +29,46 @@ struct AssetHoldingState {
         asOf = cutoff
         let dates = Set(input.movements.map { $0.definition.date } + input.actions.map(\.date)).sorted()
         for date in dates where date > input.position.basis.asOf && date <= cutoff {
-            let actions = input.actions.filter { $0.date == date && $0.metadata.state.hasFinancialEffect }
-                .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            // Dates carry no time of day. Actions see the start-of-day quantity, increases apply before
+            // decreases so a same-day buy and sell never oversells, and the record ID only breaks ties.
             let startQuantity = quantity
-            for action in actions where action.asset == asset && action.applies(to: positionReference) {
+            let actions = input.actions.filter {
+                $0.date == date && $0.metadata.state.hasFinancialEffect && $0.asset == asset
+                    && $0.applies(to: positionReference)
+            }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            guard actions.filter(\.kind.changesQuantity).count <= 1 else {
+                throw DomainValidationError.invalidValue("same-day corporate actions")
+            }
+            for action in actions where action.asset == asset {
                 try apply(action, startQuantity: startQuantity)
             }
             let movements = input.movements.filter {
                 $0.definition.date == date && $0.metadata.state.hasFinancialEffect
             }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
-            for movement in movements {
-                let increase = [.acquisition, .transferIn, .corporateAdjustment].contains(movement.definition.kind)
-                let oldQuantity = quantity
-                quantity =
-                    try increase
-                    ? quantity.adding(movement.definition.quantity)
-                    : quantity.subtracting(movement.definition.quantity)
-                guard !quantity.isNegative else { throw DomainValidationError.outOfRange("holding oversale") }
-                if let cost = input.movementCosts[movement.id], oldQuantity.isZero && increase {
-                    guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
-                    basis = cost
-                } else if let cost = input.movementCosts[movement.id], let previous = basis {
-                    guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
-                    basis = try increase ? previous.adding(cost) : previous.subtracting(cost)
-                    guard !(basis?.value.isNegative ?? false) else {
-                        throw DomainValidationError.outOfRange("movement basis cap")
-                    }
-                } else {
-                    basis = nil; gaps.append("movement cost not supplied")
-                }
+            for movement in movements where movement.definition.kind.isIncrease { try apply(movement) }
+            for movement in movements where !movement.definition.kind.isIncrease { try apply(movement) }
+        }
+    }
+    private mutating func apply(_ movement: AssetMovement) throws {
+        let increase = movement.definition.kind.isIncrease
+        let oldQuantity = quantity
+        quantity =
+            try increase
+            ? quantity.adding(movement.definition.quantity)
+            : quantity.subtracting(movement.definition.quantity)
+        guard !quantity.isNegative else { throw DomainValidationError.outOfRange("holding oversale") }
+        if let cost = input.movementCosts[movement.id], oldQuantity.isZero && increase {
+            guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
+            basis = cost
+        } else if let cost = input.movementCosts[movement.id], let previous = basis {
+            guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
+            basis = try increase ? previous.adding(cost) : previous.subtracting(cost)
+            guard !(basis?.value.isNegative ?? false) else {
+                throw DomainValidationError.outOfRange("movement basis cap")
             }
+        } else {
+            basis = nil
+            gaps.append("movement cost not supplied")
         }
     }
     private var positionReference: ScopedReference<AssetPosition> {

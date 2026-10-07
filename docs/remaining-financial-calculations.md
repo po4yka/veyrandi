@@ -223,6 +223,13 @@ times ownership times the per-unit amount, and none when that quantity is zero.
 Distributions are separate cash values; they do not add quantity or external
 contributions. Ownership remains explicit.
 
+Dates carry no time of day, so one date has a fixed order. Corporate actions
+apply first to the quantity held at the start of the day. Then acquisitions and
+transfers in apply, then disposals and transfers out; the record ID is only the
+last tiebreak inside a group. A split, conversion or quantity adjustment for one
+position on one date is ambiguous because their order changes the result, so a
+second one on that date fails as an invalid value.
+
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical
 quantity reduction uses FIFO. Partial cost stays exact:
