@@ -59,13 +59,7 @@ struct ForecastRunState {
             let settlement = read.records.settlements[reference] ?? ObligationSettlement()
             let remaining = try obligation.remaining(
                 after: coverage, waived: settlement.waived, cancelled: settlement.cancelled)
-            if let disputed = settlement.disputed {
-                try disputed.require(currency: remaining.currency)
-                try PlanningValidation.nonnegative(disputed)
-                guard disputed.amount <= remaining.amount else {
-                    throw DomainValidationError.outOfRange("disputed obligation")
-                }
-            }
+            try settlement.requireDisputeFits(due: obligation.terms.due)
             guard !remaining.isZero, obligation.terms.dueDate <= read.horizon.end else { continue }
             let money = try obligation.terms.direction == .payable ? remaining.negated() : remaining
             flows.append(

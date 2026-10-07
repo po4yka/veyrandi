@@ -77,4 +77,38 @@ struct ObligationCalendarStatusTests {
         #expect(item.paid.amount.isZero)
         #expect(item.status == .unpaid)
     }
+
+    func status(
+        paying amount: String?, settlement: ObligationSettlement = .init()
+    ) throws -> ObligationCalendarItem {
+        let obligation = try obligation()
+        let actual = component()
+        let payments = try amount.map { [try coverage(of: obligation, on: actual, amount: $0)] } ?? []
+        return try ObligationCalendar.status(
+            obligation: obligation, coverage: payments, availableActual: [actual: Money("100", currency: .eur)],
+            actualDates: [actual: day(2024, 1, 2)], settlement: settlement, asOf: day(2024, 1, 5))
+    }
+
+    @Test func disputeMayCoverTheSettledPartOfTheClaim() throws {
+        let partial = try status(paying: "60", settlement: ObligationSettlement(disputed: Money("50", currency: .eur)))
+        #expect(try partial.remaining == Money("40", currency: .eur))
+        #expect(try partial.disputed == Money("50", currency: .eur))
+        #expect(partial.status == .partial)
+        let paid = try status(paying: "100", settlement: ObligationSettlement(disputed: Money("30", currency: .eur)))
+        #expect(paid.status == .paid)
+        #expect(try paid.disputed == Money("30", currency: .eur))
+    }
+
+    @Test func disputeIsBoundedByTheStandingClaim() throws {
+        let waived = try Money("20", currency: .eur)
+        #expect(throws: DomainValidationError.outOfRange("disputed obligation")) {
+            try status(paying: nil, settlement: ObligationSettlement(waived: waived, disputed: Money("81", currency: .eur)))
+        }
+        let edge = try status(
+            paying: nil, settlement: ObligationSettlement(waived: waived, disputed: Money("80", currency: .eur)))
+        #expect(try edge.disputed == Money("80", currency: .eur))
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try status(paying: nil, settlement: ObligationSettlement(disputed: Money("10", currency: .usd)))
+        }
+    }
 }

@@ -76,9 +76,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F392 Dispute bound (uncertain)
 
-- [ ] 14.1 Add tests: due 100, paid 60, dispute 50 returns remaining 40, disputed 50, status partial; a fully paid obligation carries a dispute; due 100 with waived 20 and dispute 81 fails with `outOfRange("disputed obligation")`; a currency mismatch fails. Red: if the first case throws, F392 reproduces; if it passes, record "not reproduced" and stop.
-- [ ] 14.2 Add `ObligationSettlement.requireDisputeFits(due:waived:cancelled:)`, use it in `status` and in `ForecastRunState.captureObligations`. Check: focused suites and forecast tests pass.
-- [ ] 14.3 Record the bound in `docs/financial-engines.md` (Dispute is separate from settlement).
+- [x] 14.1 Add tests: due 100, paid 60, dispute 50 returns remaining 40, disputed 50, status partial; a fully paid obligation carries a dispute; due 100 with waived 20 and dispute 81 fails with `outOfRange("disputed obligation")`; a currency mismatch fails. Red: if the first case throws, F392 reproduces; if it passes, record "not reproduced" and stop.
+- [x] 14.2 Add `ObligationSettlement.requireDisputeFits(due:waived:cancelled:)`, use it in `status` and in `ForecastRunState.captureObligations`. Check: focused suites and forecast tests pass.
+- [x] 14.3 Record the bound in `docs/financial-engines.md` (Dispute is separate from settlement).
 
 ## 15. F393 Disputed by direction
 

@@ -8,6 +8,17 @@ public struct ObligationSettlement: Hashable, Sendable {
         self.cancelled = cancelled
         self.disputed = disputed
     }
+
+    /// A dispute is tracked apart from settlement. It may cover any part of the standing claim,
+    /// which is the due amount less the waived and cancelled amounts, whether paid or still open.
+    func requireDisputeFits(due: Money) throws {
+        guard let disputed else { return }
+        try disputed.require(currency: due.currency)
+        try PlanningValidation.nonnegative(disputed)
+        let claim = try due.subtracting(waived ?? Money(.zero, currency: due.currency))
+            .subtracting(cancelled ?? Money(.zero, currency: due.currency))
+        guard disputed.amount <= claim.amount else { throw DomainValidationError.outOfRange("disputed obligation") }
+    }
 }
 
 public enum ObligationCalendarStatus: String, Hashable, Sendable {
@@ -67,7 +78,7 @@ extension ObligationCalendar {
         }
         let remaining = try obligation.remaining(after: selected, waived: waived, cancelled: cancelled)
         let paid = try obligation.terms.due.subtracting(remaining).subtracting(waived).subtracting(cancelled)
-        guard disputed.amount <= remaining.amount else { throw DomainValidationError.outOfRange("disputed obligation") }
+        try settlement.requireDisputeFits(due: obligation.terms.due)
         let state = settlementStatus(
             due: obligation.terms.due, paid: paid, remaining: remaining, waived: waived, cancelled: cancelled)
         return ObligationCalendarItem(
