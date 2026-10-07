@@ -89,7 +89,9 @@ enum CardFundingMutation {
         let consume: Bool
         switch request.adjustment.action {
         case .purchase:
-            guard source.target != binding.target else {
+            guard source.target != binding.target,
+                !CardFundingValidation.isRepaymentReserve(source.target, read: read)
+            else {
                 throw DomainValidationError.invalidValue("card purchase backing")
             }
             destination = binding.target; consume = false

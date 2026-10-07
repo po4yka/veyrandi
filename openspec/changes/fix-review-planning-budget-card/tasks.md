@@ -125,8 +125,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 25. F340 Purchase source
 
-- [ ] 25.1 Add tests: a purchase whose source allocation targets another card's reserve throws; an envelope source still works; an existing purchase link with a reserve source gives a conflict. Red for the first and third.
-- [ ] 25.2 Reject `debtRepayment` sources in `make` and `existingUse`. Check: focused tests pass.
+- [x] 25.1 Add tests: a purchase whose source allocation targets another card's reserve throws; an envelope source still works; an existing purchase link with a reserve source gives a conflict. Red for the first and third.
+- [x] 25.2 Reject `debtRepayment` sources in `make` and `existingUse`. Check: focused tests pass.
 
 ## 26. F318 Trashed bindings and links
 

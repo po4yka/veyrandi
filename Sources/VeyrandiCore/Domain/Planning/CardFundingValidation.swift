@@ -35,7 +35,9 @@ enum CardFundingValidation {
         let expected: FundingUseKind
         switch request.adjustment.action {
         case .purchase:
-            guard allocation.target != binding.target else { throw DomainValidationError.conflict }
+            guard allocation.target != binding.target, !isRepaymentReserve(allocation.target, read: read) else {
+                throw DomainValidationError.conflict
+            }
             expected = .reassigned(binding.target, confirmedProtectedRelease: confirmed)
         case .repayment:
             guard allocation.target == binding.target else { throw DomainValidationError.conflict }
@@ -51,6 +53,10 @@ enum CardFundingValidation {
             }
         }
         guard use.kind == expected else { throw DomainValidationError.conflict }
+    }
+
+    static func isRepaymentReserve(_ target: ScopedReference<FundingTarget>, read: CardFundingRead) -> Bool {
+        read.funding.records.targets.contains { $0.id == target.id && $0.definition.purpose == .debtRepayment }
     }
 
     static func binding(
