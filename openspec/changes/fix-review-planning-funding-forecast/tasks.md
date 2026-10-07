@@ -9,8 +9,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. G-planning-funding-forecast-8 Forecast starting basis (uncertain)
 
-- [ ] 2.1 Add a `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` case: a bank unit 500 USD and a credit unit -200 USD give a USD path starting at 300. The test pins current behavior, so it is expected to pass (no red); the uncertain finding is a missing rule, not a defect. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
-- [ ] 2.2 Add the net-position basis sentence to the Forecast run section of `docs/financial-engines.md`. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
+- [x] 2.1 Add a `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` case: a bank unit 500 USD and a credit unit -200 USD give a USD path starting at 300. The test pins current behavior, so it is expected to pass (no red); the uncertain finding is a missing rule, not a defect. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
+- [x] 2.2 Add the net-position basis sentence to the Forecast run section of `docs/financial-engines.md`. TDD is not applicable to this documentation change; no code changes. Check: the same filter passes.
 
 ## 3. F373 Forecast flows from units without financial effect
 

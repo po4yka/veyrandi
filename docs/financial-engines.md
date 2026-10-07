@@ -61,7 +61,7 @@ today is overdue. Calendar totals separate payable and receivable denominations.
 
 ## Forecast run
 
-The current balance is the starting basis. A run merges accepted future actuals,
+The current balance is the starting basis. The basis is the net position: it sums the opening balance of every unit with financial effect per currency, so a credit unit lowers it and an investment unit raises it. A liquid-cash forecast would need account types in the forecast read and is not defined. A run merges accepted future actuals,
 remaining obligations and unmaterialized assumptions. Explicit source links replace
 an assumption by its obligation and covered obligation portions by actuals. A due
 900 obligation covered by actual 300 contributes actual 300 plus remaining 600,

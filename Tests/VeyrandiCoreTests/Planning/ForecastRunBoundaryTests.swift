@@ -136,6 +136,26 @@ struct ForecastRunBoundaryTests {
         }
     }
 
+    @Test func startingBasisNetsEveryFinancialUnitIncludingLiabilities() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = ForecastRecords()
+        for amount in ["500", "-200"] {
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()), currency: .usd)
+            records.units.append(unit)
+            records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+                try Money(amount, currency: .usd))
+        }
+        let read = try ForecastRead(
+            basis: basis, cutoff: executionDay(),
+            horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .usd,
+            records: records)
+        let run = try ForecastRun.evaluate(read: read, currentReadBasis: basis)
+        #expect(run.reportingPath.initial == MoneyCalculations.quantity(try Money("300", currency: .usd)))
+        #expect(run.isComplete)
+    }
+
     @Test func absentReplacementMarksOnlyTheReplacedAssumptionCurrency() throws {
         let read = try forecastReadWithUSDUnit()
         var records = read.records

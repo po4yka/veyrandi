@@ -5,3 +5,4 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F360 | absentReplacementMarksOnlyTheReplacedAssumptionCurrency, absentReplacementWithoutAmountMarksEveryPath, coverageOutsideHorizonMarksObligationAndActualCurrencies | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests | 3 tests failed: USD native path reported complete or EUR-only partial | 11 tests passed |
+| G-planning-funding-forecast-8 | startingBasisNetsEveryFinancialUnitIncludingLiabilities | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests | none (pins current behavior; uncertain finding is a missing rule, documented net-position basis) | 12 tests passed |
