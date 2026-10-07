@@ -109,6 +109,14 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.missingReference("lot acquisition trade")
             }
         }
+        for lot in acquired {
+            guard let reference = records.acquisitionTrades[lot.id],
+                let trade = records.trades.first(where: { $0.id == reference.id }),
+                trade.metadata.state.hasFinancialEffect
+            else {
+                throw DomainValidationError.invalidValue("lot of a trashed acquisition trade")
+            }
+        }
         for trade in records.trades where trade.metadata.state.hasFinancialEffect && trade.terms.side == .buy {
             let lots = records.lots.filter {
                 $0.metadata.state.hasFinancialEffect && records.acquisitionTrades[$0.id]?.id == trade.id
@@ -117,10 +125,11 @@ enum CostBasisHistoryValidation {
             guard quantity == trade.terms.quantity else {
                 throw DomainValidationError.invalidValue("acquisition lot quantity")
             }
-            if lots.allSatisfy({ $0.basis.cost != nil }) {
-                let costs = try PlanningValidation.total(
-                    lots.compactMap(\.basis.cost), currency: trade.terms.gross.currency)
-                guard costs == (try trade.terms.gross.adding(trade.terms.fees)) else {
+            let known = lots.compactMap(\.basis.cost)
+            if !known.isEmpty {
+                let costs = try PlanningValidation.total(known, currency: trade.terms.gross.currency)
+                let remainder = try trade.terms.gross.adding(trade.terms.fees).subtracting(costs)
+                guard known.count == lots.count ? remainder.isZero : !remainder.isNegative else {
                     throw DomainValidationError.invalidValue("acquisition fee basis")
                 }
             }
