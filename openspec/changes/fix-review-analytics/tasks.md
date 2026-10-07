@@ -67,8 +67,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F499 Multi-leg transfers
 
-- [ ] 14.1 Add tests in `CashRetentionMixedTransfersTests`: one source split into two same-currency destinations, and two sources into two destinations, with no weights give unknown ages and "unavailable transfer origin allocation"; the same transfers with complete weights give known ages and no such gap; a one-to-one transfer still bridges. Red: the first two give known ages and no gap.
-- [ ] 14.2 In `transfer(_:event:)` bridge automatically only for exactly one outgoing and one incoming movement per currency group. Update the transfer sentence in `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
+- [x] 14.1 Add tests in `CashRetentionMixedTransfersTests`: one source split into two same-currency destinations, and two sources into two destinations, with no weights give unknown ages and "unavailable transfer origin allocation"; the same transfers with complete weights give known ages and no such gap; a one-to-one transfer still bridges. Red: the first two give known ages and no gap.
+- [x] 14.2 In `transfer(_:event:)` bridge automatically only for exactly one outgoing and one incoming movement per currency group. Update the transfer sentence in `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
 
 ## 15. G-analytics-1 Earning period mismatch
 

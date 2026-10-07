@@ -135,4 +135,52 @@ struct CashRetentionMixedTransfersTests {
             try evaluate(book, legs: [movementID])
         }
     }
+
+    /// Two sources of 100 each (received on days 1 and 2) or one, spread over two destinations on day 3,
+    /// then a spend of 60 from the first destination on day 5.
+    private func splitBook(sources: Int) throws -> (book: CashRetentionBook, legs: [UUID]) {
+        var book = try CashRetentionBook()
+        let origins = try (0..<sources).map { _ in try book.addUnit() }
+        let first = try book.addUnit()
+        let second = try book.addUnit()
+        let legs = (0..<(sources + 2)).map { _ in UUID() }
+        var transferLegs: [(unit: AccountUnit, amount: String, id: UUID)] = []
+        for (index, origin) in origins.enumerated() { transferLegs.append((origin, "-100", legs[index])) }
+        let split = sources == 1 ? ["60", "40"] : ["120", "80"]
+        transferLegs.append((first, split[0], legs[sources]))
+        transferLegs.append((second, split[1], legs[sources + 1]))
+        var events = try origins.enumerated().map { index, origin in
+            try book.event(.income, "100", unit: origin, day: index + 1)
+        }
+        events.append(try book.transfer(transferLegs, day: 3))
+        events.append(try book.event(.expense, sources == 1 ? "-60" : "-120", unit: first, day: 5))
+        book.events = events
+        return (book, legs)
+    }
+
+    @Test(arguments: [1, 2])
+    func multiLegTransfersWithoutWeightsHaveAnUnknownAllocation(sources: Int) throws {
+        let (book, _) = try splitBook(sources: sources)
+        let result = try book.evaluate(window: 0...10)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(summary.weightedAgeDays == nil)
+        #expect(try summary.unknownConsumed.value == .decimal(sources == 1 ? "60" : "120"))
+        #expect(result.gaps.contains { $0.hasPrefix("unavailable transfer origin allocation") })
+    }
+
+    @Test func aSplitTransferWithCompleteWeightsKeepsKnownAges() throws {
+        let (book, legs) = try splitBook(sources: 1)
+        let amounts = ["100", "60", "40"]
+        let weights = Dictionary(
+            uniqueKeysWithValues: try zip(legs, amounts).map {
+                (EntityID<AccountMovement>($0), try ExactRational.decimal($1))
+            })
+        let result = try book.evaluate(window: 0...10) {
+            try CashRetentionRequest(window: $0, transferWeights: weights)
+        }
+        let summary = try #require(result.value?.summaries.first)
+        #expect(try summary.weightedAgeDays == .decimal("4"))
+        #expect(try summary.unknownConsumed.value == .decimal("0"))
+        #expect(result.gaps.isEmpty)
+    }
 }

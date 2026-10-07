@@ -16,13 +16,19 @@ extension CashRetentionState {
         }
         let sourceCurrencies = Set(outgoing.map { $0.amount.currency })
         let destinationCurrencies = Set(incoming.map { $0.amount.currency })
+        // Without reviewed weights only a one-to-one leg pair has an order-free allocation. Pooling several
+        // legs by identifier would give the older lots to an arbitrary leg.
         if sourceCurrencies.count == 1 && destinationCurrencies.count == 1 {
+            guard outgoing.count == 1, incoming.count == 1 else {
+                try unknownTransfer(movements, event: event)
+                return
+            }
             let weights = try singleExchangeWeights(outgoing: outgoing, incoming: incoming)
             try bridge(movements, event: event, weights: weights)
             return
         }
         let groups = Dictionary(grouping: movements, by: { $0.amount.currency })
-        if try groups.values.allSatisfy({ try net($0).isZero }) {
+        if try groups.values.allSatisfy({ try $0.count == 2 && net($0).isZero }) {
             for currency in groups.keys.sorted(by: { $0.code < $1.code }) {
                 let group = groups[currency] ?? []
                 let weights = try Dictionary(
