@@ -32,3 +32,7 @@ None.
 - Tests: `Tests/VeyrandiCoreTests/Life/` and `Tests/VeyrandiCoreTests/FinancialCalculations/`.
 - Docs: `docs/remaining-financial-calculations.md`, `docs/domain-model.md`, `docs/data-model.md`, `docs/business-models.md`.
 - Pre-release policy: no migration or compatibility shim. Every call site changes with its contract.
+
+## Follow-up
+
+- Capital area, command path: no production caller invokes `LifeCalculationEngine.validateBillPortfolio` yet, and `DebtSettlement` claims are not checked against bill settlements (F469). Add one debt portfolio claim check that includes bill settlements when the command path for bills and debts exists. This change closes the bill side only.

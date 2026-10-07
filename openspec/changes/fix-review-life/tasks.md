@@ -197,6 +197,11 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 39. Closing checks
 
-- [ ] 39.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the result in evidence.md.
-- [ ] 39.2 Run `xcrun swift-format format -i` on changed Swift files and `./tools/lint.sh`; record the result.
-- [ ] 39.3 Run `./tools/openspec.sh validate fix-review-life --strict --no-interactive` and `git diff --check`; record the result.
+- [x] 39.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the result in evidence.md.
+- [x] 39.2 Run `xcrun swift-format format -i` on changed Swift files and `./tools/lint.sh`; record the result.
+- [x] 39.3 Run `./tools/openspec.sh validate fix-review-life --strict --no-interactive` and `git diff --check`; record the result.
+
+## 40. Review follow-up
+
+- [x] 40.1 F479: restore the `ContextManifest.validate` revision and lifecycle coverage in `AnalysisRecordsTests/resolvedSnapshotIntegrity` with the module-internal snapshot initializer. Check: the test fails when either manifest guard is removed.
+- [x] 40.2 F469: record the cross-source debt and bill settlement claim check as a follow-up in proposal.md.
