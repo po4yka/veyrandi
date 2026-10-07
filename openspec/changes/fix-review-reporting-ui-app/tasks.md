@@ -36,7 +36,7 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 7. F805 Totals and groupings unasserted
 
-- [ ] 7.1 Add `FinancialReportTotalsTests.swift`: a multi-day report with income, expense and refund asserts income, expenses, refunds, net spending, savings, a positive savings rate, average daily spending over a fully elapsed period and cash totals; a 100 to 120 comparison expects change 20 and relative change 0.20; `grouped(by:)` for `.day`, `.counterparty`, `.purpose` and `.currency` asserts keys and totals. These pin the present correct behavior and are expected to pass at once; the order of day groups is covered by group 12. Record that no red is expected.
+- [x] 7.1 Add `FinancialReportTotalsTests.swift`: a multi-day report with income, expense and refund asserts income, expenses, refunds, net spending, savings, a positive savings rate, average daily spending over a fully elapsed period and cash totals; a 100 to 120 comparison expects change 20 and relative change 0.20; `grouped(by:)` for `.day`, `.counterparty`, `.purpose` and `.currency` asserts keys and totals. These pin the present correct behavior and are expected to pass at once; the order of day groups is covered by group 12. Record that no red is expected.
 
 ## 8. G-reporting-ui-app-1 Exact total limit
 
