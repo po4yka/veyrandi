@@ -31,10 +31,9 @@ struct DebtCalculationState {
                 let index = settlementIndex(dated.settlement.kind)
                 totals[index] = try totals[index].adding(total)
             }
-            if principal.isNegative {
-                overpayment = try overpayment.subtracting(principal)
-                principal = .zero
-            }
+            try clampToCredit(&principal, overpayment: &overpayment)
+            try clampToCredit(&interest, overpayment: &overpayment)
+            try clampToCredit(&fees, overpayment: &overpayment)
             if index < boundaries.count - 1 {
                 interest = try interest.adding(
                     DebtAccrual.interest(principal: principal, input: input, from: date, to: boundaries[index + 1]))
@@ -46,6 +45,13 @@ struct DebtCalculationState {
             input: input, principal: quantity(principal), interest: quantity(interest), fees: quantity(fees),
             overpayment: quantity(overpayment), paid: quantity(totals[0]), waived: quantity(totals[1]),
             writtenOff: quantity(totals[2]))
+    }
+
+    /// A portion paid above what was owed is credit. The owed amount never goes negative.
+    private func clampToCredit(_ owed: inout ExactRational, overpayment: inout ExactRational) throws {
+        guard owed.isNegative else { return }
+        overpayment = try overpayment.subtracting(owed)
+        owed = .zero
     }
 
     private func dates(to cutoff: FinancialDate) throws -> [FinancialDate] {

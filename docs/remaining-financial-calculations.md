@@ -178,8 +178,11 @@ noncash reductions precede cash payments at a shared date. Principal, interest
 and fee portions remain separate and linked actual portions have global caps.
 Balanced card principal resolves the debt's explicit linked liability unit.
 Local and portfolio-wide claims must fit both the component and that unit side.
-Overpayment is credit. A waiver/write-off cannot exceed the amount owed. Missing
-rate intervals fail unless the request explicitly selects interest-free terms.
+Overpayment is credit: a principal, interest or fee portion paid above what was
+owed is clamped at zero and the excess joins the overpayment credit, so no owed
+portion is negative and later accrual starts from zero. A waiver/write-off cannot
+exceed the amount owed. Missing rate intervals fail unless the request explicitly
+selects interest-free terms.
 Dated fee charges add to the fee portion on their financial day, before that day's
 settlements. A fee earns no interest, so a charge does not start or split an
 accrual segment. A fee dated before opening, in another currency or beyond entry

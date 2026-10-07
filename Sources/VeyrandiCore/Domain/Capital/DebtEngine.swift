@@ -101,6 +101,7 @@ public struct DebtPosition: Hashable, Sendable {
     public let principal: ExactQuantity
     public let interest: ExactQuantity
     public let fees: ExactQuantity
+    /// Cash paid above the owed principal, interest or fees. Each of those portions is clamped at zero.
     public let overpayment: ExactQuantity
     public let paid: ExactQuantity
     public let waived: ExactQuantity

@@ -16,8 +16,8 @@
 
 ## 4. Noncash cap against prepaid interest and fees (F309)
 
-- [ ] 4.1 Failing test, issue F309: Add a test: a payment with interest 15 against interest owed 10, then a principal-only write-off, is accepted and interest is zero (see decision 3). Red: `noncash debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 4.2 Fix, issue F309: Clamp principal, interest and fees at zero after each date's settlements and add each excess to `overpayment` (shared with 16). Update `overpayment` doc comment. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 4.1 Failing test, issue F309: Add a test: a payment with interest 15 against interest owed 10, then a principal-only write-off, is accepted and interest is zero (see decision 3). Red: `noncash debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 4.2 Fix, issue F309: Clamp principal, interest and fees at zero after each date's settlements and add each excess to `overpayment` (shared with 16). Update `overpayment` doc comment. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 5. Trashed settlements are validated (F295)
 
