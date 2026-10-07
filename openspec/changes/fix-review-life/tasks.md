@@ -65,8 +65,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 12. F480 Rate bounds
 
-- [ ] 12.1 Add tests in `LifeRecordReviewTests.swift`: manual tax rate 10 and 1.01 fail with `outOfRange("fraction")`; 0 and 1 succeed; the same for `ShoppingPricing.userTaxRate`. Red: 10 is accepted.
-- [ ] 12.2 Call `PlanningValidation.fraction` in `ManualTaxRule.init` and `ShoppingPricing.init`. Check: focused suites pass.
+- [x] 12.1 Add tests in `LifeRecordReviewTests.swift`: manual tax rate 10 and 1.01 fail with `outOfRange("fraction")`; 0 and 1 succeed; the same for `ShoppingPricing.userTaxRate`. Red: 10 is accepted.
+- [x] 12.2 Call `PlanningValidation.fraction` in `ManualTaxRule.init` and `ShoppingPricing.init`. Check: focused suites pass.
 
 ## 13. F471 Business client
 

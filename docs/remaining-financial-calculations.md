@@ -330,7 +330,7 @@ Bills reconcile original expense, personal consumed share, participant receivabl
 dated actual reimbursements, forgiveness and disputes. Receivable debts are
 resolved explicitly. A reimbursement reduces the receivable and adds no income.
 Inactive relations do not consume an actual cap. Shopping estimates use
-`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails.
+`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails. A user tax rate and a manual tax rate are fractions from 0 to 1.
 Habit avoidance sums stated estimates over recorded avoided slots. Unknown slots
 break streaks and coverage. A consumed link is evidence, not a new movement.
 Warranty status follows the supplied date range and states no legal coverage.
