@@ -14,8 +14,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 3. F114 Repeated scans in balances
 
-- [ ] 3.1 Add a characterization test in `Tests/VeyrandiCoreTests/Ledger/LedgerBalanceTests.swift`: a ledger with an anchored unit, a unit without an opening, a unit opened after the cutoff and a trashed event; `balances(asOf:)` equals the per-unit `balance(for:asOf:)` results. This passes today; TDD red is not applicable to a behavior-preserving change. Record that in evidence.md.
-- [ ] 3.2 Rewrite `LedgerBook.balances` to group effective openings and sum movements per unit in one pass over the events, with one duplicate-id check per call. Check: focused `LedgerBalanceTests` and `LedgerBookProjectionTests` pass.
+- [x] 3.1 Add a characterization test in `Tests/VeyrandiCoreTests/Ledger/LedgerBalanceTests.swift`: a ledger with an anchored unit, a unit without an opening, a unit opened after the cutoff and a trashed event; `balances(asOf:)` equals the per-unit `balance(for:asOf:)` results. This passes today; TDD red is not applicable to a behavior-preserving change. Record that in evidence.md.
+- [x] 3.2 Rewrite `LedgerBook.balances` to group effective openings and sum movements per unit in one pass over the events, with one duplicate-id check per call. Check: focused `LedgerBalanceTests` and `LedgerBookProjectionTests` pass.
 
 ## 4. F103 Draft purpose and state coherence
 
