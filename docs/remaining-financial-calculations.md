@@ -281,7 +281,10 @@ Cost history starts at `initialAsset`, the asset of the lots when they were
 acquired. Effective actions up to the cutoff, in date order, must follow the
 conversion chain from that asset (A to B, then B to C); an action of any other
 asset fails as an invalid value. Trashed actions and actions after the cutoff
-are not checked.
+are not checked. A conversion or quantity adjustment dated while the history
+holds no positive quantity changes no lot and needs no reviewed lot adjustment;
+the conversion still moves the asset chain. A cutoff before the position anchor
+fails as an out-of-range value.
 
 A conversion or quantity adjustment changes lots only through a reviewed lot
 adjustment for an effective action. A split and a distribution take no reviewed

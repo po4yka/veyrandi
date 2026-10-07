@@ -139,7 +139,11 @@ struct CostBasisHistoryState {
         switch action.kind {
         case .split(let ratio): inventory = try CostBasisEngine.split(inventory, ratio: ratio)
         case .distribution: break
-        case .conversion, .quantityAdjustment: try adjustedLots(action)
+        case .conversion, .quantityAdjustment:
+            // Without a held quantity there is nothing to convert or adjust. A conversion still moves the asset chain,
+            // which the validation follows.
+            guard inventory.lots.contains(where: \.quantity.isPositive) else { return }
+            try adjustedLots(action)
         }
     }
 
