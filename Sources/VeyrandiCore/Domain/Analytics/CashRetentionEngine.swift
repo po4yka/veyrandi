@@ -35,7 +35,7 @@ struct CashRetentionState {
     var gaps: Set<String> = []
     /// Reviewed transfer weights that a replayed transfer consumed. The rest are reported as gaps.
     var usedWeights: Set<EntityID<AccountMovement>> = []
-    /// Units of liquid-funding accounts with financial effect, never a credit account. Other units are outside the cash system.
+    /// Units of liquid-funding accounts with financial effect, never credit accounts. Others are outside the system.
     let participating: [AccountUnit]
     private let participatingReferences: Set<ScopedReference<AccountUnit>>
 

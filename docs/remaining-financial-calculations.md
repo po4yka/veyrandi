@@ -324,7 +324,7 @@ observations, rather than replacing the previous conversion evidence.
 
 Cash retention replays FIFO receipts per account-currency unit. Only units whose
 account and unit have financial effect and whose account is liquid funding
-participate; credit accounts and trashed records add no lots, deficits, gaps or
+participate (a credit account never does, even with an explicit liquid funding policy); credit accounts and trashed records add no lots, deficits, gaps or
 summaries, and a transfer to such a unit leaves the cash system. Openings are
 anchors with unknown receipt origin. The replay covers events up to the window
 end, so remaining lots, deficits and balance gaps are as of the window end, and an
@@ -335,7 +335,9 @@ ordered by event recorded time, then event ID bytes, then movement ID bytes. A
 spend entered before a same-day receipt is therefore funded by it, and the result
 does not depend on entry order.
 Transfers preserve source age; accepted FX scales fragments exactly. A transfer
-with more than one leg on a side needs a complete reviewed allocation or remains unknown. A reviewed
+with more than one leg on a side needs a complete reviewed allocation or remains unknown. Reviewed weights fix only the amounts per leg: the lots
+taken from the source legs are pooled oldest first, and each destination leg receives its weight share of every
+pooled lot, so no leg identifier decides which lot goes where. A reviewed
 weight that no replayed transfer used (trashed event, after the window end) adds the gap
 `unused transfer weight`; a weight for a movement that is not a principal movement throws.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.

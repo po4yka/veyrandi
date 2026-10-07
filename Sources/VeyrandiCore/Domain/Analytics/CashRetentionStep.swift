@@ -57,5 +57,10 @@ struct CashRetentionStep {
         return movementKey.lexicographicallyPrecedes(other.movementKey)
     }
 
-    private static func bytes(_ uuid: UUID) -> [UInt8] { withUnsafeBytes(of: uuid.uuid) { Array($0) } }
+    static func bytes(_ uuid: UUID) -> [UInt8] { withUnsafeBytes(of: uuid.uuid) { Array($0) } }
+
+    /// Orders movements by their identifier bytes, the same key as the replay steps.
+    static func precedes(_ left: AccountMovement, _ right: AccountMovement) -> Bool {
+        bytes(left.id.rawValue).lexicographicallyPrecedes(bytes(right.id.rawValue))
+    }
 }

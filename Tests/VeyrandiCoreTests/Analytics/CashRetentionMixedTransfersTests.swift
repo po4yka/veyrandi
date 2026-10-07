@@ -183,4 +183,43 @@ struct CashRetentionMixedTransfersTests {
         #expect(try summary.unknownConsumed.value == .decimal("0"))
         #expect(result.gaps.isEmpty)
     }
+
+    /// Two sources received on days 1 and 2, split by reviewed weights over two destinations on day 3, then a
+    /// spend of 60 from the first destination on day 5. `order` assigns four sorted identifiers to the legs
+    /// in the order source 1, source 2, destination 1, destination 2.
+    @Test(arguments: [[0, 1, 2, 3], [1, 0, 3, 2], [2, 3, 0, 1], [3, 2, 1, 0], [0, 3, 1, 2]])
+    func weightedLegsShareSourceLotsInProportionWhateverTheirIdentifiers(order: [Int]) throws {
+        let identifiers = (1...4).map { UUID(uuidString: "00000000-0000-0000-0000-00000000000\($0)") ?? UUID() }
+        let legs = order.map { identifiers[$0] }
+        var book = try CashRetentionBook()
+        let firstSource = try book.addUnit()
+        let secondSource = try book.addUnit()
+        let firstTarget = try book.addUnit()
+        let secondTarget = try book.addUnit()
+        let amounts = ["-100", "-100", "120", "80"]
+        let transfer = try book.transfer(
+            [
+                (firstSource, amounts[0], legs[0]), (secondSource, amounts[1], legs[1]),
+                (firstTarget, amounts[2], legs[2]), (secondTarget, amounts[3], legs[3]),
+            ], day: 3)
+        book.events = try [
+            book.event(.income, "100", unit: firstSource, day: 1),
+            book.event(.income, "100", unit: secondSource, day: 2),
+            transfer,
+            book.event(.expense, "-60", unit: firstTarget, day: 5),
+        ]
+        let weights = Dictionary(
+            uniqueKeysWithValues: try zip(legs, amounts).map {
+                (EntityID<AccountMovement>($0), try ExactRational.decimal($1.replacingOccurrences(of: "-", with: "")))
+            })
+        let result = try book.evaluate(window: 0...10) {
+            try CashRetentionRequest(window: $0, transferWeights: weights)
+        }
+        let summary = try #require(result.value?.summaries.first)
+        // Each destination gets its share of every source lot, oldest first, so 60 spent is the older lot.
+        #expect(try summary.weightedAgeDays == .decimal("4"))
+        #expect(try summary.unknownConsumed.value == .decimal("0"))
+        #expect(try summary.retained.value == .decimal("140"))
+        #expect(result.gaps.isEmpty)
+    }
 }
