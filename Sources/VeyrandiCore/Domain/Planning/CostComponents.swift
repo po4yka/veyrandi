@@ -66,26 +66,29 @@ public struct CostComponent: DomainEntity, Hashable, Sendable {
         self.definition = definition
     }
 
+    /// Checks every chain once: a component whose ancestors were verified by an earlier chain stops the walk, and the
+    /// current path detects a cycle. Space and variant are compared per edge, which is transitive along a chain.
     public static func validateHierarchy(_ components: [Self]) throws {
         try PlanningValidation.unique(components.map(\.id))
         let byID = Dictionary(uniqueKeysWithValues: components.map { ($0.id, $0) })
-        for component in components where component.metadata.state.hasFinancialEffect {
-            var seen: Set<EntityID<Self>> = [component.id]
-            var parent = component.definition.parent
-            while let reference = parent {
-                try reference.require(spaceID: component.metadata.spaceID)
-                guard seen.insert(reference.id).inserted else {
-                    throw DomainValidationError.invalidValue("cost cycle")
-                }
+        var verified: Set<EntityID<Self>> = []
+        for root in components where root.metadata.state.hasFinancialEffect {
+            var path: Set<EntityID<Self>> = []
+            var current = root
+            while !verified.contains(current.id) {
+                guard path.insert(current.id).inserted else { throw DomainValidationError.invalidValue("cost cycle") }
+                guard let reference = current.definition.parent else { break }
+                try reference.require(spaceID: current.metadata.spaceID)
                 guard let next = byID[reference.id] else {
                     throw DomainValidationError.missingReference("parent cost")
                 }
-                try next.metadata.require(spaceID: component.metadata.spaceID)
-                guard next.variant == component.variant else {
+                try next.metadata.require(spaceID: current.metadata.spaceID)
+                guard next.variant == current.variant else {
                     throw DomainValidationError.invalidValue("parent cost variant")
                 }
-                parent = next.definition.parent
+                current = next
             }
+            verified.formUnion(path)
         }
     }
 }

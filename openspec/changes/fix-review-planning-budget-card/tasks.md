@@ -170,8 +170,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 34. G-planning-budget-card-9 Cost hierarchy cost
 
-- [ ] 34.1 Add a test with a 10000-component chain, a 10000-component star and a cycle at the end of a long chain; results equal the old errors. Passes before and after; red is not expected.
-- [ ] 34.2 Replace the per-component walk with one memoized pass (design: Plan costs). Check: all hierarchy tests pass unchanged.
+- [x] 34.1 Add a test with a 10000-component chain, a 10000-component star and a cycle at the end of a long chain; results equal the old errors. Passes before and after; red is not expected.
+- [x] 34.2 Replace the per-component walk with one memoized pass (design: Plan costs). Check: all hierarchy tests pass unchanged.
 
 ## 35. F345 Estimate revisions and expiry
 
