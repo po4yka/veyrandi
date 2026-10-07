@@ -100,8 +100,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 21. G-capital-assets-4 Same trade disposed twice
 
-- [ ] 21.1 Add a test: `dispose` the same sell trade twice against the returned inventory; the second call fails with an invalid value. Red.
-- [ ] 21.2 Check the inventory evidence for the trade reference in `CostBasisEngine.dispose`.
+- [x] 21.1 Add a test: `dispose` the same sell trade twice against the returned inventory; the second call fails with an invalid value. Red.
+- [x] 21.2 Check the inventory evidence for the trade reference in `CostBasisEngine.dispose`.
 
 ## 22. F257 History currency inference
 
