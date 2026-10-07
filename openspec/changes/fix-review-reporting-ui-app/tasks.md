@@ -16,8 +16,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 3. F478 Linear component lookup
 
-- [ ] 3.1 Add a test for `FinancialLedgerRead.component` with 20000 events: 20000 lookups complete within `.timeLimit(.minutes(1))`; also assert that a trashed event is skipped and a future component throws `invalidState("future actual")`. Record the pre-fix time as red.
-- [ ] 3.2 Store a private component-id index in `FinancialLedgerRead.init` (first effective event wins) and use it in `component`; keep equality on `context` and `ledger`. Check: focused bill, business and report suites pass.
+- [x] 3.1 Add a test for `FinancialLedgerRead.component` with 20000 events: 20000 lookups complete within `.timeLimit(.minutes(1))`; also assert that a trashed event is skipped and a future component throws `invalidState("future actual")`. Record the pre-fix time as red.
+- [x] 3.2 Store a private component-id index in `FinancialLedgerRead.init` (first effective event wins) and use it in `component`; keep equality on `context` and `ledger`. Check: focused bill, business and report suites pass.
 
 ## 4. F680 Report row order
 
