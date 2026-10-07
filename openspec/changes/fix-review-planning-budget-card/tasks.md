@@ -32,11 +32,12 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 - [x] 6.1 Add tests: cash mode with a limit, cash mode with signed rollover and expense mode with cash funding each throw an invalid value; a valid cash period reports carry zero. Red.
 - [x] 6.2 Add the mode checks to `BudgetEngine.validate`, set cash carry to zero, and change the existing cash test to rollover none. Check: focused tests pass.
+- [x] 6.3 Review follow-up: check the cash mode inputs only on periods with financial effect. Add `BudgetLifecycleTests` cases: a trashed cash period with a limit and rollover next to an active cash period passes (red before the fix); an active cash period with a limit still throws. Check: focused tests pass.
 
 ## 7. F332 Carry from unfinished periods
 
-- [x] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red. (gap texts are equal for periods until gap attribution (G-planning-budget-card-4) appends the period id, so the test checks presence)
-- [x] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass. (gap texts are equal for periods until gap attribution (G-planning-budget-card-4) appends the period id, so the test checks presence)
+- [x] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red. (the test checks the gap text with the period id: exactly the second and third periods carry it, the first has none)
+- [x] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass. (the test checks the gap text with the period id: exactly the second and third periods carry it, the first has none)
 
 ## 8. F331 Threshold against exhausted capacity
 
@@ -187,6 +188,11 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 38. Integration
 
-- [ ] 38.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and fix failures caused by this change.
-- [ ] 38.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`.
-- [ ] 38.3 Run `./tools/openspec.sh validate fix-review-planning-budget-card --strict --no-interactive` and record the commands, red and green results in evidence.md.
+- [x] 38.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and fix failures caused by this change.
+- [x] 38.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`.
+- [x] 38.3 Run `./tools/openspec.sh validate fix-review-planning-budget-card --strict --no-interactive` and record the commands, red and green results in evidence.md.
+
+## 39. Review follow-up
+
+- [x] 39.1 Review F341: `manyLinksAreAcceptedAndSummarizedInOneRun` still takes about 14.6 s in a debug build because of `FundingBackingState.resolveAllocations` in the funding engine. That is another area. The follow-up is recorded as a separate task for the funding-engine area, and the 2000-link count stays unchanged.
+- [x] 39.2 Review: reword the unpushed commit subjects that exceed 72 characters and give the format commit a body.
