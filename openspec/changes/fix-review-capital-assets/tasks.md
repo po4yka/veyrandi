@@ -214,6 +214,6 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 44. Final checks
 
-- [ ] 44.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the totals in evidence.md.
-- [ ] 44.2 Run `./tools/lint.sh` after formatting changed Swift files with `xcrun swift-format format -i`.
-- [ ] 44.3 Run `./tools/openspec.sh validate fix-review-capital-assets --strict --no-interactive` and `git diff --check`.
+- [x] 44.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the totals in evidence.md.
+- [x] 44.2 Run `./tools/lint.sh` after formatting changed Swift files with `xcrun swift-format format -i`.
+- [x] 44.3 Run `./tools/openspec.sh validate fix-review-capital-assets --strict --no-interactive` and `git diff --check`.
