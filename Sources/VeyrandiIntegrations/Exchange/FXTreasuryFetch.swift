@@ -66,10 +66,10 @@ extension FXProviderClient {
     ) async throws -> FXHTTPResponse {
         let original = try await request(query, span: .day(snapshot), page: page)
         var components = URLComponents(url: original.url, resolvingAgainstBaseURL: false)
-        var parameters = components?.queryItems ?? []
-        parameters.removeAll { $0.name == "filter" || $0.name == "date" }
-        parameters.append(URLQueryItem(name: "filter", value: "record_date:eq:\(FXDateText.string(snapshot))"))
-        components?.queryItems = parameters
+        var parameters = components?.percentEncodedQueryItems ?? []
+        parameters.removeAll { $0.name == "filter" }
+        parameters.append(FXQueryEncoding.item("filter", "record_date:eq:\(FXDateText.string(snapshot))"))
+        components?.percentEncodedQueryItems = parameters
         guard let url = components?.url else { throw FXError.invalidRequest }
         return try await limitedResponse(FXHTTPRequest(url: url, headers: original.headers), remaining: &remaining)
     }

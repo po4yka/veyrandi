@@ -52,6 +52,8 @@ failed day fails the whole read; a partial table is never returned. Split long
 periods into explicit queries and choose a budget that respects provider
 quotas. There are no silent retries or automatic source changes.
 
+Requests send `Accept: application/xml` to CBR and ECB, `text/csv` to the Federal Reserve and `application/json` to every other source. Only sources that define a date parameter receive one: NBG, Frankfurter, currencyAPI, exchangerate.host and the TBC official route send `date`, and CBR sends `date_req`. ExchangeRate-API and Open Exchange Rates put the day in the path, and ECB, the Federal Reserve and Treasury express it as a file, `from`/`to` window or `filter`. Query values are percent-encoded outside the unreserved characters, so an exchangerate.host key with `+` or `&` stays one value. `FXQuery.currencies` is a coverage hint for the result: no request carries it, because forwarding it would change which pivot legs exist and the reviewed contracts do not all define a filter.
+
 NBG and CBR publish the next day's table early. When a latest read holds only
 dates after the retrieval day in UTC, the client sends one more dated request
 for the day before the earliest date and merges both tables, so a conversion at

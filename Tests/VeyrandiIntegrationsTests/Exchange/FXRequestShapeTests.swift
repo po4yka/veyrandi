@@ -87,3 +87,91 @@ struct FXDatedRequestTests {
         #expect(treasury.parameter("filter") == "record_date:lte:2026-10-01")
     }
 }
+
+/// The first request that a read of one query sends. The request is built before the response is decoded, so the
+/// helper ignores a decode failure.
+private func firstRequest(
+    _ source: FXSource, period: FXPeriod = .latest, variant: FXVariant = .standard,
+    currencies: Set<String> = ["USD", "EUR", "RUB", "GEL"], credential: String = "synthetic-token"
+) async throws -> FXHTTPRequest {
+    let transport = FXScriptedTransport { _ in
+        FXHTTPResponse(status: 200, data: Data(FXProviderTests.payload(source).utf8))
+    }
+    let client = FXProviderClient(
+        source: source,
+        dependencies: FXDependencies(
+            transport: transport, credentials: FXFixedCredential(credential), now: { FXTestClock.october4 }),
+        options: try FXProviderOptions())
+    let query = try FXQuery(source: source, period: period, currencies: currencies, variant: variant)
+    _ = try? await client.fetch(query)
+    return try #require(await transport.recorded().first)
+}
+
+private struct FXFixedCredential: FXCredentialStore {
+    let value: String
+    init(_ value: String) { self.value = value }
+    func credential(for source: FXSource) async throws -> String? { value }
+}
+
+struct FXAcceptHeaderTests {
+    @Test(arguments: [
+        (FXSource.cbr, "application/xml"), (.ecb, "application/xml"), (.federalReserve, "text/csv"),
+        (.nbg, "application/json"), (.frankfurter, "application/json"), (.exchangeRateOpen, "application/json"),
+        (.exchangeRatePaid, "application/json"), (.openExchangeRates, "application/json"),
+        (.currencyAPI, "application/json"), (.exchangeRateHost, "application/json"),
+        (.treasury, "application/json"), (.tbc, "application/json"),
+    ])
+    func acceptMatchesTheSourceFormat(_ source: FXSource, _ accept: String) async throws {
+        let sent = try await firstRequest(source)
+        #expect(sent.headers["Accept"] == accept)
+    }
+}
+
+struct FXDateParameterTests {
+    private let day = FXPeriod.date(try! FinancialDate(year: 2026, month: 10, day: 1))
+
+    @Test(arguments: [
+        FXSource.treasury, .federalReserve, .ecb, .exchangeRatePaid, .openExchangeRates,
+    ])
+    func sourcesWithoutADateParameterSendNone(_ source: FXSource) async throws {
+        let sent = try await firstRequest(source, period: day)
+        let names = URLComponents(url: sent.url, resolvingAgainstBaseURL: false)?.queryItems?.map(\.name) ?? []
+        #expect(!names.contains("date") && !names.contains("date_req"))
+    }
+
+    @Test(arguments: [FXSource.nbg, .frankfurter, .currencyAPI, .exchangeRateHost])
+    func isoDateSourcesSendTheDate(_ source: FXSource) async throws {
+        let sent = try await firstRequest(source, period: day)
+        #expect(sent.parameter("date") == "2026-10-01")
+    }
+
+    @Test func tbcOfficialSendsTheDate() async throws {
+        let sent = try await firstRequest(.tbc, period: day, variant: .tbcOfficial)
+        #expect(sent.parameter("date") == "2026-10-01")
+    }
+
+    @Test func cbrSendsDateReq() async throws {
+        let sent = try await firstRequest(.cbr, period: day)
+        #expect(sent.parameter("date_req") == "01/10/2026")
+        #expect(sent.parameter("date") == nil)
+    }
+}
+
+struct FXCurrenciesHintTests {
+    @Test(arguments: FXSource.allCases)
+    func currenciesAreNotForwarded(_ source: FXSource) async throws {
+        let narrow = try await firstRequest(source, currencies: ["USD", "EUR"])
+        let wide = try await firstRequest(source, currencies: ["USD", "EUR", "RUB", "GEL", "JPY"])
+        #expect(narrow.url == wide.url)
+        #expect(narrow.headers == wide.headers)
+    }
+}
+
+struct FXCredentialEncodingTests {
+    @Test func queryKeyIsPercentEncodedWithTheUnreservedSet() async throws {
+        let key = "a+b&c=d%e#f"
+        let sent = try await firstRequest(.exchangeRateHost, credential: key)
+        #expect(sent.url.query?.contains("access_key=a%2Bb%26c%3Dd%25e%23f") == true)
+        #expect(sent.parameter("access_key") == key)
+    }
+}

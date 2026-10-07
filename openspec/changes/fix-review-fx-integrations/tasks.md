@@ -140,23 +140,23 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 28. F181 Accept header
 
-- [ ] 28.1 Add a test in `FXRequestShapeTests.swift`: `Accept` is `application/xml` for CBR and ECB, `text/csv` for Federal Reserve and `application/json` for every other source. Red: always JSON.
-- [ ] 28.2 Choose `Accept` by source format. Check: `FXRequestShapeTests` passes.
+- [x] 28.1 Add a test in `FXRequestShapeTests.swift`: `Accept` is `application/xml` for CBR and ECB, `text/csv` for Federal Reserve and `application/json` for every other source. Red: always JSON.
+- [x] 28.2 Choose `Accept` by source format. Check: `FXRequestShapeTests` passes.
 
 ## 29. F186 Date parameter per source
 
-- [ ] 29.1 Add tests in `FXRequestShapeTests.swift`: dated Treasury, Federal Reserve, ECB, ExchangeRate-API and Open Exchange Rates requests hold no `date` item; dated NBG, Frankfurter, currencyAPI, exchangeRateHost and TBC official requests hold `date=YYYY-MM-DD`; dated CBR holds `date_req=DD/MM/YYYY`. Red: Treasury, Federal Reserve and ECB hold `date`.
-- [ ] 29.2 Make the date parameter optional per source. Check: `FXRequestShapeTests` passes.
+- [x] 29.1 Add tests in `FXRequestShapeTests.swift`: dated Treasury, Federal Reserve, ECB, ExchangeRate-API and Open Exchange Rates requests hold no `date` item; dated NBG, Frankfurter, currencyAPI, exchangeRateHost and TBC official requests hold `date=YYYY-MM-DD`; dated CBR holds `date_req=DD/MM/YYYY`. Red: Treasury, Federal Reserve and ECB hold `date`.
+- [x] 29.2 Make the date parameter optional per source. Check: `FXRequestShapeTests` passes.
 
 ## 30. F173 Currencies hint
 
-- [ ] 30.1 Add a test in `FXRequestShapeTests.swift`: a query with `currencies: ["USD","EUR"]` and one with none give the same URL for every source (the field is not forwarded). This passes today; it pins the documented contract, so no red is expected.
-- [ ] 30.2 Document `FXQuery.currencies` as a coverage hint in `docs/currency-rate-integrations.md` and record the cache-key hand-off in evidence.md.
+- [x] 30.1 Add a test in `FXRequestShapeTests.swift`: a query with `currencies: ["USD","EUR"]` and one with none give the same URL for every source (the field is not forwarded). This passes today; it pins the documented contract, so no red is expected.
+- [x] 30.2 Document `FXQuery.currencies` as a coverage hint in `docs/currency-rate-integrations.md` and record the cache-key hand-off in evidence.md.
 
 ## 31. F180 Credential encoding
 
-- [ ] 31.1 Add a test in `FXRequestShapeTests.swift`: an exchangerate.host key `a+b&c=d%e#f` appears in `URL.query` as `access_key=a%2Bb%26c%3Dd%25e%23f` and reads back unchanged through `queryItems`. Red: `+` stays raw.
-- [ ] 31.2 Build query items as percent-encoded with the unreserved set. Check: `FXRequestShapeTests` and the Treasury pagination test pass.
+- [x] 31.1 Add a test in `FXRequestShapeTests.swift`: an exchangerate.host key `a+b&c=d%e#f` appears in `URL.query` as `access_key=a%2Bb%26c%3Dd%25e%23f` and reads back unchanged through `queryItems`. Red: `+` stays raw.
+- [x] 31.2 Build query items as percent-encoded with the unreserved set. Check: `FXRequestShapeTests` and the Treasury pagination test pass.
 
 ## 32. F187 Federal Reserve format (uncertain)
 
