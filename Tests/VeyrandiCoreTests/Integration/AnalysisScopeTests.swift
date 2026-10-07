@@ -31,6 +31,17 @@ struct AnalysisScopeTests {
         let valid = try AnalysisRequest(scope: scope, recipients: ["provider"], funding: .application)
         try consent.requireAuthorized(valid, at: Date(timeIntervalSince1970: 200))
     }
+    @Test("Private documents are disclosed only through the attachments domain")
+    func privateDocumentsNeedAttachments() throws {
+        #expect(throws: DomainValidationError.invalidValue("private documents without attachments")) {
+            try AnalysisScope(spaces: [SpaceID()], domains: [.activity], includesPrivateDocuments: true)
+        }
+        let scope = try AnalysisScope(
+            spaces: [SpaceID()], domains: [.activity, .attachments], includesPrivateDocuments: true)
+        #expect(scope.includesPrivateDocuments)
+        #expect(!(try AnalysisScope(spaces: [SpaceID()], domains: [.activity])).includesPrivateDocuments)
+    }
+
     @Test("Provider capability observation and context cutoff require finite instants")
     func finiteObservations() {
         let invalid = Date(timeIntervalSince1970: .infinity)

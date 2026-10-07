@@ -22,6 +22,9 @@ public struct AnalysisScope: Hashable, Sendable {
         guard !spaces.isEmpty, !domains.isEmpty else {
             throw DomainValidationError.invalidValue("empty analysis scope")
         }
+        guard !includesPrivateDocuments || domains.contains(.attachments) else {
+            throw DomainValidationError.invalidValue("private documents without attachments")
+        }
         self.spaces = spaces
         self.domains = domains
         self.period = period

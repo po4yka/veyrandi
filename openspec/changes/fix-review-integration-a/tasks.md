@@ -59,8 +59,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 12. F535 Private documents need attachments
 
-- [ ] 12.1 Add a test in `AnalysisScopeTests.swift`: `includesPrivateDocuments: true` without `.attachments` fails with `invalidValue`; with `.attachments` it passes. Red.
-- [ ] 12.2 Add the check to `AnalysisScope.init` and fix the existing test that builds a private scope without attachments. Check: focused `AnalysisScopeTests` and `AnalysisRecordsTests` pass.
+- [x] 12.1 Add a test in `AnalysisScopeTests.swift`: `includesPrivateDocuments: true` without `.attachments` fails with `invalidValue`; with `.attachments` it passes. Red.
+- [x] 12.2 Add the check to `AnalysisScope.init` and fix the existing test that builds a private scope without attachments. Check: focused `AnalysisScopeTests` and `AnalysisRecordsTests` pass.
 
 ## 13. F533 Recipient normalization
 

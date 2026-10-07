@@ -247,11 +247,21 @@ struct AnalysisRecordsTests {
                 try manifest.validate(run: run, resolvedInputs: [.init(snapshot: invalid, disclosure: scope)])
             }
         }
+        let attachmentDomains: Set<FinancialDomain> = [.activity, .attachments]
+        let openScope = try AnalysisScope(spaces: [metadata.spaceID], domains: attachmentDomains, period: period)
+        let openRun = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: openScope, recipients: [], funding: .application))
+        let openInput = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: attachmentDomains)
+        let openManifest = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: openRun.id), cutoff: Self.cutoff, inputs: [openInput])
         let privateFields = try AnalysisScope(
-            spaces: [metadata.spaceID], domains: [.activity], period: period,
-            includesPrivateDocuments: true)
+            spaces: [metadata.spaceID], domains: attachmentDomains, period: period, includesPrivateDocuments: true)
+        try openManifest.validate(run: openRun, resolvedInputs: [.init(snapshot: snapshot, disclosure: openScope)])
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: privateFields)])
+            try openManifest.validate(
+                run: openRun, resolvedInputs: [.init(snapshot: snapshot, disclosure: privateFields)])
         }
     }
 
