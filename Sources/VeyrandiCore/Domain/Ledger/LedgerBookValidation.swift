@@ -68,6 +68,7 @@ extension LedgerBook {
         try requireUnique(events.flatMap { $0.components.map(\.id) })
         try requireUnique(events.flatMap { $0.movements.map(\.id) })
         try requireUnique(events.flatMap { $0.content.classifications.map(\.id) })
+        try requireConsistentExchangeBases()
         for event in events {
             for movement in event.movements {
                 guard let unit = unitMap[movement.accountUnit.id] else {
@@ -91,6 +92,17 @@ extension LedgerBook {
                 throw DomainValidationError.currencyMismatch
             }
             currencyMap[currency.code] = currency
+        }
+    }
+
+    /// One basis ID denotes one basis. Several events may share an identical captured basis.
+    private func requireConsistentExchangeBases() throws {
+        var bases: [EntityID<ExchangeRateBasis>: ExchangeRateBasis] = [:]
+        let allBases = events.flatMap { $0.content.conversionRates }
+        for basis in allBases {
+            if let prior = bases.updateValue(basis, forKey: basis.id), prior != basis {
+                throw DomainValidationError.duplicateIdentity
+            }
         }
     }
 

@@ -24,8 +24,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 5. F127 Exchange basis identity
 
-- [ ] 5.1 F127: Add tests in `Tests/VeyrandiCoreTests/Ledger/ManualExchangeRateTests.swift`: two events with one basis ID and different rates fail with `duplicateIdentity`; two events with one identical basis pass. Red for the first.
-- [ ] 5.2 F127: Check basis ID uniqueness by value in `LedgerBookValidation.swift`. Check: focused `ManualExchangeRateTests`.
+- [x] 5.1 F127: Add tests in `Tests/VeyrandiCoreTests/Ledger/ManualExchangeRateTests.swift`: two events with one basis ID and different rates fail with `duplicateIdentity`; two events with one identical basis pass. Red for the first.
+- [x] 5.2 F127: Check basis ID uniqueness by value in `LedgerBookValidation.swift`. Check: focused `ManualExchangeRateTests`.
 
 ## 6. F43 Foreign-currency debt principal
 
