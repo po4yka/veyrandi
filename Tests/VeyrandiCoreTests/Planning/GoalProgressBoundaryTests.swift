@@ -54,7 +54,7 @@ struct GoalProgressBoundaryTests {
         #expect(result.value?.needed == nil)
         #expect(result.value?.overfunded == nil)
         #expect(result.value?.ratio == nil)
-        #expect(result.gaps.count == 1)
+        #expect(result.gaps == ["goal target missing"])
     }
 }
 
@@ -67,6 +67,67 @@ extension GoalProgressBoundaryTests {
 
         let backed = try progress(target: "500", allocations: [.init("300", .usd)], cash: "300")
         #expect(backed.gaps.isEmpty)
+    }
+}
+
+extension GoalProgressBoundaryTests {
+    @Test func sameCurrencyGoalNeedsNoReportingRate() throws {
+        // The funding run reports in EUR and has the USD/EUR rate. The caller passes no rate at all.
+        let result = try progress(
+            target: "500", allocations: [.init("300", .usd)], fundingReporting: .eur,
+            fundingRates: [exchange(.usd, .eur, "0.9")])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("300"))
+        #expect(try result.value?.needed == usd("200"))
+        #expect(try result.value?.overfunded == usd("0"))
+        #expect(result.value?.ratio == ExactRational(try ExactDecimal("0.6")))
+    }
+
+    @Test func missingAllocationRateNamesThePairAndHidesTheComparison() throws {
+        let result = try progress(
+            target: "500", allocations: [.init("300", .eur)], fundingReporting: .eur)
+        #expect(result.gaps == ["goal assignment FX EUR/USD"])
+        #expect(try result.value?.funded == usd("0"))
+        #expect(result.value?.needed == nil)
+        #expect(result.value?.overfunded == nil)
+        #expect(result.value?.ratio == nil)
+    }
+
+    @Test func inverseOnlyContextRateConvertsAnAllocation() throws {
+        // 100 EUR at the inverse of 0.8 EUR per USD is 125 USD.
+        let result = try progress(
+            target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
+            contextRates: [exchange(.usd, .eur, "0.8")])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("125"))
+        #expect(try result.value?.needed == usd("375"))
+    }
+
+    @Test func fullyUsedAllocationInAnotherCurrencyNeedsNoRate() throws {
+        let result = try progress(
+            target: "500", allocations: [.init("100", .eur, released: true), .init("300", .usd)])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("300"))
+        #expect(try result.value?.needed == usd("200"))
+    }
+
+    @Test func contextAndFundingReportingCurrenciesMustMatch() throws {
+        #expect(throws: DomainValidationError.invalidValue("goal funding basis")) {
+            try progress(
+                target: "500", allocations: [.init("300", .usd)], fundingReporting: .usd,
+                contextReporting: .eur)
+        }
+    }
+
+    @Test func goalWithoutATargetAmountSumsInTheReportingCurrency() throws {
+        let rate = try exchange(.usd, .eur, "0.9")
+        let result = try progress(
+            target: nil, allocations: [.init("100", .usd), .init("50", .eur)], fundingReporting: .eur,
+            fundingRates: [rate], contextRates: [rate])
+        #expect(result.gaps == ["goal target missing"])
+        let funded = try ExactQuantity(value: ExactRational(ExactDecimal("140")), unit: .money(.eur))
+        #expect(result.value?.funded == funded)
+        #expect(result.value?.needed == nil)
     }
 }
 

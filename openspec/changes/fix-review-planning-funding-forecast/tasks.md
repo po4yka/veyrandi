@@ -159,13 +159,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 32. F367 Goal progress depends on reporting-currency FX
 
-- [ ] 32.1 Add `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` cases: 500 USD target, 300 USD allocation, EUR reporting, no rate gives funded 300 USD, needed 200 USD and no gap; a EUR allocation without a EUR/USD rate gives a gap naming EUR/USD and unavailable needed, overfunded and ratio. Red: funded is 0 EUR with two gaps. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 32.2 Rewrite the conversion in `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` to use the target currency when the target has an amount, name the pair in the allocation gap, and set the formula to `goal-progress-v2`. Update the `goal-progress-v1` references found by `rg goal-progress-v1`. Check: the same filter passes.
+- [x] 32.1 Add `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` cases: 500 USD target, 300 USD allocation, EUR reporting, no rate gives funded 300 USD, needed 200 USD and no gap; a EUR allocation without a EUR/USD rate gives a gap naming EUR/USD and unavailable needed, overfunded and ratio. Red: funded is 0 EUR with two gaps. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 32.2 Rewrite the conversion in `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` to use the target currency when the target has an amount, name the pair in the allocation gap, and set the formula to `goal-progress-v2`. Update the `goal-progress-v1` references found by `rg goal-progress-v1`. Check: the same filter passes.
 
 ## 33. F385 Zero allocations and reporting currency
 
-- [ ] 33.1 Add `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` cases: a fully consumed EUR allocation for a USD target without a rate leaves progress complete; a context with another reporting currency than the funding run throws `invalidValue`. Red: a gap and no throw. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 33.2 In `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` skip zero-outstanding allocations and compare `context.reportingCurrency` with `funding.read.reportingCurrency` in the basis guard. Check: the same filter passes.
+- [x] 33.1 Add `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` cases: a fully consumed EUR allocation for a USD target without a rate leaves progress complete; a context with another reporting currency than the funding run throws `invalidValue`. Red: a gap and no throw. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 33.2 In `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` skip zero-outstanding allocations and compare `context.reportingCurrency` with `funding.read.reportingCurrency` in the basis guard. Check: the same filter passes.
 
 ## 34. G-planning-funding-forecast-7 Assignment estimate is not used (uncertain)
 
@@ -174,8 +174,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 35. G-planning-funding-forecast-11 Same gap for absent target and missing FX
 
-- [ ] 35.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: a target without an amount yields exactly the gap "goal target missing", and funded is in the reporting currency. Red: the gap reads "goal target unavailable". Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 35.2 Rename the gap in `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift`. The FX case no longer applies because the target is never converted (group 32). Check: the same filter passes.
+- [x] 35.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: a target without an amount yields exactly the gap "goal target missing", and funded is in the reporting currency. Red: the gap reads "goal target unavailable". Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 35.2 Rename the gap in `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift`. The FX case no longer applies because the target is never converted (group 32). Check: the same filter passes.
 
 ## 36. F817 Funding eligibility test is weak
 

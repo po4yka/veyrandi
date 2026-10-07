@@ -274,7 +274,8 @@ extension FundingEngineBoundaryTests {
         let progress = try GoalProgress.evaluate(
             goal: goal, target: target, funding: next, context: context, current: accepted.basis)
         #expect(progress.gaps.isEmpty)
-        #expect(progress.value?.funded.value == ExactRational(try ExactDecimal("50")))
+        #expect(
+            progress.value?.funded == ExactQuantity(value: ExactRational(try ExactDecimal("60")), unit: .money(.usd)))
     }
 
     @Test func nonReciprocalSameDayRatesConflictAtEvaluation() throws {
