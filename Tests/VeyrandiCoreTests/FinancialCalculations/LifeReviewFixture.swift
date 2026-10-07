@@ -108,6 +108,34 @@ struct LifeReviewFixture {
             content: .init(components: [component], movements: movements))
     }
 
+    func eurUnit() throws -> (Account, AccountUnit) {
+        let account = try Account(metadata: base.metadata, name: "Euro account", type: .bank)
+        let unit = try AccountUnit(
+            metadata: base.metadata, account: .init(spaceID: space, id: account.id), currency: .eur)
+        return (account, unit)
+    }
+
+    /// An accepted EUR to USD rate dated `date`.
+    func eurRate(_ value: String, on date: FinancialDate) throws -> ExchangeRateBasis {
+        try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal(value),
+            provenance: RateProvenance(source: "Synthetic", date: date))
+    }
+
+    /// A EUR component that adds `amount` to the EUR unit, with the accepted rates of the event.
+    func eurEvent(
+        _ purpose: ComponentPurpose, _ amount: String, unit: AccountUnit, rates: [ExchangeRateBasis] = [],
+        on date: FinancialDate? = nil
+    ) throws -> LedgerEvent {
+        let money = try Money(amount, currency: .eur)
+        let component = try EventComponent(metadata: base.metadata, purpose: purpose, amount: money)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: unit, amount: money)
+        return try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: date ?? base.day),
+            content: .init(components: [component], movements: [movement], annotations: .init(conversionRates: rates)))
+    }
+
     func source(
         _ events: [LedgerEvent], extra: [(Account, AccountUnit)] = [], cutoff: FinancialDate? = nil
     ) throws -> FinancialLedgerRead {

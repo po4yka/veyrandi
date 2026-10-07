@@ -38,9 +38,8 @@ struct BusinessCalculationState {
         let acceptedContext = try FinancialCalculationContext(
             basis: context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
-        guard let native = try acceptedContext.converted(allocation.definition.share)
-        else {
-            throw DomainValidationError.currencyMismatch
+        guard let native = try acceptedContext.converted(allocation.definition.share) else {
+            throw DomainValidationError.missingReference("accepted conversion basis")
         }
         let total = try (caps[allocation.component] ?? .zero).adding(native.value)
         guard try total.compared(to: ExactRational(limit.amount)) != .orderedDescending else {

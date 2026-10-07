@@ -37,8 +37,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 7. G-life-4 Missing conversion basis
 
-- [ ] 7.1 Add tests for bills and business: no rate for the pair, and a rate dated one day after the event, each fail with `missingReference("accepted conversion basis")`. Red: `currencyMismatch`.
-- [ ] 7.2 Map the nil conversion to the new error in `claimActual` and in the business `include`. Check: focused suites pass.
+- [x] 7.1 Add tests for bills and business: no rate for the pair, and a rate dated one day after the event, each fail with `missingReference("accepted conversion basis")`. Red: `currencyMismatch`.
+- [x] 7.2 Map the nil conversion to the new error in `claimActual` and in the business `include`. Check: focused suites pass.
 
 ## 8. F482 Native claim quantization
 

@@ -165,7 +165,7 @@ struct BillCalculationState {
             basis: read.source.context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
         guard let amount = try accepted.converted(settlement.amount) else {
-            throw DomainValidationError.currencyMismatch
+            throw DomainValidationError.missingReference("accepted conversion basis")
         }
         let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
         try Self.requireWithinLimit(cap, limit: limit)

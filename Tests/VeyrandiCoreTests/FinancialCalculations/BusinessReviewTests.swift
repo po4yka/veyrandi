@@ -49,4 +49,20 @@ import VeyrandiCore
             try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
         }
     }
+
+    // G-life-4
+    @Test(arguments: ["no rate", "rate after the event"])
+    func missingAcceptedRateIsNotACurrencyMismatch(_ case: String) throws {
+        let fixture = try LifeReviewFixture()
+        let (euroAccount, euro) = try fixture.eurUnit()
+        let later = try FinancialDate(year: 2026, month: 10, day: 2)
+        let rates = try `case` == "no rate" ? [] : [fixture.eurRate("1.25", on: later)]
+        let income = try fixture.eurEvent(.income, "100", unit: euro, rates: rates)
+        let read = try read(
+            fixture, events: [income], extra: [(euroAccount, euro)],
+            allocations: [(income, .income, Money("10", currency: .usd))])
+        #expect(throws: DomainValidationError.missingReference("accepted conversion basis")) {
+            try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        }
+    }
 }
