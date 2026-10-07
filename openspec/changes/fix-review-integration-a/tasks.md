@@ -137,8 +137,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 28. F525 Invitation authority
 
-- [ ] 28.1 Add tests in `IdentityAccessTests.swift`: `validate` fails when the inviter lacks `.invite`, when requested permissions exceed the inviter grant, when the inviter is revoked, when the access revision is stale, and with `scopeMismatch` when another identity accepts a named recipient; it passes for an open invitation accepted by anyone and for the named recipient. Red: compile failure.
-- [ ] 28.2 Add `SpaceInvitation.validate(inviter:inviterGrant:accepting:accessRevision:at:)`. Check: focused `IdentityAccessTests` pass.
+- [x] 28.1 Add tests in `IdentityAccessTests.swift`: `validate` fails when the inviter lacks `.invite`, when requested permissions exceed the inviter grant, when the inviter is revoked, when the access revision is stale, and with `scopeMismatch` when another identity accepts a named recipient; it passes for an open invitation accepted by anyone and for the named recipient. Red: compile failure.
+- [x] 28.2 Add `SpaceInvitation.validate(inviter:inviterGrant:accepting:accessRevision:at:)`. Check: focused `IdentityAccessTests` pass.
 
 ## 29. F541 Quote expiry
 
