@@ -179,7 +179,7 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 36. F347 Card and budget edge tests
 
-- [ ] 36.1 Confirm that these tests exist from other groups, and add any missing: trashed card bindings and links (26.1), trashed budget periods (10.1), duplicate identical card request (21.1), summary with an unconvertible allocation (22.1).
+- [x] 36.1 Confirm that these tests exist from other groups, and add any missing: trashed card bindings and links (26.1), trashed budget periods (10.1), duplicate identical card request (21.1), summary with an unconvertible allocation (22.1).
 
 ## 37. F359 Lifecycle, FX, rollover and boundary tests
 
