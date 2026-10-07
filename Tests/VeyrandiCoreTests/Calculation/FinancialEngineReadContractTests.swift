@@ -135,9 +135,9 @@ struct FinancialEngineReadContractTests {
         let coverage: [PaidCoverage]
     }
 
-    private func reference<T: DomainEntity>(_ fixture: FinancialEngineFixture, _ id: EntityID<T>)
-        -> ScopedReference<T>
-    {
+    private func reference<T: DomainEntity>(
+        _ fixture: FinancialEngineFixture, _ id: EntityID<T>
+    ) -> ScopedReference<T> {
         .init(spaceID: fixture.metadata.spaceID, id: id)
     }
 
