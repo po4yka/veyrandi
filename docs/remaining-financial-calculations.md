@@ -128,7 +128,8 @@ reassigned uses. A reassignment to a debt-repayment target is the funding move
 of a card purchase, which spending already counts in full, so capacity keeps it
 and `capacity - spending = remaining` holds. A manual move into a repayment
 reserve is also kept: the budget has no link to the card request that tells
-the two apart.
+the two apart. A funding gap blocks the budget only when it concerns the
+source unit or the currency of an allocation on the target.
 
 Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
 missing endpoints. Tax components use an explicit component base and user rate.

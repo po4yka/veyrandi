@@ -16,8 +16,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 3. F326 Cash funding gaps
 
-- [ ] 3.1 Add tests: a missing balance of an unrelated account unit keeps capacity known; a missing balance of the allocation source unit gives no capacity; a conversion gap of an unrelated currency keeps capacity known; a missing outstanding entry gives "budget funding outstanding" (use a funding run copy without the entry if the fixture allows, otherwise cover it by review). Red for the first and third cases.
-- [ ] 3.2 Replace the `isComplete` gate with the relevant-gap filter and add the outstanding gap text. Check: focused tests pass.
+- [x] 3.1 Add tests: a missing balance of an unrelated account unit keeps capacity known; a missing balance of the allocation source unit gives no capacity; a conversion gap of an unrelated currency keeps capacity known; a missing outstanding entry gives "budget funding outstanding" (use a funding run copy without the entry if the fixture allows, otherwise cover it by review). Red for the first and third cases. (the missing-outstanding case cannot be built: `FundingRun` has no public initializer; covered by review)
+- [x] 3.2 Replace the `isComplete` gate with the relevant-gap filter and add the outstanding gap text. Check: focused tests pass. (the missing-outstanding case cannot be built: `FundingRun` has no public initializer; covered by review)
 
 ## 4. G-planning-budget-card-3 Budget input capture
 

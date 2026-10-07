@@ -29,7 +29,7 @@ extension BudgetEngine {
         let allocations = records.allocations.filter {
             $0.target == source.target && $0.metadata.state.hasFinancialEffect
         }
-        guard source.funding.isComplete else {
+        guard !source.funding.gaps.contains(where: { blocks($0, allocations: allocations) }) else {
             gaps.append("budget funding incomplete")
             return nil
         }
@@ -56,8 +56,11 @@ extension BudgetEngine {
                 }
             }
             let net = try allocation.remaining(after: released)
-            guard let remaining = source.funding.outstanding[allocation.id],
-                let total = try context.converted(net, to: input.budget.definition.currency),
+            guard let remaining = source.funding.outstanding[allocation.id] else {
+                gaps.append("budget funding outstanding")
+                return nil
+            }
+            guard let total = try context.converted(net, to: input.budget.definition.currency),
                 let remainder = try context.converted(remaining, to: input.budget.definition.currency)
             else {
                 gaps.append("budget funding FX")
@@ -79,6 +82,17 @@ extension BudgetEngine {
         guard let range = allocation.period else { return dates.contains(cutoff) ? .contained : .ambiguous }
         if dates.start <= range.start && range.end <= dates.end { return .contained }
         return range.end < dates.start || dates.end < range.start ? .disjoint : .ambiguous
+    }
+
+    /// Outstanding and assigned amounts depend only on the target allocations, their uses and rates,
+    /// so a gap blocks only when it concerns the source unit or the currency of a target allocation.
+    private static func blocks(_ gap: FundingGap, allocations: [FundingAllocation]) -> Bool {
+        switch gap {
+        case .balance(let unit):
+            return allocations.contains { $0.assignment.source == .accountUnit(unit) }
+        case .conversion(let pair):
+            return allocations.contains { $0.assignment.money.currency == pair.source }
+        }
     }
 
     static func captureFunding(_ input: BudgetCalculationInput) -> [CalculationInputRevision] {

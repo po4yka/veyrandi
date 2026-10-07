@@ -70,4 +70,32 @@ struct BudgetCashFundingTests {
         #expect(period?.capacity?.value == (try rational("60")))
         #expect(period?.remaining?.value == (try rational("60")))
     }
+
+    @Test func missingBalanceOfAnUnrelatedUnitKeepsCapacityKnown() throws {
+        var scenario = try BudgetCashFundingFixture()
+        _ = try scenario.addUnit(currency: .usd, opening: nil)
+        scenario.allocations = [try scenario.allocation("300")]
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31))
+        #expect(period.value?.first?.capacity?.value == (try rational("300")))
+        #expect(period.gaps.isEmpty)
+    }
+
+    @Test func missingBalanceOfTheAllocationSourceLeavesCapacityUnknown() throws {
+        var scenario = try BudgetCashFundingFixture()
+        let unit = try scenario.addUnit(currency: .usd, opening: nil)
+        let source = ScopedReference<AccountUnit>(spaceID: scenario.fixture.metadata.spaceID, id: unit.id)
+        scenario.allocations = [try scenario.allocation("300", source: .accountUnit(source))]
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31))
+        #expect(period.value?.first?.capacity == nil)
+        #expect(period.gaps.contains { $0.hasPrefix("budget funding incomplete") })
+    }
+
+    @Test func conversionGapOfAnUnrelatedCurrencyKeepsCapacityKnown() throws {
+        var scenario = try BudgetCashFundingFixture()
+        _ = try scenario.addUnit(currency: .eur, opening: "50")
+        scenario.allocations = [try scenario.allocation("300")]
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31))
+        #expect(period.value?.first?.capacity?.value == (try rational("300")))
+        #expect(period.gaps.isEmpty)
+    }
 }

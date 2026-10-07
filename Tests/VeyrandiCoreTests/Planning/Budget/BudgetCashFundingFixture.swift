@@ -10,7 +10,9 @@ struct BudgetCashFundingFixture {
     var uses: [FundingUse] = []
     var reassignments: [FundingReassignment] = []
     var ledgerEvents: [LedgerEvent] = []
-    var extraAccounts: [(Account, AccountUnit)] = []
+    var extraAccounts: [Account] = []
+    var extraUnits: [AccountUnit] = []
+    var extraOpenings: [AccountOpening] = []
     var rates: [ExchangeRateBasis] = []
 
     init(purpose: FundingPurpose = .envelope) throws {
@@ -20,10 +22,29 @@ struct BudgetCashFundingFixture {
         targetReference = .init(spaceID: fixture.metadata.spaceID, id: target.id)
     }
 
-    func allocation(_ amount: String, period: FinancialDateRange? = nil) throws -> FundingAllocation {
+    func allocation(
+        _ amount: String, period: FinancialDateRange? = nil, source: FundingSource = .pool
+    ) throws -> FundingAllocation {
         try FundingAllocation(
             metadata: fixture.metadata, target: targetReference,
-            assignment: .init(money: Money(amount, currency: .usd)), period: period)
+            assignment: .init(money: Money(amount, currency: .usd), source: source), period: period)
+    }
+
+    /// Adds an account unit; a nil opening amount leaves its balance unanchored.
+    mutating func addUnit(currency: Currency, opening amount: String?) throws -> AccountUnit {
+        let account = try Account(metadata: fixture.metadata, name: "Extra \(currency.code)", type: .bank)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: account.id),
+            currency: currency)
+        extraAccounts.append(account)
+        extraUnits.append(unit)
+        if let amount {
+            extraOpenings.append(
+                try AccountOpening(
+                    metadata: fixture.metadata, unit: unit, amount: Money(amount, currency: currency),
+                    date: fixture.day))
+        }
+        return unit
     }
 
     func use(_ allocation: FundingAllocation, _ amount: String, kind: FundingUseKind) throws -> FundingUse {
@@ -53,8 +74,8 @@ struct BudgetCashFundingFixture {
 
     func evaluate(budgetDates: FinancialDateRange) throws -> FinancialCalculationResult<[BudgetPeriodCalculation]> {
         let ledger = try LedgerBook(
-            spaceID: fixture.metadata.spaceID, accounts: [fixture.account] + extraAccounts.map(\.0),
-            units: [fixture.unit] + extraAccounts.map(\.1), openings: [fixture.opening], events: ledgerEvents)
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account] + extraAccounts,
+            units: [fixture.unit] + extraUnits, openings: [fixture.opening] + extraOpenings, events: ledgerEvents)
         var records = FundingRecords()
         records.targets = [target] + extraTargets
         records.allocations = allocations
