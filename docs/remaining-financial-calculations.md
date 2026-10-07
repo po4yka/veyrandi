@@ -291,6 +291,9 @@ Report totals and drill-down use the same component/split selection for accounts
 categories, descendant categories, tags, counterparties, contexts, purposes,
 currency and date role. Account shares conserve each selected component.
 `net spending = expense - refund`; `savings = income - net spending`.
+`average daily spending = net spending / elapsed days`, where elapsed days run from the
+period start through the earlier of the period end and the cutoff. It is unavailable
+when the cutoff is before the period start.
 `cash inflow` and `cash outflow` use the selected signed native movements, converted
 with the reporting read. Each is scaled by `split amount / component amount` and
 the context attribution factor. `net cash flow = cash inflow - cash outflow`.

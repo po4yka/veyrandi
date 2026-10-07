@@ -66,7 +66,7 @@ import VeyrandiCore
         #expect(totals.netSpending.value == (try decimal("350")))
         #expect(totals.savings.value == (try decimal("650")))
         #expect(totals.savingsRate == (try decimal("0.65")))
-        #expect(totals.averageDailySpending.value == (try decimal("35")))
+        #expect(totals.averageDailySpending?.value == (try decimal("35")))
         #expect(totals.cashInflow.value == (try decimal("1050")))
         #expect(totals.cashOutflow.value == (try decimal("400")))
         #expect(totals.netCashFlow.value == (try decimal("650")))
@@ -119,5 +119,39 @@ import VeyrandiCore
         let result = try FinancialReportEngine.compare(previous: old, current: current, currentReadBasis: base.basis)
         #expect(result.value?.change.value == (try decimal("20")))
         #expect(result.value?.relativeChange == (try decimal("0.2")))
+    }
+
+    private func averageDailySpending(
+        cutoff cutoffDay: Int, periodDays: Int = 30
+    ) throws -> ExactQuantity? {
+        let base = try FinancialEngineFixture()
+        let ledger = try LedgerBook(
+            spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
+            openings: [base.opening], events: [base.expense("100")])
+        let context = try FinancialCalculationContext(
+            basis: base.basis, cutoff: base.day.adding(days: cutoffDay), reportingCurrency: .usd)
+        let result = try FinancialReportEngine.calculate(
+            .init(
+                source: try .init(context: context, ledger: ledger),
+                query: .init(period: try .init(start: base.day, end: base.day.adding(days: periodDays)))),
+            currentReadBasis: base.basis)
+        let totals = try #require(result.value).totals
+        let average: ExactQuantity? = totals.averageDailySpending
+        return average
+    }
+
+    @Test func anInProgressPeriodAveragesOverTheElapsedDays() throws {
+        // 1 to 31 October, cutoff 10 October: 10 elapsed days, spending 100, so 10 per day.
+        #expect(try averageDailySpending(cutoff: 9)?.value == (try decimal("10")))
+    }
+
+    @Test func aFullyElapsedPeriodAveragesOverItsWholeLength() throws {
+        // 31 days, spending 100: 100 / 31.
+        let expected = try decimal("100").divided(by: decimal("31"))
+        #expect(try averageDailySpending(cutoff: 40)?.value == expected)
+    }
+
+    @Test func aPeriodThatHasNotStartedHasNoAverage() throws {
+        #expect(try averageDailySpending(cutoff: -1) == nil)
     }
 }

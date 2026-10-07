@@ -45,8 +45,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 9. F632 Average over the elapsed days
 
-- [ ] 9.1 Add tests in `FinancialReportTotalsTests.swift`: period 1 to 31 October, cutoff 10 October, spending 100 gives average 10; cutoff before the period start gives a nil average. Red: the first case gives 100/31 and the second does not compile or divides by the full period.
-- [ ] 9.2 Make `averageDailySpending` optional and divide by the days through `min(end, cutoff)`; update every call site. Check: focused `FinancialReportTotalsTests` and the report suites pass.
+- [x] 9.1 Add tests in `FinancialReportTotalsTests.swift`: period 1 to 31 October, cutoff 10 October, spending 100 gives average 10; cutoff before the period start gives a nil average. Red: the first case gives 100/31 and the second does not compile or divides by the full period.
+- [x] 9.2 Make `averageDailySpending` optional and divide by the days through `min(end, cutoff)`; update every call site. Check: focused `FinancialReportTotalsTests` and the report suites pass.
 
 ## 10. G-reporting-ui-app-2 Rate gating
 

@@ -104,14 +104,20 @@ struct FinancialReportState {
         }
         let net = try expenses.subtracting(refunds)
         let savings = try income.subtracting(net)
-        let days = ExactRational(
-            ExactDecimal(integer: Int64(read.query.period.start.days(to: read.query.period.end) + 1)))
+        let period = read.query.period
+        let lastElapsed = min(period.end, read.source.context.cutoff)
+        let average: ExactQuantity? =
+            lastElapsed < period.start
+            ? nil
+            : try net.scaled(
+                by: ExactRational.one.divided(
+                    by: ExactRational(ExactDecimal(integer: Int64(period.start.days(to: lastElapsed) + 1)))))
         return try FinancialReportTotals(
             income: income, expenses: expenses, refunds: refunds, netSpending: net,
             savings: savings,
             savingsRate: gaps.isEmpty && income.value.isPositive
                 ? savings.value.divided(by: income.value) : nil,
-            averageDailySpending: net.scaled(by: ExactRational.one.divided(by: days)),
+            averageDailySpending: average,
             cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow))
     }
 }
