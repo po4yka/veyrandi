@@ -4,21 +4,46 @@ import VeyrandiCore
 
 @Suite("Retained reconciliation and refund bases")
 struct LedgerRetainedBasisTests {
-    @Test("Reconciliation retains bank value cutoff and a scoped account unit")
+    @Test("Reconciliation retains the financial cutoff and a scoped account unit")
     func reconciliationBasis() throws {
         let fixture = try LedgerFixture()
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let basis = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-            ledger: Money("95", currency: .eur), dateBasis: .bankValue
+            ledger: Money("95", currency: .eur), dateBasis: .financial
         )
         let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
-        #expect(reconciliation.basis.dateBasis == .bankValue)
+        #expect(reconciliation.basis.dateBasis == .financial)
         #expect(reconciliation.accountUnit.id == fixture.unit.id)
         #expect(try reconciliation.difference == Money("5", currency: .eur))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try Reconciliation(metadata: RecordMetadata(spaceID: .init()), basis: basis)
         }
+    }
+
+    @Test("Reconciliation accepts only the financial date basis and a matching adjustment")
+    func reconciliationIsConsistent() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        for unsupported in [LedgerDateBasis.bankBooking, .bankValue, .eventLocal] {
+            #expect(throws: DomainValidationError.invalidValue("reconciliation date basis")) {
+                try ReconciliationBasis(
+                    unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
+                    ledger: Money("95", currency: .eur), dateBasis: unsupported)
+            }
+        }
+        let adjustment = ScopedReference<LedgerEvent>(spaceID: fixture.metadata.spaceID, id: .init())
+        let equal = try ReconciliationBasis(
+            unit: fixture.unit, cutoff: date, statement: Money("95", currency: .eur),
+            ledger: Money("95", currency: .eur))
+        #expect(throws: DomainValidationError.invalidValue("reconciliation adjustment")) {
+            try Reconciliation(metadata: fixture.metadata, basis: equal, adjustment: adjustment)
+        }
+        _ = try Reconciliation(metadata: fixture.metadata, basis: equal)
+        let different = try ReconciliationBasis(
+            unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
+            ledger: Money("95", currency: .eur))
+        _ = try Reconciliation(metadata: fixture.metadata, basis: different, adjustment: adjustment)
     }
 
     @Test("Foreign refund preserves received cash and original currency coverage")

@@ -13,6 +13,7 @@ public struct ReconciliationBasis: Hashable, Sendable {
         unit: AccountUnit, cutoff: FinancialDate, statement: Money, ledger: Money,
         dateBasis: LedgerDateBasis = .financial
     ) throws {
+        guard dateBasis == .financial else { throw DomainValidationError.invalidValue("reconciliation date basis") }
         try statement.require(currency: unit.currency)
         try ledger.require(currency: unit.currency)
         try statement.requireEntryPrecision()
@@ -42,6 +43,9 @@ public struct Reconciliation: Hashable, DomainEntity {
     ) throws {
         try basis.accountUnit.require(spaceID: metadata.spaceID)
         try adjustment?.require(spaceID: metadata.spaceID)
+        if adjustment != nil, try basis.statement.subtracting(basis.ledger).isZero {
+            throw DomainValidationError.invalidValue("reconciliation adjustment")
+        }
         self.id = id
         self.metadata = metadata
         self.basis = basis

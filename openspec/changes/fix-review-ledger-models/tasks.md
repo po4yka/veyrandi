@@ -124,8 +124,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 25. F97 Reconciliation consistency
 
-- [ ] 25.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerProjectionReconciliationTests.swift`: `ReconciliationBasis` with `.bankBooking` throws `invalidValue("reconciliation date basis")`; `Reconciliation` with equal statement and ledger and an adjustment throws `invalidValue("reconciliation adjustment")`; a nonzero difference with an adjustment and a zero difference without pass. Red: all are accepted.
-- [ ] 25.2 Add both guards. Check: focused `LedgerProjectionReconciliationTests` and `LedgerBookProjectionTests` pass.
+- [x] 25.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerProjectionReconciliationTests.swift`: `ReconciliationBasis` with `.bankBooking` throws `invalidValue("reconciliation date basis")`; `Reconciliation` with equal statement and ledger and an adjustment throws `invalidValue("reconciliation adjustment")`; a nonzero difference with an adjustment and a zero difference without pass. Red: all are accepted.
+- [x] 25.2 Add both guards. Check: focused `LedgerProjectionReconciliationTests` and `LedgerBookProjectionTests` pass.
 
 ## 26. F106 Refund self-coverage and duplicate pairs
 
