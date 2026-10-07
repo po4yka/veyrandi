@@ -9,6 +9,9 @@ struct BudgetScenario {
     var events: [LedgerEvent] = []
     var catalog = LedgerCatalog()
     var rates: [ExchangeRateBasis] = []
+    var extraAccounts: [Account] = []
+    var extraUnits: [AccountUnit] = []
+    var extraOpenings: [AccountOpening] = []
     var cutoffOffset = 0
 
     init(mode: BudgetMode = .expenseLimit) throws {
@@ -32,6 +35,36 @@ struct BudgetScenario {
         return period
     }
 
+    /// Adds an account with one unit and an opening balance.
+    mutating func addUnit(currency: Currency = .usd) throws -> AccountUnit {
+        let account = try Account(metadata: fixture.metadata, name: "Extra \(extraUnits.count)", type: .bank)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: account.id),
+            currency: currency)
+        extraAccounts.append(account)
+        extraUnits.append(unit)
+        extraOpenings.append(
+            try AccountOpening(
+                metadata: fixture.metadata, unit: unit, amount: Money("1000", currency: currency), date: fixture.day))
+        return unit
+    }
+
+    /// Builds one event with one component and one movement on `unit`, `day` days after the fixture day.
+    func event(
+        _ purpose: ComponentPurpose, _ amount: String, unit: AccountUnit? = nil, outgoing: Bool = true, day: Int = 0
+    ) throws -> LedgerEvent {
+        let unit = unit ?? fixture.unit
+        let money = try Money(amount, currency: unit.currency)
+        let component = try EventComponent(metadata: fixture.metadata, purpose: purpose, amount: money)
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
+            unit: unit, amount: outgoing ? money.negated() : money)
+        return try LedgerEvent(
+            metadata: fixture.metadata,
+            dates: DateRoles(financialDate: fixture.day.adding(days: day), recordedAt: fixture.metadata.createdAt),
+            content: LedgerEventContent(components: [component], movements: [movement]))
+    }
+
     func rule(
         priority: Int = 0, _ selection: BudgetSelection = .init()
     ) throws -> BudgetRule {
@@ -42,8 +75,9 @@ struct BudgetScenario {
         selection: BudgetCalculationSelection = .init(), retained: BudgetRetainedBasis = .init()
     ) throws -> FinancialCalculationResult<[BudgetPeriodCalculation]> {
         let ledger = try LedgerBook(
-            spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
-            openings: [fixture.opening], events: events, catalog: catalog)
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account] + extraAccounts,
+            units: [fixture.unit] + extraUnits, openings: [fixture.opening] + extraOpenings, events: events,
+            catalog: catalog)
         let context = try FinancialCalculationContext(
             basis: fixture.basis, cutoff: fixture.day.adding(days: cutoffOffset), reportingCurrency: .usd,
             rates: rates)

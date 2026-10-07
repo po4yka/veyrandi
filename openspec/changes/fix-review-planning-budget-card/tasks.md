@@ -26,7 +26,7 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 5. F803 Budget rule coverage
 
-- [ ] 5.1 Add tests in `BudgetRolloverTests` and `BudgetSpendingTests`: positive carry below and above the cap in signed and positive-only modes, including a three-period chain; foreign-currency spending with a rate and without one (gap, spending excludes it); an expense that is an interest component counts and a received interest does not; mixed interest direction throws; threshold equality returns true and a negative threshold throws; account, tag and context selectors. Tests that already pass are expected; record any that fail and fix the cause under the matching group.
+- [x] 5.1 Add tests in `BudgetRolloverTests` and `BudgetSpendingTests`: positive carry below and above the cap in signed and positive-only modes, including a three-period chain; foreign-currency spending with a rate and without one (gap, spending excludes it); an expense that is an interest component counts and a received interest does not; mixed interest direction throws; threshold equality returns true and a negative threshold throws; account, tag and context selectors. Tests that already pass are expected; record any that fail and fix the cause under the matching group. (all pass on current code; mixed interest direction is rejected earlier by `LedgerEvent`, so the budget branch is unreachable and the test pins that boundary)
 
 ## 6. F327 Mode inputs and cash carry
 
