@@ -9,7 +9,7 @@ public struct HomeView: View {
         NavigationStack {
             ContentUnavailableView {
                 Label {
-                    Text("Ready to build")
+                    Text("Ready to build", bundle: .module)
                         .font(VeyrandiTypography.font(.title))
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
@@ -18,7 +18,7 @@ public struct HomeView: View {
                     Image(systemName: "hammer")
                 }
             } description: {
-                Text("The app is ready for its first feature.")
+                Text("The app is ready for its first feature.", bundle: .module)
                     .font(VeyrandiTypography.font(.body))
                     .accessibilityIdentifier("home.description")
             }

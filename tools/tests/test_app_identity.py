@@ -43,6 +43,11 @@ class AppIdentityTests(unittest.TestCase):
             swift_constant(self.identity, "name"),
             app_target_setting(self.project, "PRODUCT_NAME"))
 
+    def test_the_app_is_in_the_finance_category(self):
+        self.assertEqual(
+            "public.app-category.finance",
+            app_target_setting(self.project, "INFOPLIST_KEY_LSApplicationCategoryType"))
+
     def test_a_renamed_bundle_identifier_is_detected(self):
         renamed = self.project.replace(
             "PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi\n",

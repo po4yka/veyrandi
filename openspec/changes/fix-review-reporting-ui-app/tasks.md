@@ -138,8 +138,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 28. F624 Category and localization
 
-- [ ] 28.1 Add a Python test in `tools/tests/test_app_identity.py` that `INFOPLIST_KEY_LSApplicationCategoryType` is `public.app-category.finance`, and a Swift Testing case in `VeyrandiTypographyTests` or a new `VeyrandiUITests` that the catalog has English and Russian entries for the two home strings. Red.
-- [ ] 28.2 Set the finance category in `project.yml`, regenerate with `xcodegen generate`, add `Resources/Localizable.xcstrings`, set `defaultLocalization: "en"` in `Package.swift`, and use `bundle: .module` in `HomeView`. Check: `python3 tools/verify-project.py` and `swift build --build-tests` pass.
+- [x] 28.1 Add a Python test in `tools/tests/test_app_identity.py` that `INFOPLIST_KEY_LSApplicationCategoryType` is `public.app-category.finance`, and a Swift Testing case in `VeyrandiTypographyTests` or a new `VeyrandiUITests` that the catalog has English and Russian entries for the two home strings. Red.
+- [x] 28.2 Set the finance category in `project.yml`, regenerate with `xcodegen generate`, add `Resources/Localizable.xcstrings`, set `defaultLocalization: "en"` in `Package.swift`, and use `bundle: .module` in `HomeView`. Check: `python3 tools/verify-project.py` and `swift build --build-tests` pass.
 
 ## 29. Closeout
 
