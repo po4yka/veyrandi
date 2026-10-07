@@ -7,20 +7,20 @@ public protocol FXRateCache: Sendable {
 }
 
 public actor FXMemoryCache: FXRateCache {
-    private var tables: [FXQuery: FXTable] = [:]
+    private var tables: [FXCacheKey: FXTable] = [:]
     private let capacity: Int
     public init(capacity: Int = 32) throws {
         guard (1...1000).contains(capacity) else { throw FXError.invalidRequest }; self.capacity = capacity
     }
-    public func load(_ query: FXQuery) -> FXTable? { tables[query] }
+    public func load(_ query: FXQuery) -> FXTable? { tables[query.cacheKey] }
     public func save(_ table: FXTable, for query: FXQuery) throws {
         guard table.source == query.source else { throw FXError.invalidResponse }
-        if tables.count >= capacity, tables[query] == nil {
+        if tables.count >= capacity, tables[query.cacheKey] == nil {
             let oldest = tables.min { $0.value.retrievedAt < $1.value.retrievedAt }?.key
             if let oldest { tables.removeValue(forKey: oldest) }
         }
-        if let current = tables[query], current.retrievedAt > table.retrievedAt { return }
-        tables[query] = table
+        if let current = tables[query.cacheKey], current.retrievedAt > table.retrievedAt { return }
+        tables[query.cacheKey] = table
     }
     public func removeAll() { tables.removeAll() }
 }

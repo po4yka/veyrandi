@@ -9,13 +9,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. F158 Cache key without the currency set
 
-- [ ] 2.1 Add a test in `FXCacheTests`: save a table for a query with currencies USD and GEL, make the provider fail, read with currencies USD, GEL and EUR, and expect cache origin with EUR missing; also expect that two queries that differ only in currencies use one cache slot (capacity one, no eviction). Red.
-- [ ] 2.2 Add public `FXCacheKey` (source, period, variant) and `FXQuery.cacheKey`; key `FXMemoryCache` on it. Check: focused `FXCacheTests` and `FXServiceTests` pass.
+- [x] 2.1 Add a test in `FXCacheTests`: save a table for a query with currencies USD and GEL, make the provider fail, read with currencies USD, GEL and EUR, and expect cache origin with EUR missing; also expect that two queries that differ only in currencies use one cache slot (capacity one, no eviction). Red.
+- [x] 2.2 Add public `FXCacheKey` (source, period, variant) and `FXQuery.cacheKey`; key `FXMemoryCache` on it. Check: focused `FXCacheTests` and `FXServiceTests` pass.
 
 ## 3. F154 Provider variant case
 
-- [ ] 3.1 Add tests in `FXQueryTests`: `.provider("ecb")` and `.provider("ECB")` produce equal `variant` and `cacheKey`; a name with a digit or space still throws `invalidRequest`. Red: the two variants differ.
-- [ ] 3.2 Upper-case the provider name in `FXQuery.init`. Check: focused `FXQueryTests` and the Integrations Frankfurter tests (`swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'FX'`) pass.
+- [x] 3.1 Add tests in `FXQueryTests`: `.provider("ecb")` and `.provider("ECB")` produce equal `variant` and `cacheKey`; a name with a digit or space still throws `invalidRequest`. Red: the two variants differ.
+- [x] 3.2 Upper-case the provider name in `FXQuery.init`. Check: focused `FXQueryTests` and the Integrations Frankfurter tests (`swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'FX'`) pass.
 
 ## 4. F788 Cache eviction and never-downgrade tests
 
