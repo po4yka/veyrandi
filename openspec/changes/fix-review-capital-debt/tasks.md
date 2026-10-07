@@ -163,7 +163,7 @@
 
 ## 34. Capitalization anchor is undocumented (uncertain) (G-capital-debt-9)
 
-- [ ] 34.1 Failing test, issue G-capital-debt-9: Write the test first: a simple term followed by a monthly compound term; capitalization dates are counted from the deposit opening date. The test pins current behavior; if it fails, the anchor is not the opening date and the design must be revisited before any code change. Tests-only: no code change is planned. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 34.1 Failing test, issue G-capital-debt-9: Write the test first: a simple term followed by a monthly compound term; capitalization dates are counted from the deposit opening date. The test pins current behavior; if it fails, the anchor is not the opening date and the design must be revisited before any code change. Tests-only: no code change is planned. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
 
 ## 35. Received-interest links are unvalidated (G-capital-debt-8)
 

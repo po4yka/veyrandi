@@ -346,4 +346,18 @@ struct DepositScenarioTests {
         }
         _ = try DepositPolicy(annualRate: ExactDecimal("0.1"), interest: .simple, dayCount: .thirtyU360)
     }
+
+    @Test func capitalizationScheduleCountsFromTheOpeningDateNotFromTheTermStart() throws {
+        let simple = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let compound = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), interest: .compound(capitalization: .monthly(every: 2, day: 15)))
+        let scenario = try Self.scenario(
+            terms: [(day(1), day(14, month: 2), simple), (day(15, month: 2), day(30, month: 4), compound)],
+            maturity: day(30, month: 4))
+        let value = try #require(scenario.evaluate(cutoff: day(16, month: 3)).value)
+        // Every second month from the opening date 2026-01-01 gives Mar 15, not Feb 15 and not Apr 15.
+        // 45 + 28 days earn 73 at 1 a day and join on Mar 15; the last day earns 1073 * 0.001 = 1.073.
+        #expect(value.grossInterest.value == (try exact("74.073")))
+        #expect(value.terminal.value == (try exact("1074.073")))
+    }
 }

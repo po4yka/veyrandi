@@ -246,7 +246,8 @@ At each boundary the credited net interest is rounded half-even to the currency 
 unit and the remainder stays in the exact accrued carry, so the terminal value keeps
 the total net interest. Gross interest and tax stay exact.
 A boundary capitalizes under the term in force on the day before it, which is the term
-of the segment it ends.
+of the segment it ends. The capitalization grid counts from the deposit opening date,
+not from the start of the term that introduces the schedule.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
 close fail, and so does an early-close fee above balance plus net accrued interest. A prohibited term also rejects a withdrawal dated before maturity under
