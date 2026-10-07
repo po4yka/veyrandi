@@ -333,7 +333,7 @@ Inactive relations do not consume an actual cap. Shopping estimates use
 `(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails. A user tax rate and a manual tax rate are fractions from 0 to 1. A shopping calculation needs every item that the list links. An item that the list does not link is ignored when it is removed, and fails with `missingReference("shopping list items")` when it is effective. More than 10000 items fail with `outOfRange("shopping items")`. Estimated items and gaps follow the item id.
 Habit avoidance sums stated estimates over recorded avoided slots. Unknown slots
 break streaks and coverage. A consumed link is evidence, not a new movement.
-Warranty status follows the supplied date range and states no legal coverage.
+Warranty status follows the supplied date range and states no legal coverage. The days remaining are zero on the last covered day and positive before it. An expired, not started, open ended or inactive warranty reports no days.
 
 A bill whose actual expense is dated after the cutoff is valid input. The result has no value and the gap `bill-future-actual`; the other bill checks still run.
 

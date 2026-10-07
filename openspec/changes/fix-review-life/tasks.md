@@ -155,8 +155,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 30. F493 Warranty days remaining
 
-- [ ] 30.1 Add a parameterized test over cutoffs start-1, start, expiry-1, expiry, expiry+1, no expiry and an inactive record, asserting status and days. Red: expiry+1 gives 0.
-- [ ] 30.2 Return nil days for an expired warranty in `WarrantyCalculationEngine`. Check: focused suites pass.
+- [x] 30.1 Add a parameterized test over cutoffs start-1, start, expiry-1, expiry, expiry+1, no expiry and an inactive record, asserting status and days. Red: expiry+1 gives 0.
+- [x] 30.2 Return nil days for an expired warranty in `WarrantyCalculationEngine`. Check: focused suites pass.
 
 ## 31. G-life-7 Overlapping shifts (uncertain)
 

@@ -15,8 +15,9 @@ extension LifeCalculationEngine {
         } else if context.cutoff < coverage.starts {
             status = .notStarted; days = nil
         } else if let expiry = coverage.expires {
-            status = context.cutoff <= expiry ? .inDateRange : .expired
-            days = max(0, context.cutoff.days(to: expiry))
+            let covered = context.cutoff <= expiry
+            status = covered ? .inDateRange : .expired
+            days = covered ? context.cutoff.days(to: expiry) : nil
         } else {
             status = .openEnded; days = nil
         }
