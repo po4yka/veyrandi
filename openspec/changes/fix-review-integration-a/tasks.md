@@ -74,23 +74,23 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 15. F536 Automation profile authority
 
-- [ ] 15.1 Add tests in `ServiceOutcomeTests.swift`: archived and trashed profiles fail for both posting policies; an active unattended profile accepts a deterministic write; a query under unattended posting and a reviewed write fail with different messages. Red.
-- [ ] 15.2 Add the state check and the two messages to `AutomationProfile.validate`. Check: focused `ServiceOutcomeTests` pass. Update the unattended-posting paragraph of `docs/automation/action-contracts.md`.
+- [x] 15.1 Add tests in `ServiceOutcomeTests.swift`: archived and trashed profiles fail for both posting policies; an active unattended profile accepts a deterministic write; a query under unattended posting and a reviewed write fail with different messages. Red.
+- [x] 15.2 Add the state check and the two messages to `AutomationProfile.validate`. Check: focused `ServiceOutcomeTests` pass. Update the unattended-posting paragraph of `docs/automation/action-contracts.md`.
 
 ## 16. F539 Invocation access currency
 
-- [ ] 16.1 Add tests in `ServiceOutcomeTests.swift`: `requireCurrent(access:)` throws `conflict` for a newer generation and for another space, and passes for an equal revision. Red: compile failure.
-- [ ] 16.2 Add `ActionInvocation.requireCurrent(access:)`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 16.1 Add tests in `ServiceOutcomeTests.swift`: `requireCurrent(access:)` throws `conflict` for a newer generation and for another space, and passes for an equal revision. Red: compile failure.
+- [x] 16.2 Add `ActionInvocation.requireCurrent(access:)`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 17. F538 Review checkpoint
 
-- [ ] 17.1 Add tests in `ServiceOutcomeTests.swift`: approved with an empty map fails; needsReview with an empty map passes; `requireCurrent` fails with `conflict` for a changed and a missing revision and with `invalidState` for a rejected, invalidated or archived checkpoint; it passes when all revisions match. Red.
-- [ ] 17.2 Add the approval rule and `requireCurrent` to `ReviewCheckpoint`. Check: focused `ServiceOutcomeTests` pass. Update the review paragraph of `docs/automation/action-contracts.md`.
+- [x] 17.1 Add tests in `ServiceOutcomeTests.swift`: approved with an empty map fails; needsReview with an empty map passes; `requireCurrent` fails with `conflict` for a changed and a missing revision and with `invalidState` for a rejected, invalidated or archived checkpoint; it passes when all revisions match. Red.
+- [x] 17.2 Add the approval rule and `requireCurrent` to `ReviewCheckpoint`. Check: focused `ServiceOutcomeTests` pass. Update the review paragraph of `docs/automation/action-contracts.md`.
 
 ## 18. F537 Automation outcome consistency
 
-- [ ] 18.1 Add tests in `ServiceOutcomeTests.swift`: a saved outcome with a rejected command, an unresolved command and a command of another operation fails; a saved outcome with the committed command of the same operation passes; a blocked outcome with a committed command fails; partial, failed and unknown outcomes accept a rejected command. Red.
-- [ ] 18.2 Add `AutomationOutcome.validate(invocation:command:)`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 18.1 Add tests in `ServiceOutcomeTests.swift`: a saved outcome with a rejected command, an unresolved command and a command of another operation fails; a saved outcome with the committed command of the same operation passes; a blocked outcome with a committed command fails; partial, failed and unknown outcomes accept a rejected command. Red.
+- [x] 18.2 Add `AutomationOutcome.validate(invocation:command:)`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 19. F565 Provider authentication and route
 

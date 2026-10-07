@@ -66,6 +66,167 @@ struct ServiceOutcomeTests {
         #expect(throws: DomainValidationError.self) { try profile.validate(action: definition) }
     }
 
+    @Test("An automation profile authorizes only while active and only for a matching action")
+    func automationProfileAuthority() throws {
+        let spaceID = SpaceID()
+        func action(_ kind: AutomationActionKind) throws -> ActionDefinition {
+            try ActionDefinition(
+                stableID: "action-\(kind)", title: .init(english: "Action", russian: "Действие"), kind: kind)
+        }
+        func profile(
+            for action: ActionDefinition, policy: AutomationPostingPolicy, state: LifecycleState = .active
+        ) throws -> AutomationProfile {
+            AutomationProfile(
+                metadata: try RecordMetadata(spaceID: spaceID, state: state), definition: action.id,
+                postingPolicy: policy)
+        }
+        let write = try action(.deterministicWrite)
+        for policy in [AutomationPostingPolicy.reviewed, .completeDeterministic] {
+            for state in [LifecycleState.archived, .trashed(removedAt: Date().addingTimeInterval(3600))] {
+                let inactive = try profile(for: write, policy: policy, state: state)
+                #expect(throws: DomainValidationError.invalidState("inactive automation profile")) {
+                    try inactive.validate(action: write)
+                }
+            }
+        }
+        try profile(for: write, policy: .completeDeterministic).validate(action: write)
+        try profile(for: write, policy: .reviewed).validate(action: write)
+
+        let query = try action(.query)
+        #expect(throws: DomainValidationError.invalidState("posting policy needs a write action")) {
+            try profile(for: query, policy: .completeDeterministic).validate(action: query)
+        }
+        let reviewed = try action(.reviewedWrite)
+        #expect(throws: DomainValidationError.invalidState("unattended reviewed write")) {
+            try profile(for: reviewed, policy: .completeDeterministic).validate(action: reviewed)
+        }
+        try profile(for: reviewed, policy: .reviewed).validate(action: reviewed)
+        #expect(throws: DomainValidationError.missingReference("action definition")) {
+            try profile(for: write, policy: .reviewed).validate(action: query)
+        }
+    }
+
+    @Test("An invocation is current only for the access revision it expected")
+    func invocationAccessCurrency() throws {
+        let spaceID = SpaceID()
+        let expected = AccessRevision(spaceID: spaceID, generation: Revision(2))
+        let invocation = try ActionInvocation(
+            metadata: RecordMetadata(spaceID: spaceID), binding: .init(spaceID: spaceID, id: .init()),
+            operationID: UUID(), expectedAccess: expected)
+        try invocation.requireCurrent(access: AccessRevision(spaceID: spaceID, generation: Revision(2)))
+        #expect(throws: DomainValidationError.conflict) {
+            try invocation.requireCurrent(access: AccessRevision(spaceID: spaceID, generation: Revision(3)))
+        }
+        #expect(throws: DomainValidationError.conflict) {
+            try invocation.requireCurrent(access: AccessRevision(spaceID: SpaceID(), generation: Revision(2)))
+        }
+    }
+
+    @Test("An approval needs recorded versions and stays current only while they match")
+    func reviewCheckpoint() throws {
+        let spaceID = SpaceID()
+        let event = EntityPointer(ScopedReference<LedgerEvent>(spaceID: spaceID, id: .init()))
+        let other = EntityPointer(ScopedReference<LedgerEvent>(spaceID: spaceID, id: .init()))
+        func checkpoint(
+            _ versions: [EntityPointer: Revision], state: ReviewState = .approved,
+            lifecycle: LifecycleState = .active
+        ) throws -> ReviewCheckpoint {
+            try ReviewCheckpoint(
+                metadata: RecordMetadata(spaceID: spaceID, state: lifecycle),
+                invocation: .init(spaceID: spaceID, id: .init()), expectedVersions: versions, reviewState: state)
+        }
+        #expect(throws: DomainValidationError.invalidState("approval without versions")) {
+            try checkpoint([:])
+        }
+        _ = try checkpoint([:], state: .needsReview)
+
+        let approved = try checkpoint([event: Revision(1), other: Revision(4)])
+        try approved.requireCurrent([event: Revision(1), other: Revision(4)])
+        try approved.requireCurrent([
+            event: Revision(1), other: Revision(4),
+            EntityPointer(ScopedReference<LedgerEvent>(spaceID: spaceID, id: .init())): Revision(9),
+        ])
+        #expect(throws: DomainValidationError.conflict) {
+            try approved.requireCurrent([event: Revision(2), other: Revision(4)])
+        }
+        #expect(throws: DomainValidationError.conflict) { try approved.requireCurrent([event: Revision(1)]) }
+        for state in [ReviewState.rejected, .invalidated, .needsReview] {
+            let closed = try checkpoint([event: Revision(1)], state: state)
+            #expect(throws: DomainValidationError.invalidState("review not approved"), "\(state)") {
+                try closed.requireCurrent([event: Revision(1)])
+            }
+        }
+        for lifecycle in [LifecycleState.archived, .trashed(removedAt: Date().addingTimeInterval(3600))] {
+            let inactive = try checkpoint([event: Revision(1)], lifecycle: lifecycle)
+            #expect(throws: DomainValidationError.invalidState("inactive review checkpoint")) {
+                try inactive.requireCurrent([event: Revision(1)])
+            }
+        }
+    }
+
+    @Test("An automation outcome agrees with the invocation and its command result")
+    func automationOutcomeConsistency() throws {
+        let spaceID = SpaceID()
+        let metadata = try RecordMetadata(spaceID: spaceID)
+        let invocation = try ActionInvocation(
+            metadata: metadata, binding: .init(spaceID: spaceID, id: .init()), operationID: UUID(),
+            expectedAccess: AccessRevision(spaceID: spaceID, generation: .initial))
+        let event = LedgerEntityReference.event(.init(spaceID: spaceID, id: .init()))
+        func result(operation: UUID? = nil, outcome: CommandOutcome) throws -> CommandResult {
+            try CommandResult(
+                metadata: metadata,
+                identity: CommandIdentity(operationID: operation ?? invocation.operationID, payloadDigest: "digest"),
+                outcome: outcome)
+        }
+        func outcome(_ state: AutomationOutcomeState, command: CommandResult?) throws -> AutomationOutcome {
+            try AutomationOutcome(
+                metadata: metadata, invocation: .init(spaceID: spaceID, id: invocation.id), state: state,
+                command: command.map { .init(spaceID: spaceID, id: $0.id) })
+        }
+        let committed = try result(outcome: .committed([event]))
+        let rejected = try result(outcome: .rejected(.conflict))
+        let unresolved = try result(outcome: .unresolved("store unavailable"))
+        let foreign = try result(operation: UUID(), outcome: .committed([event]))
+
+        try outcome(.saved, command: committed).validate(invocation: invocation, command: committed)
+        for bad in [rejected, unresolved] {
+            let saved = try outcome(.saved, command: bad)
+            #expect(throws: DomainValidationError.invalidState("saved automation without committed command")) {
+                try saved.validate(invocation: invocation, command: bad)
+            }
+        }
+        let wrongOperation = try outcome(.saved, command: foreign)
+        #expect(throws: DomainValidationError.conflict) {
+            try wrongOperation.validate(invocation: invocation, command: foreign)
+        }
+        for state in [AutomationOutcomeState.blocked, .draftCreated, .empty, .cancelled, .deferred] {
+            let blocked = try outcome(state, command: committed)
+            #expect(throws: DomainValidationError.invalidState("committed command without saved outcome"), "\(state)") {
+                try blocked.validate(invocation: invocation, command: committed)
+            }
+        }
+        for state in [AutomationOutcomeState.partial, .failed, .unknown] {
+            for command in [rejected, unresolved, committed] {
+                try outcome(state, command: command).validate(invocation: invocation, command: command)
+            }
+        }
+        try outcome(.blocked, command: nil).validate(invocation: invocation, command: nil)
+        let otherInvocation = try ActionInvocation(
+            metadata: metadata, binding: .init(spaceID: spaceID, id: .init()), operationID: UUID(),
+            expectedAccess: AccessRevision(spaceID: spaceID, generation: .initial))
+        let blocked = try outcome(.blocked, command: nil)
+        #expect(throws: DomainValidationError.missingReference("invocation")) {
+            try blocked.validate(invocation: otherInvocation, command: nil)
+        }
+        let stale = try outcome(.partial, command: committed)
+        #expect(throws: DomainValidationError.missingReference("command result")) {
+            try stale.validate(invocation: invocation, command: rejected)
+        }
+        #expect(throws: DomainValidationError.missingReference("command result")) {
+            try stale.validate(invocation: invocation, command: nil)
+        }
+    }
+
     @Test("An unknown provider result cannot link a confirmed ledger event")
     func externalConfirmation() throws {
         let spaceID = SpaceID()
