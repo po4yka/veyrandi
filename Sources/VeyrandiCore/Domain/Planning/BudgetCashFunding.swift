@@ -33,6 +33,8 @@ extension BudgetEngine {
             gaps.append("budget funding incomplete")
             return nil
         }
+        let repaymentTargets = Set(
+            records.targets.filter { $0.definition.purpose == .debtRepayment }.map(\.id))
         var assigned = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         var outstanding = assigned
         for allocation in allocations {
@@ -43,11 +45,14 @@ extension BudgetEngine {
                 return nil
             case .contained: break
             }
+            // A card purchase moves funding to the repayment reserve while spending counts it in full.
+            // The move must not shrink the capacity a second time.
             let released = records.uses.filter {
                 guard $0.allocation.id == allocation.id else { return false }
                 switch $0.kind {
                 case .consumed: return false
-                case .reassigned, .released: return true
+                case .reassigned(let destination, _): return !repaymentTargets.contains(destination.id)
+                case .released: return true
                 }
             }
             let net = try allocation.remaining(after: released)

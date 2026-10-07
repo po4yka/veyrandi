@@ -43,4 +43,31 @@ struct BudgetCashFundingTests {
         #expect(result.value?.first?.capacity?.value == (try rational("300")))
         #expect(result.gaps.isEmpty)
     }
+
+    @Test func cardPurchaseReassignedToRepaymentReserveKeepsFullCapacity() throws {
+        var scenario = try BudgetCashFundingFixture()
+        let reserve = try FundingTarget(
+            metadata: scenario.fixture.metadata, name: "Card reserve", definition: .init(purpose: .debtRepayment))
+        let allocation = try scenario.allocation("100")
+        scenario.allocations = [allocation]
+        scenario.ledgerEvents = [try scenario.fixture.expense("40")]
+        try scenario.reassign(allocation, "40", to: reserve)
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31)).value?.first
+        #expect(period?.spending.value == (try rational("40")))
+        #expect(period?.capacity?.value == (try rational("100")))
+        #expect(period?.remaining?.value == (try rational("60")))
+        #expect(period?.ratio == (try rational("40").divided(by: rational("100"))))
+    }
+
+    @Test func reassignmentToAnotherEnvelopeStillShrinksCapacity() throws {
+        var scenario = try BudgetCashFundingFixture()
+        let other = try FundingTarget(
+            metadata: scenario.fixture.metadata, name: "Other", definition: .init(purpose: .envelope))
+        let allocation = try scenario.allocation("100")
+        scenario.allocations = [allocation]
+        try scenario.reassign(allocation, "40", to: other)
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31)).value?.first
+        #expect(period?.capacity?.value == (try rational("60")))
+        #expect(period?.remaining?.value == (try rational("60")))
+    }
 }

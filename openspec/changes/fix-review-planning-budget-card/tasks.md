@@ -11,8 +11,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 2. F324 Cash ratio and card purchase
 
-- [ ] 2.1 Add a test: allocation 100, card purchase 40 reassigned to a debt-repayment target and counted as spending; expect capacity 100, remaining 60 and ratio 40 over 100. Add a case where the reassignment goes to an envelope target and capacity is 60. Red for the first case.
-- [ ] 2.2 Add back reassignments to a `debtRepayment` target in the assigned amount. Check: focused tests pass.
+- [x] 2.1 Add a test: allocation 100, card purchase 40 reassigned to a debt-repayment target and counted as spending; expect capacity 100, remaining 60 and ratio 40 over 100. Add a case where the reassignment goes to an envelope target and capacity is 60. Red for the first case.
+- [x] 2.2 Add back reassignments to a `debtRepayment` target in the assigned amount. Check: focused tests pass.
 
 ## 3. F326 Cash funding gaps
 

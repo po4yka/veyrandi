@@ -123,7 +123,12 @@ it has no period and the budget period contains the cutoff. An allocation in a
 disjoint period belongs to that other period. An allocation that overlaps the
 budget period without lying inside it, and a period-less allocation for a
 period without the cutoff, cannot be attributed: the budget reports a gap and
-its capacity stays unknown.
+its capacity stays unknown. Capacity is the allocation minus released and
+reassigned uses. A reassignment to a debt-repayment target is the funding move
+of a card purchase, which spending already counts in full, so capacity keeps it
+and `capacity - spending = remaining` holds. A manual move into a repayment
+reserve is also kept: the budget has no link to the card request that tells
+the two apart.
 
 Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
 missing endpoints. Tax components use an explicit component base and user rate.

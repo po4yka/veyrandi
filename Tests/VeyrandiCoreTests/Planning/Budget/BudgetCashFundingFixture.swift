@@ -8,6 +8,7 @@ struct BudgetCashFundingFixture {
     var extraTargets: [FundingTarget] = []
     var allocations: [FundingAllocation] = []
     var uses: [FundingUse] = []
+    var reassignments: [FundingReassignment] = []
     var ledgerEvents: [LedgerEvent] = []
     var extraAccounts: [(Account, AccountUnit)] = []
     var rates: [ExchangeRateBasis] = []
@@ -31,6 +32,19 @@ struct BudgetCashFundingFixture {
             money: Money(amount, currency: .usd), kind: kind)
     }
 
+    /// Moves part of an allocation to another target, with the destination allocation the engine requires.
+    mutating func reassign(_ allocation: FundingAllocation, _ amount: String, to destination: FundingTarget) throws {
+        let reference = ScopedReference<FundingTarget>(spaceID: fixture.metadata.spaceID, id: destination.id)
+        let moved = try FundingAllocation(
+            metadata: fixture.metadata, target: reference,
+            assignment: .init(money: Money(amount, currency: .usd)))
+        let reassigned = try use(allocation, amount, kind: .reassigned(reference, confirmedProtectedRelease: false))
+        extraTargets.append(destination)
+        allocations.append(moved)
+        uses.append(reassigned)
+        reassignments.append(FundingReassignment(use: reassigned.id, destination: moved.id))
+    }
+
     func range(_ startDay: Int, _ endDay: Int, month: Int = 10) throws -> FinancialDateRange {
         try FinancialDateRange(
             start: FinancialDate(year: 2026, month: month, day: startDay),
@@ -45,6 +59,7 @@ struct BudgetCashFundingFixture {
         records.targets = [target] + extraTargets
         records.allocations = allocations
         records.uses = uses
+        records.reassignments = reassignments
         records.rates = rates
         let read = try fixture.read(ledger: ledger).fundingRead(
             cutoff: fixture.day, reportingCurrency: .usd, records: records)
