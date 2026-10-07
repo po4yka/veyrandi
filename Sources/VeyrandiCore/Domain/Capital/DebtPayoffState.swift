@@ -13,6 +13,10 @@ struct DebtPayoffState {
     let acceptedByDate: [[FinancialDate: [DatedDebtSettlement]]]
     let timelineDates: [FinancialDate]
     let lastEffectDate: FinancialDate?
+    let feeCharges: [[FinancialDate: ExactRational]]
+    /// Per loan: where the open accrual segment began and the interest already added for it.
+    var segmentStarts: [FinancialDate]
+    var segmentInterest: [ExactRational]
 
     init(request: DebtPayoffRequest, context: FinancialCalculationContext) throws {
         self.request = request
@@ -40,10 +44,13 @@ struct DebtPayoffState {
         // The position clamps principal, interest and fees at zero, so its overpayment is the whole credit.
         credits = positions.map { $0.overpayment.value }
         requestDates = Set(request.dates)
-        let schedule = DebtPayoffSchedule(request: request, cutoff: context.cutoff)
+        let schedule = try DebtPayoffSchedule(request: request, cutoff: context.cutoff)
         acceptedByDate = schedule.acceptedByDate
         timelineDates = schedule.timelineDates
         lastEffectDate = schedule.lastEffectDate
+        feeCharges = schedule.feeCharges
+        segmentStarts = Array(repeating: context.cutoff, count: request.loans.count)
+        segmentInterest = Array(repeating: .zero, count: request.loans.count)
         if case .priority(let references) = request.strategy {
             try PlanningValidation.unique(references)
             guard Set(references) == Set(request.loans.map { reference($0) }) else {
@@ -59,7 +66,7 @@ struct DebtPayoffState {
                 break
             }
             let before = try totalBalances()
-            try accrue(from: previous, to: date)
+            try accrue(to: date)
             try applyAcceptedSettlements(on: date)
             guard requestDates.contains(date) else { previous = date; continue }
             let minima = try activeMinima(date)

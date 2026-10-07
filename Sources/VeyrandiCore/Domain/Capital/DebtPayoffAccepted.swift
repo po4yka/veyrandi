@@ -28,6 +28,7 @@ extension DebtPayoffState {
         for value in [balances[index], interests[index], fees[index]] where value.isNegative {
             credits[index] = try credits[index].subtracting(value)
         }
+        closeSegment(index, on: date)
         balances[index] = CapitalArithmetic.positive(balances[index])
         interests[index] = CapitalArithmetic.positive(interests[index])
         fees[index] = CapitalArithmetic.positive(fees[index])
@@ -56,8 +57,10 @@ struct DebtPayoffSchedule {
     let timelineDates: [FinancialDate]
     /// The last date with an accepted settlement or a positive fee, or nil when there is none.
     let lastEffectDate: FinancialDate?
+    /// Per loan: recorded fees dated after the cutoff plus the scenario `feesByDate`, summed by date.
+    let feeCharges: [[FinancialDate: ExactRational]]
 
-    init(request: DebtPayoffRequest, cutoff: FinancialDate) {
+    init(request: DebtPayoffRequest, cutoff: FinancialDate) throws {
         let horizon = request.dates.last ?? cutoff
         var dates = Set(request.dates)
         var last: FinancialDate?
@@ -72,11 +75,17 @@ struct DebtPayoffSchedule {
             }
             return grouped.mapValues { $0.sorted(by: DebtSettlementOrder.before) }
         }
-        for loan in request.loans {
-            for (date, fee) in loan.feesByDate where date > cutoff && date <= horizon {
+        feeCharges = try request.loans.map { loan in
+            var charges: [FinancialDate: ExactRational] = [:]
+            func add(_ date: FinancialDate, _ amount: Money) throws {
+                guard date > cutoff, date <= horizon else { return }
+                charges[date] = try (charges[date] ?? .zero).adding(ExactRational(amount.amount))
                 dates.insert(date)
-                if fee.isPositive { last = max(last ?? date, date) }
+                if amount.isPositive { last = max(last ?? date, date) }
             }
+            for fee in loan.input.fees { try add(fee.date, fee.amount) }
+            for (date, amount) in loan.feesByDate { try add(date, amount) }
+            return charges
         }
         timelineDates = dates.sorted()
         lastEffectDate = last

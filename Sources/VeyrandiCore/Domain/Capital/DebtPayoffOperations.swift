@@ -1,11 +1,21 @@
 extension DebtPayoffState {
-    mutating func accrue(from start: FinancialDate, to end: FinancialDate) throws {
+    /// Interest accrues over the open segment of each loan, not date by date. A non-additive day count such as
+    /// 30/360 then gives the same interest whatever zero-effect dates lie inside the segment.
+    mutating func accrue(to date: FinancialDate) throws {
         for index in request.loans.indices {
             let input = request.loans[index].input
-            let accrued = try DebtAccrual.interest(principal: balances[index], input: input, from: start, to: end)
-            interests[index] = try interests[index].adding(accrued)
-            fees[index] = try fees[index].adding(ExactRational(request.loans[index].feesByDate[end]?.amount ?? .zero))
+            let accrued = try DebtAccrual.interest(
+                principal: balances[index], input: input, from: segmentStarts[index], to: date)
+            interests[index] = try interests[index].adding(accrued.subtracting(segmentInterest[index]))
+            segmentInterest[index] = accrued
+            fees[index] = try fees[index].adding(feeCharges[index][date] ?? .zero)
         }
+    }
+
+    /// A payment or an accepted settlement changes the principal, so it ends the segment of its loan.
+    mutating func closeSegment(_ index: Int, on date: FinancialDate) {
+        segmentStarts[index] = date
+        segmentInterest[index] = .zero
     }
 
     mutating func pay(_ index: Int, date: FinancialDate, amount: ExactRational) throws -> ExactRational {
@@ -23,6 +33,7 @@ extension DebtPayoffState {
         interests[index] = try interests[index].subtracting(interest)
         let used = try principal.adding(fee).adding(interest)
         if used.isPositive {
+            closeSegment(index, on: date)
             payments.append(
                 try DebtPayoffPayment(
                     actualSettlement: nil,

@@ -56,8 +56,8 @@
 
 ## 12. 30/360 interest changes with zero-effect dates (F308)
 
-- [ ] 12.1 Failing test, issue F308: Add tests for thirty360ISDA (Jan 15 to Feb 28, zero-effect date Jan 31) and thirtyU360 (Jan 1 to Apr 30, date Mar 31): interest with and without the date is equal and equals the whole-interval value. Add one test where a payment on the middle date splits the segment. Red: 1 day of interest. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 12.2 Fix, issue F308: Replace per-date `accrue(from:to:)` with segment accrual from a per-loan segment start (decision 10); reset after a payment or accepted settlement; merge recorded and scenario fees on their dates. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 12.1 Failing test, issue F308: Add tests for thirty360ISDA (Jan 15 to Feb 28, zero-effect date Jan 31) and thirtyU360 (Jan 1 to Apr 30, date Mar 31): interest with and without the date is equal and equals the whole-interval value. Add one test where a payment on the middle date splits the segment. Red: 1 day of interest. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 12.2 Fix, issue F308: Replace per-date `accrue(from:to:)` with segment accrual from a per-loan segment start (decision 10); reset after a payment or accepted settlement; merge recorded and scenario fees on their dates. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 13. Payoff exact rationals grow with every date (F726)
 
