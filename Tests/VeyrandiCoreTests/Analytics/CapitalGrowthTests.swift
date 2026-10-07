@@ -33,13 +33,15 @@ struct CapitalGrowthTests {
     }
 
     private func period(
-        _ fixture: AnalyticsFixture, day: Int, beginning: String = "0", fixedFee: String = "0"
+        _ fixture: AnalyticsFixture, day: Int, beginning: String = "0", fixedFee: String = "0",
+        currency: Currency = .usd
     ) throws -> CapitalGrowthPeriod {
         try CapitalGrowthPeriod(
             date: fixture.day.adding(days: day), returnRate: .zero, inflationRate: .zero,
-            flows: CapitalGrowthFlows(beginning: fixture.money(beginning), ending: fixture.money("0")),
+            flows: CapitalGrowthFlows(
+                beginning: Money(beginning, currency: currency), ending: Money("0", currency: currency)),
             costs: CapitalGrowthCosts(
-                fixedFee: fixture.money(fixedFee), feeRate: .zero, taxRateOnPositiveGain: .zero))
+                fixedFee: Money(fixedFee, currency: currency), feeRate: .zero, taxRateOnPositiveGain: .zero))
     }
 
     @Test func emptyScenarioAndUnfundedWithdrawalAreDistinct() throws {
@@ -121,5 +123,64 @@ struct CapitalGrowthTests {
         #expect(result.value?.path.contains { $0.stateRounded } == false)
         #expect(result.value?.quantization.scale == 20)
         #expect(result.value?.quantization.rounding == .halfEven)
+    }
+
+    private func scenario(
+        _ fixture: AnalyticsFixture, initial: Money? = nil, start: Int = 0, days: [Int] = [1, 2],
+        beginning: String = "0"
+    ) throws -> FinancialCalculationResult<CapitalGrowthScenario> {
+        let initial = try initial ?? fixture.money("100")
+        let periods = try days.map {
+            try period(fixture, day: $0, beginning: beginning, currency: initial.currency)
+        }
+        return try CapitalGrowthEngine.simulate(
+            context: fixture.context, current: fixture.context.basis,
+            initial: initial, start: fixture.day.adding(days: start), periods: periods)
+    }
+
+    private func compare(
+        _ fixture: AnalyticsFixture, _ left: FinancialCalculationResult<CapitalGrowthScenario>,
+        _ right: FinancialCalculationResult<CapitalGrowthScenario>
+    ) throws -> FinancialCalculationResult<CapitalGrowthComparison> {
+        try CapitalGrowthEngine.compare(
+            context: fixture.context, current: fixture.context.basis, left: left, right: right)
+    }
+
+    @Test func alignedScenariosGiveNominalDifferencesPerDate() throws {
+        let fixture = try AnalyticsFixture()
+        let result = try compare(
+            fixture, scenario(fixture, beginning: "10"), scenario(fixture, initial: fixture.money("90")))
+        // Left: 100 + 10 = 110, then 120. Right: 90, then 90.
+        let expected = try ["20", "30"].map { try fixture.rational($0) }
+        #expect(result.value?.nominalDifferences.map(\.value) == expected)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func unalignedScenariosAreReportedAsAGap() throws {
+        let fixture = try AnalyticsFixture()
+        let base = try scenario(fixture)
+        let otherDates = try scenario(fixture, days: [1, 3])
+        let otherStart = try scenario(fixture, start: -1)
+        let otherCurrency = try scenario(fixture, initial: Money("100", currency: .eur))
+        let depleted = try scenario(fixture, beginning: "-101")
+        for other in [otherDates, otherStart, otherCurrency, depleted] {
+            let result = try compare(fixture, base, other)
+            #expect(result.value == nil)
+            #expect(result.gaps == ["unaligned scenarios"])
+        }
+    }
+
+    @Test func aLossPeriodPaysNoTaxAndANegativeReturnReducesCapital() throws {
+        let fixture = try AnalyticsFixture()
+        let loss = try CapitalGrowthPeriod(
+            date: fixture.day.adding(days: 1), returnRate: fixture.rational("-0.2"), inflationRate: .zero,
+            flows: CapitalGrowthFlows(beginning: fixture.money("0"), ending: fixture.money("0")),
+            costs: CapitalGrowthCosts(
+                fixedFee: fixture.money("0"), feeRate: .zero, taxRateOnPositiveGain: fixture.rational("0.3")))
+        let result = try CapitalGrowthEngine.simulate(
+            context: fixture.context, current: fixture.context.basis,
+            initial: fixture.money("100"), start: fixture.day, periods: [loss])
+        #expect(try result.value?.path.last?.nominal.value == fixture.rational("80"))
+        #expect(result.value?.path.last?.tax.value.isZero == true)
     }
 }
