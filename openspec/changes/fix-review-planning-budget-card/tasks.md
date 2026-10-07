@@ -183,7 +183,7 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 37. F359 Lifecycle, FX, rollover and boundary tests
 
-- [ ] 37.1 Confirm that these tests exist from other groups, and add any missing: archived and trashed budget rules (16.1), capped and positive-only rollover chains (5.1), foreign-currency gaps (5.1), year 1 and year 9999 boundaries (9.1), allocation period mismatch (1.1).
+- [x] 37.1 Confirm that these tests exist from other groups, and add any missing: archived and trashed budget rules (16.1), capped and positive-only rollover chains (5.1), foreign-currency gaps (5.1), year 1 and year 9999 boundaries (9.1), allocation period mismatch (1.1).
 
 ## 38. Integration
 
