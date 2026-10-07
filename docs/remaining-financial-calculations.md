@@ -125,6 +125,14 @@ Included children and included taxes do not add cost twice. Exclusive variants
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop
 future intent cost while surviving commitments remain payable.
+A plan with no selected variant has no value and a gap; a selected variant without
+components is a known zero. `required` governs completion only, so a selected optional
+component counts in every total. A tax base that is trashed, unselected or dropped
+(for example an included child of a trashed parent) makes the tax range unknown with a
+gap; a base outside the input components and a tax cycle fail. Components of a plan
+without financial effect (a trashed descendant) add nothing, while a cancelled
+descendant keeps its cash. A trashed plan returns the inactive plan result before its
+selected variants are checked.
 Descendant plans roll up once; cancellation excludes only the cancelled plan's
 intent costs. Active descendants retain their intentions. Required surviving
 payment stages still need settlement.
@@ -154,8 +162,11 @@ effect never blocks. The stage obligation records are captured read inputs, and 
 result lists the optional stages and the required milestones.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
-cannot complete. Plan comparison requires the same horizon, cost inclusion and
-common calculation context, including the exchange policy. Its conservative
+cannot complete. Plan comparison takes one basis (a horizon and a non-empty set of
+included cost kinds). Both calculations must carry that horizon (`PlanCostInput.horizon`),
+so a different or absent horizon is rejected, and they need a common calculation
+context, including the exchange policy. Gaps of excluded cost kinds do not reach the
+comparison. Its conservative
 difference range is `[left.low - right.high, left.target - right.target,
 left.high - right.low]`; paired endpoint differences are not interval bounds.
 `PlanDepositSettlement` states a return or retention share against one exposure
