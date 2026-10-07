@@ -211,7 +211,10 @@ scenario fees on the same date add up. A fee date must be after the cutoff and
 not after the last request date, a budget date must be a request date, and a
 loan must be owed, active and open at the cutoff; otherwise the request fails
 and the error names the debt. Accepted future settlements apply before
-proposals. Payoff credit is the debt position overpayment plus credit from
+proposals. The budget of a request date includes the accepted payments dated on
+it, converted with the captured multiplier: proposals can spend only what is
+left, never below zero, and minimums above that remainder are infeasible.
+Payoff credit is the debt position overpayment plus credit from
 accepted settlements. Mixed-currency budgets hold captured multipliers
 constant. Negative amortization is set when principal plus interest after the
 proposed payments is above its value at the previous request date (the cutoff

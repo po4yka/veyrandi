@@ -2,12 +2,21 @@ extension DebtPayoffState {
     func hasFutureSettlement(after date: FinancialDate) -> Bool {
         lastEffectDate.map { $0 > date } ?? false
     }
-    mutating func applyAcceptedSettlements(on date: FinancialDate) throws {
+    /// Applies the accepted settlements of the date and returns the cash of accepted payments in the reporting currency.
+    @discardableResult
+    mutating func applyAcceptedSettlements(on date: FinancialDate) throws -> ExactRational {
+        var cash = ExactRational.zero
         for index in request.loans.indices {
             for dated in acceptedByDate[index][date] ?? [] {
                 try apply(dated.settlement, index: index, date: date)
+                guard case .payment = dated.settlement.kind else { continue }
+                let amounts = dated.settlement.amounts
+                let paid = try ExactRational(amounts.principal.amount).adding(ExactRational(amounts.interest.amount))
+                    .adding(ExactRational(amounts.fees.amount))
+                cash = try cash.adding(paid.multiplied(by: reportingMultipliers[index]))
             }
         }
+        return cash
     }
     private mutating func apply(_ settlement: DebtSettlement, index: Int, date: FinancialDate) throws {
         let principal = ExactRational(settlement.amounts.principal.amount)

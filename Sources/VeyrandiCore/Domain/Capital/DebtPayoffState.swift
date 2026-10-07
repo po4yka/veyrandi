@@ -73,7 +73,7 @@ struct DebtPayoffState {
                 break
             }
             try accrue(to: date)
-            try applyAcceptedSettlements(on: date)
+            let acceptedCash = try applyAcceptedSettlements(on: date)
             guard requestDates.contains(date) else { previous = date; continue }
             let minima = try activeMinima(date)
             guard let budget = request.budgets[date] else {
@@ -82,7 +82,8 @@ struct DebtPayoffState {
             try budget.require(currency: context.reportingCurrency)
             try PlanningValidation.nonnegative(budget)
             let needed = try minima.reduce(ExactRational.zero) { try $0.adding($1) }
-            var available = ExactRational(budget.amount)
+            // The budget covers the accepted payments of the date too; they leave nothing below zero.
+            var available = CapitalArithmetic.positive(try ExactRational(budget.amount).subtracting(acceptedCash))
             guard try available.compared(to: needed) != .orderedAscending else {
                 gaps.append("infeasible minimum payments"); stoppedEarly = true; break
             }

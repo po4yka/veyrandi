@@ -100,8 +100,8 @@
 
 ## 21. Accepted payments do not consume the budget (uncertain) (F299)
 
-- [ ] 21.1 Failing test, issue F299: Write the test first: budget 100, accepted payment 60 due on a request date, minimum 30; total accepted plus proposed cash must not exceed 100, and an accepted payment above the budget reports `infeasible minimum payments`. If it does not reproduce, record that and stop. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 21.2 Fix, issue F299: Return the accepted cash from `applyAcceptedSettlements` and subtract it, times the captured multiplier, from the date budget (decision 12). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 21.1 Failing test, issue F299: Write the test first: budget 100, accepted payment 60 due on a request date, minimum 30; total accepted plus proposed cash must not exceed 100, and an accepted payment above the budget reports `infeasible minimum payments`. If it does not reproduce, record that and stop. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 21.2 Fix, issue F299: Return the accepted cash from `applyAcceptedSettlements` and subtract it, times the captured multiplier, from the date budget (decision 12). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 22. Inactive gap does not name the record (G-capital-debt-4)
 
