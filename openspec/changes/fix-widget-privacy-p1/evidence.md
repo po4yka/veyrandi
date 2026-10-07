@@ -42,3 +42,23 @@ privacy-sensitive content. Native enforcement remains a platform validation gate
 
 TDD is not applicable to this prose correction. `git diff --check` passed, and
 the first full repository check already included this exact DESIGN.md edit.
+Structured autoreview with `--mode local --no-web-search --max-priority P1`
+passed on the isolated staged documentation paths with no actionable findings.
+
+## Lock Screen spending status
+
+`python3 -m unittest tools.tests.test_widget_mockup_privacy -v` first passed the
+account test and failed
+`test_lock_screen_financial_cues_require_permission_and_visible_amounts` with
+`Generic Lock Screen exposes Ahead of pace`. After removing the generic status,
+the same command passed two tests; the parent confirmed the result. The new test
+covers permission and hidden-mode combinations, safe dates and counts, absence of
+financial bars, and generic output invariant under changes to spending and pace.
+Permitted visible output retains its financial amount, status, and bar.
+
+The independent reviewer found no in-scope P1 defect and checked stale states,
+permission transitions, and invariance under changed financial values.
+`./tools/check.sh` passed with 119 Python tests and 506 Swift tests.
+Log: `.local-output/widget-privacy-p1-check-2.log`.
+Structured autoreview with `--mode local --no-web-search --max-priority P1`
+passed on the isolated staged status repair with no accepted/actionable findings.

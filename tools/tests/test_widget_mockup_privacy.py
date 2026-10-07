@@ -41,6 +41,36 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
             }
         """)
 
+    def test_lock_screen_financial_cues_require_permission_and_visible_amounts(self):
+        self.run_script("""
+            for (const hidden of [false, true]) for (const allowed of [false, true]) {
+              app.run(`S.hidden=${hidden}; S.lockAmounts=${allowed};`);
+              const markup = app.run('lockBoard()');
+              app.nodes.stage.innerHTML = markup;
+              const board = app.document.querySelector('.lockboard');
+              const text = board.textContent;
+              assert.ok(text.includes('Thu 24 Sep'));
+              if (allowed && !hidden) {
+                assert.ok(text.includes('Ahead of pace'));
+                assert.ok(text.includes('€28'));
+                assert.ok(text.includes('Rent'));
+                assert.ok(board.querySelector('.bar'));
+              } else {
+                for (const sensitive of ['Ahead of pace', '€28', '€702', 'Rent', 'Internet']) {
+                  assert.ok(!markup.includes(sensitive), `Generic Lock Screen exposes ${sensitive}`);
+                }
+                assert.ok(text.includes('6 days left'));
+                assert.ok(text.includes('2 planned this week'));
+                assert.ok(text.includes('Next: Thu 1 Oct'));
+                assert.equal(board.querySelector('.bar'), null);
+                // Safe date progress must not change with financial progress.
+                app.run('globalThis.savedBudget = {...D.budget}; D.budget.spent=100; D.budget.pace=.2;');
+                assert.equal(app.run('lockBoard()'), markup);
+                app.run('Object.assign(D.budget, savedBudget);');
+              }
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

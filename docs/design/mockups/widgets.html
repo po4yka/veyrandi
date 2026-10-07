@@ -486,7 +486,7 @@ function lockBoard() {
   const circ2 = `<div class="cv big">2</div><div class="ck">${sf('calendar.badge.clock')}</div>`;
   const rect = amounts
     ? `<div class="rt">${sf('chart.pie')}Budget · Sep</div><div class="bar"><i style="width:${(D.budget.spent / D.budget.limit) * 100}%"></i><b style="left:${D.budget.pace * 100}%"></b></div><div class="rs"><b>${esc(fmt(D.budget.remaining, { whole: true }))}</b> left · ${S.stale ? `${sf('clock.arrow.circlepath')} 08:12` : `${TODAY.daysLeft} days`}</div><div class="rs">${sf('exclamationmark.triangle')} Ahead of pace</div>`
-    : `<div class="rt">${sf('chart.pie')}Budget · Sep</div><div class="rs">${TODAY.daysLeft} days left</div><div class="rs">${sf('exclamationmark.triangle')} Ahead of pace</div>${upd}`;
+    : `<div class="rt">${sf('chart.pie')}Budget · Sep</div><div class="rs">${TODAY.daysLeft} days left</div>${upd}`;
   const rect2 = amounts
     ? `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs"><b>Rent</b> · Thu 1 Oct · <b>${esc(fmt(702, { whole: true }))}</b></div><div class="rs">Next: Internet, Fri 2 Oct</div>${upd}`
     : `<div class="rt">${sf('calendar.badge.clock')}Upcoming</div><div class="rs">2 planned this week</div><div class="rs">Next: Thu 1 Oct</div>${upd}`;
@@ -590,7 +590,7 @@ function renderNotes() {
     <p><b>Whole units</b> on every small and Lock Screen surface. <b>No text under 11 pt</b>; the circular gauges show the value only.</p>
     <p><b>Hero fit.</b> The figure scales down as one unit, to 0.7, when it does not fit (small at xxL, a six-figure total).</p>
     <p><b>Content count.</b> Net worth keeps the hero and the change; Budget large drops the limit from the caption; the share strip shows the three largest categories plus Other, and its four rows are the legend. A strip with its rows counts as one list.</p>
-    <p><b>StandBy</b> shows the small layouts without the background, red at night. <b>Stale</b> replaces only the period; totals stay. <b>Lock Screen Budget</b> carries the pace status, and the tick has a clear gap.</p>
+    <p><b>StandBy</b> shows the small layouts without the background, red at night. <b>Stale</b> replaces only the period; totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
     <h2>Open for the owner</h2>
     <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>`;

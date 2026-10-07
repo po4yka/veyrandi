@@ -7,8 +7,8 @@
 
 ## 2. Lock Screen spending status
 
-- [ ] 2.1 Add a generic and hidden Lock Screen regression and observe the pace leak.
-- [ ] 2.2 Remove financial cues from generic output, observe green, and record evidence.
+- [x] 2.1 Add a generic and hidden Lock Screen regression and observe the pace leak.
+- [x] 2.2 Remove financial cues from generic output, observe green, and record evidence.
 
 ## 3. StandBy permission
 
