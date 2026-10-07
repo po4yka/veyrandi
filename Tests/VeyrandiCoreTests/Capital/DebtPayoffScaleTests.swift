@@ -2,7 +2,7 @@ import Testing
 import VeyrandiCore
 
 struct DebtPayoffScaleTests {
-    /// 4096 request dates every 8th day, and 12000 accepted future waivers of 0.01 on odd days, which are no request date.
+    /// 4096 request dates every 8th day, and 12000 accepted future waivers of 0.01 on odd days (no request date).
     /// The size is chosen so that a payoff timeline that scans every settlement for every date exceeds the time limit.
     @Test(.timeLimit(.minutes(1))) func manyAcceptedSettlementsKeepPayoffLinear() throws {
         let fixture = try DebtFixture(principal: "1000")

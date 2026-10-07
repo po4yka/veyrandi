@@ -267,6 +267,7 @@ close request at or after maturity is not an early close: the scenario reports
 `earlyClose == false` and no fee.
 An estimate does not record received interest. `DepositAgreement.validateReceivedInterest`
 checks that each received-interest link names an active interest component of the supplied events.
+The deposit engines take no events, so the caller that holds both the agreement and its events must call this method. It does not check that a component falls inside the deposit date range.
 
 ACT/365 Fixed uses actual days/365; ACT/360 uses actual days/360.
 Named 30/360 policies use adjusted endpoint days: ISDA bond basis, European 30E
