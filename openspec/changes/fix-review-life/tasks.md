@@ -185,7 +185,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 36. F809 Habit and warranty test coverage
 
-- [ ] 36.1 Add habit cases in `HabitWarrantyTests.swift`: consumed linked and unlinked (gap `habit-unlinked-consumption`), paused dates, future slots and `currentAvoidedStreak` after a consumed slot. Add the warranty parameterized cases of group 30 if not yet present. Check: all pass after groups 20 to 25 and 30.
+- [x] 36.1 Add habit cases in `HabitWarrantyTests.swift`: consumed linked and unlinked (gap `habit-unlinked-consumption`), paused dates, future slots and `currentAvoidedStreak` after a consumed slot. Add the warranty parameterized cases of group 30 if not yet present. Check: all pass after groups 20 to 25 and 30.
 
 ## 37. F808 Shopping test coverage
 
