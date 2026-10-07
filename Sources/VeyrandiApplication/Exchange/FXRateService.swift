@@ -71,6 +71,14 @@ public struct FXReadPolicy: Sendable {
 }
 
 public actor FXRateService {
+    private struct InFlight {
+        let id: Int
+        let task: Task<FXTable, any Error>
+        var waiters: Int
+    }
+
+    private var inFlight: [FXCacheKey: InFlight] = [:]
+    private var nextFlightID = 0
     private let providers: [FXSource: any FXRateProvider]
     private let cache: any FXRateCache
     private let enabledSources: Set<FXSource>
@@ -86,7 +94,7 @@ public actor FXRateService {
         try FXCapabilities.describe(query.source).validate(query)
         try Task.checkCancellation()
         do {
-            let table = try await provider.fetch(query)
+            let table = try await sharedFetch(provider, query)
             try Task.checkCancellation()
             guard table.source == query.source else { throw FXError.invalidResponse }
             try await cache.save(table, for: query)
@@ -100,6 +108,42 @@ public actor FXRateService {
             }
             return result(table: table, query: query, asOf: asOf, policy: policy, failure: safe)
         }
+    }
+
+    /// Joins the fetch already running for this cache key, or starts one. The provider task is cancelled
+    /// only when every waiter has left, so one cancelled caller never cancels the others.
+    private func sharedFetch(_ provider: any FXRateProvider, _ query: FXQuery) async throws -> FXTable {
+        let key = query.cacheKey
+        var flight = inFlight[key]
+        if flight == nil {
+            nextFlightID += 1
+            flight = InFlight(id: nextFlightID, task: Task { try await provider.fetch(query) }, waiters: 0)
+        }
+        guard var joined = flight else { throw FXError.invalidResponse }
+        joined.waiters += 1
+        inFlight[key] = joined
+        let (id, task) = (joined.id, joined.task)
+        defer { finishFlight(key, id: id) }
+        return try await withTaskCancellationHandler {
+            try await task.value
+        } onCancel: {
+            Task { await self.leaveFlight(key, id: id) }
+        }
+    }
+
+    private func leaveFlight(_ key: FXCacheKey, id: Int) {
+        guard var flight = inFlight[key], flight.id == id else { return }
+        flight.waiters -= 1
+        if flight.waiters <= 0 {
+            flight.task.cancel()
+            inFlight.removeValue(forKey: key)
+        } else {
+            inFlight[key] = flight
+        }
+    }
+
+    private func finishFlight(_ key: FXCacheKey, id: Int) {
+        if inFlight[key]?.id == id { inFlight.removeValue(forKey: key) }
     }
 
     private func result(

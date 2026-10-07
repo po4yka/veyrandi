@@ -34,8 +34,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 7. F160 Coalesced identical reads
 
-- [ ] 7.1 Add tests with a gated counting provider: two concurrent identical reads call `fetch` once and both return the table; two reads with different currency sets and the same key also call it once; a read with a different variant calls it again; cancelling one of two waiters leaves the other result intact; cancelling both cancels the provider task. Red: the count is two.
-- [ ] 7.2 Add the in-flight map with waiter counts to `FXRateService` and join it from `read`. Check: focused `FXServiceTests` pass, and `swift build -Xswiftc -warnings-as-errors` shows no concurrency warning.
+- [x] 7.1 Add tests with a gated counting provider: two concurrent identical reads call `fetch` once and both return the table; two reads with different currency sets and the same key also call it once; a read with a different variant calls it again; cancelling one of two waiters leaves the other result intact; cancelling both cancels the provider task. Red: the count is two.
+- [x] 7.2 Add the in-flight map with waiter counts to `FXRateService` and join it from `read`. Check: focused `FXServiceTests` pass, and `swift build -Xswiftc -warnings-as-errors` shows no concurrency warning.
 
 ## 8. F161 Future dates and ranges
 
