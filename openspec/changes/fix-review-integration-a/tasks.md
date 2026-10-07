@@ -109,7 +109,7 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 22. F839 Missing accepted-path tests
 
-- [ ] 22.1 Add accepted-path and boundary tests in the owned test files for `FeedCheckpoint.requireCurrent` (match, mismatch), `AutomationProfile` (active deterministic write accepted) and `ActionOutcomeEvidence` (confirmed result with evidence accepted). The `supports` table is task 21.1 and the invitation tests are groups 27 and 28. Records of integration-b stay with that change. No fix task: this is a test-gap issue.
+- [x] 22.1 Add accepted-path and boundary tests in the owned test files for `FeedCheckpoint.requireCurrent` (match, mismatch), `AutomationProfile` (active deterministic write accepted) and `ActionOutcomeEvidence` (confirmed result with evidence accepted). The `supports` table is task 21.1 and the invitation tests are groups 27 and 28. Records of integration-b stay with that change. No fix task: this is a test-gap issue.
 
 ## 23. G-integration-a-13 Feed scope against capability
 

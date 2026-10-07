@@ -111,4 +111,17 @@ struct ConnectionRecordsTests {
         #expect(source.supports(.accounts, regionCode: "EU"))
         #expect(!source.supports(.accounts, regionCode: "DE"))
     }
+
+    @Test("A feed checkpoint is current only for its connection generation")
+    func checkpointGeneration() throws {
+        let spaceID = SpaceID()
+        let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: .init(), accountID: "ext-1")
+        let checkpoint = try FeedCheckpoint(
+            metadata: RecordMetadata(spaceID: spaceID),
+            scope: .init(source: identity, dataset: .transactions, connectionGeneration: Revision(1)),
+            progress: FeedProgress(batchStartCursor: "start", acceptance: .staged))
+        try checkpoint.requireCurrent(generation: Revision(1))
+        #expect(throws: DomainValidationError.conflict) { try checkpoint.requireCurrent(generation: Revision(2)) }
+        #expect(throws: DomainValidationError.conflict) { try checkpoint.requireCurrent(generation: Revision(0)) }
+    }
 }

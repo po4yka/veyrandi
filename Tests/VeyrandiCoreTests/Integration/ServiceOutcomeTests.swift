@@ -241,6 +241,24 @@ struct ServiceOutcomeTests {
         #expect(throws: DomainValidationError.self) { try outcome.validate(authorization: result) }
     }
 
+    @Test("A confirmed provider result accepts its evidence and ledger event")
+    func confirmedOutcome() throws {
+        let spaceID = SpaceID()
+        let metadata = try RecordMetadata(spaceID: spaceID)
+        let result = try AuthorizationResult(
+            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
+            providerReference: "ref-1")
+        let outcome = try ActionOutcomeEvidence(
+            metadata: metadata, authorization: .init(spaceID: spaceID, id: result.id),
+            evidence: .init(spaceID: spaceID, id: .init()), acceptedEvent: .init(spaceID: spaceID, id: .init()))
+        try outcome.validate(authorization: result)
+        let other = try AuthorizationResult(
+            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed)
+        #expect(throws: DomainValidationError.missingReference("authorization result")) {
+            try outcome.validate(authorization: other)
+        }
+    }
+
     @Test("An excluded export reference must belong to covered spaces")
     func exportScope() throws {
         let foreign = EntityPointer(ScopedReference<LocalIdentity>(spaceID: SpaceID(), id: .init()))
