@@ -197,6 +197,6 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 40. Closeout
 
-- [ ] 40.1 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`.
-- [ ] 40.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`.
-- [ ] 40.3 Run `./tools/openspec.sh validate fix-review-integration-b --strict --no-interactive`, fill evidence.md and tick every task that was run and observed.
+- [x] 40.1 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`.
+- [x] 40.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`.
+- [x] 40.3 Run `./tools/openspec.sh validate fix-review-integration-b --strict --no-interactive`, fill evidence.md and tick every task that was run and observed.
