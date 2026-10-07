@@ -118,4 +118,53 @@ struct IdentityAccessTests {
         }
         _ = try GrantValidity(issuedAt: issuedAt, expiresAt: Date(timeIntervalSince1970: 101))
     }
+
+    @Test("An invitation must expire")
+    func invitationExpiry() throws {
+        let spaceID = SpaceID()
+        let inviter = ScopedReference<SpaceMember>(spaceID: spaceID, id: .init())
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        #expect(throws: DomainValidationError.invalidValue("invitation expiry")) {
+            try InvitationTerms(inviter: inviter, permissions: [.read], validity: .init(issuedAt: issuedAt))
+        }
+        let terms = try InvitationTerms(
+            inviter: inviter, permissions: [.read],
+            validity: .init(issuedAt: issuedAt, expiresAt: Date(timeIntervalSince1970: 200)))
+        #expect(terms.validity.expiresAt == Date(timeIntervalSince1970: 200))
+    }
+
+    @Test("Only a pending, active, issued and unexpired invitation is acceptable")
+    func invitationAcceptable() throws {
+        let spaceID = SpaceID()
+        let inviter = ScopedReference<SpaceMember>(spaceID: spaceID, id: .init())
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        let expiresAt = Date(timeIntervalSince1970: 200)
+        let terms = try InvitationTerms(
+            inviter: inviter, permissions: [.read], validity: .init(issuedAt: issuedAt, expiresAt: expiresAt))
+        func invitation(
+            _ state: InvitationState = .pending, lifecycle: LifecycleState = .active
+        ) throws -> SpaceInvitation {
+            try SpaceInvitation(
+                metadata: RecordMetadata(spaceID: spaceID, createdAt: issuedAt, state: lifecycle), terms: terms,
+                invitationState: state)
+        }
+        let pending = try invitation()
+        try pending.requireAcceptable(at: issuedAt)
+        try pending.requireAcceptable(at: Date(timeIntervalSince1970: 199))
+        #expect(throws: DomainValidationError.expired) { try pending.requireAcceptable(at: expiresAt) }
+        #expect(throws: DomainValidationError.invalidState("grant not issued")) {
+            try pending.requireAcceptable(at: Date(timeIntervalSince1970: 99))
+        }
+        let member = ScopedReference<SpaceMember>(spaceID: spaceID, id: .init())
+        let rejected = [
+            try invitation(.accepted(member: member)), try invitation(.revoked),
+            try invitation(lifecycle: .archived),
+            try invitation(lifecycle: .trashed(removedAt: Date().addingTimeInterval(3600))),
+        ]
+        for invitation in rejected {
+            #expect(throws: DomainValidationError.invalidState("invitation not pending")) {
+                try invitation.requireAcceptable(at: issuedAt)
+            }
+        }
+    }
 }

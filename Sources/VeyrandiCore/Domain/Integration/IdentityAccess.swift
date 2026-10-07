@@ -133,6 +133,7 @@ public struct InvitationTerms: Hashable, Sendable {
         permissions: Set<SpacePermission>, validity: GrantValidity
     ) throws {
         guard !permissions.isEmpty else { throw DomainValidationError.invalidValue("invitation permissions") }
+        guard validity.expiresAt != nil else { throw DomainValidationError.invalidValue("invitation expiry") }
         self.inviter = inviter
         self.recipientIdentity = recipientIdentity
         self.permissions = permissions

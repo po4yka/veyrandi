@@ -132,8 +132,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 27. F526 Invitation expiry
 
-- [ ] 27.1 Add tests in `IdentityAccessTests.swift`: `InvitationTerms` without `expiresAt` fails with `invalidValue`; with an expiry it passes; an expired invitation fails `requireAcceptable` with `expired`; accepted, revoked and trashed invitations fail with `invalidState`. Red for the open-ended case.
-- [ ] 27.2 Require `expiresAt` in `InvitationTerms.init`. Check: focused `IdentityAccessTests` pass. Update the invitation paragraph of `docs/architecture/security-and-recovery.md`.
+- [x] 27.1 Add tests in `IdentityAccessTests.swift`: `InvitationTerms` without `expiresAt` fails with `invalidValue`; with an expiry it passes; an expired invitation fails `requireAcceptable` with `expired`; accepted, revoked and trashed invitations fail with `invalidState`. Red for the open-ended case.
+- [x] 27.2 Require `expiresAt` in `InvitationTerms.init`. Check: focused `IdentityAccessTests` pass. Update the invitation paragraph of `docs/architecture/security-and-recovery.md`.
 
 ## 28. F525 Invitation authority
 

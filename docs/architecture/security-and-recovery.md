@@ -91,7 +91,8 @@ states and purposes.
 
 Each shared space has its own key lifecycle. Verify participant identity and
 accepted scope before delivering a grant. Invitation acceptance does not grant
-keys for private spaces. Define how an authorized device verifies the current
+keys for private spaces. An invitation always has an expiry, and an expired
+invitation cannot be accepted. Define how an authorized device verifies the current
 membership and how membership revisions are protected against substitution.
 
 Remove a participant from CloudKit access and future key grants, and rotate the
