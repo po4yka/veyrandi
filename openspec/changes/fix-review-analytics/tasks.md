@@ -122,8 +122,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 25. F518 Residual fallback
 
-- [ ] 25.1 Add a test in `PortfolioReturnTests` that tries to reproduce a throw inside the residual helper with an overflowing relative budget and a derivative bound; assert the outcome is `numericalFailure` and not a thrown error. If it cannot be reproduced, record in evidence.md that the path is unreachable through the public boundary and that the test pins the fail-closed outcome.
-- [ ] 25.2 Wrap the helper call in `do/catch` and return `.numericalFailure` with the original error. Check: focused `PortfolioReturnTests`.
+- [x] 25.1 Add a test in `PortfolioReturnTests` that tries to reproduce a throw inside the residual helper with an overflowing relative budget and a derivative bound; assert the outcome is `numericalFailure` and not a thrown error. If it cannot be reproduced, record in evidence.md that the path is unreachable through the public boundary and that the test pins the fail-closed outcome.
+- [x] 25.2 Wrap the helper call in `do/catch` and return `.numericalFailure` with the original error. Check: focused `PortfolioReturnTests`.
 
 ## 26. F505 Coefficient underflow
 

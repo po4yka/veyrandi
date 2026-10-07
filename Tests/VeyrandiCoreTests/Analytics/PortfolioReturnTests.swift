@@ -378,4 +378,26 @@ extension PortfolioReturnTests {
         let found = try uniqueRoot([(0, "-100"), (365, "150"), (365, "-30")])
         #expect(abs(found.root.value.rawValue - 0.2) <= 1e-7)
     }
+
+    /// The residual helper cannot throw on its own through this boundary: the solver has already evaluated
+    /// the same tolerance at the same point. This test pins the fail-closed outcome of the nearest reachable
+    /// case, an overflowing relative budget with a derivative bound, as a result and not as a thrown error.
+    @Test func anOverflowingRelativeBudgetWithADerivativeBoundFailsClosed() throws {
+        let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 400)
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(4000)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 1e308), normalizedEvaluationError: 1e-12,
+            derivativeMagnitudeLowerBound: AnalyticScalar(1e-9))
+        let result = try PortfolioReturnEngine.moneyWeighted(
+            context: context, current: context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: fixture.money("-1")),
+                InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("1001")),
+            ], policy: policy)
+        guard case .numericalFailure(.toleranceOverflow) = result.value?.outcome else {
+            Issue.record("An overflowing tolerance must remain a numerical failure")
+            return
+        }
+    }
 }
