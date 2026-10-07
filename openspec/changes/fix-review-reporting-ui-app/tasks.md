@@ -154,6 +154,6 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 31. Closeout
 
-- [ ] 31.1 Run the full test suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors`.
-- [ ] 31.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`.
-- [ ] 31.3 Run `./tools/check-specs.sh` and `./tools/openspec.sh validate fix-review-reporting-ui-app --strict --no-interactive`; complete evidence.md and tick tasks only after the observed run.
+- [x] 31.1 Run the full test suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors`.
+- [x] 31.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`.
+- [x] 31.3 Run `./tools/check-specs.sh` and `./tools/openspec.sh validate fix-review-reporting-ui-app --strict --no-interactive`; complete evidence.md and tick tasks only after the observed run.
