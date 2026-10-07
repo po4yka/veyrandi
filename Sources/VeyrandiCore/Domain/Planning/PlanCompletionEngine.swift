@@ -48,6 +48,13 @@ public enum PlanCompletionEngine {
     ) throws -> FinancialCalculationResult<PlanCompletionCalculation> {
         try context.requireCurrent(current)
         try input.plan.metadata.require(spaceID: current.spaceID)
+        let records = input.records
+        guard
+            [
+                records.descendants.count, records.variants.count, records.costs.count, records.fulfilment.count,
+                records.stages.count, records.obligations.count, records.milestones.count,
+            ].allSatisfy({ $0 <= 10000 })
+        else { throw DomainValidationError.outOfRange("plan calculation size") }
         try PlanningValidation.unique(input.records.costs.map(\.id))
         try PlanningValidation.unique(input.records.stages.map(\.id))
         try PlanningValidation.unique(input.records.obligations.map(\.obligation))
@@ -84,14 +91,16 @@ extension PlanCompletionEngine {
     static func missingCosts(_ input: PlanCompletionInput) -> Set<EntityID<CostComponent>> {
         let plans = Dictionary(uniqueKeysWithValues: ([input.plan] + input.records.descendants).map { ($0.id, $0) })
         let owners = Dictionary(uniqueKeysWithValues: input.records.variants.map { ($0.id, $0.plan.id) })
+        let fulfilment = Dictionary(
+            uniqueKeysWithValues: input.records.fulfilment.filter { $0.metadata.state.hasFinancialEffect }.map {
+                ($0.component.id, $0.status)
+            })
         var missing: Set<EntityID<CostComponent>> = []
         for cost in input.records.costs where cost.definition.required && cost.metadata.state.hasFinancialEffect {
             guard let owner = owners[cost.variant.id], let plan = plans[owner],
                 plan.metadata.state.hasFinancialEffect, plan.definition.status != .cancelled
             else { continue }
-            let state = input.records.fulfilment.first {
-                $0.component.id == cost.id && $0.metadata.state.hasFinancialEffect
-            }?.status
+            let state = fulfilment[cost.id]
             if state != .fulfilled && state != .waived { missing.insert(cost.id) }
         }
         return missing
