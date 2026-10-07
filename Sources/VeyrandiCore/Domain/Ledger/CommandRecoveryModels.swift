@@ -163,6 +163,9 @@ public enum LedgerRevisionSnapshot: Hashable, Sendable {
     case event(LedgerEventContent, DateRoles)
     case opening(Money, FinancialDate)
     case account(name: String, type: AccountType, inclusion: AccountInclusionPolicy)
+    case unit(account: ScopedReference<Account>, currency: Currency)
+    case category(name: String, parent: ScopedReference<Category>?, applicability: CategoryApplicability)
+    case counterparty(name: String, roles: Set<CounterpartyRole>)
     case classification(amount: Money, category: ScopedReference<Category>?)
 }
 

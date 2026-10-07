@@ -24,11 +24,14 @@ extension LedgerBook {
             id: resultID, metadata: metadata, identity: command.identity, outcome: .committed(targets))
         let record = try LedgerCommandRecord(command: command, result: result)
         var nextRevisions = revisions
+        let lifecycleTargets = lifecycleTargets(of: command)
         for target in targets {
             guard let updated = next.metadata(for: target) else {
                 throw DomainValidationError.missingReference("command target")
             }
-            let change = command.detailedHistory ? detailedChange(target, next: next, reason: command.reason) : nil
+            let change =
+                command.detailedHistory && !lifecycleTargets.contains(target)
+                ? detailedChange(target, next: next, reason: command.reason) : nil
             nextRevisions.append(
                 try RevisionRecord(
                     target: target, revision: updated.revision,
@@ -75,6 +78,24 @@ extension LedgerBook {
                 return entry.priorEvents.map { .event(.init(spaceID: spaceID, id: $0.id)) }
             }
         }
+    }
+
+    /// Events that a trash or restore operation changes. They change only the lifecycle state, so they get no
+    /// detailed change.
+    private func lifecycleTargets(of command: LedgerCommand) -> Set<LedgerEntityReference> {
+        var targets = Set<LedgerEntityReference>()
+        for operation in command.operations {
+            switch operation {
+            case .trashEvents(let ids):
+                for id in ids { targets.insert(.event(.init(spaceID: spaceID, id: id))) }
+            case .restore(let id):
+                for prior in trash.first(where: { $0.group.id == id })?.priorEvents ?? [] {
+                    targets.insert(.event(.init(spaceID: spaceID, id: prior.id)))
+                }
+            default: break
+            }
+        }
+        return targets
     }
 
     func metadata(for target: LedgerEntityReference) -> RecordMetadata? {
@@ -125,9 +146,24 @@ extension LedgerBook {
             after = next.accounts.first { $0.id == ref.id }.map {
                 .account(name: $0.name, type: $0.type, inclusion: $0.inclusion)
             }
+        case .unit(let ref):
+            before = units.first { $0.id == ref.id }.map { .unit(account: $0.account, currency: $0.currency) }
+            after = next.units.first { $0.id == ref.id }.map { .unit(account: $0.account, currency: $0.currency) }
+        case .category(let ref):
+            before = catalog.categories.first { $0.id == ref.id }.map {
+                .category(name: $0.name, parent: $0.parent, applicability: $0.applicability)
+            }
+            after = next.categories.first { $0.id == ref.id }.map {
+                .category(name: $0.name, parent: $0.parent, applicability: $0.applicability)
+            }
+        case .counterparty(let ref):
+            before = catalog.counterparties.first { $0.id == ref.id }.map {
+                .counterparty(name: $0.name, roles: $0.roles)
+            }
+            after = next.counterparties.first { $0.id == ref.id }.map { .counterparty(name: $0.name, roles: $0.roles) }
         default: return nil
         }
-        guard let before, let after else { return nil }
+        guard let before, let after, before != after else { return nil }
         return DetailedRevisionChange(before: before, after: after, reason: reason)
     }
 }

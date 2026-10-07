@@ -53,8 +53,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 11. F77 Detailed history
 
-- [ ] 11.1 F77: Add tests in `LedgerBookExecutionTests.swift`: a unit, category and counterparty edit with `detailedHistory: true` records a before and after snapshot; a trash and a restore with `detailedHistory: true` record no detailed change. Red.
-- [ ] 11.2 F77: Add the three snapshot cases to `LedgerRevisionSnapshot` and skip equal snapshots in `detailedChange`. Check: focused `LedgerBookExecutionTests` and `ManualConversionLedgerTests`.
+- [x] 11.1 F77: Add tests in new `LedgerDetailedHistoryTests.swift` (the execution test file is near its size limit): a unit, category and counterparty edit with `detailedHistory: true` records a before and after snapshot; a trash and a restore with `detailedHistory: true` record no detailed change. Red.
+- [x] 11.2 F77: Add the three snapshot cases to `LedgerRevisionSnapshot`, skip equal snapshots in `detailedChange`, and give trash and restore targets no detailed change in `applying`. Check: focused `LedgerBookExecutionTests` and `ManualConversionLedgerTests`.
 
 ## 12. F75 Bilateral side events
 

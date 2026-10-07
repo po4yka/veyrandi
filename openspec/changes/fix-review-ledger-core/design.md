@@ -50,7 +50,7 @@ The cost is by design: a complete validated value per command, with no stated si
 
 ### Detailed history (F77)
 
-Decision: `detailedChange` returns nil when before equals after. This covers trash and restore, whose lifecycle state is not in a snapshot. Add `LedgerRevisionSnapshot` cases for unit (account, currency), category (name, parent, applicability) and counterparty (name, roles), because a command that asks for detailed history should get it for every target kind it can write. The reason stays in the journal command; retention of the reason in a revision record is a retention-policy question and is not changed.
+Decision: `applying` gives no detailed change to the events of a trash or restore operation, because they change only the lifecycle state (the event snapshot holds component metadata, so equal snapshots cannot detect this), and `detailedChange` returns nil when before equals after. Add `LedgerRevisionSnapshot` cases for unit (account, currency), category (name, parent, applicability) and counterparty (name, roles), because a command that asks for detailed history should get it for every target kind it can write. The reason stays in the journal command; retention of the reason in a revision record is a retention-policy question and is not changed.
 
 ### Bilateral side events (F75)
 
