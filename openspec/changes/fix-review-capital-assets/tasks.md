@@ -4,7 +4,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 1. F827 AssetPositionRun paths untested
 
-- [ ] 1.1 Add holding tests for disposal and transfer in and out with supplied costs, oversale, the movement basis cap, each `CorporateBasisTreatment` on a conversion, a quantity adjustment increase with cost, and a distribution. Expected values are worked by hand from the docs. Most pass on current code; record which are red (this group is test-only, later groups add the new-rule tests).
+- [x] 1.1 Add holding tests for disposal and transfer in and out with supplied costs, oversale, the movement basis cap, each `CorporateBasisTreatment` on a conversion, a quantity adjustment increase with cost, and a distribution. Expected values are worked by hand from the docs. Most pass on current code; record which are red (this group is test-only, later groups add the new-rule tests).
 
 ## 2. F252 Corporate actions are asset-level
 
