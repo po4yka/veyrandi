@@ -59,8 +59,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 12. F132 UTC-stamped latest reads
 
-- [ ] 12.1 Add tests: for `exchangeRateOpen`, `currencyAPI` and `tbc` standard, rows stamped 5 October with `retrievedAt` 02:00 UTC on 5 October and `asOf` 4 October are eligible (availability complete); rows stamped 6 October are not; for `nbg` a row dated one day after `asOf` stays excluded; `tbcOfficial` and a `.date` period keep `asOf`. Add `FXCapabilities` cases for `stampsUTCDay(variant:)`. Red: the first case is unavailable.
-- [ ] 12.2 Add `stampsUTCDay(variant:)` to `FXCapabilities` and the bounded cutoff rule to `FXRateService.result`. Update the date paragraph of `docs/currency-rate-integrations.md`. Check: focused `FXServiceTests` and `FXCapabilitiesTests` pass.
+- [x] 12.1 Add tests: for `exchangeRateOpen`, `currencyAPI` and `tbc` standard, rows stamped 5 October with `retrievedAt` 02:00 UTC on 5 October and `asOf` 4 October are eligible (availability complete); rows stamped 6 October are not; for `nbg` a row dated one day after `asOf` stays excluded; `tbcOfficial` and a `.date` period keep `asOf`. Add `FXCapabilities` cases for `stampsUTCDay(variant:)`. Red: the first case is unavailable.
+- [x] 12.2 Add `stampsUTCDay(variant:)` to `FXCapabilities` and the bounded cutoff rule to `FXRateService.result`. Update the date paragraph of `docs/currency-rate-integrations.md`. Check: focused `FXServiceTests` and `FXCapabilitiesTests` pass.
 
 ## 13. F135 Blended freshness
 

@@ -51,6 +51,15 @@ public struct FXCapabilities: Hashable, Sendable {
         }
     }
 
+    /// True when the adapter stamps rows with the UTC day of an instant or of the retrieval time.
+    public func stampsUTCDay(variant: FXVariant) -> Bool {
+        switch source {
+        case .exchangeRateOpen, .exchangeRatePaid, .openExchangeRates, .currencyAPI, .exchangeRateHost: return true
+        case .tbc: return variant != .tbcOfficial
+        default: return false
+        }
+    }
+
     public func validate(_ query: FXQuery) throws {
         guard query.source == source else { throw FXError.invalidRequest }
         if case .date = query.period, !supportsHistory(variant: query.variant) { throw FXError.unsupported }

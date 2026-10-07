@@ -36,3 +36,23 @@ struct FXCapabilitiesTests {
         #expect(throws: FXError.unsupported) { try FXCapabilities.describe(.tbc).validate(query) }
     }
 }
+
+struct FXUTCStampTests {
+    @Test(arguments: [
+        FXSource.exchangeRateOpen, .exchangeRatePaid, .openExchangeRates, .currencyAPI, .exchangeRateHost,
+    ])
+    func utcStampedSources(source: FXSource) {
+        #expect(FXCapabilities.describe(source).stampsUTCDay(variant: .standard))
+    }
+
+    @Test func tbcStandardStampsTheUTCDayButTheOfficialVariantDoesNot() {
+        let tbc = FXCapabilities.describe(.tbc)
+        #expect(tbc.stampsUTCDay(variant: .standard))
+        #expect(!tbc.stampsUTCDay(variant: .tbcOfficial))
+    }
+
+    @Test(arguments: [FXSource.nbg, .cbr, .ecb, .frankfurter, .federalReserve, .treasury])
+    func datedSourcesKeepTheirOwnDay(source: FXSource) {
+        #expect(!FXCapabilities.describe(source).stampsUTCDay(variant: .standard))
+    }
+}

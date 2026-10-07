@@ -168,13 +168,27 @@ public actor FXRateService {
         if inFlight[key]?.id == id { inFlight.removeValue(forKey: key) }
     }
 
+    /// A source that stamps the UTC day can be one day ahead of a caller west of UTC. The cutoff follows the
+    /// retrieval day but never exceeds `asOf` plus one day, so an old cached table cannot widen it.
+    private static func latestCutoff(table: FXTable, query: FXQuery, asOf: FinancialDate) -> FinancialDate {
+        guard FXCapabilities.describe(query.source).stampsUTCDay(variant: query.variant) else { return asOf }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0) ?? .gmt
+        let parts = calendar.dateComponents([.year, .month, .day], from: table.retrievedAt)
+        guard let year = parts.year, let month = parts.month, let day = parts.day,
+            let retrievalDay = try? FinancialDate(year: year, month: month, day: day),
+            let limit = try? asOf.adding(days: 1)
+        else { return asOf }
+        return min(max(asOf, retrievalDay), limit)
+    }
+
     private func result(
         table: FXTable, query: FXQuery, asOf: FinancialDate,
         policy: FXReadPolicy, failure: FXError?
     ) -> FXRead {
         let cutoff: FinancialDate
         switch query.period {
-        case .latest: cutoff = asOf
+        case .latest: cutoff = Self.latestCutoff(table: table, query: query, asOf: asOf)
         case .date(let day): cutoff = min(day, asOf)
         case .range(let range): cutoff = min(range.end, asOf)
         }

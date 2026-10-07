@@ -83,6 +83,14 @@ state. The caller supplies its financial date, normally derived from the device
 calendar. The adapter uses UTC only to interpret provider timestamps. It does
 not infer the user's financial date or bank event date.
 
+Some adapters stamp rows with the UTC day of a provider instant or of the retrieval
+time: `exchangeRateOpen`, `exchangeRatePaid`, `openExchangeRates`, `currencyAPI`,
+`exchangeRateHost` and the standard `tbc` variant (`FXCapabilities.stampsUTCDay`).
+For a caller west of UTC that day can be one day ahead of the caller's financial
+date. A latest read of these sources therefore uses the cutoff `min(max(asOf, UTC
+day of retrievedAt), asOf + 1 day)`. Dated sources and `tbcOfficial` keep `asOf`,
+so a next-day table from them is still excluded. Date and range reads keep `asOf`.
+
 `FXMemoryCache` keeps one table for each source, period and variant. The currency
 set is not part of the key. When the cache is full, it removes the least recently
 used entry. It never replaces a table with an older one, and an empty table never
