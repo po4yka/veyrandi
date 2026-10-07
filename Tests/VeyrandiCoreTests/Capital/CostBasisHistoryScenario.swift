@@ -32,22 +32,23 @@ struct HistoryScenario {
 
     /// An opening or acquired lot. The cost is in `currency`; nil means an unknown cost.
     func lot(
-        day: Int = 1, month: Int = 1, quantity: String, cost: String?, currency: Currency = .usd,
-        id: EntityID<CostLot> = EntityID(), metadata override: RecordMetadata? = nil
+        day: Int = 1, month: Int = 1, on date: FinancialDate? = nil, quantity: String, cost: String?,
+        currency: Currency = .usd, id: EntityID<CostLot> = EntityID(), metadata override: RecordMetadata? = nil
     ) throws -> CostLot {
         try CostLot(
             id: id, metadata: override ?? metadata, position: reference,
             basis: LotBasis(
-                acquired: CapitalCalculationFixture.date(day, month: month), quantity: ExactDecimal(quantity),
-                cost: cost.map { try Money($0, currency: currency) }))
+                acquired: date ?? CapitalCalculationFixture.date(day, month: month),
+                quantity: ExactDecimal(quantity), cost: cost.map { try Money($0, currency: currency) }))
     }
 
     /// A trade with its cash event. A buy moves the cash out, a sell moves it in.
     func trade(
-        _ side: TradeSide, quantity: String, gross: String, fees: String = "0", day: Int, month: Int = 1,
-        id: EntityID<Trade> = EntityID(), metadata override: RecordMetadata? = nil
+        _ side: TradeSide, quantity: String, gross: String, fees: String = "0", day: Int = 1, month: Int = 1,
+        on suppliedDate: FinancialDate? = nil, id: EntityID<Trade> = EntityID(),
+        metadata override: RecordMetadata? = nil
     ) throws -> (trade: Trade, event: LedgerEvent) {
-        let date = try CapitalCalculationFixture.date(day, month: month)
+        let date = try suppliedDate ?? CapitalCalculationFixture.date(day, month: month)
         let event = try CapitalCalculationFixture.assetEvent(
             metadata, gross: gross, fees: fees, on: date, outgoing: side == .buy)
         let trade = try Trade(
@@ -77,10 +78,10 @@ struct HistoryScenario {
     }
 
     func evaluate(
-        _ records: CostBasisRecords, cutoffDay: Int = 28, cutoffMonth: Int = 1
+        _ records: CostBasisRecords, cutoffDay: Int = 28, cutoffMonth: Int = 1, year: Int = 2026
     ) throws -> FinancialCalculationResult<CostBasisHistory> {
         let context = try CapitalCalculationFixture.context(
-            metadata: metadata, cutoff: CapitalCalculationFixture.date(cutoffDay, month: cutoffMonth))
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(cutoffDay, month: cutoffMonth, year: year))
         return try CostBasisEngine.evaluate(records, context: context, currentBasis: context.basis)
     }
 }

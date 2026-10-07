@@ -110,8 +110,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 23. F282 Quadratic history work
 
-- [ ] 23.1 Add a characterization test: 400 buy and sell pairs in shuffled array order give the same inventory and realized results as sorted order, and each lot and trade reference appears once in the inputs. Passes before the change; note the elapsed time in evidence.md (no red state: behavior-preserving).
-- [ ] 23.2 Group actions, trades and lots by date and disposals by trade ID once. Check: the test and the history tests pass.
+- [x] 23.1 Add a characterization test: 400 buy and sell pairs in shuffled array order give the same inventory and realized results as sorted order, and each lot and trade reference appears once in the inputs. Passes before the change; note the elapsed time in evidence.md (no red state: behavior-preserving).
+- [x] 23.2 Group actions, trades and lots by date and disposals by trade ID once. Check: the test and the history tests pass.
 
 ## 24. F246 Same-day history order
 

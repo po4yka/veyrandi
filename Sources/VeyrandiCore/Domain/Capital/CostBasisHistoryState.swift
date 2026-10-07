@@ -5,11 +5,34 @@ struct CostBasisHistoryState {
     var inventory: CostBasisInventory
     var realized: [ScopedReference<Trade>: CostBasisDisposal] = [:]
     var gaps: [String] = []
+    /// The effective records, grouped once so that each date and trade reads only its own records.
+    private let actionsByDate: [FinancialDate: [CorporateAction]]
+    private let tradesByDate: [FinancialDate: [Trade]]
+    private let openingLotsByDate: [FinancialDate: [CostLot]]
+    private let lotsByTrade: [EntityID<Trade>: [CostLot]]
+    private let disposalsByTrade: [EntityID<Trade>: [LotDisposal]]
 
     init(records: CostBasisRecords, cutoff: FinancialDate, defaultCurrency: Currency) throws {
         self.records = records
         self.cutoff = cutoff
         asset = records.initialAsset
+        var opening: [FinancialDate: [CostLot]] = [:]
+        var acquired: [EntityID<Trade>: [CostLot]] = [:]
+        for lot in records.lots where lot.metadata.state.hasFinancialEffect {
+            if let trade = records.acquisitionTrades[lot.id] {
+                acquired[trade.id, default: []].append(lot)
+            } else {
+                opening[lot.basis.acquired, default: []].append(lot)
+            }
+        }
+        openingLotsByDate = opening
+        lotsByTrade = acquired
+        actionsByDate = Dictionary(
+            grouping: records.actions.filter(\.metadata.state.hasFinancialEffect), by: \.date)
+        tradesByDate = Dictionary(
+            grouping: records.trades.filter(\.metadata.state.hasFinancialEffect), by: { $0.terms.date })
+        disposalsByTrade = Dictionary(
+            grouping: records.disposals.filter(\.metadata.state.hasFinancialEffect), by: { $0.trade.id })
         let currency = try Self.currency(records) ?? defaultCurrency
         inventory = try CostBasisInventory(
             position: ScopedReference(
@@ -36,16 +59,12 @@ struct CostBasisHistoryState {
             records.trades.map { $0.terms.date } + records.actions.map(\.date)
             + records.lots.map { $0.basis.acquired } + [records.position.basis.asOf, cutoff]
         for date in Set(sourceDates).sorted() where date <= cutoff {
-            let actions = records.actions.filter { $0.metadata.state.hasFinancialEffect && $0.date == date }
-                .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
-            for action in actions { try apply(action) }
-            let opening = records.lots.filter {
-                $0.metadata.state.hasFinancialEffect && $0.basis.acquired == date
-                    && records.acquisitionTrades[$0.id] == nil
+            let actions = (actionsByDate[date] ?? []).sorted {
+                $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
             }
-            try append(opening)
-            let trades = records.trades.filter { $0.metadata.state.hasFinancialEffect && $0.terms.date == date }
-                .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            for action in actions { try apply(action) }
+            try append(openingLotsByDate[date] ?? [])
+            let trades = (tradesByDate[date] ?? []).sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
             for trade in trades {
                 if trade.terms.side == .buy { try acquire(trade) } else { try dispose(trade) }
             }
@@ -61,10 +80,7 @@ struct CostBasisHistoryState {
         }
     }
     private mutating func acquire(_ trade: Trade) throws {
-        let lots = records.lots.filter {
-            $0.metadata.state.hasFinancialEffect && records.acquisitionTrades[$0.id]?.id == trade.id
-        }
-        try append(lots)
+        try append(lotsByTrade[trade.id] ?? [])
     }
     private mutating func append(_ lots: [CostLot]) throws {
         let acquired = try CostBasisEngine.inventory(
@@ -74,9 +90,9 @@ struct CostBasisHistoryState {
             lots: inventory.lots + acquired.lots, inputs: inventory.inputs + acquired.inputs)
     }
     private mutating func dispose(_ trade: Trade) throws {
-        let actualAllocations = try records.disposals.filter {
-            $0.metadata.state.hasFinancialEffect && $0.trade.id == trade.id
-        }.map { try SpecificLotQuantity(lot: $0.lot, quantity: $0.quantity) }
+        let actualAllocations = try (disposalsByTrade[trade.id] ?? []).map {
+            try SpecificLotQuantity(lot: $0.lot, quantity: $0.quantity)
+        }
         let policy = records.position.basis.costPolicy
         let value = try CostBasisEngine.dispose(
             trade, inventory: inventory, policy: policy,
