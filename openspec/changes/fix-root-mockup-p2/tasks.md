@@ -12,5 +12,5 @@
 
 ## 3. Annotation status
 
-- [ ] 3.1 Review and correct claims on all five roots; check generated annotations and handoff links; record the evidence limits.
-- [ ] 3.2 Run the combined checks and repository gate, review the scoped diff, and prepare the annotation commit on main; preserve unrelated work.
+- [x] 3.1 Review and correct claims on all five roots; check generated annotations and handoff links; record the evidence limits.
+- [x] 3.2 Run the combined checks and repository gate, review the scoped diff, and prepare the annotation commit on main; preserve unrelated work.

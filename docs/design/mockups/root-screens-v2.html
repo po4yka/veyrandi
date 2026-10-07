@@ -946,7 +946,7 @@ function render() {
   const view = S.screen + (UI.page ? ':' + UI.page : '');
   const s = SCREENS[S.screen];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">${esc(s[0])} · iPhone 18 Pro Max · 440 × 956 pt · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
+    <div class="meta">Shown profile · ${esc(s[0])} · iPhone 18 Pro Max · fixed 440 × 956 CSS profile · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
     <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
@@ -954,7 +954,7 @@ function render() {
           <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
           ${tabbar()}${sheetMarkup()}
         </div></div></div>
-    <div class="foot">The address keeps the current view. Figures are synthetic and every total is derived from one data set. Actions are offline previews; no records are saved and no service is called. Glass is a CSS approximation; real Liquid Glass refracts and adapts.</div>`;
+    <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries use one September ledger; planning and capital use separate illustration fixtures. The address stores review settings. No records are saved and no service is called. CSS material and the fixed frame do not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
   const leadH = sc.querySelector('.lead').offsetHeight;
@@ -986,7 +986,7 @@ function renderPanel() {
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Chrome labels</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU (tabs, titles, Add)', 'lang:ru')}</div>
-    <h2>Direction</h2><p style="margin:0;color:#555">Lead sheet: each screen opens with one solid grouped-background sheet that holds the large title, the period control, the hero figure, the summary sentence where DESIGN.md §4 allows one, and the chart. The rest of the screen is plain sections with inset hairlines. The earlier prototype (root-screens.html) keeps the flows, states, and iPad layouts.</p>
+    <h2>Shown direction</h2><p style="margin:0;color:#555">Normal root views compare a solid grouped-background lead surface with plain supporting sections and inset hairlines. In Overview, the first visible Customize block supplies the lead. Titles, periods, figures, sentences, and charts follow each screen's content. The earlier prototype (root-screens.html) contains other flow and iPad examples; those examples do not prove native behavior.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
@@ -994,44 +994,36 @@ function renderPanel() {
     update();
   }));
 }
-const AUDIT = [
-  ['Planned rows without the ring', 'Upcoming rows led with a date column. They now lead with the category icon in a solid ring (owner decision 2026-10-05); the date sits in the secondary line.'],
-  ['Totals did not reconcile', 'Upcoming, Assets, and Subscriptions each disagreed with their rows. Every total now derives from one data set, and the week-strip dots come from the same list.'],
-  ['Sheet pinned the Cash flow block', 'The sheet is now the surface of the first block in the Customize order; a hidden or moved Cash flow hands the sheet to the next block.'],
-  ['No navigation title', 'A 34 pt large title now sits at x 20 in the sheet and becomes the inline title on scroll. The space is its subtitle and the space menu, a 44 pt target.'],
-  ['Ink sheet too heavy, invisible in dark', 'Paper (the grouped background) is the default sheet in both appearances; Ink stays a proposal for the light appearance only.'],
-  ['Add circle shrank the tab bar', 'The tab bar is back to 398 pt. Add is a labeled tinted capsule in the toolbar; the other items share one glass group.'],
-  ['Over time could not show expense', 'Columns now scale to the largest weekly expense; income is a positive-color marker above its week. Every column clears its 8 pt cap.'],
-  ['Transactions sheet too tall', 'Only the spent total, the count, and the period stepper remain. Search is a toolbar item (native placement).'],
-  ['Planning repeated figures', 'The caption names the budget, the sentence gives the figures once, and the Envelopes header counts envelopes and how many are over.'],
-  ['Cover overspend on the wrong block', 'The action is a compact Cover button on the over envelope row; the sheet keeps only the pace chip.'],
-  ['Analytics led with an insight', 'The sheet holds the period control, a Spent hero, and the category share strip. The insight is the first Insights row; Ask AI is a toolbar item.'],
-  ['Sheet contract varied', 'Every sheet: title row with the period control, one 48 pt hero with a caption, the sentence where §4 allows it, then the chart.'],
-  ['Dashed hairlines', 'Solid 0.5 pt hairlines inset to the text edge; dashed stays reserved for planned and estimate marks.'],
-  ['"Most of it went to"', 'The sentence now says "The largest share went to", which holds at any share.'],
-  ['Trend labels off the points', 'Labels sit under their points, the domain starts at 0, and the end values are printed.'],
-];
 const NOTES = {
-  overview: ['The sheet holds the Difference, the sentence (income, expense, largest category), and the weekly expense columns with income markers. Accounts, Upcoming (ring icons), Categories (share strip), the trip row with a solid cover, and the insight follow as sections. The sheet is the surface of the first block in the Customize order.'],
-  transactions: ['The sheet gives the spent total, the count, and the period stepper. Search sits in the toolbar group. Filter chips sit under the sheet; day headers carry the day totals; rows show a category glyph, the payee, and the account.'],
-  planning: ['Remaining is the hero; the owner\'s example sentence follows; the compact pace chart shows cumulative spending, the even-pace line, the limit rule, and today. Envelope bars use the category color with the even-pace tick; the over envelope offers Cover. Upcoming shows ring icons under the week strip; both come from one list.'],
-  capital: ['Net worth, the growth sentence, Assets and Liabilities, and the trend line from zero share the sheet. Accounts, Investments, and Debts are sections with totals.'],
-  analytics: ['The sheet holds the period stepper, the Week / Month / Year control, the Spent hero, and the category share strip. Insights and Reports follow as sections; Ask AI is a toolbar item.'],
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and weekly expense columns with income markers. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
+  transactions: 'The normal view contains the spent total, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
+  planning: 'The normal view contains the Remaining hero, a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
+  capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
+  analytics: 'The normal view contains the period stepper, Week / Month / Year control, Spent hero, category share strip, insights, and report routes. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
 };
 function renderNotes() {
-  document.getElementById('notes').innerHTML = `<h2>This screen</h2><p>${esc(NOTES[S.screen][0])}</p>
-    <h2>Fixed after the audit of 2026-10-07</h2>${AUDIT.map((x, i) => `<div class="n"><span class="mk">${i + 1}</span><div><b>${esc(x[0])}</b>${esc(x[1])}</div></div>`).join('')}
-    <h2>Distinct elements</h2>
-    <p><b>Lead sheet.</b> A full-bleed grouped-background surface with bottom corners of 38 pt that ends part-way down the screen. It is the summary sentence card of DESIGN.md §4 ("a lead block at the top of the screen, on a solid surface").</p>
-    <p><b>Title row.</b> The large title with the space as its subtitle (the space menu) and the period control share one row; the control is a stepper where the screen is period-scoped and an as-of date where it is a snapshot. On scroll the inline title keeps the subtitle.</p>
-    <p><b>Sticker chips.</b> The entity chip in the summary sentence carries a die-cut sticker: the category icon on a tile in the category color, a white keyline, a soft shadow, and a small tilt, overlapping the pill. The trip cover takes the same treatment.</p>
-    <p><b>Ring icons and bare glyphs.</b> Planned rows show the icon in a ring of the category color; recorded rows show the bare glyph.</p>
-    <h2>Proposals for the owner</h2>
-    <p><b>Sticker chips.</b> More color than the flat chip (a filled tile instead of a colored glyph); the Flat option keeps the earlier chip.</p>
-    <p><b>Ink lead in the light appearance.</b> A near-black sheet in place of the grouped background; off by default.</p>
-    <p><b>Income as a marker on Over time.</b> §5 fixes Over time as columns; the income marker keeps the expense columns readable through a salary month.</p>
-    <p><b>Harbor palette</b> in place of Lagoon as the default tint.</p>
-    <p><b>Hero size.</b> 48 pt on the lead sheet (visual-system.md updated 2026-10-07); 34 pt stays the card hero.</p>`;
+  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
+  const shownLead = hiddenAmounts ? 'hidden' : visible[0] || 'none';
+  const leadNote = hiddenAmounts ? 'Financial values and derived cues are hidden in the app template.' : visible[0] ? `Current Overview lead: ${BLOCK_NAMES[visible[0]]}.` : 'All Overview blocks are hidden; source records remain in their sections.';
+  const proposals = [
+    ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
+    ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
+    ['income-marker', 'Income marker', S.screen === 'overview' && UI.flow === 'Over time' && visible.includes('cashflow') && !hiddenAmounts && !UI.page && !(UI.period.overview || 0), 'An income marker above the weekly expense columns in the Over time template.'],
+    ['harbor', 'Harbor palette', S.pal === 'harbor', 'An alternative to the accepted Lagoon default tint.'],
+    ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !UI.page && !(UI.period[S.screen] || 0) && (S.screen !== 'overview' || visible[0] === 'cashflow'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
+  ];
+  document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
+    ${S.screen === 'overview' ? `<p data-shown-lead="${esc(shownLead)}">${esc(leadNote)}</p>` : ''}
+    <p>The root view, hidden state, missing-period state, and any open preview can change what is displayed. These notes describe HTML content and routes, not browser or native acceptance.</p>
+    <h2>Shown · visual structure</h2>
+    <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
+    <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
+    <p><b>Category icons.</b> Planned rows use a category-color ring; recorded rows use a bare glyph. Browser contrast and native icon output are unrun.</p>
+    <h2>Proposed · owner decision needed</h2>
+    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="proposed" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${shown ? 'Selected for this review' : 'Not active in this review'}; owner acceptance is pending.</small></p>`).join('')}
+    <h2>Checked · source and template only</h2>
+    <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
+    <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. A fixed CSS frame and text-size selector do not establish adaptive layout or Dynamic Type.</p>`;
 }
 readHash();
 window.addEventListener('hashchange', () => { readHash(); render(); });

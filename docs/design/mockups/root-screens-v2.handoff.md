@@ -5,6 +5,8 @@
 [root-screens-v2.html](root-screens-v2.html) is an offline iPhone design prototype.
 It supports review of the five root screens and bounded actions from those screens.
 The P1 repair changes URL handling, actual-record fixtures, and review routes.
+The P2 repair keeps view scroll state, corrects income styling, and makes
+review status explicit.
 Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
 
 ## Sources
@@ -17,6 +19,8 @@ Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md
   exact financial presentation, hidden values, and native handoff.
 - [P1 repair change](../../../openspec/changes/fix-root-mockup-p1/proposal.md)
   and its [evidence](../../../openspec/changes/fix-root-mockup-p1/evidence.md).
+- [P2 repair change](../../../openspec/changes/fix-root-mockup-p2/proposal.md)
+  and its [evidence](../../../openspec/changes/fix-root-mockup-p2/evidence.md).
 
 ## Components and scope
 
@@ -49,15 +53,26 @@ Review actions use temporary in-memory state. Entry and reallocation expose a
 preview; they do not save an app record. Provider-dependent routes name their
 unavailable behavior. AI content is a labeled local example, not a provider answer.
 Search, filters, period controls, chart modes, and customization change the review
-surface. Hidden mode removes displayed amounts and derived financial cues without
+surface. Each root and the AI page keep separate temporary scroll positions
+across navigation and review settings. Overlays preserve the underlying position.
+Income rows keep an explicit sign and label plus a surface-specific income color.
+These state and CSS source checks do not prove browser scrolling or contrast.
+Hidden mode removes displayed amounts and derived financial cues without
 changing source records. Its active entry field exception follows DESIGN.md.
 
-## Observed evidence and limits
+## Checked: source and template evidence
 
 Node regression checks load the real script and exercise URL input, generated
 templates, and dispatched control events. Independent Python Decimal calculations
 check the ledger. The runtime harness has no layout or accessibility engine.
 See the change evidence for exact commands and outcomes.
+The review notes use Shown for HTML content, Proposed for pending owner
+decisions, and Checked for these source and template checks. Selecting Harbor,
+Ink, sticker chips, or the 48 pt hero does not accept those proposals.
+The first visible Overview block supplies the lead sheet in the temporary
+Customize arrangement; hidden mode removes the financial view.
+
+## Unrun: browser and native checks
 
 Browser render, responsive layout, screen-reader output, touch behavior, focus in
 a real browser, keyboard insets, and native material checks are unrun. The browser

@@ -27,3 +27,17 @@ No alternate automation surface is authorized as a workaround.
 - CSS checks evaluate source specificity and actual generated ancestor classes. They do not establish computed browser style or rendered contrast.
 - The existing P1 checks passed for inherited URL-key fallback and controls without nested interactive ancestors. Those subitems needed no new implementation.
 - Scoped source review: `autoreview --mode local --no-web-search` on the isolated staged snapshot passed with no accepted findings at its default P0 threshold.
+
+## Annotation repair (audit item 6)
+
+- Sub-agent owned scratch notes, handoff edits, and annotation checks; the parent integrated them and added the P2 evidence link and state/color handoff.
+- Red: `python3 -m unittest tools.tests.test_root_mockup_annotations -v`: two checks exposed missing proposal status and stale Overview lead notes.
+- Green: `MOCKUP_PATH="$PWD/.local-output/p2-fixes/annotations/root-screens-v2.html" python3 -m unittest tools.tests.test_root_mockup_annotations -v`: two passed.
+- Integrated: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup*.py' -q`: all 34 artifact checks passed.
+- Notes separate Shown, Proposed, Checked, and Unrun. Proposal selection follows the effective appearance and does not grant owner acceptance. Overview notes follow customization and hidden state. The footer separates actual ledger summaries from planning and capital illustration fixtures.
+- A final Node VM sweep generated 800 stage and note templates across five screens, five palettes, both appearances, text sizes, languages, lead treatments, and chip treatments without NaN, undefined, or missing symbols. All notes and handoff links resolve. The ledger, budgetDays, and paceChart remain byte-for-byte unchanged from P1 commit 82fe202.
+- `./tools/openspec.sh validate fix-root-mockup-p2 --strict --no-interactive` and `git diff --check`: passed.
+- `./tools/check.sh`: strict specs and archive checks passed, actionlint and zizmor passed, and the Python suite ran 62 tests with 60 passed and two pre-existing skill-integrity failures. Both report `Skill content differs from lock: ios-html-mockup`. Before P2 changes, `python3 tools/verify-skills.py` reproduced that mismatch in the clean isolated baseline. No skill or lock change is included.
+- The repository gate stops at those failures, so its later checks did not run in this invocation. Swift code and the app graph are unchanged. Browser rendering, scrolling/clamping, computed color/contrast, real-browser focus, VoiceOver, and native checks remain unrun. No alternate browser surface was used to bypass the local-file denial.
+- Concurrent DESIGN.md and widgets.html edits remain outside all P2 commits.
+- Final scoped source review: `autoreview --mode local --no-web-search` on the isolated staged snapshot passed with no accepted findings at its default P0 threshold. All 34 artifact checks also passed in that snapshot.
