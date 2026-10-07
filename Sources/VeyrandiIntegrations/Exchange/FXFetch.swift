@@ -18,21 +18,14 @@ extension FXProviderClient {
     private func validatedFetch(_ query: FXQuery) async throws -> FXTable {
         try FXCapabilities.describe(source).validate(query)
         try Task.checkCancellation()
-        let dates = try requestedDates(query)
-        guard dates.count <= options.maximumRequests else { throw FXError.resourceLimit }
+        let spans = try requestSpans(query)
+        guard spans.reduce(0, { $0 + minimumRequests($1) }) <= options.maximumRequests else {
+            throw FXError.resourceLimit
+        }
         var remaining = options.maximumRequests
         var tables: [FXTable] = []
-        for date in dates {
-            if source == .treasury {
-                tables.append(try await treasurySnapshot(query: query, date: date, remaining: &remaining))
-                continue
-            }
-            let response = try await limitedResponse(request(query, date: date), remaining: &remaining)
-            let context = FXNormalization(
-                source: source, query: query, retrievedAt: dependencies.now(), requestedDate: date)
-            do { tables.append(try decode(response.data, context: context)) } catch let error as FXError {
-                throw error
-            } catch { throw FXError.invalidResponse }
+        for span in spans {
+            tables.append(try await read(query, span: span, remaining: &remaining))
             try Task.checkCancellation()
         }
         let rows = Array(Set(tables.flatMap(\.observations)))
@@ -41,15 +34,37 @@ extension FXProviderClient {
             unmapped: Array(Set(tables.flatMap(\.unmapped))).sorted { $0.identifier < $1.identifier })
     }
 
-    private func requestedDates(_ query: FXQuery) throws -> [FinancialDate?] {
+    private func read(_ query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
+        if source == .treasury { return try await treasuryRead(query: query, span: span, remaining: &remaining) }
+        let response = try await limitedResponse(request(query, span: span), remaining: &remaining)
+        let context = FXNormalization(
+            source: source, query: query, retrievedAt: dependencies.now(), requestedDate: span.day)
+        do { return try decode(response.data, context: context) } catch let error as FXError {
+            throw error
+        } catch { throw FXError.invalidResponse }
+    }
+
+    /// Splits a period into requests. Sources that serve a window in one request get one span; the others get one
+    /// request per day. A range never reaches past the day after the retrieval day in UTC, which covers every
+    /// time zone ahead of UTC and is the latest day any source can have published.
+    private func requestSpans(_ query: FXQuery) throws -> [FXRequestSpan] {
         switch query.period {
-        case .latest: return [nil]
-        case .date(let date): return [date]
+        case .latest: return [.latest]
+        case .date(let date): return [.day(date)]
         case .range(let range):
-            if source == .ecb { return [range.end] }
-            return try (0...range.start.days(to: range.end)).map { try range.start.adding(days: $0) }
+            let end = min(range.end, try FXDateText.day(dependencies.now()).adding(days: 1))
+            guard range.start <= end else { return [] }
+            if [.ecb, .federalReserve, .treasury].contains(source) { return [.span(range.start, end)] }
+            return try (0...range.start.days(to: end)).map { .day(try range.start.adding(days: $0)) }
         }
     }
+
+    /// The fewest requests a span can cost: Treasury snapshots need a discovery request and a page request.
+    private func minimumRequests(_ span: FXRequestSpan) -> Int {
+        guard source == .treasury, span.isSnapshot else { return 1 }
+        return 2
+    }
+
     private func decode(_ data: Data, context: FXNormalization) throws -> FXTable {
         switch source {
         case .ecb, .cbr: return try FXXMLRates(context: context).decode(data)
@@ -84,5 +99,30 @@ extension FXProviderClient {
             return []
         case .range(let range): return rows.filter { range.contains($0.evidence.referenceDate) }
         }
+    }
+}
+
+/// What one provider request asks for.
+enum FXRequestSpan {
+    case latest
+    case day(FinancialDate)
+    case span(FinancialDate, FinancialDate)
+
+    /// The single requested day, or nil for the latest and window requests.
+    var day: FinancialDate? {
+        if case .day(let date) = self { return date }
+        return nil
+    }
+    /// The date that selects a dated endpoint: the day itself or the end of a window.
+    var anchor: FinancialDate? {
+        switch self {
+        case .latest: return nil
+        case .day(let date): return date
+        case .span(_, let end): return end
+        }
+    }
+    var isSnapshot: Bool {
+        if case .span = self { return false }
+        return true
     }
 }

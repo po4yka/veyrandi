@@ -11,13 +11,13 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 2. F165 Treasury range
 
-- [ ] 2.1 Add tests in `FXTreasuryTests.swift`: a 60-day Treasury range sends exactly one request when the first page is the last page, with filter `record_date:gte:<start>,record_date:lte:<end>`; a two-page range sends two; a 366-day range with budget 1 works; a date read with `maximumRequests = 1` fails with `resourceLimit` before any request. Red: the range sends 120 requests or fails the budget.
-- [ ] 2.2 Add the `FXRequestSpan` type, make Treasury ranges use one windowed query with pagination and add the minimum-cost budget pre-check (design: Request spans). Check: `FXTreasuryTests` and `FXTreasuryPaginationTests` pass.
+- [x] 2.1 Add tests in `FXTreasuryTests.swift`: a 60-day Treasury range sends exactly one request when the first page is the last page, with filter `record_date:gte:<start>,record_date:lte:<end>`; a two-page range sends two; a 366-day range with budget 1 works; a date read with `maximumRequests = 1` fails with `resourceLimit` before any request. Red: the range sends 120 requests or fails the budget.
+- [x] 2.2 Add the `FXRequestSpan` type, make Treasury ranges use one windowed query with pagination and add the minimum-cost budget pre-check (design: Request spans). Check: `FXTreasuryTests` and `FXTreasuryPaginationTests` pass.
 
 ## 3. F196 Future range days
 
-- [ ] 3.1 Add tests in `FXRangeTests.swift`: with the clock on 2026-10-04 an NBG range 2026-10-01...2026-10-24 requests days up to 2026-10-05 only; a range that starts on 2026-10-10 returns an empty table with no request; a failure on one day throws and returns no table. Red: all 24 days are requested.
-- [ ] 3.2 Clamp the span end to the UTC day of the clock plus one day and return an empty table for an empty span. Check: `FXRangeTests` passes.
+- [x] 3.1 Add tests in `FXRangeTests.swift`: with the clock on 2026-10-04 an NBG range 2026-10-01...2026-10-24 requests days up to 2026-10-05 only; a range that starts on 2026-10-10 returns an empty table with no request; a failure on one day throws and returns no table. Red: all 24 days are requested.
+- [x] 3.2 Clamp the span end to the UTC day of the clock plus one day and return an empty table for an empty span. Check: `FXRangeTests` passes.
 
 ## 4. F175 Unmapped period filter
 
@@ -41,8 +41,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 8. F188 Federal Reserve dated reads
 
-- [ ] 8.1 Add tests in `FXRangeTests.swift` with a live-shaped CSV fixture: a `.date` read for Saturday 2026-10-03 sends `from=2026-09-23&to=2026-10-03` and returns the 2026-10-02 observation; a 30-day `.range` with budget 4 sends one request with the range as `from` and `to`; a window with no rows returns an empty table. Red: the request has `from == to` and the table is empty.
-- [ ] 8.2 Build Federal Reserve requests from the span: 10-day window for a day, the range for a span; `filtered` selects the latest observation at or before the date. Check: `FXRangeTests` passes. Update the periods text for `federalReserve` in `docs/currency-rate-integrations.md`.
+- [x] 8.1 Add tests in `FXRangeTests.swift` with a live-shaped CSV fixture: a `.date` read for Saturday 2026-10-03 sends `from=2026-09-23&to=2026-10-03` and returns the 2026-10-02 observation; a 30-day `.range` with budget 4 sends one request with the range as `from` and `to`; a window with no rows returns an empty table. Red: the request has `from == to` and the table is empty.
+- [x] 8.2 Build Federal Reserve requests from the span: 10-day window for a day, the range for a span; `filtered` selects the latest observation at or before the date. Check: `FXRangeTests` passes. Update the periods text for `federalReserve` in `docs/currency-rate-integrations.md`.
 
 ## 9. F205 Request redaction
 

@@ -3,13 +3,14 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension FXProviderClient {
-    func request(_ query: FXQuery, date: FinancialDate? = nil, page: Int = 1) async throws -> FXHTTPRequest {
+    func request(_ query: FXQuery, span: FXRequestSpan = .latest, page: Int = 1) async throws -> FXHTTPRequest {
+        let date = span.anchor
         var parameters: [URLQueryItem] = []
         var headers = ["Accept": "application/json", "User-Agent": "Veyrandi/0.1"]
         let key = try await credential()
         let endpoint = try endpoint(query, date: date, key: key)
         if let date { parameters.append(URLQueryItem(name: dateParameter, value: dateValue(date))) }
-        parameters += extraParameters(date: date, page: page, key: key)
+        parameters += try extraParameters(span: span, page: page, key: key)
         if source == .currencyAPI || source == .tbc { headers["apikey"] = key }
         if source == .openExchangeRates { headers["Authorization"] = "Token \(key ?? "")" }
         // ExchangeRate-API encodes the historical date in its documented path.
@@ -22,14 +23,14 @@ extension FXProviderClient {
         return FXHTTPRequest(url: url, headers: headers)
     }
 
-    private func extraParameters(date: FinancialDate?, page: Int, key: String?) -> [URLQueryItem] {
+    private func extraParameters(span: FXRequestSpan, page: Int, key: String?) throws -> [URLQueryItem] {
         switch source {
         case .frankfurter:
             return [URLQueryItem(name: "base", value: "USD"), URLQueryItem(name: "expand", value: "providers")]
         case .currencyAPI: return [URLQueryItem(name: "base_currency", value: "USD")]
         case .exchangeRateHost: return [URLQueryItem(name: "access_key", value: key)]
-        case .federalReserve: return fedParameters(date: date)
-        case .treasury: return treasuryParameters(date: date, page: page)
+        case .federalReserve: return try fedParameters(span: span)
+        case .treasury: return treasuryParameters(span: span, page: page)
         default: return []
         }
     }
@@ -95,24 +96,36 @@ extension FXProviderClient {
         if source == .cbr { return String(format: "%02d/%02d/%04d", date.day, date.month, date.year) }
         return FXDateText.string(date)
     }
-    private func fedParameters(date: FinancialDate?) -> [URLQueryItem] {
+    /// A dated read asks for the ten days that end on the date, because the H.10 file has no row on days without
+    /// an observation; `filtered` then keeps the latest observation at or before the date.
+    private func fedParameters(span: FXRequestSpan) throws -> [URLQueryItem] {
         var values = [
             "rel": "H10", "series": "60f32914ab61dfab590e0e470153e3ae", "filetype": "csv",
             "label": "include", "layout": "seriescolumn", "type": "package",
         ]
-        if let date {
-            values["from"] = dateValue(date); values["to"] = dateValue(date)
-        } else {
-            values["lastobs"] = "10"
+        switch span {
+        case .latest: values["lastobs"] = "10"
+        case .day(let date): values["from"] = dateValue(try date.adding(days: -10)); values["to"] = dateValue(date)
+        case .span(let start, let end): values["from"] = dateValue(start); values["to"] = dateValue(end)
         }
         return values.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
     }
-    private func treasuryParameters(date: FinancialDate?, page: Int) -> [URLQueryItem] {
+    private func treasuryParameters(span: FXRequestSpan, page: Int) -> [URLQueryItem] {
         var items = [
-            URLQueryItem(name: "sort", value: "-record_date"), URLQueryItem(name: "page[size]", value: "1000"),
+            URLQueryItem(name: "sort", value: "-record_date,country_currency_desc"),
+            URLQueryItem(name: "page[size]", value: "1000"),
             URLQueryItem(name: "page[number]", value: String(page)),
         ]
-        if let date { items.append(URLQueryItem(name: "filter", value: "record_date:lte:\(FXDateText.string(date))")) }
+        switch span {
+        case .latest: break
+        case .day(let date):
+            items.append(URLQueryItem(name: "filter", value: "record_date:lte:\(FXDateText.string(date))"))
+        case .span(let start, let end):
+            items.append(
+                URLQueryItem(
+                    name: "filter",
+                    value: "record_date:gte:\(FXDateText.string(start)),record_date:lte:\(FXDateText.string(end))"))
+        }
         return items
     }
 }

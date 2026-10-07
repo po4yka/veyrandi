@@ -3,8 +3,38 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension FXProviderClient {
-    func treasurySnapshot(query: FXQuery, date: FinancialDate?, remaining: inout Int) async throws -> FXTable {
-        let discovery = try await limitedResponse(request(query, date: date), remaining: &remaining)
+    func treasuryRead(query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
+        if case .span = span { return try await treasuryWindow(query: query, span: span, remaining: &remaining) }
+        return try await treasurySnapshot(query: query, span: span, remaining: &remaining)
+    }
+
+    /// Reads every page of one windowed query. The caller applies the period filter.
+    private func treasuryWindow(query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
+        let first = try await limitedResponse(request(query, span: span), remaining: &remaining)
+        let count = try treasuryPageCount(first.data, remaining: remaining)
+        let context = FXNormalization(source: source, query: query, retrievedAt: dependencies.now())
+        var tables = [try context.treasury(first.data, mappings: options.treasuryMappings)]
+        if count > 1 {
+            for page in 2...count {
+                let response = try await limitedResponse(request(query, span: span, page: page), remaining: &remaining)
+                tables.append(try context.treasury(response.data, mappings: options.treasuryMappings))
+            }
+        }
+        return try FXTable(
+            source: source, observations: Array(Set(tables.flatMap(\.observations))),
+            retrievedAt: dependencies.now(), unmapped: Array(Set(tables.flatMap(\.unmapped))))
+    }
+
+    private func treasuryPageCount(_ data: Data, remaining: Int) throws -> Int {
+        var parser = try FXJSONParser(data: data, source: source)
+        let pageCount = try parser.parse()["meta"]?["total-pages"]?.text ?? "1"
+        guard let count = Int(pageCount), count > 0, count <= options.maximumRequests, count - 1 <= remaining
+        else { throw FXError.resourceLimit }
+        return count
+    }
+
+    private func treasurySnapshot(query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
+        let discovery = try await limitedResponse(request(query, span: span), remaining: &remaining)
         var parser = try FXJSONParser(data: discovery.data, source: source)
         let root = try parser.parse()
         let items = try root.required("data").array
@@ -13,12 +43,7 @@ extension FXProviderClient {
         }
         let snapshotDate = try FXDateText.parse(first.required("record_date").text)
         let initial = try await treasuryPage(query: query, snapshot: snapshotDate, page: 1, remaining: &remaining)
-        var pageParser = try FXJSONParser(data: initial.data, source: source)
-        let pageRoot = try pageParser.parse()
-        let pageCount = try pageRoot["meta"]?["total-pages"]?.text ?? "1"
-        guard let count = Int(pageCount), count > 0, count <= options.maximumRequests,
-            count - 1 <= remaining
-        else { throw FXError.resourceLimit }
+        let count = try treasuryPageCount(initial.data, remaining: remaining)
         let context = FXNormalization(source: source, query: query, retrievedAt: dependencies.now())
         var tables = [try context.treasury(initial.data, mappings: options.treasuryMappings)]
         if count > 1 {
@@ -39,7 +64,7 @@ extension FXProviderClient {
         query: FXQuery, snapshot: FinancialDate, page: Int,
         remaining: inout Int
     ) async throws -> FXHTTPResponse {
-        let original = try await request(query, date: snapshot, page: page)
+        let original = try await request(query, span: .day(snapshot), page: page)
         var components = URLComponents(url: original.url, resolvingAgainstBaseURL: false)
         var parameters = components?.queryItems ?? []
         parameters.removeAll { $0.name == "filter" || $0.name == "date" }

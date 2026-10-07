@@ -39,15 +39,26 @@ contract that permits secure direct native access.
 | `treasury` | JSON Fiscal Data | None | Latest quarter, quarter at/before date, range; reporting rates |
 | `tbc` | JSON | `apikey` header | Latest bank buy/sell; `.tbcOfficial` adds date/range; optional sandbox host |
 
-Historical ranges have at most 366 days. Daily endpoints are called once per
-requested date. `FXProviderOptions.maximumRequests` defaults to 32 and can be set
-from 1 through 366. An oversized daily range fails before any request. Treasury
-pagination uses the same budget. ECB reads its historical table once. Split
-long periods into explicit queries and choose a budget that respects provider
+Historical ranges have at most 366 days. A range never reaches past the day
+after the retrieval day in UTC; later days are not requested, and a range that
+starts after that day returns an empty table without a request. Daily endpoints
+are called once per requested date. ECB, Federal Reserve and Treasury ranges are
+one windowed request each (Treasury adds one request per extra page).
+`FXProviderOptions.maximumRequests` defaults to 32 and can be set from 1
+through 366. A read fails before any request when its minimum cost exceeds the
+budget: one request per span or day, and two for a Treasury latest or date read
+(discovery plus the first page). Treasury pagination uses the same budget. A
+failed day fails the whole read; a partial table is never returned. Split long
+periods into explicit queries and choose a budget that respects provider
 quotas. There are no silent retries or automatic source changes.
 
-Treasury first discovers the relevant quarter, then reads every page for that
-exact quarter. Its human currency names need explicit ISO mappings. The adapter
+A Federal Reserve date read requests the ten days that end on the date and keeps
+the latest observation at or before it, so weekends and holidays resolve to the
+previous business day. A Federal Reserve range reads exactly the range.
+
+Treasury latest and date reads first discover the relevant quarter, then read
+every page for that exact quarter. A Treasury range reads every page of one
+window query on `record_date`. Its human currency names need explicit ISO mappings. The adapter
 has mappings for the four priority currencies and selected major currencies.
 Additional mappings can be supplied through `treasuryMappings`. Unmapped names,
 exact values and record dates remain in `FXTable.unmapped`; they are not guessed.

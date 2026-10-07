@@ -1,0 +1,79 @@
+import Foundation
+import Testing
+import VeyrandiApplication
+import VeyrandiCore
+import VeyrandiIntegrations
+
+struct FXRangeTests {
+    private func ok(_ body: String) -> FXHTTPResponse { FXHTTPResponse(status: 200, data: Data(body.utf8)) }
+
+    @Test func rangeReadsStopAtTheDayAfterTheRetrievalDay() async throws {
+        let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(.nbg)) }
+        let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 24))
+        _ = try await fxClient(.nbg, transport: transport, now: FXTestClock.october4)
+            .fetch(FXQuery(source: .nbg, period: period))
+        let dates = await transport.recorded().compactMap { $0.parameter("date") }
+        #expect(dates == ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"])
+    }
+
+    @Test func rangeEntirelyInTheFutureIsEmptyWithoutRequests() async throws {
+        let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(.nbg)) }
+        let period = try fxRange(fxDay(2026, 10, 10), fxDay(2026, 10, 12))
+        let table = try await fxClient(.nbg, transport: transport).fetch(FXQuery(source: .nbg, period: period))
+        #expect(table.observations.isEmpty)
+        #expect(await transport.recorded().isEmpty)
+    }
+
+    @Test func oneFailedDayFailsTheWholeRead() async throws {
+        let transport = FXScriptedTransport { request in
+            request.parameter("date") == "2026-10-02"
+                ? FXHTTPResponse(status: 500, data: Data()) : ok(FXProviderTests.payload(.nbg))
+        }
+        let period = try fxRange(fxDay(2026, 10, 1), fxDay(2026, 10, 3))
+        await #expect(throws: FXError.http(500)) {
+            try await fxClient(.nbg, transport: transport).fetch(FXQuery(source: .nbg, period: period))
+        }
+    }
+
+    // MARK: Federal Reserve windows (F188)
+
+    private static let federalReserveHeader = """
+        Series Description,Euro per US dollar
+        Unit:,Currency
+        Multiplier:,One
+        Currency:,EUR
+        Unique Identifier:,H10/H10/RXI$US_N.B.EU
+        Time Period,RXI_N.B.EU
+
+        """
+
+    @Test func federalReserveWeekendDateReadsTheWindowBeforeIt() async throws {
+        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader + "2026-10-02,1.10\n") }
+        let query = try FXQuery(source: .federalReserve, period: .date(fxDay(2026, 10, 3)))
+        let table = try await fxClient(.federalReserve, transport: transport).fetch(query)
+        let request = try #require(await transport.recorded().first)
+        #expect(request.parameter("from") == "2026-09-23")
+        #expect(request.parameter("to") == "2026-10-03")
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 2)])
+    }
+
+    @Test func federalReserveRangeIsOneRequestForTheRange() async throws {
+        let rows = "2026-09-03,1.20\n2026-09-30,1.12\n2026-10-02,1.10\n"
+        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader + rows) }
+        let period = try fxRange(fxDay(2026, 9, 4), fxDay(2026, 10, 3))
+        let table = try await fxClient(.federalReserve, transport: transport, maximumRequests: 4)
+            .fetch(FXQuery(source: .federalReserve, period: period))
+        let requests = await transport.recorded()
+        #expect(requests.count == 1)
+        #expect(requests.first?.parameter("from") == "2026-09-04")
+        #expect(requests.first?.parameter("to") == "2026-10-03")
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30), try fxDay(2026, 10, 2)])
+    }
+
+    @Test func federalReserveWindowWithoutRowsIsEmpty() async throws {
+        let transport = FXScriptedTransport { [self] _ in ok(Self.federalReserveHeader) }
+        let query = try FXQuery(source: .federalReserve, period: .date(fxDay(2026, 10, 3)))
+        let table = try await fxClient(.federalReserve, transport: transport).fetch(query)
+        #expect(table.observations.isEmpty)
+    }
+}
