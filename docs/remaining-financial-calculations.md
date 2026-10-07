@@ -160,6 +160,9 @@ splits has no category: when it is not selected and an active inclusion rule is
 restricted by category, the budget raises a "budget unclassified refund" gap,
 because the refund may belong to a counted expense.
 
+A budget rule has an effect unless it is trashed: an archived rule still
+includes or excludes spending, like an archived budget, period or event.
+
 Every budget gap belongs to one period: its text ends with " period <id>", and
 `BudgetPeriodCalculation.gaps` lists the gaps of that period, each once.
 `isComplete` is true when the list is empty. Spending stays the known partial

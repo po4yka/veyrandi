@@ -90,7 +90,7 @@ extension BudgetEngine {
         let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
         let links = BudgetLinkIndex(input.selection)
         let restrictsByCategory = input.selection.rules.contains {
-            $0.metadata.state.isActive && !$0.selection.excluded && !$0.selection.categories.isEmpty
+            $0.metadata.state.hasFinancialEffect && !$0.selection.excluded && !$0.selection.categories.isEmpty
         }
         for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
             guard event.dates.financialDate <= context.cutoff else { continue }
@@ -176,7 +176,7 @@ extension BudgetEngine {
     static func selected(
         _ rules: [BudgetRule], slice: BudgetSliceSelection, gaps: inout [String]
     ) throws -> Bool {
-        let active = rules.filter { $0.metadata.state.isActive }
+        let active = rules.filter { $0.metadata.state.hasFinancialEffect }
         let matching = active.filter {
             let select = $0.selection
             return (select.categories.isEmpty || !select.categories.isDisjoint(with: slice.categories))

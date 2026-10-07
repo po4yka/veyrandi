@@ -80,8 +80,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 16. F322 Archived budget rules
 
-- [ ] 16.1 Add tests: an archived include rule still restricts spending; a trashed exclude rule has no effect. Red for the first.
-- [ ] 16.2 Filter rules by `hasFinancialEffect`. Check: focused tests pass.
+- [x] 16.1 Add tests: an archived include rule still restricts spending; a trashed exclude rule has no effect. Red for the first.
+- [x] 16.2 Filter rules by `hasFinancialEffect`. Check: focused tests pass.
 
 ## 17. F321 Rule priority
 
