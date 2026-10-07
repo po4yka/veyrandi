@@ -119,8 +119,8 @@
 
 ## 25. Statement minimum is not related to the balance (G-capital-debt-7)
 
-- [ ] 25.1 Failing test, issue G-capital-debt-7: Add tests: balance -50 with minimum 60 throws; balance -50 with minimum 50 passes; balance +10 with minimum 1 throws; a minimum with extra decimal places throws. Red: all accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'StatementValidationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 25.2 Fix, issue G-capital-debt-7: Add the entry-precision and `max(-balance, 0)` checks to `StatementBasis` (decision 15). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 25.1 Failing test, issue G-capital-debt-7: Add tests: balance -50 with minimum 60 throws; balance -50 with minimum 50 passes; balance +10 with minimum 1 throws; a minimum with extra decimal places throws. Red: all accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'StatementValidationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 25.2 Fix, issue G-capital-debt-7: Add the entry-precision and `max(-balance, 0)` checks to `StatementBasis` (decision 15). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 26. Deposit early-close flag is the request flag (F292)
 

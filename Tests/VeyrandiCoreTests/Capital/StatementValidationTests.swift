@@ -55,4 +55,27 @@ struct StatementValidationTests {
                 repaymentTarget: ScopedReference<FundingTarget>(spaceID: other, id: EntityID()), basis: statementBasis)
         }
     }
+
+    @Test func minimumAboveTheStatementDebtFails() throws {
+        #expect(throws: DomainValidationError.outOfRange("statement minimum payment")) {
+            try basis(balance: "-50", minimum: "60")
+        }
+    }
+
+    @Test func minimumEqualToTheStatementDebtIsAccepted() throws {
+        #expect(try basis(balance: "-50", minimum: "50").minimumPayment == usd("50"))
+        #expect(try basis(balance: "-50", minimum: "0").minimumPayment == usd("0"))
+    }
+
+    @Test func statementInCreditAllowsOnlyAZeroMinimum() throws {
+        #expect(try basis(balance: "10", minimum: "0").balance == usd("10"))
+        #expect(throws: DomainValidationError.outOfRange("statement minimum payment")) {
+            try basis(balance: "10", minimum: "1")
+        }
+    }
+
+    @Test func amountsBeyondTheCurrencyEntryPrecisionFail() throws {
+        #expect(throws: DomainValidationError.precisionLoss) { try basis(balance: "-50", minimum: "10.001") }
+        #expect(throws: DomainValidationError.precisionLoss) { try basis(balance: "-50.001", minimum: "10") }
+    }
 }

@@ -164,6 +164,9 @@ Every candidate is uncertain. A candidate does not create or cancel a subscripti
 ## Cards, debts and deposits
 
 For a card's signed balance `b`, `debt = max(-b, 0)` and `credit = max(b, 0)`.
+A statement balance and minimum payment use the currency entry precision, both
+have one currency, and the minimum payment cannot exceed `debt`, so a statement
+in credit allows only a zero minimum.
 A reviewed funded purchase reassigns backing to the repayment reserve once.
 Principal payment consumes reserve and creates no new expense. Refund, credit,
 fee, old debt and funding shortage remain separate. Same-currency payment has

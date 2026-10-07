@@ -70,6 +70,13 @@ public struct StatementBasis: Hashable, Sendable {
         try PlanningValidation.nonnegative(minimumPayment)
         guard dueDate >= period.end else { throw DomainValidationError.outOfRange("statement due date") }
         guard balance.currency == minimumPayment.currency else { throw DomainValidationError.currencyMismatch }
+        try balance.requireEntryPrecision()
+        try minimumPayment.requireEntryPrecision()
+        // The balance is signed: `debt = max(-balance, 0)`, and the minimum payment cannot exceed what is owed.
+        let debt = try balance.isNegative ? balance.negated() : Money(.zero, currency: balance.currency)
+        guard minimumPayment.amount <= debt.amount else {
+            throw DomainValidationError.outOfRange("statement minimum payment")
+        }
         self.period = period
         self.dueDate = dueDate
         self.balance = balance
