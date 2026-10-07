@@ -66,6 +66,17 @@ public struct FXEvidence: Hashable, Sendable {
     }
 }
 
+extension FXEvidence {
+    /// The date used to judge how old the rate is. A blend is no fresher than its stalest input, so for the
+    /// blended kind it is the oldest non-excluded contributor date, capped at the reference date.
+    public var freshnessDate: FinancialDate {
+        guard kind == .blendedReference,
+            let oldest = contributors.filter({ !$0.excluded }).map(\.date).min()
+        else { return referenceDate }
+        return min(referenceDate, oldest)
+    }
+}
+
 public struct FXObservation: Hashable, Sendable {
     public let source: FXSource
     public let quote: FXQuote

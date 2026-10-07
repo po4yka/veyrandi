@@ -64,8 +64,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 13. F135 Blended freshness
 
-- [ ] 13.1 Add Core tests for `FXEvidence.freshnessDate` (blended with an old non-excluded contributor, with only excluded contributors, with none, and a non-blended kind) and `FXConversion.freshnessDate` (oldest leg). Add an Application test where a blended row dated today with a ten-day-old contributor makes the currency stale. Red.
-- [ ] 13.2 Add `FXEvidence.freshnessDate` and `FXConversion.freshnessDate`; use them for staleness in `FXRateService.result`. Check: focused `FXConversionTests` and `FXServiceTests` pass. Add the policy sentence to `docs/currency-rate-source-research.md`.
+- [x] 13.1 Add Core tests for `FXEvidence.freshnessDate` (blended with an old non-excluded contributor, with only excluded contributors, with none, and a non-blended kind) and `FXConversion.freshnessDate` (oldest leg). Add an Application test where a blended row dated today with a ten-day-old contributor makes the currency stale. Red.
+- [x] 13.2 Add `FXEvidence.freshnessDate` and `FXConversion.freshnessDate`; use them for staleness in `FXRateService.result`. Check: focused `FXConversionTests` and `FXServiceTests` pass. Add the policy sentence to `docs/currency-rate-source-research.md`.
 
 ## 14. F152 Single-pass staleness
 

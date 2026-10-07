@@ -67,3 +67,26 @@ struct FXServiceTests {
     }
 
 }
+
+struct FXBlendedFreshnessTests {
+    @Test func blendedRowWithAnOldContributorMakesTheCurrencyStale() async throws {
+        let today = try FinancialDate(year: 2026, month: 10, day: 10)
+        let contributor = try FXContributor(
+            provider: "OLD", date: today.adding(days: -10), rate: ExactDecimal("2.6"))
+        let row = FXObservation(
+            source: .frankfurter, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal("2.6")),
+            evidence: try FXEvidence(
+                provider: "FRANKFURTER", referenceDate: today, kind: .blendedReference,
+                contributors: [contributor]))
+        let table = try FXTable(
+            source: .frankfurter, observations: [row], retrievedAt: Date(timeIntervalSince1970: 0))
+        let service = try FXRateService(
+            providers: [StaticProvider(source: .frankfurter, table: table)], cache: FXMemoryCache(),
+            enabledSources: [.frankfurter])
+        let read = try await service.read(
+            FXQuery(source: .frankfurter, currencies: ["USD", "GEL"]), asOf: today,
+            policy: FXReadPolicy(maximumAgeDays: 4))
+        #expect(read.stale)
+        #expect(read.staleCurrencies == ["USD", "GEL"])
+    }
+}

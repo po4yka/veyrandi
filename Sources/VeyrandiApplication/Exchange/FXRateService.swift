@@ -197,7 +197,7 @@ public actor FXRateService {
         let missing = query.currencies.subtracting(codes)
         let staleCodes = query.currencies.filter { code in
             let latest = eligible.filter { $0.quote.base == code || $0.quote.quote == code }
-                .map(\.evidence.referenceDate).max()
+                .map(\.evidence.freshnessDate).max()
             return latest.map { $0.days(to: cutoff) > policy.maximumAgeDays } ?? false
         }
         let stale = !staleCodes.isEmpty

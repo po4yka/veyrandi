@@ -5,6 +5,9 @@ public struct FXConversion: Hashable, Sendable {
     public let legs: [FXObservation]
     public let date: FinancialDate
 
+    /// The date used to judge how old the conversion is: the oldest freshness date of its legs.
+    public var freshnessDate: FinancialDate { legs.map(\.evidence.freshnessDate).min() ?? date }
+
     public static func resolve(
         table: FXTable, from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
