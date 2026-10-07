@@ -44,8 +44,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F403 Anchor after effective start
 
-- [ ] 8.1 Add tests: anchor equal to the effective start is accepted; anchor one day later fails with `outOfRange("recurrence anchor")`; the habit engine rejects the same input. Red: the late anchor is accepted and hides the first days.
-- [ ] 8.2 In `ObligationCalendarValidation.swift` require `anchor <= terms.effective.start`. Check: focused suites and habit tests pass.
+- [x] 8.1 Add tests: anchor equal to the effective start is accepted; anchor one day later fails with `outOfRange("recurrence anchor")`; the habit engine rejects the same input. Red: the late anchor is accepted and hides the first days.
+- [x] 8.2 In `ObligationCalendarValidation.swift` require `anchor <= terms.effective.start`. Check: focused suites and habit tests pass.
 
 ## 9. F410 Ceiling division
 

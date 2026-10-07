@@ -11,7 +11,7 @@ extension ObligationCalendar {
         }
         for entry in terms {
             try entry.terms.metadata.require(spaceID: rule.metadata.spaceID)
-            guard entry.anchor <= entry.terms.effective.end else {
+            guard entry.anchor <= entry.terms.effective.start else {
                 throw DomainValidationError.outOfRange("recurrence anchor")
             }
         }

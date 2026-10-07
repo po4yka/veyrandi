@@ -198,4 +198,41 @@ struct ObligationCalendarLifecycleTests {
             context: CalendarExpansionContext(existing: [outside], maximumSlots: 3))
         #expect(slots.count == 3)
     }
+
+    @Test func anchorMustNotFollowTheEffectiveStart() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let terms = entry.terms
+        let start = window.start
+        let accepted = try ObligationCalendar.expand(
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: terms, anchor: start)], within: window)
+        #expect(accepted.count == 3)
+        let late = AnchoredRecurrenceTerms(terms: terms, anchor: try start.adding(days: 1))
+        #expect(throws: DomainValidationError.outOfRange("recurrence anchor")) {
+            try ObligationCalendar.expand(rule: rule, terms: [late], within: window)
+        }
+        let early = AnchoredRecurrenceTerms(terms: terms, anchor: try start.adding(days: -1))
+        #expect(try ObligationCalendar.expand(rule: rule, terms: [early], within: window).count == 3)
+    }
+
+    @Test func habitScheduleRejectsAnAnchorAfterTheEffectiveStart() throws {
+        let base = try FinancialEngineFixture()
+        let end = try base.day.adding(days: 2)
+        let terms = try RecurrenceTerms(
+            metadata: base.metadata, effective: .init(start: base.day, end: end),
+            settings: .init(schedule: .daily(every: 1), clock: .init(timeZoneIdentifier: "UTC")))
+        let recurrence = try RecurrenceRule(
+            metadata: base.metadata, name: "Daily", terms: [.init(spaceID: base.metadata.spaceID, id: terms.id)])
+        let rule = try HabitRule(
+            metadata: base.metadata, name: "Synthetic habit",
+            recurrence: .init(spaceID: base.metadata.spaceID, id: recurrence.id),
+            baselineCost: Money("5", currency: .usd))
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: end, reportingCurrency: .usd)
+        let read = HabitCalculationRead(
+            source: try .init(context: context, ledger: base.book), rule: rule,
+            schedule: .init(rule: recurrence, terms: [.init(terms: terms, anchor: try base.day.adding(days: 1))]),
+            history: .init(period: try .init(start: base.day, end: end), occurrences: []))
+        #expect(throws: DomainValidationError.outOfRange("recurrence anchor")) {
+            try LifeCalculationEngine.habit(read, currentReadBasis: base.basis)
+        }
+    }
 }
