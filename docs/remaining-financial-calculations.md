@@ -338,7 +338,8 @@ Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overti
 and user deductions. Hourly gross is
 `base rate * (regular hours + overtime hours * multiplier)`;
 `net = gross * (1 - user deduction rate)`.
-Business allocations validate every client and actual cap. Income, expense,
+Paid time is whole milliseconds, rounded half-even from the shift timing, so a span below half a millisecond pays zero hours and no exact value comes from binary noise. Quantities must match the pay basis. Hourly pay accepts no pieces and no fixed periods. Fixed pay needs positive fixed periods and accepts no pieces and no overtime. Piece pay needs positive pieces and accepts no fixed periods and no overtime. A violation fails with `invalidValue("fixed pay periods")`, `invalidValue("piece count")` or `invalidValue("unused work quantity")`. Effective shifts of one job must not overlap. Intervals are half open, so a shift may start when another ends, and a zero-length shift never overlaps. Overlapping shifts fail with `invalidValue("overlapping work shifts")`, because paying both would invent pay.
+Business allocations validate every client and actual cap. A client must be an effective counterparty with the client role. A refund allocated as expense reduces expenses on a cash basis. If expenses become negative, the result carries the gap `business-net-negative-expense`, and a positive-profit tax base uses `income - max(expenses, 0)` so that a refund never raises a tax estimate. A business tax choice whose rule is removed is skipped. A rule that does not cover the period end adds zero tax and the gap `business-tax-rule-not-effective`. Both rule records stay in the captured inputs. `LifeCalculationEngine.tax` still throws for a rule that is not effective on the given date. Income, expense,
 reimbursement and asset purchase stay distinct. User tax uses a selected income,
 positive profit or manual base. Estimates are not statutory filing calculations.
 
@@ -346,10 +347,34 @@ Bills reconcile original expense, personal consumed share, participant receivabl
 dated actual reimbursements, forgiveness and disputes. Receivable debts are
 resolved explicitly. A reimbursement reduces the receivable and adds no income.
 Inactive relations do not consume an actual cap. Shopping estimates use
-`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails.
+`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails. A user tax rate and a manual tax rate are fractions from 0 to 1. A shopping calculation needs every item that the list links. An item that the list does not link is ignored when it is removed, and fails with `missingReference("shopping list items")` when it is effective. More than 10000 items fail with `outOfRange("shopping items")`. Estimated items and gaps follow the item id.
 Habit avoidance sums stated estimates over recorded avoided slots. Unknown slots
 break streaks and coverage. A consumed link is evidence, not a new movement.
-Warranty status follows the supplied date range and states no legal coverage.
+Warranty status follows the supplied date range and states no legal coverage. The days remaining are zero on the last covered day and positive before it. An expired, not started, open ended or inactive warranty reports no days.
+
+A bill whose actual expense is dated after the cutoff is valid input. The result has no value and the gap `bill-future-actual`; the other bill checks still run.
+
+`LifeCalculationEngine.validateBillPortfolio` checks several bills together. Bill ids must be unique. For each receivable Debt, the effective share amounts of all supplied bills must not exceed the Debt principal. For each repayment component, the converted claims of the received settlements of all supplied bills must not exceed the component amount. Claims by Debt settlements against the same component stay with the debt portfolio engine. A single-bill calculation keeps its per-bill checks. The caller that holds several bills runs the portfolio check before it accepts a share.
+
+Bill validation checks the space and bill identity of every supplied share, including removed ones; a removed share of another bill fails with a missing-reference error. An effective settlement that names a removed share fails with `invalidValue("bill settlement share")`, so a user removes the settlement together with its share. A removed settlement is ignored.
+
+A bill summary reports `receivedTotal` and `forgivenTotal` of the non-personal shares next to `personalCost` and `receivable`. Forgiven and received amounts leave the receivable, so `personalCost + receivable + receivedTotal + forgivenTotal` equals the sum of the converted share amounts, also after conversion to the reporting currency.
+
+A bill received settlement and a business reimbursement accept a repayment actual with all positive movements, or a debtPrincipal component whose movements net to zero. For a bill share that links a receivable Debt with a linked position account, the claim limit of the balanced shape is the amount on that linked side. Without a linked account, and for a business reimbursement, the limit is the sum of the positive movements. Other mixed shapes fail with an invalid-value error. A Debt calculation still requires the linked liability account for a balanced principal.
+
+When a bill settlement or business allocation needs the accepted conversion of its actual's event and that event has no eligible rate for the currency pair at its financial date, the calculation fails with `missingReference("accepted conversion basis")`. A rate dated after the event's financial date is not eligible. A currency mismatch error stays for real mismatches only.
+
+A bill or business cap check converts each claim to the currency of the actual component at the event's accepted rate and keeps the exact sum per component. Before it compares the sum with the component limit, it quantizes the sum to the component currency's minor units with half-even rounding. The quantization applies to the aggregate claim, not to each claim.
+
+A bill summary orders its participant rows by participant ID, then share ID, whatever the input order.
+
+A habit calculation checks the space of every occurrence, removed ones included. A removed occurrence has no other effect. An effective occurrence must belong to the habit rule. An effective occurrence dated outside the history period is ignored. An effective occurrence inside the period on a date that the schedule does not list, for example a paused date, fails with `missingReference("habit nominal slot")`.
+
+A consumed outcome that links an actual needs an effective event on or before the cutoff with an effective expense or fee component. An income-only event fails with `invalidValue("habit actual coverage")`. One event links at most one occurrence.
+
+A habit slot after the cutoff counts in `upcoming`. It is not missing data: it adds no gap, and it does not break or extend the avoided streaks or add to `unknown`.
+
+An avoided slot with neither a stated estimate nor a baseline cost adds the gap `habit-unknown-estimate`. An estimate in a currency without an accepted rate to the reporting currency adds the gap `habit-rate:<code>`. In both cases the slot still counts as avoided and adds zero to the total, so the coverage is not complete.
 
 Local evidence matching groups stable source/account/external identity before
 amount/date fingerprint candidates. Equal merchant labels only select the

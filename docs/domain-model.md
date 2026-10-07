@@ -334,7 +334,7 @@ calculations are outside the owner-approved scope.
 
 Contexts link operations, plans, obligations and places without copying actuals.
 Default context links reference full records; optional shares must reconcile
-when the view claims apportioned totals. Overlapping full-reference contexts
+when the view claims apportioned totals: each context holds one effective share of the target, and the shares sum to the available amount. A report view only caps the shares at the available amount, so partial shares are valid there. Overlapping full-reference contexts
 are not summed into a global total. Sharing a context cannot bypass space access.
 Locations are optional manually supplied values or permission-based captures;
 no background tracking is implied. Retain supplied accuracy and deletion scope.
@@ -346,11 +346,11 @@ roles, user labels and rates, explicit allocations, and record-linked exports;
 no country-specific tax filing is implied. Split bills separate cash paid,
 personal consumed share, participant receivables and settlements. Reimbursement
 reduces the receivable, not new income or a second reduction of personal expense.
-Disputed or forgiven shares need explicit settlement revisions.
+Disputed or forgiven shares need explicit settlement revisions. The disputed amounts of a share at the cutoff must not exceed the share amount. The disputed value in a summary is the lesser of the disputes and the outstanding amount, so a later payment or forgiveness supersedes a dispute.
 
 Shopping lists support quantity/unit/discount/tax estimates and link checkout
 to an actual; estimates do not move cash. Habit baselines and avoided-spending
-comparisons are estimates with dated rule versions. Warranty records link an
+comparisons are estimates. A rule version is a record revision, and a result captures the revision it used. A recalculation uses the current rule baseline. An occurrence that states its own estimate keeps that value after a baseline edit. Warranty records link an
 item, proof, terms, dates and reminders; a wishlist is a plan, not another asset
 or expense. A warranty reminder is not proof of legal cover.
 
@@ -358,7 +358,7 @@ Reports, forecasts, statistical facts, AI runs and charts read CalculationSnapsh
 inputs. A snapshot states access scope, cutoff, selected revisions, date/currency
 basis, rate/quote/source vintage, formula version, missing coverage and assumptions.
 Current reports recompute after edits; retained snapshots stay historical and
-show stale status. AI proposals reference expected revisions and require a separate
+show stale status. A snapshot is created with active metadata at the initial revision. An unavailable result states one reason, equal in the value and the coverage. AI proposals reference expected revisions and require a separate
 accepted command. Personal profile inputs are optional unless a chosen formula
 requires them. No profile value is inferred merely to fill a gap.
 

@@ -136,6 +136,7 @@ entry. Small embedded values do not require separate database tables.
 | [LedgerEvent.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift) | `ComponentPurpose`, `EventComponent`, `AccountMovement`, `TransferDirection`, `TransferTopology`, `LedgerEventAnnotations`, `LedgerEventContent`, `LedgerEvent` |
 | [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
 | [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
+| [BillSettlementCalculation.swift](../Sources/VeyrandiCore/Domain/Life/BillSettlementCalculation.swift) | `BillSettlementKind`, `BillSettlement`, `BillParties`, `BillCalculationRead`, `BillParticipantSummary`, `BillSummary` |
 | [Business.swift](../Sources/VeyrandiCore/Domain/Life/Business.swift) | `BusinessPurpose`, `BusinessAllocation`, `BusinessAllocationDefinition`, `ManualTaxMethod`, `ManualTaxRule` |
 | [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Life/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
 | [Contexts.swift](../Sources/VeyrandiCore/Domain/Life/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
@@ -186,6 +187,14 @@ entry. Small embedded values do not require separate database tables.
 | [NumericalEstimate.swift](../Sources/VeyrandiCore/Domain/Analytics/NumericalEstimate.swift) | `NumericalInterval`, `NumericalEstimate` |
 | [NumericalTolerance.swift](../Sources/VeyrandiCore/Domain/Analytics/NumericalTolerance.swift) | `NumericalTolerance` |
 | [RootEstimate.swift](../Sources/VeyrandiCore/Domain/Analytics/RootEstimate.swift) | `RootConvergence`, `RootAssumption`, `RootFailureEvidence`, `RootEstimate` |
+
+## Life record rules
+
+Context shares follow two rules. A financial report accepts partial shares: `ContextReportAllocation` only requires that the shares of one event do not exceed its component total, so a context view can cover a part of an event. A caller that claims a fully apportioned event calls `ContextLink.validateFullyApportioned`: the effective shares must come from distinct contexts and sum to exactly the available amount.
+
+Some life records only link to other records by reference: `ShoppingList.checkout`, `Job.incomeComponents`, `OwnedItem` purchase and asset position, and the `Job` of a `WorkEstimate`. Their constructors check the space of each reference and nothing else. The existence, state and type of the target are checked by command validation and by the calculations that read the link.
+
+Three results carry fields that older inventories lack. `BillSummary.receivedTotal` and `forgivenTotal` report the settled non-personal shares, `HabitSummary.upcoming` counts slots after the cutoff, and `ShiftTiming.paidMilliseconds` stores paid time as whole milliseconds. [Remaining financial calculations](remaining-financial-calculations.md) states the rules.
 
 ## Runtime limits and verification
 

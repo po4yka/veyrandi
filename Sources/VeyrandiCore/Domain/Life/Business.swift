@@ -49,8 +49,7 @@ public struct ManualTaxRule: DomainEntity, Hashable, Sendable {
     ) throws {
         try PlanningValidation.name(name)
         switch method {
-        case .rate(let value):
-            guard !value.isNegative else { throw DomainValidationError.outOfRange("manual tax rate") }
+        case .rate(let value): try PlanningValidation.fraction(value)
         case .fixed(let money): try PlanningValidation.nonnegative(money)
         }
         self.id = id

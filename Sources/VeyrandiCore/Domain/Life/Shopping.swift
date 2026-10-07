@@ -41,7 +41,7 @@ public struct ShoppingPricing: Hashable, Sendable {
             let gross = try unitPrice.multiplied(by: quantity)
             guard discount.amount <= gross.amount else { throw DomainValidationError.outOfRange("shopping discount") }
         }
-        if let userTaxRate, userTaxRate.isNegative { throw DomainValidationError.outOfRange("shopping tax") }
+        if let userTaxRate { try PlanningValidation.fraction(userTaxRate) }
         self.quantity = quantity
         self.unitName = unitName
         self.unitPrice = unitPrice

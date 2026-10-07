@@ -47,7 +47,7 @@ enum DebtPortfolioValidation {
                     let event = input.events.first { $0.components.contains(where: { $0.id == part.component.id }) }
                     let movements = event?.movements.filter { $0.component.id == part.component.id } ?? []
                     let limit = try DebtCalculationValidation.actualLimit(
-                        component: component, movements: movements, input: input)
+                        component: component, movements: movements, debt: input.debt)
                     let balanced =
                         movements.contains(where: { $0.amount.isPositive })
                         && movements.contains(where: { $0.amount.isNegative })

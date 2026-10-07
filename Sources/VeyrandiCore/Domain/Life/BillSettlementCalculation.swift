@@ -59,5 +59,10 @@ public struct BillSummary: Hashable, Sendable {
     public let read: BillCalculationRead
     public let personalCost: ExactQuantity
     public let receivable: ExactQuantity
+    /// Converted received amounts of non-personal shares.
+    /// personalCost + receivable + receivedTotal + forgivenTotal equals the converted shares.
+    public let receivedTotal: ExactQuantity
+    /// Sum of the converted forgiven amounts of non-personal shares.
+    public let forgivenTotal: ExactQuantity
     public let participants: [BillParticipantSummary]
 }

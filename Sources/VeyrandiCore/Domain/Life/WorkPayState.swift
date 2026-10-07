@@ -1,3 +1,5 @@
+import Foundation
+
 struct WorkPayState {
     var gross: ExactQuantity
     var net: ExactQuantity
@@ -9,8 +11,11 @@ struct WorkPayState {
         net = gross
     }
 
+    private static let unusedQuantity = DomainValidationError.invalidValue("unused work quantity")
+
     mutating func include(_ entry: WorkPayEntry, term: PayTerms, context: FinancialCalculationContext) throws {
-        let seconds = try ExactDecimal(String(entry.shift.timing.paidSeconds))
+        let seconds = ExactDecimal(
+            value: Decimal(sign: .plus, exponent: -3, significand: Decimal(entry.shift.timing.paidMilliseconds)))
         guard entry.overtimeSeconds <= seconds else { throw DomainValidationError.outOfRange("overtime seconds") }
         let paid = try ExactRational(seconds).divided(by: ExactRational(ExactDecimal("3600")))
         hours = try hours.adding(paid)
@@ -18,15 +23,19 @@ struct WorkPayState {
         let rate: Money
         switch term.definition.basis {
         case .hourly(let money):
+            guard !entry.pieces.isPositive, !entry.fixedPeriods.isPositive else { throw Self.unusedQuantity }
             rate = money
             let overtime = try ExactRational(entry.overtimeSeconds).divided(by: ExactRational(ExactDecimal("3600")))
             quantity = try paid.subtracting(overtime).adding(
                 overtime.multiplied(by: ExactRational(term.definition.adjustments.overtimeMultiplier)))
         case .fixed(let money):
             guard entry.fixedPeriods.isPositive else { throw DomainValidationError.invalidValue("fixed pay periods") }
+            guard !entry.pieces.isPositive, !entry.overtimeSeconds.isPositive else { throw Self.unusedQuantity }
             rate = money
             quantity = ExactRational(entry.fixedPeriods)
         case .piece(let money, _):
+            guard entry.pieces.isPositive else { throw DomainValidationError.invalidValue("piece count") }
+            guard !entry.fixedPeriods.isPositive, !entry.overtimeSeconds.isPositive else { throw Self.unusedQuantity }
             rate = money
             quantity = ExactRational(entry.pieces)
         }

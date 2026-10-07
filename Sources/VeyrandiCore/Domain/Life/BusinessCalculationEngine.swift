@@ -28,22 +28,26 @@ struct BusinessCalculationState {
                 metadata: allocation.metadata, values: [.money(name: "share", value: allocation.definition.share)]))
         guard allocation.metadata.state.hasFinancialEffect else { return }
         if let client = allocation.client {
-            guard read.source.ledger.catalog.counterparties.contains(where: { $0.id == client.id }) else {
-                throw DomainValidationError.missingReference("business client")
+            guard
+                let party = read.source.ledger.catalog.counterparties.first(where: {
+                    $0.id == client.id && $0.metadata.state.hasFinancialEffect
+                })
+            else { throw DomainValidationError.missingReference("business client") }
+            guard party.roles.contains(.client) else {
+                throw DomainValidationError.invalidValue("business client role")
             }
         }
         let actual = try read.source.component(allocation.component, includeFuture: true)
         let flow = try ReportFlow.kind(component: actual.component, movements: actual.event.movements)
-        try validatePurpose(allocation.definition.purpose, actual: actual, flow: flow)
+        let limit = try validatePurpose(allocation.definition.purpose, actual: actual, flow: flow)
         let acceptedContext = try FinancialCalculationContext(
             basis: context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
-        guard let native = try acceptedContext.converted(allocation.definition.share)
-        else {
-            throw DomainValidationError.currencyMismatch
+        guard let native = try acceptedContext.converted(allocation.definition.share) else {
+            throw DomainValidationError.missingReference("accepted conversion basis")
         }
         let total = try (caps[allocation.component] ?? .zero).adding(native.value)
-        guard try total.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
+        guard try ActualClaimCap.isWithin(total, limit: limit) else {
             throw DomainValidationError.outOfRange("business actual shares")
         }
         caps[allocation.component] = total
@@ -59,9 +63,10 @@ struct BusinessCalculationState {
         values[allocation.definition.purpose] = try (values[allocation.definition.purpose] ?? .zero).adding(signed)
     }
 
+    /// Checks the actual against the allocation purpose and returns the amount that allocations may claim.
     private func validatePurpose(
         _ purpose: BusinessPurpose, actual: ResolvedFinancialComponent, flow: ReportFlow
-    ) throws {
+    ) throws -> Money {
         let valid: Bool
         switch purpose {
         case .income: valid = flow.income
@@ -71,15 +76,45 @@ struct BusinessCalculationState {
                 actual.component.purpose == .assetPrincipal
                 && actual.movements.allSatisfy { $0.amount.isNegative }
         case .reimbursement:
-            valid =
-                [.debtPrincipal, .depositReturn].contains(actual.component.purpose)
-                && actual.movements.allSatisfy { $0.amount.isPositive }
+            if actual.component.purpose == .debtPrincipal {
+                return try DebtCalculationValidation.actualLimit(
+                    component: actual.component, movements: actual.movements, direction: .receivable,
+                    linkedAccount: nil)
+            }
+            valid = actual.component.purpose == .depositReturn && actual.movements.allSatisfy { $0.amount.isPositive }
         }
         guard valid else { throw DomainValidationError.invalidValue("business actual purpose") }
+        return actual.component.amount
+    }
 
+    /// Tax choices whose rule has financial effect and covers the period end. Others are captured and skipped.
+    private mutating func applicableTaxes() -> [BusinessTaxChoice] {
+        let space = read.source.context.basis.spaceID
+        var applicable: [BusinessTaxChoice] = []
+        for choice in read.taxes {
+            guard choice.rule.metadata.state.hasFinancialEffect else {
+                records.append(
+                    FinancialInputCapture.record(
+                        .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
+                continue
+            }
+            if choice.rule.effective.contains(read.period.end) {
+                applicable.append(choice)
+            } else {
+                records.append(
+                    FinancialInputCapture.record(
+                        .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
+                if !gaps.contains("business-tax-rule-not-effective") { gaps.append("business-tax-rule-not-effective") }
+            }
+        }
+        return applicable
     }
 
     mutating func result() throws -> FinancialCalculationResult<BusinessSummary> {
+        for choice in read.taxes {
+            try choice.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
+        }
+        let taxes = applicableTaxes()
         let context = try read.source.context.capturing(records)
         let unit = NumericUnit.money(context.reportingCurrency)
         let income = ExactQuantity(value: values[.income] ?? .zero, unit: unit)
@@ -87,8 +122,11 @@ struct BusinessCalculationState {
         let profit = try income.subtracting(expense)
         var tax = ExactQuantity(value: .zero, unit: unit)
         var finalContext = context
-        for choice in read.taxes {
-            let base = taxBase(choice.base, income: income, profit: profit)
+        if expense.value.isNegative { gaps.append("business-net-negative-expense") }
+        let taxProfit = try income.subtracting(
+            expense.value.isNegative ? ExactQuantity(value: .zero, unit: unit) : expense)
+        for choice in taxes {
+            let base = taxBase(choice.base, income: income, profit: taxProfit)
             let result = try LifeCalculationEngine.tax(
                 .init(
                     context: finalContext, rule: choice.rule,

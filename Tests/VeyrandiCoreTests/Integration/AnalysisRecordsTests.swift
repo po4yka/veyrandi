@@ -1,6 +1,7 @@
 import Foundation
 import Testing
-import VeyrandiCore
+
+@testable import VeyrandiCore
 
 @Suite("Integration analysis records")
 struct AnalysisRecordsTests {
@@ -130,20 +131,25 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.self) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: wrongID, disclosure: scope)])
         }
-        for changed in [
-            try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1)),
-            try RecordMetadata(
-                spaceID: metadata.spaceID, createdAt: metadata.createdAt,
-                state: .trashed(removedAt: metadata.createdAt)),
+        let revised = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1))
+        let trashed = try RecordMetadata(
+            spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
+        let evaluation = try CalculationEvaluator.execute(
+            program: snapshot.program, basis: snapshot.basis,
+            currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
+        // The public factory refuses a revised or trashed snapshot, so the manifest check is
+        // exercised on a snapshot that the module-internal initializer builds, as a stored one would be.
+        for (changed, expected) in [
+            (revised, DomainValidationError.conflict),
+            (trashed, DomainValidationError.invalidState("trashed context snapshot")),
         ] {
-            let evaluation = try CalculationEvaluator.execute(
-                program: snapshot.program, basis: snapshot.basis,
-                currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
-            let invalid = try evaluation.makeSnapshot(
-                metadata: changed, id: snapshot.id,
-                currentReadBasis: snapshot.basis.readBasis)
-            #expect(throws: DomainValidationError.self) {
-                try manifest.validate(run: run, resolvedInputs: [.init(snapshot: invalid, disclosure: scope)])
+            #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
+                try evaluation.makeSnapshot(
+                    metadata: changed, id: snapshot.id, currentReadBasis: snapshot.basis.readBasis)
+            }
+            let stored = CalculationSnapshot(id: snapshot.id, metadata: changed, evaluation: evaluation)
+            #expect(throws: expected) {
+                try manifest.validate(run: run, resolvedInputs: [.init(snapshot: stored, disclosure: scope)])
             }
         }
         let attachmentDomains: Set<FinancialDomain> = [.activity, .attachments]
