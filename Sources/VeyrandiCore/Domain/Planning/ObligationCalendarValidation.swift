@@ -19,18 +19,14 @@ extension ObligationCalendar {
         for pair in zip(ordered, ordered.dropFirst()) where pair.0.terms.effective.end >= pair.1.terms.effective.start {
             throw DomainValidationError.invalidValue("overlapping recurrence terms")
         }
-        try Occurrence.validateUniqueSlots(existing)
-        var economicSlots: Set<FinancialDate> = []
+        try Occurrence.validateUniqueKeys(existing)
         for occurrence in existing {
             try occurrence.metadata.require(spaceID: rule.metadata.spaceID)
             guard occurrence.key.rule.id == rule.id else {
                 throw DomainValidationError.missingReference("occurrence rule")
             }
-            guard occurrence.metadata.state.hasFinancialEffect else { continue }
-            guard economicSlots.insert(occurrence.key.slot).inserted else {
-                throw DomainValidationError.duplicateIdentity
-            }
         }
+        try Occurrence.validateUniqueSlots(existing)
         try validateOverrides(overrides, rule: rule, terms: terms)
     }
 

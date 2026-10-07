@@ -144,8 +144,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 27. G-planning-obligations-6 Slot uniqueness
 
-- [ ] 27.1 Add tests: two effective occurrences with the same rule and slot but different terms fail `validateUniqueSlots`; a trashed and an effective occurrence on one slot pass it; `validateUniqueKeys` rejects a repeated id or key. Red: compile failure on the new name, then the cross-terms pair passes.
-- [ ] 27.2 Rename the old check to `validateUniqueKeys`, add the economic-slot `validateUniqueSlots`, and call both from `expand` and `prepare` in place of the inline set and the match-count guard. Check: focused suites pass.
+- [x] 27.1 Add tests: two effective occurrences with the same rule and slot but different terms fail `validateUniqueSlots`; a trashed and an effective occurrence on one slot pass it; `validateUniqueKeys` rejects a repeated id or key. Red: compile failure on the new name, then the cross-terms pair passes.
+- [x] 27.2 Rename the old check to `validateUniqueKeys`, add the economic-slot `validateUniqueSlots`, and call both from `expand` and `prepare` in place of the inline set and the match-count guard. Check: focused suites pass.
 
 ## 28. F420 Calendar test gaps
 

@@ -160,9 +160,19 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
         self.outcome = outcome
     }
 
-    public static func validateUniqueSlots(_ occurrences: [Self]) throws {
+    public static func validateUniqueKeys(_ occurrences: [Self]) throws {
         try PlanningValidation.unique(occurrences.map(\.id))
         try PlanningValidation.unique(occurrences.map(\.key))
+    }
+
+    /// The economic identity of an effective occurrence is its rule and slot. The terms reference is provenance only.
+    public static func validateUniqueSlots(_ occurrences: [Self]) throws {
+        struct Slot: Hashable {
+            let rule: ScopedReference<RecurrenceRule>
+            let slot: FinancialDate
+        }
+        let effective = occurrences.filter { $0.metadata.state.hasFinancialEffect }
+        try PlanningValidation.unique(effective.map { Slot(rule: $0.key.rule, slot: $0.key.slot) })
     }
 
 }

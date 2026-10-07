@@ -48,8 +48,9 @@ extension ObligationCalendar {
         let candidate = request.candidate
         let identities = request.identities
         try slot.key.rule.require(spaceID: metadata.spaceID)
-        try Occurrence.validateUniqueSlots(existing)
+        try Occurrence.validateUniqueKeys(existing)
         for occurrence in existing { try occurrence.metadata.require(spaceID: metadata.spaceID) }
+        try Occurrence.validateUniqueSlots(existing)
         let previous = try matchingOccurrence(of: slot, in: existing)
         if case .existing = slot.state, previous == nil {
             throw DomainValidationError.missingReference("captured occurrence")
@@ -86,12 +87,11 @@ extension ObligationCalendar {
     /// The effective occurrence of the slot. A slot whose only record is trashed cannot be prepared again.
     static func matchingOccurrence(of slot: CalendarSlot, in existing: [Occurrence]) throws -> Occurrence? {
         let matches = existing.filter { $0.key.rule == slot.key.rule && $0.key.slot == slot.key.slot }
-        let effective = matches.filter { $0.metadata.state.hasFinancialEffect }
-        guard effective.count <= 1 else { throw DomainValidationError.duplicateIdentity }
-        guard !effective.isEmpty || matches.isEmpty else {
+        let effective = matches.first { $0.metadata.state.hasFinancialEffect }
+        guard effective != nil || matches.isEmpty else {
             throw DomainValidationError.invalidState("unavailable occurrence")
         }
-        return effective.first
+        return effective
     }
 
     static func canPrepare(_ state: CalendarSlotState, retryFailed: Bool) -> Bool {
