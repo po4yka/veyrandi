@@ -89,13 +89,12 @@ struct LedgerBoundaryTests {
         }
     }
 
-    @Test("Conflicting precision for one fiat code is not a currency conversion")
+    @Test("One fiat code is not a currency conversion")
     func sameCurrencyRateRejected() throws {
-        let destination = try Currency(code: "USD", minorUnits: 3)
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         #expect(throws: DomainValidationError.invalidValue("same currency conversion")) {
             try ExchangeRateBasis(
-                pair: .init(source: .usd, destination: destination), rate: .one,
+                pair: .init(source: .usd, destination: .usd), rate: .one,
                 provenance: .init(source: "Synthetic rate", date: date)
             )
         }

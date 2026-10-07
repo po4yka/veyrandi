@@ -28,10 +28,13 @@ by zero fails as `invalidValue("division by zero")`. Half-even rounding is
 explicit. `MoneyAllocator` uses exact integer arithmetic and the largest
 remainder method, with ties resolved by ascending recipient-ID bytes, to preserve
 minor units; the weight digits do not limit it. There is no product amount ceiling; finite representation limits fail explicitly. Currency
-codes use the Foundation ISO inventory with non-fiat metal, fund and test units
-excluded. Historical fiat codes remain valid for dated records. The selected
-minor-unit metadata must be consistent in an accepted currency catalog; a currency
-code cannot create two units of the same account.
+codes come from a fiat catalog pinned in the product (`CurrencyCatalog`), so
+acceptance does not depend on the operating system release. Metal, fund, unit of
+account, composite and test codes are excluded, including XFO, XFU, XRE and XEU.
+Historical fiat codes remain valid for dated records. `Currency(code:)` derives the
+minor units from the catalog, and `Currency(code:minorUnits:)` fails with
+`invalidValue("currency precision")` when the pair differs from it, so a code
+cannot carry two precisions.
 
 The [numerical contract](numerical-contracts.md) adds exact rational arithmetic,
 explicit decimal quantization, units and outward intervals. Intermediate money
@@ -145,6 +148,7 @@ entry. Small embedded values do not require separate database tables.
 | [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `DuePostingPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
 | [Subscriptions.swift](../Sources/VeyrandiCore/Domain/Planning/Subscriptions.swift) | `Subscription`, `SubscriptionTerms`, `ServiceIntervalKind`, `ServiceInterval` |
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
+| [CurrencyCatalog.swift](../Sources/VeyrandiCore/Domain/Primitives/CurrencyCatalog.swift) | `CurrencyCatalog` (internal pinned fiat codes and minor units) |
 | [DateRoles.swift](../Sources/VeyrandiCore/Domain/Primitives/DateRoles.swift) | `LocalTime`, `CapturedLocalEvent`, `BankDateRoles`, `DateRoles` |
 | [DecimalCoefficient.swift](../Sources/VeyrandiCore/Domain/Primitives/DecimalCoefficient.swift) | `DecimalCoefficient` (internal exact decimal arithmetic) |
 | [DomainValidationError.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainValidationError.swift) | `DomainValidationError` |

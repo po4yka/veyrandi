@@ -23,7 +23,7 @@ public struct FXQuery: Hashable, Sendable {
         currencies: Set<String> = ["USD", "EUR", "RUB", "GEL"], variant: FXVariant = .standard
     ) throws {
         guard !currencies.isEmpty, currencies.count <= 200 else { throw FXError.invalidRequest }
-        for code in currencies { _ = try Currency(code: code, minorUnits: 0) }
+        for code in currencies { _ = try Currency(code: code) }
         if case .provider(let name) = variant {
             guard source == .frankfurter, !name.isEmpty, name.count <= 40,
                 name.utf8.allSatisfy({ (65...90).contains($0) || (97...122).contains($0) })

@@ -55,19 +55,19 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 11. F3 Currency precision
 
-- [ ] 11.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/CurrencyTests.swift`: `Currency(code:)` gives EUR 2, JPY 0, KWD 3, BHD 3; EUR with 3 and JPY with 2 throw `invalidValue("currency precision")`. Red.
-- [ ] 11.2 Add `CurrencyCatalog.swift` (design: Pinned currency catalog), `Currency(code:)` and the validating two-argument initializer. Replace the eight `Currency(code:minorUnits: 0)` FX validation calls in `FXQuery.swift`, `FXNormalization.swift`, `FXProviderClient.swift`, `FXObservation.swift` and `FXConversion.swift` with `Currency(code:)`, and change the three tests that used a 3-digit USD or EUR (`LedgerClassificationTests`, `ManualExchangeRateTests`, `LedgerBoundaryTests`) to a real 3-digit currency. Check: `swift build --build-tests` and the full Core, Application and Integrations tests pass.
-- [ ] 11.3 Update the currency paragraph in `docs/business-models.md` (catalog is pinned, precision derived, mismatch rejected) and the file inventory rows for the new files.
+- [x] 11.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/CurrencyTests.swift`: `Currency(code:)` gives EUR 2, JPY 0, KWD 3, BHD 3; EUR with 3 and JPY with 2 throw `invalidValue("currency precision")`. Red.
+- [x] 11.2 Add `CurrencyCatalog.swift` (design: Pinned currency catalog), `Currency(code:)` and the validating two-argument initializer. Replace the eight `Currency(code:minorUnits: 0)` FX validation calls in `FXQuery.swift`, `FXNormalization.swift`, `FXProviderClient.swift`, `FXObservation.swift` and `FXConversion.swift` with `Currency(code:)`, and change the three tests that used a 3-digit USD or EUR (`LedgerClassificationTests`, `ManualExchangeRateTests`, `LedgerBoundaryTests`) to a real 3-digit currency. Check: `swift build --build-tests` and the full Core, Application and Integrations tests pass.
+- [x] 11.3 Update the currency paragraph in `docs/business-models.md` (catalog is pinned, precision derived, mismatch rejected) and the file inventory rows for the new files.
 
 ## 12. F4 Catalog independence from the OS
 
-- [ ] 12.1 Add tests in `CurrencyTests.swift`: XFO, XFU, XRE, XEU, XDR, XXX, XAU, CLF and BTC fail; DEM, XAF, XOF, XPF, XCD succeed; the accepted set is compared with a literal list, not with `Locale`. Red: XFO, XFU, XRE and XEU are accepted today.
-- [ ] 12.2 Confirm the catalog from 11.2 contains none of the excluded codes. Check: focused `CurrencyTests` pass.
+- [x] 12.1 Add tests in `CurrencyTests.swift`: XFO, XFU, XRE, XEU, XDR, XXX, XAU, CLF and BTC fail; DEM, XAF, XOF, XPF, XCD succeed; the accepted set is compared with a literal list, not with `Locale`. Red: XFO, XFU, XRE and XEU are accepted today.
+- [x] 12.2 Confirm the catalog from 11.2 contains none of the excluded codes. Check: focused `CurrencyTests` pass.
 
 ## 13. F838 Test depends on OS list
 
-- [ ] 13.1 Replace the `DEM` assertion that relied on platform data by the literal-list tests from 12.1. TDD note: the new test is the fix; record that it passes with the pinned catalog and would fail if the catalog dropped DEM.
-- [ ] 13.2 Record in evidence.md that the FX feed handling of rejected codes is left to the Integrations area, with the reason in the design.
+- [x] 13.1 Replace the `DEM` assertion that relied on platform data by the literal-list tests from 12.1. TDD note: the new test is the fix; record that it passes with the pinned catalog and would fail if the catalog dropped DEM.
+- [x] 13.2 Record in evidence.md that the FX feed handling of rejected codes is left to the Integrations area, with the reason in the design.
 
 ## 14. F697 Captured event consistency
 
