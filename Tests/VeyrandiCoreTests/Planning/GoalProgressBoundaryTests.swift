@@ -1,0 +1,142 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+struct GoalProgressBoundaryTests {
+    @Test func progressForAPositiveTargetKeepsExactRatioAndOverfunding() throws {
+        let partial = try progress(target: "500", allocations: [.init("300", .usd)])
+        #expect(partial.gaps.isEmpty)
+        #expect(try partial.value?.funded == usd("300"))
+        #expect(try partial.value?.needed == usd("200"))
+        #expect(try partial.value?.overfunded == usd("0"))
+        #expect(partial.value?.ratio == ExactRational(try ExactDecimal("0.6")))
+
+        let over = try progress(target: "200", allocations: [.init("300", .usd)])
+        #expect(try over.value?.needed == usd("0"))
+        #expect(try over.value?.overfunded == usd("100"))
+        #expect(over.value?.ratio == ExactRational(try ExactDecimal("1.5")))
+    }
+
+    @Test func allocationsInTwoCurrenciesConvertWithContextRates() throws {
+        // 100 USD plus 90 EUR at 1.2 USD per EUR is 208 USD of a 500 USD target.
+        let rate = try exchange(.eur, .usd, "1.2")
+        let result = try progress(
+            target: "500", allocations: [.init("100", .usd), .init("90", .eur)], fundingRates: [rate],
+            contextRates: [rate])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("208"))
+        #expect(try result.value?.needed == usd("292"))
+        #expect(result.value?.ratio == ExactRational(try ExactDecimal("0.416")))
+    }
+
+    @Test func inactiveGoalHasNoValueAndNamesTheGap() throws {
+        let result = try progress(target: "500", allocations: [.init("300", .usd)], goalState: .archived)
+        #expect(result.value != nil)
+        let trashed = try progress(
+            target: "500", allocations: [.init("300", .usd)],
+            goalState: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        #expect(trashed.value == nil)
+        #expect(trashed.gaps == ["inactive goal or target"])
+    }
+
+    @Test func incompleteFundingBackingIsAGapAndKeepsTheValue() throws {
+        // The funding run has no EUR/USD rate, so the EUR allocation cannot be backed.
+        let result = try progress(
+            target: "500", allocations: [.init("100", .usd), .init("50", .eur)],
+            contextRates: [exchange(.eur, .usd, "1.2")])
+        #expect(result.gaps == ["incomplete funding backing"])
+        #expect(try result.value?.funded == usd("160"))
+    }
+
+    @Test func goalWithoutATargetAmountHasNoNeedOrRatio() throws {
+        let result = try progress(target: nil, allocations: [.init("300", .usd)])
+        #expect(try result.value?.funded == usd("300"))
+        #expect(result.value?.needed == nil)
+        #expect(result.value?.overfunded == nil)
+        #expect(result.value?.ratio == nil)
+        #expect(result.gaps.count == 1)
+    }
+}
+
+// MARK: - Fixture
+
+private struct AllocationSpec {
+    var amount: String
+    var currency: Currency
+    var released = false
+    var targetEstimate: Money?
+    var retainedRate: ExchangeRateBasis?
+
+    init(_ amount: String, _ currency: Currency, released: Bool = false) {
+        self.amount = amount
+        self.currency = currency
+        self.released = released
+    }
+}
+
+extension GoalProgressBoundaryTests {
+    fileprivate typealias Allocation = AllocationSpec
+
+    fileprivate func usd(_ value: String) throws -> ExactQuantity {
+        ExactQuantity(value: ExactRational(try ExactDecimal(value)), unit: .money(.usd))
+    }
+
+    fileprivate func exchange(_ source: Currency, _ destination: Currency, _ value: String) throws
+        -> ExchangeRateBasis
+    {
+        try ExchangeRateBasis(
+            pair: CurrencyPair(source: source, destination: destination), rate: ExactDecimal(value),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+    }
+
+    fileprivate func progress(
+        target amount: String?, targetCurrency: Currency = .usd, allocations: [AllocationSpec],
+        fundingReporting: Currency = .usd, contextReporting: Currency? = nil,
+        cash: String = "1000", fundingRates: [ExchangeRateBasis] = [],
+        contextRates: [ExchangeRateBasis] = [], goalState: LifecycleState = .active
+    ) throws -> GoalProgress.Result {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let account = try Account(metadata: metadata, name: "Bank", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id),
+            currency: fundingReporting)
+        let target = try FundingTarget(
+            metadata: metadata, name: "Goal",
+            definition: FundingDefinition(
+                purpose: .goal, target: amount.map { try Money($0, currency: targetCurrency) }))
+        let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+        var records = FundingRecords()
+        records.accounts = [account]
+        records.units = [unit]
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money(cash, currency: fundingReporting))
+        records.targets = [target]
+        records.rates = fundingRates
+        for spec in allocations {
+            let money = try Money(spec.amount, currency: spec.currency)
+            let allocation = try FundingAllocation(
+                metadata: metadata, target: reference,
+                assignment: FundingAssignment(
+                    money: money, targetEstimate: spec.targetEstimate, exchangeRate: spec.retainedRate))
+            records.allocations.append(allocation)
+            if spec.released {
+                records.uses.append(
+                    try FundingUse(
+                        metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
+                        money: money, kind: .released(confirmedProtectedRelease: false)))
+            }
+        }
+        let read = try FundingRead(
+            basis: basis, cutoff: executionDay(), reportingCurrency: fundingReporting, records: records)
+        let funding = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
+        let goalMetadata = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: goalState)
+        let goal = try SavingsGoal(metadata: goalMetadata, target: reference)
+        let context = try FinancialCalculationContext(
+            basis: basis, cutoff: executionDay(), reportingCurrency: contextReporting ?? fundingReporting,
+            rates: contextRates)
+        return try GoalProgress.evaluate(
+            goal: goal, target: target, funding: funding, context: context, current: basis)
+    }
+}

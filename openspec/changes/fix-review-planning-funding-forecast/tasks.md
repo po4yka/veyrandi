@@ -149,8 +149,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 30. F832 GoalProgress tests
 
-- [ ] 30.1 Create `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` with cases that hold under the final contract: ratio value for a positive target, ratio nil for a zero target, inactive goal gap, target-less goal, incomplete funding gap, overfunding and a two-currency allocation set with rates. The FX failure cases are in groups 32 and 33. Cases that match current behavior pass at once (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 30.2 No production change. A test-gap issue has one task.
+- [x] 30.1 Create `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` with cases that hold under the final contract: ratio value for a positive target, ratio nil for a zero target, inactive goal gap, target-less goal, incomplete funding gap, overfunding and a two-currency allocation set with rates. The FX failure cases are in groups 32 and 33. Cases that match current behavior pass at once (no red). Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 30.2 No production change. A test-gap issue has one task.
 
 ## 31. F368 Goal progress ignores funding shortage (uncertain)
 
