@@ -4,6 +4,7 @@ struct PlanCostState {
     var kinds: [EntityID<CostComponent>: CostKind] = [:]
     var parents: [EntityID<CostComponent>: EntityID<CostComponent>] = [:]
     var excluded: Set<EntityID<CostComponent>> = []
+    var horizon: FinancialDateRange?
     var gaps: [String] = []
     var gapKinds: [String: CostKind] = [:]
     mutating func gap(_ text: String, kind: CostKind) {
@@ -71,8 +72,7 @@ struct PlanCostState {
     }
     func result(
         plan: EntityID<PlannedSpending>, status: PlanStatus, selected: Set<EntityID<PlanVariant>>,
-        owners: [EntityID<CostComponent>: EntityID<PlannedSpending>], statuses: [EntityID<PlannedSpending>: PlanStatus],
-        horizon: FinancialDateRange?
+        owners: [EntityID<CostComponent>: EntityID<PlannedSpending>], statuses: [EntityID<PlannedSpending>: PlanStatus]
     ) throws -> PlanCostCalculation {
         let included = components.filter { !excluded.contains($0.key) }
         var consumed = try total(included.filter { kinds[$0.key] != .deposit }.map(\.value))

@@ -81,6 +81,7 @@ public enum PlanCostEngine {
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["no selected variant"])
         }
         var state = PlanCostState(context: context)
+        state.horizon = input.horizon
         let activePlans = Set(([input.plan] + input.descendants).filter(\.metadata.state.hasFinancialEffect).map(\.id))
         let owners = owners(input)
         let selected = input.components.filter {
@@ -96,7 +97,7 @@ public enum PlanCostEngine {
             context: context, formula: "plan-cost-v1",
             value: state.result(
                 plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
-                owners: owners, statuses: statuses(input), horizon: input.horizon), gaps: state.gaps)
+                owners: owners, statuses: statuses(input)), gaps: state.gaps)
     }
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })
