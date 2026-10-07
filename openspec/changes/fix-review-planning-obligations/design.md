@@ -89,6 +89,7 @@ F392 is uncertain. The test comes first: due 100, covered 60, dispute 50 throws 
 - [Behavior change for terms keyed by revision] → pre-release; every key site is in the owned tests and the calendar files.
 - [A trashed occurrence blocks preparation] → fails closed with a typed error; restore or permanent removal is the way out and the docs say so.
 - [Bisection on the offset assumes one transition between the probes] → two probes are 48 hours apart; no zone has two transitions inside that span, and the gap test covers New York and Apia.
+- [An override for a slot that no effective terms generate still fails the whole rule (F398)] → a retroactive schedule change, for example monthly day 15 to day 20, leaves overrides on the old days, and `expand` throws `invalidValue("override nominal slot")` for that rule. Known trade-off: an override carries user intent, and dropping it silently would prepare a payment the user skipped. The user removes or moves the stale override. Reporting stale overrides instead of throwing needs a gap channel that `expand` does not have.
 - [`status` signature change conflicts with F228] → the two edits touch one call; keep both parameters.
 
 ## Open Questions

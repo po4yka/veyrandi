@@ -156,6 +156,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 - [x] 29.1 In `PlanningBoundaryTests.swift` assert exact `DomainValidationError` values for every `RecurrenceSchedule.validate` branch (daily 0, interval 0, weekly 0 and empty set and weekday 0 and 8, monthly day 0 and 32 and every 0, yearly every 0 and an impossible date), `ScheduleClock` (unknown zone, hour without minute, hour 24, minute 60) and `RecurrenceTerms` (pause outside terms).
 - [x] 29.2 Add `DepositExposureAmounts` cases: negative input, mixed currency among paid, returned and retained, disputed in another currency, disputed above outstanding by one minor unit, disputed equal to outstanding, retained 41 overflow. Check: all pass on current code; a red case is a new finding.
 
+## 31. Review follow-up
+
+- [x] 31.1 Replace the 20,000-record coverage test with a 5,000-record test that measures elapsed time with `ContinuousClock` and expects less than 2 seconds, because `.timeLimit` cannot interrupt a synchronous loop. Check: the test passes in 0.3 s; a quadratic pass needs about 15 s for this size.
+- [x] 31.2 Change "rule-version-slot" to "rule-slot" (terms record is provenance) in `docs/data-model.md` and `docs/journeys/planning/j-022-recurring-bill.md`.
+- [x] 31.3 Wrap the added prose in `docs/financial-engines.md` and `docs/domain-model.md` at the width of the neighbouring lines.
+- [x] 31.4 Record the remaining whole-rule failure for an override of an ungenerated slot (F398) as a known trade-off in `design.md`.
+
 ## 30. Closing checks
 
 - [x] 30.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the result in evidence.md.
