@@ -13,6 +13,14 @@ enum ReportAssociationValidation {
             selection.tags.allSatisfy({ ref in read.associations.tags.contains { $0.id == ref.id } }),
             selection.contexts.allSatisfy({ ref in read.associations.contexts.contains { $0.id == ref.id } })
         else { throw DomainValidationError.missingReference("report selection") }
+        let unusable =
+            read.associations.tags.contains {
+                selection.tags.contains(.init(spaceID: space, id: $0.id)) && !$0.metadata.state.hasFinancialEffect
+            }
+            || read.associations.contexts.contains {
+                selection.contexts.contains(.init(spaceID: space, id: $0.id)) && !$0.metadata.state.hasFinancialEffect
+            }
+        guard !unusable else { throw DomainValidationError.invalidState("trashed report selection") }
         // Only links of selected tags can change the result. A selected context must exist (checked above).
         for link in read.tagLinks where selection.tags.contains(link.tag) { try validateTag(link, read: read) }
     }

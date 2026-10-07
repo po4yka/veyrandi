@@ -80,8 +80,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 16. F634 Trashed tags and contexts (uncertain)
 
-- [ ] 16.1 Add tests: selecting a trashed context and a trashed tag. Run them first. If the report is calculated today, the issue reproduces; the expected result is `invalidState`. Red if reproduced.
-- [ ] 16.2 If reproduced, reject a selected tag or context whose metadata state has no financial effect. If not reproduced, keep the tests as coverage and record that.
+- [x] 16.1 Add tests: selecting a trashed context and a trashed tag. Run them first. If the report is calculated today, the issue reproduces; the expected result is `invalidState`. Red if reproduced.
+- [x] 16.2 If reproduced, reject a selected tag or context whose metadata state has no financial effect. If not reproduced, keep the tests as coverage and record that.
 
 ## 17. F630 Quadratic validation and selection
 

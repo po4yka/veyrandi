@@ -29,7 +29,8 @@ import VeyrandiCore
 
     private func context(state: LifecycleState = .active) throws -> Context {
         try Context(
-            metadata: RecordMetadata(spaceID: space, state: state), definition: .init(name: "Trip", kind: .trip))
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+            definition: .init(name: "Trip", kind: .trip))
     }
 
     private func missingEventLink(to context: Context) throws -> ContextLink {
@@ -114,6 +115,39 @@ import VeyrandiCore
                 attribution: .apportioned(Money("60", currency: .usd)))
         }
         let result = try calculate(associations: .init(contexts: [trip], contextLinks: links))
+        #expect(result.value?.rows.count == 1)
+    }
+
+    private let trashed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 10))
+
+    @Test func selectingATrashedContextIsAnInvalidState() throws {
+        let trip = try context(state: trashed)
+        let link = try ContextLink(
+            metadata: base.metadata, context: .init(spaceID: space, id: trip.id),
+            target: .event(.init(spaceID: space, id: event.id)))
+        var selection = FinancialReportSelection()
+        selection.contexts = [.init(spaceID: space, id: trip.id)]
+        #expect(throws: DomainValidationError.invalidState("trashed report selection")) {
+            try calculate(selection: selection, associations: .init(contexts: [trip], contextLinks: [link]))
+        }
+    }
+
+    @Test func selectingATrashedTagIsAnInvalidState() throws {
+        let tag = try VeyrandiCore.Tag(
+            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: trashed),
+            name: "Holiday")
+        let link = try TagLink(
+            target: .event(.init(spaceID: space, id: event.id)), tag: .init(spaceID: space, id: tag.id))
+        var selection = FinancialReportSelection()
+        selection.tags = [.init(spaceID: space, id: tag.id)]
+        #expect(throws: DomainValidationError.invalidState("trashed report selection")) {
+            try calculate(selection: selection, associations: .init(tags: [tag], tagLinks: [link]))
+        }
+    }
+
+    @Test func aTrashedContextThatIsNotSelectedDoesNotFailTheReport() throws {
+        let trip = try context(state: trashed)
+        let result = try calculate(associations: .init(contexts: [trip]))
         #expect(result.value?.rows.count == 1)
     }
 }

@@ -318,6 +318,8 @@ An event that selection excludes does not reduce coverage.
 A report validates only the links its query can use: tag links of selected tags and
 context links of selected contexts (target existence and the apportionment cap). A stale
 link of another tag or context cannot fail the report. Unique ids and space checks stay global.
+Selecting a tag or context whose record is trashed fails with `invalidState`; a trashed
+context link is ignored.
 Full-reference contexts are overlapping views; they do not multiply global cost.
 Report totals are exact and unquantized; the practical row limit is in "Resource limits".
 Apportioned context shares have caps. Comparison retains both selected bases.
