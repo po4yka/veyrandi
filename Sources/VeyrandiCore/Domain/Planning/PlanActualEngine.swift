@@ -59,13 +59,20 @@ public enum PlanActualEngine {
         let actuals = try actualComponents(input.ledger, cutoff: nil)
         let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
         try validateLinks(input, actuals: actuals, space: context.basis.spaceID)
-        let selected = Set(input.estimate.value.map { Array($0.components.keys) } ?? [])
-        let links = input.records.links.filter { $0.metadata.state.hasFinancialEffect && selected.contains($0.cost.id) }
-        for link in links {
+        guard let estimate = input.estimate.value else {
+            return try FinancialCalculationResult(
+                context: context, formula: "plan-actual-v1", value: nil, gaps: input.estimate.gaps)
+        }
+        let selected = Set(estimate.components.keys)
+        let active = input.records.links.filter { $0.metadata.state.hasFinancialEffect }
+        for link in active where !selected.contains(link.cost.id) {
+            state.gaps.append("plan link outside the selected estimate \(link.id.rawValue)")
+        }
+        for link in active where selected.contains(link.cost.id) {
             guard let part = currentActuals[link.actual.id] else { continue }
             try state.include(
                 link, purpose: part.purpose,
-                intent: input.estimate.value?.intentComponents.contains(link.cost.id) == true)
+                intent: estimate.intentComponents.contains(link.cost.id))
         }
         var deposits = PlanDepositState(
             context: context, input: input, actuals: actuals, currentActuals: currentActuals)
@@ -115,11 +122,14 @@ public enum PlanActualEngine {
     ) throws {
         try PlanningValidation.unique(input.records.links.map(\.id))
         try PlanningValidation.unique(input.records.costs.map(\.id))
-        let costs = Set(input.records.costs.map(\.id))
+        let costs = Dictionary(uniqueKeysWithValues: input.records.costs.map { ($0.id, $0) })
         for cost in input.records.costs { try cost.metadata.require(spaceID: space) }
         for link in input.records.links {
             try link.metadata.require(spaceID: space)
-            guard costs.contains(link.cost.id) else { throw DomainValidationError.missingReference("plan cost") }
+            guard let cost = costs[link.cost.id] else { throw DomainValidationError.missingReference("plan cost") }
+            guard !link.metadata.state.hasFinancialEffect || cost.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidState("plan link to trashed cost")
+            }
         }
         let grouped = Dictionary(
             grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
