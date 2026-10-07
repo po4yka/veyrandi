@@ -54,4 +54,125 @@ import VeyrandiCore
             try LifeCalculationEngine.validateBillPortfolio([read, read], currentReadBasis: fixture.base.basis)
         }
     }
+
+    // F818
+    @Test func receivedAndForgivenSettlementsCannotExceedTheShare() throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let receipt = try fixture.receipt("50")
+        let source = try fixture.source([parts.event, receipt])
+        let tooMuch = try fixture.received(parts.shared, "41", actual: receipt)
+        #expect(throws: DomainValidationError.outOfRange("bill share settlement")) {
+            try LifeCalculationEngine.bill(
+                fixture.read(parts, source: source, settlements: [tooMuch]), currentReadBasis: fixture.base.basis)
+        }
+        let received = try fixture.received(parts.shared, "30", actual: receipt)
+        let forgiven = try BillSettlement(
+            metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: parts.shared.id),
+            date: fixture.base.day, amount: Money("11", currency: .usd), kind: .forgiven(reason: "Agreement"))
+        #expect(throws: DomainValidationError.outOfRange("bill share settlement")) {
+            try LifeCalculationEngine.bill(
+                fixture.read(parts, source: source, settlements: [received, forgiven]),
+                currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func inactiveBillIsRejected() throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let trashed = try RecordMetadata(
+            spaceID: fixture.space, createdAt: fixture.base.metadata.createdAt,
+            state: .trashed(removedAt: fixture.base.metadata.createdAt))
+        let bill = try SplitBill(
+            id: parts.bill.id, metadata: trashed, name: "Removed bill", actual: parts.bill.actual,
+            total: parts.bill.total)
+        let live = fixture.read(parts, source: try fixture.source([parts.event]))
+        let read = BillCalculationRead(
+            source: live.source, bill: bill, parties: live.parties, shares: live.shares)
+        #expect(throws: DomainValidationError.invalidState("inactive bill")) {
+            try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test(arguments: ["purpose", "total"])
+    func billActualMustBeTheExpenseOfTheBillTotal(_ mismatch: String) throws {
+        let fixture = try BillReviewFixture()
+        let base = fixture.base
+        let parts = try fixture.parts()
+        let event: LedgerEvent
+        if mismatch == "purpose" {
+            let money = try Money("100", currency: .usd)
+            let component = try EventComponent(metadata: base.metadata, purpose: .income, amount: money)
+            let movement = try AccountMovement(
+                metadata: base.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: base.unit,
+                amount: money)
+            event = try LedgerEvent(
+                metadata: base.metadata, dates: .init(financialDate: base.day),
+                content: .init(components: [component], movements: [movement]))
+        } else {
+            event = try base.expense("90")
+        }
+        let component = try #require(event.components.first)
+        let bill = try SplitBill(
+            id: parts.bill.id, metadata: base.metadata, name: "Synthetic bill",
+            actual: .init(spaceID: fixture.space, id: component.id), total: parts.bill.total)
+        let live = fixture.read(parts, source: try fixture.source([event]))
+        let read = BillCalculationRead(
+            source: live.source, bill: bill, parties: live.parties, shares: live.shares)
+        #expect(throws: DomainValidationError.invalidValue("bill actual cost")) {
+            try LifeCalculationEngine.bill(read, currentReadBasis: base.basis)
+        }
+    }
+
+    @Test func billCurrencyWithoutRateReturnsRateGap() throws {
+        let fixture = try BillReviewFixture()
+        let base = fixture.base
+        let eurAccount = try Account(metadata: base.metadata, name: "Euro account", type: .bank)
+        let eurUnit = try AccountUnit(
+            metadata: base.metadata, account: .init(spaceID: fixture.space, id: eurAccount.id), currency: .eur)
+        let money = try Money("100", currency: .eur)
+        let component = try EventComponent(metadata: base.metadata, purpose: .expense, amount: money)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: .init(spaceID: fixture.space, id: component.id), unit: eurUnit,
+            amount: money.negated())
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(components: [component], movements: [movement]))
+        let bill = try SplitBill(
+            metadata: base.metadata, name: "Euro bill", actual: .init(spaceID: fixture.space, id: component.id),
+            total: money)
+        let ref = ScopedReference(spaceID: fixture.space, id: bill.id)
+        let owner = try BillParticipant(metadata: base.metadata, bill: ref, name: "Owner")
+        let share = try BillShare(
+            metadata: base.metadata, bill: ref,
+            definition: .init(participant: .init(spaceID: fixture.space, id: owner.id), amount: money, personal: true))
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
+        let ledger = try LedgerBook(
+            spaceID: fixture.space, accounts: [base.account, eurAccount], units: [base.unit, eurUnit],
+            openings: [base.opening], events: [event])
+        let read = BillCalculationRead(
+            source: try .init(context: context, ledger: ledger), bill: bill, parties: .init(participants: [owner]),
+            shares: [share])
+        let result = try LifeCalculationEngine.bill(read, currentReadBasis: base.basis)
+        #expect(result.value == nil)
+        #expect(result.gaps == ["bill-rate:EUR"])
+    }
+
+    @Test(arguments: ["personal share", "currency"])
+    func settlementNeedsASharedShareInItsCurrency(_ invalid: String) throws {
+        let fixture = try BillReviewFixture()
+        let parts = try fixture.parts()
+        let receipt = try fixture.receipt("50")
+        let source = try fixture.source([parts.event, receipt])
+        let component = try #require(receipt.components.first)
+        let settlement = try BillSettlement(
+            metadata: fixture.base.metadata,
+            share: .init(spaceID: fixture.space, id: invalid == "personal share" ? parts.personal.id : parts.shared.id),
+            date: fixture.base.day, amount: Money("5", currency: invalid == "currency" ? .eur : .usd),
+            kind: .received(.init(spaceID: fixture.space, id: component.id)))
+        #expect(throws: DomainValidationError.invalidValue("bill settlement share")) {
+            try LifeCalculationEngine.bill(
+                fixture.read(parts, source: source, settlements: [settlement]), currentReadBasis: fixture.base.basis)
+        }
+    }
 }

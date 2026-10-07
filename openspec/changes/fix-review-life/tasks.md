@@ -15,8 +15,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F818 Bill guard tests
 
-- [ ] 3.1 Add one negative test per guard with the exact error: settlement above the share (`outOfRange("bill share settlement")`), forgiven above the share, disputes above the share (`outOfRange("bill share dispute")`, written against group 11), an inactive bill (`invalidState("inactive bill")`), a bill actual whose purpose, sign or total differs (`invalidValue("bill actual cost")`), a share currency with no rate (gap `bill-rate:<code>`), and a settlement on a personal share (`invalidValue("bill settlement share")`).
-- [ ] 3.2 Check: all pass on the final code; a red case that no group plans is a new finding.
+- [x] 3.1 (dispute-above-share test is written with group 11 because it asserts the group 11 error; the sign guard is unreachable because the ledger rejects a positive expense movement, so the purpose and total cases cover the actual check) Add one negative test per guard with the exact error: settlement above the share (`outOfRange("bill share settlement")`), forgiven above the share, disputes above the share (`outOfRange("bill share dispute")`, written against group 11), an inactive bill (`invalidState("inactive bill")`), a bill actual whose purpose, sign or total differs (`invalidValue("bill actual cost")`), a share currency with no rate (gap `bill-rate:<code>`), and a settlement on a personal share (`invalidValue("bill settlement share")`).
+- [x] 3.2 Check: all pass on the final code; a red case that no group plans is a new finding.
 
 ## 4. F470 Removed shares
 
