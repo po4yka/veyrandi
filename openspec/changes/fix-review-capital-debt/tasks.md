@@ -61,8 +61,8 @@
 
 ## 13. Payoff exact rationals grow with every date (F726)
 
-- [ ] 13.1 Failing test, issue F726: Add tests: 200000 at 0.065 annual, ACT/365, monthly payment dates for 120 and 360 dates complete under `.timeLimit(.minutes(1))`; every payment interest is a whole minor unit; the existing zero-effect scenario keeps interest exactly 0.01. Record the measured time. Red: no result in the limit. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffScaleTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 13.2 Fix, issue F726: In `pay`, round `interests[index]` half-even to the currency minor unit before allocation when the amount is positive (decision 9). Recompute any hand-computed expectation that changes in sub-minor digits. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 13.1 Failing test, issue F726: Add tests: 200000 at 0.065 annual, ACT/365, monthly payment dates for 120 and 360 dates complete under `.timeLimit(.minutes(1))`; every payment interest is a whole minor unit; the existing zero-effect scenario keeps interest exactly 0.01. Record the measured time. Red: no result in the limit. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffScaleTests'`; record red or the stated reason in `evidence.md`.
+- [x] 13.2 Fix, issue F726: In `pay`, round `interests[index]` half-even to the currency minor unit before allocation when the amount is positive (decision 9). Recompute any hand-computed expectation that changes in sub-minor digits. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 14. Avalanche uses nominal rates of interest-free loans (F300)
 

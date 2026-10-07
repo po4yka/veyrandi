@@ -21,4 +21,30 @@ struct DebtPayoffScaleTests {
         #expect(outcome.payments.isEmpty)
         #expect(result.gaps == ["payoff horizon exhausted"])
     }
+
+    /// 200000 at 0.065 a year, ACT/365, paid 1264.14 on the first day of each month from 2026-02-01.
+    @Test(.timeLimit(.minutes(1)), arguments: [120, 360])
+    func monthlyPaymentsStayFastAndPostWholeMinorUnitsOfInterest(months: Int) throws {
+        let fixture = try DebtFixture(principal: "200000")
+        let dates = try (1...months).map { month in
+            try FinancialDate(year: 2026 + month / 12, month: month % 12 + 1, day: 1)
+        }
+        let last = try fixture.opened.days(to: #require(dates.last))
+        let input = try fixture.input(terms: [fixture.terms("0.065", from: 0, to: last)])
+        let payment = try Money("1264.14", currency: .usd)
+        let request = try DebtPayoffRequest(
+            loans: [DebtPayoffLoan(input: input, minimum: Money("0", currency: .usd))], dates: dates,
+            budgets: Dictionary(uniqueKeysWithValues: dates.map { ($0, payment) }))
+        let context = try fixture.context(cutoff: fixture.day(0))
+        let result = try DebtPayoffEngine.evaluate(request, context: context, currentBasis: context.basis)
+        let outcome = try #require(result.value)
+        for posting in outcome.payments {
+            #expect(posting.exactInterest.value == ExactRational(posting.interest.amount))
+        }
+        // Worked by hand with half-even rounding of each month: 31 days of interest on 200000, then 28 days.
+        #expect(outcome.payments[0].interest == (try Money("1104.11", currency: .usd)))
+        #expect(outcome.payments[0].principal == (try Money("160.03", currency: .usd)))
+        #expect(outcome.payments[1].interest == (try Money("996.46", currency: .usd)))
+        #expect(outcome.payments[1].principal == (try Money("267.68", currency: .usd)))
+    }
 }

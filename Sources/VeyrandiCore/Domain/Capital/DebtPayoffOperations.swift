@@ -18,8 +18,16 @@ extension DebtPayoffState {
         segmentInterest[index] = .zero
     }
 
+    /// A payment posts the accrued interest in whole minor units (half-even), as a lender's ledger does. Dates without
+    /// a payment never round, so sub-minor interest still carries, and the exact denominators stop growing.
+    private mutating func postInterest(_ index: Int) throws {
+        let posted = try CapitalArithmetic.money(interests[index], currency: currency(index))
+        interests[index] = ExactRational(posted.amount)
+    }
+
     mutating func pay(_ index: Int, date: FinancialDate, amount: ExactRational) throws -> ExactRational {
         var available = try amount.divided(by: reportingMultipliers[index])
+        if amount.isPositive { try postInterest(index) }
         let firstFees = request.order == .feesInterestPrincipal
         let first = try CapitalArithmetic.minimum(available, firstFees ? fees[index] : interests[index])
         available = try available.subtracting(first)
