@@ -167,8 +167,8 @@
 
 ## 35. Received-interest links are unvalidated (G-capital-debt-8)
 
-- [ ] 35.1 Failing test, issue G-capital-debt-8: Add tests: `validateReceivedInterest` accepts an active interest component, and rejects a principal component, a trashed component and a missing component. Red: the method does not exist (compile failure counts as red). Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 35.2 Fix, issue G-capital-debt-8: Add `DepositAgreement.validateReceivedInterest(_:)` (decision 21). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 35.1 Failing test, issue G-capital-debt-8: Add tests: `validateReceivedInterest` accepts an active interest component, and rejects a principal component, a trashed component and a missing component. Red: the method does not exist (compile failure counts as red). Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 35.2 Fix, issue G-capital-debt-8: Add `DepositAgreement.validateReceivedInterest(_:)` (decision 21). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 36. Installment amortization edge cases are untested (F844)
 

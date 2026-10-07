@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -359,5 +360,53 @@ struct DepositScenarioTests {
         // 45 + 28 days earn 73 at 1 a day and join on Mar 15; the last day earns 1073 * 0.001 = 1.073.
         #expect(value.grossInterest.value == (try exact("74.073")))
         #expect(value.terminal.value == (try exact("1074.073")))
+    }
+
+    /// A USD event with one component of the given purpose. A trashed event trashes all its records.
+    private func event(
+        metadata: RecordMetadata, purpose: ComponentPurpose, trashed: Bool = false
+    ) throws -> (event: LedgerEvent, reference: ScopedReference<EventComponent>) {
+        let state: LifecycleState = trashed ? .trashed(removedAt: Date(timeIntervalSince1970: 100)) : .active
+        let record = try RecordMetadata(
+            spaceID: metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+        let account = try Account(metadata: metadata, name: "Deposit", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
+        let component = try EventComponent(metadata: record, purpose: purpose, amount: Money("10", currency: .usd))
+        let movement = try AccountMovement(
+            metadata: record, component: ScopedReference(spaceID: metadata.spaceID, id: component.id), unit: unit,
+            amount: Money("10", currency: .usd))
+        let event = try LedgerEvent(
+            metadata: record, dates: DateRoles(financialDate: day(5)),
+            content: LedgerEventContent(components: [component], movements: [movement]))
+        return (event, ScopedReference(spaceID: metadata.spaceID, id: component.id))
+    }
+
+    @Test func receivedInterestMustLinkToAnActiveInterestComponent() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let interest = try event(metadata: metadata, purpose: .interest)
+        let principal = try event(metadata: metadata, purpose: .depositReturn)
+        let trashed = try event(metadata: metadata, purpose: .interest, trashed: true)
+        let missing = ScopedReference<EventComponent>(spaceID: metadata.spaceID, id: EntityID())
+        func agreement(_ references: [ScopedReference<EventComponent>]) throws -> DepositAgreement {
+            try DepositAgreement(
+                metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
+                principal: Money("1000", currency: .usd), receivedInterest: references)
+        }
+        let events = [interest.event, principal.event, trashed.event]
+        try agreement([]).validateReceivedInterest(events)
+        try agreement([interest.reference]).validateReceivedInterest(events)
+        #expect(throws: DomainValidationError.invalidValue("deposit received interest")) {
+            try agreement([principal.reference]).validateReceivedInterest(events)
+        }
+        #expect(throws: DomainValidationError.invalidValue("deposit received interest")) {
+            try agreement([trashed.reference]).validateReceivedInterest(events)
+        }
+        #expect(throws: DomainValidationError.missingReference("deposit received interest")) {
+            try agreement([missing]).validateReceivedInterest(events)
+        }
+        #expect(throws: DomainValidationError.missingReference("deposit received interest")) {
+            try agreement([interest.reference]).validateReceivedInterest([])
+        }
     }
 }

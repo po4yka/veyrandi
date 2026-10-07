@@ -65,6 +65,23 @@ public struct DepositAgreement: DomainEntity, Hashable, Sendable {
     }
 }
 
+extension DepositAgreement {
+    /// Checks that each received-interest link names an active interest component of the supplied events.
+    public func validateReceivedInterest(_ events: [LedgerEvent]) throws {
+        let components = Dictionary(
+            events.flatMap(\.components).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for reference in receivedInterest {
+            guard let component = components[reference.id] else {
+                throw DomainValidationError.missingReference("deposit received interest")
+            }
+            try component.metadata.require(spaceID: metadata.spaceID)
+            guard component.purpose == .interest, component.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidValue("deposit received interest")
+            }
+        }
+    }
+}
+
 public struct DepositTerms: DomainEntity, Hashable, Sendable {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
