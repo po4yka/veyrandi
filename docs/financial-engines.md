@@ -121,8 +121,8 @@ restore, the adapter must validate its reviewed related-record replacements befo
 committing the complete read. Active coverage cannot survive a trashed actual.
 Every movement of a covering component must have the direction of the obligation: an outflow
 covers a payable and an inflow covers a receivable. A component with movements of both signs, such
-as a balanced debt principal, cannot back paid coverage; card repayment has its own channel in
-`DebtSettlement`. `validatePlanning` validates coverage once per read, not once per obligation.
+as a balanced debt principal, cannot back paid coverage. Whether a debt-owned obligation may be
+covered by such a component is an open question for the Planning area. `validatePlanning` validates coverage once per read, not once per obligation.
 Legitimate negative balances expose shortage without prohibiting accounting edits.
 
 The ledger is the single authority for what it owns. `fundingRead` replaces the supplied

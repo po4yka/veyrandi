@@ -64,7 +64,7 @@ F240 (uncertain): `inputValue(name:)` cannot reject a stale result today, so the
 
 ### Engine read ownership (F224)
 
-`fundingRead` and `forecastRead` replace ledger-owned collections on purpose, and `FinancialEngineReadTests.fundingAdapterDerivesCashFromLedgerInsteadOfCallerBalance` states it as the contract. Throwing for a non-empty supplied collection would reverse that test, so it is not done. No code change. The contract is stated in `docs/financial-engines.md` and in the spec, and the missing forecast and events cases are tested. Recommendation for later (not done here): split the record types so the ledger-owned fields are not part of the caller type. That is an API refactor in the Planning area.
+`fundingRead` and `forecastRead` replace ledger-owned collections on purpose, and `FinancialEngineReadTests.fundingAdapterDerivesCashFromLedgerInsteadOfCallerBalance` states it as the contract. Throwing for a non-empty supplied collection would reverse that test, so it is not done. No code change; the contract is accepted and recorded in tasks.md and evidence.md. A supplied value for a replaced collection is ignored without a signal. The contract is stated in `docs/financial-engines.md` and in the spec, and the missing forecast and events cases are tested. Recommendation for later (not done here): split the record types so the ledger-owned fields are not part of the caller type. That is an API refactor in the Planning area.
 
 ### Planning validation cost (F228)
 
@@ -78,7 +78,7 @@ Alternative: change `ObligationCalendar.status` to take a pre-validated flag. Re
 
 ### Coverage direction (F236)
 
-F236 is uncertain. A balanced debt-principal component has movements of both signs and `direction` rejects it. `ForecastTransferCoverageTests` pins the same rule for an own-account transfer, and card repayment has its own channel (`DebtSettlement`). No doc or spec says that paid coverage may link a mixed-sign component. Conservative option: fail closed, keep the rule. The test pins the rejection, and the spec and `docs/financial-engines.md` state the rule. If a later product decision allows debt-owned obligations, the direction check will evaluate the payer-side movements only.
+F236 is uncertain and reproduces: a balanced debt-principal component has movements of both signs and `direction` rejects it. It is rejected by design, not "not reproduced". `ForecastTransferCoverageTests` pins the same rule for an own-account transfer. No doc or spec says that paid coverage may link a mixed-sign component, and none says it may not, so the owner of the Planning area must answer whether a debt-owned obligation may be covered by a balanced debt principal component. Conservative option: fail closed, keep the rule. The test pins the rejection, and the spec and `docs/financial-engines.md` state the rule. If a later product decision allows debt-owned obligations, the direction check will evaluate the payer-side movements only.
 
 ### Entity ordering key (F23)
 

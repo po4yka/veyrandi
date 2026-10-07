@@ -20,7 +20,7 @@ A code review of the calculation foundation area (program, graph, evaluator, bas
 - **BREAKING**: `FinancialInputCapture.record` throws when the metadata space differs from the reference space. (F239)
 - **BREAKING**: `FinancialCalculationResult.inputValue(name:)` takes the current read basis and fails with a conflict when the result is stale. (F240)
 - Make planning validation near-linear: group coverage and movements once, pass each obligation only its own coverage, and group coverage by component inside `CoverageValidation.validateActualCoverage`. (F228)
-- Record that a balanced mixed-sign component cannot back `PaidCoverage`, and pin it with a test. No code change. (F236)
+- Record that a balanced mixed-sign component cannot back `PaidCoverage` (rejected by design; the failure reproduces and the fail-closed rule is kept), pin it with a test, and name the open question for the Planning area. No code change. (F236)
 - Add the missing exchange selection boundary tests. (F226)
 
 ## Capabilities

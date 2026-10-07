@@ -40,7 +40,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 ## 8. F23 Entity ordering key
 
 - [x] 8.1 Add a test in `CalculationBasisTests.swift`: two inputs of different record types and several IDs sort by type tag then UUID for any input permutation, and the gap description uses the same key. This test passes today; it is the missing evidence, so no red is expected. Record that in evidence.md.
-- [x] 8.2 Document in `docs/calculation-foundation.md` that the order and gap text are in-process and that a persisting adapter stores its own type tag, and name the stable-tag recommendation in the handoff. TDD is not applicable to the documentation sentence.
+- [x] 8.2 Document in `docs/calculation-foundation.md` that the order and gap text are in-process and that a persisting adapter stores its own type tag, and list F23 as deferred, not fixed, with the stable-static-tag recommendation for `DomainEntity`, in evidence.md and in the handoff. TDD is not applicable to the documentation sentence.
 
 ## 9. F241 Exchange selection cost
 
@@ -80,7 +80,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 ## 16. F224 Ledger authority in engine reads
 
 - [x] 16.1 Add tests in `FinancialEngineReadContractTests.swift`: a funding read replaces supplied accounts, units, events and balances with the ledger values and keeps supplied targets and allocations; a forecast read replaces supplied units, events and starting balances and keeps supplied obligations, assumptions and rates. These pass today; they are the missing evidence. No red is expected; record that.
-- [x] 16.2 No code change. Add a paragraph to `docs/financial-engines.md` that states which collections the ledger replaces, and name the record-type split recommendation in the handoff.
+- [x] 16.2 Accepted contract, no code change: a supplied value for a ledger-owned collection is ignored, not rejected. Existing tests (`FinancialEngineReadTests.fundingAdapterDerivesCashFromLedgerInsteadOfCallerBalance`, `FinancialForecastIntegrationTests`) pass a caller balance on purpose and expect the ledger value, so a throw would reverse them. Add a paragraph to `docs/financial-engines.md` that states which collections the ledger replaces. Deferred to the Planning area: split the record types so ledger-owned fields are not part of the caller type; name it in the handoff.
 
 ## 17. F239 Capture space check
 
@@ -96,11 +96,12 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 - [x] 19.1 Add tests in `FinancialEngineReadContractTests.swift` with `.timeLimit(.minutes(1))`: a ledger with 300 obligations, 2,000 components and 1,000 active coverage links validates and returns one calendar item per obligation; a differential check compares 30 items with items from direct `ObligationCalendar.status` calls. Record the run time on the unchanged code. Red: slow rather than wrong; if the measured time is below one second, record that the test is an equivalence guard only.
 - [x] 19.2 Group coverage by component in `CoverageValidation.validateActualCoverage` (`Planning/Obligations.swift`). In `validatePlanning`, check available amounts once, group coverage by obligation and current component, and pass each obligation only its coverage and components. In `PlanningReadValidation.effects`, build obligation and movement dictionaries once. Check: focused `FinancialEngineReadContractTests`, the planning obligation tests and `FinancialForecastIntegrationTests` pass and the time is recorded.
+- [x] 19.3 Pin that the available-amount sign check now runs without obligations: `EventComponent` rejects non-positive amounts at construction, so a ledger with no obligations never throws there. Test `aLedgerComponentIsNeverNegativeSoPlanningValidationNeedsNoObligation` passes on the first run; it is the missing evidence.
 
-## 20. F236 Mixed-sign coverage components (uncertain)
+## 20. F236 Mixed-sign coverage components (uncertain, rejected by design)
 
-- [x] 20.1 Add tests in `FinancialEngineReadContractTests.swift`: an active coverage link on a component with movements -40 and +40 for a payable obligation fails with `invalidValue("coverage actual direction")`; an outflow component for a payable obligation and an inflow component for a receivable obligation are accepted. The rejection is the intended rule, so the first case passes today; record that no code fix applies.
-- [x] 20.2 Add the rule and the debt settlement channel to the coverage paragraph of `docs/financial-engines.md`. Check: focused `FinancialEngineReadContractTests` pass.
+- [x] 20.1 Add tests in `FinancialEngineReadContractTests.swift`: an active coverage link on a component with movements -40 and +40 for a payable obligation fails with `invalidValue("coverage actual direction")`; an outflow component for a payable obligation and an inflow component for a receivable obligation are accepted. The failure reproduces today and the fail-closed rule is kept on purpose, so the first case passes without a code change. Record it as rejected by design, with `ForecastTransferCoverageTests.ownAccountTransferCannotSettleAPayableObligation` as the only precedent in the repository. No product-decision text allows a mixed-sign component to back coverage; the open question for the Planning area is whether a debt-owned obligation may be covered by a balanced debt principal component.
+- [x] 20.2 Add the rule and the open question to the coverage paragraph of `docs/financial-engines.md`. Check: focused `FinancialEngineReadContractTests` pass.
 
 ## 21. F226 Exchange selection boundaries
 
