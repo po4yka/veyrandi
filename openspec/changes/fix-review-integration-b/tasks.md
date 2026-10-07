@@ -162,8 +162,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 33. F588 Saved fact pins its snapshot
 
-- [ ] 33.1 Add tests in `StatisticsRecordsTests.swift`: `validate(profile:snapshot:)` throws `conflict` when the snapshot revision differs from the pinned one, `missingReference` for another profile id, `scopeMismatch` for another space, and `currencyMismatch` for a result in another currency than the profile. Update the existing `SavedFact` call in `StatisticalComparisonTests.swift`. Red: the API does not exist.
-- [ ] 33.2 Add `snapshotRevision` and `validate(profile:snapshot:)` using `StatisticalValueRules`. Check: focused `StatisticsRecordsTests` and `StatisticalComparisonTests`.
+- [x] 33.1 Add tests in `StatisticsRecordsTests.swift`: `validate(profile:snapshot:)` throws `conflict` when the snapshot revision differs from the pinned one, `missingReference` for another profile id, `scopeMismatch` for another space, and `currencyMismatch` for a result in another currency than the profile. Update the existing `SavedFact` call in `StatisticalComparisonTests.swift`. Red: the API does not exist.
+- [x] 33.2 Add `snapshotRevision` and `validate(profile:snapshot:)` using `StatisticalValueRules`. Check: focused `StatisticsRecordsTests` and `StatisticalComparisonTests`.
 
 ## 34. F580 Manifest flags
 

@@ -53,4 +53,75 @@ struct StatisticsRecordsTests {
         _ = try observation(.workTime, .exact(hours))
         _ = try observation(.savingTime, .interval(QuantityInterval(lower: hours, upper: hours)))
     }
+
+    private func snapshot(
+        in space: SpaceID, id: EntityID<CalculationSnapshot> = .init(), revision: Revision = .initial
+    ) throws -> CalculationSnapshot {
+        let read = try CalculationReadBasis(
+            spaceID: space, principal: .init(), storeID: UUID(), storeGeneration: .initial,
+            accessRevision: AccessRevision(spaceID: space, generation: .initial))
+        let day = try FinancialDate(year: 2026, month: 10, day: 31)
+        let query = try CalculationQuery(
+            kind: .cashFlow, dates: .init(cutoff: day, period: nil), reportingCurrency: .eur, selection: [])
+        let basis = try CalculationBasis(query: query, readBasis: read, inputs: [])
+        let program = try CalculationProgram(
+            formula: "saved-fact-fixture", instructions: [],
+            output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
+        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
+            .makeSnapshot(
+                metadata: RecordMetadata(spaceID: space, revision: revision), id: id, currentReadBasis: read)
+    }
+
+    @Test("A saved fact is checked against its profile, its pinned snapshot revision and the profile currency")
+    func savedFactValidation() throws {
+        let space = SpaceID()
+        let metadata = try RecordMetadata(spaceID: space)
+        let profile = ComparisonProfile(metadata: metadata, owner: .init(), definition: try definition(.income))
+        let current = try snapshot(in: space)
+        let euros = FormulaValue.money(Money(try ExactDecimal("100"), currency: .eur))
+        func fact(_ value: FormulaValue? = nil) throws -> SavedFact {
+            try SavedFact(
+                metadata: metadata, profile: .init(spaceID: space, id: profile.id),
+                snapshot: .init(spaceID: space, id: current.id), snapshotRevision: current.metadata.revision,
+                result: FactResult(value: value ?? euros, precision: .point))
+        }
+        try fact().validate(profile: profile, snapshot: current)
+        let unavailable = try SavedFact(
+            metadata: metadata, profile: .init(spaceID: space, id: profile.id),
+            snapshot: .init(spaceID: space, id: current.id), snapshotRevision: current.metadata.revision,
+            result: FactResult(value: .unknown(reason: "not published"), precision: .unavailable))
+        try unavailable.validate(profile: profile, snapshot: current)
+
+        let revised = try snapshot(in: space, id: current.id, revision: Revision(1))
+        #expect(throws: DomainValidationError.conflict) { try fact().validate(profile: profile, snapshot: revised) }
+
+        let otherProfile = ComparisonProfile(metadata: metadata, owner: .init(), definition: profile.definition)
+        #expect(throws: DomainValidationError.missingReference("saved fact profile")) {
+            try fact().validate(profile: otherProfile, snapshot: current)
+        }
+        let otherSnapshot = try snapshot(in: space)
+        #expect(throws: DomainValidationError.missingReference("saved fact snapshot")) {
+            try fact().validate(profile: profile, snapshot: otherSnapshot)
+        }
+
+        let foreign = try RecordMetadata(spaceID: SpaceID())
+        let foreignProfile = ComparisonProfile(
+            id: profile.id, metadata: foreign, owner: profile.owner, definition: profile.definition)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try fact().validate(profile: foreignProfile, snapshot: current)
+        }
+        let foreignSnapshot = try snapshot(in: foreign.spaceID, id: current.id)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try fact().validate(profile: profile, snapshot: foreignSnapshot)
+        }
+
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try fact(.money(Money("100", currency: .usd))).validate(profile: profile, snapshot: current)
+        }
+        let time = ComparisonProfile(
+            id: profile.id, metadata: metadata, owner: profile.owner, definition: try definition(.workTime))
+        #expect(throws: DomainValidationError.self) {
+            try fact().validate(profile: time, snapshot: current)
+        }
+    }
 }

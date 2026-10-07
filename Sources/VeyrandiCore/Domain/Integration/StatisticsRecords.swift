@@ -147,11 +147,12 @@ public struct SavedFact: Hashable, DomainEntity {
     public let metadata: RecordMetadata
     public let profile: ScopedReference<ComparisonProfile>
     public let snapshot: ScopedReference<CalculationSnapshot>
+    public let snapshotRevision: Revision
     public let result: FactResult
 
     public init(
         id: EntityID<Self> = .init(), metadata: RecordMetadata, profile: ScopedReference<ComparisonProfile>,
-        snapshot: ScopedReference<CalculationSnapshot>, result: FactResult
+        snapshot: ScopedReference<CalculationSnapshot>, snapshotRevision: Revision, result: FactResult
     ) throws {
         try profile.require(spaceID: metadata.spaceID)
         try snapshot.require(spaceID: metadata.spaceID)
@@ -160,7 +161,23 @@ public struct SavedFact: Hashable, DomainEntity {
         self.metadata = metadata
         self.profile = profile
         self.snapshot = snapshot
+        self.snapshotRevision = snapshotRevision
         self.result = result
+    }
+
+    /// Checks the fact against the current local profile and snapshot records: same identifiers and space, the
+    /// pinned snapshot revision, and a result that agrees with the profile definition. An unavailable result holds
+    /// no value and passes the unit check.
+    public func validate(profile: ComparisonProfile, snapshot: CalculationSnapshot) throws {
+        guard profile.id == self.profile.id else { throw DomainValidationError.missingReference("saved fact profile") }
+        guard snapshot.id == self.snapshot.id else {
+            throw DomainValidationError.missingReference("saved fact snapshot")
+        }
+        try profile.metadata.require(spaceID: metadata.spaceID)
+        try snapshot.metadata.require(spaceID: metadata.spaceID)
+        guard snapshot.metadata.revision == snapshotRevision else { throw DomainValidationError.conflict }
+        if case .unknown = result.value { return }
+        try StatisticalValueRules.require(value: result.value, definition: profile.definition)
     }
 }
 
