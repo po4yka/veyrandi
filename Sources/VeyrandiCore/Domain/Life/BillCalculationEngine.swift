@@ -233,12 +233,14 @@ struct BillCalculationState {
         let waived = forgiven[share.id] ?? zero
         let dispute = disputed[share.id] ?? zero
         let remaining = try share.amount.subtracting(paid).subtracting(waived)
-        guard !remaining.isNegative, dispute.amount <= remaining.amount else {
-            throw DomainValidationError.outOfRange("bill share settlement")
+        guard !remaining.isNegative else { throw DomainValidationError.outOfRange("bill share settlement") }
+        guard dispute.amount <= share.amount.amount else {
+            throw DomainValidationError.outOfRange("bill share dispute")
         }
+        let contested = dispute.amount <= remaining.amount ? dispute : remaining
         guard let original = try context.converted(share.amount), let received = try context.converted(paid),
             let forgiven = try context.converted(waived), let outstanding = try context.converted(remaining),
-            let disputed = try context.converted(dispute)
+            let disputed = try context.converted(contested)
         else { return nil }
         return .init(
             participant: share.participant, personal: share.definition.personal, original: original,

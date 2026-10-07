@@ -327,7 +327,7 @@ roles, user labels and rates, explicit allocations, and record-linked exports;
 no country-specific tax filing is implied. Split bills separate cash paid,
 personal consumed share, participant receivables and settlements. Reimbursement
 reduces the receivable, not new income or a second reduction of personal expense.
-Disputed or forgiven shares need explicit settlement revisions.
+Disputed or forgiven shares need explicit settlement revisions. The disputed amounts of a share at the cutoff must not exceed the share amount. The disputed value in a summary is the lesser of the disputes and the outstanding amount, so a later payment or forgiveness supersedes a dispute.
 
 Shopping lists support quantity/unit/discount/tax estimates and link checkout
 to an actual; estimates do not move cash. Habit baselines and avoided-spending

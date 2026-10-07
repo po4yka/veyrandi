@@ -15,7 +15,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F818 Bill guard tests
 
-- [x] 3.1 (dispute-above-share test is written with group 11 because it asserts the group 11 error; the sign guard is unreachable because the ledger rejects a positive expense movement, so the purpose and total cases cover the actual check) Add one negative test per guard with the exact error: settlement above the share (`outOfRange("bill share settlement")`), forgiven above the share, disputes above the share (`outOfRange("bill share dispute")`, written against group 11), an inactive bill (`invalidState("inactive bill")`), a bill actual whose purpose, sign or total differs (`invalidValue("bill actual cost")`), a share currency with no rate (gap `bill-rate:<code>`), and a settlement on a personal share (`invalidValue("bill settlement share")`).
+- [x] 3.1 (dispute-above-share test is written with group 11 as `disputesAboveTheShareAreRejected` because it asserts the group 11 error; the sign guard is unreachable because the ledger rejects a positive expense movement, so the purpose and total cases cover the actual check) Add one negative test per guard with the exact error: settlement above the share (`outOfRange("bill share settlement")`), forgiven above the share, disputes above the share (`outOfRange("bill share dispute")`, written against group 11), an inactive bill (`invalidState("inactive bill")`), a bill actual whose purpose, sign or total differs (`invalidValue("bill actual cost")`), a share currency with no rate (gap `bill-rate:<code>`), and a settlement on a personal share (`invalidValue("bill settlement share")`).
 - [x] 3.2 Check: all pass on the final code; a red case that no group plans is a new finding.
 
 ## 4. F470 Removed shares
@@ -59,9 +59,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 11. F481 Dispute bounds
 
-- [ ] 11.1 Add tests: share 100, dispute 100, received 50 gives outstanding 50 and disputed 50; two disputes of 60 on 100 fail with `outOfRange("bill share dispute")`; a dispute dated after the cutoff is ignored. Red: `outOfRange("bill share settlement")` for the first case.
-- [ ] 11.2 Replace the dispute guard in `summary()` with the share bound and `min(dispute, remaining)`. Check: focused suites pass.
-- [ ] 11.3 Document the dispute rule in `docs/domain-model.md`.
+- [x] 11.1 Add tests: share 100, dispute 100, received 50 gives outstanding 50 and disputed 50; two disputes of 60 on 100 fail with `outOfRange("bill share dispute")`; a dispute dated after the cutoff is ignored. Red: `outOfRange("bill share settlement")` for the first case.
+- [x] 11.2 Replace the dispute guard in `summary()` with the share bound and `min(dispute, remaining)`. Check: focused suites pass.
+- [x] 11.3 Document the dispute rule in `docs/domain-model.md`.
 
 ## 12. F480 Rate bounds
 

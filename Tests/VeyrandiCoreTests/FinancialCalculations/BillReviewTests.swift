@@ -386,4 +386,54 @@ import VeyrandiCore
         #expect(value.receivedTotal.value == (try ExactRational(ExactDecimal("5"))))
         #expect(value.forgivenTotal.value == (try ExactRational(ExactDecimal("5"))))
     }
+
+    // F481
+    private func dispute(
+        _ share: BillShare, _ amount: String, fixture: LifeReviewFixture, on date: FinancialDate? = nil
+    ) throws -> BillSettlement {
+        try BillSettlement(
+            metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: share.id),
+            date: date ?? fixture.base.day, amount: Money(amount, currency: .usd), kind: .disputed)
+    }
+
+    @Test func laterPaymentSupersedesADisputeOfTheWholeShare() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts(total: "150", personal: "50", shared: "100")
+        let receipt = try fixture.receipt("50")
+        let source = try fixture.source([parts.event, receipt])
+        let settlements = try [
+            dispute(parts.shared, "100", fixture: fixture), fixture.received(parts.shared, "50", actual: receipt),
+        ]
+        let result = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, settlements: settlements), currentReadBasis: fixture.base.basis)
+        let row = try #require(result.value?.participants.first { !$0.personal })
+        #expect(row.outstanding.value == (try ExactRational(ExactDecimal("50"))))
+        #expect(row.disputed.value == (try ExactRational(ExactDecimal("50"))))
+    }
+
+    @Test func disputesAboveTheShareAreRejected() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts(total: "150", personal: "50", shared: "100")
+        let source = try fixture.source([parts.event])
+        let settlements = try [
+            dispute(parts.shared, "60", fixture: fixture), dispute(parts.shared, "60", fixture: fixture),
+        ]
+        #expect(throws: DomainValidationError.outOfRange("bill share dispute")) {
+            try LifeCalculationEngine.bill(
+                fixture.read(parts, source: source, settlements: settlements), currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func disputeAfterTheCutoffIsIgnored() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts(total: "150", personal: "50", shared: "100")
+        let source = try fixture.source([parts.event])
+        let later = try FinancialDate(year: 2026, month: 10, day: 10)
+        let settlements = try [dispute(parts.shared, "100", fixture: fixture, on: later)]
+        let result = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, settlements: settlements), currentReadBasis: fixture.base.basis)
+        let row = try #require(result.value?.participants.first { !$0.personal })
+        #expect(row.disputed.value == .zero)
+        #expect(row.outstanding.value == (try ExactRational(ExactDecimal("100"))))
+    }
 }
