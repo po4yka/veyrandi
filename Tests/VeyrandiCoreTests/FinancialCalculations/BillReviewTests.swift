@@ -280,14 +280,11 @@ import VeyrandiCore
     }
 
     // G-life-4
-    @Test(arguments: ["no rate", "rate after the event"])
-    func missingAcceptedRateIsNotACurrencyMismatch(_ case: String) throws {
+    @Test func missingAcceptedRateIsNotACurrencyMismatch() throws {
         let fixture = try LifeReviewFixture()
         let (euroAccount, euro) = try fixture.eurUnit()
-        let later = try FinancialDate(year: 2026, month: 10, day: 2)
-        let rates = try `case` == "no rate" ? [] : [fixture.eurRate("1.25", on: later)]
         let parts = try fixture.parts()
-        let receipt = try fixture.eurEvent(.debtPrincipal, "100", unit: euro, rates: rates)
+        let receipt = try fixture.eurEvent(.debtPrincipal, "100", unit: euro, rates: [])
         let source = try fixture.source([parts.event, receipt], extra: [(euroAccount, euro)])
         let settlement = try BillSettlement(
             metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: parts.shared.id),

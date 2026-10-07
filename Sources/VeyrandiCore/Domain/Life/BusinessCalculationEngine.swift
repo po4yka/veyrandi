@@ -88,13 +88,13 @@ struct BusinessCalculationState {
     }
 
     /// Tax choices whose rule has financial effect and covers the period end. Others are captured and skipped.
-    private mutating func applicableTaxes() -> [BusinessTaxChoice] {
+    private mutating func applicableTaxes() throws -> [BusinessTaxChoice] {
         let space = read.source.context.basis.spaceID
         var applicable: [BusinessTaxChoice] = []
         for choice in read.taxes {
             guard choice.rule.metadata.state.hasFinancialEffect else {
                 records.append(
-                    FinancialInputCapture.record(
+                    try FinancialInputCapture.record(
                         .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
                 continue
             }
@@ -102,7 +102,7 @@ struct BusinessCalculationState {
                 applicable.append(choice)
             } else {
                 records.append(
-                    FinancialInputCapture.record(
+                    try FinancialInputCapture.record(
                         .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
                 if !gaps.contains("business-tax-rule-not-effective") { gaps.append("business-tax-rule-not-effective") }
             }
@@ -114,7 +114,7 @@ struct BusinessCalculationState {
         for choice in read.taxes {
             try choice.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
         }
-        let taxes = applicableTaxes()
+        let taxes = try applicableTaxes()
         let context = try read.source.context.capturing(records)
         let unit = NumericUnit.money(context.reportingCurrency)
         let income = ExactQuantity(value: values[.income] ?? .zero, unit: unit)

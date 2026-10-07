@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import VeyrandiCore
+@testable import VeyrandiCore
 
 @Suite("Statistics records")
 struct StatisticsRecordsTests {
@@ -67,9 +67,10 @@ struct StatisticsRecordsTests {
         let program = try CalculationProgram(
             formula: "saved-fact-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
-        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
-            .makeSnapshot(
-                metadata: RecordMetadata(spaceID: space, revision: revision), id: id, currentReadBasis: read)
+        let evaluation = try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
+        // A published snapshot starts at the initial revision; a later revision is built directly.
+        return CalculationSnapshot(
+            id: id, metadata: try RecordMetadata(spaceID: space, revision: revision), evaluation: evaluation)
     }
 
     @Test("A saved fact is checked against its profile, its pinned snapshot revision and the profile currency")
