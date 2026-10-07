@@ -321,7 +321,9 @@ struct DepositScenarioTests {
     }
 
     @Test func thirtyU360RejectsSubMonthlyCapitalization() throws {
-        let subMonthly: [RecurrenceSchedule] = [.daily(every: 1), .weekly(every: 1, weekdays: [4]), .interval(days: 10)]
+        let subMonthly: [RecurrenceSchedule] = [
+            .daily(every: 1), .weekly(every: 1, weekdays: [4]), .interval(days: 10),
+        ]
         for schedule in subMonthly {
             #expect(throws: DomainValidationError.invalidValue("30U/360 capitalization")) {
                 _ = try DepositPolicy(
@@ -338,7 +340,8 @@ struct DepositScenarioTests {
                 annualRate: ExactDecimal("0.1"), interest: .compound(capitalization: schedule), dayCount: .thirtyU360)
         }
         let others: [DepositDayCount] = [.actual365, .actual360, .thirty360ISDA, .thirtyE360]
-        let every: [RecurrenceSchedule] = schedules + [.daily(every: 1), .weekly(every: 1, weekdays: [4]), .interval(days: 10)]
+        let every: [RecurrenceSchedule] =
+            schedules + [.daily(every: 1), .weekly(every: 1, weekdays: [4]), .interval(days: 10)]
         for dayCount in others {
             for schedule in every {
                 _ = try DepositPolicy(
