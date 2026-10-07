@@ -4,8 +4,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F515 Root solver failure cause
 
-- [ ] 1.1 Add tests in `BracketedRootSolverTests`: an evaluator that throws `AnalyticError.nonfiniteValue` at the lower endpoint fails with `evaluationFailed` whose evidence cause is `nonfiniteValue` and whose evaluation count is 1; an evaluator that throws a foreign error gives cause `other`. In `PortfolioReturnTests` add a 160-year money-weighted return with bracket lower bound -0.999 and assert the `numericalFailure` evidence cause is `nonfiniteValue`. Red: no `cause` property.
-- [ ] 1.2 Add `RootEvaluationCause` and `RootFailureEvidence.cause`; map thrown analytic errors in `BisectionSearch.evaluate`. Update the failure table in `docs/numerical-analytics.md`. Check: focused `BracketedRootSolverTests` and `PortfolioReturnTests`.
+- [x] 1.1 Add tests in `BracketedRootSolverTests`: an evaluator that throws `AnalyticError.nonfiniteValue` at the lower endpoint fails with `evaluationFailed` whose evidence cause is `nonfiniteValue` and whose evaluation count is 1; an evaluator that throws a foreign error gives cause `other`. In `PortfolioReturnTests` add a 160-year money-weighted return with bracket lower bound -0.999 and assert the `numericalFailure` evidence cause is `nonfiniteValue`. Red: no `cause` property.
+- [x] 1.2 Add `RootEvaluationCause` and `RootFailureEvidence.cause`; map thrown analytic errors in `BisectionSearch.evaluate`. Update the failure table in `docs/numerical-analytics.md`. Check: focused `BracketedRootSolverTests` and `PortfolioReturnTests`.
 
 ## 2. F512 Capital growth period limit
 

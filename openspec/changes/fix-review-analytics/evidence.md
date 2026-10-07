@@ -4,3 +4,4 @@ Record each behavior test with its real command and observed red and green resul
 
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
+| F515 | BracketedRootSolverTests.evaluationFailureKeepsTheCauseOfTheThrownError; PortfolioReturnTests.longHorizonUnderflowReportsTheNonfiniteCause | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'BracketedRootSolverTests|PortfolioReturnTests' | 4 issues with a stub cause that is always nil | 17 tests passed |

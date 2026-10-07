@@ -106,6 +106,25 @@ struct PortfolioReturnTests {
         }
     }
 
+    @Test func longHorizonUnderflowReportsTheNonfiniteCause() throws {
+        let fixture = try AnalyticsFixture()
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(-0.999), upper: AnalyticScalar(0.2)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let result = try PortfolioReturnEngine.moneyWeighted(
+            context: fixture.context, current: fixture.context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
+                InvestorCashFlow(date: fixture.day.adding(days: 160 * 365), amount: fixture.money("110")),
+            ], policy: policy)
+        guard case .numericalFailure(.evaluationFailed(let evidence)) = result.value?.outcome else {
+            Issue.record("A power term that overflows at the lower bound must fail the evaluation")
+            return
+        }
+        #expect(evidence.cause == .nonfiniteValue)
+        #expect(evidence.evaluations == 1)
+    }
+
     @Test func sameDayFlowsAreAggregatedBeforeSignClassification() throws {
         let fixture = try AnalyticsFixture()
         let flows = try [

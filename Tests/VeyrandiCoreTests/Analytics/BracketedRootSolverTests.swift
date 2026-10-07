@@ -100,6 +100,29 @@ struct BracketedRootSolverTests {
         }
     }
 
+    @Test func evaluationFailureKeepsTheCauseOfTheThrownError() throws {
+        do {
+            _ = try solve(1, 2) { _ in throw AnalyticError.nonfiniteValue }
+            Issue.record("A throwing evaluator must fail")
+        } catch AnalyticError.evaluationFailed(let evidence) {
+            #expect(evidence.cause == .nonfiniteValue)
+            #expect(evidence.evaluations == 1)
+        }
+        struct ForeignFailure: Error {}
+        do {
+            _ = try solve(1, 2) { _ in throw ForeignFailure() }
+            Issue.record("A throwing evaluator must fail")
+        } catch AnalyticError.evaluationFailed(let evidence) {
+            #expect(evidence.cause == .other)
+        }
+        do {
+            _ = try solve(1, 2) { _ in throw AnalyticError.invalidErrorBound }
+            Issue.record("A throwing evaluator must fail")
+        } catch AnalyticError.evaluationFailed(let evidence) {
+            #expect(evidence.cause == .invalidErrorBound)
+        }
+    }
+
     @Test func aNarrowVerifiedBracketCanKeepAnUncertainResidual() throws {
         let result = try BracketedRootSolver.solve(
             bracket: NumericalInterval(lower: AnalyticScalar(-1), upper: AnalyticScalar(1)),

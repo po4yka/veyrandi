@@ -95,7 +95,7 @@ counts, last attempted point and available last evaluation:
 | `uncertainEvaluation` | Evaluation bounds prevent the required sign decision |
 | `nonConverged` | The midpoint iteration budget ended |
 | `stagnation` | No distinct midpoint can be represented under the selected tolerance |
-| `evaluationFailed` | The caller's evaluator threw; failed attempts still count |
+| `evaluationFailed` | The caller's evaluator threw; failed attempts still count. `RootFailureEvidence.cause` names the thrown `AnalyticError` as `nonfiniteValue`, `unrepresentableBounds` or `invalidErrorBound`, and `other` for any other error |
 | `boundsOverflow` | A finite outward location bound cannot be represented |
 | `toleranceOverflow` | A finite threshold cannot be represented |
 
