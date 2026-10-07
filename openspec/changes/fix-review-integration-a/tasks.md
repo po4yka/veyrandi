@@ -152,8 +152,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 31. F542 Authorization result reference
 
-- [ ] 31.1 Add tests in `ServiceOutcomeTests.swift`: confirmed and pending results without a reference or with a blank reference fail; a draft result fails; handed-off, failed, cancelled and unknown results without a reference pass; confirmed with " ref-1 " stores "ref-1". Red.
-- [ ] 31.2 Add the reference and state rules to `AuthorizationResult.init`. Check: focused `ServiceOutcomeTests` pass. Update the provider-reference sentence of `docs/architecture/integrations.md`.
+- [x] 31.1 Add tests in `ServiceOutcomeTests.swift`: confirmed and pending results without a reference or with a blank reference fail; a draft result fails; handed-off, failed, cancelled and unknown results without a reference pass; confirmed with " ref-1 " stores "ref-1". Red.
+- [x] 31.2 Add the reference and state rules to `AuthorizationResult.init`. Check: focused `ServiceOutcomeTests` pass. Update the provider-reference sentence of `docs/architecture/integrations.md`.
 
 ## 32. F543 Provider outcome evidence
 

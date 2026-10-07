@@ -253,7 +253,8 @@ struct ServiceOutcomeTests {
             evidence: .init(spaceID: spaceID, id: .init()), acceptedEvent: .init(spaceID: spaceID, id: .init()))
         try outcome.validate(authorization: result)
         let other = try AuthorizationResult(
-            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed)
+            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
+            providerReference: "ref-2")
         #expect(throws: DomainValidationError.missingReference("authorization result")) {
             try outcome.validate(authorization: other)
         }
@@ -398,6 +399,33 @@ struct ServiceOutcomeTests {
         for kind in [ProviderActionKind.dispute, .mandate] {
             _ = try ProviderActionTerms(kind: kind, provider: provider, amount: amount)
             _ = try ProviderActionTerms(kind: kind, provider: provider)
+        }
+    }
+
+    @Test("An authorization result needs a provider reference once the provider has answered")
+    func authorizationReference() throws {
+        let spaceID = SpaceID()
+        let metadata = try RecordMetadata(spaceID: spaceID)
+        let intent = ScopedReference<ActionIntent>(spaceID: spaceID, id: .init())
+        for state in [ExternalActionState.confirmed, .pending] {
+            #expect(throws: DomainValidationError.missingReference("provider action reference")) {
+                try AuthorizationResult(metadata: metadata, intent: intent, state: state)
+            }
+            for blank in ["", "   ", "\n"] {
+                #expect(throws: DomainValidationError.self) {
+                    try AuthorizationResult(metadata: metadata, intent: intent, state: state, providerReference: blank)
+                }
+            }
+            let result = try AuthorizationResult(
+                metadata: metadata, intent: intent, state: state, providerReference: " ref-1 ")
+            #expect(result.providerReference == "ref-1")
+        }
+        #expect(throws: DomainValidationError.invalidState("draft authorization result")) {
+            try AuthorizationResult(metadata: metadata, intent: intent, state: .draft, providerReference: "ref-1")
+        }
+        for state in [ExternalActionState.handedOff, .failed, .cancelled, .unknown] {
+            let result = try AuthorizationResult(metadata: metadata, intent: intent, state: state)
+            #expect(result.providerReference == nil)
         }
     }
 }

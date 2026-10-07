@@ -191,3 +191,9 @@ coverage and result identity without pretending an unavailable external action
 occurred. Revoking app access does not cancel a provider mandate or recall an
 exported copy. Provider-owned mandates execute under provider authority, not an
 always-running local scheduler.
+
+A provider action result in the `confirmed` or `pending` state must carry the
+provider reference. Handed-off, failed, cancelled and unknown results may have none,
+because the provider may not have answered. A result is never `draft`. Payment,
+transfer and exchange terms need an amount and a source account, and only an
+exchange carries a quote expiry.

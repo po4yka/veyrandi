@@ -88,13 +88,22 @@ public struct AuthorizationResult: Hashable, DomainEntity {
         state: ExternalActionState, providerReference: String? = nil
     ) throws {
         try intent.require(spaceID: metadata.spaceID)
+        let reference = try providerReference.map {
+            try IntegrationValidation.requireNonblank($0, field: "provider action reference", maximumLength: 4096)
+        }
+        switch state {
+        case .draft:
+            throw DomainValidationError.invalidState("draft authorization result")
+        case .confirmed, .pending:
+            guard reference != nil else { throw DomainValidationError.missingReference("provider action reference") }
+        case .handedOff, .failed, .cancelled, .unknown:
+            break
+        }
         self.id = id
         self.metadata = metadata
         self.intent = intent
         self.state = state
-        self.providerReference = try providerReference.map {
-            try IntegrationValidation.requireNonblank($0, field: "provider action reference", maximumLength: 4096)
-        }
+        self.providerReference = reference
     }
 }
 
