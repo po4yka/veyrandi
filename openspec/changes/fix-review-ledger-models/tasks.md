@@ -19,8 +19,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 4. F103 Draft purpose and state coherence
 
-- [ ] 4.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `requireComplete` throws `invalidValue("draft purpose")` for transfer principal, asset principal, debt principal, interest and reconciliation, and passes for expense, fee, deposit exposure, retained deposit, income, refund and deposit return; `Draft` in ready-for-review or accepted state with an empty candidate throws `invalidValue("incomplete draft")`; `.invalid([])` throws `invalidValue("draft issues")`. Red: all are accepted.
-- [ ] 4.2 Add the purpose set to `requireComplete` and the state checks to `Draft.init`. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass.
+- [x] 4.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `requireComplete` throws `invalidValue("draft purpose")` for transfer principal, asset principal, debt principal, interest and reconciliation, and passes for expense, fee, deposit exposure, retained deposit, income, refund and deposit return; `Draft` in ready-for-review or accepted state with an empty candidate throws `invalidValue("incomplete draft")`; `.invalid([])` throws `invalidValue("draft issues")`. Red: all are accepted.
+- [x] 4.2 Add the purpose set to `requireComplete` and the state checks to `Draft.init`. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass.
 
 ## 5. F125 Import mapping validity
 

@@ -54,12 +54,26 @@ public struct Draft: Hashable, DomainEntity {
         self.metadata = metadata
         self.candidate = candidate
         self.review = review
+        switch review.state {
+        case .readyForReview, .accepted: try requireComplete()
+        case .invalid(let issues) where issues.isEmpty: throw DomainValidationError.invalidValue("draft issues")
+        default: break
+        }
     }
 
+    /// Purposes whose money direction follows from the purpose alone. A draft has one account unit and one positive
+    /// amount, so any other purpose cannot state its movements until a draft can name sides or a sign.
+    private static let draftablePurposes: Set<ComponentPurpose> = [
+        .expense, .fee, .depositExposure, .retainedDeposit, .income, .refund, .depositReturn,
+    ]
+
     public func requireComplete() throws {
-        guard candidate.purpose != nil, candidate.accountUnit != nil, candidate.dates != nil,
+        guard let purpose = candidate.purpose, candidate.accountUnit != nil, candidate.dates != nil,
             let amount = candidate.amount
         else { throw DomainValidationError.invalidValue("incomplete draft") }
+        guard Self.draftablePurposes.contains(purpose) else {
+            throw DomainValidationError.invalidValue("draft purpose")
+        }
         try amount.requirePositive()
         try amount.requireEntryPrecision()
     }
