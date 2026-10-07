@@ -341,6 +341,8 @@ A bill whose actual expense is dated after the cutoff is valid input. The result
 
 Bill validation checks the space and bill identity of every supplied share, including removed ones; a removed share of another bill fails with a missing-reference error. An effective settlement that names a removed share fails with `invalidValue("bill settlement share")`, so a user removes the settlement together with its share. A removed settlement is ignored.
 
+A bill summary reports `receivedTotal` and `forgivenTotal` of the non-personal shares next to `personalCost` and `receivable`. Forgiven and received amounts leave the receivable, so `personalCost + receivable + receivedTotal + forgivenTotal` equals the sum of the converted share amounts, also after conversion to the reporting currency.
+
 A bill received settlement and a business reimbursement accept a repayment actual with all positive movements, or a debtPrincipal component whose movements net to zero. For a bill share that links a receivable Debt with a linked position account, the claim limit of the balanced shape is the amount on that linked side. Without a linked account, and for a business reimbursement, the limit is the sum of the positive movements. Other mixed shapes fail with an invalid-value error. A Debt calculation still requires the linked liability account for a balanced principal.
 
 When a bill settlement or business allocation needs the accepted conversion of its actual's event and that event has no eligible rate for the currency pair at its financial date, the calculation fails with `missingReference("accepted conversion basis")`. A rate dated after the event's financial date is not eligible. A currency mismatch error stays for real mismatches only.

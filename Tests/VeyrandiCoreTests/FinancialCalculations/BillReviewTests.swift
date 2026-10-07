@@ -336,4 +336,54 @@ import VeyrandiCore
         let order = rows.map(\.participant.id.rawValue.uuidString)
         #expect(order == order.sorted())
     }
+
+    // F468
+    @Test func receivedAndForgivenTotalsCloseTheCostIdentity() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts()
+        let receipt = try fixture.receipt("10")
+        let source = try fixture.source([parts.event, receipt])
+        let received = try fixture.received(parts.shared, "10", actual: receipt)
+        let forgiven = try BillSettlement(
+            metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: parts.shared.id),
+            date: fixture.base.day, amount: Money("10", currency: .usd), kind: .forgiven(reason: "Agreement"))
+        let result = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, settlements: [received, forgiven]),
+            currentReadBasis: fixture.base.basis)
+        let value = try #require(result.value)
+        #expect(value.personalCost.value == (try ExactRational(ExactDecimal("60"))))
+        #expect(value.receivable.value == (try ExactRational(ExactDecimal("20"))))
+        #expect(value.receivedTotal.value == (try ExactRational(ExactDecimal("10"))))
+        #expect(value.forgivenTotal.value == (try ExactRational(ExactDecimal("10"))))
+        let sum = try value.personalCost.adding(value.receivable).adding(value.receivedTotal)
+            .adding(value.forgivenTotal)
+        #expect(sum.value == (try ExactRational(ExactDecimal("100"))))
+    }
+
+    @Test func costIdentityHoldsAfterConversionToTheReportingCurrency() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts()
+        let receipt = try fixture.receipt("10")
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: RateProvenance(source: "Synthetic", date: fixture.base.day))
+        let context = try FinancialCalculationContext(
+            basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .eur, rates: [rate])
+        let ledger = try LedgerBook(
+            spaceID: fixture.space, accounts: [fixture.base.account], units: [fixture.base.unit],
+            openings: [fixture.base.opening], events: [parts.event, receipt])
+        let source = try FinancialLedgerRead(context: context, ledger: ledger)
+        let received = try fixture.received(parts.shared, "10", actual: receipt)
+        let forgiven = try BillSettlement(
+            metadata: fixture.base.metadata, share: .init(spaceID: fixture.space, id: parts.shared.id),
+            date: fixture.base.day, amount: Money("10", currency: .usd), kind: .forgiven(reason: "Agreement"))
+        let result = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, settlements: [received, forgiven]),
+            currentReadBasis: fixture.base.basis)
+        let value = try #require(result.value)
+        #expect(value.personalCost.value == (try ExactRational(ExactDecimal("30"))))
+        #expect(value.receivable.value == (try ExactRational(ExactDecimal("10"))))
+        #expect(value.receivedTotal.value == (try ExactRational(ExactDecimal("5"))))
+        #expect(value.forgivenTotal.value == (try ExactRational(ExactDecimal("5"))))
+    }
 }

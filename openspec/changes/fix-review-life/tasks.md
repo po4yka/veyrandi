@@ -53,9 +53,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F468 Reconciliation totals (uncertain)
 
-- [ ] 10.1 Add a test: personal 60, a share of 40 with 10 received and 10 forgiven; `personalCost 60`, `receivable 20`, `receivedTotal 10`, `forgivenTotal 10`, and the identity holds with an EUR bill converted to USD. Red: compile failure on the missing fields.
-- [ ] 10.2 Add `receivedTotal` and `forgivenTotal` to `BillSummary` and fill them in `result()`. Update the existing forgiveness test. Check: focused suites pass.
-- [ ] 10.3 Document the identity in `docs/remaining-financial-calculations.md`.
+- [x] 10.1 Add a test: personal 60, a share of 40 with 10 received and 10 forgiven; `personalCost 60`, `receivable 20`, `receivedTotal 10`, `forgivenTotal 10`, and the identity holds with an EUR bill converted to USD. Red: compile failure on the missing fields.
+- [x] 10.2 Add `receivedTotal` and `forgivenTotal` to `BillSummary` and fill them in `result()`. Update the existing forgiveness test. Check: focused suites pass.
+- [x] 10.3 Document the identity in `docs/remaining-financial-calculations.md`.
 
 ## 11. F481 Dispute bounds
 

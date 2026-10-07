@@ -199,6 +199,8 @@ struct BillCalculationState {
         var rows: [BillParticipantSummary] = []
         var personal = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
         var receivable = personal
+        var receivedTotal = personal
+        var forgivenTotal = personal
         let shares = read.shares.filter { $0.metadata.state.hasFinancialEffect }.sorted {
             ($0.participant.id.rawValue.uuidString, $0.id.rawValue.uuidString)
                 < ($1.participant.id.rawValue.uuidString, $1.id.rawValue.uuidString)
@@ -214,12 +216,15 @@ struct BillCalculationState {
                 personal = try personal.adding(row.original)
             } else {
                 receivable = try receivable.adding(row.outstanding)
+                receivedTotal = try receivedTotal.adding(row.received)
+                forgivenTotal = try forgivenTotal.adding(row.forgiven)
             }
         }
         return try .init(
             context: context, formula: "split-bill",
             value: .init(
-                read: read, personalCost: personal, receivable: receivable, participants: rows))
+                read: read, personalCost: personal, receivable: receivable, receivedTotal: receivedTotal,
+                forgivenTotal: forgivenTotal, participants: rows))
     }
 
     private func summary(_ share: BillShare, context: FinancialCalculationContext) throws -> BillParticipantSummary? {
