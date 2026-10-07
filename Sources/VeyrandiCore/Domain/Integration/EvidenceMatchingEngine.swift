@@ -103,18 +103,23 @@ public enum EvidenceMatchingEngine {
         if let left = first.externalIdentity, let right = second.externalIdentity {
             if EvidenceStableIdentity(left) == EvidenceStableIdentity(right) { return .stableIdentity }
         }
-        guard let left = fingerprint(first, merchant: merchants[first.id]),
-            let right = fingerprint(second, merchant: merchants[second.id]), left == right
-        else { return nil }
-        return left.merchant == nil ? .amountAndDate : .amountDateAndMerchant
+        guard let left = fingerprint(first), let right = fingerprint(second), left == right else { return nil }
+        guard let leftMerchant = normalizedMerchant(merchants[first.id]),
+            leftMerchant == normalizedMerchant(merchants[second.id])
+        else { return .amountAndDate }
+        return .amountDateAndMerchant
     }
 
-    private static func fingerprint(_ evidence: SourceEvidence, merchant: String?) -> EvidenceFingerprint? {
+    private static func fingerprint(_ evidence: SourceEvidence) -> EvidenceFingerprint? {
         guard let amount = evidence.observation.amount, !amount.isZero,
             let date = evidence.observation.dates?.financialDate
         else { return nil }
-        let normalized = merchant?.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
-        return EvidenceFingerprint(amount: amount, date: date, merchant: normalized?.isEmpty == true ? nil : normalized)
+        return EvidenceFingerprint(amount: amount, date: date)
+    }
+
+    private static func normalizedMerchant(_ label: String?) -> String? {
+        let folded = label?.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+        return folded?.isEmpty == false ? folded : nil
     }
 
     private static func validate(_ records: EvidenceMatchingRecords, spaceID: SpaceID) throws {

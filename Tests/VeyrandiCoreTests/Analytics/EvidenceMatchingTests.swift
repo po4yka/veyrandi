@@ -154,6 +154,27 @@ struct EvidenceMatchingTests {
         #expect(corrected.candidates.isEmpty)
     }
 
+    @Test func merchantLabelsChooseTheBasisAndNeverRemoveACandidate() throws {
+        let fixture = try AnalyticsFixture()
+        let first = try evidence(fixture, externalID: nil)
+        let second = try evidence(fixture, externalID: nil)
+        let cases: [(String?, String?, EvidenceCandidateBasis)] = [
+            ("Cafe Roma", nil, .amountAndDate),
+            ("Cafe Roma", "Bakery", .amountAndDate),
+            (" Cafe   Roma", "cafe roma ", .amountDateAndMerchant),
+            (nil, nil, .amountAndDate),
+            ("  ", "  ", .amountAndDate),
+        ]
+        for (left, right, basis) in cases {
+            var labels: [EntityID<SourceEvidence>: String] = [:]
+            if let left { labels[first.id] = left }
+            if let right { labels[second.id] = right }
+            let result = try run(fixture, EvidenceMatchingRecords(evidence: [first, second], merchantLabels: labels))
+            #expect(
+                result.candidates.map(\.basis) == [basis], "\(String(describing: left)) / \(String(describing: right))")
+        }
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")

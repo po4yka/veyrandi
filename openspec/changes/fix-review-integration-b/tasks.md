@@ -34,8 +34,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 7. F569 Merchant label and candidates
 
-- [ ] 7.1 Add tests: same amount and date with merchant on one side only gives `.amountAndDate`; different labels give `.amountAndDate`; equal labels after whitespace and case folding give `.amountDateAndMerchant`; no labels give `.amountAndDate`. Red: the first two give no candidate.
-- [ ] 7.2 Match on amount and date; choose the basis from the labels only. Check: focused `EvidenceMatchingTests`.
+- [x] 7.1 Add tests: same amount and date with merchant on one side only gives `.amountAndDate`; different labels give `.amountAndDate`; equal labels after whitespace and case folding give `.amountDateAndMerchant`; no labels give `.amountAndDate`. Red: the first two give no candidate.
+- [x] 7.2 Match on amount and date; choose the basis from the labels only. Check: focused `EvidenceMatchingTests`.
 
 ## 8. F570 Evidence without a fingerprint
 

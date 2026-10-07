@@ -48,5 +48,4 @@ public struct EvidenceMatchingResult: Hashable, Sendable {
 struct EvidenceFingerprint: Hashable {
     let amount: Money
     let date: FinancialDate
-    let merchant: String?
 }
