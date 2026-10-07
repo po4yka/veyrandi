@@ -633,15 +633,18 @@ const T = (k) => L10N[S.lang][k];
 const S = { screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
-  if (SCREENS[h.get('screen')]) S.screen = h.get('screen');
-  if (h.get('mode')) S.dark = h.get('mode') === 'dark';
+  if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
+  if (['light', 'dark'].includes(h.get('mode'))) S.dark = h.get('mode') === 'dark';
   if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
-  if (h.get('size')) S.size = h.get('size');
-  if (h.get('lead')) S.lead = h.get('lead');
-  if (L10N[h.get('lang')]) S.lang = h.get('lang');
-  if (h.get('chips')) S.chips = h.get('chips');
+  if (['L', 'xxL'].includes(h.get('size'))) S.size = h.get('size');
+  if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
+  if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
+  if (['sticker', 'flat'].includes(h.get('chips'))) S.chips = h.get('chips');
 }
-function writeHash() { history.replaceState(null, '', `#screen=${S.screen}&mode=${S.dark ? 'dark' : 'light'}&pal=${S.pal}&size=${S.size}&lead=${S.lead}&lang=${S.lang}&chips=${S.chips}`); }
+function writeHash() {
+  const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips });
+  history.replaceState(null, '', '#' + h.toString());
+}
 function statusBar() {
   return `<div class="status"><div class="time">9:41</div><div class="right">
     <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -665,10 +668,10 @@ function tabbar() {
 function render() {
   const s = SCREENS[S.screen];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">${s[0]} · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lead} lead, ${S.lang.toUpperCase()} chrome, ${S.chips} chips</div>
+    <div class="meta">${esc(s[0])} · iPhone 18 Pro Max · 440 × 956 pt · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
     <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${S.pal}">
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll">${s[3]()}</div>
           ${tabbar()}
