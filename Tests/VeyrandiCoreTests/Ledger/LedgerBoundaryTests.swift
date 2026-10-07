@@ -122,21 +122,9 @@ struct LedgerBoundaryTests {
         let holding = try AccountUnit(
             metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: holdingAccount.id),
             currency: .eur)
-        func event(_ purpose: ComponentPurpose, _ amount: String, on unit: AccountUnit, sign: String = "")
-            throws -> LedgerEvent
-        {
-            let component = try EventComponent(
-                metadata: fixture.metadata, purpose: purpose, amount: Money(amount, currency: .eur))
-            let movement = try AccountMovement(
-                metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
-                unit: unit, amount: Money(sign + amount, currency: .eur))
-            return try LedgerEvent(
-                metadata: fixture.metadata, dates: .init(financialDate: date),
-                content: .init(components: [component], movements: [movement]))
-        }
-        let exposure = try event(.depositExposure, "500", on: fixture.unit, sign: "-")
-        let returned = try event(.depositReturn, "300", on: fixture.unit)
-        let retained = try event(.retainedDeposit, "200", on: holding, sign: "-")
+        let exposure = try depositEvent(fixture, .depositExposure, "-500", on: fixture.unit, date: date)
+        let returned = try depositEvent(fixture, .depositReturn, "300", on: fixture.unit, date: date)
+        let retained = try depositEvent(fixture, .retainedDeposit, "-200", on: holding, date: date)
         let opening = try AccountOpening(
             metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur), date: date)
         // Retention is a debit on the unit that held the money; cash moves only by the exposure and return.
@@ -144,8 +132,23 @@ struct LedgerBoundaryTests {
             try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned, retained])
                 == .anchored(Money("800", currency: .eur)))
         #expect(throws: DomainValidationError.invalidValue("debit component direction")) {
-            try event(.retainedDeposit, "200", on: holding)
+            try depositEvent(fixture, .retainedDeposit, "200", on: holding, date: date)
         }
+    }
+
+    private func depositEvent(
+        _ fixture: LedgerFixture, _ purpose: ComponentPurpose, _ signed: String, on unit: AccountUnit,
+        date: FinancialDate
+    ) throws -> LedgerEvent {
+        let magnitude = signed.hasPrefix("-") ? String(signed.dropFirst()) : signed
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: purpose, amount: Money(magnitude, currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
+            unit: unit, amount: Money(signed, currency: .eur))
+        return try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: date),
+            content: .init(components: [component], movements: [movement]))
     }
 }
 

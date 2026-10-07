@@ -45,13 +45,15 @@ extension LedgerBook {
         // Every event stays listed, so a trash or restore changes the manifest; each entry carries the selected date.
         let dateName = "\(dateBasis.rawValue)Date"
         let inputs = ordered.map { event in
-            CalculationInputRevision(
+            let selected: CalculationInputValue =
+                if let day = event.dates.day(for: dateBasis) {
+                    .date(name: dateName, value: day)
+                } else {
+                    .missing(name: dateName, reason: "event has no \(dateBasis.rawValue) date")
+                }
+            return CalculationInputRevision(
                 reference: EntityPointer(ScopedReference<LedgerEvent>(spaceID: spaceID, id: event.id)),
-                revision: event.metadata.revision,
-                values: [
-                    event.dates.day(for: dateBasis).map { .date(name: dateName, value: $0) }
-                        ?? .missing(name: dateName, reason: "event has no \(dateBasis.rawValue) date")
-                ])
+                revision: event.metadata.revision, values: [selected])
         }
         return try LedgerActivity(
             spaceID: spaceID, generation: generation, period: period, dateBasis: dateBasis,

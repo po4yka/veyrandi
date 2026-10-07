@@ -26,7 +26,7 @@ struct LedgerBalanceTests {
         )
     }
 
-    // The correction rule (a replacement event replaces the effect of the original) is tested in `replacementAndReplay`.
+    // The correction rule is tested in `replacementAndReplay`.
     @Test("Two separate purchases both reduce the balance")
     func twoSeparatePurchases() throws {
         let fixture = try LedgerFixture()

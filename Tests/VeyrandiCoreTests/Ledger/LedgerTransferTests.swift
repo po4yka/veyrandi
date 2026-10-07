@@ -150,64 +150,66 @@ struct LedgerTransferTests {
     @Test("Principal movements net per unit before the received amount is compared")
     func principalNetting() throws {
         let fixture = try LedgerFixture()
-        let a = fixture.unit
-        let b = try unit(fixture, currency: .eur)
+        let first = fixture.unit
+        let second = try unit(fixture, currency: .eur)
         for purpose in [ComponentPurpose.transferPrincipal, .debtPrincipal] {
-            let offsetting = [(a, "-100", Currency.eur), (a, "50", .eur), (b, "50", .eur)]
+            let offsetting = [(first, "-100", Currency.eur), (first, "50", .eur), (second, "50", .eur)]
             #expect(throws: DomainValidationError.invalidValue("transfer amount")) {
                 try principalEvent(fixture, purpose: purpose, legs: offsetting)
             }
-            _ = try principalEvent(fixture, purpose: purpose, legs: [(a, "-100", .eur), (b, "100", .eur)])
+            _ = try principalEvent(fixture, purpose: purpose, legs: [(first, "-100", .eur), (second, "100", .eur)])
         }
         // A net-only purpose keeps its rule: one unit's offsetting movements still reconcile on the total.
         let asset = try principalEvent(
-            fixture, purpose: .assetPrincipal, legs: [(a, "-150", .eur), (a, "50", .eur)], amount: "100")
+            fixture, purpose: .assetPrincipal, legs: [(first, "-150", .eur), (first, "50", .eur)], amount: "100")
         #expect(asset.movements.count == 2)
     }
 
     @Test("A cross-currency transfer has one net-outgoing and one net-incoming currency")
     func crossCurrencyTransferShape() throws {
         let fixture = try LedgerFixture()
-        let a = fixture.unit
-        let b = try unit(fixture, currency: .eur)
-        let c = try unit(fixture, currency: .usd)
-        let d = try unit(fixture, currency: .usd)
-        let e = try unit(fixture, currency: .rub)
+        let first = fixture.unit
+        let second = try unit(fixture, currency: .eur)
+        let dollars = try unit(fixture, currency: .usd)
+        let moreDollars = try unit(fixture, currency: .usd)
+        let rubles = try unit(fixture, currency: .rub)
         let shape = DomainValidationError.invalidValue("cross-currency transfer sides")
         // Money created: the EUR side nets to zero and the USD side adds 110.
         #expect(throws: shape) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal,
-                legs: [(a, "-100", .eur), (b, "100", .eur), (c, "110", .usd)], rate: "1.10")
+                legs: [(first, "-100", .eur), (second, "100", .eur), (dollars, "110", .usd)], rate: "1.10")
         }
         // The USD currency mixes an incoming and an outgoing unit.
         #expect(throws: shape) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal,
-                legs: [(a, "-100", .eur), (c, "200", .usd), (d, "-90", .usd)], rate: "1.10")
+                legs: [(first, "-100", .eur), (dollars, "200", .usd), (moreDollars, "-90", .usd)], rate: "1.10")
         }
         #expect(throws: shape) {
             try principalEvent(
                 fixture, purpose: .transferPrincipal,
-                legs: [(a, "-100", .eur), (c, "110", .usd), (e, "9000", .rub)], rate: "1.10", extraRate: ("90", .rub))
+                legs: [(first, "-100", .eur), (dollars, "110", .usd), (rubles, "9000", .rub)], rate: "1.10",
+                extraRate: ("90", .rub))
         }
         _ = try principalEvent(
-            fixture, purpose: .transferPrincipal, legs: [(a, "-100", .eur), (c, "110", .usd)], rate: "1.10")
+            fixture, purpose: .transferPrincipal, legs: [(first, "-100", .eur), (dollars, "110", .usd)], rate: "1.10")
         let split = try principalEvent(
             fixture, purpose: .transferPrincipal,
-            legs: [(a, "-60", .eur), (b, "-40", .eur), (c, "110", .usd)], rate: "1.10")
+            legs: [(first, "-60", .eur), (second, "-40", .eur), (dollars, "110", .usd)], rate: "1.10")
         #expect(split.movements.count == 3)
     }
 
     @Test("A cross-currency transfer with two wrong amounts reports the same error in every process")
     func crossCurrencyAmountsAreChecked() throws {
         let fixture = try LedgerFixture()
-        let a = fixture.unit
-        let c = try unit(fixture, currency: .usd)
+        let first = fixture.unit
+        let dollars = try unit(fixture, currency: .usd)
         // Both the EUR side (90 of 100) and the USD side (100 of 110) are wrong.
         #expect(throws: DomainValidationError.invalidValue("component movement amount")) {
             try principalEvent(
-                fixture, purpose: .transferPrincipal, legs: [(a, "-90", .eur), (c, "100", .usd)], rate: "1.10")
+                fixture, purpose: .transferPrincipal, legs: [(first, "-90", .eur), (dollars, "100", .usd)], rate: "1.10"
+            )
         }
     }
 

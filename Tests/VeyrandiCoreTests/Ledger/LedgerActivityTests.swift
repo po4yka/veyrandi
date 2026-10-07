@@ -7,30 +7,22 @@ import VeyrandiCore
 /// refunds reduce spending; every other purpose has no activity total.
 @Suite("Ledger activity classification and manifest")
 struct LedgerActivityTests {
-    @Test(
-        "A component purpose and direction fall into one activity total",
-        arguments: [
-            (ComponentPurpose.expense, "-10", "10", "0", "0"),
-            (.fee, "-2", "2", "0", "0"),
-            (.retainedDeposit, "-7", "7", "0", "0"),
-            (.refund, "4", "0", "4", "0"),
-            (.income, "100", "0", "0", "100"),
-            (.interest, "3", "0", "0", "3"),
-            (.interest, "-5", "5", "0", "0"),
-        ])
-    func classification(_ row: (ComponentPurpose, String, String, String, String)) throws {
+    @Test("A component purpose and direction fall into one activity total", arguments: ClassificationRow.table)
+    func classification(_ row: ClassificationRow) throws {
         let setup = try ActivitySetup()
         let day = setup.day(3)
-        let amount = row.1.hasPrefix("-") ? String(row.1.dropFirst()) : row.1
-        let event = try setup.event(row.0, amount, legs: [(setup.eur, row.1)], dates: setup.dates(day))
+        let amount = row.signed.hasPrefix("-") ? String(row.signed.dropFirst()) : row.signed
+        let event = try setup.event(row.purpose, amount, legs: [(setup.eur, row.signed)], dates: setup.dates(day))
         let activity = try setup.book([event]).activity(in: .init(start: day, end: day))
         let total = try #require(activity.totals.first)
         #expect(activity.totals.count == 1)
         #expect(total.currency == .eur)
-        #expect(total.expenses == (try Money(row.2, currency: .eur)))
-        #expect(total.refunds == (try Money(row.3, currency: .eur)))
-        #expect(total.income == (try Money(row.4, currency: .eur)))
-        #expect(total.netSpending == (try Money(row.2, currency: .eur).subtracting(Money(row.3, currency: .eur))))
+        #expect(total.expenses == (try Money(row.expenses, currency: .eur)))
+        #expect(total.refunds == (try Money(row.refunds, currency: .eur)))
+        #expect(total.income == (try Money(row.income, currency: .eur)))
+        #expect(
+            total.netSpending
+                == (try Money(row.expenses, currency: .eur).subtracting(Money(row.refunds, currency: .eur))))
         #expect(activity.includedEvents.map(\.id) == [event.id])
     }
 
@@ -161,6 +153,24 @@ struct LedgerActivityTests {
     }
 }
 
+struct ClassificationRow: Sendable {
+    let purpose: ComponentPurpose
+    let signed: String
+    let expenses: String
+    let refunds: String
+    let income: String
+
+    static let table: [ClassificationRow] = [
+        .init(purpose: .expense, signed: "-10", expenses: "10", refunds: "0", income: "0"),
+        .init(purpose: .fee, signed: "-2", expenses: "2", refunds: "0", income: "0"),
+        .init(purpose: .retainedDeposit, signed: "-7", expenses: "7", refunds: "0", income: "0"),
+        .init(purpose: .refund, signed: "4", expenses: "0", refunds: "4", income: "0"),
+        .init(purpose: .income, signed: "100", expenses: "0", refunds: "0", income: "100"),
+        .init(purpose: .interest, signed: "3", expenses: "0", refunds: "0", income: "3"),
+        .init(purpose: .interest, signed: "-5", expenses: "5", refunds: "0", income: "0"),
+    ]
+}
+
 private struct ActivitySetup {
     let fixture: LedgerFixture
     let accounts: [Account]
@@ -185,13 +195,10 @@ private struct ActivitySetup {
         do { return try FinancialDate(year: 2026, month: 10, day: value) } catch { fatalError("invalid synthetic day") }
     }
 
-    func dates(_ financial: FinancialDate, local: Int? = nil, booking: Int? = nil, value: Int? = nil) throws
-        -> DateRoles
-    {
-        try DateRoles(
-            financialDate: financial,
-            event: local.map { try CapturedLocalEvent(date: day($0), timeZoneIdentifier: "UTC") },
-            bank: BankDateRoles(booking: booking.map(day), value: value.map(day)))
+    func dates(_ base: FinancialDate, local: Int? = nil, booking: Int? = nil, value: Int? = nil) throws -> DateRoles {
+        let captured = try local.map { try CapturedLocalEvent(date: day($0), timeZoneIdentifier: "UTC") }
+        return try DateRoles(
+            financialDate: base, event: captured, bank: BankDateRoles(booking: booking.map(day), value: value.map(day)))
     }
 
     func event(
