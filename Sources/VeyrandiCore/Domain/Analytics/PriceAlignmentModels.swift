@@ -60,6 +60,9 @@ public enum PriceAlignmentEngine {
         else {
             return try .init(context: context, formula: "price.cpi", value: nil, gaps: ["incompatible CPI"])
         }
+        guard base.period.end <= context.cutoff, target.period.end <= context.cutoff else {
+            return try .init(context: context, formula: "price.cpi", value: nil, gaps: ["CPI after cutoff"])
+        }
         return try .init(
             context: context, formula: "price.cpi",
             value: PriceAlignedAmount(
@@ -75,6 +78,9 @@ public enum PriceAlignmentEngine {
         try amount.require(currency: factor.currency)
         guard factor.purpose == requiredPurpose else {
             return try .init(context: context, formula: "price.ppp", value: nil, gaps: ["PPP purpose"])
+        }
+        guard factor.benchmarkYear <= context.cutoff.year else {
+            return try .init(context: context, formula: "price.ppp", value: nil, gaps: ["PPP after cutoff"])
         }
         let unit = try CountUnit(identifier: "international:" + factor.purpose + ":" + String(factor.benchmarkYear))
         return try .init(

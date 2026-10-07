@@ -132,8 +132,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 27. F837 Cutoff for CPI and PPP
 
-- [ ] 27.1 Add tests in `PriceAlignmentTests`: a target period ending after the cutoff gives "CPI after cutoff"; a PPP benchmark year after the cutoff year gives "PPP after cutoff"; periods and years on or before the cutoff still work. Red: both return values. The fixture cutoff change is from group 20.
-- [ ] 27.2 Add the checks in `PriceAlignmentEngine.cpi` and `ppp`. Update the price alignment paragraph in `docs/remaining-financial-calculations.md`. Check: focused `PriceAlignmentTests`.
+- [x] 27.1 Add tests in `PriceAlignmentTests`: a target period ending after the cutoff gives "CPI after cutoff"; a PPP benchmark year after the cutoff year gives "PPP after cutoff"; periods and years on or before the cutoff still work. Red: both return values. The fixture cutoff change is from group 20.
+- [x] 27.2 Add the checks in `PriceAlignmentEngine.cpi` and `ppp`. Update the price alignment paragraph in `docs/remaining-financial-calculations.md`. Check: focused `PriceAlignmentTests`.
 
 ## 28. F509 CPI frequency
 

@@ -50,4 +50,47 @@ struct PriceAlignmentTests {
         }
     }
 
+    func index(_ fixture: AnalyticsFixture, _ first: Int, _ last: Int, _ value: String) throws -> ConsumerPriceIndex {
+        try ConsumerPriceIndex(
+            seriesID: "CPI", baseDefinition: "2020=100", geography: "US",
+            population: "all", observation: (fixture.range(first, last), fixture.rational(value)))
+    }
+
+    @Test func cpiPeriodsAfterTheCutoffMakeTheAlignmentUnavailable() throws {
+        let fixture = try AnalyticsFixture()
+        // The fixture cutoff is day 90.
+        let futureTarget = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            base: index(fixture, 0, 30, "100"), target: index(fixture, 61, 120, "110"))
+        #expect(futureTarget.value == nil)
+        #expect(futureTarget.gaps == ["CPI after cutoff"])
+        let futureBase = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            base: index(fixture, 61, 120, "100"), target: index(fixture, 0, 30, "110"))
+        #expect(futureBase.gaps == ["CPI after cutoff"])
+        let onCutoff = try PriceAlignmentEngine.cpi(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            base: index(fixture, 0, 30, "100"), target: index(fixture, 61, 90, "110"))
+        #expect(try onCutoff.value?.amount.value == fixture.rational("88"))
+    }
+
+    @Test func pppBenchmarkYearsAfterTheCutoffYearMakeTheConversionUnavailable() throws {
+        let fixture = try AnalyticsFixture()
+        func factor(_ year: Int) throws -> PurchasingPowerFactor {
+            try PurchasingPowerFactor(
+                currency: .usd, purpose: "household consumption", geography: "US",
+                benchmarkYear: year, localPerInternational: fixture.rational("2"))
+        }
+        let future = try PriceAlignmentEngine.ppp(
+            context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+            factor: factor(2027), requiredPurpose: "household consumption")
+        #expect(future.value == nil)
+        #expect(future.gaps == ["PPP after cutoff"])
+        for year in [2025, 2026] {
+            let allowed = try PriceAlignmentEngine.ppp(
+                context: fixture.context, current: fixture.context.basis, amount: fixture.money("80"),
+                factor: factor(year), requiredPurpose: "household consumption")
+            #expect(try allowed.value?.international.value == fixture.rational("40"))
+        }
+    }
 }

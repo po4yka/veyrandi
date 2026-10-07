@@ -286,7 +286,9 @@ CPI alignment uses compatible positive series indexes:
 `target amount = base amount * target index / base index`.
 PPP uses its declared purpose and local-per-international factor:
 `international amount = local amount / factor`. Neither basket CPI nor PPP proves
-a particular item's price or supplies an accepted bank exchange rate.
+a particular item's price or supplies an accepted bank exchange rate. A CPI
+observation period that ends after the calculation cutoff, or a PPP benchmark year
+above the cutoff year, makes the alignment unavailable.
 
 Statistical comparison requires the complete `StatisticalMetricContract` before
 arithmetic. Empirical weighted ranks keep strict below, equal and above shares
