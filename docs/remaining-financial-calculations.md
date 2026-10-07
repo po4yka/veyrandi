@@ -199,8 +199,16 @@ For a goal, `funded` is outstanding backing once per target:
 `ratio = funded / target` requires a positive known target. Incomplete backing
 remains a coverage gap. Shared references do not create another wealth position.
 
-Subscription cost separates paid actuals, calendar-expanded future charges and
-monthly normalization. Paused/skipped slots do not add a charge. Access days use
+Subscription cost separates paid actuals, the calendar charges of the period and
+monthly normalization. The scheduled view lists every calendar slot of the period,
+also a slot that is already paid; the actual view is separate. Paused/skipped slots
+do not add a charge. The nominal slot date selects the price term and is the reported
+date; a moved due date changes neither. A price term or recurrence term with financial
+effect (active or archived) counts, a trashed one does not, also in the overlap check.
+A recurrence rule without financial effect gives an unknown scheduled range and a gap.
+Monthly normalization is dated at the earlier of the cutoff and the period end. If all
+terms ended before that date, it is a known zero; a hole between terms or a start
+after that date is a gap. Access days use
 the union of supplied intervals, so overlap cannot add days twice. Active trial
 normalization is zero. Daily/weekly normalization uses the Gregorian mean month
 `146097/4800` days; it is an explanatory rate, not the next billing amount.
