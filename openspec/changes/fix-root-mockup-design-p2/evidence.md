@@ -87,3 +87,55 @@ sweep exercised 105 scenario/root/range combinations without NaN or undefined;
 this is not browser layout evidence.
 Default P0-only structured autoreview passed for the scenario change in an
 isolated staged snapshot. No browser or native recovery is claimed.
+
+## Audit 12: Russian application text
+
+`python3 -m unittest tools.tests.test_root_mockup_localization -q`: nine tests
+failed on the live baseline and passed on the worker copy. Parent integration
+passed 85 mockup tests. Explicit keys and typed messages generate Russian copy;
+Intl formats dates, numbers, and currency. Canonical record IDs, decimal source
+values, ISO dates, and user-entered names stay unchanged. Tests cover all roots,
+forms and validation, scoped chart sources, details, privacy, AI examples, locale
+grouping, signed/currency search, and EN/RU switching with open tasks and drafts.
+An independent sub-agent inspected five roots, accessible labels, and 24 routes;
+only fixture names and ISO codes remained in English. A worker scan covered 131
+root/routed/state samples. Planning uses a full month to avoid doubled punctuation.
+
+Parent template sweep: `node .local-output/design-p2/template-sweep.cjs
+docs/design/mockups/root-screens-v2.html` passed 280 cases (two languages, widths,
+and sizes; seven scenarios; five roots), including private financial-cue checks.
+The immutable normal fixture retained 23 records. This is template evidence only.
+
+## Repository validation
+
+`./tools/check.sh` passed spec checks (33 active/spec items and 13 archived
+changes), actionlint, and zizmor. The Python suite ran 113 tests: 111 passed and
+two existing skill-integrity tests failed with
+`Skill content differs from lock: ios-html-mockup`. `python3 tools/verify-skills.py`
+reproduced the same error before implementation. The skill and verifier have no
+diff from the initial 7b6d287 baseline. No lock or quality gate was changed.
+The later verify-project, privacy, lint, and Swift stages did not run in this gate.
+No Swift or Xcode graph changes require native build or Simulator execution.
+Browser layout and native accessibility acceptance remain unrun.
+
+Parent final review reproduced a new detail-cache regression: Everyday opened
+Savings because both rows used the generic `detail` action as their cache key.
+Three added tests failed before the fix. Explicit stable keys now separate
+accounts, occurrences, subscriptions, envelopes, goals, contexts, reports,
+drafts, flow values, and debts. Public click tests cover the selected amounts
+and descriptions through EN/RU changes. All 12 locale tests and all 88 mockup
+tests pass on the final live file. The 280-case template sweep passes again.
+The original normal ledger and all financial totals match the initial baseline.
+Local artifact links resolve, `git diff --check` passes, and strict OpenSpec
+validation passes. The default autoreview threshold is P0 only.
+
+The final repeated repository gate ran 116 tests: 114 passed; the same two
+skill-integrity tests failed. Spec, actionlint, and zizmor checks passed again.
+A final annotation regression test then reproduced incorrect 48 pt hero proposal
+flags for the nonnumeric incomplete status, compact Transactions, and a covered
+previous Analytics week. The flag now reads the generated numeric hero presence.
+All 13 locale checks and all 89 mockup checks pass after this last code fix.
+Structured review is repeated because code changed after its first clean result.
+The repeated default P0-only structured autoreview passed after the last code
+fix in an isolated staged snapshot. All six fixes had separate pre-commit
+structured reviews; these reviews do not claim a P2 visual acceptance result.

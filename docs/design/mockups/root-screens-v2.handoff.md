@@ -9,6 +9,8 @@ The P2 repair keeps view scroll state, corrects income styling, and makes
 review status explicit.
 The design P1 repair makes the budget inclusion rule and source records explicit
 and shows income magnitude with exact week selection and a list equivalent.
+The design P2 repair adds dated history, complete chart lists, two content widths,
+Russian application copy, distinct record and report tasks, and review scenarios.
 Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
 
 ## Sources
@@ -27,6 +29,9 @@ Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md
 - [Design P1 repair](../../../openspec/changes/fix-root-mockup-design-p1/proposal.md)
   and its [evidence](../../../openspec/changes/fix-root-mockup-design-p1/evidence.md).
 
+- [Design P2 repair](../../../openspec/changes/fix-root-mockup-design-p2/proposal.md)
+  and its [evidence](../../../openspec/changes/fix-root-mockup-design-p2/evidence.md).
+
 ## Components and scope
 
 | HTML surface | Native candidate | Native question |
@@ -38,8 +43,9 @@ Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md
 | Charts and source rows | Swift Charts and List | Accessible exact values and selected records |
 | Overview customization | Native editable list | Reorder, hidden blocks, and menu alternatives |
 
-The HTML is a fixed 440 × 956 render profile. It does not prove adaptive iPhone
-or iPad layout. The app minimum remains iOS 26; the visual reference is iOS 27.
+The HTML offers 375 × 812 and 440 × 956 content containers. Source rules wrap
+text and grow controls. They do not prove browser layout or native iPhone and
+iPad adaptation. The app minimum remains iOS 26; the visual reference is iOS 27.
 CSS material does not prove native Liquid Glass. No Swift or Xcode graph changed.
 
 ## States, data, and simulated outcomes
@@ -164,3 +170,11 @@ individual missing quotes show Unavailable, and the current history point is
 omitted. The negative account shows Deficit with a signed balance. Valid zero
 category changes and income-only periods have explicit text. These fixtures do
 not implement native recovery, persist data, or connect a provider.
+
+Russian mode localizes application copy, accessible labels, dates, amounts,
+original GEL amounts, errors, and tasks. Canonical ledger IDs, dates, money, and
+user-entered names stay unchanged. Language changes update open tasks and retain
+typed drafts. Numeric search uses strict locale grouping and currency identity.
+Hidden mode clears numeric search and removes financial values and chart cues.
+The review panel and evidence remain in English. Browser input, clipping, focus,
+VoiceOver, and native localization acceptance remain unrun.
