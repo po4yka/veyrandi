@@ -6,6 +6,10 @@ extension LedgerBook {
             guard prior.command == command else { throw DomainValidationError.conflict }
             return LedgerCommandApplication(book: self, result: prior.result, replayed: true)
         }
+        // A trash group takes the ID of the command result, so a command can hold only one removal.
+        guard command.operations.filter({ if case .trashEvents = $0 { true } else { false } }).count <= 1 else {
+            throw DomainValidationError.invalidValue("multiple event removals")
+        }
         let targets = try commandTargets(command)
         guard Set(targets).count == targets.count else { throw DomainValidationError.duplicateIdentity }
         let existingTargets = Set(targets.filter { metadata(for: $0) != nil })

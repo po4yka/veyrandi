@@ -181,6 +181,33 @@ extension LedgerBookCommandSafetyTests {
     }
 }
 
+/// Trash groups are addressed by the command ID, so one command removes events through one operation (F748).
+extension LedgerBookCommandSafetyTests {
+    @Test("Two removal operations in one command fail, while one operation may name both events")
+    func multipleRemovalOperations() throws {
+        let fixture = try LedgerExecutionFixture()
+        let events = try ["20", "5"].map { try fixture.ledger.expense($0, date: fixture.day) }
+        let created = try fixture.book.applying(command("create", events.map { .event($0) }), at: fixture.instant).book
+        let expected = events.map {
+            ExpectedLedgerRevision(
+                target: .event(.init(spaceID: created.spaceID, id: $0.id)), revision: .initial)
+        }
+        func removal(_ operations: [LedgerCommandOperation]) throws -> LedgerCommand {
+            try LedgerCommand(
+                identity: CommandIdentity(payloadDigest: "remove", expectedRevisions: expected),
+                operations: operations, authorDeviceID: UUID())
+        }
+        let split = try removal(events.map { .trashEvents([$0.id]) })
+        #expect(throws: DomainValidationError.invalidValue("multiple event removals")) {
+            try created.applying(split, at: fixture.instant)
+        }
+        #expect(created.trash.isEmpty)
+        let joint = try created.applying(removal([.trashEvents(Set(events.map(\.id)))]), at: fixture.instant).book
+        #expect(joint.trash.count == 1)
+        #expect(joint.events.allSatisfy { !$0.metadata.state.hasFinancialEffect })
+    }
+}
+
 /// One test per guard of `LedgerBook.applying`; each asserts the exact error and that the book is unchanged.
 extension LedgerBookCommandSafetyTests {
     private struct GuardScenario {

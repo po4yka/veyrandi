@@ -63,8 +63,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 13. F748 Two removal operations
 
-- [ ] 13.1 F748: Add tests in `LedgerBookCommandSafetyTests.swift`: a command with two `.trashEvents` operations over disjoint events fails with `invalidValue("multiple event removals")` and leaves the book equal; one operation naming both events creates one group. Red: the first fails with `duplicateIdentity`.
-- [ ] 13.2 F748: Add the guard before any change in `applying`. Check: focused `LedgerBookCommandSafetyTests`.
+- [x] 13.1 F748: Add tests in `LedgerBookCommandSafetyTests.swift`: a command with two `.trashEvents` operations over disjoint events fails with `invalidValue("multiple event removals")` and leaves the book equal; one operation naming both events creates one group. Red: the first fails with `duplicateIdentity`.
+- [x] 13.2 F748: Add the guard before any change in `applying`. Check: focused `LedgerBookCommandSafetyTests`.
 
 ## 14. F64 Edit order
 
