@@ -68,8 +68,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 14. F592 Local settings records (uncertain)
 
-- [ ] 14.1 Try to reproduce: search `docs/` and `openspec/specs/` for a rule that these records carry a revision or an owner. No rule exists, so no test can be red. Record that result in evidence.md.
-- [ ] 14.2 Document the decision in `docs/data-model.md` (App experience row): app settings, person settings and entitlement evidence are local, non-versioned records without sync metadata. No code change.
+- [x] 14.1 Try to reproduce: search `docs/` and `openspec/specs/` for a rule that these records carry a revision or an owner. No rule exists, so no test can be red. Record that result in evidence.md.
+- [x] 14.2 Document the decision in `docs/data-model.md` (App experience row): app settings, person settings and entitlement evidence are local, non-versioned records without sync metadata. No code change.
 
 ## 15. F591 Dashboard block kinds
 
