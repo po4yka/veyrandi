@@ -196,8 +196,9 @@ import VeyrandiCore
         }
     }
 
-    private let lowID = EntityID<LedgerEvent>(UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
-    private let highID = EntityID<LedgerEvent>(UUID(uuidString: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF")!)
+    private let lowID = EntityID<LedgerEvent>(UUID(uuid: (0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1)))
+    private let highID = EntityID<LedgerEvent>(
+        UUID(uuid: (255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255)))
 
     @Test func theLowerEventIdDecidesWhichInvalidLinkIsReported() throws {
         for _ in 0..<20 {

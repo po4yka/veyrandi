@@ -71,13 +71,10 @@ public enum VeyrandiTypography {
         for name in names {
             guard let url = bundle.url(forResource: name, withExtension: "ttf") else { continue }
             var error: Unmanaged<CFError>?
-            if CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error) {
-                available.insert(name)
-            } else if let failure = error?.takeRetainedValue(),
-                CFErrorGetCode(failure) == CTFontManagerError.alreadyRegistered.rawValue
-            {
-                available.insert(name)
-            }
+            let registered = CTFontManagerRegisterFontsForURL(url as CFURL, .process, &error)
+            let failure = error?.takeRetainedValue()
+            let alreadyRegistered = failure.map { CFErrorGetCode($0) == CTFontManagerError.alreadyRegistered.rawValue }
+            if registered || alreadyRegistered == true { available.insert(name) }
         }
         return available
     }
