@@ -244,7 +244,8 @@ Deposit simple interest is `sum(balance * rate * year fraction)`. Net accrued
 interest joins capital only on supplied capitalization boundaries.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
-close fail. Early-close terms can impose a fee or replace the scenario rate. A
+close fail. A prohibited term also rejects a withdrawal dated before maturity under
+that term; a fee or replacement rate applies to a close only. Early-close terms can impose a fee or replace the scenario rate. A
 close request at or after maturity is not an early close: the scenario reports
 `earlyClose == false` and no fee.
 An estimate does not record received interest.

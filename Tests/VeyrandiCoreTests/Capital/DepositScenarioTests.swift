@@ -186,4 +186,50 @@ struct DepositScenarioTests {
         #expect(value.grossInterest.value == (try exact("12.192")))
         #expect(value.terminal.value == (try exact("5108.192")))
     }
+
+    @Test func prohibitedTermRejectsAWithdrawalBeforeMaturity() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"), earlyWithdrawal: .prohibited)
+        let flow = try DepositCashFlow(date: day(5), money: Money("-100", currency: .usd))
+        let scenario = try Self.scenario(policy: policy, cashFlows: [flow])
+        #expect(throws: DomainValidationError.invalidState("early withdrawal prohibited")) {
+            try scenario.evaluate(cutoff: day(8))
+        }
+        // A deposit flow, a withdrawal after the cutoff and a withdrawal on the maturity date stay valid.
+        let deposit = try DepositCashFlow(date: day(5), money: Money("100", currency: .usd))
+        let atMaturity = try DepositCashFlow(date: day(10), money: Money("-100", currency: .usd))
+        let valid = try Self.scenario(policy: policy, cashFlows: [deposit, atMaturity])
+        #expect(try valid.evaluate(cutoff: day(10)).value != nil)
+        #expect(try Self.scenario(policy: policy, cashFlows: [flow]).evaluate(cutoff: day(4)).value != nil)
+    }
+
+    @Test func withdrawalBeforeMaturityIsValidWhenEarlyWithdrawalIsAllowedOrCharged() throws {
+        let flow = try DepositCashFlow(date: day(5), money: Money("-100", currency: .usd))
+        let policies: [EarlyWithdrawal] = try [
+            .allowed, .fee(Money("5", currency: .usd)), .replacementAnnualRate(ExactDecimal("0.0365")),
+        ]
+        for early in policies {
+            let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"), earlyWithdrawal: early)
+            let value = try #require(
+                Self.scenario(policy: policy, cashFlows: [flow]).evaluate(cutoff: day(8)).value)
+            #expect(value.principal.value == (try exact("900")))
+        }
+    }
+
+    @Test func prohibitedTermRejectsOnlyWithdrawalsDatedInsideIt() throws {
+        let allowed = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let prohibited = try DepositPolicy(annualRate: ExactDecimal("0.365"), earlyWithdrawal: .prohibited)
+        let early = try DepositCashFlow(date: day(3), money: Money("-100", currency: .usd))
+        let scenario = try Self.scenario(
+            terms: [(day(1), day(4), allowed), (day(5), day(10), prohibited)], maturity: day(10),
+            cashFlows: [early])
+        let value = try #require(scenario.evaluate(cutoff: day(8)).value)
+        #expect(value.principal.value == (try exact("900")))
+        let lateFlow = try DepositCashFlow(date: day(6), money: Money("-100", currency: .usd))
+        let late = try Self.scenario(
+            terms: [(day(1), day(4), allowed), (day(5), day(10), prohibited)], maturity: day(10),
+            cashFlows: [lateFlow])
+        #expect(throws: DomainValidationError.invalidState("early withdrawal prohibited")) {
+            try late.evaluate(cutoff: day(8))
+        }
+    }
 }

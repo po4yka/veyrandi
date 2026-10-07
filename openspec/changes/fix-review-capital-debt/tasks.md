@@ -138,8 +138,8 @@
 
 ## 29. Partial withdrawals ignore the prohibition (uncertain) (F304)
 
-- [ ] 29.1 Failing test, issue F304: Write the test first: a prohibited term in force and a withdrawal of 100 before maturity. If evaluation already fails, record that and stop; otherwise it reproduces. Add a test that a withdrawal at maturity and a withdrawal under `.allowed` or `.fee` stay valid. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 29.2 Fix, issue F304: Reject a negative flow dated before maturity under a prohibited term with `invalidState` (decision 17). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 29.1 Failing test, issue F304: Write the test first: a prohibited term in force and a withdrawal of 100 before maturity. If evaluation already fails, record that and stop; otherwise it reproduces. Add a test that a withdrawal at maturity and a withdrawal under `.allowed` or `.fee` stay valid. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 29.2 Fix, issue F304: Reject a negative flow dated before maturity under a prohibited term with `invalidState` (decision 17). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 30. Daily capitalization grows exact digits (F725)
 

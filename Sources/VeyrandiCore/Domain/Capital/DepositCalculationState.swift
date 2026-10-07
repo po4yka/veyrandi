@@ -41,6 +41,11 @@ struct DepositCalculationState {
         for flow in input.cashFlows {
             try flow.money.require(currency: input.agreement.principal.currency)
             guard flow.date >= input.opened else { throw DomainValidationError.outOfRange("deposit flow date") }
+            if flow.money.isNegative, flow.date <= end, flow.date < input.maturity,
+                case .prohibited = terms.first(where: { $0.effective.contains(flow.date) })?.policy.earlyWithdrawal
+            {
+                throw DomainValidationError.invalidState("early withdrawal prohibited")
+            }
         }
     }
 
