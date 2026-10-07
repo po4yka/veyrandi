@@ -44,8 +44,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 9. F553 Manifest lookup cost
 
-- [ ] 9.1 TDD is not applicable: a refactor with no behavior change. Run focused `AnalysisRecordsTests` before the change and record the count.
-- [ ] 9.2 Build a dictionary of resolved inputs by scoped snapshot reference once in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass with the same count.
+- [x] 9.1 TDD is not applicable: a refactor with no behavior change. Run focused `AnalysisRecordsTests` before the change and record the count.
+- [x] 9.2 Build a dictionary of resolved inputs by scoped snapshot reference once in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass with the same count.
 
 ## 10. F531 Proposal consistency and run link
 

@@ -128,12 +128,14 @@ public struct ContextManifest: Hashable, DomainEntity {
         guard Set(resolvedInputs.map { $0.snapshot.id }).count == resolvedInputs.count else {
             throw DomainValidationError.duplicateIdentity
         }
+        let resolvedBySnapshot = Dictionary(
+            uniqueKeysWithValues: resolvedInputs.map {
+                (ScopedReference<CalculationSnapshot>(spaceID: $0.snapshot.metadata.spaceID, id: $0.snapshot.id), $0)
+            })
         for input in inputs {
-            guard
-                let resolved = resolvedInputs.first(where: {
-                    $0.snapshot.id == input.snapshot.id && $0.snapshot.metadata.spaceID == input.snapshot.spaceID
-                })
-            else { throw DomainValidationError.missingReference("context snapshot") }
+            guard let resolved = resolvedBySnapshot[input.snapshot] else {
+                throw DomainValidationError.missingReference("context snapshot")
+            }
             guard resolved.snapshot.metadata.revision == input.revision else { throw DomainValidationError.conflict }
             guard resolved.snapshot.metadata.state.hasFinancialEffect else {
                 throw DomainValidationError.invalidState("trashed context snapshot")
