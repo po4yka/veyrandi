@@ -248,6 +248,9 @@ movements of its movements and trades must belong to that account through the
 supplied account units. `CapitalReconciliation.requireMatching` fails with a
 conflict when a holding and a cost history of one position at one date report
 different quantities.
+The retained evidence of every capital calculation that reads ledger events
+includes each event, component and account movement with its revision and
+amount, because those movements decide settlement and trade checks.
 A movement dated before the anchor or owned by another position fails the
 evaluation only when it has financial effect; a trashed stray movement is
 ignored.

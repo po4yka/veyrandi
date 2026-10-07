@@ -66,7 +66,7 @@ extension DebtCalculationTests {
         #expect(result.value?.principal.value == .zero)
         #expect(result.value?.overpayment.value == ExactRational(try ExactDecimal("10")))
         #expect(result.value?.paid.value == ExactRational(try ExactDecimal("110")))
-        #expect(result.context.inputs.count == 7)
+        #expect(result.context.inputs.count == 9)
         #expect(result.value?.input == input)
     }
     @Test func wrongActualDirectionAndGlobalCapFail() throws {

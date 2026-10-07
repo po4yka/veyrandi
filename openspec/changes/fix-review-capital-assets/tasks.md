@@ -82,8 +82,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 17. F291 Event evidence omits account movements
 
-- [ ] 17.1 Add a test through a debt or trade calculation: changing an account movement revision or amount changes `context.inputs`. Red.
-- [ ] 17.2 Add one input record per `AccountMovement` (amount value) in `CapitalArithmetic.inputs(_ events:)`; update tests that count inputs.
+- [x] 17.1 Add a test through a debt or trade calculation: changing an account movement revision or amount changes `context.inputs`. Red.
+- [x] 17.2 Add one input record per `AccountMovement` (amount value) in `CapitalArithmetic.inputs(_ events:)`; update tests that count inputs.
 
 ## 18. F793 Day-count conventions untested
 
