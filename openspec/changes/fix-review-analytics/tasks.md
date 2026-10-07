@@ -82,8 +82,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. F507 Negative saving need
 
-- [ ] 17.1 Add tests in `FinancialEquivalentTests`: need -50 with pace 0 gives zero periods and credit 50 with no gaps; need 50 with pace 0 keeps "positive saving pace". Red: the first gives the gap "positive saving pace".
-- [ ] 17.2 Add `credit` to `SavingEquivalent` and handle a negative need before the pace check. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
+- [x] 17.1 Add tests in `FinancialEquivalentTests`: need -50 with pace 0 gives zero periods and credit 50 with no gaps; need 50 with pace 0 keeps "positive saving pace". Red: the first gives the gap "positive saving pace".
+- [x] 17.2 Add `credit` to `SavingEquivalent` and handle a negative need before the pace check. Update `docs/insights/calculation-rules.md`. Check: focused `FinancialEquivalentTests`.
 
 ## 18. F516 Relative-only tolerance
 

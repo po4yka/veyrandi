@@ -100,4 +100,18 @@ struct FinancialEquivalentTests {
             #expect(result.gaps == ["nonpositive job earnings"])
         }
     }
+
+    @Test func aNegativeSavingNeedIsACreditNotAMissingPace() throws {
+        let fixture = try AnalyticsFixture()
+        let noPace = try SavingPace(amount: fixture.money("0"), observedPeriod: fixture.range(0, 30))
+        let credit = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis, need: fixture.money("-50"), pace: noPace)
+        #expect(credit.value?.periods == .zero)
+        #expect(try credit.value?.credit == fixture.money("50"))
+        #expect(credit.gaps.isEmpty)
+        let need = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis, need: fixture.money("50"), pace: noPace)
+        #expect(need.value == nil)
+        #expect(need.gaps == ["positive saving pace"])
+    }
 }

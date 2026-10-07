@@ -107,7 +107,7 @@ projection are separate cost bases. Match transfers, repayments, duplicates, fee
 and refunds before aggregation. A net credit is not negative work time.
 `FinancialEquivalentEngine.saving` retains the original need, saving amount and
 observed saving period. Its ratio does not predict a calendar completion date or
-assign money to a goal.
+assign money to a goal. A negative need is a credit: zero periods and the credit amount, with no gap.
 
 ## Context and projections
 
