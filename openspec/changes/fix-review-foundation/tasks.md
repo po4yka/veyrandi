@@ -106,8 +106,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 21. F654 Allocation policy scope
 
-- [ ] 21.1 TDD is not applicable: documentation of an existing design choice. Confirm with `rg "MoneyAllocator" Sources` the callers listed in the doc.
-- [ ] 21.2 Add the scope statement for the allocator and the scheduled-slot residual rule to `docs/domain-model.md`. Check: link check by reading, and `git diff --check`.
+- [x] 21.1 TDD is not applicable: documentation of an existing design choice. Confirm with `rg "MoneyAllocator" Sources` the callers listed in the doc.
+- [x] 21.2 Add the scope statement for the allocator and the scheduled-slot residual rule to `docs/domain-model.md`. Check: link check by reading, and `git diff --check`.
 
 ## 22. F8 Trash recovery window
 
