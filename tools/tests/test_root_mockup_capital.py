@@ -92,11 +92,15 @@ console.log(JSON.stringify({root:root.innerHTML, detail:page.document.querySelec
 const html = page.document.getElementById('scroll').innerHTML;
 const labels = (html.match(/<text[^>]*class="lbl(?: cur)?">([^<]*)<\\/text>/g) || []).map(x => x.replace(/<[^>]+>/g, ''));
 const marks = [...page.document.querySelectorAll('[data-snapshot-date]')].map(x => ({date:x.dataset.snapshotDate, x:Number(x.getAttribute('cx')), y:Number(x.getAttribute('cy'))}));
-const paths = [...page.document.querySelectorAll('.capital-history path')].map(x => x.getAttribute('stroke'));
-console.log(JSON.stringify({labels, marks, paths, title:page.document.querySelector('.capital-history .ctitle').textContent, range:page.document.querySelector('.capital-history .rline').textContent}));
+const paths = [...page.document.querySelectorAll('.capital-history path[data-series="net-worth"]')].map(x => x.getAttribute('stroke'));
+const layers = [...page.document.querySelectorAll('.capital-history path')].map(x => x.dataset.series);
+const deltas = (html.match(/<text[^>]*class="lbl delta(?: neg)?">([^<]*)<\\/text>/g) || []).map(x => x.replace(/<[^>]+>/g, ''));
+console.log(JSON.stringify({labels, marks, paths, layers, deltas, title:page.document.querySelector('.capital-history .ctitle').textContent, range:page.document.querySelector('.capital-history .rline').textContent}));
 """)
-        self.assertEqual(data['labels'][:4], ['€6k', '€8k', '€10k', '€12k'])
-        self.assertEqual(data['labels'][4:], ['31 Mar', '31 May', '31 Jul', '24 Sep'])
+        self.assertEqual(data['labels'][:5], ['€6k', '€8k', '€10k', '€12k', '€14k'])
+        self.assertEqual(data['labels'][5:], ['Assets', 'Liabilities', '31 Mar', '31 May', '31 Jul', '24 Sep'])
+        self.assertEqual(data['layers'], ['liabilities', 'assets', 'net-worth', 'net-worth'])
+        self.assertEqual(data['deltas'], ['+€530', '+€510', '+€430', '+€340', '+€223', '+€2,076'])
         self.assertEqual(data['title'], 'Net worth history')
         self.assertEqual(data['range'], '31 Mar–24 Sep 2026 · +€4,109.00')
         xs = [m['x'] for m in data['marks']]
@@ -105,7 +109,7 @@ console.log(JSON.stringify({labels, marks, paths, title:page.document.querySelec
         self.assertLess(xs[6] - xs[5], xs[5] - xs[4])
         # a data-fit domain: the lowest point sits in the lower part of the plot, the highest near the top
         self.assertGreater(data['marks'][0]['y'], 90)
-        self.assertLess(data['marks'][6]['y'], 40)
+        self.assertLess(data['marks'][6]['y'], 60)
         self.assertEqual(data['paths'], ['var(--lead-ink2)', 'var(--tint-lead)'])
 
     def test_selecting_a_mark_opens_its_snapshot_and_keeps_a_rule(self):
@@ -115,16 +119,18 @@ mark.click();
 const detail = page.document.querySelector('[role="dialog"]').textContent;
 page.run('closeSheet()');
 const pressed = page.document.querySelector('[data-action="capital-pick:2026-08-31"]').getAttribute('aria-pressed');
+const readout = page.document.querySelector('.capital-history .rline').textContent;
 const lines = page.document.querySelectorAll('.capital-history line').length;
 page.document.querySelector('[data-action="capital-range:recent"]').click();
-console.log(JSON.stringify({role:mark.getAttribute('role'), label:mark.getAttribute('aria-label'), detail, pressed, lines, cleared:page.run('UI.capitalPick')}));
+console.log(JSON.stringify({role:mark.getAttribute('role'), label:mark.getAttribute('aria-label'), detail, pressed, readout, lines, cleared:page.run('UI.capitalPick')}));
 """)
         self.assertEqual(data['role'], 'button')
         self.assertEqual(data['label'], '31 Aug 2026 · €8,983.22 · Completed month end')
         for text in ('31 Aug 2026', '€8,983.22', 'Assets', '€10,903.22', 'Liabilities', '€1,920.00'):
             self.assertIn(text, data['detail'])
         self.assertEqual(data['pressed'], 'true')
-        self.assertEqual(data['lines'], 5)
+        self.assertEqual(data['readout'], '31 Aug 2026 · €8,983.22 · +€223.22 since 31 Jul')
+        self.assertEqual(data['lines'], 6)
         self.assertIsNone(data['cleared'])
 
     def test_hidden_mode_keeps_tracks_dates_and_sections_without_values(self):

@@ -71,6 +71,7 @@
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
 body{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;grid-template-rows:auto 1fr;min-height:100vh}
 header.top{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;padding:14px 22px;background:#fff;border-bottom:1px solid #d9d9df}
+header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
 header.top h1{font-size:17px;margin:0;font-weight:700}
 header.top p{margin:0;color:#555;max-width:900px;font-size:13px}
 aside.panel{background:#fff;border-right:1px solid #d9d9df;padding:14px 16px;font-size:13px;overflow:auto}
@@ -237,6 +238,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 svg.line{display:block;width:100%;height:140px;margin-top:10px;overflow:visible}
 svg.line .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums}
 svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
+svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}svg.line .lbl.delta.neg{fill:var(--lead-neg)}.app.xl svg.line .lbl.delta{font-size:14px}
 svg.line .pt{cursor:pointer;outline:none}
 svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
 .lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
@@ -509,7 +511,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 </style>
 </head>
 <body>
-<header class="top"><h1>Veyrandi root screens · calm direction</h1><p>Review mockup of the five root screens on iPhone in the iOS 27 design language: one lead sheet for each screen with the large title, the period control, one hero figure, and the chart, then plain sections, with color only for meaning. Use the panel to change the screen, appearance, palette, and text size. Figures are synthetic.</p></header>
+<header class="top"><h1>Veyrandi root screens · calm direction</h1><p>Review mockup of the five root screens on iPhone in the iOS 27 design language: one lead sheet for each screen with the large title, the period control, one hero figure, and the chart, then plain sections, with color only for meaning. Use the panel to change the screen, appearance, palette, and text size. Figures are synthetic.</p><a class="family" href="../index.html">Design documentation</a></header>
 <aside class="panel" id="panel"></aside>
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
@@ -1069,12 +1071,18 @@ function capitalSeries() {
   const all = capitalSnapshots();
   const range = capitalRanges().some(([key]) => key === UI.capitalRange) ? UI.capitalRange : 'all';
   const points = range === 'recent' ? all.filter((x) => x.date >= RECENT_FROM) : all;
-  const values = points.map((x) => x.value).filter((v) => v !== null);
+  /* the domain covers the net worth line and the assets line above it */
+  const values = points.flatMap((x) => [x.value, x.parts?.assets ?? null]).filter((v) => v !== null);
   const min = Math.min(...values), max = Math.max(...values), span = Math.max(max - min, 1);
-  const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((s) => s >= span / 2.2) || 50000;
+  const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((s) => s >= span / 3.2) || 50000;
   const lo = Math.floor(min / step) * step, hi = Math.max(Math.ceil(max / step) * step, lo + step);
   const ticks = []; for (let v = lo; v <= hi + 1e-6; v += step) ticks.push(v);
   return { range, points, lo, hi, ticks, first: points[0], change: D.netWorth === null ? null : r2(D.netWorth - points[0].value) };
+}
+/* whole euros for the per-month change labels; the sheet keeps the exact values */
+function compactDelta(v) {
+  const n = Math.round(v).toLocaleString(appLocale());
+  return S.lang === 'ru' ? `${n} €` : `€${n}`;
 }
 function compactMoney(v) {
   const k = Math.abs(v) / 1000, sign = v < 0 ? '−' : '';
@@ -1103,9 +1111,29 @@ function netWorthChart(o = {}) {
   if (o.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${grid}${axis}</svg>`;
   const valid = pts.filter((x) => x.value !== null), monthEnds = valid.filter((x) => !x.current);
   const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`;
-  const earlier = monthEnds.length > 1 ? `<path d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+  const earlier = monthEnds.length > 1 ? `<path data-series="net-worth" d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
   const cur = pts[n - 1], prev = monthEnds[monthEnds.length - 1];
-  const current = cur.current && cur.value !== null && prev ? `<path d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const current = cur.current && cur.value !== null && prev ? `<path data-series="net-worth" d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  /* context layer: a dotted assets line above the net worth line; the band between them is the liabilities */
+  const withAssets = valid.filter((x) => (x.parts?.assets ?? null) !== null);
+  const A = (x) => `${X(x.date).toFixed(1)} ${Y(x.parts.assets).toFixed(1)}`;
+  const assetsLine = withAssets.length > 1 ? `<path data-series="assets" d="M${withAssets.map(A).join(' L')}" fill="none" stroke="var(--lead-ink3)" stroke-width="1.5" stroke-dasharray="1 4" stroke-linecap="round"/>` : '';
+  const band = withAssets.length > 1 ? `<path data-series="liabilities" d="M${withAssets.map(P).join(' L')} L${[...withAssets].reverse().map(A).join(' L')} Z" fill="var(--lead-ink)" fill-opacity=".06" stroke="none"/>` : '';
+  const aEnd = withAssets[withAssets.length - 1];
+  const assetsLabel = aEnd ? `<text x="${(X(aEnd.date) - 8).toFixed(1)}" y="${(Y(aEnd.parts.assets) - 5).toFixed(1)}" text-anchor="end" class="lbl">${esc(tr('Assets'))}</text>` : '';
+  const mid = withAssets[Math.floor((withAssets.length - 1) / 2)];
+  const bandGap = mid ? Y(mid.value) - Y(mid.parts.assets) : 0;
+  const bandLabel = mid && bandGap >= fs + 4 ? `<text x="${X(mid.date).toFixed(1)}" y="${(Y(mid.parts.assets) + bandGap / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl">${esc(tr('Liabilities'))}</text>` : '';
+  /* change since the previous snapshot at every mark; neighbours that would touch thin to every other label from the current one back */
+  const deltas = valid.map((x, i) => {
+    if (!i) return null;
+    const d = r2(x.value - valid[i - 1].value), text = `${d < 0 ? '−' : '+'}${compactDelta(Math.abs(d))}`, w = est(text), cx = X(x.date);
+    const anchor = x.current || cx + w / 2 > px1 ? 'end' : 'middle', ax = x.current ? cx + 6 : cx;
+    const left = anchor === 'end' ? ax - w : ax - w / 2;
+    return { x, text, w, cx: ax, anchor, left, right: left + w, y: Y(x.value) + (x.current ? -9 : fs + 3), neg: d < 0 };
+  }).filter(Boolean);
+  const dEvery = deltas.some((l, i) => i && l.left < deltas[i - 1].right + 6 && Math.abs(l.y - deltas[i - 1].y) < fs + 2) ? 2 : 1;
+  const deltaLabels = deltas.map((l, i) => (deltas.length - 1 - i) % dEvery ? '' : `<text x="${l.cx.toFixed(1)}" y="${l.y.toFixed(1)}" text-anchor="${l.anchor}" class="lbl delta${l.neg ? ' neg' : ''}">${esc(l.text)}</text>`).join('');
   const pick = valid.find((x) => x.date === UI.capitalPick);
   const rule = pick ? `<line x1="${X(pick.date).toFixed(1)}" y1="${top - 6}" x2="${X(pick.date).toFixed(1)}" y2="${base}" stroke="var(--lead-ink2)" stroke-width="1"/>` : '';
   const marks = valid.map((x) => {
@@ -1118,7 +1146,7 @@ function netWorthChart(o = {}) {
   }).join('');
   const last = valid[valid.length - 1];
   const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(r2(last.value - series.first.value), 'EUR', { sign: true }) });
-  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(aria)}">${grid}${rule}${earlier}${current}${marks}${axis}</svg>`;
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(aria)}">${grid}${band}${rule}${assetsLine}${assetsLabel}${bandLabel}${earlier}${current}${deltaLabels}${marks}${axis}</svg>`;
 }
 function capitalSnapshotList() {
   showSheet(() => 'Snapshots', () => `<p>${tr("All covered snapshots · EUR.")}</p><div class="rows">${capitalSnapshots().map((x) => row({
@@ -1146,9 +1174,14 @@ function capitalHistory() {
   const s = capitalSeries(), ranges = capitalRanges();
   const seg = ranges.length > 1 ? `<div class="seg" role="group" aria-label="${esc(tr("Net worth history range"))}">${ranges.map(([key, label]) => `<button type="button" data-action="capital-range:${key}" aria-pressed="${s.range === key}">${esc(tr(label))}</button>`).join('')}</div>` : '';
   const changeText = s.change === null ? tr('Unavailable') : fmt(s.change, 'EUR', { sign: true });
+  /* the header line reads the range change, or the selected snapshot with its change since the previous one (Stocks pattern) */
+  const valid = s.points.filter((x) => x.value !== null), pickIndex = valid.findIndex((x) => x.date === UI.capitalPick), pick = valid[pickIndex], before = valid[pickIndex - 1];
+  const rline = pick
+    ? `<span>${esc(fixtureDate(pick.label + ' 2026'))}</span> · <span class="v">${fmt(pick.value)}</span>${before ? ` · <span class="v">${fmt(r2(pick.value - before.value), 'EUR', { sign: true })}</span> ${msg('sinceDate', { date: fixtureDate(before.label) })}` : ''}`
+    : `<span>${esc(fixtureDate(s.first.label))}–${esc(fixtureDate(TODAY.label + ' 2026'))}</span> · <span class="v">${changeText}</span>`;
   return `<div class="capital-history">
     <div class="chead"><span class="ctitle">${tr('Net worth history')}</span>${seg}</div>
-    <p class="rline"><span>${esc(fixtureDate(s.first.label))}–${esc(fixtureDate(TODAY.label + ' 2026'))}</span> · <span class="v">${changeText}</span></p>
+    <p class="rline">${rline}</p>
     ${netWorthChart()}
   </div>
   <div class="foot chart-foot"><span class="legend">${D.netWorth === null ? msg('capitalHistoryUnavailable') : msg('capitalLegend', { date: fixtureDate(TODAY.label + ' 2026') })}</span>${showAsList()}</div>`;
@@ -1708,8 +1741,8 @@ const MESSAGES = {
     "Savings · следующий взнос {next} {date}"
   ],
   "capitalLegend": [
-    "Month-end snapshots · current snapshot as of {date}",
-    "Снимки на конец месяца · текущий снимок на {date}"
+    "Month-end snapshots · current snapshot as of {date}. The band above the line is liabilities, up to assets; labels give the change per month.",
+    "Снимки на конец месяца · текущий снимок на {date}. Полоса над линией — обязательства, до активов; подписи дают изменение за месяц."
   ],
   "capitalChartLabel": [
     "Net worth from {first} to {last}: {from} to {to}, {change}. Estimate.",

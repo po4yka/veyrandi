@@ -1,0 +1,60 @@
+# Design documentation
+
+This directory holds the design documentation of Veyrandi. [DESIGN.md](../../DESIGN.md)
+owns the decisions. The product contracts own the financial meaning. The files
+here show, connect, and check the design; they do not accept a proposal or
+establish native iOS acceptance.
+
+| Entry | Use it for |
+| --- | --- |
+| [Design documentation index](index.html) | The one page that unifies the design: the DESIGN.md rules by section with live specimens from the shared tokens, every mockup under one shared review state, the decisions that are open for the owner, the evidence, and the file map. Open it in a browser from the repository checkout. |
+| [Mockup catalog](mockups/README.md) | The responsibility, fixture limits, and handoff of each HTML mockup. |
+| [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
+| [ios-html-mockup skill](../../.agents/skills/ios-html-mockup/SKILL.md) | How an HTML screen is designed, verified, handed off, and registered. |
+
+## Shared review state
+
+Every current mockup reads the same keys from its address and follows a changed
+address, so one link opens the same view everywhere and the index applies one
+state to all embeds:
+
+| Key | Values | Read by |
+| --- | --- | --- |
+| `mode` | `light`, `dark` (the card catalogs also accept `ink`) | all current mockups |
+| `pal` | `lagoon`, `harbor`, `verdant`, `twilight`, `copper` | all current mockups |
+| `size` | `L`, `xxL` | root screens, calendar, widgets |
+| `lang` | `en`, `ru` | root screens, card catalogs |
+| `weekStart` | `monday`, `sunday` | root screens, calendar |
+
+Each mockup adds its own keys, for example `screen` on the root screens, `view`
+on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
+`width` on the card catalogs. The index keeps an embed's own keys when it can
+read them (the same origin over `http`); from a `file:` URL it sets only the keys
+it owns. The earlier prototype keeps its older keys (`ap`, `dt`, `device`); the
+index maps the shared state onto them.
+
+## Evidence
+
+`python3 -m unittest discover -s tools/tests` runs the template tests, including
+`test_design_index.py`, which checks that every mockup is registered in the
+index and the catalog, links back to the index, accepts the shared keys, and
+listens for address changes, and that the index loads no network resource.
+The tests do not render a browser; the OpenSpec evidence files named in the
+index record the observed browser checks. Research notes and captures stay in
+the ignored `.local-output/design-research/` directory.
+
+## Checklist for a new artifact
+
+1. Build the mockup with the [ios-html-mockup skill](../../.agents/skills/ios-html-mockup/SKILL.md):
+   one self-contained file in `mockups/`, review controls outside the app layer.
+2. Give it the shared review keys that apply, a `readHash` and `writeHash` pair,
+   and a `hashchange` listener, so the index and a link can set its state.
+3. Add the header link `<a class="family" href="../index.html">Design documentation</a>`
+   to its review header.
+4. Register it in the `ARTIFACTS` list of [index.html](index.html): title, file,
+   handoff, tests, the DESIGN.md sections it shows, what it owns, its limits, its
+   own controls, and the mapping from the shared state to its address. Add its
+   open items to `DECISIONS` and its file to the file map.
+5. Add its row to [mockups/README.md](mockups/README.md) and its handoff file.
+6. Add or extend a template test; `test_design_index.py` picks the file up
+   automatically and will fail until steps 2 to 5 are complete.

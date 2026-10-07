@@ -99,6 +99,9 @@ first block in the Customize order. Its ink variant in the light appearance, the
 palette, the income marker on Over time, the 48 pt hero, and the sticker chips (a
 die-cut tile in the category color with a white keyline on the sentence chip and the
 trip cover) are proposals until the owner accepts them.
+The [design documentation index](docs/design/index.html) collects the rules of this
+document with specimens, every mockup under one shared review state, the open
+proposals, and the evidence; [docs/design/README.md](docs/design/README.md) is its map.
 
 ## 2. Native foundation and identity
 

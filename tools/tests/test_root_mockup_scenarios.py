@@ -63,7 +63,7 @@ const text=page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="valuation-basis"]').click();
 console.log(JSON.stringify({text,basis:page.document.querySelector('[role="dialog"]').textContent,
  summaries:page.document.querySelectorAll('.sec .sh').map(x=>x.textContent), assets:page.document.querySelector('.figs').textContent, totals:page.run('[D.accTotal,D.assets,D.netWorth,D.growth]'),expense:page.run('D.expense'),market:page.run("D.ledger.find(x=>x.id==='market')"),
- paths:page.document.querySelectorAll('.capital-history path').map(x=>x.getAttribute('d')),currentMarks:page.document.querySelectorAll('[data-snapshot-kind="current"]').length}));
+ paths:page.document.querySelectorAll('.capital-history path[data-series="net-worth"]').map(x=>x.getAttribute('d')),currentMarks:page.document.querySelectorAll('[data-snapshot-kind="current"]').length}));
 """)
         self.assertEqual(data['totals'], [None]*4)
         self.assertEqual(data['expense'], 1378.22)

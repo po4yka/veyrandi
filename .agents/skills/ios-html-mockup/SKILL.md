@@ -96,6 +96,12 @@ Report a conflict when a lower source would change a higher decision.
    checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native
    behavior, real Liquid Glass rendering, VoiceOver output, or performance. Route decisions
    that require those behaviors to the existing native prototype skill within authorized scope.
+8. Register the artifact in the design documentation: give it the shared review keys in its
+   address (`mode`, `pal`, and where they apply `size`, `lang`, `weekStart`), a `hashchange`
+   listener, and the header link to `docs/design/index.html`; add it to the `ARTIFACTS` registry
+   and the open decisions of that index and to `docs/design/mockups/README.md`. The checklist
+   is in `docs/design/README.md`; `test_design_index.py` fails until the registration is
+   complete.
 
 ## Assets and licenses
 

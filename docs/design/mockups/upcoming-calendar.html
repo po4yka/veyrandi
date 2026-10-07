@@ -71,6 +71,7 @@
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
 body{display:grid;grid-template-columns:260px 1fr 330px;grid-template-rows:auto 1fr;min-height:100vh}
 header.top{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;padding:14px 22px;background:#fff;border-bottom:1px solid #d9d9df}
+header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
 header.top h1{font-size:17px;margin:0;font-weight:700}
 header.top p{margin:0;color:#555;max-width:900px;font-size:13px}
 aside.panel{background:#fff;border-right:1px solid #d9d9df;padding:14px 16px;font-size:13px;overflow:auto}
@@ -464,7 +465,7 @@ svg.pace .lbl.delta{font-weight:600}
 </style>
 </head>
 <body>
-<header class="top"><h1>Veyrandi · Upcoming month calendar</h1><p>Review mockup of the month grid that Expand opens from Upcoming (DESIGN.md section 5): one sheet with the period stepper, a Planned / Recorded control, the month total, two figures, the grid with category marks, and the day-grouped list. Figures are synthetic; every total derives from one data set.</p></header>
+<header class="top"><h1>Veyrandi · Upcoming month calendar</h1><p>Review mockup of the month grid that Expand opens from Upcoming (DESIGN.md section 5): one sheet with the period stepper, a Planned / Recorded control, the month total, two figures, the grid with category marks, and the day-grouped list. Figures are synthetic; every total derives from one data set.</p><a class="family" href="../index.html">Design documentation</a></header>
 <aside class="panel" id="panel"></aside>
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
@@ -575,15 +576,15 @@ const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x)
 
 /* ===== state ===== */
 const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', add: '', from: 'filled' };
-function readHash() {
+function readHash(o = {}) {
   const h = new URLSearchParams(location.hash.slice(1));
   if (VIEWS[h.get('view')]) S.view = h.get('view');
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('size')) S.size = h.get('size');
   if (h.get('pal')) S.pal = h.get('pal');
-  if (h.get('day')) S.day = +h.get('day');
+  if (!o.keepDraft && h.get('day')) S.day = +h.get('day');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
-  if (h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
+  if (!o.keepDraft && h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
 function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}&weekStart=${S.weekStart}${S.add ? '&add=' + S.add : ''}`); }
 
@@ -986,6 +987,8 @@ function renderNotes() {
     <p>Whether the Recorded view belongs in Upcoming (one grid, two views) or in Transactions as a month filter. Whether handled planned rows collapse into one group here as they do in the agenda. The stepper is static in this mockup.</p>`;
 }
 readHash();
+/* A changed address (the design documentation index) updates the shared review state; the draft and the day stay. */
+window.addEventListener('hashchange', () => { readHash({ keepDraft: true }); render(); });
 render();
 
 </script>

@@ -124,6 +124,7 @@ acceptance through OpenSpec and TDD. Tablet renders do not prove tablet interact
 ## Project guide
 
 - [Product design](DESIGN.md)
+- [Design documentation index and mockup catalog](docs/design/README.md)
 - [Icon sources, native motion, and interaction checks](docs/iconography.md)
 - [Product decisions and questionnaire answers](docs/product-decisions.md)
 - [Domain model](docs/domain-model.md)

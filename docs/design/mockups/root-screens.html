@@ -45,6 +45,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .review-head { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: baseline; padding: 14px 16px; border-bottom: 1px solid var(--separator); background: var(--panel); }
 .review-head h1 { font-size: 17px; font-weight: 650; }
 .review-head p { color: var(--text-2); font-size: 13px; max-width: 78ch; }
+.review-head .family { margin-left: auto; font-size: 13px; color: #1F3A8A; }
 .review { display: grid; gap: 16px; padding: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; }
 @media (min-width: 1180px) { .review { grid-template-columns: 300px minmax(0, 1fr) 330px; } .controls, .notes { position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; } }
 @media (min-width: 780px) and (max-width: 1179px) { .review { grid-template-columns: 280px minmax(0, 1fr); } .notes { grid-column: 1 / -1; } }
@@ -852,6 +853,7 @@ button.row:disabled:active { background: none; }
 <header class="review-head">
   <h1>Veyrandi root screens</h1>
   <p>High-fidelity mockup in the iOS 27 design language.</p>
+  <a class="family" href="../index.html">Design documentation</a>
 </header>
 <main class="review">
   <form class="controls" id="controls" aria-label="Review controls" onsubmit="return false"></form>

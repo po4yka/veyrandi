@@ -74,6 +74,7 @@
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
 body{display:grid;grid-template-columns:250px 1fr 340px;grid-template-rows:auto 1fr;min-height:100vh}
 header.top{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;padding:14px 22px;background:#fff;border-bottom:1px solid #d9d9df}
+header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
 header.top h1{font-size:17px;margin:0;font-weight:700;white-space:nowrap}
 header.top p{margin:0;color:#555;max-width:1100px;font-size:13px}
 aside.panel{background:#fff;border-right:1px solid #d9d9df;padding:14px 16px;font-size:13px;overflow:auto;position:sticky;top:0;max-height:100vh}
@@ -373,17 +374,22 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.cs-inset .cs-panel > :first-child{margin-top:0}
 .lead.cs-inset .cs-text,.lead.cs-inset .cs-foot{padding:0 12px}
 
-/* cover: a solid tint band with a Lucide context icon at an 8 pt inset (18 pt corners); financial text stays on the sheet.
-   The band text, the icon, and the band height are in em of the caption size, so they scale with Dynamic Type. */
-.lead.cs-cover{padding:8px 8px 24px}
-.lead.cs-cover .cs-band{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:6.4em;box-sizing:border-box;padding:16px;border-radius:18px;
-  background:var(--tint);color:var(--on-tint,#FFF);font-size:var(--cap-s,15px)}
-.lead.cs-cover .cs-band-text{display:flex;flex-direction:column;min-width:0}
-.lead.cs-cover .cs-band-kind{font:400 .87em/1.3 var(--font-content);color:var(--on-tint,#FFF)}
-.lead.cs-cover .cs-band-name{font:600 1.33em/1.2 var(--font-content);color:var(--on-tint,#FFF);overflow-wrap:anywhere}
-.lead.cs-cover .cs-band .lc{flex:none;width:2.667em;height:2.667em;stroke-width:1.75;color:var(--on-tint,#FFF)}
-.lead.cs-cover .cs-text,.lead.cs-cover .cs-foot{padding:0 12px}
+/* cover: the context cover of root-screens-v2 and widgets (a 44 pt tile in the palette deep color with the context glyph in white) at the
+   leading edge of the title row. The trip name is the title; the kind word sits above it in the caption color; the dates take the trailing edge.
+   No band: solid palette color appears only on the cover tile (DESIGN.md §9), and financial text stays on the sheet. */
+.lead.cs-cover .cs-trow{align-items:center}
+.lead.cs-cover .cs-cv-wrap{display:flex;align-items:center;gap:12px;min-width:0}
+.lead.cs-cover .cs-cv{width:44px;height:44px;border-radius:12px;background:var(--deep,var(--tint));color:#FFF;display:flex;align-items:center;justify-content:center;flex:none}
+.lead.cs-cover .cs-cv .lc{width:22px;height:22px;stroke-width:2}
+.lead.cs-cover .cs-cv.sticker{width:40px;height:40px;margin:2px;border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px var(--lead),0 3px 6px rgba(0,0,0,.28)}
+.dark .lead.cs-cover .cs-cv.sticker,.ink:not(.dark) .lead.cs-cover .cs-cv.sticker{box-shadow:0 0 0 2.5px var(--lead)}
+.lead.cs-cover .cs-cv-text{display:flex;flex-direction:column;min-width:0}
+.lead.cs-cover .cs-cv-kind{font:400 calc(var(--cap-s,15px)*.87)/1.3 var(--font-content);color:var(--lead-ink2)}
+.lead.cs-cover .cs-cv-text h1{overflow-wrap:anywhere}
+.lead.cs-cover .cs-dates{color:var(--lead-ink2);font-weight:500}
 .lead.cs-cover .hero,.lead.cs-cover .ph.hero{margin-top:16px}
+.app.xxl .lead.cs-cover .cs-cv{width:52px;height:52px;border-radius:14px}.app.xxl .lead.cs-cover .cs-cv .lc{width:26px;height:26px}
+.app.ax3 .lead.cs-cover .cs-cv{width:60px;height:60px;border-radius:16px}.app.ax3 .lead.cs-cover .cs-cv .lc{width:30px;height:30px}
 
 /* banner: the sheet under the status bar, edge to edge; square top corners, 38 pt bottom corners, 20 pt sides */
 .lead.cs-banner{border-radius:0 0 38px 38px;padding:24px 20px}
@@ -443,7 +449,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 </style>
 </head>
 <body>
-<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles; those are proposals until the owner accepts them. Figures are synthetic and match the root-screen mockup.</p></header>
+<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles; those are proposals until the owner accepts them. Figures are synthetic and match the root-screen mockup.</p><a class="family" href="../index.html">Design documentation</a></header>
 <aside class="panel" id="panel"></aside>
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
@@ -468,6 +474,20 @@ function lc(name, o = {}) {
 /* ===== review state ===== */
 const S = { dark: false, ink: false, pal: 'lagoon', sticker: 'sticker', card: 'lead', width: 375, lang: 'en' };
 const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F', true], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
+/* The address mirrors the review state, so a link and the design documentation index open the same view. */
+function readHash() {
+  let h;
+  try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
+  if (['light', 'dark', 'ink'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; S.ink = h.get('mode') === 'ink'; }
+  if (STICKER_STYLES.some((st) => st.id === h.get('sticker'))) S.sticker = h.get('sticker');
+  if (CARD_STYLES.some((st) => st.id === h.get('card'))) S.card = h.get('card');
+  if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
+  if ([375, 440].includes(Number(h.get('width')))) S.width = Number(h.get('width'));
+  if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
+}
+function writeHash() {
+  try { history.replaceState(null, '', `#mode=${S.ink ? 'ink' : S.dark ? 'dark' : 'light'}&sticker=${S.sticker}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}`); } catch (e) { /* file URLs in some browsers */ }
+}
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -898,7 +918,7 @@ const STICKER_GROUPS = [
 /* ===== card surface styles (cards fragment) =====
    One Difference card on other surfaces. The data, the copy, and the chip rule stay the same.
    compose(parts, c, lang) returns { head, body, foot } as HTML strings. The template puts them in this order:
-   head (title row, block header, or cover band), then .body (the card button: hero, caption, sentence, and figures),
+   head (title row, block header, or cover title row), then .body (the card button: hero, caption, sentence, and figures),
    then foot (the action button). Do not put a control in body. parts.figs, parts.caption, and parts.action can be empty. */
 const CS_DETAIL_STATES = ['empty', 'future', 'incomplete', 'error'];
 function csText(pair, lang) { return Array.isArray(pair) ? pair[lang === 'ru' ? 1 : 0] : String(pair == null ? '' : pair); }
@@ -941,13 +961,15 @@ const CARD_STYLES = [
     note: 'The title on the sheet, the hero and caption in an inner card at an 8 pt inset with 18 pt corners. The sheet holds the sentence.',
     compose: (p) => ({ head: `<div class="cs-head">${p.title}</div>`, body: `<div class="cs-panel">${p.figure}${p.caption}</div><div class="cs-text">${p.sentence}</div>`, foot: csFoot(p) }) },
   { id: 'cover', label: 'Context cover', proposal: false, cls: 'cs-cover', wrap: false, header: 'lead',
-    note: 'A solid tint cover with a context icon for a trip or event page. Use it only in a context.',
+    note: 'The context cover tile of a trip or event page in the title row: 44 pt, the palette deep color, the context glyph. Use it only in a context.',
     compose: (p, c, lang) => {
       const cover = c.cover || { name: ['Trip', 'Поездка'], icon: 'luggage' };
-      const icon = lc(cover.icon || 'luggage', { size: 40 }) || lc('luggage', { size: 40 });
-      const kind = lang === 'ru' ? 'Поездка' : 'Trip';
+      const icon = lc(cover.icon || 'luggage') || lc('luggage');
+      const kind = csText(cover.kind || ['Trip', 'Поездка'], lang);
+      const dates = cover.dates ? `<span class="per cs-dates nw">${esc(csText(cover.dates, lang))}</span>` : '';
+      const tile = `<div class="cs-cv${typeof S !== 'undefined' && S.sticker === 'sticker' ? ' sticker' : ''}" aria-hidden="true">${icon}</div>`;
       return {
-        head: `<div class="cs-band"><div class="cs-band-text"><span class="cs-band-kind">${esc(kind)}</span><span class="cs-band-name">${esc(csText(cover.name, lang))}</span></div>${icon}</div>`,
+        head: `<div class="trow cs-trow"><div class="cs-cv-wrap">${tile}<div class="cs-cv-text"><span class="cs-cv-kind">${esc(kind)}</span><h1>${esc(csText(cover.name, lang))}</h1></div></div>${dates}</div>`,
         body: `<div class="cs-text">${p.figure}${p.caption}${p.sentence}</div>`,
         foot: csFoot(p),
       };
@@ -976,7 +998,7 @@ const CARD_STYLES = [
 function csCases() {
   const trip = {
     period: '7–20 Sep', diff: -412.30, income: 0, expense: 412.30, cat: ['travel', 412.30],
-    cover: { name: ['Lisbon', 'Лиссабон'], icon: 'plane' },
+    cover: { name: ['Lisbon', 'Лиссабон'], icon: 'plane', dates: ['22–28 Sep', '22–28 сен'] },
     sentence: ['You spent {spent} on {trip} so far.', 'Вы потратили {spent} в поездке {trip}.'],
     vars: { trip: { chip: { kind: 'trip', name: ['Lisbon', 'Лиссабон'], icon: 'plane' } }, spent: { amount: 412.30 } },
   };
@@ -990,7 +1012,7 @@ function csCases() {
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
     { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
     { id: 'cs-inset', title: 'Inset figure', ...BASE, card: 'inset', why: 'The title row stays on the sheet. The hero and caption sit in an inner card at an 8 pt inset with 18 pt corners: the 26 pt sheet radius minus the inset. The sheet holds the sentence.' },
-    { id: 'cs-cover', title: 'Trip cover', ...BASE, ...trip, card: 'cover', why: 'A solid tint cover with a Lucide context icon on a trip page. The tint fills only the cover. The hero and the sentence stay on the sheet.' },
+    { id: 'cs-cover', title: 'Trip cover', ...BASE, ...trip, card: 'cover', why: 'The context cover tile in the title row of a trip page: 44 pt in the palette deep color with the context glyph, as in the Context row of root-screens-v2 and the Trip widget. The name is the title, the dates take the trailing edge, and the hero and the sentence stay on the sheet.' },
     { id: 'cs-banner', title: 'Edge-to-edge sheet', ...BASE, card: 'banner', why: 'The lead sheet as it sits under the status bar: square top corners, 38 pt bottom corners, and 20 pt side margins.' },
     { id: 'cs-split', title: 'Split', ...BASE, card: 'split', proposal: true, why: `At 375 pt the figures stack under the caption. The figures repeat two amounts of the full sentence. ${share}` },
     { id: 'cs-tinted', title: 'Tinted sheet', ...BASE, card: 'tinted', proposal: true, why: 'The palette tint mixed into the sheet at the tile percentage. Conflicts with DESIGN.md §9: the tint marks controls and covers, not ordinary content.' },
@@ -1000,7 +1022,7 @@ function csCases() {
     { id: 'cs-figures-neg', title: 'Figures, negative', ...BASE, card: 'figures', diff: -412.33, income: 965.89, proposal: true, why: 'The hero and the figures keep the label color at a negative Difference. The chart and the rows carry the negative color.' },
     { id: 'cs-inset-xxl', title: 'Inset, xxL', ...BASE, card: 'inset', size: 'xxl', why: 'Hero 56 and sentence 26 in the inset style. The inner corners stay at 18 pt because the inset does not change.' },
     { id: 'cs-split-wide', title: 'Split, 440 pt', ...BASE, card: 'split', width: 440, proposal: true, why: 'With 400 pt of content the figures move to a right column, aligned to the bottom of the caption.' },
-    { id: 'cs-cover-ru', title: 'Trip cover, Russian', ...BASE, ...trip, card: 'cover', lang: 'ru', why: 'The cover name and the sentence in Russian. The chip follows the noun, so the typed name keeps its form.' },
+    { id: 'cs-cover-ru', title: 'Trip cover, Russian', ...BASE, ...trip, card: 'cover', lang: 'ru', why: 'The cover tile with the Russian name and dates. The chip follows the noun, so the typed name keeps its form.' },
   ];
 }
 const CARD_GROUPS = [
@@ -1201,10 +1223,12 @@ document.getElementById('panel').addEventListener('click', (e) => {
   if (k === 'lang') S.lang = val;
   if (k === 'width') S.width = Number(val);
   if (k === 'pal') S.pal = val;
-  renderPanel(); renderStage();
+  writeHash(); renderPanel(); renderStage();
 });
 window.addEventListener('resize', () => { fitChips(); fitHeroes(); });
 document.fonts?.ready.then(() => { fitChips(); fitHeroes(); });
+readHash();
+window.addEventListener('hashchange', () => { readHash(); renderPanel(); renderStage(); });
 renderPanel(); renderStage(); renderNotes();
 </script>
 </body>
