@@ -1,17 +1,18 @@
 enum CardFundingValidation {
     static func validate(_ read: CardFundingRead) throws {
+        let bindings = read.bindings.filter { $0.metadata.state.hasFinancialEffect }
+        let links = read.links.filter { $0.metadata.state.hasFinancialEffect }
         try PlanningValidation.unique(read.bindings.map(\.id))
-        try PlanningValidation.unique(read.bindings.map(\.card))
-        try PlanningValidation.unique(read.bindings.map(\.target))
+        try PlanningValidation.unique(bindings.map(\.card))
+        try PlanningValidation.unique(bindings.map(\.target))
         try PlanningValidation.unique(read.links.map(\.id))
-        try PlanningValidation.unique(read.links.map(\.use))
+        try PlanningValidation.unique(links.map(\.use))
         guard read.links.count <= 100000 else { throw DomainValidationError.outOfRange("card links") }
-        for binding in read.bindings {
+        for binding in bindings {
             _ = try self.binding(.init(spaceID: read.funding.basis.spaceID, id: binding.id), read: read)
         }
-        for link in read.links {
-            try link.metadata.require(spaceID: read.funding.basis.spaceID)
-            guard link.metadata.state.hasFinancialEffect else { continue }
+        for link in read.links { try link.metadata.require(spaceID: read.funding.basis.spaceID) }
+        for link in links {
             let binding = try self.binding(link.request.binding, read: read)
             let actual = try actual(link.request, binding: binding, read: read)
             try coverage(link.request, actual: actual, read: read, includeNew: false)

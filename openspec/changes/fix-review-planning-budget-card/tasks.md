@@ -130,8 +130,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 26. F318 Trashed bindings and links
 
-- [ ] 26.1 Add tests: a trashed binding does not fail accept or summary for another card; a card can be rebound after its binding is trashed; a trashed link neither counts nor fails. Red.
-- [ ] 26.2 Filter bindings and links by financial effect in `CardFundingValidation.validate`. Check: focused tests pass.
+- [x] 26.1 Add tests: a trashed binding does not fail accept or summary for another card; a card can be rebound after its binding is trashed; a trashed link neither counts nor fails. Red.
+- [x] 26.2 Filter bindings and links by financial effect in `CardFundingValidation.validate`. Check: focused tests pass.
 
 ## 27. F341 Card validation index
 

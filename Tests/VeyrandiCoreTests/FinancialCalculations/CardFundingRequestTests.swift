@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -89,6 +90,57 @@ import VeyrandiCore
         #expect(throws: DomainValidationError.conflict) {
             try CardFundingEngine.summary(
                 binding: fixture.request.binding, read: read, currentReadBasis: read.funding.basis)
+        }
+    }
+
+    private static let trashed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 100))
+
+    private func trashedMetadata(_ fixture: CardFundingFixture) throws -> RecordMetadata {
+        try RecordMetadata(
+            spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt, state: Self.trashed)
+    }
+
+    @Test func trashedBindingOfAnotherCardDoesNotFailAcceptOrSummary() throws {
+        let fixture = try CardFundingFixture()
+        let second = try withSecondCardReserve(fixture)
+        let other = try #require(second.bindings.last)
+        let trashed = try CardReserveBinding(
+            metadata: trashedMetadata(fixture), card: other.card, target: other.target)
+        let read = CardFundingRead(funding: fixture.read.funding, bindings: fixture.read.bindings + [trashed])
+        let accepted = try CardFundingEngine.accept(
+            fixture.request, read: read, currentReadBasis: fixture.base.basis)
+        #expect(accepted.links.count == 1)
+        let result = try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: read, currentReadBasis: fixture.base.basis)
+        #expect(result.value != nil)
+    }
+
+    @Test func cardCanBeReboundAfterItsBindingIsTrashed() throws {
+        let fixture = try CardFundingFixture()
+        let active = try #require(fixture.read.bindings.first)
+        let trashed = try CardReserveBinding(
+            metadata: trashedMetadata(fixture), card: active.card, target: active.target)
+        let read = CardFundingRead(funding: fixture.read.funding, bindings: [trashed, active])
+        let accepted = try CardFundingEngine.accept(
+            fixture.request, read: read, currentReadBasis: fixture.base.basis)
+        #expect(accepted.links.count == 1)
+    }
+
+    @Test func trashedLinkNeitherCountsNorFails() throws {
+        let fixture = try CardFundingFixture()
+        let accepted = try CardFundingEngine.accept(
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+        let link = try #require(accepted.links.first)
+        let trashed = CardReserveLink(
+            metadata: try trashedMetadata(fixture), request: link.request, use: link.use)
+        let read = CardFundingRead(
+            funding: accepted.funding, bindings: accepted.bindings, links: accepted.links + [trashed])
+        let result = try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: read, currentReadBasis: read.funding.basis)
+        #expect(result.value != nil)
+        // The actual (40) is already fully reserved by the active link, so one more request still fails.
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(fixture.request, read: read, currentReadBasis: read.funding.basis)
         }
     }
 }
