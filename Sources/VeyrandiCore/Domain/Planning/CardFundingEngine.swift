@@ -31,9 +31,16 @@ public enum CardFundingEngine {
         let binding = try CardFundingValidation.binding(reference, read: read)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let context = try CardFundingValidation.context(read)
-        let reserve = try FundingAcceptanceValidation.funded(
-            target: binding.target,
-            currency: context.reportingCurrency, run: run)
+        var reserve: ExactRational = .zero
+        var reserveRateMissing = false
+        for allocation in read.funding.records.allocations where allocation.target == binding.target {
+            guard let remaining = run.outstanding[allocation.id] else { continue }
+            if let converted = try context.converted(remaining) {
+                reserve = try reserve.adding(converted.value)
+            } else {
+                reserveRateMissing = true
+            }
+        }
         let signed: Money?
         if case .anchored(let balance) = read.funding.records.balances[binding.card] {
             signed = balance
@@ -43,12 +50,13 @@ public enum CardFundingEngine {
         let debt = try signed.map { try $0.isNegative ? $0.negated() : Money(.zero, currency: $0.currency) }
         let credit = signed.map { $0.isPositive ? $0 : Money(.zero, currency: $0.currency) }
         let converted = try debt.flatMap { try context.converted($0) }
-        let unreserved = try converted.map {
+        let unreserved = try reserveRateMissing ? nil : converted.map {
             ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
         }
         var gaps = run.gaps.map { String(describing: $0) }
         if signed == nil { gaps.append("card-balance") }
         if debt != nil && converted == nil { gaps.append("card-debt-rate") }
+        if reserveRateMissing { gaps.append("card-reserve-rate") }
         return try .init(
             context: context, formula: "card-reserve",
             value: .init(

@@ -1,0 +1,58 @@
+import Testing
+import VeyrandiCore
+
+@Suite struct CardFundingSummaryTests {
+    private func read(_ fixture: CardFundingFixture, records: FundingRecords) throws -> CardFundingRead {
+        CardFundingRead(
+            funding: try .init(
+                basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: fixture.read.bindings)
+    }
+
+    private func summary(
+        _ fixture: CardFundingFixture, records: FundingRecords
+    ) throws -> FinancialCalculationResult<CardReserveSummary> {
+        try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: read(fixture, records: records),
+            currentReadBasis: fixture.base.basis)
+    }
+
+    private func rate(_ source: Currency, _ destination: Currency, _ value: String, _ day: FinancialDate) throws
+        -> ExchangeRateBasis
+    {
+        try ExchangeRateBasis(
+            pair: .init(source: source, destination: destination), rate: ExactDecimal(value),
+            provenance: .init(source: "Synthetic summary rate", date: day))
+    }
+
+    /// A 40 EUR reserve whose estimate rate converts to GEL, so the allocation rate cannot reach USD.
+    private func estimatedEuroReserve(_ fixture: CardFundingFixture, reportingRate: String?) throws -> FundingRecords {
+        let day = fixture.base.day
+        let assignment = try FundingAssignment(
+            money: Money("40", currency: .eur), source: .pool, targetEstimate: Money("34", currency: .gel),
+            exchangeRate: rate(.eur, .gel, "0.85", day))
+        let allocation = try FundingAllocation(
+            metadata: fixture.base.metadata, target: fixture.read.bindings[0].target, assignment: assignment)
+        var records = fixture.read.funding.records
+        records.allocations = [allocation]
+        if let reportingRate { records.rates = [try rate(.eur, .usd, reportingRate, day)] }
+        return records
+    }
+
+    @Test func reserveUsesTheReportingRateNotTheAllocationEstimate() throws {
+        let fixture = try CardFundingFixture()
+        let result = try summary(fixture, records: estimatedEuroReserve(fixture, reportingRate: "1.25"))
+        #expect(result.value?.reserve.value == (try ExactRational(ExactDecimal("50"))))
+        // Debt 40 USD is fully covered by the 50 USD reserve.
+        #expect(result.value?.unreservedDebt?.value.isZero == true)
+        #expect(!result.gaps.contains("card-reserve-rate"))
+    }
+
+    @Test func unconvertibleReserveIsAGapAndHidesUnreservedDebt() throws {
+        let fixture = try CardFundingFixture()
+        let result = try summary(fixture, records: estimatedEuroReserve(fixture, reportingRate: nil))
+        #expect(result.gaps.contains("card-reserve-rate"))
+        #expect(result.value?.unreservedDebt == nil)
+        #expect(result.value?.debt == (try Money("40", currency: .usd)))
+    }
+}

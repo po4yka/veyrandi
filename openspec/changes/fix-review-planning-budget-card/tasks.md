@@ -110,8 +110,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 22. F337 Card summary reserve
 
-- [ ] 22.1 Add tests: a 40 EUR allocation with an EUR to GBP estimate rate and USD reporting returns the USD reserve; with no EUR to USD rate the summary returns a "card-reserve-rate" gap and nil unreserved debt, and does not throw. Red.
-- [ ] 22.2 Sum the target outstanding through the read's reporting rates in `CardFundingEngine.summary`. Check: focused tests and the existing summary tests pass.
+- [x] 22.1 Add tests: a 40 EUR allocation with an EUR to GBP estimate rate and USD reporting returns the USD reserve; with no EUR to USD rate the summary returns a "card-reserve-rate" gap and nil unreserved debt, and does not throw. Red.
+- [x] 22.2 Sum the target outstanding through the read's reporting rates in `CardFundingEngine.summary`. Check: focused tests and the existing summary tests pass.
 
 ## 23. F354 Zero card debt
 
