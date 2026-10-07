@@ -5,16 +5,20 @@ struct CapitalEngineTests {
     @Test func installmentCannotUseReceivablePrincipal() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let date = try FinancialDate(year: 2026, month: 1, day: 1)
+        let agreementID = EntityID<InstallmentAgreement>()
         let obligation = try Obligation(
             metadata: metadata,
             terms: ObligationTerms(
-                direction: .receivable, due: Money("100", currency: .usd), dueDate: date))
+                direction: .receivable, due: Money("100", currency: .usd), dueDate: date,
+                owner: .installment(ScopedReference(spaceID: metadata.spaceID, id: agreementID))))
         let agreement = try InstallmentAgreement(
-            metadata: metadata,
+            id: agreementID, metadata: metadata,
             purchase: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             purchaseCost: Money("100", currency: .usd),
             principalObligations: [ScopedReference(spaceID: metadata.spaceID, id: obligation.id)])
-        #expect(throws: DomainValidationError.self) { try agreement.validatePrincipal([obligation]) }
+        #expect(throws: DomainValidationError.invalidValue("installment principal obligation")) {
+            try agreement.validatePrincipal([obligation])
+        }
     }
 }
 

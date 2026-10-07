@@ -196,8 +196,8 @@
 
 ## 41. Installment obligations are not tied to the agreement (F301)
 
-- [ ] 41.1 Failing test, issue F301: Update fixtures to build obligations with `.installment(owner)`; add negative tests for `.independent`, debt-owned and other-agreement-owned obligations; the existing positive reconciliation test uses owned obligations. Red: the negative tests pass validation. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'CapitalBoundaryTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 41.2 Fix, issue F301: Require `terms.owner == .installment(ScopedReference(spaceID: metadata.spaceID, id: id))` in `InstallmentAgreement.validatePrincipal`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 41.1 Failing test, issue F301: Update fixtures to build obligations with `.installment(owner)`; add negative tests for `.independent`, debt-owned and other-agreement-owned obligations; the existing positive reconciliation test uses owned obligations. Red: the negative tests pass validation. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'CapitalBoundaryTests'`; record red or the stated reason in `evidence.md`.
+- [x] 41.2 Fix, issue F301: Require `terms.owner == .installment(ScopedReference(spaceID: metadata.spaceID, id: id))` in `InstallmentAgreement.validatePrincipal`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 42. Debt tests assert only a generic error (F795)
 

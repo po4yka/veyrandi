@@ -236,7 +236,11 @@ the last installment: `100 -> 33.33, 33.33, 33.34`. `schedule` takes separate `i
 and each line carries both; the line total is principal plus interest plus fees.
 Interest and fees must use entry precision. A purchase below one minor unit per
 installment fails with `invalidValue("installment equal share")`, because the lines
-could not become obligations with a positive due amount.
+could not become obligations with a positive due amount. Principal obligations
+must be payable, financially effective and owned by the agreement
+(`.installment` with the agreement id); `.independent`, debt-owned and other-agreement
+obligations fail with `invalidValue("installment principal owner")`. Listing one
+obligation in two agreements is not checked by one agreement.
 Cancellation does not waive the principal. Annuity amortization takes an explicit
 effective period rate `i`, principal `P` and period count `n`:
 `payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`. The rate has
