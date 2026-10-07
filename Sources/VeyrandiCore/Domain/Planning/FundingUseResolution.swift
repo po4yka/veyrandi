@@ -42,7 +42,7 @@ enum FundingUseResolution {
         guard let (component, date, outgoing) = components[reference], outgoing else {
             throw DomainValidationError.missingReference("funding consumption actual")
         }
-        let value = try consumptionValue(use, component: component, read: read)
+        let value = try consumptionValue(use, component: component, asOf: date, read: read)
         try consumed.include(reference: reference, value: value, policy: read.records.consumptionQuantization[use.id])
         return date <= read.cutoff
     }
@@ -67,7 +67,7 @@ enum FundingUseResolution {
     }
 
     private static func consumptionValue(
-        _ use: FundingUse, component: EventComponent, read: FundingRead
+        _ use: FundingUse, component: EventComponent, asOf: FinancialDate, read: FundingRead
     ) throws -> ExactRational {
         let value: ExactRational
         if use.money.currency == component.amount.currency {
@@ -76,7 +76,7 @@ enum FundingUseResolution {
             guard let basis = read.records.consumptionRates[use.id],
                 let selected = try ExchangeSelection.select(
                     pair: .init(source: use.money.currency, destination: component.amount.currency),
-                    asOf: read.cutoff, rates: [basis])
+                    asOf: asOf, rates: [basis])
             else { throw DomainValidationError.currencyMismatch }
             value = try ExactRational(use.money.amount).multiplied(by: selected.multiplier)
         }

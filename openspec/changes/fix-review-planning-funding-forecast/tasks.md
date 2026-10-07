@@ -144,8 +144,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 29. F361 Consumption rate dated by the cutoff
 
-- [ ] 29.1 Add `Tests/VeyrandiCoreTests/Planning/FundingConsumptionTests.swift` cases: a foreign-currency use of an actual dated after the cutoff converts with a rate dated that day; a rate dated after the actual but before the cutoff throws `currencyMismatch`. Red: the first throws and the second converts. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingConsumptionTests`.
-- [ ] 29.2 In `Sources/VeyrandiCore/Domain/Planning/FundingUseResolution.swift` pass the component financial date as `asOf` to `consumptionValue`. Check: the same filter passes.
+- [x] 29.1 Add `Tests/VeyrandiCoreTests/Planning/FundingConsumptionTests.swift` cases: a foreign-currency use of an actual dated after the cutoff converts with a rate dated that day; a rate dated after the actual but before the cutoff throws `currencyMismatch`. Red: the first throws and the second converts. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingConsumptionTests`.
+- [x] 29.2 In `Sources/VeyrandiCore/Domain/Planning/FundingUseResolution.swift` pass the component financial date as `asOf` to `consumptionValue`. Check: the same filter passes.
 
 ## 30. F832 GoalProgress tests
 

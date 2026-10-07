@@ -56,4 +56,62 @@ struct FundingConsumptionTests {
         records.uses = [use]
         #expect(throws: DomainValidationError.self) { try fundingRun(basis: basis, records: records) }
     }
+
+    @Test func consumptionRateIsSelectedAsOfTheActualDateNotTheCutoff() throws {
+        // Cutoff is 2026-10-04. A 100 EUR use at rate 1.2 consumes a 120 USD actual.
+        let future = try consumptionRun(actualDay: 6, rateDay: 6)
+        #expect(future.outstanding.values.first == (try Money("100", currency: .eur)))
+
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try consumptionRun(actualDay: 3, rateDay: 4)
+        }
+        let past = try consumptionRun(actualDay: 3, rateDay: 3)
+        #expect(past.outstanding.values.first == (try Money("0", currency: .eur)))
+        let coverage = try #require(past.actualCoverage.first)
+        #expect(coverage.exactNative.value == (try ExactRational(ExactDecimal("120"))))
+    }
+
+    private func consumptionRun(actualDay: Int, rateDay: Int) throws -> FundingRun {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let account = try Account(metadata: metadata, name: "Bank", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .usd)
+        let target = try FundingTarget(metadata: metadata, name: "Trip", definition: FundingDefinition(purpose: .plan))
+        let allocation = try FundingAllocation(
+            metadata: metadata, target: ScopedReference(spaceID: basis.spaceID, id: target.id),
+            assignment: FundingAssignment(money: Money("100", currency: .eur)))
+        let component = try EventComponent(
+            metadata: metadata, purpose: .expense, amount: Money("120", currency: .usd))
+        let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: reference, unit: unit, amount: Money("-120", currency: .usd))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: executionDay(actualDay)),
+            content: .init(components: [component], movements: [movement]))
+        let use = try FundingUse(
+            metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
+            money: Money("100", currency: .eur), kind: .consumed(reference))
+        var records = FundingRecords()
+        records.accounts = [account]
+        records.units = [unit]
+        records.balances = [
+            ScopedReference(spaceID: basis.spaceID, id: unit.id): .anchored(try Money("1000", currency: .usd))
+        ]
+        records.targets = [target]
+        records.allocations = [allocation]
+        records.events = [event]
+        records.uses = [use]
+        records.rates = [
+            try ExchangeRateBasis(
+                pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.1"),
+                provenance: RateProvenance(source: "Synthetic", date: executionDay(1)))
+        ]
+        records.consumptionRates[use.id] = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay(rateDay)))
+        records.consumptionQuantization[use.id] = try DecimalQuantization(scale: 2)
+        let read = try FundingRead(basis: basis, cutoff: executionDay(), reportingCurrency: .usd, records: records)
+        return try FundingEngine.evaluate(read: read, currentReadBasis: basis)
+    }
 }
