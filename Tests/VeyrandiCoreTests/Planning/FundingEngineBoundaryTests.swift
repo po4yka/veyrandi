@@ -162,29 +162,29 @@ struct FundingEngineBoundaryTests {
         }
     }
 
-    @Test func creditAndInvestmentDoNotSupplyCashEvenWithLiquidOverride() throws {
+    @Test func creditAndInvestmentCannotEnableLiquidFundingAndDepositOverrideSupplies() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
-        var records = FundingRecords()
-        var references: [AccountType: ScopedReference<AccountUnit>] = [:]
-        for type in [AccountType.credit, .investment, .deposit] {
-            let account = try Account(
-                metadata: metadata, name: type.rawValue, type: type,
-                inclusion: AccountInclusionPolicy(liquidFunding: true))
-            let unit = try AccountUnit(
-                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
-            records.accounts.append(account)
-            records.units.append(unit)
-            references[type] = ScopedReference(spaceID: basis.spaceID, id: unit.id)
-            records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
-                try Money("100", currency: .eur))
+        for type in [AccountType.credit, .investment] {
+            #expect(throws: DomainValidationError.invalidValue("account liquid funding")) {
+                try Account(
+                    metadata: metadata, name: type.rawValue, type: type,
+                    inclusion: AccountInclusionPolicy(liquidFunding: true))
+            }
         }
+        var records = FundingRecords()
+        let deposit = try Account(
+            metadata: metadata, name: "deposit", type: .deposit,
+            inclusion: AccountInclusionPolicy(liquidFunding: true))
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: deposit.id), currency: .eur)
+        records.accounts.append(deposit)
+        records.units.append(unit)
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("100", currency: .eur))
         let run = try fundingRun(basis: basis, records: records)
-        // Only the deposit account with the liquid override supplies the 100 EUR.
         #expect(run.available == (try Money("100", currency: .eur)))
-        #expect(
-            Set(run.excludedUnits) == [try #require(references[.credit]), try #require(references[.investment])])
-        #expect(run.backing.map(\.unit) == [try #require(references[.deposit])])
+        #expect(run.excludedUnits.isEmpty)
     }
 
     @Test func archivedAccountsAndUnitsDoNotSupplyCash() throws {

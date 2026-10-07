@@ -12,7 +12,7 @@ Organize records by account. Provide defaults and totals without presenting manu
 - Support cash, bank, savings, deposit, credit, and investment account classifications where their domain rules apply.
 - Choose a default account for entry and open an account-specific record list.
 - Allow negative balances and show the signed amount, deficit and funding shortage.
-- Choose whether an account contributes to consolidated asset totals.
+- Choose whether an account contributes to consolidated asset totals. The setting returns with the consolidated-total derivation; no stored setting exists without a reader.
 - Divide eligible account funds into named allocations without duplicating balances.
 
 ## Acceptance

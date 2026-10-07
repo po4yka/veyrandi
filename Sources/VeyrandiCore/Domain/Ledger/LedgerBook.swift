@@ -59,7 +59,34 @@ public struct LedgerBook: Hashable, Sendable {
     }
 
     public func balances(asOf cutoff: FinancialDate) throws -> [LedgerUnitBalance] {
-        try units.map { try balance(for: .init(spaceID: spaceID, id: $0.id), asOf: cutoff) }
+        guard Set(events.map(\.id)).count == events.count else { throw DomainValidationError.duplicateIdentity }
+        var openingByUnit: [ScopedReference<AccountUnit>: AccountOpening] = [:]
+        for opening in openings where opening.metadata.state.hasFinancialEffect {
+            if openingByUnit[opening.accountUnit] == nil { openingByUnit[opening.accountUnit] = opening }
+        }
+        var totals: [ScopedReference<AccountUnit>: Money] = [:]
+        for (unit, opening) in openingByUnit where cutoff >= opening.date { totals[unit] = opening.amount }
+        for event in events {
+            try event.metadata.require(spaceID: spaceID)
+            if case .trashed = event.metadata.state { continue }
+            for movement in event.movements {
+                guard let opening = openingByUnit[movement.accountUnit], let total = totals[movement.accountUnit],
+                    event.dates.financialDate >= opening.date, event.dates.financialDate <= cutoff
+                else { continue }
+                totals[movement.accountUnit] = try total.adding(movement.amount)
+            }
+        }
+        return try units.map { unit in
+            let reference = ScopedReference<AccountUnit>(spaceID: spaceID, id: unit.id)
+            guard let opening = openingByUnit[reference] else {
+                return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unavailableOpening, deficit: nil)
+            }
+            guard cutoff >= opening.date, let money = totals[reference] else {
+                return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .unknownBeforeOpening, deficit: nil)
+            }
+            let deficit = try money.isNegative ? money.negated() : Money(.zero, currency: money.currency)
+            return LedgerUnitBalance(unit: reference, cutoff: cutoff, basis: .anchored(money), deficit: deficit)
+        }
     }
 }
 

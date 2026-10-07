@@ -132,14 +132,23 @@ principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
 
 Category is optional. **Design default:** categories have an acyclic hierarchy
-with no product depth cap. Income/expense applicability is explicit. Renaming
+with no product depth cap. Income/expense applicability is explicit and the
+ledger enforces it: an expense category applies to expense, fee, refund, and
+outgoing interest components; an income category applies to income and incoming
+interest components; a both category applies to either side. Transfer principal
+and other principal purposes take no category. Renaming
 or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. Tags are many-to-many.
 Counterparties use one identity with merchant, recipient, person, or client roles;
-confirmed aliases merge only after review. Ordered classification rules use explicit priority. Equal-priority contradictory
-actions require review; stable ID orders only compatible results. Suggestions remain
+confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
+an archived rule is disabled. Funding and budget `priority` fields rank the other way: the highest priority
+comes first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
+categories must agree or be absent. Contradictory categories require review, and the merge gives the same
+result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
+An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
+and reconciliation still include it. Explicit exclusion wins over every other report selection.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
@@ -174,7 +183,7 @@ not change the old payment. Expected refunds remain obligations or candidates. A
 known purchase amount still records all received cash. Flag the excess as an
 over-refund or explicit credit for review; do not clamp the actual movement.
 Refund allocations may not exceed received refund money; discrepancies against
-original purchase cost remain visible.
+original purchase cost remain visible. The excess over a purchase is the sum of the covered amounts of all effective links to that purchase, in the purchase currency, less the purchase cost; trashed links and links to other purchases do not count.
 
 ## Bilateral transfers between spaces
 

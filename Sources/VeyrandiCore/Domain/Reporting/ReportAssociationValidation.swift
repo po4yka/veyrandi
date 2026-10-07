@@ -14,6 +14,7 @@ enum ReportAssociationValidation {
             selection.contexts.allSatisfy({ ref in read.associations.contexts.contains { $0.id == ref.id } })
         else { throw DomainValidationError.missingReference("report selection") }
         for link in read.tagLinks { try validateTag(link, read: read) }
+        try TagLink.validateUnique(read.tagLinks, events: ledger.events)
         for link in read.contextLinks {
             guard read.associations.contexts.contains(where: { $0.id == link.context.id }) else {
                 throw DomainValidationError.missingReference("report context")

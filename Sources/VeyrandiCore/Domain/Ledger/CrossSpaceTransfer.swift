@@ -12,6 +12,7 @@ public struct TransferSide: Hashable, Sendable {
     ) throws {
         try command.require(spaceID: event.spaceID)
         try amount.requireNonzero()
+        try amount.requireEntryPrecision()
         self.event = event
         self.command = command
         self.amount = amount
@@ -60,38 +61,86 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
         guard source.amount.isNegative, destination.amount.isPositive else {
             throw DomainValidationError.invalidValue("bilateral transfer direction")
         }
-        if source.amount.currency == destination.amount.currency {
-            guard try source.amount.adding(destination.amount).amount.isZero else {
-                throw DomainValidationError.invalidValue("bilateral principal")
-            }
-        }
-        if source.amount.currency != destination.amount.currency {
-            guard let basis = terms.conversionBasis,
-                basis.pair == CurrencyPair(source: source.amount.currency, destination: destination.amount.currency)
-            else { throw DomainValidationError.missingReference("bilateral conversion") }
-            let original = try source.amount.amount.negated()
-            let converted = try Money(original.multiplied(by: basis.rate), currency: destination.amount.currency)
-                .rounded()
-            guard converted == destination.amount else {
-                throw DomainValidationError.invalidValue("bilateral converted amount")
-            }
-        }
+        try Self.validateAmounts(source: source, destination: destination, basis: terms.conversionBasis)
         guard terms.disclosure.permittedReaderSpaces.isSubset(of: [source.event.spaceID, destination.event.spaceID])
         else {
             throw DomainValidationError.scopeMismatch
         }
-        guard terms.state != .complete || (source.acknowledged && destination.acknowledged) else {
-            throw DomainValidationError.invalidState("unacknowledged bilateral result")
-        }
+        try Self.validateState(terms.state, source: source, destination: destination)
         self.id = id
         self.source = source
         self.destination = destination
         self.terms = terms
     }
 
+    private static func validateAmounts(
+        source: TransferSide, destination: TransferSide, basis: ExchangeRateBasis?
+    ) throws {
+        if source.amount.currency == destination.amount.currency {
+            guard basis == nil else { throw DomainValidationError.invalidValue("bilateral conversion basis") }
+            guard try source.amount.adding(destination.amount).amount.isZero else {
+                throw DomainValidationError.invalidValue("bilateral principal")
+            }
+            return
+        }
+        guard let basis,
+            basis.pair == CurrencyPair(source: source.amount.currency, destination: destination.amount.currency)
+        else { throw DomainValidationError.missingReference("bilateral conversion") }
+        let converted = try MoneyCalculations.converted(source.amount.negated(), using: basis).money
+        guard converted == destination.amount else {
+            throw DomainValidationError.invalidValue("bilateral converted amount")
+        }
+    }
+
+    private static func validateState(
+        _ state: CrossSpaceTransferState, source: TransferSide, destination: TransferSide
+    ) throws {
+        let bothAcknowledged = source.acknowledged && destination.acknowledged
+        switch state {
+        case .complete:
+            guard bothAcknowledged else { throw DomainValidationError.invalidState("unacknowledged bilateral result") }
+        case .pending:
+            guard !bothAcknowledged else {
+                throw DomainValidationError.invalidState("acknowledged pending bilateral result")
+            }
+        case .conflict(let reason):
+            guard DomainText.label(reason, maximumLength: 256) != nil else {
+                throw DomainValidationError.invalidValue("bilateral conflict reason")
+            }
+        }
+    }
+
     public func requireAuthority(_ revisions: [SpaceID: Revision]) throws {
-        guard revisions[source.event.spaceID] == source.accessRevision,
-            revisions[destination.event.spaceID] == destination.accessRevision
-        else { throw DomainValidationError.conflict }
+        guard let sourceRevision = revisions[source.event.spaceID],
+            let destinationRevision = revisions[destination.event.spaceID]
+        else { throw DomainValidationError.missingReference("bilateral authority") }
+        guard sourceRevision == source.accessRevision, destinationRevision == destination.accessRevision else {
+            throw DomainValidationError.conflict
+        }
+    }
+
+    /// Checks that two committed side events belong to this transfer: same identity and space as the
+    /// references, this transfer as correlation, outgoing source and incoming destination, and a principal
+    /// movement equal to the side amount.
+    public func requireSideEvents(source sourceEvent: LedgerEvent, destination destinationEvent: LedgerEvent) throws {
+        try Self.requireSideEvent(sourceEvent, side: source, direction: .outgoing, transfer: id)
+        try Self.requireSideEvent(destinationEvent, side: destination, direction: .incoming, transfer: id)
+    }
+
+    private static func requireSideEvent(
+        _ event: LedgerEvent, side: TransferSide, direction: TransferDirection, transfer: EntityID<CrossSpaceTransfer>
+    ) throws {
+        guard event.id == side.event.id, event.metadata.spaceID == side.event.spaceID else {
+            throw DomainValidationError.missingReference("bilateral side event")
+        }
+        guard case .bilateralSide(let correlation, let actual) = event.content.annotations.transferTopology,
+            correlation == transfer
+        else { throw DomainValidationError.invalidValue("bilateral correlation") }
+        guard actual == direction else { throw DomainValidationError.invalidValue("bilateral side direction") }
+        let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
+        let principal = event.movements.filter { principalIDs.contains($0.component.id) }
+        guard principal.count == 1, principal[0].amount == side.amount else {
+            throw DomainValidationError.invalidValue("bilateral side amount")
+        }
     }
 }

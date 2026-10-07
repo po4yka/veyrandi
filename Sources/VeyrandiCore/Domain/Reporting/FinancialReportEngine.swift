@@ -52,6 +52,7 @@ struct FinancialReportState {
     var gaps: [String] = []
 
     mutating func include(_ event: LedgerEvent) throws {
+        guard !event.content.annotations.excludedFromReports else { return }
         guard event.dates.financialDate <= read.source.context.cutoff else { return }
         guard let date = event.dates.day(for: read.query.dateBasis) else {
             if try event.components.contains(where: {

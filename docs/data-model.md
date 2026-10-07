@@ -32,7 +32,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | Entity | Main fields and relations | Required integrity |
 | --- | --- | --- |
 | `Space` | ID, name, private/shared mode, owner reference, revision | Financial ownership boundary; local private identity needs no registration. |
-| `Account` | space, name, type, order, archive state, inclusion/liquidity policy | Existing activity cannot be reinterpreted by changing type. |
+| `Account` | space, name, type, order, archive state, liquid-funding setting | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
 | `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account. |
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |
@@ -41,7 +41,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | `ClassificationSplit` | component, exact eligible amount, optional category, exclusions | Sum equals classified eligible basis, including explicit uncategorized remainder; no money movement. |
 | `Category` | space, parent, name, applicability, archive state | Acyclic parent; stable historical identity. |
 | `Tag`, `Counterparty`, `CounterpartyAlias` | space, labels/roles, confirmed aliases | No silent identity merge; role does not create another person. |
-| Typed label links | event/component/split, tag/context/place/attachment | Unique link and valid scope; define level rather than duplicate inherited tags. |
+| Typed label links | event/component/split, tag/context/place/attachment | Unique link and valid scope; define level rather than duplicate inherited tags. `TagLink.validateUnique` rejects a repeated link and a tag that a parent level (event, then component) already carries, and report reads call it. `EvidenceLink` is unique per evidence, target and relation; `AttachmentLink` is unique per attachment and target. |
 | `ExchangeRateBasis` | from/to currency, exact rate, reference date, source, observed time, override | Nonzero positive rate; retained accepted basis cannot mutate old movements. |
 | `Reconciliation` | account unit, cutoff/date basis, stated balance, derived comparison, optional adjustment event | Difference is reviewable; no implicit opening replacement. |
 | `RefundLink` | refund component, covered component, exact coverage money and rate | Many-to-many; allocation capped by received refund money; excess over purchase is flagged without clamping actual cash. |
@@ -74,10 +74,10 @@ a derived zero value, fully refunded purchase, or zero opening stays valid.
 | --- | --- | --- |
 | `SourceEvidence` | source kind, source scope/account ID, external ID/revision, status, observed and bank date roles, normalized money/fields, retained provenance | Unique external identity within the source scope; provider correction is a new observation, not a user edit. |
 | `EvidenceLink` | evidence, accepted event/component, relation type | Evidence deletion never cascades to accepted financial effect. |
-| `Attachment` | space, blob reference, type, size, checksum, retention state | Blob/reference lifecycle and encryption controlled by persistence; no document in logs. |
+| `Attachment` | space, blob reference, type, size, checksum, retention state | Blob/reference lifecycle and encryption controlled by persistence; no document in logs. Core accepts an opaque reference of 1 to 128 letters, digits, hyphens and underscores, a lowercase `type/subtype` media type, a positive size and a SHA-256 checksum as 64 lowercase hex digits. |
 | `Draft` | destination space/account unit, typed candidate, input source, validation state, accepted command reference | Recoverable after relaunch; no financial effect; explicit deletion discards it. |
-| `ClassificationRule`, `EntryTemplate` | space, ordered conditions/defaults, effective revision | Contradictory equal-priority actions require review; templates create drafts only. |
-| `ImportBatch`, `ImportRow` | selected source, mapping revision, stable row identity, candidate, accepted/excluded/error status, command reference | Repeat accepted row returns its accepted result; same amount is insufficient identity. |
+| `ClassificationRule`, `EntryTemplate` | space, ordered conditions/defaults, effective revision | Contradictory equal-rank actions require review; the lowest rank wins; templates create drafts only. |
+| `ImportBatch`, `ImportRow` | selected source, mapping revision, stable row identity, candidate, accepted/excluded/error status, command reference | Repeat accepted row returns its accepted result; same amount is insufficient identity. Row identity across batches is the pair of source content digest and stable source row ID; a new export of different bytes is classified as duplicate through match decisions. |
 | `MatchDecision` | source candidates, target, match/separate result, basis and revision | Retain user decision that two similar payments are distinct. |
 | `CommandResult` | space, operation ID, canonical payload digest, expected versions, outcome, created/updated IDs, accepted revision basis | Unique `(space, operationID)`; same payload returns prior result; different payload conflicts. |
 | `TrashGroup` | space, member IDs/types, removedAt, purgeAfter, original link basis, removal command | `purgeAfter = removedAt UTC + 30 × 24 hours`; transfer components remain one group. |

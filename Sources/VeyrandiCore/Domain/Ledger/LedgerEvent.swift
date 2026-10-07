@@ -59,12 +59,15 @@ public struct LedgerEventAnnotations: Hashable, Sendable {
     public let note: String?
     public let conversionRates: [ExchangeRateBasis]
     public let transferTopology: TransferTopology
+    public let excludedFromReports: Bool
     public init(
-        note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local
+        note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local,
+        excludedFromReports: Bool = false
     ) {
         self.note = note
         self.conversionRates = conversionRates
         self.transferTopology = transferTopology
+        self.excludedFromReports = excludedFromReports
     }
 }
 
