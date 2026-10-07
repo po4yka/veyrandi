@@ -62,3 +62,32 @@ permission transitions, and invariance under changed financial values.
 Log: `.local-output/widget-privacy-p1-check-2.log`.
 Structured autoreview with `--mode local --no-web-search --max-priority P1`
 passed on the isolated staged status repair with no accepted/actionable findings.
+
+## StandBy surface permission
+
+`python3 -m unittest tools.tests.test_widget_mockup_privacy -v` first passed the
+two existing tests and failed `test_standby_day_and_night_require_surface_permission`
+with `Generic StandBy exposes €`. After the repair the same command passed three
+tests; the parent confirmed the result. Day and night variants use the same
+permission decision. The test checks allowed, generic, and allowed transitions
+with hidden mode both off and on. Generic output has safe dates and day counts,
+with no financial amounts, names, ratios, or pace status. Permitted visible output
+keeps its amount, exact accessible value, and bar. Home Screen amounts remain
+independent of the Lock Screen surface permission.
+
+The independent reviewer checked all four P1 repairs, including 12 combinations
+of permission, hidden mode, and stale state, reverse transitions, and generic
+output invariant under changed financial values. No remaining in-scope P1 defect
+was found. Structured autoreview with `--mode local --no-web-search --max-priority P1`
+passed on the isolated staged StandBy repair with no accepted/actionable findings.
+
+## Final integration
+
+`./tools/check.sh` passed with 120 Python tests and 506 Swift tests, plus the
+specification, project, skill, manifest, and lint checks.
+Log: `.local-output/widget-privacy-p1-check-final.log`.
+The three widget regressions passed. Strict OpenSpec validation and
+`git diff --check` passed. Browser rendering and native acceptance remain unrun
+as stated above; generated-content checks do not establish layout or device-lock
+behavior. The unrelated Difference card edits were preserved and excluded from
+these repair commits.

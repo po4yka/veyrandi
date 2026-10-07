@@ -71,6 +71,44 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
             }
         """)
 
+    def test_standby_day_and_night_require_surface_permission(self):
+        self.run_script("""
+            for (const hidden of [false, true]) for (const allowed of [true, false, true]) {
+              app.run(`S.hidden=${hidden}; S.lockAmounts=${allowed};`);
+              const markup = app.run('standbyBoard()');
+              app.nodes.stage.innerHTML = markup;
+              const variants = app.document.querySelectorAll('.sb');
+              assert.equal(variants.length, 2);
+              assert.ok(variants[1].classList.contains('night'));
+              for (const variant of variants) {
+                const text = variant.textContent;
+                if (allowed && !hidden) {
+                  assert.ok(text.includes('2,032'));
+                  assert.ok(text.includes('Ahead of pace'));
+                  assert.ok(variant.querySelector('.bar'));
+                  assert.ok(variant.querySelector('.w').getAttribute('aria-label').includes('2,031.78'));
+                } else {
+                  for (const sensitive of ['€', '2,032', '2,031.78', 'Ahead of pace',
+                                            'Personal', 'Income', 'Expense', 'Difference']) {
+                    assert.ok(!variant.innerHTML.includes(sensitive), `Generic StandBy exposes ${sensitive}`);
+                  }
+                  assert.ok(text.includes('24 Sep'));
+                  assert.ok(text.includes('6 days'));
+                  assert.equal(variant.querySelector('.bar'), null);
+                  assert.equal(variant.querySelector('svg.chart'), null);
+                  for (const widget of variant.querySelectorAll('.w')) {
+                    assert.ok(widget.getAttribute('aria-label'));
+                  }
+                }
+              }
+              // Lock Screen permission must not hide Home Screen amounts.
+              if (!hidden) {
+                const home = app.run('WIDGETS.cash.s()');
+                assert.ok(home.includes('2,031.78'));
+              }
+            }
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

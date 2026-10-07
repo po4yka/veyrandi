@@ -503,8 +503,13 @@ function lockBoard() {
 }
 /* Control Center: the system draws the platter; the app gives the symbol, the title, and the tint. */
 const ccBoard = () => `<div class="cc"><div class="ctl sq"><span class="sym">${sf('plus')}</span></div><div class="ctl wide"><span class="sym">${sf('plus')}</span><span class="lb">Add entry<small>${SPACE}</small></span></div></div>`;
-/* StandBy: the small layouts at system scale on black, without the widget background; night mode is monochrome red. */
-const standbyBoard = () => `<div class="standby"><div class="sb"><div class="app-inner">${WIDGETS.cash.s()}${WIDGETS.budget.s()}</div><span>StandBy</span></div><div class="sb night"><div class="app-inner">${WIDGETS.cash.s()}${WIDGETS.budget.s()}</div><span>Night mode</span></div></div>`;
+/* StandBy uses Lock Screen permission on both day and night layouts. */
+function standbyBoard() {
+  const content = S.lockAmounts && !S.hidden ? WIDGETS.cash.s() + WIDGETS.budget.s()
+    : `<a class="w w-s" href="#" aria-label="Cash flow, data date ${esc(TODAY.label)}, open to view">${wh('Cash flow', '')}<div class="bigdays">${esc(TODAY.label)}</div><div class="wc">Data date · Open to view</div></a>
+       <a class="w w-s" href="#" aria-label="Budget, September, ${TODAY.daysLeft} days left">${wh('Budget', 'Sep')}<div class="bigdays"><b>${TODAY.daysLeft} days</b> left</div><div class="wc">Open to view</div></a>`;
+  return `<div class="standby"><div class="sb"><div class="app-inner">${content}</div><span>StandBy</span></div><div class="sb night"><div class="app-inner">${content}</div><span>Night mode</span></div></div>`;
+}
 /* States: placeholder (redacted), locked app, empty, Incomplete total */
 function statesBoard() {
   const ph = `<a class="w w-s ph" href="#" aria-label="Budget, loading">${wh('Budget', 'Sep')}<div class="hero"><span class="cur">€</span><span class="red">000</span></div><div class="wc"><span class="red">Sep · 00 days left</span></div><div class="bar"></div><div class="status"><span class="red">Placeholder</span></div></a>`;
@@ -590,7 +595,7 @@ function renderNotes() {
     <p><b>Whole units</b> on every small and Lock Screen surface. <b>No text under 11 pt</b>; the circular gauges show the value only.</p>
     <p><b>Hero fit.</b> The figure scales down as one unit, to 0.7, when it does not fit (small at xxL, a six-figure total).</p>
     <p><b>Content count.</b> Net worth keeps the hero and the change; Budget large drops the limit from the caption; the share strip shows the three largest categories plus Other, and its four rows are the legend. A strip with its rows counts as one list.</p>
-    <p><b>StandBy</b> shows the small layouts without the background, red at night. <b>Stale</b> replaces only the period; totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
+    <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> replaces only the period; totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
     <h2>Open for the owner</h2>
     <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>`;

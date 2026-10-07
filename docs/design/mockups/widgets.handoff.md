@@ -34,6 +34,11 @@ in the HTML credits and DESIGN.md. No new asset or dependency is added.
 [Evidence](../../../openspec/changes/fix-widget-privacy-p1/evidence.md) records each
 observed red and green test, integration check, and remaining limitation.
 
+The repaired templates mask account subtitles, omit spending status from generic
+Lock Screen content, and apply the same permission decision to day and night
+StandBy. The three regressions in
+`tools/tests/test_widget_mockup_privacy.py` cover these generated-content boundaries.
+
 The tests execute the artifact's JavaScript and inspect generated content and
 accessible labels. This does not measure layout or establish screen-reader output.
 Browser file navigation was denied in this chat; no alternate route was used.

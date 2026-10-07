@@ -12,8 +12,8 @@
 
 ## 3. StandBy permission
 
-- [ ] 3.1 Add permission and hidden-mode regressions for day and night StandBy; observe red.
-- [ ] 3.2 Apply surface permission, observe green, and record evidence.
+- [x] 3.1 Add permission and hidden-mode regressions for day and night StandBy; observe red.
+- [x] 3.2 Apply surface permission, observe green, and record evidence.
 
 ## 4. System privacy explanation
 
@@ -21,4 +21,4 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Run strict change validation, repository checks and structured review; record outcomes and remaining native and browser gaps.
+- [x] 5.1 Run strict change validation, repository checks and structured review; record outcomes and remaining native and browser gaps.
