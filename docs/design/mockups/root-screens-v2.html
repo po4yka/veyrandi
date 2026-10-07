@@ -294,6 +294,8 @@ svg.pace .lbl.delta{font-weight:600}
 .chips{padding-top:16px}
 .strip{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:10px 0 6px}
 .strip i{display:block;height:100%;background:var(--cc)}
+.category-values{list-style:none;margin:0;padding:0}
+.category-values li+li .row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
 .mini{height:5px;border-radius:3px;background:var(--track);position:relative;margin-top:6px}
 .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--cc,var(--ink))}
 .mini i.over{background:var(--neg)}
@@ -583,15 +585,23 @@ const accountRow = (a) => row({
   lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(a.s), amt: a.gel ? m(a.gel, 'GEL') : m(a.v),
   amt2: a.gel ? `≈ ${fmt(a.v)}` : a.gelPart ? `${fmt(a.gelPart, 'GEL')} ≈ ${fmt(a.gelPart * GEL)}` : '',
 });
+/* Complete category equivalent: the strip and list use the same ordered ledger totals. */
+function categoryScope(origin) {
+  return origin === 'analytics' ? analyticsScope() : { records: D.monthActual, caption: '1–24 Sep 2026', status: 'in progress' };
+}
+function categoryValues(cats, total, scope, origin, id = '') {
+  return `<div${id ? ` id="${id}"` : ''}><p class="private-note">${esc(scope.caption)} · ${esc(scope.status)} · All accounts · recorded expense · EUR. Total ${m(total)}. Shares are rounded to two decimals.</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(CAT[category][0]), s: `${total > 0 ? (amount / total * 100).toFixed(2) : '0.00'}% of recorded expense`, amt: m(amount), route: `category-records:${origin}:${category}` })}</li>`).join('')}</ul></div>`;
+}
+function categoryBreakdown(cats, total, scope, origin, lead = false) {
+  const valuesId = 'category-values-' + origin;
+  return `<div id="category-chart-${origin}" role="group" aria-label="Recorded expense by category" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${cats.map(([id, value]) => `<i style="flex:${value};${cc(id)}"></i>`).join('')}</div></div>${categoryValues(cats, total, scope, origin, valuesId)}`;
+}
 function screenOverview() {
   const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map(upRow).join('')}</div>
     <div class="more"><button type="button" class="link" data-action="section:Upcoming">All ${D.upcoming.length} upcoming ${sf('chevron.forward')}</button></div>` });
   const total = D.expense;
-  const cats = sec({ title: 'Categories', right: `${m(total)} <small>spent</small>`, body: `
-    <div class="strip" aria-hidden="true">${D.cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div>
-    <div class="rows">${D.cats.slice(0, 4).map(([id, v]) => row({ lead: glyph(id), t: esc(CAT[id][0]), s: `${Math.round((v / total) * 100)}% of spending`, amt: m(v), chev: false })).join('')}</div>
-    <div class="more"><button type="button" class="link" data-action="section:Categories">All ${D.cats.length} categories ${sf('chevron.forward')}</button></div>` });
+  const cats = sec({ title: 'Categories', right: `${m(total)} <small>spent</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
   const ctx = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
     lead: cover('luggage'), t: 'Tbilisi trip', s: '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: `planned of ${fmt(900)}`,
   })}</div>` });
@@ -768,8 +778,7 @@ function screenAnalytics() {
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
     ${hero(-expense)}
     <div class="cap">Spent · ${esc(scope.status)} · ${esc(scope.caption)}</div>
-    <div class="strip lead-strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div>
-    <div class="cap2"><span>${cats.slice(0, 3).map(([id, amount]) => `${esc(CAT[id][0])} ${Math.round(amount / expense * 100)}%`).join(' · ')}</span><span>${cats.length} categories</span></div>
+    ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
   const insights = sec({ title: 'Insights', right: `3 <small>new</small>`, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Laptop plan ≈ 80 work hours', s: 'About 0.5 of a monthly net pay · a money comparison, not time lost' })}
@@ -900,10 +909,10 @@ function sectionDetail(title, el) {
   const fullLists = {
     Accounts: () => D.accounts.map(accountRow).join(''),
     Upcoming: () => D.upcoming.map(upRow).join(''),
-    Categories: () => D.cats.map(([id, v]) => row({ lead: glyph(id), t: CAT[id][0], s: 'September actual spending', amt: m(v), route: 'category:' + id })).join(''),
+    Categories: () => categoryValues(D.cats, D.expense, categoryScope('overview'), 'overview'),
     Subscriptions: () => D.subs.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: x.n, s: `Monthly · renews ${x.next}`, amt: m(x.v) })).join(''),
   };
-  const body = fullLists[title] ? `<div class="rows">${fullLists[title]()}</div>` : el.closest('.sec')?.querySelector('.rows')?.innerHTML || '<p>No extra demo records are available for this block.</p>';
+  const body = fullLists[title] ? title === 'Categories' ? fullLists[title]() : `<div class="rows">${fullLists[title]()}</div>` : el.closest('.sec')?.querySelector('.rows')?.innerHTML || '<p>No extra demo records are available for this block.</p>';
   showSheet(title, body);
 }
 
@@ -1008,6 +1017,13 @@ function handleAction(action, el) {
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; } render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
   if (action === 'flow-other') { showSheet('Other categories', `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
+  if (action.startsWith('category-records:')) {
+    if (hiddenAmounts) { showSheet('Categories', ''); return; }
+    const [, origin, category] = action.split(':');
+    if (!['overview', 'analytics'].includes(origin) || !Object.hasOwn(CAT, category)) return;
+    const scope = categoryScope(origin), records = scope.records.filter((record) => record.category === category && record.amountMinor < 0);
+    showSheet(CAT[category][0] + ' · Source records', `<p>${esc(scope.caption)} · ${esc(scope.status)} · All accounts · recorded expense · EUR. Total ${m(actualSum(records, -1) / 100)}.</p><div class="rows">${records.map((record) => row({ lead: glyph(category), t: esc(record.title), s: `${esc(record.date)} · ${esc(record.account)}`, amt: m(record.amountMinor / 100), amt2: esc(record.originalAmount || ''), route: 'record:' + record.id })).join('')}</div>`); return;
+  }
   if (action.startsWith('category:')) { UI.filters = { Category: CAT[action.slice(9)][0] }; UI.query = ''; UI.sheet = null; S.screen = 'transactions'; render(); return; }
   if (action.startsWith('record:')) { const record = D.monthActual.find((x) => x.id === action.slice(7)); if (record) showSheet(record.title, `<p>${esc(record.date)} · ${esc(CAT[record.category][0])} · ${esc(record.account)}</p><p>${m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 })}${record.originalAmount ? ' · ' + esc(record.originalAmount) + ' original' : ''}</p><p>Read-only actual demo record. Editing is not included in this preview.</p>`); return; }
   if (action === 'detail' && el.dataset.title === 'Compare periods') { showSheet('Compare periods', '<p>September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.</p>'); return; }

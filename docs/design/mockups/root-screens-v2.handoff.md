@@ -138,3 +138,8 @@ read-only details. Hidden mode exposes no financial history.
 
 See [design P2 evidence](../../../openspec/changes/fix-root-mockup-design-p2/evidence.md).
 Browser rendering and native acceptance remain unrun.
+
+Category strips have a complete visible semantic list in Overview and Analytics.
+The list uses the same ordered totals as the strip, with exact amounts, rounded
+shares, period, reporting currency, and all-account scope. Each category opens
+source records within that period. The Categories header opens the full list.

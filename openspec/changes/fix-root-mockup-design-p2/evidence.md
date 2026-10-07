@@ -16,3 +16,14 @@ were exercised. The current snapshot is as of 24 Sep, not a completed month end.
 Parent integration: 53 mockup tests passed on the live file. Default P0-only
 structured autoreview passed in an isolated staged snapshot; this is not a P2
 visual audit. Strict OpenSpec validation passed before implementation.
+
+## Audit 10: Chart equivalents
+
+`python3 -m unittest tools.tests.test_root_mockup_categories -q`: five red tests
+on the original worker baseline, five green after implementation. Parent integration
+passed all 58 current mockup tests. Independent Decimal sums check all seven
+category amounts and shares; tests dispatch current/previous week source routes,
+full-list navigation, and private-mode attempts. Color strips reference the visible
+semantic list with exact amounts, denominator, period, and scope.
+Default P0-only structured autoreview passed for the category change in an
+isolated staged snapshot. This does not establish visual or VoiceOver acceptance.

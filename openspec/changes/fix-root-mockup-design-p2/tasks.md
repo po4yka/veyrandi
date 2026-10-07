@@ -1,7 +1,7 @@
 ## Tasks
 
 - [x] 1. Correct Capital snapshot dates, ranges, and values (audit 9).
-- [ ] 2. Add complete chart text and category source routes (audit 10).
+- [x] 2. Add complete chart text and category source routes (audit 10).
 - [ ] 3. Fix adaptive widths, text wrapping, and chip fit (audit 11).
 - [ ] 4. Complete Russian application localization (audit 12).
 - [ ] 5. Separate Transactions and Analytics composition (audit 13).
