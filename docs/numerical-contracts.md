@@ -86,8 +86,10 @@ to `1.005` would lose this distinction. The rational basis retains it.
 ## Units, ratios and intervals
 
 `NumericUnit` distinguishes a scalar, money with a `Currency`, duration with a
-`DurationUnit`, count with a nonblank `CountUnit.identifier`, and asset with a
-`ScopedReference<Asset>`. Unit identity includes the currency metadata and the
+`DurationUnit`, count with a `CountUnit.identifier`, and asset with a
+`ScopedReference<Asset>`. A count identifier is trimmed, has 1 through 256
+characters, and has no control or format character; a failure returns
+`invalidValue("count unit")`. Unit identity includes the currency metadata and the
 asset scope. Two equal asset IDs in different spaces are different units. These
 references identify quantities; they do not grant read or write authority.
 

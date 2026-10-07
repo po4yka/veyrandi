@@ -144,6 +144,7 @@ entry. Small embedded values do not require separate database tables.
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
 | [DateRoles.swift](../Sources/VeyrandiCore/Domain/Primitives/DateRoles.swift) | `LocalTime`, `CapturedLocalEvent`, `BankDateRoles`, `DateRoles` |
 | [DomainValidationError.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainValidationError.swift) | `DomainValidationError` |
+| [DomainText.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainText.swift) | `DomainText` (internal label validation) |
 | [EntityPointer.swift](../Sources/VeyrandiCore/Domain/Primitives/EntityPointer.swift) | `DomainEntity`, `EntityPointer` |
 | [ExactDecimal.swift](../Sources/VeyrandiCore/Domain/Primitives/ExactDecimal.swift) | `ExactDecimal` |
 | [FinancialDate.swift](../Sources/VeyrandiCore/Domain/Primitives/FinancialDate.swift) | `FinancialDate`, `FinancialDateRange` |

@@ -14,8 +14,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F36 CountUnit identifiers
 
-- [ ] 3.1 Add tests in `Tests/VeyrandiCoreTests/Numerics/NumericUnitTests.swift`: U+200B only, a control character, a 257-character identifier fail with `invalidValue("count unit")`; "item " equals "item". Red.
-- [ ] 3.2 Add the `DomainText.label` helper in Primitives and use it in `CountUnit`. Check: focused `NumericUnitTests` and the PPP price alignment tests pass.
+- [x] 3.1 Add tests in `Tests/VeyrandiCoreTests/Numerics/NumericUnitTests.swift`: U+200B only, a control character, a 257-character identifier fail with `invalidValue("count unit")`; "item " equals "item". Red.
+- [x] 3.2 Add the `DomainText.label` helper in Primitives and use it in `CountUnit`. Check: focused `NumericUnitTests` and the PPP price alignment tests pass.
 
 ## 4. F41 Money interval scale
 

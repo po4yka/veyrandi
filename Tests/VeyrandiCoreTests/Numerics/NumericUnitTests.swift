@@ -40,6 +40,16 @@ struct NumericUnitTests {
         }
     }
 
+    @Test("Count unit identifiers are visible, trimmed and bounded")
+    func countUnitIdentifiers() throws {
+        for invalid in ["\u{200B}", " \u{200B} ", "item\u{0007}", "a\u{200B}b", String(repeating: "x", count: 257)] {
+            #expect(throws: DomainValidationError.invalidValue("count unit")) { try CountUnit(identifier: invalid) }
+        }
+        #expect(try CountUnit(identifier: "item ") == CountUnit(identifier: "item"))
+        #expect(try CountUnit(identifier: "\n item\t").identifier == "item")
+        #expect(try CountUnit(identifier: String(repeating: "x", count: 256)).identifier.count == 256)
+    }
+
     @Test("Addition and subtraction cannot erase currency or duration units")
     func incompatibleUnits() throws {
         let euro = ExactQuantity(value: .one, unit: .money(.eur))
