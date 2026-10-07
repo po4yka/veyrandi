@@ -40,8 +40,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 8. G-reporting-ui-app-1 Exact total limit
 
-- [ ] 8.1 Add a characterization test: a report whose rows carry distinct split, account-share or context-share denominators and exceed 4096 digits throws `outOfRange("rational representation")` and returns no value. Use the smallest reproducing row count and record it. Expected to pass at once: it pins the fail-closed rule.
-- [ ] 8.2 Document the practical limit in the "Resource limits" section and in the report paragraph of `docs/remaining-financial-calculations.md`; state that quantization of totals is a product decision left open. No production code change.
+- [x] 8.1 Add a characterization test: a report whose rows carry distinct split, account-share or context-share denominators and exceed 4096 digits throws `outOfRange("rational representation")` and returns no value. Use the smallest reproducing row count and record it. Expected to pass at once: it pins the fail-closed rule.
+- [x] 8.2 Document the practical limit in the "Resource limits" section and in the report paragraph of `docs/remaining-financial-calculations.md`; state that quantization of totals is a product decision left open. No production code change.
 
 ## 9. F632 Average over the elapsed days
 

@@ -304,6 +304,7 @@ creates a gap. Both its financial date and selected report date must be on or
 before cutoff. An earlier bank date cannot include a future financial actual.
 An event that selection excludes does not reduce coverage.
 Full-reference contexts are overlapping views; they do not multiply global cost.
+Report totals are exact and unquantized; the practical row limit is in "Resource limits".
 Apportioned context shares have caps. Comparison retains both selected bases.
 A comparison needs the same selection, date basis and reporting currency, and the
 previous period must end before the current period starts. Unequal period lengths
@@ -366,6 +367,14 @@ Pending evidence and candidates do not become accepted actuals.
 
 The common captured-input limit can bind before a family-specific limit. A large
 request must not be interpreted as successful partial execution when it fails.
+
+The report read bound of 100000 events is not the practical bound for exact report
+totals. Report totals are exact rationals and are not quantized. Rows with distinct
+split, account-share or context-share denominators (for example one category on one
+account over many prime-valued purchases) make the sum exceed the 4096-digit rational
+limit. One synthetic set fails at 683 rows. The report then fails with
+`outOfRange("rational representation")` and returns no partial report. A
+quantization boundary for report totals is a product decision that is still open.
 
 The change retains actual commands and observed red/green scenarios in
 [analytics evidence](../openspec/changes/archive/2026-10-04-complete-financial-calculations/evidence-analytics.md)
