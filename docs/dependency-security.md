@@ -46,8 +46,9 @@ pins. Do not merge until the affected checks pass.
 - For Actions, review the referenced commit and inputs. A new major release can
   change runner requirements. Keep comments aligned with the pinned release.
 
-Do not use `npm audit fix --force`, advisory exclusions, ignored scanner
-findings, or relaxed quality gates to accept an update.
+Do not use `npm audit fix --force` or relax quality gates to accept an update.
+Advisory exceptions require an explicit owner decision. The one accepted
+exception below does not authorize another exclusion.
 
 ## Security workflows
 
@@ -63,8 +64,8 @@ available.
 dispatch. All of its jobs use GitHub-hosted Linux runners.
 
 npm audit checks the whole lock without installation or package scripts.
-Existing high or critical advisories fail the job. It replaces PR dependency
-review: a new high or critical advisory fails the PR, push, and daily runs.
+High or Critical advisories fail the job except the specific owner-accepted
+advisory below. It replaces PR dependency review: a new high or critical advisory fails the PR, push, and daily runs.
 actionlint validates syntax; zizmor checks workflows and Dependabot offline.
 gitleaks scans the full Git history with the default rules and
 `.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
@@ -93,12 +94,12 @@ Mac; see [continuous integration](ci.md#runner).
 ```sh
 mise install
 ./tools/check.sh
-npm audit --package-lock-only --ignore-scripts --audit-level=high
+node tools/audit-npm.mjs
 npm exec --yes --package=renovate@44.138.0 -- renovate-config-validator --strict .github/renovate.json
 ```
 
-The repository check includes actionlint, offline zizmor, and gitleaks. npm audit is a
-separate network check. The Renovate validator is a temporary development tool,
+The repository check includes actionlint, offline zizmor, and gitleaks. The npm audit
+policy is a separate network check. The Renovate validator is a temporary development tool,
 not an app dependency. Its local installation can use a RegExp fallback if the
 optional native RE2 package is absent; verify extraction before bot activation.
 
@@ -129,5 +130,18 @@ No new App access was granted. Its first update PR remains unverified.
 On 2026-10-06, npm audit reports four high severity entries through OpenSpec,
 fast-glob, micromatch, and braces. The underlying
 [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) has no
-patched braces release. The audit remains failing until a safe upstream fix is
-available and accepted. This is not a clean security baseline.
+patched braces release. The raw npm audit still reports these findings.
+On 2026-10-07, the owner explicitly accepted this development-tool risk and instructed the project to
+wait for upstream without replacing the dependency.
+
+`node tools/audit-npm.mjs` runs the full lock audit without installation scripts.
+It accepts only the High braces advisory at the exact GHSA URL and affected
+range `<=3.0.3`, plus dependent entries caused only by it. It prints an accepted-risk
+warning. Every other High/Critical advisory, mixed finding, unresolved reference,
+malformed report, or audit retrieval failure still fails the gate. No package
+version, npm lock, app dependency, workflow permission, or scanner threshold changed.
+
+This exception does not fix the vulnerability or establish a clean security
+baseline. Remove it after a reviewed upstream fix is installed and the raw command
+`npm audit --package-lock-only --ignore-scripts --audit-level=high` passes.
+Review the exception when updating OpenSpec or its transitive dependencies.

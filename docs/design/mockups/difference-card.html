@@ -460,10 +460,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .menu .sf{font-size:17px;color:var(--glass-ink)}
 .menu .lc{width:20px;height:20px}
 .menu div.destructive{color:var(--neg)}
+header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
 </style>
 </head>
 <body>
-<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles; those are proposals until the owner accepts them. Figures are synthetic and match the root-screen mockup.</p></header>
+<header class="top"><h1>Veyrandi Difference card</h1><p>Review catalog of the Overview lead: the Difference hero, its caption, and the summary sentence with one chip (DESIGN.md §2 and §4). Every board is the same component with other data, period, state, locale, text size, or surface. Use the panel to change the appearance, the sticker style, the card style, the width, and the palette for all boards at once. The last groups add sticker styles and kinds, cards with several stickers, and card surface styles; those are proposals until the owner accepts them. Figures are synthetic and match the root-screen mockup.</p><a class="family" href="../index.html">Design documentation</a></header>
 <aside class="panel" id="panel"></aside>
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
@@ -488,6 +489,20 @@ function lc(name, o = {}) {
 /* ===== review state ===== */
 const S = { dark: false, ink: false, pal: 'lagoon', sticker: 'flat', card: 'lead', width: 375, lang: 'en' };
 const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F', true], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
+/* The address mirrors the review state, so a link and the design documentation index open the same view. */
+function readHash() {
+  let h;
+  try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
+  if (['light', 'dark', 'ink'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; S.ink = h.get('mode') === 'ink'; }
+  if (STICKER_STYLES.some((st) => st.id === h.get('sticker'))) S.sticker = h.get('sticker');
+  if (CARD_STYLES.some((st) => st.id === h.get('card'))) S.card = h.get('card');
+  if (['en', 'ru'].includes(h.get('lang'))) S.lang = h.get('lang');
+  if ([375, 440].includes(Number(h.get('width')))) S.width = Number(h.get('width'));
+  if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
+}
+function writeHash() {
+  try { history.replaceState(null, '', `#mode=${S.ink ? 'ink' : S.dark ? 'dark' : 'light'}&sticker=${S.sticker}&card=${S.card}&lang=${S.lang}&width=${S.width}&pal=${S.pal}`); } catch (e) { /* file URLs in some browsers */ }
+}
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -1230,12 +1245,14 @@ document.getElementById('panel').addEventListener('click', (e) => {
   if (k === 'lang') S.lang = val;
   if (k === 'width') S.width = Number(val);
   if (k === 'pal') S.pal = val;
-  renderPanel(); renderStage();
+  writeHash(); renderPanel(); renderStage();
 });
 window.addEventListener('resize', () => { fitChips(); fitHeroes(); });
 document.fonts?.ready.then(() => { fitChips(); fitHeroes(); });
 /* Geist starts to load at first layout, after this script, so fonts.ready can resolve before it: fit again when the load completes */
 document.fonts?.addEventListener('loadingdone', () => { fitChips(); fitHeroes(); });
+readHash();
+window.addEventListener('hashchange', () => { readHash(); renderPanel(); renderStage(); });
 renderPanel(); renderStage(); renderNotes();
 </script>
 </body>
