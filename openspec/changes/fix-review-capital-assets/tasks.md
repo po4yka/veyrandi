@@ -135,46 +135,46 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 28. G-capital-assets-1 Actions before the position existed
 
-- [ ] 28.1 Add tests: a conversion dated before any lot is skipped for quantity and moves the asset, and a later split of the new asset applies; a quantity adjustment before any lot is skipped. Red.
-- [ ] 28.2 Skip conversion and quantity adjustment on an inventory without positive quantity in `CostBasisHistoryState.apply`; the conversion still advances the asset.
+- [x] 28.1 Add tests: a conversion dated before any lot is skipped for quantity and moves the asset, and a later split of the new asset applies; a quantity adjustment before any lot is skipped. Red.
+- [x] 28.2 Skip conversion and quantity adjustment on an inventory without positive quantity in `CostBasisHistoryState.apply`; the conversion still advances the asset.
 
 ## 29. F267 Cutoff before anchor error
 
-- [ ] 29.1 Add a test: cutoff before the anchor fails with `outOfRange`. Red (it throws `conflict`).
-- [ ] 29.2 Change the error in `CostBasisHistoryValidation`.
+- [x] 29.1 Add a test: cutoff before the anchor fails with `outOfRange`. Red (it throws `conflict`).
+- [x] 29.2 Change the error in `CostBasisHistoryValidation`.
 
 ## 30. F272 Lot of a trashed buy trade
 
-- [ ] 30.1 Add a test: an active post-anchor lot linked to a trashed buy trade fails with an invalid value. Red.
-- [ ] 30.2 Require the linked trade to have financial effect when the lot does, in `validateAcquisitions`.
+- [x] 30.1 Add a test: an active post-anchor lot linked to a trashed buy trade fails with an invalid value. Red.
+- [x] 30.2 Require the linked trade to have financial effect when the lot does, in `validateAcquisitions`.
 
 ## 31. G-capital-assets-14 Acquisition cost reconciliation
 
-- [ ] 31.1 Add tests: gross 100, fee 1, lot costs 70, 40 and unknown fails; costs 50, 20 and unknown pass with the gap; all known and equal pass. Red for the first.
-- [ ] 31.2 Compare the sum of known costs when any is known; equality when all are known.
+- [x] 31.1 Add tests: gross 100, fee 1, lot costs 70, 40 and unknown fails; costs 50, 20 and unknown pass with the gap; all known and equal pass. Red for the first.
+- [x] 31.2 Compare the sum of known costs when any is known; equality when all are known.
 
 ## 32. F792 Disposal guards untested
 
-- [ ] 32.1 Add tests with exact errors: inventory oversale, selected lot quantity, duplicate selected lot, selected lot cap, unexpected selected lots under FIFO, split ratio zero, same-day FIFO tie by lot ID, and remaining lot costs after an average disposal. Test-only.
+- [x] 32.1 Add tests with exact errors: inventory oversale, selected lot quantity, duplicate selected lot, selected lot cap, unexpected selected lots under FIFO, split ratio zero, same-day FIFO tie by lot ID, and remaining lot costs after an average disposal. Test-only.
 
 ## 33. F255 Average disposal with unknown lot cost
 
-- [ ] 33.1 Add the lots A, B, C scenario of the spec: after selling 4 units, C keeps cost 40, A and B are unknown, disposed basis and gain are unknown. Red (C becomes unknown).
-- [ ] 33.2 Keep the cost of untouched lots when the average is undefined in `CostDisposalState.reduce`. Clarify the average sentence in `docs/remaining-financial-calculations.md`.
+- [x] 33.1 Add the lots A, B, C scenario of the spec: after selling 4 units, C keeps cost 40, A and B are unknown, disposed basis and gain are unknown. Red (C becomes unknown).
+- [x] 33.2 Keep the cost of untouched lots when the average is undefined in `CostDisposalState.reduce`. Clarify the average sentence in `docs/remaining-financial-calculations.md`.
 
 ## 34. F791 Fee treatment untested
 
-- [ ] 34.1 Add FIFO, average and selected-lot cases with a nonzero sale fee that assert `netProceeds` and `realizedGain` (hand-worked: proceeds 150, fee 3, basis 100 gives net 147, gain 47), an `acquisitionCost` test with fees, and a buy-then-sell round trip. Test-only.
+- [x] 34.1 Add FIFO, average and selected-lot cases with a nonzero sale fee that assert `netProceeds` and `realizedGain` (hand-worked: proceeds 150, fee 3, basis 100 gives net 147, gain 47), an `acquisitionCost` test with fees, and a buy-then-sell round trip. Test-only.
 
 ## 35. F283 Future records break an as-of calculation
 
-- [ ] 35.1 Add tests: a buy trade dated after the cutoff with no lots and a trade with no cash event do not fail an earlier cutoff; the same records fail at a later cutoff. Red for the earlier cutoff.
-- [ ] 35.2 Pass the cutoff into acquisition, trade-actual and disposal-date validation and skip later records; keep link and scope checks global.
+- [x] 35.1 Add tests: a buy trade dated after the cutoff with no lots and a trade with no cash event do not fail an earlier cutoff; the same records fail at a later cutoff. Red for the earlier cutoff.
+- [x] 35.2 Pass the cutoff into acquisition, trade-actual and disposal-date validation and skip later records; keep link and scope checks global.
 
 ## 36. G-capital-assets-7 Trade cash account
 
-- [ ] 36.1 Add tests: position account A with trade cash on account B fails; on account A passes; no position account skips the check; a missing account unit fails with a missing reference. Red for the first.
-- [ ] 36.2 Add `accountUnits` to `CostBasisRecords` and use the shared cash link validator in `CostTradeActualValidation`.
+- [x] 36.1 (the fix landed with 14.2; the account-skip and missing-unit cases are new and pass) Add tests: position account A with trade cash on account B fails; on account A passes; no position account skips the check; a missing account unit fails with a missing reference. Red for the first.
+- [x] 36.2 Add `accountUnits` to `CostBasisRecords` and use the shared cash link validator in `CostTradeActualValidation`.
 
 ## 37. F278 Net worth identity both resolved and missing
 
