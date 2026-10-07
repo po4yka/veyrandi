@@ -1,6 +1,21 @@
 import Foundation
 
-public enum CategoryApplicability: String, Hashable, Sendable { case expense, income, both }
+public enum CategoryApplicability: String, Hashable, Sendable {
+    case expense, income, both
+
+    /// Expense, fee, refund and outgoing interest components take expense categories; income and incoming
+    /// interest components take income categories. `both` accepts either side. Every other purpose takes no category.
+    public func permits(_ purpose: ComponentPurpose, direction: TransferDirection) -> Bool {
+        let side: Self
+        switch purpose {
+        case .expense, .fee, .refund: side = .expense
+        case .income: side = .income
+        case .interest: side = direction == .incoming ? .income : .expense
+        default: return false
+        }
+        return self == .both || self == side
+    }
+}
 
 public struct Category: Hashable, DomainEntity {
     public let id: EntityID<Category>

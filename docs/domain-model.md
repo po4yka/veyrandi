@@ -132,7 +132,11 @@ principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
 
 Category is optional. **Design default:** categories have an acyclic hierarchy
-with no product depth cap. Income/expense applicability is explicit. Renaming
+with no product depth cap. Income/expense applicability is explicit and the
+ledger enforces it: an expense category applies to expense, fee, refund, and
+outgoing interest components; an income category applies to income and incoming
+interest components; a both category applies to either side. Transfer principal
+and other principal purposes take no category. Renaming
 or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. Tags are many-to-many.

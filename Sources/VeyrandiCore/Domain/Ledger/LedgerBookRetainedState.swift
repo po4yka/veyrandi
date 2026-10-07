@@ -33,6 +33,12 @@ extension LedgerBook {
                 if event.metadata.state.hasFinancialEffect, !category.metadata.state.hasFinancialEffect {
                     throw DomainValidationError.invalidState("removed classification category")
                 }
+                guard let component = event.components.first(where: { $0.id == split.component.id }) else {
+                    throw DomainValidationError.missingReference("classification component")
+                }
+                let incoming = event.movements.contains { $0.component.id == component.id && $0.amount.isPositive }
+                guard category.applicability.permits(component.purpose, direction: incoming ? .incoming : .outgoing)
+                else { throw DomainValidationError.invalidValue("category applicability") }
             }
         }
     }

@@ -96,4 +96,85 @@ struct LedgerClassificationTests {
         #expect(evidence.observation.dates?.bank.booking == bankDate)
         #expect(evidence.observation.status == .pending)
     }
+
+    fileprivate struct ApplicabilityCase: Sendable, CustomTestStringConvertible {
+        let purpose: ComponentPurpose
+        let signed: String
+        let applicability: CategoryApplicability
+        let accepted: Bool
+        var testDescription: String { "\(purpose) \(signed) \(applicability) -> \(accepted)" }
+    }
+
+    fileprivate static let applicabilityCases: [ApplicabilityCase] = [
+        .init(purpose: .expense, signed: "-10", applicability: .expense, accepted: true),
+        .init(purpose: .expense, signed: "-10", applicability: .both, accepted: true),
+        .init(purpose: .expense, signed: "-10", applicability: .income, accepted: false),
+        .init(purpose: .income, signed: "10", applicability: .income, accepted: true),
+        .init(purpose: .income, signed: "10", applicability: .both, accepted: true),
+        .init(purpose: .income, signed: "10", applicability: .expense, accepted: false),
+        .init(purpose: .fee, signed: "-10", applicability: .expense, accepted: true),
+        .init(purpose: .fee, signed: "-10", applicability: .income, accepted: false),
+        .init(purpose: .refund, signed: "10", applicability: .expense, accepted: true),
+        .init(purpose: .refund, signed: "10", applicability: .income, accepted: false),
+        .init(purpose: .interest, signed: "10", applicability: .income, accepted: true),
+        .init(purpose: .interest, signed: "10", applicability: .expense, accepted: false),
+        .init(purpose: .interest, signed: "-10", applicability: .expense, accepted: true),
+        .init(purpose: .interest, signed: "-10", applicability: .income, accepted: false),
+        .init(purpose: .transferPrincipal, signed: "-10", applicability: .expense, accepted: false),
+        .init(purpose: .transferPrincipal, signed: "-10", applicability: .income, accepted: false),
+        .init(purpose: .transferPrincipal, signed: "-10", applicability: .both, accepted: false),
+    ]
+
+    @Test(
+        "A category applies only to the purposes and directions its applicability names", arguments: applicabilityCases)
+    fileprivate func categoryApplicabilityIsEnforced(_ scenario: ApplicabilityCase) throws {
+        let fixture = try LedgerFixture()
+        let category = try Category(
+            metadata: fixture.metadata, name: "Synthetic", applicability: scenario.applicability)
+        let signed = try Money(scenario.signed, currency: .eur)
+        let magnitude = signed.isNegative ? try signed.negated() : signed
+        let component = try EventComponent(metadata: fixture.metadata, purpose: scenario.purpose, amount: magnitude)
+        let reference = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: reference, unit: fixture.unit, amount: signed)
+        let split = try ClassificationSplit(
+            metadata: fixture.metadata, component: reference, amount: magnitude,
+            category: .init(spaceID: fixture.metadata.spaceID, id: category.id))
+        let annotations = LedgerEventAnnotations(
+            transferTopology: scenario.purpose == .transferPrincipal
+                ? .bilateralSide(correlation: .init(), direction: .outgoing) : .local)
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            content: .init(
+                components: [component], movements: [movement], classifications: [split], annotations: annotations))
+        let build = {
+            try LedgerBook(
+                spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
+                events: [event], catalog: .init(categories: [category]))
+        }
+        if scenario.accepted {
+            _ = try build()
+        } else {
+            #expect(throws: DomainValidationError.invalidValue("category applicability")) { try build() }
+        }
+    }
+
+    @Test("An uncategorized split on a transfer principal is accepted")
+    func uncategorizedTransferSplit() throws {
+        let fixture = try LedgerFixture()
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: .transferPrincipal, amount: Money("10", currency: .eur))
+        let reference = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: reference, unit: fixture.unit, amount: Money("-10", currency: .eur))
+        let split = try ClassificationSplit(
+            metadata: fixture.metadata, component: reference, amount: Money("10", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            content: .init(
+                components: [component], movements: [movement], classifications: [split],
+                annotations: .init(transferTopology: .bilateralSide(correlation: .init(), direction: .outgoing))))
+        _ = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit], events: [event])
+    }
 }

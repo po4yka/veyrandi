@@ -49,8 +49,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 10. F86 Category applicability
 
-- [ ] 10.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift`: an expense-only category on an income component, an income-only category on an expense component, and any category on transfer principal each fail `LedgerBook` construction with `invalidValue("category applicability")`; income, both and expense categories on matching purposes, refund with an expense category, interest by direction, and an uncategorized split on a transfer succeed. Red: all wrong combinations are accepted.
-- [ ] 10.2 Add the applicability method to `CategoryApplicability` and call it from `LedgerBook.validateEventCatalog` in `LedgerBookRetainedState.swift`. Add the applicability table to `docs/domain-model.md` (category paragraph). Check: focused ledger suites pass; run the full suite and extend the table only for a documented rule.
+- [x] 10.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerClassificationTests.swift`: an expense-only category on an income component, an income-only category on an expense component, and any category on transfer principal each fail `LedgerBook` construction with `invalidValue("category applicability")`; income, both and expense categories on matching purposes, refund with an expense category, interest by direction, and an uncategorized split on a transfer succeed. Red: all wrong combinations are accepted.
+- [x] 10.2 Add the applicability method to `CategoryApplicability` and call it from `LedgerBook.validateEventCatalog` in `LedgerBookRetainedState.swift`. Add the applicability table to `docs/domain-model.md` (category paragraph). Check: focused ledger suites pass; run the full suite and extend the table only for a documented rule.
 
 ## 11. F128 Active child under a trashed parent (uncertain)
 
