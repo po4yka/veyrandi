@@ -9,13 +9,12 @@ struct FundingProposalBoundaryTests {
         var records = try fundedRecords(basis: basis, cash: "100", assigned: "150")
         let original = try #require(records.allocations.first)
         let first = try #require(records.units.first)
-        records.allocations = [
-            try FundingAllocation(
-                id: original.id, metadata: metadata, target: original.target,
-                assignment: FundingAssignment(
-                    money: original.assignment.money,
-                    source: .accountUnit(ScopedReference(spaceID: basis.spaceID, id: first.id))))
-        ]
+        let sourced = try FundingAllocation(
+            id: original.id, metadata: metadata, target: original.target,
+            assignment: FundingAssignment(
+                money: original.assignment.money,
+                source: .accountUnit(ScopedReference(spaceID: basis.spaceID, id: first.id))))
+        records.allocations = [sourced]
         let account = try Account(metadata: metadata, name: "Second", type: .cash)
         let unit = try AccountUnit(
             metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
@@ -135,16 +134,14 @@ extension FundingProposalBoundaryTests {
         records.allocations = []
         let unit = try #require(records.units.first)
         let balance = ScopedReference(spaceID: basis.spaceID, id: unit.id)
-        records.units = [
-            try AccountUnit(
-                id: unit.id, metadata: unit.metadata, account: unit.account, currency: .usd)
-        ]
+        let dollarUnit = try AccountUnit(
+            id: unit.id, metadata: unit.metadata, account: unit.account, currency: .usd)
+        records.units = [dollarUnit]
         records.balances[balance] = .anchored(try Money("100.01", currency: .usd))
-        records.rates = [
-            try ExchangeRateBasis(
-                pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
-                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
-        ]
+        let halfRate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [halfRate]
         let target = try #require(records.targets.first)
         let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
         let run = try fundingRun(basis: basis, records: records)

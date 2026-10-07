@@ -377,16 +377,14 @@ extension FundingEngineBoundaryTests {
         records.units = [try AccountUnit(id: unit.id, metadata: unit.metadata, account: unit.account, currency: .usd)]
         records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("0.03", currency: .usd))
-        records.allocations = [
-            try FundingAllocation(
-                id: stored.id, metadata: metadata, target: stored.target,
-                assignment: FundingAssignment(money: Money("0.01", currency: .usd)))
-        ]
-        records.rates = [
-            try ExchangeRateBasis(
-                pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
-                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
-        ]
+        let dollars = try FundingAllocation(
+            id: stored.id, metadata: metadata, target: stored.target,
+            assignment: FundingAssignment(money: Money("0.01", currency: .usd)))
+        let halfRate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.allocations = [dollars]
+        records.rates = [halfRate]
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.isComplete)
         #expect(run.netCash.value == ExactRational(try ExactDecimal("0.015")))
