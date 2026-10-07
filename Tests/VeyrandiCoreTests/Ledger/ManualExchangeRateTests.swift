@@ -68,3 +68,61 @@ extension ManualExchangeRateTests {
         }
     }
 }
+
+extension ManualExchangeRateTests {
+    @Test("One exchange basis ID cannot carry two different rates across events")
+    func basisIDIsUniqueByValue() throws {
+        let fixture = try LedgerFixture()
+        let day = try FinancialDate(year: 2026, month: 10, day: 4)
+        let unit = try AccountUnit(metadata: fixture.metadata, account: fixture.unit.account, currency: .usd)
+        let account = try Account(
+            id: fixture.unit.account.id, metadata: fixture.metadata, name: "Synthetic", type: .bank)
+        let provenance = try RateProvenance(source: "Synthetic accepted rate", date: day)
+        let id = EntityID<ExchangeRateBasis>()
+        let basis = try ExchangeRateBasis(
+            id: id, pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"), provenance: provenance)
+        let other = try ExchangeRateBasis(
+            id: id, pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.20"), provenance: provenance)
+        func book(_ bases: [ExchangeRateBasis]) throws -> LedgerBook {
+            try LedgerBook(
+                spaceID: fixture.metadata.spaceID, accounts: [account], units: [unit],
+                events: bases.map { try convertedExpense(fixture, unit: unit, basis: $0, day: day) })
+        }
+        #expect(throws: DomainValidationError.duplicateIdentity) { try book([basis, other]) }
+        #expect(try book([basis, basis]).events.count == 2)
+    }
+
+    private func convertedExpense(
+        _ fixture: LedgerFixture, unit: AccountUnit, basis: ExchangeRateBasis, day: FinancialDate
+    ) throws -> LedgerEvent {
+        let amount = try Money("10", currency: .eur)
+        let component = try EventComponent(metadata: fixture.metadata, purpose: .expense, amount: amount)
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
+            unit: unit, amount: MoneyCalculations.converted(amount, using: basis).money.negated())
+        return try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: day),
+            content: .init(
+                components: [component], movements: [movement], annotations: .init(conversionRates: [basis])))
+    }
+}
+
+extension ManualExchangeRateTests {
+    @Test("A conversion rate may not be dated after the financial date of its event")
+    func rateDateAgainstFinancialDate() throws {
+        let fixture = try LedgerFixture()
+        let day = try FinancialDate(year: 2026, month: 10, day: 4)
+        let unit = try AccountUnit(metadata: fixture.metadata, account: fixture.unit.account, currency: .usd)
+        func event(rateDate: FinancialDate) throws -> LedgerEvent {
+            let basis = try ExchangeRateBasis(
+                pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"),
+                provenance: RateProvenance(source: "Synthetic accepted rate", date: rateDate))
+            return try convertedExpense(fixture, unit: unit, basis: basis, day: day)
+        }
+        #expect(throws: DomainValidationError.invalidValue("conversion rate date")) {
+            try event(rateDate: day.adding(days: 1))
+        }
+        #expect(try event(rateDate: day).content.conversionRates.count == 1)
+        #expect(try event(rateDate: day.adding(days: -1)).content.conversionRates.count == 1)
+    }
+}

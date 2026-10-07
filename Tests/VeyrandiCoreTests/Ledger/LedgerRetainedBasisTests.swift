@@ -10,10 +10,11 @@ struct LedgerRetainedBasisTests {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let basis = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-            ledger: Money("95", currency: .eur), dateBasis: .financial
+            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(3), dateBasis: .financial
         )
         let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
         #expect(reconciliation.basis.dateBasis == .financial)
+        #expect(reconciliation.basis.ledgerGeneration == Revision(3))
         #expect(reconciliation.accountUnit.id == fixture.unit.id)
         #expect(try reconciliation.difference == Money("5", currency: .eur))
         #expect(throws: DomainValidationError.scopeMismatch) {
@@ -29,21 +30,39 @@ struct LedgerRetainedBasisTests {
             #expect(throws: DomainValidationError.invalidValue("reconciliation date basis")) {
                 try ReconciliationBasis(
                     unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-                    ledger: Money("95", currency: .eur), dateBasis: unsupported)
+                    ledger: Money("95", currency: .eur), ledgerGeneration: Revision(1),
+                    dateBasis: unsupported)
             }
         }
         let adjustment = ScopedReference<LedgerEvent>(spaceID: fixture.metadata.spaceID, id: .init())
         let equal = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("95", currency: .eur),
-            ledger: Money("95", currency: .eur))
+            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(1))
         #expect(throws: DomainValidationError.invalidValue("reconciliation adjustment")) {
             try Reconciliation(metadata: fixture.metadata, basis: equal, adjustment: adjustment)
         }
         _ = try Reconciliation(metadata: fixture.metadata, basis: equal)
         let different = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-            ledger: Money("95", currency: .eur))
+            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(1))
         _ = try Reconciliation(metadata: fixture.metadata, basis: different, adjustment: adjustment)
+    }
+
+    @Test("A reconciliation made against an earlier book generation never produces an adjustment")
+    func staleBasisConflicts() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let account = try Account(
+            id: fixture.unit.account.id, metadata: fixture.metadata, name: "Synthetic", type: .bank)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("100", currency: .eur), date: date)
+        let book = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], openings: [opening])
+        let basis = try ReconciliationBasis(
+            unit: fixture.unit, cutoff: date, statement: Money("80", currency: .eur),
+            ledger: Money("100", currency: .eur), ledgerGeneration: book.generation.advanced())
+        let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
+        #expect(throws: DomainValidationError.conflict) { try book.reconciliationAdjustment(reconciliation) }
     }
 
     @Test("Foreign refund preserves received cash and original currency coverage")

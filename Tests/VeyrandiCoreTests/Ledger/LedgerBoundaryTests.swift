@@ -32,7 +32,7 @@ struct LedgerBoundaryTests {
         }
         let movement = try fixture.movement("-120")
         let content = LedgerEventContent(components: [component], movements: [movement], classifications: splits)
-        #expect(throws: (any Error).self) {
+        #expect(throws: DomainValidationError.invalidValue("classification total")) {
             try LedgerEvent(
                 metadata: fixture.metadata,
                 dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
@@ -49,7 +49,7 @@ struct LedgerBoundaryTests {
             purpose: .expense, amount: Money("10", currency: .usd)
         )
         let content = LedgerEventContent(components: [component], movements: [try fixture.movement("-9")])
-        #expect(throws: (any Error).self) {
+        #expect(throws: DomainValidationError.missingReference("accepted conversion basis")) {
             try LedgerEvent(
                 metadata: fixture.metadata,
                 dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
@@ -58,15 +58,20 @@ struct LedgerBoundaryTests {
         }
     }
 
-    @Test("Expense movement matches its component amount and debit direction", arguments: ["-119", "120"])
-    func invalidExpenseMovement(_ amount: String) throws {
+    @Test(
+        "Expense movement matches its component amount and debit direction",
+        arguments: [
+            ("-119", DomainValidationError.invalidValue("component movement amount")),
+            ("120", DomainValidationError.invalidValue("debit component direction")),
+        ])
+    func invalidExpenseMovement(_ amount: String, _ expected: DomainValidationError) throws {
         let fixture = try LedgerFixture()
         let component = try EventComponent(
             id: fixture.componentReference.id, metadata: fixture.metadata,
             purpose: .expense, amount: Money("120", currency: .eur)
         )
         let content = LedgerEventContent(components: [component], movements: [try fixture.movement(amount)])
-        #expect(throws: (any Error).self) {
+        #expect(throws: expected) {
             try LedgerEvent(
                 metadata: fixture.metadata,
                 dates: DateRoles(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
@@ -103,7 +108,7 @@ struct LedgerBoundaryTests {
     @Test("Rate observation time must be finite")
     func rateObservationFinite() throws {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
-        #expect(throws: (any Error).self) {
+        #expect(throws: DomainValidationError.invalidValue("rate observation time")) {
             try RateProvenance(source: "Synthetic rate", date: date, observedAt: Date(timeIntervalSince1970: .infinity))
         }
     }
@@ -111,7 +116,108 @@ struct LedgerBoundaryTests {
     @Test("A zero movement cannot enter the ledger")
     func zeroMovementRejected() throws {
         let fixture = try LedgerFixture()
-        #expect(throws: (any Error).self) { try fixture.movement("0") }
+        #expect(throws: DomainValidationError.invalidValue("zero money movement")) { try fixture.movement("0") }
+    }
+
+    @Test("Deposit exposure, return and retention follow the debit and credit rules")
+    func depositMovements() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let holdingAccount = try Account(metadata: fixture.metadata, name: "Synthetic deposit", type: .bank)
+        let holding = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: holdingAccount.id),
+            currency: .eur)
+        let exposure = try depositEvent(fixture, .depositExposure, "-500", on: fixture.unit, date: date)
+        let returned = try depositEvent(fixture, .depositReturn, "300", on: fixture.unit, date: date)
+        let retained = try depositEvent(fixture, .retainedDeposit, "-200", on: holding, date: date)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur), date: date)
+        // Retention is a debit on the unit that held the money; cash moves only by the exposure and return.
+        #expect(
+            try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned, retained])
+                == .anchored(Money("800", currency: .eur)))
+        // Nothing credits the holding unit, so its balance is the retained amount below zero.
+        let holdingOpening = try AccountOpening(
+            metadata: fixture.metadata, unit: holding, amount: Money("0", currency: .eur), date: date)
+        #expect(
+            try LedgerBalance.asOf(date, opening: holdingOpening, events: [exposure, returned, retained])
+                == .anchored(Money("-200", currency: .eur)))
+        #expect(throws: DomainValidationError.invalidValue("debit component direction")) {
+            try depositEvent(fixture, .retainedDeposit, "200", on: holding, date: date)
+        }
+    }
+
+    @Test(
+        "A credit purpose rejects a debit movement and a debit purpose rejects a credit movement",
+        arguments: [
+            (ComponentPurpose.income, "-50", DomainValidationError.invalidValue("credit component direction")),
+            (.refund, "-50", .invalidValue("credit component direction")),
+            (.depositReturn, "-50", .invalidValue("credit component direction")),
+            (.fee, "50", .invalidValue("debit component direction")),
+            (.depositExposure, "50", .invalidValue("debit component direction")),
+        ])
+    func componentDirection(_ purpose: ComponentPurpose, _ signed: String, _ expected: DomainValidationError) throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        #expect(throws: expected) {
+            try depositEvent(fixture, purpose, signed, on: fixture.unit, date: date)
+        }
+    }
+
+    @Test("A component paid in two currencies needs separate parts unless it is a transfer principal")
+    func mixedDenominationComponent() throws {
+        let fixture = try LedgerFixture()
+        let account = try Account(metadata: fixture.metadata, name: "Synthetic dollars", type: .bank)
+        let dollars = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: account.id),
+            currency: .usd)
+        let component = try EventComponent(
+            id: fixture.componentReference.id, metadata: fixture.metadata,
+            purpose: .expense, amount: Money("100", currency: .eur))
+        let usdMovement = try AccountMovement(
+            metadata: fixture.metadata, component: fixture.componentReference, unit: dollars,
+            amount: Money("-55", currency: .usd))
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"),
+            provenance: .init(source: "Synthetic accepted rate", date: date))
+        #expect(throws: DomainValidationError.invalidValue("mixed-denomination component needs separate parts")) {
+            try LedgerEvent(
+                metadata: fixture.metadata, dates: .init(financialDate: date),
+                content: .init(
+                    components: [component], movements: [fixture.movement("-50"), usdMovement],
+                    annotations: .init(conversionRates: [rate])))
+        }
+    }
+
+    @Test("A debt principal whose movements net to zero on one unit has no second settlement side")
+    func principalSettlementSides() throws {
+        let fixture = try LedgerFixture()
+        let component = try EventComponent(
+            id: fixture.componentReference.id, metadata: fixture.metadata,
+            purpose: .debtPrincipal, amount: Money("100", currency: .eur))
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        #expect(throws: DomainValidationError.invalidValue("principal settlement sides")) {
+            try LedgerEvent(
+                metadata: fixture.metadata, dates: .init(financialDate: date),
+                content: .init(
+                    components: [component], movements: [fixture.movement("-100"), fixture.movement("100")]))
+        }
+    }
+
+    private func depositEvent(
+        _ fixture: LedgerFixture, _ purpose: ComponentPurpose, _ signed: String, on unit: AccountUnit,
+        date: FinancialDate
+    ) throws -> LedgerEvent {
+        let magnitude = signed.hasPrefix("-") ? String(signed.dropFirst()) : signed
+        let component = try EventComponent(
+            metadata: fixture.metadata, purpose: purpose, amount: Money(magnitude, currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
+            unit: unit, amount: Money(signed, currency: .eur))
+        return try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: date),
+            content: .init(components: [component], movements: [movement]))
     }
 }
 

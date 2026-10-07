@@ -111,7 +111,7 @@ basis; they do not claim a reconciled historical balance. A backward estimate
 requires explicit complete-history coverage and an inferred label. Editing an
 opening amount or day is allowed, previews affected balances, and replaces the
 basis exactly once. A reconciliation adjustment is a new event, not an automatic
-opening edit. Future openings do not establish today's balance.
+opening edit. A reconciliation compares a statement with the financial-date balance and keeps the ledger generation it read; an adjustment proposal is refused as a conflict once the book generation has changed. Future openings do not establish today's balance.
 
 Negative balances are permitted for every account unit. Show the signed value,
 deficit, and funding shortage. Default funding eligibility includes active cash,
@@ -130,6 +130,8 @@ expense and transfer components, with their own movements and eligible report
 bases. A transfer groups both principal sides and any fees. Same-currency
 principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
+
+Transfer and debt principal movements net per account unit before the amount check, so offsetting movements on one unit are not a second side. A cross-currency transfer principal has exactly two currencies: every unit of one nets negative, every unit of the other nets positive, and each side equals the component amount converted with the accepted basis; any other shape fails as `invalidValue("cross-currency transfer sides")`. Other purposes, such as asset principal and reconciliation, check only the net total of their movements.
 
 Category is optional. **Design default:** categories have an acyclic hierarchy
 with no product depth cap. Income/expense applicability is explicit and the
@@ -166,7 +168,7 @@ Do not report an unreviewed partial result as success.
 
 Trash removes effects immediately and keeps a recoverable aggregate for 30 days
 from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
-change this interval.
+change this interval. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
 A transfer's principal and fees move together. Restoration checks references,
 versions, paid coverage, and funding and reinstates one effect or returns a
 reviewable conflict. Optional history does not retain deleted payload forever.
@@ -196,7 +198,7 @@ A correlation reference does not grant access to the other book.
 
 When both books are present in one trusted local store, recheck both access
 revisions and commit both side events, correlation and results atomically. Edit,
-trash and restore use the same bilateral boundary. If this boundary cannot be
+trash and restore use the same bilateral boundary. Until a paired command exists, a single-book command fails with `invalidState` when it edits, trashes or restores a bilateral side event or turns a local event into one; creating a side event stays allowed, and a book accepts at most one effective side event for each correlation and direction. If this boundary cannot be
 provided, do not claim a completed bilateral transfer. A later distributed
 adapter needs a reviewed pending/complete/conflict protocol and durable per-side
 acknowledgements. Unavailable or revoked authority preserves an explicit
@@ -283,6 +285,10 @@ Allocations cannot exceed an eligible actual amount. Deposit payment creates
 cash exposure, not consumed expense; return reduces exposure, retention creates
 expense, and dispute retains exposure with uncertainty. Same deposit identity
 cannot also become a duplicate standalone net-worth asset.
+
+In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is a debit component on whatever unit the caller picks; it is not a cash-neutral reclassification, and nothing credits a holding unit. Booking retention on cash after a cash exposure outflow reduces cash twice, and booking it on a separate unit leaves that unit below zero. A cash-neutral deposit model is an open item.
+
+TODO(author): Design a cash-neutral deposit model in the planning area (`PlanActualState`, `FundingUseResolution`, `CashRetentionModels`). Until then the double-reduction problem is documented, not removed.
 
 ## Debt, cards, installments, investments, and deposits
 

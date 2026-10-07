@@ -11,20 +11,25 @@ extension LedgerCommandWorkingRead {
         guard selected.allSatisfy({ $0.metadata.state.hasFinancialEffect }) else {
             throw DomainValidationError.invalidState("already removed event")
         }
+        guard !selected.contains(where: \.isBilateralSide) else {
+            throw DomainValidationError.bilateralSideRequiresPairedCommand
+        }
         let group = try TrashGroup(
             id: .init(command.id.rawValue), metadata: RecordMetadata(spaceID: spaceID, createdAt: instant),
             members: Set(selected.flatMap(\.ownedReferences)), removedAt: instant, removalCommand: command)
         let updated = try selected.map {
             try rebasedEvent($0, previous: $0, at: instant, state: .trashed(removedAt: instant))
         }
-        events.removeAll { ids.contains($0.id) }
-        events.append(contentsOf: updated)
-        trash.append(LedgerTrashEntry(group: group, priorEvents: selected))
+        for event in updated { events.upsert(event, id: \.id) }
+        trash.append(try LedgerTrashEntry(group: group, priorEvents: selected))
     }
 
     mutating func restoreEvents(_ id: EntityID<TrashGroup>, at instant: Date) throws {
         guard let entry = trash.first(where: { $0.group.id == id }) else {
             throw DomainValidationError.missingReference("trash group")
+        }
+        guard !entry.priorEvents.contains(where: \.isBilateralSide) else {
+            throw DomainValidationError.bilateralSideRequiresPairedCommand
         }
         let ids = Set(entry.priorEvents.map(\.id))
         let currentEvents = events.filter { ids.contains($0.id) }
@@ -40,13 +45,22 @@ extension LedgerCommandWorkingRead {
             guard current == expected else { throw DomainValidationError.conflict }
             restored.append(try rebasedEvent(prior, previous: current, at: instant))
         }
-        events.removeAll { ids.contains($0.id) }
-        events.append(contentsOf: restored)
+        for event in restored { events.upsert(event, id: \.id) }
         trash.removeAll { $0.group.id == id }
     }
 }
 
+extension DomainValidationError {
+    /// No paired command exists yet, so edit, trash and restore of a bilateral side fail closed.
+    static let bilateralSideRequiresPairedCommand = invalidState("bilateral side requires a paired command")
+}
+
 extension LedgerEvent {
+    var isBilateralSide: Bool {
+        if case .bilateralSide = content.annotations.transferTopology { return true }
+        return false
+    }
+
     var ownedReferences: [LedgerEntityReference] {
         let space = metadata.spaceID
         return [.event(.init(spaceID: space, id: id))]

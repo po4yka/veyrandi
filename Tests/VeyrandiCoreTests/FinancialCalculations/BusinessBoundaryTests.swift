@@ -168,9 +168,9 @@ extension BusinessBoundaryTests {
             metadata: base.metadata, dates: .init(financialDate: base.day),
             content: .init(
                 components: [component], movements: [movement],
-                annotations: .init(conversionRates: [accepted, laterRate])))
+                annotations: .init(conversionRates: [accepted])))
         let source = try FinancialLedgerRead(
-            context: .init(basis: base.basis, cutoff: later, reportingCurrency: .usd),
+            context: .init(basis: base.basis, cutoff: later, reportingCurrency: .usd, rates: [laterRate]),
             ledger: .init(spaceID: base.metadata.spaceID, accounts: [base.account], units: [unit], events: [event]))
         let allocation = try BusinessAllocation(
             metadata: base.metadata, component: ref,

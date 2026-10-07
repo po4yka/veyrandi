@@ -26,9 +26,10 @@ public struct LedgerBook: Hashable, Sendable {
         self.catalog = catalog
         self.execution = execution
         for account in accounts { try account.metadata.require(spaceID: spaceID) }
+        let accountIDs = Set(accounts.map(\.id))
         for unit in units {
             try unit.metadata.require(spaceID: spaceID)
-            guard accounts.contains(where: { $0.id == unit.account.id }) else {
+            guard accountIDs.contains(unit.account.id) else {
                 throw DomainValidationError.missingReference("unit account")
             }
         }
