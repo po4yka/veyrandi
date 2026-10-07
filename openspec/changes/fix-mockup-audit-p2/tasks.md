@@ -22,8 +22,8 @@
 
 ## 5. Subscription transitions preserve the draft
 
-- [ ] 5.1 Observe the focused regression fail for this scenario.
-- [ ] 5.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 5.1 Observe the focused regression fail for this scenario.
+- [x] 5.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 6. Widget scope and period survive small and stale states
 

@@ -6,6 +6,19 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = ROOT / "docs/design/mockups/upcoming-calendar.html"
 
+# CSSOM values let the existing font-fit pass run; no geometry is asserted.
+SUBSCRIPTION_RUNTIME = """
+Object.defineProperty(Object.getPrototypeOf(app.document), 'style', {
+  get() { return this._style ||= {}; }
+});
+app.run("globalThis.getComputedStyle=()=>({fontSize:'48px'});");
+const input = (label,value) => {
+  const field=app.document.querySelectorAll('input').find(el=>el.getAttribute('aria-label')===label);
+  assert.ok(field, `Missing input ${label}`);
+  field.value=value; field.dispatchEvent({type:'input'});
+};
+"""
+
 
 class UpcomingMockupAuditP2Tests(unittest.TestCase):
     def run_script(self, script):
@@ -82,6 +95,116 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             app.document.querySelector('[data-record="done"]').click();
             assert.ok(app.document.querySelector('#day-30').textContent.includes('Dated after today'));
             assert.ok(app.document.querySelector('.lead').textContent.includes('1–30 Sep'));
+        """)
+
+    def test_subscription_trial_repeat_back_and_save_keep_the_draft(self):
+        self.run_script(SUBSCRIPTION_RUNTIME + """
+            app.run('render();');
+            app.document.querySelector('[data-act="add:trial"]').click();
+            input('Note','Keep this note');
+            app.document.querySelector('[data-add="repeat"]').click();
+            app.document.querySelector('[aria-label="Back"]').click();
+            assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'), 'true');
+            assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Keep this note');
+            input('Subscription amount in EUR','-4');
+            assert.ok(app.document.querySelector('.savebar [data-add="saved"]').disabled);
+            assert.ok(app.document.querySelector('.help[role="alert"]'));
+            input('Subscription amount in EUR','27.55');
+            assert.equal(app.document.querySelector('.help[role="alert"]'), null);
+            app.document.querySelector('[data-add="repeat"]').click();
+            app.document.querySelector('[data-cycle="yearly"]').click();
+            app.document.querySelector('[data-act="mode:dark"]').click();
+            assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '27.55');
+            app.document.querySelector('.savebar [data-add="saved"]').click();
+            const saved=app.document.querySelector('.saved').textContent;
+            assert.ok(saved.includes('€27.55 a year'));
+            assert.ok(saved.includes('Free until Thu 22 Oct'));
+        """)
+
+    def test_subscription_service_switch_and_discard_keep_unrelated_input(self):
+        self.run_script(SUBSCRIPTION_RUNTIME + """
+            app.run('render();');
+            app.document.querySelector('[data-act="add:custom"]').click();
+            input('Service name, required','Local gym');
+            input('Note','Personal note');
+            app.document.querySelector('[data-add="repeat"]').click();
+            app.document.querySelector('[aria-label="Back"]').click();
+            assert.equal(app.document.querySelector('.payee input')?.value, 'Local gym');
+            input('Subscription amount in EUR','27.55');
+            app.document.querySelector('[role="switch"]').click();
+            app.document.querySelector('[aria-label="Back"]').click();
+            app.document.querySelector('[data-brand="spotify"]').click();
+            assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Personal note');
+            assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '27.55');
+            assert.ok(app.document.querySelector('.sheet').textContent.includes('Every 2 months'));
+            assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'), 'true');
+            app.document.querySelector('[aria-label="Close"][data-add="discard"]').click();
+            app.document.querySelector('.ask [data-add="back"]').click();
+            assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Personal note');
+            app.document.querySelector('[aria-label="Close"][data-add="discard"]').click();
+            app.document.querySelector('.ask [data-add=""]').click();
+            assert.equal(app.document.querySelector('.sheet'), null);
+            app.document.querySelector('.addbar button').click();
+            app.document.querySelector('[data-brand="netflix"]').click();
+            assert.equal(app.document.querySelector('input[aria-label="Note"]').value, '');
+            assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'), 'false');
+        """)
+
+    def test_subscription_clean_form_checks_dirty_state_when_dismissed(self):
+        self.run_script(SUBSCRIPTION_RUNTIME + """
+            app.run('render();');
+            for (const selector of ['.sheet [aria-label="Close"]', '.dim']) {
+              app.document.querySelector('[data-act="add:empty"]').click();
+              input('Subscription amount in EUR','25.00');
+              app.document.querySelector(selector).click();
+              assert.ok(app.document.querySelector('[aria-label="Discard this subscription?"]'), selector);
+              app.document.querySelector('.ask [data-add="back"]').click();
+              assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '25.00');
+              app.document.querySelector('.sheet [aria-label="Close"]').click();
+              app.document.querySelector('.ask [data-add=""]').click();
+              assert.equal(app.document.querySelector('.sheet'), null);
+            }
+        """)
+
+    def test_subscription_repeat_back_ignores_prior_discard_return_target(self):
+        self.run_script(SUBSCRIPTION_RUNTIME + """
+            app.run('render();');
+            app.document.querySelector('[data-act="add:filled"]').click();
+            input('Note','Keep across service selection');
+            app.document.querySelector('.sheet [aria-label="Back"]').click();
+            app.document.querySelector('.sheet [aria-label="Close"]').click();
+            app.document.querySelector('.ask [data-add="back"]').click();
+            app.document.querySelector('[data-brand="spotify"]').click();
+            app.document.querySelector('[data-add="repeat"]').click();
+            app.document.querySelector('.sheet [aria-label="Back"]').click();
+            assert.ok(app.document.querySelector('input[aria-label="Subscription amount in EUR"]'));
+            assert.equal(app.document.querySelector('.sheet .svc'), null);
+            assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Keep across service selection');
+            assert.ok(app.document.querySelector('[aria-label="Service: Spotify"]'));
+        """)
+
+    def test_subscription_first_candidate_defaults_and_later_edits_survive(self):
+        self.run_script(SUBSCRIPTION_RUNTIME + """
+            app.run('render();');
+            for (const entry of ['review', 'hash']) {
+              if (entry === 'review') app.document.querySelector('[data-act="add:pick"]').click();
+              else { app.location.hash='#add=pick'; app.run('readHash(); render();'); }
+              app.document.querySelector('[data-cand="electricity"]').click();
+              assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '50.50', entry);
+              assert.ok(app.document.querySelector('.chip2[aria-pressed="true"]').textContent.includes('Housing'));
+              input('Subscription amount in EUR','27.55'); input('Note','Keep candidate edits');
+              app.document.querySelector('[role="switch"]').click();
+              app.document.querySelector('[data-add="repeat"]').click();
+              app.document.querySelector('[data-cycle="yearly"]').click();
+              app.document.querySelector('.sheet [aria-label="Back"]').click();
+              app.document.querySelector('[data-cand="mobile"]').click();
+              assert.equal(app.document.querySelector('input[aria-label="Subscription amount in EUR"]').value, '27.55');
+              assert.ok(app.document.querySelector('.chip2[aria-pressed="true"]').textContent.includes('Housing'));
+              assert.equal(app.document.querySelector('input[aria-label="Note"]').value, 'Keep candidate edits');
+              assert.equal(app.document.querySelector('[role="switch"]').getAttribute('aria-checked'),'true');
+              assert.ok(app.document.querySelector('.sheet').textContent.includes('Yearly'));
+              assert.equal(app.document.querySelector('.payee input').value,'Mobile plan');
+            }
         """)
 
 

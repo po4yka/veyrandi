@@ -113,3 +113,20 @@ existing formatter and private root template; review with those dependencies
 confirmed passed with no actionable P0-P2 findings. Actual scroll geometry remains
 unrun. This validation used the owned snapshot; later concurrent root-sheet edits
 in the shared checkout are outside this repair.
+
+## 5. Subscription draft ownership
+
+Public-event regressions first observed trial reset after repeat/back and loss of
+the typed custom name. The repair removes render-time draft regeneration and
+keeps explicit review presets separate from navigation. Amount, name, and Note
+update the retained draft. Further observed reds covered clean-to-dirty Close and
+backdrop dismissal, and initial candidate defaults from picker presets (12.99
+instead of 50.50). Current-state dismissal guards and a correct initial selection
+flag repair these paths. Subsequent service changes preserve edited values.
+A reported Repeat Back defect was rejected: the control explicitly returns to
+filled, and the exact event sequence passed an added guard regression without a
+behavior change. The isolated task-5 suite passed eight tests; the combined
+calendar suite with week-start coverage passed nine. Structured review of the
+stable corrected snapshot through P2 passed with no actionable findings. An
+intermediate review was invalidated by a changed test snapshot and was rerun.
+Saved subscription remains a declared simulation; no native persistence is claimed.

@@ -397,6 +397,7 @@ svg.pace .lbl.delta{font-weight:600}
 .amt-entry .field .cur{font:500 .58em var(--font-display);color:var(--label2);margin-right:.08em;border:0;background:none;padding:0 .08em 0 0;display:inline-flex;align-items:baseline;gap:.12em;cursor:pointer;letter-spacing:0}
 .amt-entry .field .cur .sf{color:var(--label3)}
 .amt-entry .field .num.ph{color:var(--label3)}
+.amt-entry .field input.num{width:100%;min-width:0;border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0;outline:none}
 .amt-entry .field .caret{width:2px;height:.9em;background:var(--tint);margin-left:3px;align-self:center;animation:blink 1s steps(2) infinite}
 @keyframes blink{to{opacity:0}}
 .amt-entry .payee{display:flex;align-items:center;gap:8px;min-height:44px;margin-top:2px;font:400 15px var(--font-content);color:var(--label2);text-decoration:none}
@@ -581,7 +582,7 @@ function readHash() {
   if (h.get('size')) S.size = h.get('size');
   if (h.get('pal')) S.pal = h.get('pal');
   if (h.get('day')) S.day = +h.get('day');
-  if (ADD_STEPS.includes(h.get('add') || '')) S.add = h.get('add') || '';
+  if (h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
 }
 function writeHash() { history.replaceState(null, '', `#view=${S.view}&mode=${S.dark ? 'dark' : 'light'}&size=${S.size}&pal=${S.pal}&day=${S.day}${S.add ? '&add=' + S.add : ''}`); }
 
@@ -679,6 +680,12 @@ function draftFor(step) {
   return d;
 }
 let DRAFT = draftFor('form');
+function subscriptionPreset(step) {
+  S.add = step;
+  DRAFT = draftFor(['repeat', 'failed', 'discard'].includes(step) ? 'filled' : step);
+  DRAFT.serviceSelected = step !== 'pick';
+  S.from = 'filled';
+}
 const yearly = (v, cycle) => r2(v * CYCLES[cycle][2]);
 const phrase = (d) => `${fmt(d.amount)} ${CYCLES[d.cycle][1]}`;
 const navBtn = (act, icon, label) => `<button class="tb glass" type="button" aria-label="${label}" data-add="${act}">${sf(icon)}</button>`;
@@ -692,7 +699,7 @@ function addPick() {
   const popular = Object.entries(BRANDS).map(([id, [title, hex]]) => `<button type="button" data-add="form" data-brand="${id}" aria-label="${esc(title)}"><span class="disc2" style="--bc:${hex}">${logo(id, 28)}</span>${esc(title)}</button>`).join('')
     + `<button type="button" data-add="custom" data-brand="" aria-label="Custom service"><span class="disc2 plain">${sf('plus')}</span>Custom</button>`;
   const cands = Object.entries(CANDIDATES).map(([id, c]) => `<a class="cell lead-g" href="#" data-add="form" data-cand="${id}"><span class="g2" style="background:var(--c-${c.cat})">${lc(CAT[c.cat][1])}</span><span class="k">${esc(c.name)}<small>${esc(c.hint)}</small></span><span class="chev">${sf('chevron.forward')}</span></a>`).join('');
-  return `${nav('', '')}
+  return `${nav('', DRAFT.dirty ? 'discard' : '')}
     <div class="body">
       <div class="search" role="search"><label class="field2">${sf('magnifyingglass')}<input type="search" placeholder="Service or merchant" aria-label="Service or merchant"></label></div>
       <div class="sh2">Popular</div><div class="grp"><div class="svc">${popular}</div></div>
@@ -704,15 +711,15 @@ function addPick() {
 /* Step 2: the form (Amount first). */
 function addForm(step) {
   const d = DRAFT;
-  const amountText = d.raw || (d.amount ? d.amount.toLocaleString('en-GB', { minimumFractionDigits: 2 }) : '');
+  const amountText = d.raw ?? (d.amount ? d.amount.toFixed(2) : '');
   const help = d.error ? `<div class="help err" role="alert">${sf('exclamationmark.circle', { size: 12 })}${esc(d.error)}</div>`
     : !d.amount ? `<div class="help">Enter the amount</div>`
     : d.trial ? `<div class="help">Free until <b>${d.trialEnd}</b>, then <b>${esc(phrase(d))}</b> · about <b>${esc(fmt(yearly(d.amount, d.cycle)))}</b> a year</div>`
     : `<div class="help">About <b>${esc(fmt(yearly(d.amount, d.cycle)))}</b> a year</div>`;
-  const payee = d.b || d.name
+  const payee = d.b
     ? `<a class="payee" href="#" data-add="pick" aria-label="Service: ${esc(d.name)}">${brandDisc(d, 'g2', 15)}<span class="nm">${esc(d.name)}</span>${sf('chevron.forward', { size: 11 })}</a>`
-    : `<div class="payee"><span class="g2 plain">${lc('calendar-sync', { size: 15 })}</span><input type="text" placeholder="Service name" aria-label="Service name, required"></div>`;
-  const canSave = d.amount > 0 && !d.error && (d.b || d.name);
+    : `<div class="payee"><span class="g2 plain">${lc('calendar-sync', { size: 15 })}</span><input type="text" placeholder="Service name" aria-label="Service name, required" data-sub-field="name" value="${esc(d.name)}"></div>`;
+  const canSave = d.amount > 0 && !d.error && d.name.trim();
   const cats = ['housing', 'groceries', 'eating', 'transport', 'subs', 'health'];
   if (!cats.includes(d.cat)) cats.push(d.cat);
   const chips = cats.map((id) => `<button type="button" class="chip2" aria-pressed="${id === d.cat}" style="${cc(id)}">${lc(CAT[id][1])}${esc(CAT[id][0])}</button>`).join('') + '<button type="button" class="chip2" aria-label="All categories">All</button>';
@@ -726,7 +733,7 @@ function addForm(step) {
   return `${nav('pick', d.dirty ? 'discard' : '')}
     <div class="body${d.typing ? ' kb-up' : ''}">
       <div class="amt-entry">
-        <div class="field" role="textbox" aria-label="Amount, ${esc(d.amount ? fmt(d.amount) : 'empty')}, euro"><button type="button" class="cur" aria-label="Currency: EUR">€${sf('chevron.down', { size: 9 })}</button><span class="num${amountText ? '' : ' ph'}">${amountText || '0,00'}</span>${d.typing ? '<span class="caret"></span>' : ''}</div>
+        <div class="field"><button type="button" class="cur" aria-label="Currency: EUR">€${sf('chevron.down', { size: 9 })}</button><input class="num${amountText ? '' : ' ph'}" type="text" inputmode="decimal" aria-label="Subscription amount in EUR" data-sub-field="amount" value="${esc(amountText)}" placeholder="0.00"></div>
         ${payee}
         ${help}
       </div>
@@ -741,7 +748,7 @@ function addForm(step) {
       <div class="sh2">Payment</div><div class="grp">
         <a class="cell" href="#"><span class="k">Saves to</span><span class="v">Personal</span><span class="chev">${sf('chevron.forward')}</span></a>
         <a class="cell" href="#"><span class="k">Pays from</span><span class="v">${d.acc} · EUR</span><span class="chev">${sf('chevron.forward')}</span></a>
-        <label class="cell"><span class="k">Note</span><input type="text" class="inl" placeholder="Note" aria-label="Note"></label>
+        <label class="cell"><span class="k">Note</span><input type="text" class="inl" placeholder="Note" aria-label="Note" data-sub-field="note" value="${esc(d.note)}"></label>
       </div>
     </div>
     <div class="savebar${d.typing ? ' kb-up' : ''}"><button class="btn-primary" type="button" data-add="${step === 'failed' ? 'failed' : 'saved'}"${canSave ? '' : ' disabled'}>${canSave ? `Save ${esc(phrase(d))}` : 'Save'}</button></div>
@@ -767,7 +774,7 @@ function addRepeat() {
       </div>
       <p class="sub">A day the month does not have moves to its last day.</p>
     </div>
-    <div class="savebar"><button class="btn-primary" type="button" data-add="custom">Use every 2 months</button></div>`;
+    <div class="savebar"><button class="btn-primary" type="button" data-add="filled" data-cycle="custom">Use every 2 months</button></div>`;
 }
 /* Step 3: Saved (owner decision 2026-10-04): Done and Add another; the status stays neutral. */
 function addSaved() {
@@ -781,26 +788,30 @@ function addSaved() {
     </div></div>`;
 }
 /* The Discard question, anchored to the Close button (iOS 26 confirmation dialog), only when the form has changes. */
-const addAsk = () => `<div class="ask-dim" data-add="back"></div><div class="ask" role="dialog" aria-label="Discard this subscription?"><div class="box"><div class="t">Discard this subscription?</div><button type="button" class="danger" data-add="">${sf('trash')}Discard</button><button type="button" data-add="back">Keep editing</button></div></div>`;
+const addAsk = () => `<div class="ask-dim" data-add="back"></div><div class="ask" role="dialog" aria-label="Discard this subscription?"><div class="box"><div class="t">Discard this subscription?</div><button type="button" class="danger" data-add="" data-discard-subscription>${sf('trash')}Discard</button><button type="button" data-add="back">Keep editing</button></div></div>`;
 /* A failed save keeps the draft and offers Retry (§6). */
 const addFail = () => `<div class="ask-dim" data-add="filled"></div><div class="ask bottom" role="alertdialog" aria-label="Could not save"><div class="box"><div class="t"><b>Could not save</b><br>Your draft is kept. Check the connection to the space and try again.</div><button type="button" data-add="saved">Retry</button><button type="button" data-add="filled">Keep editing</button></div></div>`;
 function addSheet() {
   if (!S.add) return '';
-  const formSteps = ['form', 'filled', 'empty', 'invalid', 'trial', 'custom', 'failed', 'discard'];
   const step = S.add;
-  DRAFT = step === 'repeat' ? draftFor('filled') : draftFor(formSteps.includes(step) ? (step === 'failed' || step === 'discard' ? 'filled' : step) : step);
-  if (DRAFT_OVERRIDE) Object.assign(DRAFT, DRAFT_OVERRIDE);
   const inner = step === 'pick' ? addPick() : step === 'repeat' ? addRepeat() : step === 'saved' ? addSaved() : addForm(step);
   const over = step === 'discard' ? addAsk() : step === 'failed' ? addFail() : '';
-  return `<div class="dim" data-add="${DRAFT.dirty && formSteps.includes(step) ? 'discard' : ''}"></div><div class="sheet${over ? ' asking' : ''}" role="dialog" aria-label="Add subscription">${inner}</div>${over}`;
+  return `<div class="dim" data-add="${DRAFT.dirty && step !== 'saved' ? 'discard' : ''}"></div><div class="sheet${over ? ' asking' : ''}" role="dialog" aria-label="Add subscription">${inner}</div>${over}`;
 }
 /* what the person picked carries into the next step (a brand, a candidate, a cycle) */
-let DRAFT_OVERRIDE = null;
 function pickInto(el) {
-  if (el.dataset.brand !== undefined) { const b = el.dataset.brand; DRAFT_OVERRIDE = b ? { b, name: BRANDS[b][0], cat: 'subs', fromRule: true } : { b: '', name: '', fromRule: false }; }
-  if (el.dataset.cand) { const c = CANDIDATES[el.dataset.cand]; DRAFT_OVERRIDE = { b: '', name: c.name, amount: c.amount, cat: c.cat, fromRule: false, raw: c.range ? c.range : '' }; }
-  if (el.dataset.cycle) DRAFT_OVERRIDE = { ...(DRAFT_OVERRIDE || {}), cycle: el.dataset.cycle };
-  if (el.dataset.add === 'pick' || el.dataset.add === '') DRAFT_OVERRIDE = null;
+  if (el.dataset.brand !== undefined) {
+    const b = el.dataset.brand;
+    const fromRule = Boolean(b) && (!DRAFT.serviceSelected || DRAFT.fromRule);
+    if (!DRAFT.serviceSelected && b) DRAFT.cat = 'subs';
+    Object.assign(DRAFT, { b, name: b ? BRANDS[b][0] : '', fromRule, serviceSelected: true, dirty: true });
+  }
+  if (el.dataset.cand) {
+    const c = CANDIDATES[el.dataset.cand];
+    if (!DRAFT.serviceSelected) Object.assign(DRAFT, { amount: c.amount, cat: c.cat, raw: undefined });
+    Object.assign(DRAFT, { b: '', name: c.name, fromRule: false, serviceSelected: true, dirty: true });
+  }
+  if (el.dataset.cycle) { DRAFT.cycle = el.dataset.cycle; DRAFT.dirty = true; }
 }
 /* the amount figure steps down to the body size before it would wrap (§6) */
 function fitAmount() {
@@ -884,12 +895,37 @@ function render() {
   app.querySelectorAll('[data-add]').forEach((el) => el.addEventListener('click', (e) => {
     e.preventDefault();
     let next = el.dataset.add;
+    if (next === '' && DRAFT.dirty && S.add !== 'saved' && !el.matches('[data-discard-subscription]')) next = 'discard';
+    if (next === 'pick' && (!S.add || S.add === 'saved')) { DRAFT = draftFor('form'); DRAFT.dirty = false; DRAFT.serviceSelected = false; }
     if (next === 'back') next = S.from;
-    if (next === 'discard' || next === 'failed') S.from = ['form', 'filled', 'empty', 'invalid', 'trial', 'custom'].includes(S.add) ? S.add : 'filled';
+    if (next === 'discard' || next === 'failed') S.from = S.add || 'filled';
+    if (el.getAttribute('role') === 'switch') { DRAFT.trial = next === 'trial'; DRAFT.dirty = true; }
     pickInto(el);
+    if (next === 'form') DRAFT.typing = true;
+    if (next === 'filled' || next === 'repeat') DRAFT.typing = false;
     S.add = next; update();
   }));
   app.querySelectorAll('.sheet input').forEach((i) => i.addEventListener('click', (e) => e.stopPropagation()));
+  app.querySelectorAll('[data-sub-field]').forEach((el) => el.addEventListener('input', () => {
+    const field = el.dataset.subField;
+    if (field === 'amount') {
+      DRAFT.raw = el.value;
+      const raw = el.value.trim().replace(',', '.');
+      const value = Number(raw);
+      const valid = /^\d+(?:\.\d{1,2})?$/.test(raw) && value > 0 && Number.isSafeInteger(Math.round(value * 100));
+      DRAFT.amount = valid ? r2(value) : 0;
+      DRAFT.error = valid || !raw ? '' : 'Enter an amount above zero with up to two decimal places';
+    } else DRAFT[field] = el.value;
+    DRAFT.dirty = true;
+    const valid = DRAFT.amount > 0 && !DRAFT.error && DRAFT.name.trim();
+    const save = app.querySelector('.sheet .savebar button');
+    if (valid) save.removeAttribute('disabled'); else save.setAttribute('disabled', '');
+    save.textContent = valid ? `Save ${phrase(DRAFT)}` : 'Save';
+    const help = app.querySelector('.amt-entry .help');
+    help.setAttribute('class', `help${DRAFT.error ? ' err' : ''}`);
+    if (DRAFT.error) help.setAttribute('role', 'alert'); else help.removeAttribute('role');
+    help.textContent = DRAFT.error || (!DRAFT.amount ? 'Enter the amount' : `${DRAFT.trial ? `Free until ${DRAFT.trialEnd}, then ${phrase(DRAFT)} · ` : ''}About ${fmt(yearly(DRAFT.amount, DRAFT.cycle))} a year`);
+  }));
   app.querySelectorAll('[data-record]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); recordAction(el.dataset.record); }));
   app.querySelectorAll('[data-record-field]').forEach((el) => el.addEventListener('input', () => {
     RECORD[el.dataset.recordField] = el.value;
@@ -916,7 +952,7 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
-    if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'add') { S.add = v; DRAFT_OVERRIDE = null; }
+    if (k === 'view') S.view = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'add') subscriptionPreset(v);
     update();
   }));
 }
