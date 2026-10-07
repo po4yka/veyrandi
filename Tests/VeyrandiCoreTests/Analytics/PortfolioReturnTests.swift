@@ -297,4 +297,25 @@ extension PortfolioReturnTests {
         #expect(mwr.value != nil)
         #expect(mwr.gaps.isEmpty)
     }
+
+    @Test func policyViolationsNameTheirOwnError() throws {
+        let tolerance = try NumericalTolerance(absolute: 1e-8, relative: 0)
+        let valid = try NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(1))
+        let atMinusOne = try NumericalInterval(lower: AnalyticScalar(-1), upper: AnalyticScalar(1))
+        #expect(throws: AnalyticError.invalidInterval) {
+            try MoneyWeightedPolicy(bracket: atMinusOne, tolerance: tolerance, normalizedEvaluationError: 1e-12)
+        }
+        for iterations in [0, 4097] {
+            #expect(throws: AnalyticError.invalidIterationLimit) {
+                try MoneyWeightedPolicy(
+                    bracket: valid, tolerance: tolerance, maximumIterations: iterations,
+                    normalizedEvaluationError: 1e-12)
+            }
+        }
+        for error in [0, Double.nan] {
+            #expect(throws: AnalyticError.invalidErrorBound) {
+                try MoneyWeightedPolicy(bracket: valid, tolerance: tolerance, normalizedEvaluationError: error)
+            }
+        }
+    }
 }

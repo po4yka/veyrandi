@@ -107,8 +107,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. F504 Policy errors
 
-- [ ] 22.1 Add tests in `PortfolioReturnTests`: bracket lower bound -1 throws `invalidInterval`, 0 iterations and 4,097 iterations throw `invalidIterationLimit`, evaluation error 0 and NaN throw `invalidErrorBound`. Red: all throw `invalidErrorBound`.
-- [ ] 22.2 Split the guard in `MoneyWeightedPolicy.init`. Check: focused `PortfolioReturnTests`.
+- [x] 22.1 Add tests in `PortfolioReturnTests`: bracket lower bound -1 throws `invalidInterval`, 0 iterations and 4,097 iterations throw `invalidIterationLimit`, evaluation error 0 and NaN throw `invalidErrorBound`. Red: all throw `invalidErrorBound`.
+- [x] 22.2 Split the guard in `MoneyWeightedPolicy.init`. Check: focused `PortfolioReturnTests`.
 
 ## 23. F503 Derivative magnitude bound
 
