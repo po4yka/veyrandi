@@ -110,7 +110,6 @@
 		9A4E0D49F31C3325E17597B0 /* ObligationCalendarTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7C3B06DD251AF0E106FAAE7A /* ObligationCalendarTests.swift */; };
 		9A8D80DF33D2E35E0069F556 /* ArchiveRecordFamilyAuditTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C5570E3CB0BB8D201CF852E8 /* ArchiveRecordFamilyAuditTests.swift */; };
 		9AB6703F2AD45E0782CD9748 /* FundingAcceptedUseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 32F1F07BB4B028FC43D94F92 /* FundingAcceptedUseTests.swift */; };
-		9BA2CDCBEEFA54A28B18103C /* AppIdentityTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9352FF845722862E3F3A1DF9 /* AppIdentityTests.swift */; };
 		A1732BD40A4FAAC3B14F66DE /* FXTreasuryPaginationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E6FDBD0302A277FADFF7F25 /* FXTreasuryPaginationTests.swift */; };
 		A2BD9C171EA47E4B276F13D5 /* StatisticalComparisonTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F08763C3E3161F7F2A6B71E6 /* StatisticalComparisonTests.swift */; };
 		A448A5D1A7FB5FE0941EDB49 /* ContextReportTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A711847476C5BA31B48A2127 /* ContextReportTests.swift */; };
@@ -299,7 +298,6 @@
 		914CF3A1C9496DACDA7CAE35 /* FXProviderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FXProviderTests.swift; sourceTree = "<group>"; };
 		9236B3BE04E1EB3FDA1622A0 /* CapitalGrowthTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapitalGrowthTests.swift; sourceTree = "<group>"; };
 		92A98431A92964596029EEC8 /* VeyrandiUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = VeyrandiUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		9352FF845722862E3F3A1DF9 /* AppIdentityTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppIdentityTests.swift; sourceTree = "<group>"; };
 		95081B0E1C84B63EEBBD8F03 /* VeyrandiApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VeyrandiApp.swift; sourceTree = "<group>"; };
 		95D3DF9905197D389126B1A4 /* CardFundingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CardFundingTests.swift; sourceTree = "<group>"; };
 		98AA0AFBADDE91CDB715D668 /* FinancialLedgerReadTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialLedgerReadTests.swift; sourceTree = "<group>"; };
@@ -621,7 +619,6 @@
 		7CF4D7E0BFEF87BC755FFD6A /* VeyrandiCoreTests */ = {
 			isa = PBXGroup;
 			children = (
-				9352FF845722862E3F3A1DF9 /* AppIdentityTests.swift */,
 				C03883B6A0D63C0FDBE33714 /* DomainScenarioTests.swift */,
 				05F682404CB752EA387022BB /* Analytics */,
 				58DC849372E7512AE2A776BD /* Calculation */,
@@ -1105,7 +1102,6 @@
 				4DBCA3E93126CF99477A843C /* AnalysisScopeTests.swift in Sources */,
 				E82120DC4908A4B9D5328A9C /* AnalyticValueTests.swift in Sources */,
 				FBACD6C70AD70F3170123C79 /* AnalyticsFixture.swift in Sources */,
-				9BA2CDCBEEFA54A28B18103C /* AppIdentityTests.swift in Sources */,
 				9A8D80DF33D2E35E0069F556 /* ArchiveRecordFamilyAuditTests.swift in Sources */,
 				05D9AD5B8D9047A39F1DFDE1 /* AssetModelTests.swift in Sources */,
 				11D6334C857AAC64D7E9670F /* AssetValuationCalculationTests.swift in Sources */,

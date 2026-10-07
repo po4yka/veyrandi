@@ -115,8 +115,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 23. F821 Tautological identity test
 
-- [ ] 23.1 TDD is not applicable to removing a tautological test; group 2 provides the replacement check.
-- [ ] 23.2 Delete `Tests/VeyrandiCoreTests/AppIdentityTests.swift`. Check: `swift build --build-tests` passes and `rg AppIdentityTests` finds nothing.
+- [x] 23.1 TDD is not applicable to removing a tautological test; group 2 provides the replacement check.
+- [x] 23.2 Delete `Tests/VeyrandiCoreTests/AppIdentityTests.swift`. Check: `swift build --build-tests` passes and `rg AppIdentityTests` finds nothing.
 
 ## 24. F621 Report formula and branch coverage
 
