@@ -129,7 +129,7 @@
 
 ## 27. Deposit early withdrawal, withdrawals and capitalization are untested (F796)
 
-- [ ] 27.1 Failing test, issue F796: Add hand-computed tests: early fee (terminal minus fee, with an assertion on terminal in the replacement test); prohibited early close throws `invalidState`; withdrawal above the balance throws; rate change in the middle; missing rate interval; weekly and yearly capitalization; monthly day-31 clamp. Daily capitalization expectations are written in 30. Tests-only for existing behavior: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 27.1 Failing test, issue F796: Add hand-computed tests: early fee (terminal minus fee, with an assertion on terminal in the replacement test); prohibited early close throws `invalidState`; withdrawal above the balance throws; rate change in the middle; missing rate interval; weekly and yearly capitalization; monthly day-31 clamp. Daily capitalization expectations are written in 30. Tests-only for existing behavior: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`. (tests-only, green at once)
 
 ## 28. Deposit cash flows are unbounded (F732)
 

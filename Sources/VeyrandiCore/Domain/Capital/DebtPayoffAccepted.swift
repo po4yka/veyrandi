@@ -2,7 +2,7 @@ extension DebtPayoffState {
     func hasFutureSettlement(after date: FinancialDate) -> Bool {
         lastEffectDate.map { $0 > date } ?? false
     }
-    /// Applies the accepted settlements of the date and returns the cash of accepted payments in the reporting currency.
+    /// Applies the accepted settlements of the date and returns their payment cash in the reporting currency.
     @discardableResult
     mutating func applyAcceptedSettlements(on date: FinancialDate) throws -> ExactRational {
         var cash = ExactRational.zero
