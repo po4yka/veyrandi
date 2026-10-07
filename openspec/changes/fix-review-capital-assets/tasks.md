@@ -178,8 +178,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 37. F278 Net worth identity both resolved and missing
 
-- [ ] 37.1 Add a test: "card" signed cash with unknown value plus liability 30 gives total -30 and no gap for "card". Red.
-- [ ] 37.2 Remove resolved identities from `missing` after the loop in `NetWorthEngine`.
+- [x] 37.1 Add a test: "card" signed cash with unknown value plus liability 30 gives total -30 and no gap for "card". Red.
+- [x] 37.2 Remove resolved identities from `missing` after the loop in `NetWorthEngine`.
 
 ## 38. F797 Allocation numbers untested
 
