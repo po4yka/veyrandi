@@ -108,7 +108,7 @@ public struct PaidCoverage: DomainEntity, Hashable, Sendable {
 }
 
 public enum CoverageValidation {
-    /// Coverage without financial effect is ignored. Components are checked in identifier order, so the error is stable.
+    /// Coverage without financial effect is ignored. Components are checked in identifier order for a stable error.
     public static func validateActualCoverage(
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {
