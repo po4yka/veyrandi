@@ -2,7 +2,7 @@
 
 ## 1. Debt accrual across rate terms is pinned (F794)
 
-- [ ] 1.1 Failing test, issue F794: Add `DebtAccrualTests`: a two-term debt with a mid-period rate change and hand-computed interest; a gap between terms throws missing rate interval; overlapping terms throw `overlapping debt terms`; a noncash waiver above prepaid interest is rejected. Tests-only: all pass at once, so record green and state that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtAccrualTests'`; record red or the stated reason in `evidence.md`.
+- [x] 1.1 Failing test, issue F794: Add `DebtAccrualTests`: a two-term debt with a mid-period rate change and hand-computed interest; a gap between terms throws missing rate interval; overlapping terms throw `overlapping debt terms`; a noncash waiver above prepaid interest is rejected. Tests-only: all pass at once, so record green and state that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtAccrualTests'`; record red or the stated reason in `evidence.md`.
 
 ## 2. Dated debt fee charges (G-capital-debt-2)
 
