@@ -89,6 +89,9 @@ extension BudgetEngine {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
         let links = BudgetLinkIndex(input.selection)
+        let restrictsByCategory = input.selection.rules.contains {
+            $0.metadata.state.isActive && !$0.selection.excluded && !$0.selection.categories.isEmpty
+        }
         for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
             guard event.dates.financialDate <= context.cutoff else { continue }
             guard let day = event.dates.day(for: input.selection.dateBasis) else {
@@ -113,6 +116,8 @@ extension BudgetEngine {
                     if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                         try add(
                             part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
+                    } else if part.purpose == .refund, restrictsByCategory {
+                        gaps.append("budget unclassified refund \(part.id.rawValue)")
                     }
                 } else {
                     for split in splits where split.metadata.state.hasFinancialEffect {

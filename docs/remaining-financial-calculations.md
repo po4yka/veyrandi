@@ -155,7 +155,10 @@ and effective context links on the event, the same records the report engine
 reads. A link must point at an existing ledger record. A context link with an
 apportioned amount cannot be counted, because the budget has no share rule: a
 slice that matches a rule only through such a link raises a "budget context
-share" gap and is not counted.
+share" gap and is not counted. A refund component without classification
+splits has no category: when it is not selected and an active inclusion rule is
+restricted by category, the budget raises a "budget unclassified refund" gap,
+because the refund may belong to a counted expense.
 
 A budget result captures, besides record revisions, the date basis, the
 category descendant flag, the tag links, the context links, and per period the

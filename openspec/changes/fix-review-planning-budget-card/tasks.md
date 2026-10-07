@@ -70,8 +70,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 14. F329 Unclassified refund
 
-- [ ] 14.1 Add a test: expense 100 in Food and an unclassified refund 20 with an include rule for Food gives spending 100 and an "unclassified refund" gap; a budget without category rules gives spending 80 and no gap. Red for the first.
-- [ ] 14.2 Raise the gap for a non-selected split-less refund when an active inclusion rule is category-restricted. Check: focused tests pass.
+- [x] 14.1 Add a test: expense 100 in Food and an unclassified refund 20 with an include rule for Food gives spending 100 and an "unclassified refund" gap; a budget without category rules gives spending 80 and no gap. Red for the first.
+- [x] 14.2 Raise the gap for a non-selected split-less refund when an active inclusion rule is category-restricted. Check: focused tests pass.
 
 ## 15. G-planning-budget-card-4 Gap attribution
 

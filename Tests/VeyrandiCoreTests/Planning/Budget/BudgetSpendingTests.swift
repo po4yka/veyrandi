@@ -120,4 +120,39 @@ struct BudgetSpendingTests {
         #expect(result.value?.map(\.period) == [first.id, second.id])
         #expect(result.value?.allSatisfy { $0.spending.value.isZero } == true)
     }
+
+    /// A classified 100 expense in Food plus an unclassified 20 refund.
+    private func foodScenario() throws -> (BudgetScenario, VeyrandiCore.Category) {
+        var scenario = try BudgetScenario()
+        try scenario.addPeriod(0, 0, limit: "500")
+        let food = try VeyrandiCore.Category(metadata: scenario.fixture.metadata, name: "Food")
+        scenario.catalog = LedgerCatalog(categories: [food])
+        let expense = try scenario.fixture.expense("100")
+        let part = try #require(expense.components.first)
+        let split = try ClassificationSplit(
+            metadata: scenario.fixture.metadata,
+            component: .init(spaceID: scenario.fixture.metadata.spaceID, id: part.id), amount: part.amount,
+            category: .init(spaceID: scenario.fixture.metadata.spaceID, id: food.id))
+        scenario.events = [
+            try scenario.classified(expense, [split]), try scenario.event(.refund, "20", outgoing: false),
+        ]
+        return (scenario, food)
+    }
+
+    @Test func unclassifiedRefundIsAGapWhenARuleRestrictsByCategory() throws {
+        let (scenario, food) = try foodScenario()
+        var selection = BudgetCalculationSelection()
+        let reference = ScopedReference<VeyrandiCore.Category>(spaceID: scenario.fixture.metadata.spaceID, id: food.id)
+        selection.rules = [try scenario.rule(.init(categories: [reference]))]
+        let result = try scenario.evaluate(selection: selection)
+        #expect(result.value?.first?.spending.value == (try rational("100")))
+        #expect(result.gaps.contains { $0.hasPrefix("budget unclassified refund") })
+    }
+
+    @Test func unclassifiedRefundReducesSpendingWithoutCategoryRules() throws {
+        let (scenario, _) = try foodScenario()
+        let result = try scenario.evaluate()
+        #expect(result.value?.first?.spending.value == (try rational("80")))
+        #expect(result.gaps.isEmpty)
+    }
 }
