@@ -207,7 +207,7 @@ future intent cost while surviving commitments remain payable.
 `PlanCostEngine` does not read `EstimateRevision` records or quote expiry
 (`EstimateBasis.expiresAt`) yet. It prices a component from its current
 definition, so an expired quote does not mark the result stale. Marking stale
-costs needs an effective-revision rule and an as-of instant, and is a later
+costs needs an effective-revision rule and an as-of instant, and is a later slice.
 A plan with no selected variant has no value and a gap; a selected variant without
 components is a known zero. `required` governs completion only, so a selected optional
 component counts in every total. A tax base that is trashed, unselected or dropped
