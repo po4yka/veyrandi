@@ -13,7 +13,6 @@ struct ServiceOutcomeTests {
         let unknown = try UsageAmounts(inputTokens: 10, outputTokens: 20)
         #expect(unknown.settledCost == nil)
     }
-
     @Test("A usage record must match the run identity, space and funding")
     func usageRunLink() throws {
         let spaceID = SpaceID()
@@ -41,7 +40,6 @@ struct ServiceOutcomeTests {
             try record(run: .init(), funding: payer).validate(run: run)
         }
     }
-
     @Test("A saved action requires its command result")
     func savedAction() throws {
         let spaceID = SpaceID()
@@ -52,7 +50,6 @@ struct ServiceOutcomeTests {
             )
         }
     }
-
     @Test("A generated workflow cannot use deterministic unattended posting")
     func automationReview() throws {
         let definition = try ActionDefinition(
@@ -65,7 +62,6 @@ struct ServiceOutcomeTests {
         )
         #expect(throws: DomainValidationError.self) { try profile.validate(action: definition) }
     }
-
     @Test("An automation profile authorizes only while active and only for a matching action")
     func automationProfileAuthority() throws {
         let spaceID = SpaceID()
@@ -105,7 +101,6 @@ struct ServiceOutcomeTests {
             try profile(for: write, policy: .reviewed).validate(action: query)
         }
     }
-
     @Test("An invocation is current only for the access revision it expected")
     func invocationAccessCurrency() throws {
         let spaceID = SpaceID()
@@ -121,7 +116,6 @@ struct ServiceOutcomeTests {
             try invocation.requireCurrent(access: AccessRevision(spaceID: SpaceID(), generation: Revision(2)))
         }
     }
-
     @Test("An approval needs recorded versions and stays current only while they match")
     func reviewCheckpoint() throws {
         let spaceID = SpaceID()
@@ -163,7 +157,6 @@ struct ServiceOutcomeTests {
             }
         }
     }
-
     @Test("An automation outcome agrees with the invocation and its command result")
     func automationOutcomeConsistency() throws {
         let spaceID = SpaceID()
@@ -226,42 +219,6 @@ struct ServiceOutcomeTests {
             try stale.validate(invocation: invocation, command: nil)
         }
     }
-
-    @Test("An unknown provider result cannot link a confirmed ledger event")
-    func externalConfirmation() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let result = try AuthorizationResult(
-            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .unknown
-        )
-        let outcome = try ActionOutcomeEvidence(
-            metadata: metadata, authorization: .init(spaceID: spaceID, id: result.id),
-            evidence: .init(spaceID: spaceID, id: .init()), acceptedEvent: .init(spaceID: spaceID, id: .init())
-        )
-        #expect(throws: DomainValidationError.invalidState("unconfirmed provider outcome")) {
-            try outcome.validate(authorization: result)
-        }
-    }
-
-    @Test("A confirmed provider result accepts its evidence and ledger event")
-    func confirmedOutcome() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let result = try AuthorizationResult(
-            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
-            providerReference: "ref-1")
-        let outcome = try ActionOutcomeEvidence(
-            metadata: metadata, authorization: .init(spaceID: spaceID, id: result.id),
-            evidence: .init(spaceID: spaceID, id: .init()), acceptedEvent: .init(spaceID: spaceID, id: .init()))
-        try outcome.validate(authorization: result)
-        let other = try AuthorizationResult(
-            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
-            providerReference: "ref-2")
-        #expect(throws: DomainValidationError.missingReference("authorization result")) {
-            try outcome.validate(authorization: other)
-        }
-    }
-
     @Test("An excluded export reference must belong to covered spaces")
     func exportScope() throws {
         let foreign = EntityPointer(ScopedReference<LocalIdentity>(spaceID: SpaceID(), id: .init()))
@@ -269,7 +226,6 @@ struct ServiceOutcomeTests {
             try CoverageManifest(spaces: [SpaceID()], families: [.ledger], excludedReferences: [foreign])
         }
     }
-
     @Test("Unknown statistical facts remain unavailable rather than precise")
     func factPrecision() throws {
         #expect(throws: DomainValidationError.self) {
@@ -278,7 +234,6 @@ struct ServiceOutcomeTests {
         let fact = try FactResult(value: .unknown(reason: "missing comparable series"), precision: .unavailable)
         #expect(fact.precision == .unavailable)
     }
-
     @Test("A new-space restore retains source references with explicit destination mapping")
     func newSpaceRestore() throws {
         let sourceSpace = SpaceID()
@@ -291,7 +246,6 @@ struct ServiceOutcomeTests {
         #expect(review.selection.references.contains(reference))
         #expect(review.selection.sourceToDestination[sourceSpace] == destinationSpace)
     }
-
     @Test("Restore cannot select an explicitly excluded archive record")
     func excludedRestore() throws {
         let source = SpaceID()
@@ -305,7 +259,6 @@ struct ServiceOutcomeTests {
             selection: .init(sourceToDestination: [source: destination], references: [ref]))
         #expect(throws: DomainValidationError.scopeMismatch) { try review.validate(archive: archive) }
     }
-
     @Test("Restore requires typed family coverage and explicit draft/document flags")
     func restoreFamilyCoverage() throws {
         let source = SpaceID()
@@ -327,136 +280,5 @@ struct ServiceOutcomeTests {
             metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
             selection: .init(sourceToDestination: [source: destination], references: [event]))
         try valid.validate(archive: archive)
-    }
-
-    @Test("A provider quote must expire after the intent is created and cannot be used at its expiry")
-    func quoteExpiry() throws {
-        let spaceID = SpaceID()
-        let createdAt = Date(timeIntervalSince1970: 1_000)
-        let expiresAt = Date(timeIntervalSince1970: 1_600)
-        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: createdAt)
-        let source = ScopedReference<Account>(spaceID: spaceID, id: .init())
-        func terms(quoteExpiresAt: Date?) throws -> ProviderActionTerms {
-            try ProviderActionTerms(
-                kind: .exchange, provider: .init(), sourceAccount: source, amount: Money("100.00", currency: .usd),
-                quoteExpiresAt: quoteExpiresAt)
-        }
-        for invalid in [createdAt, Date(timeIntervalSince1970: 999)] {
-            #expect(throws: DomainValidationError.invalidValue("provider quote expiry")) {
-                try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: invalid))
-            }
-        }
-        let intent = try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: expiresAt))
-        try intent.requireQuoteValid(at: Date(timeIntervalSince1970: 1_599))
-        #expect(throws: DomainValidationError.expired) { try intent.requireQuoteValid(at: expiresAt) }
-        #expect(throws: DomainValidationError.expired) {
-            try intent.requireQuoteValid(at: Date(timeIntervalSince1970: 1_601))
-        }
-        let quoteless = try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: nil))
-        #expect(throws: DomainValidationError.missingReference("provider quote")) {
-            try quoteless.requireQuoteValid(at: createdAt)
-        }
-    }
-
-    @Test("Provider action terms enforce entry precision and the fields each kind needs")
-    func providerActionTerms() throws {
-        let spaceID = SpaceID()
-        let provider = EntityID<ProviderProfile>()
-        let source = ScopedReference<Account>(spaceID: spaceID, id: .init())
-        let amount = try Money("100.00", currency: .usd)
-        let quote = Date(timeIntervalSince1970: 1_600)
-        // Entry precision: USD has two minor digits.
-        #expect(throws: DomainValidationError.precisionLoss) {
-            try ProviderActionTerms(
-                kind: .payment, provider: provider, sourceAccount: source, amount: Money("10.005", currency: .usd))
-        }
-        // Payment, transfer and exchange need an amount and a source account.
-        for kind in [ProviderActionKind.payment, .transfer, .exchange] {
-            #expect(throws: DomainValidationError.missingReference("provider action amount")) {
-                try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source)
-            }
-            #expect(throws: DomainValidationError.missingReference("provider action source account")) {
-                try ProviderActionTerms(kind: kind, provider: provider, amount: amount)
-            }
-            _ = try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source, amount: amount)
-        }
-        // Only an exchange carries a quote.
-        for kind in [ProviderActionKind.payment, .transfer, .mandate, .cardControl, .dispute, .cancellation] {
-            #expect(throws: DomainValidationError.invalidValue("provider quote expiry")) {
-                try ProviderActionTerms(
-                    kind: kind, provider: provider, sourceAccount: source,
-                    amount: [.cardControl, .cancellation].contains(kind) ? nil : amount, quoteExpiresAt: quote)
-            }
-        }
-        _ = try ProviderActionTerms(
-            kind: .exchange, provider: provider, sourceAccount: source, amount: amount, quoteExpiresAt: quote)
-        // A card control and a cancellation carry no amount.
-        for kind in [ProviderActionKind.cardControl, .cancellation] {
-            #expect(throws: DomainValidationError.invalidValue("provider action amount")) {
-                try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source, amount: amount)
-            }
-            _ = try ProviderActionTerms(kind: kind, provider: provider, sourceAccount: source)
-        }
-        // A dispute and a mandate accept an optional amount.
-        for kind in [ProviderActionKind.dispute, .mandate] {
-            _ = try ProviderActionTerms(kind: kind, provider: provider, amount: amount)
-            _ = try ProviderActionTerms(kind: kind, provider: provider)
-        }
-    }
-
-    @Test("An authorization result needs a provider reference once the provider has answered")
-    func authorizationReference() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let intent = ScopedReference<ActionIntent>(spaceID: spaceID, id: .init())
-        for state in [ExternalActionState.confirmed, .pending] {
-            #expect(throws: DomainValidationError.missingReference("provider action reference")) {
-                try AuthorizationResult(metadata: metadata, intent: intent, state: state)
-            }
-            for blank in ["", "   ", "\n"] {
-                #expect(throws: DomainValidationError.self) {
-                    try AuthorizationResult(metadata: metadata, intent: intent, state: state, providerReference: blank)
-                }
-            }
-            let result = try AuthorizationResult(
-                metadata: metadata, intent: intent, state: state, providerReference: " ref-1 ")
-            #expect(result.providerReference == "ref-1")
-        }
-        #expect(throws: DomainValidationError.invalidState("draft authorization result")) {
-            try AuthorizationResult(metadata: metadata, intent: intent, state: .draft, providerReference: "ref-1")
-        }
-        for state in [ExternalActionState.handedOff, .failed, .cancelled, .unknown] {
-            let result = try AuthorizationResult(metadata: metadata, intent: intent, state: state)
-            #expect(result.providerReference == nil)
-        }
-    }
-
-    @Test("An accepted ledger event needs source evidence and an active confirmed result")
-    func outcomeEvidence() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let result = try AuthorizationResult(
-            metadata: metadata, intent: .init(spaceID: spaceID, id: .init()), state: .confirmed,
-            providerReference: "ref-1")
-        let authorization = ScopedReference<AuthorizationResult>(spaceID: spaceID, id: result.id)
-        #expect(throws: DomainValidationError.missingReference("source evidence")) {
-            try ActionOutcomeEvidence(
-                metadata: metadata, authorization: authorization,
-                acceptedEvent: .init(spaceID: spaceID, id: .init()))
-        }
-        let outcome = try ActionOutcomeEvidence(
-            metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()),
-            acceptedEvent: .init(spaceID: spaceID, id: .init()))
-        try outcome.validate(authorization: result)
-        // Evidence without an accepted event stays valid.
-        _ = try ActionOutcomeEvidence(
-            metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()))
-        let trashed = try AuthorizationResult(
-            id: result.id,
-            metadata: RecordMetadata(spaceID: spaceID, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
-            intent: result.intent, state: .confirmed, providerReference: "ref-1")
-        #expect(throws: DomainValidationError.invalidState("trashed authorization result")) {
-            try outcome.validate(authorization: trashed)
-        }
     }
 }

@@ -142,27 +142,27 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 29. F541 Quote expiry
 
-- [x] 29.1 Add tests in `ServiceOutcomeTests.swift`: an exchange intent whose quote expiry is not later than `metadata.createdAt` fails; `requireQuoteValid(at:)` fails with `expired` at the expiry, passes one second before, and fails with `missingReference` without a quote. Red: compile failure for the check.
-- [x] 29.2 Add the creation check to `ActionIntent.init` and `requireQuoteValid(at:)`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 29.1 Add tests in `ProviderActionTests.swift`: an exchange intent whose quote expiry is not later than `metadata.createdAt` fails; `requireQuoteValid(at:)` fails with `expired` at the expiry, passes one second before, and fails with `missingReference` without a quote. Red: compile failure for the check.
+- [x] 29.2 Add the creation check to `ActionIntent.init` and `requireQuoteValid(at:)`. Check: focused `ProviderActionTests` pass.
 
 ## 30. F559 Provider action terms
 
-- [x] 30.1 Add tests in `ServiceOutcomeTests.swift`: 10.005 USD fails with `precisionLoss`; payment, transfer and exchange without an amount or a source account fail; a quote expiry on a payment and an amount on a card control or a cancellation fail with `invalidValue`; a dispute and a mandate accept an optional amount; a complete exchange with a quote passes. Red.
-- [x] 30.2 Add the precision and per-kind rules to `ProviderActionTerms.init`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 30.1 Add tests in `ProviderActionTests.swift`: 10.005 USD fails with `precisionLoss`; payment, transfer and exchange without an amount or a source account fail; a quote expiry on a payment and an amount on a card control or a cancellation fail with `invalidValue`; a dispute and a mandate accept an optional amount; a complete exchange with a quote passes. Red.
+- [x] 30.2 Add the precision and per-kind rules to `ProviderActionTerms.init`. Check: focused `ProviderActionTests` pass.
 
 ## 31. F542 Authorization result reference
 
-- [x] 31.1 Add tests in `ServiceOutcomeTests.swift`: confirmed and pending results without a reference or with a blank reference fail; a draft result fails; handed-off, failed, cancelled and unknown results without a reference pass; confirmed with " ref-1 " stores "ref-1". Red.
-- [x] 31.2 Add the reference and state rules to `AuthorizationResult.init`. Check: focused `ServiceOutcomeTests` pass. Update the provider-reference sentence of `docs/architecture/integrations.md`.
+- [x] 31.1 Add tests in `ProviderActionTests.swift`: confirmed and pending results without a reference or with a blank reference fail; a draft result fails; handed-off, failed, cancelled and unknown results without a reference pass; confirmed with " ref-1 " stores "ref-1". Red.
+- [x] 31.2 Add the reference and state rules to `AuthorizationResult.init`. Check: focused `ProviderActionTests` pass. Update the provider-reference sentence of `docs/architecture/integrations.md`.
 
 ## 32. F543 Provider outcome evidence
 
-- [x] 32.1 Add tests in `ServiceOutcomeTests.swift`: an accepted event without evidence fails at construction with `missingReference`; a trashed confirmed result fails `validate` with `invalidState`; an active confirmed result with evidence passes. Update the existing confirmation test, which builds an accepted event without evidence. Red.
-- [x] 32.2 Add the evidence rule to `ActionOutcomeEvidence.init` and the lifecycle rule to `validate`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 32.1 Add tests in `ProviderActionTests.swift`: an accepted event without evidence fails at construction with `missingReference`; a trashed confirmed result fails `validate` with `invalidState`; an active confirmed result with evidence passes. Update the existing confirmation test, which builds an accepted event without evidence. Red.
+- [x] 32.2 Add the evidence rule to `ActionOutcomeEvidence.init` and the lifecycle rule to `validate`. Check: focused `ProviderActionTests` pass.
 
 ## 33. Final checks
 
-- [ ] 33.1 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. All pass.
-- [ ] 33.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh`. No finding.
-- [ ] 33.3 Run `./tools/openspec.sh validate fix-review-integration-a --strict --no-interactive`. Valid.
-- [ ] 33.4 Search the changed files for placeholder notes, skipped or focused tests and stub branches; none remain. Complete evidence.md with the real commands and red and green results.
+- [x] 33.1 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. All pass.
+- [x] 33.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh`. No finding.
+- [x] 33.3 Run `./tools/openspec.sh validate fix-review-integration-a --strict --no-interactive`. Valid.
+- [x] 33.4 Search the changed files for placeholder notes, skipped or focused tests and stub branches; none remain. Complete evidence.md with the real commands and red and green results.
