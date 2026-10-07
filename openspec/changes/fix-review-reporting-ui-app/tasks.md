@@ -50,8 +50,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 10. G-reporting-ui-app-2 Rate gating
 
-- [ ] 10.1 Add tests: an unrated EUR transfer principal row does not hide savings rate 0.60 and `flowTotalsComplete` stays true; an unrated EUR expense hides the rate and clears the flag; a cash-rate gap alone keeps the rate; `compare` gives a relative change when only an unrelated gap exists and gives nil when the current report has `report-future-period`. Red.
-- [ ] 10.2 Track `flowTotalsComplete` in `FinancialReportState.include`, store it on `FinancialReport`, and gate `savingsRate` and `relativeChange` on it. Check: focused report suites pass. Update the "Savings rate requires" sentences in `docs/remaining-financial-calculations.md`.
+- [x] 10.1 Add tests: an unrated EUR transfer principal row does not hide savings rate 0.60 and `flowTotalsComplete` stays true; an unrated EUR expense hides the rate and clears the flag; a cash-rate gap alone keeps the rate; `compare` gives a relative change when only an unrelated gap exists and gives nil when the current report has `report-future-period`. Red.
+- [x] 10.2 Track `flowTotalsComplete` in `FinancialReportState.include`, store it on `FinancialReport`, and gate `savingsRate` and `relativeChange` on it. Check: focused report suites pass. Update the "Savings rate requires" sentences in `docs/remaining-financial-calculations.md`.
 
 ## 11. F627 Group coverage
 

@@ -301,8 +301,12 @@ This cash calculation does not reuse the economic account-share weight: balanced
 principal cash -40/card +40 has global net cash flow zero, while a cash-only view
 has -40 and zero expense. Each row has optional signed `cashFlow`; missing cash
 FX leaves it unavailable and adds a gap. Grouping uses these same row amounts.
-Savings rate requires positive known income; relative period change requires
-positive known previous spending. A selected event with a missing requested date
+`FinancialReport.flowTotalsComplete` is true when every income, expense and refund
+row has a value and a date. A cash-rate gap, or a gap on a row that is none of
+these (for example a transfer principal without a rate), does not clear it.
+Savings rate requires positive known income and `flowTotalsComplete`. Relative
+period change requires positive known previous spending, `flowTotalsComplete` in
+both reports and no `report-future-period` gap in either report. A selected event with a missing requested date
 creates a gap. Both its financial date and selected report date must be on or
 before cutoff. An earlier bank date cannot include a future financial actual.
 An event that selection excludes does not reduce coverage.

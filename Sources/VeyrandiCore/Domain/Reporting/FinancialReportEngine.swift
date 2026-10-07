@@ -10,7 +10,9 @@ public enum FinancialReportEngine {
         for event in ordered where event.metadata.state.hasFinancialEffect {
             try state.include(event)
         }
-        let report = try FinancialReport(read: read, rows: state.rows, totals: state.totals())
+        let report = try FinancialReport(
+            read: read, rows: state.rows, totals: state.totals(),
+            flowTotalsComplete: state.flowTotalsComplete)
         return try .init(
             context: ReportAssociationValidation.capturedContext(read), formula: "ledger-report", value: report,
             gaps: state.gaps)
@@ -42,7 +44,9 @@ public enum FinancialReportEngine {
             old.query.period.end < next.query.period.start
         else { throw DomainValidationError.invalidValue("unaligned reports") }
         let change = try next.totals.netSpending.subtracting(old.totals.netSpending)
-        let complete = previous.gaps.isEmpty && current.gaps.isEmpty
+        let complete =
+            old.flowTotalsComplete && next.flowTotalsComplete
+            && !previous.gaps.contains("report-future-period") && !current.gaps.contains("report-future-period")
         let relative =
             try complete && old.totals.netSpending.value.isPositive
             ? change.value.divided(by: old.totals.netSpending.value) : nil
@@ -63,23 +67,29 @@ struct FinancialReportState {
     let read: FinancialReportRead
     var rows: [FinancialReportRow] = []
     var gaps: [String] = []
+    /// False when a row that counts as income, expense or refund has no value, or has no date.
+    var flowTotalsComplete = true
 
     mutating func include(_ event: LedgerEvent) throws {
         guard event.dates.financialDate <= read.source.context.cutoff else { return }
         guard let date = event.dates.day(for: read.query.dateBasis) else {
-            if try event.components.contains(where: {
-                try !ReportRowSelection.rows(event: event, component: $0, date: event.dates.financialDate, read: read)
-                    .isEmpty
-            }) {
-                gaps.append("report-date:\(event.id.rawValue)")
+            var undated: [FinancialReportRow] = []
+            for component in event.components {
+                undated += try ReportRowSelection.rows(
+                    event: event, component: component, date: event.dates.financialDate, read: read)
             }
+            if !undated.isEmpty { gaps.append("report-date:\(event.id.rawValue)") }
+            if undated.contains(where: \.countsInFlowTotals) { flowTotalsComplete = false }
             return
         }
         guard read.query.period.contains(date), date <= read.source.context.cutoff else { return }
         for component in event.components {
             let pieces = try ReportRowSelection.rows(event: event, component: component, date: date, read: read)
             for row in pieces {
-                if row.value == nil { gaps.append("report-rate:\(row.original.currency.code)") }
+                if row.value == nil {
+                    gaps.append("report-rate:\(row.original.currency.code)")
+                    if row.countsInFlowTotals { flowTotalsComplete = false }
+                }
                 if row.cashInflow == nil || row.cashOutflow == nil {
                     gaps.append("report-cash-rate:\(row.component.id.rawValue)")
                 }
@@ -116,7 +126,7 @@ struct FinancialReportState {
         return try FinancialReportTotals(
             income: income, expenses: expenses, refunds: refunds, netSpending: net,
             savings: savings,
-            savingsRate: gaps.isEmpty && income.value.isPositive
+            savingsRate: flowTotalsComplete && income.value.isPositive
                 ? savings.value.divided(by: income.value) : nil,
             averageDailySpending: average,
             cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow))

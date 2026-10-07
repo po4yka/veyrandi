@@ -72,6 +72,7 @@ public struct FinancialReportRow: Hashable, Sendable {
     public let income: Bool
     public let expense: Bool
     public let refund: Bool
+    var countsInFlowTotals: Bool { income || expense || refund }
 }
 
 public struct FinancialReportTotals: Hashable, Sendable {
@@ -94,6 +95,9 @@ public struct FinancialReport: Hashable, Sendable {
     public var query: FinancialReportQuery { read.query }
     public let rows: [FinancialReportRow]
     public let totals: FinancialReportTotals
+    /// True when every income, expense and refund row has a value and a date. Gaps that touch other rows,
+    /// such as a cash rate or a transfer row without a rate, do not clear it.
+    public let flowTotalsComplete: Bool
     public var drillDown: Set<ScopedReference<EventComponent>> { Set(rows.map(\.component)) }
 }
 
