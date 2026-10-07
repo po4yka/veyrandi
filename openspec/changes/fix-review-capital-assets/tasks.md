@@ -18,8 +18,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 4. F275 corporateAdjustment movement kind
 
-- [ ] 4.1 Add a test that a quantity reduction from a corporate event is expressed with a quantity adjustment decrease (quantity 9, decrease 6, result 3) and `rg corporateAdjustment Sources Tests` finds nothing after the fix. The kind removal is compile-checked; no red state exists beyond the compile error.
-- [ ] 4.2 Delete `AssetMovementKind.corporateAdjustment` and its branch; update `docs/business-models.md` inventory row. Check: `swift build --build-tests`.
+- [x] 4.1 Add a test that a quantity reduction from a corporate event is expressed with a quantity adjustment decrease (quantity 9, decrease 6, result 3) and `rg corporateAdjustment Sources Tests` finds nothing after the fix. The kind removal is compile-checked; no red state exists beyond the compile error.
+- [x] 4.2 Delete `AssetMovementKind.corporateAdjustment` and its branch; update `docs/business-models.md` inventory row. Check: `swift build --build-tests`.
 
 ## 5. F250 First-acquisition cost validation
 

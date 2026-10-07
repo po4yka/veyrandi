@@ -248,3 +248,16 @@ struct HoldingSameDayOrderTests {
         }
     }
 }
+
+extension HoldingCorporateActionTests {
+    @Test func corporateQuantityReductionUsesAQuantityAdjustmentDecrease() throws {
+        let scenario = try HoldingScenario(quantity: "9", cost: "90")
+        let adjustment = try scenario.action(
+            .quantityAdjustment(
+                position: scenario.positionReference, increase: false, quantity: HoldingExpect.decimal("6")),
+            day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, actions: [adjustment], conversionBasis: [adjustment.id: .preserve])
+        #expect(try scenario.evaluate(input).value?.quantity == (try HoldingExpect.decimal("3")))
+    }
+}

@@ -77,11 +77,11 @@ public struct AssetPosition: DomainEntity, Hashable, Sendable {
 }
 
 public enum AssetMovementKind: String, Hashable, Sendable {
-    case acquisition, disposal, transferIn, transferOut, corporateAdjustment
+    case acquisition, disposal, transferIn, transferOut
 }
 
 extension AssetMovementKind {
-    var isIncrease: Bool { self == .acquisition || self == .transferIn || self == .corporateAdjustment }
+    var isIncrease: Bool { self == .acquisition || self == .transferIn }
 }
 
 public struct AssetMovementDefinition: Hashable, Sendable {
