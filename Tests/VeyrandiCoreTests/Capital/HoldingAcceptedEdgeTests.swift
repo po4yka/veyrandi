@@ -25,6 +25,41 @@ struct HoldingAcceptedEdgeTests {
         #expect(result.gaps.isEmpty)
     }
 
+    @Test func zeroQuantityValuesToZeroWithoutAQuoteOrGap() throws {
+        let scenario = try HoldingScenario(quantity: "0", cost: "50")
+        let context = try CapitalCalculationFixture.context(
+            metadata: scenario.metadata, cutoff: CapitalCalculationFixture.date(2))
+        let holding = try #require(
+            AssetPositionRun.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord),
+                context: context, currentBasis: context.basis
+            ).value)
+        let result = try ValuationEngine.evaluate(
+            holding: holding, quotes: [], policy: ValuationQuotePolicy(asOfInstant: Date(timeIntervalSince1970: 2)),
+            context: context, currentBasis: context.basis)
+        #expect(result.gaps.isEmpty)
+        #expect(result.value?.quote == nil)
+        #expect(result.value?.originalValue == (try HoldingExpect.usd("0")))
+        #expect(result.value?.reportingValue == (try HoldingExpect.usd("0")))
+    }
+
+    @Test func zeroOwnershipValuesToZeroWithoutAQuoteOrGap() throws {
+        let scenario = try HoldingScenario(quantity: "5", cost: "100", ownership: "0")
+        let context = try CapitalCalculationFixture.context(
+            metadata: scenario.metadata, cutoff: CapitalCalculationFixture.date(2))
+        let holding = try #require(
+            AssetPositionRun.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord),
+                context: context, currentBasis: context.basis
+            ).value)
+        let result = try ValuationEngine.evaluate(
+            holding: holding, quotes: [], policy: ValuationQuotePolicy(asOfInstant: Date(timeIntervalSince1970: 2)),
+            context: context, currentBasis: context.basis)
+        #expect(result.gaps.isEmpty)
+        #expect(result.value?.quote == nil)
+        #expect(result.value?.reportingValue == (try HoldingExpect.usd("0")))
+    }
+
     @Test func zeroQuantityPositionKeepsItsCostUntilALaterAcquisitionSetsANewBasis() throws {
         let scenario = try HoldingScenario(quantity: "0", cost: "50")
         let acquisition = try scenario.movement(.acquisition, "2", day: 3)

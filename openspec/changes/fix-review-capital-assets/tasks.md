@@ -192,8 +192,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 40. G-capital-assets-9 Zero-quantity valuation
 
-- [ ] 40.1 Add tests: quantity 0 without quotes and quantity 5 with ownership 0 give a complete zero valuation with no gap and no quote. Red.
-- [ ] 40.2 Make `AssetValuation.quote` optional and short-circuit a zero owned quantity in `ValuationEngine`; update call sites.
+- [x] 40.1 Add tests: quantity 0 without quotes and quantity 5 with ownership 0 give a complete zero valuation with no gap and no quote. Red.
+- [x] 40.2 Make `AssetValuation.quote` optional and short-circuit a zero owned quantity in `ValuationEngine`; update call sites.
 
 ## 41. F798 Valuation selection untested
 

@@ -310,7 +310,8 @@ and prevents another trade from reusing it. Pure lot transforms alone do not
 establish an accepted cash link.
 
 Valuation selects a live dated quote under source age, observation and expiry
-rules. `owned value = quantity * ownership * unit price`. Provider quotes need
+rules. `owned value = quantity * ownership * unit price`. A zero owned quantity
+values to zero in the reporting currency without a quote and without a gap. Provider quotes need
 an explicit maximum age. Equal-priority conflicting prices fail. Missing/stale
 price or FX is unavailable. Portfolio allocation requires complete positive total
 value and target weights summing to one. Every target asset needs a valuation, and the caller lists
