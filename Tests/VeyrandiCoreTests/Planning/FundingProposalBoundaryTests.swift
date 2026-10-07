@@ -171,6 +171,46 @@ extension FundingProposalBoundaryTests {
     }
 }
 
+extension FundingProposalBoundaryTests {
+    @Test func missingTargetCurrencyRateStillProposesWithoutAnEstimate() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "500", assigned: "1")
+        records.allocations = []
+        let target = try FundingTarget(
+            metadata: metadata, name: "Dollars",
+            definition: FundingDefinition(purpose: .plan, target: Money("600", currency: .usd)))
+        records.targets = [target]
+        let toReporting = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .gel, destination: .eur), rate: ExactDecimal("0.35"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [toReporting]
+        let run = try fundingRun(basis: basis, records: records)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+
+        let plan = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("100", currency: .gel))],
+            currentReadBasis: basis)
+        let assignment = try #require(plan.proposals.first?.assignment)
+        #expect(assignment.money == (try Money("100", currency: .gel)))
+        #expect(assignment.targetEstimate == nil)
+        #expect(assignment.exchangeRate == nil)
+        _ = try acceptAll(plan, run: run, basis: basis)
+
+        let direct = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .gel, destination: .usd), rate: ExactDecimal("0.4"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [toReporting, direct]
+        let rated = try fundingRun(basis: basis, records: records)
+        let withEstimate = try FundingEngine.propose(
+            run: rated, requests: [FundingRequest(target: reference, money: Money("100", currency: .gel))],
+            currentReadBasis: basis)
+        let estimated = try #require(withEstimate.proposals.first?.assignment)
+        #expect(estimated.targetEstimate == (try Money("40", currency: .usd)))
+        #expect(estimated.exchangeRate == direct)
+    }
+}
+
 private func acceptAll(_ plan: FundingPlan, run: FundingRun, basis: CalculationReadBasis) throws -> FundingRead {
     var mutation = FundingMutation()
     for proposal in plan.proposals {

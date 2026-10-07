@@ -129,8 +129,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F364 Proposal throws without a target-currency rate
 
-- [ ] 26.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` case: a USD request for a EUR target with a reporting rate but no USD/EUR rate returns a proposal whose assignment has no target estimate. Red: `currencyMismatch`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
-- [ ] 26.2 In `assignment(_:suggested:)` of `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` return the assignment without an estimate when no direct rate exists. Check: the same filter passes.
+- [x] 26.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` case: a USD request for a EUR target with a reporting rate but no USD/EUR rate returns a proposal whose assignment has no target estimate. Red: `currencyMismatch`. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
+- [x] 26.2 In `assignment(_:suggested:)` of `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` return the assignment without an estimate when no direct rate exists. Check: the same filter passes.
 
 ## 27. F648 Independently rounded displays
 

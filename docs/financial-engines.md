@@ -104,7 +104,7 @@ Proposals apply priority, explicit order and stable identity. Higher priority co
 positive target gap; fixed contribution retains its stated amount. A fixed or recurring policy suggests nothing once the known need is zero; without a target amount the need is unknown and the stated amounts stay. Amount-by-date
 uses the actual remaining contribution slots and distributes residual minor units
 so that suggestions equal the gap. Recurring contributions require resolved slots
-and amounts. Minimum and protected reserves stay explicit. A protected-reserve target makes every proposed assignment protected, and acceptance rejects a new unprotected allocation to it. A protected release or
+and amounts. Minimum and protected reserves stay explicit. A protected-reserve target makes every proposed assignment protected, and acceptance rejects a new unprotected allocation to it. A proposal in a currency other than the target currency keeps a target estimate only when a direct rate exists; without one the assignment has no estimate. A protected release or
 reassignment needs confirmation. Proposals are read-only until separately accepted. Core acceptance validates the
 complete replacement, exact shortages, source capacities and protected release
 before returning one new read generation. A valid release can reduce an existing

@@ -83,7 +83,7 @@ struct FundingProposalState {
             let rate = run.read.records.rates.first(where: {
                 $0.pair.source == suggested.currency && $0.pair.destination == currency
             })
-        else { throw DomainValidationError.currencyMismatch }
+        else { return try FundingAssignment(money: suggested, source: request.source, protected: protected) }
         return try FundingAssignment(
             money: suggested, source: request.source, protected: protected,
             targetEstimate: MoneyCalculations.converted(suggested, using: rate).money, exchangeRate: rate)
