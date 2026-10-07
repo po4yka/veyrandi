@@ -87,7 +87,34 @@ struct BusinessCalculationState {
         return actual.component.amount
     }
 
+    /// Tax choices whose rule has financial effect and covers the period end. Others are captured and skipped.
+    private mutating func applicableTaxes() -> [BusinessTaxChoice] {
+        let space = read.source.context.basis.spaceID
+        var applicable: [BusinessTaxChoice] = []
+        for choice in read.taxes {
+            guard choice.rule.metadata.state.hasFinancialEffect else {
+                records.append(
+                    FinancialInputCapture.record(
+                        .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
+                continue
+            }
+            if choice.rule.effective.contains(read.period.end) {
+                applicable.append(choice)
+            } else {
+                records.append(
+                    FinancialInputCapture.record(
+                        .init(spaceID: space, id: choice.rule.id), metadata: choice.rule.metadata))
+                if !gaps.contains("business-tax-rule-not-effective") { gaps.append("business-tax-rule-not-effective") }
+            }
+        }
+        return applicable
+    }
+
     mutating func result() throws -> FinancialCalculationResult<BusinessSummary> {
+        for choice in read.taxes {
+            try choice.rule.metadata.require(spaceID: read.source.context.basis.spaceID)
+        }
+        let taxes = applicableTaxes()
         let context = try read.source.context.capturing(records)
         let unit = NumericUnit.money(context.reportingCurrency)
         let income = ExactQuantity(value: values[.income] ?? .zero, unit: unit)
@@ -98,7 +125,7 @@ struct BusinessCalculationState {
         if expense.value.isNegative { gaps.append("business-net-negative-expense") }
         let taxProfit = try income.subtracting(
             expense.value.isNegative ? ExactQuantity(value: .zero, unit: unit) : expense)
-        for choice in read.taxes {
+        for choice in taxes {
             let base = taxBase(choice.base, income: income, profit: taxProfit)
             let result = try LifeCalculationEngine.tax(
                 .init(

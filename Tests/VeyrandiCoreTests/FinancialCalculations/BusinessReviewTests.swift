@@ -160,4 +160,52 @@ import VeyrandiCore
         #expect(result.gaps == ["business-net-negative-expense"])
         #expect(result.value?.estimatedTax.value == (try ExactRational(ExactDecimal("10"))))
     }
+
+    // F484
+    private func taxRead(
+        _ fixture: LifeCalculationFixture, metadata: RecordMetadata? = nil, effective: FinancialDateRange? = nil
+    ) throws -> (BusinessCalculationRead, ManualTaxRule) {
+        let base = fixture.base
+        let event = try fixture.event(.income, amount: "100")
+        let component = try #require(event.components.first)
+        let allocation = try BusinessAllocation(
+            metadata: base.metadata, component: .init(spaceID: base.metadata.spaceID, id: component.id),
+            definition: .init(purpose: .income, share: component.amount))
+        let period = try FinancialDateRange(start: base.day, end: base.day)
+        let rule = try ManualTaxRule(
+            metadata: metadata ?? base.metadata, name: "User rate", effective: effective ?? period,
+            method: .rate(ExactDecimal("0.1")))
+        let read = BusinessCalculationRead(
+            source: try fixture.source([event]), period: period, allocations: [allocation],
+            taxes: [.init(rule: rule, base: .income)])
+        return (read, rule)
+    }
+
+    @Test func ruleThatEndedBeforeThePeriodEndGivesZeroTaxAndAGap() throws {
+        let fixture = try LifeCalculationFixture()
+        let day = fixture.base.day
+        let ended = try FinancialDateRange(start: day.adding(days: -3), end: day.adding(days: -1))
+        let (read, rule) = try taxRead(fixture, effective: ended)
+        let result = try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        #expect(result.value?.income.value == (try ExactRational(ExactDecimal("100"))))
+        #expect(result.value?.estimatedTax.value == .zero)
+        #expect(result.gaps == ["business-tax-rule-not-effective"])
+        let pointer = EntityPointer(
+            ScopedReference<ManualTaxRule>(spaceID: fixture.base.metadata.spaceID, id: rule.id))
+        #expect(result.context.inputs.contains { $0.reference == pointer })
+    }
+
+    @Test func removedRuleIsSkippedWithoutAGap() throws {
+        let fixture = try LifeCalculationFixture()
+        let removed = try RecordMetadata(
+            spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt,
+            state: .trashed(removedAt: fixture.base.metadata.createdAt))
+        let (read, rule) = try taxRead(fixture, metadata: removed)
+        let result = try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        #expect(result.value?.estimatedTax.value == .zero)
+        #expect(result.gaps.isEmpty)
+        let pointer = EntityPointer(
+            ScopedReference<ManualTaxRule>(spaceID: fixture.base.metadata.spaceID, id: rule.id))
+        #expect(result.context.inputs.contains { $0.reference == pointer })
+    }
 }

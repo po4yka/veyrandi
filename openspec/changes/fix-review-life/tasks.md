@@ -81,8 +81,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 15. F484 Tax rule coverage
 
-- [ ] 15.1 Add tests: a rule that ends before the period end returns the summary with tax zero and `business-tax-rule-not-effective`; a trashed rule is skipped with no gap; the rule record is captured. Red: `missingReference("effective user tax rule")`.
-- [ ] 15.2 Capture, skip and flag the rules in `result()` before `LifeCalculationEngine.tax`. Check: focused suites pass, `ManualTaxCalculationTests` included.
+- [x] 15.1 Add tests: a rule that ends before the period end returns the summary with tax zero and `business-tax-rule-not-effective`; a trashed rule is skipped with no gap; the rule record is captured. Red: `missingReference("effective user tax rule")`.
+- [x] 15.2 Capture, skip and flag the rules in `result()` before `LifeCalculationEngine.tax`. Check: focused suites pass, `ManualTaxCalculationTests` included.
 
 ## 16. F492 Selection order and vintages
 
