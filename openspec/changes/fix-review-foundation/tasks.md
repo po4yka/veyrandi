@@ -19,8 +19,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F41 Money interval scale
 
-- [ ] 4.1 Add tests in `Tests/VeyrandiCoreTests/Numerics/NumericIntervalTests.swift`: EUR scale 2 and JPY scale 0 succeed, EUR scale 3 and JPY scale 2 throw `outOfRange("interval scale")`, a count-unit interval keeps scale up to 127. Red.
-- [ ] 4.2 Limit the scale for money units in `QuantityInterval.quantizedOutward`. Check: focused `NumericIntervalTests` and `PopulationReachEngine` tests pass. Update `docs/numerical-contracts.md`.
+- [x] 4.1 Add tests in `Tests/VeyrandiCoreTests/Numerics/NumericIntervalTests.swift`: EUR scale 2 and JPY scale 0 succeed, EUR scale 3 and JPY scale 2 throw `outOfRange("interval scale")`, a count-unit interval keeps scale up to 127. Red.
+- [x] 4.2 Limit the scale for money units in `QuantityInterval.quantizedOutward`. Check: focused `NumericIntervalTests` and `PopulationReachEngine` tests pass. Update `docs/numerical-contracts.md`.
 
 ## 5. F31 Quantization intermediate bound
 

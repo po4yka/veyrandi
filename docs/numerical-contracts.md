@@ -108,7 +108,10 @@ divided by EUR 20 is `1/5 hours/EUR`. Applying that ratio to EUR 20 returns
 
 `RationalInterval(lower:upper:)` requires ordered exact bounds. `QuantityInterval`
 also requires matching units. Equal bounds are permitted. `quantizedOutward`
-rounds the lower bound with floor and the upper bound with ceiling.
+rounds the lower bound with floor and the upper bound with ceiling. For a money
+unit the scale must not exceed the currency `minorUnits`; a larger scale returns
+`outOfRange("interval scale")`. A smaller scale stays valid because the outward
+bounds still contain the exact interval.
 `QuantizedInterval` and `QuantizedQuantityInterval` retain the original basis
 and both quantization records. Thus `[1/3, 2/3]` at scale 2 becomes `[0.33, 0.67]`,
 and `[-2/3, -1/3]` becomes `[-0.67, -0.33]`. These intervals express mathematical
