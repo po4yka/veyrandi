@@ -7,18 +7,22 @@ public enum RecurrenceSchedule: Hashable, Sendable {
     case yearly(every: Int, month: Int, day: Int)
     case interval(days: Int)
 
+    /// The largest `every` per unit is the span of the representable years 1 to 9999. A larger value can never
+    /// produce a second slot, and it keeps the seek arithmetic of the calendar far from integer overflow.
     public func validate() throws {
         switch self {
         case .daily(let every), .interval(let every):
-            guard every > 0 else { throw DomainValidationError.outOfRange("schedule interval") }
+            guard (1...3_652_059).contains(every) else { throw DomainValidationError.outOfRange("schedule interval") }
         case .weekly(let every, let weekdays):
-            guard every > 0, !weekdays.isEmpty, weekdays.allSatisfy({ (1...7).contains($0) }) else {
+            guard (1...521_723).contains(every), !weekdays.isEmpty, weekdays.allSatisfy({ (1...7).contains($0) }) else {
                 throw DomainValidationError.outOfRange("weekdays")
             }
         case .monthly(let every, let day):
-            guard every > 0, (1...31).contains(day) else { throw DomainValidationError.outOfRange("monthly day") }
+            guard (1...119_988).contains(every), (1...31).contains(day) else {
+                throw DomainValidationError.outOfRange("monthly day")
+            }
         case .yearly(let every, let month, let day):
-            guard every > 0 else { throw DomainValidationError.outOfRange("annual interval") }
+            guard (1...9_999).contains(every) else { throw DomainValidationError.outOfRange("annual interval") }
             _ = try FinancialDate(year: 2000, month: month, day: day)
         }
     }

@@ -139,8 +139,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F411 Interval bound
 
-- [ ] 26.1 Add parameterized tests in `PlanningBoundaryTests.swift`: for daily, interval, weekly, monthly and yearly, the largest allowed `every` is accepted and one more fails with the schedule's `outOfRange` error; move `largeStrideSeekFailsWithoutIntegerTrap` here. Red: oversized intervals are accepted.
-- [ ] 26.2 Add the bounds to `RecurrenceSchedule.validate()`. Check: focused suites pass, and expansion with the largest monthly interval returns no slot after the anchor.
+- [x] 26.1 Add parameterized tests in `PlanningBoundaryTests.swift`: for daily, interval, weekly, monthly and yearly, the largest allowed `every` is accepted and one more fails with the schedule's `outOfRange` error; move `largeStrideSeekFailsWithoutIntegerTrap` here. Red: oversized intervals are accepted.
+- [x] 26.2 Add the bounds to `RecurrenceSchedule.validate()`. Check: focused suites pass, and expansion with the largest monthly interval returns no slot after the anchor.
 
 ## 27. G-planning-obligations-6 Slot uniqueness
 

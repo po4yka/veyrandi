@@ -2,6 +2,61 @@ import Testing
 import VeyrandiCore
 
 struct PlanningBoundaryTests {
+    /// The span of the representable days in each unit of `every`: years 1 to 9999.
+    enum StrideKind: CaseIterable, CustomTestStringConvertible {
+        case daily, interval, weekly, monthly, yearly
+
+        var testDescription: String { String(describing: self) }
+        var maximum: Int {
+            switch self {
+            case .daily, .interval: 3_652_059
+            case .weekly: 521_723
+            case .monthly: 119_988
+            case .yearly: 9_999
+            }
+        }
+        var error: DomainValidationError {
+            switch self {
+            case .daily, .interval: .outOfRange("schedule interval")
+            case .weekly: .outOfRange("weekdays")
+            case .monthly: .outOfRange("monthly day")
+            case .yearly: .outOfRange("annual interval")
+            }
+        }
+        func schedule(every: Int) -> RecurrenceSchedule {
+            switch self {
+            case .daily: .daily(every: every)
+            case .interval: .interval(days: every)
+            case .weekly: .weekly(every: every, weekdays: [1])
+            case .monthly: .monthly(every: every, day: 31)
+            case .yearly: .yearly(every: every, month: 1, day: 1)
+            }
+        }
+    }
+
+    @Test(arguments: StrideKind.allCases) func largestIntervalIsAcceptedAndOneMoreFails(kind: StrideKind) throws {
+        try kind.schedule(every: kind.maximum).validate()
+        #expect(throws: kind.error) { try kind.schedule(every: kind.maximum + 1).validate() }
+        #expect(throws: kind.error) { try kind.schedule(every: Int.max).validate() }
+    }
+
+    @Test func largestMonthlyIntervalExpandsToNoSlotAfterTheAnchor() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let effective = try FinancialDateRange(
+            start: FinancialDate(year: 2024, month: 1, day: 1), end: FinancialDate(year: 2026, month: 12, day: 31))
+        let window = try FinancialDateRange(
+            start: FinancialDate(year: 2025, month: 1, day: 1), end: FinancialDate(year: 2026, month: 12, day: 31))
+        let settings = try RecurrenceSettings(
+            schedule: StrideKind.monthly.schedule(every: StrideKind.monthly.maximum),
+            clock: ScheduleClock(timeZoneIdentifier: "UTC"))
+        let term = try RecurrenceTerms(metadata: metadata, effective: effective, settings: settings)
+        let rule = try RecurrenceRule(
+            metadata: metadata, name: "Stride", terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: effective.start)], within: window)
+        #expect(slots.isEmpty)
+    }
+
     @Test func scheduleRetainsZoneAndMissingDayPolicy() throws {
         let settings = try RecurrenceSettings(
             schedule: .monthly(every: 1, day: 31), clock: ScheduleClock(timeZoneIdentifier: "Asia/Tbilisi"))

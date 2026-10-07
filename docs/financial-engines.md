@@ -51,6 +51,7 @@ time. Results disclose clock adjustment. Device travel does
 not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
+The step `every` of a schedule is at most the span of the representable years, counted in its own unit: 3,652,059 days, 521,723 weeks, 119,988 months or 9,999 years. A larger step never yields a second slot, so schedule creation rejects it.
 A slot override either skips the slot or changes its due date or amount; an override that skips and also sets a due date or an amount is invalid.
 An override belongs to the nominal slot of its rule: the terms record in its key is provenance only, so an override follows its slot when another terms record generates it today. An override for a nominal slot that no effective terms generate is invalid, and two overrides for one nominal slot are a duplicate.
 An already processed economic slot is reused. A trashed occurrence records nothing,

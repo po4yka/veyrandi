@@ -245,21 +245,6 @@ struct ObligationCalendarTests {
         #expect(slots.first?.amountOverride == amount)
     }
 
-    @Test func largeStrideSeekFailsWithoutIntegerTrap() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
-        let effective = try FinancialDateRange(start: day(2024, 1, 1), end: day(2026, 12, 31))
-        let window = try FinancialDateRange(start: day(2025, 1, 1), end: day(2026, 12, 31))
-        let settings = try RecurrenceSettings(
-            schedule: .monthly(every: Int.max, day: 31), clock: ScheduleClock(timeZoneIdentifier: "UTC"))
-        let term = try RecurrenceTerms(metadata: metadata, effective: effective, settings: settings)
-        let rule = try RecurrenceRule(
-            metadata: metadata, name: "Stride", terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
-        #expect(throws: DomainValidationError.self) {
-            try ObligationCalendar.expand(
-                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window)
-        }
-    }
-
     @Test func pausedPendingSlotCannotPrepare() throws {
         let (rule, entry, window) = try fixture(schedule: .monthly(every: 1, day: 31))
         let term = try RecurrenceTerms(
