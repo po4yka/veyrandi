@@ -14,12 +14,13 @@ struct HistoryEarlyActionTests {
             lot = try scenario.lot(day: 5, quantity: "4", cost: "40")
         }
 
-        func records(actions: [CorporateAction]) -> CostBasisRecords {
+        func records(actions: [CorporateAction], corporateLots: [CorporateLotAdjustment] = []) -> CostBasisRecords {
             CostBasisRecords(
                 base: CostBasisRecords(
                     position: scenario.position, lots: [lot], trades: [buy.trade], events: [buy.event]),
                 actions: actions,
-                acquisitionTrades: [lot.id: ScopedReference(spaceID: scenario.metadata.spaceID, id: buy.trade.id)])
+                acquisitionTrades: [lot.id: ScopedReference(spaceID: scenario.metadata.spaceID, id: buy.trade.id)],
+                corporateLots: corporateLots)
         }
     }
 
@@ -36,12 +37,43 @@ struct HistoryEarlyActionTests {
         #expect(result.gaps.isEmpty)
     }
 
-    @Test func quantityAdjustmentBeforeAnyLotIsSkipped() throws {
+    @Test func unreviewedQuantityAdjustmentBeforeAnyLotIsSkipped() throws {
         let start = try EmptyStart()
         let adjustment = try start.scenario.action(
             .quantityAdjustment(position: start.scenario.reference, increase: false, quantity: ExactDecimal("1")),
             day: 2)
         let result = try start.scenario.evaluate(start.records(actions: [adjustment]))
         #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("4")])
+    }
+
+    @Test func reviewedIncreaseFromAnEmptyPositionIsApplied() throws {
+        let start = try EmptyStart()
+        let increase = try start.scenario.action(
+            .quantityAdjustment(position: start.scenario.reference, increase: true, quantity: ExactDecimal("3")),
+            day: 2)
+        let granted = try CostInventoryLot(
+            lot: ScopedReference(spaceID: start.scenario.metadata.spaceID, id: EntityID()),
+            acquired: CapitalCalculationFixture.date(2), quantity: ExactDecimal("3"),
+            cost: MoneyCalculations.quantity(Money("9", currency: .usd)))
+        let adjustment = CorporateLotAdjustment(
+            action: ScopedReference(spaceID: start.scenario.metadata.spaceID, id: increase.id), lots: [granted],
+            basis: .replacement(try MoneyCalculations.quantity(Money("9", currency: .usd))))
+        let result = try start.scenario.evaluate(start.records(actions: [increase], corporateLots: [adjustment]))
+        #expect(
+            Set(result.value?.inventory.lots.map(\.quantity) ?? [])
+                == Set([try ExactDecimal("3"), try ExactDecimal("4")]))
+    }
+
+    @Test func reviewedDecreaseFromAnEmptyPositionIsRejected() throws {
+        let start = try EmptyStart()
+        let decrease = try start.scenario.action(
+            .quantityAdjustment(position: start.scenario.reference, increase: false, quantity: ExactDecimal("1")),
+            day: 2)
+        let adjustment = CorporateLotAdjustment(
+            action: ScopedReference(spaceID: start.scenario.metadata.spaceID, id: decrease.id), lots: [],
+            basis: .preserve)
+        #expect(throws: DomainValidationError.outOfRange("corporate quantity cap")) {
+            try start.scenario.evaluate(start.records(actions: [decrease], corporateLots: [adjustment]))
+        }
     }
 }
