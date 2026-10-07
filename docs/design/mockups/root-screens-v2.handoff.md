@@ -186,3 +186,9 @@ address settings retain typed entry, budget move, search, and AI question fields
 Selecting a difficult-data scenario still resets the temporary task explicitly.
 The audit regression dispatches actual control and hash events and checks generated
 fields. It does not establish browser input, focus, keyboard, or native behavior.
+
+Closing a changed Add form or its review asks Keep editing or Discard entry.
+Cancel and Escape use the same decision; Escape from the question keeps the task.
+Keep editing restores the entered fields and the prior form or review. Discard
+clears only the unsaved entry. An unchanged form or chooser closes directly.
+The event regression covers these paths, date-only edits, and localized copy.

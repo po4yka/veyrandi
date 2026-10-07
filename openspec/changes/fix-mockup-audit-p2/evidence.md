@@ -65,3 +65,14 @@ retain only safe scope and period information. The context and P1 privacy suites
 passed five tests; the parent reran them successfully. Permission combinations
 still keep generic StandBy private. Isolated structured review through P2 passed
 with no actionable findings. Actual VoiceOver speech remains unrun.
+
+## 2. Explicit draft dismissal
+
+`python3 -m unittest tools.tests.test_root_mockup_audit_p2.RootMockupAuditP2Tests.test_dirty_entry_dismissal_keeps_or_explicitly_discards_fields -v`
+failed with `Close must ask before discarding`. After the repair, Close, Cancel,
+and Escape share the dirty-entry guard. Keep editing restores fields and form or
+review; Discard clears the draft. Date-only edits, clean close, Russian copy, and
+Escape from the question are covered. All 91 root mockup tests passed.
+The second repository check passed 129 Python and 506 Swift tests
+(`.local-output/mockup-audit-p2-check-2.log`). Isolated structured review through
+P2 passed with no accepted/actionable findings. Browser focus remains unrun.

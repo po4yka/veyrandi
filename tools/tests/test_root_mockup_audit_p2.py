@@ -55,6 +55,55 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             }
         """)
 
+    def test_dirty_entry_dismissal_keeps_or_explicitly_discards_fields(self):
+        self.run_script("""
+            for (const dismissal of ['Close', 'Cancel', 'Escape']) {
+              click('add'); click('entry:Expense');
+              const values = {'entry-title':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'};
+              for (const [id, value] of Object.entries(values)) page.nodes[id].value = value;
+              const dismiss = () => {
+                const dialog = page.document.querySelector('[role="dialog"]');
+                if (dismissal === 'Escape') dialog.dispatchEvent({type:'keydown',key:'Escape'});
+                else dialog.querySelectorAll('button').find(button => button.textContent === dismissal).click();
+              };
+              dismiss();
+              const keep = page.document.querySelector('[data-action="keep-entry"]');
+              assert.ok(keep, dismissal + ' must ask before discarding');
+              keep.click();
+              for (const [id, value] of Object.entries(values)) assert.equal(page.nodes[id].value, value);
+              dismiss(); click('discard-entry');
+              assert.equal(page.document.querySelector('[role="dialog"]'), null);
+              click('add'); click('entry:Expense');
+              assert.equal(page.nodes['entry-title'].value, '');
+              assert.equal(page.nodes['entry-amount'].value, '');
+              assert.equal(page.nodes['entry-date'].value, '2026-09-24');
+              click('close');
+              assert.equal(page.document.querySelector('[role="dialog"]'), null, 'clean form closes directly');
+            }
+            click('add'); click('entry:Expense');
+            page.nodes['entry-date'].value = '2026-09-20';
+            click('close');
+            assert.ok(page.document.querySelector('[data-action="keep-entry"]'), 'date-only change is dirty');
+            click('keep-entry');
+            assert.equal(page.nodes['entry-date'].value, '2026-09-20');
+            page.nodes['entry-title'].value = 'Reviewed lunch';
+            page.nodes['entry-amount'].value = '7.80';
+            click('review-entry'); click('close'); click('keep-entry');
+            assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Reviewed lunch'));
+            click('entry:Expense');
+            assert.equal(page.nodes['entry-amount'].value, '7.80');
+            click('close');
+            page.document.querySelector('[data-act="lang:ru"]').click();
+            assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Продолжить ввод'));
+            page.document.querySelector('[role="dialog"]').dispatchEvent({type:'keydown',key:'Escape'});
+            assert.equal(page.nodes['entry-title'].value, 'Reviewed lunch');
+            assert.equal(page.nodes['entry-amount'].value, '7.80');
+            click('close');
+            page.document.querySelector('[data-act="scenario:normal"]').click();
+            click('add'); click('close');
+            assert.equal(page.document.querySelector('[role="dialog"]'), null, 'scenario reset clears the pending decision');
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

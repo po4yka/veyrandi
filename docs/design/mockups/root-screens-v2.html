@@ -609,7 +609,7 @@ function scenarioInput(name) {
 function selectReviewScenario(name) {
   if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
   reviewScenario = name; D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden';
-  UI.sheet = null; UI.entry = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
+  UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
 }
 function emptyActualPeriod() {
   return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${tr("No actual records · September 2026 · all accounts. This empty synthetic period has no recorded income or expense. Planned payments and balance illustrations remain separate.")}</p>${actionButton('Add a record', 'add')}</div>`;
@@ -1082,6 +1082,10 @@ const RU_COPY = {
   "Details": "Подробности",
   "Offline demo · no records are saved": "Локальный пример · операции не сохраняются",
   "Close": "Закрыть",
+  "Discard this entry?": "Не сохранять эту запись?",
+  "The entry has not been saved. Keep editing or discard the draft.": "Запись не сохранена. Продолжите ввод или удалите черновик.",
+  "Keep editing": "Продолжить ввод",
+  "Discard entry": "Удалить черновик",
   "Amounts are hidden. Show amounts from More to inspect financial details.": "Суммы скрыты. Включите отображение сумм в меню «Ещё» для просмотра финансовых подробностей.",
   "Name": "Название",
   "Amount · EUR": "Сумма · EUR",
@@ -1541,7 +1545,7 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
@@ -1662,10 +1666,28 @@ const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
-  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">${tr("Offline demo · no records are saved")}</p><h2 id="preview-title">${esc(tr(sheetValue(UI.sheet.title)))}</h2>${sheetValue(UI.sheet.body)}<div class="preview-actions">${actionButton('Close', 'close')}</div></section></div>`;
+  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">${tr("Offline demo · no records are saved")}</p><h2 id="preview-title">${esc(tr(sheetValue(UI.sheet.title)))}</h2>${sheetValue(UI.sheet.body)}${UI.entryDismissal ? '' : `<div class="preview-actions">${actionButton('Close', 'close')}</div>`}</section></div>`;
 }
 function showSheet(title, body, privacySafe = false) { UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body }; render(); document.querySelector('[role="dialog"]').focus(); }
-function closeSheet() { UI.sheet = null; UI.entry = null; UI.draftDashboard = null; render(); document.querySelector(`[data-action="${UI.returnAction}"]`)?.focus(); }
+function keepEntry() {
+  const pending = UI.entryDismissal;
+  if (!pending) return;
+  UI.sheet = pending.sheet; UI.entryDismissal = null; render();
+  const dialog = document.querySelector('[role="dialog"]');
+  dialog.scrollTop = pending.scroll;
+  (document.getElementById(pending.focus) || dialog).focus();
+}
+function closeSheet(discard = false) {
+  if (UI.entryDismissal && !discard) { keepEntry(); return; }
+  retainReviewDraft();
+  if (!discard && UI.entry && (UI.entry.title || UI.entry.amount || UI.entry.date !== '2026-09-24')) {
+    UI.entryDismissal = { sheet: UI.sheet, scroll: document.querySelector('[role="dialog"]').scrollTop, focus: document.activeElement?.id || '' };
+    showSheet(() => 'Discard this entry?', () => `<p>${tr('The entry has not been saved. Keep editing or discard the draft.')}</p><div class="preview-actions">${actionButton('Keep editing', 'keep-entry')}${actionButton('Discard entry', 'discard-entry')}</div>`, true);
+    document.querySelector('[data-action="keep-entry"]').focus();
+    return;
+  }
+  UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.draftDashboard = null; render(); document.querySelector(`[data-action="${UI.returnAction}"]`)?.focus();
+}
 function entryForm(kind, error = '') {
   UI.entry ||= { kind, title: '', amount: '', date: '2026-09-24' };
   if (hiddenAmounts && !error) UI.entry.amount = ''; /* Only active typed digits may remain visible. */
@@ -1779,6 +1801,8 @@ function handleAction(action, el) {
   if (action === 'more') { showSheet(() => 'More',() => `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${S.screen === 'overview' ? actionButton('Customize Overview', 'customize') : ''}${actionButton('About this preview', 'about')}</div>`, true); return; }
   if (action === 'about') { showSheet(() => 'About this preview',() => `<p>${tr("Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.")}</p>`, true); return; }
   if (action === 'close') { closeSheet(); return; }
+  if (action === 'keep-entry') { keepEntry(); return; }
+  if (action === 'discard-entry') { closeSheet(true); return; }
   if (action === 'add') { UI.entry = null; showSheet(() => 'Add',() => `<p>${tr("Choose an entry type to inspect its form and review.")}</p><div class="preview-actions">${['Expense','Income','Transfer','Planned payment'].map((kind) => actionButton(kind, 'entry:' + kind)).join('')}</div>`, true); return; }
   if (action.startsWith('entry:')) { entryForm(action.slice(6)); return; }
   if (action === 'review-entry') {

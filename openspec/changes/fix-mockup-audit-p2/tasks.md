@@ -7,8 +7,8 @@
 
 ## 2. Root dirty dismissal confirms discard
 
-- [ ] 2.1 Observe the focused regression fail for this scenario.
-- [ ] 2.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 2.1 Observe the focused regression fail for this scenario.
+- [x] 2.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 3. Record details restore the parent list
 
