@@ -85,8 +85,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 17. F321 Rule priority
 
-- [ ] 17.1 Add tests: include priority 1 with exclude priority 5 counts the expense and raises no gap; swapped priorities exclude it; equal priorities exclude it and raise "budget rule review"; no match keeps the default inclusion. Red.
-- [ ] 17.2 Resolve by the lowest priority group (design: Spending selection). Update `docs/remaining-financial-calculations.md`. Check: focused tests and the existing selection tests pass.
+- [x] 17.1 Add tests: include priority 1 with exclude priority 5 counts the expense and raises no gap; swapped priorities exclude it; equal priorities exclude it and raise "budget rule review"; no match keeps the default inclusion. Red.
+- [x] 17.2 Resolve by the lowest priority group (design: Spending selection). Update `docs/remaining-financial-calculations.md`. Check: focused tests and the existing selection tests pass.
 
 ## 18. F330 Closed snapshot linkage
 

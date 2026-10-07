@@ -163,6 +163,12 @@ because the refund may belong to a counted expense.
 A budget rule has an effect unless it is trashed: an archived rule still
 includes or excludes spending, like an archived budget, period or event.
 
+Budget rules resolve like classification rules: the matching rules with the
+lowest priority number decide. If they all include, the slice counts; if any
+excludes, it does not. A tie between an include and an exclude rule excludes the
+slice and raises a "budget rule review" gap. When no rule matches, the slice
+counts unless the budget has an inclusion rule.
+
 Every budget gap belongs to one period: its text ends with " period <id>", and
 `BudgetPeriodCalculation.gaps` lists the gaps of that period, each once.
 `isComplete` is true when the list is empty. Spending stays the known partial
