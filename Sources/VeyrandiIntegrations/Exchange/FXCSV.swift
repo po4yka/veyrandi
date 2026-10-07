@@ -56,8 +56,12 @@ struct FXCSV {
 extension FXNormalization {
     func federalReserve(_ data: Data) throws -> FXTable {
         let csv = try FXCSV.parse(data, source: source)
-        guard let codes = csv.first(where: { $0.first == "Currency:" }),
-            let identities = csv.first(where: { $0.first == "Unique Identifier:" }), codes.count == identities.count
+        // The live file writes the label as `Unique Identifier: ` with a trailing space.
+        func labelled(_ label: String) -> [String]? {
+            csv.first { $0.first?.trimmingCharacters(in: .whitespaces) == label }
+        }
+        guard let codes = labelled("Currency:"), let identities = labelled("Unique Identifier:"),
+            codes.count == identities.count
         else {
             throw FXError.invalidResponse
         }

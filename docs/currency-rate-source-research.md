@@ -213,6 +213,8 @@ neither is a good default for current four-currency conversion.
 [current table](https://www.federalreserve.gov/releases/h10/current/),
 [Treasury methodology](https://fiscal.treasury.gov/reports-statements/treasury-reporting-rates-exchange).
 
+A live check of the Data Download Program on 2026-10-07 (public GET requests, no credential) showed that it accepts both `from=2026-09-28` and `from=09/28/2026`, so the adapter sends ISO dates. The CSV writes every cell in quotes, and the identifier label is `Unique Identifier: ` with a trailing space, so the parser compares the trimmed label. A window that holds only a weekend returns the header rows and no data rows.
+
 For a bank-specific estimate, TBC documents commercial GEL rates and separate
 NBG official-rate endpoints. Requests need a registered developer API key.
 This can be a later bank adapter candidate, but a public documentation example

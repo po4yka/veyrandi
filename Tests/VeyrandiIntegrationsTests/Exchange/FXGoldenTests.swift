@@ -110,6 +110,29 @@ struct FXGoldenTests {
         #expect(evidence.provider == "ECB")
     }
 
+    // MARK: Federal Reserve live header (F187)
+
+    /// Shaped like the file that the Data Download Program served on 2026-10-07: every cell is quoted and the
+    /// identifier label is `Unique Identifier: ` with a trailing space.
+    @Test func federalReserveReadsTheLiveHeaderWithATrailingSpace() async throws {
+        let csv = """
+            "Series Description","Euro area / U.S. dollar","Canadian dollar / U.S. dollar"
+            "Unit:","Currency:_Per_EUR","Currency:_Per_USD"
+            "Multiplier:","1","1"
+            "Currency:","EUR","CAD"
+            "Unique Identifier: ","H10/H10/RXI$US_N.B.EU","H10/H10/RXI_N.B.CA"
+            "Time Period","RXI$US_N.B.EU","RXI_N.B.CA"
+            2026-10-02,1.1367,1.4169
+
+            """
+        let table = try await fxClient(.federalReserve, transport: FXFixtureTransport(csv))
+            .fetch(FXQuery(source: .federalReserve))
+        let rows = table.observations.sorted { $0.quote.base < $1.quote.base }
+        #expect(rows.map(\.quote.base) == ["EUR", "USD"])
+        #expect(rows.map(\.quote.quote) == ["USD", "CAD"])
+        #expect(rows.map(\.quote.value) == [try ExactDecimal("1.1367"), try ExactDecimal("1.4169")])
+    }
+
     // MARK: TBC official reads (F200, F201)
 
     @Test func tbcDatedOfficialReadLabelsTheRequestedDayAsUnconfirmed() async throws {

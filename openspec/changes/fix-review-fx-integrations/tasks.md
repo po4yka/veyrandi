@@ -160,8 +160,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 32. F187 Federal Reserve format (uncertain)
 
-- [ ] 32.1 Add tests in `FXRangeTests.swift` and `FXGoldenTests.swift`: a request-shape test for ISO `from`/`to`, and a parse test whose fixture has the live header cell `"Unique Identifier: "` with the trailing space and quoted cells. Red: the parser throws `invalidResponse` because it compares to `Unique Identifier:`.
-- [ ] 32.2 Trim the first cell text in the Federal Reserve parser. ISO dates stay because the endpoint accepted them on 2026-10-07. Record the live check date and the trailing-space finding in `docs/currency-rate-source-research.md`.
+- [x] 32.1 Add tests in `FXRangeTests.swift` and `FXGoldenTests.swift`: a request-shape test for ISO `from`/`to`, and a parse test whose fixture has the live header cell `"Unique Identifier: "` with the trailing space and quoted cells. Red: the parser throws `invalidResponse` because it compares to `Unique Identifier:`.
+- [x] 32.2 Trim the first cell text in the Federal Reserve parser. ISO dates stay because the endpoint accepted them on 2026-10-07. Record the live check date and the trailing-space finding in `docs/currency-rate-source-research.md`.
 
 ## 33. F190 Treasury page order and completeness
 
