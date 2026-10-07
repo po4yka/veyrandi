@@ -21,15 +21,24 @@ public struct FXConversion: Hashable, Sendable {
         table: FXTable, from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
     ) throws -> Self {
+        try resolveRows(rows: table.observations, from: from, to: destination, asOf: asOf, kind: kind)
+    }
+
+    /// Resolves over the rows of one kind, grouped by reference date once; the newest date with a path wins.
+    static func resolveRows(
+        rows: [FXObservation], from: String, to destination: String,
+        asOf: FinancialDate, kind: FXRateKind
+    ) throws -> Self {
         _ = try Currency(code: from)
         _ = try Currency(code: destination)
         if from == destination {
             return Self(sourceCurrency: from, destinationCurrency: destination, multiplier: .one, legs: [], date: asOf)
         }
-        let eligible = table.observations.filter { $0.evidence.referenceDate <= asOf && $0.evidence.kind == kind }
-        for date in Set(eligible.map(\.evidence.referenceDate)).sorted(by: >) {
-            let rows = eligible.filter { $0.evidence.referenceDate == date }.sorted(by: FXObservation.ordersBefore)
-            let paths = try candidates(rows: rows, from: from, to: destination)
+        let eligible = rows.filter { $0.evidence.referenceDate <= asOf && $0.evidence.kind == kind }
+        let byDate = Dictionary(grouping: eligible, by: \.evidence.referenceDate)
+        for date in byDate.keys.sorted(by: >) {
+            let dayRows = byDate[date, default: []].sorted(by: FXObservation.ordersBefore)
+            let paths = try candidates(rows: dayRows, from: from, to: destination)
             // Candidates come in row order and share one leg count, so the first is the smallest by row key.
             guard let first = paths.first else { continue }
             guard paths.allSatisfy({ $0.multiplier == first.multiplier }) else { throw FXError.conflict }

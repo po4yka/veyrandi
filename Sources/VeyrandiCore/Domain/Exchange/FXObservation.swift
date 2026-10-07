@@ -123,14 +123,17 @@ public struct FXTable: Hashable, Sendable {
             observations.allSatisfy({ $0.source == source })
         else { throw FXError.invalidResponse }
         guard Set(observations).count == observations.count else { throw FXError.conflict }
-        var values: [FXQuoteIdentity: ExactRational] = [:]
+        // Keep the first quote per identity; compare exact rationals only when a later quote differs as published.
+        var firstQuotes: [FXQuoteIdentity: FXQuote] = [:]
         for row in observations {
             let key = FXQuoteIdentity(
                 provider: row.evidence.provider, pair: row.quote.base + row.quote.quote,
                 date: row.evidence.referenceDate, kind: row.evidence.kind)
-            let rate = try row.quote.multiplier
-            if let previous = values[key], previous != rate { throw FXError.conflict }
-            values[key] = rate
+            guard let first = firstQuotes[key] else {
+                firstQuotes[key] = row.quote
+                continue
+            }
+            if first != row.quote, try first.multiplier != row.quote.multiplier { throw FXError.conflict }
         }
         self.source = source; self.observations = observations; self.retrievedAt = retrievedAt
         self.nextUpdateAt = nextUpdateAt; self.unmapped = unmapped

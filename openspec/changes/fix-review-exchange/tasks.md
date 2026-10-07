@@ -136,8 +136,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 27. F151 Table construction and resolution work
 
-- [ ] 27.1 Add Core tests that pin behavior: a conflict between same-key rows with different nominals but equal rational still passes; a real conflict still throws; a table of 400 dates by 40 currencies resolves to the newest date with both legs and `bankResolve` skips a newer date that lacks a leg. Green before the change.
-- [ ] 27.2 Keep the first quote per identity and compute rationals only when a second quote differs; group eligible rows by date once in `resolve`; make `bankResolve` use the internal resolver on row groups instead of building an `FXTable` per date. Check: the tests from 27.1 and `FXConversionTests` pass unchanged.
+- [x] 27.1 Add Core tests that pin behavior: a conflict between same-key rows with different nominals but equal rational still passes; a real conflict still throws; a table of 400 dates by 40 currencies resolves to the newest date with both legs and `bankResolve` skips a newer date that lacks a leg. Green before the change.
+- [x] 27.2 Keep the first quote per identity and compute rationals only when a second quote differs; group eligible rows by date once in `resolve`; make `bankResolve` use the internal resolver on row groups instead of building an `FXTable` per date. Check: the tests from 27.1 and `FXConversionTests` pass unchanged.
 
 ## 28. F144 Remaining service, query and capability test gaps
 

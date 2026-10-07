@@ -212,4 +212,65 @@ extension FXConversionTests {
         #expect(buying.multiplier == (try ExactRational.one.divided(by: ExactRational(ExactDecimal("2.7")))))
         #expect(buying.legs.map(\.evidence.kind) == [.bankSell])
     }
+
+    @Test func sameKeyRowsWithDifferentNominalsAndEqualRatesDoNotConflict() throws {
+        let rows = [
+            try quote("USD", "250", provider: "A", nominal: "100"), try quote("USD", "2.5", provider: "A"),
+        ]
+        #expect(throws: Never.self) {
+            try FXTable(source: .nbg, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
+        }
+        let different = [
+            try quote("USD", "250", provider: "A", nominal: "100"), try quote("USD", "2.6", provider: "A"),
+        ]
+        #expect(throws: FXError.conflict) {
+            try FXTable(source: .nbg, observations: different, retrievedAt: Date(timeIntervalSince1970: 0))
+        }
+    }
+
+    @Test func aLargeTableResolvesAtTheNewestDateWithBothLegs() throws {
+        let codes = Array(
+            "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BDT BGN BND BOB BRL BSD BWP BZD CAD CHF CNY COP CRC CZK DKK DOP DZD EGP ETB GBP GHS GTQ HKD HNL HUF IDR ILS INR JMD KES"
+                .split(separator: " ").map(String.init))
+        #expect(codes.count == 40)
+        func code(_ index: Int) -> String { codes[index] }
+        var rows: [FXObservation] = []
+        for dayOffset in 0..<400 {
+            let date = try Self.day.adding(days: -dayOffset)
+            for index in 0..<40 where !(index == 1 && dayOffset < 10) {
+                rows.append(
+                    FXObservation(
+                        source: .nbg,
+                        quote: try FXQuote(base: code(index), quote: "GEL", value: ExactDecimal("\(index + 2)")),
+                        evidence: try FXEvidence(provider: "NBG", referenceDate: date, kind: .officialReference)))
+            }
+        }
+        let table = try FXTable(source: .nbg, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
+        let result = try FXConversion.resolve(
+            table: table, from: code(0), to: code(1), asOf: Self.day, kind: .officialReference)
+        #expect(result.date == (try Self.day.adding(days: -10)))
+        #expect(result.multiplier == (try ExactRational(numerator: ExactDecimal("2"), denominator: ExactDecimal("3"))))
+    }
+
+    @Test func bankResolveSkipsANewerDateThatLacksALeg() throws {
+        func bank(_ base: String, _ value: String, _ kind: FXRateKind, offset: Int) throws -> FXObservation {
+            FXObservation(
+                source: .tbc, quote: try FXQuote(base: base, quote: "GEL", value: ExactDecimal(value)),
+                evidence: try FXEvidence(
+                    provider: "TBC", referenceDate: try Self.day.adding(days: offset), kind: kind))
+        }
+        let table = try FXTable(
+            source: .tbc,
+            observations: [
+                try bank("USD", "2.6", .bankBuy, offset: 0),
+                try bank("USD", "2.6", .bankBuy, offset: -1), try bank("EUR", "3", .bankSell, offset: -1),
+            ], retrievedAt: Date(timeIntervalSince1970: 0))
+        let result = try FXConversion.bankResolve(table: table, from: "USD", to: "EUR", asOf: Self.day)
+        #expect(result.date == (try Self.day.adding(days: -1)))
+        #expect(
+            result.multiplier == (try ExactRational(numerator: ExactDecimal("2.6"), denominator: ExactDecimal("3"))))
+        #expect(throws: FXError.unavailable) {
+            try FXConversion.bankResolve(table: table, from: "USD", to: "GBP", asOf: Self.day)
+        }
+    }
 }

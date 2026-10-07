@@ -6,13 +6,13 @@ extension FXConversion {
         if from == destination {
             return try resolveRows(table: table, from: from, to: destination, asOf: asOf, kind: .bankBuy)
         }
-        let dates = Set(table.observations.map(\.evidence.referenceDate).filter { $0 <= asOf }).sorted(by: >)
-        for date in dates {
-            let rows = table.observations.filter { $0.evidence.referenceDate == date }
-            let snapshot = try FXTable(source: table.source, observations: rows, retrievedAt: table.retrievedAt)
+        let byDate = Dictionary(
+            grouping: table.observations.filter { $0.evidence.referenceDate <= asOf }, by: \.evidence.referenceDate)
+        for date in byDate.keys.sorted(by: >) {
+            let rows = byDate[date, default: []]
             do {
-                let sold = try resolveRows(table: snapshot, from: from, to: pivot, asOf: date, kind: .bankBuy)
-                let bought = try resolveRows(table: snapshot, from: pivot, to: destination, asOf: date, kind: .bankSell)
+                let sold = try resolveRows(rows: rows, from: from, to: pivot, asOf: date, kind: .bankBuy)
+                let bought = try resolveRows(rows: rows, from: pivot, to: destination, asOf: date, kind: .bankSell)
                 let legs = sold.legs + bought.legs
                 guard Set(legs.map(\.evidence.provider)).count <= 1 else { throw FXError.unavailable }
                 return Self(
