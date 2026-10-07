@@ -137,8 +137,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 28. G-integration-b-8 Grant issue time and retired-epoch decision
 
-- [ ] 28.1 Add tests: a grant issued 301 seconds before the epoch creation throws `issuedBeforeEpoch`; 300 seconds before passes; after the creation passes. Align the fixture creation instants in `SecurityRecordsTests.swift`. Red: the early grant passes.
-- [ ] 28.2 Add the check with the named tolerance constant. Record in `docs/architecture/security-and-recovery.md` that a grant needs a current epoch and an envelope read may use a retired one. Check: focused `SecurityRecordsTests`.
+- [x] 28.1 Add tests: a grant issued 301 seconds before the epoch creation throws `issuedBeforeEpoch`; 300 seconds before passes; after the creation passes. Align the fixture creation instants in `SecurityRecordsTests.swift`. Red: the early grant passes.
+- [x] 28.2 Add the check with the named tolerance constant. Record in `docs/architecture/security-and-recovery.md` that a grant needs a current epoch and an envelope read may use a retired one. Check: focused `SecurityRecordsTests`.
 
 ## 29. F583 Envelope epoch purpose (uncertain)
 

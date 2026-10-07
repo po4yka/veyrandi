@@ -4,6 +4,9 @@ import VeyrandiCore
 
 @Suite("Integration protection records")
 struct SecurityRecordsTests {
+    /// One creation instant for every fixture record, equal to the grant issue instant of the tests.
+    static let created = Date(timeIntervalSince1970: 100)
+
     @Test("An empty protected payload is rejected without claiming encryption verification")
     func emptyPayload() {
         #expect(throws: DomainValidationError.self) {
@@ -14,7 +17,7 @@ struct SecurityRecordsTests {
     @Test("A wrapped key grant requires its exact current epoch and access generation")
     func keyEpoch() throws {
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: SecurityRecordsTests.created)
         let access = AccessRevision(spaceID: spaceID, generation: .initial)
         let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
         let device = try DeviceAuthorization(metadata: metadata, owner: .init(), accessRevision: access)
@@ -60,7 +63,7 @@ struct SecurityRecordsTests {
     }
     @Test("A member key grant checks current membership and exact recipient")
     func memberRecipient() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: SecurityRecordsTests.created)
         let access = AccessRevision(spaceID: metadata.spaceID, generation: .initial)
         let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
         let member = SpaceMember(metadata: metadata, identityID: .init())
@@ -91,7 +94,7 @@ struct SecurityRecordsTests {
     func payloadDescriptions() throws {
         let secret = Data([0xAB, 0xCD, 0xEF])
         let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: SecurityRecordsTests.created)
         let access = AccessRevision(spaceID: spaceID, generation: .initial)
         let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
         let payload = try ProtectedPayload(formatID: "synthetic-wrapped", bytes: secret)
@@ -181,12 +184,12 @@ struct SecurityRecordsTests {
         let grant: KeyGrant
 
         init(grantState: LifecycleState = .active) throws {
-            let metadata = try RecordMetadata(spaceID: space)
+            let metadata = try RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created)
             access = AccessRevision(spaceID: space, generation: .initial)
             epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
             device = try DeviceAuthorization(metadata: metadata, owner: .init(), accessRevision: access)
             grant = try KeyGrant(
-                metadata: RecordMetadata(spaceID: space, state: grantState),
+                metadata: RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created, state: grantState),
                 terms: .init(
                     epoch: .init(spaceID: space, id: epoch.id),
                     recipient: .device(.init(spaceID: space, id: device.id)), accessRevision: access,
@@ -212,12 +215,16 @@ struct SecurityRecordsTests {
             _ state: DeviceAccessState = .authorized, record: LifecycleState = .active
         ) throws -> DeviceAuthorization {
             try DeviceAuthorization(
-                id: fixture.device.id, metadata: RecordMetadata(spaceID: fixture.space, state: record),
+                id: fixture.device.id,
+                metadata: RecordMetadata(
+                    spaceID: fixture.space, createdAt: SecurityRecordsTests.created, state: record),
                 owner: fixture.device.owner, accessRevision: fixture.access, accessState: state)
         }
         func epoch(_ state: KeyEpochState, record: LifecycleState = .active) throws -> SpaceKeyEpoch {
             SpaceKeyEpoch(
-                id: fixture.epoch.id, metadata: try RecordMetadata(spaceID: fixture.space, state: record),
+                id: fixture.epoch.id,
+                metadata: try RecordMetadata(
+                    spaceID: fixture.space, createdAt: SecurityRecordsTests.created, state: record),
                 generation: .initial, epochState: state)
         }
         let causes: [(KeyGrantValidationError, () throws -> Void)] = [
@@ -238,6 +245,33 @@ struct SecurityRecordsTests {
         }
     }
 
+    @Test("A key grant issued more than 300 seconds before its epoch exists is rejected")
+    func grantIssueTime() throws {
+        let space = SpaceID()
+        let metadata = try RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created)
+        let access = AccessRevision(spaceID: space, generation: .initial)
+        let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
+        let device = try DeviceAuthorization(metadata: metadata, owner: .init(), accessRevision: access)
+        func check(issuedAt: Date) throws {
+            let grant = try KeyGrant(
+                metadata: metadata,
+                terms: .init(
+                    epoch: .init(spaceID: space, id: epoch.id),
+                    recipient: .device(.init(spaceID: space, id: device.id)), accessRevision: access,
+                    validity: .init(issuedAt: issuedAt)),
+                wrappedMaterial: .init(formatID: "synthetic-wrapped", bytes: Data([1])))
+            try grant.validate(
+                epoch: epoch, recipient: .device(device), accessRevision: access,
+                at: SecurityRecordsTests.created.addingTimeInterval(1000))
+        }
+        #expect(throws: KeyGrantValidationError.issuedBeforeEpoch) {
+            try check(issuedAt: SecurityRecordsTests.created.addingTimeInterval(-301))
+        }
+        try check(issuedAt: SecurityRecordsTests.created.addingTimeInterval(-300))
+        try check(issuedAt: SecurityRecordsTests.created)
+        try check(issuedAt: SecurityRecordsTests.created.addingTimeInterval(60))
+    }
+
     private func roleGrant(
         for member: SpaceMember, access: AccessRevision, metadata: RecordMetadata
     ) throws -> RoleGrant {
@@ -251,7 +285,7 @@ struct SecurityRecordsTests {
     @Test("A member grant is bound to the role grant that holds its access revision")
     func memberBinding() throws {
         let space = SpaceID()
-        let metadata = try RecordMetadata(spaceID: space)
+        let metadata = try RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created)
         let access = AccessRevision(spaceID: space, generation: .initial)
         let newer = AccessRevision(spaceID: space, generation: Revision(1))
         let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)

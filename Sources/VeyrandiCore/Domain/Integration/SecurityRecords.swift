@@ -127,7 +127,7 @@ public struct KeyGrantTerms: Hashable, Sendable {
 /// The cause of a failed key grant check. Missing references and expiry keep `DomainValidationError`.
 public enum KeyGrantValidationError: Error, Hashable, Sendable {
     case recipientRevoked, recipientSuspended, recipientInactive, staleAccessRevision
-    case epochRetired, epochPending, epochInactive, grantInactive
+    case epochRetired, epochPending, epochInactive, grantInactive, issuedBeforeEpoch
 }
 
 public struct KeyGrant: Hashable, DomainEntity {
@@ -147,7 +147,12 @@ public struct KeyGrant: Hashable, DomainEntity {
         self.wrappedMaterial = wrappedMaterial
     }
 
-    /// Check local references, epoch, access generation, and recipient state. Each failure cause has its own
+    /// Allowed clock skew between the device that issues a grant and the record time of its epoch. A grant comes from
+    /// another device clock, so a strict comparison would reject honest grants. This is a conservative round bound,
+    /// not a protocol value.
+    static let issueTimeTolerance: TimeInterval = 300
+
+    /// Check local references, epoch, access generation, issue time, and recipient state. Each failure cause has its own
     /// `KeyGrantValidationError`. This method does not verify encrypted material or remote authorization.
     public func validate(
         epoch: SpaceKeyEpoch, recipient: KeyRecipientRecord, accessRevision: AccessRevision, at instant: Date
@@ -160,6 +165,9 @@ public struct KeyGrant: Hashable, DomainEntity {
         default: throw DomainValidationError.missingReference("key recipient")
         }
         try requireEpoch(epoch)
+        guard terms.validity.issuedAt >= epoch.metadata.createdAt - Self.issueTimeTolerance else {
+            throw KeyGrantValidationError.issuedBeforeEpoch
+        }
         guard terms.accessRevision == accessRevision else { throw KeyGrantValidationError.staleAccessRevision }
         guard metadata.state == .active else { throw KeyGrantValidationError.grantInactive }
         try terms.validity.requireValid(at: instant)
