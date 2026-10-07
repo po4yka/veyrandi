@@ -18,6 +18,7 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 - [x] 3.1 Add tests in `FXRangeTests.swift`: with the clock on 2026-10-04 an NBG range 2026-10-01...2026-10-24 requests days up to 2026-10-05 only; a range that starts on 2026-10-10 returns an empty table with no request; a failure on one day throws and returns no table. Red: all 24 days are requested.
 - [x] 3.2 Clamp the span end to the UTC day of the clock plus one day and return an empty table for an empty span. Check: `FXRangeTests` passes.
+- [x] 3.3 Review correction: add `sourcesThatCannotPublishAheadStopAtTheRetrievalDay` (Open Exchange Rates, currencyAPI, exchangerate.host, Frankfurter; clock 2026-10-04, range 2026-10-03...2026-10-08 sends two requests). Red: five or six requests. Clamp to the UTC retrieval day for every source except NBG and CBR, which keep the plus one day.
 
 ## 4. F175 Unmapped period filter
 
@@ -33,6 +34,7 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 - [x] 6.1 Add tests in `FXParsingTests.swift`: `FXResponseLimit.bytes(for:)` is 32,000,000 for ECB and 4,000,000 for every other source; a 4,000,001-byte response fails for NBG and a 4,000,001-byte ECB response does not fail the size check. Red: the symbol is missing.
 - [x] 6.2 Add `FXResponseLimit` and use it in `FXLiveProviders`, `check()`, `FXJSONParser`, `FXXMLRates` and `FXCSV`. Check: `rg '4_000_000|32_000_000' Sources/VeyrandiIntegrations` shows only the definition and the `FXTransportLimits` default; contract tests pass.
+- [x] 6.3 Review correction: add `standardLimitHasOneSource` in `FXTransportTests.swift` (the `FXTransportLimits` default and `FXResponseLimit.standard` both equal `FXTransportLimits.standardMaximumBytes`). Red: the symbol does not exist. Add the public constant and make `FXResponseLimit.standard` and the default argument read it.
 
 ## 7. F204 Keyless 401 and 403
 
@@ -63,6 +65,7 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 - [x] 12.1 Add a test in `FXTransportTests.swift`: a 3,000,000-byte body arrives in 64 KB chunks and is returned whole within two seconds; cancellation during a long body throws `CancellationError`; overflow cancels the task after the limit and does not buffer the rest. Red: the per-byte loop is slow or exceeds the time bound in debug builds; record the number.
 - [x] 12.2 Replace `session.bytes` with the per-task delegate design (redirect refusal, declared length, chunk cap) and the fallback if needed. Check: `FXTransportTests` passes.
+- [x] 12.3 Review correction: add tests for a cancel before `start`, a completion before `start` and 50 immediate cancellations. Red: the collector had no `cancel`, and its plain continuation field dropped an outcome that came before `start`. Replace the field with a lock-protected state machine (idle, waiting, finished) where the first outcome wins and `start` delivers an earlier outcome; `onCancel` calls `cancel()` on the collector before it cancels the task. Check: `FXTransportTests` passes.
 
 ## 13. F789 Error bodies and dated requests
 
@@ -197,7 +200,7 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 40. Docs and final gates
 
-- [ ] 40.1 Update `docs/currency-rate-integrations.md`: ranges and budget text (one request per span, Treasury and Federal Reserve windows, future-day cap, discovery cost), next-day publication, error mapping and `credentialStoreUnavailable`, Accept and date parameters, `FXQuery.currencies` hint, redaction, size limits and redirect behavior, TBC notes. TDD is not applicable to docs; the check is a link and text review plus `git diff --check`.
-- [ ] 40.2 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. Record the result in evidence.md.
-- [ ] 40.3 Run `xcrun swift-format format -i` on changed Swift files, then `./tools/lint.sh`. Record the result.
-- [ ] 40.4 Run `./tools/openspec.sh validate fix-review-fx-integrations --strict --no-interactive`. Record the result.
+- [x] 40.1 Update `docs/currency-rate-integrations.md`: ranges and budget text (one request per span, Treasury and Federal Reserve windows, future-day cap, discovery cost), next-day publication, error mapping and `credentialStoreUnavailable`, Accept and date parameters, `FXQuery.currencies` hint, redaction, size limits and redirect behavior, TBC notes. TDD is not applicable to docs; the check is a link and text review plus `git diff --check`.
+- [x] 40.2 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`. Record the result in evidence.md.
+- [x] 40.3 Run `xcrun swift-format format -i` on changed Swift files, then `./tools/lint.sh`. Record the result.
+- [x] 40.4 Run `./tools/openspec.sh validate fix-review-fx-integrations --strict --no-interactive`. Record the result.

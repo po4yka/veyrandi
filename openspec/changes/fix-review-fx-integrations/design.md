@@ -25,7 +25,7 @@ Live check on 2026-10-07 (public GET requests, no credential, no private data): 
 
 `requestedDates` returns `[FinancialDate?]` and expands every range to one entry per day. Replace it with an internal `FXRequestSpan` (`latest`, `day(d)`, `span(start, end)`) and let `FXRequests` build the URL from the span. Per source: ECB range stays one request for the history file. Federal Reserve `day(d)` requests `from = d - 10 days`, `to = d`, and `span` requests `from`/`to` of the range; `filtered` already keeps the latest observation at or before a date, and a window with no rows gives an empty table, which happens only when all 10 days hold no observation. Treasury `span` requests `record_date:gte:start,record_date:lte:end`, sorted by `-record_date,country_currency_desc`, and pages through the result; no per-day discovery. Other daily sources keep one request per day. The budget pre-check counts the real minimum cost: 1 for a span, 2 for a Treasury day or latest read (discovery plus first page), and the number of days for per-day sources. Treasury discovery uses `page[size]=1`. Cost accepted: Treasury latest and date reads still spend two requests, because the snapshot date must be known before the `eq` page query. The verifier's suggestion to reuse the discovery response as page 1 is not taken: the discovery page holds one row, and the `eq` pages hold the whole snapshot.
 
-Future days (F196): the cap is the UTC day of `dependencies.now()` plus one day. This covers every time zone ahead of UTC, and the client does not know the caller's financial date. Days after the cap are not requested. The all-or-nothing rule stays, because the spec says a failed read never publishes a partial successful table. Conservative choice: no tolerance for failed days.
+Future days (F196): the cap is the UTC day of `dependencies.now()`. Only NBG and CBR publish the next day's table early, so only they get the cap plus one day. Other providers can reject a date that has not started, and the all-or-nothing rule would then fail the whole range. Days after the cap are not requested. The all-or-nothing rule stays, because the spec says a failed read never publishes a partial successful table. Conservative choice: no tolerance for failed days.
 
 ### Next-day publication (F199)
 
@@ -81,5 +81,5 @@ The Federal Reserve fixture is replaced by a sample shaped like the live file: q
 
 ## Risks
 
-- The data task delegate form may not deliver chunks for `data(for:delegate:)`; the fallback is defined above.
+- The probe showed that `data(for:delegate:)` does not call the data delegate methods, so the transport uses a data task with a continuation (see Transport). A task can be cancelled before `start` stores the continuation; a lock-protected state machine in the collector keeps the first outcome and delivers it at `start`.
 - Windowed Treasury and Federal Reserve queries are verified offline only through fixtures. The Federal Reserve format was checked live; the Treasury `gte`/`lte` filter is the documented Fiscal Data syntax and the same syntax as the existing `lte` and `eq` filters.

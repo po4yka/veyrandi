@@ -39,9 +39,11 @@ contract that permits secure direct native access.
 | `treasury` | JSON Fiscal Data | None | Latest quarter, quarter at/before date, range; reporting rates |
 | `tbc` | JSON | `apikey` header | Latest bank buy/sell; `.tbcOfficial` adds date/range; optional sandbox host |
 
-Historical ranges have at most 366 days. A range never reaches past the day
-after the retrieval day in UTC; later days are not requested, and a range that
-starts after that day returns an empty table without a request. Daily endpoints
+Historical ranges have at most 366 days. A range never reaches past the
+retrieval day in UTC, except NBG and CBR, which publish the next day's table
+early and get one more day. Providers can reject a date that has not started,
+so later days are not requested, and a range that starts after the last allowed
+day returns an empty table without a request. Daily endpoints
 are called once per requested date. ECB, Federal Reserve and Treasury ranges are
 one windowed request each (Treasury adds one request per extra page).
 `FXProviderOptions.maximumRequests` defaults to 32 and can be set from 1

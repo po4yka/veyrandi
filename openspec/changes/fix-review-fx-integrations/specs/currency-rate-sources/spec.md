@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Windowed dated and range reads
-For sources that publish a table per observation day, a dated read SHALL return the latest observation at or before the requested date, even when that date is a weekend or holiday. A source that can return a window in one request (Federal Reserve H.10, US Treasury, ECB) SHALL be read with one windowed request per range, not one request per calendar day. A Federal Reserve dated read SHALL request the 10 calendar days that end at the date. A range read SHALL NOT request calendar days after the next UTC day of the retrieval clock. If a range lies entirely after that day, the result SHALL be an empty table without network traffic. A failure on any request SHALL fail the whole read without a partial table.
+For sources that publish a table per observation day, a dated read SHALL return the latest observation at or before the requested date, even when that date is a weekend or holiday. A source that can return a window in one request (Federal Reserve H.10, US Treasury, ECB) SHALL be read with one windowed request per range, not one request per calendar day. A Federal Reserve dated read SHALL request the 10 calendar days that end at the date. A range read SHALL NOT request calendar days after the UTC retrieval day, except NBG and CBR, which publish the next day's table early and MAY be read for one more day. If a range lies entirely after the last allowed day, the result SHALL be an empty table without network traffic. A failure on any request SHALL fail the whole read without a partial table.
 
 #### Scenario: Federal Reserve date on a weekend
 - **WHEN** a Federal Reserve read asks for a Saturday and the CSV window holds rows for the preceding Thursday and Friday
@@ -16,6 +16,10 @@ For sources that publish a table per observation day, a dated read SHALL return 
 - **WHEN** an NBG read asks for a range whose end is 20 days after the retrieval day
 - **THEN** no request is sent for a calendar day after the next UTC day
 - **AND** a range that starts after that day returns an empty table with no request.
+
+#### Scenario: Range with future days for a source that cannot publish ahead
+- **WHEN** an Open Exchange Rates, currencyAPI, exchangerate.host or Frankfurter read asks for a range that ends after the retrieval day
+- **THEN** no request is sent for a calendar day after the UTC retrieval day.
 
 #### Scenario: One failed day
 - **WHEN** one of several daily requests in a range returns an HTTP error
