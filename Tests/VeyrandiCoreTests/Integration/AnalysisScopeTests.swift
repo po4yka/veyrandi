@@ -83,6 +83,46 @@ struct AnalysisScopeTests {
         #expect(capability.supportedLanguages == ["en"])
     }
 
+    @Test("A consent failure names the axis that failed")
+    func consentFailureAxes() throws {
+        let spaceID = SpaceID()
+        let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
+        let wider = try AnalysisScope(spaces: [spaceID], domains: [.activity, .budgets])
+        let payer = ServicePayer.userAccount(.init())
+        let validity = try GrantValidity(
+            issuedAt: Date(timeIntervalSince1970: 100), expiresAt: Date(timeIntervalSince1970: 300))
+        let terms = try ConsentTerms(scope: scope, recipients: ["provider"], funding: payer, validity: validity)
+        let consent = ConsentScope(owner: .init(), terms: terms)
+        let now = Date(timeIntervalSince1970: 200)
+        func request(
+            scope requested: AnalysisScope? = nil, recipients: Set<String> = ["provider"],
+            funding: ServicePayer? = nil
+        ) throws -> AnalysisRequest {
+            try AnalysisRequest(scope: requested ?? scope, recipients: recipients, funding: funding ?? payer)
+        }
+        try consent.requireAuthorized(request(), at: now)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try consent.requireAuthorized(request(scope: wider), at: now)
+        }
+        #expect(throws: DomainValidationError.invalidValue("unconsented recipient")) {
+            try consent.requireAuthorized(request(recipients: ["provider", "other"]), at: now)
+        }
+        #expect(throws: DomainValidationError.invalidValue("unconsented funding")) {
+            try consent.requireAuthorized(request(funding: .application), at: now)
+        }
+        #expect(throws: DomainValidationError.invalidValue("unconsented funding")) {
+            try consent.requireAuthorized(request(funding: .userAccount(.init())), at: now)
+        }
+        let revoked = ConsentScope(id: consent.id, owner: consent.owner, terms: terms, revoked: true)
+        #expect(throws: DomainValidationError.invalidState("consent revoked")) {
+            try revoked.requireAuthorized(request(scope: wider, recipients: ["other"], funding: .application), at: now)
+        }
+        #expect(throws: DomainValidationError.expired) {
+            try consent.requireAuthorized(
+                request(scope: wider, recipients: ["other"]), at: Date(timeIntervalSince1970: 300))
+        }
+    }
+
     @Test("Provider capability observation and context cutoff require finite instants")
     func finiteObservations() {
         let invalid = Date(timeIntervalSince1970: .infinity)

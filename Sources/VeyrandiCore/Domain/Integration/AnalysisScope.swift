@@ -79,9 +79,11 @@ public struct ConsentScope: Hashable, DomainEntity {
     public func requireAuthorized(_ request: AnalysisRequest, at instant: Date) throws {
         guard !revoked else { throw DomainValidationError.invalidState("consent revoked") }
         try terms.validity.requireValid(at: instant)
-        guard request.scope.isContained(in: terms.scope), request.recipients.isSubset(of: terms.recipients),
-            request.funding == terms.funding
-        else { throw DomainValidationError.scopeMismatch }
+        guard request.scope.isContained(in: terms.scope) else { throw DomainValidationError.scopeMismatch }
+        guard request.recipients.isSubset(of: terms.recipients) else {
+            throw DomainValidationError.invalidValue("unconsented recipient")
+        }
+        guard request.funding == terms.funding else { throw DomainValidationError.invalidValue("unconsented funding") }
     }
 }
 

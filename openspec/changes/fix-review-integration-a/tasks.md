@@ -69,8 +69,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 14. F556 Consent failure axes
 
-- [ ] 14.1 Add tests in `AnalysisScopeTests.swift`: scope outside consent throws `scopeMismatch`; an unlisted recipient throws `invalidValue("unconsented recipient")`; other funding throws `invalidValue("unconsented funding")`; revoked and expired consents still fail first. Red: all three collapse to `scopeMismatch`.
-- [ ] 14.2 Split the guard in `ConsentScope.requireAuthorized`. Check: focused `AnalysisScopeTests` pass.
+- [x] 14.1 Add tests in `AnalysisScopeTests.swift`: scope outside consent throws `scopeMismatch`; an unlisted recipient throws `invalidValue("unconsented recipient")`; other funding throws `invalidValue("unconsented funding")`; revoked and expired consents still fail first. Red: all three collapse to `scopeMismatch`.
+- [x] 14.2 Split the guard in `ConsentScope.requireAuthorized`. Check: focused `AnalysisScopeTests` pass.
 
 ## 15. F536 Automation profile authority
 
