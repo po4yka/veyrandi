@@ -38,7 +38,8 @@ to an already clamped day. The caller passes the anchor with every terms record 
 keeps it unchanged across terms revisions, so the phase survives a terms change. January 31 therefore becomes February's last day and
 March 31. The selected skip policy omits the invalid month day. Weekly schedules
 use ISO weekdays, Monday 1 through Sunday 7. Effective terms cannot overlap.
-Pauses skip slots and preserve phase. A bounded request fails if its limit is
+Pauses skip slots and preserve phase. Archived rules and terms keep their calendar
+effect; trashed rules and terms generate no slots. A bounded request fails if its limit is
 exceeded; it cannot silently return a complete-looking truncated calendar.
 
 Date-only schedules retain no invented instant. Timed schedules use their stored

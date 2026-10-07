@@ -10,9 +10,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. F407 Archived rule and terms
 
-- [ ] 2.1 Add tests: an archived rule and archived terms keep their slots; a trashed rule and trashed terms give none; an archived rule with active terms gives slots. Red: archived cases return no slots.
-- [ ] 2.2 In `ObligationCalendar.expand` use `hasFinancialEffect` for the rule and for each terms entry. Check: focused suites pass, including the habit engine tests (`rg HabitCalculation` suites).
-- [ ] 2.3 State in `docs/financial-engines.md` that archived records keep calendar effect and trashed records have none.
+- [x] 2.1 Add tests: an archived rule and archived terms keep their slots; a trashed rule and trashed terms give none; an archived rule with active terms gives slots. Red: archived cases return no slots.
+- [x] 2.2 In `ObligationCalendar.expand` use `hasFinancialEffect` for the rule and for each terms entry. Check: focused suites pass, including the habit engine tests (`rg HabitCalculation` suites).
+- [x] 2.3 State in `docs/financial-engines.md` that archived records keep calendar effect and trashed records have none.
 
 ## 3. F397 Trashed occurrences
 
