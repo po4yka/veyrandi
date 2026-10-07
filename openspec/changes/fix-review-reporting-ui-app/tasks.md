@@ -70,8 +70,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 14. F611 Multi-account row order
 
-- [ ] 14.1 Add a test in `FinancialReportOrderingTests.swift`: a component with movements in three accounts is calculated 50 times; all rows, groups and reports are equal and sorted by account id. Red: varies by hash seed; record how many of 50 runs differ.
-- [ ] 14.2 Return a sorted array from `accountShares` and map over it. Check: focused `FinancialReportOrderingTests` pass 5 times in a row.
+- [x] 14.1 Add a test in `FinancialReportOrderingTests.swift`: a component with movements in three accounts is calculated 50 times; all rows, groups and reports are equal and sorted by account id. Red: varies by hash seed; record how many of 50 runs differ.
+- [x] 14.2 Return a sorted array from `accountShares` and map over it. Check: focused `FinancialReportOrderingTests` pass 5 times in a row.
 
 ## 15. G-reporting-ui-app-3 Query-scoped validation
 

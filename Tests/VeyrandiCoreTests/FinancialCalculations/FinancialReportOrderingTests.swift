@@ -62,4 +62,38 @@ import VeyrandiCore
             try rowOrder(base, events: [tieHigh, recordedLate, tieLow, recordedEarly])
                 == [recordedEarly.id, recordedLate.id, tieLow.id, tieHigh.id])
     }
+
+    @Test func aComponentOnSeveralAccountsGivesRowsInAccountIdOrderEveryTime() throws {
+        let base = try FinancialEngineFixture()
+        let space = base.metadata.spaceID
+        let ids = try ["00000001", "7fffffff", "ffffffff"].map { try id($0).rawValue }
+        let accounts = try ids.map { try Account(id: .init($0), metadata: base.metadata, name: "Account", type: .bank) }
+        let units = try accounts.map {
+            try AccountUnit(metadata: base.metadata, account: .init(spaceID: space, id: $0.id), currency: .usd)
+        }
+        let component = try EventComponent(
+            metadata: base.metadata, purpose: .expense, amount: Money("90", currency: .usd))
+        let movements = try [units[2], units[0], units[1]].map {
+            try AccountMovement(
+                metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: $0,
+                amount: Money("-30", currency: .usd))
+        }
+        let event = try LedgerEvent(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(components: [component], movements: movements))
+        let ledger = try LedgerBook(
+            spaceID: space, accounts: accounts, units: units, openings: [], events: [event])
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
+        let read = FinancialReportRead(
+            source: try .init(context: context, ledger: ledger),
+            query: .init(period: try .init(start: base.day, end: base.day)))
+        let expected = ids.map { ScopedReference<Account>(spaceID: space, id: .init($0)) }
+        var reports: Set<FinancialReport> = []
+        for _ in 0..<50 {
+            let report = try #require(try FinancialReportEngine.calculate(read, currentReadBasis: base.basis).value)
+            #expect(report.rows.flatMap(\.accounts) == expected)
+            reports.insert(report)
+        }
+        #expect(reports.count == 1)
+    }
 }

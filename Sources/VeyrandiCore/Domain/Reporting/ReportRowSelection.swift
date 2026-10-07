@@ -50,7 +50,7 @@ enum ReportRowSelection {
 
     private static func accountShares(
         event: LedgerEvent, component: EventComponent, read: FinancialReportRead
-    ) throws -> [ScopedReference<Account>: ExactRational] {
+    ) throws -> [(account: ScopedReference<Account>, share: ExactRational)] {
         var amounts: [ScopedReference<Account>: ExactRational] = [:]
         var total: ExactRational = .zero
         for movement in event.movements where movement.component.id == component.id {
@@ -74,9 +74,9 @@ enum ReportRowSelection {
         }
         guard total.isPositive else { throw DomainValidationError.invalidValue("report movement total") }
         let selected = read.query.selection.accounts
-        return try amounts.filter { selected.isEmpty || selected.contains($0.key) }.mapValues {
-            try $0.divided(by: total)
-        }
+        return try amounts.filter { selected.isEmpty || selected.contains($0.key) }
+            .sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
+            .map { (account: $0.key, share: try $0.value.divided(by: total)) }
     }
 }
 
