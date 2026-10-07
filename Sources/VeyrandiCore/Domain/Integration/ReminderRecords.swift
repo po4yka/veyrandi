@@ -7,9 +7,7 @@ public enum ReminderSchedule: Hashable, Sendable {
     public func require(spaceID: SpaceID) throws {
         switch self {
         case .day(_, let timeZoneID):
-            guard TimeZone(identifier: timeZoneID) != nil else {
-                throw DomainValidationError.invalidValue("reminder time zone")
-            }
+            try IntegrationValidation.requireTimeZone(timeZoneID, field: "reminder time zone")
         case .recurrence(let reference): try reference.require(spaceID: spaceID)
         }
     }

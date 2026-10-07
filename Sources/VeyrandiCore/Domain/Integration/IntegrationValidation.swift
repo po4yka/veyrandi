@@ -6,4 +6,15 @@ internal enum IntegrationValidation {
             throw DomainValidationError.invalidValue(field)
         }
     }
+
+    private static let knownTimeZones = Set(TimeZone.knownTimeZoneIdentifiers).union(["UTC"])
+
+    /// Accepts only canonical zone identifiers. `TimeZone(identifier:)` alone also resolves legacy abbreviations
+    /// such as EST or IST, which name different offsets in different places. Foundation omits UTC from its
+    /// known list, so it is added.
+    static func requireTimeZone(_ identifier: String, field: String) throws {
+        guard knownTimeZones.contains(identifier), TimeZone(identifier: identifier) != nil else {
+            throw DomainValidationError.invalidValue(field)
+        }
+    }
 }

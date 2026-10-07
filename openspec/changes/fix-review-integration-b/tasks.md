@@ -63,8 +63,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 13. F590 Known time zone identifiers
 
-- [ ] 13.1 Add tests: `CalendarPreferences` and a `ReminderSchedule.day` with `EST`, `PST` and `IST` throw `invalidValue`; `America/New_York`, `Europe/Berlin` and `UTC` pass. Red: the abbreviations pass.
-- [ ] 13.2 Add `IntegrationValidation.requireTimeZone` over `TimeZone.knownTimeZoneIdentifiers` and call it from both records. Check: focused `ExperienceRecordsTests` and `ReminderRecordsTests`.
+- [x] 13.1 Add tests: `CalendarPreferences` and a `ReminderSchedule.day` with `EST`, `PST` and `IST` throw `invalidValue`; `America/New_York`, `Europe/Berlin` and `UTC` pass. Red: the abbreviations pass.
+- [x] 13.2 Add `IntegrationValidation.requireTimeZone` over `TimeZone.knownTimeZoneIdentifiers` and call it from both records. Check: focused `ExperienceRecordsTests` and `ReminderRecordsTests`.
 
 ## 14. F592 Local settings records (uncertain)
 

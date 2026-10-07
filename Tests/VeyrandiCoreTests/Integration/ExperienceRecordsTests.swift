@@ -16,6 +16,18 @@ struct ExperienceRecordsTests {
         }
     }
 
+    @Test("Calendar preferences accept canonical time zones and reject legacy abbreviations")
+    func timeZone() throws {
+        for zone in ["America/New_York", "Europe/Berlin", "UTC"] {
+            #expect(try CalendarPreferences(firstWeekday: 1, timeZoneID: zone).timeZoneID == zone)
+        }
+        for zone in ["EST", "PST", "IST", ""] {
+            #expect(throws: DomainValidationError.invalidValue("calendar preferences"), "\(zone)") {
+                try CalendarPreferences(firstWeekday: 1, timeZoneID: zone)
+            }
+        }
+    }
+
     @Test("The week starts on ISO Monday by default")
     func defaultWeekStart() throws {
         #expect(try CalendarPreferences(timeZoneID: "UTC").firstWeekday == 1)

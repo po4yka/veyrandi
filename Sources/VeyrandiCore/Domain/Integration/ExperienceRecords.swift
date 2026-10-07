@@ -14,9 +14,10 @@ public struct CalendarPreferences: Hashable, Sendable {
     public var foundationFirstWeekday: Int { firstWeekday % 7 + 1 }
 
     public init(firstWeekday: Int = 1, timeZoneID: String = TimeZone.current.identifier) throws {
-        guard (1...7).contains(firstWeekday), TimeZone(identifier: timeZoneID) != nil else {
+        guard (1...7).contains(firstWeekday) else {
             throw DomainValidationError.invalidValue("calendar preferences")
         }
+        try IntegrationValidation.requireTimeZone(timeZoneID, field: "calendar preferences")
         self.firstWeekday = firstWeekday
         self.timeZoneID = timeZoneID
     }
