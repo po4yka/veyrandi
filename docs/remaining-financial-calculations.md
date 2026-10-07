@@ -314,7 +314,10 @@ Apportioned context shares have caps. Comparison retains both selected bases.
 `previousContext` and `currentContext`, including different as-of cutoffs and FX
 observations, rather than replacing the previous conversion evidence.
 
-Cash retention replays FIFO receipts per account-currency unit. Openings are
+Cash retention replays FIFO receipts per account-currency unit. Only units whose
+account and unit have financial effect and whose account is liquid funding
+participate; credit accounts and trashed records add no lots, deficits, gaps or
+summaries, and a transfer to such a unit leaves the cash system. Openings are
 anchors with unknown receipt origin. The replay covers events up to the window
 end, so remaining lots, deficits and balance gaps are as of the window end, and an
 opening dated after the window end is not applied (gap `opening after window end`).

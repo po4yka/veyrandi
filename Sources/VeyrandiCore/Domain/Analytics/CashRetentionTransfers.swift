@@ -111,8 +111,8 @@ extension CashRetentionState {
         return try queues[movement.accountUnit, default: .init()].take(amount, fallback: origin)
     }
 
-    private func tracked(_ movement: AccountMovement, date: FinancialDate) -> Bool {
-        anchors[movement.accountUnit].map { date >= $0 } ?? true
+    func tracked(_ movement: AccountMovement, date: FinancialDate) -> Bool {
+        isParticipating(movement.accountUnit) && (anchors[movement.accountUnit].map { date >= $0 } ?? true)
     }
 
     private mutating func unknownTransfer(_ movements: [AccountMovement], event: LedgerEvent) throws {

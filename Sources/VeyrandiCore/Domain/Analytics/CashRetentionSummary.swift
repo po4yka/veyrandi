@@ -2,7 +2,7 @@ extension CashRetentionState {
     mutating func result() throws -> FinancialCalculationResult<CashRetentionResult> {
         var remaining: [CashRetentionLot] = []
         var deficits: [CashRetentionDeficit] = []
-        for unit in read.ledger.units {
+        for unit in participating {
             let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)
             let queue = queues[reference] ?? .init()
             remaining += queue.remaining.map {
@@ -17,7 +17,7 @@ extension CashRetentionState {
                 gaps.insert("unmatched spending: " + unit.id.rawValue.uuidString)
             }
         }
-        let summaries = try Set(read.ledger.units.map(\.currency)).sorted { $0.code < $1.code }.map { currency in
+        let summaries = try Set(participating.map(\.currency)).sorted { $0.code < $1.code }.map { currency in
             try summary(currency, remaining: remaining)
         }
         return try .init(

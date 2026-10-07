@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -203,5 +204,56 @@ struct CashRetentionTests {
         let result = try book.evaluate(window: 0...30, cutoff: 60)
         #expect(result.gaps.contains("opening after window end: " + opening.id.rawValue.uuidString))
         #expect(try result.value?.summaries.first?.retained.value == .decimal("0"))
+    }
+
+    @Test func creditAccountSpendingIsOutsideTheCashSystem() throws {
+        var book = try CashRetentionBook()
+        let card = try book.addUnit(type: .credit, opening: nil)
+        book.events = try [book.event(.expense, "-50", unit: card, day: 3)]
+        let result = try book.evaluate(window: 0...10)
+        #expect(result.value?.summaries.isEmpty == true)
+        #expect(result.value?.deficits.isEmpty == true)
+        #expect(result.value?.consumed.isEmpty == true)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func aTrashedUnitAddsNoGapAndNoSummary() throws {
+        var book = try CashRetentionBook()
+        try book.addUnit(opening: nil, unitState: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        let result = try book.evaluate(window: 0...10)
+        #expect(result.value?.summaries.isEmpty == true)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func aMovementOnAnotherKindOfUnitDoesNotConsumeCash() throws {
+        var book = try CashRetentionBook()
+        let bank = try book.addUnit()
+        let card = try book.addUnit(type: .credit, opening: nil)
+        book.events = try [
+            book.event(.income, "100", unit: bank, day: 1),
+            book.event(.expense, "-30", unit: card, day: 2),
+            book.event(.expense, "-20", unit: bank, day: 3),
+        ]
+        let result = try book.evaluate(window: 0...10)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(result.value?.summaries.count == 1)
+        #expect(try summary.knownConsumed.value == .decimal("20"))
+        #expect(try summary.retained.value == .decimal("80"))
+        #expect(result.value?.consumed.count == 1)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func aCardRepaymentLeavesTheCashSystemWithoutAnUnknownGap() throws {
+        var book = try CashRetentionBook()
+        let bank = try book.addUnit()
+        let card = try book.addUnit(type: .credit, opening: nil)
+        book.events = try [
+            book.event(.income, "100", unit: bank, day: 1),
+            book.transfer([(bank, "-60", UUID()), (card, "60", UUID())], day: 4),
+        ]
+        let result = try book.evaluate(window: 0...10)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(try summary.retained.value == .decimal("40"))
+        #expect(result.gaps.isEmpty)
     }
 }

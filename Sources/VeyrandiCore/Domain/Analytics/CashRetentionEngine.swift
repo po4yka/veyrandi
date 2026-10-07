@@ -32,11 +32,22 @@ struct CashRetentionState {
     var anchors: [ScopedReference<AccountUnit>: FinancialDate] = [:]
     var consumed: [CashRetentionConsumption] = []
     var gaps: Set<String> = []
+    /// Units of liquid-funding accounts with financial effect. Other units are outside the cash system.
+    let participating: [AccountUnit]
+    private let participatingReferences: Set<ScopedReference<AccountUnit>>
 
     init(read: CashRetentionRead, request: CashRetentionRequest) throws {
         self.read = read
         self.request = request
-        for unit in read.ledger.units {
+        let accounts = Dictionary(read.ledger.accounts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        participating = read.ledger.units.filter { unit in
+            unit.metadata.state.hasFinancialEffect
+                && accounts[unit.account.id].map { $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding }
+                    ?? false
+        }
+        participatingReferences = Set(
+            participating.map { ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: $0.id) })
+        for unit in participating {
             let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)
             var queue = CashRetentionQueue()
             if let opening = read.ledger.openings.first(where: {
@@ -66,12 +77,14 @@ struct CashRetentionState {
         }
     }
 
+    func isParticipating(_ unit: ScopedReference<AccountUnit>) -> Bool { participatingReferences.contains(unit) }
+
     mutating func apply(_ step: CashRetentionStep) throws {
         switch step.kind {
         case .transfer(let principal):
             try transfer(principal, event: step.event)
         case .receipt(let movement, let component), .spend(let movement, let component):
-            guard anchors[movement.accountUnit].map({ step.event.dates.financialDate >= $0 }) ?? true else { return }
+            guard tracked(movement, date: step.event.dates.financialDate) else { return }
             try apply(movement, component: component, event: step.event)
         }
     }

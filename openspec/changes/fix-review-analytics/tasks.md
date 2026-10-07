@@ -37,8 +37,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F501 Participating cash units
 
-- [ ] 8.1 Add tests in `CashRetentionTests`: an expense on a credit account unit gives no summary, deficit or unmatched gap; a trashed unit adds no gap or summary; a movement on a non-participating unit does not consume. Red: the credit unit gives a deficit and a "missing opening" gap.
-- [ ] 8.2 Skip units whose record or account lacks financial effect or whose account is not liquid funding; treat transfers to and from such units as in the design. Update the cash retention paragraph of `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
+- [x] 8.1 Add tests in `CashRetentionTests`: an expense on a credit account unit gives no summary, deficit or unmatched gap; a trashed unit adds no gap or summary; a movement on a non-participating unit does not consume. Red: the credit unit gives a deficit and a "missing opening" gap.
+- [x] 8.2 Skip units whose record or account lacks financial effect or whose account is not liquid funding; treat transfers to and from such units as in the design. Update the cash retention paragraph of `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
 
 ## 9. F520 Cash retention cost
 
