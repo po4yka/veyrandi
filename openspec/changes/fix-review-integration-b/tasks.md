@@ -9,8 +9,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 2. F573 Group observation order
 
-- [ ] 2.1 Add a test: three observations of one identity whose ids sort differently from their `observedAt`, with two equal instants and different `externalRevision`, come back ordered by instant, then revision, then id. Red: order follows the id string.
-- [ ] 2.2 Sort group observations by `(observedAt, externalRevision ?? "", id)`. Check: focused `EvidenceMatchingTests`.
+- [x] 2.1 Add a test: three observations of one identity whose ids sort differently from their `observedAt`, with two equal instants and different `externalRevision`, come back ordered by instant, then revision, then id. Red: order follows the id string.
+- [x] 2.2 Sort group observations by `(observedAt, externalRevision ?? "", id)`. Check: focused `EvidenceMatchingTests`.
 
 ## 3. F122 Decisions follow stable identity
 

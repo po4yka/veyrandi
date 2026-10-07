@@ -49,11 +49,20 @@ public enum EvidenceMatchingEngine {
         }
         return groups.map { identity, observations in
             EvidenceIdentityGroup(
-                identity: identity, observations: observations,
+                identity: identity, observations: observations.sorted(by: observedBefore),
                 requiresReview: Set(observations.compactMap { $0.observation.amount }).count > 1)
         }.sorted {
             identityOrder($0.identity).lexicographicallyPrecedes(identityOrder($1.identity))
         }
+    }
+
+    /// Orders observations by instant, then external revision (nil first), then id, so the latest comes last.
+    private static func observedBefore(_ first: SourceEvidence, _ second: SourceEvidence) -> Bool {
+        let left = (first.observation.observedAt, first.externalIdentity?.externalRevision ?? "")
+        let right = (second.observation.observedAt, second.externalIdentity?.externalRevision ?? "")
+        if left.0 != right.0 { return left.0 < right.0 }
+        if left.1 != right.1 { return left.1 < right.1 }
+        return first.id.rawValue.uuidString < second.id.rawValue.uuidString
     }
 
     private static func identityOrder(_ identity: EvidenceStableIdentity) -> [String] {

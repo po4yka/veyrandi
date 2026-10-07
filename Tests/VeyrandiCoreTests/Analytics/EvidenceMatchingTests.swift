@@ -47,14 +47,15 @@ struct EvidenceMatchingTests {
     }
 
     func evidence(
-        _ fixture: AnalyticsFixture, externalID: String?, status: EvidenceStatus = .pending,
+        _ fixture: AnalyticsFixture, id: String? = nil, externalID: String?, status: EvidenceStatus = .pending,
         amount: String? = "10", date: FinancialDate? = nil, observedAt: TimeInterval = 0,
         externalRevision: String? = nil, state: LifecycleState = .active
     ) throws -> SourceEvidence {
         let metadata = try RecordMetadata(
             spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
         return try SourceEvidence(
-            metadata: metadata, kind: .bank,
+            id: id.map { EntityID(try #require(UUID(uuidString: $0))) } ?? EntityID(), metadata: metadata,
+            kind: .bank,
             externalIdentity: externalID.map {
                 try ExternalEvidenceIdentity(
                     sourceID: "bank", sourceAccountID: "card", externalID: $0, externalRevision: externalRevision)
@@ -87,6 +88,18 @@ struct EvidenceMatchingTests {
             #expect(grouped.identityGroups.count == 1)
             #expect(Set(grouped.identityGroups[0].observations.map(\.id)) == [sameLive.id, sameGone.id])
         }
+    }
+
+    @Test func groupObservationsFollowInstantThenRevisionThenId() throws {
+        let fixture = try AnalyticsFixture()
+        let zero = "00000000-0000-0000-0000-00000000000"
+        let latest = try evidence(fixture, id: zero + "1", externalID: "one", observedAt: 30)
+        let early = try evidence(fixture, id: zero + "2", externalID: "one", observedAt: 10, externalRevision: "r1")
+        let tieHigh = try evidence(fixture, id: zero + "4", externalID: "one", observedAt: 10, externalRevision: "r2")
+        let tieLow = try evidence(fixture, id: zero + "3", externalID: "one", observedAt: 10, externalRevision: "r2")
+        let result = try run(fixture, EvidenceMatchingRecords(evidence: [latest, early, tieHigh, tieLow]))
+        let order = result.identityGroups[0].observations.map(\.id)
+        #expect(order == [early.id, tieLow.id, tieHigh.id, latest.id])
     }
 
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
