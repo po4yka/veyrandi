@@ -55,4 +55,18 @@ struct FXTreasuryTests {
         }
         #expect(await transport.recorded().isEmpty)
     }
+
+    @Test func rangeKeepsUnmappedEvidenceInsideThePeriodOnly() async throws {
+        let transport = FXScriptedTransport { _ in
+            Self.json([
+                ("Unknown-Coin", "2026-06-30"), ("Euro Zone-Euro", "2026-06-30"),
+                ("Unknown-Coin", "2026-09-30"), ("Euro Zone-Euro", "2026-09-30"),
+            ])
+        }
+        let period = try fxRange(fxDay(2026, 8, 2), fxDay(2026, 9, 30))
+        let table = try await fxClient(.treasury, transport: transport)
+            .fetch(FXQuery(source: .treasury, period: period))
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30)])
+        #expect(table.unmapped.map(\.date) == [try fxDay(2026, 9, 30)])
+    }
 }

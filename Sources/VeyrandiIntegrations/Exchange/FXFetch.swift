@@ -28,10 +28,13 @@ extension FXProviderClient {
             tables.append(try await read(query, span: span, remaining: &remaining))
             try Task.checkCancellation()
         }
-        let rows = Array(Set(tables.flatMap(\.observations)))
+        let rows = Set(tables.flatMap(\.observations))
+        let unmapped = Set(tables.flatMap(\.unmapped))
+        let observed = Set(rows.map(\.evidence.referenceDate)).union(unmapped.compactMap(\.date))
+        let dates = selectedDates(observed, period: query.period)
         return try FXNormalization(source: source, query: query, retrievedAt: dependencies.now()).table(
-            filtered(rows, period: query.period), next: tables.compactMap(\.nextUpdateAt).min(),
-            unmapped: Array(Set(tables.flatMap(\.unmapped))).sorted { $0.identifier < $1.identifier })
+            rows.filter { dates.contains($0.evidence.referenceDate) }, next: tables.compactMap(\.nextUpdateAt).min(),
+            unmapped: unmapped.filter { $0.date.map(dates.contains) ?? true }.sorted { $0.identifier < $1.identifier })
     }
 
     private func read(_ query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
@@ -84,20 +87,17 @@ extension FXProviderClient {
         default: throw FXError.http(response.status)
         }
     }
-    private func filtered(_ rows: [FXObservation], period: FXPeriod) -> [FXObservation] {
+    /// Selects the dates that the period asks for from the observation and unmapped dates together, so both lists
+    /// describe the same days.
+    private func selectedDates(_ dates: Set<FinancialDate>, period: FXPeriod) -> Set<FinancialDate> {
         switch period {
         case .latest:
-            if source == .treasury, let last = rows.map(\.evidence.referenceDate).max() {
-                return rows.filter { $0.evidence.referenceDate == last }
-            }
-            return rows
+            guard source == .treasury, let last = dates.max() else { return dates }
+            return [last]
         case .date(let day):
-            let eligible = rows.filter { $0.evidence.referenceDate <= day }
-            if let last = eligible.map(\.evidence.referenceDate).max() {
-                return eligible.filter { $0.evidence.referenceDate == last }
-            }
-            return []
-        case .range(let range): return rows.filter { range.contains($0.evidence.referenceDate) }
+            guard let last = dates.filter({ $0 <= day }).max() else { return [] }
+            return [last]
+        case .range(let range): return dates.filter(range.contains)
         }
     }
 }

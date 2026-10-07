@@ -21,8 +21,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 4. F175 Unmapped period filter
 
-- [ ] 4.1 Add a test in `FXTreasuryTests.swift`: a Treasury range read whose fixture holds a snapshot before the range start with an unmapped label returns no unmapped entry with a date outside the range; a latest read keeps unmapped entries only for the latest date. Red: older unmapped entries survive.
-- [ ] 4.2 Apply one period predicate to observations and unmapped entries in `filtered` (design: Unmapped evidence period). Check: `FXTreasuryTests` passes.
+- [x] 4.1 Add a test in `FXTreasuryTests.swift`: a Treasury range read whose fixture holds a snapshot before the range start with an unmapped label returns no unmapped entry with a date outside the range; a latest read keeps unmapped entries only for the latest date. Red: older unmapped entries survive.
+- [x] 4.2 Apply one period predicate to observations and unmapped entries in `filtered` (design: Unmapped evidence period). Check: `FXTreasuryTests` passes.
 
 ## 5. F199 Next-day publication
 
