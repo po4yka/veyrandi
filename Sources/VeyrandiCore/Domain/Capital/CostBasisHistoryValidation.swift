@@ -8,6 +8,7 @@ enum CostBasisHistoryValidation {
         try CapitalArithmetic.scoped(records.trades, space: space)
         try CapitalArithmetic.scoped(records.disposals, space: space)
         try CapitalArithmetic.scoped(records.events, space: space)
+        try CapitalArithmetic.scoped(records.accountUnits, space: space)
         try PlanningValidation.unique(records.events.flatMap { $0.components.map(\.id) })
         try CapitalArithmetic.scoped(records.actions, space: space)
         try PlanningValidation.unique(records.cashSelections.map(\.trade))

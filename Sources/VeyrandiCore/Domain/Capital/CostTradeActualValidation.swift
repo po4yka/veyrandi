@@ -32,6 +32,8 @@ enum CostTradeActualValidation {
                 case .fee: fees = try fees.adding(component.amount)
                 default: throw DomainValidationError.invalidValue("trade cash purpose")
                 }
+                try CapitalCashLink.requireAccount(
+                    movements, account: records.position.account, units: records.accountUnits)
             }
             guard gross == trade.terms.gross, fees == trade.terms.fees else {
                 throw DomainValidationError.invalidValue("trade cash total")

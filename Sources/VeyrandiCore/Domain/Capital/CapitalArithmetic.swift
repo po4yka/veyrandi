@@ -94,5 +94,6 @@ extension LotDisposal: CapitalReadRecord {}
 extension PriceObservation: CapitalReadRecord {}
 extension Debt: CapitalReadRecord {}
 extension AssetPosition: CapitalReadRecord {}
+extension AccountUnit: CapitalReadRecord {}
 extension DepositAgreement: CapitalReadRecord {}
 extension Trade: CapitalReadRecord {}

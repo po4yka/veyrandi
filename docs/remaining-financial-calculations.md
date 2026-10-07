@@ -240,6 +240,14 @@ adjustment increase of the position, and a conversion or a quantity adjustment
 decrease of the position. A key that matches none fails as an invalid value
 instead of being dropped. The supplied values are part of the captured input
 evidence of both the holding and its valuation.
+A movement that states a cash event needs that event in the holding input. The
+event must have financial effect and the date of the movement, and its principal
+cash must move out for an acquisition and in for a disposal. A transfer states
+no cash event. When the position states an account, the principal and fee cash
+movements of its movements and trades must belong to that account through the
+supplied account units. `CapitalReconciliation.requireMatching` fails with a
+conflict when a holding and a cost history of one position at one date report
+different quantities.
 A movement dated before the anchor or owned by another position fails the
 evaluation only when it has financial effect; a trashed stray movement is
 ignored.

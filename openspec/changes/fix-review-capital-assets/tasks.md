@@ -68,8 +68,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 14. G-capital-assets-6 Cash event and reconciliation
 
-- [ ] 14.1 Add tests: missing cash event, wrong date, wrong direction, a transfer with a cash event each fail; a valid event passes; `CapitalReconciliation.requireMatching` fails with a conflict for holding quantity 3 against history quantity 2 and passes when equal. Red.
-- [ ] 14.2 Add `events` and `accountUnits` to the holding input, the shared cash link validator, `CostBasisHistory.asOf` and `CapitalReconciliation`. Update `docs/data-model.md` Investments row (cash link validated, reconciliation).
+- [x] 14.1 Add tests: missing cash event, wrong date, wrong direction, a transfer with a cash event each fail; a valid event passes; `CapitalReconciliation.requireMatching` fails with a conflict for holding quantity 3 against history quantity 2 and passes when equal. Red.
+- [x] 14.2 Add `events` and `accountUnits` to the holding input, the shared cash link validator, `CostBasisHistory.asOf` and `CapitalReconciliation`. Update `docs/data-model.md` Investments row (cash link validated, reconciliation).
 
 ## 15. F669 quantityPrecision never enforced
 

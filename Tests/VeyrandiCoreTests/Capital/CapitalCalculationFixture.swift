@@ -61,12 +61,9 @@ extension CapitalCalculationFixture {
 extension CapitalCalculationFixture {
     static func assetEvent(
         _ metadata: RecordMetadata, gross: String, fees: String = "0", on date: FinancialDate,
-        outgoing: Bool = false
+        outgoing: Bool = false, unit suppliedUnit: AccountUnit? = nil
     ) throws -> LedgerEvent {
-        let account = try Account(metadata: metadata, name: "Broker", type: .bank)
-        let unit = try AccountUnit(
-            metadata: metadata,
-            account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
+        let unit = try suppliedUnit ?? brokerUnit(metadata).unit
         let principal = try EventComponent(
             metadata: metadata, purpose: .assetPrincipal, amount: Money(gross, currency: .usd))
         var components = [principal]
@@ -88,5 +85,16 @@ extension CapitalCalculationFixture {
         return try LedgerEvent(
             metadata: metadata, dates: DateRoles(financialDate: date),
             content: LedgerEventContent(components: components, movements: movements))
+    }
+}
+
+extension CapitalCalculationFixture {
+    /// A broker account with one USD unit.
+    static func brokerUnit(_ metadata: RecordMetadata) throws -> (account: Account, unit: AccountUnit) {
+        let account = try Account(metadata: metadata, name: "Broker", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata,
+            account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
+        return (account, unit)
     }
 }

@@ -18,7 +18,9 @@ struct CostBasisHistoryState {
                 spaceID: records.position.metadata.spaceID,
                 id: records.position.id), currency: currency, lots: [])
     }
-    var value: CostBasisHistory { CostBasisHistory(records: records, inventory: inventory, realized: realized) }
+    var value: CostBasisHistory {
+        CostBasisHistory(asOf: cutoff, records: records, inventory: inventory, realized: realized)
+    }
 
     mutating func run() throws {
         let sourceDates =

@@ -9,11 +9,15 @@ public struct AssetPositionInput: Hashable, Sendable {
     public let movementCosts: [EntityID<AssetMovement>: ExactQuantity]
     public let basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment]
     public let adjustmentCosts: [EntityID<CorporateAction>: Money]
+    /// The cash events that movements name and the account units of their cash movements.
+    public let events: [LedgerEvent]
+    public let accountUnits: [AccountUnit]
     public init(
         position: AssetPosition, movements: [AssetMovement] = [], actions: [CorporateAction] = [],
         adjustmentCosts: [EntityID<CorporateAction>: Money] = [:],
         movementCosts: [EntityID<AssetMovement>: ExactQuantity] = [:],
-        basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:]
+        basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:],
+        events: [LedgerEvent] = [], accountUnits: [AccountUnit] = []
     ) {
         self.position = position
         self.movements = movements
@@ -21,6 +25,8 @@ public struct AssetPositionInput: Hashable, Sendable {
         self.adjustmentCosts = adjustmentCosts
         self.movementCosts = movementCosts
         self.basisTreatments = basisTreatments
+        self.events = events
+        self.accountUnits = accountUnits
     }
 }
 
@@ -58,6 +64,8 @@ public enum AssetPositionRun {
         try input.position.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
+        try CapitalArithmetic.scoped(input.events, space: context.basis.spaceID)
+        try CapitalArithmetic.scoped(input.accountUnits, space: context.basis.spaceID)
         try input.requireSideInputKeys()
         try requireSuppliedCosts(input)
         let captured = try context.capturing(input.capturedRecords)
@@ -69,6 +77,7 @@ public enum AssetPositionRun {
                 throw DomainValidationError.invalidValue("holding movement owner or date")
             }
         }
+        try CapitalCashLink.validate(input)
         guard input.position.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: captured, formula: "asset-holding", value: nil,

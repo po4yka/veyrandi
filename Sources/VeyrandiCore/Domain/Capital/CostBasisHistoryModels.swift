@@ -19,9 +19,11 @@ public struct CostBasisRecords: Hashable, Sendable {
     public let acquisitionTrades: [EntityID<CostLot>: ScopedReference<Trade>]
     public let cashSelections: [TradeCashSelection]
     public let corporateLots: [CorporateLotAdjustment]
+    /// The account units of the cash movements of trade events, used when the position states an account.
+    public let accountUnits: [AccountUnit]
     public init(
         position: AssetPosition, lots: [CostLot] = [], trades: [Trade] = [],
-        disposals: [LotDisposal] = [], events: [LedgerEvent] = []
+        disposals: [LotDisposal] = [], events: [LedgerEvent] = [], accountUnits: [AccountUnit] = []
     ) {
         self.position = position
         initialAsset = position.asset
@@ -29,6 +31,7 @@ public struct CostBasisRecords: Hashable, Sendable {
         self.trades = trades
         self.disposals = disposals
         self.events = events
+        self.accountUnits = accountUnits
         actions = []
         acquisitionTrades = [:]
         cashSelections = []
@@ -45,6 +48,7 @@ public struct CostBasisRecords: Hashable, Sendable {
         trades = base.trades
         disposals = base.disposals
         events = base.events
+        accountUnits = base.accountUnits
         self.actions = actions
         self.acquisitionTrades = acquisitionTrades
         self.cashSelections = cashSelections
@@ -52,6 +56,7 @@ public struct CostBasisRecords: Hashable, Sendable {
     }
 }
 public struct CostBasisHistory: Hashable, Sendable {
+    public let asOf: FinancialDate
     public let records: CostBasisRecords
     public let inventory: CostBasisInventory
     public let realized: [ScopedReference<Trade>: CostBasisDisposal]
