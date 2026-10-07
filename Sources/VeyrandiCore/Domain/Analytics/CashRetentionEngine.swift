@@ -31,6 +31,7 @@ struct CashRetentionState {
     var queues: [ScopedReference<AccountUnit>: CashRetentionQueue] = [:]
     var anchors: [ScopedReference<AccountUnit>: FinancialDate] = [:]
     var consumed: [CashRetentionConsumption] = []
+    /// Balance facts as of the window end. Gaps about consumption are derived after the replay.
     var gaps: Set<String> = []
     /// Units of liquid-funding accounts with financial effect. Other units are outside the cash system.
     let participating: [AccountUnit]
@@ -64,7 +65,6 @@ struct CashRetentionState {
                                     .init(
                                         spaceID: read.ledger.spaceID,
                                         id: opening.id)), amount: ExactRational(opening.amount.amount)))
-                        gaps.insert("unknown opening origin: " + opening.id.rawValue.uuidString)
                     } else if opening.amount.isNegative {
                         queue.deficit = try ExactRational(opening.amount.amount).negated()
                         gaps.insert("opening deficit: " + opening.id.rawValue.uuidString)
@@ -72,8 +72,6 @@ struct CashRetentionState {
                 } else {
                     gaps.insert("opening after window end: " + opening.id.rawValue.uuidString)
                 }
-            } else {
-                gaps.insert("missing opening: " + unit.id.rawValue.uuidString)
             }
             queues[reference] = queue
         }
@@ -99,7 +97,6 @@ struct CashRetentionState {
                 ? .received(movement: reference, date: event.dates.financialDate) : .unknownMovement(reference)
             try queues[movement.accountUnit, default: .init()].receive(
                 CashRetentionFragment(origin: origin, amount: ExactRational(movement.amount.amount)))
-            if origin.date == nil { gaps.insert("unknown receipt origin: " + movement.id.rawValue.uuidString) }
         } else {
             let taken = try queues[movement.accountUnit, default: .init()].take(
                 ExactRational(movement.amount.amount).negated(), fallback: .unknownMovement(reference))
@@ -113,9 +110,6 @@ struct CashRetentionState {
                         event: .init(spaceID: read.ledger.spaceID, id: event.id), date: event.dates.financialDate,
                         purpose: component.purpose,
                         ageDays: fragment.origin.date.map { $0.days(to: event.dates.financialDate) }))
-                if fragment.origin.date == nil {
-                    gaps.insert("unknown consumption origin: " + movement.id.rawValue.uuidString)
-                }
             }
         }
     }

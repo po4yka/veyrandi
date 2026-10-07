@@ -47,8 +47,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F498 Window-scoped gaps
 
-- [ ] 10.1 Add tests in `CashRetentionTests`: an opening, a January receipt and a matching February spend give no gaps for a February window; an unknown-origin lot consumed in January gives no gap for a February window; an unknown consumption inside the window keeps "unknown consumption origin"; a non-spending purpose consumption adds no gap. Red: the opening gap appears in every case.
-- [ ] 10.2 Derive gaps after the replay from the eligibility predicate; drop origin gaps for lots; keep balance-fact gaps. Update the affected gap assertions in the existing tests. Document the gap rule in `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
+- [x] 10.1 Add tests in `CashRetentionTests`: an opening, a January receipt and a matching February spend give no gaps for a February window; an unknown-origin lot consumed in January gives no gap for a February window; an unknown consumption inside the window keeps "unknown consumption origin"; a non-spending purpose consumption adds no gap. Red: the opening gap appears in every case.
+- [x] 10.2 Derive gaps after the replay from the eligibility predicate; drop origin gaps for lots; keep balance-fact gaps. Update the affected gap assertions in the existing tests. Document the gap rule in `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
 
 ## 11. G-analytics-9 Purpose sets
 

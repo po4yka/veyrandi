@@ -256,4 +256,54 @@ struct CashRetentionTests {
         #expect(try summary.retained.value == .decimal("40"))
         #expect(result.gaps.isEmpty)
     }
+
+    @Test func gapsOutsideTheWindowAreNotReported() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "100")
+        book.events = try [
+            book.event(.expense, "-100", unit: unit, day: 3),
+            book.event(.income, "50", unit: unit, day: 5),
+            book.event(.expense, "-30", unit: unit, day: 40),
+        ]
+        let february = try book.evaluate(window: 31...58)
+        #expect(february.gaps.isEmpty)
+        #expect(try february.value?.summaries.first?.weightedAgeDays == .decimal("35"))
+    }
+
+    @Test func anUnknownLotConsumedBeforeTheWindowAddsNoGap() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "100")
+        book.events = try [book.event(.expense, "-40", unit: unit, day: 3)]
+        let february = try book.evaluate(window: 31...58)
+        #expect(february.gaps.isEmpty)
+        #expect(try february.value?.summaries.first?.retained.value == .decimal("60"))
+    }
+
+    @Test func anUnknownConsumptionInsideTheWindowKeepsItsGap() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "100")
+        let movementID = UUID()
+        book.events = try [book.event(.expense, "-40", unit: unit, day: 40, movementID: movementID)]
+        let february = try book.evaluate(window: 31...58)
+        #expect(february.gaps == ["unknown consumption origin: " + movementID.uuidString])
+    }
+
+    @Test func aMissingOpeningIsReportedOnlyWhenSpendingInTheWindowUsesIt() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: nil)
+        book.events = try [book.event(.income, "100", unit: unit, day: 3)]
+        #expect(try book.evaluate(window: 31...58).gaps.isEmpty)
+        book.events.append(try book.event(.expense, "-40", unit: unit, day: 40))
+        let gaps = try book.evaluate(window: 31...58).gaps
+        #expect(gaps.contains("missing opening: " + unit.id.rawValue.uuidString))
+    }
+
+    @Test func aConsumptionForANonSpendingPurposeAddsNoGap() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "100")
+        book.events = try [book.event(.assetPrincipal, "-40", unit: unit, day: 40)]
+        let february = try book.evaluate(window: 31...58)
+        #expect(february.gaps.isEmpty)
+        #expect(try february.value?.summaries.first?.unknownConsumed.value == .decimal("0"))
+    }
 }

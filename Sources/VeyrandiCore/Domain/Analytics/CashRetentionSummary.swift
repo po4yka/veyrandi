@@ -17,6 +17,7 @@ extension CashRetentionState {
                 gaps.insert("unmatched spending: " + unit.id.rawValue.uuidString)
             }
         }
+        addConsumptionGaps()
         let summaries = try Set(participating.map(\.currency)).sorted { $0.code < $1.code }.map { currency in
             try summary(currency, remaining: remaining)
         }
@@ -53,9 +54,22 @@ extension CashRetentionState {
             weightedAgeDays: known.isPositive ? moneyDays.divided(by: known) : nil,
             retained: ExactQuantity(value: retained, unit: unit))
     }
+    /// Consumption gaps use the predicate of the summaries, so a gap never describes an item they leave out.
+    private mutating func addConsumptionGaps() {
+        for item in consumed where eligible(item) {
+            if anchors[item.lot.unit] == nil { gaps.insert("missing opening: " + item.lot.unit.id.rawValue.uuidString) }
+            if item.ageDays == nil {
+                gaps.insert("unknown consumption origin: " + item.movement.id.rawValue.uuidString)
+            }
+        }
+    }
+
+    private func eligible(_ item: CashRetentionConsumption) -> Bool {
+        request.window.contains(item.date) && request.spendingPurposes.contains(item.purpose)
+    }
+
     private func eligible(_ item: CashRetentionConsumption, currency: Currency) -> Bool {
-        item.lot.amount.unit == .money(currency) && request.window.contains(item.date)
-            && request.spendingPurposes.contains(item.purpose)
+        item.lot.amount.unit == .money(currency) && eligible(item)
     }
 
 }

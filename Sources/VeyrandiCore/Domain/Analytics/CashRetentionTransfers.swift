@@ -92,9 +92,6 @@ extension CashRetentionState {
                 for fragment in fragments {
                     try queues[movement.accountUnit, default: .init()].receive(
                         CashRetentionFragment(origin: fragment.origin, amount: fragment.amount.multiplied(by: factor)))
-                    if fragment.origin.date == nil {
-                        gaps.insert("unknown transfer origin: " + movement.id.rawValue.uuidString)
-                    }
                 }
             }
         }

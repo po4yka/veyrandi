@@ -330,7 +330,11 @@ Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
 mixed transfers need a complete reviewed allocation or remain unknown.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.
 Native currencies remain separate. Unknown origin and unmatched spending remain
-separate amounts and gaps. A refund is a new receipt. This describes past cash
+separate amounts and gaps. Gaps use the same eligibility as the summaries: a consumption
+gap (`unknown consumption origin`, `missing opening`) exists only for spending inside
+the window with a spending purpose. The origin of a lot is typed in `remaining` and
+`consumed` and adds no gap until the lot is consumed in the window. Balance facts
+(`unmatched spending`, `opening deficit`, `opening after window end`) stay unfiltered. A refund is a new receipt. This describes past cash
 history; it does not reserve cash or forecast the time to fund a goal.
 
 Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overtime
