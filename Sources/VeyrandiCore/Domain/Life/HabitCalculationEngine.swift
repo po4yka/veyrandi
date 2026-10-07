@@ -98,10 +98,11 @@ struct HabitCalculationState {
             if actual == nil { gaps.append("habit-unlinked-consumption") }
         case .avoided(let estimate):
             avoided += 1; streak += 1; longest = max(longest, streak)
-            guard let amount = estimate ?? read.rule.baselineCost,
-                let value = try read.source.context.converted(amount)
-            else {
+            guard let amount = estimate ?? read.rule.baselineCost else {
                 gaps.append("habit-unknown-estimate"); return
+            }
+            guard let value = try read.source.context.converted(amount) else {
+                gaps.append("habit-rate:\(amount.currency.code)"); return
             }
             savings = try savings.adding(value.value)
         }

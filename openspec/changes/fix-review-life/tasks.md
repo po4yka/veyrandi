@@ -131,8 +131,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 25. F462 Estimate gaps
 
-- [ ] 25.1 Add tests: no estimate and no baseline gives `habit-unknown-estimate`; an EUR estimate with no rate gives `habit-rate:EUR` and the slot counts as avoided. Red: both give `habit-unknown-estimate`.
-- [ ] 25.2 Split the guard in `include`. Check: focused suites pass.
+- [x] 25.1 Add tests: no estimate and no baseline gives `habit-unknown-estimate`; an EUR estimate with no rate gives `habit-rate:EUR` and the slot counts as avoided. Red: both give `habit-unknown-estimate`.
+- [x] 25.2 Split the guard in `include`. Check: focused suites pass.
 
 ## 26. F464 Baseline versions (uncertain)
 

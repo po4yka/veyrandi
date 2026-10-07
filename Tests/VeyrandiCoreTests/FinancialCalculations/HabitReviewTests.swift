@@ -106,4 +106,24 @@ import VeyrandiCore
         #expect(summary.slots.count == 5000)
         #expect(result.gaps.isEmpty)
     }
+
+    // F462
+    @Test func avoidedSlotWithoutAnyEstimateIsAnUnknownEstimate() throws {
+        let fixture = try HabitReviewFixture(days: 1)
+        let result = try fixture.calculate(
+            fixture.read(occurrences: [fixture.occurrence(0, .avoided(estimatedCost: nil))]))
+        #expect(result.gaps == ["habit-unknown-estimate"])
+        #expect(result.value?.avoided == 1)
+        #expect(result.value?.estimatedAvoidedCost.value == .zero)
+    }
+
+    @Test func estimateWithoutAReportingRateIsARateGapAndStillAvoided() throws {
+        let fixture = try HabitReviewFixture(days: 1)
+        let occurrence = try fixture.occurrence(0, .avoided(estimatedCost: Money("5", currency: .eur)))
+        let result = try fixture.calculate(fixture.read(occurrences: [occurrence]))
+        #expect(result.gaps == ["habit-rate:EUR"])
+        #expect(result.value?.avoided == 1)
+        #expect(result.value?.longestAvoidedStreak == 1)
+        #expect(result.value?.estimatedAvoidedCost.value == .zero)
+    }
 }

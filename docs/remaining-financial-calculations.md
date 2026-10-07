@@ -357,6 +357,8 @@ A consumed outcome that links an actual needs an effective event on or before th
 
 A habit slot after the cutoff counts in `upcoming`. It is not missing data: it adds no gap, and it does not break or extend the avoided streaks or add to `unknown`.
 
+An avoided slot with neither a stated estimate nor a baseline cost adds the gap `habit-unknown-estimate`. An estimate in a currency without an accepted rate to the reporting currency adds the gap `habit-rate:<code>`. In both cases the slot still counts as avoided and adds zero to the total, so the coverage is not complete.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.
