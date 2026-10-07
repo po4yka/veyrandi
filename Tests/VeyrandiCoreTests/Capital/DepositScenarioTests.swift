@@ -298,4 +298,24 @@ struct DepositScenarioTests {
         #expect(value.grossInterest.value == (try exact("109.09676")))
         #expect(value.terminal.value == (try exact("1109.09676")))
     }
+
+    @Test func earlyCloseFeeAboveTheValueFails() throws {
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), earlyWithdrawal: .fee(Money("150", currency: .usd)))
+        let scenario = try Self.scenario(principal: "100", policy: policy)
+        #expect(throws: DomainValidationError.outOfRange("early-close fee")) {
+            try scenario.evaluate(cutoff: day(4), closeEarly: true)
+        }
+        // Three days earn 0.3 on 100, so a fee of 100.3 takes the whole value and 100.31 is too much.
+        let equal = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), earlyWithdrawal: .fee(Money("100.3", currency: .usd)))
+        let value = try #require(
+            Self.scenario(principal: "100", policy: equal).evaluate(cutoff: day(4), closeEarly: true).value)
+        #expect(value.terminal.value == .zero)
+        let above = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), earlyWithdrawal: .fee(Money("100.31", currency: .usd)))
+        #expect(throws: DomainValidationError.outOfRange("early-close fee")) {
+            try Self.scenario(principal: "100", policy: above).evaluate(cutoff: day(4), closeEarly: true)
+        }
+    }
 }

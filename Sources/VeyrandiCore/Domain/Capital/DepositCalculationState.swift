@@ -83,7 +83,11 @@ struct DepositCalculationState {
         }
         let currency = input.agreement.principal.currency
         func quantity(_ value: ExactRational) -> ExactQuantity { ExactQuantity(value: value, unit: .money(currency)) }
-        let terminal = try balance.adding(netAccrued).subtracting(ExactRational(earlyFee.amount))
+        let value = try balance.adding(netAccrued)
+        guard try value.compared(to: ExactRational(earlyFee.amount)) != .orderedAscending else {
+            throw DomainValidationError.outOfRange("early-close fee")
+        }
+        let terminal = try value.subtracting(ExactRational(earlyFee.amount))
         return DepositScenario(
             input: input, earlyClose: earlyClose, principal: quantity(netPrincipal), grossInterest: quantity(gross),
             userTax: quantity(tax),

@@ -249,7 +249,7 @@ A boundary capitalizes under the term in force on the day before it, which is th
 of the segment it ends.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
-close fail. A prohibited term also rejects a withdrawal dated before maturity under
+close fail, and so does an early-close fee above balance plus net accrued interest. A prohibited term also rejects a withdrawal dated before maturity under
 that term; a fee or replacement rate applies to a close only. Early-close terms can impose a fee or replace the scenario rate. A
 close request at or after maturity is not an early close: the scenario reports
 `earlyClose == false` and no fee.

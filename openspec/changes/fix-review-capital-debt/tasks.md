@@ -153,8 +153,8 @@
 
 ## 32. Early-close fee can make the terminal value negative (F293)
 
-- [ ] 32.1 Failing test, issue F293: Add a test: principal 100 with fee 150 throws `outOfRange`; fee equal to the value gives zero. Red: negative terminal. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 32.2 Fix, issue F293: Check the fee against balance plus net accrued interest in `DepositCalculationState.evaluate` (decision 16). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 32.1 Failing test, issue F293: Add a test: principal 100 with fee 150 throws `outOfRange`; fee equal to the value gives zero. Red: negative terminal. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 32.2 Fix, issue F293: Check the fee against balance plus net accrued interest in `DepositCalculationState.evaluate` (decision 16). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 33. 30U/360 with sub-monthly capitalization (G-capital-debt-10)
 
