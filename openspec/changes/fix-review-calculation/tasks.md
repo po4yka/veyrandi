@@ -110,7 +110,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. Closeout
 
-- [ ] 22.1 If new test files were added, regenerate the Xcode project with `xcodegen generate` and run `python3 tools/verify-project.py`.
-- [ ] 22.2 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`; all pass.
-- [ ] 22.3 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`; it passes.
-- [ ] 22.4 Run `./tools/openspec.sh validate fix-review-calculation --strict --no-interactive`; it passes. Fill evidence.md for every issue.
+- [x] 22.1 If new test files were added, regenerate the Xcode project with `xcodegen generate` and run `python3 tools/verify-project.py`.
+- [x] 22.2 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`; all pass.
+- [x] 22.3 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`; it passes.
+- [x] 22.4 Run `./tools/openspec.sh validate fix-review-calculation --strict --no-interactive`; it passes. Fill evidence.md for every issue.
