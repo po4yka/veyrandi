@@ -22,7 +22,7 @@ extension LedgerBook {
         let metadata = try RecordMetadata(spaceID: spaceID, createdAt: instant)
         let result = try CommandResult(
             id: resultID, metadata: metadata, identity: command.identity, outcome: .committed(targets))
-        let record = LedgerCommandRecord(command: command, result: result)
+        let record = try LedgerCommandRecord(command: command, result: result)
         var nextRevisions = revisions
         for target in targets {
             guard let updated = next.metadata(for: target) else {

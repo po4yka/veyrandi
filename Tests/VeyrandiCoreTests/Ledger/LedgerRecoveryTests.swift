@@ -159,3 +159,104 @@ extension LedgerRecoveryTests {
         }
     }
 }
+
+extension LedgerRecoveryTests {
+    private func command(
+        _ label: String, _ operations: [LedgerCommandOperation], revisions: [ExpectedLedgerRevision] = []
+    ) throws -> LedgerCommand {
+        try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: label, expectedRevisions: revisions),
+            operations: operations, authorDeviceID: UUID())
+    }
+
+    private func references(of event: LedgerEvent) -> Set<LedgerEntityReference> {
+        let space = event.metadata.spaceID
+        return Set(
+            [.event(.init(spaceID: space, id: event.id))]
+                + event.components.map { .component(.init(spaceID: space, id: $0.id)) }
+                + event.movements.map { .movement(.init(spaceID: space, id: $0.id)) }
+                + event.content.classifications.map { .classification(.init(spaceID: space, id: $0.id)) })
+    }
+
+    @Test("An adapter rebuilds replay, trash and revision state from independently built records")
+    func rebuildFromIndependentRecords() throws {
+        let fixture = try LedgerExecutionFixture()
+        let event = try fixture.ledger.expense("20", date: fixture.day)
+        let target = LedgerEntityReference.event(.init(spaceID: fixture.book.spaceID, id: event.id))
+        let created = try fixture.book.applying(command("create", [.event(event)]), at: fixture.instant).book
+        let removal = try command(
+            "remove", [.trashEvents([event.id])], revisions: [.init(target: target, revision: .initial)])
+        let removed = try created.applying(removal, at: fixture.instant).book
+        let stored = removed.execution
+        let journal = try stored.journal.map { record in
+            let result = try CommandResult(
+                id: .init(record.result.id.rawValue), metadata: record.result.metadata,
+                identity: record.command.identity, outcome: record.result.outcome)
+            return try LedgerCommandRecord(command: record.command, result: result)
+        }
+        let trash = try stored.trash.map { try LedgerTrashEntry(group: $0.group, priorEvents: $0.priorEvents) }
+        let rebuilt = try LedgerBook(
+            spaceID: removed.spaceID, generation: removed.generation, accounts: removed.accounts,
+            units: removed.units, openings: removed.openings, events: removed.events, catalog: removed.catalog,
+            execution: .init(journal: journal, trash: trash, revisions: stored.revisions))
+        #expect(rebuilt == removed)
+        let replay = try rebuilt.applying(removal, at: fixture.instant.addingTimeInterval(5))
+        #expect(replay.replayed)
+        #expect(replay.result == journal[1].result)
+        let group = try #require(rebuilt.trash.first)
+        let restoration = try command(
+            "restore", [.restore(group.group.id)], revisions: [.init(target: target, revision: Revision(1))])
+        let restored = try rebuilt.applying(restoration, at: fixture.instant.addingTimeInterval(5)).book
+        #expect(restored.events[0].metadata.state == .active)
+        #expect(restored.trash.isEmpty)
+    }
+
+    @Test("A command record rejects a result with another identity or another ID than the operation")
+    func commandRecordPairChecks() throws {
+        let fixture = try LedgerExecutionFixture()
+        let event = try fixture.ledger.expense("20", date: fixture.day)
+        let original = try command("create", [.event(event)])
+        let applied = try fixture.book.applying(original, at: fixture.instant)
+        #expect(try LedgerCommandRecord(command: original, result: applied.result).result == applied.result)
+        let otherIdentity = try CommandIdentity(operationID: original.identity.operationID, payloadDigest: "other")
+        let otherResult = try CommandResult(
+            id: applied.result.id, metadata: applied.result.metadata, identity: otherIdentity,
+            outcome: applied.result.outcome)
+        #expect(throws: DomainValidationError.conflict) {
+            try LedgerCommandRecord(command: original, result: otherResult)
+        }
+        let strayResult = try CommandResult(
+            metadata: applied.result.metadata, identity: original.identity, outcome: applied.result.outcome)
+        #expect(throws: DomainValidationError.invalidState("command result identity")) {
+            try LedgerCommandRecord(command: original, result: strayResult)
+        }
+    }
+
+    @Test("A trash entry rejects mismatched members, duplicate prior events and a removed prior event")
+    func trashEntryPairChecks() throws {
+        let fixture = try LedgerExecutionFixture()
+        let day = fixture.day
+        let first = try fixture.ledger.expense("20", date: day)
+        let second = try fixture.ledger.expense("5", date: day)
+        let removedState = LifecycleState.trashed(removedAt: fixture.instant)
+        let removed = try fixture.ledger.expense("7", date: day, state: removedState)
+        let space = fixture.book.spaceID
+        func group(_ members: Set<LedgerEntityReference>) throws -> TrashGroup {
+            try TrashGroup(
+                metadata: fixture.ledger.metadata, members: members, removedAt: fixture.instant,
+                removalCommand: .init(spaceID: space, id: .init()))
+        }
+        let entry = try LedgerTrashEntry(group: group(references(of: first)), priorEvents: [first])
+        #expect(entry.priorEvents == [first])
+        let invalid = DomainValidationError.invalidState("trash prior effects")
+        #expect(throws: invalid) {
+            try LedgerTrashEntry(group: group(references(of: second)), priorEvents: [first])
+        }
+        #expect(throws: invalid) {
+            try LedgerTrashEntry(group: group(references(of: first)), priorEvents: [first, first])
+        }
+        #expect(throws: invalid) {
+            try LedgerTrashEntry(group: group(references(of: removed)), priorEvents: [removed])
+        }
+    }
+}

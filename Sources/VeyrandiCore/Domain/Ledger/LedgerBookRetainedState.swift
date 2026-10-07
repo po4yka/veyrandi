@@ -41,11 +41,7 @@ extension LedgerBook {
         try validateReplayState()
         for entry in trash {
             try entry.group.metadata.require(spaceID: spaceID)
-            let priorMembers = Set(entry.priorEvents.flatMap(\.ownedReferences))
-            guard priorMembers == entry.group.members,
-                Set(entry.priorEvents.map(\.id)).count == entry.priorEvents.count,
-                entry.priorEvents.allSatisfy({ $0.metadata.state.hasFinancialEffect })
-            else { throw DomainValidationError.invalidState("trash prior effects") }
+            let priorMembers = entry.group.members
             for prior in entry.priorEvents { try prior.metadata.require(spaceID: spaceID) }
             guard journal.contains(where: { $0.result.id == entry.group.removalCommand.id }) else {
                 throw DomainValidationError.missingReference("trash removal command")
@@ -74,7 +70,6 @@ extension LedgerBook {
         else { throw DomainValidationError.duplicateIdentity }
         for record in journal {
             try record.result.metadata.require(spaceID: spaceID)
-            guard record.command.identity == record.result.identity else { throw DomainValidationError.conflict }
             try validateCommandScope(record.command)
         }
     }

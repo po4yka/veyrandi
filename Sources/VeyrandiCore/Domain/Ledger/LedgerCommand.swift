@@ -34,11 +34,32 @@ public struct LedgerCommand: Hashable, Sendable {
 public struct LedgerCommandRecord: Hashable, Sendable {
     public let command: LedgerCommand
     public let result: CommandResult
+
+    /// The result must carry the command identity and use the operation ID as its own ID.
+    public init(command: LedgerCommand, result: CommandResult) throws {
+        guard command.identity == result.identity else { throw DomainValidationError.conflict }
+        guard result.id.rawValue == command.identity.operationID else {
+            throw DomainValidationError.invalidState("command result identity")
+        }
+        self.command = command
+        self.result = result
+    }
 }
 
 public struct LedgerTrashEntry: Hashable, Sendable {
     public let group: TrashGroup
     public let priorEvents: [LedgerEvent]
+
+    /// The group members must be exactly the references owned by the prior events, which are distinct
+    /// and have financial effect.
+    public init(group: TrashGroup, priorEvents: [LedgerEvent]) throws {
+        guard Set(priorEvents.flatMap(\.ownedReferences)) == group.members,
+            Set(priorEvents.map(\.id)).count == priorEvents.count,
+            priorEvents.allSatisfy({ $0.metadata.state.hasFinancialEffect })
+        else { throw DomainValidationError.invalidState("trash prior effects") }
+        self.group = group
+        self.priorEvents = priorEvents
+    }
 }
 
 public struct LedgerCommandApplication: Hashable, Sendable {

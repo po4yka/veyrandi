@@ -34,8 +34,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 7. F46 Public record initializers
 
-- [ ] 7.1 F46: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift`, outside any `@testable` import: rebuild a book from independently built `LedgerCommandRecord` and `LedgerTrashEntry` values (copied field by field from an applied book) and assert replay returns the prior outcome and restore works; a record with a different result identity, a result ID that differs from the operation ID, or a trash entry with mismatched members, duplicate prior events or a removed prior event throws. Red: compile failure on the initializers.
-- [ ] 7.2 F46: Add public throwing initializers to `LedgerCommandRecord` and `LedgerTrashEntry` in `LedgerCommand.swift`, and drop the duplicate pair checks from `validateExecution`. Check: focused `LedgerRecoveryTests`.
+- [x] 7.1 F46: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift`, outside any `@testable` import: rebuild a book from independently built `LedgerCommandRecord` and `LedgerTrashEntry` values (copied field by field from an applied book) and assert replay returns the prior outcome and restore works; a record with a different result identity, a result ID that differs from the operation ID, or a trash entry with mismatched members, duplicate prior events or a removed prior event throws. Red: compile failure on the initializers.
+- [x] 7.2 F46: Add public throwing initializers to `LedgerCommandRecord` and `LedgerTrashEntry` in `LedgerCommand.swift`, and drop the duplicate pair checks from `validateExecution`. Check: focused `LedgerRecoveryTests`.
 
 ## 8. F51 Replay binding of an equivalent retry (uncertain)
 

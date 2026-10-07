@@ -19,7 +19,7 @@ extension LedgerCommandWorkingRead {
         }
         events.removeAll { ids.contains($0.id) }
         events.append(contentsOf: updated)
-        trash.append(LedgerTrashEntry(group: group, priorEvents: selected))
+        trash.append(try LedgerTrashEntry(group: group, priorEvents: selected))
     }
 
     mutating func restoreEvents(_ id: EntityID<TrashGroup>, at instant: Date) throws {
