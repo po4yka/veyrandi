@@ -5,7 +5,6 @@ extension ObligationCalendar {
     ) throws {
         guard (1...100000).contains(limit) else { throw DomainValidationError.outOfRange("calendar slot limit") }
         try PlanningValidation.unique(terms.map { $0.terms.id })
-        try PlanningValidation.unique(terms.map { $0.terms.metadata.revision })
         guard Set(terms.map { $0.terms.id }) == Set(rule.terms.map(\.id)) else {
             throw DomainValidationError.missingReference("recurrence terms")
         }
@@ -40,8 +39,8 @@ extension ObligationCalendar {
     ) throws {
         try PlanningValidation.unique(overrides.map(\.key))
         for override in overrides {
-            guard let entry = terms.first(where: { $0.terms.metadata.revision == override.key.termsRevision }) else {
-                throw DomainValidationError.missingReference("override terms revision")
+            guard let entry = terms.first(where: { $0.terms.id == override.key.terms.id }) else {
+                throw DomainValidationError.missingReference("override terms")
             }
             let slotWindow = try FinancialDateRange(start: override.key.slot, end: override.key.slot)
             guard try calendarDates(entry: entry, window: slotWindow, limit: 1) == [override.key.slot] else {

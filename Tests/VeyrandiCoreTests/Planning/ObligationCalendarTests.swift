@@ -46,9 +46,11 @@ struct ObligationCalendarTests {
             id: entry.terms.id, metadata: entry.terms.metadata, effective: window,
             settings: entry.terms.settings, pauses: [pause])
         let ref = ScopedReference<RecurrenceRule>(spaceID: rule.metadata.spaceID, id: rule.id)
-        let key = OccurrenceKey(rule: ref, termsRevision: Revision(99), slot: try day(2024, 1, 31))
+        let ownTerms = ScopedReference<RecurrenceTerms>(spaceID: rule.metadata.spaceID, id: entry.terms.id)
+        let otherTerms = ScopedReference<RecurrenceTerms>(spaceID: rule.metadata.spaceID, id: EntityID())
+        let key = OccurrenceKey(rule: ref, terms: otherTerms, slot: try day(2024, 1, 31))
         let existing = try Occurrence(metadata: rule.metadata, key: key, outcome: .skipped)
-        let march = OccurrenceKey(rule: ref, termsRevision: .initial, slot: try day(2024, 3, 31))
+        let march = OccurrenceKey(rule: ref, terms: ownTerms, slot: try day(2024, 3, 31))
         let adjustment = CalendarOverride(key: march, dueDate: try day(2024, 4, 2))
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window,
@@ -231,8 +233,8 @@ struct ObligationCalendarTests {
     @Test func acceptedAmountOverrideSurvivesSlotPreparation() throws {
         let (rule, entry, window) = try fixture(schedule: .monthly(every: 1, day: 31))
         let key = OccurrenceKey(
-            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id), termsRevision: .initial,
-            slot: try day(2024, 1, 31))
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: try day(2024, 1, 31))
         let amount = try Money("65", currency: .eur)
         let override = CalendarOverride(key: key, amount: amount)
         let slots = try ObligationCalendar.expand(
@@ -261,14 +263,15 @@ struct ObligationCalendarTests {
             id: entry.terms.id, metadata: entry.terms.metadata, effective: window, settings: entry.terms.settings,
             pauses: [window])
         let key = OccurrenceKey(
-            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id), termsRevision: .initial,
-            slot: try day(2024, 1, 31))
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: try day(2024, 1, 31))
         let pending = try Occurrence(metadata: rule.metadata, key: key)
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window,
             context: CalendarExpansionContext(existing: [pending]))
         #expect(slots.first?.state == .paused)
-        let unknown = OccurrenceKey(rule: key.rule, termsRevision: Revision(88), slot: key.slot)
+        let unknown = OccurrenceKey(
+            rule: key.rule, terms: ScopedReference(spaceID: rule.metadata.spaceID, id: EntityID()), slot: key.slot)
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(
                 rule: rule, terms: [entry], within: window,
@@ -279,8 +282,8 @@ struct ObligationCalendarTests {
     @Test func capturedPendingRequiresResolvedOccurrenceAndInactiveChecksScope() throws {
         let (rule, entry, window) = try fixture(schedule: .monthly(every: 1, day: 31))
         let key = OccurrenceKey(
-            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id), termsRevision: .initial,
-            slot: try day(2024, 1, 31))
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: try day(2024, 1, 31))
         let pending = try Occurrence(metadata: rule.metadata, key: key)
         let slot = try #require(
             ObligationCalendar.expand(

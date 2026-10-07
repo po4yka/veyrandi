@@ -97,7 +97,8 @@ struct ObligationCalendarBoundaryTests {
         guard case .prepared(let occurrence, _, _) = retry else { Issue.record("Retry must prepare"); return }
         #expect(occurrence.id == failed.id)
         #expect(occurrence.metadata.revision == Revision(1))
-        let duplicateKey = OccurrenceKey(rule: slot.key.rule, termsRevision: Revision(2), slot: slot.key.slot)
+        let duplicateKey = OccurrenceKey(
+            rule: slot.key.rule, terms: ScopedReference(spaceID: rule.metadata.spaceID, id: EntityID()), slot: slot.key.slot)
         let duplicate = try Occurrence(metadata: rule.metadata, key: duplicateKey, outcome: .skipped)
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(

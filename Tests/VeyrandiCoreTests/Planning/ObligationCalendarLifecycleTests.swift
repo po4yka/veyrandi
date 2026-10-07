@@ -78,12 +78,12 @@ struct ObligationCalendarLifecycleTests {
     }
 
     func occurrence(
-        rule: RecurrenceRule, slot: FinancialDate, revision: UInt64 = 0, state: LifecycleState = .active,
-        outcome: OccurrenceOutcome = .pending
+        rule: RecurrenceRule, slot: FinancialDate, terms: EntityID<RecurrenceTerms>? = nil,
+        state: LifecycleState = .active, outcome: OccurrenceOutcome = .pending
     ) throws -> Occurrence {
         let key = OccurrenceKey(
-            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id), termsRevision: Revision(revision),
-            slot: slot)
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: rule.metadata.spaceID, id: terms ?? rule.terms[0].id), slot: slot)
         return try Occurrence(metadata: metadata(rule.metadata.spaceID, state), key: key, outcome: outcome)
     }
 
@@ -108,7 +108,7 @@ struct ObligationCalendarLifecycleTests {
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [skipped]))
         #expect(slots.first?.state == .planned)
-        let effective = try occurrence(rule: rule, slot: first, revision: 7, outcome: .skipped)
+        let effective = try occurrence(rule: rule, slot: first, terms: EntityID(), outcome: .skipped)
         let both = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: window,
             context: CalendarExpansionContext(existing: [skipped, effective]))
@@ -140,7 +140,7 @@ struct ObligationCalendarLifecycleTests {
             }
         }
         let removed = try occurrence(rule: rule, slot: slot.key.slot, state: trashedState, outcome: .skipped)
-        let effective = try occurrence(rule: rule, slot: slot.key.slot, revision: 7, outcome: .skipped)
+        let effective = try occurrence(rule: rule, slot: slot.key.slot, terms: EntityID(), outcome: .skipped)
         #expect(try ObligationCalendar.prepare(request, existing: [removed, effective]) == .existing(effective))
     }
 
@@ -227,6 +227,55 @@ struct ObligationCalendarLifecycleTests {
         #expect(occurrence.metadata.createdAt == stamp(20))
     }
 
+    /// Two daily terms records that both start at revision 0, as separately created records do.
+    func twoFreshTerms() throws -> (RecurrenceRule, [AnchoredRecurrenceTerms], FinancialDateRange) {
+        let spaceID = SpaceID()
+        let ranges = [
+            try FinancialDateRange(start: day(2024, 1, 1), end: day(2024, 1, 10)),
+            try FinancialDateRange(start: day(2024, 1, 11), end: day(2024, 1, 20)),
+        ]
+        let settings = try RecurrenceSettings(
+            schedule: .daily(every: 1), clock: ScheduleClock(timeZoneIdentifier: "UTC"))
+        let terms = try ranges.map {
+            try RecurrenceTerms(metadata: metadata(spaceID), effective: $0, settings: settings)
+        }
+        let rule = try RecurrenceRule(
+            metadata: metadata(spaceID), name: "Bill",
+            terms: terms.map { ScopedReference(spaceID: spaceID, id: $0.id) })
+        let entries = terms.map { AnchoredRecurrenceTerms(terms: $0, anchor: ranges[0].start) }
+        return (rule, entries, try FinancialDateRange(start: ranges[0].start, end: ranges[1].end))
+    }
+
+    @Test func termsRecordsWithEqualRevisionsExpandAndKeysNameTheirTerms() throws {
+        let (rule, entries, window) = try twoFreshTerms()
+        let slots = try ObligationCalendar.expand(rule: rule, terms: entries, within: window)
+        #expect(slots.count == 20)
+        for slot in slots {
+            let generating = try #require(entries.first { $0.terms.effective.contains(slot.key.slot) })
+            #expect(slot.key.terms == ScopedReference(spaceID: rule.metadata.spaceID, id: generating.terms.id))
+        }
+    }
+
+    @Test func editingTermsKeepsItsOccurrenceMatched() throws {
+        let (rule, entries, window) = try twoFreshTerms()
+        let first = try #require(entries.first)
+        let slot = try day(2024, 1, 3)
+        let key = OccurrenceKey(
+            rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
+            terms: ScopedReference(spaceID: rule.metadata.spaceID, id: first.terms.id), slot: slot)
+        let recorded = try Occurrence(
+            metadata: metadata(rule.metadata.spaceID), key: key, outcome: .skipped)
+        let edited = try RecurrenceTerms(
+            id: first.terms.id,
+            metadata: RecordMetadata(
+                spaceID: rule.metadata.spaceID, revision: Revision(1), createdAt: Date(timeIntervalSince1970: 0)),
+            effective: first.terms.effective, settings: first.terms.settings)
+        let slots = try ObligationCalendar.expand(
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: edited, anchor: first.anchor), entries[1]],
+            within: window, context: CalendarExpansionContext(existing: [recorded]))
+        #expect(slots.first { $0.key.slot == slot }?.state == .existing(.skipped))
+    }
+
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())
@@ -241,7 +290,7 @@ struct ObligationCalendarLifecycleTests {
         let outcome = OccurrenceOutcome.prepared(
             obligation: ScopedReference(spaceID: spaceID, id: EntityID()),
             draft: ScopedReference(spaceID: spaceID, id: EntityID()))
-        let orphan = try occurrence(rule: rule, slot: day(2024, 1, 31), revision: 4, outcome: outcome)
+        let orphan = try occurrence(rule: rule, slot: day(2024, 1, 31), terms: EntityID(), outcome: outcome)
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(existing: [orphan]))
         #expect(
@@ -260,7 +309,7 @@ struct ObligationCalendarLifecycleTests {
         let (rule, entry, window) = try retroactiveMonthlyFixture()
         let pending = try occurrence(rule: rule, slot: day(2024, 1, 31), outcome: .pending)
         let failed = try occurrence(
-            rule: rule, slot: day(2024, 2, 29), revision: 1, outcome: .failed(reason: "Save failed"))
+            rule: rule, slot: day(2024, 2, 29), terms: EntityID(), outcome: .failed(reason: "Save failed"))
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: window,
             context: CalendarExpansionContext(existing: [pending, failed]))
@@ -279,7 +328,7 @@ struct ObligationCalendarLifecycleTests {
             rule: rule, terms: [entry], within: window,
             context: CalendarExpansionContext(existing: [orphan], maximumSlots: 4))
         #expect(exact.count == 4)
-        let outside = try occurrence(rule: rule, slot: day(2023, 12, 31), revision: 2, outcome: .skipped)
+        let outside = try occurrence(rule: rule, slot: day(2023, 12, 31), terms: EntityID(), outcome: .skipped)
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: window,
             context: CalendarExpansionContext(existing: [outside], maximumSlots: 3))

@@ -75,7 +75,7 @@ public enum ObligationCalendar {
                 guard result.count < maximumSlots else { throw DomainValidationError.outOfRange("calendar slot limit") }
                 let key = OccurrenceKey(
                     rule: ScopedReference(spaceID: rule.metadata.spaceID, id: rule.id),
-                    termsRevision: entry.terms.metadata.revision, slot: date)
+                    terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id), slot: date)
                 let override = slotOverrides[key]
                 let dueDate = override?.dueDate ?? date
                 let recorded = recordedSlots[key.slot]

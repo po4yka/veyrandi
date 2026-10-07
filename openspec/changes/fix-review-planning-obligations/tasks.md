@@ -87,9 +87,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F749 Terms identity
 
-- [ ] 16.1 Add tests: two non-overlapping terms records that both have revision 0 expand and their slot keys name their own terms; a plain edit of one terms record (revision 1) keeps its existing occurrence matched; update every `OccurrenceKey(... termsRevision:)` test site (seven today). Red: `duplicateIdentity` for equal revisions.
-- [ ] 16.2 Replace `termsRevision` with `terms: ScopedReference<RecurrenceTerms>` in `Recurrence.swift` and `expand`, and drop the revision uniqueness check in `validateExpansion`. Check: focused suites pass.
-- [ ] 16.3 Update `docs/domain-model.md` ("effective terms record") and the unique-occurrence cell in `docs/data-model.md`.
+- [x] 16.1 Add tests: two non-overlapping terms records that both have revision 0 expand and their slot keys name their own terms; a plain edit of one terms record (revision 1) keeps its existing occurrence matched; update every `OccurrenceKey(... termsRevision:)` test site (seven today). Red: `duplicateIdentity` for equal revisions.
+- [x] 16.2 Replace `termsRevision` with `terms: ScopedReference<RecurrenceTerms>` in `Recurrence.swift` and `expand`, and drop the revision uniqueness check in `validateExpansion`. Check: focused suites pass.
+- [x] 16.3 Update `docs/domain-model.md` ("effective terms record") and the unique-occurrence cell in `docs/data-model.md`.
 
 ## 17. F419 Skipped overrides
 

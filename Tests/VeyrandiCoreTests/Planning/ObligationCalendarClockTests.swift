@@ -37,12 +37,14 @@ struct ObligationCalendarClockTests {
         let (rule, entry) = try timedRule(range: range, zone: "UTC", hour: 9, minute: 0, pauses: [pause])
         let ref = ScopedReference<RecurrenceRule>(spaceID: rule.metadata.spaceID, id: rule.id)
         let skip = CalendarOverride(
-            key: OccurrenceKey(rule: ref, termsRevision: .initial, slot: try day(2024, 1, 3)), skipped: true)
+            key: OccurrenceKey(
+                rule: ref, terms: ScopedReference(spaceID: rule.metadata.spaceID, id: entry.terms.id),
+                slot: try day(2024, 1, 3)), skipped: true)
         let existing = [
             try fixture.occurrence(rule: rule, slot: day(2024, 1, 4), outcome: .skipped),
-            try fixture.occurrence(rule: rule, slot: day(2024, 1, 5), revision: 1, outcome: .pending),
+            try fixture.occurrence(rule: rule, slot: day(2024, 1, 5), terms: EntityID(), outcome: .pending),
             try fixture.occurrence(
-                rule: rule, slot: day(2024, 1, 6), revision: 2, outcome: .failed(reason: "Save failed")),
+                rule: rule, slot: day(2024, 1, 6), terms: EntityID(), outcome: .failed(reason: "Save failed")),
         ]
         let slots = try ObligationCalendar.expand(
             rule: rule, terms: [entry], within: range,

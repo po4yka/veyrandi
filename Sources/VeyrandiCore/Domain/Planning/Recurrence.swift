@@ -111,12 +111,13 @@ public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
 
 public struct OccurrenceKey: Hashable, Sendable {
     public let rule: ScopedReference<RecurrenceRule>
-    public let termsRevision: Revision
+    /// The terms record that generated the slot. It is provenance; the economic identity is the rule and slot.
+    public let terms: ScopedReference<RecurrenceTerms>
     public let slot: FinancialDate
 
-    public init(rule: ScopedReference<RecurrenceRule>, termsRevision: Revision, slot: FinancialDate) {
+    public init(rule: ScopedReference<RecurrenceRule>, terms: ScopedReference<RecurrenceTerms>, slot: FinancialDate) {
         self.rule = rule
-        self.termsRevision = termsRevision
+        self.terms = terms
         self.slot = slot
     }
 }
