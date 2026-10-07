@@ -330,7 +330,7 @@ Bills reconcile original expense, personal consumed share, participant receivabl
 dated actual reimbursements, forgiveness and disputes. Receivable debts are
 resolved explicitly. A reimbursement reduces the receivable and adds no income.
 Inactive relations do not consume an actual cap. Shopping estimates use
-`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails. A user tax rate and a manual tax rate are fractions from 0 to 1.
+`(quantity * price - discount) * (1 + user tax rate)`; excessive discount fails. A user tax rate and a manual tax rate are fractions from 0 to 1. A shopping calculation needs every item that the list links. An item that the list does not link is ignored when it is removed, and fails with `missingReference("shopping list items")` when it is effective. More than 10000 items fail with `outOfRange("shopping items")`. Estimated items and gaps follow the item id.
 Habit avoidance sums stated estimates over recorded avoided slots. Unknown slots
 break streaks and coverage. A consumed link is evidence, not a new movement.
 Warranty status follows the supplied date range and states no legal coverage.

@@ -146,8 +146,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. F475 Shopping list items
 
-- [ ] 28.1 Add tests: an unlinked trashed item is ignored; an unlinked effective item fails with `missingReference("shopping list items")`; a linked item missing from the input fails; 10001 items fail with `outOfRange("shopping items")`; estimated items and gaps are ordered by item id. Red: the first and last cases.
-- [ ] 28.2 Replace the set-equality guard in `LifeCalculationEngine.shopping` and sort `selected` and `gaps`. Check: focused suites pass.
+- [x] 28.1 Add tests: an unlinked trashed item is ignored; an unlinked effective item fails with `missingReference("shopping list items")`; a linked item missing from the input fails; 10001 items fail with `outOfRange("shopping items")`; estimated items and gaps are ordered by item id. Red: the first and last cases.
+- [x] 28.2 Replace the set-equality guard in `LifeCalculationEngine.shopping` and sort `selected` and `gaps`. Check: focused suites pass.
 
 ## 29. F845 Split bill tests
 
