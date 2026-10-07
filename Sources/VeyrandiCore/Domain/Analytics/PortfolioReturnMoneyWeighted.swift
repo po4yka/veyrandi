@@ -121,10 +121,11 @@ extension PortfolioReturnEngine {
             }
             return .conditionallyUnique(root)
         } catch let error as AnalyticError {
-            if case .uncertainEvaluation(let evidence) = error,
-                let estimate = try? boundedResidual(evidence, policy: policy)
-            {
-                return .conditionallyUnique(estimate)
+            if case .uncertainEvaluation(let evidence) = error {
+                // A throw from the helper keeps the original solver failure.
+                if let estimate = try? boundedResidual(evidence, policy: policy) {
+                    return .conditionallyUnique(estimate)
+                }
             }
             return .numericalFailure(error)
         }

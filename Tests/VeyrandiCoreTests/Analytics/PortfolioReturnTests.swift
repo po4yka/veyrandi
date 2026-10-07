@@ -24,9 +24,8 @@ struct PortfolioReturnTests {
     }
 
     /// Periods with 2-decimal valuations and a 100.00 contribution after each one.
-    func flowedPeriods(count: Int, growthPerMille: (Int) -> Int, fixture: AnalyticsFixture) throws
-        -> (periods: [PortfolioReturnPeriod], factors: [Double])
-    {
+    typealias FlowedHistory = (periods: [PortfolioReturnPeriod], factors: [Double])
+    func flowedPeriods(count: Int, growthPerMille: (Int) -> Int, fixture: AnalyticsFixture) throws -> FlowedHistory {
         func money(_ cents: Int) throws -> Money {
             try Money("\(cents / 100).\(String(format: "%02d", cents % 100))", currency: .usd)
         }
@@ -343,8 +342,8 @@ extension PortfolioReturnTests {
         }
     }
 
-    func uniqueRoot(_ flows: [(day: Int, amount: String)]) throws -> (root: RootEstimate, outcome: MoneyWeightedOutcome)
-    {
+    typealias UniqueRoot = (root: RootEstimate, outcome: MoneyWeightedOutcome)
+    func uniqueRoot(_ flows: [(day: Int, amount: String)]) throws -> UniqueRoot {
         let fixture = try AnalyticsFixture()
         let context = try fixture.context(cutoffDay: 400)
         let policy = try MoneyWeightedPolicy(
