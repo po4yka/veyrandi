@@ -181,6 +181,12 @@ public struct FeedProgress: Hashable, Sendable {
         guard finalCursor == nil || acceptance == .complete else {
             throw DomainValidationError.invalidState("incomplete final cursor")
         }
+        guard acceptance != .complete || stagedPageCursor == nil else {
+            throw DomainValidationError.invalidState("staged cursor on complete progress")
+        }
+        guard acceptance != .staged || batchStartCursor != nil || stagedPageCursor != nil else {
+            throw DomainValidationError.invalidState("staged progress without cursor")
+        }
         self.batchStartCursor = batchStartCursor
         self.stagedPageCursor = stagedPageCursor
         self.finalCursor = finalCursor
@@ -205,6 +211,7 @@ public struct FeedCheckpoint: Hashable, DomainEntity {
     }
 
     public func requireCurrent(generation: Revision) throws {
+        guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive feed checkpoint") }
         guard scope.connectionGeneration == generation else { throw DomainValidationError.conflict }
     }
 }

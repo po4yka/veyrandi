@@ -123,8 +123,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 25. F544 Feed progress and checkpoint state
 
-- [ ] 25.1 Add tests in `ConnectionRecordsTests.swift`: complete with a staged-page cursor fails with `invalidState`; staged with no cursor fails; staged with a batch-start cursor passes; complete without cursors passes; a trashed or archived checkpoint fails `requireCurrent`. Red.
-- [ ] 25.2 Add the cursor rules to `FeedProgress.init` and the active-state check to `FeedCheckpoint.requireCurrent`. Check: focused `ConnectionRecordsTests` pass.
+- [x] 25.1 Add tests in `ConnectionRecordsTests.swift`: complete with a staged-page cursor fails with `invalidState`; staged with no cursor fails; staged with a batch-start cursor passes; complete without cursors passes; a trashed or archived checkpoint fails `requireCurrent`. Red.
+- [x] 25.2 Add the cursor rules to `FeedProgress.init` and the active-state check to `FeedCheckpoint.requireCurrent`. Check: focused `ConnectionRecordsTests` pass.
 
 ## 26. F811 Role grant and grant interval tests
 

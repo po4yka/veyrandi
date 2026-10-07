@@ -176,4 +176,39 @@ struct ConnectionRecordsTests {
         #expect(throws: DomainValidationError.conflict) { try before.requireCurrent(generation: Revision(2)) }
         try checkpoint(.balances, generation: Revision(2)).requireCurrent(generation: Revision(2))
     }
+
+    @Test("Feed progress cursors must agree with the acceptance state")
+    func progressCursors() throws {
+        #expect(throws: DomainValidationError.invalidState("staged cursor on complete progress")) {
+            try FeedProgress(stagedPageCursor: "page-1", acceptance: .complete)
+        }
+        #expect(throws: DomainValidationError.invalidState("staged cursor on complete progress")) {
+            try FeedProgress(stagedPageCursor: "page-1", finalCursor: "done", acceptance: .complete)
+        }
+        #expect(throws: DomainValidationError.invalidState("staged progress without cursor")) {
+            try FeedProgress(acceptance: .staged)
+        }
+        #expect(try FeedProgress(batchStartCursor: "start", acceptance: .staged).stagedPageCursor == nil)
+        #expect(try FeedProgress(stagedPageCursor: "page-1", acceptance: .staged).batchStartCursor == nil)
+        // A cursorless snapshot source has nothing to resume from, so a complete batch needs no cursor.
+        #expect(try FeedProgress(acceptance: .complete).finalCursor == nil)
+        #expect(
+            try FeedProgress(batchStartCursor: "start", finalCursor: "done", acceptance: .complete).finalCursor
+                == "done")
+    }
+
+    @Test("An archived or trashed feed checkpoint is never current")
+    func inactiveCheckpoint() throws {
+        let spaceID = SpaceID()
+        let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: .init(), accountID: "ext-1")
+        let scope = FeedScope(source: identity, dataset: .accounts, connectionGeneration: Revision(1))
+        for state in [LifecycleState.archived, .trashed(removedAt: Date().addingTimeInterval(3600))] {
+            let checkpoint = try FeedCheckpoint(
+                metadata: RecordMetadata(spaceID: spaceID, state: state), scope: scope,
+                progress: FeedProgress(acceptance: .complete))
+            #expect(throws: DomainValidationError.invalidState("inactive feed checkpoint")) {
+                try checkpoint.requireCurrent(generation: Revision(1))
+            }
+        }
+    }
 }

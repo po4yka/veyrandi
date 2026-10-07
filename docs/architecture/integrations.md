@@ -99,6 +99,9 @@ Track progress per connection, account and dataset. Durable staging checkpoints,
 the batch start cursor, and the final accepted source cursor are different state.
 A staged page can permit resumable reading without claiming financial completion.
 Persist its contents and accepted progress consistently before advancing.
+A staged progress record holds a batch start or staged page cursor. A complete
+record holds no staged page cursor; a source without cursors may complete with none.
+Only an active checkpoint is current.
 
 When a source requires a complete multi-page change batch, stage all pages and
 validate completeness before applying its financial replacement effects atomically.
