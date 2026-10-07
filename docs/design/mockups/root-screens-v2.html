@@ -375,12 +375,36 @@ const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 /* ===== synthetic data: one set, every total derived from it (EUR reporting currency; 1 GEL = 0.35 EUR) ===== */
 const TODAY = { d: 24, mo: 'Sep', label: '24 Sep', daysLeft: 6 }; /* 25–30 Sep */
 const D = {
-  income: 3410, expense: 1378.22,
-  weeks: [
-    { l: '1–6', inc: 3200, exp: 802.10 }, { l: '7–13', inc: 0, exp: 231.40 }, { l: '14–20', inc: 210, exp: 214.62 },
-    { l: '21–27', inc: 0, exp: 130.10, cur: true }, { l: '28–30', inc: 0, exp: 0, future: true },
+  /* Signed decimal strings are the source values. All actual sums use integer cents. */
+  ledger: [
+    { id: 'salary', date: '2026-09-01', category: 'income', title: 'Salary', account: 'Everyday', amount: '3200.00' },
+    { id: 'rent', date: '2026-09-01', category: 'housing', title: 'Rent', account: 'Everyday', amount: '-702.00' },
+    { id: 'groceries-2', date: '2026-09-02', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-48.30' },
+    { id: 'dinner-3', date: '2026-09-03', category: 'eating', title: 'Dinner', account: 'Everyday', amount: '-18.50' },
+    { id: 'dinner-5', date: '2026-09-05', category: 'eating', title: 'Dinner', account: 'Everyday', amount: '-26.40' },
+    { id: 'groceries-6', date: '2026-09-06', category: 'groceries', title: 'Market', account: 'Cash', amount: '-31.45' },
+    { id: 'transport-7', date: '2026-09-07', category: 'transport', title: 'Taxi and train', account: 'Everyday', amount: '-36.22' },
+    { id: 'groceries-9', date: '2026-09-09', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-27.80' },
+    { id: 'utilities', date: '2026-09-10', category: 'housing', title: 'Utilities', account: 'Everyday', amount: '-50.50' },
+    { id: 'fees', date: '2026-09-12', category: 'fees', title: 'Bank fees', account: 'Everyday', amount: '-26.50' },
+    { id: 'groceries-13', date: '2026-09-13', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-44.60' },
+    { id: 'transport-14', date: '2026-09-14', category: 'transport', title: 'Train ticket', account: 'Everyday', amount: '-30.00' },
+    { id: 'services', date: '2026-09-15', category: 'subs', title: 'Mobile and cloud services', account: 'Everyday', amount: '-30.48' },
+    { id: 'health-16', date: '2026-09-16', category: 'health', title: 'Clinic', account: 'Everyday', amount: '-30.00' },
+    { id: 'dinner-17', date: '2026-09-17', category: 'eating', title: 'Dinner with friends', account: 'Everyday', amount: '-107.50' },
+    { id: 'freelance', date: '2026-09-19', category: 'income', title: 'Freelance', account: 'Everyday', amount: '210.00' },
+    { id: 'bus-pass', date: '2026-09-19', category: 'transport', title: 'Bus pass', account: 'Everyday', amount: '-30.00' },
+    { id: 'video', date: '2026-09-22', category: 'subs', title: 'Video streaming', account: 'Credit card', amount: '-12.99' },
+    { id: 'market', date: '2026-09-22', category: 'groceries', title: 'Market', account: 'Lari account', amount: '-52.75', originalAmount: '₾150.71' },
+    { id: 'pharmacy', date: '2026-09-23', category: 'health', title: 'Pharmacy', account: 'Everyday', amount: '-18.03' },
+    { id: 'lunch', date: '2026-09-23', category: 'eating', title: 'Lunch', account: 'Everyday', amount: '-12.40' },
+    { id: 'supermarket', date: '2026-09-24', category: 'groceries', title: 'Supermarket', account: 'Everyday', amount: '-38.20' },
+    { id: 'coffee', date: '2026-09-24', category: 'eating', title: 'Coffee', account: 'Cash', amount: '-3.60' },
   ],
-  cats: [['housing', 752.50], ['groceries', 243.10], ['eating', 168.40], ['transport', 96.22], ['health', 48.03], ['subs', 43.47], ['fees', 26.50]],
+  weeks: [
+    { l: '1–6', start: 1, end: 6 }, { l: '7–13', start: 7, end: 13 }, { l: '14–20', start: 14, end: 20 },
+    { l: '21–27', start: 21, end: 27, cur: true }, { l: '28–30', start: 28, end: 30, future: true },
+  ],
   accounts: [
     { n: 'Everyday', s: 'Bank · EUR', ic: 'landmark', v: 2180 }, { n: 'Savings', s: 'Bank · EUR', ic: 'piggy-bank', v: 8695 },
     { n: 'Cash', s: 'Cash · EUR + GEL', ic: 'banknote', v: 140, gelPart: 50 }, { n: 'Lari account', s: 'Bank · GEL', ic: 'landmark', gel: 2350 },
@@ -414,8 +438,29 @@ const D = {
   trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]], /* net worth at month end; Sep is derived */
   valuation: 44,
 };
+/* Parse the fixture's canonical signed decimal values without float arithmetic. */
+function actualMinor(amount) {
+  if (!/^-?\d+\.\d{2}$/.test(amount)) throw new Error('Invalid actual amount');
+  const [whole, cents] = amount.replace('-', '').split('.');
+  const minor = Number(whole) * 100 + Number(cents);
+  if (!Number.isSafeInteger(minor)) throw new Error('Actual amount exceeds safe integer range');
+  return amount.startsWith('-') ? -minor : minor;
+}
+const actualSum = (records, sign) => records.reduce((total, x) => total + (sign * x.amountMinor > 0 ? sign * x.amountMinor : 0), 0);
+D.ledger.forEach((x) => { x.amountMinor = actualMinor(x.amount); });
+D.monthActual = D.ledger.filter((x) => x.date.startsWith('2026-09-') && x.date <= `2026-09-${String(TODAY.d).padStart(2, '0')}`);
+D.transactionCount = D.monthActual.length; /* Drafts and planned occurrences are separate. */
+D.income = actualSum(D.monthActual, 1) / 100;
+D.expense = actualSum(D.monthActual, -1) / 100;
+D.cats = Object.keys(CAT).map((id) => [id, actualSum(D.monthActual.filter((x) => x.category === id), -1) / 100])
+  .filter(([, amount]) => amount > 0).sort((a, b) => b[1] - a[1]);
+D.weeks.forEach((w) => {
+  const records = D.monthActual.filter((x) => Number(x.date.slice(-2)) >= w.start && Number(x.date.slice(-2)) <= w.end);
+  w.inc = actualSum(records, 1) / 100;
+  w.exp = actualSum(records, -1) / 100;
+});
 const GEL = 0.35;
-D.diff = r2(D.income - D.expense); /* 2,031.78 */
+D.diff = (actualSum(D.monthActual, 1) - actualSum(D.monthActual, -1)) / 100; /* 2,031.78 */
 D.accounts.forEach((a) => { if (a.gel) a.v = r2(a.gel * GEL); });
 D.accTotal = r2(D.accounts.reduce((s, a) => s + a.v + (a.gelPart ? a.gelPart * GEL : 0), 0)); /* 11,855.00 */
 D.invTotal = r2(D.investments.reduce((s, x) => s + x.v, 0));
@@ -479,23 +524,28 @@ function screenOverview() {
 
 /* ===== Transactions ===== */
 function screenTransactions() {
-  const r = (c, t, s, v, o = {}) => row({ lead: glyph(c), t, s, amt: m(v, 'EUR', { sign: c === 'income' }), amtCls: c === 'income' ? 'pos' : '', amt2: o.amt2 });
+  const r = (c, t, s, v, o = {}) => row({ lead: glyph(c), t, s, amt: m(v, 'EUR', { sign: c === 'income' }), amtCls: c === 'income' ? 'pos' : '', amt2: o.amt2, route: o.route });
   const lead = `<div class="lead">
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
     ${hero(-D.expense)}
-    <div class="cap">Spent · <b>23 transactions</b> · 1–${TODAY.label}</div>
+    <div class="cap">Spent · <b>${D.transactionCount} transactions</b> · 1–${TODAY.label}</div>
   </div>`;
   const chips = `<div class="chips">${['Account', 'Type', 'Category', 'Currency'].map((f) => `<span class="fchip">${f} ${sf('chevron.down')}</span>`).join('')}</div>`;
+  const dates = [...new Set(D.monthActual.map((x) => x.date))].sort().reverse();
+  const groups = dates.map((date) => {
+    const records = D.monthActual.filter((x) => x.date === date);
+    const day = Number(date.slice(-2));
+    const weekday = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(`${date}T12:00:00Z`).getUTCDay()];
+    const label = `${day === TODAY.d ? 'Today · ' : day === TODAY.d - 1 ? 'Yesterday · ' : ''}${weekday} ${day} Sep`;
+    const income = actualSum(records, 1) / 100;
+    const expense = actualSum(records, -1) / 100;
+    const total = [income ? `<span class="pos">${fmt(income, 'EUR', { sign: true })}</span>` : '', expense ? fmt(-expense) : ''].filter(Boolean).join(' · ');
+    return `<div class="gh"><b>${label}</b><span class="tab">${total}</span></div><div class="rows">${records.map((x) =>
+      r(x.category, esc(x.title), `${CAT[x.category][0]} · ${esc(x.account)}`, x.amountMinor / 100, { amt2: esc(x.originalAmount || ''), route: 'record:' + x.id })).join('')}</div>`;
+  }).join('');
   const days = `<div class="page">
     <div class="rows" style="margin-top:4px">${row({ lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: 'Souvenirs', s: 'Draft · amount missing · saved 23 Sep' })}</div>
-    <div class="gh"><b>Today · Thu 24 Sep</b><span class="tab">−€41.80</span></div>
-    <div class="rows">${r('groceries', 'Supermarket', 'Groceries · Everyday', -38.20)}${r('eating', 'Coffee', 'Eating out · Cash', -3.60)}</div>
-    <div class="gh"><b>Yesterday · Wed 23 Sep</b><span class="tab">−€30.43</span></div>
-    <div class="rows">${r('health', 'Pharmacy', 'Health · Everyday', -18.03)}${r('eating', 'Lunch', 'Eating out · Everyday', -12.40)}</div>
-    <div class="gh"><b>Tue 22 Sep</b><span class="tab">−€65.74</span></div>
-    <div class="rows">${r('subs', 'Video streaming', 'Subscriptions · Credit card', -12.99)}${r('groceries', 'Market', 'Groceries · Lari account', -52.75, { amt2: '₾150.71' })}</div>
-    <div class="gh"><b>Sat 19 Sep</b><span class="tab"><span class="pos">+€210.00</span> · −€30.00</span></div>
-    <div class="rows">${r('income', 'Freelance', 'Income · Everyday', 210)}${r('transport', 'Bus pass', 'Transport · Everyday', -30)}</div>
+    ${groups}
   </div>`;
   return `${lead}${chips}${days}`;
 }

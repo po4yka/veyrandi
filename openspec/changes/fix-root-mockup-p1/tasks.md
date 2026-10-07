@@ -7,8 +7,8 @@
 
 ## 2. Consistent ledger fixture
 
-- [ ] 2.1 Observe the recent-week mismatch, then pass exact ledger, group, count, and summary checks; record commands in evidence.md.
-- [ ] 2.2 Review the data diff and prepare a scoped commit for this repair and its tests on main.
+- [x] 2.1 Observe the recent-week mismatch, then pass exact ledger, group, count, and summary checks; record commands in evidence.md.
+- [x] 2.2 Review the data diff and prepare a scoped commit for this repair and its tests on main.
 
 ## 3. Reachable review actions
 
