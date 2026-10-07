@@ -48,6 +48,10 @@ public struct StatisticalMetricContract: Hashable, Sendable {
         if case .money(let currency) = unit {
             guard currency == scope.definition.reportingCurrency else { throw DomainValidationError.currencyMismatch }
         }
+        let basisMatches =
+            scope.definition.metric == .income
+            ? meaning.incomeBasis != .notApplicable : meaning.incomeBasis == .notApplicable
+        guard basisMatches else { throw DomainValidationError.invalidValue("statistical income basis") }
         switch scope.definition.metric {
         case .income, .consumption, .netWealth:
             guard case .money = unit else { throw DomainValidationError.invalidValue("monetary statistical metric") }

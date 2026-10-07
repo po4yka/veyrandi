@@ -95,6 +95,21 @@ struct StatisticalComparisonTests {
         #expect(padded.scope.vintage == "2026-release-1")
     }
 
+    @Test func theIncomeBasisMatchesTheMetric() throws {
+        let fixture = try AnalyticsFixture()
+        #expect(throws: DomainValidationError.self) { try variant(fixture, income: .notApplicable) }
+        #expect(throws: DomainValidationError.self) {
+            try variant(fixture, metric: .netWealth, income: .net)
+        }
+        #expect(throws: DomainValidationError.self) {
+            try variant(fixture, metric: .consumption, income: .gross)
+        }
+        _ = try variant(fixture, income: .gross)
+        _ = try variant(fixture, income: .net)
+        _ = try variant(fixture, metric: .consumption, income: .notApplicable)
+        _ = try variant(fixture, metric: .netWealth, income: .notApplicable)
+    }
+
     @Test func populationDisplayBoundsRoundOutward() throws {
         let fixture = try AnalyticsFixture()
         let definition = try contract(fixture)

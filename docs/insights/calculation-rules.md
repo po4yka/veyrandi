@@ -23,7 +23,8 @@ covered components, price basis, normalization and typed unit in addition to
 metric, geography, population, year, currency and vintage. The smaller
 `ComparisonDefinition` record alone does not prove comparability. Vintage, cohort,
 components, price basis and normalization are visible text without control
-characters; they are stored trimmed, and blank text is rejected.
+characters; they are stored trimmed, and blank text is rejected. An income contract
+has a gross or net basis. A contract for any other metric has the basis not applicable.
 Income, consumption, and net wealth are different metrics. Salary is not automatically
 compatible with total household income. Individual, adult, household, family, and
 person-weighted observations are different populations.

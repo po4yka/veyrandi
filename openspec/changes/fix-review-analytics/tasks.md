@@ -147,8 +147,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 30. G-analytics-10 Income basis
 
-- [ ] 30.1 Add tests in `StatisticalComparisonTests`: an income contract with `notApplicable` throws; a net wealth contract with `net` throws; income with `gross` and consumption with `notApplicable` are accepted. Update fixtures that built another pairing. Red: both invalid pairings construct.
-- [ ] 30.2 Validate the basis against the metric in `StatisticalMetricContract.init`. Update `docs/insights/calculation-rules.md`. Check: focused `StatisticalComparisonTests`.
+- [x] 30.1 Add tests in `StatisticalComparisonTests`: an income contract with `notApplicable` throws; a net wealth contract with `net` throws; income with `gross` and consumption with `notApplicable` are accepted. Update fixtures that built another pairing. Red: both invalid pairings construct.
+- [x] 30.2 Validate the basis against the metric in `StatisticalMetricContract.init`. Update `docs/insights/calculation-rules.md`. Check: focused `StatisticalComparisonTests`.
 
 ## 31. F494 Transform scope
 
