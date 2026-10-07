@@ -50,8 +50,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 10. F319 Trashed budget periods
 
-- [ ] 10.1 Add tests: a trashed period that overlaps an active period does not fail evaluation and has no result row; two active overlapping periods still throw. Red for the first.
-- [ ] 10.2 Run the overlap check over periods with financial effect only. Check: focused tests pass.
+- [x] 10.1 Add tests: a trashed period that overlaps an active period does not fail evaluation and has no result row; two active overlapping periods still throw. Red for the first.
+- [x] 10.2 Run the overlap check over periods with financial effect only. Check: focused tests pass.
 
 ## 11. F352 Budget spending index
 

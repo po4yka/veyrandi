@@ -1,3 +1,4 @@
+import Foundation
 import VeyrandiCore
 
 /// Builds an expense-limit budget with day-offset periods for budget engine tests.
@@ -24,10 +25,11 @@ struct BudgetScenario {
     /// Adds a period from `start` to `end` days after the fixture day.
     @discardableResult
     mutating func addPeriod(
-        _ start: Int, _ end: Int, limit: String? = nil, rollover: BudgetRollover? = nil
+        _ start: Int, _ end: Int, limit: String? = nil, rollover: BudgetRollover? = nil,
+        state: LifecycleState = .active
     ) throws -> BudgetPeriod {
         let period = try BudgetPeriod(
-            metadata: fixture.metadata, budget: reference,
+            metadata: metadata(state), budget: reference,
             definition: .init(
                 dates: .init(start: fixture.day.adding(days: start), end: fixture.day.adding(days: end)),
                 limit: limit.map { try Money($0, currency: .usd) }, rollover: rollover ?? BudgetRollover()))
@@ -73,10 +75,18 @@ struct BudgetScenario {
     }
 
     func rule(
-        priority: Int = 0, _ selection: BudgetSelection = .init()
+        priority: Int = 0, state: LifecycleState = .active, _ selection: BudgetSelection = .init()
     ) throws -> BudgetRule {
-        try BudgetRule(metadata: fixture.metadata, budget: reference, priority: priority, selection: selection)
+        try BudgetRule(metadata: metadata(state), budget: reference, priority: priority, selection: selection)
     }
+
+    /// Returns fixture metadata in `state`.
+    func metadata(_ state: LifecycleState) throws -> RecordMetadata {
+        try RecordMetadata(
+            spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)
+    }
+
+    static let trashed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 100))
 
     func evaluate(
         selection: BudgetCalculationSelection = .init(), retained: BudgetRetainedBasis = .init()

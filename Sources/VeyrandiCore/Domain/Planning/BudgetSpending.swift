@@ -5,13 +5,14 @@ extension BudgetEngine {
             input.ledger.generation == context.basis.storeGeneration
         else { throw DomainValidationError.conflict }
         try PlanningValidation.unique(input.periods.map(\.id))
-        let periods = input.periods.sorted { $0.definition.dates.start < $1.definition.dates.start }
-        for pair in zip(periods, periods.dropFirst()) {
+        let effective = input.periods.filter { $0.metadata.state.hasFinancialEffect }
+            .sorted { $0.definition.dates.start < $1.definition.dates.start }
+        for pair in zip(effective, effective.dropFirst()) {
             guard pair.0.definition.dates.end < pair.1.definition.dates.start else {
                 throw DomainValidationError.invalidValue("overlapping budget periods")
             }
         }
-        for period in periods {
+        for period in input.periods {
             try period.metadata.require(spaceID: context.basis.spaceID)
             guard period.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget") }
             for money in [period.definition.limit, period.definition.rollover.cap].compactMap({ $0 }) {
