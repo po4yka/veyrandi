@@ -11,7 +11,7 @@ struct FundingContributionCalculation {
         var desired = target.definition.target
         if let reserve = target.definition.minimumReserve {
             try funded.require(currency: reserve.currency)
-            if desired == nil || reserve.amount > (desired?.amount ?? .zero) { desired = reserve }
+            if reserve.isPositive, desired == nil || reserve.amount > (desired?.amount ?? .zero) { desired = reserve }
         }
         if let desired {
             try funded.require(currency: desired.currency)

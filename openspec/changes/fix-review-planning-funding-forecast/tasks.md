@@ -104,8 +104,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 21. G-planning-funding-forecast-6 Zero reserve hides a missing target
 
-- [ ] 21.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingContributionTests.swift` case: a top-up target with a zero minimum reserve and no target amount reports "missing target amount" and a nil remaining need. Red: need 0 and no unavailable reason. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingContributionTests`.
-- [ ] 21.2 In `Sources/VeyrandiCore/Domain/Planning/FundingContributionCalculation.swift` use the reserve as the desired amount only when it is positive. Check: the same filter passes.
+- [x] 21.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingContributionTests.swift` case: a top-up target with a zero minimum reserve and no target amount reports "missing target amount" and a nil remaining need. Red: need 0 and no unavailable reason. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingContributionTests`.
+- [x] 21.2 In `Sources/VeyrandiCore/Domain/Planning/FundingContributionCalculation.swift` use the reserve as the desired amount only when it is positive. Check: the same filter passes.
 
 ## 22. F369 Fixed and recurring policies ignore a funded target
 
