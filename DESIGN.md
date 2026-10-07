@@ -478,7 +478,9 @@ records and indicate missing or stale valuation/rate inputs.
 
 - The main budget block keeps Remaining (after overspend) as its main figure and
   shows a compact pace chart: cumulative actual spending, an Even pace line, the
-  limit as a rule, and a today marker. With the forecast on,
+  limit as a rule, and a today marker. The series is a daily step line; the chart
+  labels the amount ahead of or behind the even pace at today, and the block states
+  the even-pace amount once, outside the sentence. With the forecast on,
   only known planned items after today show, as dashed steps; the chart does not
   extrapolate. The domain model defines the even-pace basis before implementation.
 - An envelope bar uses its category color, or the ink for a total budget, on a

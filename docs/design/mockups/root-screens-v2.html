@@ -201,8 +201,10 @@ aside h2:first-child{margin-top:0}
 .lead .bar .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--lead-ink);box-shadow:0 0 0 1.5px var(--lead);border-radius:1px}
 .lead .bar .cap-l{position:absolute;top:16px;font:400 12px var(--font-content);color:var(--lead-ink2);white-space:nowrap}
 svg.line{display:block;width:100%;height:92px;margin-top:14px}
-svg.pace{display:block;width:100%;height:84px;margin-top:16px;overflow:visible}
-svg.pace .lbl{font:400 11px var(--font-content);fill:var(--lead-ink2)}
+svg.pace{display:block;width:100%;height:120px;margin-top:16px;overflow:visible}
+svg.pace .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2)}
+svg.pace .lbl .v,svg.pace .lbl.delta{fill:var(--lead-ink);font-weight:500;font-variant-numeric:tabular-nums}
+svg.pace .lbl.delta{font-weight:600}
 .lead .strip.lead-strip{margin:16px 0 0;background:var(--lead-track)}
 
 /* ===== page sections (no cards) ===== */
@@ -286,6 +288,7 @@ svg.pace .lbl{font:400 11px var(--font-content);fill:var(--lead-ink2)}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .hero .sign{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
 .app.xl .lead .figs .f .v{font-size:20px}.app.xl .gh b{font-size:18px}
+.app.xl svg.pace .lbl{font-size:15px}
 
 </style>
 </head>
@@ -397,10 +400,17 @@ const D = {
     { n: 'Music streaming', ic: 'music', v: 9.99, next: '28 Sep' }, { n: 'Video streaming', ic: 'tv-minimal-play', v: 12.99, next: '22 Oct' },
     { n: 'Mobile plan', ic: 'smartphone', v: 12, next: '7 Oct' }, { n: 'Internet', ic: 'calendar-sync', v: 24.90, next: '2 Oct' }, { n: 'Cloud storage', ic: 'cloud', v: 2.99, next: '12 Oct' },
   ],
-  budget: { limit: 400, spent: 372, pace: 24 / 30 },
+  /* September budget: the envelopes below; the budget ledger is the day list, so the chart, the envelopes, the sentence, and the hero derive from one source */
   envelopes: [
-    { c: 'groceries', n: 'Groceries', limit: 250, spent: 243.10 }, { c: 'eating', n: 'Eating out', limit: 120, spent: 128.90 }, { c: 'transport', n: 'Transport', limit: 30, spent: 0 },
+    { c: 'groceries', n: 'Groceries', limit: 250 }, { c: 'eating', n: 'Eating out', limit: 120 }, { c: 'transport', n: 'Transport', limit: 30 },
   ],
+  budgetDays: [
+    { d: 2, c: 'groceries', v: 48.30 }, { d: 3, c: 'eating', v: 18.50 }, { d: 5, c: 'eating', v: 26.40 }, { d: 6, c: 'groceries', v: 31.45 },
+    { d: 9, c: 'groceries', v: 27.80 }, { d: 10, c: 'eating', v: 14.20 }, { d: 12, c: 'eating', v: 22.80 }, { d: 13, c: 'groceries', v: 44.60 },
+    { d: 17, c: 'eating', v: 9.60 }, { d: 20, c: 'eating', v: 21.40 }, { d: 22, c: 'groceries', v: 52.75 }, { d: 23, c: 'eating', v: 12.40 },
+    { d: 24, c: 'groceries', v: 38.20 }, { d: 24, c: 'eating', v: 3.60 },
+  ],
+  budget: { days: 30 },
   trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]], /* net worth at month end; Sep is derived */
   valuation: 44,
 };
@@ -416,7 +426,15 @@ D.growth = r2(D.netWorth - D.trend[D.trend.length - 1][1]); /* 2,075.78 = diff +
 D.upTotal = r2(D.upcoming.reduce((s, x) => s + x.v, 0)); /* 828.89 */
 D.subsMonth = r2(D.subs.reduce((s, x) => s + x.v, 0)); /* 62.87 */
 D.subsYear = r2(D.subsMonth * 12);
-D.budget.remaining = r2(D.budget.limit - D.budget.spent);
+D.envelopes.forEach((e) => { e.spent = r2(D.budgetDays.filter((x) => x.c === e.c).reduce((s, x) => s + x.v, 0)); }); /* 243.10, 128.90, 0 */
+D.budget.limit = r2(D.envelopes.reduce((s, e) => s + e.limit, 0)); /* 400.00 */
+D.budget.spent = r2(D.budgetDays.reduce((s, x) => s + x.v, 0)); /* 372.00 */
+D.budget.pace = TODAY.d / D.budget.days;
+D.budget.paceAmount = r2(D.budget.limit * D.budget.pace); /* 320.00 */
+D.budget.ahead = r2(D.budget.spent - D.budget.paceAmount); /* 52.00 */
+D.budget.remaining = r2(D.budget.limit - D.budget.spent); /* 28.00 */
+/* cumulative budget spending by day: [day, total through that day] */
+D.budgetCum = [...new Set(D.budgetDays.map((x) => x.d))].sort((a, b) => a - b).map((d) => [d, r2(D.budgetDays.filter((x) => x.d <= d).reduce((s, x) => s + x.v, 0))]);
 D.over = D.envelopes.filter((e) => e.spent > e.limit).length;
 const upGroup = (u) => (u.mo === 'Sep' && u.d <= 27 ? 'This week' : (u.mo === 'Sep' || u.d <= 4) ? 'Next week' : 'Later');
 const upRow = (u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${u.wd} ${u.d} ${u.mo} · ${CAT[u.c][0]} · ${u.kind}`, amt: m(u.v) });
@@ -483,22 +501,28 @@ function screenTransactions() {
 }
 
 /* ===== Planning ===== */
-/* Compact pace chart (DESIGN.md §5): cumulative actual spending, the Even pace line, the limit as a rule, and a today marker. No forecast. */
+/* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
 function paceChart(b) {
-  const W = 400, H = 84, top = 10, base = H - 14, days = 30;
+  const W = 400, H = 120, top = 18, base = H - 18, days = b.days;
   const X = (d) => (d / days) * W, Y = (v) => base - (v / b.limit) * (base - top);
-  const cum = [[0, 0], [3, 40], [6, 95], [9, 130], [12, 180], [15, 215], [18, 270], [21, 320], [TODAY.d, b.spent]];
-  const path = cum.map((p, i) => `${i ? 'L' : 'M'}${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)}`).join(' ');
-  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spent ${Math.round((b.spent / b.limit) * 100)} percent of the limit through ${TODAY.label}; even pace ${Math.round(b.pace * 100)} percent">
-      <line x1="0" y1="${Y(b.limit)}" x2="${W}" y2="${Y(b.limit)}" stroke="var(--lead-ink3)" stroke-width="1"/>
-      <text x="${W}" y="${Y(b.limit) - 4}" text-anchor="end" class="lbl">limit ${fmt(b.limit)}</text>
-      <line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(b.limit)}" stroke="var(--lead-ink2)" stroke-width="1.5"/>
-      <text x="${X(16)}" y="${Y(b.limit * 16 / days) - 6}" text-anchor="middle" class="lbl">even pace</text>
-      <line x1="${X(TODAY.d)}" y1="${top - 4}" x2="${X(TODAY.d)}" y2="${base + 4}" stroke="var(--lead-ink)" stroke-width="1.5" stroke-dasharray="0"/>
-      <text x="${X(TODAY.d) + 5}" y="${H - 2}" class="lbl">today</text>
-      <path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-      <circle cx="${X(TODAY.d)}" cy="${Y(b.spent)}" r="4" fill="var(--lead-ink)"/>
-      <text x="0" y="${H - 2}" class="lbl">1 Sep</text></svg>`;
+  /* a day's spending posts at the start of that day, so the series holds its value through today and meets the marker flat */
+  const path = `M0 ${Y(0).toFixed(1)} ` + D.budgetCum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(TODAY.d).toFixed(1)}`;
+  const tx = X(TODAY.d), yS = Y(b.spent), yP = Y(b.paceAmount), yL = Y(b.limit), y0 = Y(0);
+  const aheadText = b.ahead === 0 ? 'on the even pace' : `${fmt(Math.abs(b.ahead))} ${b.ahead > 0 ? 'ahead of' : 'behind'} the even pace`;
+  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="Spent ${fmt(b.spent)} of the ${fmt(b.limit)} limit through ${TODAY.label}, ${aheadText} of ${fmt(b.paceAmount)}">
+      <line x1="0" y1="${yL}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1"/>
+      <text x="0" y="${yL - 5}" class="lbl">Limit <tspan class="v">${fmt(b.limit)}</tspan></text>
+      <line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>
+      <line x1="0" y1="${y0}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1.25"/>
+      <text x="${W}" y="${y0 - 28}" text-anchor="end" class="lbl">Even pace</text>
+      <line x1="${tx}" y1="${top}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>
+      <path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M${tx - 3} ${yP} h6 M${tx} ${yP} V${yS} M${tx - 3} ${yS} h6" fill="none" stroke="var(--lead-ink)" stroke-width="1.25"/>
+      <circle cx="${tx}" cy="${yS}" r="3.5" fill="var(--lead-ink)"/>
+      <text x="${tx + 8}" y="${((yP + yS) / 2 + 4).toFixed(1)}" class="lbl delta">${fmt(b.ahead, 'EUR', { sign: true })}</text>
+      <text x="0" y="${H - 3}" class="lbl">1 ${TODAY.mo}</text>
+      <text x="${tx}" y="${H - 3}" text-anchor="middle" class="lbl">Today</text>
+      <text x="${W}" y="${H - 3}" text-anchor="end" class="lbl">${days} ${TODAY.mo}</text></svg>`;
 }
 function screenPlanning() {
   const b = D.budget;
@@ -508,7 +532,7 @@ function screenPlanning() {
     <div class="cap">Remaining · September budget</div>
     <p class="sent">You spent <span class="v">${fmt(b.spent)}</span> of your <span class="v">${fmt(b.limit)}</span> limit through ${TODAY.label}, with <span class="v">${TODAY.daysLeft} days</span> left.</p>
     ${paceChart(b)}
-    <div class="foot" style="margin-top:14px">${statusChip('warn', 'Ahead of even pace')}<span class="legend">${fmt(b.spent)} of ${fmt(b.limit)}</span></div>
+    <div class="foot" style="margin-top:14px">${statusChip('warn', 'Ahead of even pace')}<span class="legend">Even pace ${fmt(b.paceAmount)}</span></div>
   </div>`;
   const env = sec({ title: 'Envelopes', right: `${D.envelopes.length} <small>· ${D.over} over</small>`, body: `<div class="rows">${D.envelopes.map((e) => {
     const over = e.spent > e.limit;
