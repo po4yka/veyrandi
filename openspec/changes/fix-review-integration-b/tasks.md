@@ -87,8 +87,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 18. F579 Non-restorable records (uncertain)
 
-- [ ] 18.1 Add tests in `RecordFamilyCoverageTests.swift`: for each of device authorization, replica checkpoint, sync conflict, key grant, encrypted envelope, feed checkpoint, provider profile and statistical observation, a restore review over an archive that lists its family throws `scopeMismatch`; a space member and a recovery descriptor still validate. Red: all are accepted.
-- [ ] 18.2 Remove the eight types from the family lists and add `isNonRestorableTarget`; update `docs/architecture/security-and-recovery.md` with the set and its reason. Check: focused `RecordFamilyCoverageTests`, `ArchiveRecordFamilyAuditTests` and `ServiceOutcomeTests`.
+- [x] 18.1 Add tests in `RecordFamilyCoverageTests.swift`: for each of device authorization, replica checkpoint, sync conflict, key grant, encrypted envelope, feed checkpoint, provider profile and statistical observation, a restore review over an archive that lists its family throws `scopeMismatch`; a space member and a recovery descriptor still validate. Red: all are accepted.
+- [x] 18.2 Remove the eight types from the family lists and add `isNonRestorableTarget`; update `docs/architecture/security-and-recovery.md` with the set and its reason. Check: focused `RecordFamilyCoverageTests`, `ArchiveRecordFamilyAuditTests` and `ServiceOutcomeTests`.
 
 ## 19. G-integration-b-6 Reminder topic and target
 

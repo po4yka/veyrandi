@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import VeyrandiCore
 
 @Suite("Record family coverage")
 struct RecordFamilyCoverageTests {
@@ -53,5 +54,46 @@ struct RecordFamilyCoverageTests {
         #expect(missing.isEmpty, "entities without a family: \(missing)")
         #expect(repeated.isEmpty, "entities in more than one list: \(repeated)")
         #expect(unknown.isEmpty, "listed types that are not domain entities: \(unknown)")
+    }
+
+    private func review<Entity: DomainEntity>(
+        of type: Entity.Type, families: Set<RecordFamily>
+    ) throws -> () throws -> Void {
+        let source = SpaceID()
+        let destination = SpaceID()
+        let reference = EntityPointer(ScopedReference<Entity>(spaceID: source, id: .init()))
+        let archive = try EncryptedArchiveDescriptor(
+            manifest: CoverageManifest(
+                spaces: [source], families: families, includesDrafts: true, includesAttachments: true),
+            formatID: "synthetic", payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])),
+            createdAt: Date())
+        let review = try RestoreReview(
+            metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
+            selection: .init(sourceToDestination: [source: destination], references: [reference]))
+        return { try review.validate(archive: archive) }
+    }
+
+    @Test("Device-local, credential-bound and sync-state records are never restored from an archive")
+    func nonRestorableRecords() throws {
+        let everything = Set(RecordFamily.allCases)
+        let attempts: [() throws -> Void] = [
+            try review(of: DeviceAuthorization.self, families: everything),
+            try review(of: ReplicaCheckpoint.self, families: everything),
+            try review(of: SyncConflict.self, families: everything),
+            try review(of: KeyGrant.self, families: everything),
+            try review(of: EncryptedEnvelope.self, families: everything),
+            try review(of: FeedCheckpoint.self, families: everything),
+            try review(of: ProviderProfile.self, families: everything),
+            try review(of: StatisticalObservation.self, families: everything),
+        ]
+        for attempt in attempts {
+            #expect(throws: DomainValidationError.scopeMismatch) { try attempt() }
+        }
+    }
+
+    @Test("User-held access records still restore with the access family")
+    func restorableAccessRecords() throws {
+        try review(of: SpaceMember.self, families: [.access])()
+        try review(of: RecoveryDescriptor.self, families: [.access])()
     }
 }

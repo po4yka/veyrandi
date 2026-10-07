@@ -149,7 +149,8 @@ public struct RestoreReview: Hashable, DomainEntity {
             throw DomainValidationError.scopeMismatch
         }
         for reference in selection.references {
-            guard descriptor.manifest.families.contains(where: { $0.contains(reference) }),
+            guard !reference.isNonRestorableTarget,
+                descriptor.manifest.families.contains(where: { $0.contains(reference) }),
                 !reference.isTarget(Draft.self) || descriptor.manifest.includesDrafts,
                 !reference.isTarget(Attachment.self) || descriptor.manifest.includesAttachments
             else { throw DomainValidationError.scopeMismatch }

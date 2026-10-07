@@ -116,6 +116,8 @@ backups, exports, analysis context, or CloudKit payloads. A new device reconnect
 the selected sources. This separation also applies to app-funded short-lived
 provider tokens. [Keychain access](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility).
 
+An archive never restores device-local, credential-bound or sync-state records: device authorizations, replica checkpoints, sync conflicts, key grants, encrypted envelopes, feed checkpoints, provider profiles and statistical observations. A restoring device gets a new authorization and key grant, reconnects its sources and rebuilds its checkpoints. A restore review that selects one of these records fails with a scope mismatch, whatever families the archive lists. Space members, invitations, role grants, key epochs and recovery descriptors are user-held access records and stay in the access family.
+
 Sync encryption does not extend to a selected AI provider, spreadsheet service,
 mail recipient, payment provider, or readable export after authorized disclosure.
 Review recipients, fields, destination, funding and permissions independently.
