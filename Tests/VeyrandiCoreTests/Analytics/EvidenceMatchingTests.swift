@@ -49,10 +49,10 @@ struct EvidenceMatchingTests {
     func evidence(
         _ fixture: AnalyticsFixture, id: String? = nil, externalID: String?, status: EvidenceStatus = .pending,
         amount: String? = "10", date: FinancialDate? = nil, observedAt: TimeInterval = 0,
-        externalRevision: String? = nil, state: LifecycleState = .active
+        externalRevision: String? = nil
     ) throws -> SourceEvidence {
         let metadata = try RecordMetadata(
-            spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+            spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
         return try SourceEvidence(
             id: id.map { EntityID(try #require(UUID(uuidString: $0))) } ?? EntityID(), metadata: metadata,
             kind: .bank,
