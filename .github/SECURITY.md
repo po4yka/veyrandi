@@ -6,14 +6,14 @@ development branch and must pass the repository checks.
 
 ## Report a vulnerability
 
-Use GitHub's private
-[Report a vulnerability](https://github.com/po4yka/veyrandi/security/advisories/new)
-form. Do not put exploit details, credentials, or private financial data in a
-public issue. Include the affected commit, impact, and a minimal reproduction
-with synthetic data. Do not access another person's data to demonstrate an issue.
+This repository is private. Report a vulnerability directly to the maintainer
+through a private channel. Do not put exploit details, credentials, or private
+financial data in an issue or pull request. Include the affected commit, impact,
+and a minimal reproduction with synthetic data. Do not access another person's
+data to demonstrate an issue.
 
-The maintainer reviews private reports and coordinates a fix before public
-disclosure. No response time or bug bounty is promised.
+The maintainer reviews private reports and coordinates a fix. No response time
+or bug bounty is promised.
 
 ## Automated checks
 

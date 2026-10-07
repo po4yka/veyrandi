@@ -11,8 +11,9 @@ known vulnerabilities can remain undetected between development sessions.
   and separate security update groups.
 - Configure Renovate for XcodeGen packages and mise tools without duplicate
   npm or action PRs. Require review and retain exact package pins.
-- Add dependency review, daily npm audits, workflow security checks, and weekly
-  CodeQL scans of Swift and repository scripts.
+- Add npm audits on PRs, pushes, and a daily schedule, and workflow security
+  checks. Dependency review and CodeQL were added, then removed by
+  `prepare-private-repository-ci` because the private repository cannot use them.
 - Document repository security settings, bot activation, and update acceptance.
 
 ## Capabilities

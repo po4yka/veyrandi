@@ -51,38 +51,42 @@ findings, or relaxed quality gates to accept an update.
 
 ## Security workflows
 
+The repository is private on a GitHub Pro account. GitHub code scanning, the
+dependency review action, secret scanning, push protection, and private
+vulnerability reporting are not available to it without GitHub Advanced Security
+products. These products require a Team or Enterprise plan. The repository does
+not use them. Dependabot alerts, security updates, and version updates remain
+available.
+[Advanced Security availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security).
+
 `Security` runs on PRs, pushes to `main`, daily at 07:17 Asia/Tbilisi, and manual
-dispatch. Dependency review rejects newly introduced high and critical severity
-vulnerabilities, including development packages. It uses the GitHub dependency
-graph and does not comment on PRs. It imposes no new license policy; maintainers
-still review licenses when dependencies change.
+dispatch. All of its jobs use GitHub-hosted Linux runners.
 
 npm audit checks the whole lock without installation or package scripts.
-Existing high or critical advisories fail the job. actionlint validates syntax;
-zizmor checks workflows and Dependabot offline. Both have exact mise versions.
-The preview `xcode-27` label is registered in `.github/actionlint.yaml` because
-actionlint does not yet list it as a built-in hosted label.
+Existing high or critical advisories fail the job. It replaces PR dependency
+review: a new high or critical advisory fails the PR, push, and daily runs.
+actionlint validates syntax; zizmor checks workflows and Dependabot offline.
+gitleaks scans the full Git history with the default rules and
+`.gitleaks.toml`. The only allowlist entry accepts SHA-256 digests in
+`skills-lock.json`. All three tools have exact mise versions. The custom
+`xcode-27` runner label is registered in
+`.github/actionlint.yaml`.
 
-`CodeQL` runs on PRs, pushes, manual dispatch, and Tuesday at 07:43 Asia/Tbilisi.
-Linux jobs scan Actions, JavaScript/TypeScript, and Python with extended security
-queries. Swift uses the existing Xcode 27 runner and a fresh unsigned Simulator
-build to attempt extraction of the app and shared modules. It keeps locked
-package resolution and targets ARM64. It does not boot or install on a Simulator.
-As of 2026-10-06, hosted CodeQL 2.27.1 fails while running the local SwiftPM
-manifest with `Bad CPU type in executable`. The CodeQL product team confirms
-that its tracer does not support macOS 27 and Xcode 27 in
-[issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893).
-Rosetta and package pre-resolution were tested and did not fix the failure.
-The Swift job remains failing and visible. Sandbox checks and the Xcode 27 app
-toolchain are retained. Retry Swift extraction when upstream adds support;
-there is no accepted Swift CodeQL coverage yet.
-[Swift build options](https://docs.github.com/en/code-security/reference/code-scanning/codeql/build-options-for-compiled-languages).
+gitleaks replaces GitHub secret scanning after a commit exists. It does not block
+a push. `./tools/check.sh` scans the full local history, so run it before a
+push. It does not scan uncommitted files. The shallow Apple CI checkout scans
+only the current commit. A detected secret must be revoked; removing
+it from the next commit does not remove it from history.
 
-Check jobs use `contents: read`. CodeQL also uses `actions: read` and
-`security-events: write` for scan results. Checkout does not retain credentials.
-PR jobs use `pull_request`, including forks and Dependabot. No privileged
-`pull_request_target`, personal access token, or signing secret is required.
-Existing Apple CI retains its full gate.
+No Swift, script, or Actions code scanning runs. zizmor covers workflow security.
+CodeQL needs GitHub Code Security on private repositories, and the Xcode 27
+tracer was unsupported upstream on 2026-10-06
+([issue 22742](https://github.com/github/codeql/issues/22742#issuecomment-5949040893)).
+
+Check jobs use `contents: read`. Checkout does not retain credentials.
+PR jobs use `pull_request`. No privileged `pull_request_target`, personal access
+token, or signing secret is required. Apple CI retains its full gate on the
+Mac; see [continuous integration](ci.md#runner).
 
 ## Local checks
 
@@ -93,7 +97,7 @@ npm audit --package-lock-only --ignore-scripts --audit-level=high
 npm exec --yes --package=renovate@44.138.0 -- renovate-config-validator --strict .github/renovate.json
 ```
 
-The repository check includes actionlint and offline zizmor. npm audit is a
+The repository check includes actionlint, offline zizmor, and gitleaks. npm audit is a
 separate network check. The Renovate validator is a temporary development tool,
 not an app dependency. Its local installation can use a RegExp fallback if the
 optional native RE2 package is absent; verify extraction before bot activation.
@@ -102,9 +106,9 @@ optional native RE2 package is absent; verify extraction before bot activation.
 
 Files must reach `main` before scheduled scans and version updates run.
 Publishing follows normal Git authorization. Enable Dependabot alerts and
-security updates in repository Settings. Retain secret scanning and push
-protection. Enable private vulnerability reporting for
-[SECURITY.md](../.github/SECURITY.md).
+security updates in repository Settings. They remain available after the
+repository becomes private. [SECURITY.md](../.github/SECURITY.md) directs reports
+to a private maintainer channel.
 
 Check whether the [Renovate App](https://github.com/apps/renovate) already has
 access to this repository. If it does not, authorize only this repository and
@@ -113,9 +117,8 @@ needs explicit approval. Changes to an existing installation can affect other
 repositories and need separate approval. No token workaround is configured. Branch
 protection and required status checks are separate authority changes.
 
-After publication, inspect the first Security, CodeQL, and Apple CI runs at the
-published revision. Confirm language uploads, Xcode extractor support, the
-dependency graph, and bot PRs. Local validation does not prove hosted scans or
+After publication, inspect the first Security and Apple CI runs at the
+published revision. Confirm the dependency graph and bot PRs. Local validation does not prove hosted scans or
 App activation. Record URLs and observed results in the change evidence.
 
 On 2026-10-06, the authenticated installation page confirmed that Renovate

@@ -22,14 +22,15 @@ and pass existing quality gates. Security updates SHALL use separate groups.
 
 ### Requirement: Automated security checks
 
-The repository SHALL check PR dependency changes, npm vulnerabilities, workflow
-security, and Swift and script code. Scheduled scans MUST detect new advisories
-without a source change. Actions MUST use full commit pins, bounded runtimes,
+The repository SHALL check npm vulnerabilities and workflow security on PRs,
+pushes, and a schedule. Scheduled scans MUST detect new advisories without a
+source change. Actions MUST use full commit pins, bounded runtimes,
 and job permissions limited to their function.
 
 #### Scenario: A dependency adds a high severity advisory
 
-- **WHEN** dependency review detects a new high or critical severity vulnerability
+- **WHEN** a PR changes the npm lock and npm audit detects a high or critical
+  severity vulnerability
 - **THEN** the PR security check fails
 
 #### Scenario: An advisory appears after merge
@@ -46,7 +47,7 @@ and job permissions limited to their function.
 
 - **WHEN** security checks execute for a fork PR
 - **THEN** they use the pull request event without repository write credentials
-- **AND** only CodeQL has security result upload permissions
+- **AND** no job has security result upload permissions
 
 ### Requirement: Security activation evidence
 

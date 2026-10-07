@@ -165,3 +165,14 @@ including 28 tooling tests, 505 Swift tests, workflow validators, and strict
 OpenSpec checks. `git diff --check` passed. The existing Apple CI at `8008d0a`
 was still running its semantic analysis and test-target build at this point;
 no completed hosted app validation is claimed for this setup.
+
+## Private repository revision
+
+On 2026-10-07 the owner decided to make the repository private. GitHub code
+scanning and the dependency review action need GitHub Code Security on private
+repositories, which a Pro account cannot buy. `prepare-private-repository-ci`
+removes the CodeQL workflow and the dependency review job. Former task 3.3, the
+blocked Swift extraction check, is withdrawn with CodeQL; no Swift scan coverage
+is claimed. The requirement now covers npm audit and workflow checks only.
+Strict validation of this change passed after the revision; see
+`prepare-private-repository-ci/evidence.md`.

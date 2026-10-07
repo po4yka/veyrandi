@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# skills-lock.json records SHA-256 digests of vendored skill files.
+# The generic API key rule reports these digests; they are not credentials.
+[[allowlists]]
+description = "SHA-256 file digests in the vendored skill lock"
+condition = "AND"
+paths = ['''^skills-lock\.json$''']
+regexTarget = "secret"
+regexes = ['''^[0-9a-f]{64}$''']
