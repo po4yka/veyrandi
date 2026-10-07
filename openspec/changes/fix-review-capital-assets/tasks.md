@@ -183,7 +183,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 38. F797 Allocation numbers untested
 
-- [ ] 38.1 Add tests: two assets with unequal targets assert weight, difference and rebalance value per line; zero total gives a gap; a negative value throws; targets not summing to one throw. Test-only, hand-worked (values 60 and 40 with targets 0.5 and 0.5 give weights 0.6 and 0.4, differences 0.1 and -0.1, rebalance -10 and 10).
+- [x] 38.1 Add tests: two assets with unequal targets assert weight, difference and rebalance value per line; zero total gives a gap; a negative value throws; targets not summing to one throw. Test-only, hand-worked (values 60 and 40 with targets 0.5 and 0.5 give weights 0.6 and 0.4, differences 0.1 and -0.1, rebalance -10 and 10).
 
 ## 39. F263 Unpriced holdings in allocation
 
