@@ -41,7 +41,7 @@ final class FXStubLoader: @unchecked Sendable {
 }
 
 /// Serves scripted responses by host, so tests that run in parallel never share a script.
-final class FXStubProtocol: URLProtocol, @unchecked Sendable {
+class FXStubProtocol: URLProtocol, @unchecked Sendable {
     typealias Script = @Sendable (FXStubLoader) -> Void
     private static let lock = NSLock()
     nonisolated(unsafe) private static var scripts: [String: Script] = [:]

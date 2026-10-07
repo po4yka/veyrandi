@@ -40,7 +40,7 @@ extension FXNormalization {
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
         let date = try FXDateText.day(instant)
         try requireNotAfterRequestedDay(date)
-        let rows = try indicativeRows(
+        let rows = try midpoints(
             root, date: date, publication: FXPublication(instant: instant, dateRole: .observation))
         let next = try root["time_next_update_unix"].flatMap { value -> Date? in
             if case .null = value { return nil }
@@ -58,17 +58,15 @@ extension FXNormalization {
         guard let requestedDate, let date = try? FinancialDate(year: parts[0], month: parts[1], day: parts[2]),
             date == requestedDate
         else { throw FXError.invalidResponse }
-        return try table(try indicativeRows(root, date: date, publication: FXPublication(dateRole: .observation)))
+        return try table(try midpoints(root, date, FXPublication(dateRole: .observation)))
     }
-    private func indicativeRows(_ root: FXJSON, date: FinancialDate, publication: FXPublication) throws
-        -> [FXObservation]
-    {
+    private func midpoints(_ root: FXJSON, _ date: FinancialDate, _ stamp: FXPublication) throws -> [FXObservation] {
         let base = try (root["base_code"] ?? root.required("base")).text
         let values = try (root["conversion_rates"] ?? root.required("rates")).object
         var rows: [FXObservation] = []
         for (code, value) in values {
             if let quote = try quote(base: base, code: code, value: value.text) {
-                rows.append(try row(quote, date: date, kind: .indicativeMidpoint, publication: publication))
+                rows.append(try row(quote, date: date, kind: .indicativeMidpoint, publication: stamp))
             }
         }
         return rows
