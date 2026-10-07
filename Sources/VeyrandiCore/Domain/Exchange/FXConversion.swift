@@ -12,6 +12,15 @@ public struct FXConversion: Hashable, Sendable {
         table: FXTable, from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
     ) throws -> Self {
+        // A bank buy or sell rate is one-sided: inverting it is wrong, so only `bankResolve` may use these kinds.
+        guard kind != .bankBuy, kind != .bankSell else { throw FXError.invalidRequest }
+        return try resolveRows(table: table, from: from, to: destination, asOf: asOf, kind: kind)
+    }
+
+    static func resolveRows(
+        table: FXTable, from: String, to destination: String,
+        asOf: FinancialDate, kind: FXRateKind
+    ) throws -> Self {
         _ = try Currency(code: from)
         _ = try Currency(code: destination)
         if from == destination {

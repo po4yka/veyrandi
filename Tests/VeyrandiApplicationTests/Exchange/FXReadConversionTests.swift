@@ -143,4 +143,14 @@ struct FXReadConversionTests {
         #expect(!disjoint.stale)
         #expect(throws: FXError.unavailable) { try disjoint.conversion(pair: pair, kind: .officialReference) }
     }
+
+    @Test(arguments: [FXRateKind.bankBuy, .bankSell]) func genericReadConversionRejectsTheBankKinds(
+        kind: FXRateKind
+    ) async throws {
+        let read = try await Self.read(
+            source: .tbc, rows: [Self.row(.tbc, "USD", "GEL", kind: kind, offset: 0)], currencies: ["USD", "GEL"])
+        let pair = try Self.pair("USD", "GEL")
+        #expect(throws: FXError.invalidRequest) { try read.conversion(pair: pair, kind: kind) }
+        #expect(throws: FXError.invalidRequest) { try read.conversion(pair: try Self.pair("GEL", "USD"), kind: kind) }
+    }
 }

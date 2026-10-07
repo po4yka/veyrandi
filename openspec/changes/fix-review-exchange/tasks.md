@@ -131,8 +131,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F145 Generic conversion with bank kinds
 
-- [ ] 26.1 Add Core tests: `resolve(kind: .bankBuy)` and `.bankSell` throw `invalidRequest` in the direct and the reverse direction; `bankResolve` keeps its existing results (GEL to USD uses the sell rate; USD to GEL the buy rate; cross uses buy then sell); an Application test shows `FXRead.conversion(pair:kind:)` also throws. Red.
-- [ ] 26.2 Reject the bank kinds in the public `resolve`, move the resolver into an internal function and call it from `bankResolve`. Update the bank paragraph of `docs/currency-rate-integrations.md` ("rejects" instead of "disables cross"). Check: focused `FXConversionTests` and `FXReadConversionTests` pass.
+- [x] 26.1 Add Core tests: `resolve(kind: .bankBuy)` and `.bankSell` throw `invalidRequest` in the direct and the reverse direction; `bankResolve` keeps its existing results (GEL to USD uses the sell rate; USD to GEL the buy rate; cross uses buy then sell); an Application test shows `FXRead.conversion(pair:kind:)` also throws. Red.
+- [x] 26.2 Reject the bank kinds in the public `resolve`, move the resolver into an internal function and call it from `bankResolve`. Update the bank paragraph of `docs/currency-rate-integrations.md` ("rejects" instead of "disables cross"). Check: focused `FXConversionTests` and `FXReadConversionTests` pass.
 
 ## 27. F151 Table construction and resolution work
 

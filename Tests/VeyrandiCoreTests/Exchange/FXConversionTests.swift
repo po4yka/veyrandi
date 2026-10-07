@@ -186,4 +186,30 @@ extension FXConversionTests {
         #expect(
             result.multiplier == (try ExactRational(numerator: ExactDecimal("2.5"), denominator: ExactDecimal("3"))))
     }
+
+    private func bankTable() throws -> FXTable {
+        let rows = try [("2.6", FXRateKind.bankBuy), ("2.7", .bankSell)].map { value, kind in
+            FXObservation(
+                source: .tbc, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal(value)),
+                evidence: try FXEvidence(provider: "TBC", referenceDate: Self.day, kind: kind))
+        }
+        return try FXTable(source: .tbc, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
+    }
+
+    @Test(arguments: [FXRateKind.bankBuy, .bankSell], [("USD", "GEL"), ("GEL", "USD"), ("USD", "USD")])
+    func genericResolveRejectsTheBankKinds(kind: FXRateKind, pair: (String, String)) throws {
+        let table = try bankTable()
+        #expect(throws: FXError.invalidRequest) {
+            try FXConversion.resolve(table: table, from: pair.0, to: pair.1, asOf: Self.day, kind: kind)
+        }
+    }
+
+    @Test func bankResolveKeepsBuyForSellingAndSellForBuyingTheCurrency() throws {
+        let table = try bankTable()
+        let selling = try FXConversion.bankResolve(table: table, from: "USD", to: "GEL", asOf: Self.day)
+        #expect(selling.multiplier == ExactRational(try ExactDecimal("2.6")))
+        let buying = try FXConversion.bankResolve(table: table, from: "GEL", to: "USD", asOf: Self.day)
+        #expect(buying.multiplier == (try ExactRational.one.divided(by: ExactRational(ExactDecimal("2.7")))))
+        #expect(buying.legs.map(\.evidence.kind) == [.bankSell])
+    }
 }

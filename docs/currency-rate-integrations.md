@@ -153,8 +153,9 @@ Generic conversions require matching provider, date and rate kind. They support
 one direct/inverse leg or two legs through a common pivot. They do not combine
 an official rate with a bank rate, mix providers, or use a future observation.
 A direct or inverse observation of the pair wins; a pivot path is used only when none exists on that date. Conflicting normalized values fail, including a direct row against its inverse row. Among equal paths the conversion picks the fewest legs, then the first row by provider, pair, kind, value and nominal, so the result does not depend on row order. `bankConversion` sells the source at the
-bank's buy rate and purchases the destination at its sell rate. Generic cross
-conversion is disabled for individual bank buy/sell kinds.
+bank's buy rate and purchases the destination at its sell rate. The generic
+`FXConversion.resolve` and `FXRead.conversion(pair:kind:)` reject the bank
+buy and sell kinds with `invalidRequest`; use `bankResolve` or `bankConversion`.
 
 `FXConversion.acceptedBasis(pair:quantization:)` requires an explicit
 `DecimalQuantization` for the existing `ExchangeRateBasis`. It returns the exact

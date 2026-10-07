@@ -4,15 +4,15 @@ extension FXConversion {
         asOf: FinancialDate, pivot: String = "GEL"
     ) throws -> Self {
         if from == destination {
-            return try resolve(table: table, from: from, to: destination, asOf: asOf, kind: .bankBuy)
+            return try resolveRows(table: table, from: from, to: destination, asOf: asOf, kind: .bankBuy)
         }
         let dates = Set(table.observations.map(\.evidence.referenceDate).filter { $0 <= asOf }).sorted(by: >)
         for date in dates {
             let rows = table.observations.filter { $0.evidence.referenceDate == date }
             let snapshot = try FXTable(source: table.source, observations: rows, retrievedAt: table.retrievedAt)
             do {
-                let sold = try resolve(table: snapshot, from: from, to: pivot, asOf: date, kind: .bankBuy)
-                let bought = try resolve(table: snapshot, from: pivot, to: destination, asOf: date, kind: .bankSell)
+                let sold = try resolveRows(table: snapshot, from: from, to: pivot, asOf: date, kind: .bankBuy)
+                let bought = try resolveRows(table: snapshot, from: pivot, to: destination, asOf: date, kind: .bankSell)
                 let legs = sold.legs + bought.legs
                 guard Set(legs.map(\.evidence.provider)).count <= 1 else { throw FXError.unavailable }
                 return Self(
