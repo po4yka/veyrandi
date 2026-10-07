@@ -33,6 +33,8 @@ struct CashRetentionState {
     var consumed: [CashRetentionConsumption] = []
     /// Balance facts as of the window end. Gaps about consumption are derived after the replay.
     var gaps: Set<String> = []
+    /// Reviewed transfer weights that a replayed transfer consumed. The rest are reported as gaps.
+    var usedWeights: Set<EntityID<AccountMovement>> = []
     /// Units of liquid-funding accounts with financial effect. Other units are outside the cash system.
     let participating: [AccountUnit]
     private let participatingReferences: Set<ScopedReference<AccountUnit>>

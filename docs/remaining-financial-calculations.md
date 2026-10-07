@@ -327,7 +327,9 @@ ordered by event recorded time, then event ID bytes, then movement ID bytes. A
 spend entered before a same-day receipt is therefore funded by it, and the result
 does not depend on entry order.
 Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
-mixed transfers need a complete reviewed allocation or remain unknown.
+mixed transfers need a complete reviewed allocation or remain unknown. A reviewed
+weight that no replayed transfer used (trashed event, after the window end) adds the gap
+`unused transfer weight`; a weight for a movement that is not a principal movement throws.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.
 Native currencies remain separate. Unknown origin (`unknownConsumed`) and
 spending that no earlier cash covered (`unmatchedConsumed`, origin `unmatchedSpending`)

@@ -10,6 +10,7 @@ extension CashRetentionState {
             guard movements.allSatisfy({ request.transferWeights[$0.id] != nil }) else {
                 throw DomainValidationError.invalidValue("incomplete transfer weights")
             }
+            usedWeights.formUnion(movements.map(\.id))
             try bridge(movements, event: event, weights: request.transferWeights)
             return
         }

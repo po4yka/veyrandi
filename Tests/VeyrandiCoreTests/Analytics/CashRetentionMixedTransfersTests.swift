@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -81,5 +82,57 @@ struct CashRetentionMixedTransfersTests {
         return try LedgerEvent(
             metadata: fixture.metadata, dates: DateRoles(financialDate: day, recordedAt: fixture.metadata.createdAt),
             content: LedgerEventContent(components: [component], movements: [movement]))
+    }
+
+    /// A cash unit with 100 received on day 1 and a same-currency transfer to a second unit.
+    private func weightedBook(
+        transferDay: Int = 3, state: LifecycleState = .active
+    ) throws -> (book: CashRetentionBook, legs: [UUID]) {
+        var book = try CashRetentionBook()
+        let source = try book.addUnit()
+        let target = try book.addUnit()
+        let legs = [UUID(), UUID()]
+        let transfer = try book.transfer(
+            [(source, "-100", legs[0]), (target, "100", legs[1])], day: transferDay, state: state)
+        book.events = try [book.event(.income, "100", unit: source, day: 1), transfer]
+        return (book, legs)
+    }
+
+    private func evaluate(
+        _ book: CashRetentionBook, legs: [UUID], window: ClosedRange<Int> = 0...10, cutoff: Int = 30
+    ) throws -> FinancialCalculationResult<CashRetentionResult> {
+        let weights = Dictionary(
+            uniqueKeysWithValues: try legs.map { (EntityID<AccountMovement>($0), try ExactRational.decimal("1")) })
+        return try book.evaluate(window: window, cutoff: cutoff) {
+            try CashRetentionRequest(window: $0, transferWeights: weights)
+        }
+    }
+
+    @Test func aUsedReviewedWeightAddsNoGap() throws {
+        let (book, legs) = try weightedBook()
+        let result = try evaluate(book, legs: legs)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func weightsOfATrashedTransferAreReportedUnused() throws {
+        let (book, legs) = try weightedBook(state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        let result = try evaluate(book, legs: legs)
+        for leg in legs { #expect(result.gaps.contains("unused transfer weight: " + leg.uuidString)) }
+    }
+
+    @Test func weightsOfATransferAfterTheWindowEndAreReportedUnused() throws {
+        let (book, legs) = try weightedBook(transferDay: 20)
+        let result = try evaluate(book, legs: legs)
+        for leg in legs { #expect(result.gaps.contains("unused transfer weight: " + leg.uuidString)) }
+    }
+
+    @Test func aWeightForANonPrincipalMovementStillThrows() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit()
+        let movementID = UUID()
+        book.events = try [book.event(.income, "100", unit: unit, day: 1, movementID: movementID)]
+        #expect(throws: DomainValidationError.self) {
+            try evaluate(book, legs: [movementID])
+        }
     }
 }

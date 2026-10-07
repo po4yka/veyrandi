@@ -62,8 +62,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 13. F500 Unused transfer weights
 
-- [ ] 13.1 Add tests in `CashRetentionMixedTransfersTests`: a reviewed weight for a movement of a trashed transfer event, for a transfer after the window end, and for a one-sided transfer each add "unused transfer weight"; a used weight adds none; a weight for a non-principal movement still throws. Red: no gap.
-- [ ] 13.2 Track used weight keys in `CashRetentionState` and add the gaps after the replay. Check: focused `CashRetentionMixedTransfersTests`.
+- [x] 13.1 Add tests in `CashRetentionMixedTransfersTests`: a reviewed weight for a movement of a trashed transfer event and for a transfer after the window end each add "unused transfer weight"; a used weight adds none; a weight for a non-principal movement still throws. Red: no gap.
+- [x] 13.2 Track used weight keys in `CashRetentionState` and add the gaps after the replay. Check: focused `CashRetentionMixedTransfersTests`.
 
 ## 14. F499 Multi-leg transfers
 

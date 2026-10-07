@@ -18,6 +18,9 @@ extension CashRetentionState {
             }
         }
         addConsumptionGaps()
+        for id in request.transferWeights.keys where !usedWeights.contains(id) {
+            gaps.insert("unused transfer weight: " + id.rawValue.uuidString)
+        }
         let summaries = try Set(participating.map(\.currency)).sorted { $0.code < $1.code }.map { currency in
             try summary(currency, remaining: remaining)
         }
