@@ -66,8 +66,8 @@
 
 ## 14. Avalanche uses nominal rates of interest-free loans (F300)
 
-- [ ] 14.1 Failing test, issue F300: Add a test: an interest-free loan with terms 0.30 and an interest-bearing loan at 0.10; extra payment goes to the interest-bearing loan. Red: wrong order. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 14.2 Fix, issue F300: Return zero from `rate` when `accrualPolicy == .interestFree`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 14.1 Failing test, issue F300: Add a test: an interest-free loan with terms 0.30 and an interest-bearing loan at 0.10; extra payment goes to the interest-bearing loan. Red: wrong order. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 14.2 Fix, issue F300: Return zero from `rate` when `accrualPolicy == .interestFree`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 15. Misleading error for a trashed loan in payoff (G-capital-debt-3)
 

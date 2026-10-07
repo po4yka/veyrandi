@@ -60,7 +60,11 @@ extension DebtPayoffState {
     }
     private func stable(_ index: Int) -> String { request.loans[index].input.debt.id.rawValue.uuidString }
     private func rate(_ index: Int, date: FinancialDate) -> ExactDecimal {
-        request.loans[index].input.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.contains(date) }?
-            .annualRate ?? .zero
+        // An interest-free loan accrues nothing, whatever its terms say.
+        guard request.loans[index].input.accrualPolicy != .interestFree else { return .zero }
+        return request.loans[index].input.terms.first {
+            $0.metadata.state.hasFinancialEffect && $0.effective.contains(date)
+        }?
+        .annualRate ?? .zero
     }
 }
