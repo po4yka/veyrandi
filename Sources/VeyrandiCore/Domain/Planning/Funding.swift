@@ -184,15 +184,4 @@ public struct FundingAvailability: Hashable, Sendable {
             ? Money(try netEligibleCash.amount.negated(), currency: netEligibleCash.currency)
             : Money(.zero, currency: netEligibleCash.currency)
     }
-
-    public func unassigned(after allocations: [FundingAllocation]) throws -> Money {
-        try PlanningValidation.unique(allocations.map(\.id))
-        for allocation in allocations { try allocation.metadata.require(spaceID: spaceID) }
-        let assigned = try PlanningValidation.total(
-            allocations.filter { $0.metadata.state.hasFinancialEffect }.map(\.assignment.money),
-            currency: available.currency)
-        let result = try available.subtracting(assigned)
-        guard !result.amount.isNegative else { throw DomainValidationError.outOfRange("funding shortage") }
-        return result
-    }
 }

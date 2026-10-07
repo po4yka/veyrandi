@@ -3,20 +3,20 @@ import VeyrandiCore
 
 struct FundingTests {
     @Test func goalAndPlanReuseOneAssignment() throws {
-        let metadata = try RecordMetadata(spaceID: SpaceID())
-        let target = try FundingTarget(
-            metadata: metadata, name: "Trip",
-            definition: FundingDefinition(purpose: .plan, target: Money("600", currency: .eur)))
-        let reference = ScopedReference(spaceID: metadata.spaceID, id: target.id)
-        let allocation = try FundingAllocation(
-            metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("300", currency: .eur)))
+        let basis = try executionBasis()
+        let records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: try #require(records.targets.first).id)
         let goal = try SavingsGoal(metadata: metadata, target: reference)
         let plan = try PlannedSpending(
             metadata: metadata, definition: PlanDefinition(name: "Trip", kind: .event, fundingTarget: reference))
         #expect(goal.target == plan.definition.fundingTarget)
-        let pool = try FundingAvailability(spaceID: metadata.spaceID, netEligibleCash: Money("500", currency: .eur))
-        #expect(try pool.unassigned(after: [allocation]) == Money("200", currency: .eur))
-        #expect(throws: DomainValidationError.self) { try pool.unassigned(after: [allocation, allocation]) }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.assigned == (try Money("300", currency: .eur)))
+        #expect(run.unassigned == (try Money("200", currency: .eur)))
+        var duplicated = records
+        duplicated.allocations.append(try #require(records.allocations.first))
+        #expect(throws: DomainValidationError.self) { try fundingRun(basis: basis, records: duplicated) }
     }
 
     @Test func netNegativeCashShowsDeficitAndBlocksFunding() throws {
@@ -24,10 +24,12 @@ struct FundingTests {
         let pool = try FundingAvailability(spaceID: metadata.spaceID, netEligibleCash: Money("-30", currency: .eur))
         #expect(pool.available.amount == .zero)
         #expect(pool.deficit == (try Money("30", currency: .eur)))
-        let allocation = try FundingAllocation(
-            metadata: metadata, target: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
-            assignment: FundingAssignment(money: Money("1", currency: .eur)))
-        #expect(throws: DomainValidationError.self) { try pool.unassigned(after: [allocation]) }
+        let basis = try executionBasis()
+        let run = try fundingRun(basis: basis, records: fundedRecords(basis: basis, cash: "-30", assigned: "1"))
+        #expect(run.available.isZero)
+        #expect(run.deficit == (try Money("30", currency: .eur)))
+        #expect(run.unassigned.isZero)
+        #expect(run.shortage == (try Money("1", currency: .eur)))
     }
 
     @Test func protectedReleaseRequiresConfirmation() throws {
@@ -73,16 +75,14 @@ struct FundingTests {
 
 extension FundingTests {
     @Test func fundingPoolCannotCombineAssignmentsAcrossSpaces() throws {
-        let firstMetadata = try RecordMetadata(spaceID: SpaceID())
-        let secondMetadata = try RecordMetadata(spaceID: SpaceID())
-        let allocations = try [firstMetadata, secondMetadata].map { metadata in
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis)
+        let foreign = try RecordMetadata(spaceID: SpaceID())
+        records.allocations.append(
             try FundingAllocation(
-                metadata: metadata, target: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
-                assignment: FundingAssignment(money: Money("10", currency: .eur)))
-        }
-        let pool = try FundingAvailability(
-            spaceID: firstMetadata.spaceID, netEligibleCash: Money("100", currency: .eur))
-        #expect(throws: DomainValidationError.self) { try pool.unassigned(after: allocations) }
+                metadata: foreign, target: ScopedReference(spaceID: foreign.spaceID, id: EntityID()),
+                assignment: FundingAssignment(money: Money("10", currency: .eur))))
+        #expect(throws: DomainValidationError.self) { try fundingRun(basis: basis, records: records) }
     }
 }
 

@@ -49,8 +49,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F391 FundingAvailability duplicates engine logic
 
-- [ ] 10.1 Move the `unassigned(after:)` assertions in `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` and `Tests/VeyrandiCoreTests/Planning/PlanningLifecycleTests.swift` to `FundingEngine.evaluate` with the same numbers (cash 500, allocation 300, unassigned 200; shortage with -30). Green before and after; no red because the numbers are unchanged.
-- [ ] 10.2 Remove `FundingAvailability.unassigned(after:)` from `Sources/VeyrandiCore/Domain/Planning/Funding.swift`. Update the `FundingAvailability` row in `docs/business-models.md` if it names the method. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests` and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter PlanningLifecycleTests` pass.
+- [x] 10.1 Move the `unassigned(after:)` assertions in `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` and `Tests/VeyrandiCoreTests/Planning/PlanningLifecycleTests.swift` to `FundingEngine.evaluate` with the same numbers (cash 500, allocation 300, unassigned 200; shortage with -30). Green before and after; no red because the numbers are unchanged.
+- [x] 10.2 Remove `FundingAvailability.unassigned(after:)` from `Sources/VeyrandiCore/Domain/Planning/Funding.swift`. Update the `FundingAvailability` row in `docs/business-models.md` if it names the method. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests` and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter PlanningLifecycleTests` pass.
 
 ## 11. F370 Incomplete backing reported as shortage
 
