@@ -245,8 +245,11 @@ must supply valid economic links; an identity label is not access authorization.
 
 TWR requires valuations around external flows and consecutive boundaries:
 `next opening = prior closing + external flow` in native currency.
-`TWR = product(closing before flow / opening) - 1`. Opening valuation is positive;
-closing valuation is nonnegative. Flows do not become investment gain. A period
+`TWR = product(closing before flow / opening) - 1`. Each growth factor is exact;
+the running product is quantized to 20 decimals, half-even, after every period,
+so 4096 flowed periods stay inside the rational digit limit. The result retains
+the policy and whether any period rounded; a terminating product never rounds.
+Opening valuation is positive; closing valuation is nonnegative. Flows do not become investment gain. A period
 that ends after the calculation cutoff and a cash flow dated after it make the
 return unavailable in every currency, before any conversion.
 

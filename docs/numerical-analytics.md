@@ -151,8 +151,9 @@ remains tied to the evaluated point. Without that assertion, a small nominal
 residual does not establish a small rate error.
 
 The request allows at most 4096 flows and 4096 root iterations. TWR is a separate
-exact ratio calculation over valuations around external flows; it does not use
-the binary root solver. Capital growth uses explicit periodic returns and exact
+ratio calculation over valuations around external flows; it does not use the
+binary root solver. Its growth factors are exact, and its running product is
+quantized to 20 decimals, half-even, after each period and recorded. Capital growth uses explicit periodic returns and exact
 arithmetic with a recorded 20-decimal half-even quantization of the state after
 each period. Statistical distribution bands and population resolution bounds are
 also separate from numerical evaluation-error intervals.

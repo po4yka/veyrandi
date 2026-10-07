@@ -17,6 +17,46 @@ struct PortfolioReturnTests {
             current: fixture.context.basis, periods: periods)
         #expect(try result.value?.returnRatio == fixture.rational("0.32"))
         #expect(result.value?.growthFactors.count == 2)
+        #expect(result.value?.wasQuantized == false)
+        #expect(result.value?.quantization.scale == 20)
+        #expect(result.value?.quantization.rounding == .halfEven)
+    }
+
+    /// Periods with 2-decimal valuations and a 100.00 contribution after each one.
+    func flowedPeriods(count: Int, growthPerMille: (Int) -> Int, fixture: AnalyticsFixture) throws
+        -> (periods: [PortfolioReturnPeriod], factors: [Double])
+    {
+        func money(_ cents: Int) throws -> Money {
+            try Money("\(cents / 100).\(String(format: "%02d", cents % 100))", currency: .usd)
+        }
+        var periods: [PortfolioReturnPeriod] = []
+        var factors: [Double] = []
+        var opening = 100_000
+        for index in 0..<count {
+            let closing = opening + opening * growthPerMille(index) / 1000
+            periods.append(
+                try PortfolioReturnPeriod(
+                    range: fixture.range(index, index + 1), opening: money(opening),
+                    closingBeforeFlow: money(closing), externalFlowAfter: money(10_000)))
+            factors.append(Double(closing) / Double(opening))
+            opening = closing + 10_000
+        }
+        return (periods, factors)
+    }
+
+    @Test(arguments: [(1_500, 3), (4_096, 1)])
+    func longFlowedHistoriesReachThePeriodLimit(count: Int, growthBase: Int) throws {
+        let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 5_000)
+        let input = try flowedPeriods(count: count, growthPerMille: { growthBase + $0 % 4 }, fixture: fixture)
+        let result = try PortfolioReturnEngine.timeWeighted(
+            context: context, current: context.basis, periods: input.periods)
+        let value = try #require(result.value)
+        #expect(value.growthFactors.count == count)
+        #expect(value.wasQuantized)
+        let product = input.factors.reduce(1, *)
+        let ratio = try #require(Double(value.returnRatio.quantized(using: value.quantization).value.canonicalString))
+        #expect(abs(ratio - (product - 1)) <= 1e-9 * product)
     }
     @Test func uncertainResidualUsesAnAssertedDerivativeBound() throws {
         let fixture = try AnalyticsFixture()

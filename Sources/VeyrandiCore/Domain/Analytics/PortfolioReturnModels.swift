@@ -15,6 +15,8 @@ public struct TimeWeightedReturn: Hashable, Sendable {
     public let periods: [PortfolioReturnPeriod]
     public let growthFactors: [ExactRational]
     public let returnRatio: ExactRational
+    public let quantization: DecimalQuantization
+    public let wasQuantized: Bool
 }
 
 public enum PortfolioReturnEngine {
@@ -26,7 +28,10 @@ public enum PortfolioReturnEngine {
             throw DomainValidationError.outOfRange("return periods")
         }
         var factors: [ExactRational] = []
+        // Exact products of unrelated fractions outgrow the 4096-digit limit after a few hundred periods.
+        let quantization = try DecimalQuantization(scale: 20, rounding: .halfEven)
         var growth = ExactRational.one
+        var wasQuantized = false
         var prior: PortfolioReturnPeriod?
         for period in periods {
             guard let opening = period.opening, let closing = period.closingBeforeFlow else {
@@ -50,13 +55,16 @@ public enum PortfolioReturnEngine {
             }
             let factor = try last.value.divided(by: first.value)
             factors.append(factor)
-            growth = try growth.multiplied(by: factor)
+            let product = try growth.multiplied(by: factor).quantized(using: quantization)
+            wasQuantized = wasQuantized || product.wasRounded
+            growth = ExactRational(product.value)
             prior = period
         }
         return try .init(
             context: context, formula: "portfolio.twr",
             value: TimeWeightedReturn(
-                periods: periods, growthFactors: factors, returnRatio: growth.subtracting(.one)))
+                periods: periods, growthFactors: factors, returnRatio: growth.subtracting(.one),
+                quantization: quantization, wasQuantized: wasQuantized))
     }
 
     private static func validateBoundary(

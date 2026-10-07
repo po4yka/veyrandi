@@ -102,8 +102,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 21. F511 Time-weighted return period limit
 
-- [ ] 21.1 Add tests in `PortfolioReturnTests`: 1,500 flowed periods with 2-decimal valuations return a result with the retained policy; a 4,096-period boundary case returns; a terminating two-period product reports no rounding and keeps 0.32. Red: the 1,500-period case throws `outOfRange("rational representation")`.
-- [ ] 21.2 Quantize the cumulative product to 20 decimals half-even and retain the policy and `wasQuantized` in `TimeWeightedReturn`. Update the TWR paragraph in `docs/remaining-financial-calculations.md` and the sentence in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
+- [x] 21.1 Add tests in `PortfolioReturnTests`: 1,500 flowed periods with 2-decimal valuations return a result with the retained policy; a 4,096-period boundary case returns; a terminating two-period product reports no rounding and keeps 0.32. Red: the 1,500-period case throws `outOfRange("rational representation")`.
+- [x] 21.2 Quantize the cumulative product to 20 decimals half-even and retain the policy and `wasQuantized` in `TimeWeightedReturn`. Update the TWR paragraph in `docs/remaining-financial-calculations.md` and the sentence in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
 
 ## 22. F504 Policy errors
 
