@@ -119,8 +119,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 24. F116 Attachment descriptor validation
 
-- [ ] 24.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift`: references `../secret`, `a/b`, empty and 129 characters, media types `pdf` and `Image/PNG`, a 63-digit and an uppercase checksum, whitespace checksum, byte count 0 and a non-finite expiry each throw `invalidValue("attachment descriptor")`; a UUID reference, `application/pdf`, a 64-digit lowercase checksum and a positive size pass. Red: only empty strings fail today.
-- [ ] 24.2 Add the format checks to `AttachmentDescriptor.init`. Check: focused `LedgerEvidenceTests` pass.
+- [x] 24.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift`: references `../secret`, `a/b`, empty and 129 characters, media types `pdf` and `Image/PNG`, a 63-digit and an uppercase checksum, whitespace checksum, byte count 0 and a non-finite expiry each throw `invalidValue("attachment descriptor")`; a UUID reference, `application/pdf`, a 64-digit lowercase checksum and a positive size pass. Red: only empty strings fail today.
+- [x] 24.2 Add the format checks to `AttachmentDescriptor.init`. Check: focused `LedgerEvidenceTests` pass.
 
 ## 25. F97 Reconciliation consistency
 

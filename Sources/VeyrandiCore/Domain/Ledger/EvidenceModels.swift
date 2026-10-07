@@ -118,14 +118,32 @@ public struct AttachmentDescriptor: Hashable, Sendable {
         blobReference: String, contentType: String, byteCount: UInt64,
         checksum: String, retention: AttachmentRetention = .retained
     ) throws {
-        guard !blobReference.isEmpty, !contentType.isEmpty, !checksum.isEmpty else {
-            throw DomainValidationError.invalidValue("attachment descriptor")
-        }
+        guard Self.isValid(blobReference: blobReference, contentType: contentType, checksum: checksum),
+            byteCount > 0, Self.hasFiniteExpiry(retention)
+        else { throw DomainValidationError.invalidValue("attachment descriptor") }
         self.blobReference = blobReference
         self.contentType = contentType
         self.byteCount = byteCount
         self.checksum = checksum
         self.retention = retention
+    }
+
+    /// Opaque reference of 1 to 128 ASCII letters, digits, hyphens and underscores; lowercase `type/subtype`
+    /// media type; SHA-256 checksum as 64 lowercase hex digits.
+    private static func isValid(blobReference: String, contentType: String, checksum: String) -> Bool {
+        let lower = Set("abcdefghijklmnopqrstuvwxyz0123456789")
+        let referenceCharacters = lower.union("ABCDEFGHIJKLMNOPQRSTUVWXYZ-_")
+        let mediaCharacters = lower.union("!#$&^_.+-")
+        let parts = contentType.split(separator: "/", omittingEmptySubsequences: false)
+        return (1...128).contains(blobReference.count) && blobReference.allSatisfy(referenceCharacters.contains)
+            && parts.count == 2
+            && parts.allSatisfy { $0.first.map(lower.contains) == true && $0.allSatisfy(mediaCharacters.contains) }
+            && checksum.count == 64 && checksum.allSatisfy("0123456789abcdef".contains)
+    }
+
+    private static func hasFiniteExpiry(_ retention: AttachmentRetention) -> Bool {
+        if case .expiresAt(let date) = retention { return date.timeIntervalSinceReferenceDate.isFinite }
+        return true
     }
 }
 

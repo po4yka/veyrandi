@@ -125,4 +125,41 @@ struct LedgerEvidenceTests {
             try AttachmentLink.validateUnique([link, elsewhere, link])
         }
     }
+
+    @Test("Attachment descriptors accept opaque references, media types and SHA-256 hex only")
+    func attachmentDescriptorValidation() throws {
+        let checksum = String(repeating: "a1", count: 32)
+        func descriptor(
+            reference: String = UUID().uuidString, type: String = "application/pdf", bytes: UInt64 = 1,
+            checksum: String = checksum, retention: AttachmentRetention = .retained
+        ) throws -> AttachmentDescriptor {
+            try AttachmentDescriptor(
+                blobReference: reference, contentType: type, byteCount: bytes, checksum: checksum,
+                retention: retention)
+        }
+        let invalid = DomainValidationError.invalidValue("attachment descriptor")
+        for reference in ["../secret", "a/b", "", String(repeating: "a", count: 129), " a", "a.b"] {
+            #expect(throws: invalid) { try descriptor(reference: reference) }
+        }
+        for type in ["pdf", "Image/PNG", "", "application/", "/pdf", "a/b/c", "application/ pdf"] {
+            #expect(throws: invalid) { try descriptor(type: type) }
+        }
+        for bad in [
+            String(repeating: "a", count: 63), String(repeating: "A", count: 64), String(repeating: " ", count: 64),
+            "", String(repeating: "g", count: 64),
+        ] {
+            #expect(throws: invalid) { try descriptor(checksum: bad) }
+        }
+        #expect(throws: invalid) { try descriptor(bytes: 0) }
+        #expect(throws: invalid) {
+            try descriptor(retention: .expiresAt(Date(timeIntervalSinceReferenceDate: .infinity)))
+        }
+        #expect(throws: invalid) {
+            try descriptor(retention: .expiresAt(Date(timeIntervalSinceReferenceDate: .nan)))
+        }
+        _ = try descriptor()
+        _ = try descriptor(reference: String(repeating: "a", count: 128), type: "image/svg+xml")
+        _ = try descriptor(retention: .expiresAt(Date(timeIntervalSince1970: 1000)))
+        _ = try descriptor(retention: .removed)
+    }
 }
