@@ -106,3 +106,80 @@ struct HistoryLargeRecordSetTests {
         }
     }
 }
+
+struct HistorySameDayOrderTests {
+    @Test(arguments: [1, 2, 3])
+    func sellDrawsFromTheSameDayBuyWhateverTheIDs(sellRank: Int) throws {
+        let scenario = try HistoryScenario()
+        let ranks = [1, 2, 3].filter { $0 != sellRank }
+        let buy = try scenario.trade(
+            .buy, quantity: "1", gross: "10", day: 2, id: EntityID(HistoryScenario.uuid(ranks[0])))
+        let sell = try scenario.trade(
+            .sell, quantity: "1", gross: "12", day: 2, id: EntityID(HistoryScenario.uuid(sellRank)))
+        let lot = try scenario.lot(day: 2, quantity: "1", cost: "10")
+        let records = CostBasisRecords(
+            base: CostBasisRecords(
+                position: scenario.position, lots: [lot], trades: [buy.trade, sell.trade],
+                events: [buy.event, sell.event]),
+            actions: [],
+            acquisitionTrades: [lot.id: ScopedReference(spaceID: scenario.metadata.spaceID, id: buy.trade.id)])
+        let result = try scenario.evaluate(records)
+        let sale = try #require(
+            result.value?.realized[ScopedReference(spaceID: scenario.metadata.spaceID, id: sell.trade.id)])
+        #expect(sale.realizedGain == MoneyCalculations.quantity(try Money("2", currency: .usd)))
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("0")])
+    }
+
+    @Test(arguments: [1, 2, 3])
+    func averageCostDoesNotDependOnTheIDOrder(sellRank: Int) throws {
+        let scenario = try HistoryScenario(policy: .average)
+        let ranks = [1, 2, 3].filter { $0 != sellRank }
+        let cheap = try scenario.trade(
+            .buy, quantity: "1", gross: "10", day: 2, id: EntityID(HistoryScenario.uuid(ranks[0])))
+        let dear = try scenario.trade(
+            .buy, quantity: "1", gross: "30", day: 2, id: EntityID(HistoryScenario.uuid(ranks[1])))
+        let sell = try scenario.trade(
+            .sell, quantity: "1", gross: "25", day: 2, id: EntityID(HistoryScenario.uuid(sellRank)))
+        let cheapLot = try scenario.lot(day: 2, quantity: "1", cost: "10")
+        let dearLot = try scenario.lot(day: 2, quantity: "1", cost: "30")
+        let reference = ScopedReference<Trade>.init
+        let space = scenario.metadata.spaceID
+        let records = CostBasisRecords(
+            base: CostBasisRecords(
+                position: scenario.position, lots: [cheapLot, dearLot],
+                trades: [cheap.trade, dear.trade, sell.trade], events: [cheap.event, dear.event, sell.event]),
+            actions: [],
+            acquisitionTrades: [
+                cheapLot.id: reference(space, cheap.trade.id), dearLot.id: reference(space, dear.trade.id),
+            ])
+        let result = try scenario.evaluate(records)
+        let sale = try #require(result.value?.realized[reference(space, sell.trade.id)])
+        #expect(sale.disposedBasis == MoneyCalculations.quantity(try Money("20", currency: .usd)))
+        #expect(sale.realizedGain == MoneyCalculations.quantity(try Money("5", currency: .usd)))
+    }
+
+    @Test func twoQuantityChangingActionsOnOneDateFail() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let first = try scenario.action(.split(ratio: ExactDecimal("2")), day: 2)
+        let second = try scenario.action(.split(ratio: ExactDecimal("3")), day: 2)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]),
+            actions: [first, second], acquisitionTrades: [:])
+        #expect(throws: DomainValidationError.invalidValue("same-day corporate actions")) {
+            try scenario.evaluate(records)
+        }
+    }
+
+    @Test func aSplitAndADistributionOnOneDateAreAllowed() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let split = try scenario.action(.split(ratio: ExactDecimal("2")), day: 2)
+        let distribution = try scenario.action(.distribution(perUnit: Money("0.40", currency: .usd)), day: 2)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]),
+            actions: [split, distribution], acquisitionTrades: [:])
+        let result = try scenario.evaluate(records)
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("6")])
+    }
+}

@@ -64,7 +64,7 @@ struct CostBasisHistoryState {
             }
             for action in actions { try apply(action) }
             try append(openingLotsByDate[date] ?? [])
-            let trades = (tradesByDate[date] ?? []).sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
+            let trades = (tradesByDate[date] ?? []).sorted(by: Self.sameDayOrder)
             for trade in trades {
                 if trade.terms.side == .buy { try acquire(trade) } else { try dispose(trade) }
             }
@@ -78,6 +78,11 @@ struct CostBasisHistoryState {
         if inventory.lots.contains(where: { $0.quantity.isPositive && $0.cost == nil }) {
             gaps.append("unknown retained cost basis")
         }
+    }
+    /// Buys come before sells inside one date, so a sell may draw from a same-day buy. The ID is the last tiebreak.
+    private static func sameDayOrder(_ first: Trade, _ second: Trade) -> Bool {
+        if first.terms.side != second.terms.side { return first.terms.side == .buy }
+        return first.id.rawValue.uuidString < second.id.rawValue.uuidString
     }
     private mutating func acquire(_ trade: Trade) throws {
         try append(lotsByTrade[trade.id] ?? [])

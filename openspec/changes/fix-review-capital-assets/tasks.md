@@ -115,8 +115,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 24. F246 Same-day history order
 
-- [ ] 24.1 Add tests: sell trade ID sorts before a same-day buy and the sell draws from the new lot; average cost does not depend on ID order. Red.
-- [ ] 24.2 Process buys before sells inside one date, ID inside each group; reject two quantity-changing actions per position and date; update `docs/remaining-financial-calculations.md`.
+- [x] 24.1 Add tests: sell trade ID sorts before a same-day buy and the sell draws from the new lot; average cost does not depend on ID order. Red.
+- [x] 24.2 Process buys before sells inside one date, ID inside each group; reject two quantity-changing actions per position and date; update `docs/remaining-financial-calculations.md`.
 
 ## 25. F273 Opening cost reconciliation
 

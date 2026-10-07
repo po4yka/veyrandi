@@ -39,9 +39,24 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.missingReference("history trade owner")
             }
         }
+        try validateActions(records, cutoff: context.cutoff)
         try validateDisposals(records)
         try validateAcquisitions(records)
         try CostTradeActualValidation.validate(records)
+    }
+
+    /// Quantity-changing actions do not commute, so one position has at most one of them per date.
+    private static func validateActions(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
+        let position = ScopedReference(spaceID: records.position.metadata.spaceID, id: records.position.id)
+        var dates: Set<FinancialDate> = []
+        for action in records.actions
+        where action.metadata.state.hasFinancialEffect && action.date <= cutoff && action.kind.changesQuantity
+            && action.applies(to: position)
+        {
+            guard dates.insert(action.date).inserted else {
+                throw DomainValidationError.invalidValue("same-day corporate actions")
+            }
+        }
     }
 
     private static func validateDisposals(_ records: CostBasisRecords) throws {
