@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -154,6 +155,36 @@ struct ForecastRunBoundaryTests {
         let run = try ForecastRun.evaluate(read: read, currentReadBasis: basis)
         #expect(run.reportingPath.initial == MoneyCalculations.quantity(try Money("300", currency: .usd)))
         #expect(run.isComplete)
+    }
+
+    @Test func movementOnUnitWithoutFinancialEffectIsRejected() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let trashed = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 50),
+            state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
+        let unit = try AccountUnit(
+            metadata: trashed, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()), currency: .eur)
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: metadata, component: ScopedReference(spaceID: basis.spaceID, id: component.id), unit: unit,
+            amount: Money("-100", currency: .eur))
+        var records = ForecastRecords()
+        records.units = [unit]
+        records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("500", currency: .eur))
+        records.events = [
+            try LedgerEvent(
+                metadata: metadata, dates: DateRoles(financialDate: executionDay(5)),
+                content: LedgerEventContent(components: [component], movements: [movement]))
+        ]
+        let read = try ForecastRead(
+            basis: basis, cutoff: executionDay(),
+            horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .eur,
+            records: records)
+        #expect(throws: DomainValidationError.missingReference("forecast movement unit")) {
+            try ForecastRun.evaluate(read: read, currentReadBasis: basis)
+        }
     }
 
     @Test func absentReplacementMarksOnlyTheReplacedAssumptionCurrency() throws {

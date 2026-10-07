@@ -25,7 +25,7 @@ struct ForecastRunState {
 
     mutating func captureActuals() throws {
         var movements: Set<EntityID<AccountMovement>> = []
-        let units = Set(read.records.units.map(\.id))
+        let units = Set(read.records.units.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
         for event in read.records.events where event.metadata.state.hasFinancialEffect {
             for component in event.components {
                 let reference = ScopedReference(spaceID: read.basis.spaceID, id: component.id)

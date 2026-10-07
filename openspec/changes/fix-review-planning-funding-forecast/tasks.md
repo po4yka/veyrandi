@@ -14,8 +14,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F373 Forecast flows from units without financial effect
 
-- [ ] 3.1 Add a `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` case: a directly built read with an effective event that moves money on a trashed unit throws `missingReference`. Red: the flow enters the path. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
-- [ ] 3.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunState.swift` `captureActuals`, build the `units` set from units with financial effect. Check: the same filter passes.
+- [x] 3.1 Add a `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` case: a directly built read with an effective event that moves money on a trashed unit throws `missingReference`. Red: the flow enters the path. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
+- [x] 3.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunState.swift` `captureActuals`, build the `units` set from units with financial effect. Check: the same filter passes.
 
 ## 4. F380 Forecast aborts on a dispute after future coverage
 
