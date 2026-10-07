@@ -21,7 +21,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         for input in inputs {
             try input.reference.require(spaceID: basis.spaceID)
             try PlanningValidation.unique(input.values.map(\.fieldName))
-            for field in input.values { try field.datum.requireScope(basis.spaceID) }
+            for field in input.values { try field.datum?.requireScope(basis.spaceID) }
         }
         self.inputs = inputs.sorted { $0.reference.calculationOrder < $1.reference.calculationOrder }
     }

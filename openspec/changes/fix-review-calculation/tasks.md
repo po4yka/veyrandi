@@ -14,8 +14,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 3. F220 Missing field is not a label
 
-- [ ] 3.1 Add a test in `CalculationExecutionTests.swift`: a program that reads a declared-missing field returns an unavailable result with that field gap, and a trace operand never contains a label with the text "missing field". Add an `@testable` check that `CalculationInputValue.missing(...).datum` is `nil`. Red: `datum` is a label today (compile error against `nil` comparison counts as red; record it).
-- [ ] 3.2 Make `CalculationInputValue.datum` return `CalculationDatum?` and update the three callers (`ResolvedCalculationInput`, `FinancialCalculationContext.init`, `CalculationResolver.input`). Check: focused `CalculationExecutionTests` and `CalculationBasisTests` pass.
+- [x] 3.1 Add a test in `CalculationExecutionTests.swift`: a program that reads a declared-missing field returns an unavailable result with that field gap, and a trace operand never contains a label with the text "missing field". Add an `@testable` check that `CalculationInputValue.missing(...).datum` is `nil`. Red: `datum` is a label today (compile error against `nil` comparison counts as red; record it).
+- [x] 3.2 Make `CalculationInputValue.datum` return `CalculationDatum?` and update the three callers (`ResolvedCalculationInput`, `FinancialCalculationContext.init`, `CalculationResolver.input`). Check: focused `CalculationExecutionTests` and `CalculationBasisTests` pass.
 
 ## 4. F245 Bounded failure text
 

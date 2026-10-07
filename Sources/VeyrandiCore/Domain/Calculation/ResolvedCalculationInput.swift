@@ -45,7 +45,7 @@ public struct ResolvedCalculationInput: Hashable, Sendable {
         guard metadata.state.hasFinancialEffect else { throw DomainValidationError.invalidState("trashed input") }
         for dependency in details.dependencies { try dependency.require(spaceID: metadata.spaceID) }
         for value in record.values {
-            try value.datum.requireScope(readBasis.spaceID)
+            try value.datum?.requireScope(readBasis.spaceID)
             try PlanningValidation.name(value.fieldName)
             if case .missing(_, let reason) = value { try PlanningValidation.name(reason) }
         }

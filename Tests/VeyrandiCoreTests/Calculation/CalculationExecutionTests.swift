@@ -1,5 +1,6 @@
 import Testing
-import VeyrandiCore
+
+@testable import VeyrandiCore
 
 struct CalculationExecutionTests {
     @Test func exactDivisionAndNamedRoundingHaveAnExecutionTrace() throws {
@@ -72,5 +73,37 @@ struct CalculationExecutionTests {
             try CalculationBasis(
                 query: query, readBasis: fixture.readBasis, inputs: [], dateEligibility: .forecastHorizon)
         }
+    }
+
+    @Test func aDeclaredMissingFieldIsAGapNotALabel() throws {
+        let fixture = try CalculationFixture()
+        let original = try fixture.input(amount: "12")
+        let record = CalculationInputRevision(
+            reference: original.record.reference, revision: original.record.revision,
+            values: [.missing(name: "amount", reason: "not supplied")])
+        let input = try ResolvedCalculationInput(
+            record: record, metadata: original.metadata, readBasis: fixture.readBasis,
+            details: CalculationInputDetails(dates: original.dates, disclosure: original.disclosure))
+        let basis = try CalculationBasis(
+            query: fixture.query(selection: [input.record.reference]), readBasis: fixture.readBasis, inputs: [input])
+        let key = try CalculationFieldKey(reference: input.record.reference, name: "amount")
+        let step = try CalculationStepID("sum")
+        let program = try CalculationProgram(
+            formula: "missing field",
+            instructions: [
+                CalculationInstruction(id: step, operation: .sum([.input(key)], unit: .money(.eur), policy: .strict))
+            ], output: .step(step))
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        #expect(evaluation.output == .missing([.missingField(key, reason: "not supplied")]))
+        if case .unavailable = evaluation.result.coverage {} else { Issue.record("missing field was not unavailable") }
+        for step in evaluation.trace {
+            for operand in step.operands {
+                if case .label = operand { Issue.record("a missing field became a label operand") }
+            }
+        }
+        let missing: CalculationInputValue = .missing(name: "amount", reason: "not supplied")
+        let datum: CalculationDatum? = missing.datum
+        #expect(datum == nil)
     }
 }

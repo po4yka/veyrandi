@@ -79,6 +79,7 @@ struct CalculationResolver {
         }
         if !gaps.isEmpty { return .missing(gaps) }
         if case .missing(_, let reason) = field { return .missing([.missingField(key, reason: reason)]) }
-        return field.datum
+        guard let datum = field.datum else { throw DomainValidationError.invalidState("calculation field value") }
+        return datum
     }
 }
