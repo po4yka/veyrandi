@@ -75,8 +75,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 15. F166 ExchangeRate-API history
 
-- [ ] 15.1 Add a history fixture shaped like the documented response (`result`, `documentation`, `terms_of_use`, `year`, `month`, `day`, `base_code`, `conversion_rates`) and tests in `FXGoldenTests.swift`: a `.date(2026-10-01)` read returns EUR 0.9 dated 2026-10-01 with no publication instant and date role observation; year/month/day that differ from the request fail with `invalidResponse`; a 3-day range merges 3 dates. Red: `invalidResponse` for the missing timestamp.
-- [ ] 15.2 Add the `history` decoder used when `requestedDate != nil` for `exchangeRatePaid`. Check: `FXGoldenTests` passes. Add the history fixture note to `docs/currency-rate-source-research.md`.
+- [x] 15.1 Add a history fixture shaped like the documented response (`result`, `documentation`, `terms_of_use`, `year`, `month`, `day`, `base_code`, `conversion_rates`) and tests in `FXGoldenTests.swift`: a `.date(2026-10-01)` read returns EUR 0.9 dated 2026-10-01 with no publication instant and date role observation; year/month/day that differ from the request fail with `invalidResponse`; a 3-day range merges 3 dates. Red: `invalidResponse` for the missing timestamp.
+- [x] 15.2 Add the `history` decoder used when `requestedDate != nil` for `exchangeRatePaid`. Check: `FXGoldenTests` passes. Add the history fixture note to `docs/currency-rate-source-research.md`.
 
 ## 16. F168 Dated read later than requested
 

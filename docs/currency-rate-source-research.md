@@ -153,6 +153,11 @@ were not called. Catalog coverage does not prove each historical pair/date.
 | [Open Exchange Rates](https://openexchangerates.org/signup) | Developer: USD 12, hourly, 10,000; Enterprise: USD 47, 30 minutes, 100,000; Unlimited: USD 97, five minutes, unlimited | [Plan guide](https://support.openexchangerates.org/article/69-plans-pricing-guide) states history from 1999; RUB/GEL start dates unverified |
 | [currencyapi.com](https://currencyapi.com/pricing/) | Small: USD 9.99, hourly, 15,000; Medium: USD 39.99, 60 seconds, 600,000; VAT excluded | [Homepage](https://currencyapi.com/) states history from 1999; RUB/GEL start dates unverified; Free is private-use only |
 
+The ExchangeRate-API historical response has no timestamp. It carries `year`,
+`month` and `day` next to `base_code` and `conversion_rates`, and the
+integration reads the date from those fields and rejects a response for another
+day. The test fixture follows that documented shape.
+
 Ordinary ExchangeRate-API and Open Exchange Rates data are representative
 midpoint rates, not executable bank prices. Open Exchange Rates separately
 offers a VIP product with bid/ask and intraday features; these are not ordinary

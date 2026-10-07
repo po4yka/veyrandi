@@ -13,6 +13,7 @@ extension FXNormalization {
         case .currencyAPI: return try currencyAPI(root)
         case .exchangeRateHost: return try exchangeHost(root)
         case .tbc: return try tbc(root)
+        case .exchangeRatePaid where requestedDate != nil: return try history(root)
         default: return try standard(root)
         }
     }
@@ -36,21 +37,35 @@ extension FXNormalization {
         }
     }
     private func standard(_ root: FXJSON) throws -> FXTable {
-        let base = try (root["base_code"] ?? root.required("base")).text
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
-        let date = try FXDateText.day(instant)
+        let rows = try indicativeRows(root, date: FXDateText.day(instant), publication: FXPublication(instant: instant))
+        let next = try root["time_next_update_unix"].map(stamp)
+        return try table(rows, next: next)
+    }
+    /// The ExchangeRate-API historical response has no timestamp. The day is in `year`, `month` and `day`, and it
+    /// must be the requested day.
+    private func history(_ root: FXJSON) throws -> FXTable {
+        let parts = try ["year", "month", "day"].map { key in
+            guard let value = try Int(root.required(key).text) else { throw FXError.invalidResponse }
+            return value
+        }
+        guard let requestedDate, let date = try? FinancialDate(year: parts[0], month: parts[1], day: parts[2]),
+            date == requestedDate
+        else { throw FXError.invalidResponse }
+        return try table(try indicativeRows(root, date: date, publication: FXPublication(dateRole: .observation)))
+    }
+    private func indicativeRows(_ root: FXJSON, date: FinancialDate, publication: FXPublication) throws
+        -> [FXObservation]
+    {
+        let base = try (root["base_code"] ?? root.required("base")).text
         let values = try (root["conversion_rates"] ?? root.required("rates")).object
         var rows: [FXObservation] = []
         for (code, value) in values {
             if let quote = try quote(base: base, code: code, value: value.text) {
-                rows.append(
-                    try row(
-                        quote, date: date, kind: .indicativeMidpoint,
-                        publication: FXPublication(instant: instant)))
+                rows.append(try row(quote, date: date, kind: .indicativeMidpoint, publication: publication))
             }
         }
-        let next = try root["time_next_update_unix"].map(stamp)
-        return try table(rows, next: next)
+        return rows
     }
     private func nbg(_ root: FXJSON) throws -> FXTable {
         var rows: [FXObservation] = []
