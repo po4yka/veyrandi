@@ -306,4 +306,17 @@ struct CashRetentionTests {
         #expect(february.gaps.isEmpty)
         #expect(try february.value?.summaries.first?.unknownConsumed.value == .decimal("0"))
     }
+
+    @Test func emptyPurposeSetsAreRejected() throws {
+        let range = try FinancialDateRange(start: CashRetentionBook().date(0), end: CashRetentionBook().date(10))
+        #expect(throws: DomainValidationError.invalidValue("cash retention policy")) {
+            try CashRetentionRequest(window: range, spendingPurposes: [])
+        }
+        #expect(throws: DomainValidationError.invalidValue("cash retention policy")) {
+            try CashRetentionRequest(window: range, receiptPurposes: [])
+        }
+        let shared = try CashRetentionRequest(
+            window: range, receiptPurposes: [.interest], spendingPurposes: [.interest])
+        #expect(shared.receiptPurposes == shared.spendingPurposes)
+    }
 }

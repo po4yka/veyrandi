@@ -47,7 +47,8 @@ public struct CashRetentionRequest: Hashable, Sendable {
         spendingPurposes: Set<ComponentPurpose> = [.expense, .fee, .interest, .retainedDeposit],
         maximumEvents: Int = 100000, transferWeights: [EntityID<AccountMovement>: ExactRational] = [:]
     ) throws {
-        guard !receiptPurposes.contains(.transferPrincipal), !spendingPurposes.contains(.transferPrincipal),
+        guard !receiptPurposes.isEmpty, !spendingPurposes.isEmpty,
+            !receiptPurposes.contains(.transferPrincipal), !spendingPurposes.contains(.transferPrincipal),
             (1...100000).contains(maximumEvents)
         else { throw DomainValidationError.invalidValue("cash retention policy") }
         self.window = window

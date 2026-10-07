@@ -52,8 +52,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 11. G-analytics-9 Purpose sets
 
-- [ ] 11.1 Add tests in `CashRetentionTests`: an empty spending set and an empty receipt set each throw `invalidValue("cash retention policy")`; a purpose in both sets is accepted. Red: both construct.
-- [ ] 11.2 Reject empty sets in `CashRetentionRequest.init`. Check: focused cash retention suites.
+- [x] 11.1 Add tests in `CashRetentionTests`: an empty spending set and an empty receipt set each throw `invalidValue("cash retention policy")`; a purpose in both sets is accepted. Red: both construct.
+- [x] 11.2 Reject empty sets in `CashRetentionRequest.init`. Check: focused cash retention suites.
 
 ## 12. G-analytics-8 Unmatched spending
 
