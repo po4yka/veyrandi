@@ -50,8 +50,7 @@ struct LedgerCommandWorkingRead {
             }
             let updated = try AccountOpening(
                 id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
-            openings.removeAll { $0.id == value.id }
-            openings.append(updated)
+            openings.upsert(updated, id: \.id)
         case .event(let value):
             let old = events.first { $0.id == value.id }
             if let old, !old.metadata.state.hasFinancialEffect {
@@ -61,8 +60,7 @@ struct LedgerCommandWorkingRead {
                 throw DomainValidationError.bilateralSideRequiresPairedCommand
             }
             let updated = try rebasedEvent(value, previous: old, at: instant)
-            events.removeAll { $0.id == value.id }
-            events.append(updated)
+            events.upsert(updated, id: \.id)
         case .category(let value): try updateCategory(value, at: instant)
         case .counterparty(let value): try updateCounterparty(value, at: instant)
         case .trashEvents(let ids):
@@ -80,8 +78,7 @@ struct LedgerCommandWorkingRead {
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try AccountUnit(
             id: value.id, metadata: metadata, account: value.account, currency: value.currency)
-        units.removeAll { $0.id == value.id }
-        units.append(updated)
+        units.upsert(updated, id: \.id)
     }
 
     func unitHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
@@ -98,8 +95,7 @@ struct LedgerCommandWorkingRead {
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Account(
             id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
-        accounts.removeAll { $0.id == value.id }
-        accounts.append(updated)
+        accounts.upsert(updated, id: \.id)
     }
 
     mutating func updateCategory(_ value: Category, at instant: Date) throws {
@@ -108,16 +104,14 @@ struct LedgerCommandWorkingRead {
         let updated = try Category(
             id: value.id, metadata: metadata, name: value.name, parent: value.parent,
             applicability: value.applicability)
-        categories.removeAll { $0.id == value.id }
-        categories.append(updated)
+        categories.upsert(updated, id: \.id)
     }
 
     mutating func updateCounterparty(_ value: Counterparty, at instant: Date) throws {
         let old = counterparties.first { $0.id == value.id }
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Counterparty(id: value.id, metadata: metadata, name: value.name, roles: value.roles)
-        counterparties.removeAll { $0.id == value.id }
-        counterparties.append(updated)
+        counterparties.upsert(updated, id: \.id)
     }
 
     func rebasedMetadata(
@@ -171,5 +165,16 @@ struct LedgerCommandWorkingRead {
             content: .init(
                 components: components, movements: movements, classifications: classifications,
                 annotations: value.content.annotations))
+    }
+}
+
+extension Array {
+    /// Replaces the element with the same ID in place, so list order does not depend on edit history, or appends it.
+    mutating func upsert<ID: Equatable>(_ value: Element, id: KeyPath<Element, ID>) {
+        if let index = firstIndex(where: { $0[keyPath: id] == value[keyPath: id] }) {
+            self[index] = value
+        } else {
+            append(value)
+        }
     }
 }

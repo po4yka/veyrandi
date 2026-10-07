@@ -20,8 +20,7 @@ extension LedgerCommandWorkingRead {
         let updated = try selected.map {
             try rebasedEvent($0, previous: $0, at: instant, state: .trashed(removedAt: instant))
         }
-        events.removeAll { ids.contains($0.id) }
-        events.append(contentsOf: updated)
+        for event in updated { events.upsert(event, id: \.id) }
         trash.append(try LedgerTrashEntry(group: group, priorEvents: selected))
     }
 
@@ -46,8 +45,7 @@ extension LedgerCommandWorkingRead {
             guard current == expected else { throw DomainValidationError.conflict }
             restored.append(try rebasedEvent(prior, previous: current, at: instant))
         }
-        events.removeAll { ids.contains($0.id) }
-        events.append(contentsOf: restored)
+        for event in restored { events.upsert(event, id: \.id) }
         trash.removeAll { $0.group.id == id }
     }
 }

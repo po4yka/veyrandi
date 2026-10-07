@@ -68,8 +68,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 14. F64 Edit order
 
-- [ ] 14.1 F64: Add tests in `LedgerBookExecutionTests.swift`: editing the first of two units, accounts, openings, events, categories and counterparties keeps list order; `balances(asOf:)` keeps unit order; a trash and restore keeps event positions; a book built by create and edit equals a book built once. Red.
-- [ ] 14.2 F64: Replace `removeAll` plus `append` with an in-place `upsert` helper in `LedgerCommandWorkingRead.swift` and `LedgerCommandRecovery.swift`. Check: whole `Ledger` folder.
+- [x] 14.1 F64: Add tests in new `LedgerEditOrderTests.swift`: editing the first of two units, accounts, openings, events, categories and counterparties keeps list order; `balances(asOf:)` keeps unit order; a trash and restore keeps event positions; a book built by create and edit equals a book built once. Red.
+- [x] 14.2 F64: Replace `removeAll` plus `append` with an in-place `upsert` helper in `LedgerCommandWorkingRead.swift` and `LedgerCommandRecovery.swift`. Check: whole `Ledger` folder.
 
 ## 15. F48 Unit currency and opening unit
 
