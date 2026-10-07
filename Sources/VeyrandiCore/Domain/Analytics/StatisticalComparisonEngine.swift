@@ -17,8 +17,10 @@ public enum StatisticalComparisonEngine {
         var aligned = selected.value.value
         if selected.contract != reference.contract {
             guard let transform, transform.source == selected.contract, transform.target == reference.contract else {
+                let field = selected.contract.firstDifference(from: reference.contract) ?? "contract"
                 return try .init(
-                    context: context, formula: "statistics.compare", value: nil, gaps: ["incompatible metric contract"])
+                    context: context, formula: "statistics.compare", value: nil,
+                    gaps: ["incompatible metric contract: " + field])
             }
             aligned = try aligned.multiplied(by: transform.factor)
         } else if let transform {

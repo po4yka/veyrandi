@@ -28,9 +28,17 @@ public enum PopulationReachEngine {
     ) throws -> FinancialCalculationResult<PopulationReach> {
         try context.requireCurrent(current)
         try comparison.requireCurrent(current)
-        guard comparison.context == context, let position = comparison.value,
-            population.contract == position.reference
-        else {
+        guard comparison.context == context else {
+            return try .init(
+                context: context, formula: "statistics.population", value: nil,
+                gaps: ["unmatched calculation context"])
+        }
+        guard let position = comparison.value else {
+            return try .init(
+                context: context, formula: "statistics.population", value: nil,
+                gaps: comparison.gaps.isEmpty ? ["unavailable statistical comparison"] : comparison.gaps)
+        }
+        guard population.contract == position.reference else {
             return try .init(
                 context: context, formula: "statistics.population", value: nil, gaps: ["unmatched population"])
         }

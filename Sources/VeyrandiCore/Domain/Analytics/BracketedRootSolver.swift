@@ -36,10 +36,12 @@ private struct BisectionSearch {
     var lastPoint: AnalyticScalar?
     var lastEvaluation: NumericalEstimate?
 
-    var evidence: RootFailureEvidence {
+    var evidence: RootFailureEvidence { evidence(cause: nil) }
+
+    func evidence(cause: RootEvaluationCause?) -> RootFailureEvidence {
         RootFailureEvidence(
             finalBracket: bracket, iterations: iterations, evaluations: evaluations,
-            lastPoint: lastPoint, lastEvaluation: lastEvaluation
+            lastPoint: lastPoint, lastEvaluation: lastEvaluation, cause: cause
         )
     }
 
@@ -80,7 +82,16 @@ private struct BisectionSearch {
             lastEvaluation = evaluation
             return evaluation
         } catch {
-            throw AnalyticError.evaluationFailed(evidence)
+            throw AnalyticError.evaluationFailed(evidence(cause: Self.cause(of: error)))
+        }
+    }
+
+    private static func cause(of error: any Error) -> RootEvaluationCause {
+        switch error as? AnalyticError {
+        case .nonfiniteValue: .nonfiniteValue
+        case .unrepresentableBounds: .unrepresentableBounds
+        case .invalidErrorBound: .invalidErrorBound
+        default: .other
         }
     }
 

@@ -1,3 +1,5 @@
+import Foundation
+
 struct CashRetentionFragment: Hashable {
     let origin: CashReceiptOrigin
     var amount: ExactRational
@@ -38,5 +40,35 @@ struct CashRetentionQueue {
     var remaining: [CashRetentionFragment] { Array(fragments.dropFirst(cursor)) }
     static func minimum(_ left: ExactRational, _ right: ExactRational) throws -> ExactRational {
         try left.compared(to: right) == .orderedDescending ? right : left
+    }
+}
+
+extension CashReceiptOrigin {
+    /// A total order that does not depend on input order: dated receipts oldest first, then the other
+    /// origins by kind, then identifier bytes.
+    func precedes(_ other: CashReceiptOrigin) -> Bool {
+        if rank != other.rank { return rank < other.rank }
+        if case .received(_, let left) = self, case .received(_, let right) = other, left != right {
+            return left < right
+        }
+        return CashRetentionStep.bytes(identifier).lexicographicallyPrecedes(CashRetentionStep.bytes(other.identifier))
+    }
+
+    private var rank: Int {
+        switch self {
+        case .received: 0
+        case .unknownOpening: 1
+        case .unknownMovement: 2
+        case .unmatchedSpending: 3
+        }
+    }
+
+    private var identifier: UUID {
+        switch self {
+        case .received(let movement, _), .unknownMovement(let movement), .unmatchedSpending(let movement):
+            movement.id.rawValue
+        case .unknownOpening(let opening):
+            opening.id.rawValue
+        }
     }
 }

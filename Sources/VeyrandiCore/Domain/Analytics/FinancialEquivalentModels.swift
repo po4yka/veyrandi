@@ -35,7 +35,13 @@ public enum FinancialEquivalentEngine {
             return try .init(context: context, formula: "equivalent.earnings", value: nil, gaps: ["earnings"])
         }
         guard earnings.allSatisfy({ $0.period == first.period }) else {
-            throw DomainValidationError.invalidValue("unmatched earnings periods")
+            return try .init(
+                context: context, formula: "equivalent.earnings", value: nil, gaps: ["unmatched earnings periods"])
+        }
+        // A positive rate cannot change a sign, so the native amount decides before any conversion.
+        guard earnings.allSatisfy({ $0.netIncome.isPositive }) else {
+            return try .init(
+                context: context, formula: "equivalent.earnings", value: nil, gaps: ["nonpositive job earnings"])
         }
         let currency =
             earnings.allSatisfy { $0.netIncome.currency == cost.currency }
@@ -79,7 +85,12 @@ public enum FinancialEquivalentEngine {
         context: FinancialCalculationContext, current: CalculationReadBasis, need: Money, pace: SavingPace
     ) throws -> FinancialCalculationResult<SavingEquivalent> {
         try context.requireCurrent(current)
-        guard !need.isNegative, pace.amount.isPositive else {
+        if need.isNegative {
+            return try .init(
+                context: context, formula: "equivalent.saving",
+                value: SavingEquivalent(need: need, pace: pace, periods: .zero, credit: need.negated()))
+        }
+        guard pace.amount.isPositive else {
             return try .init(context: context, formula: "equivalent.saving", value: nil, gaps: ["positive saving pace"])
         }
         let currency = need.currency == pace.amount.currency ? need.currency : context.reportingCurrency
@@ -91,7 +102,7 @@ public enum FinancialEquivalentEngine {
         let periods = try selectedNeed.value.divided(by: selectedPace.value)
         return try .init(
             context: context, formula: "equivalent.saving",
-            value: SavingEquivalent(need: need, pace: pace, periods: periods))
+            value: SavingEquivalent(need: need, pace: pace, periods: periods, credit: nil))
     }
 }
 
@@ -108,4 +119,5 @@ public struct SavingEquivalent: Hashable, Sendable {
     public let need: Money
     public let pace: SavingPace
     public let periods: ExactRational
+    public let credit: Money?
 }

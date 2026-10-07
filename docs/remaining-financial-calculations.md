@@ -337,15 +337,21 @@ must supply valid economic links; an identity label is not access authorization.
 
 TWR requires valuations around external flows and consecutive boundaries:
 `next opening = prior closing + external flow` in native currency.
-`TWR = product(closing before flow / opening) - 1`. Opening valuation is positive;
-closing valuation is nonnegative. Flows do not become investment gain.
+`TWR = product(closing before flow / opening) - 1`. Each growth factor is exact;
+the running product is quantized to 20 decimals, half-even, after every period,
+so 4096 flowed periods stay inside the rational digit limit. The result retains
+the policy and whether any period rounded; a terminating product never rounds.
+Opening valuation is positive; closing valuation is nonnegative. Flows do not become investment gain. A period
+that ends after the calculation cutoff and a cash flow dated after it make the
+return unavailable in every currency, before any conversion.
 
 MWR aggregates investor-signed flows by date. Contributions are negative;
 withdrawals and terminal liquidation are positive. With `t = elapsed days/365`,
 solve `sum(cash flow / (1+r)^t) = 0`, `r > -1`. Normalize exact daily amounts before
 the binary numerical boundary. The caller supplies a positive evaluation-error
 bound for coefficient quantization, conversion, powers and accumulation. Only a
-conventional sign pattern has the stated conditional uniqueness result. Ambiguous
+pattern with exactly one sign change in the date-ordered net flows has the stated
+conditional uniqueness result. Ambiguous
 patterns, uncertain signs and missing verified brackets do not become a unique
 return. See [the numerical contract](numerical-analytics.md).
 
@@ -354,8 +360,13 @@ Growth scenarios use explicit beginning/end flows and periodic assumptions:
 `fee = fixed fee + gross * fee fraction`;
 `tax = max(gross - opening - fee, 0) * user tax fraction`;
 `closing = gross - fee - tax + ending flow`.
-Real capital divides nominal capital by the cumulative inflation factor. These
-paths do not record actual gains, interest or user tax payments.
+Real capital divides nominal capital by the cumulative inflation factor. After
+every period the closing capital and the cumulative inflation factor are
+quantized to 20 decimals, half-even, so a path of up to 4096 periods stays inside
+the exact-number limits. Each growth point records `stateRounded`, and the
+scenario retains the quantization policy. A terminating product such as
+1.10 * 1.05 is never rounded. A period whose opening capital or closing capital would be negative stops the path: the scenario keeps the earlier points, records a depletion with the cause (`withdrawal` or `costs`) and the gap `withdrawal exceeds capital: period N` or `costs exceed capital: period N`, counted from 1. A negative initial amount, a currency mismatch and a non-increasing date still throw. These paths do not record actual gains, interest
+or user tax payments.
 
 Earning equivalents combine matched jobs by total income and total hours.
 `income periods = cost / income`; `work hours = cost * hours / income`;
@@ -367,7 +378,9 @@ CPI alignment uses compatible positive series indexes:
 `target amount = base amount * target index / base index`.
 PPP uses its declared purpose and local-per-international factor:
 `international amount = local amount / factor`. Neither basket CPI nor PPP proves
-a particular item's price or supplies an accepted bank exchange rate.
+a particular item's price or supplies an accepted bank exchange rate. A CPI
+observation period that ends after the calculation cutoff, or a PPP benchmark year
+above the cutoff year, makes the alignment unavailable.
 
 Statistical comparison requires the complete `StatisticalMetricContract` before
 arithmetic. Empirical weighted ranks keep strict below, equal and above shares
@@ -423,13 +436,32 @@ are allowed; `sameDuration` reports the difference. Merged gap ids carry a
 `previousContext` and `currentContext`, including different as-of cutoffs and FX
 observations, rather than replacing the previous conversion evidence.
 
-Cash retention replays FIFO receipts per account-currency unit. Openings are
-anchors with unknown receipt origin. A later receipt first clears a deficit.
-Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
-mixed transfers need a complete reviewed allocation or remain unknown.
+Cash retention replays FIFO receipts per account-currency unit. Only units whose
+account and unit have financial effect and whose account is liquid funding
+participate (a credit account never does, even with an explicit liquid funding policy); credit accounts and trashed records add no lots, deficits, gaps or
+summaries, and a transfer to such a unit leaves the cash system. Openings are
+anchors with unknown receipt origin. The replay covers events up to the window
+end, so remaining lots, deficits and balance gaps are as of the window end, and an
+opening dated after the window end is not applied (gap `opening after window end`).
+A later receipt first clears a deficit. Within one financial day the replay
+orders receipts first, then principal transfers, then spending; each class is
+ordered by event recorded time, then event ID bytes, then movement ID bytes. A
+spend entered before a same-day receipt is therefore funded by it, and the result
+does not depend on entry order.
+Transfers preserve source age; accepted FX scales fragments exactly. A transfer
+with more than one leg on a side needs a complete reviewed allocation or remains unknown. Reviewed weights fix only the amounts per leg: the lots
+taken from the source legs are pooled oldest first, and each destination leg receives its weight share of every
+pooled lot, so no leg identifier decides which lot goes where. A reviewed
+weight that no replayed transfer used (trashed event, after the window end) adds the gap
+`unused transfer weight`; a weight for a movement that is not a principal movement throws.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.
-Native currencies remain separate. Unknown origin and unmatched spending remain
-separate amounts and gaps. A refund is a new receipt. This describes past cash
+Native currencies remain separate. Unknown origin (`unknownConsumed`) and
+spending that no earlier cash covered (`unmatchedConsumed`, origin `unmatchedSpending`)
+remain separate amounts and gaps; a later receipt clears the deficit but not the record. Gaps use the same eligibility as the summaries: a consumption
+gap (`unknown consumption origin`, and `missing opening` for a spent unit) exists only for spending inside
+the window with a spending purpose. The origin of a lot is typed in `remaining` and
+`consumed` and adds no gap until the lot is consumed in the window. Balance facts
+(`unmatched spending`, `missing opening` for a unit without an opening that holds cash or a deficit, `opening deficit`, `opening after window end`) stay unfiltered. A refund is a new receipt. This describes past cash
 history; it does not reserve cash or forecast the time to fund a goal.
 
 Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overtime

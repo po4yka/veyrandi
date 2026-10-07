@@ -18,16 +18,9 @@ public enum CashRetentionEngine {
             throw DomainValidationError.outOfRange("cash retention movements")
         }
         var state = try CashRetentionState(read: read, request: request)
-        let events = read.ledger.events.filter {
-            $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= read.context.cutoff
-        }.sorted {
-            if $0.dates.financialDate != $1.dates.financialDate {
-                return $0.dates.financialDate < $1.dates.financialDate
-            }
-            if $0.dates.recordedAt != $1.dates.recordedAt { return $0.dates.recordedAt < $1.dates.recordedAt }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+        for step in try CashRetentionStep.ordered(read.ledger.events, through: request.window.end) {
+            try state.apply(step)
         }
-        for event in events { try state.apply(event) }
         return try state.result()
     }
 }
@@ -38,19 +31,37 @@ struct CashRetentionState {
     var queues: [ScopedReference<AccountUnit>: CashRetentionQueue] = [:]
     var anchors: [ScopedReference<AccountUnit>: FinancialDate] = [:]
     var consumed: [CashRetentionConsumption] = []
+    /// Balance facts as of the window end. Gaps about consumption are derived after the replay.
     var gaps: Set<String> = []
+    /// Reviewed transfer weights that a replayed transfer consumed. The rest are reported as gaps.
+    var usedWeights: Set<EntityID<AccountMovement>> = []
+    /// Units of liquid-funding accounts with financial effect, never credit accounts. Others are outside the system.
+    let participating: [AccountUnit]
+    private let participatingReferences: Set<ScopedReference<AccountUnit>>
 
     init(read: CashRetentionRead, request: CashRetentionRequest) throws {
         self.read = read
         self.request = request
-        for unit in read.ledger.units {
+        let accounts = Dictionary(read.ledger.accounts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        participating = read.ledger.units.filter { unit in
+            unit.metadata.state.hasFinancialEffect
+                && accounts[unit.account.id].map {
+                    $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding && $0.type != .credit
+                }
+                    ?? false
+        }
+        participatingReferences = Set(
+            participating.map { ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: $0.id) })
+        var openings: [ScopedReference<AccountUnit>: AccountOpening] = [:]
+        for opening in read.ledger.openings where opening.metadata.state.hasFinancialEffect {
+            openings[opening.accountUnit] = openings[opening.accountUnit] ?? opening
+        }
+        for unit in participating {
             let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)
             var queue = CashRetentionQueue()
-            if let opening = read.ledger.openings.first(where: {
-                $0.accountUnit == reference && $0.metadata.state.hasFinancialEffect
-            }) {
+            if let opening = openings[reference] {
                 anchors[reference] = opening.date
-                if opening.date <= read.context.cutoff {
+                if opening.date <= request.window.end {
                     if opening.amount.isPositive {
                         queue.fragments.append(
                             CashRetentionFragment(
@@ -58,35 +69,27 @@ struct CashRetentionState {
                                     .init(
                                         spaceID: read.ledger.spaceID,
                                         id: opening.id)), amount: ExactRational(opening.amount.amount)))
-                        gaps.insert("unknown opening origin: " + opening.id.rawValue.uuidString)
                     } else if opening.amount.isNegative {
                         queue.deficit = try ExactRational(opening.amount.amount).negated()
                         gaps.insert("opening deficit: " + opening.id.rawValue.uuidString)
                     }
                 } else {
-                    gaps.insert("opening after cutoff: " + opening.id.rawValue.uuidString)
+                    gaps.insert("opening after window end: " + opening.id.rawValue.uuidString)
                 }
-            } else {
-                gaps.insert("missing opening: " + unit.id.rawValue.uuidString)
             }
             queues[reference] = queue
         }
     }
 
-    mutating func apply(_ event: LedgerEvent) throws {
-        let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
-        let principal = event.movements.filter { principalIDs.contains($0.component.id) }
-        if !principal.isEmpty { try transfer(principal, event: event) }
-        let movements = event.movements.filter { !principalIDs.contains($0.component.id) }.sorted {
-            if $0.amount.isPositive != $1.amount.isPositive { return $0.amount.isPositive }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
-        for movement in movements {
-            guard anchors[movement.accountUnit].map({ event.dates.financialDate >= $0 }) ?? true else { continue }
-            guard let component = event.components.first(where: { $0.id == movement.component.id }) else {
-                throw DomainValidationError.missingReference("cash movement component")
-            }
-            try apply(movement, component: component, event: event)
+    func isParticipating(_ unit: ScopedReference<AccountUnit>) -> Bool { participatingReferences.contains(unit) }
+
+    mutating func apply(_ step: CashRetentionStep) throws {
+        switch step.kind {
+        case .transfer(let principal):
+            try transfer(principal, event: step.event)
+        case .receipt(let movement, let component), .spend(let movement, let component):
+            guard tracked(movement, date: step.event.dates.financialDate) else { return }
+            try apply(movement, component: component, event: step.event)
         }
     }
 
@@ -98,10 +101,9 @@ struct CashRetentionState {
                 ? .received(movement: reference, date: event.dates.financialDate) : .unknownMovement(reference)
             try queues[movement.accountUnit, default: .init()].receive(
                 CashRetentionFragment(origin: origin, amount: ExactRational(movement.amount.amount)))
-            if origin.date == nil { gaps.insert("unknown receipt origin: " + movement.id.rawValue.uuidString) }
         } else {
             let taken = try queues[movement.accountUnit, default: .init()].take(
-                ExactRational(movement.amount.amount).negated(), fallback: .unknownMovement(reference))
+                ExactRational(movement.amount.amount).negated(), fallback: .unmatchedSpending(reference))
             for fragment in taken {
                 let lot = CashRetentionLot(
                     origin: fragment.origin, unit: movement.accountUnit,
@@ -112,9 +114,6 @@ struct CashRetentionState {
                         event: .init(spaceID: read.ledger.spaceID, id: event.id), date: event.dates.financialDate,
                         purpose: component.purpose,
                         ageDays: fragment.origin.date.map { $0.days(to: event.dates.financialDate) }))
-                if fragment.origin.date == nil {
-                    gaps.insert("unknown consumption origin: " + movement.id.rawValue.uuidString)
-                }
             }
         }
     }

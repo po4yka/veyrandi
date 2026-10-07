@@ -55,6 +55,26 @@ public struct CapitalGrowthPoint: Hashable, Sendable {
     public let fees: ExactQuantity
     public let tax: ExactQuantity
     public let inflationFactor: ExactRational
+    public let stateRounded: Bool
+}
+
+/// The first period that capital could not fund. Later periods are not simulated.
+public struct CapitalGrowthDepletion: Hashable, Sendable {
+    public enum Cause: Hashable, Sendable {
+        case withdrawal
+        case costs
+
+        var gap: String {
+            switch self {
+            case .withdrawal: "withdrawal exceeds capital"
+            case .costs: "costs exceed capital"
+            }
+        }
+    }
+    /// Zero-based index into the scenario periods.
+    public let periodIndex: Int
+    public let date: FinancialDate
+    public let cause: Cause
 }
 
 public struct CapitalGrowthScenario: Hashable, Sendable {
@@ -62,6 +82,8 @@ public struct CapitalGrowthScenario: Hashable, Sendable {
     public let start: FinancialDate
     public let periods: [CapitalGrowthPeriod]
     public let path: [CapitalGrowthPoint]
+    public let quantization: DecimalQuantization
+    public let depletion: CapitalGrowthDepletion?
 }
 
 public enum CapitalGrowthEngine {
@@ -73,43 +95,64 @@ public enum CapitalGrowthEngine {
         guard !initial.isNegative, periods.count <= 4096 else {
             throw DomainValidationError.outOfRange("growth scenario")
         }
+        let quantization = try DecimalQuantization(scale: 20, rounding: .halfEven)
         var capital = ExactRational(initial.amount)
         var inflation = ExactRational.one
         var previous = start
         var points: [CapitalGrowthPoint] = []
-        for period in periods {
+        var depletion: CapitalGrowthDepletion?
+        growth: for (index, period) in periods.enumerated() {
             guard period.date > previous else { throw DomainValidationError.invalidValue("growth date order") }
             try period.flows.beginning.require(currency: initial.currency)
             try period.costs.fixedFee.require(currency: initial.currency)
-            let step = try grow(capital: capital, period: period)
-            inflation = try inflation.multiplied(by: .one.adding(period.inflationRate))
-            capital = step.capital
+            let step: GrowthStep
+            switch try grow(capital: capital, period: period) {
+            case .funded(let funded):
+                step = funded
+            case .depleted(let cause):
+                depletion = CapitalGrowthDepletion(periodIndex: index, date: period.date, cause: cause)
+                break growth
+            }
+            let closing = try step.capital.quantized(using: quantization)
+            let grownInflation = try inflation.multiplied(by: .one.adding(period.inflationRate))
+                .quantized(using: quantization)
+            capital = ExactRational(closing.value)
+            inflation = ExactRational(grownInflation.value)
             let unit = NumericUnit.money(initial.currency)
             points.append(
                 CapitalGrowthPoint(
                     date: period.date, nominal: ExactQuantity(value: capital, unit: unit),
                     real: ExactQuantity(value: try capital.divided(by: inflation), unit: unit),
                     fees: ExactQuantity(value: step.fees, unit: unit), tax: ExactQuantity(value: step.tax, unit: unit),
-                    inflationFactor: inflation))
+                    inflationFactor: inflation,
+                    stateRounded: closing.wasRounded || grownInflation.wasRounded))
             previous = period.date
         }
+        let gaps = depletion.map { ["\($0.cause.gap): period \($0.periodIndex + 1)"] } ?? []
         return try .init(
             context: context, formula: "capital.growth",
             value: CapitalGrowthScenario(
-                initial: initial, start: start, periods: periods, path: points))
+                initial: initial, start: start, periods: periods, path: points,
+                quantization: quantization, depletion: depletion),
+            gaps: gaps)
     }
-    private static func grow(
-        capital: ExactRational, period: CapitalGrowthPeriod
-    ) throws -> (capital: ExactRational, fees: ExactRational, tax: ExactRational) {
+    private typealias GrowthStep = (capital: ExactRational, fees: ExactRational, tax: ExactRational)
+
+    private enum GrowthOutcome {
+        case funded(GrowthStep)
+        case depleted(CapitalGrowthDepletion.Cause)
+    }
+
+    private static func grow(capital: ExactRational, period: CapitalGrowthPeriod) throws -> GrowthOutcome {
         let opening = try capital.adding(ExactRational(period.flows.beginning.amount))
-        guard !opening.isNegative else { throw DomainValidationError.invalidValue("unfunded growth withdrawal") }
+        guard !opening.isNegative else { return .depleted(.withdrawal) }
         let gross = try opening.multiplied(by: .one.adding(period.returnRate))
         let fees = try gross.multiplied(by: period.costs.feeRate).adding(ExactRational(period.costs.fixedFee.amount))
         let taxable = try gross.subtracting(opening).subtracting(fees)
         let tax = try (taxable.isPositive ? taxable : .zero).multiplied(by: period.costs.taxRateOnPositiveGain)
         let closing = try gross.subtracting(fees).subtracting(tax).adding(ExactRational(period.flows.ending.amount))
-        guard !closing.isNegative else { throw DomainValidationError.invalidValue("unfunded growth costs") }
-        return (closing, fees, tax)
+        guard !closing.isNegative else { return .depleted(.costs) }
+        return .funded((closing, fees, tax))
     }
 
     public static func compare(
@@ -122,8 +165,14 @@ public enum CapitalGrowthEngine {
         try right.requireCurrent(current)
         guard let first = left.value, let second = right.value, left.context == right.context,
             left.context == context, first.initial.currency == second.initial.currency,
-            first.start == second.start, first.path.map(\.date) == second.path.map(\.date)
+            first.start == second.start
         else {
+            return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["unaligned scenarios"])
+        }
+        guard first.depletion == nil, second.depletion == nil else {
+            return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["depleted scenario"])
+        }
+        guard first.path.map(\.date) == second.path.map(\.date) else {
             return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["unaligned scenarios"])
         }
         let differences = try zip(first.path, second.path).map { try $0.nominal.subtracting($1.nominal) }

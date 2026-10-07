@@ -6,6 +6,8 @@ public enum AnalyticError: Error, Hashable, Sendable {
     case unrepresentableBounds
     case unrepresentableTolerance
     case invalidIterationLimit
+    case invalidDerivativeBound
+    case coefficientUnderflow
     case noSignBracket(RootFailureEvidence)
     case uncertainEvaluation(RootFailureEvidence)
     case nonConverged(RootFailureEvidence)

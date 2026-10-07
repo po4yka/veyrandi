@@ -2,6 +2,8 @@ public enum CashReceiptOrigin: Hashable, Sendable {
     case received(movement: ScopedReference<AccountMovement>, date: FinancialDate)
     case unknownOpening(ScopedReference<AccountOpening>)
     case unknownMovement(ScopedReference<AccountMovement>)
+    /// Spending that no earlier cash covered. A later receipt clears the deficit but not this record.
+    case unmatchedSpending(ScopedReference<AccountMovement>)
     public var date: FinancialDate? {
         if case .received(_, let date) = self { return date }
         return nil
@@ -27,6 +29,7 @@ public struct CashRetentionCurrencySummary: Hashable, Sendable {
     public let currency: Currency
     public let knownConsumed: ExactQuantity
     public let unknownConsumed: ExactQuantity
+    public let unmatchedConsumed: ExactQuantity
     public let weightedAgeDays: ExactRational?
     public let retained: ExactQuantity
 }
@@ -47,7 +50,8 @@ public struct CashRetentionRequest: Hashable, Sendable {
         spendingPurposes: Set<ComponentPurpose> = [.expense, .fee, .interest, .retainedDeposit],
         maximumEvents: Int = 100000, transferWeights: [EntityID<AccountMovement>: ExactRational] = [:]
     ) throws {
-        guard !receiptPurposes.contains(.transferPrincipal), !spendingPurposes.contains(.transferPrincipal),
+        guard !receiptPurposes.isEmpty, !spendingPurposes.isEmpty,
+            !receiptPurposes.contains(.transferPrincipal), !spendingPurposes.contains(.transferPrincipal),
             (1...100000).contains(maximumEvents)
         else { throw DomainValidationError.invalidValue("cash retention policy") }
         self.window = window
