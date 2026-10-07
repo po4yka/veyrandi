@@ -43,3 +43,11 @@ Record each behavior test with its real command and observed red and green resul
 | G-integration-b-3 | TransferRecordsTests.replaceSourceSpaces | swift test --filter TransferRecordsTests | a replace restore over two source spaces was accepted (1 issue); not reproduced as a revision or authority gap, those wait for the restore executor and are recorded in docs/architecture/security-and-recovery.md | passed (8 tests with the two tests below); reviewed merge with two sources and a replace restore with one source pass |
 | F603 | TransferRecordsTests.emptyRestoreSelection | swift test --filter TransferRecordsTests | an empty references set was accepted (1 issue) | passed; RestoreSelection throws invalidValue("empty restore selection") |
 | G-integration-b-1 | TransferRecordsTests.newSpaceDestinationInArchive | swift test --filter TransferRecordsTests | validate(archive:) accepted a new-space destination that is a second manifest space (1 issue) | passed; it throws invalidState, a reviewed merge to that space and a fresh destination still pass |
+
+## Closeout
+
+The full test run (580 tests in 139 suites plus the other suites), `./tools/lint.sh` and the strict OpenSpec validation of fix-review-integration-b passed with no failures.
+
+Open follow-up (F590, outside this area): `Recurrence.swift`, `ObligationCalendarClock.swift` and `DateRoles.swift` still use `TimeZone(identifier:)` and accept legacy abbreviations such as EST. The area that owns them should reuse `IntegrationValidation.requireTimeZone` or move the helper to a shared primitives file.
+
+Squash or merge messages for the style commits 03a7a7e, 6564f73 and 95b0bc1 should name the issue IDs of the fixes they format.
