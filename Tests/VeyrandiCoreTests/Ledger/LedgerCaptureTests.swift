@@ -206,4 +206,20 @@ struct LedgerCaptureTests {
             counterparty: .init(spaceID: fixture.metadata.spaceID, id: .init()), name: "Synthetic shop",
             reviewedAt: Date(timeIntervalSince1970: 100))
     }
+
+    // MARK: F93 match decision basis
+
+    @Test("A match decision needs a non-blank basis", arguments: ["", "   ", "\n\t"])
+    func blankBasisIsRejected(basis: String) throws {
+        let fixture = try LedgerFixture()
+        #expect(throws: DomainValidationError.invalidValue("empty name")) {
+            try MatchDecision(
+                evidence: evidenceReferences(fixture), outcome: .separate, basis: basis,
+                reviewedAt: Date(timeIntervalSince1970: 100))
+        }
+        let decision = try MatchDecision(
+            evidence: evidenceReferences(fixture), outcome: .separate, basis: "amount and date reviewed",
+            reviewedAt: Date(timeIntervalSince1970: 100))
+        #expect(decision.basis == "amount and date reviewed")
+    }
 }

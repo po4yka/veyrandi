@@ -44,8 +44,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 9. F93 Match decision basis
 
-- [ ] 9.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `MatchDecision` with basis `"   "` throws `invalidValue("empty name")`; a valid decision passes; `EvidenceMatchingEngine` behavior stays covered by `EvidenceMatchingTests`. Red: the blank basis is accepted.
-- [ ] 9.2 Call `PlanningValidation.name` on the basis in `MatchDecision.init`. Check: focused `LedgerCaptureTests` and `EvidenceMatchingTests` pass.
+- [x] 9.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `MatchDecision` with basis `"   "` throws `invalidValue("empty name")`; a valid decision passes; `EvidenceMatchingEngine` behavior stays covered by `EvidenceMatchingTests`. Red: the blank basis is accepted.
+- [x] 9.2 Call `PlanningValidation.name` on the basis in `MatchDecision.init`. Check: focused `LedgerCaptureTests` and `EvidenceMatchingTests` pass.
 
 ## 10. F86 Category applicability
 
