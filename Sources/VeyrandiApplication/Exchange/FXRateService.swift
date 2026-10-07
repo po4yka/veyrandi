@@ -114,7 +114,7 @@ public actor FXRateService {
         return result(table: table, query: query, asOf: asOf, policy: policy, failure: nil)
     }
 
-    /// Rejects a period that starts after `asOf` and clamps a range that ends after it, so no request asks for the future.
+    /// Rejects a period that starts after `asOf` and clamps a range end to it, so no request asks for the future.
     private static func bounded(_ query: FXQuery, asOf: FinancialDate) throws -> FXQuery {
         switch query.period {
         case .latest:

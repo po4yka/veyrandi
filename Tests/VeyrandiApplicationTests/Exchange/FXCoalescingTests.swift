@@ -74,9 +74,9 @@ struct FXCoalescingTests {
         async let second = service.read(query, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(2) == 1)
         await provider.open()
-        let (a, b) = try await (first, second)
-        #expect(a.origin == .network && b.origin == .network)
-        #expect(a.table == b.table)
+        let (one, two) = try await (first, second)
+        #expect(one.origin == .network && two.origin == .network)
+        #expect(one.table == two.table)
         #expect(await provider.callCount == 1)
     }
 
@@ -91,9 +91,9 @@ struct FXCoalescingTests {
         async let second = service.read(wide, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(2) == 1)
         await provider.open()
-        let (a, b) = try await (first, second)
-        #expect(a.missingCurrencies.isEmpty)
-        #expect(b.missingCurrencies == ["EUR"])
+        let (one, two) = try await (first, second)
+        #expect(one.missingCurrencies.isEmpty)
+        #expect(two.missingCurrencies == ["EUR"])
         #expect(await provider.callCount == 1)
     }
 
