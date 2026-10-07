@@ -206,6 +206,7 @@ when opening and returning from source records.
 Lock Screen widgets, quick actions on the app icon, App Intents for Shortcuts and
 Siri, alternate app icons, and an app lock that keeps the requested destination.
 Each surface uses the visual language, privacy rules, and hidden mode of the app.
+Section 16 defines the widget set.
 The [widgets](docs/features/experience/f-084-home-lock-widgets.md),
 [system entry and search](docs/features/experience/f-085-system-entry-search.md),
 [shortcut actions](docs/features/records/f-021-shortcuts-entry-actions.md),
@@ -1079,3 +1080,120 @@ difference stays a hero figure (section 2), and story pages enter the product sc
 Research reports and source media remain in ignored local output. This design
 contains no reference-product names, links, or copied marketing material. No
 production financial feature is added by documenting the experience.
+
+## 16. Widgets
+
+A widget keeps one block of the app visible on the Home Screen, the Lock Screen, in
+StandBy, and in Control Center. It shows the block name, one figure, one caption, and
+one chart or list on the system widget background, neutral first. It is not a second
+dashboard: it repeats a block of section 4 or section 5 with the same defined figure,
+and it opens that block. The [widget mockup](docs/design/mockups/widgets.html) of
+2026-10-07 shows the set in the full-color, tinted, and clear Home Screen looks, on
+the Lock Screen, in Control Center, in hidden mode, with a stale snapshot, and at a
+larger text size. The [widgets feature](docs/features/experience/f-084-home-lock-widgets.md)
+owns the scope and the platform gates.
+
+**Design defaults for the set:**
+
+| Widget | Families | Shows | Opens |
+| --- | --- | --- | --- |
+| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with Over time. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other. | Overview, the space and the period |
+| Budget | small, medium, large; inline, circular, rectangular | Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status. | Planning |
+| Accounts | small, medium, large | The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six. | Capital, Accounts, or one account |
+| Upcoming | medium, large; circular, rectangular | The next planned occurrences with the ring icon of a planned item. Medium shows three with the 14-day total. Large shows six. | Planning, Upcoming |
+| Net worth | small, medium | Net worth as of today with the change since the last month end. Medium adds the trend line with the tinted current period. | Capital |
+| Trip | small, medium | The cover, the days until the start or the days left as the figure, the name, the dates, and spent of planned during the trip. | The trip page |
+| Add entry | Control Center, Lock Screen control, Action button | Opens entry with the current space prefilled. | Entry |
+
+- Configuration: a widget has the space, and where it applies the period, the budget,
+  the account set, or the trip. The defaults are the current space of the app and the
+  current period. A medium or large widget states the space at the trailing edge
+  of its header, or in its caption when a total takes that edge. A small widget
+  omits the space and shows its period at the trailing edge.
+- Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
+  widget and 36 points on a medium or large widget, with the currency at about 0.6
+  in the caption color on the baseline. A small widget and a Lock Screen widget show
+  whole units (owner decision 2026-10-05). A medium or large widget shows the exact
+  amount. The accessible value is exact. The figure scales down as one unit, to 0.7
+  of its size, when it does not fit its width; the currency scales with it. A row or
+  a secondary figure uses the system font: Subheadline semibold for a figure, Caption
+  2 for its label.
+- Caption: the period or the as-of date, then the space. No summary sentence: the
+  sentence surfaces of section 4 stay in the app, and the figure with the caption
+  carries the result of a widget. Status words follow section 5: On pace shows
+  nothing, Ahead of even pace shows the warning symbol with the amount, Over shows
+  the negative symbol. A medium widget shortens the status to Ahead of pace by the
+  amount, a small widget to Ahead of pace. A list that does not show every item
+  states the count, such as 3 of 4 accounts.
+- Header: the block symbol in the secondary label color, the block name in the
+  footnote style semibold, and the space, the period, or a total at the trailing
+  edge as the configuration rule above states.
+- Content: at most three figures or counts, one chart, one list, and no text link. A
+  share strip with its rows counts as one list. An over envelope row shows the
+  negative symbol and Over with the amount in its trailing column and no tick; the
+  other rows show the amount left. The tinted and clear looks keep the symbol and
+  the word.
+  A chart in a widget keeps the meaning of section 5 in the widget idiom: no axis, no
+  rule, no label inside the plot, round line caps, and a soft fill under a line at
+  about 8 percent of the ink. Over time shows capsule columns on light tracks with the
+  income marker and, on a large widget only, the week labels. The pace chart shows the
+  cumulative spending as a smooth curve with the end point and the even-pace line; the
+  amount ahead of or behind the pace sits in the status line, not in the plot. The
+  share strip has its rows as the legend. The trend line keeps the tinted current
+  period. A list row is 34 points with the glyph on a neutral circle, the name, a
+  secondary line, and the amount, with no hairline; a planned item keeps its ring.
+- Surface and color: the system widget background in both appearances, concentric
+  corners, no gradient, and no glass drawn by the app. Color marks meaning only:
+  category colors on glyphs, bars, and the strip, the positive color on income, the
+  warning and negative colors with their symbols. The tint marks the current period
+  of the trend line, the trip cover, and the Add control.
+- Tinted and clear Home Screen looks: the system reduces the content to white levels
+  on the person's tint or on glass. The hero figure and the chart ink are accentable;
+  category colors become opacity steps, and the icon and the name keep categories
+  apart. Income keeps its marker shape. The clear look draws no background of its
+  own.
+- Lock Screen: vibrant rendering, monochrome. By default a Lock Screen widget shows
+  generic output: days left, counts, and dates, with no amount, no name, and no
+  share mark. When the person allows names and amounts on the Lock Screen in
+  Settings, the figure, the gauge, the bar, and the names show, and the app marks
+  them privacy sensitive so the system redacts them until the device is unlocked. A
+  circular widget is a gauge with the value only, or a count over the symbol; a
+  rectangular widget has a title line, one bar or one fact line, and one status line
+  with its symbol. The Add entry control can take a Lock Screen control slot.
+- StandBy shows the small layouts at system scale without the widget background,
+  monochrome red at night, with the Lock Screen privacy rule.
+- Privacy: hidden mode (section 12) applies before the snapshot leaves the app. The
+  currency symbol stays next to the hidden value, the tracks stay and the marks hide,
+  the share strip and the income marker hide, and the words about pace hide. A locked
+  app shows the widget name with the lock symbol and no figure.
+- Stale data: when the snapshot is older than its refresh policy, the caption shows
+  the time of the data, such as Updated 08:12, in place of the period; totals and
+  figures stay. The timeline has an entry at each local midnight, so day counts stay
+  true without a data refresh. A widget never shows an invented current value and
+  never claims a refresh that did not happen.
+- Other states: a placeholder redacts the figure and the caption on the same layout;
+  a locked app shows the block name, the lock symbol, and Locked with no figure; an
+  empty block states the fact, such as Nothing planned; an Incomplete total shows
+  the word and the reason, such as 1 rate missing, with the neutral symbol.
+- Action: the whole widget opens its destination with its space and period, and the
+  app shows that scope. The first release has no interactive widget other than the
+  Add control; a widget never edits data in place. Cover overspend and other
+  secondary actions stay in the app.
+- Larger text: the figure and the caption stay. A small widget drops its bar, its
+  secondary figures, and its status. A list shortens to the rows that fit. Nothing
+  truncates to an unreadable fragment.
+- Accessibility: each widget is one VoiceOver element whose string gives the name,
+  the space, the exact figure, the caption, and the status, and summarizes the chart
+  or the list in one phrase. Each colored element keeps its text or symbol
+  equivalent.
+- Localization: each caption and status is one localized string with typed
+  placeholders. Russian can change the order. The hero figure follows the locale
+  rules of section 2.
+- Motion: the system transitions only. A widget re-renders with its snapshot and has
+  no digit roll.
+- Not in the first release: an insight widget, an interactive budget or account
+  widget, and widget suggestions from Smart Stack. Each needs its own specification.
+- Proposals until the owner accepts them: the sticker treatment of the trip cover,
+  as on the sentence chips (the flat cover is the default), the Harbor palette, and
+  the sign of a difference at the currency size (section 2 says the sign stays with
+  the digits).
