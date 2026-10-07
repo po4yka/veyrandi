@@ -58,25 +58,48 @@ struct PortfolioReturnTests {
         let ratio = try #require(Double(value.returnRatio.quantized(using: value.quantization).value.canonicalString))
         #expect(abs(ratio - (product - 1)) <= 1e-9 * product)
     }
-    @Test func uncertainResidualUsesAnAssertedDerivativeBound() throws {
+    func derivativeBoundEstimate(first: String, second: String, bound: Double) throws -> RootEstimate {
         let fixture = try AnalyticsFixture()
         let context = try fixture.context(cutoffDay: 2 * 365)
         let policy = try MoneyWeightedPolicy(
             bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.2)),
             tolerance: NumericalTolerance(absolute: 0.000001, relative: 0), normalizedEvaluationError: 1e-12,
-            monotonicDerivativeLowerBound: AnalyticScalar(0.5))
+            derivativeMagnitudeLowerBound: AnalyticScalar(bound))
         let result = try PortfolioReturnEngine.moneyWeighted(
             context: context, current: context.basis,
             flows: [
-                InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
-                InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("110")),
+                InvestorCashFlow(date: fixture.day, amount: fixture.money(first)),
+                InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money(second)),
             ], policy: policy)
         guard case .conditionallyUnique(let root) = result.value?.outcome else {
             Issue.record("A conventional return with a bounded residual must converge")
-            return
+            throw DomainValidationError.invalidValue("no root")
         }
+        return root
+    }
+
+    @Test func uncertainResidualUsesAnAssertedDerivativeBound() throws {
+        let root = try derivativeBoundEstimate(first: "-100", second: "110", bound: 0.5)
         #expect(abs(root.value.rawValue - 0.1) <= root.absoluteError)
         #expect(root.absoluteError < 0.000001)
+    }
+
+    @Test func aNegativeFirstAndAPositiveFirstPatternGiveTheSameEstimate() throws {
+        let negativeFirst = try derivativeBoundEstimate(first: "-100", second: "110", bound: 0.5)
+        let positiveFirst = try derivativeBoundEstimate(first: "100", second: "-110", bound: 0.5)
+        #expect(positiveFirst.value == negativeFirst.value)
+        #expect(positiveFirst.finalBracket == negativeFirst.finalBracket)
+    }
+
+    @Test(arguments: [0.0, -0.5])
+    func aNonpositiveDerivativeMagnitudeBoundIsRejected(bound: Double) throws {
+        let tolerance = try NumericalTolerance(absolute: 1e-8, relative: 0)
+        let bracket = try NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(1))
+        #expect(throws: AnalyticError.invalidDerivativeBound) {
+            try MoneyWeightedPolicy(
+                bracket: bracket, tolerance: tolerance, normalizedEvaluationError: 1e-12,
+                derivativeMagnitudeLowerBound: AnalyticScalar(bound))
+        }
     }
 
     @Test func missingValuationAndMismatchedFlowAreExplicit() throws {
@@ -235,7 +258,7 @@ extension PortfolioReturnTests {
         }
         let policy = try MoneyWeightedPolicy(
             bracket: bracket, tolerance: NumericalTolerance(absolute: 1e-8, relative: 0),
-            normalizedEvaluationError: 1e-12, monotonicDerivativeLowerBound: AnalyticScalar(0.5))
+            normalizedEvaluationError: 1e-12, derivativeMagnitudeLowerBound: AnalyticScalar(0.5))
         let result = try PortfolioReturnEngine.moneyWeighted(
             context: context, current: context.basis,
             flows: [

@@ -17,11 +17,13 @@ public struct MoneyWeightedPolicy: Hashable, Sendable {
     public let tolerance: NumericalTolerance
     public let maximumIterations: Int
     public let normalizedEvaluationError: Double
-    public let monotonicDerivativeLowerBound: AnalyticScalar?
+    /// A caller-asserted lower bound on `|NPV'(r)|` of the normalized evaluator over the bracket.
+    /// NPV' is negative for a negative-first flow pattern, so the bound is on the magnitude.
+    public let derivativeMagnitudeLowerBound: AnalyticScalar?
     public init(
         bracket: NumericalInterval, tolerance: NumericalTolerance,
         maximumIterations: Int = 256, normalizedEvaluationError: Double,
-        monotonicDerivativeLowerBound: AnalyticScalar? = nil
+        derivativeMagnitudeLowerBound: AnalyticScalar? = nil
     ) throws {
         // A relative-only budget shrinks with the root, so it cannot locate a return of zero.
         guard tolerance.absolute > 0 else { throw AnalyticError.invalidTolerance }
@@ -30,10 +32,10 @@ public struct MoneyWeightedPolicy: Hashable, Sendable {
         guard normalizedEvaluationError.isFinite, normalizedEvaluationError > 0 else {
             throw AnalyticError.invalidErrorBound
         }
-        guard monotonicDerivativeLowerBound.map({ $0.rawValue > 0 }) ?? true else {
-            throw AnalyticError.invalidErrorBound
+        guard derivativeMagnitudeLowerBound.map({ $0.rawValue > 0 }) ?? true else {
+            throw AnalyticError.invalidDerivativeBound
         }
-        self.monotonicDerivativeLowerBound = monotonicDerivativeLowerBound
+        self.derivativeMagnitudeLowerBound = derivativeMagnitudeLowerBound
         self.bracket = bracket
         self.tolerance = tolerance
         self.maximumIterations = maximumIterations
@@ -127,7 +129,7 @@ extension PortfolioReturnEngine {
     private static func boundedResidual(
         _ evidence: RootFailureEvidence, policy: MoneyWeightedPolicy
     ) throws -> RootEstimate? {
-        guard evidence.evaluations >= 3, let derivative = policy.monotonicDerivativeLowerBound,
+        guard evidence.evaluations >= 3, let derivative = policy.derivativeMagnitudeLowerBound,
             let point = evidence.lastPoint, let evaluation = evidence.lastEvaluation
         else { return nil }
         let radius = ((abs(evaluation.value.rawValue) + evaluation.absoluteError) / derivative.rawValue).nextUp

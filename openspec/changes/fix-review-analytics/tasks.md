@@ -112,8 +112,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 23. F503 Derivative magnitude bound
 
-- [ ] 23.1 Update `uncertainResidualUsesAnAssertedDerivativeBound` to the new name and add: a bound of 0 and a negative bound throw `invalidDerivativeBound`; a negative-first flow pattern with the magnitude bound gives the same estimate as a positive-first pattern. Red: the new API does not exist.
-- [ ] 23.2 Rename to `derivativeMagnitudeLowerBound`, add `AnalyticError.invalidDerivativeBound`, and update the derivative paragraph in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
+- [x] 23.1 Update `uncertainResidualUsesAnAssertedDerivativeBound` to the new name and add: a bound of 0 and a negative bound throw `invalidDerivativeBound`; a negative-first flow pattern with the magnitude bound gives the same estimate as a positive-first pattern. Red: the new API does not exist.
+- [x] 23.2 Rename to `derivativeMagnitudeLowerBound`, add `AnalyticError.invalidDerivativeBound`, and update the derivative paragraph in `docs/numerical-analytics.md`. Check: focused `PortfolioReturnTests`.
 
 ## 24. F502 Single sign change
 

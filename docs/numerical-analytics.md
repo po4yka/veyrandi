@@ -139,12 +139,15 @@ ambiguity and do not select a first root as a unique answer. An absent verified
 sign bracket does not prove that no return exists. Numerical failure retains
 the root solver's bracket, residual, counts and reason.
 
-At an uncertain interior evaluation, an optional positive derivative lower bound
-can establish a location estimate:
+At an uncertain interior evaluation, an optional positive lower bound on the
+derivative magnitude `|NPV'(r)|` of the normalized evaluator can establish a
+location estimate. The sign of `NPV'` depends on the sign of the first flow, so
+only the magnitude is bounded. A bound of zero or below is rejected with
+`invalidDerivativeBound`:
 
-`radius <= (abs(estimated NPV) + absolute evaluation error) / derivative lower bound`.
+`radius <= (abs(estimated NPV) + absolute evaluation error) / derivative magnitude lower bound`.
 
-The caller asserts that the derivative bound holds throughout the verified
+The caller asserts that the derivative magnitude bound holds throughout the verified
 bracket. Core intersects this interval with that bracket, rounds endpoints
 outward and accepts it only when the location tolerance permits it. The residual
 remains tied to the evaluated point. Without that assertion, a small nominal
