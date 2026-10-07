@@ -322,7 +322,7 @@ Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overti
 and user deductions. Hourly gross is
 `base rate * (regular hours + overtime hours * multiplier)`;
 `net = gross * (1 - user deduction rate)`.
-Business allocations validate every client and actual cap. Income, expense,
+Business allocations validate every client and actual cap. A client must be an effective counterparty with the client role. Income, expense,
 reimbursement and asset purchase stay distinct. User tax uses a selected income,
 positive profit or manual base. Estimates are not statutory filing calculations.
 

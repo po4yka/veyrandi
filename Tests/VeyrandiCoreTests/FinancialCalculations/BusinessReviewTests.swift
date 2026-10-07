@@ -84,4 +84,53 @@ import VeyrandiCore
             }
         }
     }
+
+    // F471
+    private func clientRead(_ fixture: LifeCalculationFixture, party: Counterparty) throws -> BusinessCalculationRead {
+        let base = fixture.base
+        let event = try fixture.event(.income, amount: "100")
+        let allocation = try BusinessAllocation(
+            metadata: base.metadata,
+            component: .init(spaceID: base.metadata.spaceID, id: #require(event.components.first).id),
+            client: .init(spaceID: base.metadata.spaceID, id: party.id),
+            definition: .init(purpose: .income, share: Money("100", currency: .usd)))
+        let ledger = try LedgerBook(
+            spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit], openings: [base.opening],
+            events: [event], catalog: .init(counterparties: [party]))
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
+        return BusinessCalculationRead(
+            source: try .init(context: context, ledger: ledger), period: try .init(start: base.day, end: base.day),
+            allocations: [allocation])
+    }
+
+    @Test func clientWithoutTheClientRoleIsRejected() throws {
+        let fixture = try LifeCalculationFixture()
+        let party = try Counterparty(metadata: fixture.base.metadata, name: "Synthetic shop", roles: [.merchant])
+        let read = try clientRead(fixture, party: party)
+        #expect(throws: DomainValidationError.invalidValue("business client role")) {
+            try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func removedClientIsRejected() throws {
+        let fixture = try LifeCalculationFixture()
+        let removed = try RecordMetadata(
+            spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt,
+            state: .trashed(removedAt: fixture.base.metadata.createdAt))
+        let party = try Counterparty(metadata: removed, name: "Synthetic client", roles: [.client])
+        let read = try clientRead(fixture, party: party)
+        #expect(throws: DomainValidationError.missingReference("business client")) {
+            try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        }
+    }
+
+    @Test func clientRecordIsCaptured() throws {
+        let fixture = try LifeCalculationFixture()
+        let party = try Counterparty(metadata: fixture.base.metadata, name: "Synthetic client", roles: [.client])
+        let read = try clientRead(fixture, party: party)
+        let result = try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        let pointer = EntityPointer(
+            ScopedReference<Counterparty>(spaceID: fixture.base.metadata.spaceID, id: party.id))
+        #expect(result.context.inputs.contains { $0.reference == pointer && $0.revision == party.metadata.revision })
+    }
 }

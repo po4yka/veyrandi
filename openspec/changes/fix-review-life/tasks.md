@@ -70,8 +70,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 13. F471 Business client
 
-- [ ] 13.1 Add tests: a merchant-only counterparty fails with `invalidValue("business client role")`; a trashed client fails with `missingReference("business client")`; a client changes the captured inputs. Red: both succeed.
-- [ ] 13.2 Require effect and the client role in `BusinessCalculationState.include` and capture the counterparty record. Check: focused suites pass.
+- [x] 13.1 Add tests: a merchant-only counterparty fails with `invalidValue("business client role")`; a trashed client fails with `missingReference("business client")`; the client record is captured (it already is: `FinancialLedgerRead` captures every catalog counterparty, so this case is coverage only). Red: the first two succeed.
+- [x] 13.2 Require effect and the client role in `BusinessCalculationState.include` and the counterparty capture exists already in `FinancialLedgerRead`. Check: focused suites pass.
 
 ## 14. F487 Negative net expense (uncertain)
 

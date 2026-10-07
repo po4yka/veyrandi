@@ -28,8 +28,13 @@ struct BusinessCalculationState {
                 metadata: allocation.metadata, values: [.money(name: "share", value: allocation.definition.share)]))
         guard allocation.metadata.state.hasFinancialEffect else { return }
         if let client = allocation.client {
-            guard read.source.ledger.catalog.counterparties.contains(where: { $0.id == client.id }) else {
-                throw DomainValidationError.missingReference("business client")
+            guard
+                let party = read.source.ledger.catalog.counterparties.first(where: {
+                    $0.id == client.id && $0.metadata.state.hasFinancialEffect
+                })
+            else { throw DomainValidationError.missingReference("business client") }
+            guard party.roles.contains(.client) else {
+                throw DomainValidationError.invalidValue("business client role")
             }
         }
         let actual = try read.source.component(allocation.component, includeFuture: true)
