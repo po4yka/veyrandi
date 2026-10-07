@@ -38,13 +38,11 @@ struct PlanCostState {
         _ cost: CostComponent, basis: PlanTaxBasis,
         selected: Set<EntityID<CostComponent>>
     ) throws {
-        guard cost.definition.kind == .tax, basis.components.isSubset(of: selected),
-            !basis.components.contains(cost.id)
-        else { throw DomainValidationError.invalidValue("plan tax references") }
-        let values = basis.components.compactMap { components[$0] }
-        guard values.count == basis.components.count else {
-            throw DomainValidationError.missingReference("plan tax base")
+        guard cost.definition.kind == .tax, !basis.components.contains(cost.id) else {
+            throw DomainValidationError.invalidValue("plan tax references")
         }
+        // A trashed, unselected or dropped base component is unavailable: the tax is unknown, never lower.
+        let values = basis.components.map { components[$0] ?? ExactEstimateRange() }
         let rate = ExactRational(basis.rate)
         let range = try total(values)
         components[cost.id] = try ExactEstimateRange(

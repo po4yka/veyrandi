@@ -95,16 +95,14 @@ public enum PlanCostEngine {
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })
         let selectedIDs = Set(selected.map(\.id))
-        let known = Set(state.components.keys)
         var unresolved: [EntityID<CostComponent>: Int] = [:]
         var dependents: [EntityID<CostComponent>: [EntityID<CostComponent>]] = [:]
         var ready: [EntityID<CostComponent>] = []
         var edges = 0
         for id in costs.keys {
-            guard let tax = input.tax[id], tax.components.isSubset(of: selectedIDs) else {
-                throw DomainValidationError.missingReference("tax base")
-            }
-            let dependencies = tax.components.subtracting(known)
+            guard let tax = input.tax[id] else { throw DomainValidationError.missingReference("tax base") }
+            // A base that is not a tax of this evaluation is final: it is known, or it is unavailable.
+            let dependencies = tax.components.intersection(costs.keys)
             edges += dependencies.count
             guard edges <= 100000 else { throw DomainValidationError.outOfRange("tax dependency size") }
             unresolved[id] = dependencies.count
@@ -124,9 +122,7 @@ public enum PlanCostEngine {
                 if unresolved[dependent] == 0 { ready.append(dependent) }
             }
         }
-        guard index == costs.count else {
-            throw DomainValidationError.invalidValue("tax dependency cycle or missing base")
-        }
+        guard index == costs.count else { throw DomainValidationError.invalidValue("tax dependency cycle") }
     }
     static func validate(_ input: PlanCostInput, context: FinancialCalculationContext) throws {
         try input.plan.metadata.require(spaceID: context.basis.spaceID)
@@ -135,8 +131,12 @@ public enum PlanCostEngine {
         }
         try PlanningValidation.unique(input.variants.map(\.id))
         try CostComponent.validateHierarchy(input.components)
-        guard Set(input.tax.keys).isSubset(of: Set(input.components.map(\.id))) else {
+        let componentIDs = Set(input.components.map(\.id))
+        guard Set(input.tax.keys).isSubset(of: componentIDs) else {
             throw DomainValidationError.missingReference("plan tax component")
+        }
+        guard input.tax.values.allSatisfy({ $0.components.isSubset(of: componentIDs) }) else {
+            throw DomainValidationError.missingReference("tax base")
         }
         let planIDs = try planScope(root: input.plan, descendants: input.descendants)
         let variantIDs = Set(input.variants.map(\.id))

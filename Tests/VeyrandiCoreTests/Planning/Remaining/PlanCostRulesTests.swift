@@ -43,4 +43,121 @@ struct PlanCostRulesTests {
         #expect(result.value?.intentCash.target?.value == (try decimal("150")))
         #expect(result.value?.additive.contains(optional.id) == true)
     }
+    private func taxEstimate(
+        _ fixture: RemainingPlanFixture, base: [CostComponent], tax: CostComponent,
+        components: [CostComponent], variants: [PlanVariant]? = nil
+    ) throws -> FinancialCalculationResult<PlanCostCalculation> {
+        let rule = try PlanTaxBasis(rate: ExactDecimal("0.2"), components: Set(base.map(\.id)))
+        return try evaluate(
+            fixture,
+            .init(
+                plan: fixture.plan, variants: variants ?? [fixture.variant], selected: [fixture.variant.id],
+                components: components, tax: [tax.id: rule]))
+    }
+
+    @Test func taxBaseOfAnIncludedChildWithATrashedParentIsUnknownNotAnError() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let parent = try CostComponent(
+            metadata: trashed(metadata), variant: .init(spaceID: metadata.spaceID, id: fixture.variant.id),
+            definition: .init(
+                name: "Package", kind: .item,
+                pricing: .init(unitPrice: Money("100", currency: .usd), estimate: EstimateRange())))
+        let child = try CostComponent(
+            metadata: metadata, variant: parent.variant,
+            definition: .init(
+                name: "Included", kind: .item, parent: .init(spaceID: metadata.spaceID, id: parent.id),
+                pricing: .init(
+                    unitPrice: Money("30", currency: .usd), estimate: EstimateRange(), includedInParent: true)))
+        let tax = try fixture.cost("Tax", price: nil, kind: .tax)
+        let result = try taxEstimate(fixture, base: [child], tax: tax, components: [parent, child, tax])
+        let value = try #require(result.value)
+        #expect(value.components[tax.id]?.target == nil)
+        #expect(value.components[tax.id]?.low == nil)
+        #expect(value.cash.target == nil)
+        #expect(result.gaps.contains("unknown tax base \(tax.id.rawValue)"))
+        #expect(result.gaps.contains("included cost missing parent \(child.id.rawValue)"))
+    }
+
+    @Test func taxBaseOutsideTheInputComponentsIsRejected() throws {
+        let fixture = try RemainingPlanFixture()
+        let item = try fixture.cost("Item", price: "100")
+        let tax = try fixture.cost("Tax", price: nil, kind: .tax)
+        let stranger = try fixture.cost("Stranger", price: "10")
+        #expect(throws: DomainValidationError.missingReference("tax base")) {
+            try taxEstimate(fixture, base: [stranger], tax: tax, components: [item, tax])
+        }
+    }
+
+    @Test func taxBaseOfATrashedComponentIsUnknown() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let item = try fixture.cost("Item", price: "100")
+        let gone = try CostComponent(
+            metadata: trashed(metadata), variant: item.variant,
+            definition: .init(
+                name: "Gone", kind: .item,
+                pricing: .init(unitPrice: Money("50", currency: .usd), estimate: EstimateRange())))
+        let tax = try fixture.cost("Tax", price: nil, kind: .tax)
+        let result = try taxEstimate(fixture, base: [item, gone], tax: tax, components: [item, gone, tax])
+        let value = try #require(result.value)
+        #expect(value.components[tax.id]?.target == nil)
+        #expect(value.cash.target == nil)
+        #expect(result.gaps.contains("unknown tax base \(tax.id.rawValue)"))
+    }
+
+    @Test func taxBaseOfAnUnselectedVariantIsUnknown() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let other = try PlanVariant(metadata: metadata, plan: fixture.variant.plan, name: "Unselected")
+        let item = try fixture.cost("Item", price: "100")
+        let elsewhere = try CostComponent(
+            metadata: metadata, variant: .init(spaceID: metadata.spaceID, id: other.id),
+            definition: .init(
+                name: "Elsewhere", kind: .item,
+                pricing: .init(unitPrice: Money("50", currency: .usd), estimate: EstimateRange())))
+        let tax = try fixture.cost("Tax", price: nil, kind: .tax)
+        let result = try taxEstimate(
+            fixture, base: [item, elsewhere], tax: tax, components: [item, elsewhere, tax],
+            variants: [fixture.variant, other])
+        let value = try #require(result.value)
+        #expect(value.components[tax.id]?.target == nil)
+        #expect(result.gaps.contains("unknown tax base \(tax.id.rawValue)"))
+    }
+
+    @Test func taxOnAnUnavailableTaxIsUnknownAndCyclesStillThrow() throws {
+        let fixture = try RemainingPlanFixture()
+        let metadata = fixture.finance.metadata
+        let gone = try CostComponent(
+            metadata: trashed(metadata), variant: .init(spaceID: metadata.spaceID, id: fixture.variant.id),
+            definition: .init(
+                name: "Gone", kind: .item,
+                pricing: .init(unitPrice: Money("50", currency: .usd), estimate: EstimateRange())))
+        let first = try fixture.cost("Tax", price: nil, kind: .tax)
+        let second = try fixture.cost("Tax on tax", price: nil, kind: .tax)
+        let rate = try ExactDecimal("0.1")
+        let chain = try evaluate(
+            fixture,
+            .init(
+                plan: fixture.plan, variants: [fixture.variant], selected: [fixture.variant.id],
+                components: [gone, first, second],
+                tax: [
+                    first.id: PlanTaxBasis(rate: rate, components: [gone.id]),
+                    second.id: PlanTaxBasis(rate: rate, components: [first.id]),
+                ]))
+        #expect(chain.value?.components[second.id]?.target == nil)
+        #expect(chain.value?.cash.target == nil)
+        #expect(throws: DomainValidationError.invalidValue("tax dependency cycle")) {
+            try evaluate(
+                fixture,
+                .init(
+                    plan: fixture.plan, variants: [fixture.variant], selected: [fixture.variant.id],
+                    components: [first, second],
+                    tax: [
+                        first.id: PlanTaxBasis(rate: rate, components: [second.id]),
+                        second.id: PlanTaxBasis(rate: rate, components: [first.id]),
+                    ]))
+        }
+    }
+
 }
