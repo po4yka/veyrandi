@@ -11,8 +11,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 2. G-reporting-ui-app-10 Identity drift
 
-- [ ] 2.1 Add `tools/tests/test_app_identity.py` that compares `AppIdentity.name` and `bundleIdentifier` with `INFOPLIST_KEY_CFBundleDisplayName`, `PRODUCT_NAME` and `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`. Red: change the bundle id in a scratch copy of `project.yml` and see the test fail; on the real files it passes.
-- [ ] 2.2 Keep the constants and make the test the tie. Check: `python3 -m unittest discover -s tools/tests -p 'test_app_identity.py'` passes.
+- [x] 2.1 Add `tools/tests/test_app_identity.py` that compares `AppIdentity.name` and `bundleIdentifier` with `INFOPLIST_KEY_CFBundleDisplayName`, `PRODUCT_NAME` and `PRODUCT_BUNDLE_IDENTIFIER` in `project.yml`. Red: change the bundle id in a scratch copy of `project.yml` and see the test fail; on the real files it passes.
+- [x] 2.2 Keep the constants and make the test the tie. Check: `python3 -m unittest discover -s tools/tests -p 'test_app_identity.py'` passes.
 
 ## 3. F478 Linear component lookup
 
