@@ -318,7 +318,11 @@ Cash retention replays FIFO receipts per account-currency unit. Openings are
 anchors with unknown receipt origin. The replay covers events up to the window
 end, so remaining lots, deficits and balance gaps are as of the window end, and an
 opening dated after the window end is not applied (gap `opening after window end`).
-A later receipt first clears a deficit.
+A later receipt first clears a deficit. Within one financial day the replay
+orders receipts first, then principal transfers, then spending; each class is
+ordered by event recorded time, then event ID bytes, then movement ID bytes. A
+spend entered before a same-day receipt is therefore funded by it, and the result
+does not depend on entry order.
 Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
 mixed transfers need a complete reviewed allocation or remain unknown.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.

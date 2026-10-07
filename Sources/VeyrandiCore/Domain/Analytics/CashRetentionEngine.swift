@@ -18,16 +18,9 @@ public enum CashRetentionEngine {
             throw DomainValidationError.outOfRange("cash retention movements")
         }
         var state = try CashRetentionState(read: read, request: request)
-        let events = read.ledger.events.filter {
-            $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= request.window.end
-        }.sorted {
-            if $0.dates.financialDate != $1.dates.financialDate {
-                return $0.dates.financialDate < $1.dates.financialDate
-            }
-            if $0.dates.recordedAt != $1.dates.recordedAt { return $0.dates.recordedAt < $1.dates.recordedAt }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
+        for step in try CashRetentionStep.ordered(read.ledger.events, through: request.window.end) {
+            try state.apply(step)
         }
-        for event in events { try state.apply(event) }
         return try state.result()
     }
 }
@@ -73,20 +66,13 @@ struct CashRetentionState {
         }
     }
 
-    mutating func apply(_ event: LedgerEvent) throws {
-        let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
-        let principal = event.movements.filter { principalIDs.contains($0.component.id) }
-        if !principal.isEmpty { try transfer(principal, event: event) }
-        let movements = event.movements.filter { !principalIDs.contains($0.component.id) }.sorted {
-            if $0.amount.isPositive != $1.amount.isPositive { return $0.amount.isPositive }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
-        for movement in movements {
-            guard anchors[movement.accountUnit].map({ event.dates.financialDate >= $0 }) ?? true else { continue }
-            guard let component = event.components.first(where: { $0.id == movement.component.id }) else {
-                throw DomainValidationError.missingReference("cash movement component")
-            }
-            try apply(movement, component: component, event: event)
+    mutating func apply(_ step: CashRetentionStep) throws {
+        switch step.kind {
+        case .transfer(let principal):
+            try transfer(principal, event: step.event)
+        case .receipt(let movement, let component), .spend(let movement, let component):
+            guard anchors[movement.accountUnit].map({ step.event.dates.financialDate >= $0 }) ?? true else { return }
+            try apply(movement, component: component, event: step.event)
         }
     }
 

@@ -28,12 +28,12 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. F815 Same-day ordering coverage
 
-- [ ] 6.1 Add `CashRetentionOrderTests` with fixed event IDs and distinct recorded times in the fixture helper: same-day receipt and spend with equal recorded time where the spend ID sorts first; a bulk case of 5,000 same-day receipts evaluated from two input orders with equal results. Red until group 7: the first case gives an unknown origin. Commit this task with group 7.
+- [x] 6.1 Add `CashRetentionOrderTests` with fixed event IDs and distinct recorded times in the fixture helper: same-day receipt and spend with equal recorded time where the spend ID sorts first; a bulk case of 5,000 same-day receipts evaluated from two input orders with equal results. Red until group 7: the first case gives an unknown origin. Commit this task with group 7.
 
 ## 7. F497 Same-day receipt and spend order
 
-- [ ] 7.1 In `CashRetentionOrderTests` add: income 100 and expense 60 on one day, expense recorded first; expect known consumed 60 at age 0, unknown 0, retained 40 and no gap; the same two events in the opposite entry order give an equal result; a same-day transfer between receipt and spend on the destination keeps age 0. Red: the first case gives unknown consumed 60 and the gap "unknown consumption origin".
-- [ ] 7.2 Replace the event sort with the step order of the design (receipts, transfers, spends; recorded time, ID bytes). Document the rule in `docs/remaining-financial-calculations.md`. Check: focused `CashRetentionOrderTests`, `CashRetentionTests`, `CashRetentionMixedTransfersTests`.
+- [x] 7.1 In `CashRetentionOrderTests` add: income 100 and expense 60 on one day, expense recorded first; expect known consumed 60 at age 0, unknown 0, retained 40 and no gap; the same two events in the opposite entry order give an equal result; a same-day transfer between receipt and spend on the destination keeps age 0. Red: the first case gives unknown consumed 60 and the gap "unknown consumption origin".
+- [x] 7.2 Replace the event sort with the step order of the design (receipts, transfers, spends; recorded time, ID bytes). Document the rule in `docs/remaining-financial-calculations.md`. Check: focused `CashRetentionOrderTests`, `CashRetentionTests`, `CashRetentionMixedTransfersTests`.
 
 ## 8. F501 Participating cash units
 
