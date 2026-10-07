@@ -299,7 +299,7 @@ console.log(JSON.stringify(results));
     def test_generic_financial_details_keep_stable_identity_during_locale_change(self):
         data = browser("""
 const results = {};
-for (const [name,screen,title,prepare] of [['envelope','planning','Eating out',''],['goal','planning','Emergency fund · 60%',''],['difference','overview','Difference',"UI.flow='Flow'"]]) {
+for (const [name,screen,title,prepare] of [['envelope','planning','Eating out',''],['goal','planning','Emergency fund',''],['difference','overview','Difference',"UI.flow='Flow'"]]) {
  page.run(`UI.sheet=null;S.screen='${screen}';S.lang='en';${prepare};render()`);
  page.document.querySelector(`[data-title="${title}"]`).click();
  const before = page.document.querySelector('[role="dialog"]').textContent;

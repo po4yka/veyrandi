@@ -233,11 +233,26 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .lead .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--lead-ink)}
 .lead .bar .tick{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--lead-ink);box-shadow:0 0 0 1.5px var(--lead);border-radius:1px}
 .lead .bar .cap-l{position:absolute;top:16px;font:400 12px var(--font-content);color:var(--lead-ink2);white-space:nowrap}
-svg.line{display:block;width:100%;height:92px;margin-top:14px}
-svg.pace{display:block;width:100%;height:120px;margin-top:16px;overflow:visible}
+/* Net worth history: gridlines with trailing compact labels, haloed marks, a quiet disc behind the selected mark. */
+svg.line{display:block;width:100%;height:140px;margin-top:10px;overflow:visible}
+svg.line .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums}
+svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
+svg.line .pt{cursor:pointer;outline:none}
+svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
+.lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
+.lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin:4px 0 0;font-variant-numeric:tabular-nums}
+.lead .rline .v{color:var(--lead-ink);font-weight:500}
+.lead .chart-foot{flex-wrap:wrap;align-items:baseline;margin-top:10px}
+.lead .chart-foot .legend{display:block;flex:1 1 100%;text-align:left;line-height:1.35}
+.lead .foot .link{color:var(--tint-lead);font-size:15px;flex:none;min-height:28px}
+.lead .foot .link .sf{font-size:12px}
+.lead .actbtn{display:inline-flex;align-items:center;min-height:36px;padding:0 16px;border:0;border-radius:18px;background:var(--lead-fill);color:var(--lead-ink);font:500 15px var(--font-content);cursor:pointer}
+.sec .secfoot{font:400 13px/1.35 var(--font-content);color:var(--label2);margin:10px 0 0}
+svg.pace{display:block;width:100%;height:140px;margin-top:14px;overflow:visible}
+svg.pace .ann{fill:var(--lead-fill)}svg.pace .ann.neg{fill:color-mix(in srgb,var(--lead-neg) 12%,transparent)}
 svg.pace .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2)}
 svg.pace .lbl .v,svg.pace .lbl.delta{fill:var(--lead-ink);font-weight:500;font-variant-numeric:tabular-nums}
-svg.pace .lbl.delta{font-weight:600}
+svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{font-size:16px}
 .lead .strip.lead-strip{margin:16px 0 0;background:var(--lead-track)}
 
 /* ===== page sections (no cards) ===== */
@@ -245,7 +260,8 @@ svg.pace .lbl.delta{font-weight:600}
 .sec{padding:14px 0 6px}
 .sec .sh{display:flex;align-items:baseline;gap:8px;padding:6px 0 4px}
 .sec .sh h2{font:600 20px/1.25 var(--font-content);margin:0;color:var(--label);letter-spacing:-.01em;display:flex;align-items:center;gap:5px}
-.sec .sh h2 .sf{font-size:12px;color:var(--label3)}
+.sec .sh h2 .sf{font-size:13px;color:var(--label3);vertical-align:0}
+.sec .sh h2 button{display:inline-flex;align-items:center;gap:6px}
 .sec .sh .sp{flex:1}
 .sec .sh .v{font:600 17px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums}
 .sec .sh .v small{font-size:13px;color:var(--label2);font-weight:400}
@@ -303,17 +319,46 @@ svg.pace .lbl.delta{font-weight:600}
 .mini i.over{background:var(--neg)}
 .mini b{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--label);box-shadow:0 0 0 1.5px var(--bg);border-radius:1px}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 2px;text-align:center}
-.week .d .w{font:400 11px var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em}
-.week .d .n{font:600 17px/1.3 var(--font-content);color:var(--label);width:30px;height:30px;line-height:30px;border-radius:15px;margin:2px auto 0}
-.week .d.today .n{background:var(--tint);color:var(--on-tint)}
-.week .d .dots{height:8px;display:flex;justify-content:center;gap:3px;margin-top:3px}
+.week .w,.week .agenda-placeholder{font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;align-self:end;padding-bottom:6px}
+.week .agenda-placeholder{text-transform:none;font:400 17px/1.3 var(--font-content);color:var(--label3);padding:0;align-self:center}
+.week .d .n{font:400 17px/1.3 var(--font-content);color:var(--label);width:34px;height:34px;line-height:34px;border-radius:17px;margin:0 auto;font-variant-numeric:tabular-nums}
+.week .d.today .n{color:var(--tint);font-weight:600}
+.week .d[aria-pressed="true"] .n{background:var(--tint);color:var(--on-tint);font-weight:600}
+.week .d .dots{height:6px;display:flex;justify-content:center;gap:3px;margin-top:4px}
 .week .d .dots i{width:6px;height:6px;border-radius:3px;background:var(--cc)}
-.week .d[aria-pressed="true"]{outline:2px solid var(--label);outline-offset:-2px;border-radius:16px}
+.week .d[aria-pressed="true"]{border-radius:17px}
 .week.month .d{aspect-ratio:1;min-height:44px;border-radius:16px;background:var(--fill)}
 .agenda-placeholder{color:var(--label3);align-self:center}.agenda-day{scroll-margin-top:110px}
 .agenda-day:focus{outline:2px solid var(--tint);outline-offset:4px;border-radius:4px}
 .agenda-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.ringrow svg{width:44px;height:44px;flex:none}
+.ringrow{position:relative}.ringrow svg{width:40px;height:40px;flex:none}.ringrow .lc{position:absolute;left:11px;top:11px;width:18px;height:18px;color:var(--ink);stroke-width:2}
+/* Planning lead: info button in the caption (44 pt hit area), legend swatches, chart readout */
+.lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;color:var(--tint-lead);vertical-align:middle;margin-left:2px;padding:0;position:relative;cursor:pointer}
+.lead .cap .info::after{content:"";position:absolute;left:-10px;right:-10px;top:-10px;bottom:-10px}
+.lead .cap .info .sf{font-size:15px}
+.lead .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
+.lead .legend .sw.lim{border-top:1px dashed var(--lead-ink2)}
+svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
+.sent-hidden{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}.app.xl .sent-hidden{font-size:26px}
+.mini i.over{left:auto;right:0}
+/* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
+.cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
+.dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
+.cal .wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
+.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box}
+.cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
+.cal .c.out{background:transparent;cursor:default}
+.cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
+.cal .c.out .n{color:var(--label3)}
+.cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
+.cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--label) 55%,transparent),inset 0 0 0 3px rgba(255,255,255,.35)}
+.cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
+.cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
+.cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
+.preview-sheet .viewseg{display:flex;margin:4px 0 14px}.preview-sheet .viewseg button{flex:1}
+.preview-sheet .figs{display:flex;gap:28px;margin:12px 0 0}.preview-sheet .figs .f .k{font:400 13px var(--font-content);color:var(--label2)}.preview-sheet .figs .f .v{font:600 17px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums;margin-top:1px}
+.preview-sheet .gh{padding-top:18px}
 .empty{color:var(--label2);font-size:15px;line-height:1.4;padding:4px 0}
 .center{text-align:center;padding:4px 0 0}
 
@@ -330,7 +375,7 @@ svg.pace .lbl.delta{font-weight:600}
 .app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .hero .sign{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
 .app.xl .lead .figs .f .v{font-size:20px}.app.xl .gh b{font-size:18px}
-.app.xl svg.pace .lbl{font-size:15px}
+.app.xl svg.pace .lbl{font-size:15px}.app.xl svg.pace{height:170px}.app.xl svg.line{height:170px}.app.xl svg.line .lbl{font-size:15px}.app.xl .lead .ctitle,.app.xl .lead .rline,.app.xl .lead .foot .link,.app.xl .lead .actbtn{font-size:18px}.app.xl .sec .secfoot{font-size:16px}.app.xl .cal .c{height:68px}.app.xl .cal .c .n{font-size:14px}.app.xl .cal .wd{font-size:13px}.app.xl .cal .c .disc{width:34px;height:34px}.app.xl .cal .c .cnt{font-size:12px}.app.xl .preview-sheet .figs .f .v{font-size:20px}.app.xl .lead .cap .info .sf{font-size:18px}
 
 
 .record-search button{width:100%;min-height:44px;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--lead-fill);color:var(--tint-lead);font:inherit;cursor:pointer}
@@ -547,6 +592,7 @@ function seg(items, active, o = {}) {
 const statusChip = (kind, text) => `<span class="status-chip ${kind}">${sf(kind === 'warn' ? 'exclamationmark.triangle' : kind === 'neg' ? 'exclamationmark.circle' : 'info.circle')}${esc(tr(text))}</span>`;
 /* Envelope bar: ink on a neutral track, red only when over, with the even-pace tick (DESIGN.md §5). */
 function mini(frac, o = {}) {
+  if (o.over && o.limitShare !== undefined) return `<div class="mini" aria-hidden="true" style="${o.cc || ''}"><i style="width:${(o.limitShare * 100).toFixed(1)}%"></i><i class="over" style="left:auto;right:0;width:${((1 - o.limitShare) * 100).toFixed(1)}%"></i></div>`;
   return `<div class="mini" aria-hidden="true" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 }
 /* Title row of the lead sheet: the large title at x 20 and the period control (a stepper where the screen is period-scoped, an as-of date where it is a snapshot). */
@@ -593,7 +639,7 @@ const FIXTURE_INPUT = {
     { n: 'Everyday', s: "Bank \u00b7 EUR", ic: 'landmark', v: 2180 }, { n: 'Savings', s: "Bank \u00b7 EUR", ic: 'piggy-bank', v: 8695 },
     { n: 'Cash', s: "Cash \u00b7 EUR + GEL", ic: 'banknote', v: 140, gelPart: 50 }, { n: 'Lari account', s: "Bank \u00b7 GEL", ic: 'landmark', gel: 2350 },
   ],
-  investments: [{ n: 'Global equity index fund', s: "10 units \u00b7 price entered 23 Sep \u00b7 estimate", ic: 'chart-line', v: 1124, gain: 44 }],
+  investments: [{ n: 'Global equity index fund', s: "10 units \u00b7 priced 23 Sep", ic: 'chart-line', v: 1124, gain: 124 }],
   debts: [{ n: 'Family loan', repayment: { amount: '250.00', date: '2026-10-15', remaining: 6 }, ic: 'handshake', v: 1500 }, { n: 'Credit card', s: "Owed \u00b7 statement 30 Sep", ic: 'credit-card', v: 420 }],
   /* planned occurrences in the next 14 days (24 Sep – 7 Oct) */
   upcoming: [
@@ -613,7 +659,12 @@ const FIXTURE_INPUT = {
     { c: 'groceries', n: 'Groceries', limit: 250 }, { c: 'eating', n: 'Eating out', limit: 120 }, { c: 'transport', n: 'Transport', limit: 30 },
   ],
   budget: { days: 30 },
-  trend: [['Jun', 8420], ['Jul', 8760], ['Aug', 8983.22]], /* net worth at month end; Sep is derived */
+  /* Month-end net worth snapshots with their composition (assets, liabilities, investment value); the GEL rate stayed at 0.35. The current snapshot (24 Sep) derives from the balances above. */
+  trend: [
+    ['2026-03-31', 6950, { assets: 9470, liabilities: 2520, investment: 1052 }], ['2026-04-30', 7480, { assets: 9850, liabilities: 2370, investment: 1061 }],
+    ['2026-05-31', 7990, { assets: 10210, liabilities: 2220, investment: 1070 }], ['2026-06-30', 8420, { assets: 10490, liabilities: 2070, investment: 1064 }],
+    ['2026-07-31', 8760, { assets: 10680, liabilities: 1920, investment: 1075 }], ['2026-08-31', 8983.22, { assets: 10903.22, liabilities: 1920, investment: 1080 }],
+  ],
   valuation: 44,
 };
 /* Parse the fixture's canonical signed decimal values without float arithmetic. */
@@ -706,7 +757,7 @@ function emptyActualPeriod() {
 function valuationBasis() {
   if (hiddenAmounts) { showSheet(() => 'Valuation basis',() => ''); return; }
   const missingRate = D.rateGEL === null, missingInvestment = D.invTotal === null;
-  showSheet(() => 'Valuation basis',() => `<p>${tr("Current balance illustration · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current synthetic exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p><div class="preview-actions">${actionButton('Return to normal fixture', 'scenario-reset')}</div>`);
+  showSheet(() => 'Valuation basis',() => `<p>${tr("Current valuation · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p>`);
 }
 const upRow = (u) => row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind)}`, amt: m(u.v) });
 
@@ -750,10 +801,18 @@ function leadOverview() {
     ${UI.flow === 'Flow' ? flowList() : cashChart()}
   </div>`;
 }
-const accountRow = (a) => row({
-  key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(tr(a.s)) + ((a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0) ? ' · ' + tr('Deficit') : ''), amt: a.gel ? m(a.gel, 'GEL') : m(a.v),
-  amt2: a.gel ? `≈ ${fmt(a.v)}` : a.gelPart ? `${fmt(a.gelPart, 'GEL')} ≈ ${fmt(D.rateGEL === null ? null : a.gelPart * D.rateGEL)}` : '', route: a.gel !== undefined || a.gelPart !== undefined ? 'valuation-basis' : 'detail',
-});
+/* Account row: native units stay the primary amount; a converted total goes to the secondary line (DESIGN.md §4). */
+const accountDeficit = (a) => (a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0);
+const accountRow = (a) => {
+  const foreign = a.gel !== undefined, mixed = a.gelPart !== undefined;
+  const total = foreign ? a.v : mixed ? (D.rateGEL === null ? null : r2(a.v + a.gelPart * D.rateGEL)) : a.v;
+  return row({
+    key: 'account:' + a.n, lead: `<div class="g">${lc(a.ic)}</div>`, t: esc(a.n), s: esc(tr(a.s)) + (accountDeficit(a) ? ' · ' + tr('Deficit') : ''),
+    amt: foreign ? m(a.gel, 'GEL') : mixed ? `${m(a.v)} + ${m(a.gelPart, 'GEL')}` : m(a.v),
+    amt2: foreign || mixed ? `≈ ${fmt(total)}` : '', route: 'detail',
+  });
+};
+const approxTotal = (value, approx) => `<span class="tab">${approx && value !== null && !hiddenAmounts ? '≈ ' : ''}${fmtTotal(value)}</span>`;
 /* Complete category equivalent: the strip and list use the same ordered ledger totals. */
 function categoryScope(origin) {
   return origin === 'analytics' ? analyticsScope() : { records: D.monthActual, get caption() { return dateRange(1, 24, 'Sep', 2026); }, status: 'in progress' };
@@ -822,149 +881,317 @@ function screenTransactions() {
 
 /* ===== Planning ===== */
 /* Compact pace chart (DESIGN.md §5): cumulative actual spending as daily steps, the Even pace line, the limit as a rule, a today marker, and the amount ahead of or behind the even pace at today. No forecast. */
-function paceChart(b) {
-  const W = 400, H = 120, top = 18, base = H - 18, days = b.days;
-  const domain = Math.max(b.limit, b.spent);
+/* Pace chart (DESIGN.md §5 Planning defaults): a daily step line of cumulative actual spending, the Even pace line, the limit as a rule, a today marker, and one readout at today. Over the limit the readout measures the overshoot from the limit rule and uses the negative color (proposal for the owner: the spec leaves the over state open); under the limit it measures the distance from the even pace. Line and limit labels live in the legend row, not in the plot. */
+function paceChart(b, o = {}) {
+  const xl = S.size === 'xxL', W = 400, H = xl ? 170 : 140, top = 12, base = H - 20, days = b.days, fs = xl ? 15 : 12;
+  const over = b.spent > b.limit;
+  const domain = Math.max(b.limit, b.spent) * 1.46; /* headroom for the annotation capsule above the series */
   const X = (d) => (d / days) * W, Y = (v) => base - (v / domain) * (base - top);
+  const tx = X(TODAY.d), yL = Y(b.limit), y0 = Y(0);
+  const est = (t) => t.length * fs * 0.58;
+  const axisEnd = `${days} ${tr(TODAY.mo)}`, axisStart = `1 ${tr(TODAY.mo)}`, todayText = tr('Today');
+  const todayFits = tx - est(todayText) / 2 > est(axisStart) + 8 && tx + est(todayText) / 2 < W - est(axisEnd) - 8;
+  const axis = `<text x="0" y="${H - 3}" class="lbl">${axisStart}</text>${todayFits ? `<text x="${tx}" y="${H - 3}" text-anchor="middle" class="lbl">${todayText}</text>` : ''}<text x="${W}" y="${H - 3}" text-anchor="end" class="lbl">${axisEnd}</text>`;
+  const baseline = `<line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>`;
+  const limitRule = `<line x1="0" y1="${yL}" x2="${W}" y2="${yL}" stroke="var(--lead-ink2)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>`;
+  if (o.hidden) {
+    /* hidden mode: the tracks stay, the marks hide (DESIGN.md §5) */
+    return `<svg class="pace quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${baseline}${limitRule}<line x1="${tx}" y1="${top}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>${axis}</svg>`;
+  }
   /* a day's spending posts at the start of that day, so the series holds its value through today and meets the marker flat */
   const path = `M0 ${Y(0).toFixed(1)} ` + D.budgetCum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(TODAY.d).toFixed(1)}`;
-  const tx = X(TODAY.d), yS = Y(b.spent), yP = Y(b.paceAmount), yL = Y(b.limit), y0 = Y(0);
-  const aheadText = b.ahead === 0 ? msg('paceAt') : msg(b.ahead > 0 ? 'paceAhead' : 'paceBehind', {value:fmt(Math.abs(b.ahead))});
-  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(msg('paceAccessibility', {spent:fmt(b.spent),limit:fmt(b.limit),date:fixtureDate(TODAY.label),ahead:aheadText,pace:fmt(b.paceAmount)}))}">
-      <line x1="0" y1="${yL}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1"/>
-      <text x="0" y="${yL - 5}" class="lbl">${tr("Limit")} <tspan class="v">${fmt(b.limit)}</tspan></text>
-      <line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>
-      <line x1="0" y1="${y0}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1.25"/>
-      <text x="${W}" y="${y0 - 28}" text-anchor="end" class="lbl">${tr("Even pace")}</text>
-      <line x1="${tx}" y1="${top}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>
-      <path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M${tx - 3} ${yP} h6 M${tx} ${yP} V${yS} M${tx - 3} ${yS} h6" fill="none" stroke="var(--lead-ink)" stroke-width="1.25"/>
-      <circle cx="${tx}" cy="${yS}" r="3.5" fill="var(--lead-ink)"/>
-      <text x="${tx + 8}" y="${((yP + yS) / 2 + 4).toFixed(1)}" class="lbl delta">${fmt(b.ahead, 'EUR', { sign: true })}</text>
-      <text x="0" y="${H - 3}" class="lbl">1 ${tr(TODAY.mo)}</text>
-      <text x="${tx}" y="${H - 3}" text-anchor="middle" class="lbl">${tr("Today")}</text>
-      <text x="${W}" y="${H - 3}" text-anchor="end" class="lbl">${days} ${tr(TODAY.mo)}</text></svg>`;
+  const area = `${path} V${y0.toFixed(1)} H0 Z`;
+  const yS = Y(b.spent);
+  const delta = over ? b.spent - b.limit : Math.abs(b.ahead);
+  const label = over ? msg('paceOverLabel', { value: fmt(delta) }) : b.ahead === 0 ? tr('On pace') : msg(b.ahead > 0 ? 'paceAheadShort' : 'paceBehindShort', { value: fmt(delta) });
+  /* annotation capsule above the today point (Swift Charts annotation idiom) */
+  const cw = est(label) + 22, ch = fs + 12, cx = Math.min(W - cw / 2, Math.max(cw / 2, tx)), cy = top;
+  const capsule = `<rect x="${(cx - cw / 2).toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="${ch / 2}" class="ann${over ? ' neg' : ''}"/><text x="${cx.toFixed(1)}" y="${(cy + ch / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl delta${over ? ' neg' : ''}">${esc(label)}</text>`;
+  const aheadText = b.ahead === 0 ? msg('paceAt') : msg(b.ahead > 0 ? 'paceAhead' : 'paceBehind', { value: fmt(Math.abs(b.ahead)) });
+  const aria = over ? msg('paceAccessibilityOver', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), value: fmt(delta) }) : msg('paceAccessibility', { spent: fmt(b.spent), limit: fmt(b.limit), date: fixtureDate(TODAY.label), ahead: aheadText, pace: fmt(b.paceAmount) });
+  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(aria)}">
+      <defs><clipPath id="pace-over-clip"><rect x="0" y="0" width="${W}" height="${yL}"/></clipPath></defs>
+      ${baseline}
+      <line x1="0" y1="${y0}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1" stroke-linecap="round"/>
+      <path d="${area}" fill="var(--lead-ink)" fill-opacity=".07" stroke="none"/>
+      ${over ? `<path d="${area}" fill="var(--lead-neg)" fill-opacity=".14" stroke="none" clip-path="url(#pace-over-clip)"/>` : ''}
+      <line x1="${tx}" y1="${cy + ch + 4}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round"/>
+      <path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/>
+      ${over ? `<path d="${path}" fill="none" stroke="var(--lead-neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#pace-over-clip)"/>` : ''}
+      ${limitRule}
+      <circle cx="${tx}" cy="${yS.toFixed(1)}" r="5" fill="${over ? 'var(--lead-neg)' : 'var(--lead-ink)'}" stroke="var(--lead)" stroke-width="2"/>
+      ${capsule}
+      ${axis}</svg>`;
 }
 const agendaISO = (date) => date.toISOString().slice(0, 10);
-const agendaDate = (iso, options = {}) => new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', ...options });
+const agendaDate = (iso, options = {}) => {
+  const d = new Date(iso + 'T00:00:00Z');
+  if (S.lang === 'ru') return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', ...options });
+  const wd = options.weekday ? d.toLocaleDateString('en-GB', { weekday: options.weekday, timeZone: 'UTC' }) + (options.weekday === 'long' ? ', ' : ' ') : '';
+  return wd + d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+};
 const upcomingISO = (item) => `2026-${item.mo === 'Sep' ? '09' : '10'}-${String(item.d).padStart(2, '0')}`;
+const weekdayHeadings = (firstWeekday) => Array.from({ length: 7 }, (_, i) => {
+  const weekday = (firstWeekday + i) % 7;
+  const label = new Date(Date.UTC(2026, 8, 20 + weekday)).toLocaleDateString(appLocale(), { weekday: 'short', timeZone: 'UTC' });
+  return `<span class="w" data-weekday="${weekday}">${esc(label)}</span>`;
+}).join('');
 function agendaCalendar() {
   const selected = new Date(UI.agendaDay + 'T00:00:00Z');
   const firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
-  const month = selected.getUTCMonth();
-  const first = UI.agendaExpanded ? new Date(Date.UTC(2026, month, 1)) : selected;
-  const offset = (first.getUTCDay() - firstWeekday + 7) % 7;
-  const start = new Date(first); start.setUTCDate(start.getUTCDate() - offset);
-  const monthDays = new Date(Date.UTC(2026, month + 1, 0)).getUTCDate();
-  const count = UI.agendaExpanded ? Math.ceil((offset + monthDays) / 7) * 7 : 7;
-  const headings = Array.from({length:7}, (_, i) => {
-    const weekday = (firstWeekday + i) % 7;
-    const label = new Date(Date.UTC(2026, 8, 20 + weekday)).toLocaleDateString(appLocale(), {weekday:'short',timeZone:'UTC'});
-    return `<span class="w" data-weekday="${weekday}">${esc(label)}</span>`;
-  }).join('');
-  const days = Array.from({length:count}, (_, i) => {
+  const offset = (selected.getUTCDay() - firstWeekday + 7) % 7;
+  const start = new Date(selected); start.setUTCDate(start.getUTCDate() - offset);
+  const days = Array.from({ length: 7 }, (_, i) => {
     const date = new Date(start); date.setUTCDate(date.getUTCDate() + i);
     const iso = agendaISO(date);
-    if ((UI.agendaExpanded && date.getUTCMonth() !== month) || ![8, 9].includes(date.getUTCMonth())) return `<span class="agenda-placeholder" aria-hidden="true">${date.getUTCDate()}</span>`;
+    if (![8, 9].includes(date.getUTCMonth())) return `<span class="agenda-placeholder" aria-hidden="true">${date.getUTCDate()}</span>`;
     const items = D.upcoming.filter((item) => upcomingISO(item) === iso);
     const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
-    const label = `${agendaDate(iso, {weekday:'long'})} · ${countText(items.length, 'planned item', 'planned items', 'плановый платёж', 'плановых платежа', 'плановых платежей')}${items.length ? ' · ' + fmt(total) : ''}`;
+    const label = `${agendaDate(iso, { weekday: 'long' })} · ${countText(items.length, 'planned item', 'planned items', 'плановый платёж', 'плановых платежа', 'плановых платежей')}${items.length ? ' · ' + fmt(total) : ''}`;
     return `<button type="button" class="d${iso === '2026-09-24' ? ' today' : ''}" data-action="agenda-day:${iso}" aria-label="${esc(label)}" aria-pressed="${iso === UI.agendaDay}"><div class="n">${date.getUTCDate()}</div><div class="dots" aria-hidden="true">${items.map((item) => `<i style="${cc(item.c)}"></i>`).join('')}</div></button>`;
   }).join('');
-  return `<div class="agenda-controls"><b>${esc(selected.toLocaleDateString(appLocale(), {month:'long',year:'numeric',timeZone:'UTC'}))}</b><button class="btn-mini" type="button" data-action="agenda-expand" aria-expanded="${UI.agendaExpanded}" aria-controls="planning-calendar">${tr(UI.agendaExpanded ? 'Collapse' : 'Expand')}</button></div><div id="planning-calendar" class="week${UI.agendaExpanded ? ' month' : ''}" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${headings}${days}</div>`;
+  return `<div class="agenda-controls"><b>${esc(selected.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }))}</b><button class="btn-mini" type="button" data-action="agenda-expand" aria-haspopup="dialog">${tr('Expand')}</button></div><div id="planning-calendar" class="week" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${weekdayHeadings(firstWeekday)}${days}</div>`;
+}
+/* Month grid sheet (DESIGN.md §5): Planned and Recorded views on one grid, hero total, caption, two figures, square tinted tiles with a category disc, the day-grouped list. */
+function monthItems(view, month) {
+  if (view === 'recorded') return month === 8 ? D.monthActual.filter((x) => x.amountMinor < 0).map((x) => ({ iso: x.date, c: x.category, v: -x.amountMinor / 100, n: x.title, id: x.id, account: x.account })) : [];
+  return D.upcoming.filter((item) => new Date(upcomingISO(item) + 'T00:00:00Z').getUTCMonth() === month).map((item) => ({ iso: upcomingISO(item), c: item.c, v: item.v, n: item.n, item }));
+}
+function monthGrid(view, month, items) {
+  const firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
+  const first = new Date(Date.UTC(2026, month, 1));
+  const offset = (first.getUTCDay() - firstWeekday + 7) % 7;
+  const monthDays = new Date(Date.UTC(2026, month + 1, 0)).getUTCDate();
+  const count = Math.ceil((offset + monthDays) / 7) * 7;
+  const start = new Date(first); start.setUTCDate(start.getUTCDate() - offset);
+  const byIso = items.reduce((o, x) => ((o[x.iso] = o[x.iso] || []).push(x), o), {});
+  const tiles = Array.from({ length: count }, (_, i) => {
+    const date = new Date(start); date.setUTCDate(date.getUTCDate() + i);
+    const iso = agendaISO(date);
+    if (date.getUTCMonth() !== month) return `<span class="c out" aria-hidden="true"><span class="n">${date.getUTCDate()}</span></span>`;
+    const day = byIso[iso] || [], k = day.length, total = day.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
+    const what = k ? `${countText(k, view === 'planned' ? 'planned item' : 'record', view === 'planned' ? 'planned items' : 'records', view === 'planned' ? 'плановый платёж' : 'операция', view === 'planned' ? 'плановых платежа' : 'операции', view === 'planned' ? 'плановых платежей' : 'операций')} · ${fmt(total)}` : tr(view === 'planned' ? 'nothing planned' : 'nothing recorded');
+    const marks = k ? `<span class="disc" style="${cc(day[0].c)}">${lc((CAT[day[0].c] || CAT.uncat)[1], { size: 17 })}</span>${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
+    const action = view === 'planned' ? `agenda-day:${iso}` : `month-record-day:${iso}`;
+    return `<button type="button" class="c${iso === '2026-09-24' ? ' today' : ''}${k ? ' tint' : ''}" style="${k ? `--bc:var(--c-${CAT[day[0].c] ? day[0].c : 'uncat'})` : ''}" data-action="${action}" aria-pressed="${iso === UI.agendaDay}" aria-label="${esc(`${agendaDate(iso, { weekday: 'long' })}${iso === '2026-09-24' ? ' · ' + tr('Today') : ''} · ${what}`)}">${marks}<span class="n">${date.getUTCDate()}</span></button>`;
+  }).join('');
+  return `<div class="cal"><div class="wd">${weekdayHeadings(firstWeekday)}</div><div id="month-grid" class="grid" role="group" aria-label="${esc(tr('Month grid'))}">${tiles}</div></div>`;
+}
+function monthBody() {
+  const month = new Date(UI.agendaDay + 'T00:00:00Z').getUTCMonth(), view = UI.monthView;
+  const items = monthItems(view, month), total = items.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
+  const days = new Set(items.map((x) => x.iso)).size;
+  const seg = `<div class="seg viewseg" role="group" aria-label="${esc(tr('View'))}">${[['planned', 'Planned'], ['recorded', 'Recorded']].map(([key, label]) => `<button type="button" data-action="month-view:${key}" aria-pressed="${view === key}">${tr(label)}</button>`).join('')}</div>`;
+  const cap = view === 'planned' ? msg('monthPlannedCap', { count: countText(items.length, 'item', 'items', 'платёж', 'платежа', 'платежей') }) : msg('monthRecordedCap', { count: countText(items.length, 'record', 'records', 'операция', 'операции', 'операций'), date: fixtureDate(TODAY.label) });
+  const figs = `<div class="figs"><div class="f"><div class="k">${tr('Days with items')}</div><div class="v">${days}</div></div><div class="f"><div class="k">${tr(view === 'planned' ? 'Largest planned' : 'Largest day')}</div><div class="v">${items.length ? fmt(view === 'planned' ? Math.max(...items.map((x) => x.v)) : Math.max(...[...new Set(items.map((x) => x.iso))].map((iso) => items.filter((x) => x.iso === iso).reduce((sum, x) => sum + x.v, 0)))) : '—'}</div></div></div>`;
+  const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
+  const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
+    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short' }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, amt: m(-x.v), route: 'record:' + x.id })).join('')}</div>`; }).join('');
+  return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list || `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
+}
+function monthSheet() {
+  UI.monthView ||= 'planned';
+  showSheet(() => new Date(UI.agendaDay + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthBody, false, null, { key: 'month', raw: true });
 }
 function planningAgenda() {
   const dates = [...new Set([...D.upcoming.map(upcomingISO), UI.agendaDay])].sort();
   const groups = dates.map((date) => {
     const items = D.upcoming.filter((item) => upcomingISO(item) === date);
     const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
-    return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short'}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : `<p class="private-note">${tr('No planned payment in the demo fixture for this day.')}</p>`}</section>`;
+    return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short'}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>`}</section>`;
   }).join('');
-  return `${agendaCalendar()}<p class="private-note">${tr('Planned fixture coverage: 24 Sep–7 Oct 2026. Calendar selection does not filter the agenda.')}</p><div id="planning-agenda">${groups}</div>`;
+  return `${agendaCalendar()}<div id="planning-agenda">${groups}</div>`;
+}
+const subscriptionISO = (next) => { const [d, mo] = next.split(' '); return `2026-${mo === 'Sep' ? '09' : '10'}-${String(d).padStart(2, '0')}`; };
+function envelopeRow(e, b) {
+  const over = e.spent > e.limit, ahead = !over && e.limit > 0 && e.spent / e.limit > b.pace;
+  const s = over ? msg('envelopeOver', { symbol: sf('exclamationmark.circle', { size: 11 }), delta: m(e.spent - e.limit), limit: m(e.limit) })
+    : ahead ? msg('envelopeAhead', { symbol: sf('exclamationmark.triangle', { size: 11 }), spent: m(e.spent), limit: m(e.limit) })
+    : msg('envelopeSpent', { spent: m(e.spent), limit: m(e.limit) });
+  return row({
+    key: 'envelope:' + e.c, lead: glyph(e.c), t: esc(tr(e.n)), s,
+    amt: m(e.limit - e.spent), amt2: tr(over ? 'over' : 'left'),
+    extra: mini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace: over ? undefined : b.pace, cc: cc(e.c) }),
+    action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
+  });
 }
 function screenPlanning() {
-  const b = D.budget;
+  const b = D.budget, over = b.spent > b.limit;
+  const toCover = D.envelopes.filter((e) => e.spent > e.limit).reduce((sum, e) => sum + actualMinor(e.spent.toFixed(2)) - actualMinor(e.limit.toFixed(2)), 0) / 100;
   const lead = `<div class="lead">
     ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
-    <div class="cap">${tr("Remaining · Expense limit · September")}</div>
-    <p class="private-note">${tr("All accounts · EUR · Actual expenses 1–24 Sep")}<br>${tr('Groceries, Eating out, Transport ·')} ${actionButton('Budget scope', 'budget-scope')}</p>
+    <div class="cap">${tr("Remaining · Expense limit")} <button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button></div>
     ${summarySentence(msg('planningSummary', {spent:fmt(b.spent),limit:fmt(b.limit),date:fixtureDate(TODAY.label, 'long'),days:countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней')}), 'planning-summary')}
     ${paceChart(b)}
-    <div class="foot" style="margin-top:14px">${b.spent > b.limit ? statusChip('neg', 'Over') : b.ahead > 0 ? statusChip('warn', 'Ahead of even pace') : ''}<span class="legend">${tr('Even pace')} ${fmt(b.paceAmount)}</span></div>
+    <div class="foot">${over ? statusChip('neg', 'Over') : b.ahead > 0 ? statusChip('warn', 'Ahead of even pace') : ''}<span class="legend"><i class="sw lim" aria-hidden="true"></i>${tr('Limit')} ${fmt(b.limit)}${over ? '' : ` · <i class="sw pace" aria-hidden="true"></i>${tr('Even pace')} ${fmt(b.paceAmount)}`}</span></div>
   </div>`;
-  const env = sec({ title: 'Envelopes', right: msg('envelopesSummary', {count:D.envelopes.length,over:D.over}), body: `<div class="rows">${D.envelopes.map((e) => {
-    const over = e.spent > e.limit;
-    return row({
-      key:'envelope:' + e.c, lead: glyph(e.c), t: esc(tr(e.n)), amt: m(e.spent), chev: false,
-      s: over ? msg('envelopeOver', {symbol:sf('exclamationmark.circle', {size:11}),delta:m(e.spent-e.limit),limit:m(e.limit)}) : msg('envelopeRemaining', {remaining:m(e.limit-e.spent),limit:m(e.limit)}),
-      extra: mini(e.spent / e.limit, { over, pace: over ? undefined : b.pace, cc: cc(e.c) }),
-      action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}">${tr("Cover")}</button>` : '',
-    });
-  }).join('')}</div>` });
+  const env = sec({ title: 'Envelopes', right: D.over ? msg('envelopesSummary', { over: D.over, amount: fmt(toCover) }) : tr('All within limit'), body: `<div class="rows">${D.envelopes.map((e) => envelopeRow(e, b)).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: planningAgenda() });
+  const subsSorted = [...D.subs].sort((a, c) => subscriptionISO(a.next).localeCompare(subscriptionISO(c.next)));
   const subs = sec({ title: 'Subscriptions', right: `${m(D.subsMonth)} <small>${tr("/ month")}</small>`, body: `<div class="rows">
-      ${D.subs.slice(0, 3).map((x) => row({ key: 'subscription:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}
+      ${subsSorted.slice(0, 3).map((x) => row({ key: 'subscription:' + x.n, lead: glyph('subs'), t: esc(x.n), s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}
     </div>` });
   const goal = sec({ title: 'Goals', body: `<div class="rows">${row({
-    lead: `<div class="g ringrow"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="22" cy="22" r="17" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${0.6 * 106.8} 106.8" transform="rotate(-90 22 22)"/></svg></div>`,
-    key:'emergency-fund', t: S.lang === 'ru' ? 'Резервный фонд · 60%' : 'Emergency fund · 60%', s: msg('goalSummary', {saved:m(3000),target:m(5000),next:m(250)}),
+    lead: `<div class="g ringrow" role="img" aria-label="${esc(msg('goalRing', { share: '60%' }))}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--track)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(0.6 * 106.8).toFixed(1)} 106.8" transform="rotate(-90 20 20)"/></svg>${lc('piggy-bank', { size: 18 })}</div>`,
+    key:'emergency-fund', t: esc(tr('Emergency fund')), s: msg('goalSummary', {next:m(250),date:fixtureDate('1 Oct')}), amt: m(3000), amt2: msg('goalOf', {share:'60%',target:fmt(5000)}),
   })}</div>` });
   return `${lead}<div class="page">${env}${upcoming}${subs}${goal}</div>`;
 }
+/* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
+function privatePlanning() {
+  const b = D.budget;
+  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><div class="cap">${tr("Remaining · Expense limit")}</div><p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
+  const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
+  return `${lead}<div class="page">${env}${upcoming}</div>`;
+}
 
 /* ===== Capital ===== */
-/* Synthetic snapshots have exact dates. The current period is not a month end. */
+/* Month-end snapshots carry their composition; the current snapshot (today) derives from the balances above. */
+const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const isoLabel = (iso) => `${Number(iso.slice(8, 10))} ${MONTHS_EN[Number(iso.slice(5, 7)) - 1]}`;
+const TODAY_ISO = '2026-09-24';
+const dayOf = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 864e5;
 function capitalSnapshots() {
-  const dates = [['2026-06-30', '30 Jun'], ['2026-07-31', '31 Jul'], ['2026-08-31', '31 Aug']];
-  return [...D.trend.map((t, i) => ({ date: dates[i][0], label: dates[i][1], value: t[1], current: false })),
-    { date: '2026-09-24', label: '24 Sep', value: D.netWorth, current: true }];
+  return [...D.trend.map(([date, value, parts]) => ({ date, label: isoLabel(date), value, parts, current: false })),
+    { date: TODAY_ISO, label: TODAY.label, value: D.netWorth, parts: { assets: D.assets, liabilities: D.liabilities, investment: D.invTotal }, current: true }];
+}
+const snapshotStatus = (x) => tr(x.current ? x.value === null ? 'Current period · unavailable' : 'Current period · estimate' : 'Completed month end');
+/* Ranges offer covered spans only: 3M when at least three snapshots fall inside it and earlier ones exist; All always (DESIGN.md §5). */
+const RECENT_FROM = '2026-06-24';
+function capitalRanges() {
+  const all = capitalSnapshots(), recent = all.filter((x) => x.date >= RECENT_FROM);
+  return recent.length >= 3 && recent.length < all.length ? [['recent', '3M'], ['all', 'All']] : [['all', 'All']];
+}
+/* Data-fit domain on nice steps; a zero rule shows only when the domain crosses zero. */
+function capitalSeries() {
+  const all = capitalSnapshots();
+  const range = capitalRanges().some(([key]) => key === UI.capitalRange) ? UI.capitalRange : 'all';
+  const points = range === 'recent' ? all.filter((x) => x.date >= RECENT_FROM) : all;
+  const values = points.map((x) => x.value).filter((v) => v !== null);
+  const min = Math.min(...values), max = Math.max(...values), span = Math.max(max - min, 1);
+  const step = [100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000, 20000, 50000].find((s) => s >= span / 2.2) || 50000;
+  const lo = Math.floor(min / step) * step, hi = Math.max(Math.ceil(max / step) * step, lo + step);
+  const ticks = []; for (let v = lo; v <= hi + 1e-6; v += step) ticks.push(v);
+  return { range, points, lo, hi, ticks, first: points[0], change: D.netWorth === null ? null : r2(D.netWorth - points[0].value) };
+}
+function compactMoney(v) {
+  const k = Math.abs(v) / 1000, sign = v < 0 ? '−' : '';
+  const text = k >= 1 ? (Number.isInteger(k) ? String(k) : k.toFixed(1)) : String(Math.abs(v));
+  if (S.lang === 'ru') return `${sign}${text.replace('.', ',')}${k >= 1 ? ' тыс.' : ''} €`;
+  return `${sign}€${text}${k >= 1 ? 'k' : ''}`;
+}
+/* Net worth history in the Swift Charts idiom: hairline gridlines with trailing compact value labels, a neutral line for the earlier periods meeting a tinted segment for the current period (DESIGN.md §5 trend rule), haloed marks, a date-proportional x axis. An incomplete current snapshot draws no mark and no segment. Hidden mode keeps fixed tracks and dates only. */
+function netWorthChart(o = {}) {
+  const xl = S.size === 'xxL', W = 400, H = xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, gutter = xl ? 60 : 46;
+  const px0 = 6, px1 = W - gutter, est = (t) => t.length * fs * 0.58;
+  const series = o.hidden ? { points: capitalSnapshots(), ticks: [0, 0.5, 1] } : capitalSeries();
+  const pts = series.points, n = pts.length;
+  const monthDays = new Date(Date.UTC(2026, Number(TODAY_ISO.slice(5, 7)), 0)).getUTCDate();
+  const t0 = dayOf(pts[0].date), t1 = dayOf(TODAY_ISO.slice(0, 8) + String(monthDays));
+  const X = (iso) => px0 + ((dayOf(iso) - t0) / (t1 - t0)) * (px1 - px0);
+  const Y = o.hidden ? (f) => base - f * (base - top) : (v) => base - ((v - series.lo) / (series.hi - series.lo)) * (base - top);
+  /* axis labels sit under their dates; when neighbours would touch, every other label from the current one back is dropped */
+  const labels = pts.map((x) => { const w = est(fixtureDate(x.label)), cx = X(x.date); const anchor = cx - w / 2 < 0 ? 'start' : cx + w / 2 > W ? 'end' : 'middle'; const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2; return { x, cx, w, anchor, left, right: left + w }; });
+  const every = labels.some((l, i) => i && l.left < labels[i - 1].right + 6) ? 2 : 1;
+  const axis = labels.map((l, i) => (n - 1 - i) % every ? '' : `<text x="${l.cx.toFixed(1)}" y="${H - 3}" text-anchor="${l.anchor}" class="lbl${l.x.current ? ' cur' : ''}">${esc(fixtureDate(l.x.label))}</text>`).join('');
+  const grid = series.ticks.map((v) => {
+    const y = Y(v).toFixed(1), zero = !o.hidden && v === 0;
+    return `<line x1="${px0}" y1="${y}" x2="${px1}" y2="${y}" stroke="var(--lead-${zero ? 'ink3' : 'track'})" stroke-width="1"/>${o.hidden ? '' : `<text x="${W}" y="${(Number(y) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${esc(compactMoney(v))}</text>`}`;
+  }).join('');
+  if (o.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${grid}${axis}</svg>`;
+  const valid = pts.filter((x) => x.value !== null), monthEnds = valid.filter((x) => !x.current);
+  const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`;
+  const earlier = monthEnds.length > 1 ? `<path d="M${monthEnds.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>` : '';
+  const cur = pts[n - 1], prev = monthEnds[monthEnds.length - 1];
+  const current = cur.current && cur.value !== null && prev ? `<path d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>` : '';
+  const pick = valid.find((x) => x.date === UI.capitalPick);
+  const rule = pick ? `<line x1="${X(pick.date).toFixed(1)}" y1="${top - 6}" x2="${X(pick.date).toFixed(1)}" y2="${base}" stroke="var(--lead-ink2)" stroke-width="1"/>` : '';
+  const marks = valid.map((x) => {
+    const cx = X(x.date).toFixed(1), cy = Y(x.value).toFixed(1);
+    const label = `${fixtureDate(x.label + ' 2026')} · ${fmt(x.value)} · ${snapshotStatus(x)}`;
+    const mark = x.current
+      ? `<circle data-snapshot-date="${x.date}" data-snapshot-kind="current" cx="${cx}" cy="${cy}" r="5" fill="var(--tint-lead)" stroke="var(--lead)" stroke-width="2"/>`
+      : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${cx}" cy="${cy}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`;
+    return `<g class="pt" role="button" tabindex="0" data-action="capital-pick:${x.date}" aria-label="${esc(label)}" aria-pressed="${x.date === UI.capitalPick}"><circle class="hit" cx="${cx}" cy="${cy}" r="14" fill="transparent"/>${mark}</g>`;
+  }).join('');
+  const last = valid[valid.length - 1];
+  const aria = msg('capitalChartLabel', { first: fixtureDate(series.first.label + ' 2026'), last: fixtureDate(last.label + ' 2026'), from: fmt(series.first.value), to: fmt(last.value), change: fmt(r2(last.value - series.first.value), 'EUR', { sign: true }) });
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="group" aria-label="${esc(aria)}">${grid}${rule}${earlier}${current}${marks}${axis}</svg>`;
 }
 function capitalSnapshotList() {
-  showSheet(() => 'Snapshots',() => `<p>${tr("All covered snapshots · EUR. Synthetic illustration fixtures.")}</p><div class="rows">${capitalSnapshots().map((x) => row({
-    t: fixtureDate(x.label + ' 2026'), s: tr(x.current ? x.value === null ? 'Current period · unavailable' : 'Current period · estimate' : 'Completed month end'), amt: m(x.value), route: 'capital-snapshot:' + x.date,
+  showSheet(() => 'Snapshots', () => `<p>${tr("All covered snapshots · EUR.")}</p><div class="rows">${capitalSnapshots().map((x) => row({
+    t: fixtureDate(x.label + ' 2026'), s: snapshotStatus(x), amt: m(x.value), route: 'capital-snapshot:' + x.date,
   })).join('')}</div>`);
 }
+/* Snapshot detail: the net worth with its composition; opened from the list (Back returns to it) or from a chart mark. */
+function snapshotSheet(iso, el) {
+  const x = capitalSnapshots().find((s) => s.date === iso);
+  if (!x) return;
+  if (x.value === null) { valuationBasis(); return; }
+  const p = x.parts || {};
+  showSheet(() => fixtureDate(x.label + ' 2026'), () => `${hero(x.value)}<p class="cap">${tr('Net worth')} · ${snapshotStatus(x)}</p><div class="grp" aria-label="${esc(tr('Composition'))}">${cell('Assets', fmtTotal(p.assets ?? null))}${cell('Liabilities', fmt(p.liabilities ?? null))}${cell('Investments', fmtTotal(p.investment ?? null))}${cell('GEL rate', '1 GEL = 0.35 EUR')}</div>`, false, el);
+}
+const showAsList = () => `<button type="button" class="link" data-action="capital-snapshots" aria-haspopup="dialog">${tr('Show as list')}${sf('chevron.forward')}</button>`;
+/* Below three snapshots the block keeps the two-point comparison (DESIGN.md §5). */
+function capitalComparison(all) {
+  const valid = all.filter((x) => x.value !== null), a = valid[valid.length - 2], b = valid[valid.length - 1];
+  if (!a || !b) return '';
+  return `<div class="capital-history"><div class="figs">${[a, b].map((x) => `<div class="f"><div class="k">${esc(fixtureDate(x.label))}</div><div class="v">${fmt(x.value)}</div></div>`).join('')}</div></div><div class="foot chart-foot"><span class="legend">${tr('Fewer than three snapshots. The chart starts at the third month end.')}</span>${showAsList()}</div>`;
+}
 function capitalHistory() {
-  const snapshots = capitalSnapshots().slice(UI.capitalRange === 'recent' ? 1 : 0);
-  const pts = snapshots.map((x) => x.value);
-  const top = Math.ceil(Math.max(...pts.filter((value) => value !== null)) / 1000) * 1000;
-  const X = (i) => 12 + i * (376 / (pts.length - 1)), Y = (v) => 88 - (v / top) * 84;
-  const path = (arr, off) => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i + off).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
-  const historical = pts.slice(0, -1);
+  const all = capitalSnapshots();
+  if (all.filter((x) => x.value !== null).length < 3) return capitalComparison(all);
+  const s = capitalSeries(), ranges = capitalRanges();
+  const seg = ranges.length > 1 ? `<div class="seg" role="group" aria-label="${esc(tr("Net worth history range"))}">${ranges.map(([key, label]) => `<button type="button" data-action="capital-range:${key}" aria-pressed="${s.range === key}">${esc(tr(label))}</button>`).join('')}</div>` : '';
+  const changeText = s.change === null ? tr('Unavailable') : fmt(s.change, 'EUR', { sign: true });
   return `<div class="capital-history">
-    <div class="chead"><div class="seg" role="group" aria-label="${esc(tr("Net worth history range"))}">${[['recent', 'Jul–Sep'], ['all', 'All']].map(([key, label]) => `<button type="button" data-action="capital-range:${key}" aria-pressed="${UI.capitalRange === key}">${tr(label)}</button>`).join('')}</div></div>
-    <svg class="line" viewBox="0 0 400 92" aria-hidden="true">
-      <line x1="0" y1="88" x2="400" y2="88" stroke="var(--lead-track)" stroke-width="1"/>
-      <path d="${path(historical, 0)}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      ${D.netWorth === null ? '' : `<path d="${path(pts.slice(-2), pts.length - 2)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>`}
-      ${snapshots.map((x, i) => x.value === null ? '' : x.current
-        ? `<rect data-snapshot-date="${x.date}" data-snapshot-kind="current" x="${X(i) - 4}" y="${Y(x.value) - 4}" width="8" height="8" fill="var(--tint-lead)"/>`
-        : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${X(i)}" cy="${Y(x.value)}" r="3" fill="var(--lead)" stroke="var(--lead-ink2)" stroke-width="2"/>`).join('')}
-    </svg>
-    <div class="ax">${snapshots.map((x) => `<span class="${x.current ? 'cur' : ''}">${fixtureDate(x.label)}</span>`).join('')}</div>
-    <div class="cap2"><span>${msg('capitalRange', {first:fixtureDate(snapshots[0].label)})}</span><span>${fmt(pts[0])} → ${fmt(D.netWorth)}</span></div>
-    <p class="cap">${D.netWorth === null ? msg('capitalHistoryUnavailable') : tr('Month-end snapshots (circles); current snapshot as of 24 Sep 2026 (square) · estimate.')}</p>
-    <div class="preview-actions">${actionButton('Snapshots', 'capital-snapshots')}</div>
-  </div>`;
+    <div class="chead"><span class="ctitle">${tr('Net worth history')}</span>${seg}</div>
+    <p class="rline"><span>${esc(fixtureDate(s.first.label))}–${esc(fixtureDate(TODAY.label + ' 2026'))}</span> · <span class="v">${changeText}</span></p>
+    ${netWorthChart()}
+  </div>
+  <div class="foot chart-foot"><span class="legend">${D.netWorth === null ? msg('capitalHistoryUnavailable') : msg('capitalLegend', { date: fixtureDate(TODAY.label + ' 2026') })}</span>${showAsList()}</div>`;
+}
+/* The estimate sentence: growth, decrease, or no change, with the cash flow and valuation parts when they reconcile (DESIGN.md §4). */
+function capitalSentence() {
+  const date = fixtureDate('31 Aug', 'long');
+  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff), valuation: fmt(D.valuation) }) : '.';
+  if (D.growth === 0) return msg('capitalFlat', { date });
+  return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: fmt(Math.abs(D.growth)), date, explanation });
 }
 function screenCapital() {
+  const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
+  const incomplete = D.netWorth === null;
+  const reasons = [D.rateGEL === null ? tr('a current GEL rate is unavailable') : '', D.invTotal === null ? tr('a current investment price is unavailable') : ''].filter(Boolean);
+  const sentence = incomplete
+    ? summarySentence(msg('capitalIncomplete', { reason: reasons.join(tr(' and ')) }), 'valuation-basis')
+    : summarySentence(capitalSentence(), 'capital-change');
   const lead = `<div class="lead">
     ${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}
     ${hero(D.netWorth)}
-    <div class="cap">${tr('Net worth')} · ${tr(D.netWorth === null ? 'unavailable current valuation' : 'estimate')}</div>
-    ${D.netWorth === null ? `<p class="private-note">${msg('capitalUnavailable', {action:actionButton('Valuation basis','valuation-basis')})}</p>` : summarySentence(msg('capitalChanged', {growth:fmt(D.growth,'EUR',{sign:true}),explanation:r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', {flow:fmt(D.diff,'EUR',{sign:true}),valuation:fmt(D.valuation,'EUR',{sign:true})}) : tr('The current record fixture does not reconcile this snapshot change.')}), 'capital-change')}
-    <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
+    <div class="cap">${tr('Net worth')} · ${tr(incomplete ? 'incomplete' : 'estimate')} <button type="button" class="info" data-action="valuation-basis" aria-haspopup="dialog" aria-label="${esc(tr('Valuation basis'))}">${sf('info.circle')}</button></div>
+    ${sentence}
+    ${incomplete ? `<div class="foot"><button type="button" class="actbtn" data-action="valuation-basis">${esc(tr(D.rateGEL === null ? 'Add rate' : 'Add price'))}</button></div>` : ''}
+    <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${approx && D.assets !== null ? '≈ ' : ''}${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
-  const accounts = sec({ title: 'Accounts', right: totalAmount(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
+  const deficits = D.accounts.filter(accountDeficit);
+  const deficitSum = r2(deficits.reduce((s, a) => s + (a.v ?? 0), 0));
+  const accounts = sec({ title: 'Accounts', right: approxTotal(D.accTotal, approx), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
   const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `<div class="rows">
-      ${D.investments.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: 'valuation-basis' })).join('')}
+      ${D.investments.map((x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' })).join('')}
     </div>` });
   const debts = sec({ title: 'Debts', right: m(D.liabilities), body: `<div class="rows">
       ${D.debts.map((x) => row({ key: 'debt:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) })).join('')}
     </div>` });
   return `${lead}<div class="page">${accounts}${inv}${debts}</div>`;
+}
+/* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
+function privateCapital() {
+  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><div class="cap">${tr('Net worth')}</div><p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p><div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  return `${lead}<div class="page">${sec({ title: 'Accounts', chev: false, body: hiddenRows(D.accounts) })}${sec({ title: 'Investments', chev: false, body: hiddenRows(D.investments) })}${sec({ title: 'Debts', chev: false, body: hiddenRows(D.debts) })}</div>`;
 }
 
 function analysisComparison() {
@@ -1322,6 +1549,21 @@ Object.entries({
   "Enter a positive amount with at most two decimal places and a valid 2026 date up to today.": "Введите положительную сумму не более чем с двумя знаками после запятой и корректную дату 2026 года не позже сегодняшней.",
   "This record is no longer available.": "Эта операция больше недоступна.", "Open in Transactions": "Открыть в Операциях",
 }).forEach(([key, value]) => { if (!Object.hasOwn(RU_COPY, key)) RU_COPY[key] = value; }); /* existing translations win */
+Object.entries({
+  "Remaining · Expense limit": "Остаток · лимит расходов", "Emergency fund": "Резервный фонд", "All within limit": "Все в пределах лимита", "On pace": "В темпе",
+  "over": "сверх", "left": "осталось", "Planned": "Запланировано", "Recorded": "Учтено", "View": "Вид", "Days with items": "Дней с платежами", "Largest planned": "Крупнейший платёж", "Largest day": "Крупнейший день",
+  "nothing planned": "ничего не запланировано", "nothing recorded": "ничего не учтено", "Month grid": "Сетка месяца", "Nothing in this month.": "В этом месяце ничего нет.",
+  "No planned payment on this day.": "На этот день плановых платежей нет.",
+}).forEach(([key, value]) => { if (!Object.hasOwn(RU_COPY, key)) RU_COPY[key] = value; });
+/* Capital additions (existing translations win). */
+Object.entries({
+  "3M": "3 мес.", "Net worth history": "История чистого капитала", "Show as list": "Показать списком", "incomplete": "неполный итог",
+  "Add rate": "Указать курс", "Add price": "Указать цену", "a current GEL rate is unavailable": "нет текущего курса GEL", "a current investment price is unavailable": "нет текущей цены инвестиции", " and ": " и ",
+  "Valuation": "Переоценка", "Exchange rates": "Курсы валют", "1 GEL = 0.35 EUR · unchanged": "1 GEL = 0,35 EUR · без изменений", "Composition": "Состав", "GEL rate": "Курс GEL",
+  "Current valuation · as of 24 Sep 2026 · EUR.": "Текущая оценка · на 24 сент. 2026 г. · EUR.", "Current exchange rate: 1 GEL = 0.35 EUR.": "Текущий курс: 1 GEL = 0,35 EUR.",
+  "All covered snapshots · EUR.": "Все охваченные снимки · EUR.", "10 units · priced 23 Sep": "10 единиц · цена на 23 сент.", "Current period · unavailable": "Текущий период · недоступно",
+  "Fewer than three snapshots. The chart starts at the third month end.": "Снимков меньше трёх. График появится после третьего конца месяца.",
+}).forEach(([key, value]) => { if (!Object.hasOwn(RU_COPY, key)) RU_COPY[key] = value; });
 function appLocale() { return S.lang === 'ru' ? 'ru-RU' : 'en-GB'; }
 function tr(key) { return S.lang === 'ru' && Object.hasOwn(RU_COPY, key) ? RU_COPY[key] : key; }
 const categoryName = (id) => tr((CAT[id] || CAT.uncat)[0]);
@@ -1350,6 +1592,18 @@ function countText(count, enSingular, enPlural, ruOne, ruFew, ruMany) {
 }
 
 const MESSAGES = {
+  "paceOverLabel": ["Over {value}", "Превышение {value}"],
+  "paceAheadShort": ["{value} ahead", "{value} быстрее"],
+  "paceBehindShort": ["{value} behind", "{value} медленнее"],
+  "paceAccessibilityOver": ["Spent {spent} of the {limit} limit through {date}, over the limit by {value}", "Расход {spent} из лимита {limit} по {date}; лимит превышен на {value}"],
+  "hiddenPlanningSummary": ["Amounts are hidden. Spending against the limit through {date}, with {days} left.", "Суммы скрыты. Расход относительно лимита по {date}. Осталось {days}."],
+  "envelopeAhead": ["<span class=\"warn\">{symbol} Ahead of even pace</span> · {spent} of {limit}", "<span class=\"warn\">{symbol} Быстрее равномерного темпа</span> · {spent} из {limit}"],
+  "envelopeSpent": ["Spent {spent} of {limit}", "Потрачено {spent} из {limit}"],
+  "coverLabel": ["Cover {name} overspend", "Покрыть перерасход: {name}"],
+  "goalOf": ["{share} · of {target}", "{share} · из {target}"],
+  "goalRing": ["{share} of the goal", "{share} цели"],
+  "monthPlannedCap": ["Planned · {count}", "Запланировано · {count}"],
+  "monthRecordedCap": ["Recorded · {count} through {date}", "Учтено · {count} по {date}"],
   "convertedLabel": ["Approximately {amount}, converted from {original}", "Приблизительно {amount}, пересчитано из {original}"],
   "rateLine": ["1 € = {rate} · {date}", "1 € = {rate} · {date}"],
   "ruleOffer": ["Apply {category} to {payee}?", "Применить «{category}» к «{payee}»?"],
@@ -1419,7 +1673,7 @@ const MESSAGES = {
   ],
   "planningSummary": [
     "You spent <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
-    "Вы потратили <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date} Осталось <span class=\"v\">{days}</span>."
+    "Вы потратили <span class=\"v\">{spent}</span> из лимита <span class=\"v\">{limit}</span> по {date}. Осталось <span class=\"v\">{days}</span>."
   ],
   "paceAhead": [
     "{value} ahead of the even pace",
@@ -1438,24 +1692,60 @@ const MESSAGES = {
     "Расход {spent} из лимита {limit} по {date}; {ahead}; равномерный темп {pace}"
   ],
   "envelopesSummary": [
-    "{count} <small>· {over} over</small>",
-    "{count} <small>· превышен лимит: {over}</small>"
+    "{over} over <small>· {amount} to cover</small>",
+    "превышено: {over} <small>· покрыть {amount}</small>"
   ],
   "envelopeOver": [
-    "<span class=\"neg\">{symbol} Over</span> by {delta} of {limit}",
-    "<span class=\"neg\">{symbol} Превышен</span> на {delta} из {limit}"
+    "<span class=\"neg\">{symbol} Over</span> · limit {limit}",
+    "<span class=\"neg\">{symbol} Превышен</span> · лимит {limit}"
   ],
   "envelopeRemaining": [
     "{remaining} left of {limit}",
     "Осталось {remaining} из {limit}"
   ],
   "goalSummary": [
-    "{saved} of {target} in Savings · next {next} on 1 Oct",
-    "{saved} из {target} на счёте Savings · следующий взнос {next} 1 октября"
+    "Savings · next {next} on {date}",
+    "Savings · следующий взнос {next} {date}"
   ],
-  "capitalRange": [
-    "{first}–24 Sep 2026 · from 0",
-    "{first}–24 сент. 2026 г. · от 0"
+  "capitalLegend": [
+    "Month-end snapshots · current snapshot as of {date}",
+    "Снимки на конец месяца · текущий снимок на {date}"
+  ],
+  "capitalChartLabel": [
+    "Net worth from {first} to {last}: {from} to {to}, {change}. Estimate.",
+    "Чистый капитал с {first} по {last}: с {from} до {to}, {change}. Оценка."
+  ],
+  "capitalGrew": [
+    "Your estimated net worth grew by <span class=\"v\">{change}</span> since {date}{explanation}",
+    "Ваш оценочный чистый капитал вырос на <span class=\"v\">{change}</span> с {date}{explanation}"
+  ],
+  "capitalFell": [
+    "Your estimated net worth fell by <span class=\"v\">{change}</span> since {date}{explanation}",
+    "Ваш оценочный чистый капитал снизился на <span class=\"v\">{change}</span> с {date}{explanation}"
+  ],
+  "capitalFlat": [
+    "Your estimated net worth is unchanged since {date}.",
+    "Ваш оценочный чистый капитал не изменился с {date}."
+  ],
+  "capitalIncomplete": [
+    "Your net worth is incomplete: {reason}.",
+    "Ваш чистый капитал неполный: {reason}."
+  ],
+  "hiddenCapitalSummary": [
+    "Net worth as of {date}. Amounts are hidden.",
+    "Чистый капитал на {date}. Суммы скрыты."
+  ],
+  "incomeExpenseLine": [
+    "Income {income} · Expense {expense}",
+    "Доходы {income} · Расходы {expense}"
+  ],
+  "sinceDate": [
+    "since {date}",
+    "с {date}"
+  ],
+  "deficitsLine": [
+    "Deficits {amount} · {count}",
+    "Дефициты {amount} · {count}"
   ],
   "gainSince": [
     "{amount} since purchase",
@@ -1618,24 +1908,20 @@ const MESSAGES = {
     "Текущий курс GEL недоступен. Счёт Lari account ({lari}) и наличные Cash ({cash}) нельзя включить в общий итог EUR. Учтённые исторические суммы расходов в EUR не изменяются."
   ],
   "investmentValue": [
-    "Investment value {amount} · synthetic entered price.",
-    "Стоимость инвестиции {amount} · искусственная указанная цена."
+    "Investment value {amount} · price entered 23 Sep.",
+    "Стоимость инвестиции {amount} · цена указана 23 сент."
   ],
   "capitalHistoryUnavailable": [
-    "Month-end snapshots (circles); current snapshot as of 24 Sep 2026 is unavailable; the line stops before the missing point.",
-    "Снимки на конец месяца — круги; текущий снимок на 24 сентября 2026 года недоступен; линия заканчивается перед отсутствующей точкой."
+    "Month-end snapshots · current snapshot as of 24 Sep 2026 is unavailable; the line stops before the missing point.",
+    "Снимки на конец месяца · текущий снимок на 24 сент. 2026 г. недоступен; линия заканчивается перед отсутствующей точкой."
   ],
   "capitalUnavailable": [
     "Current net worth is incomplete because a current rate or investment price is unavailable. {action}",
     "Текущий чистый капитал неполный: курс или цена инвестиции недоступны. {action}"
   ],
-  "capitalChanged": [
-    "Since 31 Aug the balance illustration changed by <span class=\"v\">{growth}</span>. {explanation}",
-    "С 31 августа пример остатков изменился на <span class=\"v\">{growth}</span>. {explanation}"
-  ],
   "capitalReconciles": [
-    "Cash flow <span class=\"v\">{flow}</span> and valuation <span class=\"v\">{valuation}</span>.",
-    "Движение денег: <span class=\"v\">{flow}</span>; переоценка: <span class=\"v\">{valuation}</span>."
+    ": <span class=\"v\">{flow}</span> from cash flow and <span class=\"v\">{valuation}</span> from valuation.",
+    ": <span class=\"v\">{flow}</span> от движения денег и <span class=\"v\">{valuation}</span> от переоценки."
   ],
   "overviewIncomeExpense": [
     "You earned <span class=\"v\">{income}</span> and spent <span class=\"v\">{expense}</span>. {detail}",
@@ -1911,7 +2197,7 @@ function trashAsk() {
   const r = recordView(UI.trashAsk); if (!r) return '';
   return `<div class="ask-dim" data-action="trash-cancel"></div><div class="ask" role="alertdialog" aria-labelledby="ask-title"><div class="box"><div class="t"><b id="ask-title">${tr('Move to Trash?')}</b>${esc(msg('trashBody', { title: payeeOf(r) }))}</div><button type="button" class="danger" data-action="trash-confirm">${tr('Move to Trash')}</button><button type="button" data-action="trash-cancel">${tr('Cancel')}</button></div></div>`;
 }
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', agendaExpanded: false, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', recordMenu: false, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', recordMenu: false, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
@@ -2025,6 +2311,8 @@ function renderRecordList() {
 }
 
 function privateScreen() {
+  if (S.screen === 'planning') return privatePlanning();
+  if (S.screen === 'capital') return privateCapital();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
   return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
 }
@@ -2105,7 +2393,12 @@ function handleAction(action, el) {
   if (action === 'planning-summary') { budgetScopeDetail(); return; }
   if (action === 'capital-change') {
     if (D.netWorth === null) { valuationBasis(); return; }
-    showSheet(() => 'Net worth change', () => `<p>${tr('Synthetic balance snapshots · EUR · all accounts, investments, and debts. Historical balance reconciliation remains outside this fixture.')}</p><p>${msg('capitalChanged', {growth:fmt(D.growth,'EUR',{sign:true}),explanation:r2(D.diff+D.valuation)===D.growth?msg('capitalReconciles',{flow:fmt(D.diff,'EUR',{sign:true}),valuation:fmt(D.valuation,'EUR',{sign:true})}):tr('The current record fixture does not reconcile this snapshot change.')})}</p><div class="rows">${capitalSnapshots().slice(-2).map((snapshot) => row({t:fixtureDate(snapshot.label+' 2026'),s:tr(snapshot.current?'Current period · estimate':'Completed month end'),amt:m(snapshot.value),route:'capital-snapshot:'+snapshot.date})).join('')}</div>${actionButton('Valuation basis','valuation-basis')}`);
+    const snaps = capitalSnapshots(), prev = snaps.filter((x) => !x.current).pop(), cur = snaps.find((x) => x.current);
+    showSheet(() => 'Net worth change', () => `${hero(D.growth, 'EUR', { sign: true })}<p class="cap">${esc(fixtureDate(prev.label + ' 2026'))} → ${esc(fixtureDate(TODAY.label + ' 2026'))} · ${tr('estimate')}</p><div class="rows">
+      ${row({ lead: `<div class="g">${lc('arrow-left-right')}</div>`, t: tr('Cash flow'), s: msg('incomeExpenseLine', { income: fmt(D.income), expense: fmt(D.expense) }), amt: m(D.diff, 'EUR', { sign: true }), chev: false })}
+      ${row({ lead: `<div class="g">${lc('chart-line')}</div>`, t: tr('Valuation'), s: `${esc(D.investments[0].n)} · ${msg('sinceDate', { date: fixtureDate('31 Aug') })}`, amt: m(D.valuation, 'EUR', { sign: true }), chev: false })}
+      ${row({ lead: `<div class="g">${lc('banknote')}</div>`, t: tr('Exchange rates'), s: tr('1 GEL = 0.35 EUR · unchanged'), chev: false })}
+    </div><div class="gh">${tr('Snapshots')}</div><div class="rows">${[prev, cur].map((x) => row({ t: fixtureDate(x.label + ' 2026'), s: snapshotStatus(x), amt: m(x.value), route: 'capital-snapshot:' + x.date })).join('')}</div><div class="preview-actions">${actionButton('Valuation basis', 'valuation-basis')}</div>`);
     return;
   }
   if (action === 'analytics-flow' || action === 'analytics-categories') {
@@ -2122,14 +2415,10 @@ function handleAction(action, el) {
   if (action === 'scenario-reset') { selectReviewScenario('normal'); render(); return; }
   if (action === 'analysis-comparison') { analysisComparisonDetail(); return; }
   if (action === 'budget-scope') { budgetScopeDetail(); return; }
-  if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
+  if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; UI.capitalPick = null; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
   if (action === 'capital-snapshots') { capitalSnapshotList(); return; }
-  if (action.startsWith('capital-snapshot:')) {
-    const snapshot = capitalSnapshots().find((x) => x.date === action.slice(17));
-    if (snapshot?.value === null) { valuationBasis(); return; }
-    if (snapshot) showSheet(() => fixtureDate(snapshot.label + ' 2026'),() => `<p>${msg('snapshotDetail', {status:tr(snapshot.current ? 'Current period · estimate' : 'Completed month end'),amount:m(snapshot.value)})}</p><p>${tr("Synthetic read-only illustration. Historical assets and liabilities are not supplied by this fixture.")}</p><div class="preview-actions">${actionButton('Back to Snapshots', 'capital-snapshots')}</div>`);
-    return;
-  }
+  if (action.startsWith('capital-snapshot:')) { snapshotSheet(action.slice(17), el); return; }
+  if (action.startsWith('capital-pick:')) { UI.capitalPick = action.slice(13); snapshotSheet(UI.capitalPick, null); return; }
 
   if (action === 'ai') { UI.page = 'ai'; UI.aiState = 'idle'; UI.aiQuery = ''; UI.sheet = null; render(); return; }
   if (action === 'ai-back') { UI.page = null; render(); return; }
@@ -2189,12 +2478,14 @@ function handleAction(action, el) {
   if (action === 'detail' && el.dataset.title === tr('Compare periods')) { showSheet(() => 'Compare periods',() => `<p>${tr("September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.")}</p>`); return; }
   if (action === 'detail' && el.dataset.title === tr('September story')) { showSheet(() => 'September story',() => `<p>${tr("The demo date is 24 September. The month is still in progress. A completed month story is unavailable in this fixture.")}</p>`); return; }
   if (action === 'detail') { const key = el.dataset.detailKey; const detail = () => ROW_DETAILS.get(key) || {title:el.dataset.title,description:el.dataset.description,value:el.dataset.value}; showSheet(() => detail().title || 'Details',() => `<p>${esc(detail().description)}</p><p>${esc(detail().value)}</p><p>${tr("Read-only demo detail. Changes to this item are not included in this preview.")}</p>`); return; }
-  if (action === 'agenda-expand') { UI.agendaExpanded = !UI.agendaExpanded; render(); document.querySelector('[data-action="agenda-expand"]')?.focus({preventScroll:true}); return; }
+  if (action === 'agenda-expand') { if (!UI.sheet) UI.returnAction = 'agenda-expand'; monthSheet(); return; }
+  if (action.startsWith('month-view:')) { UI.monthView = action.slice(11) === 'recorded' ? 'recorded' : 'planned'; render(); document.querySelector(`[role="dialog"] [data-action="${action}"]`)?.focus(); return; }
+  if (action.startsWith('month-record-day:')) { UI.sheet = null; S.screen = 'transactions'; UI.page = null; render(); return; }
   if (action.startsWith('agenda-day:')) {
     const day = action.slice(11);
     const date = new Date(day + 'T00:00:00Z');
     if (!/^2026-(09|10)-\d{2}$/.test(day) || !Number.isFinite(date.getTime()) || agendaISO(date) !== day) return;
-    UI.agendaDay = day; render();
+    UI.agendaDay = day; if (UI.sheet && UI.sheet.key === 'month') UI.sheet = null; render();
     const group = document.getElementById('agenda-' + day);
     group?.scrollIntoView({block:'start',behavior:'instant'});
     group?.focus({preventScroll:true});
@@ -2234,6 +2525,7 @@ function bindActions() {
     if (!UI.sheet) UI.returnAction = el.dataset.action;
     handleAction(el.dataset.action, el);
   }));
+  document.querySelectorAll('.app [role="button"][data-action]').forEach((el) => el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleAction(el.dataset.action, el); } }));
   document.querySelectorAll('.sent[data-summary-category]').forEach((sentence) => {
     const openContext = (event) => {
       event.preventDefault(); event.stopPropagation();
@@ -2374,8 +2666,8 @@ function renderPanel() {
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
-  capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
+  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Expand opens the month sheet with Planned and Recorded views. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
+  capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
 };
 function renderNotes() {

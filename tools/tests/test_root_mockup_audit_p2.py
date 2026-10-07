@@ -164,25 +164,28 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             page.nodes.scroll.dispatchEvent({type:'scroll'});
             assert.equal(page.document.querySelector('[data-action="agenda-day:2026-09-26"]').getAttribute('aria-pressed'), 'true');
             click('agenda-expand');
-            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').getAttribute('aria-expanded'), 'true');
-            assert.ok(page.document.querySelector('[data-action="agenda-day:2026-09-01"]'));
-            assert.equal(page.document.querySelector('[data-weekday]').getAttribute('data-weekday'), '1');
-            const firstDayIndex = () => [...page.document.querySelector('#planning-calendar').children].findIndex(x => x.dataset.action === 'agenda-day:2026-09-01');
-            assert.equal(firstDayIndex(), 8, 'Tuesday 1 Sep follows one Monday-first gap');
+            const sheet = () => page.document.querySelector('[role="dialog"]');
+            assert.ok(sheet(), 'Expand opens the month sheet');
+            assert.ok(sheet().querySelector('[data-action="agenda-day:2026-09-01"]'));
+            assert.equal(sheet().querySelector('[data-weekday]').getAttribute('data-weekday'), '1');
+            const firstDayIndex = () => [...sheet().querySelector('#month-grid').children].findIndex(x => x.dataset.action === 'agenda-day:2026-09-01');
+            assert.equal(firstDayIndex(), 1, 'Tuesday 1 Sep follows one Monday-first gap');
             const selectedDate = '2026-09-30';
             click('agenda-day:' + selectedDate);
+            assert.equal(sheet(), null, 'selecting a day closes the month sheet');
             assert.equal(requests.at(-1), 'agenda-' + selectedDate);
             for (const variant of ['weekStart:sunday', 'lang:ru', 'mode:dark', 'profile:compact']) {
               page.document.querySelector('[data-act="' + variant + '"]').click();
               assert.equal(page.document.querySelector('[data-action="agenda-day:' + selectedDate + '"]').getAttribute('aria-pressed'), 'true');
               assert.deepEqual(records(), originalRecords);
             }
-            assert.equal(page.document.querySelector('[data-weekday]').getAttribute('data-weekday'), '0');
-            assert.equal(firstDayIndex(), 9, 'Tuesday 1 Sep follows two Sunday-first gaps');
-            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').textContent, 'Свернуть');
-            assert.ok(page.location.hash.includes('weekStart=sunday'));
             click('agenda-expand');
-            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').getAttribute('aria-expanded'), 'false');
+            assert.equal(sheet().querySelector('[data-weekday]').getAttribute('data-weekday'), '0');
+            assert.equal(firstDayIndex(), 2, 'Tuesday 1 Sep follows two Sunday-first gaps');
+            assert.equal(page.document.querySelector('[data-action="agenda-expand"]').textContent, 'Развернуть');
+            assert.ok(page.location.hash.includes('weekStart=sunday'));
+            click('close');
+            assert.equal(sheet(), null);
             assert.equal(page.document.querySelectorAll('#planning-calendar [data-action^="agenda-day:"]').length, 7);
             assert.equal(page.document.querySelector('[data-action="agenda-day:' + selectedDate + '"]').getAttribute('aria-pressed'), 'true');
             page.document.querySelector('[data-act="lang:en"]').click();
@@ -236,7 +239,9 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             assert.equal(page.document.querySelector('.sent'), null);
             page.document.querySelector('[data-act="scenario:incomplete"]').click();
             page.document.querySelector('[data-go="capital"]').click();
-            assert.equal(page.document.querySelector('.sent'), null);
+            const partial = page.document.querySelector('.sent');
+            assert.ok(partial && partial.textContent.includes('incomplete'), 'the partial state has its own sentence');
+            assert.equal(partial.dataset.action, 'valuation-basis');
             assert.ok(page.document.querySelector('[data-action="valuation-basis"]'));
         """)
 

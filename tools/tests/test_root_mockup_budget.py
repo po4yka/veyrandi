@@ -54,9 +54,11 @@ const detail=page.document.querySelector('[role="dialog"]').textContent, html=pa
 page.document.querySelector('[data-action="record:bus-pass"]').click();
 console.log(JSON.stringify({screen, detail, html, source:page.document.querySelector('[role="dialog"]').textContent}));
 """)
-        for text in ('Expense limit', 'Groceries', 'Eating out', 'Transport', 'All accounts', '1–24 Sep', 'EUR', '−€107.72', '€507.72', 'Over'):
+        for text in ('Expense limit', 'Groceries', 'Eating out', 'Transport', '−€107.72', '€507.72', 'Over'):
             self.assertIn(text, result['screen'])
-        for text in ('No rollover', 'Income', 'Drafts', 'planned', 'excluded', '€870.50', 'Housing', '€752.50', '€243.10', '€168.40', '€96.22', 'Bus pass', 'Lari account'):
+        for text in ('All accounts', '1–24 Sep', 'EUR'):
+            self.assertNotIn(text, result['screen'])  # scope shows once per screen; the facts live in the detail
+        for text in ('No rollover', 'Income', 'Drafts', 'planned', 'excluded', '€870.50', 'Housing', '€752.50', '€243.10', '€168.40', '€96.22', 'Bus pass', 'Lari account', 'All accounts', 'EUR', '24 Sep'):
             self.assertIn(text, result['detail'])
         self.assertIn('data-action="record:bus-pass"', result['html'])
         self.assertNotIn('data-action="record:salary"', result['html'])
@@ -76,7 +78,7 @@ console.log(JSON.stringify({ticks, svg:page.document.querySelector('.pace').inne
         import re
         path = re.search(r'<path d="(M0 [^"]+)" fill="none" stroke="var\(--lead-ink\)" stroke-width="2"', result['svg']).group(1)
         vertical = [float(x) for x in re.findall(r'V([\d.-]+)', path)]
-        self.assertTrue(all(18 <= y <= 102 for y in vertical), path)
+        self.assertTrue(all(12 <= y <= 120 for y in vertical), path)  # plot band of the 140 px chart
         self.assertIn('H306.7', path)  # 24 Sep actual posts at day start.
         self.assertIn('H320.0', path)  # Holds flat through today's marker.
 
