@@ -65,4 +65,77 @@ struct FXGoldenTests {
             #expect(row.evidence.publication?.instant != nil)
         }
     }
+
+    // MARK: NBG date prefix (F686)
+
+    /// The reviewed NBG notes say to keep the written effective calendar date and the raw text. A Z-suffixed value
+    /// that is not at midnight UTC therefore keeps its written day, and the raw item date stays in the publication.
+    @Test func nbgKeepsTheWrittenDayOfANonMidnightTimestamp() async throws {
+        let payload = """
+            [{"date":"2026-10-03T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
+            "validFromDate":"2026-10-02T20:00:00.000Z","date":"2026-10-02T20:00:00.000Z"}]}]
+            """
+        let table = try await fxClient(.nbg, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: .nbg))
+        let row = try #require(table.observations.first)
+        #expect(row.evidence.referenceDate == (try fxDay(2026, 10, 2)))
+        #expect(row.evidence.publication?.rawDate == "2026-10-02T20:00:00.000Z")
+        #expect(row.evidence.publication?.instant == nil)
+    }
+
+    // MARK: Frankfurter blend date (F203)
+
+    @Test func frankfurterBlendKeepsTheAggregateDateAndEveryContributor() async throws {
+        let payload = """
+            [{"date":"2026-10-03","base":"USD","quote":"EUR","rate":0.9,"providers":[\
+            {"key":"ECB","date":"2026-10-02","rate":0.91},\
+            {"key":"CBR","date":"2026-09-30","rate":0.88,"excluded":true}]}]
+            """
+        let table = try await fxClient(.frankfurter, transport: FXFixtureTransport(payload))
+            .fetch(FXQuery(source: .frankfurter))
+        let evidence = try #require(table.observations.first?.evidence)
+        #expect(evidence.referenceDate == (try fxDay(2026, 10, 3)))
+        #expect(evidence.kind == .blendedReference)
+        #expect(evidence.provider == "Frankfurter blend")
+        #expect(evidence.contributors.map(\.provider) == ["ECB", "CBR"])
+        #expect(evidence.contributors.map(\.date) == [try fxDay(2026, 10, 2), try fxDay(2026, 9, 30)])
+        #expect(evidence.contributors.map(\.excluded) == [false, true])
+    }
+
+    @Test func frankfurterProviderVariantIsAnOfficialReference() async throws {
+        let payload = #"[{"date":"2026-10-03","base":"USD","quote":"EUR","rate":0.9}]"#
+        let query = try FXQuery(source: .frankfurter, variant: .provider("ecb"))
+        let table = try await fxClient(.frankfurter, transport: FXFixtureTransport(payload)).fetch(query)
+        let evidence = try #require(table.observations.first?.evidence)
+        #expect(evidence.kind == .officialReference)
+        #expect(evidence.provider == "ECB")
+    }
+
+    // MARK: TBC official reads (F200, F201)
+
+    @Test func tbcDatedOfficialReadLabelsTheRequestedDayAsUnconfirmed() async throws {
+        let transport = FXFixtureTransport(#"[{"currency":"USD","value":2.6}]"#)
+        let query = try FXQuery(source: .tbc, period: .date(fxDay(2026, 10, 1)), variant: .tbcOfficial)
+        let row = try #require(try await fxClient(.tbc, transport: transport).fetch(query).observations.first)
+        #expect(row.evidence.referenceDate == (try fxDay(2026, 10, 1)))
+        #expect(row.evidence.publication?.dateRole == .observation)
+        #expect(row.evidence.publication?.rawDate?.contains("unavailable") == true)
+    }
+
+    @Test func tbcLatestOfficialReadUsesTheRetrievalDay() async throws {
+        let transport = FXFixtureTransport(#"[{"currency":"USD","value":2.6}]"#)
+        let query = try FXQuery(source: .tbc, variant: .tbcOfficial)
+        let row = try #require(try await fxClient(.tbc, transport: transport).fetch(query).observations.first)
+        #expect(row.evidence.referenceDate == (try fxDay(2026, 10, 4)))
+        #expect(row.evidence.publication?.dateRole == .observation)
+    }
+
+    @Test func tbcOfficialValueIsPerUnitWithNominalOne() async throws {
+        let transport = FXFixtureTransport(#"[{"currency":"RUB","value":0.03}]"#)
+        let query = try FXQuery(source: .tbc, variant: .tbcOfficial)
+        let row = try #require(try await fxClient(.tbc, transport: transport).fetch(query).observations.first)
+        #expect(row.quote.base == "RUB")
+        #expect(row.quote.quote == "GEL")
+        #expect(row.quote.value == (try ExactDecimal("0.03")))
+        #expect(row.quote.nominal == ExactDecimal(integer: 1))
+    }
 }

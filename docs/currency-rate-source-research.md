@@ -69,6 +69,9 @@ The observed JSON contained date strings with a `Z` suffix. Their apparent
 publication time did not match the stated local publication hour. Preserve the
 raw fields and effective calendar date. Confirm the endpoint's timestamp
 semantics before using them as UTC publication instants.
+The integration takes the written calendar day of `validFromDate` (or the batch `date`) without a time zone shift
+and keeps the item `date` text as the raw date. A test pins this for a non-midnight value such as
+`2026-10-02T20:00:00.000Z`.
 
 ### Bank of Russia
 

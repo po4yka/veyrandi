@@ -95,23 +95,23 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 19. F686 NBG date prefix (uncertain)
 
-- [ ] 19.1 Add a test in `FXGoldenTests.swift` with `validFromDate: "2026-10-02T20:00:00.000Z"` and batch date `2026-10-03T00:00:00.000Z`: assert the observation date and the retained raw date text. If the documented rule and the test disagree, the issue reproduces; otherwise it does not.
-- [ ] 19.2 If it does not reproduce, add one sentence on the date rule to `docs/currency-rate-source-research.md` and make no code change. If it reproduces, fix `nbg()` to the documented rule and record the red.
+- [x] 19.1 Add a test in `FXGoldenTests.swift` with `validFromDate: "2026-10-02T20:00:00.000Z"` and batch date `2026-10-03T00:00:00.000Z`: assert the observation date and the retained raw date text. If the documented rule and the test disagree, the issue reproduces; otherwise it does not.
+- [x] 19.2 If it does not reproduce, add one sentence on the date rule to `docs/currency-rate-source-research.md` and make no code change. If it reproduces, fix `nbg()` to the documented rule and record the red. (not reproduced; docs sentence added)
 
 ## 20. F203 Frankfurter blend date (uncertain)
 
-- [ ] 20.1 Add a test in `FXGoldenTests.swift`: the blend row has `referenceDate` equal to the aggregate date, kind `blendedReference`, and every contributor date and excluded flag retained; a provider-variant read has kind `officialReference`.
-- [ ] 20.2 No code change unless the test contradicts `docs/currency-rate-integrations.md`. Record the Application-area hand-off (staleness from contributor dates) in evidence.md.
+- [x] 20.1 Add a test in `FXGoldenTests.swift`: the blend row has `referenceDate` equal to the aggregate date, kind `blendedReference`, and every contributor date and excluded flag retained; a provider-variant read has kind `officialReference`.
+- [x] 20.2 No code change unless the test contradicts `docs/currency-rate-integrations.md`. Record the Application-area hand-off (staleness from contributor dates) in evidence.md. (not reproduced; hand-off in evidence.md)
 
 ## 21. F200 TBC dated official reads (uncertain)
 
-- [ ] 21.1 Add a test in `FXContractTests.swift`: a dated `.tbcOfficial` read labels rows with the requested date, date role observation, and a raw-date text that says the date is not confirmed; a latest read uses the retrieval UTC day.
-- [ ] 21.2 No code change unless the test contradicts the docs. Add to `docs/currency-rate-integrations.md` that a dated TBC official row is the requested day and not a confirmed effective date, with the NBG route as the check.
+- [x] 21.1 Add a test in `FXContractTests.swift`: a dated `.tbcOfficial` read labels rows with the requested date, date role observation, and a raw-date text that says the date is not confirmed; a latest read uses the retrieval UTC day.
+- [x] 21.2 No code change unless the test contradicts the docs. Add to `docs/currency-rate-integrations.md` that a dated TBC official row is the requested day and not a confirmed effective date, with the NBG route as the check. (not reproduced; docs sentence added)
 
 ## 22. F201 TBC nominal (uncertain)
 
-- [ ] 22.1 Add a test in `FXGoldenTests.swift`: a TBC official payload `{"currency":"RUB","value":0.03}` gives base RUB, quote GEL, value 0.03 and nominal 1.
-- [ ] 22.2 No code change. Add the sentence "verify per-unit quoting against live data before relying on currencies that NBG quotes per 100" to `docs/currency-rate-integrations.md`.
+- [x] 22.1 Add a test in `FXGoldenTests.swift`: a TBC official payload `{"currency":"RUB","value":0.03}` gives base RUB, quote GEL, value 0.03 and nominal 1.
+- [x] 22.2 No code change. Add the sentence "verify per-unit quoting against live data before relying on currencies that NBG quotes per 100" to `docs/currency-rate-integrations.md`. (not reproduced; docs sentence added)
 
 ## 23. F169 Credential-store errors
 

@@ -138,6 +138,7 @@ for latest reads, and is explicitly marked as an observation. The official
 supports a date parameter; it does not confirm the returned effective date. The TBC official route interprets
 `value` as GEL per currency unit; use NBG directly when nominal quantity and
 an authoritative effective date are required.
+A dated TBC official row carries the requested day, not a confirmed effective date, and its raw-date text says so; compare it with the NBG route when the effective date matters. The `value` field is taken as GEL per one unit with nominal 1. Verify per-unit quoting against live data before relying on currencies that NBG quotes per 100.
 
 Generic conversions require matching provider, date and rate kind. They support
 one direct/inverse leg or two legs through a common pivot. They do not combine
