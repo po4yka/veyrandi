@@ -4,39 +4,52 @@ import VeyrandiCore
 struct FXCSV {
     private static let maximumFieldBytes = 100_000
     private static let maximumRows = 100_000
+    private static let quote = UInt8(ascii: "\""), comma = UInt8(ascii: ","), newline = UInt8(ascii: "\n")
+    private static let carriage = UInt8(ascii: "\r")
 
-    /// Scans UTF-8 bytes once. The delimiters are ASCII, so a byte scan is exact, and each field is decoded when it closes.
+    private var rows: [[String]] = []
+    private var row: [String] = []
+    private var field: [UInt8] = []
+
+    /// Scans UTF-8 bytes once. The delimiters are ASCII, so a byte scan is exact; each field is decoded as it closes.
     static func parse(_ data: Data, source: FXSource) throws -> [[String]] {
         guard data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         guard let text = String(data: data, encoding: .utf8) else { throw FXError.invalidResponse }
         let bytes = Array(text.utf8)
-        let quote = UInt8(ascii: "\""), comma = UInt8(ascii: ","), newline = UInt8(ascii: "\n"),
-            carriage = UInt8(ascii: "\r")
-        var rows: [[String]] = [], row: [String] = [], field: [UInt8] = []
+        var parser = FXCSV()
         var quoted = false, index = 0
-        func close() { row.append(String(decoding: field, as: UTF8.self)); field.removeAll(keepingCapacity: true) }
         while index < bytes.count {
             let byte = bytes[index]
             if byte == quote {
-                if quoted, index + 1 < bytes.count, bytes[index + 1] == quote {
-                    field.append(byte); index += 1
-                } else {
-                    quoted.toggle()
-                }
-            } else if !quoted, byte == comma {
-                close()
-            } else if !quoted, byte == newline {
-                close(); rows.append(row); row = []
-            } else if !quoted, byte == carriage {
+                let escaped = quoted && index + 1 < bytes.count && bytes[index + 1] == quote
+                if escaped { parser.field.append(byte); index += 1 } else { quoted.toggle() }
+            } else if quoted {
+                parser.field.append(byte)
             } else {
-                field.append(byte)
+                try parser.unquoted(byte)
             }
-            guard field.count <= maximumFieldBytes, rows.count <= maximumRows else { throw FXError.resourceLimit }
+            guard parser.field.count <= maximumFieldBytes, parser.rows.count <= maximumRows else {
+                throw FXError.resourceLimit
+            }
             index += 1
         }
         guard !quoted else { throw FXError.invalidResponse }
-        if !field.isEmpty || !row.isEmpty { close(); rows.append(row) }
-        return rows
+        if !parser.field.isEmpty || !parser.row.isEmpty { try parser.closeField(); parser.rows.append(parser.row) }
+        return parser.rows
+    }
+
+    private mutating func unquoted(_ byte: UInt8) throws {
+        switch byte {
+        case Self.comma: try closeField()
+        case Self.newline: try closeField(); rows.append(row); row = []
+        case Self.carriage: break
+        default: field.append(byte)
+        }
+    }
+
+    private mutating func closeField() throws {
+        guard let text = String(validating: field, as: UTF8.self) else { throw FXError.invalidResponse }
+        row.append(text); field.removeAll(keepingCapacity: true)
     }
 }
 

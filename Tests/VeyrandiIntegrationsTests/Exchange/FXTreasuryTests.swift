@@ -46,14 +46,15 @@ struct FXTreasuryTests {
         #expect(table.observations.count == 1)
     }
 
-    @Test(arguments: [FXPeriod.latest, .date(try! FinancialDate(year: 2026, month: 9, day: 30))])
-    func snapshotNeedsTwoRequestsAndChecksBeforeSending(_ period: FXPeriod) async throws {
-        let transport = FXScriptedTransport { _ in Self.json([("Euro Zone-Euro", "2026-09-30")]) }
-        await #expect(throws: FXError.resourceLimit) {
-            try await fxClient(.treasury, transport: transport, maximumRequests: 1)
-                .fetch(FXQuery(source: .treasury, period: period))
+    @Test func snapshotNeedsTwoRequestsAndChecksBeforeSending() async throws {
+        for period in [FXPeriod.latest, .date(try fxDay(2026, 9, 30))] {
+            let transport = FXScriptedTransport { _ in Self.json([("Euro Zone-Euro", "2026-09-30")]) }
+            await #expect(throws: FXError.resourceLimit) {
+                try await fxClient(.treasury, transport: transport, maximumRequests: 1)
+                    .fetch(FXQuery(source: .treasury, period: period))
+            }
+            #expect(await transport.recorded().isEmpty)
         }
-        #expect(await transport.recorded().isEmpty)
     }
 
     @Test func rangeKeepsUnmappedEvidenceInsideThePeriodOnly() async throws {
