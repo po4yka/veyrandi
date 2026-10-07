@@ -62,7 +62,7 @@ main td.k{white-space:nowrap;color:var(--text)}
 .small{font-size:12px;color:var(--text2)}
 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;padding:1px 5px;border-radius:5px}
 
-/* ===== specimens: the same tokens as mockups/root-screens-v2.html ===== */
+/* ===== specimens: the same tokens as mockups/root-screens.html ===== */
 .spec{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
   --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
@@ -362,12 +362,11 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
     <tr><td class="k"><a href="../../DESIGN.md">DESIGN.md</a></td><td>The product design: decisions, defaults, and the rules of every section referenced on this page.</td></tr>
     <tr><td class="k"><a href="README.md">docs/design/README.md</a></td><td>The design documentation map, the artifact registry, and the checklist for a new artifact.</td></tr>
     <tr><td class="k"><a href="mockups/README.md">docs/design/mockups/README.md</a></td><td>The mockup catalog with each artifact's responsibility, fixture limits, and handoff.</td></tr>
-    <tr><td class="k"><a href="mockups/root-screens-v2.html">mockups/root-screens-v2.html</a> · <a href="mockups/root-screens-v2.handoff.md">handoff</a></td><td>The current root screens on iPhone.</td></tr>
+    <tr><td class="k"><a href="mockups/root-screens.html">mockups/root-screens.html</a> · <a href="mockups/root-screens.handoff.md">handoff</a></td><td>The current root screens on iPhone.</td></tr>
     <tr><td class="k"><a href="mockups/upcoming-calendar.html">mockups/upcoming-calendar.html</a> · <a href="mockups/upcoming-calendar.handoff.md">handoff</a></td><td>The Upcoming month sheet, Planned and Recorded views, and the subscription draft.</td></tr>
     <tr><td class="k"><a href="mockups/difference-card.html">mockups/difference-card.html</a></td><td>The Difference card catalog: hero, caption, sentence, chip, states, locales, sizes, and sticker and card styles.</td></tr>
     <tr><td class="k"><a href="mockups/card-use-cases.html">mockups/card-use-cases.html</a></td><td>The card system on its other surfaces: Planning, Capital, trips, insights, widgets, Live Activity, notifications, story pages.</td></tr>
     <tr><td class="k"><a href="mockups/widgets.html">mockups/widgets.html</a> · <a href="mockups/widgets.handoff.md">handoff</a></td><td>Home Screen, Lock Screen, StandBy, and Control Center widgets.</td></tr>
-    <tr><td class="k"><a href="mockups/root-screens.html">mockups/root-screens.html</a></td><td>The earlier root-screen prototype: broader flows, states, iPad layouts, and the earlier alternatives. Reference only.</td></tr>
     <tr><td class="k"><a href="../typography.md">docs/typography.md</a> · <a href="../iconography.md">docs/iconography.md</a></td><td>Font resources and license; icon roles, Lucide boundary, native symbol motion.</td></tr>
     <tr><td class="k"><a href="../../.agents/skills/ios-html-mockup/SKILL.md">ios-html-mockup skill</a></td><td>How an HTML screen is designed and handed off, with the measured <a href="../../.agents/skills/ios-html-mockup/references/visual-system.md">visual system</a>, the <a href="../../.agents/skills/ios-html-mockup/references/native-component-map.md">native component map</a>, and the <a href="../../.agents/skills/ios-html-mockup/references/native-handoff.md">financial scenarios and handoff</a>.</td></tr>
     <tr><td class="k"><a href="../../openspec/changes/fix-mockup-audit-p2/evidence.md">OpenSpec evidence</a></td><td>Observed checks of the mockup audits: <a href="../../openspec/changes/add-root-screen-mockups/evidence.md">add-root-screen-mockups</a>, <a href="../../openspec/changes/fix-root-mockup-p1/evidence.md">fix-root-mockup-p1</a>, <a href="../../openspec/changes/fix-root-mockup-p2/evidence.md">p2</a>, <a href="../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design-p1</a>, <a href="../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design-p2</a>, <a href="../../openspec/changes/fix-widget-privacy-p1/evidence.md">fix-widget-privacy-p1</a>, <a href="../../openspec/changes/fix-mockup-audit-p2/evidence.md">fix-mockup-audit-p2</a>.</td></tr>
@@ -415,7 +414,7 @@ function writeHash() {
 /* ----- artifact registry: every mockup, what it owns, and how the shared state maps to its address ----- */
 const ARTIFACTS = [
   {
-    id: 'root', title: 'Root screens', file: 'mockups/root-screens-v2.html', handoff: 'mockups/root-screens-v2.handoff.md', status: 'current',
+    id: 'root', title: 'Root screens', file: 'mockups/root-screens.html', handoff: 'mockups/root-screens.handoff.md', status: 'current',
     tests: 'tools/tests/test_root_mockup_*.py', rules: 'DESIGN.md §1, §3, §4, §5, §6',
     owns: 'The five root screens on iPhone: Overview, Transactions, Planning, Capital, and Analytics. Each opens with one lead sheet (large title, period control, hero figure, summary sentence where §4 allows one, chart), then plain sections. It owns the bounded root actions, search and filters, source records, the record detail page, summary details, draft review, the Planning agenda with inline calendar expansion, and the net worth history.',
     limits: 'Summaries, budget sources, and record lists derive from one synthetic ledger. Entry and budget moves stay unsaved previews. Difficult-data fixtures (empty period, negative difference, missing rate, incomplete valuation, hidden amounts, long names) stay in memory.',
@@ -459,15 +458,6 @@ const ARTIFACTS = [
     controls: [['look', 'Home Screen look', [['color', 'Full color'], ['tinted', 'Tinted'], ['clear', 'Clear']]], ['hidden', 'Privacy', [['0', 'Amounts shown'], ['1', 'Hidden mode']]]],
     hash: (s, o) => ({ mode: s.mode, look: o.look, hidden: o.hidden, pal: s.pal, size: s.size }),
   },
-  {
-    id: 'earlier', title: 'Earlier root screens', file: 'mockups/root-screens.html', handoff: null, status: 'reference',
-    tests: null, rules: 'DESIGN.md §1 (baseline)',
-    owns: 'The earlier high-fidelity prototype: broader flows and states, the iPad sidebar layouts, the Lock Screen and switcher states, the review settings for contrast, transparency, motion, and glass, and the earlier layout directions. It does not replace the current root composition.',
-    limits: 'Reference only. Its Dynamic Type sizes, palettes (no Harbor), and routes differ from the current mockup.',
-    own: {},
-    controls: [],
-    hash: (s) => ({ screen: 'overview', device: 'iphone', ap: s.mode, pal: s.pal === 'harbor' ? 'lagoon' : s.pal, lang: s.lang, dt: s.size === 'xxL' ? 'xxL' : 'L' }),
-  },
 ];
 const artifact = (id) => ARTIFACTS.find((a) => a.id === id);
 /* The address of an artifact for the shared state and its own controls. `current` keeps the keys of an open embed that this page does not own. */
@@ -482,12 +472,12 @@ const mockupURL = (id) => `${artifact(id).file}#${mockupHash(id)}`;
 
 /* ----- open decisions, with their sources ----- */
 const DECISIONS = [
-  { area: 'Root screens', state: 'proposal', item: 'Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §1' },
-  { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §1' },
-  { area: 'Root screens', state: 'proposal', item: 'Harbor palette as the default tint in place of Lagoon.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §1, §9' },
-  { area: 'Root screens', state: 'proposal', item: 'A nominal 48 pt lead hero; the card hero uses 34 pt.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §1' },
-  { area: 'Root screens', state: 'proposal', item: 'Income as a marker on Over time, so the expense columns stay readable through a salary month. §5 fixes Over time as columns.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §1, §5' },
-  { area: 'Capital', state: 'applied', item: 'Net worth history by the 2026-10-07 audit: a data-fit domain with compact value labels, the range change under the chart title, 3M and All range labels, no mark for an incomplete current snapshot, marks that open the snapshot sheet, a liabilities band between a dotted assets line and the net worth line, and a change label per month.', source: 'mockups/root-screens-v2.html', note: 'DESIGN.md §5 (Capital)' },
+  { area: 'Root screens', state: 'proposal', item: 'Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
+  { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
+  { area: 'Root screens', state: 'proposal', item: 'Harbor palette as the default tint in place of Lagoon.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9' },
+  { area: 'Root screens', state: 'proposal', item: 'A nominal 48 pt lead hero; the card hero uses 34 pt.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
+  { area: 'Root screens', state: 'proposal', item: 'Income as a marker on Over time, so the expense columns stay readable through a salary month. §5 fixes Over time as columns.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §5' },
+  { area: 'Capital', state: 'applied', item: 'Net worth history by the 2026-10-07 audit: a data-fit domain with compact value labels, the range change under the chart title, 3M and All range labels, no mark for an incomplete current snapshot, marks that open the snapshot sheet, a liabilities band between a dotted assets line and the net worth line, and a change label per month.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (Capital)' },
   { area: 'Difference card', state: 'open', item: 'A tie for the largest share: two plain names and no chip, or one chip for the first by name order.', source: 'mockups/difference-card.html' },
   { area: 'Difference card', state: 'open', item: 'A future month: the state word "No records" in the hero, or a hero of €0.00 with the sentence only.', source: 'mockups/difference-card.html' },
   { area: 'Difference card', state: 'applied', item: 'Estimate: the caption word stays; the conversion basis is a custom action and a menu item, not an Info button on the card.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },

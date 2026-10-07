@@ -30,8 +30,7 @@ Each mockup adds its own keys, for example `screen` on the root screens, `view`
 on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
 `width` on the card catalogs. The index keeps an embed's own keys when it can
 read them (the same origin over `http`); from a `file:` URL it sets only the keys
-it owns. The earlier prototype keeps its older keys (`ap`, `dt`, `device`); the
-index maps the shared state onto them.
+it owns.
 
 ## Evidence
 

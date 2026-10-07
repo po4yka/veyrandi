@@ -4,7 +4,7 @@ import subprocess
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-MOCKUP = ROOT / "docs/design/mockups/root-screens-v2.html"
+MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
 WIDGETS = ROOT / "docs/design/mockups/widgets.html"
 CALENDAR = ROOT / "docs/design/mockups/upcoming-calendar.html"
 

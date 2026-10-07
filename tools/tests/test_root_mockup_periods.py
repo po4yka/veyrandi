@@ -10,7 +10,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 def navigate(script):
     result = subprocess.run(
         ["node", "-e", "const {loadMockup}=require('./tools/tests/mockup_runtime.cjs');"
-         "const page=loadMockup('docs/design/mockups/root-screens-v2.html');"
+         "const page=loadMockup('docs/design/mockups/root-screens.html');"
          "page.run('render()');" + script], cwd=ROOT, capture_output=True,
         text=True, timeout=20, check=False,
     )

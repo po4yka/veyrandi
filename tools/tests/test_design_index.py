@@ -9,7 +9,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 DESIGN = ROOT / "docs/design"
 INDEX = DESIGN / "index.html"
 MOCKUPS = sorted((DESIGN / "mockups").glob("*.html"))
-CURRENT = ["card-use-cases", "difference-card", "root-screens-v2", "upcoming-calendar", "widgets"]
+CURRENT = ["card-use-cases", "difference-card", "root-screens", "upcoming-calendar", "widgets"]
 SHARED = {"mode": "dark", "pal": "copper", "size": "xxL", "lang": "ru", "weekStart": "sunday"}
 
 
@@ -61,14 +61,11 @@ class DesignIndexTests(unittest.TestCase):
               const file = index.run(`artifact(${JSON.stringify(id)}).file`);
               const hash = index.run(`mockupHash(${JSON.stringify(id)})`);
               assert.ok(/^[A-Za-z0-9=&%+._-]+$/.test(hash), `address for ${id}: ${hash}`);
-              if (!file.includes('root-screens.html')) {
-                const app = loadMockup('docs/design/' + file);
-                app.location.hash = '#' + hash;
-                app.run('readHash();');
-                if (file.includes('upcoming-calendar')) app.run('render();');
-                out[id] = app.run('JSON.stringify(S)');
-              }
-              out[id + ':hash'] = hash;
+              const app = loadMockup('docs/design/' + file);
+              app.location.hash = '#' + hash;
+              app.run('readHash();');
+              if (file.includes('upcoming-calendar')) app.run('render();');
+              out[id] = app.run('JSON.stringify(S)');
             }
             console.log(JSON.stringify(out));
         """
@@ -90,7 +87,6 @@ class DesignIndexTests(unittest.TestCase):
         self.assertFalse(json.loads(out["widgets"])["hidden"])
         for art_id in ["difference", "cards"]:
             self.assertEqual(json.loads(out[art_id])["lang"], "ru")
-        self.assertEqual(out["earlier:hash"], "screen=overview&device=iphone&ap=dark&pal=copper&lang=ru&dt=xxL")
 
     def test_own_controls_and_an_open_embed_keep_their_keys(self):
         script = """
@@ -102,10 +98,8 @@ class DesignIndexTests(unittest.TestCase):
             const merged = new URLSearchParams(index.run("mockupHash('root', S, OWN.root, 'screen=planning&chips=flat&lead=ink&mode=dark')"));
             assert.equal(merged.get('chips'), 'flat'); assert.equal(merged.get('lead'), 'ink');
             assert.equal(merged.get('screen'), 'capital'); assert.equal(merged.get('mode'), 'light');
-            // Harbor maps to the earlier prototype's default because it has no Harbor palette.
-            index.run("S.pal = 'harbor';");
-            assert.ok(index.run("mockupHash('earlier')").includes('pal=lagoon'));
             // The index address accepts only known values.
+            index.run("S.pal = 'harbor';");
             index.location.hash = '#mode=dark&pal=bogus&size=xxL&lang=fr&weekStart=sunday';
             index.run('readHash();');
             assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday' }));
@@ -128,7 +122,7 @@ class DesignIndexTests(unittest.TestCase):
             const arts = index.document.querySelectorAll('[data-artifact]');
             assert.equal(arts.length, index.run('ARTIFACTS.length'));
             const text = index.nodes.artifacts.textContent;
-            for (const title of ['Root screens', 'Upcoming calendar', 'Difference card', 'Card use cases', 'Widgets', 'Earlier root screens']) assert.ok(text.includes(title), title);
+            for (const title of ['Root screens', 'Upcoming calendar', 'Difference card', 'Card use cases', 'Widgets']) assert.ok(text.includes(title), title);
             assert.ok(!/undefined|NaN/.test(index.nodes.artifacts.innerHTML));
             const rows = index.document.querySelectorAll('[data-decision-state]');
             assert.equal(rows.length, index.run('DECISIONS.length'));

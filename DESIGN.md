@@ -87,18 +87,15 @@ baseline sets the experience across that scope; it does not declare every catalo
 feature ready for release. The [development workflow](docs/development-workflow.md)
 requires bounded implementation specifications and observed tests.
 
-The [root-screen mockup](docs/design/mockups/root-screens.html) shows this baseline
-on iPhone and iPad in the iOS 27 design language, with layout directions, states,
-and annotations. It is a review aid; this document and the linked contracts keep
-ownership of the decisions.
-The [lead-sheet mockup](docs/design/mockups/root-screens-v2.html) of 2026-10-07 shows
+The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 shows
 the five root screens on iPhone: one grouped-background lead sheet with the large title,
 the period control, the hero figure, the summary sentence where section 4 allows one,
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
 first block in the Customize order. Its ink variant in the light appearance, the Harbor
 palette, the income marker on Over time, the 48 pt hero, and the sticker chips (a
 die-cut tile in the category color with a white keyline on the sentence chip and the
-trip cover) are proposals until the owner accepts them.
+trip cover) are proposals until the owner accepts them. The mockup is a review aid;
+this document and the linked contracts keep ownership of the decisions.
 The [design documentation index](docs/design/index.html) collects the rules of this
 document with specimens, every mockup under one shared review state, the open
 proposals, and the evidence; [docs/design/README.md](docs/design/README.md) is its map.

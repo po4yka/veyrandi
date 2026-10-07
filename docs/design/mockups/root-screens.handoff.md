@@ -2,7 +2,7 @@
 
 ## Artifact and question
 
-[root-screens-v2.html](root-screens-v2.html) is an offline iPhone design prototype.
+[root-screens.html](root-screens.html) is an offline iPhone design prototype.
 It supports review of the five root screens and bounded actions from those screens.
 The P1 repair changes URL handling, actual-record fixtures, and review routes.
 The P2 repair keeps view scroll state, corrects income styling, and makes
@@ -266,8 +266,7 @@ an unsupported financial summary action.
 The regression checks button semantics, exact detail values and source counts,
 the context-menu event, return focus, and hidden/empty/incomplete states. Browser
 keyboard activation and visual fit remain unrun. The [artifact map](README.md)
-names current composition and detailed interaction sources; the earlier root
-prototype is reference material, not a competing current composition.
+names current composition and detailed interaction sources.
 
 ## More menu (2026-10-07)
 

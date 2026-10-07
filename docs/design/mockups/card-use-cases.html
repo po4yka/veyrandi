@@ -386,7 +386,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead.cs-inset .cs-panel > :first-child{margin-top:0}
 .lead.cs-inset .cs-text,.lead.cs-inset .cs-foot{padding:0 12px}
 
-/* cover: the context cover of root-screens-v2 and widgets (a 44 pt tile in the palette deep color with the context glyph in white) at the
+/* cover: the context cover of root-screens and widgets (a 44 pt tile in the palette deep color with the context glyph in white) at the
    leading edge of the title row. The trip name is the title; the kind word sits above it in the caption color; the dates take the trailing edge.
    No band: solid palette color appears only on the cover tile (DESIGN.md §9), and financial text stays on the sheet. */
 .lead.cs-cover .cs-trow{align-items:center;flex-wrap:wrap;row-gap:4px}
@@ -1464,7 +1464,7 @@ function csCases() {
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
     { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
     { id: 'cs-inset', title: 'Inset figure', ...BASE, card: 'inset', why: 'The title row stays on the sheet. The hero and caption sit in an inner card at an 8 pt inset with 18 pt corners: the 26 pt sheet radius minus the inset. The sheet holds the sentence.' },
-    { id: 'cs-cover', title: 'Trip cover', ...BASE, ...trip, card: 'cover', why: 'The context cover tile in the title row of a trip page: 44 pt in the palette deep color with the context glyph, as in the Context row of root-screens-v2 and the Trip widget. The name is the title, the dates take the trailing edge, and the hero and the sentence stay on the sheet.' },
+    { id: 'cs-cover', title: 'Trip cover', ...BASE, ...trip, card: 'cover', why: 'The context cover tile in the title row of a trip page: 44 pt in the palette deep color with the context glyph, as in the Context row of root-screens and the Trip widget. The name is the title, the dates take the trailing edge, and the hero and the sentence stay on the sheet.' },
     { id: 'cs-banner', title: 'Edge-to-edge sheet', ...BASE, card: 'banner', why: 'The lead sheet as it sits under the status bar: square top corners, 38 pt bottom corners, and 20 pt side margins.' },
     { id: 'cs-split', title: 'Split', ...BASE, card: 'split', proposal: true, why: `At 375 pt the figures stack under the caption. The figures repeat two amounts of the full sentence. ${share}` },
     { id: 'cs-tinted', title: 'Tinted sheet', ...BASE, card: 'tinted', proposal: true, why: 'The palette tint mixed into the sheet at the tile percentage. Conflicts with DESIGN.md §9: the tint marks controls and covers, not ordinary content.' },

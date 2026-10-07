@@ -10,13 +10,11 @@ a selected review variant does not accept a proposal.
 
 | Artifact | Current responsibility | Handoff |
 | --- | --- | --- |
-| [Root screens v2](root-screens-v2.html) | Current composition of Overview, Transactions, Planning, Capital, and Analytics. Bounded root actions, search, filters, source records, the record detail page, summary details, draft review, agenda selection, and the net worth history. Since 2026-10-07 also the card system in its flows: the subscription, account, category, trip, and insight pages, the AI change preview, the report filter bar, the entry context chip, and the shared-trip Balance and Request status cards. | [Root handoff](root-screens-v2.handoff.md) |
+| [Root screens](root-screens.html) | Current composition of Overview, Transactions, Planning, Capital, and Analytics. Bounded root actions, search, filters, source records, the record detail page, summary details, draft review, agenda selection, and the net worth history. Since 2026-10-07 also the card system in its flows: the subscription, account, category, trip, and insight pages, the AI change preview, the report filter bar, the entry context chip, and the shared-trip Balance and Request status cards. | [Root handoff](root-screens.handoff.md) |
 | [Upcoming calendar](upcoming-calendar.html) | Detailed month-sheet composition, Planned and Recorded views, selected-date entry, and subscription draft transitions. | [Calendar handoff](upcoming-calendar.handoff.md) |
 | [Difference card](difference-card.html) | The Overview lead as a catalog: the Difference hero, caption, and summary sentence with one chip in every state, locale, text size, width, and sticker or card style. | Native handoff in its notes panel. |
 | [Card use cases](card-use-cases.html) | The card system on its other surfaces: Planning, Capital, trips, insights, widgets, a Live Activity, a notification, and story pages; stickers outside a sentence; the other hero kinds. | Native handoff in its notes panel. |
 | [Widgets](widgets.html) | Home Screen, Lock Screen, StandBy, and control surface composition; privacy, context, freshness, and visible row counts. Since 2026-10-07 also the system surfaces: a trip Live Activity, notifications, and the Siri snippet. | [Widget handoff](widgets.handoff.md) |
-| [Earlier root screens](root-screens.html) | Reference only for earlier alternatives and broader flow or iPad examples. It does not replace the current root composition or establish native behavior. | Read its review notes with DESIGN.md. |
-
 Every current mockup reads the shared review keys (`mode`, `pal`, and where they
 apply `size`, `lang`, and `weekStart`) from its address, follows a changed
 address, and links back to the index from its header. The keys and the

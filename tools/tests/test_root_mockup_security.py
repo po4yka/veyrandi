@@ -6,7 +6,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = os.environ.get(
-    "MOCKUP_PATH", str(ROOT / "docs/design/mockups/root-screens-v2.html")
+    "MOCKUP_PATH", str(ROOT / "docs/design/mockups/root-screens.html")
 )
 
 
