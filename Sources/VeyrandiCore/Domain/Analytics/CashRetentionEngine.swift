@@ -19,7 +19,7 @@ public enum CashRetentionEngine {
         }
         var state = try CashRetentionState(read: read, request: request)
         let events = read.ledger.events.filter {
-            $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= read.context.cutoff
+            $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= request.window.end
         }.sorted {
             if $0.dates.financialDate != $1.dates.financialDate {
                 return $0.dates.financialDate < $1.dates.financialDate
@@ -50,7 +50,7 @@ struct CashRetentionState {
                 $0.accountUnit == reference && $0.metadata.state.hasFinancialEffect
             }) {
                 anchors[reference] = opening.date
-                if opening.date <= read.context.cutoff {
+                if opening.date <= request.window.end {
                     if opening.amount.isPositive {
                         queue.fragments.append(
                             CashRetentionFragment(
@@ -64,7 +64,7 @@ struct CashRetentionState {
                         gaps.insert("opening deficit: " + opening.id.rawValue.uuidString)
                     }
                 } else {
-                    gaps.insert("opening after cutoff: " + opening.id.rawValue.uuidString)
+                    gaps.insert("opening after window end: " + opening.id.rawValue.uuidString)
                 }
             } else {
                 gaps.insert("missing opening: " + unit.id.rawValue.uuidString)

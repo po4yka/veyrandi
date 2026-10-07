@@ -178,4 +178,30 @@ struct CashRetentionTests {
         }
     }
 
+    @Test func eventsAfterTheWindowEndDoNotChangeTheResult() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit()
+        book.events = try [
+            book.event(.income, "100", unit: unit, day: 2),
+            book.event(.expense, "-40", unit: unit, day: 10),
+        ]
+        let january = try book.evaluate(window: 0...30, cutoff: 364)
+        book.events.append(try book.event(.expense, "-30", unit: unit, day: 305))
+        let withNovember = try book.evaluate(window: 0...30, cutoff: 364)
+        #expect(try withNovember.value?.summaries.first?.retained.value == .decimal("60"))
+        #expect(withNovember.value?.summaries == january.value?.summaries)
+        #expect(withNovember.value?.deficits == january.value?.deficits)
+        #expect(withNovember.value?.remaining == january.value?.remaining)
+        #expect(withNovember.gaps == january.gaps)
+    }
+
+    @Test func anOpeningAfterTheWindowEndIsNotApplied() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "500", openingDay: 50)
+        let opening = try #require(book.openings.first)
+        book.events = try [book.event(.income, "100", unit: unit, day: 2)]
+        let result = try book.evaluate(window: 0...30, cutoff: 60)
+        #expect(result.gaps.contains("opening after window end: " + opening.id.rawValue.uuidString))
+        #expect(try result.value?.summaries.first?.retained.value == .decimal("0"))
+    }
 }

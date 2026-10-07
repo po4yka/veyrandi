@@ -23,8 +23,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F496 Cash retention window
 
-- [ ] 5.1 Add a test in `CashRetentionTests`: window January, cutoff December, an expense of 30 dated in November; retained, deficits and gaps equal those of a ledger without the November event. Add a test that an opening after the window end gives "opening after window end". Red: the November event changes the retained amount.
-- [ ] 5.2 Replay events up to `window.end` in `CashRetentionEngine`; rename the opening gap. Update `docs/remaining-financial-calculations.md` (cash retention paragraph). Check: focused `CashRetentionTests` and `CashRetentionMixedTransfersTests`.
+- [x] 5.1 Add a test in `CashRetentionTests`: window January, cutoff December, an expense of 30 dated in November; retained, deficits and gaps equal those of a ledger without the November event. Add a test that an opening after the window end gives "opening after window end". Red: the November event changes the retained amount.
+- [x] 5.2 Replay events up to `window.end` in `CashRetentionEngine`; rename the opening gap. Update `docs/remaining-financial-calculations.md` (cash retention paragraph). Check: focused `CashRetentionTests` and `CashRetentionMixedTransfersTests`.
 
 ## 6. F815 Same-day ordering coverage
 

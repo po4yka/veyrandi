@@ -315,7 +315,10 @@ Apportioned context shares have caps. Comparison retains both selected bases.
 observations, rather than replacing the previous conversion evidence.
 
 Cash retention replays FIFO receipts per account-currency unit. Openings are
-anchors with unknown receipt origin. A later receipt first clears a deficit.
+anchors with unknown receipt origin. The replay covers events up to the window
+end, so remaining lots, deficits and balance gaps are as of the window end, and an
+opening dated after the window end is not applied (gap `opening after window end`).
+A later receipt first clears a deficit.
 Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
 mixed transfers need a complete reviewed allocation or remain unknown.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.
