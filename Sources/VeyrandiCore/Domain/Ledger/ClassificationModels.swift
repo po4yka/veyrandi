@@ -94,6 +94,9 @@ public struct CounterpartyAlias: Hashable, Sendable {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("counterparty alias")
         }
+        guard reviewedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.invalidValue("review time")
+        }
         self.counterparty = counterparty
         self.name = name
         self.reviewedAt = reviewedAt

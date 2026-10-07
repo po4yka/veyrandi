@@ -179,4 +179,31 @@ struct LedgerCaptureTests {
             }
         }
     }
+
+    // MARK: F101 non-finite review instants
+
+    private func evidenceReferences(_ fixture: LedgerFixture) -> Set<ScopedReference<SourceEvidence>> {
+        [.init(spaceID: fixture.metadata.spaceID, id: .init())]
+    }
+
+    @Test("A match decision and a counterparty alias need a finite review time", arguments: [Double.infinity, .nan])
+    func reviewTimeMustBeFinite(seconds: Double) throws {
+        let fixture = try LedgerFixture()
+        let instant = Date(timeIntervalSinceReferenceDate: seconds)
+        #expect(throws: DomainValidationError.invalidValue("review time")) {
+            try MatchDecision(
+                evidence: evidenceReferences(fixture), outcome: .separate, basis: "reviewed", reviewedAt: instant)
+        }
+        #expect(throws: DomainValidationError.invalidValue("review time")) {
+            try CounterpartyAlias(
+                counterparty: .init(spaceID: fixture.metadata.spaceID, id: .init()), name: "Synthetic shop",
+                reviewedAt: instant)
+        }
+        _ = try MatchDecision(
+            evidence: evidenceReferences(fixture), outcome: .separate, basis: "reviewed",
+            reviewedAt: Date(timeIntervalSince1970: 100))
+        _ = try CounterpartyAlias(
+            counterparty: .init(spaceID: fixture.metadata.spaceID, id: .init()), name: "Synthetic shop",
+            reviewedAt: Date(timeIntervalSince1970: 100))
+    }
 }

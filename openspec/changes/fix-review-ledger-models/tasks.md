@@ -39,8 +39,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 8. F101 Non-finite instants
 
-- [ ] 8.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `MatchDecision` with `reviewedAt` of `.infinity` and `CounterpartyAlias` with `.nan` each throw `invalidValue("review time")`. Red: both are accepted. The `EvidenceObservation` and `AttachmentDescriptor` cases of F101 are covered in groups 22 and 24.
-- [ ] 8.2 Add the finite checks in `MatchDecision.init` and `CounterpartyAlias.init`. Check: focused `LedgerCaptureTests` and `EvidenceMatchingTests` pass.
+- [x] 8.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: `MatchDecision` with `reviewedAt` of `.infinity` and `CounterpartyAlias` with `.nan` each throw `invalidValue("review time")`. Red: both are accepted. The `EvidenceObservation` and `AttachmentDescriptor` cases of F101 are covered in groups 22 and 24.
+- [x] 8.2 Add the finite checks in `MatchDecision.init` and `CounterpartyAlias.init`. Check: focused `LedgerCaptureTests` and `EvidenceMatchingTests` pass.
 
 ## 9. F93 Match decision basis
 

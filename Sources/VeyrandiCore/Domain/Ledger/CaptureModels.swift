@@ -244,6 +244,9 @@ public struct MatchDecision: Hashable, Sendable {
         guard !evidence.isEmpty, let spaceID = evidence.first?.spaceID else {
             throw DomainValidationError.invalidValue("match evidence")
         }
+        guard reviewedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.invalidValue("review time")
+        }
         for item in evidence { try item.require(spaceID: spaceID) }
         if case .matched(let event) = outcome { try event.require(spaceID: spaceID) }
         self.evidence = evidence
