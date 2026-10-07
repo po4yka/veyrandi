@@ -39,6 +39,10 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let capacityExhausted: Bool
     public let closedSpending: ExactQuantity?
     public let closedDivergence: ExactQuantity?
+    /// Gaps of this period, each ending with the period id.
+    public let gaps: [String]
+    /// True when no gap affects this period, so spending, capacity and divergence are exact.
+    public var isComplete: Bool { gaps.isEmpty }
     public func reaches(_ threshold: ExactRational) throws -> Bool? {
         guard !threshold.isNegative else { throw DomainValidationError.outOfRange("budget threshold") }
         guard let ratio else { return capacityExhausted ? true : nil }

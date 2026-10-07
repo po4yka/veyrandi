@@ -75,8 +75,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 15. G-planning-budget-card-4 Gap attribution
 
-- [ ] 15.1 Add tests: with two periods and an unconverted EUR expense in the first, only the first period lists a gap ending with its id and reports incomplete; a repeated gap appears once; the result list is the union. Red.
-- [ ] 15.2 Add `gaps` and `isComplete` to `BudgetPeriodCalculation`, collect per-period gaps in `include`, and update the existing "budget rule review" assertion. Check: all budget tests pass.
+- [x] 15.1 Add tests: with two periods and an unconverted EUR expense in the first, only the first period lists a gap ending with its id and reports incomplete; a repeated gap appears once; the result list is the union. Red.
+- [x] 15.2 Add `gaps` and `isComplete` to `BudgetPeriodCalculation`, collect per-period gaps in `include`, and update the existing "budget rule review" assertion. Check: all budget tests pass.
 
 ## 16. F322 Archived budget rules
 

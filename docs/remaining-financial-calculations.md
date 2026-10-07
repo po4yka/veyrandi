@@ -160,6 +160,12 @@ splits has no category: when it is not selected and an active inclusion rule is
 restricted by category, the budget raises a "budget unclassified refund" gap,
 because the refund may belong to a counted expense.
 
+Every budget gap belongs to one period: its text ends with " period <id>", and
+`BudgetPeriodCalculation.gaps` lists the gaps of that period, each once.
+`isComplete` is true when the list is empty. Spending stays the known partial
+sum, so a consumer reads `isComplete` to learn whether it is exact. The result
+gap list is the union of the period lists.
+
 A budget result captures, besides record revisions, the date basis, the
 category descendant flag, the tag links, the context links, and per period the
 closed basis and the cash funding target as named input values. Two runs that

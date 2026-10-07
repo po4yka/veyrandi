@@ -79,7 +79,7 @@ struct RemainingBudgetRegressionTests {
             .init(budget: budget, periods: [period], ledger: ledger, selection: selection),
             context: context, current: fixture.basis)
         #expect(result.value?.first?.spending.value == .zero)
-        #expect(result.gaps.contains("budget rule review"))
+        #expect(result.gaps.contains { $0.hasPrefix("budget rule review") })
     }
 }
 

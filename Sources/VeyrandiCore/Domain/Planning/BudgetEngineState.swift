@@ -13,12 +13,12 @@ struct BudgetCalculationState {
         carry = PlanningEngineArithmetic.zero(input.budget.definition.currency)
     }
     mutating func include(_ period: BudgetPeriod) throws {
-        let priorGaps = gaps.count
-        let spending = try BudgetEngine.spend(input, period: period, context: context, gaps: &gaps)
-        let spendingKnown = priorGaps == gaps.count
+        var found: [String] = []
+        let spending = try BudgetEngine.spend(input, period: period, context: context, gaps: &found)
+        let spendingKnown = found.isEmpty
         let cash =
             try input.budget.definition.mode == .cashAssignment
-            ? BudgetEngine.cashFunding(input, period: period, context: context, gaps: &gaps) : nil
+            ? BudgetEngine.cashFunding(input, period: period, context: context, gaps: &found) : nil
         let capacity =
             try input.budget.definition.mode == .cashAssignment
             ? cash?.assigned
@@ -33,14 +33,19 @@ struct BudgetCalculationState {
             try period.definition.rollover.mode == .none
             ? PlanningEngineArithmetic.zero(input.budget.definition.currency)
             : remaining.map { try BudgetEngine.rollover($0, policy: period.definition.rollover) }
-        if carryProvisional && carryKnown && effective != nil { gaps.append("budget carry provisional") }
+        if carryProvisional && carryKnown && effective != nil { found.append("budget carry provisional") }
         if next != nil {
             let carries = period.definition.rollover.mode != .none
             carryProvisional = carries && (carryProvisional || period.definition.dates.end > context.cutoff)
         }
         carry = next ?? carry
         carryKnown = next != nil
-        if effective == nil { gaps.append("budget capacity \(period.id.rawValue)") }
+        var periodGaps = found.reduce(into: [String]()) { list, gap in
+            let text = gap + " period \(period.id.rawValue)"
+            if !list.contains(text) { list.append(text) }
+        }
+        if effective == nil { periodGaps.append("budget capacity \(period.id.rawValue)") }
+        gaps.append(contentsOf: periodGaps.filter { !gaps.contains($0) })
         let ratio =
             try spendingKnown
             ? effective.flatMap { $0.value.isPositive ? try spending.value.divided(by: $0.value) : nil } : nil
@@ -53,6 +58,7 @@ struct BudgetCalculationState {
             BudgetPeriodCalculation(
                 period: period.id, spending: spending, capacity: effective,
                 remaining: remaining, carry: next, ratio: ratio, capacityExhausted: exhausted, closedSpending: closed,
-                closedDivergence: try spendingKnown ? closed.map { try spending.subtracting($0) } : nil))
+                closedDivergence: try spendingKnown ? closed.map { try spending.subtracting($0) } : nil,
+                gaps: periodGaps))
     }
 }
