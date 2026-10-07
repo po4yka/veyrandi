@@ -66,4 +66,49 @@ struct ConnectionRecordsTests {
         let hosted = try ProviderProfile(serviceID: "source-a", label: "Provider", route: .providerHosted)
         #expect(hosted.credential == nil)
     }
+
+    @Test("A source supports a dataset only when it is available, backend-free and in the region")
+    func supportsTruthTable() throws {
+        func capability(
+            _ availability: SourceAvailability, backend: Bool = false, regions: Set<String> = ["US"]
+        ) throws -> SourceCapability {
+            try SourceCapability(
+                connectorID: "source-a", contractRevision: "1", datasets: [.accounts, .balances],
+                eligibility: .init(
+                    regionCodes: regions, availability: availability, requiresOperatorBackend: backend),
+                authentication: .nativeOAuth)
+        }
+        #expect(try capability(.supported).supports(.accounts, regionCode: "US"))
+        #expect(try !capability(.supported).supports(.trades, regionCode: "US"))
+        #expect(try !capability(.supported).supports(.accounts, regionCode: "GE"))
+        for availability in [SourceAvailability.conditional, .unavailable, .disabled] {
+            #expect(try !capability(availability).supports(.accounts, regionCode: "US"))
+        }
+        #expect(try !capability(.conditional, backend: true).supports(.accounts, regionCode: "US"))
+        #expect(try capability(.supported, regions: ["US", "GE"]).supports(.balances, regionCode: "GE"))
+    }
+
+    @Test("Region codes are normalized to two uppercase letters")
+    func regionCodes() throws {
+        let eligibility = try SourceEligibility(regionCodes: [" us ", "Ge"], availability: .supported)
+        #expect(eligibility.regionCodes == ["US", "GE"])
+        let capability = try SourceCapability(
+            connectorID: "source-a", contractRevision: "1", datasets: [.accounts],
+            eligibility: eligibility, authentication: .nativeOAuth)
+        #expect(capability.supports(.accounts, regionCode: " us "))
+        #expect(capability.supports(.accounts, regionCode: "ge"))
+        #expect(!capability.supports(.accounts, regionCode: "USA"))
+        #expect(!capability.supports(.accounts, regionCode: ""))
+        for invalid in [" ", "USA", "1A", "U", "\u{0423}\u{0421}", "E\u{200B}U", "\u{00DF}"] {
+            #expect(throws: DomainValidationError.invalidValue("source regions")) {
+                try SourceEligibility(regionCodes: [invalid], availability: .supported)
+            }
+        }
+        let europe = try SourceEligibility(regionCodes: ["EU"], availability: .supported)
+        let source = try SourceCapability(
+            connectorID: "source-a", contractRevision: "1", datasets: [.accounts],
+            eligibility: europe, authentication: .nativeOAuth)
+        #expect(source.supports(.accounts, regionCode: "EU"))
+        #expect(!source.supports(.accounts, regionCode: "DE"))
+    }
 }

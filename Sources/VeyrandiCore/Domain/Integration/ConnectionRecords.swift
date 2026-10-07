@@ -73,15 +73,27 @@ public struct SourceEligibility: Hashable, Sendable {
         regionCodes: Set<String>, availability: SourceAvailability,
         requiresOperatorBackend: Bool = false
     ) throws {
-        guard !regionCodes.isEmpty, regionCodes.allSatisfy({ !$0.isEmpty }) else {
+        let normalized = regionCodes.map(Self.normalizedRegion)
+        guard !normalized.isEmpty, normalized.allSatisfy({ $0 != nil }) else {
             throw DomainValidationError.invalidValue("source regions")
         }
         guard !requiresOperatorBackend || availability != .supported else {
             throw DomainValidationError.invalidState("operator backend required")
         }
-        self.regionCodes = regionCodes
+        self.regionCodes = Set(normalized.compactMap { $0 })
         self.availability = availability
         self.requiresOperatorBackend = requiresOperatorBackend
+    }
+
+    /// Returns the trimmed, upper-cased two-letter ASCII code, or nil for any other text.
+    /// No code expands to others: "EU" does not include "DE".
+    static func normalizedRegion(_ code: String) -> String? {
+        let trimmed = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let letters = CharacterSet(charactersIn: "A"..."Z").union(CharacterSet(charactersIn: "a"..."z"))
+        guard trimmed.unicodeScalars.count == 2, trimmed.unicodeScalars.allSatisfy(letters.contains) else {
+            return nil
+        }
+        return trimmed.uppercased()
     }
 }
 
@@ -107,7 +119,8 @@ public struct SourceCapability: Hashable, DomainEntity {
 
     public func supports(_ dataset: SourceDataset, regionCode: String) -> Bool {
         eligibility.availability == .supported && !eligibility.requiresOperatorBackend
-            && eligibility.regionCodes.contains(regionCode) && datasets.contains(dataset)
+            && SourceEligibility.normalizedRegion(regionCode).map(eligibility.regionCodes.contains) ?? false
+            && datasets.contains(dataset)
     }
 }
 

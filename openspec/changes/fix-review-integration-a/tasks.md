@@ -104,8 +104,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 21. F545 Source region codes
 
-- [ ] 21.1 Add tests in `ConnectionRecordsTests.swift`: a `supports` truth table over availability (supported, conditional, unavailable, disabled), operator backend, dataset and region; " us " matches "US"; eligibility with " ", "USA" or "1A" fails; "EU" does not support "DE". Red for the region cases.
-- [ ] 21.2 Normalize region codes in `SourceEligibility.init` and `SourceCapability.supports`. Check: focused `ConnectionRecordsTests` pass.
+- [x] 21.1 Add tests in `ConnectionRecordsTests.swift`: a `supports` truth table over availability (supported, conditional, unavailable, disabled), operator backend, dataset and region; " us " matches "US"; eligibility with " ", "USA" or "1A" fails; "EU" does not support "DE". Red for the region cases.
+- [x] 21.2 Normalize region codes in `SourceEligibility.init` and `SourceCapability.supports`. Check: focused `ConnectionRecordsTests` pass.
 
 ## 22. F839 Missing accepted-path tests
 
