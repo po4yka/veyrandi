@@ -86,15 +86,16 @@ struct CashRetentionMixedTransfersTests {
 
     /// A cash unit with 100 received on day 1 and a same-currency transfer to a second unit.
     private func weightedBook(
-        transferDay: Int = 3, state: LifecycleState = .active
+        transferDay: Int = 3, trashed: Bool = false
     ) throws -> (book: CashRetentionBook, legs: [UUID]) {
         var book = try CashRetentionBook()
         let source = try book.addUnit()
         let target = try book.addUnit()
         let legs = [UUID(), UUID()]
         let transfer = try book.transfer(
-            [(source, "-100", legs[0]), (target, "100", legs[1])], day: transferDay, state: state)
+            [(source, "-100", legs[0]), (target, "100", legs[1])], day: transferDay)
         book.events = try [book.event(.income, "100", unit: source, day: 1), transfer]
+        if trashed { book.trashedEvents = [transfer.id] }
         return (book, legs)
     }
 
@@ -115,7 +116,7 @@ struct CashRetentionMixedTransfersTests {
     }
 
     @Test func weightsOfATrashedTransferAreReportedUnused() throws {
-        let (book, legs) = try weightedBook(state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        let (book, legs) = try weightedBook(trashed: true)
         let result = try evaluate(book, legs: legs)
         for leg in legs { #expect(result.gaps.contains("unused transfer weight: " + leg.uuidString)) }
     }

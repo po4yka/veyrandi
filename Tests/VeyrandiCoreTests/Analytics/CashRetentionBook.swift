@@ -11,6 +11,8 @@ struct CashRetentionBook {
     var units: [AccountUnit] = []
     var openings: [AccountOpening] = []
     var events: [LedgerEvent] = []
+    /// Events moved to trash through a real command when the ledger is built, so the trash records stay consistent.
+    var trashedEvents: [EntityID<LedgerEvent>] = []
 
     init() throws {
         day = try FinancialDate(year: 2026, month: 1, day: 1)
@@ -92,8 +94,22 @@ struct CashRetentionBook {
         request: ((FinancialDateRange) throws -> CashRetentionRequest)? =
             nil
     ) throws -> FinancialCalculationResult<CashRetentionResult> {
-        let ledger = try LedgerBook(
+        var ledger = try LedgerBook(
             spaceID: space, accounts: accounts, units: units, openings: openings, events: events)
+        if !trashedEvents.isEmpty {
+            let command = try LedgerCommand(
+                identity: CommandIdentity(
+                    payloadDigest: "trash-events",
+                    expectedRevisions: trashedEvents.map {
+                        .init(target: .event(.init(spaceID: space, id: $0)), revision: .initial)
+                    }),
+                operations: [.trashEvents(Set(trashedEvents))], authorDeviceID: UUID())
+            ledger = try ledger.applying(command, at: Date(timeIntervalSince1970: 10)).book
+        }
+        let basis = try CalculationReadBasis(
+            spaceID: space, principal: self.basis.principal, storeID: self.basis.storeID,
+            storeGeneration: ledger.generation,
+            accessRevision: self.basis.accessRevision)
         let context = try FinancialCalculationContext(
             basis: basis, cutoff: date(cutoff ?? window.upperBound), reportingCurrency: .usd)
         let range = try FinancialDateRange(start: date(window.lowerBound), end: date(window.upperBound))

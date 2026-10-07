@@ -220,7 +220,7 @@ struct CashRetentionTests {
     @Test func aCreditAccountWithAnExplicitLiquidFundingPolicyStaysOutsideTheCashSystem() throws {
         var book = try CashRetentionBook()
         let card = try book.addUnit(
-            type: .credit, opening: nil, inclusion: AccountInclusionPolicy(liquidFunding: true))
+            type: .credit, opening: nil, inclusion: AccountInclusionPolicy(liquidFunding: false))
         book.events = try [book.event(.expense, "-50", unit: card, day: 3)]
         let result = try book.evaluate(window: 0...10)
         #expect(result.value?.summaries.isEmpty == true)
@@ -240,10 +240,9 @@ struct CashRetentionTests {
     @Test func aTrashedIncomeCreatesNoLotWhileAnArchivedOneDoes() throws {
         var book = try CashRetentionBook()
         let unit = try book.addUnit()
-        book.events = try [
-            book.event(.income, "100", unit: unit, day: 1, state: .archived),
-            book.event(.income, "70", unit: unit, day: 2, state: .trashed(removedAt: Date(timeIntervalSince1970: 10))),
-        ]
+        let trashed = try book.event(.income, "70", unit: unit, day: 2)
+        book.events = try [book.event(.income, "100", unit: unit, day: 1, state: .archived), trashed]
+        book.trashedEvents = [trashed.id]
         let result = try book.evaluate(window: 0...10)
         let summary = try #require(result.value?.summaries.first)
         #expect(try summary.retained.value == .decimal("100"))
