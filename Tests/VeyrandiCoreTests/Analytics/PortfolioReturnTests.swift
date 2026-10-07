@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -340,5 +341,41 @@ extension PortfolioReturnTests {
                 try MoneyWeightedPolicy(bracket: valid, tolerance: tolerance, normalizedEvaluationError: error)
             }
         }
+    }
+
+    func uniqueRoot(_ flows: [(day: Int, amount: String)]) throws -> (root: RootEstimate, outcome: MoneyWeightedOutcome)
+    {
+        let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 400)
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.3)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let result = try PortfolioReturnEngine.moneyWeighted(
+            context: context, current: context.basis,
+            flows: flows.map {
+                try InvestorCashFlow(date: fixture.day.adding(days: $0.day), amount: fixture.money($0.amount))
+            }, policy: policy)
+        let outcome = try #require(result.value?.outcome)
+        guard case .conditionallyUnique(let root) = outcome else { throw DomainValidationError.invalidValue("outcome") }
+        return (root, outcome)
+    }
+
+    @Test(arguments: [
+        [(0, "-100"), (180, "-50"), (365, "160")],
+        [(0, "100"), (180, "-50"), (365, "-60")],
+    ])
+    func oneSignChangeAfterSeveralContributionsIsConditionallyUnique(flows: [(Int, String)]) throws {
+        let found = try uniqueRoot(flows.map { (day: $0.0, amount: $0.1) })
+        // Independent check: the found rate zeroes the net present value of the stated flows.
+        let rate = found.root.value.rawValue
+        let npv = flows.reduce(0.0) { $0 + (Double($1.1) ?? 0) / pow(1 + rate, Double($1.0) / 365) }
+        #expect(abs(npv) < 1e-6)
+        #expect(rate > 0 && rate < 0.3)
+    }
+
+    @Test func sameDayFlowsThatNetToOneSignChangeAreAccepted() throws {
+        // Raw order -100, +150, -30 changes sign twice; the date-ordered net flows -100, +120 change it once.
+        let found = try uniqueRoot([(0, "-100"), (365, "150"), (365, "-30")])
+        #expect(abs(found.root.value.rawValue - 0.2) <= 1e-7)
     }
 }

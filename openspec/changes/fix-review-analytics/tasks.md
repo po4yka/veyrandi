@@ -117,8 +117,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 24. F502 Single sign change
 
-- [ ] 24.1 Add tests in `PortfolioReturnTests`: flows -100, -50, +160 on days 0, 180, 365 give a conditionally unique outcome; +100, -50, -60 give the same; -100, +230, -132 one year apart stay ambiguous; same-day flows that net to one sign change are accepted. Red: the first two return ambiguous.
-- [ ] 24.2 Count sign changes of the ordered aggregates in `moneyWeightedOutcome`. Update both docs: `docs/numerical-analytics.md` and `docs/remaining-financial-calculations.md`. Check: focused `PortfolioReturnTests`.
+- [x] 24.1 Add tests in `PortfolioReturnTests`: flows -100, -50, +160 on days 0, 180, 365 give a conditionally unique outcome; +100, -50, -60 give the same; -100, +230, -132 one year apart stay ambiguous; same-day flows that net to one sign change are accepted. Red: the first two return ambiguous.
+- [x] 24.2 Count sign changes of the ordered aggregates in `moneyWeightedOutcome`. Update both docs: `docs/numerical-analytics.md` and `docs/remaining-financial-calculations.md`. Check: focused `PortfolioReturnTests`.
 
 ## 25. F518 Residual fallback
 

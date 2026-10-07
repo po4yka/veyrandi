@@ -258,7 +258,8 @@ withdrawals and terminal liquidation are positive. With `t = elapsed days/365`,
 solve `sum(cash flow / (1+r)^t) = 0`, `r > -1`. Normalize exact daily amounts before
 the binary numerical boundary. The caller supplies a positive evaluation-error
 bound for coefficient quantization, conversion, powers and accumulation. Only a
-conventional sign pattern has the stated conditional uniqueness result. Ambiguous
+pattern with exactly one sign change in the date-ordered net flows has the stated
+conditional uniqueness result. Ambiguous
 patterns, uncertain signs and missing verified brackets do not become a unique
 return. See [the numerical contract](numerical-analytics.md).
 

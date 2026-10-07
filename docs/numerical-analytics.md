@@ -133,9 +133,11 @@ power evaluation and accumulation. Core does not derive a certified libm bound.
 Supplying zero error is not allowed at this seam. The bound is conditional
 mathematical evidence, not a statistical confidence interval.
 
-An initial nonzero flow followed only by flows of the opposite sign has the
-stated conditional uniqueness property for `r > -1`. Other sign patterns return
-ambiguity and do not select a first root as a unique answer. An absent verified
+Net flows ordered by date with exactly one sign change, such as repeated
+contributions followed by withdrawals, have the stated conditional uniqueness
+property for `r > -1`: the generalized Descartes rule allows at most one positive
+root of the discount factor, and the opposite end signs guarantee one. Flows on
+one date are netted first. Patterns with more sign changes return ambiguity and do not select a first root as a unique answer. An absent verified
 sign bracket does not prove that no return exists. Numerical failure retains
 the root solver's bracket, residual, counts and reason.
 

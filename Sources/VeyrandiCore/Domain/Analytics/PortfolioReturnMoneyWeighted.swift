@@ -98,9 +98,9 @@ extension PortfolioReturnEngine {
         else {
             return .noOppositeCashFlows
         }
-        guard values.dropFirst().allSatisfy({ $0.value.isNegative != first.value.isNegative }) else {
-            return .ambiguousSignPattern
-        }
+        // One sign change in the date-ordered net flows leaves at most one positive root for r > -1.
+        let signChanges = zip(values, values.dropFirst()).filter { $0.value.isNegative != $1.value.isNegative }.count
+        guard signChanges == 1 else { return .ambiguousSignPattern }
         let coefficients = try normalizedCoefficients(values, start: first.date)
         do {
             let root = try BracketedRootSolver.solve(
