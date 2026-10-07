@@ -72,10 +72,19 @@ enum DebtCalculationValidation {
             (.principal, dated.settlement.amounts.principal),
             (.interest, dated.settlement.amounts.interest), (.fees, dated.settlement.amounts.fees),
         ]
-        for (purpose, target) in targets {
-            let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
-            try PlanningValidation.conversion(
-                source: source, target: target, rate: dated.settlement.amounts.exchangeRate)
+        let rate = dated.settlement.amounts.exchangeRate
+        if actual.currency == input.debt.definition.principal.currency {
+            for (purpose, target) in targets {
+                let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
+                try PlanningValidation.conversion(source: source, target: target, rate: rate)
+            }
+            return
+        }
+        let expected = try DebtPortionAllocation.allocate(
+            sources: amounts, target: input.debt.definition.principal.currency, rate: rate)
+        for (purpose, target) in targets
+        where (expected[purpose] ?? Money(.zero, currency: target.currency)) != target {
+            throw DomainValidationError.invalidValue("converted coverage")
         }
     }
 

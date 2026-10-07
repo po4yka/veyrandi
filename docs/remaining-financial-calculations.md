@@ -176,6 +176,9 @@ Opening, cutoff, rate changes and settlements create boundaries. Start is includ
 and end is excluded. Settlements apply before accrual on their financial day;
 noncash reductions precede cash payments at a shared date. Principal, interest
 and fee portions remain separate and linked actual portions have global caps.
+A foreign payment converts its actual total once to the debt currency at minor-unit
+precision. The rounded total is allocated to principal, interest and fees by largest
+remainder of the exact portion conversions; ties go to principal, interest, then fees.
 Balanced card principal resolves the debt's explicit linked liability unit.
 Local and portfolio-wide claims must fit both the component and that unit side.
 Overpayment is credit: a principal, interest or fee portion paid above what was
