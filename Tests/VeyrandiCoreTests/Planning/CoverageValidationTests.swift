@@ -69,11 +69,16 @@ struct CoverageValidationTests {
     }
 
     @Test(.timeLimit(.minutes(1))) func largeCoverageSetsValidateInLinearTime() throws {
-        let components = try (1...20000).map(component)
+        let components = try (1...5000).map(component)
         let items = try components.map { try coverage($0, "5") }
         let available = Dictionary(uniqueKeysWithValues: try components.map { ($0, try Money("5", currency: .eur)) })
-        try CoverageValidation.validateActualCoverage(items, available: available)
-        let over = try items + [coverage(components[19999], "0.01")]
+        let clock = ContinuousClock()
+        let elapsed = try clock.measure {
+            try CoverageValidation.validateActualCoverage(items, available: available)
+        }
+        // Quadratic behavior needs about 15 seconds for this size; linear needs milliseconds.
+        #expect(elapsed < .seconds(2))
+        let over = try items + [coverage(components[4999], "0.01")]
         #expect(throws: DomainValidationError.outOfRange("actual coverage")) {
             try CoverageValidation.validateActualCoverage(over, available: available)
         }
