@@ -1,3 +1,5 @@
+import Foundation
+
 struct WorkPayState {
     var gross: ExactQuantity
     var net: ExactQuantity
@@ -10,7 +12,8 @@ struct WorkPayState {
     }
 
     mutating func include(_ entry: WorkPayEntry, term: PayTerms, context: FinancialCalculationContext) throws {
-        let seconds = try ExactDecimal(String(entry.shift.timing.paidSeconds))
+        let seconds = ExactDecimal(
+            value: Decimal(sign: .plus, exponent: -3, significand: Decimal(entry.shift.timing.paidMilliseconds)))
         guard entry.overtimeSeconds <= seconds else { throw DomainValidationError.outOfRange("overtime seconds") }
         let paid = try ExactRational(seconds).divided(by: ExactRational(ExactDecimal("3600")))
         hours = try hours.adding(paid)

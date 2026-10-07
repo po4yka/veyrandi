@@ -104,4 +104,62 @@ import VeyrandiCore
         let totals = try #require(try parts.calculate([morning, instant]).value)
         #expect(totals.paidHours == (try ExactRational(ExactDecimal("4"))))
     }
+
+    // F483
+    @Test func fractionalSecondTimestampsPayExactMilliseconds() throws {
+        let parts = try Parts()
+        let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3))
+        let totals = try #require(try parts.calculate([entry]).value)
+        // 28800.2 seconds is 288002/36000 hours, paid at 10 per hour.
+        #expect(
+            totals.paidHours
+                == (try ExactRational(ExactDecimal("288002")).divided(by: ExactRational(ExactDecimal("36000")))))
+        #expect(
+            totals.gross.value
+                == (try ExactRational(ExactDecimal("2880020")).divided(by: ExactRational(ExactDecimal("36000")))))
+    }
+
+    @Test(arguments: [0.00001, 0.00005, 0.0004])
+    func spanBelowHalfAMillisecondPaysZeroHours(_ span: TimeInterval) throws {
+        let parts = try Parts()
+        let entry = try parts.entry(parts.shift(0, span))
+        let totals = try #require(try parts.calculate([entry]).value)
+        #expect(totals.paidHours == .zero)
+        #expect(totals.gross.value == .zero)
+    }
+
+    @Test func spanOfMoreThanHalfAMillisecondRoundsToOneMillisecond() throws {
+        let parts = try Parts()
+        let entry = try parts.entry(parts.shift(0, 0.0006))
+        let totals = try #require(try parts.calculate([entry]).value)
+        #expect(
+            totals.paidHours
+                == (try ExactRational(ExactDecimal("0.001")).divided(by: ExactRational(ExactDecimal("3600")))))
+    }
+
+    @Test func unpaidBreakNoiseDoesNotLeakIntoPaidTime() throws {
+        let parts = try Parts()
+        // 0.1 + 0.2 is not exactly 0.3 in binary; one hour minus that break is 3599.7 seconds.
+        let entry = try parts.entry(parts.shift(0, 3600, breakSeconds: 0.1 + 0.2))
+        let totals = try #require(try parts.calculate([entry]).value)
+        #expect(
+            totals.paidHours
+                == (try ExactRational(ExactDecimal("3599.7")).divided(by: ExactRational(ExactDecimal("3600")))))
+    }
+
+    @Test func overtimeEqualToTheFractionalPaidSecondsIsAccepted() throws {
+        let parts = try Parts(overtime: "2")
+        let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3), overtime: "28800.2")
+        let totals = try #require(try parts.calculate([entry]).value)
+        // All paid time is overtime at multiplier 2: 28800.2 / 3600 * 2 * 10.
+        #expect(
+            totals.gross.value
+                == (try ExactRational(ExactDecimal("576004")).divided(by: ExactRational(ExactDecimal("3600")))))
+    }
+
+    @Test func overtimeAboveTheFractionalPaidSecondsIsRejected() throws {
+        let parts = try Parts(overtime: "2")
+        let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3), overtime: "28800.201")
+        #expect(throws: DomainValidationError.outOfRange("overtime seconds")) { try parts.calculate([entry]) }
+    }
 }

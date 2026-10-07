@@ -74,6 +74,8 @@ public struct ShiftTiming: Hashable, Sendable {
     public let startedAt: Date
     public let endedAt: Date
     public let unpaidBreakSeconds: TimeInterval
+    /// Paid time in whole milliseconds, rounded half-even, so exact pay never depends on binary noise.
+    public let paidMilliseconds: Int64
 
     public init(startedAt: Date, endedAt: Date, unpaidBreakSeconds: TimeInterval = 0) throws {
         guard startedAt.timeIntervalSinceReferenceDate.isFinite, endedAt.timeIntervalSinceReferenceDate.isFinite,
@@ -82,9 +84,13 @@ public struct ShiftTiming: Hashable, Sendable {
         else {
             throw DomainValidationError.outOfRange("shift timing")
         }
+        let milliseconds = ((endedAt.timeIntervalSince(startedAt) - unpaidBreakSeconds) * 1000)
+            .rounded(.toNearestOrEven)
+        guard let paid = Int64(exactly: milliseconds) else { throw DomainValidationError.outOfRange("shift timing") }
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.unpaidBreakSeconds = unpaidBreakSeconds
+        self.paidMilliseconds = paid
     }
 
     public var paidSeconds: TimeInterval { endedAt.timeIntervalSince(startedAt) - unpaidBreakSeconds }

@@ -166,8 +166,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 32. F483 Exact paid duration
 
-- [ ] 32.1 Add tests: dates 800000000.1 and 800028800.3 pay exactly 288002/36000 hours; a span of 1e-5 seconds succeeds with zero hours; a span of 5e-5 seconds likewise. Red: `invalidValue("decimal")` and noisy digits.
-- [ ] 32.2 Add `ShiftTiming.paidMilliseconds` and build the exact seconds from it in `WorkPayState.include`. Check: focused suites pass.
+- [x] 32.1 Add tests: dates 800000000.1 and 800028800.3 pay exactly 288002/36000 hours; a span of 1e-5 seconds succeeds with zero hours; a span of 5e-5 seconds likewise. Red: `invalidValue("decimal")` and noisy digits.
+- [x] 32.2 Add `ShiftTiming.paidMilliseconds` and build the exact seconds from it in `WorkPayState.include`. Check: focused suites pass.
 
 ## 33. F807 Work pay test coverage
 
