@@ -84,10 +84,10 @@
 
 ## 6. Subscription costs and actuals (SubscriptionActualValidation.swift, SubscriptionCostEngine.swift, SubscriptionCostState.swift)
 
-- [ ] 6.1 Test first: a trashed link whose actual changed counterparty does not fail evaluation (F451)
-- [ ] 6.2 Fix: for links without financial effect check only identity and space (F451)
-- [ ] 6.3 Test first: a subscription without counterparty accepts an expense with a counterparty, a subscription with counterparty A rejects counterparty B, and a bad link of another subscription does not fail this one (G-planning-plans-subs-6)
-- [ ] 6.4 Fix: require counterparty equality only when the owner has one, and apply association checks to links of the evaluated subscription (G-planning-plans-subs-6)
+- [x] 6.1 Test first: a trashed link whose actual changed counterparty does not fail evaluation (F451)
+- [x] 6.2 Fix: for links without financial effect check only identity and space (F451)
+- [x] 6.3 Test first: a subscription without counterparty accepts an expense with a counterparty, a subscription with counterparty A rejects counterparty B, and a bad link of another subscription does not fail this one (G-planning-plans-subs-6)
+- [x] 6.4 Fix: require counterparty equality only when the owner has one, and apply association checks to links of the evaluated subscription (G-planning-plans-subs-6)
 - [ ] 6.5 Test first: the result context captures the occurrence records of the calendar context (G-planning-plans-subs-11)
 - [ ] 6.6 Fix: add the occurrence records to the captured inputs (G-planning-plans-subs-11)
 - [ ] 6.7 Test first: a slot with nominal date 2026-01-31 and due date 2026-02-02 is scheduled in January with the January term and reported as 2026-01-31 (G-planning-plans-subs-15)

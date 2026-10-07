@@ -204,6 +204,10 @@ monthly normalization. Paused/skipped slots do not add a charge. Access days use
 the union of supplied intervals, so overlap cannot add days twice. Active trial
 normalization is zero. Daily/weekly normalization uses the Gregorian mean month
 `146097/4800` days; it is an explanatory rate, not the next billing amount.
+An actual link without financial effect, and a link of another subscription, is checked
+for identity and space only. A link of the evaluated subscription must point to an
+effective expense, fee or refund; when the subscription names a counterparty, the actual
+must name the same one, and a subscription without a counterparty accepts any.
 Discovery groups at least three accepted charges by merchant and native currency,
 checks a stable calendar cadence, and retains low/median/high charge values.
 Every candidate is uncertain. A candidate does not create or cancel a subscription.
