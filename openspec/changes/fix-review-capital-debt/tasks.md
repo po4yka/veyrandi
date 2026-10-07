@@ -85,8 +85,8 @@
 
 ## 18. Negative amortization compares totals across fees and accepted settlements (F312)
 
-- [ ] 18.1 Failing test, issue F312: Add tests: a same-date fee does not create the flag; an accepted waiver does not hide growth; payments below accrued interest set the flag. Red: flag wrong in the first two. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 18.2 Fix, issue F312: Implement decision 13: snapshot principal plus interest after payments, add back accepted reductions, ignore fees. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 18.1 Failing test, issue F312: Add tests: a same-date fee does not create the flag; an accepted waiver does not hide growth; payments below accrued interest set the flag. Red: flag wrong in the first two. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 18.2 Fix, issue F312: Implement decision 13: snapshot principal plus interest after payments, add back accepted reductions, ignore fees. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 19. Negative amortization depends on non-request dates (F297)
 

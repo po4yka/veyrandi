@@ -17,6 +17,10 @@ struct DebtPayoffState {
     /// Per loan: where the open accrual segment began and the interest already added for it.
     var segmentStarts: [FinancialDate]
     var segmentInterest: [ExactRational]
+    /// Per loan: principal plus interest after the proposed payments of the previous request date (the cutoff at
+    /// first), and what accepted settlements have taken off since then.
+    var amortizationSnapshot: [ExactRational]
+    var acceptedReduction: [ExactRational]
 
     init(request: DebtPayoffRequest, context: FinancialCalculationContext) throws {
         self.request = request
@@ -51,6 +55,8 @@ struct DebtPayoffState {
         feeCharges = schedule.feeCharges
         segmentStarts = Array(repeating: context.cutoff, count: request.loans.count)
         segmentInterest = Array(repeating: .zero, count: request.loans.count)
+        amortizationSnapshot = try zip(balances, interests).map { try $0.adding($1) }
+        acceptedReduction = Array(repeating: .zero, count: request.loans.count)
         if case .priority(let references) = request.strategy {
             try PlanningValidation.unique(references)
             guard Set(references) == Set(request.loans.map { reference($0) }) else {
@@ -65,7 +71,6 @@ struct DebtPayoffState {
             if try totalBalances().allSatisfy(\.isZero), !hasFutureSettlement(after: previous) {
                 break
             }
-            let before = try totalBalances()
             try accrue(to: date)
             try applyAcceptedSettlements(on: date)
             guard requestDates.contains(date) else { previous = date; continue }
@@ -85,13 +90,26 @@ struct DebtPayoffState {
                 guard !request.loans[index].pauses.contains(where: { $0.contains(date) }) else { continue }
                 available = try available.subtracting(pay(index, date: date, amount: available))
             }
-            for index in balances.indices where try total(index).compared(to: before[index]) == .orderedDescending {
-                negative.insert(reference(request.loans[index]))
-            }
+            try recordAmortization()
             previous = date
 
         }
         if try totalBalances().contains(where: { !$0.isZero }) { gaps.append("payoff horizon exhausted") }
+    }
+
+    /// Fees are outside the comparison, and an accepted reduction is added back, so only interest that the
+    /// proposed payments left unpaid can raise principal plus interest above the previous request date.
+    private mutating func recordAmortization() throws {
+        for index in balances.indices {
+            let value = try balances[index].adding(interests[index])
+            if try value.adding(acceptedReduction[index]).compared(to: amortizationSnapshot[index])
+                == .orderedDescending
+            {
+                negative.insert(reference(request.loans[index]))
+            }
+            amortizationSnapshot[index] = value
+            acceptedReduction[index] = .zero
+        }
     }
 
     func outcome() throws -> DebtPayoffOutcome {

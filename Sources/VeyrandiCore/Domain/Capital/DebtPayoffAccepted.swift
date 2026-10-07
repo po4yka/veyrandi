@@ -22,6 +22,7 @@ extension DebtPayoffState {
                 throw DomainValidationError.outOfRange("noncash payoff settlement")
             }
         }
+        let valueBefore = try balances[index].adding(interests[index])
         balances[index] = try balances[index].subtracting(principal)
         interests[index] = try interests[index].subtracting(interest)
         fees[index] = try fees[index].subtracting(fee)
@@ -32,6 +33,8 @@ extension DebtPayoffState {
         balances[index] = CapitalArithmetic.positive(balances[index])
         interests[index] = CapitalArithmetic.positive(interests[index])
         fees[index] = CapitalArithmetic.positive(fees[index])
+        acceptedReduction[index] = try acceptedReduction[index].adding(
+            valueBefore.subtracting(balances[index].adding(interests[index])))
         if case .payment = settlement.kind {
             payments.append(
                 DebtPayoffPayment(
