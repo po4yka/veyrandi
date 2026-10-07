@@ -355,6 +355,8 @@ A habit calculation checks the space of every occurrence, removed ones included.
 
 A consumed outcome that links an actual needs an effective event on or before the cutoff with an effective expense or fee component. An income-only event fails with `invalidValue("habit actual coverage")`. One event links at most one occurrence.
 
+A habit slot after the cutoff counts in `upcoming`. It is not missing data: it adds no gap, and it does not break or extend the avoided streaks or add to `unknown`.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.

@@ -121,8 +121,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 23. F461 Future slots
 
-- [ ] 23.1 Add a test: daily habit over March, cutoff March 10, slots 1 to 10 avoided: longest 10, current 10, unknown 0, upcoming 21, no `habit-future-slot` gap. Red: compile failure on `upcoming`, then current 0.
-- [ ] 23.2 Add `upcoming` to `HabitSummary` and count future slots in `include` without touching streak, unknown or gaps. Check: focused suites pass.
+- [x] 23.1 Add a test: daily habit over March, cutoff March 10, slots 1 to 10 avoided: longest 10, current 10, unknown 0, upcoming 21, no `habit-future-slot` gap. Red: compile failure on `upcoming`, then current 0.
+- [x] 23.2 Add `upcoming` to `HabitSummary` and count future slots in `include` without touching streak, unknown or gaps. Check: focused suites pass.
 
 ## 24. F485 Lookup indexes
 

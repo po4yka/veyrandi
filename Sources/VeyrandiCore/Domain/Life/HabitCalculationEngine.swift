@@ -27,6 +27,7 @@ struct HabitCalculationState {
     var avoided = 0
     var consumed = 0
     var unknown = 0
+    var upcoming = 0
     var longest = 0
     var streak = 0
     var savings: ExactRational = .zero
@@ -78,7 +79,7 @@ struct HabitCalculationState {
 
     mutating func include(_ slot: FinancialDate) throws {
         guard slot <= read.source.context.cutoff else {
-            unknown += 1; streak = 0; gaps.append("habit-future-slot"); return
+            upcoming += 1; return
         }
         let outcome =
             read.history.occurrences.first {
@@ -119,7 +120,8 @@ struct HabitCalculationState {
             value: .init(
                 read: read,
                 estimatedAvoidedCost: .init(value: savings, unit: .money(read.source.context.reportingCurrency)),
-                avoided: avoided, consumed: consumed, unknown: unknown, longestAvoidedStreak: longest,
+                avoided: avoided, consumed: consumed, unknown: unknown, upcoming: upcoming,
+                longestAvoidedStreak: longest,
                 currentAvoidedStreak: streak, slots: slots), gaps: gaps)
     }
 }

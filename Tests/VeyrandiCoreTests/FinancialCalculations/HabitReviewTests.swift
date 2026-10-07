@@ -74,4 +74,20 @@ import VeyrandiCore
             }
         }
     }
+
+    // F461
+    @Test func futureSlotsAreUpcomingAndKeepTheStreak() throws {
+        let fixture = try HabitReviewFixture(days: 31, baseline: Money("5", currency: .usd))
+        let avoided = try (0..<10).map { try fixture.occurrence($0, .avoided(estimatedCost: nil)) }
+        let result = try fixture.calculate(fixture.read(cutoff: 9, occurrences: avoided))
+        let summary = try #require(result.value)
+        #expect(summary.avoided == 10)
+        #expect(summary.longestAvoidedStreak == 10)
+        #expect(summary.currentAvoidedStreak == 10)
+        #expect(summary.unknown == 0)
+        #expect(summary.upcoming == 21)
+        #expect(summary.slots.count == 31)
+        #expect(result.gaps.isEmpty)
+        #expect(result.coverage == .complete)
+    }
 }
