@@ -106,3 +106,23 @@ extension ManualExchangeRateTests {
                 components: [component], movements: [movement], annotations: .init(conversionRates: [basis])))
     }
 }
+
+extension ManualExchangeRateTests {
+    @Test("A conversion rate may not be dated after the financial date of its event")
+    func rateDateAgainstFinancialDate() throws {
+        let fixture = try LedgerFixture()
+        let day = try FinancialDate(year: 2026, month: 10, day: 4)
+        let unit = try AccountUnit(metadata: fixture.metadata, account: fixture.unit.account, currency: .usd)
+        func event(rateDate: FinancialDate) throws -> LedgerEvent {
+            let basis = try ExchangeRateBasis(
+                pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.10"),
+                provenance: RateProvenance(source: "Synthetic accepted rate", date: rateDate))
+            return try convertedExpense(fixture, unit: unit, basis: basis, day: day)
+        }
+        #expect(throws: DomainValidationError.invalidValue("conversion rate date")) {
+            try event(rateDate: day.adding(days: 1))
+        }
+        #expect(try event(rateDate: day).content.conversionRates.count == 1)
+        #expect(try event(rateDate: day.adding(days: -1)).content.conversionRates.count == 1)
+    }
+}

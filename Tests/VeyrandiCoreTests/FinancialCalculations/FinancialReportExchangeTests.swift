@@ -69,12 +69,12 @@ extension FinancialReportExchangeTests {
             metadata: base.metadata, dates: .init(financialDate: base.day),
             content: .init(
                 components: [component], movements: [outgoing, incoming],
-                annotations: .init(conversionRates: [accepted, laterRate])))
+                annotations: .init(conversionRates: [accepted])))
         let ledger = try LedgerBook(
             spaceID: base.metadata.spaceID, accounts: [base.account, account], units: [base.unit, unit],
             openings: [base.opening], events: [event])
         let context = try FinancialCalculationContext(
-            basis: base.basis, cutoff: later, reportingCurrency: .usd, rates: [accepted])
+            basis: base.basis, cutoff: later, reportingCurrency: .usd, rates: [accepted, laterRate])
         let result = try FinancialReportEngine.calculate(
             .init(
                 source: .init(context: context, ledger: ledger),

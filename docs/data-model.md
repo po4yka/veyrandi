@@ -42,7 +42,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | `Category` | space, parent, name, applicability, archive state | Acyclic parent; stable historical identity. |
 | `Tag`, `Counterparty`, `CounterpartyAlias` | space, labels/roles, confirmed aliases | No silent identity merge; role does not create another person. |
 | Typed label links | event/component/split, tag/context/place/attachment | Unique link and valid scope; define level rather than duplicate inherited tags. |
-| `ExchangeRateBasis` | from/to currency, exact rate, reference date, source, observed time, override | Nonzero positive rate; retained accepted basis cannot mutate old movements. |
+| `ExchangeRateBasis` | from/to currency, exact rate, reference date, source, observed time, override | Nonzero positive rate; retained accepted basis cannot mutate old movements. An event accepts a basis only when its reference date is on or before the event financial date, and one basis ID denotes one basis. |
 | `Reconciliation` | account unit, cutoff/date basis, stated balance, derived comparison, optional adjustment event | Difference is reviewable; no implicit opening replacement. |
 | `RefundLink` | refund component, covered component, exact coverage money and rate | Many-to-many; allocation capped by received refund money; excess over purchase is flagged without clamping actual cash. |
 | `CrossSpaceTransfer` | opaque bilateral side IDs, accepted amounts/rate, disclosed counterpart metadata, access revisions, side operation IDs and linked result | One event per space; authority over both rechecked; atomic local pair or explicit pending/conflict protocol. |

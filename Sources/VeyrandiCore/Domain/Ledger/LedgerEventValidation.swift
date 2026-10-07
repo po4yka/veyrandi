@@ -3,6 +3,10 @@ extension LedgerEvent {
         guard Set(content.conversionRates.map(\.id)).count == content.conversionRates.count,
             Set(content.conversionRates.map(\.pair)).count == content.conversionRates.count
         else { throw DomainValidationError.duplicateIdentity }
+        // Consumers select a rate dated on or before the financial date, so a later rate would be invisible.
+        for rate in content.conversionRates where rate.provenance.date > dates.financialDate {
+            throw DomainValidationError.invalidValue("conversion rate date")
+        }
         for component in components {
             let related = movements.filter { $0.component.id == component.id }
             guard !related.isEmpty else { throw DomainValidationError.missingReference("component movement") }

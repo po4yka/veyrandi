@@ -88,8 +88,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 18. F120 Conversion rate date
 
-- [ ] 18.1 F120: Add tests in `ManualExchangeRateTests.swift`: a basis dated after the financial date fails with `invalidValue("conversion rate date")`; dated on the date and before pass. Red.
-- [ ] 18.2 F120: Add the date check in `validateConversions`. Fix fixtures that used a later rate date. Check: focused `ManualExchangeRateTests`, `ManualConversionLedgerTests`, and the report and plan suites that build converted events.
+- [x] 18.1 F120: Add tests in `ManualExchangeRateTests.swift`: a basis dated after the financial date fails with `invalidValue("conversion rate date")`; dated on the date and before pass. Red.
+- [x] 18.2 F120: Add the date check in `validateConversions`. Fix fixtures that used a later rate date. Check: focused `ManualExchangeRateTests`, `ManualConversionLedgerTests`, and the report and plan suites that build converted events.
 
 ## 19. F49 Principal movement netting
 

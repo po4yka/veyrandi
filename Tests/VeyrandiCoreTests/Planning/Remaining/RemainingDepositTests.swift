@@ -18,14 +18,11 @@ struct RemainingDepositTests {
         let accepted = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.5"),
             provenance: .init(source: "Accepted settlement", date: finance.day))
-        let later = try ExchangeRateBasis(
-            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
-            provenance: .init(source: "Later observation", date: finance.day.adding(days: 1)))
         let returned = try LedgerEvent(
             metadata: finance.metadata, dates: .init(financialDate: finance.day),
             content: .init(
                 components: [refund], movements: [movement],
-                annotations: .init(conversionRates: [accepted, later])))
+                annotations: .init(conversionRates: [accepted])))
         let paidLink = try fixture.link(cost, actual: payment, share: "300")
         let refundLink = try PlanActualLink(
             metadata: finance.metadata, cost: paidLink.cost, actual: reference, share: refund.amount)
@@ -60,7 +57,7 @@ struct RemainingDepositTests {
         let inverse = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("2"),
             provenance: accepted.provenance)
-        for evidence in [[inverse], [], [later]] {
+        for evidence in [[inverse], []] {
             let revised = try LedgerEvent(
                 id: returned.id, metadata: returned.metadata, dates: returned.dates,
                 content: .init(
@@ -72,7 +69,7 @@ struct RemainingDepositTests {
             let recalculated = try PlanActualEngine.evaluate(
                 .init(estimate: estimate, ledger: revisedLedger, records: records),
                 context: context, current: finance.basis)
-            if evidence.isEmpty || evidence == [later] {
+            if evidence.isEmpty {
                 #expect(!recalculated.gaps.isEmpty)
                 #expect(recalculated.value?.variance == nil)
             } else {
