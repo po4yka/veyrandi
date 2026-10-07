@@ -85,3 +85,38 @@ extension FundingTests {
         #expect(throws: DomainValidationError.self) { try pool.unassigned(after: allocations) }
     }
 }
+
+extension FundingTests {
+    @Test func entryPrecisionRejectsSubMinorUnitInput() throws {
+        let precise = try Money("1000.005", currency: .usd)
+        let whole = try Money("1000.00", currency: .usd)
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let allocation = ScopedReference<FundingAllocation>(spaceID: metadata.spaceID, id: EntityID())
+        let released = FundingUseKind.released(confirmedProtectedRelease: true)
+        let failures: [@Sendable () throws -> Void] = [
+            { _ = try FundingDefinition(purpose: .goal, target: precise) },
+            { _ = try FundingDefinition(purpose: .goal, minimumReserve: precise) },
+            { _ = try FundingDefinition(purpose: .goal, policy: .fixed(precise)) },
+            { _ = try FundingAssignment(money: precise) },
+            { _ = try FundingUse(metadata: metadata, allocation: allocation, money: precise, kind: released) },
+            { _ = try ForecastAssumption(metadata: metadata, money: precise, date: nil) },
+            {
+                _ = try ForecastRead(
+                    basis: executionBasis(), cutoff: executionDay(),
+                    horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)),
+                    reportingCurrency: .usd, balanceFloor: precise)
+            },
+        ]
+        for failure in failures {
+            #expect(throws: DomainValidationError.precisionLoss) { try failure() }
+        }
+        _ = try FundingDefinition(purpose: .goal, target: whole, policy: .fixed(whole), minimumReserve: whole)
+        _ = try FundingAssignment(money: whole)
+        _ = try FundingUse(metadata: metadata, allocation: allocation, money: whole, kind: released)
+        _ = try ForecastAssumption(metadata: metadata, money: whole, date: nil)
+        _ = try ForecastRead(
+            basis: executionBasis(), cutoff: executionDay(),
+            horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .usd,
+            balanceFloor: whole)
+    }
+}

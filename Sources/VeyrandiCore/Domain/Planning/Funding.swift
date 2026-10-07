@@ -18,9 +18,18 @@ public struct FundingDefinition: Hashable, Sendable {
         purpose: FundingPurpose, target: Money? = nil, policy: ContributionPolicy = .manual,
         priority: Int = 0, minimumReserve: Money? = nil
     ) throws {
-        if let target { try PlanningValidation.nonnegative(target) }
-        if let minimumReserve { try PlanningValidation.nonnegative(minimumReserve) }
-        if case .fixed(let amount) = policy { try amount.requirePositive() }
+        if let target {
+            try PlanningValidation.nonnegative(target)
+            try target.requireEntryPrecision()
+        }
+        if let minimumReserve {
+            try PlanningValidation.nonnegative(minimumReserve)
+            try minimumReserve.requireEntryPrecision()
+        }
+        if case .fixed(let amount) = policy {
+            try amount.requirePositive()
+            try amount.requireEntryPrecision()
+        }
         if let target, let minimumReserve, target.currency != minimumReserve.currency {
             throw DomainValidationError.currencyMismatch
         }
@@ -67,6 +76,7 @@ public struct FundingAssignment: Hashable, Sendable {
         exchangeRate: ExchangeRateBasis? = nil
     ) throws {
         try money.requirePositive()
+        try money.requireEntryPrecision()
         if let targetEstimate {
             try PlanningValidation.nonnegative(targetEstimate)
             try PlanningValidation.conversion(source: money, target: targetEstimate, rate: exchangeRate)
@@ -143,6 +153,7 @@ public struct FundingUse: DomainEntity, Hashable, Sendable {
     ) throws {
         try allocation.require(spaceID: metadata.spaceID)
         try money.requirePositive()
+        try money.requireEntryPrecision()
         switch kind {
         case .consumed(let reference): try reference.require(spaceID: metadata.spaceID)
         case .released: break

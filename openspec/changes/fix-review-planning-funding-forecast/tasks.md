@@ -24,8 +24,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F642 Missing entry precision
 
-- [ ] 5.1 Add `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` cases for `FundingDefinition` (target, minimum reserve, fixed), `FundingAssignment`, `FundingUse`, `ForecastAssumption` and `ForecastRead` balance floor: 1000.005 USD throws precision loss, 1000.00 is accepted. Red: all five are accepted. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests`.
-- [ ] 5.2 Call `requireEntryPrecision` in `Sources/VeyrandiCore/Domain/Planning/Funding.swift` (definition, assignment, use) and `Sources/VeyrandiCore/Domain/Planning/ForecastRunRead.swift` (assumption, balance floor). Run the full planning tests and correct any fixture that used a sub-minor amount; note each in evidence.md. The same call for `ObligationTerms`, `DebtDefinition`, split bills and business records is a hand-off to their areas (see design.md). Check: the same filter passes.
+- [x] 5.1 Add `Tests/VeyrandiCoreTests/Planning/FundingTests.swift` cases for `FundingDefinition` (target, minimum reserve, fixed), `FundingAssignment`, `FundingUse`, `ForecastAssumption` and `ForecastRead` balance floor: 1000.005 USD throws precision loss, 1000.00 is accepted. Red: all five are accepted. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingTests`.
+- [x] 5.2 Call `requireEntryPrecision` in `Sources/VeyrandiCore/Domain/Planning/Funding.swift` (definition, assignment, use) and `Sources/VeyrandiCore/Domain/Planning/ForecastRunRead.swift` (assumption, balance floor). Run the full planning tests and correct any fixture that used a sub-minor amount; note each in evidence.md. The same call for `ObligationTerms`, `DebtDefinition`, split bills and business records is a hand-off to their areas (see design.md). Check: the same filter passes.
 
 ## 6. G-planning-funding-forecast-5 Fixed contribution currency
 

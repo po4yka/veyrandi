@@ -10,6 +10,7 @@ public struct ForecastAssumption: Hashable, DomainEntity {
         replacedBy: ScopedReference<Obligation>? = nil
     ) throws {
         try money?.requireNonzero()
+        try money?.requireEntryPrecision()
         try replacedBy?.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
@@ -64,6 +65,7 @@ public struct ForecastRead: Hashable, Sendable {
         }
         let floor = balanceFloor ?? Money(.zero, currency: reportingCurrency)
         try floor.require(currency: reportingCurrency)
+        try floor.requireEntryPrecision()
         try records.validate(spaceID: basis.spaceID)
         guard records.rates.allSatisfy({ $0.provenance.date <= cutoff }) else {
             throw DomainValidationError.outOfRange("future forecast rate")
