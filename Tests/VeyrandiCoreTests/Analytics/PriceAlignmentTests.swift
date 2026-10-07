@@ -127,4 +127,16 @@ struct PriceAlignmentTests {
             #expect(try allowed.value?.international.value == fixture.rational("40"))
         }
     }
+
+    @Test func pppRejectsAnAmountInAnotherCurrency() throws {
+        let fixture = try AnalyticsFixture()
+        let factor = try PurchasingPowerFactor(
+            currency: .usd, purpose: "household consumption", geography: "US",
+            benchmarkYear: 2026, localPerInternational: fixture.rational("2"))
+        #expect(throws: DomainValidationError.self) {
+            try PriceAlignmentEngine.ppp(
+                context: fixture.context, current: fixture.context.basis,
+                amount: Money("80", currency: .eur), factor: factor, requiredPurpose: "household consumption")
+        }
+    }
 }

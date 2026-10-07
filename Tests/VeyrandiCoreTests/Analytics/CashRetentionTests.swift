@@ -225,6 +225,34 @@ struct CashRetentionTests {
         #expect(result.gaps.isEmpty)
     }
 
+    @Test func aTrashedIncomeCreatesNoLotWhileAnArchivedOneDoes() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit()
+        book.events = try [
+            book.event(.income, "100", unit: unit, day: 1, state: .archived),
+            book.event(.income, "70", unit: unit, day: 2, state: .trashed(removedAt: Date(timeIntervalSince1970: 10))),
+        ]
+        let result = try book.evaluate(window: 0...10)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(try summary.retained.value == .decimal("100"))
+        #expect(result.value?.remaining.count == 1)
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func anEventBeforeTheOpeningAnchorIsIgnored() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "50", openingDay: 5)
+        book.events = try [
+            book.event(.income, "100", unit: unit, day: 2),
+            book.event(.expense, "-20", unit: unit, day: 3),
+        ]
+        let result = try book.evaluate(window: 0...10)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(try summary.retained.value == .decimal("50"))
+        #expect(result.value?.consumed.isEmpty == true)
+        #expect(result.gaps.isEmpty)
+    }
+
     @Test func aMovementOnAnotherKindOfUnitDoesNotConsumeCash() throws {
         var book = try CashRetentionBook()
         let bank = try book.addUnit()

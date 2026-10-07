@@ -114,4 +114,24 @@ struct FinancialEquivalentTests {
         #expect(need.value == nil)
         #expect(need.gaps == ["positive saving pace"])
     }
+
+    @Test func earningsInAnotherCurrencyNeedAnExplicitRate() throws {
+        let fixture = try AnalyticsFixture()
+        let job = try EarningsBasis(
+            period: fixture.range(0, 30), netIncome: Money("120", currency: .eur), matchedHours: fixture.rational("10"))
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: RateProvenance(source: "selected", date: fixture.day))
+        let withRate = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: fixture.day, reportingCurrency: .usd, rates: [rate])
+        // 120 EUR at 1.2 is 144 USD for 10 hours, so a cost of 72 USD is half a period and 5 hours.
+        let converted = try FinancialEquivalentEngine.earning(
+            context: withRate, current: withRate.basis, cost: fixture.money("72"), earnings: [job])
+        #expect(try converted.value?.incomePeriods == fixture.rational("0.5"))
+        #expect(try converted.value?.workHours == fixture.rational("5"))
+        let withoutRate = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis, cost: fixture.money("72"), earnings: [job])
+        #expect(withoutRate.value == nil)
+        #expect(!withoutRate.gaps.isEmpty)
+    }
 }

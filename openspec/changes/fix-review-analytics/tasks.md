@@ -157,11 +157,11 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 32. F510 Cash retention and return coverage
 
-- [ ] 32.1 Add tests in `CashRetentionTests`: a trashed income event creates no lot while an archived one does; an event dated before the opening anchor is ignored; the window-versus-cutoff, same-day and future-flow cases are the tests of groups 5, 7 and 20 and are listed in evidence.md. The first two pass on the code after group 8; record that no red is expected.
+- [x] 32.1 Add tests in `CashRetentionTests`: a trashed income event creates no lot while an archived one does; an event dated before the opening anchor is ignored; the window-versus-cutoff, same-day and future-flow cases are the tests of groups 5, 7 and 20 and are listed in evidence.md. The first two pass on the code after group 8; record that no red is expected.
 
 ## 33. G-analytics-11 Distribution and equivalent coverage
 
-- [ ] 33.1 Add tests in `DistributionTests`: with `sourcePermitsOneSidedBounds` a value below the first threshold gives lower 0 and the first upper rank, and above the last gives the last lower rank and 1; with the default policy both are nil; a value between repeated thresholds gives the threshold band. In `PriceAlignmentTests` add a PPP currency mismatch that throws. In `FinancialEquivalentTests` add mixed-currency earnings with an explicit rate and without a rate (gap). These pass on the unchanged branches; record that no red is expected.
+- [x] 33.1 Add tests in `DistributionTests`: with `sourcePermitsOneSidedBounds` a value below the first threshold gives lower 0 and the first upper rank, and above the last gives the last lower rank and 1; with the default policy both are nil; a value between repeated thresholds gives the threshold band. In `PriceAlignmentTests` add a PPP currency mismatch that throws. In `FinancialEquivalentTests` add mixed-currency earnings with an explicit rate and without a rate (gap). These pass on the unchanged branches; record that no red is expected.
 
 ## 34. Closeout
 
