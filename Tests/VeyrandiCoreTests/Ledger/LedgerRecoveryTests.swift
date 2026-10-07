@@ -81,7 +81,8 @@ extension LedgerRecoveryTests {
             state: .duplicate(.init(spaceID: fixture.metadata.spaceID, id: .init()))
         )
         let mapping = try ImportMapping(
-            dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative, fieldColumns: ["amount": "A"]
+            dateFormat: "yyyy-MM-dd", decimalSeparator: ".", expenseSign: .negative,
+            fieldColumns: [.date: "D", .amount: "A"]
         )
         let source = try ImportSourceIdentity(sourceName: "Synthetic file", contentDigest: "synthetic-source")
         let batch = try ImportBatch(

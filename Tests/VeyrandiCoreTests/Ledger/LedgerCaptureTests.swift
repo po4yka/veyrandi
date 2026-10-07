@@ -61,4 +61,45 @@ struct LedgerCaptureTests {
             metadata: fixture.metadata, candidate: .init(),
             review: .init(state: .invalid([.init(field: "amount", code: "missing")])))
     }
+
+    // MARK: F125 import mapping validity
+
+    private func mapping(
+        format: String = "dd.MM.yyyy", columns: [ImportField: String] = [.date: "Date", .amount: "Amount"]
+    ) throws -> ImportMapping {
+        try ImportMapping(
+            dateFormat: format, decimalSeparator: ",", expenseSign: .negative, fieldColumns: columns)
+    }
+
+    @Test("A mapping needs distinct non-blank date and amount columns")
+    func invalidColumnMapsAreRejected() throws {
+        let invalid: [[ImportField: String]] = [
+            [:],
+            [.date: "Date"],
+            [.amount: "Amount"],
+            [.date: "Date", .amount: "   "],
+            [.date: "Booked", .amount: "Booked"],
+            [.date: "Date", .amount: "Amount", .note: " Amount "],
+        ]
+        for columns in invalid {
+            #expect(throws: DomainValidationError.invalidValue("import mapping")) {
+                try mapping(columns: columns)
+            }
+        }
+    }
+
+    @Test("A mapping accepts only pinned date formats", arguments: ["yyyy-MM-dd HH:mm", "banana", "", "dd-MM"])
+    func unknownDateFormatsAreRejected(format: String) throws {
+        #expect(throws: DomainValidationError.invalidValue("import mapping")) { try mapping(format: format) }
+    }
+
+    @Test("A valid mapping keeps its columns and every pinned date format")
+    func validMappings() throws {
+        let valid = try mapping(columns: [.date: "Date", .amount: "Amount", .note: "Memo", .currency: "Ccy"])
+        #expect(valid.fieldColumns[.note] == "Memo")
+        #expect(try mapping(columns: [.date: " Date ", .amount: "Amount"]).fieldColumns[.date] == "Date")
+        for format in ["yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd"] {
+            #expect(try mapping(format: format).dateFormat == format)
+        }
+    }
 }

@@ -79,22 +79,30 @@ public struct Draft: Hashable, DomainEntity {
     }
 }
 
+public enum ImportField: String, Hashable, Sendable, CaseIterable {
+    case date, amount, currency, account, category, counterparty, note, tags
+}
+
 public struct ImportMapping: Hashable, Sendable {
     public let dateFormat: String
     public let decimalSeparator: String
     public let expenseSign: ImportExpenseSign
-    public let fieldColumns: [String: String]
+    public let fieldColumns: [ImportField: String]
+    /// Date patterns a file may use. F-023 asks for an explicit choice; add a pattern here when a file needs it.
+    public static let dateFormats: [String] = ["yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd"]
     public init(
         dateFormat: String, decimalSeparator: String, expenseSign: ImportExpenseSign,
-        fieldColumns: [String: String]
+        fieldColumns: [ImportField: String]
     ) throws {
-        guard !dateFormat.isEmpty, [".", ","].contains(decimalSeparator) else {
-            throw DomainValidationError.invalidValue("import mapping")
-        }
+        let names = fieldColumns.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard Self.dateFormats.contains(dateFormat), [".", ","].contains(decimalSeparator),
+            names[.date] != nil, names[.amount] != nil,
+            names.values.allSatisfy({ !$0.isEmpty }), Set(names.values).count == names.count
+        else { throw DomainValidationError.invalidValue("import mapping") }
         self.dateFormat = dateFormat
         self.decimalSeparator = decimalSeparator
         self.expenseSign = expenseSign
-        self.fieldColumns = fieldColumns
+        self.fieldColumns = names
     }
 }
 

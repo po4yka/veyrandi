@@ -24,8 +24,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 5. F125 Import mapping validity
 
-- [ ] 5.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: no date column, no amount column, a blank column name, two fields on one column, and the formats `yyyy-MM-dd HH:mm` and `banana` each throw `invalidValue("import mapping")`; `dd.MM.yyyy` with date and amount columns succeeds. Red: all invalid maps are accepted.
-- [ ] 5.2 Add the `ImportField` enum, type `fieldColumns` as `[ImportField: String]`, validate required fields, unique trimmed names and the pinned date format list. Update the mapping in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift` to include a date column. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass. Update the F-023 acceptance wording in `docs/features/records/f-023-file-import-mapping.md` only if it contradicts the pinned list.
+- [x] 5.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: no date column, no amount column, a blank column name, two fields on one column, and the formats `yyyy-MM-dd HH:mm` and `banana` each throw `invalidValue("import mapping")`; `dd.MM.yyyy` with date and amount columns succeeds. Red: all invalid maps are accepted.
+- [x] 5.2 Add the `ImportField` enum, type `fieldColumns` as `[ImportField: String]`, validate required fields, unique trimmed names and the pinned date format list. Update the mapping in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift` to include a date column. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass. Update the F-023 acceptance wording in `docs/features/records/f-023-file-import-mapping.md` only if it contradicts the pinned list.
 
 ## 6. F98 Cross-batch import idempotency
 
