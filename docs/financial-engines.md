@@ -31,6 +31,8 @@ alternate dates are disclosed, without fallback. It reduces components once:
 expense, fee and interest consumption minus refunds. Transfer, debt and investment
 principal retain their own purposes. Financial openings are not bank-date anchors.
 
+An event that lacks the selected date makes the activity incomplete for every period, because the missing date could place it inside the period. The input manifest lists every event, including trashed ones, so a trash or restore changes it. Each entry records the selected-basis date, named after the basis such as `bankBookingDate`, or a missing marker when the event has no such date.
+
 ## Obligation calendar
 
 Generate nominal slots from an explicit stable anchor, rather than adding months

@@ -1,4 +1,4 @@
-public enum LedgerDateBasis: String, Hashable, Sendable {
+public enum LedgerDateBasis: String, CaseIterable, Hashable, Sendable {
     case financial, eventLocal, bankBooking, bankValue
 }
 

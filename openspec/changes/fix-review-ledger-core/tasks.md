@@ -113,17 +113,17 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 23. F57 Missing date disclosure
 
-- [ ] 23.1 F57: Add a test in `LedgerBookProjectionTests.swift`: a ledger with one event lacking a bank booking date is incomplete for a period that contains its financial date and for one that does not; the financial basis is complete. Expected: green; it pins the stated rule.
-- [ ] 23.2 F57: Document the global disclosure in `docs/financial-engines.md`. TDD is not applicable to the sentence.
+- [x] 23.1 F57: Add a test in `LedgerBookProjectionTests.swift` (done in `LedgerActivityTests.swift`): a ledger with one event lacking a bank booking date is incomplete for a period that contains its financial date and for one that does not; the financial basis is complete. Expected: green; it pins the stated rule.
+- [x] 23.2 F57: Document the global disclosure in `docs/financial-engines.md`. TDD is not applicable to the sentence.
 
 ## 24. F72 Activity manifest dates
 
-- [ ] 24.1 F72: Add tests in `LedgerBookProjectionTests.swift`: for each non-financial basis, every manifest entry carries that basis date or `.missing(name:reason:)`; the financial basis keeps its single date value; a trashed event stays listed. Red for the non-financial bases.
-- [ ] 24.2 F72: Add the selected-basis value in `LedgerProjection.swift`. Check: focused `LedgerBookProjectionTests`.
+- [x] 24.1 F72: Add tests in `LedgerBookProjectionTests.swift`: for each non-financial basis, every manifest entry carries that basis date or `.missing(name:reason:)`; the financial basis keeps its single date value; a trashed event stays listed. Red for the non-financial bases.
+- [x] 24.2 F72: Add the selected-basis value in `LedgerProjection.swift`. Check: focused `LedgerBookProjectionTests`.
 
 ## 25. F799 Activity classification tests
 
-- [ ] 25.1 F799: Add table-driven tests in `LedgerBookProjectionTests.swift` from the spec table: every component purpose, interest in both directions, all four date bases, events on and just outside both boundary days of a multi-day period, two currencies, and a trashed event. Expected: green; run mutation checks (swap the interest branches, drop the fee case, change the bank value day mapping) and record each turns a test red.
+- [x] 25.1 F799: Add table-driven tests in `LedgerBookProjectionTests.swift` from the spec table: every component purpose, interest in both directions, all four date bases, events on and just outside both boundary days of a multi-day period, two currencies, and a trashed event. Expected: green; run mutation checks (swap the interest branches, drop the fee case, change the bank value day mapping) and record each turns a test red.
 
 ## 26. F71 Reconciliation freshness
 
