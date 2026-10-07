@@ -118,8 +118,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 24. G-integration-a-14 Scope generation (uncertain)
 
-- [ ] 24.1 Add a test in `ConnectionRecordsTests.swift`: a checkpoint recorded at generation 1 fails `requireCurrent` at generation 2 after a scope change, and passes at generation 1. Run it against the unchanged code; it is expected green, so no code fix follows. Record the result in evidence.md.
-- [ ] 24.2 Add to `docs/architecture/integrations.md`: one connection generation covers scope changes, and a scope change, pause or unlink bumps it. Check: `git diff --check`. If 24.1 is red, stop and re-plan with the design decision.
+- [x] 24.1 (not reproduced: green on unchanged code) Add a test in `ConnectionRecordsTests.swift`: a checkpoint recorded at generation 1 fails `requireCurrent` at generation 2 after a scope change, and passes at generation 1. Run it against the unchanged code; it is expected green, so no code fix follows. Record the result in evidence.md.
+- [x] 24.2 Add to `docs/architecture/integrations.md`: one connection generation covers scope changes, and a scope change, pause or unlink bumps it. Check: `git diff --check`. If 24.1 is red, stop and re-plan with the design decision.
 
 ## 25. F544 Feed progress and checkpoint state
 

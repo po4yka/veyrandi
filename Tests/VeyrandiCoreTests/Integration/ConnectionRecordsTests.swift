@@ -158,4 +158,22 @@ struct ConnectionRecordsTests {
             try scope().validate(capability: capability, profile: profile, region: "GE")
         }
     }
+
+    @Test("A scope change bumps the connection generation and makes an older checkpoint stale")
+    func scopeChangeStaleness() throws {
+        let spaceID = SpaceID()
+        let connection = EntityID<ProviderProfile>()
+        let identity = try ExternalAccountIdentity(connectorID: "source-a", connection: connection, accountID: "ext-1")
+        func checkpoint(_ dataset: SourceDataset, generation: Revision) throws -> FeedCheckpoint {
+            try FeedCheckpoint(
+                metadata: RecordMetadata(spaceID: spaceID),
+                scope: .init(source: identity, dataset: dataset, connectionGeneration: generation),
+                progress: FeedProgress(finalCursor: "cursor", acceptance: .complete))
+        }
+        let before = try checkpoint(.transactions, generation: Revision(1))
+        try before.requireCurrent(generation: Revision(1))
+        // A dataset was added, so the host moved the connection to generation 2.
+        #expect(throws: DomainValidationError.conflict) { try before.requireCurrent(generation: Revision(2)) }
+        try checkpoint(.balances, generation: Revision(2)).requireCurrent(generation: Revision(2))
+    }
 }
