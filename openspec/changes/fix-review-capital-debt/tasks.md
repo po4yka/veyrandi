@@ -115,7 +115,7 @@
 
 ## 24. Statement and installment validation paths have no tests (F824)
 
-- [ ] 24.1 Failing test, issue F824: Add tests: `StatementBasis` and `CardStatement` due date before period end, currency mismatch, negative minimum, foreign-space references; `InstallmentEngine.schedule` unordered and duplicate dates, charge currency and count mismatch; amortization fee currency and length. Tests-only: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'StatementValidationTests|InstallmentValidationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 24.1 Failing test, issue F824: Add tests: `StatementBasis` and `CardStatement` due date before period end, currency mismatch, negative minimum, foreign-space references; `InstallmentEngine.schedule` unordered and duplicate dates, charge currency and count mismatch; amortization fee currency and length. Tests-only: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'StatementValidationTests|InstallmentValidationTests'`; record red or the stated reason in `evidence.md`. (tests-only, green at once)
 
 ## 25. Statement minimum is not related to the balance (G-capital-debt-7)
 
