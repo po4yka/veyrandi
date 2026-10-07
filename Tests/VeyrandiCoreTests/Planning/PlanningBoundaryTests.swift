@@ -75,6 +75,19 @@ struct PlanningBoundaryTests {
         }
     }
 
+    @Test func depositExposureDisputedAmountNeedsThePaidCurrencyAndFitsTheOutstandingAmount() throws {
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try DepositExposureAmounts(
+                paid: Money("100", currency: .usd), returned: Money("0", currency: .usd),
+                retained: Money("0", currency: .usd), disputed: Money("10", currency: .eur))
+        }
+        #expect(throws: DomainValidationError.outOfRange("deposit exposure")) {
+            try DepositExposureAmounts(
+                paid: Money("100", currency: .usd), returned: Money("0", currency: .usd),
+                retained: Money("0", currency: .usd), disputed: Money("100.01", currency: .usd))
+        }
+    }
+
     @Test func crossSpaceFundingAndPlanLinksAreRejected() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let foreign = ScopedReference<FundingTarget>(spaceID: SpaceID(), id: EntityID())

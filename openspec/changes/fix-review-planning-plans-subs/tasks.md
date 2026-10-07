@@ -79,8 +79,8 @@
 
 ## 5. Plan payments (PlanPayments.swift)
 
-- [ ] 5.1 Test first: a deposit exposure of 100 USD with a disputed amount of 10 EUR fails with a currency-mismatch error and a disputed amount above the outstanding amount fails with out-of-range (G-x-invariants-api-9)
-- [ ] 5.2 Fix: require the paid currency for the disputed amount before the range guard (G-x-invariants-api-9)
+- [x] 5.1 Test first: a deposit exposure of 100 USD with a disputed amount of 10 EUR fails with a currency-mismatch error and a disputed amount above the outstanding amount fails with out-of-range (G-x-invariants-api-9)
+- [x] 5.2 Fix: require the paid currency for the disputed amount before the range guard (G-x-invariants-api-9)
 
 ## 6. Subscription costs and actuals (SubscriptionActualValidation.swift, SubscriptionCostEngine.swift, SubscriptionCostState.swift)
 
