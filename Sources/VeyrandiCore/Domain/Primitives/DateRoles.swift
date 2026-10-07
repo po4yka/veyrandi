@@ -44,6 +44,8 @@ public struct CapturedLocalEvent: Hashable, Sendable {
 
 extension CapturedLocalEvent {
     /// Compares the instant with the captured local date, and with hour, minute and second when a time is present.
+    /// The Gregorian `Calendar` uses Julian dates before 1582-10-15, so an earlier instant can differ from the
+    /// proleptic `FinancialDate`. Captured events are recent, so this is not reachable in practice.
     fileprivate static func matches(_ instant: Date, in zone: TimeZone, date: FinancialDate, time: LocalTime?) -> Bool {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = zone
