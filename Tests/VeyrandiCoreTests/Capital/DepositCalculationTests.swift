@@ -99,3 +99,35 @@ extension DepositCalculationTests {
         #expect(agreement.principal == (try Money("1000", currency: .usd)))
     }
 }
+
+extension DepositCalculationTests {
+    @Test func depositOpenedAfterTheCutoffReturnsANotYetOpenGap() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let agreement = try DepositAgreement(
+            metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
+            principal: Money("1000", currency: .usd))
+        let input = try DepositCalculationInput(
+            agreement: agreement, opened: CapitalCalculationFixture.date(10),
+            maturity: CapitalCalculationFixture.date(1, month: 6), terms: [])
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(5))
+        let result = try DepositEngine.evaluate(input, context: context, currentBasis: context.basis)
+        #expect(result.value == nil)
+        #expect(result.gaps == ["deposit not yet open: \(agreement.id.rawValue.uuidString)"])
+    }
+
+    @Test func depositElapsedDayHorizonStillFails() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let agreement = try DepositAgreement(
+            metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
+            principal: Money("1000", currency: .usd))
+        let input = try DepositCalculationInput(
+            agreement: agreement, opened: CapitalCalculationFixture.date(),
+            maturity: CapitalCalculationFixture.date(1, month: 1, year: 2130), terms: [])
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(1, month: 1, year: 2130))
+        #expect(throws: DomainValidationError.outOfRange("deposit horizon")) {
+            try DepositEngine.evaluate(input, context: context, currentBasis: context.basis)
+        }
+    }
+}

@@ -192,6 +192,8 @@ accrual segment. A fee dated before opening, in another currency or beyond entry
 precision fails. A debt result captures the opening date, settlement dates and
 amounts, actual parts, rates, accrual policy, day count, initial fees, fee charges
 and the event movements that bound actual portions.
+A debt or deposit that opens after the cutoff returns no value and a `not yet open`
+gap with its identity. Only more than 36600 elapsed days fails.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
 explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not

@@ -49,11 +49,16 @@ public enum DepositEngine {
         try input.agreement.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.terms, space: context.basis.spaceID)
         let end = min(context.cutoff, input.maturity)
-        guard input.opened <= end, input.opened.days(to: end) <= 36600 else {
-            throw DomainValidationError.outOfRange("deposit horizon")
-        }
         let captured = try context.capturing(
             CapitalArithmetic.inputs([input.agreement]) + CapitalArithmetic.inputs(input.terms))
+        guard input.opened <= end else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "deposit-accrual", value: nil,
+                gaps: ["deposit not yet open: \(input.agreement.id.rawValue.uuidString)"])
+        }
+        guard input.opened.days(to: end) <= 36600 else {
+            throw DomainValidationError.outOfRange("deposit horizon")
+        }
         let state = try DepositCalculationState(input: input, end: end, closeEarly: closeEarly)
         guard input.agreement.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
