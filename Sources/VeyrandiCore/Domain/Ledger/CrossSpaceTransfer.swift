@@ -91,9 +91,12 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
     }
 
     public func requireAuthority(_ revisions: [SpaceID: Revision]) throws {
-        guard revisions[source.event.spaceID] == source.accessRevision,
-            revisions[destination.event.spaceID] == destination.accessRevision
-        else { throw DomainValidationError.conflict }
+        guard let sourceRevision = revisions[source.event.spaceID],
+            let destinationRevision = revisions[destination.event.spaceID]
+        else { throw DomainValidationError.missingReference("bilateral authority") }
+        guard sourceRevision == source.accessRevision, destinationRevision == destination.accessRevision else {
+            throw DomainValidationError.conflict
+        }
     }
 
     /// Checks that two committed side events belong to this transfer: same identity and space as the

@@ -100,6 +100,15 @@ struct LedgerTransferTests {
         #expect(throws: DomainValidationError.conflict) {
             try transfer.requireAuthority([source.event.spaceID: Revision(1), destination.event.spaceID: .initial])
         }
+        #expect(throws: DomainValidationError.missingReference("bilateral authority")) {
+            try transfer.requireAuthority([source.event.spaceID: .initial])
+        }
+        #expect(throws: DomainValidationError.missingReference("bilateral authority")) {
+            try transfer.requireAuthority([destination.event.spaceID: .initial])
+        }
+        #expect(throws: DomainValidationError.conflict) {
+            try transfer.requireAuthority([source.event.spaceID: .initial, destination.event.spaceID: Revision(2)])
+        }
         let pendingSource = try side(space: source.event.spaceID, amount: source.amount)
         #expect(throws: DomainValidationError.invalidState("unacknowledged bilateral result")) {
             try CrossSpaceTransfer(

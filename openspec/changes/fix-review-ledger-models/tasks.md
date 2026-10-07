@@ -89,8 +89,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 18. F108 Authority error kinds (uncertain)
 
-- [ ] 18.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: `requireAuthority` with no revision for one space throws `missingReference("bilateral authority")`; a different revision still throws `conflict`. Keep lifecycle metadata and per-reader labels unchanged (design). Fix only if the missing-revision test is red.
-- [ ] 18.2 Split the guard in `requireAuthority`. Check: focused `LedgerTransferTests` pass.
+- [x] 18.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: `requireAuthority` with no revision for one space throws `missingReference("bilateral authority")`; a different revision still throws `conflict`. Keep lifecycle metadata and per-reader labels unchanged (design). Fix only if the missing-revision test is red.
+- [x] 18.2 Split the guard in `requireAuthority`. Check: focused `LedgerTransferTests` pass.
 
 ## 19. F107 Unused conversion basis
 
