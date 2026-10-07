@@ -96,7 +96,7 @@ Outstanding assignment is original assigned money minus effective consumed,
 released and reassigned uses. Count each allocation once even when a goal and plan
 share its target. Account and pooled allocations draw on the same backing. A fall
 in backing exposes shortage instead of creating credit. Missing balances or rates
-block proposals that depend on them. A zero balance needs no rate, and a forecast currency with a zero start and no flows adds no conversion gap. Original assigned denomination stays fixed;
+block proposals that depend on them. A zero balance needs no rate, and a forecast currency with a zero start and no flows adds no conversion gap. An allocation with no outstanding money reserves no backing and adds no gap. Outstanding money on an archived or otherwise ineligible source unit reports an `ineligibleSource` gap, and a missing balance is reported only for an eligible unit. Original assigned denomination stays fixed;
 an FX estimate changes target coverage only.
 Funding and forecast conversions use the dated direct-or-inverse rate selection, so an inverse-only rate converts and two same-day rates that disagree fail with `conflict`. A funding read rejects an effective allocation under a trashed target and an effective use of a trashed allocation (`invalidState`); the adapter trashes the whole group through reviewed redistribution. An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
 

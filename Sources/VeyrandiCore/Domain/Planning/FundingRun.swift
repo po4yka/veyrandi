@@ -1,5 +1,6 @@
 public enum FundingGap: Hashable, Sendable {
     case balance(ScopedReference<AccountUnit>)
+    case ineligibleSource(ScopedReference<AccountUnit>)
     case conversion(CurrencyPair)
 }
 

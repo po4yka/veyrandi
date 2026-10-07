@@ -101,7 +101,8 @@ struct FundingBackingState {
             }
             try remaining.require(currency: unit.currency)
             guard let available = sources[reference] else {
-                gaps.insert(.balance(reference)); return
+                gaps.insert(excluded.contains(reference) ? .ineligibleSource(reference) : .balance(reference))
+                return
             }
             sources[reference] = try available.subtracting(ExactRational(remaining.amount))
         }

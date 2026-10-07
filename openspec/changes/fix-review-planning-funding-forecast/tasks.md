@@ -99,8 +99,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 20. F377 Misleading balance gap for an ineligible source
 
-- [ ] 20.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case: an allocation with money outstanding on a unit of an archived account reports an ineligible-source gap, and an eligible unit without a balance still reports a balance gap. Red: `.balance` is reported for the archived unit. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 20.2 Add `FundingGap.ineligibleSource` in `Sources/VeyrandiCore/Domain/Planning/FundingRun.swift` and report it from `reserve` in `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` when the unit is in the excluded list. Update `docs/business-models.md` if it lists the gap cases. Check: the same filter passes.
+- [x] 20.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case: an allocation with money outstanding on a unit of an archived account reports an ineligible-source gap, and an eligible unit without a balance still reports a balance gap. Red: `.balance` is reported for the archived unit. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 20.2 Add `FundingGap.ineligibleSource` in `Sources/VeyrandiCore/Domain/Planning/FundingRun.swift` and report it from `reserve` in `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` when the unit is in the excluded list. Update `docs/business-models.md` if it lists the gap cases. Check: the same filter passes.
 
 ## 21. G-planning-funding-forecast-6 Zero reserve hides a missing target
 
