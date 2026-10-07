@@ -27,7 +27,8 @@ with `precisionLoss`; an exponent outside -128 through 127 fails with
 by zero fails as `invalidValue("division by zero")`. Half-even rounding is
 explicit. `MoneyAllocator` uses exact integer arithmetic and the largest
 remainder method, with ties resolved by ascending recipient-ID bytes, to preserve
-minor units; the weight digits do not limit it. There is no product amount ceiling; finite representation limits fail explicitly. Currency
+minor units; the weight digits do not limit it. There is no product amount
+ceiling; finite representation limits fail explicitly. Currency
 codes come from a fiat catalog pinned in the product (`CurrencyCatalog`), so
 acceptance does not depend on the operating system release. Metal, fund, unit of
 account, composite and test codes are excluded, including XFO, XFU, XRE and XEU.
@@ -61,7 +62,9 @@ device zone and remain in the record. Future financial dates remain valid.
 Archive retains financial effects. Trash excludes them. A balance before its
 opening is unknown, and a trashed opening is unavailable. Negative balances are
 valid; `FundingAvailability` separates available funding from deficit. The
-`TrashGroup` recovery window is exactly 30 UTC days, from `LifecycleState.recoveryWindow`. A `Space` name is trimmed, has 1 through 100 characters, and holds no control or format characters. Detailed revision payloads
+`TrashGroup` recovery window is exactly 30 UTC days, from
+`LifecycleState.recoveryWindow`. A `Space` name is trimmed, has
+1 through 100 characters, and holds no control or format characters. Detailed revision payloads
 are optional; command identity, expected revisions and replay outcome remain
 explicit. Pure replay checks do not establish a durable transaction.
 

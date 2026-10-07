@@ -7,7 +7,10 @@ quotients until a caller selects a result policy. These types are immutable,
 `Hashable` and `Sendable`. They do not read stores, accept ledger commands or
 change balances.
 
-A decimal has at most 38 significant digits and a power-of-ten exponent from -128 through 127; a larger input or result fails and is never rounded. Equal decimals hash alike by their canonical string, so values that differ in any digit do not share a hash through a floating-point conversion.
+A decimal has at most 38 significant digits and a power-of-ten exponent from
+-128 through 127; a larger input or result fails and is never rounded. Equal
+decimals hash alike by their canonical string, so values that differ in any
+digit do not share a hash through a floating-point conversion.
 
 See [calculation execution](calculation-foundation.md) for resolved inputs, traces
 and snapshots, and [bounded analytics](numerical-analytics.md) for approximate
@@ -44,14 +47,16 @@ values (normalized operands and trial products) can use one extra limb; they do
 not become accepted magnitudes. This is a computation resource limit, not an application
 amount ceiling. A reducible operation can still fail if its checked intermediate
 exceeds the limit. A limb at or above the base returns
-`invalidValue("magnitude limb")`. Inputs remain unchanged on failure. The finite decimal result
+`invalidValue("magnitude limb")`. Inputs remain unchanged on failure. The finite
+decimal result
 boundary can be smaller and independently reject a result.
 
 For limb lengths `n` and `m`, addition and subtraction use `O(max(n,m))` work;
 schoolbook multiplication uses `O(n*m)` work. Algorithm D estimates each
 quotient limb from the top two limbs and corrects it at most twice, so division
 uses `O((n-m+1)*m)` work. Digit counts come from the limb count and the top limb
-in `O(1)`. GCD and comparison repeat exact division. The fixed representation limit bounds memory;
+in `O(1)`. GCD and comparison repeat exact division. The fixed representation
+limit bounds memory;
 it does not promise constant running time for all supported inputs.
 
 ## One explicit quantization boundary
@@ -64,7 +69,8 @@ For `x = sign * n/d`, quantization obtains the exact integer quotient and
 remainder of `n * 10^scale / d` by long division: it divides `n` by `d`, then
 continues past the radix point in chunks of at most nine digits. The product
 `n * 10^scale` is never built, so only accepted magnitudes are bounded by the
-4,096-digit limit; each chunk step uses one extra scratch limb. Half-even increments when the remainder exceeds
+4,096-digit limit; each chunk step uses one extra scratch limb. Half-even
+increments when the remainder exceeds
 its complement, or when both are equal and the quotient is odd. Directed modes
 use the sign and a nonzero remainder. The result is assembled as decimal digits
 and validated by `ExactDecimal`. There is one rounding step. If that finite
