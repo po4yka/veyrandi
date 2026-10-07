@@ -30,8 +30,22 @@ final class HomeSnapshotTests: XCTestCase {
         request.recognitionLevel = .accurate
         request.recognitionLanguages = ["en-US"]
         try VNImageRequestHandler(cgImage: image).perform([request])
-        let text = (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(separator: " ")
+        let lines = (request.results ?? []).compactMap { observation in
+            observation.topCandidates(1).first.map {
+                RecognizedLine(text: $0.string, boundingBox: observation.boundingBox)
+            }
+        }
+        let text = RecognizedText.reading(lines)
         XCTAssertTrue(text.contains("Ready to build"), "The full empty-state title must be readable. OCR: \(text)")
+    }
+
+    func testRecognizedTextReadsTopToBottomWhateverTheObservationOrder() {
+        let lines = [
+            RecognizedLine(text: "build", boundingBox: CGRect(x: 0.1, y: 0.60, width: 0.3, height: 0.05)),
+            RecognizedLine(text: "Ready  to", boundingBox: CGRect(x: 0.1, y: 0.70, width: 0.4, height: 0.05)),
+            RecognizedLine(text: "Add accounts", boundingBox: CGRect(x: 0.1, y: 0.40, width: 0.5, height: 0.05)),
+        ]
+        XCTAssertEqual(RecognizedText.reading(lines), "Ready to build Add accounts")
     }
 
     @MainActor
@@ -127,5 +141,24 @@ final class HomeSnapshotTests: XCTestCase {
         if let failure {
             XCTFail(failure, file: file, line: line)
         }
+    }
+}
+
+struct RecognizedLine {
+    let text: String
+    let boundingBox: CGRect
+}
+
+enum RecognizedText {
+    /// Vision gives no order guarantee. Its boxes use a bottom-left origin, so reading order is descending minY, then minX.
+    static func reading(_ lines: [RecognizedLine]) -> String {
+        lines
+            .sorted { first, second in
+                first.boundingBox.minY != second.boundingBox.minY
+                    ? first.boundingBox.minY > second.boundingBox.minY
+                    : first.boundingBox.minX < second.boundingBox.minX
+            }
+            .flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
+            .joined(separator: " ")
     }
 }

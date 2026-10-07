@@ -6,8 +6,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 1. F638 OCR observation order (uncertain)
 
-- [ ] 1.1 Move the sort and join of recognized observations into an internal helper in `SnapshotTests/HomeSnapshotTests.swift` and add a test with shuffled fake observations; run it first. If the unsorted join already passes with reordered input, record that F638 does not reproduce as a failure and keep the hardening only.
-- [ ] 1.2 Sort observations by `boundingBox` (descending minY, then minX), join them, collapse whitespace, and check the title. Check: `swift build --build-tests` passes (the snapshot target is compiled in the unsigned build).
+- [x] 1.1 Move the sort and join of recognized observations into an internal helper in `SnapshotTests/HomeSnapshotTests.swift` and add a test with shuffled fake observations; run it first. If the unsorted join already passes with reordered input, record that F638 does not reproduce as a failure and keep the hardening only.
+- [x] 1.2 Sort observations by `boundingBox` (descending minY, then minX), join them, collapse whitespace, and check the title. Check: `xcodebuild build-for-testing` (unsigned, generic Simulator destination, no tests run) passes and compiles the snapshot target; the helper also ran in a standalone swiftc driver. F638 reproduces only as an order-sensitivity of the join: shuffled input gave "build Ready  to Add accounts" (red), sorted input gives the title (green).
 
 ## 2. G-reporting-ui-app-10 Identity drift
 
