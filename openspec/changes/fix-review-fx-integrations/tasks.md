@@ -46,8 +46,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 9. F205 Request redaction
 
-- [ ] 9.1 Add a test in `FXRequestShapeTests.swift`: for a keyed request (exchangeRatePaid path key, exchangeRateHost query key, currencyAPI header key) `dump`, `String(reflecting:)`, `"\(request)"` and `String(describing: Mirror(reflecting: request).children)` contain neither the key nor the full URL. Red: `dump` and `String(reflecting:)` print them.
-- [ ] 9.2 Add `CustomDebugStringConvertible` and `CustomReflectable` with empty children and the host-only text. Check: `FXRequestShapeTests` passes. Update the redaction sentence in `docs/currency-rate-integrations.md`.
+- [x] 9.1 Add a test in `FXRequestShapeTests.swift`: for a keyed request (exchangeRatePaid path key, exchangeRateHost query key, currencyAPI header key) `dump`, `String(reflecting:)`, `"\(request)"` and `String(describing: Mirror(reflecting: request).children)` contain neither the key nor the full URL. Red: `dump` and `String(reflecting:)` print them.
+- [x] 9.2 Add `CustomDebugStringConvertible` and `CustomReflectable` with empty children and the host-only text. Check: `FXRequestShapeTests` passes. Update the redaction sentence in `docs/currency-rate-integrations.md`.
 
 ## 10. F790 Transport and Keychain tests
 

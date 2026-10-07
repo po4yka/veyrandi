@@ -189,9 +189,9 @@ fetches and streaming. No TLS exceptions are installed.
 `FXError` separates missing credentials, authentication, quotas, HTTP status,
 malformed data, size limits, conflicts, stale evidence, missing rates and disabled
 sources. Raw response bodies, full authenticated URLs and provider errors do not
-enter these failures. `FXHTTPRequest.description` contains only the host. Avoid
-logging its public URL or headers: some provider contracts put the key in a path
-or query. HTTP 401 and 403 map to an authentication failure only for sources that
+enter these failures. `FXHTTPRequest.description`, its debug description, `dump` and the
+reflection `Mirror` expose only the host. Avoid logging the public `url` or
+`headers` properties: some provider contracts put the key in a path or query. HTTP 401 and 403 map to an authentication failure only for sources that
 need a credential. A keyless source reports the HTTP status, because a block by
 the provider is not a rejected key.
 

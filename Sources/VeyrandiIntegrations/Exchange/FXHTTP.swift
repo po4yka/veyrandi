@@ -1,11 +1,14 @@
 import Foundation
 import VeyrandiCore
 
-public struct FXHTTPRequest: Sendable, CustomStringConvertible {
+/// The URL and headers can hold a provider key, so every textual and reflected form shows only the host.
+public struct FXHTTPRequest: Sendable, CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
     public let url: URL
     public let headers: [String: String]
     public init(url: URL, headers: [String: String] = [:]) { self.url = url; self.headers = headers }
     public var description: String { "FXHTTPRequest(host: \(url.host ?? ""))" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror { Mirror(self, children: [], displayStyle: .struct) }
 }
 
 public struct FXHTTPResponse: Sendable {
