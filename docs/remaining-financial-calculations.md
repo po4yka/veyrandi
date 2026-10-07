@@ -235,8 +235,11 @@ Installments floor equal principal shares to minor units and put the residual in
 the last installment: `100 -> 33.33, 33.33, 33.34`. Interest and fees are separate.
 Cancellation does not waive the principal. Annuity amortization takes an explicit
 effective period rate `i`, principal `P` and period count `n`:
-`payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`.
-Regular payments and per-period interest use native minor-unit rounding; the last
+`payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`. The rate has
+at most 12 decimals; more decimals fail with `outOfRange("amortization rate scale")`.
+The power `(1+i)^n` is held as a fixed-point number of 60 fraction digits, rounded
+after each product. The relative payment error stays below `1e-40`, far under the
+minor unit that rounds the payment. Regular payments and per-period interest use native minor-unit rounding; the last
 payment settles the remaining principal and interest. Fees stay separate. The
 period rate is not an inferred annual APR.
 
@@ -405,6 +408,7 @@ Pending evidence and candidates do not become accepted actuals.
 | Debt/deposit horizon | 36600 elapsed days for debt accrual and deposit scenarios |
 | Debt payoff | 128 loans, 4096 dates, 36600 elapsed days |
 | Debt portfolio, installments, economic wealth | 4096 debts/dates/positions respectively |
+| Annuity amortization | 4096 periods; period rate with at most 12 decimals |
 | Deposit scenario | 4096 cash flows |
 | TWR, MWR, growth and earnings | 4096 periods/flows/entries; root iterations 1...4096 |
 | Empirical/threshold distribution | 100000 rows |

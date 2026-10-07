@@ -176,13 +176,13 @@
 
 ## 37. Annuity exponent as exact rational: long terms (F307)
 
-- [ ] 37.1 Failing test, issue F307: Add tests with `.timeLimit`: 250000 over 360 periods at period rates 0.004167, 0.00416667 and 0.004166666667 return the independently computed regular payments (compute with high-precision decimal arithmetic outside the project and record the source in `evidence.md`); a 13-decimal rate throws `outOfRange`. Red: timeout or `rational representation`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 37.2 Fix, issue F307: Implement decision 22 in `InstallmentEngine.annuity`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 37.1 Failing test, issue F307: Add tests with `.timeLimit`: 250000 over 360 periods at period rates 0.004167, 0.00416667 and 0.004166666667 return the independently computed regular payments (compute with high-precision decimal arithmetic outside the project and record the source in `evidence.md`); a 13-decimal rate throws `outOfRange`. Red: timeout or `rational representation`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 37.2 Fix, issue F307: Implement decision 22 in `InstallmentEngine.annuity`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 38. Annuity exponent as exact rational: ordinary terms (F727)
 
-- [ ] 38.1 Failing test, issue F727: Add a test: 360 periods at 0.0042 completes in the limit, conserves principal (sum of principal portions equals the principal) and ends with remaining principal zero; 480 periods at 0.0041666667 completes. Red: timeout. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 38.2 Fix, issue F727: Same change as 37; this task only runs the issue's own checks green. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 38.1 Failing test, issue F727: Add a test: 360 periods at 0.0042 completes in the limit, conserves principal (sum of principal portions equals the principal) and ends with remaining principal zero; 480 periods at 0.0041666667 completes. Red: timeout. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 38.2 Fix, issue F727: Same change as 37; this task only runs the issue's own checks green. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 39. Installment schedule merges interest and fees (G-capital-debt-6)
 
