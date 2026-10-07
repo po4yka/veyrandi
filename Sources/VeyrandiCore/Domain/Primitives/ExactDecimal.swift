@@ -47,5 +47,10 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
     public var isPositive: Bool { self > .zero }
     public var isNegative: Bool { self < .zero }
 
+    /// Foundation `Decimal` hashes through `Double`, which merges values that differ past 17 digits.
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(canonicalString)
+    }
+
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.value < rhs.value }
 }

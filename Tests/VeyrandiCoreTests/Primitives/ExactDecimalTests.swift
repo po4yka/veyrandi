@@ -69,4 +69,40 @@ struct ExactDecimalTests {
             try ExactDecimal.one.divided(by: .zero)
         }
     }
+    @Test("Hash separates 38-digit values and agrees with equality")
+    func hashStrength() throws {
+        let left = try ExactDecimal("99999999999999999999999999999999999998")
+        let right = try ExactDecimal("99999999999999999999999999999999999999")
+        #expect(left != right)
+        #expect(left.hashValue != right.hashValue)
+        let padded = try ExactDecimal("1.50")
+        let plain = try ExactDecimal("1.5")
+        #expect(padded == plain)
+        #expect(padded.hashValue == plain.hashValue)
+        // A rounded value keeps its stored scale but equals the canonical one.
+        let rounded = try ExactDecimal("1.005").rounded(scale: 2)
+        #expect(rounded == ExactDecimal.one)
+        #expect(rounded.hashValue == ExactDecimal.one.hashValue)
+        // 5,000 distinct 38-digit values: 10^37 + 0 through 10^37 + 4999.
+        let base = "1" + String(repeating: "0", count: 33)
+        var members = Set<ExactDecimal>()
+        for index in 0..<5_000 {
+            let suffix = String(index)
+            members.insert(try ExactDecimal(base + String(repeating: "0", count: 4 - suffix.count) + suffix))
+        }
+        #expect(members.count == 5_000)
+    }
+    @Test("Values with more than 38 significant digits fail, including 2^127 and 2^128 - 1")
+    func digitLimit() throws {
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try ExactDecimal("340282366920938463463374607431768211455")
+        }
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try ExactDecimal("170141183460469231731687303715884105728")
+        }
+        let largest = try ExactDecimal("99999999999999999999999999999999999999")
+        let sum = try largest.adding(.one)
+        #expect(sum.canonicalString == "1" + String(repeating: "0", count: 38))
+        #expect(try sum.subtracting(.one) == largest)
+    }
 }

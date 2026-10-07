@@ -96,13 +96,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. F12 Hash strength
 
-- [ ] 19.1 Add a test: two 38-digit values that differ in the last digit have different `hashValue`; "1.50" and "1.5" are equal with equal hashes; a `Set` of 5,000 such values has 5,000 members. Red: the hash values are equal.
-- [ ] 19.2 Implement `hash(into:)` from the canonical string. Check: focused `ExactDecimalTests`.
+- [x] 19.1 Add a test: two 38-digit values that differ in the last digit have different `hashValue`; "1.50" and "1.5" are equal with equal hashes; a `Set` of 5,000 such values has 5,000 members. Red: the hash values are equal.
+- [x] 19.2 Implement `hash(into:)` from the canonical string. Check: focused `ExactDecimalTests`.
 
 ## 20. F9 Values at or above 2^128
 
-- [ ] 20.1 Add tests: parsing `340282366920938463463374607431768211455` throws `precisionLoss`; `99999999999999999999999999999999999999 + 1` equals 10^38 exactly; parsing `170141183460469231731687303715884105728` (2^127, 39 digits) throws `precisionLoss`. Red: both 39-digit parses are accepted today.
-- [ ] 20.2 Enforce the 38 significant digit limit in `ExactDecimal.init(_:)`. Check: focused `ExactDecimalTests`. Update the "Exact values" sentences in `docs/business-models.md` and `docs/numerical-contracts.md` with both decimal bounds.
+- [x] 20.1 Add tests: parsing `340282366920938463463374607431768211455` throws `precisionLoss`; `99999999999999999999999999999999999999 + 1` equals 10^38 exactly; parsing `170141183460469231731687303715884105728` (2^127, 39 digits) throws `precisionLoss`. Red: both 39-digit parses are accepted today.
+- [x] 20.2 Enforce the 38 significant digit limit in `ExactDecimal.init(_:)`. Check: focused `ExactDecimalTests`. Update the "Exact values" sentences in `docs/business-models.md` and `docs/numerical-contracts.md` with both decimal bounds.
 
 ## 21. F654 Allocation policy scope
 

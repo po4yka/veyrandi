@@ -7,6 +7,8 @@ quotients until a caller selects a result policy. These types are immutable,
 `Hashable` and `Sendable`. They do not read stores, accept ledger commands or
 change balances.
 
+A decimal has at most 38 significant digits and a power-of-ten exponent from -128 through 127; a larger input or result fails and is never rounded. Equal decimals hash alike by their canonical string, so values that differ in any digit do not share a hash through a floating-point conversion.
+
 See [calculation execution](calculation-foundation.md) for resolved inputs, traces
 and snapshots, and [bounded analytics](numerical-analytics.md) for approximate
 values, error bounds and root searches.
