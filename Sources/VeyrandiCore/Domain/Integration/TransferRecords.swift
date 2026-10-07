@@ -41,6 +41,20 @@ public enum ExportDestination: Hashable, Sendable {
 
 public enum TransferState: Hashable, Sendable {
     case preparing, ready, delivering, complete, partial, failed, cancelled, unknown
+
+    /// Allowed moves: preparing to ready, failed or cancelled; ready to delivering, failed or cancelled; delivering to
+    /// complete, partial, failed, cancelled or unknown; partial back to delivering for a reviewed retry; unknown to
+    /// complete, partial, failed or cancelled once the outcome is known. Complete, failed and cancelled are final.
+    public func canTransition(to next: Self) -> Bool {
+        switch self {
+        case .preparing: [.ready, .failed, .cancelled].contains(next)
+        case .ready: [.delivering, .failed, .cancelled].contains(next)
+        case .delivering: [.complete, .partial, .failed, .cancelled, .unknown].contains(next)
+        case .partial: next == .delivering
+        case .unknown: [.complete, .partial, .failed, .cancelled].contains(next)
+        case .complete, .failed, .cancelled: false
+        }
+    }
 }
 
 public struct ExportJob: Hashable, DomainEntity {
@@ -52,14 +66,36 @@ public struct ExportJob: Hashable, DomainEntity {
 
     public init(
         id: EntityID<Self> = .init(), metadata: RecordMetadata, manifest: CoverageManifest,
-        definition: ExportDefinition, state: TransferState = .preparing
+        definition: ExportDefinition
     ) throws {
         guard manifest.spaces.contains(metadata.spaceID) else { throw DomainValidationError.scopeMismatch }
+        guard definition.purpose != .fullBackup || manifest.families == Set(RecordFamily.allCases) else {
+            throw DomainValidationError.invalidValue("full backup needs every record family")
+        }
         self.id = id
         self.metadata = metadata
         self.manifest = manifest
         self.definition = definition
+        self.state = .preparing
+    }
+
+    private init(copying job: Self, metadata: RecordMetadata, state: TransferState) {
+        id = job.id
+        self.metadata = metadata
+        manifest = job.manifest
+        definition = job.definition
         self.state = state
+    }
+
+    /// Returns the job in the next state with an advanced revision, or throws when the move is not allowed.
+    public func advancing(to next: TransferState) throws -> Self {
+        guard state.canTransition(to: next) else {
+            throw DomainValidationError.invalidState("transfer transition")
+        }
+        let advanced = try RecordMetadata(
+            spaceID: metadata.spaceID, revision: metadata.revision.advanced(), createdAt: metadata.createdAt,
+            updatedAt: metadata.updatedAt, state: metadata.state)
+        return Self(copying: self, metadata: advanced, state: next)
     }
 }
 
@@ -70,7 +106,7 @@ public struct ExportDefinition: Hashable, Sendable {
     public let formatID: String
 
     public init(
-        requestID: UUID = UUID(), purpose: ExportPurpose, destination: ExportDestination, formatID: String
+        requestID: UUID, purpose: ExportPurpose, destination: ExportDestination, formatID: String
     ) throws {
         guard !formatID.isEmpty else { throw DomainValidationError.invalidValue("export format") }
         self.requestID = requestID

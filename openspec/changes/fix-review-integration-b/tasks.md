@@ -172,8 +172,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 35. F582 Export purpose, request and state
 
-- [ ] 35.1 Add tests: a full backup over one family throws `invalidValue`; a full backup over `RecordFamily.allCases` passes; `ExportDefinition` needs a request id; a new job is preparing; each allowed transition passes and `preparing` to `complete` throws `invalidState`. Red: the checks and `advancing(to:)` do not exist.
-- [ ] 35.2 Add the coverage check, remove the request id default and the state parameter, and add `TransferState.canTransition(to:)` and `ExportJob.advancing(to:)`. Check: focused `TransferRecordsTests`.
+- [x] 35.1 Add tests: a full backup over one family throws `invalidValue`; a full backup over `RecordFamily.allCases` passes; `ExportDefinition` needs a request id; a new job is preparing; each allowed transition passes and `preparing` to `complete` throws `invalidState`. Red: the checks and `advancing(to:)` do not exist.
+- [x] 35.2 Add the coverage check, remove the request id default and the state parameter, and add `TransferState.canTransition(to:)` and `ExportJob.advancing(to:)`. Check: focused `TransferRecordsTests`.
 
 ## 36. F581 Archive format
 

@@ -27,3 +27,57 @@ struct TransferRecordsTests {
         }
     }
 }
+
+extension TransferRecordsTests {
+    private func job(purpose: ExportPurpose, families: Set<RecordFamily>) throws -> ExportJob {
+        let space = SpaceID()
+        return try ExportJob(
+            metadata: RecordMetadata(spaceID: space),
+            manifest: CoverageManifest(spaces: [space], families: families),
+            definition: ExportDefinition(
+                requestID: UUID(), purpose: purpose, destination: .localFile, formatID: "synthetic-format"))
+    }
+
+    @Test("A full backup covers every record family and other purposes may cover fewer")
+    func fullBackupCoverage() throws {
+        #expect(throws: DomainValidationError.self) { try job(purpose: .fullBackup, families: [.ledger]) }
+        let everything = Set(RecordFamily.allCases)
+        #expect(throws: DomainValidationError.self) {
+            try job(purpose: .fullBackup, families: everything.subtracting([.audit]))
+        }
+        _ = try job(purpose: .fullBackup, families: everything)
+        _ = try job(purpose: .report, families: [.ledger])
+        _ = try job(purpose: .selectedRecords, families: [.ledger])
+    }
+
+    @Test("A new job is preparing and advances only along the transfer table")
+    func exportStates() throws {
+        let created = try job(purpose: .report, families: [.ledger])
+        #expect(created.state == .preparing)
+        let allowed: [TransferState: Set<TransferState>] = [
+            .preparing: [.ready, .failed, .cancelled],
+            .ready: [.delivering, .failed, .cancelled],
+            .delivering: [.complete, .partial, .failed, .cancelled, .unknown],
+            .partial: [.delivering],
+            .unknown: [.complete, .partial, .failed, .cancelled],
+            .complete: [],
+            .failed: [],
+            .cancelled: [],
+        ]
+        let all: [TransferState] = [
+            .preparing, .ready, .delivering, .complete, .partial, .failed, .cancelled, .unknown,
+        ]
+        for (from, targets) in allowed {
+            for to in all {
+                #expect(from.canTransition(to: to) == targets.contains(to), "\(from) to \(to)")
+            }
+        }
+        let ready = try created.advancing(to: .ready)
+        #expect(ready.state == .ready)
+        #expect(try ready.metadata.revision == created.metadata.revision.advanced())
+        #expect(ready.id == created.id && ready.manifest == created.manifest)
+        #expect(throws: DomainValidationError.invalidState("transfer transition")) {
+            try created.advancing(to: .complete)
+        }
+    }
+}
