@@ -10,6 +10,29 @@ extension LedgerBook {
         try validateMovementReferences()
         try validateBalancedDebtAccounts()
         try validateCurrencies()
+        try validateRepresentableTotals()
+    }
+
+    /// The sum of magnitudes bounds every partial signed sum of one unit, so a representable bound
+    /// proves that each balance and activity total can be computed.
+    private func validateRepresentableTotals() throws {
+        var unitBounds: [EntityID<AccountUnit>: Money] = [:]
+        var componentTotals: [Currency: Money] = [:]
+        func addMagnitude(_ amount: Money, to unit: EntityID<AccountUnit>) throws {
+            let magnitude = amount.isNegative ? try amount.negated() : amount
+            unitBounds[unit] = try (unitBounds[unit] ?? Money(.zero, currency: amount.currency)).adding(magnitude)
+        }
+        for opening in openings where opening.metadata.state.hasFinancialEffect {
+            try addMagnitude(opening.amount, to: opening.accountUnit.id)
+        }
+        for event in events where event.metadata.state.hasFinancialEffect {
+            for movement in event.movements { try addMagnitude(movement.amount, to: movement.accountUnit.id) }
+            for component in event.components {
+                let currency = component.amount.currency
+                componentTotals[currency] = try (componentTotals[currency] ?? Money(.zero, currency: currency))
+                    .adding(component.amount)
+            }
+        }
     }
 
     private func validateUnitsAndAnchors() throws {

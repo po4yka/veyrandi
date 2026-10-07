@@ -77,6 +77,68 @@ struct LedgerBookCommandSafetyTests {
     }
 }
 
+extension LedgerBookCommandSafetyTests {
+    /// 38 significant digits, the largest supported width. With the 100 opening, two of them need 39 digits.
+    private static let wide = "499999999999999999999999999999999999.99"
+
+    private func command(_ label: String, _ operations: [LedgerCommandOperation]) throws -> LedgerCommand {
+        try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: label), operations: operations, authorDeviceID: UUID())
+    }
+
+    @Test("A command whose unit total needs more than 38 digits fails and leaves the book equal")
+    func unrepresentableTotalFailsAtomically() throws {
+        let fixture = try LedgerExecutionFixture()
+        let first = try fixture.ledger.expense(Self.wide, date: fixture.day)
+        let accepted = try fixture.book.applying(command("first", [.event(first)]), at: fixture.instant).book
+        let second = try fixture.ledger.expense(Self.wide, date: fixture.day)
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try accepted.applying(command("second", [.event(second)]), at: fixture.instant)
+        }
+        #expect(accepted.events.map(\.id) == [first.id])
+        #expect(accepted.generation == Revision(1))
+        #expect(
+            try accepted.balance(for: fixture.opening.accountUnit, asOf: fixture.day).basis
+                == .anchored(Money("-499999999999999999999999999999999899.99", currency: .eur)))
+    }
+
+    @Test("Ordinary totals are accepted")
+    func representableTotalsPass() throws {
+        let fixture = try LedgerExecutionFixture()
+        let events = try ["20", "30.50"].map { try fixture.ledger.expense($0, date: fixture.day) }
+        let book = try fixture.book.applying(
+            command("ordinary", events.map { .event($0) }), at: fixture.instant
+        ).book
+        #expect(
+            try book.balance(for: fixture.opening.accountUnit, asOf: fixture.day).basis
+                == .anchored(Money("49.50", currency: .eur)))
+    }
+
+    @Test("A trashed oversized event does not count and its restore fails atomically")
+    func trashedOversizedEventDoesNotCount() throws {
+        let fixture = try LedgerExecutionFixture()
+        let first = try fixture.ledger.expense(Self.wide, date: fixture.day)
+        let created = try fixture.book.applying(command("first", [.event(first)]), at: fixture.instant).book
+        let target = LedgerEntityReference.event(.init(spaceID: created.spaceID, id: first.id))
+        let removal = try LedgerCommand(
+            identity: CommandIdentity(
+                payloadDigest: "remove", expectedRevisions: [.init(target: target, revision: .initial)]),
+            operations: [.trashEvents([first.id])], authorDeviceID: UUID())
+        let removed = try created.applying(removal, at: fixture.instant).book
+        let second = try fixture.ledger.expense(Self.wide, date: fixture.day)
+        let both = try removed.applying(command("second", [.event(second)]), at: fixture.instant).book
+        let group = try #require(both.trash.first)
+        let restoration = try LedgerCommand(
+            identity: CommandIdentity(
+                payloadDigest: "restore", expectedRevisions: [.init(target: target, revision: Revision(1))]),
+            operations: [.restore(group.group.id)], authorDeviceID: UUID())
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try both.applying(restoration, at: fixture.instant.addingTimeInterval(1))
+        }
+        #expect(both.trash.count == 1)
+    }
+}
+
 struct LedgerExecutionFixture {
     let ledger: LedgerFixture
     let day: FinancialDate

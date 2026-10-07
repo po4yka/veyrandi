@@ -9,8 +9,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 2. F68 Representable totals
 
-- [ ] 2.1 F68: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerBookCommandSafetyTests.swift`: a second expense whose sum with the first needs more than 38 significant digits fails with `precisionLoss` and leaves the book equal; ordinary totals pass; a trashed oversized event does not count and its restore fails atomically. Red.
-- [ ] 2.2 F68: Add the per-unit absolute sum and per-currency component sum to `validateRead` in `LedgerBookValidation.swift`. Check: focused `LedgerBookCommandSafetyTests`.
+- [x] 2.1 F68: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerBookCommandSafetyTests.swift`: a second expense whose sum with the first needs more than 38 significant digits fails with `precisionLoss` and leaves the book equal; ordinary totals pass; a trashed oversized event does not count and its restore fails atomically. Red.
+- [x] 2.2 F68: Add the per-unit absolute sum and per-currency component sum to `validateRead` in `LedgerBookValidation.swift`. Check: focused `LedgerBookCommandSafetyTests`.
 
 ## 3. F801 Reconstructed read integrity tests
 

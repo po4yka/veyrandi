@@ -5,3 +5,4 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F67 | blankDigestRejected, replayIgnoresRevisionOrder | swift test --filter LedgerRecoveryTests | 3 digest cases returned an identity; reordered != identity and replay threw conflict | 9 tests passed |
+| F68 | unrepresentableTotalFailsAtomically, representableTotalsPass, trashedOversizedEventDoesNotCount | swift test --filter LedgerBookCommandSafetyTests | the second 38-digit expense and the restore were accepted (no error thrown) | 6 tests passed |
