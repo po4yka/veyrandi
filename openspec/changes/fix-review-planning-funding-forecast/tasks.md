@@ -139,8 +139,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. G-planning-funding-forecast-4 Display rounding exceeds assignable money
 
-- [ ] 28.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case: exact unassigned 10.006 EUR displays 10.00 and an allocation of 10.00 is accepted. Red: 10.01 is displayed and an allocation of 10.01 is rejected. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 28.2 In `Sources/VeyrandiCore/Domain/Planning/FundingRun.swift` quantize `available` and `unassigned` with `.floor`. Check: the same filter passes.
+- [x] 28.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case: exact unassigned 10.006 EUR displays 10.00 and an allocation of 10.00 is accepted. Red: 10.01 is displayed and an allocation of 10.01 is rejected. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 28.2 In `Sources/VeyrandiCore/Domain/Planning/FundingRun.swift` quantize `available` and `unassigned` with `.floor`. Check: the same filter passes. Done in 6a8932c with F648.
 
 ## 29. F361 Consumption rate dated by the cutoff
 
