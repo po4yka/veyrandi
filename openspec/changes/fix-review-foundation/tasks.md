@@ -131,13 +131,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F661 Allocator and decimal-loss coverage
 
-- [ ] 26.1 Add allocator tests: negative total, JPY and KWD, weighted ties, large totals, duplicate recipient and empty share list failures. Add `ExactDecimal` multiply and subtract loss tests at 38 and 39 digits (covered by 16.1 and 20.1; reference them).
-- [ ] 26.2 Fix any defect exposed, with a failing test first. Check: `swift test --filter 'MoneyAllocationTests|ExactDecimalTests'`.
+- [x] 26.1 Add allocator tests: negative total, JPY and KWD, weighted ties, large totals, duplicate recipient and empty share list failures. Add `ExactDecimal` multiply and subtract loss tests at 38 and 39 digits (covered by 16.1 and 20.1; reference them).
+- [x] 26.2 Fix any defect exposed, with a failing test first. Check: `swift test --filter 'MoneyAllocationTests|ExactDecimalTests'`.
 
 ## 27. F24 Primitive coverage
 
-- [ ] 27.1 Add tests in `FinancialDateTests.swift` and `RecordMetadataTests.swift`: `FinancialDateRange` rejects start after end and includes both boundaries; day-index round trip with `adding(days:)` and `days(to:)` for 1-1-1, 1582-10-04, 2000-02-29 and 9999-12-31; `LifecycleState` flags for active, archived and trashed.
-- [ ] 27.2 Fix any defect exposed, with a failing test first. Check: `swift test --filter 'FinancialDateTests|RecordMetadataTests'`.
+- [x] 27.1 Add tests in `FinancialDateTests.swift` and `RecordMetadataTests.swift`: `FinancialDateRange` rejects start after end and includes both boundaries; day-index round trip with `adding(days:)` and `days(to:)` for 1-1-1, 1582-10-04, 2000-02-29 and 9999-12-31; `LifecycleState` flags for active, archived and trashed.
+- [x] 27.2 Fix any defect exposed, with a failing test first. Check: `swift test --filter 'FinancialDateTests|RecordMetadataTests'`.
 
 ## 28. Closeout
 

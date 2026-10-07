@@ -105,4 +105,20 @@ struct ExactDecimalTests {
         #expect(sum.canonicalString == "1" + String(repeating: "0", count: 38))
         #expect(try sum.subtracting(.one) == largest)
     }
+    @Test("Subtraction and multiplication accept 38 digits and reject 39")
+    func digitBoundary() throws {
+        let largest = try ExactDecimal("99999999999999999999999999999999999999")  // 38 nines
+        #expect(try largest.subtracting(.one).canonicalString == "99999999999999999999999999999999999998")
+        #expect(try largest.negated().subtracting(.one).canonicalString == "-100000000000000000000000000000000000000")
+        #expect(throws: DomainValidationError.precisionLoss) { try largest.subtracting(ExactDecimal("0.1")) }
+        #expect(throws: DomainValidationError.precisionLoss) { try largest.negated().subtracting(ExactDecimal("0.1")) }
+        // 10^19 * (10^19 - 1) = 10^38 - 10^19 has 19 nines then 19 zeros: 19 significant digits, so it fits.
+        let ten19 = try ExactDecimal("10000000000000000000")
+        let below = try ten19.subtracting(.one)
+        #expect(try ten19.multiplied(by: below).canonicalString == "99999999999999999990000000000000000000")
+        // (10^19 - 1)^2 = 10^38 - 2 * 10^19 + 1 has 38 digits; 3 * (10^38 - 1) has 39.
+        #expect(try below.multiplied(by: below).canonicalString == "99999999999999999980000000000000000001")
+        #expect(throws: DomainValidationError.precisionLoss) { try largest.multiplied(by: ExactDecimal("3")) }
+        #expect(throws: DomainValidationError.precisionLoss) { try largest.negated().multiplied(by: ExactDecimal("3")) }
+    }
 }
