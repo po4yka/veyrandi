@@ -110,10 +110,21 @@ struct CostBasisHistoryState {
             position: inventory.position, currency: inventory.currency,
             lots: inventory.lots + acquired.lots, inputs: inventory.inputs + acquired.inputs)
     }
-    private mutating func dispose(_ trade: Trade) throws {
-        let actualAllocations = try (disposalsByTrade[trade.id] ?? []).map {
-            try SpecificLotQuantity(lot: $0.lot, quantity: $0.quantity)
+    /// The actual disposal rows of a trade, summed per lot in first-seen order.
+    private func actualAllocations(of trade: Trade) throws -> [SpecificLotQuantity] {
+        var allocations: [SpecificLotQuantity] = []
+        for row in disposalsByTrade[trade.id] ?? [] {
+            if let index = allocations.firstIndex(where: { $0.lot == row.lot }) {
+                allocations[index] = try SpecificLotQuantity(
+                    lot: row.lot, quantity: allocations[index].quantity.adding(row.quantity))
+            } else {
+                allocations.append(try SpecificLotQuantity(lot: row.lot, quantity: row.quantity))
+            }
         }
+        return allocations
+    }
+    private mutating func dispose(_ trade: Trade) throws {
+        let actualAllocations = try actualAllocations(of: trade)
         let policy = records.position.basis.costPolicy
         let value = try CostBasisEngine.dispose(
             trade, inventory: inventory, policy: policy,

@@ -239,3 +239,49 @@ struct HistoryOpeningCostTests {
         #expect(result.value?.inventory.lots.count == 3)
     }
 }
+
+struct HistoryDisposalRowTests {
+    private func records(
+        _ scenario: HistoryScenario, rows: [String], saleQuantity: String = "5"
+    ) throws -> (records: CostBasisRecords, sale: ScopedReference<Trade>, lot: CostLot) {
+        let lot = try scenario.lot(quantity: "10", cost: "100")
+        let sale = try scenario.trade(.sell, quantity: saleQuantity, gross: "60", day: 2)
+        let disposals = try rows.map { try scenario.disposal(lot: lot, trade: sale.trade, quantity: $0) }
+        return (
+            CostBasisRecords(
+                position: scenario.position, lots: [lot], trades: [sale.trade], disposals: disposals,
+                events: [sale.event]),
+            ScopedReference(spaceID: scenario.metadata.spaceID, id: sale.trade.id), lot
+        )
+    }
+
+    @Test func severalRowsOfOneLotSumToTheFifoAllocation() throws {
+        let scenario = try HistoryScenario(quantity: "10", cost: "100")
+        let set = try records(scenario, rows: ["2", "3"])
+        let result = try scenario.evaluate(set.records)
+        let sale = try #require(result.value?.realized[set.sale])
+        #expect(
+            sale.allocations == [
+                try SpecificLotQuantity(
+                    lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: set.lot.id),
+                    quantity: ExactDecimal("5"))
+            ])
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("5")])
+    }
+
+    @Test func rowsThatDisagreeWithTheFifoAllocationStillFail() throws {
+        let scenario = try HistoryScenario(quantity: "10", cost: "100")
+        let set = try records(scenario, rows: ["2", "2"])
+        #expect(throws: DomainValidationError.invalidValue("actual lot allocation disagrees with selected policy")) {
+            try scenario.evaluate(set.records)
+        }
+    }
+
+    @Test func severalRowsOfOneLotAreTheSelectedLotsOfASelectedLotPolicy() throws {
+        let scenario = try HistoryScenario(quantity: "10", cost: "100", policy: .selectedLots)
+        let set = try records(scenario, rows: ["2", "3"])
+        let result = try scenario.evaluate(set.records)
+        let sale = try #require(result.value?.realized[set.sale])
+        #expect(sale.allocations.map(\.quantity) == [try ExactDecimal("5")])
+    }
+}

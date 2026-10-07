@@ -125,8 +125,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 26. G-capital-assets-2 Multiple actual disposal rows
 
-- [ ] 26.1 Add a test: rows of 2 and 3 for one lot and one FIFO sale of 5 succeed with one allocation of 5. Red.
-- [ ] 26.2 Sum actual rows per lot before comparison and as selected lots.
+- [x] 26.1 Add a test: rows of 2 and 3 for one lot and one FIFO sale of 5 succeed with one allocation of 5. Red.
+- [x] 26.2 Sum actual rows per lot before comparison and as selected lots.
 
 ## 27. G-capital-assets-8 Unmatched corporate actions
 
