@@ -98,7 +98,8 @@ public struct FinancialReport: Hashable, Sendable {
     /// True when every income, expense and refund row has a value and a date. Gaps that touch other rows,
     /// such as a cash rate or a transfer row without a rate, do not clear it.
     public let flowTotalsComplete: Bool
-    public var drillDown: Set<ScopedReference<EventComponent>> { Set(rows.map(\.component)) }
+    /// The parts of components that the rows use, in row order, one per component and split.
+    public var drillDown: [FinancialReportSource] { get throws { try FinancialReportSource.sources(of: rows) } }
 }
 
 public struct FinancialPeriodComparison: Hashable, Sendable {
@@ -109,4 +110,31 @@ public struct FinancialPeriodComparison: Hashable, Sendable {
     public let change: ExactQuantity
     public let relativeChange: ExactRational?
     public let sameDuration: Bool
+}
+
+/// The part of one component (or of one split of it) that a report used.
+/// The selected amount is `original * share`; `share` adds up the row shares over accounts.
+public struct FinancialReportSource: Hashable, Sendable {
+    public let event: ScopedReference<LedgerEvent>
+    public let component: ScopedReference<EventComponent>
+    public let split: ScopedReference<ClassificationSplit>?
+    public let original: Money
+    public let share: ExactRational
+
+    static func sources(of rows: [FinancialReportRow]) throws -> [FinancialReportSource] {
+        struct Key: Hashable {
+            let component: ScopedReference<EventComponent>
+            let split: ScopedReference<ClassificationSplit>?
+        }
+        var order: [Key] = []
+        var sources: [Key: FinancialReportSource] = [:]
+        for row in rows {
+            let key = Key(component: row.component, split: row.split)
+            let share = try (sources[key]?.share ?? .zero).adding(row.share)
+            if sources[key] == nil { order.append(key) }
+            sources[key] = FinancialReportSource(
+                event: row.event, component: row.component, split: row.split, original: row.original, share: share)
+        }
+        return order.compactMap { sources[$0] }
+    }
 }

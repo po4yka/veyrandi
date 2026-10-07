@@ -14,6 +14,9 @@ import VeyrandiCore
             query: .init(period: try .init(start: base.day, end: base.day)))
         let result = try FinancialReportEngine.calculate(read, currentReadBasis: base.basis)
         #expect(result.value?.totals.netSpending.value == (try ExactRational(ExactDecimal("120"))))
-        #expect(result.value?.drillDown.count == 1)
+        let sources = try #require(result.value).drillDown
+        #expect(sources.count == 1)
+        #expect(sources.first?.original == (try Money("120", currency: .usd)))
+        #expect(sources.first?.share == .one)
     }
 }

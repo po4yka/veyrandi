@@ -65,8 +65,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 13. F615 Drill-down sources
 
-- [ ] 13.1 Add tests: a component of 100 with a 40 and a 60 split and a category selection returns one source with the split, original amount 40 and share 1; a half-linked context returns share 1/2; a two-account component returns one source with the summed share. Replace the `drillDown.count == 1` check in `FinancialReportTests.swift`. Red.
-- [ ] 13.2 Add `FinancialReportSource` and make `drillDown` return an ordered array of sources built from the rows. Check: focused report suites pass; update the "drill-down" sentence in `docs/remaining-financial-calculations.md`.
+- [x] 13.1 Add tests: a component of 100 with a 40 and a 60 split and a category selection returns one source with the split, original amount 40 and share 1; a half-linked context returns share 1/2; a two-account component returns one source with the summed share. Replace the `drillDown.count == 1` check in `FinancialReportTests.swift`. Red.
+- [x] 13.2 Add `FinancialReportSource` and make `drillDown` return an ordered array of sources built from the rows. Check: focused report suites pass; update the "drill-down" sentence in `docs/remaining-financial-calculations.md`.
 
 ## 14. F611 Multi-account row order
 

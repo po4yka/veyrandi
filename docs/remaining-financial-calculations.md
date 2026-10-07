@@ -290,6 +290,9 @@ unknown. See [fact calculation rules](insights/calculation-rules.md).
 Report totals and drill-down use the same component/split selection for accounts,
 categories, descendant categories, tags, counterparties, contexts, purposes,
 currency and date role. Account shares conserve each selected component.
+`FinancialReport.drillDown` lists one source per component and split in row order: the
+event, component, optional split, the original amount (split amount or component amount)
+and `share`, the sum of the row shares. The selected amount is `original * share`.
 `net spending = expense - refund`; `savings = income - net spending`.
 `average daily spending = net spending / elapsed days`, where elapsed days run from the
 period start through the earlier of the period end and the cutoff. It is unavailable
