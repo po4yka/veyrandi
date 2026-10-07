@@ -71,13 +71,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 14. F697 Captured event consistency
 
-- [ ] 14.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/DateRolesTests.swift`: the Asia/Tokyo scenarios of the spec (matching instant accepted; instant on the next local day rejected; date-only instant check; time mismatch rejected). Red: the mismatch cases are accepted.
-- [ ] 14.2 Validate the instant against the zone in `CapturedLocalEvent.init` (design: Dates and metadata). Check: focused `DateRolesTests` and `LedgerProjection` date-basis tests pass. Update `docs/domain-model.md` with the consistency rule.
+- [x] 14.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/DateRolesTests.swift`: the Asia/Tokyo scenarios of the spec (matching instant accepted; instant on the next local day rejected; date-only instant check; time mismatch rejected). Red: the mismatch cases are accepted.
+- [x] 14.2 Validate the instant against the zone in `CapturedLocalEvent.init` (design: Dates and metadata). Check: focused `DateRolesTests` and `LedgerProjection` date-basis tests pass. Update `docs/domain-model.md` with the consistency rule.
 
 ## 15. F682 Clock and ID defaults
 
-- [ ] 15.1 No behavior test applies: the defaults are the documented entry-time capture. Confirm with `rg "Date()" Sources/VeyrandiCore/Domain/Primitives` that only `DateRoles` and `RecordMetadata` defaults remain.
-- [ ] 15.2 Add the sentence on explicit instants and entry-time defaults to `docs/domain-model.md`. In the handoff, report the `CardFundingEngine` default metadata as a Planning-area item. Check: `git diff --check`.
+- [x] 15.1 No behavior test applies: the defaults are the documented entry-time capture. Confirm with `rg "Date()" Sources/VeyrandiCore/Domain/Primitives` that only `DateRoles` and `RecordMetadata` defaults remain.
+- [x] 15.2 Add the sentence on explicit instants and entry-time defaults to `docs/domain-model.md`. In the handoff, report the `CardFundingEngine` default metadata as a Planning-area item. Check: `git diff --check`.
 
 ## 16. F1 Subtraction and multiplication loss
 
