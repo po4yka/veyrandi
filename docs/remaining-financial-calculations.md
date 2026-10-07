@@ -238,6 +238,13 @@ fails. When a decrease supplies no cost, the average policy reduces the known
 basis in proportion to the quantity; the FIFO and selected-lot policies keep the
 basis unknown with a gap because a holding has no lot data.
 
+A quantity adjustment decrease uses the same basis treatments as a conversion
+(preserve, fraction, replacement or unknown); without one the basis is unknown
+and the gap "unknown adjustment basis" is reported. A quantity adjustment
+increase adds its supplied cost to the basis, and on an empty position it adopts
+that cost. A movement is an acquisition, disposal, transfer in or transfer out;
+a quantity change from a corporate event is a quantity adjustment action.
+
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical
 quantity reduction uses FIFO. Partial cost stays exact:

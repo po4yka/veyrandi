@@ -94,7 +94,7 @@ struct AssetHoldingState {
         case .conversion(let target, let ratio):
             quantity = try quantity.multiplied(by: ratio)
             asset = target
-            try conversionBasis(action)
+            try applyTreatment(action, missingGap: "unknown conversion basis")
         case .distribution(let perUnit):
             guard startQuantity.isPositive else { break }
             let owned = try ExactRational(startQuantity).multiplied(by: ExactRational(input.position.basis.ownership))
@@ -106,8 +106,9 @@ struct AssetHoldingState {
         }
     }
 
-    private mutating func conversionBasis(_ action: CorporateAction) throws {
-        switch input.conversionBasis[action.id] {
+    /// One treatment switch serves conversions and quantity adjustment decreases.
+    private mutating func applyTreatment(_ action: CorporateAction, missingGap: String) throws {
+        switch input.basisTreatments[action.id] {
         case .preserve: break
         case .fraction(let fraction):
             try PlanningValidation.fraction(fraction)
@@ -123,7 +124,7 @@ struct AssetHoldingState {
             if cost == nil { gaps.append("unknown replacement basis") }
         case .unknown, nil:
             basis = nil
-            gaps.append("unknown conversion basis")
+            gaps.append(missingGap)
         }
     }
     private mutating func adjust(_ action: CorporateAction, increase: Bool, amount: ExactDecimal) throws {
@@ -131,15 +132,18 @@ struct AssetHoldingState {
         quantity = try increase ? quantity.adding(amount) : quantity.subtracting(amount)
         guard !quantity.isNegative else { throw DomainValidationError.outOfRange("corporate quantity") }
         if increase {
-            if let cost = input.adjustmentCosts[action.id], let previous = basis {
-                try PlanningValidation.nonnegative(cost)
-                basis = try previous.adding(MoneyCalculations.quantity(cost))
-            } else {
-                basis = nil; gaps.append("unknown adjustment basis")
+            guard let cost = input.adjustmentCosts[action.id], old.isZero || basis != nil else {
+                basis = nil
+                gaps.append("unknown adjustment basis")
+                return
             }
-        } else if let previous = basis, !old.isZero {
-            let ratio = try ExactRational(quantity).divided(by: ExactRational(old))
-            basis = try previous.scaled(by: ratio)
+            try PlanningValidation.nonnegative(cost)
+            let added = MoneyCalculations.quantity(cost)
+            if let previous = basis, !old.isZero { basis = try previous.adding(added) } else { basis = added }
+        } else if quantity.isZero {
+            try clearBasis(supplied: nil)
+        } else {
+            try applyTreatment(action, missingGap: "unknown adjustment basis")
         }
     }
 }

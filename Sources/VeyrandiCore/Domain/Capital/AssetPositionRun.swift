@@ -7,20 +7,20 @@ public struct AssetPositionInput: Hashable, Sendable {
     public let movements: [AssetMovement]
     public let actions: [CorporateAction]
     public let movementCosts: [EntityID<AssetMovement>: ExactQuantity]
-    public let conversionBasis: [EntityID<CorporateAction>: CorporateBasisTreatment]
+    public let basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment]
     public let adjustmentCosts: [EntityID<CorporateAction>: Money]
     public init(
         position: AssetPosition, movements: [AssetMovement] = [], actions: [CorporateAction] = [],
         adjustmentCosts: [EntityID<CorporateAction>: Money] = [:],
         movementCosts: [EntityID<AssetMovement>: ExactQuantity] = [:],
-        conversionBasis: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:]
+        basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:]
     ) {
         self.position = position
         self.movements = movements
         self.actions = actions
         self.adjustmentCosts = adjustmentCosts
         self.movementCosts = movementCosts
-        self.conversionBasis = conversionBasis
+        self.basisTreatments = basisTreatments
     }
 }
 

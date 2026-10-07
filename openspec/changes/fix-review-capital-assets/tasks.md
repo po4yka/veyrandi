@@ -43,8 +43,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 9. F251 quantityAdjustment basis treatment
 
-- [ ] 9.1 Add tests: decrease 6 from 9 with basis 90 and preserve gives 3 and 90; fraction and replacement variants; no treatment gives unknown basis and "unknown adjustment basis"; increase on an empty position with cost 30 gives basis 30. Red for the last two.
-- [ ] 9.2 Rename `conversionBasis` to `basisTreatments`, route quantity adjustment decreases through the treatment switch, and let an increase on an empty position adopt the supplied cost. Update call sites.
+- [x] 9.1 Add tests: decrease 6 from 9 with basis 90 and preserve gives 3 and 90; fraction and replacement variants; no treatment gives unknown basis and "unknown adjustment basis"; increase on an empty position with cost 30 gives basis 30. Red for the last two.
+- [x] 9.2 Rename `conversionBasis` to `basisTreatments`, route quantity adjustment decreases through the treatment switch, and let an increase on an empty position adopt the supplied cost. Update call sites.
 
 ## 10. F280 Split ratios limited to finite decimals
 
