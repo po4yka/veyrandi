@@ -1,17 +1,86 @@
 extension UnsignedMagnitude {
+    /// Knuth Algorithm D in base 10^9. Division scratch values are not range checked, as the docs allow,
+    /// so a divisor at the digit limit divides without a checked intermediate. The quotient is never longer
+    /// than the dividend and the remainder is smaller than the divisor.
     func quotientAndRemainder(dividingBy divisor: Self) throws -> (quotient: Self, remainder: Self) {
         guard !divisor.isZero else { throw DomainValidationError.invalidValue("division by zero") }
         if self < divisor { return (.zero, self) }
-        var remainder = Self.zero
-        var quotient = [UInt32](repeating: 0, count: limbs.count)
-        for index in limbs.indices.reversed() {
-            remainder = try Self(checked: [limbs[index]] + remainder.limbs)
-            let digit = Self.quotientDigit(divisor: divisor, remainder: remainder)
-            quotient[index] = digit
-            let product = try Self(checked: Self.productLimbs(divisor, digit: digit))
-            remainder = try remainder.subtracting(product)
+        if divisor.limbs.count == 1 {
+            let result = divided(bySmall: divisor.limbs[0])
+            return (result.quotient, Self(unchecked: [result.remainder]))
         }
-        return (try Self(checked: quotient), remainder)
+        // Normalize so the leading divisor limb is at least base / 2; the estimate is then off by at most two.
+        let multiplier = UInt32(Self.base / (UInt64(divisor.limbs[divisor.limbs.count - 1]) + 1))
+        let scaledDivisor = Self.limbs(of: divisor, multipliedBy: multiplier, extraLimb: false)
+        var window = Self.limbs(of: self, multipliedBy: multiplier, extraLimb: true)
+        let width = scaledDivisor.count
+        var quotient = [UInt32](repeating: 0, count: window.count - width)
+        for position in quotient.indices.reversed() {
+            var estimate = Self.estimatedQuotientLimb(window, scaledDivisor, position: position)
+            if Self.subtractMultiple(of: scaledDivisor, by: estimate, from: &window, position: position) {
+                estimate -= 1
+                Self.addBack(scaledDivisor, to: &window, position: position)
+            }
+            quotient[position] = UInt32(estimate)
+        }
+        let remainder = Self(unchecked: Array(window[0..<width])).divided(bySmall: multiplier).quotient
+        return (Self(unchecked: quotient), remainder)
+    }
+
+    private static func limbs(of magnitude: Self, multipliedBy factor: UInt32, extraLimb: Bool) -> [UInt32] {
+        var result: [UInt32] = []
+        var carry: UInt64 = 0
+        for limb in magnitude.limbs {
+            let value = UInt64(limb) * UInt64(factor) + carry
+            result.append(UInt32(value % base))
+            carry = value / base
+        }
+        if extraLimb { result.append(UInt32(carry)) }
+        return result
+    }
+
+    /// Estimates one quotient limb from the top limbs. The result exceeds the true limb by at most one.
+    private static func estimatedQuotientLimb(_ window: [UInt32], _ divisor: [UInt32], position: Int) -> UInt64 {
+        let width = divisor.count
+        let leading = UInt64(divisor[width - 1])
+        let second = UInt64(divisor[width - 2])
+        let numerator = UInt64(window[position + width]) * base + UInt64(window[position + width - 1])
+        var estimate = numerator / leading
+        var rest = numerator % leading
+        while estimate >= base || estimate * second > rest * base + UInt64(window[position + width - 2]) {
+            estimate -= 1
+            rest += leading
+            if rest >= base { break }
+        }
+        return estimate
+    }
+
+    /// Subtracts `factor * divisor` from the window at `position`. Returns true when the result went negative.
+    private static func subtractMultiple(
+        of divisor: [UInt32], by factor: UInt64, from window: inout [UInt32], position: Int
+    ) -> Bool {
+        var borrow: Int64 = 0
+        var carry: UInt64 = 0
+        for offset in 0...divisor.count {
+            let product = offset < divisor.count ? factor * UInt64(divisor[offset]) + carry : carry
+            carry = product / base
+            var value = Int64(window[position + offset]) - borrow - Int64(product % base)
+            borrow = value < 0 ? 1 : 0
+            if value < 0 { value += Int64(base) }
+            window[position + offset] = UInt32(value)
+        }
+        return borrow != 0
+    }
+
+    private static func addBack(_ divisor: [UInt32], to window: inout [UInt32], position: Int) {
+        var carry: UInt64 = 0
+        for offset in 0..<divisor.count {
+            let sum = UInt64(window[position + offset]) + UInt64(divisor[offset]) + carry
+            window[position + offset] = UInt32(sum % base)
+            carry = sum / base
+        }
+        let top = position + divisor.count
+        window[top] = UInt32((UInt64(window[top]) + carry) % base)
     }
 
     func dividedExactly(by divisor: Self) throws -> Self {
@@ -29,42 +98,5 @@ extension UnsignedMagnitude {
             divisor = next
         }
         return dividend
-    }
-
-    private static func quotientDigit(divisor: Self, remainder: Self) -> UInt32 {
-        var lower: UInt64 = 0
-        var upper = Self.base
-        while lower + 1 < upper {
-            let middle = (lower + upper) / 2
-            if productExceeds(divisor, digit: UInt32(middle), remainder: remainder) {
-                upper = middle
-            } else {
-                lower = middle
-            }
-        }
-        return UInt32(lower)
-    }
-
-    // Trial products use at most one extra scratch limb and do not become accepted magnitudes.
-    private static func productExceeds(_ divisor: Self, digit: UInt32, remainder: Self) -> Bool {
-        let product = productLimbs(divisor, digit: digit)
-        if product.count != remainder.limbs.count { return product.count > remainder.limbs.count }
-        for (left, right) in zip(product.reversed(), remainder.limbs.reversed()) where left != right {
-            return left > right
-        }
-        return false
-    }
-
-    private static func productLimbs(_ magnitude: Self, digit: UInt32) -> [UInt32] {
-        if digit == 0 { return [] }
-        var carry: UInt64 = 0
-        var result: [UInt32] = []
-        for limb in magnitude.limbs {
-            let value = UInt64(limb) * UInt64(digit) + carry
-            result.append(UInt32(value % Self.base))
-            carry = value / Self.base
-        }
-        if carry > 0 { result.append(UInt32(carry)) }
-        return result
     }
 }

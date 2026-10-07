@@ -39,12 +39,12 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
 
     init(checked values: [UInt32]) throws {
         self.init(unchecked: values)
-        guard decimalString.count <= Self.maximumDigits else {
+        guard decimalDigitCount <= Self.maximumDigits else {
             throw DomainValidationError.outOfRange("rational representation")
         }
     }
 
-    private init(unchecked values: [UInt32]) {
+    init(unchecked values: [UInt32]) {
         var normalized = values
         while normalized.last == 0 { normalized.removeLast() }
         limbs = normalized
@@ -61,6 +61,17 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
             remainder = value % UInt64(divisor)
         }
         return (Self(unchecked: result), UInt32(remainder))
+    }
+
+    /// Number of decimal digits in `decimalString`, computed from the limbs without building the string.
+    var decimalDigitCount: Int {
+        guard var top = limbs.last else { return 1 }
+        var digits = 1
+        while top >= 10 {
+            top /= 10
+            digits += 1
+        }
+        return (limbs.count - 1) * Self.digitsPerLimb + digits
     }
 
     var decimalString: String {
@@ -110,7 +121,7 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
 
     func multiplied(by other: Self) throws -> Self {
         if isZero || other.isZero { return .zero }
-        guard decimalString.count + other.decimalString.count - 1 <= Self.maximumDigits else {
+        guard decimalDigitCount + other.decimalDigitCount - 1 <= Self.maximumDigits else {
             throw DomainValidationError.outOfRange("rational representation")
         }
         var result = [UInt32](repeating: 0, count: limbs.count + other.limbs.count)
@@ -147,7 +158,7 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
             throw DomainValidationError.outOfRange("rational representation")
         }
         if isZero { return .zero }
-        guard decimalString.count + exponent <= Self.maximumDigits else {
+        guard decimalDigitCount + exponent <= Self.maximumDigits else {
             throw DomainValidationError.outOfRange("rational representation")
         }
         return try Self(decimalDigits: decimalString + String(repeating: "0", count: exponent))

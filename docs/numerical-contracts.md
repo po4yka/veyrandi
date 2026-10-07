@@ -32,22 +32,23 @@ sign. Addition uses the denominator GCD before scaling, then cancels the sum
 against the common factor. Multiplication and division cancel opposite factors
 before multiplication. Comparison uses successive integer quotients and
 remainders instead of a potentially oversized cross product. Integer division
-uses long division with a bounded search for each limb quotient. No new package
+uses Knuth Algorithm D in base 1,000,000,000. No new package
 dependency or `Double` financial intermediate is used.
 
 Each accepted integer magnitude and checked arithmetic intermediate has at most
 4,096 decimal digits. Growth beyond this limit returns
-`DomainValidationError.outOfRange("rational representation")`. Trial products in
-division can use one extra scratch limb for comparison; they do not become
-accepted magnitudes. This is a computation resource limit, not an application
+`DomainValidationError.outOfRange("rational representation")`. Division scratch
+values (normalized operands and trial products) can use one extra limb; they do
+not become accepted magnitudes. This is a computation resource limit, not an application
 amount ceiling. A reducible operation can still fail if its checked intermediate
 exceeds the limit. Inputs remain unchanged on failure. The finite decimal result
 boundary can be smaller and independently reject a result.
 
 For limb lengths `n` and `m`, addition and subtraction use `O(max(n,m))` work;
-schoolbook multiplication uses `O(n*m)` work. Long division uses at most 30
-trial comparisons per dividend limb, each linear in divisor length. GCD and
-comparison repeat exact division. The fixed representation limit bounds memory;
+schoolbook multiplication uses `O(n*m)` work. Algorithm D estimates each
+quotient limb from the top two limbs and corrects it at most twice, so division
+uses `O((n-m+1)*m)` work. Digit counts come from the limb count and the top limb
+in `O(1)`. GCD and comparison repeat exact division. The fixed representation limit bounds memory;
 it does not promise constant running time for all supported inputs.
 
 ## One explicit quantization boundary

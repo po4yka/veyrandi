@@ -34,9 +34,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 7. F728 Division and digit-count cost
 
-- [ ] 7.1 Add `@testable` tests in a new `Tests/VeyrandiCoreTests/Numerics/UnsignedMagnitudeTests.swift`: seeded identity `q*b + r == a` and `r < b` for 1 to 2,000-digit operands, limb-boundary vectors (999999999, 10^9, 10^18 minus 1), and gcd(F(9000), F(6000)) equals F(3000) with `.timeLimit(.minutes(1))`. Red: the Fibonacci case times out or the identity fails on any defect.
-- [ ] 7.2 Implement Knuth Algorithm D in `UnsignedDivision.swift` and an O(1) digit count used by `init(checked:)`, `multiplied` and `scaledByPowerOfTen`. Check: new tests, `RationalResourceTests` and `ExactRationalTests` pass.
-- [ ] 7.3 Update the complexity paragraph in `docs/numerical-contracts.md` (replace "at most 30 trial comparisons" with the Algorithm D statement).
+- [x] 7.1 Add `@testable` tests in a new `Tests/VeyrandiCoreTests/Numerics/UnsignedMagnitudeTests.swift`: seeded identity `q*b + r == a` and `r < b` for 1 to 2,000-digit operands, limb-boundary vectors (999999999, 10^9, 10^18 minus 1), and gcd(F(9000), F(6000)) equals F(3000) with `.timeLimit(.minutes(1))`. Red: the Fibonacci case times out or the identity fails on any defect.
+- [x] 7.2 Implement Knuth Algorithm D in `UnsignedDivision.swift` and an O(1) digit count used by `init(checked:)`, `multiplied` and `scaledByPowerOfTen`. Check: new tests, `RationalResourceTests` and `ExactRationalTests` pass.
+- [x] 7.3 Update the complexity paragraph in `docs/numerical-contracts.md` (replace "at most 30 trial comparisons" with the Algorithm D statement).
 
 ## 8. F39 Digit parser
 
