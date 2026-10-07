@@ -5,10 +5,15 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct CalendarPreferences: Hashable, Sendable {
+    /// ISO weekday of the first day of the week: Monday is 1 and Sunday is 7. This is the numbering that
+    /// recurrence rules use. Use `foundationFirstWeekday` for `Calendar.firstWeekday`.
     public let firstWeekday: Int
     public let timeZoneID: String
 
-    public init(firstWeekday: Int = 2, timeZoneID: String = TimeZone.current.identifier) throws {
+    /// The same weekday in the Foundation numbering: Sunday is 1 and Saturday is 7.
+    public var foundationFirstWeekday: Int { firstWeekday % 7 + 1 }
+
+    public init(firstWeekday: Int = 1, timeZoneID: String = TimeZone.current.identifier) throws {
         guard (1...7).contains(firstWeekday), TimeZone(identifier: timeZoneID) != nil else {
             throw DomainValidationError.invalidValue("calendar preferences")
         }

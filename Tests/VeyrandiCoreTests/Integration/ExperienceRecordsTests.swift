@@ -16,6 +16,20 @@ struct ExperienceRecordsTests {
         }
     }
 
+    @Test("The week starts on ISO Monday by default")
+    func defaultWeekStart() throws {
+        #expect(try CalendarPreferences(timeZoneID: "UTC").firstWeekday == 1)
+    }
+
+    @Test("The Foundation weekday follows the ISO weekday")
+    func foundationWeekday() throws {
+        let expected = [1: 2, 2: 3, 3: 4, 4: 5, 5: 6, 6: 7, 7: 1]
+        for (iso, foundation) in expected {
+            let preferences = try CalendarPreferences(firstWeekday: iso, timeZoneID: "UTC")
+            #expect(preferences.foundationFirstWeekday == foundation, "ISO \(iso)")
+        }
+    }
+
     @Test("Settings records keep their values and the default privacy is the most private")
     func settingsValues() throws {
         let calendar = try CalendarPreferences(firstWeekday: 1, timeZoneID: "Europe/Berlin")

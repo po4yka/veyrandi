@@ -58,8 +58,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 12. F696 ISO weekday for the week start
 
-- [ ] 12.1 Add tests in `ExperienceRecordsTests.swift`: `CalendarPreferences()` has `firstWeekday == 1`; `firstWeekday: 7` has `foundationFirstWeekday == 1`; `1` gives `2`; `0` and `8` throw `invalidValue`. Red: the default is 2 and the property does not exist.
-- [ ] 12.2 Change the default to 1, add `foundationFirstWeekday`, and add the numbering to the week-start sentence in `docs/financial-engines.md` and `docs/product-decisions.md` only if they state a scale. Check: focused `ExperienceRecordsTests`.
+- [x] 12.1 Add tests in `ExperienceRecordsTests.swift`: `CalendarPreferences()` has `firstWeekday == 1`; `firstWeekday: 7` has `foundationFirstWeekday == 1`; `1` gives `2`; `0` and `8` throw `invalidValue`. Red: the default is 2 and the property does not exist.
+- [x] 12.2 Change the default to 1, add `foundationFirstWeekday`, and add the numbering to the week-start sentence in `docs/financial-engines.md` and `docs/product-decisions.md` only if they state a scale. Check: focused `ExperienceRecordsTests`.
 
 ## 13. F590 Known time zone identifiers
 
