@@ -81,18 +81,18 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F1 Subtraction and multiplication loss
 
-- [ ] 16.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/ExactDecimalTests.swift`: `10^39 - 0.001` and `12345678901234567890123 * 1234567890123456789` throw `precisionLoss`; a 38-digit exact product succeeds. Red: both return rounded values.
-- [ ] 16.2 Add `DecimalCoefficient.swift` and route add, subtract and multiply through it; make `negated()` flip the sign directly. Check: focused `ExactDecimalTests` and `swift build --build-tests`.
+- [x] 16.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/ExactDecimalTests.swift`: `10^39 - 0.001` and `12345678901234567890123 * 1234567890123456789` throw `precisionLoss`; a 38-digit exact product succeeds. Red: both return rounded values.
+- [x] 16.2 Add `DecimalCoefficient.swift` and route add, subtract and multiply through it; make `negated()` flip the sign directly. Check: focused `ExactDecimalTests` and `swift build --build-tests`.
 
 ## 17. F2 Exponent wrap
 
-- [ ] 17.1 Add tests: `1e-65 * 1e-65` and `1e-100 * 1e-100` throw `outOfRange("decimal")`; `1e-65 * 1e65` equals 1. Red: the first two return wrong values.
-- [ ] 17.2 Enforce the exponent range -128 through 127 in `ExactDecimal.init(_:)`. Check: focused `ExactDecimalTests`.
+- [x] 17.1 Add tests: `1e-65 * 1e-65` and `1e-100 * 1e-100` throw `outOfRange("decimal")`; `1e-65 * 1e65` equals 1. Red: the first two return wrong values.
+- [x] 17.2 Enforce the exponent range -128 through 127 in `ExactDecimal.init(_:)`. Check: focused `ExactDecimalTests`.
 
 ## 18. F10 Division by zero
 
-- [ ] 18.1 Add a test: `ExactDecimal.one.divided(by: .zero)` throws `invalidValue("division by zero")`. Red: it throws `outOfRange("decimal arithmetic")`.
-- [ ] 18.2 Guard a zero divisor in `divided(by:)`. Check: focused `ExactDecimalTests`.
+- [x] 18.1 Add a test: `ExactDecimal.one.divided(by: .zero)` throws `invalidValue("division by zero")`. Red: it throws `outOfRange("decimal arithmetic")`.
+- [x] 18.2 Guard a zero divisor in `divided(by:)`. Check: focused `ExactDecimalTests`.
 
 ## 19. F12 Hash strength
 

@@ -21,8 +21,10 @@ application commands must supply and validate all referenced records, current
 revisions and access state before an accepted write.
 
 `ExactDecimal` uses strict plain base-ten input, exact parse round trips and
-checked Foundation arithmetic. Repeating exact division fails with
-`precisionLoss`. Half-even rounding is explicit. `MoneyAllocator` uses the largest
+exact integer arithmetic. A result with more than 38 significant digits fails
+with `precisionLoss`; an exponent outside -128 through 127 fails with
+`outOfRange`. Repeating exact division fails with `precisionLoss`, and division
+by zero fails as `invalidValue("division by zero")`. Half-even rounding is explicit. `MoneyAllocator` uses the largest
 remainder method and stable recipient-ID ties to preserve minor units. There is
 no product amount ceiling; finite representation limits fail explicitly. Currency
 codes use the Foundation ISO inventory with non-fiat metal, fund and test units
