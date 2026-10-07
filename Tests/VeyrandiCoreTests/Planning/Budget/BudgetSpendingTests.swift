@@ -89,11 +89,7 @@ struct BudgetSpendingTests {
                 metadata: scenario.fixture.metadata, component: .init(spaceID: spaceID, id: part.id),
                 amount: Money($0, currency: .usd))
         }
-        scenario.events = [
-            try LedgerEvent(
-                id: base.id, metadata: base.metadata, dates: base.dates,
-                content: .init(components: base.components, movements: base.movements, classifications: splits))
-        ]
+        scenario.events = [try scenario.classified(base, splits)]
         let tag = ScopedReference<VeyrandiCore.Tag>(spaceID: spaceID, id: EntityID())
         let context = ScopedReference<Context>(spaceID: spaceID, id: EntityID())
         var selection = BudgetCalculationSelection()

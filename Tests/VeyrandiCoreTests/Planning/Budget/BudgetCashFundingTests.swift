@@ -16,13 +16,9 @@ struct BudgetCashFundingTests {
 
     @Test func overlappingAllocationCannotBeAttributedAndLeavesCapacityUnknown() throws {
         var scenario = try BudgetCashFundingFixture()
-        scenario.allocations = [
-            try scenario.allocation(
-                "300",
-                period: FinancialDateRange(
-                    start: FinancialDate(year: 2026, month: 9, day: 20),
-                    end: FinancialDate(year: 2026, month: 10, day: 10)))
-        ]
+        let overlap = try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: 9, day: 20), end: FinancialDate(year: 2026, month: 10, day: 10))
+        scenario.allocations = [try scenario.allocation("300", period: overlap)]
         let result = try scenario.evaluate(budgetDates: scenario.range(1, 31))
         #expect(result.value?.first?.capacity == nil)
         #expect(result.gaps.contains { $0.hasPrefix("budget funding period") })

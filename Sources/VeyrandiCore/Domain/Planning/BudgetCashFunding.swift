@@ -33,8 +33,6 @@ extension BudgetEngine {
             gaps.append("budget funding incomplete")
             return nil
         }
-        let repaymentTargets = Set(
-            records.targets.filter { $0.definition.purpose == .debtRepayment }.map(\.id))
         var assigned = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         var outstanding = assigned
         for allocation in allocations {
@@ -45,32 +43,45 @@ extension BudgetEngine {
                 return nil
             case .contained: break
             }
-            // A card purchase moves funding to the repayment reserve while spending counts it in full.
-            // The move must not shrink the capacity a second time.
-            let released = records.uses.filter {
-                guard $0.allocation.id == allocation.id else { return false }
-                switch $0.kind {
-                case .consumed: return false
-                case .reassigned(let destination, _): return !repaymentTargets.contains(destination.id)
-                case .released: return true
-                }
-            }
-            let net = try allocation.remaining(after: released)
-            guard let remaining = source.funding.outstanding[allocation.id] else {
-                gaps.append("budget funding outstanding")
-                return nil
-            }
-            guard let total = try context.converted(net, to: input.budget.definition.currency),
-                let remainder = try context.converted(remaining, to: input.budget.definition.currency)
-            else {
-                gaps.append("budget funding FX")
-                return nil
-            }
-            assigned = try assigned.adding(total)
-            outstanding = try outstanding.adding(remainder)
+            guard let amounts = try amounts(of: allocation, source: source, input: input, context: context, gaps: &gaps)
+            else { return nil }
+            assigned = try assigned.adding(amounts.assigned)
+            outstanding = try outstanding.adding(amounts.outstanding)
         }
         return BudgetFundingAmounts(assigned: assigned, outstanding: outstanding)
     }
+    /// Assigned and outstanding amounts of one allocation in the budget currency, or nil with a gap.
+    private static func amounts(
+        of allocation: FundingAllocation, source: BudgetCashFunding, input: BudgetCalculationInput,
+        context: FinancialCalculationContext, gaps: inout [String]
+    ) throws -> BudgetFundingAmounts? {
+        let currency = input.budget.definition.currency
+        let repaymentTargets = Set(
+            source.funding.read.records.targets.filter { $0.definition.purpose == .debtRepayment }.map(\.id))
+        // A card purchase moves funding to the repayment reserve while spending counts it in full.
+        // The move must not shrink the capacity a second time.
+        let released = source.funding.read.records.uses.filter {
+            guard $0.allocation.id == allocation.id else { return false }
+            switch $0.kind {
+            case .consumed: return false
+            case .reassigned(let destination, _): return !repaymentTargets.contains(destination.id)
+            case .released: return true
+            }
+        }
+        let net = try allocation.remaining(after: released)
+        guard let remaining = source.funding.outstanding[allocation.id] else {
+            gaps.append("budget funding outstanding")
+            return nil
+        }
+        guard let total = try context.converted(net, to: currency),
+            let remainder = try context.converted(remaining, to: currency)
+        else {
+            gaps.append("budget funding FX")
+            return nil
+        }
+        return BudgetFundingAmounts(assigned: total, outstanding: remainder)
+    }
+
     private enum Attribution { case contained, disjoint, ambiguous }
 
     /// An allocation counts when its period lies inside the budget period, or when it has no period and the

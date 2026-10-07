@@ -17,20 +17,29 @@ extension BudgetEngine {
             for money in [period.definition.limit, period.definition.rollover.cap].compactMap({ $0 }) {
                 try money.require(currency: input.budget.definition.currency)
             }
-            if input.budget.definition.mode == .cashAssignment {
-                guard period.definition.limit == nil, period.definition.rollover.mode == .none else {
-                    throw DomainValidationError.invalidValue("cash assignment period limit or rollover")
-                }
-            }
         }
-        guard input.budget.definition.mode == .cashAssignment || input.retained.cashFunding.isEmpty else {
-            throw DomainValidationError.invalidValue("cash funding for an expense limit budget")
-        }
+        try validateMode(input)
         try validateAssociations(input, context: context)
         try PlanningValidation.unique(input.selection.rules.map(\.id))
         for rule in input.selection.rules {
             try rule.metadata.require(spaceID: context.basis.spaceID)
             guard rule.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget rule") }
+        }
+    }
+    /// Cash assignment takes its capacity only from funding; an expense limit takes none.
+    static func validateMode(_ input: BudgetCalculationInput) throws {
+        switch input.budget.definition.mode {
+        case .cashAssignment:
+            let ignored = input.periods.contains {
+                $0.definition.limit != nil || $0.definition.rollover.mode != .none
+            }
+            guard !ignored else {
+                throw DomainValidationError.invalidValue("cash assignment period limit or rollover")
+            }
+        case .expenseLimit:
+            guard input.retained.cashFunding.isEmpty else {
+                throw DomainValidationError.invalidValue("cash funding for an expense limit budget")
+            }
         }
     }
     static func validateAssociations(_ input: BudgetCalculationInput, context: FinancialCalculationContext) throws {

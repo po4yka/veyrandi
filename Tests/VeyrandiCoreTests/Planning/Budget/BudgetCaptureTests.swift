@@ -10,11 +10,7 @@ struct BudgetCaptureTests {
         let split = try ClassificationSplit(
             metadata: scenario.fixture.metadata,
             component: .init(spaceID: scenario.fixture.metadata.spaceID, id: part.id), amount: part.amount)
-        scenario.events = [
-            try LedgerEvent(
-                id: event.id, metadata: event.metadata, dates: event.dates,
-                content: .init(components: event.components, movements: event.movements, classifications: [split]))
-        ]
+        scenario.events = [try scenario.classified(event, [split])]
         return (scenario, split)
     }
 

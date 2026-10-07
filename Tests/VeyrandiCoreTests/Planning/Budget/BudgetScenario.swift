@@ -65,6 +65,13 @@ struct BudgetScenario {
             content: LedgerEventContent(components: [component], movements: [movement]))
     }
 
+    /// Returns `event` with `splits` as its classifications.
+    func classified(_ event: LedgerEvent, _ splits: [ClassificationSplit]) throws -> LedgerEvent {
+        try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: .init(components: event.components, movements: event.movements, classifications: splits))
+    }
+
     func rule(
         priority: Int = 0, _ selection: BudgetSelection = .init()
     ) throws -> BudgetRule {
