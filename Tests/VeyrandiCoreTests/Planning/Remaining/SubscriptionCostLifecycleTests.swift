@@ -32,7 +32,7 @@ struct SubscriptionCostLifecycleTests {
                 terms: [.init(spaceID: space, id: terms.id)])
             subscription = try Subscription(
                 metadata: finance.metadata, name: "Service", recurrence: .init(spaceID: space, id: rule.id))
-            recurrenceTerms = [.init(terms: terms)]
+            recurrenceTerms = [.init(terms: terms, anchor: terms.effective.start)]
             ledger = finance.book
             self.period = period
             self.cutoff = cutoff
@@ -92,11 +92,11 @@ struct SubscriptionCostLifecycleTests {
             metadata: scenario.finance.metadata,
             key: OccurrenceKey(
                 rule: .init(spaceID: scenario.space, id: scenario.rule.id),
-                termsRevision: scenario.terms.metadata.revision, slot: Self.date(2026, 1, 1)),
+                terms: .init(spaceID: scenario.space, id: scenario.terms.id), slot: Self.date(2026, 1, 1)),
             outcome: .skipped)
         scenario.calendar = CalendarExpansionContext(existing: [occurrence])
         let result = try scenario.evaluate()
-        let expected = FinancialInputCapture.record(
+        let expected = try FinancialInputCapture.record(
             ScopedReference(spaceID: scenario.space, id: occurrence.id), metadata: occurrence.metadata)
         #expect(result.context.inputs.contains(expected))
     }
@@ -112,7 +112,7 @@ struct SubscriptionCostLifecycleTests {
         try scenario.addPrice("200", from: Self.date(2026, 2, 1), to: Self.date(2026, 12, 31))
         let key = OccurrenceKey(
             rule: .init(spaceID: scenario.space, id: scenario.rule.id),
-            termsRevision: scenario.terms.metadata.revision, slot: try Self.date(2026, 1, 31))
+            terms: .init(spaceID: scenario.space, id: scenario.terms.id), slot: try Self.date(2026, 1, 31))
         scenario.calendar = CalendarExpansionContext(
             overrides: [CalendarOverride(key: key, dueDate: try Self.date(2026, 2, 2))])
         let result = try scenario.evaluate()
@@ -152,7 +152,7 @@ struct SubscriptionCostLifecycleTests {
             metadata: scenario.finance.metadata,
             key: OccurrenceKey(
                 rule: .init(spaceID: scenario.space, id: scenario.rule.id),
-                termsRevision: scenario.terms.metadata.revision, slot: Self.date(2026, 1, 1)),
+                terms: .init(spaceID: scenario.space, id: scenario.terms.id), slot: Self.date(2026, 1, 1)),
             outcome: .actual(.init(spaceID: scenario.space, id: event.id)))
         scenario.calendar = CalendarExpansionContext(existing: [occurrence])
         let result = try scenario.evaluate()
@@ -174,7 +174,7 @@ struct SubscriptionCostLifecycleTests {
         #expect(result.gaps.isEmpty)
     }
 
-    // F430: the calendar skips an archived rule, so the engine reports an unknown schedule and a gap, not a zero.
+    // F430: the engine reports an unknown schedule and a gap for an archived rule, not a zero.
     @Test func archivedRuleGivesAnUnknownScheduledRangeAndAGap() throws {
         var scenario = try Scenario(
             schedule: .yearly(every: 1, month: 1, day: 1),
@@ -182,10 +182,7 @@ struct SubscriptionCostLifecycleTests {
             period: FinancialDateRange(start: Self.date(2026, 1, 1), end: Self.date(2026, 12, 31)),
             cutoff: Self.date(2026, 10, 1), ruleState: .archived)
         try scenario.addPrice("120", from: Self.date(2026, 1, 1), to: Self.date(2026, 12, 31))
-        let slots = try ObligationCalendar.expand(
-            rule: scenario.rule, terms: scenario.recurrenceTerms, within: scenario.period)
         let result = try scenario.evaluate()
-        #expect(slots.isEmpty)
         #expect(result.value?.scheduled.target == nil)
         #expect(result.gaps.contains("subscription inactive recurrence rule"))
     }
@@ -196,11 +193,8 @@ struct SubscriptionCostLifecycleTests {
             id: scenario.terms.id,
             metadata: Scenario.metadata(scenario.finance, state: .archived), effective: scenario.terms.effective,
             settings: scenario.terms.settings)
-        scenario.recurrenceTerms = [.init(terms: archived)]
-        let slots = try ObligationCalendar.expand(
-            rule: scenario.rule, terms: scenario.recurrenceTerms, within: scenario.period)
+        scenario.recurrenceTerms = [.init(terms: archived, anchor: archived.effective.start)]
         let result = try scenario.evaluate()
-        #expect(slots.isEmpty)
         #expect(result.value?.scheduled.target == nil)
         #expect(result.gaps.contains("subscription inactive recurrence terms"))
     }

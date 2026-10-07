@@ -203,7 +203,9 @@ struct PlanningBoundaryTests {
         #expect(throws: DomainValidationError.currencyMismatch) {
             try exposure(paid: usd, returned: zero, retained: zero, disputed: zero)
         }
-        #expect(throws: overflow) { try exposure(paid: eur("100"), returned: zero, retained: zero, disputed: usd) }
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try exposure(paid: eur("100"), returned: zero, retained: zero, disputed: usd)
+        }
         #expect(throws: overflow) {
             try exposure(paid: eur("100"), returned: eur("60"), retained: eur("41"), disputed: zero)
         }

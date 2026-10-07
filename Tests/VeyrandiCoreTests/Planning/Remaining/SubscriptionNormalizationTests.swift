@@ -48,7 +48,7 @@ struct SubscriptionNormalizationTests {
                 metadata: finance.metadata, name: "Service", recurrence: .init(spaceID: space, id: rule.id))
             let charge = try Money("120", currency: .usd)
             var records = SubscriptionCostRecords()
-            records.recurrenceTerms = [.init(terms: terms)]
+            records.recurrenceTerms = [.init(terms: terms, anchor: terms.effective.start)]
             records.terms.append(
                 try SubscriptionTerms(
                     metadata: finance.metadata, subscription: .init(spaceID: space, id: subscription.id),

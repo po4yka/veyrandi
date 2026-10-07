@@ -60,9 +60,9 @@ struct RemainingDiscoveryTests {
         let context = try FinancialCalculationContext(
             basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)
         let first = try SubscriptionDiscovery.evaluate(
-            ledger: ledger(amount: "10"), context: context, current: fixture.basis)
+            ledger: ledger(amount: "10"), tracked: [], context: context, current: fixture.basis)
         let second = try SubscriptionDiscovery.evaluate(
-            ledger: ledger(amount: "9"), context: context, current: fixture.basis)
+            ledger: ledger(amount: "9"), tracked: [], context: context, current: fixture.basis)
         let pointer = EntityPointer(ScopedReference(spaceID: fixture.metadata.spaceID, id: movementID))
         let firstMovement = try #require(first.context.inputs.first { $0.reference == pointer })
         let secondMovement = try #require(second.context.inputs.first { $0.reference == pointer })

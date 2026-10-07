@@ -143,7 +143,7 @@ struct PlanActualPurposeTests {
             return try PlanCommitment(
                 obligation: obligation,
                 item: ObligationCalendar.status(
-                    obligation: obligation, coverage: [], availableActual: [:], asOf: fixture.finance.day))
+                    obligation: obligation, coverage: [], actuals: .none, asOf: fixture.finance.day))
         }
         var records = PlanActualRecords()
         records.costs = [parentCost]

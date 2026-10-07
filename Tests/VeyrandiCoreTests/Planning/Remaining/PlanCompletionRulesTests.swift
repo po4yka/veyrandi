@@ -46,7 +46,8 @@ struct PlanCompletionRulesTests {
                 settlement = cancelled ? try .init(cancelled: money("40")) : try .init(waived: money("40"))
             }
             let item = try ObligationCalendar.status(
-                obligation: obligation, coverage: covered, availableActual: [actual: money("100")],
+                obligation: obligation, coverage: covered,
+                actuals: CalendarActuals(available: [actual: money("100")], dates: [actual: finance.day]),
                 settlement: settlement, asOf: finance.day)
             #expect(item.status == status)
             commitment = try PlanCommitment(obligation: obligation, item: item)
@@ -129,7 +130,7 @@ struct PlanCompletionRulesTests {
         records.optionalStages = [scenario.stage.id]
         let result = try scenario.evaluate(records)
         let obligation = scenario.commitment.obligation
-        let expected = FinancialInputCapture.record(
+        let expected = try FinancialInputCapture.record(
             ScopedReference(spaceID: scenario.space, id: obligation.id), metadata: obligation.metadata)
         #expect(result.context.inputs.contains(expected))
         #expect(result.value?.optionalStages == [scenario.stage.id])

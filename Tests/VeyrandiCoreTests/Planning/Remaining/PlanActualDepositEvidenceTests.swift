@@ -35,8 +35,8 @@ struct PlanActualDepositEvidenceTests {
         }
     }
 
-    // F421: a settlement without financial effect needs only its space.
-    @Test func trashedSettlementWithTrashedExposureAndReturnEventDoesNotThrow() throws {
+    // F421: a settlement without financial effect needs only its space, so its return event need not exist.
+    @Test func trashedSettlementWithTrashedExposureAndUnknownReturnDoesNotThrow() throws {
         let fixture = try RemainingDepositFixture()
         let finance = fixture.plan.finance
         let removed = try RecordMetadata(
@@ -48,11 +48,6 @@ struct PlanActualDepositEvidenceTests {
         let part = try EventComponent(
             metadata: removed, purpose: .depositReturn, amount: Money("40", currency: .usd))
         let reference = ScopedReference<EventComponent>(spaceID: removed.spaceID, id: part.id)
-        let movement = try AccountMovement(
-            metadata: removed, component: reference, unit: finance.unit, amount: part.amount)
-        let returned = try LedgerEvent(
-            metadata: removed, dates: .init(financialDate: finance.day),
-            content: .init(components: [part], movements: [movement]))
         let paidLink = try fixture.link(cost, actual: payment, share: "100")
         let trashedExposure = try DepositExposure(
             metadata: removed, cost: paidLink.cost, payment: paidLink.actual,
@@ -70,7 +65,7 @@ struct PlanActualDepositEvidenceTests {
                 share: Money("40", currency: .usd), kind: .returned))
         records.depositSettlements = [settlement]
         let estimate = try fixture.plan.estimate([cost])
-        let ledger = try fixture.ledger([paid, returned])
+        let ledger = try fixture.ledger([paid])
         let result = try PlanActualEngine.evaluate(
             .init(estimate: estimate, ledger: ledger, records: records),
             context: fixture.plan.context, current: finance.basis)

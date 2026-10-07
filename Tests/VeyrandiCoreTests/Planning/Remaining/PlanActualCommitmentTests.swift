@@ -10,7 +10,7 @@ struct PlanActualCommitmentTests {
             terms: .init(
                 direction: .payable, due: Money(due, currency: .usd), dueDate: fixture.finance.day, owner: owner))
         let item = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:], asOf: fixture.finance.day)
+            obligation: obligation, coverage: [], actuals: .none, asOf: fixture.finance.day)
         return try PlanCommitment(obligation: obligation, item: item)
     }
 
@@ -37,7 +37,7 @@ struct PlanActualCommitmentTests {
         let item = try commitment(fixture, owner: rootOwner(fixture), due: "40")
         let result = try evaluate(
             fixture, estimate: fixture.estimate([cost]), costs: [cost], commitments: [item])
-        let expected = FinancialInputCapture.record(
+        let expected = try FinancialInputCapture.record(
             ScopedReference(spaceID: fixture.finance.metadata.spaceID, id: item.obligation.id),
             metadata: item.obligation.metadata)
         #expect(result.context.inputs.contains(expected))
