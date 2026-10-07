@@ -111,4 +111,22 @@ struct UnsignedMagnitudeTests {
                 by: magnitude("1" + String(repeating: "0", count: 2047))
             ).decimalString.count == 4095)
     }
+
+    @Test(
+        "Scaling by a power of ten appends zero digits and keeps the digit limit",
+        arguments: [0, 1, 8, 9, 10, 17, 18, 19, 27, 127])
+    func powerOfTenScaling(exponent: Int) throws {
+        for digits in ["1", "7", "999999999", "1000000000", "123456789012345678901"] {
+            let result = try magnitude(digits).scaledByPowerOfTen(exponent)
+            #expect(result.decimalString == digits + String(repeating: "0", count: exponent))
+        }
+        #expect(try UnsignedMagnitude.zero.scaledByPowerOfTen(exponent) == .zero)
+        #expect(try magnitude("1").scaledByPowerOfTen(4095).decimalDigitCount == 4096)
+        #expect(throws: DomainValidationError.outOfRange("rational representation")) {
+            try magnitude("10").scaledByPowerOfTen(4095)
+        }
+        #expect(throws: DomainValidationError.outOfRange("rational representation")) {
+            try magnitude("1").scaledByPowerOfTen(4097)
+        }
+    }
 }

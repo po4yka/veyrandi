@@ -21,22 +21,6 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
         self.init(unchecked: values)
     }
 
-    init(decimalDigits: String) throws {
-        var values: [UInt32] = []
-        var end = decimalDigits.endIndex
-        while end > decimalDigits.startIndex {
-            let start =
-                decimalDigits.index(end, offsetBy: -9, limitedBy: decimalDigits.startIndex)
-                ?? decimalDigits.startIndex
-            guard let value = UInt32(decimalDigits[start..<end]) else {
-                throw DomainValidationError.invalidValue("integer digits")
-            }
-            values.append(value)
-            end = start
-        }
-        try self.init(checked: values)
-    }
-
     init(checked values: [UInt32]) throws {
         self.init(unchecked: values)
         guard decimalDigitCount <= Self.maximumDigits else {
@@ -161,6 +145,7 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
         guard decimalDigitCount + exponent <= Self.maximumDigits else {
             throw DomainValidationError.outOfRange("rational representation")
         }
-        return try Self(decimalDigits: decimalString + String(repeating: "0", count: exponent))
+        let shifted = Self(unchecked: [UInt32](repeating: 0, count: exponent / Self.digitsPerLimb) + limbs)
+        return try Self(checked: shifted.scratchMultiplied(byPowerOfTen: exponent % Self.digitsPerLimb).limbs)
     }
 }

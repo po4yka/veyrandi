@@ -40,8 +40,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F39 Digit parser
 
-- [ ] 8.1 No public test can reach the parser. Confirm with `rg "init(decimalDigits"` that only `scaledByPowerOfTen` calls it. TDD is not applicable to deleting an unreachable path.
-- [ ] 8.2 Build the power-of-ten shift from limbs and delete `init(decimalDigits:)`. Check: group 7 tests and the 4,096-digit boundary test pass.
+- [x] 8.1 No public test can reach the parser. Confirm with `rg "init(decimalDigits"` that only `scaledByPowerOfTen` calls it. TDD is not applicable to deleting an unreachable path.
+- [x] 8.2 Build the power-of-ten shift from limbs and delete `init(decimalDigits:)`. Check: group 7 tests and the 4,096-digit boundary test pass.
 
 ## 9. F38 Limb range
 
