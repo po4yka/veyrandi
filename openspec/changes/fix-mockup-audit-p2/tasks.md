@@ -56,8 +56,8 @@
 
 ## 12. Root summary sentences open details and handoff maps ownership
 
-- [ ] 12.1 Observe the focused regression fail for this scenario.
-- [ ] 12.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 12.1 Observe the focused regression fail for this scenario.
+- [x] 12.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 13. Integration
 

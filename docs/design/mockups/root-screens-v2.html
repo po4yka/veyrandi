@@ -160,7 +160,9 @@ aside h2:first-child{margin-top:0}
 .hero .sign{font:500 28px var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:1px}
 .lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
-.sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
+.sent,.app button.sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
+.app button.sent{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;appearance:none}
+button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;border-radius:4px}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc)}
@@ -443,6 +445,7 @@ function chip(id, text) {
   if (S.chips === 'sticker') return `<span class="chip sticker" style="--chipc:var(--c-${id})"><i class="stk" aria-hidden="true">${lc(CAT[id][1])}</i>${esc(tr(text))}</span>`;
   return `<span class="chip" style="--chipc:var(--c-${id})">${lc(CAT[id][1])}${esc(tr(text))}</span>`;
 }
+const summarySentence = (content, action, category = '') => `<button type="button" class="sent" data-action="${action}" aria-haspopup="dialog"${category ? ` data-summary-category="${category}"` : ''}>${content}</button>`;
 const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
 function sec(o) {
   const h = `<div class="sh"><h2><button type="button" data-action="section:${esc(o.title)}">${esc(tr(o.title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
@@ -661,7 +664,7 @@ function leadOverview() {
     ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
-    <p class="sent">${msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p>
+    ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowList() : cashChart()}
   </div>`;
@@ -805,7 +808,7 @@ function screenPlanning() {
     ${hero(b.remaining)}
     <div class="cap">${tr("Remaining · Expense limit · September")}</div>
     <p class="private-note">${tr("All accounts · EUR · Actual expenses 1–24 Sep")}<br>${tr('Groceries, Eating out, Transport ·')} ${actionButton('Budget scope', 'budget-scope')}</p>
-    <p class="sent">${msg('planningSummary', {spent:fmt(b.spent),limit:fmt(b.limit),date:fixtureDate(TODAY.label, 'long'),days:countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней')})}</p>
+    ${summarySentence(msg('planningSummary', {spent:fmt(b.spent),limit:fmt(b.limit),date:fixtureDate(TODAY.label, 'long'),days:countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней')}), 'planning-summary')}
     ${paceChart(b)}
     <div class="foot" style="margin-top:14px">${b.spent > b.limit ? statusChip('neg', 'Over') : b.ahead > 0 ? statusChip('warn', 'Ahead of even pace') : ''}<span class="legend">${tr('Even pace')} ${fmt(b.paceAmount)}</span></div>
   </div>`;
@@ -869,7 +872,7 @@ function screenCapital() {
     ${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}
     ${hero(D.netWorth)}
     <div class="cap">${tr('Net worth')} · ${tr(D.netWorth === null ? 'unavailable current valuation' : 'estimate')}</div>
-    ${D.netWorth === null ? `<p class="private-note">${msg('capitalUnavailable', {action:actionButton('Valuation basis','valuation-basis')})}</p>` : `<p class="sent">${msg('capitalChanged', {growth:fmt(D.growth,'EUR',{sign:true}),explanation:r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', {flow:fmt(D.diff,'EUR',{sign:true}),valuation:fmt(D.valuation,'EUR',{sign:true})}) : tr('The current record fixture does not reconcile this snapshot change.')})}</p>`}
+    ${D.netWorth === null ? `<p class="private-note">${msg('capitalUnavailable', {action:actionButton('Valuation basis','valuation-basis')})}</p>` : summarySentence(msg('capitalChanged', {growth:fmt(D.growth,'EUR',{sign:true}),explanation:r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', {flow:fmt(D.diff,'EUR',{sign:true}),valuation:fmt(D.valuation,'EUR',{sign:true})}) : tr('The current record fixture does not reconcile this snapshot change.')}), 'capital-change')}
     <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
@@ -1121,6 +1124,9 @@ const RU_COPY = {
   "Upcoming calendar": "Календарь предстоящих платежей",
   "Planned fixture coverage: 24 Sep–7 Oct 2026. Calendar selection does not filter the agenda.": "Плановые платежи примера: 24 сентября — 7 октября 2026 года. Выбор даты не фильтрует список.",
   "Close": "Закрыть",
+  "Net worth change": "Изменение чистого капитала",
+  "Summary actions": "Действия со сводкой",
+  "Synthetic balance snapshots · EUR · all accounts, investments, and debts. Historical balance reconciliation remains outside this fixture.": "Искусственные снимки остатков · EUR · все счета, инвестиции и долги. Сверка исторических остатков не входит в этот пример.",
   "Back to source records": "Назад к исходным операциям",
   "Discard this entry?": "Не сохранять эту запись?",
   "The entry has not been saved. Keep editing or discard the draft.": "Запись не сохранена. Продолжите ввод или удалите черновик.",
@@ -1765,6 +1771,17 @@ function budgetScopeDetail() {
     <h3>${tr("Excluded actual source records")}</h3><div class="rows">${rows(D.budgetExcluded)}</div>`);
 }
 function handleAction(action, el) {
+  if (action === 'overview-summary') {
+    const scope = categoryScope('overview');
+    showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${cashValues({incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:m(record.amountMinor/100,'EUR',{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
+    return;
+  }
+  if (action === 'planning-summary') { budgetScopeDetail(); return; }
+  if (action === 'capital-change') {
+    if (D.netWorth === null) { valuationBasis(); return; }
+    showSheet(() => 'Net worth change', () => `<p>${tr('Synthetic balance snapshots · EUR · all accounts, investments, and debts. Historical balance reconciliation remains outside this fixture.')}</p><p>${msg('capitalChanged', {growth:fmt(D.growth,'EUR',{sign:true}),explanation:r2(D.diff+D.valuation)===D.growth?msg('capitalReconciles',{flow:fmt(D.diff,'EUR',{sign:true}),valuation:fmt(D.valuation,'EUR',{sign:true})}):tr('The current record fixture does not reconcile this snapshot change.')})}</p><div class="rows">${capitalSnapshots().slice(-2).map((snapshot) => row({t:fixtureDate(snapshot.label+' 2026'),s:tr(snapshot.current?'Current period · estimate':'Completed month end'),amt:m(snapshot.value),route:'capital-snapshot:'+snapshot.date})).join('')}</div>${actionButton('Valuation basis','valuation-basis')}`);
+    return;
+  }
   if (action === 'analytics-flow' || action === 'analytics-categories') {
     if (hiddenAmounts) { showSheet(() => 'Report',() => ''); return; }
     const scope = analyticsScope(), records = scope.records;
@@ -1890,6 +1907,16 @@ function bindActions() {
     if (!UI.sheet) UI.returnAction = el.dataset.action;
     handleAction(el.dataset.action, el);
   }));
+  document.querySelectorAll('.sent[data-summary-category]').forEach((sentence) => {
+    const openContext = (event) => {
+      event.preventDefault(); event.stopPropagation();
+      UI.returnAction = sentence.dataset.action;
+      const category = sentence.dataset.summaryCategory;
+      showSheet(() => 'Summary actions', () => `<div class="preview-actions">${actionButton(msg('categorySourceTitle', {category:categoryName(category)}), 'category-records:overview:' + category)}</div>`);
+    };
+    sentence.addEventListener('contextmenu', openContext);
+    sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
+  });
   const dialog = document.querySelector('[role="dialog"]');
   if (dialog) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.toolbar').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');

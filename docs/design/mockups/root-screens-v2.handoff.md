@@ -216,3 +216,23 @@ This root view demonstrates agenda selection and calendar extent. The separate
 Upcoming calendar remains the reference for detailed month-sheet composition and
 Planned/Recorded tasks. Event tests inspect day groups, focus and scroll requests,
 scope, and both week starts. Browser geometry and scrolling remain unrun.
+
+## Summary detail routes and artifact ownership
+
+Overview, Planning, and Capital summary sentences are single HTML buttons. They
+keep the sentence typography and open, respectively, the full September actual
+cash flow, the budget inclusion and source list, and the 31 August to 24 September
+net worth change. The Overview sentence keeps its month scope when a chart week
+is selected. Close returns focus to the sentence.
+
+The Overview category chip is not a nested control. The sentence context menu,
+also available with the context-menu key or Shift+F10, opens that category's source
+records. Native VoiceOver custom actions remain proposed and unrun. Hidden, empty,
+and incomplete states keep their existing safe or recovery surfaces instead of
+an unsupported financial summary action.
+
+The regression checks button semantics, exact detail values and source counts,
+the context-menu event, return focus, and hidden/empty/incomplete states. Browser
+keyboard activation and visual fit remain unrun. The [artifact map](README.md)
+names current composition and detailed interaction sources; the earlier root
+prototype is reference material, not a competing current composition.

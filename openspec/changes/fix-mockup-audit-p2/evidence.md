@@ -130,3 +130,37 @@ calendar suite with week-start coverage passed nine. Structured review of the
 stable corrected snapshot through P2 passed with no actionable findings. An
 intermediate review was invalidated by a changed test snapshot and was rerun.
 Saved subscription remains a declared simulation; no native persistence is claimed.
+
+## 12. Summary actions and artifact ownership
+
+The summary regression first failed with `overview summary needs native keyboard
+activation` (`P != BUTTON`). Overview, Planning, and Capital sentences now use
+single HTML buttons and open matching scoped details. Category context actions
+support context-menu and Shift+F10 input without nested controls. Focus returns
+to the sentence. The map in docs/design/mockups/README.md assigns composition,
+interaction, and remaining native acceptance responsibilities.
+The isolated audit suite passed five tests, and all 94 root tests passed. A
+stronger Overview check confirms that selecting a chart week does not narrow the
+monthly summary; the focused test passed again. Isolated structured review through
+P2 returned no actionable findings. Tests establish semantic markup and dispatched
+events, not actual keyboard or VoiceOver behavior. A Python regex string escape
+was also corrected without changing its JavaScript pattern.
+
+## Integration evidence
+
+The isolated owned set passed `./tools/check.sh`: 138 Python tests and 506 Swift
+tests, strict specifications, project generation, skills, manifests, lint, and
+security checks. Log: `/tmp/veyrandi-p2-integration-check-final.log`. The first
+isolated run passed Python tests but failed project comparison because its
+checkout basename was `repo`. Renaming only that temporary directory to
+`veyrandi` restored the repository's expected XcodeGen package name; no tracked
+project or check was changed to bypass the gate.
+
+Concurrent changes in the shared root mockup redesign sheets and record pages.
+An earlier shared-root run observed eight failures at old entry, close, account,
+search, date, and hash boundaries. The same 94 root tests pass for the owned set.
+Those unrelated edits are preserved and excluded from these P2 commits; this
+result does not certify their integration. Concurrent Difference card and private
+CI commits are also preserved. No browser or native acceptance was run.
+An independent agent mapped all final audit P2 findings to these twelve repairs
+and checked 41 owned local Markdown links without a missing target.

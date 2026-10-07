@@ -57,7 +57,7 @@ class WidgetMockupContextTests(unittest.TestCase):
                 assert.ok(label.includes(period), `${name}.${size} period`);
                 if (hidden) {
                   assert.ok(label.includes('amounts hidden'));
-                  assert.ok(!/€|₾|ahead|over by|largest|rising|2,031|372\.00|822\.50/i.test(label));
+                  assert.ok(!/€|₾|ahead|over by|largest|rising|2,031|372\\.00|822\\.50/i.test(label));
                 }
               }
             }

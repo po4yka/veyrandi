@@ -196,6 +196,50 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             assert.deepEqual(records(), originalRecords);
         """)
 
+    def test_summary_sentences_are_single_controls_with_scoped_details(self):
+        self.run_script("""
+            const expected = {
+              overview: ['Cash flow', '1–24 Sep', '3,410.00', '1,378.22'],
+              planning: ['September budget scope', '507.72', '870.50'],
+              capital: ['Net worth change', '8,983.22', '11,059.00', '2,075.78'],
+            };
+            for (const [root, facts] of Object.entries(expected)) {
+              page.document.querySelector('[data-go="' + root + '"]').click();
+              if (root === 'overview') click('cash-week:3');
+              const sentence = page.document.querySelector('.sent');
+              assert.equal(sentence.tagName, 'BUTTON', root + ' summary needs native keyboard activation');
+              assert.equal(sentence.getAttribute('type'), 'button');
+              assert.equal(sentence.getAttribute('aria-haspopup'), 'dialog');
+              assert.equal(sentence.disabled, false);
+              assert.equal(sentence.querySelectorAll('button,a,input').length, 0, 'chip is not a separate control');
+              sentence.click();
+              const detail = page.document.querySelector('[role="dialog"]');
+              for (const fact of facts) assert.ok(detail.textContent.includes(fact), root + ' detail needs ' + fact);
+              if (root === 'overview') assert.equal(detail.querySelectorAll('[data-action^="record:"]').length, 23);
+              click('close');
+              assert.equal(page.document.activeElement.dataset.action, sentence.dataset.action);
+            }
+            page.document.querySelector('[data-go="overview"]').click();
+            const summary = page.document.querySelector('.sent');
+            summary.dispatchEvent({type:'keydown',key:'F10',shiftKey:true});
+            assert.ok(page.document.querySelector('[role="dialog"]'), 'chip destination has a keyboard context route');
+            click('category-records:overview:housing');
+            assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Housing'));
+            click('close');
+            for (const root of Object.keys(expected)) {
+              page.document.querySelector('[data-act="scenario:hidden"]').click();
+              page.document.querySelector('[data-go="' + root + '"]').click();
+              assert.equal(page.document.querySelector('.sent'), null, 'hidden state exposes no financial summary');
+            }
+            page.document.querySelector('[data-act="scenario:empty"]').click();
+            page.document.querySelector('[data-go="overview"]').click();
+            assert.equal(page.document.querySelector('.sent'), null);
+            page.document.querySelector('[data-act="scenario:incomplete"]').click();
+            page.document.querySelector('[data-go="capital"]').click();
+            assert.equal(page.document.querySelector('.sent'), null);
+            assert.ok(page.document.querySelector('[data-action="valuation-basis"]'));
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()
