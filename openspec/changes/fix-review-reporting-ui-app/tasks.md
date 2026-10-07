@@ -146,6 +146,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 - [x] 30.1 F721 follow-up: `ContextReportTests.aShareInOneCurrencyApportionsOnlyTheComponentsInThatCurrency` expects one row and a complete flow total. Red: a zero-share fee row remained and set a rate gap. `ReportRowSelection.makeRows` returns no row for a zero context share.
 - [x] 30.2 G-reporting-ui-app-5: remove the absolute wall-clock bounds in `ReportScaleTests` and `FinancialLedgerReadTests`; the `.timeLimit` trait stays as the guard. TDD is not applicable to removing a flaky bound.
 
+- [x] 30.3 F740 follow-up: `localizationBundleFallsBackToTheMainBundle` in `TypographyTests.swift`. Red: `VeyrandiTypography.localizationBundle` did not exist. `HomeView` localizes through it instead of `Bundle.module`, so a missing resource bundle no longer stops the process.
+
 ## 31. Closeout
 
 - [ ] 31.1 Run the full test suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors`.

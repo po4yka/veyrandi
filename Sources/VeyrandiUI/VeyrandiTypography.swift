@@ -63,6 +63,12 @@ public enum VeyrandiTypography {
         return nil
     }
 
+    /// The bundle that holds the string catalog: the module resources, or the main bundle when they are absent.
+    /// Views use it instead of `Bundle.module`, which stops the process when the bundle is missing.
+    static let localizationBundle: Bundle = localizationBundle(resourceBundle())
+
+    static func localizationBundle(_ resources: Bundle?) -> Bundle { resources ?? .main }
+
     /// Registers every face and returns the names that are available. A face that is already registered
     /// counts as available, and a missing or failing face does not stop the others.
     static func register(names: [String], in bundle: Bundle?) -> Set<String> {

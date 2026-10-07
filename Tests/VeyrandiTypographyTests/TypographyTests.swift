@@ -94,3 +94,11 @@ func russianHomeStringsAreTranslated() throws {
         #expect(russian.localizedString(forKey: key, value: nil, table: nil) != key)
     }
 }
+
+@Test("Localization uses the resource bundle, and the main bundle when the resources are absent")
+@MainActor
+func localizationBundleFallsBackToTheMainBundle() throws {
+    let resources = try #require(VeyrandiTypography.resourceBundle())
+    #expect(VeyrandiTypography.localizationBundle(resources) == resources)
+    #expect(VeyrandiTypography.localizationBundle(nil) == Bundle.main)
+}
