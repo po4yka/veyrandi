@@ -57,10 +57,9 @@ public enum AssetPositionRun {
         try input.position.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
+        try input.requireSideInputKeys()
         try requireSuppliedCosts(input)
-        let captured = try context.capturing(
-            CapitalArithmetic.inputs([input.position])
-                + CapitalArithmetic.inputs(input.movements) + CapitalArithmetic.inputs(input.actions))
+        let captured = try context.capturing(input.capturedRecords)
         guard input.position.basis.asOf <= context.cutoff else {
             throw DomainValidationError.outOfRange("holding opening date")
         }

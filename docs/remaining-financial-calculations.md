@@ -234,6 +234,13 @@ last tiebreak inside a group. A split, conversion or quantity adjustment for one
 position on one date is ambiguous because their order changes the result, so a
 second one on that date fails as an invalid value.
 
+Each supplied movement cost, adjustment cost and basis treatment must be keyed by
+an effective record of the right kind in the same input: a movement, a quantity
+adjustment increase of the position, and a conversion or a quantity adjustment
+decrease of the position. A key that matches none fails as an invalid value
+instead of being dropped. The supplied values are part of the captured input
+evidence of both the holding and its valuation.
+
 A supplied movement or adjustment cost is a non-negative money amount in the one
 cost currency of the position; another currency or a scalar unit fails. A
 disposal or transfer out that brings the quantity to zero removes the whole

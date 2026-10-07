@@ -53,8 +53,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 11. G-capital-assets-10 Side maps not validated or captured
 
-- [ ] 11.1 Add tests: a movement cost keyed by an unknown ID, an adjustment cost keyed by a decrease, a treatment keyed by an unrelated action each fail with an invalid value; two evaluations that differ in one supplied cost have different `context.inputs`. Red.
-- [ ] 11.2 Add the key validation and one shared internal builder of holding input evidence used by `AssetPositionRun` and `ValuationEngine`.
+- [x] 11.1 Add tests: a movement cost keyed by an unknown ID, an adjustment cost keyed by a decrease, a treatment keyed by an unrelated action each fail with an invalid value; two evaluations that differ in one supplied cost have different `context.inputs`. Red.
+- [x] 11.2 Add the key validation and one shared internal builder of holding input evidence used by `AssetPositionRun` and `ValuationEngine`.
 
 ## 12. F268 openingBasis naming
 

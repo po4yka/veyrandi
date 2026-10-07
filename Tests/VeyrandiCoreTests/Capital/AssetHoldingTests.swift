@@ -151,7 +151,7 @@ struct HoldingCorporateActionTests {
         let named = try scenario.evaluate(
             AssetPositionInput(position: scenario.position, actions: [adjustment], basisTreatments: treatments))
         let unnamed = try scenario.evaluate(
-            AssetPositionInput(position: other, actions: [adjustment], basisTreatments: treatments))
+            AssetPositionInput(position: other, actions: [adjustment]))
         #expect(named.value?.quantity == (try HoldingExpect.decimal("4")))
         #expect(unnamed.value?.quantity == (try HoldingExpect.decimal("5")))
         #expect(unnamed.value?.openingBasis == (try HoldingExpect.usd("50")))
