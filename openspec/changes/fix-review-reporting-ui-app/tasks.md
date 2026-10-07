@@ -100,8 +100,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 20. F721 Mixed-currency apportionment
 
-- [ ] 20.1 Add tests in `ContextReportTests.swift`: an EUR expense 100 plus a USD fee 10 with an EUR share of 30 reports 30 EUR and a USD factor of zero; a share of 120 EUR fails with `outOfRange("context shares")`; a full reference keeps both components. Red: `currencyMismatch`.
-- [ ] 20.2 Compute the cap and the factor per currency of the share and per component. Check: focused `ContextReportTests` pass. Update the apportionment sentence in `docs/remaining-financial-calculations.md`.
+- [x] 20.1 Add tests in `ContextReportTests.swift`: a USD expense 100 plus an EUR fee 10 with a USD share of 30 reports 30 USD and a fee share of zero; a share of 120 USD fails with `outOfRange("context shares")`; a full reference keeps both components. Red: `currencyMismatch`.
+- [x] 20.2 Compute the cap and the factor per currency of the share and per component. Check: focused `ContextReportTests` pass. Update the apportionment sentence in `docs/remaining-financial-calculations.md`.
 
 ## 21. F774 Font registration
 

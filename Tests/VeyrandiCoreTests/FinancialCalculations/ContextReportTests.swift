@@ -93,4 +93,82 @@ import VeyrandiCore
         #expect(captured.contains(EntityPointer(ScopedReference(spaceID: base.metadata.spaceID, id: category.id))))
         #expect(captured.contains(EntityPointer(ScopedReference(spaceID: base.metadata.spaceID, id: split.id))))
     }
+
+    // MARK: Events with components in several currencies
+
+    /// A 100 USD expense and a 10 EUR fee in one event, linked to one context. The reporting currency is
+    /// USD and the fee has no rate, so its value stays unknown.
+    private struct MixedCurrencyEvent {
+        let scenario: FinancialReportFlowCompletenessTests.Scenario
+        let event: LedgerEvent
+        let context: Context
+
+        init() throws {
+            scenario = try .init()
+            let base = scenario.base
+            let space = base.metadata.spaceID
+            let expense = try EventComponent(
+                metadata: base.metadata, purpose: .expense, amount: Money("100", currency: .usd))
+            let fee = try EventComponent(metadata: base.metadata, purpose: .fee, amount: Money("10", currency: .eur))
+            let movements = [
+                try AccountMovement(
+                    metadata: base.metadata, component: .init(spaceID: space, id: expense.id), unit: base.unit,
+                    amount: Money("-100", currency: .usd)),
+                try AccountMovement(
+                    metadata: base.metadata, component: .init(spaceID: space, id: fee.id), unit: scenario.eurUnit,
+                    amount: Money("-10", currency: .eur)),
+            ]
+            event = try LedgerEvent(
+                metadata: base.metadata, dates: .init(financialDate: base.day),
+                content: .init(components: [expense, fee], movements: movements))
+            context = try Context(metadata: base.metadata, definition: .init(name: "Trip", kind: .trip))
+        }
+
+        func report(_ attribution: ContextAttribution) throws -> FinancialReport {
+            let base = scenario.base
+            let space = base.metadata.spaceID
+            let link = try ContextLink(
+                metadata: base.metadata, context: .init(spaceID: space, id: context.id),
+                target: .event(.init(spaceID: space, id: event.id)), attribution: attribution)
+            let ledger = try LedgerBook(
+                spaceID: space, accounts: [base.account, scenario.eurAccount], units: [base.unit, scenario.eurUnit],
+                openings: [base.opening], events: [event])
+            var selection = FinancialReportSelection()
+            selection.contexts = [link.context]
+            let result = try FinancialReportEngine.calculate(
+                .init(
+                    source: .init(
+                        context: try .init(basis: base.basis, cutoff: base.day, reportingCurrency: .usd),
+                        ledger: ledger),
+                    query: .init(period: .init(start: base.day, end: base.day), selection: selection),
+                    associations: .init(contexts: [context], contextLinks: [link])),
+                currentReadBasis: base.basis)
+            return try #require(result.value)
+        }
+    }
+
+    private func share(_ report: FinancialReport, _ purpose: ComponentPurpose) throws -> ExactRational {
+        try #require(report.rows.first { $0.purpose == purpose }).share
+    }
+
+    @Test func aShareInOneCurrencyApportionsOnlyTheComponentsInThatCurrency() throws {
+        let report = try MixedCurrencyEvent().report(.apportioned(Money("30", currency: .usd)))
+        #expect(try share(report, .expense) == (try ExactRational(ExactDecimal("0.3"))))
+        #expect(try share(report, .fee) == .zero)
+        #expect(report.totals.expenses.value == (try ExactRational(ExactDecimal("30"))))
+    }
+
+    @Test func aShareAboveTheComponentsInItsCurrencyExceedsTheCap() throws {
+        let mixed = try MixedCurrencyEvent()
+        #expect(throws: DomainValidationError.outOfRange("context shares")) {
+            try mixed.report(.apportioned(Money("120", currency: .usd)))
+        }
+    }
+
+    @Test func aFullReferenceKeepsEveryComponentOfTheEvent() throws {
+        let report = try MixedCurrencyEvent().report(.fullReference)
+        #expect(report.rows.count == 2)
+        #expect(try share(report, .expense) == .one)
+        #expect(try share(report, .fee) == .one)
+    }
 }
