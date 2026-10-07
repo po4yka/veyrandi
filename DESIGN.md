@@ -1129,7 +1129,8 @@ owns the scope and the platform gates.
   the account set, or the trip. The defaults are the current space of the app and the
   current period. A medium or large widget states the space at the trailing edge
   of its header, or in its caption when a total takes that edge. A small widget
-  omits the space and shows its period at the trailing edge.
+  keeps a compact space identifier in its header and the period or as-of date in
+  its caption. These fields remain visible at larger text sizes.
 - Figure: the hero figure style of section 2, in Geist Bold at 34 points on a small
   widget and 36 points on a medium or large widget, with the currency at about 0.6
   in the caption color on the baseline. A small widget and a Lock Screen widget show
@@ -1192,8 +1193,8 @@ owns the scope and the platform gates.
   the share strip and the income marker hide, and the words about pace hide. A locked
   app shows the widget name with the lock symbol and no figure.
 - Stale data: when the snapshot is older than its refresh policy, the caption shows
-  the time of the data, such as Updated 08:12, in place of the period; totals and
-  figures stay. The timeline has an entry at each local midnight, so day counts stay
+  the time of the data, such as Updated 08:12, in addition to the period or as-of
+  date and space; totals and figures stay. The timeline has an entry at each local midnight, so day counts stay
   true without a data refresh. A widget never shows an invented current value and
   never claims a refresh that did not happen.
 - Other states: a placeholder redacts the figure and the caption on the same layout;

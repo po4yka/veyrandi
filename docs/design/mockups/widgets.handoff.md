@@ -1,4 +1,4 @@
-# Widget privacy handoff
+# Widget handoff
 
 ## Artifact and sources
 
@@ -60,3 +60,13 @@ synthetic original and converted balance with hidden mode enabled, output contai
 neither amount nor a financial cue. Test an authorized implementation specification
 before adding native behavior. Production TDD is not applicable to this HTML repair;
 its generated-content boundary has separate observed regression tests.
+
+## P2 context repair
+
+Small widgets retain Personal and the period or as-of date in normal and larger
+text configurations. Stale output adds Updated 08:12 without replacing the period.
+The generated-content regression covers visible and hidden states and the shared
+medium caption. Generic Lock Screen and StandBy still omit private names.
+See [P2 evidence](../../../openspec/changes/fix-mockup-audit-p2/evidence.md).
+Normal and larger-text rendering, wrapping, and VoiceOver remain unrun. The next
+native check must inspect both space and period with the stale caption visible.

@@ -373,11 +373,11 @@ const W = (size, inner, label) => `<a class="w w-${size}" href="#" aria-label="$
 const ICONS = { 'Cash flow': 'chart.bar', Budget: 'chart.pie', Accounts: 'building.classical.columns', Upcoming: 'calendar.badge.clock', 'Net worth': 'chart.line.uptrend.xyaxis', Trip: 'map' };
 /* Header: the block symbol in the secondary color, the name in footnote semibold, and the space (or a total on a list widget) at the trailing edge. */
 const wh = (title, right) => `<div class="wh">${sf(ICONS[title] || 'circle')}${esc(title)}<span class="sp"></span>${right ? `<small>${right}</small>` : ''}</div>`;
-/* Caption: the period (or Updated hh:mm when the snapshot is stale), then the facts; in hidden mode "Amounts hidden". */
-const per = (t, o = {}) => (S.stale ? `${sf('clock.arrow.circlepath')} ${o.short ? '' : 'Updated '}08:12` : t);
-const ps = (t) => (S.size === 'xxL' ? '' : per(t, { short: true }));
-const sc = (period, facts) => `<div class="wc">${S.size === 'xxL' ? per(period) + ' · ' : ''}${facts}</div>`;
-const wc = (parts) => `<div class="wc">${S.hidden ? [per(parts[0]), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}</div>`;
+/* Captions retain scope and period; freshness is additional, never a replacement. */
+const per = (t) => t + (S.stale ? `${t ? ' · ' : ''}${sf('clock.arrow.circlepath')} Updated 08:12` : '');
+const ps = () => esc(SPACE);
+const sc = (period, facts) => `<div class="wc">${per(period)} · ${facts}</div>`;
+const wc = (parts) => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.includes(SPACE) ? [SPACE] : []), 'Amounts hidden'].join(' · ') : parts.map((p, i) => (i === 0 ? per(p) : p)).join(' · ')}</div>`;
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}${o.short ? 'Ahead of pace' : `Ahead of ${o.mid ? '' : 'even '}pace <span class="by">by ${fmt(D.budget.ahead)}</span>`}</div>`);
@@ -595,7 +595,7 @@ function renderNotes() {
     <p><b>Whole units</b> on every small and Lock Screen surface. <b>No text under 11 pt</b>; the circular gauges show the value only.</p>
     <p><b>Hero fit.</b> The figure scales down as one unit, to 0.7, when it does not fit (small at xxL, a six-figure total).</p>
     <p><b>Content count.</b> Net worth keeps the hero and the change; Budget large drops the limit from the caption; the share strip shows the three largest categories plus Other, and its four rows are the legend. A strip with its rows counts as one list.</p>
-    <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> replaces only the period; totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
+    <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> adds the update time; space, period, and totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
     <h2>Open for the owner</h2>
     <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>`;

@@ -42,3 +42,16 @@ settings/events. The audit, state, and localization suites passed 20 tests.
 The parent reran the regression successfully. The first full check passed 124
 Python and 506 Swift tests. Isolated structured review through P2 reported no
 accepted/actionable findings for this repair. Browser focus remains unrun.
+
+## 6. Widget scope and period
+
+`python3 -m unittest tools.tests.test_widget_mockup_context.WidgetMockupContextTests.test_small_widgets_retain_scope_period_and_freshness -v`
+failed with `cash must identify its space`. After the repair the context and
+privacy suites passed four tests. Small widgets retain Personal and their period
+or as-of date, and stale captions add the update time. The test covers both text
+settings and visible/hidden states. DESIGN.md now matches F-084.
+The first full check passed 124 Python and 506 Swift tests. A structured review
+claim of generic StandBy name disclosure was rejected: the existing generic branch
+uses separate templates, and its day/night privacy regression passed again.
+Review with that unchanged boundary supplied then passed with no actionable P0-P2
+findings. Native speech and normal/larger-text layout remain unrun.
