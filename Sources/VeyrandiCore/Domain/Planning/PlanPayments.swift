@@ -82,11 +82,12 @@ public struct DepositExposureAmounts: Hashable, Sendable {
 
     public init(paid: Money, returned: Money, retained: Money, disputed: Money) throws {
         for money in [paid, returned, retained, disputed] { try PlanningValidation.nonnegative(money) }
+        guard disputed.currency == paid.currency else { throw DomainValidationError.currencyMismatch }
         let settled = try returned.adding(retained)
         let outstanding = try paid.subtracting(settled)
-        guard !outstanding.amount.isNegative, disputed.currency == paid.currency,
-            disputed.amount <= outstanding.amount
-        else { throw DomainValidationError.outOfRange("deposit exposure") }
+        guard !outstanding.amount.isNegative, disputed.amount <= outstanding.amount else {
+            throw DomainValidationError.outOfRange("deposit exposure")
+        }
         self.paid = paid
         self.returned = returned
         self.retained = retained

@@ -26,6 +26,8 @@ public struct PlanCostInput: Hashable, Sendable {
     public let components: [CostComponent]
     public let tax: [EntityID<CostComponent>: PlanTaxBasis]
     public var descendants: [PlannedSpending] = []
+    /// The period the estimate describes. A comparison needs both sides to name the same period.
+    public var horizon: FinancialDateRange?
     public init(
         plan: PlannedSpending, variants: [PlanVariant], selected: Set<EntityID<PlanVariant>>,
         components: [CostComponent], tax: [EntityID<CostComponent>: PlanTaxBasis] = [:]
@@ -51,6 +53,9 @@ public struct PlanCostCalculation: Hashable, Sendable {
     public let components: [EntityID<CostComponent>: ExactEstimateRange]
     public let kinds: [EntityID<CostComponent>: CostKind]
     public let additive: Set<EntityID<CostComponent>>
+    public let horizon: FinancialDateRange?
+    /// The cost kind of each gap that names one cost, by gap text.
+    public let gapKinds: [String: CostKind]
 }
 public enum PlanCostEngine {
     public static func evaluate(
@@ -68,34 +73,55 @@ public enum PlanCostEngine {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["inactive plan"])
         }
+        // Only an effective plan needs live selections; a trashed plan returns above.
+        guard input.variants.allSatisfy({ !input.selected.contains($0.id) || $0.metadata.state.hasFinancialEffect })
+        else { throw DomainValidationError.invalidState("selected variant") }
+        guard !input.selected.isEmpty else {
+            return try FinancialCalculationResult(
+                context: context, formula: "plan-cost-v1", value: nil, gaps: ["no selected variant"])
+        }
         var state = PlanCostState(context: context)
+        state.horizon = input.horizon
+        let activePlans = Set(([input.plan] + input.descendants).filter(\.metadata.state.hasFinancialEffect).map(\.id))
+        let owners = owners(input)
         let selected = input.components.filter {
             input.selected.contains($0.variant.id) && $0.metadata.state.hasFinancialEffect
+                && owners[$0.id].map(activePlans.contains) == true
         }
-        let identifiers = Set(selected.map(\.id))
+        let available = available(selected)
         for cost in selected where cost.definition.kind != .tax || input.tax[cost.id] == nil {
-            try state.include(cost, selected: identifiers)
+            try state.include(cost, available: available)
         }
         try resolveTaxes(input, selected: selected, state: &state)
-        return try FinancialCalculationResult(
-            context: context, formula: "plan-cost-v1",
-            value: state.result(
-                plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
-                owners: owners(input), statuses: statuses(input)), gaps: state.gaps)
+        let value = try state.result(
+            plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
+            owners: owners, statuses: statuses(input))
+        return try FinancialCalculationResult(context: context, formula: "plan-cost-v1", value: value, gaps: state.gaps)
+    }
+    /// The selected costs whose included-in-parent links all lead to selected costs. The hierarchy is validated.
+    static func available(_ selected: [CostComponent]) -> Set<EntityID<CostComponent>> {
+        let costs = Dictionary(uniqueKeysWithValues: selected.map { ($0.id, $0) })
+        return Set(
+            selected.filter { cost in
+                var current = cost
+                while current.definition.pricing.includedInParent {
+                    guard let parent = current.definition.parent, let next = costs[parent.id] else { return false }
+                    current = next
+                }
+                return true
+            }.map(\.id))
     }
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })
         let selectedIDs = Set(selected.map(\.id))
-        let known = Set(state.components.keys)
         var unresolved: [EntityID<CostComponent>: Int] = [:]
         var dependents: [EntityID<CostComponent>: [EntityID<CostComponent>]] = [:]
         var ready: [EntityID<CostComponent>] = []
         var edges = 0
         for id in costs.keys {
-            guard let tax = input.tax[id], tax.components.isSubset(of: selectedIDs) else {
-                throw DomainValidationError.missingReference("tax base")
-            }
-            let dependencies = tax.components.subtracting(known)
+            guard let tax = input.tax[id] else { throw DomainValidationError.missingReference("tax base") }
+            // A base that is not a tax of this evaluation is final: it is known, or it is unavailable.
+            let dependencies = tax.components.intersection(costs.keys)
             edges += dependencies.count
             guard edges <= 100000 else { throw DomainValidationError.outOfRange("tax dependency size") }
             unresolved[id] = dependencies.count
@@ -115,9 +141,7 @@ public enum PlanCostEngine {
                 if unresolved[dependent] == 0 { ready.append(dependent) }
             }
         }
-        guard index == costs.count else {
-            throw DomainValidationError.invalidValue("tax dependency cycle or missing base")
-        }
+        guard index == costs.count else { throw DomainValidationError.invalidValue("tax dependency cycle") }
     }
     static func validate(_ input: PlanCostInput, context: FinancialCalculationContext) throws {
         try input.plan.metadata.require(spaceID: context.basis.spaceID)
@@ -126,8 +150,12 @@ public enum PlanCostEngine {
         }
         try PlanningValidation.unique(input.variants.map(\.id))
         try CostComponent.validateHierarchy(input.components)
-        guard Set(input.tax.keys).isSubset(of: Set(input.components.map(\.id))) else {
+        let componentIDs = Set(input.components.map(\.id))
+        guard Set(input.tax.keys).isSubset(of: componentIDs) else {
             throw DomainValidationError.missingReference("plan tax component")
+        }
+        guard input.tax.values.allSatisfy({ $0.components.isSubset(of: componentIDs) }) else {
+            throw DomainValidationError.missingReference("tax base")
         }
         let planIDs = try planScope(root: input.plan, descendants: input.descendants)
         let variantIDs = Set(input.variants.map(\.id))
@@ -141,9 +169,6 @@ public enum PlanCostEngine {
                 throw DomainValidationError.missingReference("variant plan")
             }
             if input.selected.contains(variant.id) {
-                guard variant.metadata.state.hasFinancialEffect else {
-                    throw DomainValidationError.invalidState("selected variant")
-                }
                 if let group = variant.exclusiveGroup, !groups.insert(group).inserted {
                     throw DomainValidationError.invalidValue("exclusive variants")
                 }

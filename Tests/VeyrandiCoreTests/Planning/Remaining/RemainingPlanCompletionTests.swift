@@ -18,6 +18,7 @@ struct RemainingPlanCompletionTests {
             component: stage.component, status: .fulfilled)
         var records = PlanCompletionRecords()
         records.variants = [fixture.variant]
+        records.selectedVariants = [fixture.variant.id]
         records.costs = [cost]
         records.fulfilment = [fulfilment]
         records.stages = [stage]
@@ -32,6 +33,7 @@ struct RemainingPlanCompletionTests {
         let cost = try fixture.cost("Required", price: "100")
         var records = PlanCompletionRecords()
         records.variants = [fixture.variant]
+        records.selectedVariants = [fixture.variant.id]
         records.costs = [cost]
         let result = try PlanCompletionEngine.evaluate(
             .init(plan: fixture.plan, records: records), context: fixture.context, current: fixture.finance.basis)

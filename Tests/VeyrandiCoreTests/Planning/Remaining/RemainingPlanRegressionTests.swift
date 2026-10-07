@@ -84,6 +84,7 @@ struct RemainingPlanRegressionTests {
         let cost = try fixture.cost("Needed", price: "100")
         var records = PlanCompletionRecords()
         records.variants = [fixture.variant]
+        records.selectedVariants = [fixture.variant.id]
         records.costs = [cost]
         let pending = try PlanCompletionEngine.evaluate(
             .init(plan: fixture.plan, records: records),

@@ -208,7 +208,26 @@ future intent cost while surviving commitments remain payable.
 (`EstimateBasis.expiresAt`) yet. It prices a component from its current
 definition, so an expired quote does not mark the result stale. Marking stale
 costs needs an effective-revision rule and an as-of instant, and is a later
-slice. Descendant plans roll up once; cancellation excludes only the cancelled plan's
+A plan with no selected variant has no value and a gap; a selected variant without
+components is a known zero. `required` governs completion only, so a selected optional
+component counts in every total. A tax base that is trashed, unselected or dropped
+(for example an included child of a trashed parent) makes the tax range unknown with a
+gap; a base outside the input components and a tax cycle fail. Components of a plan
+without financial effect (a trashed descendant) add nothing, while a cancelled
+descendant keeps its cash. A trashed plan returns the inactive plan result before its
+selected variants are checked.
+An included child never changes the cash total. An included child without a price adds
+a gap only when it moves value between a deposit and its non-deposit parent, because
+only then do consumed cost and refundable exposure depend on it. A child whose chain of
+included-in-parent links reaches a dropped cost is unavailable: it gets the missing
+parent gap and is not recorded. Each present bound of an included child must not exceed
+the same bound of its parent, otherwise the evaluation fails. A deposit child moves
+value by interval subtraction (the lowest consumed cost is the parent low bound minus the
+child high bound, raised to zero), and a tax base that lists a parent and its included
+descendant counts the descendant once. The base of a tax is the stated amount, so
+`included` only keeps the tax out of the totals and does not derive a tax-inclusive
+portion.
+Descendant plans roll up once; cancellation excludes only the cancelled plan's
 intent costs. Active descendants retain their intentions. Required surviving
 payment stages still need settlement.
 
@@ -217,10 +236,32 @@ Plan actuals validate eligible linked components and shared actual caps.
 cost, while returned deposits reduce cash exposure. Retained deposits become
 consumed cost through a separate settlement. Variance compares known consumed
 cost with the selected target. Unpaid cash includes surviving commitments.
+A `PlanCommitment` is an `Obligation` record with its calendar item (same
+obligation); the plan of a commitment is the plan named by the obligation owner.
+Any other owner, or a plan outside the estimate, is a missing reference, and the
+obligation record is a captured read input. A commitment whose obligation has no
+financial effect adds nothing, and such an obligation does not settle a stage. An active link to a trashed cost is
+invalid. An active link to a cost outside the selected estimate adds a gap that
+names the link. A trashed plan returns no value with the estimate gaps.
+A deposit exposure, and the exposure, return and retained deposit links, belong to
+active deposit costs. For a cost with an exposure, returns and retentions are valued
+from the accepted native settlements converted once to the reporting currency, so
+`refunded` and `consumed` do not depend on market rates. A return or retained link on
+a cost without an active exposure adds a gap. A refund above the payments of its cost
+adds a gap and hides variance and unpaid cash. `payableCommitments` is the total of
+payable commitments and `survivingCommitments` is the subtotal of cancelled plans.
+Completion counts only active required costs of selected variants (`selectedVariants`)
+that have financial effect, owned by an active plan that is not cancelled; the same
+costs decide which required stages must be settled. A milestone without financial
+effect never blocks. The stage obligation records are captured read inputs, and the
+result lists the optional stages and the required milestones.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
-cannot complete. Plan comparison requires the same horizon, cost inclusion and
-common calculation context, including the exchange policy. Its conservative
+cannot complete. Plan comparison takes one basis (a horizon and a non-empty set of
+included cost kinds). Both calculations must carry that horizon (`PlanCostInput.horizon`),
+so a different or absent horizon is rejected, and they need a common calculation
+context, including the exchange policy. Gaps of excluded cost kinds do not reach the
+comparison. Its conservative
 difference range is `[left.low - right.high, left.target - right.target,
 left.high - right.low]`; paired endpoint differences are not interval bounds.
 `PlanDepositSettlement` states a return or retention share against one exposure
@@ -228,7 +269,14 @@ and actual allocation. Partial and multiple payments must conserve their accepte
 allocation; future returns do not reduce current exposure. Disputed amounts remain
 a subset of refundable exposure, without a second subtraction. Native foreign
 settlement uses the linked actual event conversion, including an exact inverse.
-A missing accepted rate stays a gap; later market FX cannot change that principal.
+The exact converted shares of one exposure and kind are summed and quantized once
+to the exposure currency minor unit (half even); that total is compared with the
+declared amount and is the native settled amount in the projection. A missing
+accepted rate stays a gap; later market FX cannot change that principal. Only a
+settlement dated on or before the cutoff of a selected cost adds that gap; the
+undated consistency check skips the comparison without a gap. A settlement without
+financial effect needs only its space. Validation reports the defect of the
+smallest actual identifier first.
 
 For a goal, `funded` is outstanding backing once per target. Amounts use the
 target currency; a goal without a target amount uses the reporting currency, and
@@ -243,14 +291,38 @@ remains a coverage gap. A positive funding shortage adds the gap "funding
 shortage", because `funded` counts assigned money that is not fully backed.
 Shared references do not create another wealth position.
 
-Subscription cost separates paid actuals, calendar-expanded future charges and
-monthly normalization. Paused/skipped slots do not add a charge. Access days use
+Subscription cost separates paid actuals, the calendar charges of the period and
+monthly normalization. The scheduled view lists every calendar slot of the period,
+also a slot that is already paid; the actual view is separate. Paused/skipped slots
+do not add a charge. The nominal slot date selects the price term and is the reported
+date; a moved due date changes neither. A price term or recurrence term with financial
+effect (active or archived) counts, a trashed one does not, also in the overlap check.
+A recurrence rule that is not active (trashed or archived) gives an unknown scheduled
+range and a gap, because the calendar expands only active rules; archived recurrence
+terms do the same.
+Monthly normalization is dated at the earlier of the cutoff and the period end. If all
+terms ended before that date, it is a known zero; a hole between terms or a start
+after that date is a gap. Access days use
 the union of supplied intervals, so overlap cannot add days twice. Active trial
 normalization is zero. Daily/weekly normalization uses the Gregorian mean month
 `146097/4800` days; it is an explanatory rate, not the next billing amount.
-Discovery groups at least three accepted charges by merchant and native currency,
-checks a stable calendar cadence, and retains low/median/high charge values.
-Every candidate is uncertain. A candidate does not create or cancel a subscription.
+An actual link without financial effect, and a link of another subscription, is checked
+for identity and space only. A link of the evaluated subscription must point to an
+effective expense, fee or refund; when the subscription names a counterparty, the actual
+must name the same one, and a subscription without a counterparty accepts any.
+Discovery drops charges that an effective subscription actual link already owns. It groups
+the rest by merchant and native currency and splits each group into amount clusters: a charge
+starts a new cluster when it is more than four times the smallest amount of the current cluster,
+so a variable price stays together and a one-off purchase of a very different size does not.
+A cluster needs at least three distinct charge dates and a stable calendar cadence. When a one-off
+purchase of a similar size breaks the cadence of the cluster, the cadence is read from the longest run
+of dates that has one, if that run holds more than half of the dates; the candidate keeps only the
+charges of that run. Charges on the same date count once for the cadence and all stay in the candidate. A monthly series sits on its
+largest observed day, or on the last day of a month that is shorter. Clusters of one merchant
+with the same cadence give one candidate, so a dismissal keeps one identity. The candidate keeps
+low/median/high charge values; the median of an even count is the exact midpoint of the middle
+pair and is not rounded to minor units. Every candidate is uncertain. A candidate does not create
+or cancel a subscription.
 
 ## Cards, debts and deposits
 
@@ -595,6 +667,7 @@ candidates do not become accepted actuals.
 | Common captured inputs | 100000 scoped inputs |
 | Budget period expansion | Default 10000, requested maximum 100000 |
 | Plan cost calculation | 10000 components and 10000 variants |
+| Plan actual and completion input | 10000 records per collection |
 | Plan tax dependency graph | 100000 dependency edges |
 | Debt/deposit horizon | 36600 elapsed days for debt accrual and deposit scenarios |
 | Debt payoff | 128 loans, 4096 dates, 36600 elapsed days |
