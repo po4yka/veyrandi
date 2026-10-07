@@ -160,8 +160,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 32. F344 Optional cost totals
 
-- [ ] 32.1 Add a test: an optional component without a price keeps the totals unknown and raises "unknown plan cost". It passes today; the decision is no code change.
-- [ ] 32.2 State in `docs/remaining-financial-calculations.md` that `required` affects completion only and optional costs stay in totals.
+- [x] 32.1 Add a test: an optional component without a price keeps the totals unknown and raises "unknown plan cost". It passes today; the decision is no code change. (not reproduced: the test passes on current code)
+- [x] 32.2 State in `docs/remaining-financial-calculations.md` that `required` affects completion only and optional costs stay in totals.
 
 ## 33. F346 Cost hierarchy lifecycle
 
