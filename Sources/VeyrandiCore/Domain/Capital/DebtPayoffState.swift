@@ -102,11 +102,8 @@ struct DebtPayoffState {
     private mutating func recordAmortization() throws {
         for index in balances.indices {
             let value = try balances[index].adding(interests[index])
-            if try value.adding(acceptedReduction[index]).compared(to: amortizationSnapshot[index])
-                == .orderedDescending
-            {
-                negative.insert(reference(request.loans[index]))
-            }
+            let grown = try value.adding(acceptedReduction[index]).compared(to: amortizationSnapshot[index])
+            if grown == .orderedDescending { negative.insert(reference(request.loans[index])) }
             amortizationSnapshot[index] = value
             acceptedReduction[index] = .zero
         }
