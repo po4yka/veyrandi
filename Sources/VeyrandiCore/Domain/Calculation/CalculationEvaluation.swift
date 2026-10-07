@@ -12,6 +12,9 @@ public struct CalculationEvaluation: Hashable, Sendable {
     ) throws -> CalculationSnapshot {
         try basis.requireCurrent(currentReadBasis)
         try metadata.require(spaceID: basis.readBasis.spaceID)
+        guard metadata.state.isActive, metadata.revision == .initial else {
+            throw DomainValidationError.invalidState("snapshot metadata")
+        }
         return CalculationSnapshot(id: id, metadata: metadata, evaluation: self)
     }
 }

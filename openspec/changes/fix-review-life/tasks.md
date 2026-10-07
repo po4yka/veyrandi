@@ -91,8 +91,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. F479 Result and snapshot invariants
 
-- [ ] 17.1 Add tests: an unavailable value with an empty or different coverage reason fails; `makeSnapshot` with trashed metadata fails with `invalidState("snapshot metadata")`, and with a non-initial revision likewise. Red: both succeed.
-- [ ] 17.2 Validate the coverage reason in `CalculationResult.init` and the metadata in `CalculationEvaluation.makeSnapshot`. Check: focused suites pass, snapshot integration tests included.
+- [x] 17.1 Add tests: an unavailable value with an empty or different coverage reason fails; `makeSnapshot` with trashed metadata fails with `invalidState("snapshot metadata")`, and with a non-initial revision likewise. Red: both succeed.
+- [x] 17.2 Validate the coverage reason in `CalculationResult.init` and the metadata in `CalculationEvaluation.makeSnapshot`. Check: focused suites pass, snapshot integration tests included.
 
 ## 18. F491 Duplicate context links
 

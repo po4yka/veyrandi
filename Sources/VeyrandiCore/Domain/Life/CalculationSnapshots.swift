@@ -112,7 +112,11 @@ public struct CalculationResult: Hashable, Sendable {
         }
         if case .unavailable(let reason) = value {
             try PlanningValidation.name(reason)
-            guard case .unavailable = coverage else {
+            guard case .unavailable(let coverageReason) = coverage else {
+                throw DomainValidationError.invalidValue("unavailable calculation coverage")
+            }
+            try PlanningValidation.name(coverageReason)
+            guard coverageReason == reason else {
                 throw DomainValidationError.invalidValue("unavailable calculation coverage")
             }
         } else if case .unavailable = coverage {

@@ -339,7 +339,7 @@ Reports, forecasts, statistical facts, AI runs and charts read CalculationSnapsh
 inputs. A snapshot states access scope, cutoff, selected revisions, date/currency
 basis, rate/quote/source vintage, formula version, missing coverage and assumptions.
 Current reports recompute after edits; retained snapshots stay historical and
-show stale status. AI proposals reference expected revisions and require a separate
+show stale status. A snapshot is created with active metadata at the initial revision. An unavailable result states one reason, equal in the value and the coverage. AI proposals reference expected revisions and require a separate
 accepted command. Personal profile inputs are optional unless a chosen formula
 requires them. No profile value is inferred merely to fill a gap.
 

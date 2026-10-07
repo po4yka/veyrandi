@@ -93,11 +93,9 @@ struct AnalysisRecordsTests {
             let evaluation = try CalculationEvaluator.execute(
                 program: snapshot.program, basis: snapshot.basis,
                 currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
-            let invalid = try evaluation.makeSnapshot(
-                metadata: changed, id: snapshot.id,
-                currentReadBasis: snapshot.basis.readBasis)
-            #expect(throws: DomainValidationError.self) {
-                try manifest.validate(run: run, resolvedInputs: [.init(snapshot: invalid, disclosure: scope)])
+            #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
+                try evaluation.makeSnapshot(
+                    metadata: changed, id: snapshot.id, currentReadBasis: snapshot.basis.readBasis)
             }
         }
         let privateFields = try AnalysisScope(

@@ -59,4 +59,38 @@ import VeyrandiCore
                 calculatedAt: Date(timeIntervalSince1970: 0), sourceVintages: ["a", " "])
         }
     }
+
+    // F479
+    @Test(arguments: ["", "other"])
+    func unavailableValueNeedsTheSameCoverageReason(_ coverageReason: String) {
+        #expect(throws: DomainValidationError.self) {
+            try CalculationResult(
+                value: .unavailable(reason: "missing rate"), coverage: .unavailable(reason: coverageReason))
+        }
+        #expect(throws: Never.self) {
+            try CalculationResult(
+                value: .unavailable(reason: "missing rate"), coverage: .unavailable(reason: "missing rate"))
+        }
+    }
+
+    @Test(arguments: ["trashed", "revised"])
+    func snapshotMetadataMustBeActiveAndInitial(_ change: String) throws {
+        let fixture = try CalculationFixture()
+        let basis = try CalculationBasis(query: fixture.query(selection: []), readBasis: fixture.readBasis, inputs: [])
+        let program = try CalculationProgram(
+            formula: "constant", instructions: [],
+            output: .literal(.quantity(ExactQuantity(value: .one, unit: .scalar))))
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        let initial = try RecordMetadata(spaceID: fixture.space)
+        _ = try evaluation.makeSnapshot(metadata: initial, currentReadBasis: fixture.readBasis)
+        let changed =
+            try change == "trashed"
+            ? RecordMetadata(
+                spaceID: fixture.space, createdAt: initial.createdAt, state: .trashed(removedAt: initial.createdAt))
+            : RecordMetadata(spaceID: fixture.space, revision: Revision(1))
+        #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
+            try evaluation.makeSnapshot(metadata: changed, currentReadBasis: fixture.readBasis)
+        }
+    }
 }
