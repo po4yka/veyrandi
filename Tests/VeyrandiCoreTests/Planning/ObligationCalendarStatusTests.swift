@@ -111,4 +111,31 @@ struct ObligationCalendarStatusTests {
             try status(paying: nil, settlement: ObligationSettlement(disputed: Money("10", currency: .usd)))
         }
     }
+
+    @Test func dayTotalsSplitDisputesByDirectionAndCurrency() throws {
+        let date = try day(2024, 1, 1)
+        func item(_ direction: ObligationDirection, _ currency: Currency, due: String, disputed: String) throws
+            -> ObligationCalendarItem
+        {
+            let obligation = try Obligation(
+                metadata: RecordMetadata(spaceID: spaceID),
+                terms: ObligationTerms(direction: direction, due: Money(due, currency: currency), dueDate: date))
+            return try ObligationCalendar.status(
+                obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
+                settlement: ObligationSettlement(disputed: Money(disputed, currency: currency)), asOf: date)
+        }
+        let items = [
+            try item(.payable, .eur, due: "60", disputed: "30"),
+            try item(.receivable, .eur, due: "20", disputed: "10"),
+            try item(.payable, .usd, due: "50", disputed: "5"),
+        ]
+        let days = try ObligationCalendar.summarize(items: items, within: FinancialDateRange(start: date, end: date))
+        let totals = try #require(days.first?.totals)
+        let eur = try #require(totals.first { $0.currency == .eur })
+        #expect(try eur.disputedPayable == Money("30", currency: .eur))
+        #expect(try eur.disputedReceivable == Money("10", currency: .eur))
+        let usd = try #require(totals.first { $0.currency == .usd })
+        #expect(try usd.disputedPayable == Money("5", currency: .usd))
+        #expect(usd.disputedReceivable.amount.isZero)
+    }
 }

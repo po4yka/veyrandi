@@ -82,8 +82,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 15. F393 Disputed by direction
 
-- [ ] 15.1 Add a `summarize` test with a payable dispute 30 and a receivable dispute 10 in one currency on one day: `disputedPayable` 30 and `disputedReceivable` 10; a second currency stays separate. Red: compile failure, then a combined 40.
-- [ ] 15.2 Replace `disputed` by the two fields in `ObligationCalendarSummary.swift`. Check: focused suites pass; `rg "\.disputed"` finds no use of the old total.
+- [x] 15.1 Add a `summarize` test with a payable dispute 30 and a receivable dispute 10 in one currency on one day: `disputedPayable` 30 and `disputedReceivable` 10; a second currency stays separate. Red: compile failure, then a combined 40.
+- [x] 15.2 Replace `disputed` by the two fields in `ObligationCalendarSummary.swift`. Check: focused suites pass; `rg "\.disputed"` finds no use of the old total.
 
 ## 16. F749 Terms identity
 

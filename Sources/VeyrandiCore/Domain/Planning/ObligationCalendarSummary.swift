@@ -4,7 +4,8 @@ public struct CalendarCurrencyTotal: Hashable, Sendable {
     public let receivable: Money
     public let overduePayable: Money
     public let overdueReceivable: Money
-    public let disputed: Money
+    public let disputedPayable: Money
+    public let disputedReceivable: Money
 }
 
 public struct ObligationCalendarDay: Hashable, Sendable {
@@ -45,7 +46,8 @@ extension ObligationCalendar {
             receivable: try PlanningValidation.total(receivable.map(\.remaining), currency: currency),
             overduePayable: try PlanningValidation.total(payable.map(\.overdue), currency: currency),
             overdueReceivable: try PlanningValidation.total(receivable.map(\.overdue), currency: currency),
-            disputed: try PlanningValidation.total(matching.map(\.disputed), currency: currency))
+            disputedPayable: try PlanningValidation.total(payable.map(\.disputed), currency: currency),
+            disputedReceivable: try PlanningValidation.total(receivable.map(\.disputed), currency: currency))
     }
 
 }
