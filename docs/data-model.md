@@ -41,7 +41,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | `ClassificationSplit` | component, exact eligible amount, optional category, exclusions | Sum equals classified eligible basis, including explicit uncategorized remainder; no money movement. |
 | `Category` | space, parent, name, applicability, archive state | Acyclic parent; stable historical identity. |
 | `Tag`, `Counterparty`, `CounterpartyAlias` | space, labels/roles, confirmed aliases | No silent identity merge; role does not create another person. |
-| Typed label links | event/component/split, tag/context/place/attachment | Unique link and valid scope; define level rather than duplicate inherited tags. |
+| Typed label links | event/component/split, tag/context/place/attachment | Unique link and valid scope; define level rather than duplicate inherited tags. `TagLink.validateUnique` rejects a repeated link and a tag that a parent level (event, then component) already carries, and report reads call it. `EvidenceLink` is unique per evidence, target and relation; `AttachmentLink` is unique per attachment and target. |
 | `ExchangeRateBasis` | from/to currency, exact rate, reference date, source, observed time, override | Nonzero positive rate; retained accepted basis cannot mutate old movements. |
 | `Reconciliation` | account unit, cutoff/date basis, stated balance, derived comparison, optional adjustment event | Difference is reviewable; no implicit opening replacement. |
 | `RefundLink` | refund component, covered component, exact coverage money and rate | Many-to-many; allocation capped by received refund money; excess over purchase is flagged without clamping actual cash. |

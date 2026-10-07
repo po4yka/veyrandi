@@ -66,4 +66,31 @@ import VeyrandiCore
             openings: [base.opening], events: [plain])
         #expect(try calculate(visible).coverage != .complete)
     }
+
+    @Test func reportAssociationsRejectATagInheritedFromTheEvent() throws {
+        let base = try FinancialEngineFixture()
+        let expense = try base.expense("120")
+        let ledger = try LedgerBook(
+            spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
+            openings: [base.opening], events: [expense])
+        let tag = try VeyrandiCore.Tag(metadata: base.metadata, name: "Trip")
+        let tagRef = ScopedReference<VeyrandiCore.Tag>(spaceID: base.metadata.spaceID, id: tag.id)
+        let component = try #require(expense.components.first)
+        func calculate(_ targets: [ClassificationTarget]) throws {
+            let links = try targets.map { try TagLink(target: $0, tag: tagRef) }
+            let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
+            let read = FinancialReportRead(
+                source: try .init(context: context, ledger: ledger),
+                query: .init(period: try .init(start: base.day, end: base.day)),
+                associations: .init(tags: [tag], tagLinks: links))
+            _ = try FinancialReportEngine.calculate(read, currentReadBasis: base.basis)
+        }
+        let space = base.metadata.spaceID
+        let eventTarget = ClassificationTarget.event(.init(spaceID: space, id: expense.id))
+        let componentTarget = ClassificationTarget.component(.init(spaceID: space, id: component.id))
+        try calculate([eventTarget])
+        #expect(throws: DomainValidationError.invalidValue("inherited tag link")) {
+            try calculate([eventTarget, componentTarget])
+        }
+    }
 }

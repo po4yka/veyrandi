@@ -57,4 +57,72 @@ struct LedgerEvidenceTests {
         _ = try SourceEvidence(
             metadata: fixture.metadata, kind: .bank, externalIdentity: identity, observation: observation())
     }
+
+    @Test("A tag link is unique and not repeated by an inherited level")
+    func tagLinksAreUniqueAcrossLevels() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let amount = try Money("100", currency: .eur)
+        let first = try EventComponent(metadata: fixture.metadata, purpose: .expense, amount: amount)
+        let second = try EventComponent(metadata: fixture.metadata, purpose: .expense, amount: amount)
+        let firstRef = ScopedReference<EventComponent>(spaceID: space, id: first.id)
+        let secondRef = ScopedReference<EventComponent>(spaceID: space, id: second.id)
+        let movements = try [first, second].map {
+            try AccountMovement(
+                metadata: fixture.metadata, component: .init(spaceID: space, id: $0.id), unit: fixture.unit,
+                amount: amount.negated())
+        }
+        let split = try ClassificationSplit(metadata: fixture.metadata, component: firstRef, amount: amount)
+        let event = try LedgerEvent(
+            metadata: fixture.metadata, dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            content: .init(components: [first, second], movements: movements, classifications: [split]))
+        let eventRef = ScopedReference<LedgerEvent>(spaceID: space, id: event.id)
+        let splitRef = ScopedReference<ClassificationSplit>(spaceID: space, id: split.id)
+        let tag = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
+
+        func validate(_ targets: [ClassificationTarget]) throws {
+            try TagLink.validateUnique(targets.map { try TagLink(target: $0, tag: tag) }, events: [event])
+        }
+        #expect(throws: DomainValidationError.invalidValue("duplicate tag link")) {
+            try validate([.component(firstRef), .component(firstRef)])
+        }
+        #expect(throws: DomainValidationError.invalidValue("inherited tag link")) {
+            try validate([.event(eventRef), .component(firstRef)])
+        }
+        #expect(throws: DomainValidationError.invalidValue("inherited tag link")) {
+            try validate([.split(splitRef), .component(firstRef)])
+        }
+        #expect(throws: DomainValidationError.invalidValue("inherited tag link")) {
+            try validate([.split(splitRef), .event(eventRef)])
+        }
+        try validate([.component(firstRef), .component(secondRef)])
+        try validate([.split(splitRef), .component(secondRef)])
+        let other = ScopedReference<VeyrandiCore.Tag>(spaceID: space, id: .init())
+        try TagLink.validateUnique(
+            [
+                TagLink(target: .event(eventRef), tag: tag),
+                TagLink(target: .component(firstRef), tag: other),
+            ], events: [event])
+    }
+
+    @Test("An evidence triple and an attachment pair are linked once")
+    func evidenceAndAttachmentLinksAreUnique() throws {
+        let space = SpaceID()
+        let target = ClassificationTarget.event(.init(spaceID: space, id: .init()))
+        let evidence = ScopedReference<SourceEvidence>(spaceID: space, id: .init())
+        let original = try EvidenceLink(evidence: evidence, target: target, relation: .original)
+        let supporting = try EvidenceLink(evidence: evidence, target: target, relation: .supporting)
+        try EvidenceLink.validateUnique([original, supporting])
+        #expect(throws: DomainValidationError.invalidValue("duplicate evidence link")) {
+            try EvidenceLink.validateUnique([original, supporting, original])
+        }
+        let attachment = ScopedReference<VeyrandiCore.Attachment>(spaceID: space, id: .init())
+        let link = try AttachmentLink(attachment: attachment, target: target)
+        let elsewhere = try AttachmentLink(
+            attachment: attachment, target: .event(.init(spaceID: space, id: .init())))
+        try AttachmentLink.validateUnique([link, elsewhere])
+        #expect(throws: DomainValidationError.invalidValue("duplicate attachment link")) {
+            try AttachmentLink.validateUnique([link, elsewhere, link])
+        }
+    }
 }

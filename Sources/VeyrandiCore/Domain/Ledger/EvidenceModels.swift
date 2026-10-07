@@ -97,6 +97,13 @@ public struct EvidenceLink: Hashable, Sendable {
         self.target = target
         self.relation = relation
     }
+
+    /// Checks that each evidence, target and relation triple is linked once.
+    public static func validateUnique(_ links: [EvidenceLink]) throws {
+        guard Set(links).count == links.count else {
+            throw DomainValidationError.invalidValue("duplicate evidence link")
+        }
+    }
 }
 
 public enum AttachmentRetention: Hashable, Sendable { case retained, expiresAt(Date), removed }
@@ -140,5 +147,12 @@ public struct AttachmentLink: Hashable, Sendable {
         try attachment.require(spaceID: target.spaceID)
         self.attachment = attachment
         self.target = target
+    }
+
+    /// Checks that each attachment and target pair is linked once.
+    public static func validateUnique(_ links: [AttachmentLink]) throws {
+        guard Set(links).count == links.count else {
+            throw DomainValidationError.invalidValue("duplicate attachment link")
+        }
     }
 }

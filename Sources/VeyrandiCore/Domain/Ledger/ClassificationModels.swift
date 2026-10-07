@@ -177,6 +177,49 @@ public struct TagLink: Hashable, Sendable {
         self.target = target
         self.tag = tag
     }
+
+    /// Checks that each tag is linked once per target and not again at a level below a target that already
+    /// carries it (event, then component, then split).
+    public static func validateUnique(_ links: [TagLink], events: [LedgerEvent]) throws {
+        guard Set(links).count == links.count else { throw DomainValidationError.invalidValue("duplicate tag link") }
+        var parentOfComponent: [EntityID<EventComponent>: ClassificationTarget] = [:]
+        var parentOfSplit: [EntityID<ClassificationSplit>: ClassificationTarget] = [:]
+        for event in events {
+            let space = event.metadata.spaceID
+            for component in event.components {
+                parentOfComponent[component.id] = .event(.init(spaceID: space, id: event.id))
+            }
+            for split in event.content.classifications {
+                parentOfSplit[split.id] = .component(split.component)
+            }
+        }
+        let linked = Set(links.map { LinkKey(target: $0.target, tag: $0.tag) })
+        for link in links {
+            var parent = Self.parent(of: link.target, components: parentOfComponent, splits: parentOfSplit)
+            while let ancestor = parent {
+                if linked.contains(LinkKey(target: ancestor, tag: link.tag)) {
+                    throw DomainValidationError.invalidValue("inherited tag link")
+                }
+                parent = Self.parent(of: ancestor, components: parentOfComponent, splits: parentOfSplit)
+            }
+        }
+    }
+
+    private struct LinkKey: Hashable {
+        let target: ClassificationTarget
+        let tag: ScopedReference<Tag>
+    }
+
+    private static func parent(
+        of target: ClassificationTarget, components: [EntityID<EventComponent>: ClassificationTarget],
+        splits: [EntityID<ClassificationSplit>: ClassificationTarget]
+    ) -> ClassificationTarget? {
+        switch target {
+        case .event: nil
+        case .component(let reference): components[reference.id]
+        case .split(let reference): splits[reference.id]
+        }
+    }
 }
 
 public enum RuleCondition: Hashable, Sendable {

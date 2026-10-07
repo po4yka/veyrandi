@@ -114,8 +114,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 23. F99 Typed link uniqueness
 
-- [ ] 23.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift` and `Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReportTests.swift`: a repeated tag link, a tag on an event and on its component, and a tag on a component and on its split fail validation; the same tag on two components passes; a repeated evidence triple and a repeated attachment pair fail; report association validation rejects the inherited tag. Red: compile failure, then the report accepts the duplicate.
-- [ ] 23.2 Add the static validators and call the tag validator from `ReportAssociationValidation` (one call, Reporting area). Add one sentence to `docs/data-model.md` (typed label links row). Check: focused `LedgerEvidenceTests` and `FinancialReportTests` pass.
+- [x] 23.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift` and `Tests/VeyrandiCoreTests/FinancialCalculations/FinancialReportTests.swift`: a repeated tag link, a tag on an event and on its component, and a tag on a component and on its split fail validation; the same tag on two components passes; a repeated evidence triple and a repeated attachment pair fail; report association validation rejects the inherited tag. Red: compile failure, then the report accepts the duplicate.
+- [x] 23.2 Add the static validators and call the tag validator from `ReportAssociationValidation` (one call, Reporting area). Add one sentence to `docs/data-model.md` (typed label links row). Check: focused `LedgerEvidenceTests` and `FinancialReportTests` pass.
 
 ## 24. F116 Attachment descriptor validation
 
