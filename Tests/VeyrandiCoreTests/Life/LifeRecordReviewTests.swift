@@ -93,4 +93,47 @@ import VeyrandiCore
             try evaluation.makeSnapshot(metadata: changed, currentReadBasis: fixture.readBasis)
         }
     }
+
+    // F491
+    private func apportioned(
+        _ context: ScopedReference<Context>, _ amount: String, target: ContextTarget, metadata: RecordMetadata
+    ) throws -> ContextLink {
+        try ContextLink(
+            metadata: metadata, context: context, target: target,
+            attribution: .apportioned(Money(amount, currency: .eur)))
+    }
+
+    @Test func oneContextCannotHoldTwoEffectiveShares() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let target = ContextTarget.event(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
+        let context = ScopedReference<Context>(spaceID: metadata.spaceID, id: EntityID())
+        let first = try apportioned(context, "60", target: target, metadata: metadata)
+        let second = try apportioned(context, "40", target: target, metadata: metadata)
+        #expect(throws: DomainValidationError.duplicateIdentity) {
+            try ContextLink.validateFullyApportioned([first, second], available: Money("100", currency: .eur))
+        }
+    }
+
+    @Test func removedDuplicateContextShareIsIgnored() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let removed = try RecordMetadata(
+            spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
+        let target = ContextTarget.event(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
+        let context = ScopedReference<Context>(spaceID: metadata.spaceID, id: EntityID())
+        let effective = try apportioned(context, "100", target: target, metadata: metadata)
+        let trashed = try apportioned(context, "40", target: target, metadata: removed)
+        try ContextLink.validateFullyApportioned([effective, trashed], available: Money("100", currency: .eur))
+    }
+
+    @Test(arguments: [("0", true), ("100", false)])
+    func emptyShareSetMatchesOnlyAZeroTotal(_ available: String, _ valid: Bool) throws {
+        let money = try Money(available, currency: .eur)
+        if valid {
+            try ContextLink.validateFullyApportioned([], available: money)
+        } else {
+            #expect(throws: DomainValidationError.invalidValue("context shares total")) {
+                try ContextLink.validateFullyApportioned([], available: money)
+            }
+        }
+    }
 }

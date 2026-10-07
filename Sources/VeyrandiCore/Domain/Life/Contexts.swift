@@ -72,16 +72,22 @@ public struct ContextLink: DomainEntity, Hashable, Sendable {
         self.attribution = attribution
     }
 
-    public static func validateApportionedTotal(_ links: [Self], available: Money) throws {
+    /// Requires every link to be an apportioned share of one target, one effective share per context, and a total equal to `available`.
+    public static func validateFullyApportioned(_ links: [Self], available: Money) throws {
         try PlanningValidation.unique(links.map(\.id))
         let target = links.first?.target
         var amounts: [Money] = []
+        var contexts: [ScopedReference<Context>] = []
         for link in links {
             guard link.target == target, case .apportioned(let amount) = link.attribution else {
                 throw DomainValidationError.invalidValue("apportioned context basis")
             }
-            if link.metadata.state.hasFinancialEffect { amounts.append(amount) }
+            if link.metadata.state.hasFinancialEffect {
+                amounts.append(amount)
+                contexts.append(link.context)
+            }
         }
+        try PlanningValidation.unique(contexts)
         let total = try PlanningValidation.total(amounts, currency: available.currency)
         guard total == available else { throw DomainValidationError.invalidValue("context shares total") }
     }

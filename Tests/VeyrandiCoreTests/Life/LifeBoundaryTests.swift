@@ -71,12 +71,12 @@ struct LifeBoundaryTests {
         let second = try ContextLink(
             metadata: metadata, context: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             target: .event(event), attribution: .apportioned(Money("40", currency: .eur)))
-        try ContextLink.validateApportionedTotal([first, second], available: Money("100", currency: .eur))
+        try ContextLink.validateFullyApportioned([first, second], available: Money("100", currency: .eur))
         #expect(throws: DomainValidationError.self) {
-            try ContextLink.validateApportionedTotal([first, first], available: Money("100", currency: .eur))
+            try ContextLink.validateFullyApportioned([first, first], available: Money("100", currency: .eur))
         }
         #expect(throws: DomainValidationError.self) {
-            try ContextLink.validateApportionedTotal([first], available: Money("100", currency: .eur))
+            try ContextLink.validateFullyApportioned([first], available: Money("100", currency: .eur))
         }
     }
 

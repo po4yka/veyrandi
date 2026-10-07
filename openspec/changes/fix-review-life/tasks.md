@@ -96,8 +96,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 18. F491 Duplicate context links
 
-- [ ] 18.1 Add tests: two effective apportioned links with one context and target (60, 40) fail `validateFullyApportioned`; a trashed duplicate is ignored; an empty set with available 0 is valid; an empty set with available 100 fails. Red: the duplicate passes.
-- [ ] 18.2 Rename `validateApportionedTotal` to `validateFullyApportioned`, update its call sites, and require unique contexts among effective links. Check: focused suites pass.
+- [x] 18.1 Add tests: two effective apportioned links with one context and target (60, 40) fail `validateFullyApportioned`; a trashed duplicate is ignored; an empty set with available 0 is valid; an empty set with available 100 fails. Red: the duplicate passes.
+- [x] 18.2 Rename `validateApportionedTotal` to `validateFullyApportioned`, update its call sites, and require unique contexts among effective links. Check: focused suites pass.
 
 ## 19. F841 Apportionment rules
 
