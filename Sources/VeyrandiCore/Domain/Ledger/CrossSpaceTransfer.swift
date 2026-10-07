@@ -12,6 +12,7 @@ public struct TransferSide: Hashable, Sendable {
     ) throws {
         try command.require(spaceID: event.spaceID)
         try amount.requireNonzero()
+        try amount.requireEntryPrecision()
         self.event = event
         self.command = command
         self.amount = amount

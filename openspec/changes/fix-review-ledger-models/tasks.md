@@ -79,8 +79,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 16. F83 Entry precision of transfer sides
 
-- [ ] 16.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: `TransferSide` with -100.005 EUR throws `precisionLoss`; a `CrossSpaceTransfer` with sides -100.005 and 100.005 EUR and one with source -100.004 EUR at 0.9 to USD 90.00 each fail at the side. Red: all are accepted.
-- [ ] 16.2 Call `requireEntryPrecision` in `TransferSide.init`. Check: focused `LedgerTransferTests` pass.
+- [x] 16.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: `TransferSide` with -100.005 EUR throws `precisionLoss`; a `CrossSpaceTransfer` with sides -100.005 and 100.005 EUR and one with source -100.004 EUR at 0.9 to USD 90.00 each fail at the side. Red: all are accepted.
+- [x] 16.2 Call `requireEntryPrecision` in `TransferSide.init`. Check: focused `LedgerTransferTests` pass.
 
 ## 17. F84 Side event reconciliation
 

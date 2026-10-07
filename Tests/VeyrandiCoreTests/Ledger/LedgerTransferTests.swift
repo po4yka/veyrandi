@@ -64,6 +64,30 @@ struct LedgerTransferTests {
         #expect(event.components.filter { $0.purpose == .fee }.map(\.amount) == [try Money("2", currency: .eur)])
     }
 
+    @Test("Transfer sides keep entry precision")
+    func sidesKeepEntryPrecision() throws {
+        let space = SpaceID()
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try side(space: space, amount: Money("-100.005", currency: .eur))
+        }
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try side(space: space, amount: Money("100.005", currency: .eur))
+        }
+        let source = try side(space: space, amount: Money("-100.00", currency: .eur))
+        #expect(source.amount == (try Money("-100.00", currency: .eur)))
+        let destination = try side(space: SpaceID(), amount: Money("90.00", currency: .usd))
+        let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.9"),
+            provenance: .init(source: "Synthetic accepted rate", date: FinancialDate(year: 2026, month: 10, day: 3)))
+        _ = try CrossSpaceTransfer(
+            source: source, destination: destination,
+            terms: .init(disclosure: disclosure, conversionBasis: rate))
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try side(space: space, amount: Money("-100.004", currency: .eur))
+        }
+    }
+
     @Test("Bilateral completion needs both acknowledgements and current authority")
     func bilateralCompletion() throws {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur), acknowledged: true)
