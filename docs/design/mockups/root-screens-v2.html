@@ -1888,8 +1888,8 @@ function observeChipFit() {
 }
 
 
-/* Review language changes keep text entered in the current offline task. */
-function retainLocaleDraft() {
+/* Review settings keep text entered in the current offline task. */
+function retainReviewDraft() {
   const value = (id) => document.getElementById(id)?.value;
   if (UI.entry && value('entry-title') !== undefined) {
     UI.entry.title = value('entry-title'); UI.entry.amount = value('entry-amount'); UI.entry.date = value('entry-date');
@@ -1915,8 +1915,9 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
+    if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') { retainLocaleDraft(); S.lang = v; } if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -1952,7 +1953,7 @@ function renderNotes() {
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
 }
 readHash();
-window.addEventListener('hashchange', () => { readHash(); render(); });
+window.addEventListener('hashchange', () => { retainReviewDraft(); readHash(); render(); });
 render();
 
 </script>

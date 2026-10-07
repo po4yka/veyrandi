@@ -2,8 +2,8 @@
 
 ## 1. Root review settings preserve drafts
 
-- [ ] 1.1 Observe the focused regression fail for this scenario.
-- [ ] 1.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 1.1 Observe the focused regression fail for this scenario.
+- [x] 1.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 2. Root dirty dismissal confirms discard
 

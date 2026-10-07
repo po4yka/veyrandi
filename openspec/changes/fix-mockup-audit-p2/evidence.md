@@ -31,3 +31,14 @@ cancel, and list return. Structured isolated review through P2 passed with no
 accepted/actionable findings. The first full check passed 124 Python and 506 Swift
 tests; the later future-date regression passed separately. Log:
 `.local-output/mockup-audit-p2-check-1.log`. Native and browser checks remain unrun.
+
+## 1. Review settings retain drafts
+
+`python3 -m unittest tools.tests.test_root_mockup_audit_p2 -v` failed with
+`entry loses entry-title after mode:dark` before the repair. The same regression
+passed after retaining live fields for each non-reset review setting and hash
+change. It covers entry, reallocation, search, and AI question drafts across eight
+settings/events. The audit, state, and localization suites passed 20 tests.
+The parent reran the regression successfully. The first full check passed 124
+Python and 506 Swift tests. Isolated structured review through P2 reported no
+accepted/actionable findings for this repair. Browser focus remains unrun.

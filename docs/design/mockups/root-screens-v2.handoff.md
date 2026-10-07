@@ -178,3 +178,11 @@ typed drafts. Numeric search uses strict locale grouping and currency identity.
 Hidden mode clears numeric search and removes financial values and chart cues.
 The review panel and evidence remain in English. Browser input, clipping, focus,
 VoiceOver, and native localization acceptance remain unrun.
+
+## Review setting draft retention
+
+Appearance, palette, text size, lead style, chips, content width, language, and
+address settings retain typed entry, budget move, search, and AI question fields.
+Selecting a difficult-data scenario still resets the temporary task explicitly.
+The audit regression dispatches actual control and hash events and checks generated
+fields. It does not establish browser input, focus, keyboard, or native behavior.
