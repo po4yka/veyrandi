@@ -141,13 +141,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. F144 Remaining service, query and capability test gaps
 
-- [ ] 28.1 Add the cases not covered by groups 1 to 27: `FXQuery` range of 365 days accepted and 366 days rejected with `resourceLimit` (boundary as coded: more than 365 days between start and end), empty and 201-element currency sets rejected, `.provider` with a source other than Frankfurter rejected, `tbcOfficial` with another source rejected; `FXCapabilities.validate` source mismatch throws `invalidRequest` and a latest-only history read throws `unsupported` before any provider call; a disabled source throws `sourceDisabled` even with a cache entry; duplicate providers throw `conflict`.
-- [ ] 28.2 No production change expected; check: focused `FXQueryTests`, `FXCapabilitiesTests` and `FXServiceTests` pass. Any red result is a new finding and must be reported, not weakened.
+- [x] 28.1 Add the cases not covered by groups 1 to 27: `FXQuery` range of 365 days accepted and 366 days rejected with `resourceLimit` (boundary as coded: more than 365 days between start and end), empty and 201-element currency sets rejected, `.provider` with a source other than Frankfurter rejected, `tbcOfficial` with another source rejected; `FXCapabilities.validate` source mismatch throws `invalidRequest` and a latest-only history read throws `unsupported` before any provider call; a disabled source throws `sourceDisabled` even with a cache entry; duplicate providers throw `conflict`.
+- [x] 28.2 No production change expected; check: focused `FXQueryTests`, `FXCapabilitiesTests` and `FXServiceTests` pass. Any red result is a new finding and must be reported, not weakened.
 
 ## 29. F787 FXRateService staleness and policy assertions
 
-- [ ] 29.1 Extend `FXServiceTests`: assert `staleCurrencies == ["EUR"]` and the availability in the mixed-freshness test; add age exactly `maximumAgeDays` (not stale) and one day more (stale); `.date` and `.range` cutoff clamping with a row after the cutoff; `allowsOfflineCache == false` throws the transport error even with a cache entry; `FXReadPolicy` rejects -1 and 3661.
-- [ ] 29.2 No production change expected beyond groups 1 to 28; check: focused `FXServiceTests` pass.
+- [x] 29.1 Extend `FXServiceTests`: assert `staleCurrencies == ["EUR"]` and the availability in the mixed-freshness test; add age exactly `maximumAgeDays` (not stale) and one day more (stale); `.date` and `.range` cutoff clamping with a row after the cutoff; `allowsOfflineCache == false` throws the transport error even with a cache entry; `FXReadPolicy` rejects -1 and 3661.
+- [x] 29.2 No production change expected beyond groups 1 to 28; check: focused `FXServiceTests` pass.
 
 ## 30. Integration checks
 
