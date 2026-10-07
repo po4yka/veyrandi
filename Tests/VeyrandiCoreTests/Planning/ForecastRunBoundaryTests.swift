@@ -173,11 +173,10 @@ struct ForecastRunBoundaryTests {
         records.units = [unit]
         records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("500", currency: .eur))
-        records.events = [
-            try LedgerEvent(
-                metadata: metadata, dates: DateRoles(financialDate: executionDay(5)),
-                content: LedgerEventContent(components: [component], movements: [movement]))
-        ]
+        let event = try LedgerEvent(
+            metadata: metadata, dates: DateRoles(financialDate: executionDay(5)),
+            content: LedgerEventContent(components: [component], movements: [movement]))
+        records.events = [event]
         let read = try ForecastRead(
             basis: basis, cutoff: executionDay(),
             horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .eur,
@@ -312,18 +311,16 @@ private func disputedForecastRead(disputed: Money) throws -> ForecastRead {
     records.units = [unit]
     records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
         try Money("500", currency: .eur))
-    records.events = [
-        try LedgerEvent(
-            metadata: metadata, dates: DateRoles(financialDate: executionDay(9)),
-            content: LedgerEventContent(components: [component], movements: [movement]))
-    ]
+    let event = try LedgerEvent(
+        metadata: metadata, dates: DateRoles(financialDate: executionDay(9)),
+        content: LedgerEventContent(components: [component], movements: [movement]))
+    records.events = [event]
     records.obligations = [obligation]
-    records.coverage = [
-        try PaidCoverage(
-            metadata: metadata, obligation: reference, actualComponent: actual,
-            amounts: CoverageAmounts(
-                obligationMoney: Money("100", currency: .eur), actualMoney: Money("100", currency: .eur)))
-    ]
+    let amounts = try CoverageAmounts(
+        obligationMoney: Money("100", currency: .eur), actualMoney: Money("100", currency: .eur))
+    let coverage = try PaidCoverage(
+        metadata: metadata, obligation: reference, actualComponent: actual, amounts: amounts)
+    records.coverage = [coverage]
     records.settlements[reference] = ObligationSettlement(disputed: disputed)
     return try ForecastRead(
         basis: basis, cutoff: executionDay(),

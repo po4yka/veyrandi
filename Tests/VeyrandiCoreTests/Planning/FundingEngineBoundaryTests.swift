@@ -24,12 +24,11 @@ struct FundingEngineBoundaryTests {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
         let original = try #require(records.allocations.first)
-        records.allocations = [
-            try FundingAllocation(
-                id: original.id, metadata: original.metadata, target: original.target,
-                assignment: original.assignment,
-                period: FinancialDateRange(start: executionDay(20), end: executionDay(27)))
-        ]
+        let scoped = try FundingAllocation(
+            id: original.id, metadata: original.metadata, target: original.target,
+            assignment: original.assignment,
+            period: FinancialDateRange(start: executionDay(20), end: executionDay(27)))
+        records.allocations = [scoped]
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.assigned == (try Money("300", currency: .eur)))
         #expect(run.unassigned == (try Money("200", currency: .eur)))
@@ -51,20 +50,16 @@ struct FundingEngineBoundaryTests {
         #expect(try #require(plan.proposals.first?.assignment).protected)
 
         var unprotected = FundingMutation()
-        unprotected.allocations = [
-            try FundingAllocation(
-                metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("50", currency: .eur))
-            )
-        ]
+        let loose = try FundingAssignment(money: Money("50", currency: .eur))
+        unprotected.allocations = [try FundingAllocation(metadata: metadata, target: reference, assignment: loose)]
         #expect(throws: DomainValidationError.invalidState("protected reserve allocation must be protected")) {
             try FundingEngine.accept(run: run, mutation: unprotected, currentReadBasis: basis)
         }
 
         var protectedMutation = FundingMutation()
+        let guarded = try FundingAssignment(money: Money("50", currency: .eur), protected: true)
         protectedMutation.allocations = [
-            try FundingAllocation(
-                metadata: metadata, target: reference,
-                assignment: FundingAssignment(money: Money("50", currency: .eur), protected: true))
+            try FundingAllocation(metadata: metadata, target: reference, assignment: guarded)
         ]
         _ = try FundingEngine.accept(run: run, mutation: protectedMutation, currentReadBasis: basis)
     }
