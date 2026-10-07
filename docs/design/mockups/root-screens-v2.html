@@ -180,17 +180,48 @@ aside h2:first-child{margin-top:0}
 .dark .lead .seg button[aria-pressed=true],.ink:not(.dark) .lead .seg button[aria-pressed=true]{background:rgba(255,255,255,.26);color:#FFF;box-shadow:none}
 .lead .status-chip{background:var(--lead-fill);color:var(--lead-ink)}
 .lead .status-chip.warn .sf{color:var(--lead-warn)}
-/* lead chart: expense columns on tracks, income as a marker, the current week on a neutral band */
-.lead .chead{display:flex;justify-content:space-between;align-items:center;margin-top:16px}
+/* Cash flow: paired columns on one zero-based scale; selection values stay above the plot. */
+.lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-ink2);display:inline-flex;align-items:center;gap:5px}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
-.ev{display:inline-block;width:7px;height:7px;border-radius:4px;background:var(--lead-pos)}
-.cols{display:flex;align-items:flex-end;height:96px;margin-top:12px;position:relative}
-.cols .wk{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;height:100%;position:relative;border-radius:10px;padding:4px 0}
-.cols .wk.cur{background:var(--lead-fill)}
-.cols .wk .ev{flex:none}
-.cols .tr{width:18px;height:72px;border-radius:6px;background:var(--lead-track);position:relative;overflow:hidden;flex:none}
-.cols .tr i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--lead-ink)}
+.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);color:var(--cash-ink);font-family:var(--font-content)}
+.cashflow .cash-chart{--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill)}
+.cash-readout{min-height:132px;box-sizing:border-box;padding:14px 0 8px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.4}
+.cash-readout p{margin:0;color:var(--cash-secondary)}
+.cash-readout .cash-dates{margin-bottom:10px;color:var(--cash-ink);font-weight:600}
+.cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.cash-values span{display:block;color:var(--cash-secondary,var(--lead-ink2));font-size:13px}
+.cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.cash-values .cash-income{color:var(--cash-pos,var(--lead-pos))}
+.cash-columns{display:flex;align-items:stretch;gap:4px;height:170px;position:relative}
+.cash-columns .wk{flex:1;min-width:0;border:0;background:none;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;font:400 12px var(--font-content);color:var(--cash-ink);cursor:pointer}
+.cash-columns .wk[aria-pressed=true]{background:var(--cash-band)}
+.cash-columns .wk[disabled]{cursor:default;color:var(--cash-secondary)}
+.cash-columns .pair{height:120px;display:flex;align-items:flex-end;gap:4px}
+.cash-columns .tr{width:16px;height:120px;border-radius:6px;background:var(--cash-track);position:relative;overflow:hidden}
+.cash-columns .tr i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--cash-ink)}
+.cash-columns .tr i[data-series=income]{background:var(--cash-pos)}
+.cash-columns .wk.cur .cash-axis{font-weight:600}
+.cash-key{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13px;color:var(--cash-secondary);margin:4px 0 0}
+.cash-key span{display:inline-flex;align-items:center;gap:5px}.cash-key i{display:inline-block;width:8px;height:14px;border-radius:3px;background:var(--cash-ink)}
+.cash-key .cash-income i{background:var(--cash-pos)}
+.cash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cash-chart button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
+.cash-chips button,.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint-lead);font:500 14px var(--font-content);cursor:pointer}
+.cash-chips button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--cash-ink)}
+.cash-chips button[disabled]{color:var(--cash-secondary);cursor:default}
+.cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.cash-selected{margin-top:12px;font-size:14px;color:var(--cash-secondary)}
+.cash-selected h3{font:600 15px var(--font-content);color:var(--cash-ink);margin:0 0 4px}
+.cash-selected p{margin:0}
+.cash-week-list button{display:block;width:100%;text-align:left;margin:8px 0}
+.cash-week-list button span{display:block;font:400 14px/1.5 var(--font-content)}
+.cash-week-list .cash-income{color:var(--lead-pos)}
+.app.xl .cash-readout{min-height:180px;font-size:18px}
+.app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
+.app.xl .cash-columns .wk{font-size:15px}
+.app.xl .cash-chips button,.app.xl .cash-actions button{font-size:18px}
+.app.xl .cash-selected,.app.xl .cash-key{font-size:17px}
 .ax{display:flex;margin-top:8px}
 .ax span{flex:1;text-align:center;font:400 12px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums}
 .ax span.cur{color:var(--lead-ink);font-weight:600}
@@ -509,17 +540,43 @@ const upGroup = (u) => (u.mo === 'Sep' && u.d <= 27 ? 'This week' : (u.mo === 'S
 const upRow = (u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${u.wd} ${u.d} ${u.mo} · ${CAT[u.c][0]} · ${u.kind}`, amt: m(u.v) });
 
 /* ===== Overview ===== */
+function cashWeek(index) {
+  const week = D.weeks[index];
+  if (!week) return null;
+  const coveredEnd = Math.min(week.end, TODAY.d);
+  const records = D.monthActual.filter((x) => Number(x.date.slice(-2)) >= week.start && Number(x.date.slice(-2)) <= coveredEnd);
+  const incMinor = actualSum(records, 1), expMinor = actualSum(records, -1);
+  return { index, week, records, incMinor, expMinor, diffMinor: incMinor - expMinor, unavailable: week.start > TODAY.d,
+    dates: `${week.start}–${week.start > TODAY.d ? week.end : coveredEnd} Sep` };
+}
+function cashWeekLabel(range) {
+  return range.unavailable ? `${range.dates}: unavailable · future period; no recorded values; planned payments are outside this chart` : `${range.dates}: Income ${fmt(range.incMinor / 100)}, Expense ${fmt(range.expMinor / 100)}, Difference ${fmt(range.diffMinor / 100, 'EUR', { sign: true })}${range.week.cur ? ' · through 24 Sep, in progress' : ''}`;
+}
+function cashValues(range) {
+  return `<div class="cash-values"><div><span>Income</span><strong class="cash-income">${m(range.incMinor / 100)}</strong></div><div><span>Expense</span><strong>${m(range.expMinor / 100)}</strong></div><div><span>Difference</span><strong>${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
+}
+function cashChart() {
+  const ranges = D.weeks.map((_, index) => cashWeek(index));
+  const selected = cashWeek(UI.cashSelection), active = selected && !selected.unavailable ? selected : null;
+  const maxMinor = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.incMinor, r.expMinor]));
+  const readout = active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? ' · in progress through 24 Sep' : ''}</p>${cashValues(active)}` : '<p>Recorded Income and Expense · September · EUR</p><p>Select a week to read exact values. The current week covers 21–24 Sep. Future dates have no recorded values; planned payments are outside this chart.</p>';
+  const columns = ranges.map((r) => `<button type="button" class="wk${r.week.cur ? ' cur' : ''}" data-action="cash-week:${r.index}" aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}><span class="pair" aria-hidden="true">${[['income', r.incMinor], ['expense', r.expMinor]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.index}" style="height:${value / maxMinor * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' Sep', '')}</span></button>`).join('');
+  return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${readout}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>Income · left column</span><span><i aria-hidden="true"></i>Expense · right column</span></div><div class="cash-columns" role="group" aria-label="Weekly recorded Income and Expense, shared scale from zero">${columns}</div><div class="cash-chips" role="group" aria-label="Select a week">${ranges.map((r) => actionButton(r.dates, 'cash-week:' + r.index, `aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}`)).join('')}</div>${active ? `<section class="cash-selected" aria-label="Selected week"><h3>Selected · ${active.dates}</h3><p>${active.records.length} source records · all accounts · actual entries only.</p><div class="cash-actions">${actionButton('Show operations', 'cash-operations')}${actionButton('Clear selection', 'cash-clear')}</div></section>` : ''}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
+}
+function hiddenCashChart() {
+  return `<div class="cash-chart"><div class="cash-columns" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${D.weeks.map(() => '<div class="wk"><span class="pair" aria-hidden="true"><span class="tr"></span><span class="tr"></span></span></div>').join('')}</div></div>`;
+}
+function cashWeekList() {
+  return `<p>September 2026 · EUR · all accounts · actual records through 24 Sep. Income minus Expense is Difference. Choose a covered week to select it in the chart.</p><div class="cash-week-list">${D.weeks.map((_, index) => { const r = cashWeek(index); return `<button type="button" data-action="cash-week:${index}" aria-pressed="${UI.cashSelection === index}" ${r.unavailable ? 'disabled' : ''}><b>${r.dates}${r.week.cur ? ' · in progress through 24 Sep' : ''}</b>${r.unavailable ? '<span>unavailable · future period; no recorded values; planned payments are outside this chart</span>' : `<span class="cash-income">Income ${m(r.incMinor / 100)}</span><span>Expense ${m(r.expMinor / 100)}</span><span>Difference ${m(r.diffMinor / 100, 'EUR', { sign: true })}</span>`}</button>`; }).join('')}</div>`;
+}
 function leadOverview() {
-  const max = Math.max(...D.weeks.map((w) => w.exp));
-  const cols = D.weeks.map((w) => `<div class="wk${w.cur ? ' cur' : ''}" aria-label="${w.l}: spent ${fmt(w.exp)}${w.inc ? ', income ' + fmt(w.inc) : ''}">
-      ${w.inc ? '<i class="ev"></i>' : ''}<div class="tr">${w.exp ? `<i style="height:${(w.exp / max) * 100}%"></i>` : ''}</div></div>`).join('');
   return `<div class="lead">
     ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">Difference · 1–${TODAY.label} · in progress</div>
     <p class="sent">You earned <span class="v">${fmt(D.income)}</span> and spent <span class="v">${fmt(D.expense)}</span>. The largest share went to ${chip('housing', 'Housing')} <span class="v">${fmt(D.cats[0][1])}</span>.</p>
-    <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Spent by week · <i class="ev"></i> income'}</span></div>
-    ${UI.flow === 'Flow' ? flowList() : `<div class="cols">${cols}</div><div class="ax">${D.weeks.map((w) => `<span class="${w.cur ? 'cur' : ''}">${w.l}</span>`).join('')}</div>`}
+    <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts'}</span></div>
+    ${UI.flow === 'Flow' ? flowList() : cashChart()}
   </div>`;
 }
 const accountRow = (a) => row({
@@ -757,7 +814,7 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, cashSelection: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
@@ -846,7 +903,7 @@ function renderRecordList() {
 
 function privateScreen() {
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof('24 Sep') : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="Amounts are hidden"><span class="cur">€</span><span>••••</span></div><p class="private-note">Amounts are hidden. Charts, comparisons, and sensitive facts are hidden too.</p></div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? '<p class="private-note">No matching records. Amount matching is off while amounts are hidden.</p>' : ''}${names.map((name) => row({ t: esc(name), s: 'Amounts are hidden', route: 'private-detail' })).join('')}</div>`;
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof('24 Sep') : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="Amounts are hidden"><span class="cur">€</span><span>••••</span></div><p class="private-note">Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.</p>${S.screen === 'overview' && UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? '<p class="private-note">No matching records. Amount matching is off while amounts are hidden.</p>' : ''}${names.map((name) => row({ t: esc(name), s: 'Amounts are hidden', route: 'private-detail' })).join('')}</div>`;
 }
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(label)}</button>`;
 function sheetMarkup() {
@@ -903,6 +960,23 @@ function handleAction(action, el) {
   }
   if (action === 'space') { showSheet('Personal space', '<p>Personal is the only space with demo records. Space changes, invitations, and sharing are outside this offline preview.</p><div class="preview-actions"><button type="button" disabled>Personal · selected</button><button type="button" disabled>Add a space · unavailable</button></div>', true); return; }
   if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; render(); return; }
+  if (action.startsWith('cash-')) {
+    if (hiddenAmounts) { showSheet('Cash flow', ''); return; }
+    if (action.startsWith('cash-week:')) {
+      const range = cashWeek(Number(action.slice(10)));
+      if (!range || range.unavailable) return;
+      const selector = el.closest?.('.cash-chips') ? '.cash-chips' : '.cash-columns';
+      UI.cashSelection = range.index; UI.sheet = null; render();
+      document.querySelector(`${selector} [data-action="cash-week:${range.index}"]`)?.focus({ preventScroll: true }); return;
+    }
+    if (action === 'cash-clear') { const previous = UI.cashSelection; UI.cashSelection = null; render(); document.querySelector(`.cash-columns [data-action="cash-week:${previous}"]`)?.focus({ preventScroll: true }); return; }
+    if (action === 'cash-list') { showSheet('Cash flow · Weekly records', cashWeekList()); return; }
+    if (action === 'cash-operations') {
+      const range = cashWeek(UI.cashSelection);
+      if (!range || range.unavailable) return;
+      showSheet(range.dates + ' · Source records', `<p>All accounts · actual records · EUR</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(x.date)} · ${esc(x.account)} · ${esc(CAT[x.category][0])}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`); return;
+    }
+  }
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; } render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
   if (action === 'flow-other') { showSheet('Other categories', `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
@@ -1011,7 +1085,7 @@ function renderPanel() {
   }));
 }
 const NOTES = {
-  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and weekly expense columns with income markers. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
   transactions: 'The normal view contains the spent total, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
   planning: 'The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
@@ -1024,7 +1098,6 @@ function renderNotes() {
   const proposals = [
     ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
-    ['income-marker', 'Income marker', S.screen === 'overview' && UI.flow === 'Over time' && visible.includes('cashflow') && !hiddenAmounts && !UI.page && !(UI.period.overview || 0), 'An income marker above the weekly expense columns in the Over time template.'],
     ['harbor', 'Harbor palette', S.pal === 'harbor', 'An alternative to the accepted Lagoon default tint.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !UI.page && !(UI.period[S.screen] || 0) && (S.screen !== 'overview' || visible[0] === 'cashflow'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
   ];
@@ -1038,7 +1111,7 @@ function renderNotes() {
     <h2>Proposed · owner decision needed</h2>
     ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="proposed" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${shown ? 'Selected for this review' : 'Not active in this review'}; owner acceptance is pending.</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
-    <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
+    <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="root-screens-v2.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. A fixed CSS frame and text-size selector do not establish adaptive layout or Dynamic Type.</p>`;
 }
 readHash();

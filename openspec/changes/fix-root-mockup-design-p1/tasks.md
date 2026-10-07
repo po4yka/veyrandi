@@ -7,5 +7,5 @@
 
 ## 2. Income magnitude
 
-- [ ] 2.1 Observe red chart checks; add shared-scale columns, reserved exact readout, selection, source routes, and list; pass the same checks and hidden-mode regressions; record evidence.
-- [ ] 2.2 Update the chart handoff and notes, run combined checks and the repository gate, review the scoped diff, and prepare its separate commit on main.
+- [x] 2.1 Observe red chart checks; add shared-scale columns, reserved exact readout, selection, source routes, and list; pass the same checks and hidden-mode regressions; record evidence.
+- [x] 2.2 Update the chart handoff and notes, run combined checks and the repository gate, review the scoped diff, and prepare its separate commit on main.

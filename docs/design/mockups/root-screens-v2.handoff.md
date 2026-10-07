@@ -7,7 +7,8 @@ It supports review of the five root screens and bounded actions from those scree
 The P1 repair changes URL handling, actual-record fixtures, and review routes.
 The P2 repair keeps view scroll state, corrects income styling, and makes
 review status explicit.
-The design P1 repair makes the budget inclusion rule and source records explicit.
+The design P1 repair makes the budget inclusion rule and source records explicit
+and shows income magnitude with exact week selection and a list equivalent.
 Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
 
 ## Sources
@@ -62,6 +63,16 @@ no pace tick. The even-pace example assumes a limit evenly spread over 30 days:
 400.00 × 24 / 30 = 320.00, so spending is 187.72 ahead. This is a synthetic
 illustration; the native domain policy for even pace remains to be specified.
 
+Cash flow Over time uses paired Income and Expense columns on one shared
+zero-based scale. Income of EUR 3200.00 for 1–6 September and EUR 210.00 for
+14–20 September has different magnitudes. A reserved readout above the plot gives
+exact dates, Income, Expense, and Difference. The current interval is 21–24 Sep,
+with EUR 137.97 expense. The future interval has only tracks and an unavailable
+state. Week columns, chips, and the list make the same selection. Show operations
+opens the selected actual records, and Clear selection restores the caption.
+Hidden mode keeps neutral tracks and removes values, financial marks, and cues;
+tracks respect the visible Cash flow block and the Over time mode.
+
 The fixture cutoff is 24 September 2026. All data is synthetic. EUR is the reporting
 currency. The original account and conversion example remains an illustration:
 GEL 150.71 corresponds to EUR 52.75 at the stated rate of 0.35 EUR per GEL.
@@ -88,12 +99,14 @@ The review notes use Shown for HTML content, Proposed for pending owner
 decisions, and Checked for these source and template checks. Selecting Harbor,
 Ink, sticker chips, or the 48 pt hero does not accept those proposals.
 The first visible Overview block supplies the lead sheet in the temporary
-Customize arrangement; hidden mode removes the financial view.
+Customize arrangement; hidden mode removes financial values and marks while
+keeping neutral Over time tracks.
 
 ## Unrun: browser and native checks
 
 Browser render, responsive layout, screen-reader output, touch behavior, focus in
-a real browser, keyboard insets, and native material checks are unrun. The browser
+a real browser, keyboard insets, chart readout height, touch-and-hold scrubbing,
+and native material checks are unrun. The browser
 tool rejected local-file navigation in this conversation; no alternate browser
 automation was used to bypass that restriction.
 
@@ -102,6 +115,7 @@ automation was used to bypass that restriction.
 | Scenario | Proposed native check | Status |
 | --- | --- | --- |
 | Source records match weekly and monthly values | Swift Testing at the report query boundary with independent exact expectations | Proposed, unrun |
+| Cash flow scale and exact selection agree with the ledger | Swift Testing for series amounts; UI checks for week/list/source routes and reserved readout; inspect normal and larger text in both appearances | Proposed, unrun |
 | Budget source selection reconciles with reports and excluded categories | Swift Testing at the budget query boundary with exact source IDs and EUR 507.72 / -107.72 expectations | Proposed, unrun |
 | Root command opens its task and dismissal returns | XCTest UI action and focus checks | Proposed, unrun |
 | Hidden mode covers values, charts, details, and spoken text | UI checks plus VoiceOver inspection | Proposed, unrun |
