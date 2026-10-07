@@ -49,8 +49,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 10. F531 Proposal consistency and run link
 
-- [ ] 10.1 Add tests in `AnalysisRecordsTests.swift`: classification on a category target, a funding amount on an event target, empty evidence and duplicate evidence fail at construction; the compatible pairs from design.md pass; `validate(run:)` fails for a generating run, a different run ID, an inactive run and a scope without a target domain, and passes for a validated run. Red.
-- [ ] 10.2 Add the compatibility check, the evidence rules and `validate(run:)` to `AnalysisProposal`; update the existing proposal test to include evidence. Check: focused `AnalysisRecordsTests` pass. Update the proposal paragraph of `docs/architecture/ai-and-insights.md`.
+- [x] 10.1 Add tests in `AnalysisRecordsTests.swift`: classification on a category target, a funding amount on an event target, empty evidence and duplicate evidence fail at construction; the compatible pairs from design.md pass; `validate(run:)` fails for a generating run, a different run ID, an inactive run and a scope without a target domain, and passes for a validated run. Red.
+- [x] 10.2 Add the compatibility check, the evidence rules and `validate(run:)` to `AnalysisProposal`; update the existing proposal test to include evidence. Check: focused `AnalysisRecordsTests` pass. Update the proposal paragraph of `docs/architecture/ai-and-insights.md`.
 
 ## 11. F554 Usage funding
 

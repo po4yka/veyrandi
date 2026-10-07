@@ -46,7 +46,11 @@ output constrains shape; it does not prove correctness. See
 
 An analysis result can include a typed proposal for an existing domain command.
 The proposal is a draft with target IDs, versions, selected scope, proposed values,
-assumptions and evidence. It has no executable write tool. The host flow is:
+assumptions and evidence. It has no executable write tool. A proposal needs at least
+one distinct evidence reference, and its change must fit its target (for example, a
+classification only on an event and a funding amount only on a funding target). It
+links only to an active, validated run whose scope covers a domain of the target. The
+host flow is:
 
 1. Validate the proposal and show its predicted changes and unresolved fields.
 2. Let the user select the proposed items and correct their values or destination.

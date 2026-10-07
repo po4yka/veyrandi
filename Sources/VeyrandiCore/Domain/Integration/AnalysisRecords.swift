@@ -204,6 +204,28 @@ public enum ProposalTarget: Hashable, Sendable {
         case .category(let target): try target.require(spaceID: spaceID)
         }
     }
+
+    /// The domains in which the target lives. A run needs at least one of them in its scope.
+    var domains: Set<FinancialDomain> {
+        switch self {
+        case .event, .category: [.activity]
+        case .budget: [.budgets]
+        case .plan: [.plans]
+        case .funding: [.goals, .plans]
+        case .recurrence: [.subscriptions, .obligations]
+        }
+    }
+
+    func accepts(_ change: ProposedChange) -> Bool {
+        switch (self, change) {
+        case (_, .note): true
+        case (.event, .amount), (.budget, .amount), (.plan, .amount), (.recurrence, .amount): true
+        case (.event, .date), (.plan, .date), (.recurrence, .date): true
+        case (.event, .classification): true
+        case (.funding, .funding): true
+        default: false
+        }
+    }
 }
 
 public enum ProposedChange: Hashable, Sendable {
@@ -227,11 +249,26 @@ public struct AnalysisProposal: Hashable, DomainEntity {
         try target.require(spaceID: metadata.spaceID)
         for evidence in terms.evidence { try evidence.require(spaceID: metadata.spaceID) }
         if case .classification(let category) = terms.change { try category?.require(spaceID: metadata.spaceID) }
+        guard target.accepts(terms.change) else { throw DomainValidationError.invalidValue("proposal change") }
+        guard !terms.evidence.isEmpty else { throw DomainValidationError.missingReference("proposal evidence") }
+        guard Set(terms.evidence).count == terms.evidence.count else { throw DomainValidationError.duplicateIdentity }
         self.id = id
         self.metadata = metadata
         self.run = run
         self.target = target
         self.terms = terms
+    }
+
+    /// A proposal is a draft only for an active, validated run whose scope covers the target.
+    public func validate(run analysis: AnalysisRun) throws {
+        guard run.id == analysis.id, run.spaceID == analysis.metadata.spaceID,
+            run.spaceID == metadata.spaceID
+        else { throw DomainValidationError.missingReference("analysis run") }
+        guard analysis.metadata.state == .active else { throw DomainValidationError.invalidState("inactive run") }
+        guard analysis.runState == .validated else { throw DomainValidationError.invalidState("run state") }
+        guard !target.domains.isDisjoint(with: analysis.request.scope.domains) else {
+            throw DomainValidationError.scopeMismatch
+        }
     }
 }
 
