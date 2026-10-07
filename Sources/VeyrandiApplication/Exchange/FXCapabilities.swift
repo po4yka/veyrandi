@@ -3,24 +3,25 @@ import VeyrandiCore
 public struct FXCapabilities: Hashable, Sendable {
     public let source: FXSource
     public let requiresCredential: Bool
-    public let supportsDate: Bool
-    public let supportsRange: Bool
     public let attributionURL: String
     public let rightsRequireReview: Bool
 
-    public var rateKinds: Set<FXRateKind> {
-        if source == .tbc { return [.officialReference, .bankBuy, .bankSell] }
-        if source == .frankfurter { return [.officialReference, .blendedReference] }
-        if source == .treasury { return [.reporting] }
-        if source == .currencyAPI { return [.unspecified] }
-        if [.nbg, .cbr, .ecb, .federalReserve].contains(source) { return [.officialReference] }
-        return [.indicativeMidpoint]
+    public func rateKinds(variant: FXVariant) -> Set<FXRateKind> {
+        switch (source, variant) {
+        case (.tbc, .tbcOfficial): return [.officialReference]
+        case (.tbc, _): return [.bankBuy, .bankSell]
+        case (.frankfurter, .provider): return [.officialReference]
+        case (.frankfurter, _): return [.blendedReference]
+        case (.treasury, _): return [.reporting]
+        case (.currencyAPI, _): return [.unspecified]
+        case (.nbg, _), (.cbr, _), (.ecb, _), (.federalReserve, _): return [.officialReference]
+        default: return [.indicativeMidpoint]
+        }
     }
 
     public static var registry: [Self] { FXSource.allCases.map(describe) }
 
     public static func describe(_ source: FXSource) -> Self {
-        let latestOnly: Set<FXSource> = [.exchangeRateOpen, .tbc]
         let publicSources: Set<FXSource> = [
             .nbg, .cbr, .ecb, .frankfurter, .exchangeRateOpen, .federalReserve, .treasury,
         ]
@@ -39,12 +40,15 @@ public struct FXCapabilities: Hashable, Sendable {
         ]
         return Self(
             source: source, requiresCredential: !publicSources.contains(source),
-            supportsDate: !latestOnly.contains(source), supportsRange: !latestOnly.contains(source),
             attributionURL: links[source] ?? "", rightsRequireReview: true)
     }
 
     public func supportsHistory(variant: FXVariant) -> Bool {
-        supportsDate || (source == .tbc && variant == .tbcOfficial)
+        switch source {
+        case .exchangeRateOpen: return false
+        case .tbc: return variant == .tbcOfficial
+        default: return true
+        }
     }
 
     public func validate(_ query: FXQuery) throws {

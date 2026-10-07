@@ -4,8 +4,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F139 Variant-aware capabilities
 
-- [ ] 1.1 Add `FXCapabilitiesTests` in the Application tests: TBC standard has no history and kinds bank buy and bank sell; TBC official has history and only the official kind; Frankfurter standard is blended and a provider variant is official; `validate` still throws `unsupported` for a TBC standard date read. Red: `rateKinds(variant:)` does not exist (compile failure only), so the red state is the missing API.
-- [ ] 1.2 Remove `supportsDate`, `supportsRange` and `rateKinds` from `FXCapabilities`, add `rateKinds(variant:)` and a private latest-only rule behind `supportsHistory(variant:)`. Check: focused `FXCapabilitiesTests` and `FXServiceTests` pass and `rg "supportsDate|supportsRange" Sources Tests docs` finds nothing.
+- [x] 1.1 Add `FXCapabilitiesTests` in the Application tests: TBC standard has no history and kinds bank buy and bank sell; TBC official has history and only the official kind; Frankfurter standard is blended and a provider variant is official; `validate` still throws `unsupported` for a TBC standard date read. Red: `rateKinds(variant:)` does not exist (compile failure only), so the red state is the missing API.
+- [x] 1.2 Remove `supportsDate`, `supportsRange` and `rateKinds` from `FXCapabilities`, add `rateKinds(variant:)` and a private latest-only rule behind `supportsHistory(variant:)`. Check: focused `FXCapabilitiesTests` and `FXServiceTests` pass and `rg "supportsDate|supportsRange" Sources Tests docs` finds nothing.
 
 ## 2. F158 Cache key without the currency set
 
