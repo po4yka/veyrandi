@@ -98,7 +98,7 @@ share its target. Account and pooled allocations draw on the same backing. A fal
 in backing exposes shortage instead of creating credit. Missing balances or rates
 block proposals that depend on them. A zero balance needs no rate, and a forecast currency with a zero start and no flows adds no conversion gap. Original assigned denomination stays fixed;
 an FX estimate changes target coverage only.
-Funding and forecast conversions use the dated direct-or-inverse rate selection, so an inverse-only rate converts and two same-day rates that disagree fail with `conflict`. An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
+Funding and forecast conversions use the dated direct-or-inverse rate selection, so an inverse-only rate converts and two same-day rates that disagree fail with `conflict`. A funding read rejects an effective allocation under a trashed target and an effective use of a trashed allocation (`invalidState`); the adapter trashes the whole group through reviewed redistribution. An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
 
 Proposals apply priority, explicit order and stable identity. Top-up requests the
 positive target gap; fixed contribution retains its stated amount. Amount-by-date

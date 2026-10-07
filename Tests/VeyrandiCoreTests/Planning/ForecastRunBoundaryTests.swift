@@ -287,11 +287,10 @@ extension ForecastRunBoundaryTests {
                     try Money("120", currency: .usd))
             }
         }
-        records.rates = [
-            try ExchangeRateBasis(
-                pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
-                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
-        ]
+        let inverseRate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [inverseRate]
         let read = try ForecastRead(
             basis: basis, cutoff: executionDay(),
             horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .eur,

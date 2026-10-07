@@ -12,21 +12,19 @@ struct FundingAcceptanceBoundaryTests {
         let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
 
         var unrated = FundingMutation()
-        unrated.allocations = [
-            try FundingAllocation(
-                metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
-                assignment: FundingAssignment(money: Money("10", currency: .usd)))
-        ]
+        let unratedAllocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
+            assignment: FundingAssignment(money: Money("10", currency: .usd)))
+        unrated.allocations = [unratedAllocation]
         #expect(throws: DomainValidationError.invalidState("incomplete funding backing")) {
             try FundingEngine.accept(run: run, mutation: unrated, currentReadBasis: basis)
         }
 
         var oversized = FundingMutation()
-        oversized.allocations = [
-            try FundingAllocation(
-                metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
-                assignment: FundingAssignment(money: Money("250", currency: .eur)))
-        ]
+        let oversizedAllocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID), target: reference,
+            assignment: FundingAssignment(money: Money("250", currency: .eur)))
+        oversized.allocations = [oversizedAllocation]
         #expect(throws: DomainValidationError.outOfRange("funding shortage")) {
             try FundingEngine.accept(run: run, mutation: oversized, currentReadBasis: basis)
         }
@@ -96,11 +94,10 @@ extension FundingAcceptanceBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
 
         var release = FundingMutation()
-        release.uses = [
-            try FundingUse(
-                metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: held.id),
-                money: Money("10", currency: .eur), kind: .released(confirmedProtectedRelease: true))
-        ]
+        let releaseTen = try FundingUse(
+            metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: held.id),
+            money: Money("10", currency: .eur), kind: .released(confirmedProtectedRelease: true))
+        release.uses = [releaseTen]
         #expect(throws: DomainValidationError.invalidState("minimum reserve release requires confirmation")) {
             try FundingEngine.accept(run: run, mutation: release, currentReadBasis: basis)
         }
@@ -124,11 +121,10 @@ extension FundingAcceptanceBoundaryTests {
         let run = try fundingRun(basis: basis, records: records)
 
         var release = FundingMutation()
-        release.uses = [
-            try FundingUse(
-                metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: held.id),
-                money: Money("2", currency: .eur), kind: .released(confirmedProtectedRelease: true))
-        ]
+        let releaseTwo = try FundingUse(
+            metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: held.id),
+            money: Money("2", currency: .eur), kind: .released(confirmedProtectedRelease: true))
+        release.uses = [releaseTwo]
         _ = try FundingEngine.accept(run: run, mutation: release, currentReadBasis: basis)
     }
 
@@ -148,11 +144,10 @@ extension FundingAcceptanceBoundaryTests {
             let run = try fundingRun(basis: basis, records: records)
 
             var added = FundingMutation()
-            added.allocations = [
-                try FundingAllocation(
-                    metadata: metadata, target: reference,
-                    assignment: FundingAssignment(money: Money("50", currency: .eur)))
-            ]
+            let closedAllocation = try FundingAllocation(
+                metadata: metadata, target: reference,
+                assignment: FundingAssignment(money: Money("50", currency: .eur)))
+            added.allocations = [closedAllocation]
             #expect(throws: DomainValidationError.invalidState("inactive funding target")) {
                 try FundingEngine.accept(run: run, mutation: added, currentReadBasis: basis)
             }
@@ -177,12 +172,11 @@ extension FundingAcceptanceBoundaryTests {
         let basis = try executionBasis()
         let run = try fundingRun(basis: basis, records: fundedRecords(basis: basis))
         var mutation = FundingMutation()
-        mutation.allocations = [
-            try FundingAllocation(
-                metadata: RecordMetadata(spaceID: basis.spaceID),
-                target: ScopedReference(spaceID: basis.spaceID, id: EntityID()),
-                assignment: FundingAssignment(money: Money("10", currency: .eur)))
-        ]
+        let orphanAllocation = try FundingAllocation(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            target: ScopedReference(spaceID: basis.spaceID, id: EntityID()),
+            assignment: FundingAssignment(money: Money("10", currency: .eur)))
+        mutation.allocations = [orphanAllocation]
         #expect(throws: DomainValidationError.missingReference("funding target")) {
             try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
         }

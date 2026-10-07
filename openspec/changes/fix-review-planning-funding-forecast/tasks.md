@@ -89,8 +89,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 18. F362 Trashed targets and allocations still count
 
-- [ ] 18.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: read construction throws `invalidState` for an effective allocation under a trashed target and for an effective consumption of a trashed allocation. Red: both keep their claims. Check which existing tests build such a state before the fix. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 18.2 In `Sources/VeyrandiCore/Domain/Planning/FundingRead.swift` `FundingRecords.validate` reject both inconsistencies. Fix an existing fixture only when it builds an inconsistent store, and note it in evidence.md. Check: the same filter passes.
+- [x] 18.1 Add `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` cases: read construction throws `invalidState` for an effective allocation under a trashed target and for an effective consumption of a trashed allocation. Red: both keep their claims. Check which existing tests build such a state before the fix. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 18.2 In `Sources/VeyrandiCore/Domain/Planning/FundingRead.swift` `FundingRecords.validate` reject both inconsistencies. Fix an existing fixture only when it builds an inconsistent store, and note it in evidence.md. Check: the same filter passes.
 
 ## 19. F379 Zero-remaining allocations create gaps
 

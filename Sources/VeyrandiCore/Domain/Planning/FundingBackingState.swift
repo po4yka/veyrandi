@@ -32,14 +32,7 @@ struct FundingBackingState {
                 gaps.insert(.balance(reference)); continue
             }
             try balance.require(currency: unit.currency)
-            let converted: ExactRational
-            if balance.isZero {
-                converted = .zero
-            } else if let rated = try FundingArithmetic.converted(
-                balance, to: read.reportingCurrency, rates: read.records.rates, asOf: read.cutoff)
-            {
-                converted = rated
-            } else {
+            guard let converted = try reportingValue(balance) else {
                 gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
                 continue
             }
@@ -47,6 +40,12 @@ struct FundingBackingState {
             sources[reference] = FundingArithmetic.positive(ExactRational(balance.amount))
             backing.append(FundingBacking(unit: reference, balance: balance, reportingAmount: converted))
         }
+    }
+
+    private func reportingValue(_ money: Money) throws -> ExactRational? {
+        if money.isZero { return .zero }
+        return try FundingArithmetic.converted(
+            money, to: read.reportingCurrency, rates: read.records.rates, asOf: read.cutoff)
     }
 
     private func eligible(_ account: Account, unit: AccountUnit) -> Bool {

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -259,11 +260,9 @@ extension FundingEngineBoundaryTests {
         #expect(try #require(plan.proposals.first).suggested == (try Money("60", currency: .usd)))
 
         var mutation = FundingMutation()
-        mutation.allocations = [
-            try FundingAllocation(
-                metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("60", currency: .usd))
-            )
-        ]
+        let dollarAllocation = try FundingAllocation(
+            metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("60", currency: .usd)))
+        mutation.allocations = [dollarAllocation]
         let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
         let next = try FundingEngine.evaluate(read: accepted, currentReadBasis: accepted.basis)
         #expect(next.assigned == (try Money("50", currency: .eur)))
@@ -309,6 +308,40 @@ extension FundingEngineBoundaryTests {
         #expect(rated.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
     }
 
+    @Test func effectiveRecordsCannotHangUnderTrashedParents() throws {
+        let basis = try executionBasis()
+        let trashed = try RecordMetadata(
+            spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0),
+            state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        var records = try fundedRecords(basis: basis)
+        let target = try #require(records.targets.first)
+        let stored = try #require(records.allocations.first)
+
+        var trashedTarget = records
+        let removedTarget = try FundingTarget(
+            id: target.id, metadata: trashed, name: target.name, definition: target.definition)
+        trashedTarget.targets = [removedTarget]
+        #expect(throws: DomainValidationError.invalidState("effective allocation under a trashed target")) {
+            try fundingRun(basis: basis, records: trashedTarget)
+        }
+
+        let removedAllocation = try FundingAllocation(
+            id: stored.id, metadata: trashed, target: stored.target, assignment: stored.assignment)
+        records.allocations = [removedAllocation]
+        let releaseUse = try FundingUse(
+            metadata: RecordMetadata(spaceID: basis.spaceID),
+            allocation: ScopedReference(spaceID: basis.spaceID, id: stored.id), money: Money("20", currency: .eur),
+            kind: .released(confirmedProtectedRelease: true))
+        records.uses = [releaseUse]
+        #expect(throws: DomainValidationError.invalidState("effective use of a trashed allocation")) {
+            try fundingRun(basis: basis, records: records)
+        }
+
+        records.targets = trashedTarget.targets
+        records.uses = []
+        _ = try fundingRun(basis: basis, records: records)
+    }
+
     private func eurToUsd(_ value: String) throws -> ExchangeRateBasis {
         try ExchangeRateBasis(
             pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal(value),
@@ -325,11 +358,10 @@ extension FundingEngineBoundaryTests {
         records.units = [unit]
         records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("120", currency: .usd))
-        records.targets = [
-            try FundingTarget(
-                metadata: metadata, name: "Trip",
-                definition: FundingDefinition(purpose: .plan, target: Money("600", currency: .usd)))
-        ]
+        let dollarTarget = try FundingTarget(
+            metadata: metadata, name: "Trip",
+            definition: FundingDefinition(purpose: .plan, target: Money("600", currency: .usd)))
+        records.targets = [dollarTarget]
         records.rates = rates
         return records
     }
