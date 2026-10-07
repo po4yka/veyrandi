@@ -128,7 +128,7 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 26. F811 Role grant and grant interval tests
 
-- [ ] 26.1 Add tests in `IdentityAccessTests.swift`: an `allows` matrix over a missing permission, a suspended member, another member ID, another space, an archived or trashed member, an archived or trashed grant, a revision mismatch, an instant before `issuedAt`, at `expiresAt` and before it; a `GrantValidity` with `expiresAt` equal to or before `issuedAt` fails. Test-only: the gate code is correct, so no red is expected.
+- [x] 26.1 Add tests in `IdentityAccessTests.swift`: an `allows` matrix over a missing permission, a suspended member, another member ID, another space, an archived or trashed member, an archived or trashed grant, a revision mismatch, an instant before `issuedAt`, at `expiresAt` and before it; a `GrantValidity` with `expiresAt` equal to or before `issuedAt` fails. Test-only: the gate code is correct, so no red is expected.
 
 ## 27. F526 Invitation expiry
 

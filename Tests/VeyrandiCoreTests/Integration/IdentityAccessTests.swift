@@ -55,4 +55,67 @@ struct IdentityAccessTests {
         }
     }
 
+    @Test("A role grant allows a permission only for the matching active member, revision and time")
+    func allowsMatrix() throws {
+        let spaceID = SpaceID()
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        let expiresAt = Date(timeIntervalSince1970: 200)
+        let access = AccessRevision(spaceID: spaceID, generation: .initial)
+        let later = Date().addingTimeInterval(3600)
+        func metadata(_ space: SpaceID = spaceID, _ state: LifecycleState = .active) throws -> RecordMetadata {
+            try RecordMetadata(spaceID: space, createdAt: issuedAt, state: state)
+        }
+        let member = SpaceMember(metadata: try metadata(), identityID: .init())
+        func grant(state: LifecycleState = .active) throws -> RoleGrant {
+            try RoleGrant(
+                metadata: metadata(spaceID, state),
+                policy: .init(
+                    member: .init(spaceID: spaceID, id: member.id), permissions: [.read, .create],
+                    accessRevision: access, validity: .init(issuedAt: issuedAt, expiresAt: expiresAt)))
+        }
+        let active = try grant()
+        #expect(active.allows(.read, member: member, at: issuedAt, accessRevision: access))
+        #expect(active.allows(.create, member: member, at: Date(timeIntervalSince1970: 199), accessRevision: access))
+        // A permission outside the set.
+        #expect(!active.allows(.delete, member: member, at: issuedAt, accessRevision: access))
+        // Time: before issuance, at expiry, after expiry.
+        let early = Date(timeIntervalSince1970: 99)
+        #expect(!active.allows(.read, member: member, at: early, accessRevision: access))
+        #expect(!active.allows(.read, member: member, at: expiresAt, accessRevision: access))
+        #expect(!active.allows(.read, member: member, at: later, accessRevision: access))
+        // Revision: another generation and another space.
+        let newer = AccessRevision(spaceID: spaceID, generation: Revision(2))
+        #expect(!active.allows(.read, member: member, at: issuedAt, accessRevision: newer))
+        let foreignRevision = AccessRevision(spaceID: SpaceID(), generation: .initial)
+        #expect(!active.allows(.read, member: member, at: issuedAt, accessRevision: foreignRevision))
+        // Member: suspended, another ID, another space, archived and trashed.
+        let suspended = SpaceMember(
+            id: member.id, metadata: try metadata(), identityID: member.identityID, membershipState: .suspended)
+        #expect(!active.allows(.read, member: suspended, at: issuedAt, accessRevision: access))
+        let other = SpaceMember(metadata: try metadata(), identityID: member.identityID)
+        #expect(!active.allows(.read, member: other, at: issuedAt, accessRevision: access))
+        let foreign = SpaceMember(id: member.id, metadata: try metadata(SpaceID()), identityID: member.identityID)
+        #expect(!active.allows(.read, member: foreign, at: issuedAt, accessRevision: access))
+        for state in [LifecycleState.archived, .trashed(removedAt: later)] {
+            let inactive = SpaceMember(
+                id: member.id, metadata: try metadata(spaceID, state), identityID: member.identityID)
+            #expect(!active.allows(.read, member: inactive, at: issuedAt, accessRevision: access))
+            #expect(!(try grant(state: state)).allows(.read, member: member, at: issuedAt, accessRevision: access))
+        }
+    }
+
+    @Test("A grant interval must end after it starts")
+    func grantInterval() throws {
+        let issuedAt = Date(timeIntervalSince1970: 100)
+        #expect(throws: DomainValidationError.invalidValue("grant interval")) {
+            try GrantValidity(issuedAt: issuedAt, expiresAt: issuedAt)
+        }
+        #expect(throws: DomainValidationError.invalidValue("grant interval")) {
+            try GrantValidity(issuedAt: issuedAt, expiresAt: Date(timeIntervalSince1970: 50))
+        }
+        #expect(throws: DomainValidationError.invalidValue("grant interval")) {
+            try GrantValidity(issuedAt: issuedAt, expiresAt: Date(timeIntervalSince1970: .infinity))
+        }
+        _ = try GrantValidity(issuedAt: issuedAt, expiresAt: Date(timeIntervalSince1970: 101))
+    }
 }
