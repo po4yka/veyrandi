@@ -13,12 +13,14 @@ public struct HomeView: View {
                         .font(VeyrandiTypography.font(.title))
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
+                        .accessibilityIdentifier("home.title")
                 } icon: {
                     Image(systemName: "hammer")
                 }
             } description: {
                 Text("The app is ready for its first feature.")
                     .font(VeyrandiTypography.font(.body))
+                    .accessibilityIdentifier("home.description")
             }
             .navigationTitle(AppIdentity.name)
         }

@@ -128,8 +128,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 26. F625 Shell test coupling
 
-- [ ] 26.1 TDD is not applicable to UI test code that this change cannot run. The check is the unsigned build and a diff review.
-- [ ] 26.2 Add `accessibilityIdentifier` values `home.title` and `home.description` in `HomeView`; query them with `waitForExistence` in `UITests/LaunchTests.swift` and `E2ETests/AppLifecycleTests.swift`. Check: `./tools/build.sh` passes; the diff has no immediate `.exists` assertion left (`rg '\.exists' UITests E2ETests`).
+- [x] 26.1 TDD is not applicable to UI test code that this change cannot run. The check is the unsigned build and a diff review.
+- [x] 26.2 Add `accessibilityIdentifier` values `home.title` and `home.description` in `HomeView`; query them with `waitForExistence` in `UITests/LaunchTests.swift` and `E2ETests/AppLifecycleTests.swift`. Check: `./tools/build.sh` passes; the diff has no immediate `.exists` assertion left (`rg '\.exists' UITests E2ETests`).
 
 ## 27. F623 Typography main spec
 

@@ -8,7 +8,7 @@ final class LaunchTests: XCTestCase {
         defer { app.terminate() }
         app.launch()
         XCTAssertTrue(app.navigationBars["Veyrandi"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Ready to build"].exists)
-        XCTAssertTrue(app.staticTexts["The app is ready for its first feature."].exists)
+        XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["home.description"].waitForExistence(timeout: 10))
     }
 }
