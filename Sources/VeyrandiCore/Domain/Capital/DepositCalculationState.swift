@@ -75,8 +75,10 @@ struct DepositCalculationState {
             tax = try tax.adding(withheld)
             netAccrued = try netAccrued.adding(accrued.subtracting(withheld))
             if try capitalizes(on: next, policy: term.policy) {
-                balance = try balance.adding(netAccrued)
-                netAccrued = .zero
+                let credited = try ExactRational(
+                    CapitalArithmetic.money(netAccrued, currency: input.agreement.principal.currency).amount)
+                balance = try balance.adding(credited)
+                netAccrued = try netAccrued.subtracting(credited)
             }
         }
         let currency = input.agreement.principal.currency

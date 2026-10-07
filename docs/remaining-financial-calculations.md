@@ -242,6 +242,9 @@ period rate is not an inferred annual APR.
 
 Deposit simple interest is `sum(balance * rate * year fraction)`. Net accrued
 interest joins capital only on supplied capitalization boundaries.
+At each boundary the credited net interest is rounded half-even to the currency minor
+unit and the remainder stays in the exact accrued carry, so the terminal value keeps
+the total net interest. Gross interest and tax stay exact.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
 close fail. A prohibited term also rejects a withdrawal dated before maturity under

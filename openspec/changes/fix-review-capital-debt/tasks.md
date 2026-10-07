@@ -143,8 +143,8 @@
 
 ## 30. Daily capitalization grows exact digits (F725)
 
-- [ ] 30.1 Failing test, issue F725: Add hand-computed tests: 1000 USD, 0.0525, ACT/365, 13 percent tax, compound daily for 90 days (completes within the limit; each credited amount is a whole minor unit), and for 730 days (no `rational representation` failure). Update the expected values of the quarterly 30E/360 test by hand under the rounding rule. Red: timeout and failure. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 30.2 Fix, issue F725: Round the credited net interest half-even to the currency minor unit at each capitalization boundary and carry the remainder exactly (decision 18). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 30.1 Failing test, issue F725: Add hand-computed tests: 1000 USD, 0.0525, ACT/365, 13 percent tax, compound daily for 90 days (completes within the limit; each credited amount is a whole minor unit), and for 730 days (no `rational representation` failure). Update the expected values of the quarterly 30E/360 test by hand under the rounding rule. Red: timeout and failure. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 30.2 Fix, issue F725: Round the credited net interest half-even to the currency minor unit at each capitalization boundary and carry the remainder exactly (decision 18). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 31. Capitalization decision disagrees with the boundary pass (F711)
 

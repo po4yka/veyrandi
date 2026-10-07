@@ -232,4 +232,42 @@ struct DepositScenarioTests {
             try late.evaluate(cutoff: day(8))
         }
     }
+
+    /// 1000 USD at 0.0525 on actual/365 with 13 percent tax, capitalized every day from 2026-01-01.
+    private func dailyScenario(days: Int) throws -> DepositScenario {
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.0525"), interest: .compound(capitalization: .daily(every: 1)),
+            userTaxRate: ExactDecimal("0.13"))
+        let maturity = try day(1).adding(days: days)
+        let scenario = try Self.scenario(terms: [(day(1), maturity, policy)], maturity: maturity)
+        return try #require(scenario.evaluate(cutoff: maturity).value)
+    }
+
+    private func fraction(_ numerator: String, _ denominator: String) throws -> ExactRational {
+        try ExactRational(numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator))
+    }
+
+    @Test func dailyCapitalizationCreditsWholeMinorUnitsAndCarriesTheRemainder() throws {
+        // Day 1: net interest 1000 * 0.0525 / 365 * 0.87 = 0.12513698... joins as 0.13, the rest is carried.
+        let one = try dailyScenario(days: 1)
+        #expect(one.terminal.value == (try fraction("14601827", "14600")))
+        // Day 2 accrues on 1000.13 and credits the carry with it.
+        let two = try dailyScenario(days: 2)
+        #expect(two.terminal.value == (try fraction("1460365423751", "1460000000")))
+        #expect(two.grossInterest.value == (try fraction("4200273", "14600000")))
+        #expect(two.userTax.value == (try fraction("54603549", "1460000000")))
+    }
+
+    @Test(.timeLimit(.minutes(1))) func dailyCapitalizationFor90DaysIsExact() throws {
+        let value = try dailyScenario(days: 90)
+        #expect(value.terminal.value == (try fraction("23070857897", "22812500")))
+        #expect(value.grossInterest.value == (try fraction("2969631", "228125")))
+        #expect(value.userTax.value == (try fraction("38605203", "22812500")))
+    }
+
+    @Test(.timeLimit(.minutes(1))) func dailyCapitalizationFor730DaysDoesNotOverflowTheRepresentation() throws {
+        let value = try dailyScenario(days: 730)
+        #expect(value.terminal.value == (try fraction("399910844003", "365000000")))
+        #expect(value.grossInterest.value == (try fraction("401274069", "3650000")))
+    }
 }

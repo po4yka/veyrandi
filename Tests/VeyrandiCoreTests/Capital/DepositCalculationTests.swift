@@ -59,7 +59,7 @@ extension DepositCalculationTests {
         let context = try CapitalCalculationFixture.context(metadata: metadata, cutoff: end)
         let input = try DepositCalculationInput(agreement: agreement, opened: start, maturity: end, terms: [term])
         let result = try DepositEngine.evaluate(input, context: context, currentBasis: context.basis)
-        #expect(result.value?.terminal.value == ExactRational(try ExactDecimal("1125.50881")))
+        #expect(result.value?.terminal.value == ExactRational(try ExactDecimal("1125.5089")))
         let daily = try DepositTerms(
             metadata: metadata,
             agreement: ScopedReference(spaceID: metadata.spaceID, id: agreement.id),
