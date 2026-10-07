@@ -35,7 +35,7 @@ struct CashRetentionState {
     var gaps: Set<String> = []
     /// Reviewed transfer weights that a replayed transfer consumed. The rest are reported as gaps.
     var usedWeights: Set<EntityID<AccountMovement>> = []
-    /// Units of liquid-funding accounts with financial effect. Other units are outside the cash system.
+    /// Units of liquid-funding accounts with financial effect, never a credit account. Other units are outside the cash system.
     let participating: [AccountUnit]
     private let participatingReferences: Set<ScopedReference<AccountUnit>>
 
@@ -45,7 +45,9 @@ struct CashRetentionState {
         let accounts = Dictionary(read.ledger.accounts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         participating = read.ledger.units.filter { unit in
             unit.metadata.state.hasFinancialEffect
-                && accounts[unit.account.id].map { $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding }
+                && accounts[unit.account.id].map {
+                    $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding && $0.type != .credit
+                }
                     ?? false
         }
         participatingReferences = Set(

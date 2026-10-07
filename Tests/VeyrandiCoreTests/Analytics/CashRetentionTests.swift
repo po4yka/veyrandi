@@ -217,6 +217,18 @@ struct CashRetentionTests {
         #expect(result.gaps.isEmpty)
     }
 
+    @Test func aCreditAccountWithAnExplicitLiquidFundingPolicyStaysOutsideTheCashSystem() throws {
+        var book = try CashRetentionBook()
+        let card = try book.addUnit(
+            type: .credit, opening: nil, inclusion: AccountInclusionPolicy(liquidFunding: true))
+        book.events = try [book.event(.expense, "-50", unit: card, day: 3)]
+        let result = try book.evaluate(window: 0...10)
+        #expect(result.value?.summaries.isEmpty == true)
+        #expect(result.value?.deficits.isEmpty == true)
+        #expect(result.value?.consumed.isEmpty == true)
+        #expect(result.gaps.isEmpty)
+    }
+
     @Test func aTrashedUnitAddsNoGapAndNoSummary() throws {
         var book = try CashRetentionBook()
         try book.addUnit(opening: nil, unitState: .trashed(removedAt: Date(timeIntervalSince1970: 10)))

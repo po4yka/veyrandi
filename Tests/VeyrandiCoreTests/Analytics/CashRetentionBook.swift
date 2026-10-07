@@ -30,9 +30,10 @@ struct CashRetentionBook {
     mutating func addUnit(
         type: AccountType = .bank, currency: Currency = .usd, opening: String? = "0", openingDay: Int = 0,
         accountState: LifecycleState = .active, unitState: LifecycleState = .active,
-        openingState: LifecycleState = .active
+        openingState: LifecycleState = .active, inclusion: AccountInclusionPolicy? = nil
     ) throws -> AccountUnit {
-        let account = try Account(metadata: metadata(state: accountState), name: "Account", type: type)
+        let account = try Account(
+            metadata: metadata(state: accountState), name: "Account", type: type, inclusion: inclusion)
         let unit = try AccountUnit(
             metadata: metadata(state: unitState), account: .init(spaceID: space, id: account.id), currency: currency)
         accounts.append(account)
