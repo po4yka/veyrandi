@@ -30,6 +30,11 @@ struct FXNormalization {
         return try FXQuote(
             base: base, quote: code, value: FXNumeric.decimal(value), nominal: FXNumeric.decimal(nominal))
     }
+    /// A dated read may get an earlier publication, because the provider returns its latest one before the day. A
+    /// publication from after the day is a wrong answer and is never filtered into an empty table.
+    func requireNotAfterRequestedDay(_ date: FinancialDate) throws {
+        if let requestedDate, date > requestedDate { throw FXError.invalidResponse }
+    }
     func table(_ rows: [FXObservation], next: Date? = nil, unmapped: [FXUnmappedCurrency] = []) throws -> FXTable {
         let ordered = Array(Set(rows)).sorted {
             if $0.evidence.referenceDate != $1.evidence.referenceDate {

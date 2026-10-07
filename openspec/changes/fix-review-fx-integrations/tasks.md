@@ -80,8 +80,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 16. F168 Dated read later than requested
 
-- [ ] 16.1 Add tests in `FXContractTests.swift`: dated Open Exchange Rates, exchangerate.host and currencyAPI reads for 2026-10-01 with a payload stamped on 2026-10-02 fail with `invalidResponse`; a payload stamped 2026-09-30 is accepted and keeps its date; a payload stamped late on the requested day is accepted. Red: the first case returns an empty table.
-- [ ] 16.2 Compare the response date with `requestedDate` in `standard`, `exchangeHost` and `currencyAPI`. Check: `FXContractTests` passes.
+- [x] 16.1 Add tests in `FXContractTests.swift`: dated Open Exchange Rates, exchangerate.host and currencyAPI reads for 2026-10-01 with a payload stamped on 2026-10-02 fail with `invalidResponse`; a payload stamped 2026-09-30 is accepted and keeps its date; a payload stamped late on the requested day is accepted. Red: the first case returns an empty table.
+- [x] 16.2 Compare the response date with `requestedDate` in `standard`, `exchangeHost` and `currencyAPI`. Check: `FXContractTests` passes.
 
 ## 17. F185 Registry check before value
 

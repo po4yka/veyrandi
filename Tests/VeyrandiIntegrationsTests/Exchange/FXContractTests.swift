@@ -194,3 +194,42 @@ struct FXContractTests {
         #expect(await recorder.recorded().isEmpty)
     }
 }
+
+/// A dated read of a timestamp-based provider must not return a publication from after the requested day (F168).
+struct FXDatedTimestampTests {
+    /// 2026-09-30T00:00:00Z, 2026-10-01T23:59:59Z and 2026-10-02T00:00:00Z.
+    private static let september30 = (1_790_726_400, "2026-09-30T00:00:00Z")
+    private static let lateOctober1 = (1_790_899_199, "2026-10-01T23:59:59Z")
+    private static let october2 = (1_790_899_200, "2026-10-02T00:00:00Z")
+
+    private func payload(_ source: FXSource, _ stamp: (Int, String)) -> String {
+        switch source {
+        case .openExchangeRates: return #"{"timestamp":\#(stamp.0),"base":"USD","rates":{"EUR":0.9}}"#
+        case .exchangeRateHost:
+            return #"{"success":true,"timestamp":\#(stamp.0),"source":"USD","quotes":{"USDEUR":0.9}}"#
+        default:
+            return #"{"meta":{"last_updated_at":"\#(stamp.1)"},"data":{"EUR":{"code":"EUR","value":0.9}}}"#
+        }
+    }
+
+    private func read(_ source: FXSource, _ stamp: (Int, String)) async throws -> FXTable {
+        try await fxClient(source, transport: FXFixtureTransport(payload(source, stamp)))
+            .fetch(FXQuery(source: source, period: .date(fxDay(2026, 10, 1))))
+    }
+
+    private static let sources: [FXSource] = [.openExchangeRates, .exchangeRateHost, .currencyAPI]
+
+    @Test(arguments: sources) func publicationAfterTheRequestedDayFails(_ source: FXSource) async throws {
+        await #expect(throws: FXError.invalidResponse) { try await read(source, Self.october2) }
+    }
+
+    @Test(arguments: sources) func earlierPublicationKeepsItsOwnDate(_ source: FXSource) async throws {
+        let table = try await read(source, Self.september30)
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30)])
+    }
+
+    @Test(arguments: sources) func publicationLateOnTheRequestedDayIsAccepted(_ source: FXSource) async throws {
+        let table = try await read(source, Self.lateOctober1)
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 1)])
+    }
+}

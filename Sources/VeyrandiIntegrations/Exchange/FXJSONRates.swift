@@ -38,7 +38,9 @@ extension FXNormalization {
     }
     private func standard(_ root: FXJSON) throws -> FXTable {
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
-        let rows = try indicativeRows(root, date: FXDateText.day(instant), publication: FXPublication(instant: instant))
+        let date = try FXDateText.day(instant)
+        try requireNotAfterRequestedDay(date)
+        let rows = try indicativeRows(root, date: date, publication: FXPublication(instant: instant))
         let next = try root["time_next_update_unix"].map(stamp)
         return try table(rows, next: next)
     }
@@ -118,6 +120,7 @@ extension FXNormalization {
     }
     private func currencyAPI(_ root: FXJSON) throws -> FXTable {
         let instant = try FXDateText.timestamp(root.required("meta").required("last_updated_at").text)
+        try requireNotAfterRequestedDay(FXDateText.day(instant))
         var rows: [FXObservation] = []
         for (code, item) in try root.required("data").object {
             if let quote = try quote(base: "USD", code: code, value: item.required("value").text) {
@@ -132,6 +135,7 @@ extension FXNormalization {
     private func exchangeHost(_ root: FXJSON) throws -> FXTable {
         let base = try root.required("source").text
         let instant = try stamp(root.required("timestamp"))
+        try requireNotAfterRequestedDay(FXDateText.day(instant))
         var rows: [FXObservation] = []
         for (pair, value) in try root.required("quotes").object {
             guard pair.count == 6, pair.hasPrefix(base) else { throw FXError.invalidResponse }
