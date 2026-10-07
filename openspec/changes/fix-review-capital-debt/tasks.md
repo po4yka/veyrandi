@@ -191,8 +191,8 @@
 
 ## 40. Schedule emits zero-principal lines and skips precision checks (F302)
 
-- [ ] 40.1 Failing test, issue F302: Add tests: 0.02 USD over three dates throws; an interest or fee with extra decimal places throws. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'InstallmentValidationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 40.2 Fix, issue F302: Reject a floor equal share below one minor unit and call `requireEntryPrecision` on interest and fees. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 40.1 Failing test, issue F302: Add tests: 0.02 USD over three dates throws; an interest or fee with extra decimal places throws. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'InstallmentValidationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 40.2 Fix, issue F302: Reject a floor equal share below one minor unit and call `requireEntryPrecision` on interest and fees. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 41. Installment obligations are not tied to the agreement (F301)
 

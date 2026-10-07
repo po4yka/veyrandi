@@ -234,6 +234,9 @@ arbitrary fees.
 Installments floor equal principal shares to minor units and put the residual in
 the last installment: `100 -> 33.33, 33.33, 33.34`. `schedule` takes separate `interest` and `fees` arrays
 and each line carries both; the line total is principal plus interest plus fees.
+Interest and fees must use entry precision. A purchase below one minor unit per
+installment fails with `invalidValue("installment equal share")`, because the lines
+could not become obligations with a positive due amount.
 Cancellation does not waive the principal. Annuity amortization takes an explicit
 effective period rate `i`, principal `P` and period count `n`:
 `payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`. The rate has

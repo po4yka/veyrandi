@@ -25,6 +25,7 @@ public enum InstallmentEngine {
         let equal = try CapitalArithmetic.money(
             ExactRational(purchase.amount).divided(by: CapitalArithmetic.rational(dates.count)),
             currency: purchase.currency, rounding: .floor)
+        guard !equal.isZero else { throw DomainValidationError.invalidValue("installment equal share") }
         var allocated = Money(.zero, currency: purchase.currency)
         return try dates.enumerated().map { index, date in
             let principal = index == dates.count - 1 ? try purchase.subtracting(allocated) : equal
@@ -40,6 +41,7 @@ public enum InstallmentEngine {
         let value = values[index]
         try value.require(currency: currency)
         try PlanningValidation.nonnegative(value)
+        try value.requireEntryPrecision()
         return value
     }
 }

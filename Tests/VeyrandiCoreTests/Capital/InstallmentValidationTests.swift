@@ -46,6 +46,30 @@ struct InstallmentValidationTests {
         }
     }
 
+    @Test func scheduleRejectsAPurchaseBelowOneMinorUnitPerInstallment() throws {
+        #expect(throws: DomainValidationError.invalidValue("installment equal share")) {
+            try InstallmentEngine.schedule(purchase: usd("0.02"), dates: dates([1, 2, 3]))
+        }
+        #expect(throws: DomainValidationError.invalidValue("installment equal share")) {
+            try InstallmentEngine.schedule(
+                purchase: Money("2", currency: Currency(code: "JPY")), dates: dates([1, 2, 3]))
+        }
+        let exact = try InstallmentEngine.schedule(purchase: usd("0.03"), dates: dates([1, 2, 3]))
+        #expect(exact.map(\.principal.amount) == (try ["0.01", "0.01", "0.01"].map(ExactDecimal.init)))
+        let residual = try InstallmentEngine.schedule(purchase: usd("0.05"), dates: dates([1, 2, 3]))
+        #expect(residual.map(\.principal.amount) == (try ["0.01", "0.01", "0.03"].map(ExactDecimal.init)))
+    }
+
+    @Test func scheduleInterestAndFeesMustUseEntryPrecision() throws {
+        let days = try dates([1, 2])
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: days, interest: [usd("1"), usd("0.001")])
+        }
+        #expect(throws: DomainValidationError.precisionLoss) {
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: days, fees: [usd("0.005"), usd("1")])
+        }
+    }
+
     @Test func scheduleKeepsInterestAndFeesApartInEveryLine() throws {
         let lines = try InstallmentEngine.schedule(
             purchase: usd("100"), dates: dates([1, 2]), interest: [usd("3"), usd("2")], fees: [usd("0"), usd("1.50")])
