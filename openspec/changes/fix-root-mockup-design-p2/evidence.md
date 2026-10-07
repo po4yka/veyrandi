@@ -1,0 +1,18 @@
+# Evidence
+
+This change affects the HTML review artifact only. TDD uses its generated markup
+and action boundary. No Swift behavior changes; native TDD is not applicable.
+Browser execution was denied earlier in this chat; no alternate browser or local
+server is used to bypass that denial. The Node harness does not measure layout.
+
+## Audit 9: Capital history
+
+`python3 -m unittest discover -s tools/tests -p 'test_root_mockup_capital.py' -q`
+failed four tests before the fix. The same command passes four after the fix.
+The 49 existing mockup checks plus these four pass on the worker copy. Exact
+synthetic snapshot dates, covered ranges, read-only values, and private history
+were exercised. The current snapshot is as of 24 Sep, not a completed month end.
+
+Parent integration: 53 mockup tests passed on the live file. Default P0-only
+structured autoreview passed in an isolated staged snapshot; this is not a P2
+visual audit. Strict OpenSpec validation passed before implementation.

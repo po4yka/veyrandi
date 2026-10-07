@@ -703,27 +703,48 @@ function screenPlanning() {
 }
 
 /* ===== Capital ===== */
-function screenCapital() {
-  const pts = [...D.trend.map((t) => t[1]), D.netWorth];
-  const labels = [...D.trend.map((t) => t[0]), 'Sep'];
-  const top = 12000;
-  const X = (i) => 8 + i * ((400 - 16) / (pts.length - 1)), Y = (v) => 88 - (v / top) * 84;
+/* Synthetic snapshots have exact dates. The current period is not a month end. */
+function capitalSnapshots() {
+  const dates = [['2026-06-30', '30 Jun'], ['2026-07-31', '31 Jul'], ['2026-08-31', '31 Aug']];
+  return [...D.trend.map((t, i) => ({ date: dates[i][0], label: dates[i][1], value: t[1], current: false })),
+    { date: '2026-09-24', label: '24 Sep', value: D.netWorth, current: true }];
+}
+function capitalSnapshotList() {
+  showSheet('Snapshots', `<p>All covered snapshots · EUR. Synthetic illustration fixtures.</p><div class="rows">${capitalSnapshots().map((x) => row({
+    t: x.label + ' 2026', s: x.current ? 'Current period · estimate' : 'Completed month end', amt: m(x.value), route: 'capital-snapshot:' + x.date,
+  })).join('')}</div>`);
+}
+function capitalHistory() {
+  const snapshots = capitalSnapshots().slice(UI.capitalRange === 'recent' ? 1 : 0);
+  const pts = snapshots.map((x) => x.value);
+  const top = Math.ceil(Math.max(...pts) / 1000) * 1000;
+  const X = (i) => 12 + i * (376 / (pts.length - 1)), Y = (v) => 88 - (v / top) * 84;
   const path = (arr, off) => arr.map((v, i) => `${i ? 'L' : 'M'}${X(i + off).toFixed(1)} ${Y(v).toFixed(1)}`).join(' ');
-  const line = `<svg class="line" viewBox="0 0 400 92" aria-hidden="true">
+  const historical = pts.slice(0, -1);
+  return `<div class="capital-history">
+    <div class="chead"><div class="seg" role="group" aria-label="Net worth history range">${[['recent', 'Jul–Sep'], ['all', 'All']].map(([key, label]) => `<button type="button" data-action="capital-range:${key}" aria-pressed="${UI.capitalRange === key}">${label}</button>`).join('')}</div></div>
+    <svg class="line" viewBox="0 0 400 92" aria-hidden="true">
       <line x1="0" y1="88" x2="400" y2="88" stroke="var(--lead-track)" stroke-width="1"/>
-      <path d="${path(pts.slice(0, 3), 0)}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="${path(pts.slice(2), 2)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>
-      ${pts.slice(0, 3).map((v, i) => `<circle cx="${X(i)}" cy="${Y(v)}" r="3" fill="var(--lead)" stroke="var(--lead-ink2)" stroke-width="2"/>`).join('')}
-      <circle cx="${X(3)}" cy="${Y(D.netWorth)}" r="4.5" fill="var(--tint-lead)"/></svg>
-    <div class="ax abs">${labels.map((l, i) => `<span class="${i === 3 ? 'cur' : ''}" style="left:${(X(i) / 400) * 100}%">${l}</span>`).join('')}</div>
-    <div class="cap2"><span>Net worth at month end · from 0</span><span>${fmt(D.trend[0][1])} → ${fmt(D.netWorth)}</span></div>`;
+      <path d="${path(historical, 0)}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${path(pts.slice(-2), pts.length - 2)}" fill="none" stroke="var(--tint-lead)" stroke-width="2.5" stroke-linecap="round"/>
+      ${snapshots.map((x, i) => x.current
+        ? `<rect data-snapshot-date="${x.date}" data-snapshot-kind="current" x="${X(i) - 4}" y="${Y(x.value) - 4}" width="8" height="8" fill="var(--tint-lead)"/>`
+        : `<circle data-snapshot-date="${x.date}" data-snapshot-kind="month-end" cx="${X(i)}" cy="${Y(x.value)}" r="3" fill="var(--lead)" stroke="var(--lead-ink2)" stroke-width="2"/>`).join('')}
+    </svg>
+    <div class="ax">${snapshots.map((x) => `<span class="${x.current ? 'cur' : ''}">${x.label}</span>`).join('')}</div>
+    <div class="cap2"><span>${snapshots[0].label}–24 Sep 2026 · from 0</span><span>${fmt(pts[0])} → ${fmt(D.netWorth)}</span></div>
+    <p class="cap">Month-end snapshots (circles); current snapshot as of 24 Sep 2026 (square) · estimate.</p>
+    <div class="preview-actions">${actionButton('Snapshots', 'capital-snapshots')}</div>
+  </div>`;
+}
+function screenCapital() {
   const lead = `<div class="lead">
     ${trow(T('capital'), asof(`As of ${TODAY.label}`))}
     ${hero(D.netWorth)}
     <div class="cap">Net worth · estimate</div>
     <p class="sent">Since 1 Sep your net worth grew by <span class="v">${fmt(D.growth, 'EUR', { sign: true })}</span>: cash flow <span class="v">${fmt(D.diff, 'EUR', { sign: true })}</span> and valuation <span class="v">${fmt(D.valuation, 'EUR', { sign: true })}</span>.</p>
     <div class="figs"><div class="f"><div class="k">Assets</div><div class="v">${fmt(D.assets)}</div></div><div class="f"><div class="k">Liabilities</div><div class="v">${fmt(D.liabilities)}</div></div></div>
-    ${line}
+    ${capitalHistory()}
   </div>`;
   const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
   const inv = sec({ title: 'Investments', right: m(D.invTotal), body: `<div class="rows">
@@ -814,7 +835,7 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, cashSelection: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+const UI = { scroll: {}, sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
@@ -933,6 +954,13 @@ function budgetScopeDetail() {
 }
 function handleAction(action, el) {
   if (action === 'budget-scope') { budgetScopeDetail(); return; }
+  if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
+  if (action === 'capital-snapshots') { capitalSnapshotList(); return; }
+  if (action.startsWith('capital-snapshot:')) {
+    const snapshot = capitalSnapshots().find((x) => x.date === action.slice(17));
+    if (snapshot) showSheet(snapshot.label + ' 2026', `<p>${snapshot.current ? 'Current period · estimate' : 'Completed month end'} · Net worth ${m(snapshot.value)}</p><p>Synthetic read-only illustration. Historical assets and liabilities are not supplied by this fixture.</p><div class="preview-actions">${actionButton('Back to Snapshots', 'capital-snapshots')}</div>`);
+    return;
+  }
 
   if (action === 'ai') { UI.page = 'ai'; UI.aiState = 'idle'; UI.aiQuery = ''; UI.sheet = null; render(); return; }
   if (action === 'ai-back') { UI.page = null; render(); return; }

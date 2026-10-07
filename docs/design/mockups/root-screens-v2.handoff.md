@@ -127,3 +127,14 @@ native slice is the report query: source expenses of 38.20, 3.60, 18.03, 12.40,
 12.99, and 52.75 must produce 137.97 for 22–24 September and the covered week.
 A bounded production specification and an observed failing Swift test must precede
 that implementation. This handoff does not authorize app integration.
+
+## Design P2 corrections
+
+The Capital history uses exact synthetic dates: 30 Jun, 31 Jul, 31 Aug, and
+24 Sep 2026. The current snapshot is an estimate as of 24 Sep. Completed
+month-end points and the current point have different markers and text. All
+and Jul–Sep select covered ranges. Snapshots opens exact values and dated
+read-only details. Hidden mode exposes no financial history.
+
+See [design P2 evidence](../../../openspec/changes/fix-root-mockup-design-p2/evidence.md).
+Browser rendering and native acceptance remain unrun.
