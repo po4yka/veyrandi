@@ -81,7 +81,7 @@
 
 ## 17. Payoff failure and ordering branches have no tests (F826)
 
-- [ ] 17.1 Failing test, issue F826: Add tests for: both `DebtPaymentOrder` values with a partial payment; `missing payoff budget`; `payoff horizon exhausted`; missing FX gap; receivable rejection; incomplete and duplicate priority; noncash waiver above the owed amount; credits. Tests-only: green at once, so record that red is not applicable. Assert exact gaps in 20. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffBranchTests'`; record red or the stated reason in `evidence.md`.
+- [x] 17.1 Failing test, issue F826: Add tests for: both `DebtPaymentOrder` values with a partial payment; `missing payoff budget`; `payoff horizon exhausted`; missing FX gap; receivable rejection; incomplete and duplicate priority; noncash waiver above the owed amount; credits. Tests-only: green at once, so record that red is not applicable. Assert exact gaps in 20. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffBranchTests'`; record red or the stated reason in `evidence.md`.
 
 ## 18. Negative amortization compares totals across fees and accepted settlements (F312)
 
