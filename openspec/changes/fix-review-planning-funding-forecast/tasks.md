@@ -114,8 +114,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 23. F381 Proposals acceptance rejects during shortage
 
-- [ ] 23.1 Create `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift`: with units 100 EUR and 100 EUR and a 150 EUR allocation on the first unit (shortage 50), `propose` suggests 0 with no assignment. Add a helper that accepts every non-empty proposal of a run and use it in this test. Red: 30 is suggested and acceptance throws. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
-- [ ] 23.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` start with zero available capacity when `run.exactShortage` is nonzero. Add `A proposal suggests no money while a shortage exists` to the Funding section of `docs/financial-engines.md`. Check: the same filter passes.
+- [x] 23.1 Create `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift`: with units 100 EUR and 100 EUR and a 150 EUR allocation on the first unit (shortage 50), `propose` suggests 0 with no assignment. Add a helper that accepts every non-empty proposal of a run and use it in this test. Red: 30 is suggested and acceptance throws. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
+- [x] 23.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` start with zero available capacity when `run.exactShortage` is nonzero. Add `A proposal suggests no money while a shortage exists` to the Funding section of `docs/financial-engines.md`. Check: the same filter passes.
 
 ## 24. F363 Reserve tier in proposal order
 

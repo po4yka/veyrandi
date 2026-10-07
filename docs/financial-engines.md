@@ -108,7 +108,7 @@ and amounts. Minimum and protected reserves stay explicit. A protected-reserve t
 reassignment needs confirmation. Proposals are read-only until separately accepted. Core acceptance validates the
 complete replacement, exact shortages, source capacities and protected release
 before returning one new read generation. A valid release can reduce an existing
-shortage without requiring all shortage to disappear.
+shortage without requiring all shortage to disappear. A proposal suggests no money while a shortage exists, because acceptance rejects a new allocation then.
 While a shortage exists, acceptance allows only a release or use that does not worsen the shortage or any source capacity. It rejects a new allocation and a reassignment, because a reassignment adds a destination allocation. Acceptance rejects a candidate with a new funding gap as incomplete backing (`invalidState`), and only a real shortage as `outOfRange`. A new allocation, and the destination of a reassignment, must use an existing active target. The minimum reserve check values outstanding allocations at the read rates; a retained estimate rate is evidence for target coverage only.
 
 Daily allowance divides nonnegative remaining capacity by remaining financial days,
