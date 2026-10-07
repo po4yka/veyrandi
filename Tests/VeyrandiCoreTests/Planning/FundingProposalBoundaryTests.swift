@@ -104,6 +104,73 @@ extension FundingProposalBoundaryTests {
     }
 }
 
+extension FundingProposalBoundaryTests {
+    @Test func shortageIsTheUncoverableAmountWithoutPartialFunding() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "70", assigned: "1")
+        records.allocations = []
+        let target = try #require(records.targets.first)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+        let run = try fundingRun(basis: basis, records: records)
+
+        let tooLarge = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("80", currency: .eur))],
+            currentReadBasis: basis)
+        let large = try #require(tooLarge.proposals.first)
+        #expect(large.suggested.isZero)
+        #expect(large.assignment == nil)
+        #expect(large.shortage == (try Money("10", currency: .eur)))
+
+        let fits = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("30", currency: .eur))],
+            currentReadBasis: basis)
+        let small = try #require(fits.proposals.first)
+        #expect(small.suggested == (try Money("30", currency: .eur)))
+        #expect(small.shortage.isZero)
+    }
+
+    @Test func subMinorCapacityFloorsTheShortage() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "100.01", assigned: "1")
+        records.allocations = []
+        let unit = try #require(records.units.first)
+        let balance = ScopedReference(spaceID: basis.spaceID, id: unit.id)
+        records.units = [
+            try AccountUnit(
+                id: unit.id, metadata: unit.metadata, account: unit.account, currency: .usd)
+        ]
+        records.balances[balance] = .anchored(try Money("100.01", currency: .usd))
+        records.rates = [
+            try ExchangeRateBasis(
+                pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        ]
+        let target = try #require(records.targets.first)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+        let run = try fundingRun(basis: basis, records: records)
+
+        let sixty = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("60", currency: .eur))],
+            currentReadBasis: basis)
+        #expect(try #require(sixty.proposals.first).shortage == (try Money("10", currency: .eur)))
+
+        let partial = try FundingEngine.propose(
+            run: run,
+            requests: [FundingRequest(target: reference, money: Money("50.01", currency: .eur), allowPartial: true)],
+            currentReadBasis: basis)
+        let proposal = try #require(partial.proposals.first)
+        #expect(proposal.suggested == (try Money("50", currency: .eur)))
+        #expect(proposal.shortage == (try Money("0.01", currency: .eur)))
+
+        let whole = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("50.01", currency: .eur))],
+            currentReadBasis: basis)
+        let rejected = try #require(whole.proposals.first)
+        #expect(rejected.suggested.isZero)
+        #expect(rejected.shortage == (try Money("0.01", currency: .eur)))
+    }
+}
+
 private func acceptAll(_ plan: FundingPlan, run: FundingRun, basis: CalculationReadBasis) throws -> FundingRead {
     var mutation = FundingMutation()
     for proposal in plan.proposals {

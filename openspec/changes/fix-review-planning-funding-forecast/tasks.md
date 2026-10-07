@@ -124,8 +124,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 25. G-planning-funding-forecast-2 All-or-nothing shortage
 
-- [ ] 25.1 Add `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` cases on the default `allowPartial` path: available 70 and request 80 suggests 0 with shortage 10; available 70 and request 30 has shortage 0; a sub-minor capacity floors. Red: shortage is 80. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
-- [ ] 25.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` compute shortage from the floored coverable amount, not from the suggestion. The `docs/domain-model.md` worked example already states the rule; check it matches. Check: the same filter passes.
+- [x] 25.1 Add `Tests/VeyrandiCoreTests/Planning/FundingProposalBoundaryTests.swift` cases on the default `allowPartial` path: available 70 and request 80 suggests 0 with shortage 10; available 70 and request 30 has shortage 0; a sub-minor capacity floors. Red: shortage is 80. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingProposalBoundaryTests`.
+- [x] 25.2 In `Sources/VeyrandiCore/Domain/Planning/FundingProposalState.swift` compute shortage from the floored coverable amount, not from the suggestion. The `docs/domain-model.md` worked example already states the rule; check it matches. Check: the same filter passes.
 
 ## 26. F364 Proposal throws without a target-currency rate
 

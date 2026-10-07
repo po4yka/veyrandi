@@ -45,15 +45,16 @@ struct FundingProposalState {
             capacity = try FundingArithmetic.minimum(capacity, FundingArithmetic.positive(source))
         }
         let fits = try desired.compared(to: capacity) != .orderedDescending
-        let amount = try fits ? desired : request.allowPartial ? FundingArithmetic.minimum(desired, capacity) : .zero
-        let suggested = try FundingArithmetic.money(amount, currency: request.money.currency, rounding: .floor)
+        let coverable = try FundingArithmetic.money(
+            FundingArithmetic.minimum(desired, capacity), currency: request.money.currency, rounding: .floor)
+        let suggested = fits || request.allowPartial ? coverable : Money(.zero, currency: request.money.currency)
         let assigned = ExactRational(suggested.amount)
         available = try available.subtracting(assigned.multiplied(by: factor))
         if case .accountUnit(let reference) = request.source {
             sources[reference] = try (sources[reference] ?? .zero).subtracting(assigned)
         }
         return try FundingProposal(
-            request: request, suggested: suggested, shortage: request.money.subtracting(suggested),
+            request: request, suggested: suggested, shortage: request.money.subtracting(coverable),
             assignment: assignment(request, suggested: suggested))
     }
 
