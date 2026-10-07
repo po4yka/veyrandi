@@ -26,28 +26,28 @@
 
 ## 6. Foreign multi-portion payment rounding order (F290)
 
-- [ ] 6.1 Failing test, issue F290: Add a test: USD 1.00 per principal, interest and fee portion at rate 0.333 with settlement EUR 0.34, 0.33, 0.33 is accepted; another split of the same EUR 1.00 total throws converted coverage; portions 0.333 and 0.667 stay accepted as 0.33 and 0.67. Red: the first case throws. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtBalancedSettlementTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 6.2 Fix, issue F290: Add one largest-remainder allocation helper (ties principal, interest, fees) used by `DebtSettlementAmounts` and `validateActual`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 6.1 Failing test, issue F290: Add a test: USD 1.00 per principal, interest and fee portion at rate 0.333 with settlement EUR 0.34, 0.33, 0.33 is accepted; another split of the same EUR 1.00 total throws converted coverage; portions 0.333 and 0.667 stay accepted as 0.33 and 0.67. Red: the first case throws. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtBalancedSettlementTests'`; record red or the stated reason in `evidence.md`.
+- [x] 6.2 Fix, issue F290: Add one largest-remainder allocation helper (ties principal, interest, fees) used by `DebtSettlementAmounts` and `validateActual`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 7. Captured debt inputs omit values (F315)
 
-- [ ] 7.1 Failing test, issue F315: Add a test: two inputs differing only in opening date, settlement date, policy, day count, initial fees, fee charges or actual parts produce different `context.inputs`. Replace nothing else. Red: equal inputs. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 7.2 Fix, issue F315: Capture the values through `CalculationInputValue` in `DebtEngine.evaluate` and `CapitalArithmetic.inputs`; the assertion `inputs.count == 7` in the existing test is replaced in group 42. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 7.1 Failing test, issue F315: Add a test: two inputs differing only in opening date, settlement date, policy, day count, initial fees, fee charges or actual parts produce different `context.inputs`. Replace nothing else. Red: equal inputs. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 7.2 Fix, issue F315: Capture the values through `CalculationInputValue` in `DebtEngine.evaluate` and `CapitalArithmetic.inputs`; the assertion `inputs.count == 7` in the existing test is replaced in group 42. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 8. Debt or deposit opened after the cutoff (F288)
 
-- [ ] 8.1 Failing test, issue F288: Add tests: a debt and a deposit that open after the cutoff return `value == nil` and a `not yet open` gap with the identity; the portfolio keeps the other debts; an elapsed-day overflow still throws. Red: `debt horizon` throw. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 8.2 Fix, issue F288: Return the gap result in `DebtEngine.evaluate` and `DepositEngine.evaluate`; keep the throw for the 36600-day limit only. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 8.1 Failing test, issue F288: Add tests: a debt and a deposit that open after the cutoff return `value == nil` and a `not yet open` gap with the identity; the portfolio keeps the other debts; an elapsed-day overflow still throws. Red: `debt horizon` throw. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 8.2 Fix, issue F288: Return the gap result in `DebtEngine.evaluate` and `DepositEngine.evaluate`; keep the throw for the 36600-day limit only. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 9. Inactive record validated before its inactive result (F294)
 
-- [ ] 9.1 Failing test, issue F294: Add tests: a trashed debt with a settlement that links to a missing event inside `evaluatePortfolio` does not fail the portfolio; a trashed deposit with overlapping terms returns the inactive gap; scope errors still throw. Red: `missing reference`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 9.2 Fix, issue F294: Split `DebtCalculationValidation` into scope checks and record checks; run record checks after the inactive return. Check the deposit agreement state before `DepositCalculationState` construction, after scope checks. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 9.1 Failing test, issue F294: Add tests: a trashed debt with a settlement that links to a missing event inside `evaluatePortfolio` does not fail the portfolio; a trashed deposit with overlapping terms returns the inactive gap; scope errors still throw. Red: `missing reference`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 9.2 Fix, issue F294: Split `DebtCalculationValidation` into scope checks and record checks; run record checks after the inactive return. Check the deposit agreement state before `DepositCalculationState` construction, after scope checks. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 10. Payoff timeline cost is quadratic (G-capital-debt-5)
 
-- [ ] 10.1 Failing test, issue G-capital-debt-5: Measure first: build a loan with 3000 accepted future settlements and 4096 request dates; add the test with `.timeLimit` and an equality check against the outcome of a small equivalent. Record the measured time before the change; if it is already fast, record that, keep the equivalence test and do not claim red. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffScaleTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 10.2 Fix, issue G-capital-debt-5: Pre-group accepted settlements and fee dates by date per loan once when `DebtPayoffState` is created; use the groups in `timeline`, `hasFutureSettlement` and `applyAcceptedSettlements`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 10.1 Failing test, issue G-capital-debt-5 (not red: 11.7 s before, under the 1 minute limit): Measure first: build a loan with 3000 accepted future settlements and 4096 request dates; add the test with `.timeLimit` and an equality check against the outcome of a small equivalent. Record the measured time before the change; if it is already fast, record that, keep the equivalence test and do not claim red. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffScaleTests'`; record red or the stated reason in `evidence.md`.
+- [x] 10.2 Fix, issue G-capital-debt-5: Pre-group accepted settlements and fee dates by date per loan once when `DebtPayoffState` is created; use the groups in `timeline`, `hasFutureSettlement` and `applyAcceptedSettlements`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 11. Payoff drops fee dates and budgets silently (F296)
 

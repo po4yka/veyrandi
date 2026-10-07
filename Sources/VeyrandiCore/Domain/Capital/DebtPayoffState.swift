@@ -9,6 +9,10 @@ struct DebtPayoffState {
     var payments: [DebtPayoffPayment] = []
     var negative: Set<ScopedReference<Debt>> = []
     var gaps: [String] = []
+    let requestDates: Set<FinancialDate>
+    let acceptedByDate: [[FinancialDate: [DatedDebtSettlement]]]
+    let timelineDates: [FinancialDate]
+    let lastEffectDate: FinancialDate?
 
     init(request: DebtPayoffRequest, context: FinancialCalculationContext) throws {
         self.request = request
@@ -36,6 +40,11 @@ struct DebtPayoffState {
             try position.overpayment.value.adding(CapitalArithmetic.positive(position.interest.value.negated()))
                 .adding(CapitalArithmetic.positive(position.fees.value.negated()))
         }
+        requestDates = Set(request.dates)
+        let schedule = DebtPayoffSchedule(request: request, cutoff: context.cutoff)
+        acceptedByDate = schedule.acceptedByDate
+        timelineDates = schedule.timelineDates
+        lastEffectDate = schedule.lastEffectDate
         if case .priority(let references) = request.strategy {
             try PlanningValidation.unique(references)
             guard Set(references) == Set(request.loans.map { reference($0) }) else {
@@ -46,16 +55,14 @@ struct DebtPayoffState {
 
     mutating func run() throws {
         var previous = context.cutoff
-        let horizon = request.dates.last ?? context.cutoff
-        let dates = timeline(through: horizon)
-        for date in dates {
-            if try totalBalances().allSatisfy(\.isZero), !hasFutureSettlement(from: previous, through: horizon) {
+        for date in timelineDates {
+            if try totalBalances().allSatisfy(\.isZero), !hasFutureSettlement(after: previous) {
                 break
             }
             let before = try totalBalances()
             try accrue(from: previous, to: date)
             try applyAcceptedSettlements(on: date)
-            guard request.dates.contains(date) else { previous = date; continue }
+            guard requestDates.contains(date) else { previous = date; continue }
             let minima = try activeMinima(date)
             guard let budget = request.budgets[date] else { gaps.append("missing payoff budget"); break }
             try budget.require(currency: context.reportingCurrency)

@@ -1,27 +1,10 @@
 extension DebtPayoffState {
-    func timeline(through end: FinancialDate) -> [FinancialDate] {
-        let settlementDates = request.loans.flatMap { $0.input.settlements }.filter {
-            $0.settlement.metadata.state.hasFinancialEffect && $0.date > context.cutoff && $0.date <= end
-        }.map(\.date)
-        let feeDates = request.loans.flatMap { $0.feesByDate.keys }.filter { $0 > context.cutoff && $0 <= end }
-        return Set(request.dates + settlementDates + feeDates).sorted()
-    }
-    func hasFutureSettlement(from date: FinancialDate, through end: FinancialDate) -> Bool {
-        request.loans.contains { loan in
-            if loan.feesByDate.contains(where: { $0.key > date && $0.key <= end && $0.value.isPositive }) {
-                return true
-            }
-            return loan.input.settlements.contains {
-                $0.settlement.metadata.state.hasFinancialEffect && $0.date > date && $0.date <= end
-            }
-        }
+    func hasFutureSettlement(after date: FinancialDate) -> Bool {
+        lastEffectDate.map { $0 > date } ?? false
     }
     mutating func applyAcceptedSettlements(on date: FinancialDate) throws {
         for index in request.loans.indices {
-            let settlements = request.loans[index].input.settlements.filter {
-                $0.settlement.metadata.state.hasFinancialEffect && $0.date == date
-            }
-            for dated in settlements.sorted(by: DebtSettlementOrder.before) {
+            for dated in acceptedByDate[index][date] ?? [] {
                 try apply(dated.settlement, index: index, date: date)
             }
         }
@@ -62,5 +45,40 @@ extension DebtPayoffState {
                     exactFees: MoneyCalculations.quantity(settlement.amounts.fees),
                     interest: settlement.amounts.interest, fees: settlement.amounts.fees))
         }
+    }
+}
+
+/// The dates a payoff run visits, grouped once so each date costs a lookup instead of a scan of every settlement.
+struct DebtPayoffSchedule {
+    /// Accepted settlements per loan in `(cutoff, last request date]`, in application order for each date.
+    let acceptedByDate: [[FinancialDate: [DatedDebtSettlement]]]
+    /// Request dates plus accepted settlement and fee dates, ascending.
+    let timelineDates: [FinancialDate]
+    /// The last date with an accepted settlement or a positive fee, or nil when there is none.
+    let lastEffectDate: FinancialDate?
+
+    init(request: DebtPayoffRequest, cutoff: FinancialDate) {
+        let horizon = request.dates.last ?? cutoff
+        var dates = Set(request.dates)
+        var last: FinancialDate?
+        acceptedByDate = request.loans.map { loan in
+            let grouped = Dictionary(
+                grouping: loan.input.settlements.filter {
+                    $0.settlement.metadata.state.hasFinancialEffect && $0.date > cutoff && $0.date <= horizon
+                }, by: \.date)
+            for date in grouped.keys {
+                dates.insert(date)
+                last = max(last ?? date, date)
+            }
+            return grouped.mapValues { $0.sorted(by: DebtSettlementOrder.before) }
+        }
+        for loan in request.loans {
+            for (date, fee) in loan.feesByDate where date > cutoff && date <= horizon {
+                dates.insert(date)
+                if fee.isPositive { last = max(last ?? date, date) }
+            }
+        }
+        timelineDates = dates.sorted()
+        lastEffectDate = last
     }
 }
