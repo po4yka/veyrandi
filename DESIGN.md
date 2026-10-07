@@ -498,6 +498,23 @@ records and indicate missing or stale valuation/rate inputs.
 - Upcoming is one agenda: a week strip above the day-grouped list, with Expand for
   the month grid. Selecting a day scrolls the list; list scroll does not change the
   selected day.
+- The month grid is one sheet with two views on the same grid: Planned (scheduled
+  items, subscriptions, the weekly plan, repayments) and Recorded (the expenses of
+  the month). The lead sheet holds the title row with the period stepper, the
+  Planned / Recorded control, the hero (the month total of the current view), one
+  caption, two figures, and the grid; the day-grouped list follows, with the day sum
+  in each group header. Weeks start on Monday. The grid uses square tiles with
+  16 pt corners. A tile with an item takes a light tint of the item color and holds
+  one round disc with a glass rim; a busy day adds a "+N" count; the day number sits
+  small in the bottom-right corner. **Owner decision (2026-10-07):** a subscription
+  with a known merchant shows the merchant logo in white on a disc in the brand
+  color; every other item shows the category glyph in white on a disc in the
+  category color. The ring of a planned occurrence stays in the list rows. Today
+  shows its number in the tint pill; days outside the month stay muted and empty;
+  the selected day has a keyline in the label color. The sheet's one action is a
+  glass capsule at the bottom. Each tile is one accessible element with the day,
+  the count, and the sum. The [Upcoming calendar mockup](docs/design/mockups/upcoming-calendar.html)
+  of 2026-10-07 shows it.
 - Each occurrence has a menu with actions in a fixed order; swipe gives Postpone
   and Skip. Approve changes the status in place after success, and handled items
   move to a collapsed group. Undo of an approval waits for a domain-model definition.
