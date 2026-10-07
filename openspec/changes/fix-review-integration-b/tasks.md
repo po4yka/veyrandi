@@ -83,7 +83,7 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 17. F604 Record family exhaustiveness
 
-- [ ] 17.1 Add `Tests/VeyrandiCoreTests/Integration/RecordFamilyCoverageTests.swift`: scan `Sources/VeyrandiCore` for types that declare `DomainEntity` and `RecordFamilyCoverage.swift` for `isTarget(Name.self)`; each entity name occurs exactly once. This is a guard test; to observe red, remove one `isTarget` line temporarily and record the failure in evidence.md. Check: focused `RecordFamilyCoverageTests`.
+- [x] 17.1 Add `Tests/VeyrandiCoreTests/Integration/RecordFamilyCoverageTests.swift`: scan `Sources/VeyrandiCore` for types that declare `DomainEntity` and `RecordFamilyCoverage.swift` for `isTarget(Name.self)`; each entity name occurs exactly once. This is a guard test; to observe red, remove one `isTarget` line temporarily and record the failure in evidence.md. Check: focused `RecordFamilyCoverageTests`.
 
 ## 18. F579 Non-restorable records (uncertain)
 
