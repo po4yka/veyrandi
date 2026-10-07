@@ -91,6 +91,13 @@ The [root-screen mockup](docs/design/mockups/root-screens.html) shows this basel
 on iPhone and iPad in the iOS 27 design language, with layout directions, states,
 and annotations. It is a review aid; this document and the linked contracts keep
 ownership of the decisions.
+The [lead-sheet mockup](docs/design/mockups/root-screens-v2.html) of 2026-10-07 shows
+the five root screens on iPhone: one grouped-background lead sheet with the large title,
+the period control, the hero figure, the summary sentence where section 4 allows one,
+and the chart, then plain sections with inset hairlines. The sheet is the surface of the
+first block in the Customize order. Its ink variant in the light appearance, the Harbor
+palette, the income marker on Over time, and the 48 pt hero are proposals until the
+owner accepts them.
 
 ## 2. Native foundation and identity
 
@@ -279,7 +286,7 @@ Rows or a chart follow it.
   tabular digits. A name or a date can also use the label color. The sentence
   states a fact. It does not judge the person, and it needs no greeting.
   Example, where bold marks the label color: "You spent **€372.00** of your
-  **€400.00** limit through 24 Sep, with **7 days** left."
+  **€400.00** limit through 24 Sep, with **6 days** left."
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
   with a line height of about 1.2. An amount in a sentence uses the sentence size
   and weight, with its currency at the same size; the hero figure style applies

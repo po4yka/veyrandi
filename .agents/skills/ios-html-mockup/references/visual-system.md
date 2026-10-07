@@ -115,7 +115,7 @@ hue distances between identity, status, and palette colors.
 
 | Use | Face | Size at L |
 | --- | --- | --- |
-| Hero amount | Geist Bold, tabular figures | 34 |
+| Hero amount | Geist Bold, tabular figures | 48 on a lead sheet; 34 in a card (2026-10-07) |
 | Summary sentence | Geist SemiBold; chip text Geist Medium at the body size | 22 (Title 2), line height 1.28 |
 | Content title / headline / body / callout / caption, rows, forms, chart labels | system font stack (SF Pro on Apple devices) | 22 / 17 / 17 / 16 / 12, line height 1.30 |
 | System chrome (bars, tabs, buttons, menus, segmented, native rows) | system font stack | per component |
