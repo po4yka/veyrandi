@@ -29,9 +29,12 @@ public struct ObligationCalendarItem: Hashable, Sendable {
 }
 
 extension ObligationCalendar {
+    /// Coverage counts as paid only when its actual is dated on or before `asOf`.
+    /// All supplied coverage still has to fit the available actual amounts.
     public static func status(
         obligation: Obligation, coverage: [PaidCoverage],
         availableActual: [ScopedReference<EventComponent>: Money],
+        actualDates: [ScopedReference<EventComponent>: FinancialDate],
         settlement: ObligationSettlement = .init(), asOf: FinancialDate
     ) throws -> ObligationCalendarItem {
         let zero = Money(.zero, currency: obligation.terms.due.currency)
@@ -41,7 +44,13 @@ extension ObligationCalendar {
             try PlanningValidation.nonnegative(amount)
         }
         try CoverageValidation.validateActualCoverage(coverage, available: availableActual)
-        let selected = coverage.filter { $0.obligation.id == obligation.id }
+        let selected = try coverage.filter { $0.obligation.id == obligation.id }.filter { item in
+            guard item.metadata.state.hasFinancialEffect else { return false }
+            guard let date = actualDates[item.actualComponent] else {
+                throw DomainValidationError.missingReference("actual coverage date")
+            }
+            return date <= asOf
+        }
         let waived = settlement.waived ?? zero
         let cancelled = settlement.cancelled ?? zero
         let disputed = settlement.disputed ?? zero

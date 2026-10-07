@@ -70,9 +70,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 13. F401 Cutoff filter in status
 
-- [ ] 13.1 Add tests in `ObligationCalendarStatusTests.swift`: coverage dated after `asOf` leaves paid 0 and status unpaid but still fails when it exceeds the actual limit; coverage on the cutoff day counts; an effective coverage with a missing date fails with `missingReference("actual coverage date")`; trashed coverage needs no date. Red: compile failure on `actualDates:`, then the future payment closes the obligation.
-- [ ] 13.2 Add the `actualDates` parameter to `status` and filter by it; update `FinancialPlanningRead.validatePlanning` to pass the ledger's component dates and all coverage. Check: focused suites and `FinancialPlanningRead` tests pass.
-- [ ] 13.3 Update the cutoff sentence in `docs/financial-engines.md`: `status` filters by the actual date itself.
+- [x] 13.1 Add tests in `ObligationCalendarStatusTests.swift`: coverage dated after `asOf` leaves paid 0 and status unpaid but still fails when it exceeds the actual limit; coverage on the cutoff day counts; an effective coverage with a missing date fails with `missingReference("actual coverage date")`; trashed coverage needs no date. Red: compile failure on `actualDates:`, then the future payment closes the obligation.
+- [x] 13.2 Add the `actualDates` parameter to `status` and filter by it; update `FinancialPlanningRead.validatePlanning` to pass the ledger's component dates and all coverage. Check: focused suites and `FinancialPlanningRead` tests pass.
+- [x] 13.3 Update the cutoff sentence in `docs/financial-engines.md`: `status` filters by the actual date itself.
 
 ## 14. F392 Dispute bound (uncertain)
 

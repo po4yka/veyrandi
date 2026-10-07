@@ -50,13 +50,15 @@ extension FinancialEngineRead {
                 after: records.coverage.filter { $0.obligation.id == obligation.id },
                 waived: settlement.waived, cancelled: settlement.cancelled)
         }
-        let currentActuals = Set(
-            ledger.events.filter { $0.dates.financialDate <= cutoff }.flatMap { $0.components.map(\.id) })
-        let currentCoverage = records.coverage.filter { currentActuals.contains($0.actualComponent.id) }
+        let actualDates = Dictionary(
+            uniqueKeysWithValues: ledger.events.flatMap { event in
+                event.components.map { (ScopedReference(spaceID: basis.spaceID, id: $0.id), event.dates.financialDate) }
+            })
         let calendar = try records.obligations.map { obligation in
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
             return try ObligationCalendar.status(
-                obligation: obligation, coverage: currentCoverage, availableActual: available,
+                obligation: obligation, coverage: records.coverage, availableActual: available,
+                actualDates: actualDates,
                 settlement: records.settlements[reference] ?? .init(), asOf: cutoff)
         }
         let captured = try fundingRead(cutoff: cutoff, reportingCurrency: reportingCurrency, records: records.funding)

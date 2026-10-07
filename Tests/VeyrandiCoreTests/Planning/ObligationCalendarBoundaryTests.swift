@@ -118,20 +118,20 @@ struct ObligationCalendarBoundaryTests {
         let obligation = try Obligation(
             metadata: metadata, terms: ObligationTerms(direction: .receivable, due: due, dueDate: date))
         let waived = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:], settlement: ObligationSettlement(waived: due),
+            obligation: obligation, coverage: [], availableActual: [:], actualDates: [:], settlement: ObligationSettlement(waived: due),
             asOf: date)
         #expect(waived.status == .waived)
         let cancelled = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:],
+            obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
             settlement: ObligationSettlement(cancelled: due), asOf: date)
         #expect(cancelled.status == .cancelled)
         let outstanding = try ObligationCalendar.status(
-            obligation: obligation, coverage: [], availableActual: [:], asOf: date)
+            obligation: obligation, coverage: [], availableActual: [:], actualDates: [:], asOf: date)
         #expect(outstanding.remaining == due)
         #expect(outstanding.overdue.amount.isZero)
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.status(
-                obligation: obligation, coverage: [], availableActual: [:],
+                obligation: obligation, coverage: [], availableActual: [:], actualDates: [:],
                 settlement: ObligationSettlement(waived: Money("61", currency: .eur)), asOf: date)
         }
     }

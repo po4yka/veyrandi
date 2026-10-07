@@ -69,9 +69,10 @@ The prepared occurrence advances that revision by one.
 `remaining = due - effective paid coverage - waived - cancelled`.
 
 Both obligation-side and actual-side coverage must fit the accepted basis.
-The common ledger read validates all effective claims before selecting actuals
-on or before the current financial cutoff. A future payment cannot close a
-current obligation, but its claims must still fit both global limits today. Dispute
+The common ledger read validates all effective claims. `status` then counts only
+coverage whose actual date, passed in `actualDates`, is on or before the cutoff;
+effective coverage without a date fails with a missing reference. A future payment
+cannot close a current obligation, but its claims must still fit both global limits today. Dispute
 is separate from settlement. Due today is not overdue; a positive remainder before
 today is overdue. Calendar totals separate payable and receivable denominations.
 
