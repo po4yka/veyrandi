@@ -10,6 +10,8 @@ public struct TradeCashSelection: Hashable, Sendable {
 }
 public struct CostBasisRecords: Hashable, Sendable {
     public let position: AssetPosition
+    /// The asset of the lots when they were acquired, which is the start of the conversion chain.
+    /// Every effective action up to the cutoff must belong to the asset the chain has reached on its date.
     public var initialAsset: ScopedReference<Asset>
     public let lots: [CostLot]
     public let trades: [Trade]

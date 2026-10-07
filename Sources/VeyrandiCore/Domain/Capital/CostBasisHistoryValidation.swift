@@ -45,17 +45,26 @@ enum CostBasisHistoryValidation {
         try CostTradeActualValidation.validate(records)
     }
 
-    /// Quantity-changing actions do not commute, so one position has at most one of them per date.
+    /// Effective actions up to the cutoff follow the conversion chain that starts at the initial asset, in date
+    /// order, so an action of any other asset fails. Quantity-changing actions do not commute, so one position has
+    /// at most one of them per date.
     private static func validateActions(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         let position = ScopedReference(spaceID: records.position.metadata.spaceID, id: records.position.id)
+        let actions = records.actions.filter {
+            $0.metadata.state.hasFinancialEffect && $0.date <= cutoff && $0.applies(to: position)
+        }.sorted {
+            $0.date == $1.date ? $0.id.rawValue.uuidString < $1.id.rawValue.uuidString : $0.date < $1.date
+        }
+        var asset = records.initialAsset
         var dates: Set<FinancialDate> = []
-        for action in records.actions
-        where action.metadata.state.hasFinancialEffect && action.date <= cutoff && action.kind.changesQuantity
-            && action.applies(to: position)
-        {
-            guard dates.insert(action.date).inserted else {
-                throw DomainValidationError.invalidValue("same-day corporate actions")
+        for action in actions {
+            guard action.asset == asset else { throw DomainValidationError.invalidValue("unrelated corporate action") }
+            if action.kind.changesQuantity {
+                guard dates.insert(action.date).inserted else {
+                    throw DomainValidationError.invalidValue("same-day corporate actions")
+                }
             }
+            if case .conversion(let target, _) = action.kind { asset = target }
         }
     }
 

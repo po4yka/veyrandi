@@ -277,6 +277,12 @@ increase adds its supplied cost to the basis, and on an empty position it adopts
 that cost. A movement is an acquisition, disposal, transfer in or transfer out;
 a quantity change from a corporate event is a quantity adjustment action.
 
+Cost history starts at `initialAsset`, the asset of the lots when they were
+acquired. Effective actions up to the cutoff, in date order, must follow the
+conversion chain from that asset (A to B, then B to C); an action of any other
+asset fails as an invalid value. Trashed actions and actions after the cutoff
+are not checked.
+
 A conversion or quantity adjustment changes lots only through a reviewed lot
 adjustment for an effective action. A split and a distribution take no reviewed
 lots; history rejects them. Every replacement lot is acquired on or before the

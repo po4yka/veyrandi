@@ -130,8 +130,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 27. G-capital-assets-8 Unmatched corporate actions
 
-- [ ] 27.1 Add tests: an effective split on an unrelated asset fails; a conversion chain A to B to C with actions in order succeeds; the `initialAsset` contract is documented. Red for the first.
-- [ ] 27.2 Validate the chain in `CostBasisHistoryValidation` for effective actions up to the cutoff; document `initialAsset` in the type and in `docs/remaining-financial-calculations.md`.
+- [x] 27.1 Add tests: an effective split on an unrelated asset fails; a conversion chain A to B to C with actions in order succeeds; the `initialAsset` contract is documented. Red for the first.
+- [x] 27.2 Validate the chain in `CostBasisHistoryValidation` for effective actions up to the cutoff; document `initialAsset` in the type and in `docs/remaining-financial-calculations.md`.
 
 ## 28. G-capital-assets-1 Actions before the position existed
 

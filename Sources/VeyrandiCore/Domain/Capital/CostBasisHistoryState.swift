@@ -1,7 +1,6 @@
 struct CostBasisHistoryState {
     let records: CostBasisRecords
     let cutoff: FinancialDate
-    var asset: ScopedReference<Asset>
     var inventory: CostBasisInventory
     var realized: [ScopedReference<Trade>: CostBasisDisposal] = [:]
     var gaps: [String] = []
@@ -15,7 +14,6 @@ struct CostBasisHistoryState {
     init(records: CostBasisRecords, cutoff: FinancialDate, defaultCurrency: Currency) throws {
         self.records = records
         self.cutoff = cutoff
-        asset = records.initialAsset
         var opening: [FinancialDate: [CostLot]] = [:]
         var acquired: [EntityID<Trade>: [CostLot]] = [:]
         for lot in records.lots where lot.metadata.state.hasFinancialEffect {
@@ -137,14 +135,11 @@ struct CostBasisHistoryState {
         if value.disposedBasis == nil { gaps.append("unknown realized gain") }
     }
     private mutating func apply(_ action: CorporateAction) throws {
-        guard action.asset == asset, action.applies(to: inventory.position) else { return }
+        guard action.applies(to: inventory.position) else { return }
         switch action.kind {
         case .split(let ratio): inventory = try CostBasisEngine.split(inventory, ratio: ratio)
         case .distribution: break
-        case .conversion(let target, _):
-            try adjustedLots(action)
-            asset = target
-        case .quantityAdjustment: try adjustedLots(action)
+        case .conversion, .quantityAdjustment: try adjustedLots(action)
         }
     }
 

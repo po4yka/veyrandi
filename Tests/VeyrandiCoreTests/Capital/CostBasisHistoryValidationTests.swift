@@ -285,3 +285,89 @@ struct HistoryDisposalRowTests {
         #expect(sale.allocations.map(\.quantity) == [try ExactDecimal("5")])
     }
 }
+
+struct HistoryCorporateChainTests {
+    private func asset() -> EntityID<Asset> { EntityID() }
+
+    private func reference(_ scenario: HistoryScenario, _ id: EntityID<Asset>) -> ScopedReference<Asset> {
+        ScopedReference(spaceID: scenario.metadata.spaceID, id: id)
+    }
+
+    /// The only lot of the scenario with the quantity and cost the conversion should leave.
+    private func reviewed(
+        _ scenario: HistoryScenario, lot: CostLot, action: CorporateAction, quantity: String
+    ) throws -> CorporateLotAdjustment {
+        CorporateLotAdjustment(
+            action: ScopedReference(spaceID: scenario.metadata.spaceID, id: action.id),
+            lots: [
+                try CostInventoryLot(
+                    lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: lot.id),
+                    acquired: lot.basis.acquired, quantity: ExactDecimal(quantity),
+                    cost: MoneyCalculations.quantity(Money("100", currency: .usd)))
+            ], basis: .preserve)
+    }
+
+    @Test func splitOfAnUnrelatedAssetFails() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let stray = try scenario.action(
+            .split(ratio: ExactDecimal("2")), day: 2, asset: reference(scenario, asset()))
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]), actions: [stray],
+            acquisitionTrades: [:])
+        #expect(throws: DomainValidationError.invalidValue("unrelated corporate action")) {
+            try scenario.evaluate(records)
+        }
+    }
+
+    @Test func unrelatedActionsThatAreTrashedOrAfterTheCutoffAreIgnored() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let unrelated = reference(scenario, asset())
+        let trashed = try scenario.action(
+            .split(ratio: ExactDecimal("2")), day: 2, asset: unrelated, metadata: scenario.trashed())
+        let later = try scenario.action(.split(ratio: ExactDecimal("2")), day: 20, asset: unrelated)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]), actions: [trashed, later],
+            acquisitionTrades: [:])
+        let result = try scenario.evaluate(records, cutoffDay: 10)
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("3")])
+    }
+
+    @Test func splitOfTheTargetBeforeTheConversionFails() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let target = reference(scenario, asset())
+        let conversion = try scenario.action(.conversion(target: target, ratio: ExactDecimal("2")), day: 3)
+        let early = try scenario.action(.split(ratio: ExactDecimal("2")), day: 2, asset: target)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]), actions: [conversion, early],
+            acquisitionTrades: [:],
+            corporateLots: [try reviewed(scenario, lot: lot, action: conversion, quantity: "6")])
+        #expect(throws: DomainValidationError.invalidValue("unrelated corporate action")) {
+            try scenario.evaluate(records)
+        }
+    }
+
+    @Test func conversionChainFromAToBToCAppliesEachStep() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let secondAsset = reference(scenario, asset())
+        let thirdAsset = reference(scenario, asset())
+        let first = try scenario.action(.conversion(target: secondAsset, ratio: ExactDecimal("2")), day: 2)
+        let second = try scenario.action(
+            .conversion(target: thirdAsset, ratio: ExactDecimal("1")), day: 3, asset: secondAsset)
+        let third = try scenario.action(.split(ratio: ExactDecimal("2")), day: 4, asset: thirdAsset)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]),
+            actions: [third, first, second], acquisitionTrades: [:],
+            corporateLots: [
+                try reviewed(scenario, lot: lot, action: first, quantity: "6"),
+                try reviewed(scenario, lot: lot, action: second, quantity: "6"),
+            ])
+        let result = try scenario.evaluate(records)
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("12")])
+        #expect(
+            result.value?.inventory.lots.map(\.cost) == [try MoneyCalculations.quantity(Money("100", currency: .usd))])
+    }
+}
