@@ -82,11 +82,9 @@ struct LedgerScopedModelTests {
         let component = try EventComponent(
             metadata: fixture.metadata, purpose: .expense, amount: Money("100", currency: .eur))
         let reference = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: component.id)
-        func split(_ amount: String, metadata: RecordMetadata, of target: ScopedReference<EventComponent>)
-            throws -> ClassificationSplit
-        {
-            try ClassificationSplit(
-                metadata: metadata, component: target, amount: Money(amount, currency: .eur))
+        typealias Target = ScopedReference<EventComponent>
+        func split(_ amount: String, metadata: RecordMetadata, of target: Target) throws -> ClassificationSplit {
+            try ClassificationSplit(metadata: metadata, component: target, amount: Money(amount, currency: .eur))
         }
         let whole = [
             try split("60", metadata: fixture.metadata, of: reference),
