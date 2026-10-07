@@ -192,6 +192,49 @@ struct AnalysisRecordsTests {
         try exact.validate(run: run, resolvedInputs: resolved)
     }
 
+    @Test("A manifest cannot list a domain as both an input and an omission")
+    func manifestOverlapAtConstruction() throws {
+        let spaceID = SpaceID()
+        let input = SnapshotReference(
+            snapshot: .init(spaceID: spaceID, id: .init()), revision: .initial, domain: .activity)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try ContextManifest(
+                run: .init(spaceID: spaceID, id: .init()), cutoff: Self.cutoff, inputs: [input],
+                omittedDomains: [.activity])
+        }
+    }
+
+    @Test("A manifest names every requested domain as an input or an omission")
+    func manifestDomainCoverage() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .budgets])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let runReference = ScopedReference<AnalysisRun>(spaceID: metadata.spaceID, id: run.id)
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil)
+        let input = SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let disclosed = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: disclosed)]
+
+        let partial = try ContextManifest(run: runReference, cutoff: Self.cutoff, inputs: [input])
+        #expect(throws: DomainValidationError.missingReference("context domain")) {
+            try partial.validate(run: run, resolvedInputs: resolved)
+        }
+        let omitted = try ContextManifest(
+            run: runReference, cutoff: Self.cutoff, inputs: [input], omittedDomains: [.budgets])
+        try omitted.validate(run: run, resolvedInputs: resolved)
+
+        let empty = try ContextManifest(run: runReference, cutoff: Self.cutoff, inputs: [])
+        #expect(throws: DomainValidationError.missingReference("context domain")) {
+            try empty.validate(run: run, resolvedInputs: [])
+        }
+        let allOmitted = try ContextManifest(
+            run: runReference, cutoff: Self.cutoff, inputs: [], omittedDomains: [.activity, .budgets])
+        try allOmitted.validate(run: run, resolvedInputs: [])
+    }
+
     @Test("Resolved attachment inputs require private-document scope")
     func resolvedPrivateAttachment() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())

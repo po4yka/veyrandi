@@ -103,6 +103,9 @@ public struct ContextManifest: Hashable, DomainEntity {
         guard Set(inputs.map { $0.snapshot }).count == inputs.count else {
             throw DomainValidationError.duplicateIdentity
         }
+        guard inputs.allSatisfy({ !omittedDomains.contains($0.domain) }) else {
+            throw DomainValidationError.scopeMismatch
+        }
         self.id = id
         self.run = run
         self.cutoff = cutoff
@@ -141,6 +144,10 @@ public struct ContextManifest: Hashable, DomainEntity {
         }
         guard omittedDomains.isSubset(of: analysis.request.scope.domains) else {
             throw DomainValidationError.scopeMismatch
+        }
+        let covered = omittedDomains.union(inputs.map(\.domain))
+        guard analysis.request.scope.domains.isSubset(of: covered) else {
+            throw DomainValidationError.missingReference("context domain")
         }
     }
 

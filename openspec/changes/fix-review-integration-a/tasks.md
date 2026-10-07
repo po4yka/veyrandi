@@ -34,13 +34,13 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 7. F552 Manifest overlap in init (uncertain)
 
-- [ ] 7.1 Add a test in `AnalysisRecordsTests.swift`: an input for activity plus `omittedDomains: [.activity]` fails at `ContextManifest.init` with `scopeMismatch`. Run it against the unchanged code first. If it is green, record that in evidence.md and skip 7.2.
-- [ ] 7.2 Only if 7.1 is red: reject the overlap in `ContextManifest.init`. Check: focused `AnalysisRecordsTests` pass.
+- [x] 7.1 Add a test in `AnalysisRecordsTests.swift`: an input for activity plus `omittedDomains: [.activity]` fails at `ContextManifest.init` with `scopeMismatch`. Run it against the unchanged code first. If it is green, record that in evidence.md and skip 7.2.
+- [x] 7.2 Only if 7.1 is red: reject the overlap in `ContextManifest.init`. Check: focused `AnalysisRecordsTests` pass.
 
 ## 8. F529 Manifest domain coverage
 
-- [ ] 8.1 Add tests in `AnalysisRecordsTests.swift`: a request over activity and budgets with a manifest covering only activity fails with `missingReference("context domain")`; adding budgets to `omittedDomains` passes; no inputs with every domain omitted passes; no inputs and no omission fails. Red: the empty manifest validates today.
-- [ ] 8.2 Require input domains ∪ omitted domains == request scope domains in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass. Update the manifest paragraph of `docs/architecture/ai-and-insights.md`.
+- [x] 8.1 Add tests in `AnalysisRecordsTests.swift`: a request over activity and budgets with a manifest covering only activity fails with `missingReference("context domain")`; adding budgets to `omittedDomains` passes; no inputs with every domain omitted passes; no inputs and no omission fails. Red: the empty manifest validates today.
+- [x] 8.2 Require input domains ∪ omitted domains == request scope domains in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass. Update the manifest paragraph of `docs/architecture/ai-and-insights.md`.
 
 ## 9. F553 Manifest lookup cost
 
