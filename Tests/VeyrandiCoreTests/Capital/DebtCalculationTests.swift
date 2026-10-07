@@ -12,7 +12,7 @@ struct DebtCalculationTests {
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let input = try DebtCalculationInput(debt: debt, opened: CapitalCalculationFixture.date())
-        #expect(throws: DomainValidationError.self) {
+        #expect(throws: DomainValidationError.missingReference("debt rate interval")) {
             try DebtEngine.evaluate(input, context: context, currentBasis: context.basis)
         }
     }
@@ -66,10 +66,19 @@ extension DebtCalculationTests {
         #expect(result.value?.principal.value == .zero)
         #expect(result.value?.overpayment.value == ExactRational(try ExactDecimal("10")))
         #expect(result.value?.paid.value == ExactRational(try ExactDecimal("110")))
-        #expect(result.context.inputs.count == 7)
+        let captured = Set(result.context.inputs.map(\.reference))
+        let space = metadata.spaceID
+        #expect(captured.contains(EntityPointer(ScopedReference(spaceID: space, id: debt.id))))
+        for payment in records.settlements {
+            #expect(captured.contains(EntityPointer(ScopedReference(spaceID: space, id: payment.settlement.id))))
+        }
+        for event in [first, second] {
+            #expect(captured.contains(EntityPointer(ScopedReference(spaceID: space, id: event.id))))
+            #expect(captured.contains(EntityPointer(ScopedReference(spaceID: space, id: event.components[0].id))))
+        }
         #expect(result.value?.input == input)
     }
-    @Test func wrongActualDirectionAndGlobalCapFail() throws {
+    @Test func twoDebtsCannotSpendMoreThanTheSharedEventComponent() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let first = try Debt(
             metadata: metadata,
@@ -92,18 +101,31 @@ extension DebtCalculationTests {
         }
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
-        #expect(throws: DomainValidationError.self) {
+        // Each debt alone stays within the 100 of the event; together they spend 120.
+        for input in inputs { _ = try DebtEngine.evaluate(input, context: context, currentBasis: context.basis) }
+        #expect(throws: DomainValidationError.outOfRange("global debt settlement cap")) {
             try DebtEngine.evaluatePortfolio(inputs, context: context, currentBasis: context.basis)
         }
+    }
+
+    @Test func aPaymentWithIncomingCashOnAnOwedDebtFailsOnItsDirection() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let debt = try Debt(
+            metadata: metadata,
+            definition: DebtDefinition(
+                name: "One", direction: .owed,
+                principal: Money("100", currency: .usd)))
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let incoming = try CapitalCalculationFixture.debtEvent(
             metadata, amount: "60",
             on: CapitalCalculationFixture.date(2), outgoing: false)
-        let wrongPayment = try CapitalCalculationFixture.payment(metadata, debt: first, event: incoming, amount: "60")
+        let wrongPayment = try CapitalCalculationFixture.payment(metadata, debt: debt, event: incoming, amount: "60")
         let wrong = try DebtCalculationInput(
-            debt: first, opened: CapitalCalculationFixture.date(),
+            debt: debt, opened: CapitalCalculationFixture.date(),
             records: DebtCalculationRecords(settlements: [wrongPayment], events: [incoming]),
             policy: DebtCalculationPolicy(accrual: .interestFree))
-        #expect(throws: DomainValidationError.self) {
+        #expect(throws: DomainValidationError.invalidValue("debt settlement direction")) {
             try DebtEngine.evaluate(wrong, context: context, currentBasis: context.basis)
         }
     }

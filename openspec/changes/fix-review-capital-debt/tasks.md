@@ -201,7 +201,7 @@
 
 ## 42. Debt tests assert only a generic error (F795)
 
-- [ ] 42.1 Failing test, issue F795: Split `wrongActualDirectionAndGlobalCapFail` into two tests with exact errors: `outOfRange("global debt settlement cap")`, `invalidValue("debt settlement direction")`, and `missingReference("debt rate interval")` in `DebtAccrualTests`; replace the `inputs.count == 7` assertion with membership checks of the expected references. Tests-only: green at once; confirm each exact test fails when its check is removed (mutation by hand, then restore) and record that as the red evidence. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 42.1 Failing test, issue F795: Split `wrongActualDirectionAndGlobalCapFail` into two tests with exact errors: `outOfRange("global debt settlement cap")`, `invalidValue("debt settlement direction")`, and `missingReference("debt rate interval")` in `DebtAccrualTests`; replace the `inputs.count == 7` assertion with membership checks of the expected references. Tests-only: green at once; confirm each exact test fails when its check is removed (mutation by hand, then restore) and record that as the red evidence. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
 
 ## 43. Documentation
 
