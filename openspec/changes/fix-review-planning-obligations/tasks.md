@@ -124,13 +124,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 23. F404 Same-currency coverage
 
-- [ ] 23.1 Add tests in `CoverageConversionTests.swift` with exact errors: same currency with unequal amounts and same currency with any rate fail with `invalidValue("same-currency coverage")`; different currencies without a rate fail with `currencyMismatch`; a rate for the wrong pair fails with `currencyMismatch`. Red: the messages pass, so the test pins the current behavior.
-- [ ] 23.2 Replace the rate clause with `rate == nil` in `PlanningValidation.conversion`. Check: focused suites pass.
+- [x] 23.1 Add tests in `CoverageConversionTests.swift` with exact errors: same currency with unequal amounts and same currency fails with `invalidValue("same-currency coverage")` (a same-currency rate cannot be built, `ExchangeRateBasis` rejects it); different currencies without a rate fail with `currencyMismatch`; a rate for the wrong pair fails with `currencyMismatch`. Red: the messages pass, so the test pins the current behavior.
+- [x] 23.2 Replace the rate clause with `rate == nil` in `PlanningValidation.conversion`. Check: focused suites pass.
 
 ## 24. F640 Common conversion
 
-- [ ] 24.1 Add a test: actual USD 12345678901234567890.12 at rate 1.234567890123456789012 to EUR 15241578753238836750.49 is accepted; EUR ...50.48 fails with `invalidValue("converted coverage")`. Red: `precisionLoss` for the wide product.
-- [ ] 24.2 Compare against `MoneyCalculations.converted(source, using: rate).money` in `PlanningValidation.conversion`. Check: focused suites pass.
+- [x] 24.1 Add a test: actual USD 12345678901234567890.12 at rate 1.234567890123456789012 to EUR 15241578753238836750.49 is accepted; EUR ...50.48 fails with `invalidValue("converted coverage")`. Red: `precisionLoss` for the wide product.
+- [x] 24.2 Compare against `MoneyCalculations.converted(source, using: rate).money` in `PlanningValidation.conversion`. Check: focused suites pass.
 
 ## 25. F406 Posting policy
 
