@@ -74,8 +74,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 15. F390 Quadratic lookups
 
-- [ ] 15.1 Add a characterization test in `Tests/VeyrandiCoreTests/Planning/FundingEngineTests.swift` with 500 accounts, units and allocations and several uses each that checks totals, outstanding values and gaps. It has no timing assertion and passes on unchanged code (no red: performance only).
-- [ ] 15.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` index accounts, units and uses by id once. Check: the characterization test and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngine` suites pass unchanged.
+- [x] 15.1 Add a characterization test in `Tests/VeyrandiCoreTests/Planning/FundingEngineTests.swift` with 500 accounts, units and allocations and several uses each that checks totals, outstanding values and gaps. It has no timing assertion and passes on unchanged code (no red: performance only).
+- [x] 15.2 In `Sources/VeyrandiCore/Domain/Planning/FundingBackingState.swift` index accounts, units and uses by id once. Check: the characterization test and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngine` suites pass unchanged.
 
 ## 16. F366 Zero balance without a rate blocks the run
 
