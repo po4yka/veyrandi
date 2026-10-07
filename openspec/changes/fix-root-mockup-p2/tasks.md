@@ -7,8 +7,8 @@
 
 ## 2. CSS and semantics
 
-- [ ] 2.1 Observe the income cascade defect, correct it, and pass targeted checks plus existing Cover and URL regression checks; record evidence.
-- [ ] 2.2 Review the scoped CSS and semantics diff and prepare its separate commit on main.
+- [x] 2.1 Observe the income cascade defect, correct it, and pass targeted checks plus existing Cover and URL regression checks; record evidence.
+- [x] 2.2 Review the scoped CSS and semantics diff and prepare its separate commit on main.
 
 ## 3. Annotation status
 

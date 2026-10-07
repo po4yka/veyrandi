@@ -236,6 +236,8 @@ svg.pace .lbl.delta{font-weight:600}
 .row .s .tab{color:var(--cap)}
 .row .amt{text-align:right;flex:none}
 .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
+.row .amt .a.pos{color:var(--pos)}
+.lead .row .amt .a.pos{color:var(--lead-pos)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
 .btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none}
@@ -813,7 +815,7 @@ function periodLabel() {
 function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">No demo data for ${esc(periodLabel())}. This fixture contains September 2026 only.</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
   const other = D.cats.slice(4), otherTotal = r2(other.reduce((sum, [, value]) => sum + value, 0));
-  return `<div class="preview-summary"><p>Pooled income → expenses and difference · September · EUR</p><div class="rows">${row({ lead: glyph('income'), t: 'Income', s: 'All recorded income sources, pooled', amt: m(D.income), route: 'category:income' })}</div><h3>Expense · ${m(D.expense)}</h3><div class="rows">${D.cats.slice(0, 4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], s: 'September actual spending', amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: 'Other', s: `${other.length} smaller categories`, amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ t: 'Difference', s: 'Income minus actual expense', amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>Category totals and the difference use the same period. Records do not link an income source to a spending category.</p></div>`;
+  return `<div class="preview-summary"><p>Pooled income → expenses and difference · September · EUR</p><div class="rows">${row({ lead: glyph('income'), t: 'Income', s: 'All recorded income sources, pooled', amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>Expense · ${m(D.expense)}</h3><div class="rows">${D.cats.slice(0, 4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], s: 'September actual spending', amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: 'Other', s: `${other.length} smaller categories`, amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ t: 'Difference', s: 'Income minus actual expense', amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>Category totals and the difference use the same period. Records do not link an income source to a spending category.</p></div>`;
 }
 function sectionDetail(title, el) {
   const fullLists = {
@@ -838,7 +840,7 @@ function filteredRecords() {
 }
 function renderRecordList() {
   const records = filteredRecords();
-  return `<div class="page"><p class="private-note">${records.length} matching records${hiddenAmounts ? ' · Amount matching is off while amounts are hidden.' : ''}</p>${records.length ? `<div class="rows">${records.map((record) => row({ t: esc(record.title), s: hiddenAmounts ? `${record.date} · Amounts are hidden` : `${record.date} · ${CAT[record.category][0]} · ${record.account}`, amt: hiddenAmounts ? '' : m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 }), route: 'record:' + record.id })).join('')}</div>` : '<p class="private-note">No matching records. Clear the search or select another filter.</p>'}</div>`;
+  return `<div class="page"><p class="private-note">${records.length} matching records${hiddenAmounts ? ' · Amount matching is off while amounts are hidden.' : ''}</p>${records.length ? `<div class="rows">${records.map((record) => row({ t: esc(record.title), s: hiddenAmounts ? `${record.date} · Amounts are hidden` : `${record.date} · ${CAT[record.category][0]} · ${record.account}`, amt: hiddenAmounts ? '' : m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 }), amtCls: record.amountMinor > 0 ? 'pos' : '', route: 'record:' + record.id })).join('')}</div>` : '<p class="private-note">No matching records. Clear the search or select another filter.</p>'}</div>`;
 }
 
 function privateScreen() {
