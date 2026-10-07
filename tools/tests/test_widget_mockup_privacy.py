@@ -53,15 +53,15 @@ class WidgetMockupPrivacyTests(unittest.TestCase):
               if (allowed && !hidden) {
                 assert.ok(text.includes('Ahead of pace'));
                 assert.ok(text.includes('€28'));
-                assert.ok(text.includes('Rent'));
+                assert.ok(text.includes('Weekly groceries'));
                 assert.ok(board.querySelector('.bar'));
               } else {
-                for (const sensitive of ['Ahead of pace', '€28', '€702', 'Rent', 'Internet']) {
+                for (const sensitive of ['Ahead of pace', '€28', '€45', 'Weekly groceries', 'Music streaming']) {
                   assert.ok(!markup.includes(sensitive), `Generic Lock Screen exposes ${sensitive}`);
                 }
                 assert.ok(text.includes('6 days left'));
-                assert.ok(text.includes('2 planned this week'));
-                assert.ok(text.includes('Next: Thu 1 Oct'));
+                assert.ok(text.includes('1 planned this week'));
+                assert.ok(text.includes('Next: Sat 26 Sep'));
                 assert.equal(board.querySelector('.bar'), null);
                 // Safe date progress must not change with financial progress.
                 app.run('globalThis.savedBudget = {...D.budget}; D.budget.spent=100; D.budget.pace=.2;');

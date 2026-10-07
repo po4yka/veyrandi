@@ -65,6 +65,7 @@ class DesignIndexTests(unittest.TestCase):
                 const app = loadMockup('docs/design/' + file);
                 app.location.hash = '#' + hash;
                 app.run('readHash();');
+                if (file.includes('upcoming-calendar')) app.run('render();');
                 out[id] = app.run('JSON.stringify(S)');
               }
               out[id + ':hash'] = hash;

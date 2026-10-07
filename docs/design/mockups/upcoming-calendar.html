@@ -226,6 +226,7 @@ svg.pace .lbl.delta{font-weight:600}
 .row .g.c{color:var(--cc)}
 .row .g.ring{width:40px;height:40px;display:flex}
 .row .g.ring .lc{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc);stroke-width:2}
+.row .g.ring.logo{width:30px;height:30px;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);display:flex;align-items:center;justify-content:center}
 .row .g .sf{font-size:18px}
 .row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .row .cv .lc{width:20px;height:20px}
@@ -327,7 +328,7 @@ svg.pace .lbl.delta{font-weight:600}
 
 /* day groups: the group header carries the day and its total; the planned row of a handled day keeps full opacity and says Handled */
 .dg{scroll-margin-top:120px}
-.dg .gh b .tod{color:var(--tint);margin-right:6px}
+.dg .gh b .tod{color:var(--label);margin-right:6px}
 .row .g.ring.neutral{--cc:var(--label)}
 .dg.sel .gh b{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px;text-decoration-thickness:2px}
 
@@ -542,7 +543,7 @@ const PLANNED = [
   { d: 11, n: 'Duolingo', c: 'subs', v: 6.99, kind: 'renews', b: 'duolingo' },
   { d: 12, n: 'iCloud+', c: 'subs', v: 2.99, kind: 'renews', b: 'icloud' },
   { d: 12, n: 'Weekly groceries', c: 'groceries', v: 45, kind: 'planned' },
-  { d: 15, n: 'Family loan', c: 'repayment', v: 250, kind: 'repayment' },
+  { d: 15, n: 'Family loan', c: 'repayment', v: 250, kind: 'planned' },
   { d: 19, n: 'Weekly groceries', c: 'groceries', v: 45, kind: 'planned' },
   { d: 22, n: 'Netflix', c: 'subs', v: 12.99, kind: 'renews', b: 'netflix' },
   { d: 26, n: 'Weekly groceries', c: 'groceries', v: 45, kind: 'planned' },
@@ -581,7 +582,7 @@ function readHash(o = {}) {
   if (VIEWS[h.get('view')]) S.view = h.get('view');
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('size')) S.size = h.get('size');
-  if (h.get('pal')) S.pal = h.get('pal');
+  if (PALS.some((p) => p[0] === h.get('pal'))) S.pal = h.get('pal');
   if (!o.keepDraft && h.get('day')) S.day = +h.get('day');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   if (!o.keepDraft && h.has('add') && ADD_STEPS.includes(h.get('add'))) subscriptionPreset(h.get('add'));
@@ -611,16 +612,16 @@ function grid(items) {
   for (let d = 1; d <= MONTH.days; d++) cells.push({ d, items: map[d] || [] });
   for (let n = 1; cells.length % 7; n++) cells.push({ d: n, out: true });
   const cell = (c) => {
-    if (c.out) return `<div class="c out" role="gridcell" aria-hidden="true"><span class="n">${c.d}</span></div>`;
+    if (c.out) return `<div class="c out" aria-hidden="true"><span class="n">${c.d}</span></div>`;
     const k = c.items.length;
     const first = c.items[0];
     const marks = k ? `${disc(first)}${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
     const tint = k ? ` tint" style="--bc:${tileColor(first)}` : '';
     const what = k ? `, ${k} ${ring ? 'planned' : 'recorded'}, ${fmt(sum(c.items))}` : ring ? ', nothing planned' : ', nothing recorded';
     const sel = c.d === S.day;
-    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" role="gridcell" data-day="${c.d}" aria-selected="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
+    return `<button type="button" class="c${c.d === TODAY.d ? ' today' : ''}${tint}" data-day="${c.d}" aria-selected="${sel}" aria-label="${esc(dayLong(c.d) + (c.d === TODAY.d ? ', today' : '') + what)}">${marks}<span class="n">${c.d}</span></button>`;
   };
-  return `<div class="cal" role="grid" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" role="row">${weekdays.map((w) => `<span role="columnheader">${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
+  return `<div class="cal" role="group" aria-label="${MONTH.name} ${MONTH.year}"><div class="wd" aria-hidden="true">${weekdays.map((w) => `<span>${w}</span>`).join('')}</div><div class="grid">${cells.map(cell).join('')}</div></div>`;
 }
 
 function lead() {
@@ -630,7 +631,7 @@ function lead() {
   if (S.view === 'planned') {
     const handled = items.filter((x) => x.d < TODAY.d), left = items.filter((x) => x.d >= TODAY.d);
     cap = `Planned · ${MONTH.name} · <b>${items.length} occurrences</b>`;
-    figs = [['Handled', `${fmt(sum(handled))} · ${handled.length}`], ['Still to come', `${fmt(sum(left))} · ${left.length}`]];
+    figs = [['Handled', `${fmt(sum(handled))} · ${handled.length} items`], ['Still to come', `${fmt(sum(left))} · ${left.length} items`]];
   } else {
     const days = Object.entries(byDay(items));
     const top = days.map(([d, xs]) => [d, sum(xs)]).sort((a, b) => b[1] - a[1])[0];
@@ -679,7 +680,7 @@ function draftFor(step) {
   const d = { ...BASE, ...PICKED };
   if (step === 'form') { d.typing = true; }
   if (step === 'empty') { d.amount = 0; d.dirty = false; d.typing = true; }
-  if (step === 'invalid') { d.amount = 0; d.typing = true; d.error = 'Enter an amount above zero'; d.raw = '0,00'; }
+  if (step === 'invalid') { d.amount = 0; d.typing = true; d.error = 'Enter an amount above zero'; d.raw = '0.00'; }
   if (step === 'trial') { d.trial = true; d.next = 'Thu 22 Oct'; d.remind = '2 days before the trial ends'; }
   if (step === 'custom') { d.b = ''; d.name = ''; d.cycle = 'custom'; d.next = 'Sat 31 Oct'; d.fromRule = false; d.cat = 'subs'; }
   return d;
@@ -763,7 +764,7 @@ function addForm(step) {
 function keypad() {
   const key = (t, cls = '') => `<span class="key${cls ? ' ' + cls : ''}" aria-hidden="true">${t}</span>`;
   const del = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M9 4h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H9a2 2 0 0 1-1.4-.6L1 12l6.6-7.4A2 2 0 0 1 9 4zm2.3 4.3L10 9.6l2.4 2.4-2.4 2.4 1.3 1.3 2.4-2.4 2.4 2.4 1.3-1.3-2.4-2.4 2.4-2.4-1.3-1.3-2.4 2.4z"/></svg>';
-  return `<div class="kb" aria-label="Decimal pad, drawn for review">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => key(k)).join('')}${key(',', 'alt')}${key('0')}${key(del, 'alt')}</div>`;
+  return `<div class="kb" aria-label="Decimal pad, drawn for review">${['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((k) => key(k)).join('')}${key('.', 'alt')}${key('0')}${key(del, 'alt')}</div>`;
 }
 /* Step 2a: the Repeats editor, pushed from the Repeats row. The schedule kinds of the domain model, then a custom interval. */
 function addRepeat() {
@@ -801,7 +802,7 @@ function addSheet() {
   const step = S.add;
   const inner = step === 'pick' ? addPick() : step === 'repeat' ? addRepeat() : step === 'saved' ? addSaved() : addForm(step);
   const over = step === 'discard' ? addAsk() : step === 'failed' ? addFail() : '';
-  return `<div class="dim" data-add="${DRAFT.dirty && step !== 'saved' ? 'discard' : ''}"></div><div class="sheet${over ? ' asking' : ''}" role="dialog" aria-label="Add subscription">${inner}</div>${over}`;
+  return `<div class="dim" data-add="${DRAFT.dirty && step !== 'saved' ? 'discard' : ''}"></div><div class="sheet${over ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="Add subscription">${inner}</div>${over}`;
 }
 /* what the person picked carries into the next step (a brand, a candidate, a cycle) */
 function pickInto(el) {
@@ -845,7 +846,7 @@ function recordSheet() {
     ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>Saved</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(d.space)}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">Done</button></div></div></div>`
     : `<div class="body"><div class="grp"><label class="cell"><span class="k">Amount · EUR</span><input class="inl" type="text" inputmode="decimal" aria-label="Amount in EUR" data-record-field="amount" value="${esc(d.amount)}" placeholder="0.00"></label><label class="cell"><span class="k">Name</span><input class="inl" type="text" aria-label="Record name" data-record-field="name" value="${esc(d.name)}" placeholder="Expense name"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? `Save ${fmt(recordAmount())}` : 'Save'}</button></div>`;
   const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="Discard this record?"><div class="box"><div class="t">Discard this record?</div><button type="button" class="danger" data-record="discard">${sf('trash')}Discard</button><button type="button" data-record="keep">Keep editing</button></div></div>` : '';
-  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-label="Add record">${heading}${body}</div>${ask}`;
+  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-modal="true" tabindex="-1" aria-label="Add record">${heading}${body}</div>${ask}`;
 }
 function recordAction(action) {
   if (action === 'open') { S.add = ''; RECORD = { day: S.day, space: 'Personal', amount: '', name: '', state: 'form' }; }
@@ -860,7 +861,7 @@ function recordAction(action) {
 }
 
 /* ===== shell ===== */
-const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8']];
+const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
 function render() {
   document.getElementById('stage').innerHTML = `
     <div class="meta">Upcoming · month grid · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.view} view, day ${S.day}${S.add ? ', Add subscription · ' + S.add : ''}</div>
@@ -944,7 +945,19 @@ function render() {
   renderNotes();
   writeHash();
 }
-function update() { render(); }
+/* A sheet takes focus when it opens (the amount field, else the sheet); the add capsule takes it back when the sheet closes (DESIGN.md §11). */
+function update() {
+  const wasOpen = !!document.querySelector('.sheet');
+  render();
+  const sheet = document.querySelector('.sheet');
+  if (sheet) (document.querySelector('.ask button') || sheet.querySelector('input') || sheet).focus();
+  else if (wasOpen) document.querySelector('.addbar button')?.focus();
+}
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !document.querySelector('.sheet')) return;
+  const dim = document.querySelector('.dim[data-add], .dim[data-record]');
+  if (dim) { e.preventDefault(); dim.click(); }
+});
 function renderPanel() {
   const b = (on, label, act, cls = '') => `<button type="button" class="${cls}" aria-pressed="${on}" data-act="${act}">${label}</button>`;
   document.getElementById('panel').innerHTML = `

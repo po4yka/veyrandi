@@ -30,7 +30,7 @@
   /* lead sheet: the grouped background (Paper) by default */
   --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30);
   --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --lead-pos:#00812F; --lead-warn:#B94E00; --lead-neg:#D41329;
-  --lead-mix:14%; --tint-lead:var(--tint);
+  --lead-cap:rgba(60,60,67,.80); --lead-mix:14%; --tint-lead:var(--tint);
   color:var(--label); background:var(--bg); font-family:var(--font-content); -webkit-font-smoothing:antialiased;
 }
 .app.dark{
@@ -43,10 +43,10 @@
   --glass-fill:rgba(255,255,255,.13); --glass-rim:rgba(255,255,255,.35); --glass-edge:rgba(0,0,0,.40); --glass-shadow:rgba(0,0,0,.40);
   --glass-ink:#FFF; --status-ink:#FFF;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
-  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%;
+  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --lead-pos:#30D158; --lead-warn:#FF9230; --lead-neg:#FF5B5D; --lead-mix:22%; --lead-cap:rgba(235,235,245,.72);
 }
 /* Ink lead (owner proposal, light appearance only): a near-black sheet with white ink. */
-.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);
+.app.ink:not(.dark){--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-cap:rgba(235,235,245,.74);
   --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
   --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1}
 .app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
@@ -159,22 +159,24 @@ aside h2:first-child{margin-top:0}
 /* prefix group: the sign and the currency share one size and weight (0.58 of the digits, Medium); the sign keeps the label color, the currency the caption color */
 .hero .cur{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:3px}
 .hero .sign{font:500 28px var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:1px}
-.lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px}
+.lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin-top:4px}
+.hero.hero-state{font-size:34px;letter-spacing:-.02em;gap:0}.app.xl .hero.hero-state{font-size:40px}
+.lead .sh h2 .hlink{border:0;background:none;padding:0;margin:0;color:inherit;font:inherit;text-align:left;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.lead .sh h2 .hlink .sf{font-size:13px;color:var(--lead-ink3)}.lead .sh h2 .hlink:focus-visible{outline:2px solid var(--tint-lead);outline-offset:3px;border-radius:4px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
 .sent,.app button.sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
 .app button.sent{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:pointer;appearance:none}
 button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;border-radius:4px}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+.sent .nb{white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc)}
 /* sticker chip: pill in the sheet fill, die-cut tile overlapping its leading edge */
-.chip.sticker{position:relative;padding:.14em .6em .14em 1.5em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.3}
-.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
-.chip.sticker .stk{position:absolute;left:-.46em;top:-.32em;width:1.5em;height:1.5em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.28);z-index:1}
-.chip.sticker .stk .lc{width:.95em;height:.95em;color:#FFF;stroke-width:2.2}
-.dark .chip.sticker .stk{box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.6)}
+.chip.sticker{position:relative;padding:.08em .45em .08em 1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.2;vertical-align:.04em;--stk-key:var(--lead);--stk-sh:0 0 #0000}
+.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF;--stk-key:#FFF;--stk-sh:0 .16em .32em rgba(0,0,0,.28)}
+.chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh);z-index:1}
+.chip.sticker .stk .lc{width:.8em;height:.8em;color:#FFF;stroke-width:2.2}
 .lead .figs{display:flex;gap:28px;margin-top:14px}
-.lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-ink2)}
+.lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-cap)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}
 .lead .foot{display:flex;align-items:center;justify-content:space-between;margin-top:16px;gap:10px}
 .lead .seg{background:var(--lead-fill)}
@@ -185,7 +187,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .lead .status-chip.warn .sf{color:var(--lead-warn)}
 /* Cash flow: paired columns on one zero-based scale; selection values stay above the plot. */
 .lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
-.lead .legend{font:400 13px var(--font-content);color:var(--lead-ink2);display:inline-flex;align-items:center;gap:5px}
+.lead .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
 .cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);color:var(--cash-ink);font-family:var(--font-content)}
 .cashflow .cash-chart{--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill)}
@@ -238,11 +240,11 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 svg.line{display:block;width:100%;height:140px;margin-top:10px;overflow:visible}
 svg.line .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums}
 svg.line .lbl.cur{fill:var(--lead-ink);font-weight:600}
-svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}svg.line .lbl.delta.neg{fill:var(--lead-neg)}.app.xl svg.line .lbl.delta{font-size:14px}
+svg.line .lbl.delta{font-size:11px;font-weight:500;fill:var(--lead-ink)}.app.xl svg.line .lbl.delta{font-size:14px}
 svg.line .pt{cursor:pointer;outline:none}
 svg.line .pt:focus-visible .hit,svg.line .pt[aria-pressed=true] .hit{fill:var(--lead-fill)}
 .lead .ctitle{font:600 15px var(--font-content);color:var(--lead-ink)}
-.lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin:4px 0 0;font-variant-numeric:tabular-nums}
+.lead .rline{font:400 15px/1.35 var(--font-content);color:var(--lead-cap);margin:4px 0 0;font-variant-numeric:tabular-nums}
 .lead .rline .v{color:var(--lead-ink);font-weight:500}
 .lead .chart-foot{flex-wrap:wrap;align-items:baseline;margin-top:10px}
 .lead .chart-foot .legend{display:block;flex:1 1 100%;text-align:left;line-height:1.35}
@@ -280,7 +282,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .row .cv .lc{width:20px;height:20px}
 .row .cv.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);width:36px;height:36px;margin:2px}
-.dark .row .cv.sticker{box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.6)}
+.dark .row .cv.sticker,.ink:not(.dark) .lead .row .cv.sticker{box-shadow:0 0 0 2.5px var(--bg)}
 .row .tx{flex:1;min-width:0}
 .row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:normal;overflow-wrap:anywhere}
 .row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;white-space:normal;overflow-wrap:anywhere}
@@ -341,7 +343,7 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .lead .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
 .lead .legend .sw.lim{border-top:1px dashed var(--lead-ink2)}
 svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
-.sent-hidden{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}.app.xl .sent-hidden{font-size:26px}
+.sent-hidden,.sent-state{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}.app.xl .sent-hidden,.app.xl .sent-state{font-size:26px}
 .mini i.over{left:auto;right:0}
 /* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
 .cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
@@ -369,6 +371,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:6px 2px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
 .tabbar .tab-item .sf{font-size:22px}
 .tabbar .tab-item[aria-current=page]{background:var(--fill2);color:var(--tint)}
+.tabbar .tab-item span{max-width:100%;white-space:nowrap}.app[lang=ru] .tabbar .tab-item{padding-left:0;padding-right:0;letter-spacing:-.03em}
 .home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 
 /* larger text review */
@@ -380,7 +383,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .app.xl svg.pace .lbl{font-size:15px}.app.xl svg.pace{height:170px}.app.xl svg.line{height:170px}.app.xl svg.line .lbl{font-size:15px}.app.xl .lead .ctitle,.app.xl .lead .rline,.app.xl .lead .foot .link,.app.xl .lead .actbtn{font-size:18px}.app.xl .sec .secfoot{font-size:16px}.app.xl .cal .c{height:68px}.app.xl .cal .c .n{font-size:14px}.app.xl .cal .wd{font-size:13px}.app.xl .cal .c .disc{width:34px;height:34px}.app.xl .cal .c .cnt{font-size:12px}.app.xl .preview-sheet .figs .f .v{font-size:20px}.app.xl .lead .cap .info .sf{font-size:18px}
 
 
-.record-search button{width:100%;min-height:44px;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--lead-fill);color:var(--tint-lead);font:inherit;cursor:pointer}
+.record-search button{width:100%;min-height:44px;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--lead-fill);color:var(--lead-ink2);font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px}.record-search button.has-query{color:var(--lead-ink)}.record-search button .sf{font-size:15px;color:var(--lead-ink3);flex:none}
 .record-summary p{font-size:15px;color:var(--lead-ink2)}.record-summary .figs{flex-wrap:wrap;gap:12px}.record-summary .f{flex:1;min-width:100px}
 .analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint-lead);cursor:pointer}
 /* Offline interaction previews stay inside the app frame. */
@@ -494,7 +497,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .chips{flex-wrap:wrap;overflow:visible}.status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .link{min-height:44px}.tb{height:auto;min-height:44px}.toolbar{height:auto;min-height:54px}.toolbar .ttl b,.toolbar .ttl small{white-space:normal}
 .app.xl .trow .tt{flex-basis:100%}.app.xl .row-main .tx{flex-basis:calc(100% - 70px)}.app.xl .row-main .g{align-self:flex-start}
-.tabbar .tab-item{overflow-wrap:anywhere;line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
+.tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
 .app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
 .app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .lead .payee,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
@@ -585,8 +588,8 @@ function row(o) {
   const chev = o.chev === false ? '' : `<span class="chev">${sf('chevron.forward')}</span>`;
   const plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
   const detailKey = o.key || (o.route && o.route !== 'detail' ? o.route : plain(o.t));
-  if (!o.route || o.route === 'detail') ROW_DETAILS.set(detailKey, {title:plain(o.t),description:plain(o.s),value:plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : '')});
-  return `<div class="row"><button type="button" class="row-main" data-action="${esc(o.route || 'detail')}" data-detail-key="${esc(detailKey)}" data-title="${esc(plain(o.t))}" data-description="${esc(plain(o.s))}" data-value="${esc(plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : ''))}">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${chev}</button>${o.action || ''}</div>`;
+  if (!o.route || o.route === 'detail') ROW_DETAILS.set(detailKey, {title:plain(o.t),description:plain(o.ds ?? o.s),value:plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : '')});
+  return `<div class="row"><button type="button" class="row-main" data-action="${esc(o.route || 'detail')}" data-detail-key="${esc(detailKey)}" data-title="${esc(plain(o.t))}" data-description="${esc(plain(o.ds ?? o.s))}" data-value="${esc(plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : ''))}">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${chev}</button>${o.action || ''}</div>`;
 }
 function seg(items, active, o = {}) {
   return `<div class="seg" role="group" aria-label="${esc(tr(o.label || ''))}">${items.map((x) => `<button type="button" data-action="segment:${esc(o.label || '')}:${esc(x)}" aria-pressed="${x === active}">${esc(tr(x))}</button>`).join('')}</div>`;
@@ -754,14 +757,26 @@ function selectReviewScenario(name) {
   UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
 }
 function emptyActualPeriod() {
-  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${tr("No actual records · September 2026 · all accounts. This empty synthetic period has no recorded income or expense. Planned payments and balance illustrations remain separate.")}</p>${actionButton('Add a record', 'add')}</div>`;
+  const lead = `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
+  if (S.screen !== 'overview') return lead;
+  return arrangeOverview(lead, overviewBlocks(), ['accounts', 'upcoming', 'context']);
+}
+/* The empty and hidden Overview follow the Customize arrangement like the normal screen: the cash flow lead only when that block is first, else the first visible block in the lead, the rest below, and the Customize action (DESIGN.md §4). */
+function arrangeOverview(cashLead, blocks, allowed) {
+  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || allowed.includes(id)));
+  const customize = `<div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div>`;
+  if (visible[0] === 'cashflow') return `${cashLead}<div class="page">${visible.slice(1).map((id) => blocks[id] || '').join('')}${customize}</div>`;
+  const first = visible[0];
+  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
+  return `${lead}<div class="page">${visible.slice(1).map((id) => (id === 'cashflow' ? '' : blocks[id] || '')).join('')}${customize}</div>`;
 }
 function valuationBasis() {
   if (hiddenAmounts) { showSheet(() => 'Valuation basis',() => ''); return; }
   const missingRate = D.rateGEL === null, missingInvestment = D.invTotal === null;
   showSheet(() => 'Valuation basis',() => `<p>${tr("Current valuation · as of 24 Sep 2026 · EUR.")}</p>${missingRate ? `<p>${msg('missingCurrentRate', {lari:m(D.accounts.find((x)=>x.gel!==undefined).gel,'GEL'),cash:m(D.accounts.find((x)=>x.gelPart!==undefined).gelPart,'GEL')})}</p><p>${tr("Enter a current GEL rate to complete the balance valuation.")}</p>` : `<p>${tr("Current exchange rate: 1 GEL = 0.35 EUR.")}</p>`}${missingInvestment ? `<p>${tr("Investment price is unavailable. Global equity index fund: 10 units have no current EUR value.")}</p><p>${tr("Enter an investment price to complete the balance valuation.")}</p>` : `<p>${msg('investmentValue', {amount:m(D.invTotal)})}</p>`}<p>${tr(D.netWorth === null ? 'Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.' : 'Current net worth is available.')} ${tr('No provider is connected and no change is saved.')}</p>`);
 }
-const upRow = (u) => row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind)}`, amt: m(u.v) });
+/* inDay: the row sits under its day header, so the visible line omits the date; the detail keeps it. */
+const upRow = (u, o = {}) => { const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind)}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind)}` : full, ds: full, amt: m(u.v) }); };
 
 /* ===== Overview ===== */
 function cashWeek(index) {
@@ -783,7 +798,7 @@ function cashChart() {
   const ranges = D.weeks.map((_, index) => cashWeek(index));
   const selected = cashWeek(UI.cashSelection), active = selected && !selected.unavailable ? selected : null;
   const maxMinor = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.incMinor, r.expMinor]));
-  const readout = active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? msg('cashReadoutCurrent') : ''}</p>${cashValues(active)}` : `<p>${tr("Recorded Income and Expense · September · EUR")}</p><p>${tr("Select a week to read exact values. The current week covers 21–24 Sep. Future dates have no recorded values; planned payments are outside this chart.")}</p>`;
+  const readout = active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? msg('cashReadoutCurrent') : ''}</p>${cashValues(active)}` : `<p>${tr("Recorded Income and Expense · September · EUR")}</p><p>${tr("Select a week for exact values. The current week is 21–24 Sep.")}</p>`;
   const columns = ranges.map((r) => `<button type="button" class="wk${r.week.cur ? ' cur' : ''}" data-action="cash-week:${r.index}" aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}><span class="pair" aria-hidden="true">${[['income', r.incMinor], ['expense', r.expMinor]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.index}" style="height:${value / maxMinor * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' ' + tr('Sep'), '')}</span></button>`).join('');
   return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${readout}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>${tr("Income · left column")}</span><span><i aria-hidden="true"></i>${tr("Expense · right column")}</span></div><div class="cash-columns" role="group" aria-label="${esc(tr("Weekly recorded Income and Expense, shared scale from zero"))}">${columns}</div><div class="cash-chips" role="group" aria-label="${esc(tr("Select a week"))}">${ranges.map((r) => actionButton(r.dates, 'cash-week:' + r.index, `aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}`)).join('')}</div>${active ? `<section class="cash-selected" aria-label="${esc(tr("Selected week"))}"><h3>${msg('cashSelected', {dates:active.dates})}</h3><p>${msg('cashSources', {count:active.records.length})}</p><div class="cash-actions">${actionButton('Show operations', 'cash-operations')}${actionButton('Clear selection', 'cash-clear')}</div></section>` : ''}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
 }
@@ -820,27 +835,31 @@ function categoryScope(origin) {
   return origin === 'analytics' ? analyticsScope() : { records: D.monthActual, get caption() { return dateRange(1, 24, 'Sep', 2026); }, status: 'in progress' };
 }
 function categoryValues(cats, total, scope, origin, id = '') {
-  return `<div${id ? ` id="${id}"` : ''}><p class="private-note">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: msg('categoryShare', {value:localizedPercent(total > 0 ? amount / total * 100 : 0)}), amt: m(amount), route: `category-records:${origin}:${category}` })}</li>`).join('')}</ul></div>`;
+  return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p><ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: msg('categoryShare', {value:localizedPercent(total > 0 ? amount / total * 100 : 0)}), amt: m(amount), route: `category-records:${origin}:${category}` })}</li>`).join('')}</ul></div>`;
 }
 function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const valuesId = 'category-values-' + origin;
   return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${cats.map(([id, value]) => `<i style="flex:${value};${cc(id)}"></i>`).join('')}</div></div>${categoryValues(cats, total, scope, origin, valuesId)}`;
 }
-function screenOverview() {
-  const accounts = sec({ title: 'Accounts', right: totalAmount(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
-  const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map(upRow).join('')}</div>
+/* Lazy getters: an empty or hidden Overview builds only the blocks it shows. */
+function overviewBlocks() {
+  const accounts = () => accountsSection();
+  const upcoming = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
 ` });
   const total = D.expense;
-  const cats = sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
-  const ctx = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
+  const cats = () => sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
+  const ctx = () => sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
     key: 'context:tbilisi-trip', lead: cover('luggage'), t: 'Tbilisi trip', s: S.lang === 'ru' ? '3–9 октября · 7 дней · учтённых операций пока нет' : '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: msg('plannedOf', {amount:fmt(900)}),
   })}</div>` });
-  const insight = sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
-    lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay \u00b7 a money comparison, not time lost"),
+  const insight = () => sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
+    lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay"),
   })}</div>` });
-  const subscriptions = sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
+  const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
+  return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); } };
+}
+function screenOverview() {
   const cash = leadOverview();
-  const blocks = { accounts, upcoming, categories: cats, context: ctx, insight, subscriptions };
+  const blocks = overviewBlocks();
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const first = visible[0];
   const plainCash = () => cash.replace(`<div class="lead">`, `<div class="cashflow">`).replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
@@ -858,7 +877,7 @@ function screenTransactions() {
   const income = actualSum(matching, 1) / 100;
   const lead = `<div class="lead">
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
-    <div class="record-search">${actionButton(UI.query ? msg('queryLabel', {query:UI.query}) : 'Search records', 'search')}</div>
+    <div class="record-search"><button type="button" data-action="search" class="${UI.query ? 'has-query' : ''}">${sf('magnifyingglass')}<span>${esc(UI.query ? msg('queryLabel', {query:UI.query}) : tr('Search records'))}</span></button></div>
     ${recordFilters()}
     <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg('recordSummary', {count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${m(income)}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${m(expense)}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${m(income - expense, 'EUR', { sign: true })}</div></div></div></div>
   </div>`;
@@ -928,9 +947,9 @@ function paceChart(b, o = {}) {
 const agendaISO = (date) => date.toISOString().slice(0, 10);
 const agendaDate = (iso, options = {}) => {
   const d = new Date(iso + 'T00:00:00Z');
-  if (S.lang === 'ru') return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', ...options });
+  if (S.lang === 'ru') { const { year, ...rest } = options; return d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'short', ...(year === false ? {} : { year: 'numeric' }), timeZone: 'UTC', ...rest }); }
   const wd = options.weekday ? d.toLocaleDateString('en-GB', { weekday: options.weekday, timeZone: 'UTC' }) + (options.weekday === 'long' ? ', ' : ' ') : '';
-  return wd + d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + ' ' + d.getUTCFullYear();
+  return wd + d.getUTCDate() + ' ' + ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()] + (options.year === false ? '' : ' ' + d.getUTCFullYear());
 };
 const upcomingISO = (item) => `2026-${item.mo === 'Sep' ? '09' : '10'}-${String(item.d).padStart(2, '0')}`;
 const weekdayHeadings = (firstWeekday) => Array.from({ length: 7 }, (_, i) => {
@@ -988,7 +1007,7 @@ function monthBody() {
   const figs = `<div class="figs"><div class="f"><div class="k">${tr('Days with items')}</div><div class="v">${days}</div></div><div class="f"><div class="k">${tr(view === 'planned' ? 'Largest planned' : 'Largest day')}</div><div class="v">${items.length ? fmt(view === 'planned' ? Math.max(...items.map((x) => x.v)) : Math.max(...[...new Set(items.map((x) => x.iso))].map((iso) => items.filter((x) => x.iso === iso).reduce((sum, x) => sum + x.v, 0)))) : '—'}</div></div></div>`;
   const dates = [...new Set(items.map((x) => x.iso))].sort((a, b) => view === 'planned' ? a.localeCompare(b) : b.localeCompare(a));
   const list = dates.map((iso) => { const day = items.filter((x) => x.iso === iso), sum = day.reduce((acc, x) => acc + actualMinor(x.v.toFixed(2)), 0) / 100;
-    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short' }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, amt: m(-x.v), route: 'record:' + x.id })).join('')}</div>`; }).join('');
+    return `<div class="gh"><b>${esc(agendaDate(iso, { weekday: 'short', year: false }))}</b><span class="tab">${fmt(sum)}</span></div><div class="rows">${day.map((x) => view === 'planned' ? upRow(x.item, { inDay: true }) : row({ lead: glyph(x.c), t: esc(x.n), s: `${esc(categoryName(x.c))} · ${esc(x.account)}`, amt: m(-x.v), route: 'record:' + x.id })).join('')}</div>`; }).join('');
   return `${seg}${hero(total)}<p class="cap">${cap}</p>${figs}${monthGrid(view, month, items)}${list || `<p class="private-note">${tr('Nothing in this month.')}</p>`}`;
 }
 function monthSheet() {
@@ -1000,7 +1019,7 @@ function planningAgenda() {
   const groups = dates.map((date) => {
     const items = D.upcoming.filter((item) => upcomingISO(item) === date);
     const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
-    return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short'}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>`}</section>`;
+    return `<section class="agenda-day" id="agenda-${date}" tabindex="-1" aria-label="${esc(agendaDate(date, {weekday:'long'}))}"><div class="gh"><b>${esc(agendaDate(date, {weekday:'short', year:false}))}</b>${items.length ? `<span class="tab">${fmt(total)}</span>` : ''}</div>${items.length ? `<div class="rows">${items.map((item) => upRow(item, { inDay: true })).join('')}</div>` : `<p class="private-note">${tr('No planned payment on this day.')}</p>`}</section>`;
   }).join('');
   return `${agendaCalendar()}<div id="planning-agenda">${groups}</div>`;
 }
@@ -1012,7 +1031,7 @@ function envelopeRow(e, b) {
     : msg('envelopeSpent', { spent: m(e.spent), limit: m(e.limit) });
   return row({
     key: 'envelope:' + e.c, lead: glyph(e.c), t: esc(tr(e.n)), s,
-    amt: m(e.limit - e.spent), amt2: tr(over ? 'over' : 'left'),
+    amt: m(Math.abs(e.limit - e.spent)), amt2: tr(over ? 'over' : 'left'),
     extra: mini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace: over ? undefined : b.pace, cc: cc(e.c) }),
     action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}" aria-label="${esc(msg('coverLabel', { name: tr(e.n) }))}">${tr("Cover")}</button>` : '',
   });
@@ -1043,7 +1062,7 @@ function screenPlanning() {
 /* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
 function privatePlanning() {
   const b = D.budget;
-  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><div class="cap">${tr("Remaining · Expense limit")}</div><p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${trow(T('planning'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${tr("Remaining · Expense limit")}</div><p class="sent-hidden">${msg('hiddenPlanningSummary', { date: fixtureDate(TODAY.label, 'long'), days: countText(TODAY.daysLeft, 'day', 'days', 'день', 'дня', 'дней') })}</p>${paceChart(b, { hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
   return `${lead}<div class="page">${env}${upcoming}</div>`;
@@ -1189,9 +1208,16 @@ function capitalHistory() {
 /* The estimate sentence: growth, decrease, or no change, with the cash flow and valuation parts when they reconcile (DESIGN.md §4). */
 function capitalSentence() {
   const date = fixtureDate('31 Aug', 'long');
-  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff), valuation: fmt(D.valuation) }) : '.';
+  const explanation = r2(D.diff + D.valuation) === D.growth ? msg('capitalReconciles', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) }) : '.';
   if (D.growth === 0) return msg('capitalFlat', { date });
   return msg(D.growth > 0 ? 'capitalGrew' : 'capitalFell', { change: fmt(Math.abs(D.growth)), date, explanation });
+}
+/* The Accounts block is the same on Overview and Capital: the converted total carries ≈, the footer carries the Deficits line (DESIGN.md §5, §6). */
+function accountsSection() {
+  const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
+  const deficits = D.accounts.filter(accountDeficit);
+  const deficitSum = r2(deficits.reduce((s, a) => s + (a.v ?? 0), 0));
+  return sec({ title: 'Accounts', right: approxTotal(D.accTotal, approx), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
 }
 function screenCapital() {
   const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
@@ -1209,9 +1235,7 @@ function screenCapital() {
     <div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">${approx && D.assets !== null ? '≈ ' : ''}${fmtTotal(D.assets)}</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">${fmt(D.liabilities)}</div></div></div>
     ${capitalHistory()}
   </div>`;
-  const deficits = D.accounts.filter(accountDeficit);
-  const deficitSum = r2(deficits.reduce((s, a) => s + (a.v ?? 0), 0));
-  const accounts = sec({ title: 'Accounts', right: approxTotal(D.accTotal, approx), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>${deficits.length ? `<p class="secfoot">${msg('deficitsLine', { amount: fmt(deficitSum), count: countText(deficits.length, 'account', 'accounts', 'счёт', 'счёта', 'счетов') })}</p>` : ''}` });
+  const accounts = accountsSection();
   const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `<div class="rows">
       ${D.investments.map((x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' })).join('')}
     </div>` });
@@ -1222,7 +1246,7 @@ function screenCapital() {
 }
 /* Hidden mode keeps the Capital structure: the as-of date, the subject, fixed tracks and dates, and the three sections with names (DESIGN.md §5, §12). */
 function privateCapital() {
-  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><div class="cap">${tr('Net worth')}</div><p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p><div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
+  const lead = `<div class="lead">${trow(T('capital'), asof(`${tr('As of')} ${fixtureDate(TODAY.label)}`))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${tr('Net worth')}</div><p class="sent-hidden">${msg('hiddenCapitalSummary', { date: fixtureDate(TODAY.label, 'long') })}</p><div class="figs"><div class="f"><div class="k">${tr("Assets")}</div><div class="v">€••••</div></div><div class="f"><div class="k">${tr("Liabilities")}</div><div class="v">€••••</div></div></div>${netWorthChart({ hidden: true })}<p class="cap">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p></div>`;
   const hiddenRows = (items) => `<div class="rows">${items.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return `${lead}<div class="page">${sec({ title: 'Accounts', chev: false, body: hiddenRows(D.accounts) })}${sec({ title: 'Investments', chev: false, body: hiddenRows(D.investments) })}${sec({ title: 'Debts', chev: false, body: hiddenRows(D.debts) })}</div>`;
 }
@@ -1240,7 +1264,7 @@ function analysisComparison() {
 }
 function analysisComparisonCard() {
   const c = analysisComparison();
-  return c ? `<section class="analysis-change" aria-label="${esc(tr("Expense change"))}"><h2>${tr("What changed in September?")}</h2><p>${msg('comparisonNumbers', {first:m(c.values[0]/100),second:m(c.values[1]/100),change:m(c.delta/100, 'EUR', {sign:true})})}</p><p>${tr("7–13 Sep compared with 14–20 Sep · equal seven-day periods · all accounts · actual expenses · EUR.")}</p><p>${c.changes.length ? msg('largestChange', {category:esc(categoryName(c.changes[0][0])),amount:m(c.changes[0][1]/100, 'EUR', {sign:true})}) : tr('No category change between the two weeks.')}</p>${actionButton('Explain change and show records', 'analysis-comparison')}</section>` : `<p class="private-note">${tr("A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.")}</p>`;
+  return c ? `<section class="analysis-change" aria-label="${esc(tr("Expense change"))}"><div class="sh"><h2><button type="button" class="hlink" data-action="analysis-comparison">${tr("What changed in September?")}${sf('chevron.forward')}</button></h2></div><p>${msg('comparisonNumbers', {first:m(c.values[0]/100),second:m(c.values[1]/100),change:m(c.delta/100, 'EUR', {sign:true})})}</p><p>${tr("7–13 Sep compared with 14–20 Sep · equal seven-day periods.")}</p><p>${c.changes.length ? msg('largestChange', {category:esc(categoryName(c.changes[0][0])),amount:m(c.changes[0][1]/100, 'EUR', {sign:true})}) : tr('No category change between the two weeks.')}</p></section>` : `<p class="private-note">${tr("A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.")}</p>`;
 }
 function analysisComparisonDetail() {
   const c = analysisComparison();
@@ -1266,15 +1290,15 @@ function screenAnalytics() {
   const lead = `<div class="lead">
     ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
     <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
-    ${hero(-expense)}
+    ${hero(expense)}
     <div class="cap">${msg('analyticsCaption', {status:esc(tr(scope.status)),dates:esc(scope.caption)})}</div>
     ${analysisComparisonCard()}
     ${categoryBreakdown(cats, expense, scope, 'analytics', true)}
   </div>`;
   const insights = sec({ title: 'Insights', right: `3 <small>${tr("new")}</small>`, body: `<div class="rows">
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay \u00b7 a money comparison, not time lost") })}
+      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay") })}
       ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'subscriptions-projection', t: msg('subscriptionsYear', {count:D.subs.length,amount:fmt(D.subsYear)}), s: tr("Local projection from the current monthly total") })}
-      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'september-coverage', t: tr("September coverage"), s: tr("Actual records through 24 Sep only. August has no comparison fixture.") })}
+      ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, key:'september-coverage', t: tr("September coverage"), s: tr("Records through 24 Sep. No August records to compare.") })}
     </div>` });
   const reports = sec({ title: 'Reports', chev: false, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('chart.bar')}</div>`, t: tr("Cash flow"), s: `${esc(scope.caption)} · ${msg('differenceValue', {amount:fmt((actualSum(records,1)-actualSum(records,-1))/100,'EUR',{sign:true})})}`, route: 'analytics-flow' })}
@@ -1362,7 +1386,7 @@ const RU_COPY = {
   "Month-end snapshots (circles); current snapshot as of 24 Sep 2026 (square) · estimate.": "Снимки на конец месяца — круги; текущий снимок на 24 сентября 2026 года — квадрат · оценка.",
   "Synthetic read-only illustration. Historical assets and liabilities are not supplied by this fixture.": "Искусственный пример только для просмотра. История активов и обязательств в примере отсутствует.",
   "Recorded Income and Expense · September · EUR": "Учтённые доходы и расходы · сентябрь · EUR",
-  "Select a week to read exact values. The current week covers 21–24 Sep. Future dates have no recorded values; planned payments are outside this chart.": "Выберите неделю для просмотра точных значений. Текущая неделя охватывает 21–24 сентября. Учтённых значений на будущие даты нет; плановые платежи не входят в этот график.",
+  "Select a week for exact values. The current week is 21–24 Sep.": "Выберите неделю для точных значений. Текущая неделя — 21–24 сентября.",
   "Income · left column": "Доход · левый столбец",
   "Expense · right column": "Расход · правый столбец",
   "Weekly recorded Income and Expense, shared scale from zero": "Учтённые доходы и расходы по неделям, общая шкала от нуля",
@@ -1402,18 +1426,17 @@ const RU_COPY = {
   "/ month": "/ месяц",
   "What changed in September?": "Что изменилось в сентябре?",
   "Expense change": "Изменение расходов",
-  "7–13 Sep compared with 14–20 Sep · equal seven-day periods · all accounts · actual expenses · EUR.": "7–13 сентября по сравнению с 14–20 сентября · равные периоды по семь дней · все счета · учтённые расходы · EUR.",
-  "Explain change and show records": "Объяснить изменение и показать операции",
+  "7–13 Sep compared with 14–20 Sep · equal seven-day periods.": "7–13 сентября по сравнению с 14–20 сентября · равные периоды по семь дней.",
   "A comparison needs two complete covered weeks in this scope. No comparison is calculated from missing or unequal periods.": "Для сравнения нужны две полные недели с данными в выбранном периоде. Расчёт по отсутствующим данным или неравным периодам не выполняется.",
   "Expense comparison": "Сравнение расходов",
   "No complete comparison is available in this scope.": "В выбранном периоде нет данных для полного сравнения.",
   "Category contributions to change": "Вклад категорий в изменение",
   "Second week minus first week": "Вторая неделя минус первая",
   "Laptop plan ≈ 80 work hours": "План покупки ноутбука ≈ 80 рабочих часов",
-  "About 0.5 of a monthly net pay · a money comparison, not time lost": "Около 0,5 месячного дохода после налогов · сравнение денег, а не потерянного времени",
+  "About 0.5 of a monthly net pay": "Около 0,5 месячного дохода после налогов",
   "Local projection from the current monthly total": "Расчёт на основе текущей месячной суммы",
   "September coverage": "Данные за сентябрь",
-  "Actual records through 24 Sep only. August has no comparison fixture.": "Учтённые операции только по 24 сентября. Данных за август для сравнения нет.",
+  "Records through 24 Sep. No August records to compare.": "Операции по 24 сентября. Данных за август для сравнения нет.",
   "Compare periods": "Сравнить периоды",
   "Two covered September weeks · equal duration": "Две недели сентября с данными · одинаковая длительность",
   "September story": "Итоги сентября",
@@ -1473,7 +1496,7 @@ const RU_COPY = {
   "The entry has not been saved. Keep editing or discard the draft.": "Запись не сохранена. Продолжите ввод или удалите черновик.",
   "Keep editing": "Продолжить ввод",
   "Discard entry": "Удалить черновик",
-  "Amounts are hidden. Show amounts from More to inspect financial details.": "Суммы скрыты. Включите отображение сумм в меню «Ещё» для просмотра финансовых подробностей.",
+  "Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.": "Суммы скрыты. Включите отображение сумм кнопкой с глазом на панели инструментов, чтобы посмотреть финансовые подробности.",
   "Name": "Название",
   "Amount · EUR": "Сумма · EUR",
   "Date": "Дата",
@@ -1552,9 +1575,9 @@ const RU_COPY = {
   "No actual records in this scope.": "В выбранном периоде нет учтённых операций.",
   "No actual expense in this category for this week.": "В этой категории нет учтённых расходов за неделю.",
   "Current net worth is available.": "Текущий чистый капитал доступен.",
-  "Net worth is incomplete. No current point or line segment is drawn for the unavailable snapshot.": "Чистый капитал неполный. Текущая точка и отрезок линии не показаны для недоступного снимка.",
+  "Net worth is incomplete. The line stops before the unavailable snapshot.": "Чистый капитал неполный. Линия останавливается перед недоступным снимком.",
   "No provider is connected and no change is saved.": "Поставщик не подключён, изменения не сохраняются.",
-  "No actual records · September 2026 · all accounts. This empty synthetic period has no recorded income or expense. Planned payments and balance illustrations remain separate.": "Учтённых операций нет · сентябрь 2026 · все счета. В этом пустом искусственном периоде нет учтённых доходов и расходов. Плановые платежи и примеры остатков показаны отдельно.",
+  "No records": "Нет операций", "September": "сентябрь", "No actual records · all accounts": "Учтённых операций нет · все счета",
   "Current balance illustration · as of 24 Sep 2026 · EUR.": "Пример текущих остатков · на 24 сентября 2026 года · EUR.",
   "Enter a current GEL rate to complete the balance valuation.": "Укажите текущий курс GEL для полной оценки остатков.",
   "Current synthetic exchange rate: 1 GEL = 0.35 EUR.": "Текущий курс примера: 1 GEL = 0,35 EUR.",
@@ -1633,7 +1656,9 @@ const MESSAGES = {
   "envelopeAhead": ["<span class=\"warn\">{symbol} Ahead of even pace</span> · {spent} of {limit}", "<span class=\"warn\">{symbol} Быстрее равномерного темпа</span> · {spent} из {limit}"],
   "envelopeSpent": ["Spent {spent} of {limit}", "Потрачено {spent} из {limit}"],
   "coverLabel": ["Cover {name} overspend", "Покрыть перерасход: {name}"],
-  "goalOf": ["{share} · of {target}", "{share} · из {target}"],
+  "emptyPeriodSentence": ["No records for {period} yet. Add a transaction or import a statement.", "За {period} пока нет операций. Добавьте операцию или импортируйте выписку."],
+  "hiddenOverviewSummary": ["Cash flow for {period}. Amounts are hidden.", "Движение денег за {period}: суммы скрыты."],
+  "goalOf": ["{share} of {target}", "{share} из {target}"],
   "goalRing": ["{share} of the goal", "{share} цели"],
   "monthPlannedCap": ["Planned · {count}", "Запланировано · {count}"],
   "monthRecordedCap": ["Recorded · {count} through {date}", "Учтено · {count} по {date}"],
@@ -1701,8 +1726,8 @@ const MESSAGES = {
     "Поиск: {query}"
   ],
   "recordSummary": [
-    "{count} · September actual ledger · 1–{date}",
-    "{count} · учтённые операции сентября · 1–{date}"
+    "{count} · 1–{date} · all accounts",
+    "{count} · 1–{date} · все счета"
   ],
   "planningSummary": [
     "You spent <span class=\"v\">{spent}</span> of your <span class=\"v\">{limit}</span> limit through {date}, with <span class=\"v\">{days}</span> left.",
@@ -1742,7 +1767,7 @@ const MESSAGES = {
   ],
   "capitalLegend": [
     "Month-end snapshots · current snapshot as of {date}. The band above the line is liabilities, up to assets; labels give the change per month.",
-    "Снимки на конец месяца · текущий снимок на {date}. Полоса над линией — обязательства, до активов; подписи дают изменение за месяц."
+    "Снимки на конец месяца · текущий снимок на {date} Полоса над линией — обязательства, до активов; подписи дают изменение за месяц."
   ],
   "capitalChartLabel": [
     "Net worth from {first} to {last}: {from} to {to}, {change}. Estimate.",
@@ -1801,7 +1826,7 @@ const MESSAGES = {
     "{days} сентября · исходные операции"
   ],
   "emptyPeriod": [
-    "No demo data for {period}. This fixture contains September 2026 only.",
+    "No demo data for {period}. The demo covers September 2026 only.",
     "Нет данных примера за {period}. В примере есть только сентябрь 2026 года."
   ],
   "analyticsCaption": [
@@ -1873,7 +1898,7 @@ const MESSAGES = {
     "Введите операцию типа «{kind}» и проверьте её. После закрытия пример не сохраняет операцию."
   ],
   "entryAccount": [
-    "Account: Everyday{transfer}. Use synthetic values only.",
+    "Account: Everyday{transfer}.",
     "Счёт: Everyday{transfer}. Используйте только искусственные значения."
   ],
   "snapshotDetail": [
@@ -1962,7 +1987,7 @@ const MESSAGES = {
   ],
   "overviewLargest": [
     "The largest share went to {category} <span class=\"v\">{amount}</span>.",
-    "Больше всего пришлось на {category}: <span class=\"v\">{amount}</span>."
+    "Больше всего — <span class=\"nb\">{category}:</span> <span class=\"v\">{amount}</span>."
   ],
   "AIExpense": [
     "September actual spending is {expense}. {detail}",
@@ -2303,7 +2328,7 @@ function currentSectionRows(title) {
 function sectionDetail(title, el) {
   const fullLists = {
     Accounts: () => D.accounts.map(accountRow).join(''),
-    Upcoming: () => D.upcoming.map(upRow).join(''),
+    Upcoming: () => D.upcoming.map((u) => upRow(u)).join(''),
     Categories: () => categoryValues(D.cats, D.expense, categoryScope('overview'), 'overview'),
     Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
   };
@@ -2343,11 +2368,22 @@ function renderRecordList() {
   return `<div class="page"><p class="private-note">${msg('recordMatches', {count:records.length,private:hiddenAmounts ? msg('privateSearchSuffix') : ''})}</p>${records.length ? `<div class="rows">${records.map((record) => row({ t: esc(record.title), s: hiddenAmounts ? `${recordDate(record.date)} · ${tr('Amounts are hidden')}` : `${recordDate(record.date)} · ${categoryName(record.category)} · ${esc(record.account)}`, amt: hiddenAmounts ? '' : m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 }), amtCls: record.amountMinor > 0 ? 'pos' : '', route: 'record:' + record.id })).join('')}</div>` : `<p class="private-note">${tr("No matching records. Clear the search or select another filter.")}</p>`}</div>`;
 }
 
+/* Hidden hero: the symbol keeps the locale position next to the hidden digits (DESIGN.md §2). */
+const hiddenHeroInner = () => (S.lang === 'ru' ? '<span>••••</span><span class="cur">€</span>' : '<span class="cur">€</span><span>••••</span>');
+function privateOverview() {
+  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>`;
+  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  const accounts = sec({ title: 'Accounts', chev: false, body: hidden(D.accounts, (x) => `<div class="g">${lc(x.ic)}</div>`) });
+  const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
+  const context = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({ lead: cover('luggage'), t: 'Tbilisi trip', s: `${S.lang === 'ru' ? '3–9 октября · 7 дней' : '3–9 Oct · 7 days'} · ${tr('Amounts are hidden')}`, chev: false, route: 'private-detail' })}</div>` });
+  return arrangeOverview(lead, { accounts, upcoming, context }, ['accounts', 'upcoming', 'context']);
+}
 function privateScreen() {
   if (S.screen === 'planning') return privatePlanning();
   if (S.screen === 'capital') return privateCapital();
+  if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}"><span class="cur">€</span><span>••••</span></div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
@@ -2363,7 +2399,7 @@ function showSheet(title, body, privacySafe = false, source = null, o = {}) {
   let parent = source && UI.sheet && !hiddenAmounts
     ? { sheet: UI.sheet, scroll: document.querySelector('[role="dialog"]').scrollTop, action: source.dataset.action } : null;
   if (o.key && UI.sheet && UI.sheet.key === o.key) parent = UI.sheet.parent || null;
-  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav };
+  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts with the eye button in the toolbar to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav };
   render(); document.querySelector('[role="dialog"]').focus();
 }
 const backSheet = () => { if (UI.sheet && UI.sheet.parent) backToSourceRecords(); else closeSheet(); };
@@ -2393,7 +2429,8 @@ function closeSheet(discard = false) {
     document.querySelector('[data-action="keep-entry"]').focus();
     return;
   }
-  UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.draftDashboard = null; render(); document.querySelector(`[data-action="${UI.returnAction}"]`)?.focus();
+  UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.draftDashboard = null; render();
+  ((UI.returnKey && document.querySelector(`[data-action="${UI.returnAction}"][data-detail-key="${UI.returnKey}"]`)) || document.querySelector(`[data-action="${UI.returnAction}"]`))?.focus();
 }
 function entryForm(kind, error = '') {
   UI.entry ||= { kind, title: '', amount: '', date: '2026-09-24' };
@@ -2555,7 +2592,7 @@ function bindActions() {
   document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
     if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
-    if (!UI.sheet) UI.returnAction = el.dataset.action;
+    if (!UI.sheet) { UI.returnAction = el.dataset.action; UI.returnKey = el.dataset.detailKey || ''; }
     handleAction(el.dataset.action, el);
   }));
   document.querySelectorAll('.app [role="button"][data-action]').forEach((el) => el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleAction(el.dataset.action, el); } }));

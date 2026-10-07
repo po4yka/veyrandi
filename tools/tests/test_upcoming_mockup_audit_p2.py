@@ -214,7 +214,7 @@ class UpcomingMockupAuditP2Tests(unittest.TestCase):
             const selected=app.document.querySelector('[data-day="24"]').getAttribute('aria-label');
             const sunday=app.document.querySelector('[data-act="weekStart:sunday"]');
             assert.ok(sunday, 'Week-start preference is missing');
-            const headings=()=>app.document.querySelectorAll('.cal [role="columnheader"]').map(el=>el.textContent);
+            const headings=()=>app.document.querySelectorAll('.cal .wd span').map(el=>el.textContent);
             const dayOneOffset=()=>app.document.querySelectorAll('.cal .grid .c').findIndex(el=>el.dataset.day==='1');
             assert.deepEqual(headings(), ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']);
             assert.equal(dayOneOffset(),1);
