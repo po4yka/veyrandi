@@ -148,6 +148,10 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 - [x] 30.3 F740 follow-up: `localizationBundleFallsBackToTheMainBundle` in `TypographyTests.swift`. Red: `VeyrandiTypography.localizationBundle` did not exist. `HomeView` localizes through it instead of `Bundle.module`, so a missing resource bundle no longer stops the process.
 
+- [x] 30.4 F638 follow-up: `testRecognizedTextReadsOneVisualLineLeftToRight` in `HomeSnapshotTests.swift`. Red in a standalone `swiftc` driver on the extracted helper (the Simulator is not run): the old sort by exact `minY` read "to Ready build". `RecognizedText.reading` now groups lines whose vertical centre lies inside the row range and reads each row left to right.
+- [ ] 30.5 F625 follow-up and the Simulator run of F638: run `./tools/test-ios.sh` on the launch, lifecycle and snapshot lanes. This needs a Simulator and is outside this change; run it before the merge to `main`. If the `home.title` and `home.description` identifiers are not exposed on `staticTexts`, query them by identifier without the type.
+- [ ] 30.6 Merge conflicts with `feat/summary-card` (`Package.swift`, `project.yml`, `project.pbxproj`, `VeyrandiTypography.swift`, `Localizable.xcstrings`, `TypographyTests.swift`): resolve by hand at the merge, run `xcodegen generate` instead of merging `project.pbxproj` text, and keep one string catalog.
+
 ## 31. Closeout
 
 - [ ] 31.1 Run the full test suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors`.

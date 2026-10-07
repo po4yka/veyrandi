@@ -48,6 +48,17 @@ final class HomeSnapshotTests: XCTestCase {
         XCTAssertEqual(RecognizedText.reading(lines), "Ready to build Add accounts")
     }
 
+    func testRecognizedTextReadsOneVisualLineLeftToRight() {
+        // "to" has no descender and sits slightly higher than "Ready" and "build", but all three share one line.
+        let lines = [
+            RecognizedLine(text: "build", boundingBox: CGRect(x: 0.55, y: 0.69, width: 0.2, height: 0.06)),
+            RecognizedLine(text: "to", boundingBox: CGRect(x: 0.40, y: 0.71, width: 0.1, height: 0.04)),
+            RecognizedLine(text: "Ready", boundingBox: CGRect(x: 0.10, y: 0.70, width: 0.25, height: 0.05)),
+            RecognizedLine(text: "Add accounts", boundingBox: CGRect(x: 0.10, y: 0.40, width: 0.5, height: 0.05)),
+        ]
+        XCTAssertEqual(RecognizedText.reading(lines), "Ready to build Add accounts")
+    }
+
     @MainActor
     func testIPhoneLight() {
         assertHomeSnapshot(on: .iPhone13Pro, colorScheme: .light, scale: 3)
@@ -150,14 +161,24 @@ struct RecognizedLine {
 }
 
 enum RecognizedText {
-    /// Vision gives no order guarantee. Its boxes have a bottom-left origin: read by descending minY, then minX.
+    /// Vision gives no order guarantee. Its boxes have a bottom-left origin. A line whose vertical centre falls
+    /// inside the range of the current row belongs to that row, so descenders and mixed heights do not split a
+    /// visual line. Rows read from top to bottom and the lines of a row from left to right.
     static func reading(_ lines: [RecognizedLine]) -> String {
-        lines
-            .sorted { first, second in
-                first.boundingBox.minY != second.boundingBox.minY
-                    ? first.boundingBox.minY > second.boundingBox.minY
-                    : first.boundingBox.minX < second.boundingBox.minX
+        var rows: [(range: ClosedRange<CGFloat>, lines: [RecognizedLine])] = []
+        for line in lines.sorted(by: { $0.boundingBox.maxY > $1.boundingBox.maxY }) {
+            let box = line.boundingBox
+            if let last = rows.last, last.range.contains(box.midY) {
+                rows[rows.count - 1] = (
+                    min(last.range.lowerBound, box.minY)...max(last.range.upperBound, box.maxY), last.lines + [line]
+                )
+            } else {
+                rows.append((box.minY...box.maxY, [line]))
             }
+        }
+        return
+            rows
+            .flatMap { $0.lines.sorted { $0.boundingBox.minX < $1.boundingBox.minX } }
             .flatMap { $0.text.split(whereSeparator: \.isWhitespace) }
             .joined(separator: " ")
     }
