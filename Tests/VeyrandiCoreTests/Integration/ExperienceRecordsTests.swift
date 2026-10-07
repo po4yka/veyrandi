@@ -106,4 +106,24 @@ struct ExperienceRecordsTests {
             blocks: kinds.map { DashboardBlock(kind: $0) })
         #expect(layout.blocks.map(\.kind) == kinds)
     }
+
+    @Test("A layout holds each block kind once and may be empty or fully hidden")
+    func layoutValidation() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let owner = EntityID<LocalIdentity>()
+        let id = EntityID<DashboardLayout>()
+        func layout(_ blocks: [DashboardBlock]) throws -> DashboardLayout {
+            try DashboardLayout(id: id, metadata: metadata, owner: owner, blocks: blocks)
+        }
+        #expect(throws: DomainValidationError.duplicateIdentity) {
+            try layout([DashboardBlock(kind: .accounts), DashboardBlock(kind: .accounts, hidden: true)])
+        }
+        #expect(try layout([]).blocks.isEmpty)
+        let hidden = try layout([.init(kind: .cashFlow, hidden: true), .init(kind: .insights, hidden: true)])
+        #expect(hidden.blocks.allSatisfy { $0.hidden })
+        let kinds: [DashboardBlockKind] = [.cashFlow, .accounts]
+        let first = try layout(kinds.map { DashboardBlock(kind: $0) })
+        let second = try layout(kinds.map { DashboardBlock(kind: $0) })
+        #expect(first == second)
+    }
 }

@@ -102,17 +102,17 @@ public enum DashboardBlockKind: Hashable, Sendable, CaseIterable {
 }
 
 public struct DashboardBlock: Hashable, Sendable {
-    public let id: UUID
     public let kind: DashboardBlockKind
     public let hidden: Bool
 
-    public init(id: UUID = UUID(), kind: DashboardBlockKind, hidden: Bool = false) {
-        self.id = id
+    public init(kind: DashboardBlockKind, hidden: Bool = false) {
         self.kind = kind
         self.hidden = hidden
     }
 }
 
+/// The blocks in the person's order. A kind appears at most once, so the kind identifies the block. An empty or
+/// fully hidden layout is valid; the design gives that state its own screen.
 public struct DashboardLayout: Hashable, DomainEntity {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
@@ -123,7 +123,7 @@ public struct DashboardLayout: Hashable, DomainEntity {
         id: EntityID<Self> = .init(), metadata: RecordMetadata, owner: EntityID<LocalIdentity>,
         blocks: [DashboardBlock]
     ) throws {
-        guard Set(blocks.map(\.id)).count == blocks.count else { throw DomainValidationError.duplicateIdentity }
+        guard Set(blocks.map(\.kind)).count == blocks.count else { throw DomainValidationError.duplicateIdentity }
         self.id = id
         self.metadata = metadata
         self.owner = owner

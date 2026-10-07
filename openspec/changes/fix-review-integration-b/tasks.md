@@ -78,8 +78,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 16. F607 Dashboard layout validation
 
-- [ ] 16.1 Add tests: two blocks of one kind throw `duplicateIdentity`; an empty layout and an all-hidden layout are valid; two layouts built from the same kinds are equal. Red: duplicate kinds pass and equal inputs differ by random id.
-- [ ] 16.2 Remove `DashboardBlock.id`, check kind uniqueness. Check: focused `ExperienceRecordsTests`.
+- [x] 16.1 Add tests: two blocks of one kind throw `duplicateIdentity`; an empty layout and an all-hidden layout are valid; two layouts built from the same kinds are equal. Red: duplicate kinds pass and equal inputs differ by random id.
+- [x] 16.2 Remove `DashboardBlock.id`, check kind uniqueness. Check: focused `ExperienceRecordsTests`.
 
 ## 17. F604 Record family exhaustiveness
 
