@@ -56,7 +56,7 @@ F553: key the resolved inputs by `ScopedReference<CalculationSnapshot>` once, th
 
 ### Connections (F566, F565, F545, G-integration-a-13, G-integration-a-14, F544)
 
-`ExternalAccountBinding.requireUnique(_:)` is a static check over a binding set: active bindings only, keyed by `ExternalAccountIdentity`, duplicate fails with `duplicateIdentity`. The store boundary that applies it does not exist yet. The cross-currency claim is unfounded because the identity has no currency.
+`ExternalAccountBinding.requireUnique(_:)` is a static check over a binding set: active bindings only, keyed by `ExternalAccountIdentity`, duplicate fails with `duplicateIdentity`. The store boundary that applies it does not exist yet, so the check has no caller. Follow-up for the persistence area: call `requireUnique` with the current active bindings of the space when a binding is saved or restored; until then uniqueness is available and unit tested but not enforced at runtime. The cross-currency claim is unfounded because the identity has no currency.
 
 `ProviderProfile` rejects a credential with `.localOnly` authentication (the local route already holds no credential). A remote route stays free of a mandatory credential because Apple-cloud and app-funded routes use no stored handle.
 

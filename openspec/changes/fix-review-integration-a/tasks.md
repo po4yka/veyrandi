@@ -14,8 +14,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 3. F550 AI profile, provider and funding binding
 
-- [ ] 3.1 Add tests in `AnalysisRecordsTests.swift`: a profile funded by a user account with an application-funded request fails; a profile ID different from the conversation profile fails; a provider different from the profile provider fails; a provider-hosted route with empty recipients, or without its `serviceID` in the recipients, fails; a local route with empty recipients passes. Red.
-- [ ] 3.2 Extend `AnalysisRun.validate` with `profile` and `provider` as in design.md and update the existing tests that call it. Check: focused `AnalysisRecordsTests` and `AnalysisScopeTests` pass.
+- [x] 3.1 Add tests in `AnalysisRecordsTests.swift`: a profile funded by a user account with an application-funded request fails; a profile ID different from the conversation profile fails; a provider different from the profile provider fails; a provider-hosted route with empty recipients, or without its `serviceID` in the recipients, fails; a local route with empty recipients passes. Red.
+- [x] 3.2 Replace the `AnalysisRun.validate` parameters with `validate(_ records: RunAuthorizationRecords, principal:, at:)`, where `RunAuthorizationRecords` groups the consent, conversation, AI profile and provider profile as in design.md, and update the existing tests that call it. Check: focused `AnalysisRecordsTests` and `AnalysisScopeTests` pass.
 
 ## 4. F752 Acting principal
 
@@ -30,7 +30,7 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 ## 6. F530 Manifest cutoff
 
 - [x] 6.1 Add tests in `AnalysisRecordsTests.swift`: a cutoff earlier than a snapshot's `calculatedAt` fails with `invalidState`; a cutoff equal to it passes. Existing tests that use `Date()` must build the snapshot with an explicit `calculatedAt` earlier than the cutoff. Red.
-- [x] 6.2 Compare each resolved snapshot's `definition.calculatedAt` with `cutoff` in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass.
+- [x] 6.2 Compare each resolved snapshot's `definition.calculatedAt` with `cutoff` in `ContextManifest.validate`. Review follow-up: also reject a snapshot whose `query.dates.cutoff` is later than the UTC day of `cutoff` plus one day (test `manifestFinancialCutoff`). Check: focused `AnalysisRecordsTests` pass.
 
 ## 7. F552 Manifest overlap in init (uncertain)
 
