@@ -56,13 +56,13 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 11. F206 Session invalidation
 
-- [ ] 11.1 Add a test in `FXTransportTests.swift`: after a transport is released, its session is invalidated (observable through the hook or weak reference chosen in the design). Red: the session stays alive.
-- [ ] 11.2 Add `deinit { session.finishTasksAndInvalidate() }` and make `FXLiveProviders.all()` share one transport per distinct limit. Check: `FXTransportTests` passes; a test shows `all()` builds two transports.
+- [x] 11.1 Add a test in `FXTransportTests.swift`: after a transport is released, its session is invalidated (observable through the hook or weak reference chosen in the design). Red: the session stays alive.
+- [x] 11.2 Add `deinit { session.finishTasksAndInvalidate() }` and make `FXLiveProviders.all()` share one transport per distinct limit. Check: `FXTransportTests` passes; a test shows `all()` builds two transports.
 
 ## 12. F178 Chunked body reading
 
-- [ ] 12.1 Add a test in `FXTransportTests.swift`: a 3,000,000-byte body arrives in 64 KB chunks and is returned whole within two seconds; cancellation during a long body throws `CancellationError`; overflow cancels the task after the limit and does not buffer the rest. Red: the per-byte loop is slow or exceeds the time bound in debug builds; record the number.
-- [ ] 12.2 Replace `session.bytes` with the per-task delegate design (redirect refusal, declared length, chunk cap) and the fallback if needed. Check: `FXTransportTests` passes.
+- [x] 12.1 Add a test in `FXTransportTests.swift`: a 3,000,000-byte body arrives in 64 KB chunks and is returned whole within two seconds; cancellation during a long body throws `CancellationError`; overflow cancels the task after the limit and does not buffer the rest. Red: the per-byte loop is slow or exceeds the time bound in debug builds; record the number.
+- [x] 12.2 Replace `session.bytes` with the per-task delegate design (redirect refusal, declared length, chunk cap) and the fallback if needed. Check: `FXTransportTests` passes.
 
 ## 13. F789 Error bodies and dated requests
 

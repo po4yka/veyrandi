@@ -123,6 +123,49 @@ struct FXTransportTests {
         #expect(elapsed < .seconds(2))
     }
 
+    @Test func hugeBodyInChunksIsReturnedQuickly() async throws {
+        let chunk = Data(count: 65_536)
+        let chunks = 366
+        let host = FXStubProtocol.register { loader in
+            loader.respond(status: 200)
+            for _ in 0..<chunks { loader.send(chunk) }
+            loader.finish()
+        }
+        let url = try #require(URL(string: "https://\(host)/rates"))
+        let transport = try transport(limit: 32_000_000)
+        let clock = ContinuousClock()
+        let started = clock.now
+        let response = try await transport.send(FXHTTPRequest(url: url))
+        let elapsed = clock.now - started
+        #expect(response.data.count == chunk.count * chunks)
+        #expect(elapsed < .seconds(1))
+    }
+
+    @Test func releasedTransportInvalidatesItsSession() async throws {
+        let invalidated = FXFlag()
+        var transport: FXURLSessionTransport? = FXURLSessionTransport(
+            limits: try FXTransportLimits(maximumBytes: 1_000), configuration: FXStubProtocol.configuration(),
+            onInvalidate: { invalidated.raise() })
+        #expect(transport != nil)
+        transport = nil
+        let deadline = ContinuousClock.now + .seconds(5)
+        while !invalidated.isRaised, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(invalidated.isRaised)
+    }
+
+    @Test func allProvidersShareOneTransportPerLimit() throws {
+        let clients = try FXLiveProviders.all(options: FXProviderOptions())
+        let transports = clients.map { ObjectIdentifier($0.dependencies.transport as AnyObject) }
+        #expect(Set(transports).count == 2)
+        let ecb = try #require(clients.first { $0.source == .ecb })
+        let others = clients.filter { $0.source != .ecb }
+        #expect(
+            others.allSatisfy {
+                ObjectIdentifier($0.dependencies.transport as AnyObject)
+                    != ObjectIdentifier(ecb.dependencies.transport as AnyObject)
+            })
+    }
+
     @Test func overflowStopsTheRequestAfterTheLimit() async throws {
         let chunk = Data(count: 65_536)
         let host = FXStubProtocol.register { loader in

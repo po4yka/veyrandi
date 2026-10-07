@@ -50,16 +50,24 @@ public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
         self.init(limits: limits, configuration: .ephemeral)
     }
 
-    /// Tests inject a configuration whose `protocolClasses` serve the responses.
-    init(limits: FXTransportLimits, configuration config: URLSessionConfiguration) {
+    /// Tests inject a configuration whose `protocolClasses` serve the responses and a callback that reports the
+    /// invalidation of the session.
+    init(
+        limits: FXTransportLimits, configuration config: URLSessionConfiguration,
+        onInvalidate: (@Sendable () -> Void)? = nil
+    ) {
         self.limits = limits
         config.timeoutIntervalForRequest = limits.timeout
         config.timeoutIntervalForResource = limits.timeout
         config.httpShouldSetCookies = false
         config.httpCookieStorage = nil
         config.urlCache = nil
-        session = URLSession(configuration: config, delegate: FXNoRedirectDelegate(), delegateQueue: nil)
+        session = URLSession(
+            configuration: config, delegate: FXSessionDelegate(onInvalidate: onInvalidate), delegateQueue: nil)
     }
+
+    /// A session retains its delegate until it is invalidated, so release both with the transport.
+    deinit { session.finishTasksAndInvalidate() }
 
     public func send(_ request: FXHTTPRequest) async throws -> FXHTTPResponse {
         guard request.url.scheme == "https", request.url.user == nil, request.url.password == nil,
@@ -68,35 +76,85 @@ public final class FXURLSessionTransport: FXHTTPTransport, Sendable {
         try Task.checkCancellation()
         var native = URLRequest(url: request.url)
         native.allHTTPHeaderFields = request.headers
-        do {
-            let (bytes, response) = try await session.bytes(for: native)
-            guard let response = response as? HTTPURLResponse else { throw FXError.invalidResponse }
-            guard response.expectedContentLength <= Int64(limits.maximumBytes) else { throw FXError.responseTooLarge }
-            var data = Data()
-            for try await byte in bytes {
-                try Task.checkCancellation()
-                guard data.count < limits.maximumBytes else { throw FXError.responseTooLarge }
-                data.append(byte)
+        let task = session.dataTask(with: native)
+        let collector = FXBodyCollector(maximumBytes: limits.maximumBytes)
+        task.delegate = collector
+        return try await withTaskCancellationHandler {
+            try await withCheckedThrowingContinuation { continuation in
+                collector.start(continuation)
+                task.resume()
             }
-            let headers = response.allHeaderFields.reduce(into: [String: String]()) { result, item in
-                if let key = item.key as? String, let value = item.value as? String { result[key.lowercased()] = value }
-            }
-            return FXHTTPResponse(status: response.statusCode, data: data, headers: headers)
-        } catch {
-            if error is CancellationError { throw CancellationError() }
-            if let failure = error as? FXError { throw failure }
-            if let failure = error as? URLError, failure.code == .cancelled { throw CancellationError() }
-            throw FXError.transport
+        } onCancel: {
+            task.cancel()
         }
     }
 }
 
-private final class FXNoRedirectDelegate: NSObject, URLSessionTaskDelegate {
+/// Reads one response in chunks and cancels the task as soon as the declared or the received size passes the
+/// limit. Redirects are refused, so a 3xx response is returned as it is. The delegate methods of one task run
+/// one at a time on the session queue, and `start` runs before the task resumes.
+private final class FXBodyCollector: NSObject, URLSessionDataDelegate, @unchecked Sendable {
+    private let maximumBytes: Int
+    private var continuation: CheckedContinuation<FXHTTPResponse, any Error>?
+    private var response: HTTPURLResponse?
+    private var body = Data()
+    private var failure: FXError?
+
+    init(maximumBytes: Int) { self.maximumBytes = maximumBytes }
+
+    func start(_ continuation: CheckedContinuation<FXHTTPResponse, any Error>) { self.continuation = continuation }
+
     func urlSession(
-        _ session: URLSession, task: URLSessionTask,
-        willPerformHTTPRedirection response: HTTPURLResponse,
+        _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
         newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void
     ) {
         completionHandler(nil)
     }
+
+    func urlSession(
+        _ session: URLSession, dataTask: URLSessionDataTask, didReceive response: URLResponse,
+        completionHandler: @escaping (URLSession.ResponseDisposition) -> Void
+    ) {
+        guard let response = response as? HTTPURLResponse else {
+            failure = .invalidResponse; completionHandler(.cancel); return
+        }
+        guard response.expectedContentLength <= Int64(maximumBytes) else {
+            failure = .responseTooLarge; completionHandler(.cancel); return
+        }
+        self.response = response
+        completionHandler(.allow)
+    }
+
+    func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
+        guard failure == nil else { return }
+        guard body.count + data.count <= maximumBytes else {
+            failure = .responseTooLarge; dataTask.cancel(); return
+        }
+        body.append(data)
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: (any Error)?) {
+        let continuation = self.continuation
+        self.continuation = nil
+        if let failure {
+            continuation?.resume(throwing: failure)
+        } else if let error {
+            let cancelled = (error as? URLError)?.code == .cancelled
+            continuation?.resume(throwing: cancelled ? CancellationError() : FXError.transport)
+        } else if let response {
+            let headers = response.allHeaderFields.reduce(into: [String: String]()) { result, item in
+                if let key = item.key as? String, let value = item.value as? String { result[key.lowercased()] = value }
+            }
+            continuation?.resume(returning: FXHTTPResponse(status: response.statusCode, data: body, headers: headers))
+        } else {
+            continuation?.resume(throwing: FXError.invalidResponse)
+        }
+    }
+}
+
+/// Reports the invalidation of the session.
+private final class FXSessionDelegate: NSObject, URLSessionDelegate, Sendable {
+    private let onInvalidate: (@Sendable () -> Void)?
+    init(onInvalidate: (@Sendable () -> Void)?) { self.onInvalidate = onInvalidate }
+    func urlSession(_ session: URLSession, didBecomeInvalidWithError error: (any Error)?) { onInvalidate?() }
 }

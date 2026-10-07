@@ -33,7 +33,8 @@ final class FXStubLoader: @unchecked Sendable {
     func redirect(to target: URL, status: Int = 302) {
         guard let url = request.url,
             let response = HTTPURLResponse(
-                url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Location": target.absoluteString])
+                url: url, statusCode: status, httpVersion: "HTTP/1.1", headerFields: ["Location": target.absoluteString]
+            )
         else { return }
         owner.client?.urlProtocol(owner, wasRedirectedTo: URLRequest(url: target), redirectResponse: response)
     }
@@ -81,4 +82,12 @@ final class FXStubProtocol: URLProtocol, @unchecked Sendable {
         DispatchQueue.global().async { script(loader) }
     }
     override func stopLoading() { loader?.stop() }
+}
+
+/// A flag that a callback on another thread raises and a test polls.
+final class FXFlag: @unchecked Sendable {
+    private let lock = NSLock()
+    private var raised = false
+    var isRaised: Bool { lock.withLock { raised } }
+    func raise() { lock.withLock { raised = true } }
 }
