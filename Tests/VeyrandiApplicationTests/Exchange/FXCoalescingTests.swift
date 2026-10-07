@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-import VeyrandiApplication
+@testable import VeyrandiApplication
 import VeyrandiCore
 
 /// A provider whose fetch waits until the test opens the gate. It counts calls and observes cancellation.
@@ -59,7 +59,27 @@ actor GatedProvider: FXRateProvider {
     }
 }
 
+/// A one-shot signal that a test polls with a deadline, so a missing event fails the test instead of hanging it.
+actor Signal {
+    private var raised = false
+    func raise() { raised = true }
+    func wait(deadline: Duration = .seconds(2)) async -> Bool {
+        let end = ContinuousClock.now.advanced(by: deadline)
+        while !raised, ContinuousClock.now < end { await Task.yield() }
+        return raised
+    }
+}
+
 struct FXCoalescingTests {
+    /// Waits until `count` readers wait on the shared fetch for `query`. The deadline is only a backstop.
+    func waitForWaiters(
+        _ service: FXRateService, _ query: FXQuery, count: Int, deadline: Duration = .seconds(2)
+    ) async -> Int {
+        let end = ContinuousClock.now.advanced(by: deadline)
+        while await service.waiterCount(for: query) < count, ContinuousClock.now < end { await Task.yield() }
+        return await service.waiterCount(for: query)
+    }
+
     func service(_ provider: GatedProvider) throws -> FXRateService {
         try FXRateService(providers: [provider], cache: FXMemoryCache(), enabledSources: [provider.source])
     }
@@ -72,7 +92,7 @@ struct FXCoalescingTests {
         async let first = service.read(query, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(1) == 1)
         async let second = service.read(query, asOf: day, policy: FXReadPolicy())
-        #expect(await provider.waitForCalls(2) == 1)
+        #expect(await waitForWaiters(service, query, count: 2) == 2)
         await provider.open()
         let (one, two) = try await (first, second)
         #expect(one.origin == .network && two.origin == .network)
@@ -89,7 +109,7 @@ struct FXCoalescingTests {
         async let first = service.read(narrow, asOf: day, policy: FXReadPolicy())
         #expect(await provider.waitForCalls(1) == 1)
         async let second = service.read(wide, asOf: day, policy: FXReadPolicy())
-        #expect(await provider.waitForCalls(2) == 1)
+        #expect(await waitForWaiters(service, narrow, count: 2) == 2)
         await provider.open()
         let (one, two) = try await (first, second)
         #expect(one.missingCurrencies.isEmpty)
@@ -116,7 +136,7 @@ struct FXCoalescingTests {
         #expect(await provider.callCount == 2)
     }
 
-    @Test func cancellingOneWaiterLeavesTheOtherResultIntact() async throws {
+    @Test func cancellingOneWaiterReturnsPromptlyAndLeavesTheOtherResultIntact() async throws {
         let provider = GatedProvider(table: try FXCacheTests.table(retrievedAt: 5))
         let service = try service(provider)
         let query = try FXCacheTests.query()
@@ -124,15 +144,24 @@ struct FXCoalescingTests {
         let first = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
         #expect(await provider.waitForCalls(1) == 1)
         let second = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
-        #expect(await provider.waitForCalls(2) == 1)
+        #expect(await waitForWaiters(service, query, count: 2) == 2)
+        let finished = Signal()
+        let watcher = Task {
+            _ = await first.result
+            await finished.raise()
+        }
         first.cancel()
-        #expect(await provider.waitForCalls(2) == 1)
+        // The gate is still closed: the cancelled reader must not wait for the shared fetch.
+        #expect(await finished.wait())
+        #expect(await waitForWaiters(service, query, count: 1) == 1)
+        #expect(await provider.sawCancellation == false)
         await provider.open()
+        await watcher.value
         await #expect(throws: CancellationError.self) { try await first.value }
         let read = try await second.value
         #expect(read.origin == .network)
         #expect(read.table.observations.count == 1)
-        #expect(await provider.sawCancellation == false)
+        #expect(await provider.callCount == 1)
     }
 
     @Test func cancellingEveryWaiterCancelsTheProviderFetch() async throws {
@@ -143,7 +172,7 @@ struct FXCoalescingTests {
         let first = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
         #expect(await provider.waitForCalls(1) == 1)
         let second = Task { try await service.read(query, asOf: day, policy: FXReadPolicy()) }
-        #expect(await provider.waitForCalls(2) == 1)
+        #expect(await waitForWaiters(service, query, count: 2) == 2)
         first.cancel()
         second.cancel()
         #expect(await provider.waitForCancellation())

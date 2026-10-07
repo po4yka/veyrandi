@@ -73,12 +73,13 @@ public struct FXReadPolicy: Sendable {
 public actor FXRateService {
     private struct InFlight {
         let id: Int
-        let task: Task<FXTable, any Error>
-        var waiters: Int
+        let task: Task<Void, Never>
+        var waiters: [Int: CheckedContinuation<FXTable, any Error>]
     }
 
     private var inFlight: [FXCacheKey: InFlight] = [:]
     private var nextFlightID = 0
+    private var nextWaiterID = 0
     private let providers: [FXSource: any FXRateProvider]
     private let cache: any FXRateCache
     private let enabledSources: Set<FXSource>
@@ -137,31 +138,55 @@ public actor FXRateService {
         }
     }
 
-    /// Joins the fetch already running for this cache key, or starts one. The provider task is cancelled
-    /// only when every waiter has left, so one cancelled caller never cancels the others.
+    /// Joins the fetch already running for this cache key, or starts one. Each waiter holds its own
+    /// continuation, so a cancelled caller returns at once while the others keep waiting. The provider task
+    /// is cancelled only when every waiter has left.
     private func sharedFetch(_ provider: any FXRateProvider, _ query: FXQuery) async throws -> FXTable {
         let key = query.cacheKey
-        var flight = inFlight[key]
-        if flight == nil {
-            nextFlightID += 1
-            flight = InFlight(id: nextFlightID, task: Task { try await provider.fetch(query) }, waiters: 0)
-        }
-        guard var joined = flight else { throw FXError.invalidResponse }
-        joined.waiters += 1
-        inFlight[key] = joined
-        let (id, task) = (joined.id, joined.task)
-        defer { finishFlight(key, id: id) }
+        nextWaiterID += 1
+        let waiterID = nextWaiterID
         return try await withTaskCancellationHandler {
-            try await task.value
+            try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<FXTable, any Error>) in
+                join(key, waiterID: waiterID, continuation: continuation, provider: provider, query: query)
+            }
         } onCancel: {
-            Task { await self.leaveFlight(key, id: id) }
+            Task { await self.leaveFlight(key, waiterID: waiterID) }
         }
     }
 
-    private func leaveFlight(_ key: FXCacheKey, id: Int) {
-        guard var flight = inFlight[key], flight.id == id else { return }
-        flight.waiters -= 1
-        if flight.waiters <= 0 {
+    private func join(
+        _ key: FXCacheKey, waiterID: Int, continuation: CheckedContinuation<FXTable, any Error>,
+        provider: any FXRateProvider, query: FXQuery
+    ) {
+        // The cancel handler can run before this registration, so check here as well.
+        guard !Task.isCancelled else {
+            continuation.resume(throwing: CancellationError())
+            return
+        }
+        var flight =
+            inFlight[key]
+            ?? startFlight(key, provider: provider, query: query)
+        flight.waiters[waiterID] = continuation
+        inFlight[key] = flight
+    }
+
+    private func startFlight(_ key: FXCacheKey, provider: any FXRateProvider, query: FXQuery) -> InFlight {
+        nextFlightID += 1
+        let id = nextFlightID
+        let task = Task {
+            let outcome: Result<FXTable, any Error>
+            do { outcome = .success(try await provider.fetch(query)) } catch { outcome = .failure(error) }
+            self.finishFlight(key, id: id, outcome: outcome)
+        }
+        return InFlight(id: id, task: task, waiters: [:])
+    }
+
+    private func leaveFlight(_ key: FXCacheKey, waiterID: Int) {
+        guard var flight = inFlight[key], let continuation = flight.waiters.removeValue(forKey: waiterID) else {
+            return
+        }
+        continuation.resume(throwing: CancellationError())
+        if flight.waiters.isEmpty {
             flight.task.cancel()
             inFlight.removeValue(forKey: key)
         } else {
@@ -169,9 +194,15 @@ public actor FXRateService {
         }
     }
 
-    private func finishFlight(_ key: FXCacheKey, id: Int) {
-        if inFlight[key]?.id == id { inFlight.removeValue(forKey: key) }
+    private func finishFlight(_ key: FXCacheKey, id: Int, outcome: Result<FXTable, any Error>) {
+        // A flight that every waiter left was removed already, and its late result is dropped.
+        guard let flight = inFlight[key], flight.id == id else { return }
+        inFlight.removeValue(forKey: key)
+        for continuation in flight.waiters.values { continuation.resume(with: outcome) }
     }
+
+    /// The number of readers now waiting on the fetch for this query. Tests use it to know a reader has joined.
+    func waiterCount(for query: FXQuery) -> Int { inFlight[query.cacheKey]?.waiters.count ?? 0 }
 
     /// A source that stamps the UTC day can be one day ahead of a caller west of UTC. The cutoff follows the
     /// retrieval day but never exceeds `asOf` plus one day, so an old cached table cannot widen it.

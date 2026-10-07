@@ -149,8 +149,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 - [x] 29.1 Extend `FXServiceTests`: assert `staleCurrencies == ["EUR"]` and the availability in the mixed-freshness test; add age exactly `maximumAgeDays` (not stale) and one day more (stale); `.date` and `.range` cutoff clamping with a row after the cutoff; `allowsOfflineCache == false` throws the transport error even with a cache entry; `FXReadPolicy` rejects -1 and 3661.
 - [x] 29.2 No production change expected beyond groups 1 to 28; check: focused `FXServiceTests` pass.
 
-## 30. Integration checks
+## 30. F160 Prompt cancellation of a coalesced reader
 
-- [ ] 30.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the pass count in evidence.md.
-- [ ] 30.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh` and fix every finding.
-- [ ] 30.3 Run `./tools/openspec.sh validate fix-review-exchange --strict --no-interactive`, then run `./tools/check.sh` and `git diff --check`; confirm no `.skip`, `.disabled` or placeholder test was added.
+- [x] 30.1 Change the cancel test: with the gate closed and a second reader waiting, cancelling the first reader finishes it with `CancellationError` at once, the provider is not cancelled and the second reader still gets the table. Replace the time-based negative waits with a joined-waiter count (`FXRateService.waiterCount(for:)`); the 300 ms wait stays only as a positive-wait backstop. Red: the cancelled reader waits for the gate.
+- [x] 30.2 Give each waiter its own continuation in the in-flight map; `leaveFlight` resumes it with `CancellationError` and cancels the provider task only when no waiter is left. Check: focused `FXCoalescingTests` pass in repeated runs.
+
+## 31. Integration checks
+
+- [ ] 31.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the pass count in evidence.md.
+- [ ] 31.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh` and fix every finding.
+- [ ] 31.3 Run `./tools/openspec.sh validate fix-review-exchange --strict --no-interactive`, then run `./tools/check.sh` and `git diff --check`; confirm no `.skip`, `.disabled` or placeholder test was added.
