@@ -56,6 +56,18 @@ public struct ReminderDefinition: Hashable, DomainEntity {
 
 public enum ReminderDeliveryState: Hashable, Sendable {
     case scheduled, generated, notified, missed, blocked, unknown
+
+    /// Allowed moves: scheduled to generated, notified, missed or blocked; generated to notified, missed or
+    /// blocked; blocked back to scheduled; unknown to any state. Notified and missed are final.
+    public func canTransition(to next: Self) -> Bool {
+        switch self {
+        case .scheduled: return [.generated, .notified, .missed, .blocked].contains(next)
+        case .generated: return [.notified, .missed, .blocked].contains(next)
+        case .blocked: return next == .scheduled
+        case .unknown: return true
+        case .notified, .missed: return false
+        }
+    }
 }
 
 public struct ReminderDelivery: Hashable, DomainEntity {
@@ -81,5 +93,28 @@ public struct ReminderDelivery: Hashable, DomainEntity {
         self.reminder = reminder
         self.state = state
         self.deliveredAt = deliveredAt
+    }
+
+    /// Checks the delivery against the definition it answers: same definition and space, and an enabled definition
+    /// unless the delivery is blocked.
+    public func validate(definition: ReminderDefinition) throws {
+        try reminder.require(spaceID: definition.metadata.spaceID)
+        guard reminder.id == definition.id else {
+            throw DomainValidationError.missingReference("reminder definition")
+        }
+        guard definition.enabled || state == .blocked else {
+            throw DomainValidationError.invalidState("reminder definition disabled")
+        }
+    }
+
+    /// Returns the delivery in the next state with an advanced revision, or throws when the move is not allowed.
+    public func advancing(to next: ReminderDeliveryState, deliveredAt: Date? = nil) throws -> Self {
+        guard state.canTransition(to: next) else {
+            throw DomainValidationError.invalidState("reminder delivery transition")
+        }
+        let advanced = try RecordMetadata(
+            spaceID: metadata.spaceID, revision: metadata.revision.advanced(), createdAt: metadata.createdAt,
+            updatedAt: metadata.updatedAt, state: metadata.state)
+        return try Self(id: id, metadata: advanced, reminder: reminder, state: next, deliveredAt: deliveredAt)
     }
 }

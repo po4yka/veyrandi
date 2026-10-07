@@ -97,8 +97,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 20. F593 Delivery check and transitions
 
-- [ ] 20.1 Add tests: `validate(definition:)` fails for another definition id, another space and a disabled definition unless blocked; a day schedule with another day fails; the transition table allows the listed moves and rejects notified to scheduled. Red: neither API exists.
-- [ ] 20.2 Add `validate(definition:)`, `ReminderDeliveryState.canTransition(to:)` and `ReminderDelivery.advancing(to:deliveredAt:)`. Check: focused `ReminderRecordsTests`.
+- [x] 20.1 Add tests: `validate(definition:)` fails for another definition id, another space and a disabled definition unless blocked; a day schedule with another day fails; the transition table allows the listed moves and rejects notified to scheduled. Red: neither API exists.
+- [x] 20.2 Add `validate(definition:)`, `ReminderDeliveryState.canTransition(to:)` and `ReminderDelivery.advancing(to:deliveredAt:)`. Check: focused `ReminderRecordsTests`.
 
 ## 21. F605 Occurrence key and time of day
 

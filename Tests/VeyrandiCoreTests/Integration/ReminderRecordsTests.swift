@@ -84,3 +84,94 @@ struct ReminderTopicTests {
         }
     }
 }
+
+@Suite("Reminder delivery")
+struct ReminderDeliveryTests {
+    private let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+    private let instant = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func definition(in space: SpaceID, enabled: Bool = true) throws -> ReminderDefinition {
+        try ReminderDefinition(
+            metadata: RecordMetadata(spaceID: space), topic: .obligation,
+            target: EntityPointer(ScopedReference<Obligation>(spaceID: space, id: .init())),
+            schedule: .day(day, timeZoneID: "UTC"), enabled: enabled)
+    }
+
+    private func delivery(
+        of definition: ReminderDefinition, in space: SpaceID? = nil, state: ReminderDeliveryState = .scheduled
+    ) throws -> ReminderDelivery {
+        let space = space ?? definition.metadata.spaceID
+        return try ReminderDelivery(
+            metadata: RecordMetadata(spaceID: space),
+            reminder: .init(spaceID: space, id: definition.id), state: state,
+            deliveredAt: state == .notified ? instant : nil)
+    }
+
+    @Test("A delivery matches its own definition")
+    func matchingDefinition() throws {
+        let space = SpaceID()
+        let reminder = try definition(in: space)
+        try delivery(of: reminder).validate(definition: reminder)
+    }
+
+    @Test("A delivery for another definition or another space fails")
+    func foreignDefinition() throws {
+        let space = SpaceID()
+        let reminder = try definition(in: space)
+        let other = try definition(in: space)
+        #expect(throws: DomainValidationError.missingReference("reminder definition")) {
+            try delivery(of: other).validate(definition: reminder)
+        }
+        let otherSpace = SpaceID()
+        let foreign = try ReminderDelivery(
+            metadata: RecordMetadata(spaceID: otherSpace),
+            reminder: .init(spaceID: otherSpace, id: reminder.id), state: .scheduled)
+        #expect(throws: DomainValidationError.scopeMismatch) { try foreign.validate(definition: reminder) }
+    }
+
+    @Test("A disabled definition allows only blocked deliveries")
+    func disabledDefinition() throws {
+        let space = SpaceID()
+        let disabled = try definition(in: space, enabled: false)
+        try delivery(of: disabled, state: .blocked).validate(definition: disabled)
+        for state: ReminderDeliveryState in [.scheduled, .generated, .notified, .missed, .unknown] {
+            #expect(throws: DomainValidationError.invalidState("reminder definition disabled"), "\(state)") {
+                try delivery(of: disabled, state: state).validate(definition: disabled)
+            }
+        }
+    }
+
+    @Test("State transitions follow the allowed table")
+    func transitionTable() {
+        let all: [ReminderDeliveryState] = [.scheduled, .generated, .notified, .missed, .blocked, .unknown]
+        let allowed: [ReminderDeliveryState: Set<ReminderDeliveryState>] = [
+            .scheduled: [.generated, .notified, .missed, .blocked],
+            .generated: [.notified, .missed, .blocked],
+            .blocked: [.scheduled],
+            .unknown: Set(all),
+            .notified: [],
+            .missed: [],
+        ]
+        for from in all {
+            for to in all {
+                #expect(from.canTransition(to: to) == allowed[from]!.contains(to), "\(from) to \(to)")
+            }
+        }
+    }
+
+    @Test("Advancing returns the new record or rejects a backward move")
+    func advancing() throws {
+        let space = SpaceID()
+        let reminder = try definition(in: space)
+        let scheduled = try delivery(of: reminder)
+        let notified = try scheduled.advancing(to: .notified, deliveredAt: instant)
+        #expect(notified.state == .notified && notified.deliveredAt == instant && notified.id == scheduled.id)
+        #expect(notified.metadata.revision == (try scheduled.metadata.revision.advanced()))
+        #expect(throws: DomainValidationError.invalidState("reminder delivery transition")) {
+            try notified.advancing(to: .scheduled)
+        }
+        #expect(throws: DomainValidationError.invalidState("reminder delivery evidence")) {
+            try scheduled.advancing(to: .notified)
+        }
+    }
+}
