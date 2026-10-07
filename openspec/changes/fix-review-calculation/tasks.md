@@ -104,8 +104,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 21. F226 Exchange selection boundaries
 
-- [ ] 21.1 Complete the parameterized cases in `ExchangeSelectionTests.swift` (the file starts in task 9.1 with the first baseline cases): age exactly at the limit is eligible and one day older is not; a future-dated observation is rejected; a manual override beats a newer automatic quote and does not when manual preference is off; equal quotes select the lower observation ID; inverse selection gives the exact reciprocal; unequal same-orientation quotes conflict. Mutation check: change `<=` to `<` in the age test and `preferManual` ordering locally and confirm the tests fail, then restore the code.
-- [ ] 21.2 Fix any defect these tests expose, with a failing test first. Check: focused `ExchangeSelectionTests` pass.
+- [x] 21.1 Complete the parameterized cases in `ExchangeSelectionTests.swift` (the file starts in task 9.1 with the first baseline cases): age exactly at the limit is eligible and one day older is not; a future-dated observation is rejected; a manual override beats a newer automatic quote and does not when manual preference is off; equal quotes select the lower observation ID; inverse selection gives the exact reciprocal; unequal same-orientation quotes conflict. Mutation check: change `<=` to `<` in the age test and `preferManual` ordering locally and confirm the tests fail, then restore the code.
+- [x] 21.2 Fix any defect these tests expose, with a failing test first. Check: focused `ExchangeSelectionTests` pass.
 
 ## 22. Closeout
 
