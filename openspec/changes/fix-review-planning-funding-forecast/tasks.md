@@ -109,8 +109,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. F369 Fixed and recurring policies ignore a funded target
 
-- [ ] 22.1 Add `Tests/VeyrandiCoreTests/Planning/FundingContributionTests.swift` cases: a fully funded target gets no fixed and no recurring suggestion; a target with need and no target amount still gets the stated fixed amount. Red: suggestions exist for a funded target. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingContributionTests`.
-- [ ] 22.2 In `Sources/VeyrandiCore/Domain/Planning/FundingContributionCalculation.swift` return an empty result from `fixed` and `recurring` when the known need is zero. Add the rule to the Funding section of `docs/financial-engines.md`. Check: the same filter passes.
+- [x] 22.1 Add `Tests/VeyrandiCoreTests/Planning/FundingContributionTests.swift` cases: a fully funded target gets no fixed and no recurring suggestion; a target with need and no target amount still gets the stated fixed amount. Red: suggestions exist for a funded target. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingContributionTests`.
+- [x] 22.2 In `Sources/VeyrandiCore/Domain/Planning/FundingContributionCalculation.swift` return an empty result from `fixed` and `recurring` when the known need is zero. Add the rule to the Funding section of `docs/financial-engines.md`. Check: the same filter passes.
 
 ## 23. F381 Proposals acceptance rejects during shortage
 

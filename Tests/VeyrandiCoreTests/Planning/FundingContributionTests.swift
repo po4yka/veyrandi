@@ -26,4 +26,40 @@ struct FundingContributionTests {
         #expect(plan.remainingNeed == nil)
         #expect(plan.suggestions.isEmpty)
     }
+
+    @Test func fixedAndRecurringPoliciesSuggestNothingForAFundedTarget() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let slots = try [executionDay(5), executionDay(6)]
+        let fifty = try Money("50", currency: .eur)
+        let recurring = ContributionPolicy.recurring(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
+        let input = try FundingContributionInput(
+            asOf: executionDay(), slots: slots,
+            recurringAmounts: Dictionary(uniqueKeysWithValues: slots.map { ($0, fifty) }))
+        for policy in [ContributionPolicy.fixed(fifty), recurring] {
+            let target = try FundingTarget(
+                metadata: metadata, name: "Trip",
+                definition: FundingDefinition(purpose: .plan, target: Money("100", currency: .eur), policy: policy))
+            let funded = try FundingEngine.contributions(
+                target: target, funded: Money("100", currency: .eur), input: input)
+            #expect(funded.suggestions.isEmpty)
+            #expect(funded.unavailable == nil)
+            #expect(funded.remainingNeed?.isZero == true)
+
+            let open = try FundingEngine.contributions(
+                target: target, funded: Money("40", currency: .eur), input: input)
+            #expect(open.suggestions.map(\.money) == [fifty, fifty])
+        }
+    }
+
+    @Test func fixedPolicyWithoutATargetAmountStillSuggestsTheStatedAmount() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let fifty = try Money("50", currency: .eur)
+        let target = try FundingTarget(
+            metadata: metadata, name: "Habit",
+            definition: FundingDefinition(purpose: .plan, policy: .fixed(fifty)))
+        let input = try FundingContributionInput(asOf: executionDay(), slots: [executionDay(5)])
+        let plan = try FundingEngine.contributions(target: target, funded: Money("10", currency: .eur), input: input)
+        #expect(plan.remainingNeed == nil)
+        #expect(plan.suggestions.map(\.money) == [fifty])
+    }
 }
