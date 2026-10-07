@@ -102,4 +102,54 @@ struct LedgerCaptureTests {
             #expect(try mapping(format: format).dateFormat == format)
         }
     }
+
+    // MARK: F98 cross-batch import idempotency
+
+    private func batch(
+        _ fixture: LedgerFixture, digest: String, rowIDs: [String], states: [ImportRowState] = []
+    ) throws -> ImportBatch {
+        let rows = try rowIDs.enumerated().map { index, id in
+            try ImportRow(
+                metadata: fixture.metadata, stableSourceRowID: id, candidate: candidate(fixture),
+                state: index < states.count ? states[index] : .ready)
+        }
+        let source = try ImportSourceIdentity(sourceName: "Synthetic file", contentDigest: digest)
+        return try ImportBatch(
+            metadata: fixture.metadata, configuration: .init(source: source, mapping: mapping()), rows: rows)
+    }
+
+    @Test("A row accepted under the same digest and row identity returns its earlier result")
+    func priorAcceptanceIsFound() throws {
+        let fixture = try LedgerFixture()
+        let earlier = ScopedReference<CommandResult>(spaceID: fixture.metadata.spaceID, id: .init())
+        let prior = [
+            try PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: earlier),
+            try PriorImportAcceptance(contentDigest: "digest-B", stableSourceRowID: "row2", result: earlier),
+        ]
+        let current = try batch(fixture, digest: "digest-A", rowIDs: ["row1", "row2", "row3"])
+        #expect(try current.priorResults(in: prior) == ["row1": earlier])
+        #expect(try current.priorResults(in: []).isEmpty)
+        let otherSpace = ScopedReference<CommandResult>(spaceID: SpaceID(), id: .init())
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try current.priorResults(in: [
+                PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: otherSpace)
+            ])
+        }
+    }
+
+    @Test("A row already accepted in an earlier batch cannot be selected again")
+    func acceptedRowCannotBeSelectedAgain() throws {
+        let fixture = try LedgerFixture()
+        let earlier = ScopedReference<CommandResult>(spaceID: fixture.metadata.spaceID, id: .init())
+        let prior = [try PriorImportAcceptance(contentDigest: "digest-A", stableSourceRowID: "row1", result: earlier)]
+        let current = try batch(fixture, digest: "digest-A", rowIDs: ["row1", "row2"])
+        let accepted = try #require(current.rows.first { $0.stableSourceRowID == "row1" })
+        let fresh = try #require(current.rows.first { $0.stableSourceRowID == "row2" })
+        #expect(throws: DomainValidationError.invalidState("import selection")) {
+            try current.selectedRows([accepted.id], prior: prior)
+        }
+        #expect(try current.selectedRows([fresh.id], prior: prior) == [fresh])
+        let otherDigest = try batch(fixture, digest: "digest-C", rowIDs: ["row1"])
+        #expect(try otherDigest.selectedRows(Set(otherDigest.rows.map(\.id)), prior: prior) == otherDigest.rows)
+    }
 }

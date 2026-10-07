@@ -89,12 +89,12 @@ extension LedgerRecoveryTests {
             metadata: fixture.metadata, configuration: .init(source: source, mapping: mapping),
             rows: [valid, failed, duplicate]
         )
-        #expect(try batch.selectedRows([valid.id]) == [valid])
+        #expect(try batch.selectedRows([valid.id], prior: []) == [valid])
         #expect(throws: DomainValidationError.invalidState("import selection")) {
-            try batch.selectedRows([valid.id, failed.id])
+            try batch.selectedRows([valid.id, failed.id], prior: [])
         }
         #expect(throws: DomainValidationError.invalidState("import selection")) {
-            try batch.selectedRows([duplicate.id])
+            try batch.selectedRows([duplicate.id], prior: [])
         }
     }
 

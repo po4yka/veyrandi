@@ -153,6 +153,22 @@ public struct ImportSourceIdentity: Hashable, Sendable {
     }
 }
 
+/// An import row that an earlier batch accepted. The key is the source content digest plus the row identity inside
+/// that source, so equal row numbers in different files never match.
+public struct PriorImportAcceptance: Hashable, Sendable {
+    public let contentDigest: String
+    public let stableSourceRowID: String
+    public let result: ScopedReference<CommandResult>
+    public init(contentDigest: String, stableSourceRowID: String, result: ScopedReference<CommandResult>) throws {
+        guard !contentDigest.isEmpty, !stableSourceRowID.isEmpty else {
+            throw DomainValidationError.invalidValue("prior import acceptance")
+        }
+        self.contentDigest = contentDigest
+        self.stableSourceRowID = stableSourceRowID
+        self.result = result
+    }
+}
+
 public struct ImportBatchConfiguration: Hashable, Sendable {
     public let source: ImportSourceIdentity
     public let mapping: ImportMapping
@@ -189,11 +205,25 @@ public struct ImportBatch: Hashable, DomainEntity {
         self.rows = rows
     }
 
-    public func selectedRows(_ ids: Set<EntityID<ImportRow>>) throws -> [ImportRow] {
+    /// The earlier command result for each row of this batch that a prior batch with the same source digest accepted.
+    public func priorResults(in prior: [PriorImportAcceptance]) throws -> [String: ScopedReference<CommandResult>] {
+        let digest = configuration.source.contentDigest
+        var results: [String: ScopedReference<CommandResult>] = [:]
+        for acceptance in prior where acceptance.contentDigest == digest {
+            try acceptance.result.require(spaceID: metadata.spaceID)
+            results[acceptance.stableSourceRowID] = acceptance.result
+        }
+        return results.filter { key, _ in rows.contains { $0.stableSourceRowID == key } }
+    }
+
+    public func selectedRows(_ ids: Set<EntityID<ImportRow>>, prior: [PriorImportAcceptance]) throws -> [ImportRow] {
         let selected = rows.filter { ids.contains($0.id) }
         guard selected.count == ids.count else { throw DomainValidationError.missingReference("import row") }
+        let accepted = try priorResults(in: prior)
         for row in selected {
-            guard row.state == .ready else { throw DomainValidationError.invalidState("import selection") }
+            guard row.state == .ready, accepted[row.stableSourceRowID] == nil else {
+                throw DomainValidationError.invalidState("import selection")
+            }
             let draft = try Draft(metadata: row.metadata, candidate: row.candidate)
             try draft.requireComplete()
         }

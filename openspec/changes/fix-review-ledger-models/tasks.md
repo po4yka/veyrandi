@@ -29,8 +29,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 6. F98 Cross-batch import idempotency
 
-- [ ] 6.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: a batch with a digest and row identity that a `PriorImportAcceptance` holds returns the earlier `CommandResult` for that row from `priorResults(in:)`; the same row identity under another digest returns none; `selectedRows(_:prior:)` throws `invalidState("import selection")` for the accepted row and passes for a new row. Red: compile failure, the API does not exist.
-- [ ] 6.2 Add `PriorImportAcceptance`, `ImportBatch.priorResults(in:)` and the `prior:` parameter of `selectedRows` (callers pass the list explicitly). Add one sentence to `docs/data-model.md` (ImportBatch row) naming the identity key. Check: focused `LedgerCaptureTests` pass.
+- [x] 6.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: a batch with a digest and row identity that a `PriorImportAcceptance` holds returns the earlier `CommandResult` for that row from `priorResults(in:)`; the same row identity under another digest returns none; `selectedRows(_:prior:)` throws `invalidState("import selection")` for the accepted row and passes for a new row. Red: compile failure, the API does not exist.
+- [x] 6.2 Add `PriorImportAcceptance`, `ImportBatch.priorResults(in:)` and the `prior:` parameter of `selectedRows` (callers pass the list explicitly). Add one sentence to `docs/data-model.md` (ImportBatch row) naming the identity key. Check: focused `LedgerCaptureTests` pass.
 
 ## 7. F100 Trashed import rows
 
