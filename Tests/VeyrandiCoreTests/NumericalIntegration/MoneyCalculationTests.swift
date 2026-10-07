@@ -47,9 +47,11 @@ struct MoneyCalculationTests {
         #expect(result.quantization.policy == (try DecimalQuantization(scale: 2, rounding: .halfEven)))
         #expect(result.exchangeRate == rate)
         let explicit = try DecimalQuantization(scale: 0, rounding: .towardZero)
-        let integer = try MoneyCalculations.converted(Money("2", currency: .eur), using: rate, policy: explicit)
+        let integer = try MoneyCalculations.quantize(
+            MoneyCalculations.convert(Money("2", currency: .eur), using: rate), using: explicit)
         #expect(integer.money == (try Money("2", currency: .usd)))
         #expect(integer.quantization.policy == explicit)
+        #expect(result.quantization.policy.rounding == .halfEven)
     }
     @Test func defaultPrecisionUsesTheTargetCatalogAndSignedHalfEven() throws {
         let yen = try Currency(code: "JPY", minorUnits: 0)

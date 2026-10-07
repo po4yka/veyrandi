@@ -121,12 +121,12 @@ the money currency and returns an exact target money quantity. The bridge does
 not select or fetch a market rate.
 
 `quantize(_:using:)` accepts only a money quantity and returns `QuantizedMoney`
-with the finite money and its quantization evidence. `converted(_:using:policy:)`
-combines exact conversion with one final quantization. Its default policy is
+with the finite money and its quantization evidence. `converted(_:using:)`
+combines exact conversion with one final quantization. Its policy is always
 half-even at the target currency's `minorUnits`. The result retains the accepted
-exchange rate as well as the exact rational basis. An explicit policy overrides
-that default; accepting the output as a ledger entry still requires the entry
-precision rule.
+exchange rate as well as the exact rational basis. An explicit boundary uses
+`quantize(convert(...), using:)`; accepting the output as a ledger entry still
+requires the entry precision rule.
 
 For EUR 1 divided by 3, retain the exact `1/3 EUR` quantity. Apply a declared
 `3 USD/EUR` ratio and obtain exactly USD 1 before target rounding. Rounding the

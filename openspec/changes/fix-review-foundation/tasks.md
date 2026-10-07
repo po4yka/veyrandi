@@ -9,8 +9,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. F40 Conversion policy override
 
-- [ ] 2.1 Rewrite the explicit-policy case in `Tests/VeyrandiCoreTests/NumericalIntegration/MoneyCalculationTests.swift` to call `quantize(convert(...), using:)` and assert the evidence; add a case that `converted` has no policy argument by compiling the call without one. Red: the old call still compiles.
-- [ ] 2.2 Remove the `policy` parameter of `MoneyCalculations.converted` and update `docs/numerical-contracts.md` (drop "An explicit policy overrides that default"). Check: focused `MoneyCalculationTests` and `OperationConversionTests` pass.
+- [x] 2.1 Rewrite the explicit-policy case in `Tests/VeyrandiCoreTests/NumericalIntegration/MoneyCalculationTests.swift` to call `quantize(convert(...), using:)` and assert the evidence; add a case that `converted` has no policy argument by compiling the call without one. Red: the old call still compiles.
+- [x] 2.2 Remove the `policy` parameter of `MoneyCalculations.converted` and update `docs/numerical-contracts.md` (drop "An explicit policy overrides that default"). Check: focused `MoneyCalculationTests` and `OperationConversionTests` pass.
 
 ## 3. F36 CountUnit identifiers
 

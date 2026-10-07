@@ -5,3 +5,4 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F26 | not applicable (dead-code removal) | `rg NumericResultPolicy Sources Tests docs` and `swift build --build-tests --jobs 3 -Xswiftc -warnings-as-errors` | declaration was the only reference | build complete, no matches |
+| F40 | `MoneyCalculationTests.conversionDefaultsToTargetPrecisionAndRetainsItsRate` | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter MoneyCalculationTests` | not applicable: API removal; the old `policy:` call still compiled before the change | passed after removing the parameter; no caller used it |
