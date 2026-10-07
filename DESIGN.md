@@ -92,9 +92,10 @@ the five root screens on iPhone: one grouped-background lead sheet with the larg
 the period control, the hero figure, the summary sentence where section 4 allows one,
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
 first block in the Customize order. Its ink variant in the light appearance, the Harbor
-palette, the income marker on Over time, the 48 pt hero, and the sticker chips (a
-die-cut tile in the category color with a white keyline on the sentence chip and the
-trip cover) are proposals until the owner accepts them. The mockup is a review aid;
+palette, the income marker on Over time, and the sticker chips (a die-cut tile in
+the category color with a white keyline on the sentence chip and the trip cover) are
+proposals until the owner accepts them. The owner accepted the 48 pt hero of the lead
+sheet on 2026-10-07 (section 2). The mockup is a review aid;
 this document and the linked contracts keep ownership of the decisions.
 The [design documentation index](docs/design/index.html) collects the rules of this
 document with specimens, every mockup under one shared review state, the open
@@ -144,6 +145,11 @@ size or larger. In hidden mode, the symbol stays next to the hidden value. Ledge
 rows and other amounts use one style. **Owner decision (2026-10-06):** the Overview
 difference stays a hero figure above the summary sentence, and the sentence does not
 repeat it.
+
+**Owner decision (2026-10-07):** the sign uses the size, weight, and color of the
+digits; a negative sign is U+2212. A hero is 48 points on a lead sheet and 34 points
+on a card in the page. **Design default:** both sizes scale with the Large Title
+text style.
 
 **Owner decision (2026-10-05):** Veyrandi has no global setting that hides minor units.
 Lists and details show exact values. A compact surface, such as a widget or a chart
@@ -296,15 +302,22 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   states a fact. It does not judge the person, and it needs no greeting.
   Example, where bold marks the label color: "You spent **€372.00** of your
   **€400.00** limit through 24 Sep, with **6 days** left."
+  **Owner decision (2026-10-07):** when two categories share the largest amount, the
+  sentence names both in the label color and shows no chip.
 - Type: Geist SemiBold in the Title 2 text style (22 points at the default size),
   with a line height of about 1.2. An amount in a sentence uses the sentence size
   and weight, with its currency at the same size; the hero figure style applies
   to a standalone figure only. All data spans use the label color, income
-  included. The chart and the rows below the sentence carry the positive color.
+  included. The chart and the rows below the sentence carry the positive color. A
+  chip uses Geist Medium at about 0.86 of the sentence size. **Owner decision
+  (2026-10-07):** on a card in the page, the sentence uses the Title 3 text style
+  (20 points).
 - Chip: a capsule around an icon and short text, with its height set by the line.
   The glyph uses the category color for a category (Lucide) or the label color for
   another entity. The fill is the category tile color or a neutral fill. The chip
-  text uses the label color.
+  text uses the label color. The plain form of the fit rule keeps the glyph with the
+  first word. **Owner decision (2026-10-07):** the glyph of an inline chip is a
+  custom symbol made from the Lucide icon, so it scales and aligns with the text.
 - **Owner decision (2026-10-06):** a chip shows its capsule only when the whole chip,
   with the punctuation after it, fits on one line. Then the chip does not break.
   When it does not fit, the chip shows its glyph and words without the capsule, and
@@ -319,7 +332,11 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
 - Localization: each sentence is one localized string with typed placeholders and
   plural forms. Russian can change the order of the spans. Do not join parts. Put a
   chip where a name keeps its typed form, for example after a dash or a colon,
-  because the app does not decline a name that a person entered.
+  because the app does not decline a name that a person entered. A dash and a
+  separator dot do not start a line, and a date does not break between its day and
+  its month. A count is its own plural phrase. **Owner decision (2026-10-07):** the
+  Incomplete sentence names the records with a count phrase that no verb depends on:
+  "The expense is incomplete: no current rate for 1 record in GEL."
 - Accessibility: VoiceOver reads the sentence as one element with exact values,
   without icon names. The sentence wraps at all Dynamic Type sizes. Names and
   amounts in a sentence do not truncate. At accessibility sizes a chip can move to
@@ -329,11 +346,14 @@ sentence; system surfaces; and proposals for count, percent, days, and pace hero
   signs, and direction words. It does not name a category or another entity by
   rank, so it shows no chip.
 - States: empty, partial (Incomplete), estimate (the word Estimate), and error each
-  have their own sentence.
+  have their own sentence. A period without records shows the state word No records
+  in place of the hero. **Owner decision (2026-10-07):** a future month without
+  records does the same.
 - Motion: when a value changes, only the changed digits roll, as in Amount update
   (section 10). Words do not animate. A replaced chip crossfades. A change of state,
-  such as Incomplete, Estimate, or hidden mode, crossfades the whole sentence. No
-  reveal, typing, or stagger on first view.
+  such as Incomplete or Estimate, crossfades the whole sentence. Hiding and showing
+  amounts follow Hide or show amounts in section 10. No reveal, typing, or stagger on
+  first view.
 
 ### Block content
 
@@ -351,8 +371,13 @@ once for a screen, and explanations of rules and calculations move to the detail
 - Explanations: a rule or a calculation note, such as transfers that are not counted,
   a conversion basis, or included records, moves to the detail or the report. Where
   the rule changes how a person reads the shown figure, an Info button shows it in
-  place. A
-  status word that changes the meaning, such as Incomplete or Estimate, stays.
+  place. **Owner decision (2026-10-07):** on the Overview Difference card, the
+  conversion basis of an Estimate is a context menu item and a custom accessibility
+  action, not an Info button. A status word that changes the meaning, such as
+  Incomplete or Estimate, stays.
+- Caption: **owner decision (2026-10-07):** a caption uses the secondary label color.
+  Only a status word that changes the meaning, such as Estimate or Incomplete, uses
+  the label color.
 - Navigation: the block header, with a chevron, opens the detail or the report.
   Secondary routes, such as Open report, See all, and Show forecast, move to the
   header menu, the context menu, and the detail. Show as list stays on the block

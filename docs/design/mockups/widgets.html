@@ -123,7 +123,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .w .hero{display:flex;align-items:baseline;font:700 34px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);margin-top:8px;white-space:nowrap;width:max-content;max-width:100%}
 .w-m .hero,.w-l .hero{font-size:36px}
 .w .hero .cur{font:500 .58em var(--font-display);color:var(--cap);letter-spacing:0;margin-right:.09em}
-.w .hero .sign{font:500 .58em var(--font-display);color:var(--label);letter-spacing:0;margin-right:.03em}
+.w .hero .sign{font:inherit;letter-spacing:0;margin-right:.03em}
 .w .hero.hid span:last-child{font-size:.62em;letter-spacing:.08em}
 .w .wc{font:400 12px/1.3 var(--font-content);color:var(--label2);margin-top:3px;min-width:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.w.w-s .wc{-webkit-line-clamp:3}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
@@ -207,7 +207,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
   --label:#FFF;--label2:rgba(255,255,255,.62);--label3:rgba(255,255,255,.3);--cap:rgba(255,255,255,.62);--ink:#FFF;--pos:#FFF;--warn:#FFF;--neg:#FFF;--deep:rgba(255,255,255,.22);
   --c-housing:rgba(255,255,255,.85);--c-groceries:rgba(255,255,255,.7);--c-eating:rgba(255,255,255,.55);--c-transport:rgba(255,255,255,.4);--c-subs:rgba(255,255,255,.5);--c-health:rgba(255,255,255,.6);--c-fees:rgba(255,255,255,.35);--c-uncat:rgba(255,255,255,.3);--tint:var(--htint)}
 .look-tinted .w .hero{color:var(--htint)}
-.look-tinted .w .hero .cur,.look-tinted .w .hero .sign{color:var(--htint);opacity:.8}
+.look-tinted .w .hero .cur{color:var(--htint);opacity:.8}
 .look-tinted .w .cols .tr i,.look-tinted .w .bar i:not(.over){background:var(--htint)}
 .look-tinted .w .bar i.over{background:#FFF}
 .look-tinted .w .cols .ev{background:rgba(255,255,255,.7)}
@@ -281,7 +281,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .sb .w{--wbg:transparent;--wfill:rgba(255,255,255,.12);--wtrack:rgba(255,255,255,.18);--label:#FFF;--label2:rgba(235,235,245,.6);--label3:rgba(235,235,245,.3);--cap:rgba(235,235,245,.6);--ink:#F2F2F7;--pos:#30D158;--warn:#FF9230}
 .sb>span{font:400 11px var(--font-content);color:#8E8E93;margin-top:6px}
 .sb.night .w{--label:#FF453A;--label2:rgba(255,69,58,.7);--label3:rgba(255,69,58,.35);--cap:rgba(255,69,58,.7);--ink:#FF453A;--pos:#FF453A;--warn:#FF453A;--wfill:rgba(255,69,58,.14);--wtrack:rgba(255,69,58,.22)}
-.sb.night .w .hero .cur,.sb.night .w .hero .sign{color:rgba(255,69,58,.7)}
+.sb.night .w .hero .cur{color:rgba(255,69,58,.7)}
 
 /* hidden mode: tracks stay, marks hide; status neutral */
 .hid .w .cols .tr i,.hid .w .bar i,.hid .w .bar b,.hid .w .strip,.hid .w .cols .ev,.hid .w svg .mark,.hid .acc .bar i,.hid .acc .bar b,.hid .lock .circ svg .mark{display:none!important;visibility:hidden}
@@ -408,7 +408,7 @@ function fmt(v, o = {}) {
   return `${sign}€${n}`;
 }
 const exact = (v, o = {}) => `${v < 0 ? 'minus ' : o.sign && v > 0 ? 'plus ' : ''}€${Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/* Hero figure of a widget: Geist Bold digits, the currency at 0.58 in the caption color on the baseline, the sign at the currency size (section 2; the sign size is an open owner question). The figure scales down as one unit, to 0.7, to fit its width (fitHeroes). */
+/* Hero figure of a widget: Geist Bold digits, the currency at 0.58 in the caption color on the baseline, the sign at the digit size (section 2, owner decision 2026-10-07). The figure scales down as one unit, to 0.7, to fit its width (fitHeroes). */
 function hero(v, o = {}) {
   if (S.hidden) return `<div class="hero hid"><span class="cur">€</span><span>${HID}</span></div>`;
   const abs = Math.abs(v).toLocaleString('en-GB', o.whole ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -703,7 +703,7 @@ function renderNotes() {
     <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> adds the update time; space, period, and totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
     <h2>Open for the owner</h2>
-    <p>The sign of a difference at the currency size (section 2 says the sign stays with the digits). The trip cover sticker (flat is the default here). The Harbor palette.</p>
+    <p>The trip cover sticker (flat is the default here). The Harbor palette.</p>
     ${syNotes()}`;
 }
 function update() { writeHash(); render(); renderPanel(); }

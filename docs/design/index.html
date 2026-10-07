@@ -105,8 +105,8 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;pa
 .sheet .asof{font:400 15px var(--font-content);color:var(--lead-ink2)}
 .hero{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:8px;white-space:nowrap}
 .hero .cur{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:3px}
-.hero .sign{font:500 28px var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:1px}
-.spec.xl .hero{font-size:56px}.spec.xl .hero .cur,.spec.xl .hero .sign{font-size:32px}
+.hero .sign{font:inherit;letter-spacing:0;margin-right:1px}
+.spec.xl .hero{font-size:56px}.spec.xl .hero .cur{font-size:32px}
 .sheet .hcap{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px}
 .sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
 .spec.xl .sent{font-size:26px}
@@ -237,13 +237,14 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   <ul>
     <li><span class="status decision">Decision 2026-10-06</span> Geist is the display typeface for hero figures and summary sentences only. Rows, forms, block titles, captions, chart labels, and system chrome use the system font with semantic text styles. Both scale with Dynamic Type.</li>
     <li>A hero figure shows its digits in Geist Bold with tabular figures. The currency symbol or code is about 0.6 of the digit size, Medium, in the caption color, on the digit baseline. The sign stays with the digits. The figure shrinks as one unit, and a currency symbol never stands alone on a line. VoiceOver reads one value.</li>
+    <li><span class="status decision">Decision 2026-10-07</span> The sign uses the size, weight, and color of the digits; a negative sign is U+2212. A hero is 48 pt on a lead sheet and 34 pt on a card in the page.</li>
     <li>A summary sentence is Geist SemiBold in the Title 2 style (22 pt at the default size). Data spans use the label color, connective words the secondary label color. At most three amounts or counts and one chip.</li>
     <li>No global setting hides minor units. Lists and details show exact values; a compact surface such as a widget or an axis can show whole units with an exact accessible value.</li>
   </ul>
   <div class="spec" data-spec="type"></div>
   <table>
     <tr><th>Role</th><th>Face</th><th>Size at the default text size</th><th>Where</th></tr>
-    <tr><td class="k">Hero figure</td><td>Geist Bold, tabular digits; prefix Geist Medium at about 0.6</td><td>48 pt on the lead sheet (a proposal; 34 pt is the card hero), 34 pt on a card in the page, 34 or 36 pt on a widget</td><td>Overview difference, budget Remaining, account, trip, net worth, report total</td></tr>
+    <tr><td class="k">Hero figure</td><td>Geist Bold, tabular digits; the sign at the digit size; the currency in Geist Medium at about 0.6</td><td>48 pt on the lead sheet and 34 pt on a card in the page (decision 2026-10-07), 34 or 36 pt on a widget</td><td>Overview difference, budget Remaining, account, trip, net worth, report total</td></tr>
     <tr><td class="k">Summary sentence</td><td>Geist SemiBold</td><td>22 pt (Title 2), line height about 1.2</td><td>One sentence per screen on Overview, the main budget block, the net worth block, a trip page, an insight detail</td></tr>
     <tr><td class="k">Chip</td><td>Geist Medium at 0.86 of the sentence</td><td>Height set by the line</td><td>One entity in a summary sentence</td></tr>
     <tr><td class="k">Large title</td><td>System Bold</td><td>34 pt</td><td>Root screens, with the space as the subtitle</td></tr>
@@ -284,10 +285,12 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   <h3 id="blocks">Blocks and the summary sentence <span class="ref">DESIGN.md §4</span></h3>
   <ul>
     <li><span class="status decision">Decision 2026-10-06</span> A block answers one question: its title, its main result, and the rows or the chart that explain the result. The scope shows once for the screen. Explanations move to the detail; a status word that changes the meaning (Incomplete, Estimate) stays, with an Info button where a rule changes how a figure reads.</li>
+    <li><span class="status decision">Decision 2026-10-07</span> On the Overview Difference card, the conversion basis of an Estimate is a menu item and a custom action, not an Info button. A caption uses the secondary color; only a status word that changes the meaning uses the label color.</li>
     <li>The block header, with a chevron, opens the detail. Secondary routes move to the header menu, the context menu, and the detail. Show as list stays on the block. One action that resolves a state (Add rate, Categorize, Cover overspend) can stay as a button.</li>
     <li>A row shows its name, one secondary line, and its amount. A converted amount goes to the secondary line.</li>
     <li>The summary sentence: one per screen, a fact without judgement, exact tabular amounts, at most one chip. The chip shows its capsule only when the whole chip with its punctuation fits on one line. The whole card opens the detail; the chip is not a separate control.</li>
     <li>Each sentence is one localized string with typed placeholders and plural forms. Empty, Incomplete, Estimate, error, and hidden states each have their own sentence; the hidden variant names the subject and shows no chip.</li>
+    <li><span class="status decision">Decision 2026-10-07</span> A tie for the largest share names both categories and shows no chip. The Incomplete sentence names the records with a count phrase that no verb depends on ("no current rate for 1 record in GEL"). A future month without records shows the state word No records, as an empty period does. On a card in the page the sentence uses Title 3 (20 pt). The chip glyph is the Lucide icon as a custom symbol.</li>
     <li>Dashboard: a personal arrangement of blocks with a visible Customize action (Add, Hide, Reorder); the first visible block gets the lead sheet. Hiding a block changes presentation only.</li>
   </ul>
 
@@ -475,14 +478,10 @@ const DECISIONS = [
   { area: 'Root screens', state: 'proposal', item: 'Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
   { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
   { area: 'Root screens', state: 'proposal', item: 'Harbor palette as the default tint in place of Lagoon.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9' },
-  { area: 'Root screens', state: 'proposal', item: 'A nominal 48 pt lead hero; the card hero uses 34 pt.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
   { area: 'Root screens', state: 'proposal', item: 'Income as a marker on Over time, so the expense columns stay readable through a salary month. §5 fixes Over time as columns.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §5' },
   { area: 'Capital', state: 'applied', item: 'Net worth history by the 2026-10-07 audit: a data-fit domain with compact value labels, the range change under the chart title, 3M and All range labels, no mark for an incomplete current snapshot, marks that open the snapshot sheet, a liabilities band between a dotted assets line and the net worth line, and a change label per month.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (Capital)' },
-  { area: 'Difference card', state: 'open', item: 'A tie for the largest share: two plain names and no chip, or one chip for the first by name order.', source: 'mockups/difference-card.html' },
-  { area: 'Difference card', state: 'open', item: 'A future month: the state word "No records" in the hero, or a hero of €0.00 with the sentence only.', source: 'mockups/difference-card.html' },
-  { area: 'Difference card', state: 'applied', item: 'Estimate: the caption word stays; the conversion basis is a custom action and a menu item, not an Info button on the card.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
   { area: 'Difference card', state: 'proposal', item: 'Several stickers in one sentence. §4 allows one chip; accepting two, three, or four changes that rule.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
-  { area: 'Difference card', state: 'proposal', item: 'New sticker kinds (account, merchant, person, trip, date, count, status, rate, app, space) and the date and app stickers that open a system app. DESIGN.md names only entity chips.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
+  { area: 'Difference card', state: 'proposal', item: 'New sticker kinds (merchant, person, date, count, status, rate, app, space) and the date and app stickers that open a system app. DESIGN.md §4 names category, account, and trip chips.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
   { area: 'Difference card', state: 'proposal', item: 'Sticker styles Outline and Tile beside Sticker; the merchant mark as a rounded square in the tile and stack styles.', source: 'mockups/difference-card.html' },
   { area: 'Difference card', state: 'reference', item: 'Tinted, category-tinted, and sentence-first cards conflict with §9 or with the 2026-10-06 decision and are shown for comparison only.', source: 'mockups/difference-card.html', note: 'DESIGN.md §9' },
   { area: 'Card use cases', state: 'proposal', item: 'New hero kinds: a count, a day count, a percent, and a per-day pace.', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §2' },
@@ -494,7 +493,6 @@ const DECISIONS = [
   { area: 'Card use cases', state: 'proposal', item: 'A Savings goals group with its own card.', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, product decisions' },
   { area: 'Card use cases', state: 'proposal', item: 'Layout: a wrapping filter bar, the agenda Today pill, the compact Dynamic Island, the iPad sentence measure, and two cards side by side at 744 pt (two sentences on one screen).', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, §11' },
   { area: 'Card use cases', state: 'open', item: 'Russian percent spacing and the AI change preview with two chips.', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, §7' },
-  { area: 'Widgets', state: 'open', item: 'The sign of a difference at the currency size. §2 says the sign stays with the digits.', source: 'mockups/widgets.html', note: 'DESIGN.md §2' },
   { area: 'Widgets', state: 'proposal', item: 'The trip cover as a sticker; flat is the default.', source: 'mockups/widgets.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether the Recorded view belongs in Upcoming (one grid, two views) or in Transactions as a month filter.', source: 'mockups/upcoming-calendar.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether handled planned rows collapse into one group here as they do in the agenda.', source: 'mockups/upcoming-calendar.html' },
@@ -523,7 +521,7 @@ const SPECIMENS = {
         <div class="hcap">Difference · 1–24 Sep</div>
         <p class="sent">Income <span class="v">€3,200.00</span>, expense <span class="v">€2,614.60</span>; the largest is <span class="chip" style="--chipc:var(--c-groceries)">${lc('shopping-basket')}Groceries</span>.</p>
       </div>
-      <p class="cap" style="margin-top:12px">The hero in Geist Bold with its Medium prefix at 0.58 of the digits, then the summary sentence in Geist SemiBold with one chip. System roles below.</p>
+      <p class="cap" style="margin-top:12px">The hero in Geist Bold with the sign at the digit size and the Medium currency at 0.58 of the digits, then the summary sentence in Geist SemiBold with one chip. System roles below.</p>
       <div class="roles">
         <div class="role"><div class="k">Large title · 34 Bold</div><div class="t-large">Overview</div></div>
         <div class="role"><div class="k">Row · 17 Body, 13 Footnote</div><div class="t-row">Groceries</div><div class="t-sec">Today · Lari account</div></div>

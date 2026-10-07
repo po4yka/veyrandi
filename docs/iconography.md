@@ -32,6 +32,10 @@ the SF Symbols inspector. [Apple SF Symbols](https://developer.apple.com/sf-symb
 Select only the Lucide icons required by an implemented feature. Bundle the
 selected SVG files in Image Sets in `.xcassets` and load them with `Image` by
 asset name. Use template rendering for monochrome category and context images.
+**Owner decision (2026-10-07):** the glyph of a summary sentence chip (DESIGN.md
+section 4) is the Lucide icon as a custom symbol in a Symbol Image Set. Only a symbol
+image scales with Dynamic Type and aligns with the text baseline inside a SwiftUI
+`Text`; an ordinary Image Set keeps its own size.
 Validate each exported SVG through the actual Xcode asset build and rendered
 screen. Asset-catalog support does not establish support for arbitrary SVG
 markup at runtime. No Lucide JavaScript package, runtime SVG parser, network
@@ -87,7 +91,7 @@ An ordinary Lucide SVG Image Set is not a symbol image. Do not apply
 `.symbolEffect` and assume that its internal paths will animate. An optional
 custom-symbol route requires a valid SF Symbols template, layer annotations,
 export, and validation as a Symbol Image Set. Use that route only for a selected
-icon whose effect needs symbol behavior.
+icon whose effect needs symbol behavior, or for a summary sentence chip glyph.
 [Symbol effects](https://developer.apple.com/documentation/swiftui/view/symboleffect(_:options:isactive:)),
 [Custom symbols](https://developer.apple.com/documentation/uikit/creating-custom-symbol-images-for-your-app),
 [Layer annotations](https://developer.apple.com/documentation/technologyoverviews/annotating-sf-symbols).
