@@ -88,6 +88,10 @@ one value is available. If all supplied values are missing, the result is
 unavailable. An empty sum with no gaps returns exact zero in its declared unit.
 Missing sibling fields do not erase a known field in an explicit partial sum.
 
+The text of an unavailable reason or a partial coverage list shows at most ten
+sorted gap descriptions, then one entry "and N more gaps". This is a display
+bound. The basis, the trace omission sets, and a saved basis keep every gap.
+
 A literal or a formula over only known fields cannot hide query gaps. Any basis
 gap that no partial sum explicitly accounts for makes the final result
 unavailable. Each instruction retains its operand values, output, omissions,

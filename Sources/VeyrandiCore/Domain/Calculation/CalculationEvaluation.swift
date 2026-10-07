@@ -34,7 +34,12 @@ enum CalculationProjection {
         }
     }
 
+    /// The display bound for gap text. The structured gaps stay complete in the basis and the trace.
+    static let descriptionLimit = 10
+
     static func descriptions(_ gaps: Set<CalculationGap>) -> [String] {
-        gaps.map(\.stableDescription).sorted()
+        let sorted = gaps.map(\.stableDescription).sorted()
+        guard sorted.count > descriptionLimit else { return sorted }
+        return Array(sorted.prefix(descriptionLimit)) + ["and \(sorted.count - descriptionLimit) more gaps"]
     }
 }

@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -116,6 +117,57 @@ struct CalculationFailureTests {
         } else {
             Issue.record("valid addition with a gap was not unavailable")
         }
+    }
+
+    private func missingRecordSum(
+        count: Int, policy: CalculationSumPolicy, fixture: CalculationFixture
+    ) throws -> (evaluation: CalculationEvaluation, ids: [String]) {
+        let absent = (0..<count).map { _ in
+            EntityPointer(ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID()))
+        }
+        let present = try fixture.input(amount: "5")
+        let basis = try CalculationBasis(
+            query: fixture.query(selection: absent + [present.record.reference]), readBasis: fixture.readBasis,
+            inputs: [present])
+        let operands = try (absent + [present.record.reference]).map {
+            CalculationOperand.input(try CalculationFieldKey(reference: $0, name: "amount"))
+        }
+        let step = try CalculationStepID("sum")
+        let program = try CalculationProgram(
+            formula: "many gaps",
+            instructions: [
+                CalculationInstruction(id: step, operation: .sum(operands, unit: .money(.eur), policy: policy))
+            ], output: .step(step))
+        let evaluation = try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        return (evaluation, absent.map { $0.rawValue.uuidString }.sorted())
+    }
+
+    @Test func unavailableReasonIsBoundedButTheBasisKeepsEveryGap() throws {
+        let fixture = try CalculationFixture()
+        let (evaluation, ids) = try missingRecordSum(count: 25, policy: .strict, fixture: fixture)
+        guard case .unavailable(let reason) = evaluation.result.coverage else {
+            Issue.record("strict sum with gaps was not unavailable")
+            return
+        }
+        let parts = reason.components(separatedBy: "; ")
+        #expect(parts.count == 11)
+        #expect(parts.last == "and 15 more gaps")
+        for id in ids.prefix(10) { #expect(reason.contains(id)) }
+        for id in ids.dropFirst(10) { #expect(!reason.contains(id)) }
+        #expect(evaluation.basis.gaps.count == 25)
+    }
+
+    @Test func aShortPartialOmissionListHasNoCountEntry() throws {
+        let fixture = try CalculationFixture()
+        let (evaluation, ids) = try missingRecordSum(count: 3, policy: .partial, fixture: fixture)
+        guard case .partial(let missing) = evaluation.result.coverage else {
+            Issue.record("partial sum was not partial")
+            return
+        }
+        #expect(missing.count == 3)
+        for id in ids { #expect(missing.contains { $0.contains(id) }) }
+        #expect(!missing.contains { $0.contains("more gaps") })
     }
 
     @Test func cyclesAndForeignAssetUnitsFail() throws {

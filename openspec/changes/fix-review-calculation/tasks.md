@@ -19,8 +19,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F245 Bounded failure text
 
-- [ ] 4.1 Add tests in `CalculationFailureTests.swift`: a strict sum with 25 missing inputs gives an unavailable reason with ten sorted descriptions and "and 15 more gaps", and `evaluation.basis.gaps.count == 25`; a partial sum with three omissions lists all three with no count entry. Red: the reason holds all 25 descriptions.
-- [ ] 4.2 Bound `CalculationProjection.descriptions` to ten entries plus a count line. Check: focused `CalculationFailureTests` pass. Add the bound to the coverage section of `docs/calculation-foundation.md`.
+- [x] 4.1 Add tests in `CalculationFailureTests.swift`: a strict sum with 25 missing inputs gives an unavailable reason with ten sorted descriptions and "and 15 more gaps", and `evaluation.basis.gaps.count == 25`; a partial sum with three omissions lists all three with no count entry. Red: the reason holds all 25 descriptions.
+- [x] 4.2 Bound `CalculationProjection.descriptions` to ten entries plus a count line. Check: focused `CalculationFailureTests` pass. Add the bound to the coverage section of `docs/calculation-foundation.md`.
 
 ## 5. F242 Missing literals must match the basis
 
