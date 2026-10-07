@@ -368,6 +368,35 @@ extension FundingEngineBoundaryTests {
         #expect(run.gaps == [.ineligibleSource(oldReference), .balance(newReference)])
     }
 
+    @Test func independentDisplaysKeepDocumentedRoundingAndExactValues() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "0.03", assigned: "0.01")
+        let unit = try #require(records.units.first)
+        let stored = try #require(records.allocations.first)
+        records.units = [try AccountUnit(id: unit.id, metadata: unit.metadata, account: unit.account, currency: .usd)]
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("0.03", currency: .usd))
+        records.allocations = [
+            try FundingAllocation(
+                id: stored.id, metadata: metadata, target: stored.target,
+                assignment: FundingAssignment(money: Money("0.01", currency: .usd)))
+        ]
+        records.rates = [
+            try ExchangeRateBasis(
+                pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
+                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        ]
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.isComplete)
+        #expect(run.netCash.value == ExactRational(try ExactDecimal("0.015")))
+        #expect(run.available == (try Money("0.01", currency: .eur)))
+        #expect(run.assigned == (try Money("0", currency: .eur)))
+        #expect(run.unassigned == (try Money("0.01", currency: .eur)))
+        #expect(run.shortage.isZero)
+        #expect(run.exactShortage.value.isZero)
+    }
+
     @Test func effectiveRecordsCannotHangUnderTrashedParents() throws {
         let basis = try executionBasis()
         let trashed = try RecordMetadata(

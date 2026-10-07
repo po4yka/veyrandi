@@ -134,8 +134,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 27. F648 Independently rounded displays
 
-- [ ] 27.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case with exact available 0.015, assigned 0.005 and unassigned 0.010 (sub-minor FX remainders) that asserts the documented rounding of each display and that exact values stay exposed. Red: shares the red of group 28 for available; assigned stays half-even. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
-- [ ] 27.2 Document in the Funding section of `docs/financial-engines.md` that available, assigned and unassigned are independent displays that can differ from exact arithmetic by less than one minor unit. TDD is not applicable to the documentation part. Check: the same filter passes.
+- [x] 27.1 Add a `Tests/VeyrandiCoreTests/Planning/FundingEngineBoundaryTests.swift` case with exact available 0.015, assigned 0.005 and unassigned 0.010 (sub-minor FX remainders) that asserts the documented rounding of each display and that exact values stay exposed. Red: shares the red of group 28 for available; assigned stays half-even. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter FundingEngineBoundaryTests`.
+- [x] 27.2 Document in the Funding section of `docs/financial-engines.md` that available, assigned and unassigned are independent displays that can differ from exact arithmetic by less than one minor unit. TDD is not applicable to the documentation part. Check: the same filter passes.
 
 ## 28. G-planning-funding-forecast-4 Display rounding exceeds assignable money
 
