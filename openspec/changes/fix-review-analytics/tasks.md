@@ -57,8 +57,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 12. G-analytics-8 Unmatched spending
 
-- [ ] 12.1 Add tests in `CashRetentionTests`: no opening, spend 50 on January 3, receipt 200 on January 10 gives unmatched consumed 50, unknown consumed 0, retained 150, no deficit and the gap "unmatched consumption"; an unknown opening of 100 with a spend of 60 gives unknown consumed 60 and unmatched consumed 0. Red: no `unmatchedConsumed` property.
-- [ ] 12.2 Add `CashReceiptOrigin.unmatchedSpending`, use it in the spending shortage fallback, and add `unmatchedConsumed` to the summary. Update every exhaustive switch and existing assertion that expected unknown consumed for unmatched spending. Update `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
+- [x] 12.1 Add tests in `CashRetentionTests`: no opening, spend 50 on January 3, receipt 200 on January 10 gives unmatched consumed 50, unknown consumed 0, retained 150, no deficit and the gap "unmatched consumption"; an unknown opening of 100 with a spend of 60 gives unknown consumed 60 and unmatched consumed 0. Red: no `unmatchedConsumed` property.
+- [x] 12.2 Add `CashReceiptOrigin.unmatchedSpending`, use it in the spending shortage fallback, and add `unmatchedConsumed` to the summary. Update every exhaustive switch and existing assertion that expected unknown consumed for unmatched spending. Update `docs/remaining-financial-calculations.md`. Check: focused cash retention suites.
 
 ## 13. F500 Unused transfer weights
 

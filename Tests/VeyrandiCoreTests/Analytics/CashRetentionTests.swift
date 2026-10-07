@@ -149,7 +149,7 @@ struct CashRetentionTests {
             current: fixture.basis,
             request: CashRetentionRequest(window: FinancialDateRange(start: fixture.day, end: cutoff)))
         #expect(result.value?.summaries.first?.weightedAgeDays == nil)
-        #expect(try result.value?.summaries.first?.unknownConsumed.value == ExactRational(ExactDecimal("100")))
+        #expect(try result.value?.summaries.first?.unmatchedConsumed.value == ExactRational(ExactDecimal("100")))
         #expect(try result.value?.summaries.first?.retained.value == ExactRational(ExactDecimal("1100")))
         #expect(try result.value?.deficits.first?.amount.value == ExactRational(ExactDecimal("100")))
         #expect(!result.gaps.isEmpty)
@@ -318,5 +318,32 @@ struct CashRetentionTests {
         let shared = try CashRetentionRequest(
             window: range, receiptPurposes: [.interest], spendingPurposes: [.interest])
         #expect(shared.receiptPurposes == shared.spendingPurposes)
+    }
+
+    @Test func spendingWithoutAnyCashIsUnmatchedNotUnknown() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: nil)
+        let spendID = UUID()
+        book.events = try [
+            book.event(.expense, "-50", unit: unit, day: 3, movementID: spendID),
+            book.event(.income, "200", unit: unit, day: 10),
+        ]
+        let result = try book.evaluate(window: 0...30)
+        let summary = try #require(result.value?.summaries.first)
+        #expect(try summary.unmatchedConsumed.value == .decimal("50"))
+        #expect(try summary.unknownConsumed.value == .decimal("0"))
+        #expect(try summary.retained.value == .decimal("150"))
+        #expect(result.value?.deficits.isEmpty == true)
+        #expect(result.gaps.contains("unmatched consumption: " + spendID.uuidString))
+        #expect(!result.gaps.contains("unknown consumption origin: " + spendID.uuidString))
+    }
+
+    @Test func spendingFromAnUnknownOpeningIsUnknownNotUnmatched() throws {
+        var book = try CashRetentionBook()
+        let unit = try book.addUnit(opening: "100")
+        book.events = try [book.event(.expense, "-60", unit: unit, day: 3)]
+        let summary = try #require(book.evaluate(window: 0...30).value?.summaries.first)
+        #expect(try summary.unknownConsumed.value == .decimal("60"))
+        #expect(try summary.unmatchedConsumed.value == .decimal("0"))
     }
 }

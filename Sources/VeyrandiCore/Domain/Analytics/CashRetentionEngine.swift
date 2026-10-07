@@ -99,7 +99,7 @@ struct CashRetentionState {
                 CashRetentionFragment(origin: origin, amount: ExactRational(movement.amount.amount)))
         } else {
             let taken = try queues[movement.accountUnit, default: .init()].take(
-                ExactRational(movement.amount.amount).negated(), fallback: .unknownMovement(reference))
+                ExactRational(movement.amount.amount).negated(), fallback: .unmatchedSpending(reference))
             for fragment in taken {
                 let lot = CashRetentionLot(
                     origin: fragment.origin, unit: movement.accountUnit,

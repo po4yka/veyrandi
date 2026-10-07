@@ -329,8 +329,9 @@ does not depend on entry order.
 Transfers preserve source age; accepted FX scales fragments exactly. Ambiguous
 mixed transfers need a complete reviewed allocation or remain unknown.
 `weighted age = sum(known consumed amount * financial age) / known consumed amount`.
-Native currencies remain separate. Unknown origin and unmatched spending remain
-separate amounts and gaps. Gaps use the same eligibility as the summaries: a consumption
+Native currencies remain separate. Unknown origin (`unknownConsumed`) and
+spending that no earlier cash covered (`unmatchedConsumed`, origin `unmatchedSpending`)
+remain separate amounts and gaps; a later receipt clears the deficit but not the record. Gaps use the same eligibility as the summaries: a consumption
 gap (`unknown consumption origin`, `missing opening`) exists only for spending inside
 the window with a spending purpose. The origin of a lot is typed in `remaining` and
 `consumed` and adds no gap until the lot is consumed in the window. Balance facts

@@ -32,6 +32,7 @@ extension CashRetentionState {
     private func summary(_ currency: Currency, remaining: [CashRetentionLot]) throws -> CashRetentionCurrencySummary {
         var known = ExactRational.zero
         var unknown = ExactRational.zero
+        var unmatched = ExactRational.zero
         var moneyDays = ExactRational.zero
         var retained = ExactRational.zero
         for item in consumed {
@@ -40,6 +41,8 @@ extension CashRetentionState {
                 known = try known.adding(item.lot.amount.value)
                 moneyDays = try moneyDays.adding(
                     item.lot.amount.value.multiplied(by: ExactRational(ExactDecimal(integer: Int64(days)))))
+            } else if case .unmatchedSpending = item.lot.origin {
+                unmatched = try unmatched.adding(item.lot.amount.value)
             } else {
                 unknown = try unknown.adding(item.lot.amount.value)
             }
@@ -51,6 +54,7 @@ extension CashRetentionState {
         return try CashRetentionCurrencySummary(
             currency: currency, knownConsumed: ExactQuantity(value: known, unit: unit),
             unknownConsumed: ExactQuantity(value: unknown, unit: unit),
+            unmatchedConsumed: ExactQuantity(value: unmatched, unit: unit),
             weightedAgeDays: known.isPositive ? moneyDays.divided(by: known) : nil,
             retained: ExactQuantity(value: retained, unit: unit))
     }
@@ -58,9 +62,14 @@ extension CashRetentionState {
     private mutating func addConsumptionGaps() {
         for item in consumed where eligible(item) {
             if anchors[item.lot.unit] == nil { gaps.insert("missing opening: " + item.lot.unit.id.rawValue.uuidString) }
-            if item.ageDays == nil {
-                gaps.insert("unknown consumption origin: " + item.movement.id.rawValue.uuidString)
+            guard item.ageDays == nil else { continue }
+            let kind: String
+            if case .unmatchedSpending = item.lot.origin {
+                kind = "unmatched consumption"
+            } else {
+                kind = "unknown consumption origin"
             }
+            gaps.insert(kind + ": " + item.movement.id.rawValue.uuidString)
         }
     }
 
