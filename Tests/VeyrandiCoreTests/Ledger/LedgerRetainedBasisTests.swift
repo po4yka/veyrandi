@@ -47,6 +47,23 @@ struct LedgerRetainedBasisTests {
         }
     }
 
+    @Test("An unused conversion basis is rejected on a same-currency refund coverage")
+    func sameCurrencyRefundRejectsBasis() throws {
+        let fixture = try LedgerFixture()
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: .init(source: "Synthetic accepted rate", date: FinancialDate(year: 2026, month: 10, day: 3)))
+        let purchase = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: .init())
+        #expect(throws: DomainValidationError.invalidValue("refund conversion basis")) {
+            try RefundAllocation(
+                refund: fixture.componentReference, purchase: purchase, amount: Money("50", currency: .eur),
+                coverageBasis: .init(purchaseMoney: Money("50", currency: .eur), conversionBasis: rate))
+        }
+        _ = try RefundAllocation(
+            refund: fixture.componentReference, purchase: purchase, amount: Money("50", currency: .eur),
+            coverageBasis: .init(purchaseMoney: Money("50", currency: .eur)))
+    }
+
     @Test("Separate refund allocations can exactly cover received money")
     func completeRefundAllocations() throws {
         let fixture = try LedgerFixture()

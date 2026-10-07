@@ -94,8 +94,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 19. F107 Unused conversion basis
 
-- [ ] 19.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift` and `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: a `CrossSpaceTransfer` with equal currencies and a basis throws `invalidValue("bilateral conversion basis")`; a `RefundAllocation` with equal currencies and a coverage basis that carries a rate throws `invalidValue("refund conversion basis")`. Red: both are accepted.
-- [ ] 19.2 Reject the basis in both same-currency branches. Check: focused `LedgerTransferTests` and `LedgerRetainedBasisTests` pass.
+- [x] 19.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift` and `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: a `CrossSpaceTransfer` with equal currencies and a basis throws `invalidValue("bilateral conversion basis")`; a `RefundAllocation` with equal currencies and a coverage basis that carries a rate throws `invalidValue("refund conversion basis")`. Red: both are accepted.
+- [x] 19.2 Reject the basis in both same-currency branches. Check: focused `LedgerTransferTests` and `LedgerRetainedBasisTests` pass.
 
 ## 20. F80 Bilateral conversion uses lossy multiply
 

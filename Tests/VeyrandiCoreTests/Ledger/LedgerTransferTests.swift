@@ -88,6 +88,22 @@ struct LedgerTransferTests {
         }
     }
 
+    @Test("An unused conversion basis is rejected on a same-currency transfer")
+    func sameCurrencyTransferRejectsBasis() throws {
+        let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur))
+        let destination = try side(space: SpaceID(), amount: Money("100", currency: .eur))
+        let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])
+        let unused = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.9"),
+            provenance: .init(source: "Synthetic accepted rate", date: FinancialDate(year: 2026, month: 10, day: 3)))
+        #expect(throws: DomainValidationError.invalidValue("bilateral conversion basis")) {
+            try CrossSpaceTransfer(
+                source: source, destination: destination,
+                terms: .init(disclosure: disclosure, conversionBasis: unused))
+        }
+        _ = try CrossSpaceTransfer(source: source, destination: destination, terms: .init(disclosure: disclosure))
+    }
+
     @Test("Bilateral completion needs both acknowledgements and current authority")
     func bilateralCompletion() throws {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur), acknowledged: true)

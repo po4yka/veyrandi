@@ -62,6 +62,9 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
             throw DomainValidationError.invalidValue("bilateral transfer direction")
         }
         if source.amount.currency == destination.amount.currency {
+            guard terms.conversionBasis == nil else {
+                throw DomainValidationError.invalidValue("bilateral conversion basis")
+            }
             guard try source.amount.adding(destination.amount).amount.isZero else {
                 throw DomainValidationError.invalidValue("bilateral principal")
             }

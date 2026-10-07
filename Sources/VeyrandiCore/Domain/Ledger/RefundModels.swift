@@ -34,6 +34,9 @@ public struct RefundAllocation: Hashable, Sendable {
 
     private static func validateConversion(_ basis: RefundCoverageBasis, amount: Money) throws {
         if basis.purchaseMoney.currency == amount.currency {
+            guard basis.conversionBasis == nil else {
+                throw DomainValidationError.invalidValue("refund conversion basis")
+            }
             guard basis.purchaseMoney == amount else {
                 throw DomainValidationError.invalidValue("refund coverage amount")
             }
