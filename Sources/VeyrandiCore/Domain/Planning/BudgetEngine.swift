@@ -105,7 +105,9 @@ extension BudgetEngine {
                 .label(name: "tagLinks", value: canonical(selection.tagLinks)),
             ])
     }
-    static func periodCapture(_ period: BudgetPeriod, input: BudgetCalculationInput) throws -> CalculationInputRevision {
+    static func periodCapture(
+        _ period: BudgetPeriod, input: BudgetCalculationInput
+    ) throws -> CalculationInputRevision {
         var values: [CalculationInputValue] = []
         if let closed = input.retained.closedBases[period.id] {
             values.append(.exact(name: "closedBasis", value: closed))

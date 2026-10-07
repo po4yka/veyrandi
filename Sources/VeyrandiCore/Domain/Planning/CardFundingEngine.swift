@@ -23,6 +23,14 @@ public enum CardFundingEngine {
         return .init(funding: accepted, bindings: read.bindings, links: read.links + [link])
     }
 
+    private static func label(_ gap: FundingGap) -> String {
+        switch gap {
+        case .balance(let unit): "funding-balance \(unit.id.rawValue.uuidString)"
+        case .ineligibleSource(let unit): "funding-ineligible-source \(unit.id.rawValue.uuidString)"
+        case .conversion(let pair): "funding-conversion \(pair.source.code)/\(pair.destination.code)"
+        }
+    }
+
     public static func summary(
         binding reference: ScopedReference<CardReserveBinding>, read: CardFundingRead,
         currentReadBasis: CalculationReadBasis
@@ -59,13 +67,7 @@ public enum CardFundingEngine {
             : converted.map {
                 ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
             }
-        var gaps = run.gaps.map { gap -> String in
-            switch gap {
-            case .balance(let unit): "funding-balance \(unit.id.rawValue.uuidString)"
-            case .ineligibleSource(let unit): "funding-ineligible-source \(unit.id.rawValue.uuidString)"
-            case .conversion(let pair): "funding-conversion \(pair.source.code)/\(pair.destination.code)"
-            }
-        }.sorted()
+        var gaps = run.gaps.map(label).sorted()
         if signed == nil { gaps.append("card-balance") }
         if debt != nil && converted == nil { gaps.append("card-debt-rate") }
         if reserveRateMissing { gaps.append("card-reserve-rate") }
