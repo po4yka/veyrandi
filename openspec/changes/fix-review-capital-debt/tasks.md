@@ -148,8 +148,8 @@
 
 ## 31. Capitalization decision disagrees with the boundary pass (F711)
 
-- [ ] 31.1 Failing test, issue F711: Add tests: a simple term ending on 03-14 and a monthly compound term from 03-15 (no capitalization on 03-15); the reverse order (capitalizes under the compound term only); both orders on the same dates. Red: one order disagrees. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 31.2 Fix, issue F711: Use the term containing the day before the boundary in `boundaryDates` and the segment-start term in `evaluate` (decision 19). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 31.1 Failing test, issue F711: Add tests: a simple term ending on 03-14 and a monthly compound term from 03-15 (no capitalization on 03-15); the reverse order (capitalizes under the compound term only); both orders on the same dates. Red: one order disagrees. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 31.2 Fix, issue F711: Use the term containing the day before the boundary in `boundaryDates` and the segment-start term in `evaluate` (decision 19). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 32. Early-close fee can make the terminal value negative (F293)
 

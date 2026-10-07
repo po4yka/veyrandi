@@ -102,8 +102,9 @@ struct DepositCalculationState {
         for flow in input.cashFlows where flow.date <= end { dates.insert(flow.date) }
         var date = input.opened
         while date < end {
+            let previous = date
             date = try date.adding(days: 1)
-            let policy = terms.first(where: { $0.effective.contains(date) })?.policy
+            let policy = terms.first(where: { $0.effective.contains(previous) })?.policy
             if let policy, try capitalizes(on: date, policy: policy) {
                 dates.insert(date)
             }

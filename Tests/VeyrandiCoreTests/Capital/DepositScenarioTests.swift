@@ -270,4 +270,32 @@ struct DepositScenarioTests {
         #expect(value.terminal.value == (try fraction("399910844003", "365000000")))
         #expect(value.grossInterest.value == (try fraction("401274069", "3650000")))
     }
+
+    /// A simple term and a monthly day-15 compound term that meet on 2026-03-15, in either order.
+    private func termOrderScenario(compoundFirst: Bool) throws -> Scenario {
+        let simple = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let compound = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), interest: .compound(capitalization: .monthly(every: 1, day: 15)))
+        let first = compoundFirst ? compound : simple
+        let second = compoundFirst ? simple : compound
+        return try Self.scenario(
+            terms: [(day(1), day(14, month: 3), first), (day(15, month: 3), day(30, month: 4), second)],
+            maturity: day(30, month: 4))
+    }
+
+    @Test func capitalizationDateAfterASimpleTermDoesNotCapitalize() throws {
+        let value = try #require(termOrderScenario(compoundFirst: false).evaluate(cutoff: day(16, month: 4)).value)
+        // 73 days of simple interest wait uncapitalized through Mar 15, then Apr 15 credits 73 + 31 = 104.
+        // The last day earns 1104 * 0.001 = 1.104.
+        #expect(value.grossInterest.value == (try exact("105.104")))
+        #expect(value.terminal.value == (try exact("1105.104")))
+    }
+
+    @Test func capitalizationDateAfterACompoundTermCapitalizesUnderThatTerm() throws {
+        let value = try #require(termOrderScenario(compoundFirst: true).evaluate(cutoff: day(16, month: 4)).value)
+        // Jan 15 credits 14, Feb 15 credits 31.434 as 31.43, Mar 15 credits 29.27604 as 29.28 (the term still
+        // in force on Mar 14), and the simple term then earns 1074.71 * 0.001 for 32 days.
+        #expect(value.grossInterest.value == (try exact("109.09676")))
+        #expect(value.terminal.value == (try exact("1109.09676")))
+    }
 }
