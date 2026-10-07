@@ -41,9 +41,9 @@ import VeyrandiCore
                 pieces: ExactDecimal(pieces), fixedPeriods: ExactDecimal(periods))
         }
 
-        func calculate(_ entries: [WorkPayEntry], reporting: Currency = .usd, rates: [ExchangeRateBasis] = []) throws
-            -> FinancialCalculationResult<WorkPayTotals>
-        {
+        func calculate(
+            _ entries: [WorkPayEntry], reporting: Currency = .usd, rates: [ExchangeRateBasis] = []
+        ) throws -> FinancialCalculationResult<WorkPayTotals> {
             let context = try FinancialCalculationContext(
                 basis: base.basis, cutoff: base.day, reportingCurrency: reporting, rates: rates)
             return try LifeCalculationEngine.work(
