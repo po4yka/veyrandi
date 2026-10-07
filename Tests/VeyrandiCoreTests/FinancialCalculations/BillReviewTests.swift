@@ -216,4 +216,28 @@ import VeyrandiCore
         let result = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
         #expect(result.value?.receivable.value == (try ExactRational(ExactDecimal("40"))))
     }
+
+    // F469
+    @Test(arguments: [("60", "60", false), ("40", "60", true)])
+    func twoBillsCannotOverClaimOneRepaymentComponent(_ first: String, _ second: String, _ valid: Bool) throws {
+        let fixture = try BillReviewFixture()
+        let one = try fixture.parts(personal: "20", shared: "80")
+        let two = try fixture.parts(personal: "20", shared: "80")
+        let receipt = try fixture.receipt("100")
+        let source = try fixture.source([one.event, two.event, receipt])
+        let reads = try [
+            fixture.read(
+                one, source: source, settlements: [fixture.received(one.shared, first, actual: receipt)]),
+            fixture.read(
+                two, source: source, settlements: [fixture.received(two.shared, second, actual: receipt)]),
+        ]
+        for read in reads { _ = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis) }
+        if valid {
+            try LifeCalculationEngine.validateBillPortfolio(reads, currentReadBasis: fixture.base.basis)
+        } else {
+            #expect(throws: DomainValidationError.outOfRange("bill actual coverage")) {
+                try LifeCalculationEngine.validateBillPortfolio(reads, currentReadBasis: fixture.base.basis)
+            }
+        }
+    }
 }

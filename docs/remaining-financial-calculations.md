@@ -337,7 +337,7 @@ Warranty status follows the supplied date range and states no legal coverage.
 
 A bill whose actual expense is dated after the cutoff is valid input. The result has no value and the gap `bill-future-actual`; the other bill checks still run.
 
-`LifeCalculationEngine.validateBillPortfolio` checks several bills together. Bill ids must be unique. For each receivable Debt, the effective share amounts of all supplied bills must not exceed the Debt principal. A single-bill calculation keeps its per-bill checks. The caller that holds several bills runs the portfolio check before it accepts a share.
+`LifeCalculationEngine.validateBillPortfolio` checks several bills together. Bill ids must be unique. For each receivable Debt, the effective share amounts of all supplied bills must not exceed the Debt principal. For each repayment component, the converted claims of the received settlements of all supplied bills must not exceed the component amount. Claims by Debt settlements against the same component stay with the debt portfolio engine. A single-bill calculation keeps its per-bill checks. The caller that holds several bills runs the portfolio check before it accepts a share.
 
 Bill validation checks the space and bill identity of every supplied share, including removed ones; a removed share of another bill fails with a missing-reference error. An effective settlement that names a removed share fails with `invalidValue("bill settlement share")`, so a user removes the settlement together with its share. A removed settlement is ignored.
 

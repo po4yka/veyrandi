@@ -26,8 +26,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F469 Cross-bill actual claims (uncertain)
 
-- [ ] 5.1 Add a test: two bills each claim 60 of one repayment component of 100 and pass alone; `validateBillPortfolio` fails with `outOfRange("bill actual coverage")`; claims of 40 and 60 pass. Red: the portfolio validator ignores actual claims. If this test passes before the fix, stop and report that F469 does not reproduce.
-- [ ] 5.2 Sum `actualCaps` of all reads in `validateBillPortfolio` against the component limit. Check: focused suites pass.
+- [x] 5.1 Add a test: two bills each claim 60 of one repayment component of 100 and pass alone; `validateBillPortfolio` fails with `outOfRange("bill actual coverage")`; claims of 40 and 60 pass. Red: the portfolio validator ignores actual claims. If this test passes before the fix, stop and report that F469 does not reproduce.
+- [x] 5.2 Sum `actualCaps` of all reads in `validateBillPortfolio` against the component limit. Check: focused suites pass.
 
 ## 6. G-life-1 Linked principal repayment actuals
 

@@ -9,15 +9,23 @@ extension LifeCalculationEngine {
         return try state.result()
     }
 
-    /// Validates several bills together: effective shares that link one receivable Debt must not exceed its principal.
+    /// Validates several bills together: effective shares that link one receivable Debt must not exceed its principal, and received settlements must not over-claim one repayment component.
     public static func validateBillPortfolio(
         _ reads: [BillCalculationRead], currentReadBasis: CalculationReadBasis
     ) throws {
         try PlanningValidation.unique(reads.map(\.bill.id))
         var coverage = BillReceivableCoverage()
+        var claims: [ScopedReference<EventComponent>: ExactRational] = [:]
         for read in reads {
             try read.source.context.requireCurrent(currentReadBasis)
             try BillCalculationValidation.validate(read, coverage: &coverage)
+            var state = BillCalculationState(read: read)
+            for settlement in read.settlements { try state.include(settlement) }
+            for (reference, native) in state.actualCaps {
+                let total = try (claims[reference] ?? .zero).adding(native)
+                try BillCalculationState.requireWithinLimit(total, limit: state.actualLimits[reference])
+                claims[reference] = total
+            }
         }
     }
 }
@@ -109,6 +117,7 @@ struct BillCalculationState {
     var forgiven: [EntityID<BillShare>: Money] = [:]
     var disputed: [EntityID<BillShare>: Money] = [:]
     var actualCaps: [ScopedReference<EventComponent>: ExactRational] = [:]
+    var actualLimits: [ScopedReference<EventComponent>: Money] = [:]
     var shareClaims: [EntityID<BillShare>: Money] = [:]
 
     mutating func include(_ settlement: BillSettlement) throws {
@@ -153,10 +162,15 @@ struct BillCalculationState {
             throw DomainValidationError.currencyMismatch
         }
         let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
-        guard try cap.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
+        try Self.requireWithinLimit(cap, limit: actual.component.amount)
+        actualCaps[ref] = cap
+        actualLimits[ref] = actual.component.amount
+    }
+
+    static func requireWithinLimit(_ claim: ExactRational, limit: Money?) throws {
+        guard let limit, try claim.compared(to: ExactRational(limit.amount)) != .orderedDescending else {
             throw DomainValidationError.outOfRange("bill actual coverage")
         }
-        actualCaps[ref] = cap
     }
 
     private mutating func claim(_ amount: Money, share: BillShare) throws {
