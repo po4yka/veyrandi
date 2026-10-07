@@ -88,16 +88,28 @@ public enum PlanCostEngine {
             input.selected.contains($0.variant.id) && $0.metadata.state.hasFinancialEffect
                 && owners[$0.id].map(activePlans.contains) == true
         }
-        let identifiers = Set(selected.map(\.id))
+        let available = available(selected)
         for cost in selected where cost.definition.kind != .tax || input.tax[cost.id] == nil {
-            try state.include(cost, selected: identifiers)
+            try state.include(cost, available: available)
         }
         try resolveTaxes(input, selected: selected, state: &state)
-        return try FinancialCalculationResult(
-            context: context, formula: "plan-cost-v1",
-            value: state.result(
-                plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
-                owners: owners, statuses: statuses(input)), gaps: state.gaps)
+        let value = try state.result(
+            plan: input.plan.id, status: input.plan.definition.status, selected: input.selected,
+            owners: owners, statuses: statuses(input))
+        return try FinancialCalculationResult(context: context, formula: "plan-cost-v1", value: value, gaps: state.gaps)
+    }
+    /// The selected costs whose included-in-parent links all lead to selected costs. The hierarchy is validated.
+    static func available(_ selected: [CostComponent]) -> Set<EntityID<CostComponent>> {
+        let costs = Dictionary(uniqueKeysWithValues: selected.map { ($0.id, $0) })
+        return Set(
+            selected.filter { cost in
+                var current = cost
+                while current.definition.pricing.includedInParent {
+                    guard let parent = current.definition.parent, let next = costs[parent.id] else { return false }
+                    current = next
+                }
+                return true
+            }.map(\.id))
     }
     static func resolveTaxes(_ input: PlanCostInput, selected: [CostComponent], state: inout PlanCostState) throws {
         let costs = Dictionary(uniqueKeysWithValues: selected.filter { input.tax[$0.id] != nil }.map { ($0.id, $0) })

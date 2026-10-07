@@ -133,6 +133,17 @@ gap; a base outside the input components and a tax cycle fail. Components of a p
 without financial effect (a trashed descendant) add nothing, while a cancelled
 descendant keeps its cash. A trashed plan returns the inactive plan result before its
 selected variants are checked.
+An included child never changes the cash total. An included child without a price adds
+a gap only when it moves value between a deposit and its non-deposit parent, because
+only then do consumed cost and refundable exposure depend on it. A child whose chain of
+included-in-parent links reaches a dropped cost is unavailable: it gets the missing
+parent gap and is not recorded. Each present bound of an included child must not exceed
+the same bound of its parent, otherwise the evaluation fails. A deposit child moves
+value by interval subtraction (the lowest consumed cost is the parent low bound minus the
+child high bound, raised to zero), and a tax base that lists a parent and its included
+descendant counts the descendant once. The base of a tax is the stated amount, so
+`included` only keeps the tax out of the totals and does not derive a tax-inclusive
+portion.
 Descendant plans roll up once; cancellation excludes only the cancelled plan's
 intent costs. Active descendants retain their intentions. Required surviving
 payment stages still need settlement.
