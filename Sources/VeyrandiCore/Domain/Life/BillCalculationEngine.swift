@@ -27,7 +27,7 @@ enum BillCalculationValidation {
         _ = try read.bill.reconciledShares(read.shares.filter { $0.metadata.state.hasFinancialEffect })
         try validateParticipants(read)
         try validateReceivables(read)
-        let actual = try read.source.component(read.bill.actual)
+        let actual = try read.source.component(read.bill.actual, includeFuture: true)
         guard actual.component.purpose == .expense,
             actual.movements.allSatisfy({ $0.amount.isNegative }), actual.component.amount == read.bill.total
         else { throw DomainValidationError.invalidValue("bill actual cost") }
@@ -142,6 +142,10 @@ struct BillCalculationState {
 
     func result() throws -> FinancialCalculationResult<BillSummary> {
         let context = try capturedContext()
+        let actual = try read.source.component(read.bill.actual, includeFuture: true)
+        guard actual.event.dates.financialDate <= context.cutoff else {
+            return try .init(context: context, formula: "split-bill", value: nil, gaps: ["bill-future-actual"])
+        }
         var rows: [BillParticipantSummary] = []
         var personal = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
         var receivable = personal

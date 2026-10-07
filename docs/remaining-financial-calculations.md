@@ -335,6 +335,8 @@ Habit avoidance sums stated estimates over recorded avoided slots. Unknown slots
 break streaks and coverage. A consumed link is evidence, not a new movement.
 Warranty status follows the supplied date range and states no legal coverage.
 
+A bill whose actual expense is dated after the cutoff is valid input. The result has no value and the gap `bill-future-actual`; the other bill checks still run.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.

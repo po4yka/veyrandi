@@ -4,9 +4,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F490 Future bill actual
 
-- [ ] 1.1 Add a test: a bill whose expense actual is dated after the cutoff returns no value and the gap `bill-future-actual`; an actual on the cutoff returns a summary. Red: `invalidState("future actual")` is thrown.
-- [ ] 1.2 In `BillCalculationValidation.validate` resolve the actual with `includeFuture: true`; in `bill()` return the value-less result with the gap when the financial date is after the cutoff. Check: focused bill suites pass.
-- [ ] 1.3 State the future-actual gap in `docs/remaining-financial-calculations.md`.
+- [x] 1.1 Add a test: a bill whose expense actual is dated after the cutoff returns no value and the gap `bill-future-actual`; an actual on the cutoff returns a summary. Red: `invalidState("future actual")` is thrown.
+- [x] 1.2 In `BillCalculationValidation.validate` resolve the actual with `includeFuture: true`; in `bill()` return the value-less result with the gap when the financial date is after the cutoff. Check: focused bill suites pass.
+- [x] 1.3 State the future-actual gap in `docs/remaining-financial-calculations.md`.
 
 ## 2. G-life-2 Bill portfolio receivable coverage
 
