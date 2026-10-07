@@ -17,7 +17,7 @@
 
 ## 4. System privacy explanation
 
-- [ ] 4.1 Correct DESIGN.md from the official Apple source; verify the text and link and record TDD applicability.
+- [x] 4.1 Correct DESIGN.md from the official Apple source; verify the text and link and record TDD applicability.
 
 ## 5. Integration
 

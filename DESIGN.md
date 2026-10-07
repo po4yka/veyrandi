@@ -1171,10 +1171,15 @@ owns the scope and the platform gates.
   own.
 - Lock Screen: vibrant rendering, monochrome. By default a Lock Screen widget shows
   generic output: days left, counts, and dates, with no amount, no name, and no
-  share mark. When the person allows names and amounts on the Lock Screen in
-  Settings, the figure, the gauge, the bar, and the names show, and the app marks
-  them privacy sensitive so the system redacts them until the device is unlocked. A
-  circular widget is a gauge with the value only, or a count over the symbol; a
+  share mark. Names, amounts, and financial marks require explicit permission in
+  the app's Settings for Lock Screen and StandBy output. The app marks permitted
+  financial content with `privacySensitive`; the person's system privacy settings
+  control its redaction. This permission does not authenticate the person, and the
+  modifier alone does not guarantee that content stays hidden until unlock. See
+  [Apple's widget privacy guidance](https://developer.apple.com/documentation/widgetkit/creating-a-widget-extension#Hide-sensitive-content).
+  Hidden mode and app lock still take priority under the privacy rule below.
+  Native lock enforcement needs platform validation before release. A circular
+  widget is a gauge with the value only, or a count over the symbol; a
   rectangular widget has a title line, one bar or one fact line, and one status line
   with its symbol. The Add entry control can take a Lock Screen control slot.
 - StandBy shows the small layouts at system scale without the widget background,

@@ -28,3 +28,17 @@ Structured autoreview with `--mode local --no-web-search --max-priority P1` pass
 on an isolated copy of the staged paths. It reported no accepted/actionable findings.
 The first local review attempt could not include an unrelated large untracked
 mockup; that file was left intact and excluded from the isolated review.
+
+## System privacy explanation
+
+DESIGN.md now separates app surface permission from system-controlled redaction.
+The generic default and the priority of hidden mode and app lock remain explicit.
+It does not claim that `privacySensitive` alone hides data until device unlock.
+The text and link were checked against Apple's
+[Hide sensitive content](https://developer.apple.com/documentation/widgetkit/creating-a-widget-extension#Hide-sensitive-content)
+section, retrieved on 2026-10-07 from the official documentation and its Markdown
+version. That source states that WidgetKit redacts when the person chooses to hide
+privacy-sensitive content. Native enforcement remains a platform validation gate.
+
+TDD is not applicable to this prose correction. `git diff --check` passed, and
+the first full repository check already included this exact DESIGN.md edit.
