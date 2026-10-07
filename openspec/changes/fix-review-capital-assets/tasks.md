@@ -63,8 +63,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 13. F253 Trashed movements fail evaluation
 
-- [ ] 13.1 Add tests: a trashed movement dated before the anchor and a trashed movement of another position do not fail; an effective one still fails. Red for the trashed cases.
-- [ ] 13.2 Apply owner and date checks only to movements with financial effect in `AssetPositionRun`.
+- [x] 13.1 Add tests: a trashed movement dated before the anchor and a trashed movement of another position do not fail; an effective one still fails. Red for the trashed cases.
+- [x] 13.2 Apply owner and date checks only to movements with financial effect in `AssetPositionRun`.
 
 ## 14. G-capital-assets-6 Cash event and reconciliation
 

@@ -64,7 +64,7 @@ public enum AssetPositionRun {
         guard input.position.basis.asOf <= context.cutoff else {
             throw DomainValidationError.outOfRange("holding opening date")
         }
-        for movement in input.movements {
+        for movement in input.movements where movement.metadata.state.hasFinancialEffect {
             guard movement.position.id == input.position.id, movement.definition.date > input.position.basis.asOf else {
                 throw DomainValidationError.invalidValue("holding movement owner or date")
             }

@@ -240,6 +240,9 @@ adjustment increase of the position, and a conversion or a quantity adjustment
 decrease of the position. A key that matches none fails as an invalid value
 instead of being dropped. The supplied values are part of the captured input
 evidence of both the holding and its valuation.
+A movement dated before the anchor or owned by another position fails the
+evaluation only when it has financial effect; a trashed stray movement is
+ignored.
 
 A supplied movement or adjustment cost is a non-negative money amount in the one
 cost currency of the position; another currency or a scalar unit fails. A
