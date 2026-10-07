@@ -84,8 +84,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. F239 Capture space check
 
-- [ ] 17.1 Add tests in `FinancialCalculationContextTests.swift`: `FinancialInputCapture.record` with a reference of space A and metadata of space B throws `scopeMismatch`; a matching space and a trashed record still capture. Red: compile failure for `try` on a non-throwing call; record the old behavior (the mismatch is accepted by the context when the reference space equals the basis).
-- [ ] 17.2 Make `record` throw and add `try` at the 46 call sites in the 14 files that `rg "FinancialInputCapture.record"` lists. Check: `swift build --build-tests` passes and focused `FinancialCalculationContextTests` pass. Update the capture sentence in `docs/remaining-financial-calculations.md` if it names the old rule.
+- [x] 17.1 Add tests in `FinancialCalculationContextTests.swift`: `FinancialInputCapture.record` with a reference of space A and metadata of space B throws `scopeMismatch`; a matching space and a trashed record still capture. Red: compile failure for `try` on a non-throwing call; record the old behavior (the mismatch is accepted by the context when the reference space equals the basis).
+- [x] 17.2 Make `record` throw and add `try` at the 46 call sites in the 14 files that `rg "FinancialInputCapture.record"` lists. Check: `swift build --build-tests` passes and focused `FinancialCalculationContextTests` pass. Update the capture sentence in `docs/remaining-financial-calculations.md` if it names the old rule.
 
 ## 18. F240 Stale result projection (uncertain)
 

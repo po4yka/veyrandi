@@ -185,20 +185,22 @@ struct BillCalculationState {
     private func capturedContext() throws -> FinancialCalculationContext {
         let space = read.source.context.basis.spaceID
         let records =
-            [FinancialInputCapture.record(.init(spaceID: space, id: read.bill.id), metadata: read.bill.metadata)]
-            + read.shares.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+            try [FinancialInputCapture.record(.init(spaceID: space, id: read.bill.id), metadata: read.bill.metadata)]
+            + read.shares.map {
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
             + read.participants.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
             + read.settlements.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
-        let debts = read.debts.map {
-            FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        let debts = try read.debts.map {
+            try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
         }
-        let counterparties = read.source.ledger.catalog.counterparties.filter { party in
+        let counterparties = try read.source.ledger.catalog.counterparties.filter { party in
             read.participants.contains { $0.metadata.state.hasFinancialEffect && $0.counterparty?.id == party.id }
-        }.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+        }.map { try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
         return try read.source.context.capturing(records + debts + counterparties)
     }
 }

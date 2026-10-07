@@ -7,7 +7,7 @@ enum CardFundingCapture {
             reportingCurrency: read.funding.reportingCurrency, rates: records.rates)
         context = try context.capturing(
             records.accounts.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             })
         context = try context.capturing(
             records.units.map { unit in
@@ -18,31 +18,31 @@ enum CardFundingCapture {
                 } else {
                     value = .missing(name: "balance", reason: "No anchored balance")
                 }
-                return FinancialInputCapture.record(ref, metadata: unit.metadata, values: [value])
+                return try FinancialInputCapture.record(ref, metadata: unit.metadata, values: [value])
             })
         context = try context.capturing(
             records.targets.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             })
         context = try context.capturing(
             records.allocations.map {
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
                     values: [.money(name: "amount", value: $0.assignment.money)])
             })
         context = try context.capturing(
             records.uses.map {
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
                     values: [.money(name: "amount", value: $0.money)])
             })
         for event in records.events { context = try capture(event, context: context) }
         return try context.capturing(
             read.bindings.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
                 + read.links.map {
-                    FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                    try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
                 })
     }
 
@@ -50,18 +50,18 @@ enum CardFundingCapture {
         _ event: LedgerEvent, context: FinancialCalculationContext
     ) throws -> FinancialCalculationContext {
         let space = context.basis.spaceID
-        let eventRecord = FinancialInputCapture.record(
+        let eventRecord = try FinancialInputCapture.record(
             .init(spaceID: space, id: event.id), metadata: event.metadata,
             values: [.date(name: "financialDate", value: event.dates.financialDate)])
         let records =
-            [eventRecord]
+            try [eventRecord]
             + event.components.map {
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
                     values: [.money(name: "amount", value: $0.amount)])
             }
             + event.movements.map {
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
                     values: [.money(name: "amount", value: $0.amount)])
             }

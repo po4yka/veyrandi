@@ -38,14 +38,14 @@ enum ReportAssociationValidation {
     static func capturedContext(_ read: FinancialReportRead) throws -> FinancialCalculationContext {
         let space = read.source.context.basis.spaceID
         let records =
-            read.associations.tags.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            try read.associations.tags.map {
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
             + read.associations.contexts.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
             + read.contextLinks.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
         return try read.source.context.capturing(records)
     }

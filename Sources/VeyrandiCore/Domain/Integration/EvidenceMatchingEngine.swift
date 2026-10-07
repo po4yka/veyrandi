@@ -29,7 +29,7 @@ public enum EvidenceMatchingEngine {
         }
         let capture = try context.capturing(
             records.evidence.map {
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     ScopedReference<SourceEvidence>(spaceID: context.basis.spaceID, id: $0.id),
                     metadata: $0.metadata)
             })

@@ -60,4 +60,25 @@ struct FinancialCalculationContextTests {
         let right = try context().capturing([try record(reference, fields: ["c"])])
         #expect(try PlanningEngineCapture.merge(left, right) == PlanningEngineCapture.merge(right, left))
     }
+
+    @Test func aCaptureRejectsMetadataFromAnotherSpace() throws {
+        let reference = ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())
+        let foreign = try RecordMetadata(spaceID: SpaceID())
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try FinancialInputCapture.record(reference, metadata: foreign)
+        }
+    }
+
+    @Test func aCaptureKeepsMatchingActiveAndTrashedRecords() throws {
+        let reference = ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())
+        let active = try RecordMetadata(spaceID: fixture.space)
+        let trashed = try RecordMetadata(
+            spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0),
+            state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
+        for metadata in [active, trashed] {
+            let capture = try FinancialInputCapture.record(reference, metadata: metadata)
+            #expect(capture.reference == EntityPointer(reference))
+            #expect(capture.revision == metadata.revision)
+        }
+    }
 }

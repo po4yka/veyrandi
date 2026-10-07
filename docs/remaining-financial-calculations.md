@@ -17,6 +17,7 @@ observation ID, inputs by reference and each input's values by field name, so co
 built from the same data are equal in any caller order. Freshness requires equality of the
 whole read: space, principal, store identity, store generation and access revision.
 A matching generation alone does not prove freshness or access authority.
+`FinancialInputCapture.record` fails with a scope mismatch when the record metadata and the reference belong to different spaces. A trashed record can still be captured. An adapter that derives the reference from the metadata uses the overload that takes the entity ID.
 
 `FinancialCalculationResult<Value>` retains that context, formula name, formula
 revision, typed value and sorted unique gaps. A value without gaps is complete;
