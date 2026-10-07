@@ -184,6 +184,6 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 37. Final checks
 
-- [ ] 37.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the result.
-- [ ] 37.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`.
+- [x] 37.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the result.
+- [x] 37.2 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`.
 - [ ] 37.3 Run `./tools/openspec.sh validate fix-review-planning-funding-forecast --strict --no-interactive`, complete evidence.md for every issue, and run `git diff --check`.

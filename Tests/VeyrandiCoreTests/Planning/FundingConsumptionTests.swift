@@ -102,11 +102,10 @@ struct FundingConsumptionTests {
         records.allocations = [allocation]
         records.events = [event]
         records.uses = [use]
-        records.rates = [
-            try ExchangeRateBasis(
-                pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.1"),
-                provenance: RateProvenance(source: "Synthetic", date: executionDay(1)))
-        ]
+        let reporting = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.1"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay(1)))
+        records.rates = [reporting]
         records.consumptionRates[use.id] = try ExchangeRateBasis(
             pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
             provenance: RateProvenance(source: "Synthetic", date: executionDay(rateDay)))

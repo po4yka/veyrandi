@@ -437,30 +437,27 @@ extension FundingEngineBoundaryTests {
         records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("20.02", currency: .usd))
         records.allocations = []
-        records.rates = [
-            try ExchangeRateBasis(
-                pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.4998"),
-                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
-        ]
+        let usdToEur = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.4998"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        records.rates = [usdToEur]
         let run = try fundingRun(basis: basis, records: records)
         #expect(run.unassigned == (try Money("10.00", currency: .eur)))
         let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
 
         var shown = FundingMutation()
-        shown.allocations = [
-            try FundingAllocation(
-                metadata: metadata, target: reference,
-                assignment: FundingAssignment(money: Money("10.00", currency: .eur)))
-        ]
+        let shownAllocation = try FundingAllocation(
+            metadata: metadata, target: reference,
+            assignment: FundingAssignment(money: Money("10.00", currency: .eur)))
+        shown.allocations = [shownAllocation]
         _ = try FundingEngine.accept(run: run, mutation: shown, currentReadBasis: basis)
 
         var above = FundingMutation()
-        above.allocations = [
-            try FundingAllocation(
-                metadata: metadata, target: reference,
-                assignment: FundingAssignment(money: Money("10.01", currency: .eur)))
-        ]
+        let aboveAllocation = try FundingAllocation(
+            metadata: metadata, target: reference,
+            assignment: FundingAssignment(money: Money("10.01", currency: .eur)))
+        above.allocations = [aboveAllocation]
         #expect(throws: DomainValidationError.self) {
             try FundingEngine.accept(run: run, mutation: above, currentReadBasis: basis)
         }

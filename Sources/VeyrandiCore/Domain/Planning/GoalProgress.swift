@@ -35,20 +35,10 @@ public enum GoalProgress {
         }
         let desired = target.definition.target.map(MoneyCalculations.quantity)
         let currency = target.definition.target?.currency ?? context.reportingCurrency
-        var assignmentsKnown = true
-        var funded = PlanningEngineArithmetic.zero(currency)
         var gaps: [String] = funding.gaps.isEmpty ? [] : ["incomplete funding backing"]
         if funding.exactShortage.value.isPositive { gaps.append("funding shortage") }
-        for allocation in funding.read.records.allocations where allocation.target == goal.target {
-            guard let remaining = funding.outstanding[allocation.id], !remaining.isZero else { continue }
-            guard let converted = try context.converted(remaining, to: currency) else {
-                assignmentsKnown = false
-                let gap = "goal assignment FX \(remaining.currency.code)/\(currency.code)"
-                if !gaps.contains(gap) { gaps.append(gap) }
-                continue
-            }
-            funded = try funded.adding(converted)
-        }
+        let (funded, assignmentsKnown) = try fundedAmount(
+            for: goal.target, in: funding, currency: currency, context: context, gaps: &gaps)
         if desired == nil { gaps.append("goal target missing") }
         let needed = try (assignmentsKnown ? desired : nil).map {
             PlanningEngineArithmetic.positive(try $0.subtracting(funded))
@@ -64,5 +54,25 @@ public enum GoalProgress {
             value: GoalProgressCalculation(
                 target: goal.target, funded: funded, needed: needed,
                 overfunded: overfunded, ratio: ratio), gaps: gaps)
+    }
+
+    /// Sums the outstanding assignments of one target in `currency`. A missing rate adds a gap.
+    private static func fundedAmount(
+        for target: ScopedReference<FundingTarget>, in funding: FundingRun, currency: Currency,
+        context: FinancialCalculationContext, gaps: inout [String]
+    ) throws -> (funded: ExactQuantity, isKnown: Bool) {
+        var funded = PlanningEngineArithmetic.zero(currency)
+        var isKnown = true
+        for allocation in funding.read.records.allocations where allocation.target == target {
+            guard let remaining = funding.outstanding[allocation.id], !remaining.isZero else { continue }
+            guard let converted = try context.converted(remaining, to: currency) else {
+                isKnown = false
+                let gap = "goal assignment FX \(remaining.currency.code)/\(currency.code)"
+                if !gaps.contains(gap) { gaps.append(gap) }
+                continue
+            }
+            funded = try funded.adding(converted)
+        }
+        return (funded, isKnown)
     }
 }

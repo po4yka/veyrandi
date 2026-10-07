@@ -167,16 +167,14 @@ extension GoalProgressBoundaryTests {
         ExactQuantity(value: ExactRational(try ExactDecimal(value)), unit: .money(.usd))
     }
 
-    fileprivate func exchange(_ source: Currency, _ destination: Currency, _ value: String) throws
-        -> ExchangeRateBasis
-    {
+    fileprivate func exchange(_ from: Currency, _ into: Currency, _ value: String) throws -> ExchangeRateBasis {
         try ExchangeRateBasis(
-            pair: CurrencyPair(source: source, destination: destination), rate: ExactDecimal(value),
+            pair: CurrencyPair(source: from, destination: into), rate: ExactDecimal(value),
             provenance: RateProvenance(source: "Synthetic", date: executionDay()))
     }
 
     fileprivate func progress(
-        target amount: String?, targetCurrency: Currency = .usd, allocations: [AllocationSpec],
+        target amount: String?, allocations: [AllocationSpec],
         fundingReporting: Currency = .usd, contextReporting: Currency? = nil,
         cash: String = "1000", fundingRates: [ExchangeRateBasis] = [],
         contextRates: [ExchangeRateBasis] = [], goalState: LifecycleState = .active
@@ -190,7 +188,7 @@ extension GoalProgressBoundaryTests {
         let target = try FundingTarget(
             metadata: metadata, name: "Goal",
             definition: FundingDefinition(
-                purpose: .goal, target: amount.map { try Money($0, currency: targetCurrency) }))
+                purpose: .goal, target: amount.map { try Money($0, currency: .usd) }))
         let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
         var records = FundingRecords()
         records.accounts = [account]
