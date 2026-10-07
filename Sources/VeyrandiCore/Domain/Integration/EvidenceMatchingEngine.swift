@@ -15,21 +15,37 @@ public enum EvidenceMatchingEngine {
         let keys = Dictionary(uniqueKeysWithValues: records.evidence.map { ($0.id, reviewKey($0)) })
         let corrected = Set(records.correctionLinks.compactMap { keys[$0.evidence.id] })
         let separated = decidedPairs(records.decisions, keys: keys)
+        var byIdentity: [EvidenceStableIdentity: [Int]] = [:]
+        var byFingerprint: [EvidenceFingerprint: [Int]] = [:]
+        for (index, item) in active.enumerated() {
+            if let identity = item.externalIdentity {
+                byIdentity[EvidenceStableIdentity(identity), default: []].append(index)
+            }
+            if let fingerprint = fingerprint(item) { byFingerprint[fingerprint, default: []].append(index) }
+        }
         var candidates: [EvidenceMatchCandidate] = []
         for (index, first) in active.enumerated() {
-            for second in active.dropFirst(index + 1) {
+            var partners: Set<Int> = []
+            if let identity = first.externalIdentity {
+                partners.formUnion(byIdentity[EvidenceStableIdentity(identity), default: []].filter { $0 > index })
+            }
+            if let fingerprint = fingerprint(first) {
+                partners.formUnion(byFingerprint[fingerprint, default: []].filter { $0 > index })
+            }
+            for partner in partners.sorted() {
+                let second = active[partner]
                 guard let left = keys[first.id], let right = keys[second.id],
                     !corrected.contains(left), !corrected.contains(right),
                     !separated.contains([left, right])
                 else { continue }
-                guard let basis = candidateBasis(first, second, merchants: records.merchantLabels) else { continue }
                 guard candidates.count < maximumCandidates else {
                     throw DomainValidationError.outOfRange("evidence candidate count")
                 }
                 candidates.append(
                     EvidenceMatchCandidate(
                         first: .init(spaceID: context.basis.spaceID, id: first.id),
-                        second: .init(spaceID: context.basis.spaceID, id: second.id), basis: basis))
+                        second: .init(spaceID: context.basis.spaceID, id: second.id),
+                        basis: candidateBasis(first, second, merchants: records.merchantLabels)))
             }
         }
         let capture = try context.capturing(
@@ -97,15 +113,17 @@ public enum EvidenceMatchingEngine {
         [identity.sourceID, identity.sourceAccountID, identity.externalID]
     }
 
+    /// Called only for a pair that shares a stable identity or a fingerprint.
     private static func candidateBasis(
         _ first: SourceEvidence, _ second: SourceEvidence, merchants: [EntityID<SourceEvidence>: String]
-    ) -> EvidenceCandidateBasis? {
-        if let left = first.externalIdentity, let right = second.externalIdentity {
-            if EvidenceStableIdentity(left) == EvidenceStableIdentity(right) { return .stableIdentity }
+    ) -> EvidenceCandidateBasis {
+        if let left = first.externalIdentity, let right = second.externalIdentity,
+            EvidenceStableIdentity(left) == EvidenceStableIdentity(right)
+        {
+            return .stableIdentity
         }
-        guard let left = fingerprint(first), let right = fingerprint(second), left == right else { return nil }
-        guard let leftMerchant = normalizedMerchant(merchants[first.id]),
-            leftMerchant == normalizedMerchant(merchants[second.id])
+        guard let merchant = normalizedMerchant(merchants[first.id]),
+            merchant == normalizedMerchant(merchants[second.id])
         else { return .amountAndDate }
         return .amountDateAndMerchant
     }

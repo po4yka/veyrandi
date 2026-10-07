@@ -175,6 +175,20 @@ struct EvidenceMatchingTests {
         }
     }
 
+    @Test func largeEvidenceSetFindsTheOnePairQuickly() throws {
+        let fixture = try AnalyticsFixture()
+        var items = try (1...4094).map { try evidence(fixture, externalID: nil, amount: String($0)) }
+        let left = try evidence(fixture, externalID: nil, amount: "9000")
+        let right = try evidence(fixture, externalID: nil, amount: "9000")
+        items += [left, right]
+        let clock = ContinuousClock()
+        var result: EvidenceMatchingResult?
+        let elapsed = try clock.measure { result = try run(fixture, EvidenceMatchingRecords(evidence: items)) }
+        #expect(items.count == 4096)
+        #expect(result.map(pairs) == [[left.id, right.id]])
+        #expect(elapsed < .seconds(1), "took \(elapsed)")
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")

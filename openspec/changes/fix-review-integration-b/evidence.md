@@ -9,3 +9,4 @@ Record each behavior test with its real command and observed red and green resul
 | F568 | EvidenceMatchingTests.decisionSuppressesOnlyItsOwnPair | swift test --filter EvidenceMatchingTests | pair and triple expectations failed (all members silenced) | passed |
 | F122 | EvidenceMatchingTests.decisionsFollowStableIdentityAcrossProviderRefreshes | swift test --filter EvidenceMatchingTests | refreshed observation paired with the decided partner; correction-linked identity still paired | passed |
 | F569 | EvidenceMatchingTests.merchantLabelsChooseTheBasisAndNeverRemoveACandidate | swift test --filter EvidenceMatchingTests | 2 issues: one-sided and different labels gave no candidate | passed |
+| F575 | EvidenceMatchingTests.largeEvidenceSetFindsTheOnePairQuickly | swift test --filter largeEvidenceSetFindsTheOnePairQuickly | same result, but 14.29 s against a 1 s bound (time-only red) | passed in 0.165 s |

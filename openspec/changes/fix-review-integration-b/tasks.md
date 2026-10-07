@@ -24,8 +24,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 5. F575 Quadratic pair scan
 
-- [ ] 5.1 Add a characterization test with 4096 evidence rows of distinct amounts plus one equal pair at the end: the result holds exactly that candidate and the call finishes under a bound that the old scan misses. The result is the same today, so TDD red applies to the time only; record the measured seconds before and after in evidence.md.
-- [ ] 5.2 Precompute one fingerprint per item and generate pairs from the identity and the amount and date buckets, in sorted order. Keep the 4096 and candidate caps and update the limit text in `docs/remaining-financial-calculations.md` only if it changes. Check: focused `EvidenceMatchingTests` including `candidateLimitFailsRatherThanTruncating`.
+- [x] 5.1 Add a characterization test with 4096 evidence rows of distinct amounts plus one equal pair at the end: the result holds exactly that candidate and the call finishes under a bound that the old scan misses. The result is the same today, so TDD red applies to the time only; record the measured seconds before and after in evidence.md.
+- [x] 5.2 Precompute one fingerprint per item and generate pairs from the identity and the amount and date buckets, in sorted order. Keep the 4096 and candidate caps and update the limit text in `docs/remaining-financial-calculations.md` only if it changes. Check: focused `EvidenceMatchingTests` including `candidateLimitFailsRatherThanTruncating`.
 
 ## 6. F571 Identity group conflict flag
 
