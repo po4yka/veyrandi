@@ -37,7 +37,8 @@ public enum FinancialReportEngine {
         try current.requireCurrent(currentReadBasis)
         guard let old = previous.value, let next = current.value,
             old.query.selection == next.query.selection, old.query.dateBasis == next.query.dateBasis,
-            previous.context.reportingCurrency == current.context.reportingCurrency
+            previous.context.reportingCurrency == current.context.reportingCurrency,
+            old.query.period.end < next.query.period.start
         else { throw DomainValidationError.invalidValue("unaligned reports") }
         let change = try next.totals.netSpending.subtracting(old.totals.netSpending)
         let complete = previous.gaps.isEmpty && current.gaps.isEmpty
@@ -52,7 +53,8 @@ public enum FinancialReportEngine {
                 == next.query.period.start.days(to: next.query.period.end))
         return try .init(
             context: current.context.capturing(previous.context.inputs),
-            formula: "period-comparison", value: value, gaps: previous.gaps + current.gaps)
+            formula: "period-comparison", value: value,
+            gaps: previous.gaps.map { "previous:" + $0 } + current.gaps.map { "current:" + $0 })
     }
 }
 

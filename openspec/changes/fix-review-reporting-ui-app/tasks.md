@@ -26,13 +26,13 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 5. F616 Comparison alignment
 
-- [ ] 5.1 Add tests in `FinancialReportComparisonTests.swift`: swapped periods, overlapping periods and a shared boundary day throw `invalidValue("unaligned reports")`; adjacent periods of unequal length compare with `sameDuration == false`. Red.
-- [ ] 5.2 Require `previous.period.end < current.period.start` in `compare`. Check: focused `FinancialReportComparisonTests` pass.
+- [x] 5.1 Add tests in `FinancialReportComparisonTests.swift`: swapped periods, overlapping periods and a shared boundary day throw `invalidValue("unaligned reports")`; adjacent periods of unequal length compare with `sameDuration == false`. Red.
+- [x] 5.2 Require `previous.period.end < current.period.start` in `compare`. Check: focused `FinancialReportComparisonTests` pass.
 
 ## 6. G-reporting-ui-app-7 Comparison gap sides
 
-- [ ] 6.1 Add a test: only the previous report has a missing EUR rate; the comparison gaps contain `previous:report-rate:EUR` and no `current:` gap. Red.
-- [ ] 6.2 Prefix the merged gap ids in `compare`. Check: focused `FinancialReportComparisonTests` pass; update `docs/remaining-financial-calculations.md` (comparison paragraph).
+- [x] 6.1 Add a test: only the previous report has a missing EUR rate; the comparison gaps contain `previous:report-rate:EUR` and no `current:` gap. Red.
+- [x] 6.2 Prefix the merged gap ids in `compare`. Check: focused `FinancialReportComparisonTests` pass; update `docs/remaining-financial-calculations.md` (comparison paragraph).
 
 ## 7. F805 Totals and groupings unasserted
 

@@ -305,6 +305,10 @@ before cutoff. An earlier bank date cannot include a future financial actual.
 An event that selection excludes does not reduce coverage.
 Full-reference contexts are overlapping views; they do not multiply global cost.
 Apportioned context shares have caps. Comparison retains both selected bases.
+A comparison needs the same selection, date basis and reporting currency, and the
+previous period must end before the current period starts. Unequal period lengths
+are allowed; `sameDuration` reports the difference. Merged gap ids carry a
+`previous:` or `current:` prefix, so the comparison alone names the incomplete side.
 `FinancialReport.read` retains the full typed request. A period comparison retains
 `previousContext` and `currentContext`, including different as-of cutoffs and FX
 observations, rather than replacing the previous conversion evidence.
