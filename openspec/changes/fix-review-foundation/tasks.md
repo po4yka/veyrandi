@@ -141,7 +141,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 28. Closeout
 
-- [ ] 28.1 Regenerate the Xcode project with `xcodegen generate` (version 2.46.0) if new test files were added, then run `python3 tools/verify-project.py`.
-- [ ] 28.2 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`; all pass, and compare total time with the pre-change run in evidence.md.
-- [ ] 28.3 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`; it passes.
-- [ ] 28.4 Run `./tools/openspec.sh validate fix-review-foundation --strict --no-interactive`; it passes. Fill evidence.md for every issue.
+- [x] 28.1 Regenerate the Xcode project with `xcodegen generate` (version 2.46.0) if new test files were added, then run `python3 tools/verify-project.py`.
+- [x] 28.2 Run the full tests: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40`; all pass, and compare total time with the pre-change run in evidence.md.
+- [x] 28.3 Format changed Swift files with `xcrun swift-format format -i <files>` and run `./tools/lint.sh`; it passes.
+- [x] 28.4 Run `./tools/openspec.sh validate fix-review-foundation --strict --no-interactive`; it passes. Fill evidence.md for every issue.
