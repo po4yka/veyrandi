@@ -150,8 +150,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 30. F336 Payment credited part
 
-- [ ] 30.1 Add tests: an event paying card 1 and card 2 with equal same-currency amounts rejects the card 1 payment with the card 2 binding; a valid same-currency payment still passes; an event with two foreign payments rejects acceptance; the existing single foreign payment passes. Red for the first and third.
-- [ ] 30.2 Restrict the same-currency credit to the actual component and require one outgoing principal component for foreign payments. Check: focused tests pass.
+- [x] 30.1 Add tests: an event paying card 1 and card 2 with equal same-currency amounts rejects the card 1 payment with the card 2 binding; a valid same-currency payment still passes; an event with two foreign payments rejects acceptance; the existing single foreign payment passes. Red for the first and third.
+- [x] 30.2 Restrict the same-currency credit to the actual component and require one outgoing principal component for foreign payments. Check: focused tests pass.
 
 ## 31. F343 Cost pricing consistency
 

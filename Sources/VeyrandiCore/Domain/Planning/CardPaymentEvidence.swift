@@ -16,10 +16,7 @@ enum CardPaymentEvidence {
                 }
             })
         else { throw DomainValidationError.invalidValue("card payment liquid source") }
-        let incoming = actual.event.movements.filter { movement in
-            movement.accountUnit == binding.card && movement.amount.isPositive
-                && actual.event.components.contains { $0.id == movement.component.id && $0.purpose == .debtPrincipal }
-        }
+        let incoming = try creditedMovements(actual: actual, binding: binding)
         guard let first = incoming.first, Set(incoming.map(\.component)).count == 1 else {
             throw DomainValidationError.invalidValue("card payment credit part")
         }
@@ -48,6 +45,24 @@ enum CardPaymentEvidence {
             using: DecimalQuantization(scale: expected.currency.minorUnits, rounding: .halfEven)
         ).money
         guard quantized == expected else { throw DomainValidationError.invalidValue("card payment conversion") }
+    }
+
+    /// A same-currency payment is one component that moves cash out and card debt down. A foreign payment has a paid
+    /// part and a separate received part with no record tying them, so it is unambiguous only when the event has a
+    /// single paid principal part.
+    private static func creditedMovements(
+        actual: ResolvedFinancialComponent, binding: CardReserveBinding
+    ) throws -> [AccountMovement] {
+        let own = actual.movements.filter { $0.accountUnit == binding.card && $0.amount.isPositive }
+        if !own.isEmpty { return own }
+        let principals = Set(actual.event.components.filter { $0.purpose == .debtPrincipal }.map(\.id))
+        let paidParts = Set(
+            actual.event.movements.filter { $0.amount.isNegative && principals.contains($0.component.id) }
+                .map(\.component))
+        guard paidParts.count == 1 else { throw DomainValidationError.invalidValue("card payment credit part") }
+        return actual.event.movements.filter {
+            $0.accountUnit == binding.card && $0.amount.isPositive && principals.contains($0.component.id)
+        }
     }
 
     static func reserveConversion(
