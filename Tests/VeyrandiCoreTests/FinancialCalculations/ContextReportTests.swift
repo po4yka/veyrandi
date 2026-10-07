@@ -154,7 +154,8 @@ import VeyrandiCore
     @Test func aShareInOneCurrencyApportionsOnlyTheComponentsInThatCurrency() throws {
         let report = try MixedCurrencyEvent().report(.apportioned(Money("30", currency: .usd)))
         #expect(try share(report, .expense) == (try ExactRational(ExactDecimal("0.3"))))
-        #expect(try share(report, .fee) == .zero)
+        #expect(report.rows.map(\.purpose) == [.expense])
+        #expect(report.flowTotalsComplete)
         #expect(report.totals.expenses.value == (try ExactRational(ExactDecimal("30"))))
     }
 

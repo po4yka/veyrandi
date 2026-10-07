@@ -322,7 +322,7 @@ Selecting a tag or context whose record is trashed fails with `invalidState`; a 
 context link is ignored.
 Full-reference contexts are overlapping views; they do not multiply global cost.
 Report totals are exact and unquantized; the practical row limit is in "Resource limits".
-Apportioned context shares have caps. A share is an amount in one currency: it covers only the components of the event in that currency, the shares of one currency may not exceed those components together, and a component in another currency gets a share of zero. Comparison retains both selected bases.
+Apportioned context shares have caps. A share is an amount in one currency: it covers only the components of the event in that currency, the shares of one currency may not exceed those components together, and a component in another currency gets a share of zero, so it gives no row and no rate gap. Comparison retains both selected bases.
 A comparison needs the same selection, date basis and reporting currency, and the
 previous period must end before the current period starts. Unequal period lengths
 are allowed; `sameDuration` reports the difference. Merged gap ids carry a

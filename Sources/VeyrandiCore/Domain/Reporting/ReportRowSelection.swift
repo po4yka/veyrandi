@@ -31,12 +31,14 @@ enum ReportRowSelection {
             try ReportSelectionValidation.matches(
                 event: event, component: component, split: split, read: read, index: index)
         else { return [] }
+        let contextShare = try ContextReportAllocation.factor(
+            event: event, component: component, read: read, index: index)
+        // A component that no selected context claims contributes nothing, so it gives no row and no rate gap.
+        guard !contextShare.isZero else { return [] }
         let original = split?.amount ?? component.amount
         let converted = try read.source.context.converted(original)
         let directions = try ReportFlow.kind(component: component, movements: event.movements)
         let shares = try accountShares(event: event, component: component, read: read, index: index)
-        let contextShare = try ContextReportAllocation.factor(
-            event: event, component: component, read: read, index: index)
         let splitShare = try ExactRational(original.amount).divided(by: ExactRational(component.amount.amount))
         let cash = try ReportCashFlow.amounts(
             event: event, component: component, read: read, index: index,
