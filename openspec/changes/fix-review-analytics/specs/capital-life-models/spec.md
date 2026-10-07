@@ -39,7 +39,7 @@ Cash retention SHALL replay a unit only when the unit and its account have finan
 - **THEN** only the archived event creates a lot
 
 ### Requirement: Window-scoped cash retention gaps
-Gaps about unknown origin SHALL describe the measured result only. The gap "unknown consumption origin" MUST be added only for a consumption inside the window with a spending purpose. Origin information of an opening, a receipt or a transfer stays typed in the lots and does not add its own gap. The gap "missing opening" MUST be added only for a unit that has an eligible consumption. Open deficits, opening deficits, openings after the window end and unavailable transfer allocations are balance facts and SHALL stay as gaps whatever the window and purposes are.
+Gaps about unknown origin SHALL describe the measured result only. The gap "unknown consumption origin" MUST be added only for a consumption inside the window with a spending purpose. Origin information of an opening, a receipt or a transfer stays typed in the lots and does not add its own gap. The gap "missing opening" MUST be added for a unit that has an eligible consumption, and for a participating unit without an opening anchor that ends the replay with a positive lot or a deficit, because its retained balance lacks the unknown opening balance. Open deficits, opening deficits, openings after the window end and unavailable transfer allocations are balance facts and SHALL stay as gaps whatever the window and purposes are.
 
 #### Scenario: Known February window
 - **WHEN** an opening of 100 is followed by a January receipt and a February spend that matches the receipt

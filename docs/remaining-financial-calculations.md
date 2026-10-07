@@ -344,10 +344,10 @@ weight that no replayed transfer used (trashed event, after the window end) adds
 Native currencies remain separate. Unknown origin (`unknownConsumed`) and
 spending that no earlier cash covered (`unmatchedConsumed`, origin `unmatchedSpending`)
 remain separate amounts and gaps; a later receipt clears the deficit but not the record. Gaps use the same eligibility as the summaries: a consumption
-gap (`unknown consumption origin`, `missing opening`) exists only for spending inside
+gap (`unknown consumption origin`, and `missing opening` for a spent unit) exists only for spending inside
 the window with a spending purpose. The origin of a lot is typed in `remaining` and
 `consumed` and adds no gap until the lot is consumed in the window. Balance facts
-(`unmatched spending`, `opening deficit`, `opening after window end`) stay unfiltered. A refund is a new receipt. This describes past cash
+(`unmatched spending`, `missing opening` for a unit without an opening that holds cash or a deficit, `opening deficit`, `opening after window end`) stay unfiltered. A refund is a new receipt. This describes past cash
 history; it does not reserve cash or forecast the time to fund a goal.
 
 Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overtime
