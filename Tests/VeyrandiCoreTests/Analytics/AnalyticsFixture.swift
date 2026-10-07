@@ -10,7 +10,12 @@ struct AnalyticsFixture {
         let basis = try CalculationReadBasis(
             spaceID: space, principal: .init(), storeID: UUID(),
             storeGeneration: .initial, accessRevision: AccessRevision(spaceID: space, generation: .initial))
-        context = try FinancialCalculationContext(basis: basis, cutoff: day, reportingCurrency: .usd)
+        context = try FinancialCalculationContext(basis: basis, cutoff: day.adding(days: 90), reportingCurrency: .usd)
+    }
+    /// A context whose cutoff is later than the default one, for tests that use long horizons.
+    func context(cutoffDay days: Int) throws -> FinancialCalculationContext {
+        try FinancialCalculationContext(
+            basis: context.basis, cutoff: day.adding(days: days), reportingCurrency: .usd)
     }
     func rational(_ value: String) throws -> ExactRational { try ExactRational(ExactDecimal(value)) }
     func money(_ value: String) throws -> Money { try Money(value, currency: .usd) }

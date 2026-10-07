@@ -246,7 +246,9 @@ must supply valid economic links; an identity label is not access authorization.
 TWR requires valuations around external flows and consecutive boundaries:
 `next opening = prior closing + external flow` in native currency.
 `TWR = product(closing before flow / opening) - 1`. Opening valuation is positive;
-closing valuation is nonnegative. Flows do not become investment gain.
+closing valuation is nonnegative. Flows do not become investment gain. A period
+that ends after the calculation cutoff and a cash flow dated after it make the
+return unavailable in every currency, before any conversion.
 
 MWR aggregates investor-signed flows by date. Contributions are negative;
 withdrawals and terminal liquidation are positive. With `t = elapsed days/365`,

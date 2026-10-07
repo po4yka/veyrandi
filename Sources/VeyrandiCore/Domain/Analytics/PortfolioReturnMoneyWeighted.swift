@@ -62,6 +62,9 @@ extension PortfolioReturnEngine {
     ) throws -> FinancialCalculationResult<MoneyWeightedReturn> {
         try context.requireCurrent(current)
         guard !flows.isEmpty, flows.count <= 4096 else { throw DomainValidationError.outOfRange("return flows") }
+        guard flows.allSatisfy({ $0.date <= context.cutoff }) else {
+            return try .init(context: context, formula: "portfolio.mwr", value: nil, gaps: ["cash flow after cutoff"])
+        }
         guard let values = try aggregate(flows, context: context) else {
             return try .init(context: context, formula: "portfolio.mwr", value: nil, gaps: ["cash flow FX"])
         }

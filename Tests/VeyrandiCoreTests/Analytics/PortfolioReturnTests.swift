@@ -20,12 +20,13 @@ struct PortfolioReturnTests {
     }
     @Test func uncertainResidualUsesAnAssertedDerivativeBound() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 2 * 365)
         let policy = try MoneyWeightedPolicy(
             bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.2)),
             tolerance: NumericalTolerance(absolute: 0.000001, relative: 0), normalizedEvaluationError: 1e-12,
             monotonicDerivativeLowerBound: AnalyticScalar(0.5))
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: [
                 InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
                 InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("110")),
@@ -63,6 +64,7 @@ struct PortfolioReturnTests {
 
     @Test func nonconventionalSignsCannotClaimUniqueReturn() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 2 * 365)
         let policy = try MoneyWeightedPolicy(
             bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(1)),
             tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
@@ -72,13 +74,14 @@ struct PortfolioReturnTests {
             InvestorCashFlow(date: fixture.day.adding(days: 730), amount: fixture.money("-132")),
         ]
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: flows, policy: policy)
         #expect(result.value?.outcome == .ambiguousSignPattern)
     }
 
     @Test func noBracketAndUncertainEvaluationRetainFailure() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 2 * 365)
         let flows = try [
             InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
             InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("110")),
@@ -87,7 +90,7 @@ struct PortfolioReturnTests {
             bracket: NumericalInterval(lower: AnalyticScalar(0.2), upper: AnalyticScalar(0.3)),
             tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: flows, policy: policy)
         guard case .numericalFailure(.noSignBracket(let evidence)) = result.value?.outcome else {
             Issue.record("No sign bracket must remain explicit")
@@ -98,7 +101,7 @@ struct PortfolioReturnTests {
             bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.2)),
             tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
         let failure = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: flows, policy: uncertain)
         guard case .numericalFailure(.uncertainEvaluation) = failure.value?.outcome else {
             Issue.record("An uncertain residual without a derivative assertion must remain a failure")
@@ -108,11 +111,12 @@ struct PortfolioReturnTests {
 
     @Test func longHorizonUnderflowReportsTheNonfiniteCause() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 160 * 365)
         let policy = try MoneyWeightedPolicy(
             bracket: NumericalInterval(lower: AnalyticScalar(-0.999), upper: AnalyticScalar(0.2)),
             tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: [
                 InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
                 InvestorCashFlow(date: fixture.day.adding(days: 160 * 365), amount: fixture.money("110")),
@@ -127,6 +131,7 @@ struct PortfolioReturnTests {
 
     @Test func sameDayFlowsAreAggregatedBeforeSignClassification() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 2 * 365)
         let flows = try [
             InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
             InvestorCashFlow(date: fixture.day, amount: fixture.money("20")),
@@ -136,7 +141,7 @@ struct PortfolioReturnTests {
             bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.3)),
             tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: flows, policy: policy)
         guard case .conditionallyUnique(let root) = result.value?.outcome else {
             Issue.record("A conventional annual cash flow must converge")
@@ -181,6 +186,7 @@ extension PortfolioReturnTests {
 
     @Test func theMoneyWeightedPolicyNeedsAnAbsoluteBudgetForRootsAtZero() throws {
         let fixture = try AnalyticsFixture()
+        let context = try fixture.context(cutoffDay: 2 * 365)
         let bracket = try NumericalInterval(lower: AnalyticScalar(-0.3), upper: AnalyticScalar(0.5))
         #expect(throws: AnalyticError.invalidTolerance) {
             try MoneyWeightedPolicy(
@@ -191,7 +197,7 @@ extension PortfolioReturnTests {
             bracket: bracket, tolerance: NumericalTolerance(absolute: 1e-8, relative: 0),
             normalizedEvaluationError: 1e-12, monotonicDerivativeLowerBound: AnalyticScalar(0.5))
         let result = try PortfolioReturnEngine.moneyWeighted(
-            context: fixture.context, current: fixture.context.basis,
+            context: context, current: context.basis,
             flows: [
                 InvestorCashFlow(date: fixture.day, amount: fixture.money("-100")),
                 InvestorCashFlow(date: fixture.day.adding(days: 365), amount: fixture.money("100")),
@@ -201,5 +207,54 @@ extension PortfolioReturnTests {
             return
         }
         #expect(abs(root.value.rawValue) <= 1e-8)
+    }
+
+    @Test func returnsAreUnavailableAfterTheCutoffInTheReportingCurrency() throws {
+        let fixture = try AnalyticsFixture()
+        let future = try PortfolioReturnPeriod(
+            range: fixture.range(0, 100), opening: fixture.money("100"),
+            closingBeforeFlow: fixture.money("110"), externalFlowAfter: fixture.money("0"))
+        let twr = try PortfolioReturnEngine.timeWeighted(
+            context: fixture.context, current: fixture.context.basis, periods: [future])
+        #expect(twr.value == nil)
+        #expect(twr.gaps == ["valuation after cutoff"])
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(0.3)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let mwr = try PortfolioReturnEngine.moneyWeighted(
+            context: fixture.context, current: fixture.context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day.adding(days: 90), amount: fixture.money("-100")),
+                InvestorCashFlow(date: fixture.day.adding(days: 90 + 365), amount: fixture.money("110")),
+            ], policy: policy)
+        #expect(mwr.value == nil)
+        #expect(mwr.gaps == ["cash flow after cutoff"])
+    }
+
+    @Test func dataOnTheCutoffAndForeignDataBeforeItStayAvailable() throws {
+        let fixture = try AnalyticsFixture()
+        let onCutoff = try PortfolioReturnPeriod(
+            range: fixture.range(0, 90), opening: fixture.money("100"),
+            closingBeforeFlow: fixture.money("110"), externalFlowAfter: fixture.money("0"))
+        let twr = try PortfolioReturnEngine.timeWeighted(
+            context: fixture.context, current: fixture.context.basis, periods: [onCutoff])
+        #expect(try twr.value?.returnRatio == fixture.rational("0.1"))
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1"),
+            provenance: RateProvenance(source: "manual", date: fixture.day, manualOverride: true))
+        let context = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: fixture.day.adding(days: 90), reportingCurrency: .usd,
+            rates: [rate])
+        let policy = try MoneyWeightedPolicy(
+            bracket: NumericalInterval(lower: AnalyticScalar(0), upper: AnalyticScalar(100)),
+            tolerance: NumericalTolerance(absolute: 1e-8, relative: 0), normalizedEvaluationError: 1e-12)
+        let mwr = try PortfolioReturnEngine.moneyWeighted(
+            context: context, current: context.basis,
+            flows: [
+                InvestorCashFlow(date: fixture.day, amount: Money("-100", currency: .eur)),
+                InvestorCashFlow(date: fixture.day.adding(days: 90), amount: Money("110", currency: .eur)),
+            ], policy: policy)
+        #expect(mwr.value != nil)
+        #expect(mwr.gaps.isEmpty)
     }
 }

@@ -39,6 +39,10 @@ public enum PortfolioReturnEngine {
                 throw DomainValidationError.invalidValue("portfolio valuation")
             }
             if let prior { try validateBoundary(prior, next: period, opening: opening) }
+            guard period.range.end <= context.cutoff else {
+                return try .init(
+                    context: context, formula: "portfolio.twr", value: nil, gaps: ["valuation after cutoff"])
+            }
             guard let first = try PortfolioReturnExchange.convert(opening, on: period.range.start, context: context),
                 let last = try PortfolioReturnExchange.convert(closing, on: period.range.end, context: context)
             else {

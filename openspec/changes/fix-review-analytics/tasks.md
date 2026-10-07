@@ -97,8 +97,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 20. F495 Cutoff for returns
 
-- [ ] 20.1 Move the `AnalyticsFixture` cutoff to `day + 90`. Add tests in `PortfolioReturnTests`: a USD time-weighted period ending after the cutoff gives "valuation after cutoff"; USD money-weighted flows -100 on the cutoff and +110 a year later give "cash flow after cutoff"; the same flows in EUR before the cutoff and with a rate keep working; data on the cutoff is accepted. Red: the future USD cases return values.
-- [ ] 20.2 Check dates in `timeWeighted` and `moneyWeighted` before conversion. Update `docs/remaining-financial-calculations.md` (returns). Check: focused `PortfolioReturnTests` and the full Analytics filter.
+- [x] 20.1 Move the `AnalyticsFixture` cutoff to `day + 90`. Add tests in `PortfolioReturnTests`: a USD time-weighted period ending after the cutoff gives "valuation after cutoff"; USD money-weighted flows -100 on the cutoff and +110 a year later give "cash flow after cutoff"; the same flows in EUR before the cutoff and with a rate keep working; data on the cutoff is accepted. Red: the future USD cases return values.
+- [x] 20.2 Check dates in `timeWeighted` and `moneyWeighted` before conversion. Update `docs/remaining-financial-calculations.md` (returns). Check: focused `PortfolioReturnTests` and the full Analytics filter.
 
 ## 21. F511 Time-weighted return period limit
 
