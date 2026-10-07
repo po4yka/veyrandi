@@ -21,8 +21,8 @@
 
 ## 5. Trashed settlements are validated (F295)
 
-- [ ] 5.1 Failing test, issue F295: Add a test: a trashed settlement dated before opening, and one in a foreign currency, do not fail `evaluate` or `evaluatePortfolio`; a trashed settlement from another space still fails. Red: `dated debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 5.2 Fix, issue F295: In `DebtCalculationValidation.validate` keep the debt identity check, skip records without financial effect, then check date and currency. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 5.1 Failing test, issue F295: Add a test: a trashed settlement dated before opening, and one in a foreign currency, do not fail `evaluate` or `evaluatePortfolio`; a trashed settlement from another space still fails. Red: `dated debt settlement`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 5.2 Fix, issue F295: In `DebtCalculationValidation.validate` keep the debt identity check, skip records without financial effect, then check date and currency. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 6. Foreign multi-portion payment rounding order (F290)
 

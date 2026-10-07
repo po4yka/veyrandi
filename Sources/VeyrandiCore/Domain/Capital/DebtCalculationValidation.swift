@@ -4,6 +4,12 @@ enum DebtCalculationValidation {
         try CapitalArithmetic.scoped(input.settlements.map(\.settlement), space: space)
         try CapitalArithmetic.scoped(input.events, space: space)
         try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
+        try validateTerms(input)
+        try validateFees(input)
+        try validateSettlements(input)
+    }
+
+    private static func validateTerms(_ input: DebtCalculationInput) throws {
         let terms = input.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
             $0.effective.start < $1.effective.start
         }
@@ -15,18 +21,26 @@ enum DebtCalculationValidation {
                 throw DomainValidationError.invalidValue("overlapping debt terms")
             }
         }
+    }
+
+    private static func validateFees(_ input: DebtCalculationInput) throws {
         for fee in input.fees {
             try fee.amount.require(currency: input.debt.definition.principal.currency)
             guard fee.date >= input.opened else { throw DomainValidationError.invalidValue("debt fee date") }
         }
+    }
+
+    private static func validateSettlements(_ input: DebtCalculationInput) throws {
         var actualUse: [ScopedReference<EventComponent>: Money] = [:]
         for dated in input.settlements {
             let settlement = dated.settlement
-            guard settlement.debt.id == input.debt.id, dated.date >= input.opened else {
+            guard settlement.debt.id == input.debt.id else {
                 throw DomainValidationError.invalidValue("dated debt settlement")
             }
-            try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
+            // A trashed settlement has no financial effect, so its date and currency are not checked.
             guard settlement.metadata.state.hasFinancialEffect else { continue }
+            guard dated.date >= input.opened else { throw DomainValidationError.invalidValue("dated debt settlement") }
+            try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
             if case .payment(let reference) = settlement.kind {
                 try validateActual(dated, input: input, reference: reference, used: &actualUse)
             } else if !dated.actualParts.isEmpty {

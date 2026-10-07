@@ -103,3 +103,7 @@ struct DebtFixture {
 }
 
 func exact(_ value: String) throws -> ExactRational { ExactRational(try ExactDecimal(value)) }
+
+extension LifecycleState {
+    static var trashedNow: LifecycleState { .trashed(removedAt: Date().addingTimeInterval(3600)) }
+}
