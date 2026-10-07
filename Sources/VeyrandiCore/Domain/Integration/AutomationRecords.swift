@@ -5,9 +5,8 @@ public struct LocalizedLabel: Hashable, Sendable {
     public let russian: String
 
     public init(english: String, russian: String) throws {
-        guard !english.isEmpty, !russian.isEmpty else { throw DomainValidationError.invalidValue("localized label") }
-        self.english = english
-        self.russian = russian
+        self.english = try IntegrationValidation.requireNonblank(english, field: "localized label")
+        self.russian = try IntegrationValidation.requireNonblank(russian, field: "localized label")
     }
 }
 
@@ -24,9 +23,8 @@ public struct ActionDefinition: Hashable, DomainEntity {
     public init(
         id: EntityID<Self> = .init(), stableID: String, title: LocalizedLabel, kind: AutomationActionKind
     ) throws {
-        guard !stableID.isEmpty else { throw DomainValidationError.invalidValue("action identity") }
         self.id = id
-        self.stableID = stableID
+        self.stableID = try IntegrationValidation.requireNonblank(stableID, field: "action identity")
         self.title = title
         self.kind = kind
     }
@@ -55,11 +53,14 @@ public struct AutomationProfile: Hashable, DomainEntity {
     }
 
     public func validate(action: ActionDefinition) throws {
+        guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive automation profile") }
         guard action.id == definition else { throw DomainValidationError.missingReference("action definition") }
-        if postingPolicy == .completeDeterministic {
-            guard action.kind == .deterministicWrite else {
-                throw DomainValidationError.invalidState("unattended generated or reviewed write")
-            }
+        guard postingPolicy == .completeDeterministic else { return }
+        switch action.kind {
+        case .deterministicWrite: break
+        case .reviewedWrite: throw DomainValidationError.invalidState("unattended reviewed write")
+        case .query, .draft, .export, .externalHandoff:
+            throw DomainValidationError.invalidState("posting policy needs a write action")
         }
     }
 }
@@ -102,6 +103,11 @@ public struct ActionInvocation: Hashable, DomainEntity {
         self.operationID = operationID
         self.expectedAccess = expectedAccess
     }
+
+    /// The invocation ran against one access revision; any other revision or space makes it stale.
+    public func requireCurrent(access: AccessRevision) throws {
+        guard access == expectedAccess else { throw DomainValidationError.conflict }
+    }
 }
 
 public enum ReviewState: Hashable, Sendable {
@@ -121,11 +127,23 @@ public struct ReviewCheckpoint: Hashable, DomainEntity {
     ) throws {
         try invocation.require(spaceID: metadata.spaceID)
         for reference in expectedVersions.keys { try reference.require(spaceID: metadata.spaceID) }
+        guard reviewState != .approved || !expectedVersions.isEmpty else {
+            throw DomainValidationError.invalidState("approval without versions")
+        }
         self.id = id
         self.metadata = metadata
         self.invocation = invocation
         self.expectedVersions = expectedVersions
         self.reviewState = reviewState
+    }
+
+    /// An approval holds only while every record it covered keeps the revision that the reviewer saw.
+    public func requireCurrent(_ revisions: [EntityPointer: Revision]) throws {
+        guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive review checkpoint") }
+        guard reviewState == .approved else { throw DomainValidationError.invalidState("review not approved") }
+        for (reference, revision) in expectedVersions where revisions[reference] != revision {
+            throw DomainValidationError.conflict
+        }
     }
 }
 
@@ -154,5 +172,30 @@ public struct AutomationOutcome: Hashable, DomainEntity {
         self.invocation = invocation
         self.state = state
         self.command = command
+    }
+
+    /// The caller loads the invocation and the command result that this outcome references.
+    public func validate(invocation resolved: ActionInvocation, command resolvedCommand: CommandResult?) throws {
+        guard invocation.spaceID == resolved.metadata.spaceID, invocation.id == resolved.id else {
+            throw DomainValidationError.missingReference("invocation")
+        }
+        guard command?.id == resolvedCommand?.id, command?.spaceID == resolvedCommand?.metadata.spaceID else {
+            throw DomainValidationError.missingReference("command result")
+        }
+        guard let resolvedCommand else { return }
+        guard resolvedCommand.identity.operationID == resolved.operationID else { throw DomainValidationError.conflict }
+        let isCommitted: Bool
+        if case .committed = resolvedCommand.outcome { isCommitted = true } else { isCommitted = false }
+        switch state {
+        case .saved:
+            guard isCommitted else {
+                throw DomainValidationError.invalidState("saved automation without committed command")
+            }
+        case .draftCreated, .empty, .blocked, .cancelled, .deferred:
+            guard !isCommitted else {
+                throw DomainValidationError.invalidState("committed command without saved outcome")
+            }
+        case .partial, .failed, .unknown: break
+        }
     }
 }

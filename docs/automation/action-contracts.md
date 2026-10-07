@@ -100,8 +100,11 @@ Use the same date roles, captured device zone, optional categories and explicit
 currency units as foreground entry.
 
 Default to foreground authenticated review. A versioned user-approved profile
-can post complete deterministic input unattended; ambiguous/generated drafts
-require review. Undo is an eligible version-checked inverse command, not deletion
+can post complete deterministic input unattended while it is active and only for
+a deterministic write action; ambiguous/generated drafts require review. An
+approval needs the record revisions the reviewer saw and holds only while every
+one still matches and the access revision is unchanged. A saved outcome needs a
+committed command of the same operation. Undo is an eligible version-checked inverse command, not deletion
 of unrelated work. Removed records use 30-day trash. Cancelled or interrupted
 writes first resolve their saved outcome before retry.
 

@@ -17,6 +17,8 @@ selected spaces, domains, periods, currencies, source revisions, valuation dates
 and missing inputs. Confirmed activity, planned costs, estimates and scenarios
 stay distinct. A request for all authorized data does not send every database row.
 
+The context manifest of a run names every domain of the request scope as an input or as an omitted domain, and no domain is both. Each input lists every domain that its snapshot disclosed, which MUST equal the domains of the resolved disclosure. A manifest with no inputs is valid only when every domain is omitted. Its cutoff is at or after the calculation instant of each snapshot it covers, and no snapshot has a financial cutoff later than one day after the UTC day of the manifest cutoff.
+
 Core computes exact aggregates, conversions, scenarios and facts. Application
 retrieves bounded local evidence for the question and attaches stable references
 to those results. Retrieval limits apply to records, attachment content, history,
@@ -44,7 +46,11 @@ output constrains shape; it does not prove correctness. See
 
 An analysis result can include a typed proposal for an existing domain command.
 The proposal is a draft with target IDs, versions, selected scope, proposed values,
-assumptions and evidence. It has no executable write tool. The host flow is:
+assumptions and evidence. It has no executable write tool. A proposal needs at least
+one distinct evidence reference, and its change must fit its target (for example, a
+classification only on an event and a funding amount only on a funding target). It
+links only to an active, validated run whose scope covers a domain of the target. The
+host flow is:
 
 1. Validate the proposal and show its predicted changes and unresolved fields.
 2. Let the user select the proposed items and correct their values or destination.
@@ -109,6 +115,8 @@ completion, refusal, failure and cancellation. Streaming text is provisional unt
 provider completion and financial validation succeed. A timeout may hide remote
 completion. Cancellation stops local work and cannot guarantee zero disclosure
 or zero charges. See [AI implementation boundaries](../ai/implementation-plan.md).
+
+Core authorizes a run in one gate, `AnalysisRun.validate`. It requires an active run and conversation, an open run state (preparing, authorized, generating or provisional), a consent that the acting principal owns, an AI profile and provider that match the conversation, profile funding equal to request funding, a provider credential owned by the principal, and the provider service identifier in the recipients of a non-local route. Payer and authority stay independent: a user-account payer need not own the consent.
 
 Show dated estimates, provider-reported usage and settled or unknown cost as
 different values. Local caps do not reserve account quota or guarantee a bill.

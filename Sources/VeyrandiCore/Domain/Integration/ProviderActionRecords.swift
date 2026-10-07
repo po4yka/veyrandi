@@ -21,8 +21,21 @@ public struct ProviderActionTerms: Hashable, Sendable {
         quoteExpiresAt: Date? = nil
     ) throws {
         try amount?.requirePositive()
+        try amount?.requireEntryPrecision()
         if let quoteExpiresAt {
             try IntegrationValidation.requireFinite(quoteExpiresAt, field: "provider quote expiry")
+            guard kind == .exchange else { throw DomainValidationError.invalidValue("provider quote expiry") }
+        }
+        switch kind {
+        case .payment, .transfer, .exchange:
+            guard amount != nil else { throw DomainValidationError.missingReference("provider action amount") }
+            guard sourceAccount != nil else {
+                throw DomainValidationError.missingReference("provider action source account")
+            }
+        case .cardControl, .cancellation:
+            guard amount == nil else { throw DomainValidationError.invalidValue("provider action amount") }
+        case .mandate, .dispute:
+            break
         }
         self.kind = kind
         self.provider = provider
@@ -44,10 +57,22 @@ public struct ActionIntent: Hashable, DomainEntity {
         requestID: UUID = UUID(), terms: ProviderActionTerms
     ) throws {
         try terms.sourceAccount?.require(spaceID: metadata.spaceID)
+        if let quoteExpiresAt = terms.quoteExpiresAt, quoteExpiresAt <= metadata.createdAt {
+            throw DomainValidationError.invalidValue("provider quote expiry")
+        }
         self.id = id
         self.metadata = metadata
         self.requestID = requestID
         self.terms = terms
+    }
+
+    /// Check that a quote exists and is still valid at the instant. A quote ends at its expiry.
+    public func requireQuoteValid(at instant: Date) throws {
+        try IntegrationValidation.requireFinite(instant, field: "quote check instant")
+        guard let quoteExpiresAt = terms.quoteExpiresAt else {
+            throw DomainValidationError.missingReference("provider quote")
+        }
+        if instant >= quoteExpiresAt { throw DomainValidationError.expired }
     }
 }
 
@@ -63,14 +88,22 @@ public struct AuthorizationResult: Hashable, DomainEntity {
         state: ExternalActionState, providerReference: String? = nil
     ) throws {
         try intent.require(spaceID: metadata.spaceID)
-        guard providerReference.map({ !$0.isEmpty }) ?? true else {
-            throw DomainValidationError.invalidValue("provider action reference")
+        let reference = try providerReference.map {
+            try IntegrationValidation.requireNonblank($0, field: "provider action reference", maximumLength: 4096)
+        }
+        switch state {
+        case .draft:
+            throw DomainValidationError.invalidState("draft authorization result")
+        case .confirmed, .pending:
+            guard reference != nil else { throw DomainValidationError.missingReference("provider action reference") }
+        case .handedOff, .failed, .cancelled, .unknown:
+            break
         }
         self.id = id
         self.metadata = metadata
         self.intent = intent
         self.state = state
-        self.providerReference = providerReference
+        self.providerReference = reference
     }
 }
 
@@ -89,6 +122,7 @@ public struct ActionOutcomeEvidence: Hashable, DomainEntity {
         try authorization.require(spaceID: metadata.spaceID)
         try evidence?.require(spaceID: metadata.spaceID)
         try acceptedEvent?.require(spaceID: metadata.spaceID)
+        if acceptedEvent != nil, evidence == nil { throw DomainValidationError.missingReference("source evidence") }
         self.id = id
         self.metadata = metadata
         self.authorization = authorization
@@ -100,6 +134,9 @@ public struct ActionOutcomeEvidence: Hashable, DomainEntity {
         try result.metadata.require(spaceID: metadata.spaceID)
         guard result.id == authorization.id else {
             throw DomainValidationError.missingReference("authorization result")
+        }
+        guard result.metadata.state.hasFinancialEffect else {
+            throw DomainValidationError.invalidState("trashed authorization result")
         }
         guard acceptedEvent == nil || result.state == .confirmed else {
             throw DomainValidationError.invalidState("unconfirmed provider outcome")

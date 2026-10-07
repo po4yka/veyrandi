@@ -26,15 +26,16 @@ public struct ResolvedContextInput: Hashable, Sendable {
         let privateDocuments =
             references.contains { $0.isTarget(Attachment.self) }
             || capturedInputs.contains { $0.disclosure.includesPrivateDocuments }
+        guard !privateDocuments || disclosure.domains.contains(.attachments) else {
+            throw DomainValidationError.scopeMismatch
+        }
         let capturedDomains = capturedInputs.reduce(into: Set<FinancialDomain>()) {
             $0.formUnion($1.disclosure.domains)
         }
         let actualBasis = try AnalysisScope(
             spaces: [snapshot.metadata.spaceID], domains: disclosure.domains.union(capturedDomains),
             period: snapshot.definition.query.dates.period, includesPrivateDocuments: privateDocuments)
-        guard actualBasis.isContained(in: disclosure),
-            !privateDocuments || disclosure.domains.contains(.attachments)
-        else { throw DomainValidationError.scopeMismatch }
+        guard actualBasis.isContained(in: disclosure) else { throw DomainValidationError.scopeMismatch }
         self.snapshot = snapshot
         self.disclosure = disclosure
     }
