@@ -70,3 +70,14 @@ medium caption. Generic Lock Screen and StandBy still omit private names.
 See [P2 evidence](../../../openspec/changes/fix-mockup-audit-p2/evidence.md).
 Normal and larger-text rendering, wrapping, and VoiceOver remain unrun. The next
 native check must inspect both space and period with the stale caption visible.
+
+## P2 accessible freshness repair
+
+Each financial widget's accessible label includes Updated 08:12 when its visible
+caption shows that timestamp. Hidden labels retain the space and an explicit safe
+period, with amounts and financial status omitted. Authorized day and night
+StandBy use the same labels; generic StandBy keeps its private output.
+The focused regression failed on the missing Cash flow timestamp, then passed
+for all 14 widget layouts, fresh and stale states, hidden mode, and StandBy
+permission combinations. The context and privacy suites passed all five tests.
+These checks inspect generated labels. VoiceOver speech remains unrun.

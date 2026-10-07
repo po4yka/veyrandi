@@ -35,3 +35,43 @@ class WidgetMockupContextTests(unittest.TestCase):
               assert.ok(app.document.querySelector('.w').textContent.includes('Personal'));
             }
         """)
+
+    def test_accessible_widget_labels_keep_freshness_scope_and_private_periods(self):
+        self.run_script("""
+            const widgets = [['cash', 's', 'September'], ['cash', 'm', 'September'],
+              ['cash', 'l', 'September'], ['budget', 's', 'September'],
+              ['budget', 'm', 'September'], ['budget', 'l', 'September'],
+              ['accounts', 's', 'today'], ['accounts', 'm', '24 September'],
+              ['upcoming', 'm', 'next 14 days'], ['upcoming', 'l', '7 October'],
+              ['networth', 's', 'today'], ['networth', 'm', 'today'],
+              ['trip', 's', '3 to 9 October'], ['trip', 'm', '3 to 9 October']];
+            for (const stale of [true, false]) for (const hidden of [false, true]) {
+              app.run(`S.stale=${stale}; S.hidden=${hidden};`);
+              for (const [name, size, period] of widgets) {
+                app.nodes.stage.innerHTML = app.run(`WIDGETS.${name}.${size}()`);
+                const widget = app.document.querySelector('.w');
+                const label = widget.getAttribute('aria-label');
+                assert.equal(label.includes('Updated 08:12'), stale, `${name}.${size} freshness`);
+                assert.equal(widget.textContent.includes('Updated 08:12'), stale);
+                assert.ok(label.includes('Personal'), `${name}.${size} scope`);
+                assert.ok(label.includes(period), `${name}.${size} period`);
+                if (hidden) {
+                  assert.ok(label.includes('amounts hidden'));
+                  assert.ok(!/€|₾|ahead|over by|largest|rising|2,031|372\.00|822\.50/i.test(label));
+                }
+              }
+            }
+            for (const hidden of [false, true]) for (const allowed of [false, true]) {
+              app.run(`S.stale=true; S.hidden=${hidden}; S.lockAmounts=${allowed};`);
+              app.nodes.stage.innerHTML = app.run('standbyBoard()');
+              for (const widget of app.document.querySelectorAll('.w')) {
+                const label = widget.getAttribute('aria-label');
+                if (allowed && !hidden) {
+                  assert.ok(label.includes('Updated 08:12'));
+                  assert.ok(label.includes('Personal'));
+                } else {
+                  assert.ok(!/Personal|€|amounts|ahead|difference/i.test(label));
+                }
+              }
+            }
+        """)

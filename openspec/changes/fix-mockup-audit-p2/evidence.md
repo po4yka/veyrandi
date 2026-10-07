@@ -55,3 +55,13 @@ claim of generic StandBy name disclosure was rejected: the existing generic bran
 uses separate templates, and its day/night privacy regression passed again.
 Review with that unchanged boundary supplied then passed with no actionable P0-P2
 findings. Native speech and normal/larger-text layout remain unrun.
+
+## 7. Accessible freshness
+
+The focused `test_accessible_widget_labels_keep_freshness_scope_and_private_periods`
+regression failed with `cash.s freshness` before the repair. All 14 widget layouts
+now give Updated 08:12 for stale data in their accessible labels. Hidden labels
+retain only safe scope and period information. The context and P1 privacy suites
+passed five tests; the parent reran them successfully. Permission combinations
+still keep generic StandBy private. Isolated structured review through P2 passed
+with no actionable findings. Actual VoiceOver speech remains unrun.

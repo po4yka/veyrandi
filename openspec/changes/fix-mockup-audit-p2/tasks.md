@@ -32,8 +32,8 @@
 
 ## 7. Accessible widget labels report freshness
 
-- [ ] 7.1 Observe the focused regression fail for this scenario.
-- [ ] 7.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 7.1 Observe the focused regression fail for this scenario.
+- [x] 7.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 8. Widget row counts follow actual visible rows
 
