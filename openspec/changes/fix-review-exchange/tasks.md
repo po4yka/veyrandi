@@ -84,8 +84,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. F786 Read-conversion tests
 
-- [ ] 17.1 Add `FXReadConversionTests` for `conversion` and `bankConversion`: age 0, exactly `maximumAgeDays` and one day more with `allowsStale` false (the last throws `stale`) and true; a bank cross case where one leg date is older; a blended row with an old contributor fails as stale. The age cases are green on the current code except the blended one (red until group 13).
-- [ ] 17.2 Use `freshnessDate` in `FXRead.validate`. Check: focused `FXReadConversionTests` pass.
+- [x] 17.1 Add `FXReadConversionTests` for `conversion` and `bankConversion`: age 0, exactly `maximumAgeDays` and one day more with `allowsStale` false (the last throws `stale`) and true; a bank cross case where one leg date is older; a blended row with an old contributor fails as stale. The age cases are green on the current code except the blended one (red until group 13).
+- [x] 17.2 Use `freshnessDate` in `FXRead.validate`. Check: focused `FXReadConversionTests` pass.
 
 ## 18. F136 Range reads convert at the range end (uncertain)
 
