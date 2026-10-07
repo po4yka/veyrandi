@@ -139,6 +139,48 @@ extension LedgerBookCommandSafetyTests {
     }
 }
 
+extension LedgerBookCommandSafetyTests {
+    @Test("An equivalent retry with reordered expected revisions replays; another device or reason conflicts")
+    func equivalentRetryBinding() throws {
+        let fixture = try LedgerExecutionFixture()
+        let event = try fixture.ledger.expense("20", date: fixture.day)
+        let created = try fixture.book.applying(
+            LedgerCommand(
+                identity: CommandIdentity(payloadDigest: "create"), operations: [.event(event)],
+                authorDeviceID: UUID()), at: fixture.instant
+        ).book
+        let eventTarget = LedgerEntityReference.event(.init(spaceID: created.spaceID, id: event.id))
+        let openingTarget = LedgerEntityReference.opening(fixture.opening.accountUnitOpeningReference)
+        let revisions = [
+            ExpectedLedgerRevision(target: eventTarget, revision: Revision(0)),
+            ExpectedLedgerRevision(target: openingTarget, revision: Revision(0)),
+        ]
+        let operationID = UUID()
+        let device = UUID()
+        let replacement = try LedgerEvent(
+            id: event.id, metadata: event.metadata, dates: event.dates,
+            content: fixture.ledger.expense("15", date: fixture.day).content)
+        func retry(revisions: [ExpectedLedgerRevision], device: UUID, reason: String?) throws -> LedgerCommand {
+            try LedgerCommand(
+                identity: CommandIdentity(
+                    operationID: operationID, payloadDigest: "edit", expectedRevisions: revisions),
+                operations: [.event(replacement), .opening(fixture.opening)], authorDeviceID: device, reason: reason)
+        }
+        let original = try retry(revisions: revisions, device: device, reason: "typo")
+        let applied = try created.applying(original, at: fixture.instant)
+        #expect(!applied.replayed)
+        let reordered = try retry(revisions: revisions.reversed(), device: device, reason: "typo")
+        let replay = try applied.book.applying(reordered, at: fixture.instant.addingTimeInterval(9))
+        #expect(replay.replayed)
+        #expect(replay.book == applied.book)
+        #expect(replay.result == applied.result)
+        let otherDevice = try retry(revisions: revisions, device: UUID(), reason: "typo")
+        #expect(throws: DomainValidationError.conflict) { try applied.book.applying(otherDevice, at: fixture.instant) }
+        let otherReason = try retry(revisions: revisions, device: device, reason: "other")
+        #expect(throws: DomainValidationError.conflict) { try applied.book.applying(otherReason, at: fixture.instant) }
+    }
+}
+
 struct LedgerExecutionFixture {
     let ledger: LedgerFixture
     let day: FinancialDate

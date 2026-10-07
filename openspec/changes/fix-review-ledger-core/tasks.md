@@ -39,8 +39,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 8. F51 Replay binding of an equivalent retry (uncertain)
 
-- [ ] 8.1 F51: Add a test in `LedgerBookCommandSafetyTests.swift` first: apply a command with two expected revisions, rebuild the same command with the expected revisions reversed, and retry. Expect `replayed == true` and an unchanged book. Also assert that a changed author device and a changed reason conflict. Fix only if the first assertion is red.
-- [ ] 8.2 F51: If red, the set-based identity from task 1.2 is the fix; record that no separate production change is needed. If green without it, record that F51 did not reproduce and stop.
+- [x] 8.1 F51: Add a test in `LedgerBookCommandSafetyTests.swift` first: apply a command with two expected revisions, rebuild the same command with the expected revisions reversed, and retry. Expect `replayed == true` and an unchanged book. Also assert that a changed author device and a changed reason conflict. Fix only if the first assertion is red. (fixed by the set-based identity of F67)
+- [x] 8.2 F51: If red, the set-based identity from task 1.2 is the fix; record that no separate production change is needed. If green without it, record that F51 did not reproduce and stop. (fixed by the set-based identity of F67)
 
 ## 9. F800 Command guard rail tests
 
