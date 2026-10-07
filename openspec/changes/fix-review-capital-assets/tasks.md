@@ -23,8 +23,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 5. F250 First-acquisition cost validation
 
-- [ ] 5.1 Add tests: movement cost with a scalar unit, in EUR on a USD position, and a mixed-currency pair of costs each fail on an empty-position acquisition. Red.
-- [ ] 5.2 Add the up-front cost validation (money unit, non-negative, one currency with the position cost) in `AssetPositionRun`. Check: focused holding tests.
+- [x] 5.1 Add tests: movement cost with a scalar unit, in EUR on a USD position, and a mixed-currency pair of costs each fail on an empty-position acquisition. Red.
+- [x] 5.2 Add the up-front cost validation (money unit, non-negative, one currency with the position cost) in `AssetPositionRun`. Check: focused holding tests.
 
 ## 6. F249 Full disposal basis
 

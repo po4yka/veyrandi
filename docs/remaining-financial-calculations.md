@@ -230,6 +230,9 @@ last tiebreak inside a group. A split, conversion or quantity adjustment for one
 position on one date is ambiguous because their order changes the result, so a
 second one on that date fails as an invalid value.
 
+A supplied movement or adjustment cost is a non-negative money amount in the one
+cost currency of the position; another currency or a scalar unit fails.
+
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical
 quantity reduction uses FIFO. Partial cost stays exact:

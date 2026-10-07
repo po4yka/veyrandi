@@ -57,6 +57,7 @@ public enum AssetPositionRun {
         try input.position.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
+        try requireSuppliedCosts(input)
         let captured = try context.capturing(
             CapitalArithmetic.inputs([input.position])
                 + CapitalArithmetic.inputs(input.movements) + CapitalArithmetic.inputs(input.actions))
@@ -78,5 +79,22 @@ public enum AssetPositionRun {
         return try FinancialCalculationResult(
             context: captured, formula: "asset-holding", value: state.value,
             gaps: state.gaps)
+    }
+
+    /// Supplied movement and adjustment costs are non-negative money in the one cost currency of the position.
+    private static func requireSuppliedCosts(_ input: AssetPositionInput) throws {
+        var currencies = Set(input.position.basis.cost.map { [$0.currency] } ?? [])
+        for cost in input.movementCosts.values {
+            guard case .money(let currency) = cost.unit else {
+                throw DomainValidationError.invalidValue("movement basis")
+            }
+            guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
+            currencies.insert(currency)
+        }
+        for cost in input.adjustmentCosts.values {
+            try PlanningValidation.nonnegative(cost)
+            currencies.insert(cost.currency)
+        }
+        guard currencies.count <= 1 else { throw DomainValidationError.currencyMismatch }
     }
 }

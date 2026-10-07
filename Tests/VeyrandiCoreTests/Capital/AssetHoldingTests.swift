@@ -261,3 +261,39 @@ extension HoldingCorporateActionTests {
         #expect(try scenario.evaluate(input).value?.quantity == (try HoldingExpect.decimal("3")))
     }
 }
+
+struct HoldingMovementCostTests {
+    private func scalar(_ value: String) throws -> ExactQuantity {
+        ExactQuantity(value: ExactRational(try ExactDecimal(value)), unit: .scalar)
+    }
+
+    @Test func firstAcquisitionRejectsAScalarCost() throws {
+        let scenario = try HoldingScenario(quantity: "0", cost: "0")
+        let acquisition = try scenario.movement(.acquisition, "2", day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [acquisition], movementCosts: [acquisition.id: try scalar("30")])
+        #expect(throws: DomainValidationError.invalidValue("movement basis")) { try scenario.evaluate(input) }
+    }
+
+    @Test func firstAcquisitionRejectsACostInAnotherCurrency() throws {
+        let scenario = try HoldingScenario(quantity: "0", cost: "0")
+        let acquisition = try scenario.movement(.acquisition, "2", day: 2)
+        let euro = MoneyCalculations.quantity(try Money("30", currency: .eur))
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [acquisition], movementCosts: [acquisition.id: euro])
+        #expect(throws: DomainValidationError.currencyMismatch) { try scenario.evaluate(input) }
+    }
+
+    @Test func costsInTwoCurrenciesAreRejected() throws {
+        let scenario = try HoldingScenario(quantity: "0")
+        let first = try scenario.movement(.acquisition, "2", day: 2)
+        let second = try scenario.movement(.acquisition, "1", day: 3)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [first, second],
+            movementCosts: [
+                first.id: try HoldingExpect.usd("20"),
+                second.id: MoneyCalculations.quantity(try Money("10", currency: .eur)),
+            ])
+        #expect(throws: DomainValidationError.currencyMismatch) { try scenario.evaluate(input) }
+    }
+}
