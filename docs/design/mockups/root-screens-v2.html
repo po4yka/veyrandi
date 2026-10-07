@@ -69,7 +69,7 @@
 
 /* ===== review chrome (outside the app layer) ===== */
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
-body{display:grid;grid-template-columns:260px 1fr 330px;grid-template-rows:auto 1fr;min-height:100vh}
+body{display:grid;grid-template-columns:260px minmax(0,1fr) 330px;grid-template-rows:auto 1fr;min-height:100vh}
 header.top{grid-column:1/-1;display:flex;gap:18px;align-items:baseline;padding:14px 22px;background:#fff;border-bottom:1px solid #d9d9df}
 header.top h1{font-size:17px;margin:0;font-weight:700}
 header.top p{margin:0;color:#555;max-width:900px;font-size:13px}
@@ -95,12 +95,12 @@ aside h2:first-child{margin-top:0}
 .credits{font-size:11px;color:#888;margin-top:16px;line-height:1.4}
 
 /* ===== device ===== */
-.device{position:relative;width:471px;height:987px;border-radius:78px;background:#0B0B0D;box-shadow:0 30px 60px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);flex:none}
+.device{position:relative;width:calc(var(--screen-w) + 31px);height:calc(var(--screen-h) + 31px);border-radius:78px;background:#0B0B0D;box-shadow:0 30px 60px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.2);flex:none}
 .device::before{content:"";position:absolute;inset:7.24px;border-radius:70px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
 .device .btn{position:absolute;background:#1a1a1c;border-radius:3px}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
-.screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--bg)}
-.island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
+.screen{position:absolute;left:15.5px;top:15.5px;width:var(--screen-w);height:var(--screen-h);border-radius:62px;overflow:hidden;background:var(--bg)}
+.island{position:absolute;left:calc(50% - 47.335px);top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
 .status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color .2s}
 .status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
 .status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
@@ -120,7 +120,7 @@ aside h2:first-child{margin-top:0}
 .toolbar{position:absolute;left:0;right:0;top:62px;height:54px;display:flex;align-items:center;padding:0 20px;gap:8px;z-index:12}
 .toolbar .sp{display:none}
 .toolbar .ttl{flex:1;text-align:center;color:var(--label);opacity:0;transition:opacity .2s;pointer-events:none;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
-.toolbar .ttl b{font:600 17px var(--font-content);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.toolbar .ttl b{font:600 17px var(--font-content);white-space:normal;overflow-wrap:anywhere;max-width:100%}
 .toolbar .ttl small{font:400 12px var(--font-content);color:var(--label2);white-space:nowrap}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
 .in-lead .toolbar .ttl{color:var(--lead-ink)}
@@ -142,14 +142,14 @@ aside h2:first-child{margin-top:0}
 
 /* ===== lead sheet ===== */
 .lead{background:var(--lead);color:var(--lead-ink);padding:116px 20px 22px;border-radius:0 0 38px 38px;position:relative}
-.lead .trow{display:flex;align-items:flex-start;min-height:44px;gap:8px}
-.lead .trow .tt{min-width:0}
-.spacebtn{display:inline-flex;align-items:center;gap:4px;height:32px;margin:-6px 0 0 -2px;padding:0 2px;border:0;background:none;font:600 15px var(--font-content);color:var(--tint-lead);cursor:pointer;position:relative}
+.lead .trow{display:flex;align-items:flex-start;flex-wrap:wrap;min-height:44px;gap:8px}
+.lead .trow .tt{min-width:0;flex:1 1 180px}
+.spacebtn{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin:0 0 0 -2px;padding:0 2px;border:0;background:none;font:600 15px var(--font-content);color:var(--tint-lead);cursor:pointer;position:relative}
 .spacebtn::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px} /* 44 pt hit area */
 .spacebtn .sf{font-size:9px;opacity:.8}
-.lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);white-space:nowrap}
-.lead .trow .sp{flex:1}
-.stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:-14px;white-space:nowrap;flex:none}
+.lead .trow h1{font:700 34px/1.2 var(--font-content);letter-spacing:-.02em;margin:0;color:var(--lead-ink);overflow-wrap:anywhere}
+.lead .trow .sp{display:none}
+.stepper{display:inline-flex;align-items:center;font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-right:0;white-space:nowrap;max-width:100%;flex:none}
 .stepper button{width:44px;height:44px;border:0;background:none;color:var(--tint-lead);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .stepper button .sf{font-size:14px}
 .stepper button[disabled]{color:var(--lead-ink3);cursor:default}
@@ -262,8 +262,8 @@ svg.pace .lbl.delta{font-weight:600}
 .row .cv.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);width:36px;height:36px;margin:2px}
 .dark .row .cv.sticker{box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.6)}
 .row .tx{flex:1;min-width:0}
-.row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:normal;overflow-wrap:anywhere}
+.row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;white-space:normal;overflow-wrap:anywhere}
 .row .s .tab{color:var(--cap)}
 .row .amt{text-align:right;flex:none}
 .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
@@ -271,7 +271,7 @@ svg.pace .lbl.delta{font-weight:600}
 .lead .row .amt .a.pos{color:var(--lead-pos)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
-.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none}
+.btn-mini{min-height:44px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.tab{font-variant-numeric:tabular-nums}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:400 13px var(--font-content);color:var(--label2)}
 .gh b{color:var(--label);font-weight:600;font-size:15px}
@@ -279,7 +279,7 @@ svg.pace .lbl.delta{font-weight:600}
 .more{display:flex;justify-content:flex-start;padding:10px 0 2px}
 .link{color:var(--tint);font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px}
 .link .sf{font-size:11px}
-.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);border:0;cursor:pointer}
+.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 14px;border-radius:17px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);border:0;cursor:pointer}
 .seg{display:inline-flex;background:var(--fill2);border-radius:16px;padding:2px;height:32px;box-sizing:border-box}
 .seg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--label);cursor:pointer}
 .seg button[aria-pressed=true]{background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
@@ -311,11 +311,11 @@ svg.pace .lbl.delta{font-weight:600}
 .center{text-align:center;padding:4px 0 0}
 
 /* ===== tab bar: the native five-tab bar, full width ===== */
-.tabbar{position:absolute;left:21px;bottom:21px;width:398px;height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:15;box-sizing:border-box}
-.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:76px;height:54px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
+.tabbar{position:absolute;left:21px;right:21px;bottom:21px;min-height:62px;border-radius:31px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;z-index:15;box-sizing:border-box}
+.tabbar .tab-item{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:1;min-width:0;min-height:54px;padding:6px 2px;border-radius:27px;color:var(--label);font:600 10px var(--font-content);text-decoration:none;border:0;background:none;cursor:pointer;letter-spacing:-.01em}
 .tabbar .tab-item .sf{font-size:22px}
 .tabbar .tab-item[aria-current=page]{background:var(--fill2);color:var(--tint)}
-.home{position:absolute;left:148px;bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
+.home{position:absolute;left:calc(50% - 72px);bottom:8px;width:144px;height:5px;border-radius:3px;background:var(--label);opacity:.9;z-index:16}
 
 /* larger text review */
 .app.xl{font-size:21px}
@@ -344,6 +344,28 @@ svg.pace .lbl.delta{font-weight:600}
 button.row{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .row-main{display:flex;align-items:center;flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer;min-height:44px}
 .row-main .tx{flex:1}.fchip{border:0;font:inherit;color:inherit;cursor:pointer}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}
+
+
+/* Adaptive content review: changing the profile changes the layout width, not a transform. */
+.stage{min-width:0}.stage .meta{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:1100px){body{grid-template-columns:minmax(0,1fr)}header.top{flex-wrap:wrap}aside.panel,aside.notes{border:0}.stage{order:2;align-items:flex-start}aside.notes{order:3}.stage .device{align-self:center}.stage .foot{align-self:center}}
+@media(max-width:500px){.stage .device{align-self:flex-start}}
+.lead .figs{flex-wrap:wrap;gap:12px 24px}.hero>span{white-space:nowrap}
+.row-main{flex-wrap:wrap;column-gap:14px;row-gap:6px}.row-main .tx{flex:1 1 120px}
+.row .amt{max-width:100%;margin-left:auto}.row .amt .a,.row .amt .b{white-space:nowrap}
+.sec .sh{flex-wrap:wrap}.sec .sh h2{min-width:0;overflow-wrap:anywhere}
+.seg{height:auto;min-height:44px;flex-wrap:wrap;max-width:100%}.seg button{min-height:40px;overflow-wrap:anywhere}
+.fchip{height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;white-space:normal;overflow-wrap:anywhere}
+.chips{flex-wrap:wrap;overflow:visible}.status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.link{min-height:44px}.tb{height:auto;min-height:44px}.toolbar{height:auto;min-height:54px}.toolbar .ttl b,.toolbar .ttl small{white-space:normal}
+.app.xl .trow .tt{flex-basis:100%}.app.xl .row-main .tx{flex-basis:calc(100% - 70px)}.app.xl .row-main .g{align-self:flex-start}
+.tabbar .tab-item{overflow-wrap:anywhere;line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
+.app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
+.app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
+.app.xl .preview-sheet input,.app.xl .preview-sheet select,.app.xl .preview-sheet textarea{font-size:21px}
+.chip.plain,.chip.sticker.plain{display:inline;white-space:normal;padding:0;margin-left:0;border-radius:0;background:none;line-height:inherit;vertical-align:baseline;overflow-wrap:anywhere}
+.chip.sticker.plain .stk{position:static;display:inline-flex;width:1em;height:1em;margin-right:.2em;background:none;box-shadow:none;transform:none;vertical-align:-.08em}
+.chip.sticker.plain .stk .lc{color:var(--chipc);width:1em;height:1em}.chip.plain>.lc{vertical-align:-.08em}
 
 </style>
 </head>
@@ -807,7 +829,8 @@ const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358
 const L10N = { en: { overview: 'Overview', transactions: 'Transactions', planning: 'Planning', capital: 'Capital', analytics: 'Analytics', space: 'Personal', add: 'Add' },
   ru: { overview: 'Обзор', transactions: 'Операции', planning: 'Планирование', capital: 'Капитал', analytics: 'Аналитика', space: 'Личное', add: 'Добавить' } };
 const T = (k) => L10N[S.lang][k];
-const S = { screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker' };
+const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
@@ -817,9 +840,11 @@ function readHash() {
   if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
   if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
   if (['sticker', 'flat'].includes(h.get('chips'))) S.chips = h.get('chips');
+  if (Object.hasOwn(PROFILES, h.get('profile'))) S.profile = h.get('profile');
 }
 function writeHash() {
   const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips });
+  if (S.profile !== 'large') h.set('profile', S.profile);
   history.replaceState(null, '', '#' + h.toString());
 }
 function statusBar() {
@@ -1079,16 +1104,17 @@ function render() {
   if (previousScroll) UI.scroll[previousScroll.dataset.view] = previousScroll.scrollTop;
   const view = S.screen + (UI.page ? ':' + UI.page : '');
   const s = SCREENS[S.screen];
+  const profile = PROFILES[S.profile];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">Shown profile · ${esc(s[0])} · iPhone 18 Pro Max · fixed 440 × 956 CSS profile · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
-    <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
+    <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} chrome, ${esc(S.chips)} chips</div>
+    <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
           ${tabbar()}${sheetMarkup()}
         </div></div></div>
-    <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. CSS material and the fixed frame do not prove native rendering. Browser layout and native checks are unrun.</div>`;
+    <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
   const leadH = sc.querySelector('.lead').offsetHeight;
@@ -1105,10 +1131,48 @@ function render() {
   document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; update(); }));
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   bindActions();
+  observeChipFit();
   renderPanel();
   renderNotes();
   writeHash();
 }
+
+/* A chip can move to the next line. Its capsule and following punctuation must fit there. */
+function chipFitsLine(available, capsule, punctuation = 0) {
+  return [available, capsule, punctuation].every(Number.isFinite) && available > 0 && capsule > 0 && punctuation >= 0 && capsule + punctuation <= available;
+}
+let chipObserver = null;
+function fitChips() {
+  document.querySelectorAll('.sent .chip').forEach((chip) => {
+    const sentence = chip.closest('.sent');
+    if (!sentence?.getBoundingClientRect || !chip.cloneNode || !document.createElement) return;
+    chip.classList.remove('plain');
+    const probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;width:max-content;pointer-events:none';
+    const clone = chip.cloneNode(true);
+    probe.appendChild(clone);
+    const suffix = document.createElement('span');
+    suffix.textContent = (chip.nextSibling?.textContent || '').match(/^[.,;:!?]+/)?.[0] || '';
+    probe.appendChild(suffix);
+    sentence.appendChild(probe);
+    const margins = typeof window.getComputedStyle === 'function' ? window.getComputedStyle(clone) : null;
+    const capsuleWidth = clone.getBoundingClientRect().width + (parseFloat(margins?.marginLeft) || 0) + (parseFloat(margins?.marginRight) || 0);
+    const fits = chipFitsLine(sentence.clientWidth, capsuleWidth, suffix.getBoundingClientRect().width);
+    probe.remove();
+    chip.classList.toggle('plain', !fits);
+  });
+}
+function observeChipFit() {
+  chipObserver?.disconnect();
+  fitChips();
+  if (typeof ResizeObserver !== 'undefined') {
+    chipObserver = new ResizeObserver(fitChips);
+    document.querySelectorAll('.sent').forEach((sentence) => chipObserver.observe(sentence));
+  }
+  if (document.fonts?.ready) document.fonts.ready.then(fitChips);
+}
+
 function update() { render(); }
 function renderPanel() {
   const b = (on, label, act, cls = '') => `<button type="button" class="${cls}" aria-pressed="${on}" data-act="${act}">${label}</button>`;
@@ -1117,6 +1181,7 @@ function renderPanel() {
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
+    <h2>Content width</h2><div class="opt">${b(S.profile === 'large', '440 × 956', 'profile:large')}${b(S.profile === 'compact', '375 × 812', 'profile:compact')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Chrome labels</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU (tabs, titles, Add)', 'lang:ru')}</div>
@@ -1124,7 +1189,7 @@ function renderPanel() {
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
   }));
 }

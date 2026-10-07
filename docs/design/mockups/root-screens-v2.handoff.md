@@ -143,3 +143,9 @@ Category strips have a complete visible semantic list in Overview and Analytics.
 The list uses the same ordered totals as the strip, with exact amounts, rounded
 shares, period, reporting currency, and all-account scope. Each category opens
 source records within that period. The Categories header opens the full list.
+
+Content width controls select real 375 × 812 or 440 × 956 CSS containers. The
+compact profile is a synthetic iPhone content review, not measured hardware.
+Titles and row explanations wrap; controls grow. A measured oversized sentence
+chip loses its capsule and uses plain text. Profile and large-text checks cover
+source rules only; browser layout and the adaptive native iPad workspace are unrun.

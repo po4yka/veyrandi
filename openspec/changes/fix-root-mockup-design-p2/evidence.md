@@ -27,3 +27,16 @@ full-list navigation, and private-mode attempts. Color strips reference the visi
 semantic list with exact amounts, denominator, period, and scope.
 Default P0-only structured autoreview passed for the category change in an
 isolated staged snapshot. This does not establish visual or VoiceOver acceptance.
+
+## Audit 11: Adaptive artifact
+
+`python3 -m unittest tools.tests.test_root_mockup_adaptive -q`: four tests failed
+on the original worker baseline, then passed. Parent integration passed 62
+mockup tests. Profiles set actual 375 × 812 and 440 × 956 content sizes without
+a scaling transform. Tests cover allowlisted URL profiles, restored scroll state,
+critical wrapping/growing CSS, and the chip fit numeric boundary with punctuation.
+The browser uses measured capsule width, ResizeObserver, and font readiness.
+The VM has no layout engine: actual chip fallback, clipping, font layout, keyboard
+insets, responsive geometry, and iPad behavior remain unrun.
+Default P0-only structured autoreview passed for the adaptive change in an
+isolated staged snapshot. Actual visual inspection remains required.
