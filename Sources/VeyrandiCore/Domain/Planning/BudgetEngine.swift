@@ -51,8 +51,8 @@ public enum BudgetEngine {
         try context.requireCurrent(current)
         try validate(input, context: context)
         let captured =
-            [PlanningEngineCapture.record(input.budget.id, input.budget.metadata)]
-            + input.periods.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            [budgetCapture(input)]
+            + input.periods.map { periodCapture($0, input: input) }
             + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
             + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
         let context = try context.capturing(captured)
@@ -82,5 +82,41 @@ extension BudgetEngine {
             carry = try PlanningEngineArithmetic.minimum(carry, MoneyCalculations.quantity(cap))
         }
         return carry
+    }
+}
+
+extension BudgetEngine {
+    /// Captures the inputs that change a result but are not records: selection flags and associations.
+    static func budgetCapture(_ input: BudgetCalculationInput) -> CalculationInputRevision {
+        let selection = input.selection
+        return FinancialInputCapture.record(
+            ScopedReference(spaceID: input.budget.metadata.spaceID, id: input.budget.id),
+            metadata: input.budget.metadata,
+            values: [
+                .label(name: "dateBasis", value: selection.dateBasis.rawValue),
+                .label(name: "includeCategoryDescendants", value: String(selection.includeCategoryDescendants)),
+                .label(name: "tags", value: canonical(selection.tags)),
+                .label(name: "contexts", value: canonical(selection.contexts)),
+            ])
+    }
+    static func periodCapture(_ period: BudgetPeriod, input: BudgetCalculationInput) -> CalculationInputRevision {
+        var values: [CalculationInputValue] = []
+        if let closed = input.retained.closedBases[period.id] {
+            values.append(.exact(name: "closedBasis", value: closed))
+        }
+        if let source = input.retained.cashFunding[period.id] {
+            values.append(.label(name: "cashFundingTarget", value: source.target.id.rawValue.uuidString))
+        }
+        return FinancialInputCapture.record(
+            ScopedReference(spaceID: period.metadata.spaceID, id: period.id), metadata: period.metadata,
+            values: values)
+    }
+    private static func canonical<Record: DomainEntity>(
+        _ associations: [EntityID<ClassificationSplit>: Set<ScopedReference<Record>>]
+    ) -> String {
+        associations.map { split, references in
+            split.rawValue.uuidString + "=" + references.map(\.id.rawValue.uuidString).sorted().joined(separator: ",")
+        }
+        .sorted().joined(separator: ";")
     }
 }

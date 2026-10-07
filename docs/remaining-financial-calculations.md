@@ -131,6 +131,11 @@ reserve is also kept: the budget has no link to the card request that tells
 the two apart. A funding gap blocks the budget only when it concerns the
 source unit or the currency of an allocation on the target.
 
+A budget result captures, besides record revisions, the date basis, the
+category descendant flag, the tag and context associations, and per period the
+closed basis and the cash funding target as named input values. Two runs that
+differ in any of them have different captured inputs.
+
 Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
 missing endpoints. Tax components use an explicit component base and user rate.
 Included children and included taxes do not add cost twice. Exclusive variants

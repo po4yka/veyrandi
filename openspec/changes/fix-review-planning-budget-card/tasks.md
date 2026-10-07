@@ -21,8 +21,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 4. G-planning-budget-card-3 Budget input capture
 
-- [ ] 4.1 Add tests in `BudgetSpendingTests`: two evaluations with different tag links, different closed bases, different date basis and different descendant flag have different `context.inputs`. Red.
-- [ ] 4.2 Capture the values on the budget and period records and capture context links as records (design: Calculation capture). Check: focused tests pass and the existing budget tests keep passing.
+- [x] 4.1 Add tests in `BudgetSpendingTests`: two evaluations with different tag links, different closed bases, different date basis and different descendant flag have different `context.inputs`. Red. (tags and contexts are captured from the current per-split maps; F351 changes them to links)
+- [x] 4.2 Capture the values on the budget and period records and capture context links as records (design: Calculation capture). Check: focused tests pass and the existing budget tests keep passing. (tags and contexts are captured from the current per-split maps; F351 changes them to links)
 
 ## 5. F803 Budget rule coverage
 
