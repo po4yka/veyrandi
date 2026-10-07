@@ -4,12 +4,16 @@ import VeyrandiCore
 struct SubscriptionDiscoveryScenario {
     let finance: FinancialEngineFixture
     let merchant: Counterparty
+    let euroUnit: AccountUnit
     private(set) var events: [LedgerEvent] = []
     private(set) var parts: [EventComponent] = []
 
     init() throws {
         finance = try FinancialEngineFixture()
         merchant = try Counterparty(metadata: finance.metadata, name: "Service")
+        euroUnit = try AccountUnit(
+            metadata: finance.metadata, account: .init(spaceID: finance.metadata.spaceID, id: finance.account.id),
+            currency: .eur)
     }
 
     var reference: ScopedReference<Counterparty> {
@@ -19,14 +23,14 @@ struct SubscriptionDiscoveryScenario {
     /// Adds an expense charge on a date; a `sign` of `1` gives a positive movement, which is no charge.
     @discardableResult
     mutating func charge(
-        _ amount: String, _ year: Int, _ month: Int, _ day: Int, sign: Int = -1
+        _ amount: String, _ year: Int, _ month: Int, _ day: Int, currency: Currency = .usd, sign: Int = -1
     ) throws -> EventComponent {
-        let money = try Money(amount, currency: .usd)
+        let money = try Money(amount, currency: currency)
         let part = try EventComponent(
             metadata: finance.metadata, purpose: .expense, amount: money, counterparty: reference)
         let movement = try AccountMovement(
             metadata: finance.metadata, component: .init(spaceID: finance.metadata.spaceID, id: part.id),
-            unit: finance.unit, amount: sign < 0 ? money.negated() : money)
+            unit: currency == .eur ? euroUnit : finance.unit, amount: sign < 0 ? money.negated() : money)
         events.append(
             try LedgerEvent(
                 metadata: finance.metadata,
@@ -42,7 +46,7 @@ struct SubscriptionDiscoveryScenario {
         tracked: [SubscriptionActualLink] = [], dismissed: Set<SubscriptionPattern> = []
     ) throws -> [SubscriptionDiscoveryCandidate] {
         let ledger = try LedgerBook(
-            spaceID: finance.metadata.spaceID, accounts: [finance.account], units: [finance.unit],
+            spaceID: finance.metadata.spaceID, accounts: [finance.account], units: [finance.unit, euroUnit],
             openings: [finance.opening], events: events, catalog: .init(counterparties: [merchant]))
         let context = try FinancialCalculationContext(
             basis: finance.basis, cutoff: finance.day, reportingCurrency: .usd)

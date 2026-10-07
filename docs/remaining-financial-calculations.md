@@ -216,9 +216,17 @@ An actual link without financial effect, and a link of another subscription, is 
 for identity and space only. A link of the evaluated subscription must point to an
 effective expense, fee or refund; when the subscription names a counterparty, the actual
 must name the same one, and a subscription without a counterparty accepts any.
-Discovery groups at least three accepted charges by merchant and native currency,
-checks a stable calendar cadence, and retains low/median/high charge values.
-Every candidate is uncertain. A candidate does not create or cancel a subscription.
+Discovery drops charges that an effective subscription actual link already owns. It groups
+the rest by merchant and native currency and splits each group into amount clusters: a charge
+starts a new cluster when it is more than four times the smallest amount of the current cluster,
+so a variable price stays together and a one-off purchase of a very different size does not.
+A cluster needs at least three distinct charge dates and a stable calendar cadence. Charges on the
+same date count once for the cadence and all stay in the candidate. A monthly series sits on its
+largest observed day, or on the last day of a month that is shorter. Clusters of one merchant
+with the same cadence give one candidate, so a dismissal keeps one identity. The candidate keeps
+low/median/high charge values; the median of an even count is the exact midpoint of the middle
+pair and is not rounded to minor units. Every candidate is uncertain. A candidate does not create
+or cancel a subscription.
 
 ## Cards, debts and deposits
 

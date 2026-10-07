@@ -112,15 +112,15 @@
 
 - [x] 7.1 Test first: charges already linked to a tracked subscription give no candidate (F432)
 - [x] 7.2 Fix: add `tracked` links to `evaluate` and remove their charges before clustering (F432)
-- [ ] 7.3 Test first, uncertain: the middle pair 10.00 and 10.01 gives the exact target 10.005 and an uncertain candidate (F457)
-- [ ] 7.4 Fix only if 7.3 is red; otherwise document the exact midpoint (F457)
-- [ ] 7.5 Test first: monthly 9.99 charges with one 49.99 purchase give the monthly candidate, and charges of 5, 50 and 500 at 7-day spacing give none (F431)
-- [ ] 7.6 Fix: cluster by amount within merchant and currency, read the cadence per cluster and keep one candidate per pattern (F431)
-- [ ] 7.7 Test first: four monthly charges and one extra charge on one of the same days give a monthly candidate that lists all five charges (G-planning-plans-subs-9)
-- [ ] 7.8 Fix: read the cadence from distinct dates and keep every charge in the candidate (G-planning-plans-subs-9)
-- [ ] 7.9 Test first: charges on February 28, March 31, April 30 and May 31 give a one-month cadence (F699)
-- [ ] 7.10 Fix: take the largest observed day as the nominal day and accept `min(nominal, month length)` (F699)
-- [ ] 7.11 Test: cadence for years and days, the two versus three charge threshold, mixed currencies, non-negative movements and the odd-minor-digit median (F448)
+- [x] 7.3 Test first, uncertain: the middle pair 10.00 and 10.01 gives the exact target 10.005 and an uncertain candidate (F457) (not reproduced: green)
+- [x] 7.4 Fix only if 7.3 is red; otherwise document the exact midpoint (F457) (not reproduced: only the docs sentence was added)
+- [x] 7.5 Test first: monthly 9.99 charges with one 49.99 purchase give the monthly candidate, and charges of 5, 50 and 500 at 7-day spacing give none (F431)
+- [x] 7.6 Fix: cluster by amount within merchant and currency, read the cadence per cluster and keep one candidate per pattern (F431)
+- [x] 7.7 Test first: four monthly charges and one extra charge on one of the same days give a monthly candidate that lists all five charges (G-planning-plans-subs-9)
+- [x] 7.8 Fix: read the cadence from distinct dates and keep every charge in the candidate (G-planning-plans-subs-9)
+- [x] 7.9 Test first: charges on February 28, March 31, April 30 and May 31 give a one-month cadence (F699)
+- [x] 7.10 Fix: take the largest observed day as the nominal day and accept `min(nominal, month length)` (F699)
+- [x] 7.11 Test: cadence for years and days, the two versus three charge threshold, mixed currencies, non-negative movements and the odd-minor-digit median (F448)
 
 ## 8. Docs
 

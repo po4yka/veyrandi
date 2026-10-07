@@ -32,9 +32,30 @@ public enum SubscriptionDiscovery {
         let context = try context.capturing(
             PlanningEngineCapture.ledger(ledger) + tracked.map { PlanningEngineCapture.record($0.id, $0.metadata) })
         let owned = Set(tracked.filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
+        let patterns = try groupedPatterns(ledger: ledger, owned: owned, cutoff: context.cutoff)
+        var candidates: [SubscriptionDiscoveryCandidate] = []
+        for (pattern, charges) in patterns where !dismissed.contains(pattern) {
+            candidates.append(try candidate(pattern, charges))
+        }
+        candidates.sort {
+            if $0.pattern.merchant.id.rawValue.uuidString != $1.pattern.merchant.id.rawValue.uuidString {
+                return $0.pattern.merchant.id.rawValue.uuidString < $1.pattern.merchant.id.rawValue.uuidString
+            }
+            if $0.pattern.currency.code != $1.pattern.currency.code {
+                return $0.pattern.currency.code < $1.pattern.currency.code
+            }
+            return $0.pattern.cadence.sortKey < $1.pattern.cadence.sortKey
+        }
+        return try FinancialCalculationResult(context: context, formula: "subscription-discovery-v1", value: candidates)
+    }
+    /// Groups the accepted charges by merchant and currency, splits them into amount clusters and keeps the clusters
+    /// with a cadence. One pattern can come from several clusters of a merchant; its charges keep them all.
+    static func groupedPatterns(
+        ledger: LedgerBook, owned: Set<EntityID<EventComponent>>, cutoff: FinancialDate
+    ) throws -> [SubscriptionPattern: [SubscriptionAcceptedCharge]] {
         var grouped: [SubscriptionMerchant: [SubscriptionAcceptedCharge]] = [:]
-        for event in ledger.events
-        where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= context.cutoff {
+        let events = ledger.events.filter { $0.metadata.state.hasFinancialEffect && $0.dates.financialDate <= cutoff }
+        for event in events {
             for part in event.components where part.purpose == .expense {
                 guard let merchant = part.counterparty, !owned.contains(part.id) else { continue }
                 let movements = event.movements.filter { $0.component.id == part.id }
@@ -43,40 +64,59 @@ public enum SubscriptionDiscovery {
                 grouped[key, default: []].append(SubscriptionAcceptedCharge(part: part, day: event.dates.financialDate))
             }
         }
-        var candidates: [SubscriptionDiscoveryCandidate] = []
+        var patterns: [SubscriptionPattern: [SubscriptionAcceptedCharge]] = [:]
         for (key, charges) in grouped {
-            let sorted = charges.sorted { $0.day < $1.day }
-            guard sorted.count >= 3, let first = sorted.first, let last = sorted.last,
-                let cadence = cadence(sorted.map(\.day))
-            else { continue }
-            let pattern = SubscriptionPattern(merchant: key.merchant, currency: key.currency, cadence: cadence)
-            guard !dismissed.contains(pattern) else { continue }
-            let amounts = sorted.map { $0.part.amount.amount }.sorted()
-            guard let minimum = amounts.first, let maximum = amounts.last else { continue }
-            let index = amounts.count / 2
-            let middle =
-                try amounts.count.isMultiple(of: 2)
-                ? amounts[index - 1].adding(amounts[index]).multiplied(by: ExactDecimal("0.5")) : amounts[index]
-            candidates.append(
-                try SubscriptionDiscoveryCandidate(
-                    pattern: pattern, charges: Set(sorted.map { $0.part.id }),
-                    first: first.day, last: last.day,
-                    chargeRange: EstimateRange(
-                        low: Money(minimum, currency: key.currency),
-                        target: Money(middle, currency: key.currency), high: Money(maximum, currency: key.currency)),
-                    uncertain: true))
-        }
-        candidates.sort {
-            if $0.pattern.merchant.id.rawValue.uuidString != $1.pattern.merchant.id.rawValue.uuidString {
-                return $0.pattern.merchant.id.rawValue.uuidString < $1.pattern.merchant.id.rawValue.uuidString
+            for cluster in try amountClusters(charges) {
+                let dates = Set(cluster.map(\.day)).sorted()
+                guard dates.count >= 3, let cadence = cadence(dates) else { continue }
+                let pattern = SubscriptionPattern(merchant: key.merchant, currency: key.currency, cadence: cadence)
+                patterns[pattern, default: []].append(contentsOf: cluster)
             }
-            return $0.pattern.currency.code < $1.pattern.currency.code
         }
-        return try FinancialCalculationResult(context: context, formula: "subscription-discovery-v1", value: candidates)
+        return patterns
     }
+    /// The candidate of a pattern: the charge range holds the lowest, the median and the highest amount.
+    static func candidate(
+        _ pattern: SubscriptionPattern, _ charges: [SubscriptionAcceptedCharge]
+    ) throws -> SubscriptionDiscoveryCandidate {
+        let sorted = charges.sorted { $0.day < $1.day }
+        let amounts = sorted.map { $0.part.amount.amount }.sorted()
+        guard let first = sorted.first, let last = sorted.last, let minimum = amounts.first, let maximum = amounts.last
+        else { throw DomainValidationError.invalidValue("subscription discovery charges") }
+        let index = amounts.count / 2
+        let middle =
+            try amounts.count.isMultiple(of: 2)
+            ? amounts[index - 1].adding(amounts[index]).multiplied(by: ExactDecimal("0.5")) : amounts[index]
+        let currency = pattern.currency
+        return try SubscriptionDiscoveryCandidate(
+            pattern: pattern, charges: Set(sorted.map { $0.part.id }), first: first.day, last: last.day,
+            chargeRange: EstimateRange(
+                low: Money(minimum, currency: currency), target: Money(middle, currency: currency),
+                high: Money(maximum, currency: currency)),
+            uncertain: true)
+    }
+    /// Splits the charges of one merchant and currency into runs of similar amounts: a charge starts a new cluster
+    /// when it is more than four times the smallest amount of the current cluster. A variable price stays together
+    /// and a one-off purchase of a very different size does not.
+    static func amountClusters(_ charges: [SubscriptionAcceptedCharge]) throws -> [[SubscriptionAcceptedCharge]] {
+        let tolerance = try ExactDecimal("4")
+        var clusters: [[SubscriptionAcceptedCharge]] = []
+        var limit: ExactDecimal?
+        for charge in charges.sorted(by: { ($0.part.amount.amount, $0.day) < ($1.part.amount.amount, $1.day) }) {
+            if let limit, charge.part.amount.amount <= limit {
+                clusters[clusters.count - 1].append(charge)
+            } else {
+                clusters.append([charge])
+                limit = try charge.part.amount.amount.multiplied(by: tolerance)
+            }
+        }
+        return clusters
+    }
+    /// Reads the cadence of strictly increasing dates. A monthly series sits on its largest observed day, or on
+    /// the last day of a month that is shorter.
     static func cadence(_ dates: [FinancialDate]) -> SubscriptionCadence? {
         let differences = zip(dates, dates.dropFirst()).map { $0.days(to: $1) }
-        guard let first = dates.first, let second = dates.dropFirst().first,
+        guard let first = dates.first, let second = dates.dropFirst().first, let nominal = dates.map(\.day).max(),
             differences.allSatisfy({ $0 > 0 })
         else { return nil }
         let months = (second.year - first.year) * 12 + second.month - first.month
@@ -84,13 +124,25 @@ public enum SubscriptionDiscovery {
             months > 0
             && zip(dates, dates.dropFirst()).allSatisfy {
                 ($1.year - $0.year) * 12 + $1.month - $0.month == months
-                    && $1.day == min(first.day, GregorianDay.monthLength(year: $1.year, month: $1.month))
+            }
+            && dates.allSatisfy {
+                $0.day == min(nominal, GregorianDay.monthLength(year: $0.year, month: $0.month))
             }
         if monthly {
             return months % 12 == 0 ? .years(months / 12) : .months(months)
         }
         guard let days = differences.first, differences.allSatisfy({ $0 == days }) else { return nil }
         return .days(days)
+    }
+}
+extension SubscriptionCadence {
+    /// A total order for candidates of one merchant and currency: days, then months, then years.
+    fileprivate var sortKey: (kind: Int, count: Int) {
+        switch self {
+        case .days(let count): (0, count)
+        case .months(let count): (1, count)
+        case .years(let count): (2, count)
+        }
     }
 }
 struct SubscriptionMerchant: Hashable {
