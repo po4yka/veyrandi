@@ -154,15 +154,22 @@ aside h2:first-child{margin-top:0}
 .stepper button .sf{font-size:14px}
 .stepper button[disabled]{color:var(--lead-ink3);cursor:default}
 .lead .asof{font:400 15px var(--font-content);color:var(--lead-ink2)}
-.hero{display:flex;align-items:baseline;gap:2px;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px}
-.hero .cur{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:2px}
-.hero .sign{font:700 38px var(--font-display);color:var(--lead-ink);margin-right:1px}
+.hero{display:flex;align-items:baseline;gap:0;font:700 48px/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px}
+/* prefix group: the sign and the currency share one size and weight (0.58 of the digits, Medium); the sign keeps the label color, the currency the caption color */
+.hero .cur{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:3px}
+.hero .sign{font:500 28px var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:1px}
 .lead .cap{font:400 15px/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
 .sent{font:600 22px/1.25 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc)}
+/* sticker chip: pill in the sheet fill, die-cut tile overlapping its leading edge */
+.chip.sticker{position:relative;padding:.14em .6em .14em 1.5em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.3}
+.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
+.chip.sticker .stk{position:absolute;left:-.46em;top:-.32em;width:1.5em;height:1.5em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.28);z-index:1}
+.chip.sticker .stk .lc{width:.95em;height:.95em;color:#FFF;stroke-width:2.2}
+.dark .chip.sticker .stk{box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.6)}
 .lead .figs{display:flex;gap:28px;margin-top:14px}
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-ink2)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}
@@ -219,6 +226,8 @@ svg.pace .lbl{font:400 11px var(--font-content);fill:var(--lead-ink2)}
 .row .g .sf{font-size:18px}
 .row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .row .cv .lc{width:20px;height:20px}
+.row .cv.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);width:36px;height:36px;margin:2px}
+.dark .row .cv.sticker{box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.6)}
 .row .tx{flex:1;min-width:0}
 .row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -274,7 +283,7 @@ svg.pace .lbl{font:400 11px var(--font-content);fill:var(--lead-ink2)}
 /* larger text review */
 .app.xl{font-size:21px}
 .app.xl .row .t{font-size:21px}.app.xl .row .s{font-size:16px}.app.xl .row .amt .a{font-size:21px}
-.app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .hero .sign{font-size:44px}.app.xl .sec .sh h2{font-size:24px}
+.app.xl .sent{font-size:26px}.app.xl .hero{font-size:56px}.app.xl .hero .cur{font-size:32px}.app.xl .hero .sign{font-size:32px}.app.xl .sec .sh h2{font-size:24px}
 .app.xl .lead .cap,.app.xl .lead .cap2,.app.xl .lead .legend{font-size:18px}.app.xl .lead .trow h1{font-size:40px}.app.xl .spacebtn{font-size:18px}.app.xl .stepper{font-size:18px}
 .app.xl .lead .figs .f .v{font-size:20px}.app.xl .gh b{font-size:18px}
 
@@ -331,9 +340,12 @@ function glyph(id, o = {}) {
   if (id === 'transfer' || id === 'uncat') return `<div class="g">${lc(c[1])}</div>`;
   return `<div class="g ${o.ring ? 'ring' : 'c'}" style="${cc(id)}">${lc(c[1])}</div>`;
 }
+/* Inline chip of the summary sentence. Sticker: a die-cut tile in the category color with a white keyline and a soft shadow, tilted, overlapping the pill (owner proposal). */
 function chip(id, text) {
+  if (S.chips === 'sticker') return `<span class="chip sticker" style="--chipc:var(--c-${id})"><i class="stk" aria-hidden="true">${lc(CAT[id][1])}</i>${esc(text)}</span>`;
   return `<span class="chip" style="--chipc:var(--c-${id})">${lc(CAT[id][1])}${esc(text)}</span>`;
 }
+const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
 function sec(o) {
   const h = `<div class="sh"><h2>${esc(o.title)}${o.chev === false ? '' : sf('chevron.forward')}</h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
   return `<section class="sec" aria-label="${esc(o.title)}">${h}${o.body}</section>`;
@@ -438,7 +450,7 @@ function screenOverview() {
     <div class="rows">${D.cats.slice(0, 4).map(([id, v]) => row({ lead: glyph(id), t: esc(CAT[id][0]), s: `${Math.round((v / total) * 100)}% of spending`, amt: m(v), chev: false })).join('')}</div>
     <div class="more"><button class="link">All ${D.cats.length} categories ${sf('chevron.forward')}</button></div>` });
   const ctx = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
-    lead: `<div class="cv">${lc('luggage')}</div>`, t: 'Tbilisi trip', s: '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: `planned of ${fmt(900)}`,
+    lead: cover('luggage'), t: 'Tbilisi trip', s: '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: `planned of ${fmt(900)}`,
   })}</div>` });
   const insight = sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
     lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Laptop plan ≈ 80 work hours', s: 'About 0.5 of a monthly net pay · a money comparison, not time lost',
@@ -594,7 +606,7 @@ const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358
 const L10N = { en: { overview: 'Overview', transactions: 'Transactions', planning: 'Planning', capital: 'Capital', analytics: 'Analytics', space: 'Personal', add: 'Add' },
   ru: { overview: 'Обзор', transactions: 'Операции', planning: 'Планирование', capital: 'Капитал', analytics: 'Аналитика', space: 'Личное', add: 'Добавить' } };
 const T = (k) => L10N[S.lang][k];
-const S = { screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en' };
+const S = { screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (SCREENS[h.get('screen')]) S.screen = h.get('screen');
@@ -603,8 +615,9 @@ function readHash() {
   if (h.get('size')) S.size = h.get('size');
   if (h.get('lead')) S.lead = h.get('lead');
   if (L10N[h.get('lang')]) S.lang = h.get('lang');
+  if (h.get('chips')) S.chips = h.get('chips');
 }
-function writeHash() { history.replaceState(null, '', `#screen=${S.screen}&mode=${S.dark ? 'dark' : 'light'}&pal=${S.pal}&size=${S.size}&lead=${S.lead}&lang=${S.lang}`); }
+function writeHash() { history.replaceState(null, '', `#screen=${S.screen}&mode=${S.dark ? 'dark' : 'light'}&pal=${S.pal}&size=${S.size}&lead=${S.lead}&lang=${S.lang}&chips=${S.chips}`); }
 function statusBar() {
   return `<div class="status"><div class="time">9:41</div><div class="right">
     <svg width="19" height="12" viewBox="0 0 19 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
@@ -628,7 +641,7 @@ function tabbar() {
 function render() {
   const s = SCREENS[S.screen];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">${s[0]} · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lead} lead, ${S.lang.toUpperCase()} chrome</div>
+    <div class="meta">${s[0]} · iPhone 18 Pro Max · 440 × 956 pt · ${PALS.find((p) => p[0] === S.pal)[1]}, ${S.dark ? 'dark' : 'light'}, ${S.size}, ${S.lead} lead, ${S.lang.toUpperCase()} chrome, ${S.chips} chips</div>
     <div class="device"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${S.pal}">
@@ -663,12 +676,13 @@ function renderPanel() {
     <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
+    <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Chrome labels</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU (tabs, titles, Add)', 'lang:ru')}</div>
     <h2>Direction</h2><p style="margin:0;color:#555">Lead sheet: each screen opens with one solid grouped-background sheet that holds the large title, the period control, the hero figure, the summary sentence where DESIGN.md §4 allows one, and the chart. The rest of the screen is plain sections with inset hairlines. The earlier prototype (root-screens.html) keeps the flows, states, and iPad layouts.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'chips') S.chips = v;
     update();
   }));
 }
@@ -702,8 +716,10 @@ function renderNotes() {
     <h2>Distinct elements</h2>
     <p><b>Lead sheet.</b> A full-bleed grouped-background surface with bottom corners of 38 pt that ends part-way down the screen. It is the summary sentence card of DESIGN.md §4 ("a lead block at the top of the screen, on a solid surface").</p>
     <p><b>Title row.</b> The large title with the space as its subtitle (the space menu) and the period control share one row; the control is a stepper where the screen is period-scoped and an as-of date where it is a snapshot. On scroll the inline title keeps the subtitle.</p>
+    <p><b>Sticker chips.</b> The entity chip in the summary sentence carries a die-cut sticker: the category icon on a tile in the category color, a white keyline, a soft shadow, and a small tilt, overlapping the pill. The trip cover takes the same treatment.</p>
     <p><b>Ring icons and bare glyphs.</b> Planned rows show the icon in a ring of the category color; recorded rows show the bare glyph.</p>
     <h2>Proposals for the owner</h2>
+    <p><b>Sticker chips.</b> More color than the flat chip (a filled tile instead of a colored glyph); the Flat option keeps the earlier chip.</p>
     <p><b>Ink lead in the light appearance.</b> A near-black sheet in place of the grouped background; off by default.</p>
     <p><b>Income as a marker on Over time.</b> §5 fixes Over time as columns; the income marker keeps the expense columns readable through a salary month.</p>
     <p><b>Harbor palette</b> in place of Lagoon as the default tint.</p>

@@ -96,8 +96,9 @@ the five root screens on iPhone: one grouped-background lead sheet with the larg
 the period control, the hero figure, the summary sentence where section 4 allows one,
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
 first block in the Customize order. Its ink variant in the light appearance, the Harbor
-palette, the income marker on Over time, and the 48 pt hero are proposals until the
-owner accepts them.
+palette, the income marker on Over time, the 48 pt hero, and the sticker chips (a
+die-cut tile in the category color with a white keyline on the sentence chip and the
+trip cover) are proposals until the owner accepts them.
 
 ## 2. Native foundation and identity
 
