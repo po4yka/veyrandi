@@ -43,6 +43,15 @@ public struct AnalysisRun: Hashable, DomainEntity {
 
     public func validate(consent: ConsentScope, conversation: AIConversation, at instant: Date) throws {
         try conversation.metadata.require(spaceID: metadata.spaceID)
+        guard metadata.state == .active else { throw DomainValidationError.invalidState("inactive run") }
+        guard conversation.metadata.state == .active else {
+            throw DomainValidationError.invalidState("inactive conversation")
+        }
+        switch runState {
+        case .preparing, .authorized, .generating, .provisional: break
+        case .validated, .refused, .failed, .cancelled, .unknown:
+            throw DomainValidationError.invalidState("run state")
+        }
         guard conversation.id == self.conversation.id else {
             throw DomainValidationError.missingReference("conversation")
         }

@@ -5,3 +5,5 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F566 | ConnectionRecordsTests.uniqueExternalAccountBinding | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ConnectionRecordsTests | compile error: type ExternalAccountBinding has no member requireUnique | 3 tests passed |
+| F103 | `LedgerCaptureTests` (ambiguousPurposesAreIncomplete, reviewedStatesNeedCompleteCandidate, invalidDraftNeedsIssue) | `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'LedgerCaptureTests\|LedgerRecoveryTests\|ObligationCalendar'` | 8 issues: five purposes complete, ready/accepted with empty candidate and empty invalid issues accepted | 30 tests in 4 suites passed |
+| F527 | AnalysisRecordsTests.runLifecycleAndState | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter AnalysisRecordsTests | 9 "an error was expected but none was thrown" (5 closed run states, archived/trashed run and conversation) | 8 tests passed |

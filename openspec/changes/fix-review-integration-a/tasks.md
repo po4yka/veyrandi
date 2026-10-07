@@ -9,8 +9,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 2. F527 Run lifecycle and run state
 
-- [ ] 2.1 Add tests in `AnalysisRecordsTests.swift`: an archived or trashed run, an archived or trashed conversation, and each run state cancelled, failed, refused, validated and unknown fail with `invalidState`; preparing, authorized, generating and provisional pass. Red: the cancelled run validates today.
-- [ ] 2.2 Add the lifecycle and run-state checks to `AnalysisRun.validate`. Check: focused `AnalysisRecordsTests` pass.
+- [x] 2.1 Add tests in `AnalysisRecordsTests.swift`: an archived or trashed run, an archived or trashed conversation, and each run state cancelled, failed, refused, validated and unknown fail with `invalidState`; preparing, authorized, generating and provisional pass. Red: the cancelled run validates today.
+- [x] 2.2 Add the lifecycle and run-state checks to `AnalysisRun.validate`. Check: focused `AnalysisRecordsTests` pass.
 
 ## 3. F550 AI profile, provider and funding binding
 
@@ -19,8 +19,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 4. F752 Acting principal
 
-- [ ] 4.1 Add tests in `AnalysisRecordsTests.swift`: a consent owned by another identity fails; an equal principal passes; a provider credential owned by another identity fails; a user-account payer different from the consent owner still passes (payer and authority stay independent). Red.
-- [ ] 4.2 Add the `principal` parameter to `AnalysisRun.validate` with the owner and credential-owner checks. Device and settings owner fields are in integration-b files and stay unchanged. Check: focused `AnalysisRecordsTests` pass.
+- [x] 4.1 Add tests in `AnalysisRecordsTests.swift`: a consent owned by another identity fails; an equal principal passes; a provider credential owned by another identity fails; a user-account payer different from the consent owner still passes (payer and authority stay independent). Red.
+- [x] 4.2 Add the `principal` parameter to `AnalysisRun.validate` with the owner and credential-owner checks. Device and settings owner fields are in integration-b files and stay unchanged. Check: focused `AnalysisRecordsTests` pass.
 
 ## 5. G-integration-a-2 Manifest names the disclosed domains
 

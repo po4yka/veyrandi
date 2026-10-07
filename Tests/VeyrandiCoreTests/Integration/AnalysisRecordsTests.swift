@@ -26,6 +26,29 @@ struct AnalysisRecordsTests {
         try run.validate(consent: consent, conversation: conversation, at: Date(timeIntervalSince1970: 200))
     }
 
+    @Test("A run authorizes only while the run and its conversation are active and the run state is open")
+    func runLifecycleAndState() throws {
+        let removed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 150))
+        let open: [AnalysisRunState] = [.preparing, .authorized, .generating, .provisional]
+        let closed: [AnalysisRunState] = [.cancelled, .failed, .refused, .validated, .unknown]
+        for state in open {
+            let fixture = try AuthorizationFixture(runState: state)
+            try fixture.validate()
+        }
+        for state in closed {
+            let fixture = try AuthorizationFixture(runState: state)
+            #expect(throws: DomainValidationError.self, "run state \(state)") { try fixture.validate() }
+        }
+        for lifecycle in [LifecycleState.archived, removed] {
+            let archivedRun = try AuthorizationFixture(runLifecycle: lifecycle)
+            #expect(throws: DomainValidationError.invalidState("inactive run")) { try archivedRun.validate() }
+            let archivedConversation = try AuthorizationFixture(conversationLifecycle: lifecycle)
+            #expect(throws: DomainValidationError.invalidState("inactive conversation")) {
+                try archivedConversation.validate()
+            }
+        }
+    }
+
     @Test("Proposal evidence cannot reference a different space")
     func proposalEvidenceScope() throws {
         let spaceID = SpaceID()
@@ -162,6 +185,38 @@ struct AnalysisRecordsTests {
             spaces: [metadata.spaceID], domains: [.activity, .attachments],
             includesPrivateDocuments: true)
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
+    }
+
+    private struct AuthorizationFixture {
+        let spaceID = SpaceID()
+        let consent: ConsentScope
+        let conversation: AIConversation
+        let run: AnalysisRun
+        let at = Date(timeIntervalSince1970: 200)
+
+        init(
+            runState: AnalysisRunState = .preparing, runLifecycle: LifecycleState = .active,
+            conversationLifecycle: LifecycleState = .active
+        ) throws {
+            let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
+            let terms = try ConsentTerms(
+                scope: scope, recipients: ["provider"], funding: .application,
+                validity: .init(issuedAt: Date(timeIntervalSince1970: 100)))
+            consent = ConsentScope(owner: .init(), terms: terms)
+            conversation = AIConversation(
+                metadata: try RecordMetadata(
+                    spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 50), state: conversationLifecycle),
+                profile: .init(), consent: consent.id)
+            run = try AnalysisRun(
+                metadata: RecordMetadata(
+                    spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 50), state: runLifecycle),
+                conversation: .init(spaceID: spaceID, id: conversation.id),
+                request: .init(scope: scope, recipients: ["provider"], funding: .application), runState: runState)
+        }
+
+        func validate() throws {
+            try run.validate(consent: consent, conversation: conversation, at: at)
+        }
     }
 
     private func contextSnapshot(
