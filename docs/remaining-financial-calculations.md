@@ -295,8 +295,11 @@ lots; history rejects them. Every replacement lot is acquired on or before the
 action date, and a lot ID that already exists keeps its acquisition date.
 
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
-the sold quantity. Average cost is total known basis/total quantity; physical
-quantity reduction uses FIFO. Partial cost stays exact:
+the sold quantity. Average cost is total basis/total quantity and exists only
+when every held lot has a known cost; physical quantity reduction uses FIFO.
+When a lot cost is unknown, the average is undefined: the disposed basis and
+gain are unknown, the lots the disposal touched become unknown, and the lots it
+did not touch keep their known cost. Partial cost stays exact:
 `1 sold from 3 costing 100 -> disposed basis 100/3, remaining basis 200/3`.
 `net proceeds = gross proceeds - sale fees`; `gain = net proceeds - disposed basis`.
 Unknown opening basis makes gain unknown. History resolves accepted trade cash
