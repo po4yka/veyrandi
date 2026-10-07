@@ -153,8 +153,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 29. F842 Planning boundary tests
 
-- [ ] 29.1 In `PlanningBoundaryTests.swift` assert exact `DomainValidationError` values for every `RecurrenceSchedule.validate` branch (daily 0, interval 0, weekly 0 and empty set and weekday 0 and 8, monthly day 0 and 32 and every 0, yearly every 0 and an impossible date), `ScheduleClock` (unknown zone, hour without minute, hour 24, minute 60) and `RecurrenceTerms` (pause outside terms).
-- [ ] 29.2 Add `DepositExposureAmounts` cases: negative input, mixed currency among paid, returned and retained, disputed in another currency, disputed above outstanding by one minor unit, disputed equal to outstanding, retained 41 overflow. Check: all pass on current code; a red case is a new finding.
+- [x] 29.1 In `PlanningBoundaryTests.swift` assert exact `DomainValidationError` values for every `RecurrenceSchedule.validate` branch (daily 0, interval 0, weekly 0 and empty set and weekday 0 and 8, monthly day 0 and 32 and every 0, yearly every 0 and an impossible date), `ScheduleClock` (unknown zone, hour without minute, hour 24, minute 60) and `RecurrenceTerms` (pause outside terms).
+- [x] 29.2 Add `DepositExposureAmounts` cases: negative input, mixed currency among paid, returned and retained, disputed in another currency, disputed above outstanding by one minor unit, disputed equal to outstanding, retained 41 overflow. Check: all pass on current code; a red case is a new finding.
 
 ## 30. Closing checks
 
