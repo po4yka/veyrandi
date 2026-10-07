@@ -8,10 +8,40 @@ extension LifeCalculationEngine {
         for settlement in read.settlements { try state.include(settlement) }
         return try state.result()
     }
+
+    /// Validates several bills together: effective shares that link one receivable Debt must not exceed its principal.
+    public static func validateBillPortfolio(
+        _ reads: [BillCalculationRead], currentReadBasis: CalculationReadBasis
+    ) throws {
+        try PlanningValidation.unique(reads.map(\.bill.id))
+        var coverage = BillReceivableCoverage()
+        for read in reads {
+            try read.source.context.requireCurrent(currentReadBasis)
+            try BillCalculationValidation.validate(read, coverage: &coverage)
+        }
+    }
+}
+
+/// Running total of effective share amounts per receivable Debt.
+struct BillReceivableCoverage {
+    private var totals: [ScopedReference<Debt>: Money] = [:]
+
+    mutating func add(_ share: BillShare, debt: Debt, reference: ScopedReference<Debt>) throws {
+        let total = try (totals[reference] ?? Money(.zero, currency: share.amount.currency)).adding(share.amount)
+        guard total.amount <= debt.definition.principal.amount else {
+            throw DomainValidationError.outOfRange("bill receivable coverage")
+        }
+        totals[reference] = total
+    }
 }
 
 enum BillCalculationValidation {
     static func validate(_ read: BillCalculationRead) throws {
+        var coverage = BillReceivableCoverage()
+        try validate(read, coverage: &coverage)
+    }
+
+    static func validate(_ read: BillCalculationRead, coverage: inout BillReceivableCoverage) throws {
         let space = read.source.context.basis.spaceID
         try read.bill.metadata.require(spaceID: space)
         guard read.bill.metadata.state.hasFinancialEffect else {
@@ -26,7 +56,7 @@ enum BillCalculationValidation {
         for debt in read.debts { try debt.metadata.require(spaceID: space) }
         _ = try read.bill.reconciledShares(read.shares.filter { $0.metadata.state.hasFinancialEffect })
         try validateParticipants(read)
-        try validateReceivables(read)
+        try validateReceivables(read, coverage: &coverage)
         let actual = try read.source.component(read.bill.actual, includeFuture: true)
         guard actual.component.purpose == .expense,
             actual.movements.allSatisfy({ $0.amount.isNegative }), actual.component.amount == read.bill.total
@@ -51,8 +81,9 @@ enum BillCalculationValidation {
         }
     }
 
-    private static func validateReceivables(_ read: BillCalculationRead) throws {
-        var debtCaps: [ScopedReference<Debt>: Money] = [:]
+    private static func validateReceivables(
+        _ read: BillCalculationRead, coverage: inout BillReceivableCoverage
+    ) throws {
         for share in read.shares where share.metadata.state.hasFinancialEffect {
             if let ref = share.definition.receivable {
                 guard let debt = read.debts.first(where: { $0.id == ref.id && $0.metadata.state.hasFinancialEffect })
@@ -60,11 +91,7 @@ enum BillCalculationValidation {
                 guard debt.definition.direction == .receivable,
                     debt.definition.principal.currency == share.amount.currency
                 else { throw DomainValidationError.invalidValue("bill receivable principal") }
-                let total = try (debtCaps[ref] ?? Money(.zero, currency: share.amount.currency)).adding(share.amount)
-                guard total.amount <= debt.definition.principal.amount else {
-                    throw DomainValidationError.outOfRange("bill receivable coverage")
-                }
-                debtCaps[ref] = total
+                try coverage.add(share, debt: debt, reference: ref)
             }
             guard
                 read.participants.contains(where: {

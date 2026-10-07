@@ -10,8 +10,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. G-life-2 Bill portfolio receivable coverage
 
-- [ ] 2.1 Add tests: a Debt with principal 100 and an 80 share in each of two bills passes per bill and fails `LifeCalculationEngine.validateBillPortfolio` with `outOfRange("bill receivable coverage")`; shares of 40 and 60 pass; duplicate bill ids fail with a duplicate-identity error. Red: compile failure on the missing function.
-- [ ] 2.2 Add `validateBillPortfolio` with the receivable sum from design. Check: focused bill suites pass.
+- [x] 2.1 Add tests: a Debt with principal 100 and an 80 share in each of two bills passes per bill and fails `LifeCalculationEngine.validateBillPortfolio` with `outOfRange("bill receivable coverage")`; shares of 40 and 60 pass; duplicate bill ids fail with a duplicate-identity error. Red: compile failure on the missing function.
+- [x] 2.2 Add `validateBillPortfolio` with the receivable sum from design. Check: focused bill suites pass.
 
 ## 3. F818 Bill guard tests
 

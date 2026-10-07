@@ -337,6 +337,8 @@ Warranty status follows the supplied date range and states no legal coverage.
 
 A bill whose actual expense is dated after the cutoff is valid input. The result has no value and the gap `bill-future-actual`; the other bill checks still run.
 
+`LifeCalculationEngine.validateBillPortfolio` checks several bills together. Bill ids must be unique. For each receivable Debt, the effective share amounts of all supplied bills must not exceed the Debt principal. A single-bill calculation keeps its per-bill checks. The caller that holds several bills runs the portfolio check before it accepts a share.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.
