@@ -1,8 +1,8 @@
 enum ReportRowSelection {
     static func rows(
-        event: LedgerEvent, component: EventComponent, date: FinancialDate,
-        read: FinancialReportRead
+        event: LedgerEvent, component: EventComponent, date: FinancialDate, scope: ReportScope
     ) throws -> [FinancialReportRow] {
+        let read = scope.read
         let selection = read.query.selection
         guard selection.purposes.isEmpty || selection.purposes.contains(component.purpose),
             selection.currencies.isEmpty || selection.currencies.contains(component.amount.currency),
@@ -12,10 +12,11 @@ enum ReportRowSelection {
         let splits = event.content.classifications.filter { $0.component == ref }
         var rows: [FinancialReportRow] = []
         if splits.isEmpty {
-            rows += try makeRows(event: event, component: component, split: nil, date: date, read: read)
+            rows += try makeRows(event: event, component: component, split: nil, date: date, scope: scope)
         } else {
             for split in splits {
-                rows += try makeRows(event: event, component: component, split: split, date: date, read: read)
+                rows += try makeRows(
+                    event: event, component: component, split: split, date: date, scope: scope)
             }
         }
         return rows
@@ -23,18 +24,22 @@ enum ReportRowSelection {
 
     private static func makeRows(
         event: LedgerEvent, component: EventComponent, split: ClassificationSplit?,
-        date: FinancialDate, read: FinancialReportRead
+        date: FinancialDate, scope: ReportScope
     ) throws -> [FinancialReportRow] {
-        guard try ReportSelectionValidation.matches(event: event, component: component, split: split, read: read)
+        let (read, index) = (scope.read, scope.index)
+        guard
+            try ReportSelectionValidation.matches(
+                event: event, component: component, split: split, read: read, index: index)
         else { return [] }
         let original = split?.amount ?? component.amount
         let converted = try read.source.context.converted(original)
         let directions = try ReportFlow.kind(component: component, movements: event.movements)
-        let shares = try accountShares(event: event, component: component, read: read)
-        let contextShare = try ContextReportAllocation.factor(event: event, read: read)
+        let shares = try accountShares(event: event, component: component, read: read, index: index)
+        let contextShare = try ContextReportAllocation.factor(event: event, read: read, index: index)
         let splitShare = try ExactRational(original.amount).divided(by: ExactRational(component.amount.amount))
         let cash = try ReportCashFlow.amounts(
-            event: event, component: component, read: read, factor: splitShare.multiplied(by: contextShare))
+            event: event, component: component, read: read, index: index,
+            factor: splitShare.multiplied(by: contextShare))
         return try shares.map { account, share in
             try FinancialReportRow(
                 event: .init(spaceID: event.metadata.spaceID, id: event.id),
@@ -49,12 +54,12 @@ enum ReportRowSelection {
     }
 
     private static func accountShares(
-        event: LedgerEvent, component: EventComponent, read: FinancialReportRead
+        event: LedgerEvent, component: EventComponent, read: FinancialReportRead, index: ReportIndex
     ) throws -> [(account: ScopedReference<Account>, share: ExactRational)] {
         var amounts: [ScopedReference<Account>: ExactRational] = [:]
         var total: ExactRational = .zero
         for movement in event.movements where movement.component.id == component.id {
-            guard let unit = read.source.ledger.units.first(where: { $0.id == movement.accountUnit.id }) else {
+            guard let account = index.accountByUnit[movement.accountUnit.id] else {
                 throw DomainValidationError.missingReference("report movement unit")
             }
             let amount: ExactRational
@@ -70,7 +75,7 @@ enum ReportRowSelection {
             }
             let positive = try amount.isNegative ? ExactRational.zero.subtracting(amount) : amount
             total = try total.adding(positive)
-            amounts[unit.account] = try (amounts[unit.account] ?? .zero).adding(positive)
+            amounts[account] = try (amounts[account] ?? .zero).adding(positive)
         }
         guard total.isPositive else { throw DomainValidationError.invalidValue("report movement total") }
         let selected = read.query.selection.accounts

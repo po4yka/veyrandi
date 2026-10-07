@@ -377,6 +377,7 @@ Pending evidence and candidates do not become accepted actuals.
 | Empirical/threshold distribution | 100000 rows |
 | Cash retention | Requested events 1...100000; 100000 total movements |
 | Report read | 100000 events, tag links and context links per collection |
+| Report validation and row selection | Linear: one `ReportIndex` per calculation; a descendant category match is a set lookup; cancellation is checked per event |
 | Card links, business allocations, bill settlements | 100000 per collection |
 | Work entries, shopping items, habit slots | 10000 per collection |
 | Subscription access horizon | Fewer than 36600 elapsed days |

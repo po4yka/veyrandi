@@ -85,13 +85,13 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 17. F630 Quadratic validation and selection
 
-- [ ] 17.1 Add a scale test in `ReportScaleTests.swift`: 20000 events, a tag link on each, one tag selected, with `.timeLimit(.minutes(1))`, and a cancellation test. Record the pre-fix time as red.
-- [ ] 17.2 Build `ReportIndex` once in `calculate`; use it in `ReportAssociationValidation`, `ReportSelectionValidation.matches`, `ContextReportAllocation`, `ReportRowSelection` and `ReportCashFlow`; add `Task.checkCancellation()` per event. Check: focused `ReportScaleTests` and all report suites pass.
+- [x] 17.1 Add a scale test in `ReportScaleTests.swift`: 20000 events, a tag link on each, one tag selected, with `.timeLimit(.minutes(1))`, and a cancellation test. Record the pre-fix time as red.
+- [x] 17.2 Build `ReportIndex` once in `calculate`; use it in `ReportAssociationValidation`, `ReportSelectionValidation.matches`, `ContextReportAllocation`, `ReportRowSelection` and `ReportCashFlow`; add `Task.checkCancellation()` per event. Check: focused `ReportScaleTests` and all report suites pass.
 
 ## 18. G-reporting-ui-app-5 Category lookup per row
 
-- [ ] 18.1 Add a test with 2000 categories in a chain, 20000 rows and `includeDescendants`, within the time limit; also assert `includeDescendants == false`. Record the pre-fix time as red.
-- [ ] 18.2 Use the parent map of `ReportIndex` in `categoryMatches`. Check: focused `ReportScaleTests` pass.
+- [x] 18.1 Add a test with 2000 categories in a chain, 20000 rows and `includeDescendants`, within the time limit; also assert `includeDescendants == false`. Record the pre-fix time as red.
+- [x] 18.2 Use the set of selected categories and their descendants, built once in `ReportIndex`, in `categoryMatches` (a set lookup replaces the parent walk; it also ends on a cycle). Check: focused `ReportScaleTests` pass.
 
 ## 19. F631 Validation error order
 

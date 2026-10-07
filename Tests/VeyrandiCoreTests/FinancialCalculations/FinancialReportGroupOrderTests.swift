@@ -29,16 +29,15 @@ import VeyrandiCore
             let movement = try AccountMovement(
                 metadata: base.metadata, component: .init(spaceID: space, id: component.id),
                 unit: unit ?? base.unit, amount: purpose == .income || purpose == .refund ? money : money.negated())
-            let splits = try category.map {
-                [
-                    try ClassificationSplit(
-                        metadata: base.metadata, component: .init(spaceID: space, id: component.id), amount: money,
-                        category: .init(spaceID: space, id: .init($0)))
-                ]
+            let split = try category.map {
+                try ClassificationSplit(
+                    metadata: base.metadata, component: .init(spaceID: space, id: component.id), amount: money,
+                    category: .init(spaceID: space, id: .init($0)))
             }
             return try LedgerEvent(
                 metadata: base.metadata, dates: .init(financialDate: date ?? base.day),
-                content: .init(components: [component], movements: [movement], classifications: splits ?? []))
+                content: .init(
+                    components: [component], movements: [movement], classifications: split.map { [$0] } ?? []))
         }
 
         func groups(
