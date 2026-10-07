@@ -48,9 +48,17 @@ struct AssetHoldingState {
             for movement in movements where movement.definition.kind.isIncrease { try apply(movement) }
             for movement in movements where !movement.definition.kind.isIncrease { try apply(movement) }
         }
+        try requirePrecision(quantity)
+    }
+
+    /// The target asset of a conversion has no definition in the input, so its quantities are not checked.
+    private func requirePrecision(_ quantity: ExactDecimal) throws {
+        guard asset == input.position.asset else { return }
+        try input.asset.definition.requireQuantity(quantity)
     }
     private mutating func apply(_ movement: AssetMovement) throws {
         let increase = movement.definition.kind.isIncrease
+        try requirePrecision(movement.definition.quantity)
         let oldQuantity = quantity
         quantity =
             try increase
@@ -129,6 +137,7 @@ struct AssetHoldingState {
     }
     private mutating func adjust(_ action: CorporateAction, increase: Bool, amount: ExactDecimal) throws {
         let old = quantity
+        try requirePrecision(amount)
         quantity = try increase ? quantity.adding(amount) : quantity.subtracting(amount)
         guard !quantity.isNegative else { throw DomainValidationError.outOfRange("corporate quantity") }
         if increase {

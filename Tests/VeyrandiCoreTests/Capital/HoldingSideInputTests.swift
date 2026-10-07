@@ -13,7 +13,7 @@ struct HoldingSideInputTests {
         let scenario = try HoldingScenario(quantity: "5", cost: "50")
         let sale = try scenario.movement(.disposal, "1", day: 2)
         let input = AssetPositionInput(
-            position: scenario.position, movements: [sale],
+            position: scenario.position, asset: scenario.assetRecord, movements: [sale],
             movementCosts: [EntityID<AssetMovement>(): try HoldingExpect.usd("10")])
         #expect(throws: DomainValidationError.invalidValue("movement cost key")) { try scenario.evaluate(input) }
     }
@@ -22,7 +22,7 @@ struct HoldingSideInputTests {
         let scenario = try HoldingScenario(quantity: "5", cost: "50")
         let decrease = try increase(scenario, false)
         let input = AssetPositionInput(
-            position: scenario.position, actions: [decrease],
+            position: scenario.position, asset: scenario.assetRecord, actions: [decrease],
             adjustmentCosts: [decrease.id: try Money("10", currency: .usd)],
             basisTreatments: [decrease.id: .preserve])
         #expect(throws: DomainValidationError.invalidValue("adjustment cost key")) { try scenario.evaluate(input) }
@@ -32,7 +32,8 @@ struct HoldingSideInputTests {
         let scenario = try HoldingScenario(quantity: "5", cost: "50")
         let split = try scenario.action(.split(ratio: HoldingExpect.decimal("2")), day: 2)
         let input = AssetPositionInput(
-            position: scenario.position, actions: [split], basisTreatments: [split.id: .preserve])
+            position: scenario.position, asset: scenario.assetRecord, actions: [split],
+            basisTreatments: [split.id: .preserve])
         #expect(throws: DomainValidationError.invalidValue("basis treatment key")) { try scenario.evaluate(input) }
     }
 
@@ -44,7 +45,8 @@ struct HoldingSideInputTests {
             .quantityAdjustment(position: otherReference, increase: false, quantity: HoldingExpect.decimal("1")),
             day: 2)
         let input = AssetPositionInput(
-            position: scenario.position, actions: [adjustment], basisTreatments: [adjustment.id: .preserve])
+            position: scenario.position, asset: scenario.assetRecord, actions: [adjustment],
+            basisTreatments: [adjustment.id: .preserve])
         #expect(throws: DomainValidationError.invalidValue("basis treatment key")) { try scenario.evaluate(input) }
     }
 
@@ -53,7 +55,7 @@ struct HoldingSideInputTests {
         let sale = try scenario.movement(.disposal, "1", day: 2)
         let gain = try increase(scenario, true)
         let input = AssetPositionInput(
-            position: scenario.position, movements: [sale], actions: [gain],
+            position: scenario.position, asset: scenario.assetRecord, movements: [sale], actions: [gain],
             adjustmentCosts: [gain.id: try Money("10", currency: .usd)],
             movementCosts: [sale.id: try HoldingExpect.usd("10")])
         #expect(try scenario.evaluate(input).value?.quantity == (try HoldingExpect.decimal("5")))
@@ -65,7 +67,7 @@ struct HoldingSideInputTests {
         let decrease = try increase(scenario, false)
         func inputs(cost: String, treatment: CorporateBasisTreatment) throws -> [CalculationInputRevision] {
             let input = AssetPositionInput(
-                position: scenario.position, movements: [sale], actions: [decrease],
+                position: scenario.position, asset: scenario.assetRecord, movements: [sale], actions: [decrease],
                 movementCosts: [sale.id: try HoldingExpect.usd(cost)], basisTreatments: [decrease.id: treatment])
             return try scenario.evaluate(input).context.inputs
         }
@@ -81,7 +83,8 @@ struct HoldingCurrentBasisTests {
         let scenario = try HoldingScenario(quantity: "10", cost: "100")
         let sale = try scenario.movement(.disposal, "4", day: 2)
         let input = AssetPositionInput(
-            position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("40")])
+            position: scenario.position, asset: scenario.assetRecord, movements: [sale],
+            movementCosts: [sale.id: try HoldingExpect.usd("40")])
         let holding = try #require(try scenario.evaluate(input).value)
         #expect(holding.currentBasis == (try HoldingExpect.usd("60")))
         #expect(holding.input.position.basis.cost == (try Money("100", currency: .usd)))

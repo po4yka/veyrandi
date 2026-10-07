@@ -9,7 +9,9 @@ struct AssetValuationCalculationTests {
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let result = try AssetPositionRun.evaluate(
-            AssetPositionInput(position: position), context: context,
+            AssetPositionInput(
+                position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+            context: context,
             currentBasis: context.basis)
         #expect(!result.gaps.isEmpty)
     }
@@ -20,7 +22,9 @@ struct AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position), context: context,
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+                context: context,
                 currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
@@ -59,7 +63,9 @@ extension AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position, actions: [action]),
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id),
+                    actions: [action]),
                 context: context, currentBasis: context.basis
             ).value)
         #expect(holding.quantity == (try ExactDecimal("4")))
@@ -83,7 +89,8 @@ extension AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position),
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
                 context: context, currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
@@ -112,7 +119,9 @@ extension AssetValuationCalculationTests {
                 kind: .acquisition, quantity: ExactDecimal("2"),
                 date: CapitalCalculationFixture.date(2)))
         let cost = MoneyCalculations.quantity(try Money("4", currency: .usd))
-        let input = AssetPositionInput(position: position, movements: [movement], movementCosts: [movement.id: cost])
+        let input = try AssetPositionInput(
+            position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id),
+            movements: [movement], movementCosts: [movement.id: cost])
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let result = try AssetPositionRun.evaluate(input, context: context, currentBasis: context.basis)
@@ -129,7 +138,9 @@ extension AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position), context: context, currentBasis: context.basis
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+                context: context, currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
             metadata: metadata, asset: position.asset,
@@ -146,7 +157,7 @@ extension AssetValuationCalculationTests {
         let result = try PortfolioAllocationEngine.evaluate(
             valuations: [valuation], targets: targets, context: context, currentBasis: context.basis)
         #expect(result.context.inputs == valuation.context.inputs)
-        #expect(result.context.inputs.count == 2)
+        #expect(result.context.inputs.count == 3)
         let foreignQuote = try PriceObservation(
             metadata: metadata, asset: position.asset,
             basis: PriceBasis(

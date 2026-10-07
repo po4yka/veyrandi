@@ -95,5 +95,6 @@ extension PriceObservation: CapitalReadRecord {}
 extension Debt: CapitalReadRecord {}
 extension AssetPosition: CapitalReadRecord {}
 extension AccountUnit: CapitalReadRecord {}
+extension Asset: CapitalReadRecord {}
 extension DepositAgreement: CapitalReadRecord {}
 extension Trade: CapitalReadRecord {}

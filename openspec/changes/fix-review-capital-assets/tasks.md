@@ -73,8 +73,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 15. F669 quantityPrecision never enforced
 
-- [ ] 15.1 Add tests: precision 0 rejects an acquisition of 0.5; precision 2 accepts 0.25; a split to 4.5 on precision 0 fails; precision 39 fails at creation; a mismatched asset ID fails. Red.
-- [ ] 15.2 Bound `AssetDefinition` precision to 0 through 38, add `requireQuantity`, give `AssetPositionInput` an `Asset` and enforce it in `AssetPositionRun`. Update call sites, the fixture and `docs/data-model.md`.
+- [x] 15.1 Add tests: precision 0 rejects an acquisition of 0.5; precision 2 accepts 0.25; a split to 4.5 on precision 0 fails; precision 39 fails at creation; a mismatched asset ID fails. Red.
+- [x] 15.2 Bound `AssetDefinition` precision to 0 through 38, add `requireQuantity`, give `AssetPositionInput` an `Asset` and enforce it in `AssetPositionRun`. Update call sites, the fixture and `docs/data-model.md`.
 
 ## 16. G-capital-assets-13 Ownership 0 and zero-quantity cost (uncertain)
 

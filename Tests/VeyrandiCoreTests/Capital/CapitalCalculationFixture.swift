@@ -98,3 +98,13 @@ extension CapitalCalculationFixture {
         return (account, unit)
     }
 }
+
+extension CapitalCalculationFixture {
+    static func assetRecord(_ metadata: RecordMetadata, id: EntityID<Asset> = EntityID(), precision: Int = 8) throws
+        -> Asset
+    {
+        try Asset(
+            id: id, metadata: metadata,
+            definition: AssetDefinition(name: "Share", kind: .share, unitName: "share", quantityPrecision: precision))
+    }
+}

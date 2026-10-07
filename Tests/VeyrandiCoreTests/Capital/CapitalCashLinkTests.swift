@@ -13,7 +13,7 @@ struct HoldingCashLinkTests {
                 kind: kind, quantity: ExactDecimal("1"), date: CapitalCalculationFixture.date(eventDate),
                 cashEvent: reference))
         return AssetPositionInput(
-            position: position ?? scenario.position, movements: [movement],
+            position: position ?? scenario.position, asset: scenario.assetRecord, movements: [movement],
             events: listed ? event.map { [$0] } ?? [] : [], accountUnits: units)
     }
 
@@ -148,7 +148,9 @@ struct CapitalReconciliationTests {
     private func reconcile(holdingQuantity: String, historyQuantity: String) throws {
         let scenario = try HoldingScenario(quantity: holdingQuantity, cost: "30")
         let holding = try #require(
-            try scenario.evaluate(AssetPositionInput(position: scenario.position), cutoffDay: 5).value)
+            try scenario.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord), cutoffDay: 5
+            ).value)
         let position = try AssetPosition(
             id: scenario.position.id, metadata: scenario.metadata, asset: scenario.asset,
             basis: PositionBasis(
@@ -179,7 +181,9 @@ struct CapitalReconciliationTests {
     @Test func differentDatesConflict() throws {
         let scenario = try HoldingScenario(quantity: "3", cost: "30")
         let holding = try #require(
-            try scenario.evaluate(AssetPositionInput(position: scenario.position), cutoffDay: 4).value)
+            try scenario.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord), cutoffDay: 4
+            ).value)
         let lot = try CostLot(
             metadata: scenario.metadata, position: scenario.positionReference,
             basis: LotBasis(

@@ -4,6 +4,8 @@ public enum CorporateBasisTreatment: Hashable, Sendable {
 
 public struct AssetPositionInput: Hashable, Sendable {
     public let position: AssetPosition
+    /// The asset of the position. Its quantity precision bounds every quantity of the holding.
+    public let asset: Asset
     public let movements: [AssetMovement]
     public let actions: [CorporateAction]
     public let movementCosts: [EntityID<AssetMovement>: ExactQuantity]
@@ -13,13 +15,14 @@ public struct AssetPositionInput: Hashable, Sendable {
     public let events: [LedgerEvent]
     public let accountUnits: [AccountUnit]
     public init(
-        position: AssetPosition, movements: [AssetMovement] = [], actions: [CorporateAction] = [],
+        position: AssetPosition, asset: Asset, movements: [AssetMovement] = [], actions: [CorporateAction] = [],
         adjustmentCosts: [EntityID<CorporateAction>: Money] = [:],
         movementCosts: [EntityID<AssetMovement>: ExactQuantity] = [:],
         basisTreatments: [EntityID<CorporateAction>: CorporateBasisTreatment] = [:],
         events: [LedgerEvent] = [], accountUnits: [AccountUnit] = []
     ) {
         self.position = position
+        self.asset = asset
         self.movements = movements
         self.actions = actions
         self.adjustmentCosts = adjustmentCosts
@@ -62,6 +65,10 @@ public enum AssetPositionRun {
     ) throws -> FinancialCalculationResult<AssetHolding> {
         try context.requireCurrent(currentBasis)
         try input.position.metadata.require(spaceID: context.basis.spaceID)
+        try input.asset.metadata.require(spaceID: context.basis.spaceID)
+        guard input.asset.id == input.position.asset.id else {
+            throw DomainValidationError.invalidValue("holding asset")
+        }
         try CapitalArithmetic.scoped(input.movements, space: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.actions, space: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.events, space: context.basis.spaceID)
@@ -78,6 +85,7 @@ public enum AssetPositionRun {
             }
         }
         try CapitalCashLink.validate(input)
+        try input.asset.definition.requireQuantity(input.position.basis.quantity)
         guard input.position.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: captured, formula: "asset-holding", value: nil,

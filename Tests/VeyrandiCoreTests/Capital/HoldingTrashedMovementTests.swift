@@ -23,7 +23,8 @@ struct HoldingTrashedMovementTests {
         let stray = try movement(
             scenario, metadata: trashedMetadata(scenario), position: scenario.positionReference,
             date: CapitalCalculationFixture.date(15, month: 12, year: 2025))
-        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [stray]))
+        let result = try scenario.evaluate(
+            AssetPositionInput(position: scenario.position, asset: scenario.assetRecord, movements: [stray]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("5")))
     }
 
@@ -34,7 +35,8 @@ struct HoldingTrashedMovementTests {
             scenario, metadata: trashedMetadata(scenario),
             position: ScopedReference(spaceID: scenario.metadata.spaceID, id: other.id),
             date: CapitalCalculationFixture.date(2))
-        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [stray]))
+        let result = try scenario.evaluate(
+            AssetPositionInput(position: scenario.position, asset: scenario.assetRecord, movements: [stray]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("5")))
     }
 
@@ -44,7 +46,8 @@ struct HoldingTrashedMovementTests {
             scenario, metadata: scenario.metadata, position: scenario.positionReference,
             date: CapitalCalculationFixture.date(15, month: 12, year: 2025))
         #expect(throws: DomainValidationError.invalidValue("holding movement owner or date")) {
-            try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [early]))
+            try scenario.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord, movements: [early]))
         }
     }
 
@@ -56,7 +59,8 @@ struct HoldingTrashedMovementTests {
             position: ScopedReference(spaceID: scenario.metadata.spaceID, id: other.id),
             date: CapitalCalculationFixture.date(2))
         #expect(throws: DomainValidationError.invalidValue("holding movement owner or date")) {
-            try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [stray]))
+            try scenario.evaluate(
+                AssetPositionInput(position: scenario.position, asset: scenario.assetRecord, movements: [stray]))
         }
     }
 }

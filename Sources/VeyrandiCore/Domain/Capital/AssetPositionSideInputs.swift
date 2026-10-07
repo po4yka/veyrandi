@@ -40,7 +40,7 @@ extension AssetPositionInput {
     /// The records a calculation captures for this input, including every supplied cost and treatment,
     /// so a change of a side value changes the captured evidence.
     var capturedRecords: [CalculationInputRevision] {
-        CapitalArithmetic.inputs([position]) + CapitalArithmetic.inputs(events)
+        CapitalArithmetic.inputs([position]) + CapitalArithmetic.inputs([asset]) + CapitalArithmetic.inputs(events)
             + CapitalArithmetic.inputs(accountUnits)
             + movements.map { movement in
                 FinancialInputCapture.record(

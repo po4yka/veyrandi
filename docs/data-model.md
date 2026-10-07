@@ -141,6 +141,14 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | Habits | `HabitRule`, `HabitOccurrence`, comparison snapshot | Avoided cost is estimate, not income or funding. |
 | Warranty | `OwnedItem`, `WarrantyTerms`, attachment/actual/plan links | No duplicated purchase expense/asset; reminders use stated terms. |
 
+An asset states a quantity precision from 0 through 38 decimal places. A
+holding input carries the asset of its position, and the opening quantity, every
+movement quantity, every quantity adjustment amount and the final quantity must
+fit that precision; the final quantity is not checked after a conversion because
+the target asset definition is not part of the input. Quantities of cost lots and
+trades are not checked against the precision; the reconciliation with the
+holding quantity covers their total.
+
 Assets can be fiat-denominated without being fiat money. Later crypto/security
 support has asset unit precision and instrument identities; it must not change
 the initial fiat AccountUnit meaning. Unknown cost basis/quote does not become
