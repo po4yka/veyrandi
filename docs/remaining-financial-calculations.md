@@ -259,6 +259,9 @@ ACT/365 Fixed uses actual days/365; ACT/360 uses actual days/360.
 Named 30/360 policies use adjusted endpoint days: ISDA bond basis, European 30E
 and US/SIA 30U with end-of-February rules. These policies are distinct. Do not
 divide a non-additive 30/360 segment into daily approximations.
+A deposit policy with 30U/360 accepts only simple interest or monthly and yearly
+capitalization, because daily, weekly and interval segments would split a non-additive
+count.
 
 ## Holdings, valuation and wealth
 

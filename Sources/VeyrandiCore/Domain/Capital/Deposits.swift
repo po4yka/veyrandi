@@ -19,7 +19,15 @@ public struct DepositPolicy: Hashable, Sendable {
     ) throws {
         guard !annualRate.isNegative else { throw DomainValidationError.outOfRange("deposit rate") }
         try PlanningValidation.fraction(userTaxRate)
-        if case .compound(let schedule) = interest { try schedule.validate() }
+        if case .compound(let schedule) = interest {
+            try schedule.validate()
+            if dayCount == .thirtyU360 {
+                switch schedule {
+                case .daily, .weekly, .interval: throw DomainValidationError.invalidValue("30U/360 capitalization")
+                case .monthly, .yearly: break
+                }
+            }
+        }
         switch earlyWithdrawal {
         case .prohibited, .allowed: break
         case .fee(let money): try PlanningValidation.nonnegative(money)

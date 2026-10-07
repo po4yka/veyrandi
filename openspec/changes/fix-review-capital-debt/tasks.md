@@ -158,8 +158,8 @@
 
 ## 33. 30U/360 with sub-monthly capitalization (G-capital-debt-10)
 
-- [ ] 33.1 Failing test, issue G-capital-debt-10: Add tests: `DepositPolicy` with `.daily`, `.weekly` or `.interval` and `.thirtyU360` throws; monthly and yearly with `.thirtyU360` and every schedule with other day counts are valid. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 33.2 Fix, issue G-capital-debt-10: Reject the combination in `DepositPolicy.init` (decision 20). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 33.1 Failing test, issue G-capital-debt-10: Add tests: `DepositPolicy` with `.daily`, `.weekly` or `.interval` and `.thirtyU360` throws; monthly and yearly with `.thirtyU360` and every schedule with other day counts are valid. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 33.2 Fix, issue G-capital-debt-10: Reject the combination in `DepositPolicy.init` (decision 20). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 34. Capitalization anchor is undocumented (uncertain) (G-capital-debt-9)
 
