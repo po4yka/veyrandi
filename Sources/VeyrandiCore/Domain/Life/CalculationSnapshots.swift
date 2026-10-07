@@ -33,7 +33,11 @@ public struct CalculationQuery: Hashable, Sendable {
         self.kind = kind
         self.dates = dates
         self.reportingCurrency = reportingCurrency
-        self.selection = selection.sorted { $0.calculationOrder < $1.calculationOrder }
+        self.selection = selection.sorted {
+            ($0.spaceID.rawValue.uuidString, $0.calculationOrder) < (
+                $1.spaceID.rawValue.uuidString, $1.calculationOrder
+            )
+        }
     }
 }
 
@@ -56,7 +60,8 @@ public struct CalculationDefinition: Hashable, Sendable {
         self.formulaVersion = formulaVersion
         self.query = query
         self.calculatedAt = calculatedAt
-        self.sourceVintages = sourceVintages
+        for vintage in sourceVintages { try PlanningValidation.name(vintage) }
+        self.sourceVintages = Array(Set(sourceVintages)).sorted()
     }
 }
 

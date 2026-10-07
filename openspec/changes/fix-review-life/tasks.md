@@ -86,8 +86,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F492 Selection order and vintages
 
-- [ ] 16.1 Add tests: pointers with the same type and UUID in two spaces order the same for both input orders; vintages b, a, b are stored as a, b; an empty vintage fails. Red: order differs and vintages stay unsorted.
-- [ ] 16.2 Add the space to the sort key in `CalculationQuery` and validate, dedupe and sort in `CalculationDefinition`. Check: focused suites pass.
+- [x] 16.1 Add tests: pointers with the same type and UUID in two spaces order the same for both input orders; vintages b, a, b are stored as a, b; an empty vintage fails. Red: order differs and vintages stay unsorted.
+- [x] 16.2 Add the space to the sort key in `CalculationQuery` and validate, dedupe and sort in `CalculationDefinition`. Check: focused suites pass.
 
 ## 17. F479 Result and snapshot invariants
 

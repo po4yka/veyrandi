@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -28,6 +29,34 @@ import VeyrandiCore
             _ = try make()
         } else {
             #expect(throws: DomainValidationError.outOfRange("fraction")) { try make() }
+        }
+    }
+
+    // F492
+    @Test func selectionOrderDoesNotDependOnInputOrderAcrossSpaces() throws {
+        let shared = EntityID<AccountUnit>()
+        let first = EntityPointer(ScopedReference(spaceID: SpaceID(), id: shared))
+        let second = EntityPointer(ScopedReference(spaceID: SpaceID(), id: shared))
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        func query(_ selection: [EntityPointer]) throws -> CalculationQuery {
+            try CalculationQuery(
+                kind: .balance, dates: .init(cutoff: day), reportingCurrency: .usd, selection: selection)
+        }
+        #expect(try query([first, second]).selection == query([second, first]).selection)
+    }
+
+    @Test func sourceVintagesAreSortedAndDeduplicated() throws {
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        let query = try CalculationQuery(kind: .balance, dates: .init(cutoff: day), reportingCurrency: .usd)
+        let definition = try CalculationDefinition(
+            formula: "synthetic", formulaVersion: Revision(1), query: query,
+            calculatedAt: Date(timeIntervalSince1970: 0),
+            sourceVintages: ["b", "a", "b"])
+        #expect(definition.sourceVintages == ["a", "b"])
+        #expect(throws: DomainValidationError.invalidValue("empty name")) {
+            try CalculationDefinition(
+                formula: "synthetic", formulaVersion: Revision(1), query: query,
+                calculatedAt: Date(timeIntervalSince1970: 0), sourceVintages: ["a", " "])
         }
     }
 }
