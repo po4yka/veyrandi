@@ -133,8 +133,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 27. F623 Typography main spec
 
-- [ ] 27.1 TDD is not applicable to a spec archive. Check first: `./tools/openspec.sh validate use-geist-for-display-type --strict --no-interactive` passes and its tasks are all checked.
-- [ ] 27.2 Run `./tools/openspec.sh archive use-geist-for-display-type --yes` and confirm the main `typography` spec no longer says that the home title uses Geist. Check: `rg "home empty-state title" openspec/specs/typography/spec.md` shows the system font text.
+- [x] 27.1 TDD is not applicable to a spec archive. Check first: `./tools/openspec.sh validate use-geist-for-display-type --strict --no-interactive` passes and its tasks are all checked.
+- [x] 27.2 Run `./tools/openspec.sh archive use-geist-for-display-type --yes` and confirm the main `typography` spec no longer says that the home title uses Geist. Check: `rg "home empty-state title" openspec/specs/typography/spec.md` shows the system font text.
 
 ## 28. F624 Category and localization
 
