@@ -73,12 +73,28 @@ struct CostBasisHistoryState {
                 guard quantity == records.position.basis.quantity else {
                     throw DomainValidationError.invalidValue("opening lot quantity")
                 }
+                try requireOpeningCost()
             }
         }
         if inventory.lots.contains(where: { $0.quantity.isPositive && $0.cost == nil }) {
             gaps.append("unknown retained cost basis")
         }
     }
+    /// At the anchor the known lot costs must equal the position cost, or stay within it when a lot cost is unknown.
+    private func requireOpeningCost() throws {
+        let held = inventory.lots.filter { $0.quantity.isPositive }
+        guard let positionCost = records.position.basis.cost, !held.isEmpty else { return }
+        var known = ExactRational.zero
+        var complete = true
+        for lot in held {
+            if let cost = lot.cost { known = try known.adding(cost.value) } else { complete = false }
+        }
+        let order = try known.compared(to: MoneyCalculations.quantity(positionCost).value)
+        guard complete ? order == .orderedSame : order != .orderedDescending else {
+            throw DomainValidationError.invalidValue("opening lot cost")
+        }
+    }
+
     /// Buys come before sells inside one date, so a sell may draw from a same-day buy. The ID is the last tiebreak.
     private static func sameDayOrder(_ first: Trade, _ second: Trade) -> Bool {
         if first.terms.side != second.terms.side { return first.terms.side == .buy }

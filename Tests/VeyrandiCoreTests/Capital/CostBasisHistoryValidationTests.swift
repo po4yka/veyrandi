@@ -183,3 +183,59 @@ struct HistorySameDayOrderTests {
         #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("6")])
     }
 }
+
+struct HistoryOpeningCostTests {
+    private func records(
+        _ scenario: HistoryScenario, costs: [String?]
+    ) throws -> CostBasisRecords {
+        CostBasisRecords(
+            position: scenario.position,
+            lots: try costs.map { try scenario.lot(quantity: "1", cost: $0) })
+    }
+
+    @Test func lotCostAbovePositionCostFails() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lots = try scenario.lot(quantity: "3", cost: "250")
+        #expect(throws: DomainValidationError.invalidValue("opening lot cost")) {
+            try scenario.evaluate(CostBasisRecords(position: scenario.position, lots: [lots]))
+        }
+    }
+
+    @Test func lotCostBelowPositionCostFailsWhenAllAreKnown() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        #expect(throws: DomainValidationError.invalidValue("opening lot cost")) {
+            try scenario.evaluate(records(scenario, costs: ["30", "30", "30"]))
+        }
+    }
+
+    @Test func equalKnownCostsPass() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let result = try scenario.evaluate(records(scenario, costs: ["50", "30", "20"]))
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func unknownLotCostsPassWithAGap() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let result = try scenario.evaluate(records(scenario, costs: [nil, nil, nil]))
+        #expect(result.gaps == ["unknown retained cost basis"])
+    }
+
+    @Test func knownCostsBelowPositionCostPassWhenOneIsUnknown() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let result = try scenario.evaluate(records(scenario, costs: ["60", nil, "10"]))
+        #expect(result.gaps == ["unknown retained cost basis"])
+    }
+
+    @Test func knownCostsAbovePositionCostFailWhenOneIsUnknown() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        #expect(throws: DomainValidationError.invalidValue("opening lot cost")) {
+            try scenario.evaluate(records(scenario, costs: ["80", nil, "30"]))
+        }
+    }
+
+    @Test func positionWithoutCostAcceptsAnyLotCosts() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: nil)
+        let result = try scenario.evaluate(records(scenario, costs: ["80", nil, "30"]))
+        #expect(result.value?.inventory.lots.count == 3)
+    }
+}

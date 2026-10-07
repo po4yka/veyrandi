@@ -237,6 +237,9 @@ Cost history follows the same rule: corporate actions, then opening lots, then
 all buys, then all sells, with the record ID as the last tiebreak inside a group.
 A sell on a date may draw from a lot bought on that date, and the average cost
 of a sell never depends on the order of IDs.
+At the position anchor the known costs of the held lots must equal the position
+cost; when a lot cost is unknown, the known costs must not exceed it and the
+history reports the cost gap. A position without a cost states no check.
 
 Each supplied movement cost, adjustment cost and basis treatment must be keyed by
 an effective record of the right kind in the same input: a movement, a quantity

@@ -120,8 +120,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 25. F273 Opening cost reconciliation
 
-- [ ] 25.1 Add tests: position cost 100 with a lot cost 250 fails; position cost 100 with unknown lot costs passes with the gap; known lot costs above the position cost fail. Red for the first and third.
-- [ ] 25.2 Compare known opening lot costs with the position cost at the anchor.
+- [x] 25.1 Add tests: position cost 100 with a lot cost 250 fails; position cost 100 with unknown lot costs passes with the gap; known lot costs above the position cost fail. Red for the first and third.
+- [x] 25.2 Compare known opening lot costs with the position cost at the anchor.
 
 ## 26. G-capital-assets-2 Multiple actual disposal rows
 
