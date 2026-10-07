@@ -22,7 +22,7 @@ extension CostBasisEngine {
         let expected: ExactDecimal
         switch action.kind {
         case .conversion(_, let ratio), .split(let ratio): expected = try oldQuantity.multiplied(by: ratio)
-        case .quantityAdjustment(let increase, let quantity):
+        case .quantityAdjustment(_, let increase, let quantity):
             expected = try increase ? oldQuantity.adding(quantity) : oldQuantity.subtracting(quantity)
         case .distribution: throw DomainValidationError.invalidValue("distribution does not replace lots")
         }

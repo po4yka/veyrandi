@@ -24,6 +24,16 @@ public struct AssetPositionInput: Hashable, Sendable {
     }
 }
 
+/// A distribution paid on one date: quantity held at the start of the day times ownership times the per-unit amount.
+public struct HoldingDistribution: Hashable, Sendable {
+    public let date: FinancialDate
+    public let value: ExactQuantity
+    public init(date: FinancialDate, value: ExactQuantity) {
+        self.date = date
+        self.value = value
+    }
+}
+
 public struct AssetHolding: Hashable, Sendable {
     public let context: FinancialCalculationContext
     public let input: AssetPositionInput
@@ -35,7 +45,7 @@ public struct AssetHolding: Hashable, Sendable {
     public let quantity: ExactDecimal
     public let ownership: ExactDecimal
     public let openingBasis: ExactQuantity?
-    public let distributions: [Money]
+    public let distributions: [HoldingDistribution]
 }
 
 public enum AssetPositionRun {

@@ -8,8 +8,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 2. F252 Corporate actions are asset-level
 
-- [ ] 2.1 Add tests: two positions of one asset where an adjustment names position A and only A changes; a per-unit distribution on a zero-quantity position gives none. Red.
-- [ ] 2.2 Make `quantityAdjustment` carry a position, skip adjustments for other positions in holding and history, update call sites and `docs/data-model.md` wording if it mentions the old shape. Check: focused holding and history tests.
+- [x] 2.1 Add tests: two positions of one asset where an adjustment names position A and only A changes; a per-unit distribution on a zero-quantity position gives none. Red.
+- [x] 2.2 Make `quantityAdjustment` carry a position, skip adjustments for other positions in holding and history, update call sites and `docs/data-model.md` wording if it mentions the old shape. Check: focused holding and history tests.
 
 ## 3. F247 Same-day holding order
 
@@ -38,8 +38,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 8. G-capital-assets-5 Distribution amount
 
-- [ ] 8.1 Add tests: per-unit 0.40 on quantity 10 with ownership 0.5 gives one dated value 2; a same-day acquisition is not counted; zero quantity gives none. Red.
-- [ ] 8.2 Change to `distribution(perUnit:)`, add `HoldingDistribution` (date and exact money value), compute from the start-of-day quantity and ownership. Update call sites and the distributions sentence in `docs/remaining-financial-calculations.md` and `docs/domain-model.md`.
+- [x] 8.1 Add tests: per-unit 0.40 on quantity 10 with ownership 0.5 gives one dated value 2; a same-day acquisition is not counted; zero quantity gives none. Red.
+- [x] 8.2 Change to `distribution(perUnit:)`, add `HoldingDistribution` (date and exact money value), compute from the start-of-day quantity and ownership. Update call sites and the distributions sentence in `docs/remaining-financial-calculations.md` and `docs/domain-model.md`.
 
 ## 9. F251 quantityAdjustment basis treatment
 

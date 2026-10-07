@@ -78,7 +78,7 @@ struct CostBasisHistoryState {
         if value.disposedBasis == nil { gaps.append("unknown realized gain") }
     }
     private mutating func apply(_ action: CorporateAction) throws {
-        guard action.asset == asset else { return }
+        guard action.asset == asset, action.applies(to: inventory.position) else { return }
         switch action.kind {
         case .split(let ratio): inventory = try CostBasisEngine.split(inventory, ratio: ratio)
         case .distribution: break

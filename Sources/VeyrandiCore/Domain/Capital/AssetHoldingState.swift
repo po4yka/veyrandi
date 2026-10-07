@@ -4,7 +4,7 @@ struct AssetHoldingState {
     var asset: ScopedReference<Asset>
     var quantity: ExactDecimal
     var basis: ExactQuantity?
-    var distributions: [Money] = []
+    var distributions: [HoldingDistribution] = []
     var gaps: [String] = []
     var asOf: FinancialDate
 
@@ -31,7 +31,10 @@ struct AssetHoldingState {
         for date in dates where date > input.position.basis.asOf && date <= cutoff {
             let actions = input.actions.filter { $0.date == date && $0.metadata.state.hasFinancialEffect }
                 .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
-            for action in actions where action.asset == asset { try apply(action) }
+            let startQuantity = quantity
+            for action in actions where action.asset == asset && action.applies(to: positionReference) {
+                try apply(action, startQuantity: startQuantity)
+            }
             let movements = input.movements.filter {
                 $0.definition.date == date && $0.metadata.state.hasFinancialEffect
             }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
@@ -58,15 +61,23 @@ struct AssetHoldingState {
             }
         }
     }
-    private mutating func apply(_ action: CorporateAction) throws {
+    private var positionReference: ScopedReference<AssetPosition> {
+        ScopedReference(spaceID: input.position.metadata.spaceID, id: input.position.id)
+    }
+    private mutating func apply(_ action: CorporateAction, startQuantity: ExactDecimal) throws {
         switch action.kind {
         case .split(let ratio): quantity = try quantity.multiplied(by: ratio)
         case .conversion(let target, let ratio):
             quantity = try quantity.multiplied(by: ratio)
             asset = target
             try conversionBasis(action)
-        case .distribution(let money): distributions.append(money)
-        case .quantityAdjustment(let increase, let amount):
+        case .distribution(let perUnit):
+            guard startQuantity.isPositive else { break }
+            let owned = try ExactRational(startQuantity).multiplied(by: ExactRational(input.position.basis.ownership))
+            distributions.append(
+                HoldingDistribution(
+                    date: action.date, value: try MoneyCalculations.quantity(perUnit).scaled(by: owned)))
+        case .quantityAdjustment(_, let increase, let amount):
             try adjust(action, increase: increase, amount: amount)
         }
     }

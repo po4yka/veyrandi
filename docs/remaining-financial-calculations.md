@@ -215,8 +215,13 @@ divide a non-additive 30/360 segment into daily approximations.
 
 Dated holdings reduce quantities after the position anchor and reject overselling.
 A split multiplies quantity and preserves total cost. Conversion and quantity
-adjustment need explicit cost treatment. Distributions are separate cash values;
-they do not add quantity or external contributions. Ownership remains explicit.
+adjustment need explicit cost treatment. A quantity adjustment names the one
+position it changes; a holding or cost history ignores an adjustment for another
+position. A distribution is an amount per unit. A holding reports each
+distribution as a dated exact value: the quantity held at the start of that day
+times ownership times the per-unit amount, and none when that quantity is zero.
+Distributions are separate cash values; they do not add quantity or external
+contributions. Ownership remains explicit.
 
 FIFO consumes oldest lots with stable ID ties. Specific-lot disposal must conserve
 the sold quantity. Average cost is total known basis/total quantity; physical

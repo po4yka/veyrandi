@@ -21,6 +21,15 @@ struct HoldingScenario {
                 costPolicy: policy))
     }
 
+    /// A second position of the same asset in the same space.
+    func sibling(quantity: String, cost: String? = nil) throws -> AssetPosition {
+        try AssetPosition(
+            metadata: metadata, asset: asset,
+            basis: PositionBasis(
+                quantity: ExactDecimal(quantity), cost: cost.map { try Money($0, currency: .usd) },
+                asOf: CapitalCalculationFixture.date()))
+    }
+
     var positionReference: ScopedReference<AssetPosition> {
         ScopedReference(spaceID: metadata.spaceID, id: position.id)
     }
@@ -127,5 +136,69 @@ struct AssetHoldingTests {
         #expect(result.value?.asset == target)
         #expect(result.value?.openingBasis == (basis == "-" ? nil : try HoldingExpect.usd(basis)))
         #expect(result.gaps == gaps)
+    }
+}
+
+struct HoldingCorporateActionTests {
+    @Test func quantityAdjustmentChangesOnlyTheNamedPosition() throws {
+        let scenario = try HoldingScenario(quantity: "5", cost: "50")
+        let other = try scenario.sibling(quantity: "5", cost: "50")
+        let adjustment = try scenario.action(
+            .quantityAdjustment(
+                position: scenario.positionReference, increase: false, quantity: HoldingExpect.decimal("1")),
+            day: 2)
+        let treatments: [EntityID<CorporateAction>: CorporateBasisTreatment] = [adjustment.id: .preserve]
+        let named = try scenario.evaluate(
+            AssetPositionInput(position: scenario.position, actions: [adjustment], conversionBasis: treatments))
+        let unnamed = try scenario.evaluate(
+            AssetPositionInput(position: other, actions: [adjustment], conversionBasis: treatments))
+        #expect(named.value?.quantity == (try HoldingExpect.decimal("4")))
+        #expect(unnamed.value?.quantity == (try HoldingExpect.decimal("5")))
+        #expect(unnamed.value?.openingBasis == (try HoldingExpect.usd("50")))
+    }
+
+    @Test func quantityAdjustmentIncreaseAddsQuantityAndSuppliedCost() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100")
+        let adjustment = try scenario.action(
+            .quantityAdjustment(
+                position: scenario.positionReference, increase: true, quantity: HoldingExpect.decimal("2")),
+            day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, actions: [adjustment],
+            adjustmentCosts: [adjustment.id: try Money("30", currency: .usd)])
+        let result = try scenario.evaluate(input)
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("6")))
+        #expect(result.value?.openingBasis == (try HoldingExpect.usd("130")))
+    }
+
+    @Test func distributionScalesPerUnitAmountByQuantityAndOwnership() throws {
+        let scenario = try HoldingScenario(quantity: "10", cost: "100", ownership: "0.5")
+        let distribution = try scenario.action(.distribution(perUnit: Money("0.40", currency: .usd)), day: 3)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, actions: [distribution]))
+        #expect(
+            result.value?.distributions
+                == [HoldingDistribution(date: try CapitalCalculationFixture.date(3), value: try HoldingExpect.usd("2"))]
+        )
+    }
+
+    @Test func distributionIgnoresSameDayAcquisitionAndZeroQuantity() throws {
+        let scenario = try HoldingScenario(quantity: "0")
+        let distribution = try scenario.action(.distribution(perUnit: Money("0.40", currency: .usd)), day: 2)
+        let acquisition = try scenario.movement(.acquisition, "5", day: 2)
+        let sameDay = try scenario.evaluate(
+            AssetPositionInput(
+                position: scenario.position, movements: [acquisition], actions: [distribution],
+                movementCosts: [acquisition.id: try HoldingExpect.usd("10")]))
+        #expect(sameDay.value?.distributions.isEmpty == true)
+        #expect(sameDay.value?.quantity == (try HoldingExpect.decimal("5")))
+        let later = try scenario.action(.distribution(perUnit: Money("0.40", currency: .usd)), day: 3)
+        let afterwards = try scenario.evaluate(
+            AssetPositionInput(
+                position: scenario.position, movements: [acquisition], actions: [later],
+                movementCosts: [acquisition.id: try HoldingExpect.usd("10")]))
+        #expect(
+            afterwards.value?.distributions
+                == [HoldingDistribution(date: try CapitalCalculationFixture.date(3), value: try HoldingExpect.usd("2"))]
+        )
     }
 }

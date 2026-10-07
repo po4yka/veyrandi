@@ -117,3 +117,26 @@ extension CostBasisHistoryTests {
         #expect(result.gaps.isEmpty)
     }
 }
+
+extension CostBasisHistoryTests {
+    @Test func quantityAdjustmentForAnotherPositionDoesNotChangeTheHistory() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let position = try CapitalCalculationFixture.position(metadata)
+        let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
+        let lot = try CostLot(
+            metadata: metadata, position: ref,
+            basis: LotBasis(
+                acquired: CapitalCalculationFixture.date(), quantity: ExactDecimal("3"),
+                cost: Money("100", currency: .usd)))
+        let otherPosition = ScopedReference<AssetPosition>(spaceID: metadata.spaceID, id: EntityID())
+        let action = try CorporateAction(
+            metadata: metadata, asset: position.asset, date: CapitalCalculationFixture.date(2),
+            kind: .quantityAdjustment(position: otherPosition, increase: false, quantity: ExactDecimal("1")))
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: position, lots: [lot]), actions: [action], acquisitionTrades: [:])
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(3))
+        let result = try CostBasisEngine.evaluate(records, context: context, currentBasis: context.basis)
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("3")])
+    }
+}
