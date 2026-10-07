@@ -121,13 +121,13 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 24. F742 Large-operand rational tests
 
-- [ ] 24.1 Add seeded 500 to 2,000-digit operand tests to `RationalResourceTests.swift` through the public API: build large fractions as products of random 38-digit decimals, then check `(x + y) - y == x`, `(x * y) / y == x`, comparison consistency and a quantization identity. Record that these pass after group 7 and would time out before it.
-- [ ] 24.2 Report to the orchestrator that the Capital engine horizon tests (10-year monthly payoff, 1-year daily deposit, 360-period annuity) belong to the Capital area. Check: `swift test --filter RationalResourceTests`.
+- [x] 24.1 Add seeded 500 to 2,000-digit operand tests to `RationalResourceTests.swift` through the public API: build large fractions as products of random 38-digit decimals, then check `(x + y) - y == x`, `(x * y) / y == x`, comparison consistency and a quantization identity. Record that these pass after group 7 and would time out before it.
+- [x] 24.2 Report to the orchestrator that the Capital engine horizon tests (10-year monthly payoff, 1-year daily deposit, 360-period annuity) belong to the Capital area. Check: `swift test --filter RationalResourceTests`.
 
 ## 25. F29 Numeric contract coverage
 
-- [ ] 25.1 Add parameterized tests in `Tests/VeyrandiCoreTests/Numerics/`: carry and borrow around 10^9 and 10^18; add, subtract, divide and quantize at the 4,096-digit limit; negative ties (-3/8 half-even is -0.38); directed modes with exact (4/8) and non-unit (3/8, -3/8) numerators; a seeded differential test against vectors precomputed with Python `fractions`; a KWD (3-digit) `converted` case in `MoneyCalculationTests.swift`.
-- [ ] 25.2 Fix any defect these tests expose, with a failing test first. Check: `swift test --filter 'Numerics|MoneyCalculationTests'`.
+- [x] 25.1 Add parameterized tests in `Tests/VeyrandiCoreTests/Numerics/`: carry and borrow around 10^9 and 10^18; add, subtract, divide and quantize at the 4,096-digit limit; negative ties (-3/8 half-even is -0.38); directed modes with exact (4/8) and non-unit (3/8, -3/8) numerators; a seeded differential test against vectors precomputed with Python `fractions`; a KWD (3-digit) `converted` case in `MoneyCalculationTests.swift`.
+- [x] 25.2 Fix any defect these tests expose, with a failing test first. Check: `swift test --filter 'Numerics|MoneyCalculationTests'`.
 
 ## 26. F661 Allocator and decimal-loss coverage
 

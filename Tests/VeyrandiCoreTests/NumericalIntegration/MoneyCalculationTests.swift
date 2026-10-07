@@ -65,5 +65,21 @@ struct MoneyCalculationTests {
             #expect(result.quantization.wasRounded)
         }
     }
-
+    @Test func threeDigitCurrencyConvertsAtItsOwnPrecision() throws {
+        let kuwaiti = try Currency(code: "KWD")
+        #expect(kuwaiti.minorUnits == 3)
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: kuwaiti), rate: ExactDecimal("0.0005"),
+            provenance: RateProvenance(source: "User", date: FinancialDate(year: 2026, month: 10, day: 4)))
+        // Amount x 0.0005 is a tie at the third digit for odd amounts; half-even keeps an even last digit.
+        let cases = [("1", "0"), ("3", "0.002"), ("5", "0.002"), ("7", "0.004"), ("-5", "-0.002"), ("2000", "1")]
+        for (amount, expected) in cases {
+            let result = try MoneyCalculations.converted(Money(amount, currency: .eur), using: rate)
+            #expect(result.money == (try Money(expected, currency: kuwaiti)))
+            #expect(result.quantization.policy.scale == 3)
+        }
+        let exact = try MoneyCalculations.converted(Money("10", currency: .eur), using: rate)
+        #expect(exact.money == (try Money("0.005", currency: kuwaiti)))
+        #expect(!exact.quantization.wasRounded)
+    }
 }
