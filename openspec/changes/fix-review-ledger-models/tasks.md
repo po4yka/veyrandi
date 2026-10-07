@@ -139,8 +139,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 28. F88 Purchase-level refund excess
 
-- [ ] 28.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: two links of 60 EUR to a 100 EUR purchase give excess 20 EUR; a trashed link and a link to another purchase do not count; an unlinked refund counts for no purchase; a cost in another currency throws `currencyMismatch`; one link of 100 gives zero. Red: compile failure for `excess(of:purchase:cost:)`.
-- [ ] 28.2 Replace `RefundLink.excess(over:)` with the purchase-level function, update its two test call sites, and add the aggregate rule to `docs/domain-model.md` (refund paragraph). Check: focused `LedgerRetainedBasisTests` pass.
+- [x] 28.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: two links of 60 EUR to a 100 EUR purchase give excess 20 EUR; a trashed link and a link to another purchase do not count; an unlinked refund counts for no purchase; a cost in another currency throws `currencyMismatch`; one link of 100 gives zero. Red: compile failure for `excess(of:purchase:cost:)`.
+- [x] 28.2 Replace `RefundLink.excess(over:)` with the purchase-level function, update its two test call sites, and add the aggregate rule to `docs/domain-model.md` (refund paragraph). Check: focused `LedgerRetainedBasisTests` pass.
 
 ## 29. F119 Test gaps for scoped models
 

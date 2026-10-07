@@ -73,10 +73,15 @@ public struct RefundLink: Hashable, DomainEntity {
         self.allocation = allocation
     }
 
-    public func excess(over purchaseCost: Money) throws -> Money {
-        let covered = allocation.coverageBasis?.purchaseMoney ?? amount
-        let difference = try covered.subtracting(purchaseCost)
-        return difference.isPositive ? difference : Money(.zero, currency: covered.currency)
+    public static func excess(
+        of links: [Self], purchase: ScopedReference<EventComponent>, cost: Money
+    ) throws -> Money {
+        var covered = Money(.zero, currency: cost.currency)
+        for link in links where link.purchase == purchase && link.metadata.state.hasFinancialEffect {
+            covered = try covered.adding(link.allocation.coverageBasis?.purchaseMoney ?? link.amount)
+        }
+        let difference = try covered.subtracting(cost)
+        return difference.isPositive ? difference : Money(.zero, currency: cost.currency)
     }
 
     public static func validateAllocations(

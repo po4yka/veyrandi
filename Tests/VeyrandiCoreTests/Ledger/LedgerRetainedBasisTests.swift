@@ -55,15 +55,18 @@ struct LedgerRetainedBasisTests {
             provenance: .init(source: "Synthetic accepted rate", date: date)
         )
         let received = try Money("144", currency: .usd)
+        let purchase = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: .init())
         let allocation = try RefundAllocation(
-            refund: fixture.componentReference, purchase: .init(spaceID: fixture.metadata.spaceID, id: .init()),
+            refund: fixture.componentReference, purchase: purchase,
             amount: received,
             coverageBasis: .init(purchaseMoney: Money("120", currency: .eur), conversionBasis: rate)
         )
         let link = try RefundLink(metadata: fixture.metadata, allocation: allocation, received: received)
         try RefundLink.validateAllocations([link], refund: fixture.componentReference, received: received)
         #expect(link.amount == received)
-        #expect(try link.excess(over: Money("100", currency: .eur)) == Money("20", currency: .eur))
+        #expect(
+            try RefundLink.excess(of: [link], purchase: purchase, cost: Money("100", currency: .eur))
+                == Money("20", currency: .eur))
         #expect(link.allocation.coverageBasis?.conversionBasis == rate)
         #expect(throws: DomainValidationError.missingReference("refund conversion")) {
             try RefundAllocation(
@@ -160,6 +163,45 @@ struct LedgerRetainedBasisTests {
         #expect(throws: DomainValidationError.duplicateIdentity) {
             try RefundLink.validateAllocations(
                 [links[0], links[0]], refund: fixture.componentReference, received: received)
+        }
+    }
+
+    @Test("Purchase excess sums the effective links of one purchase")
+    func purchaseExcessAggregatesLinks() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let purchase = ScopedReference<EventComponent>(spaceID: space, id: .init())
+        let other = ScopedReference<EventComponent>(spaceID: space, id: .init())
+        let cost = try Money("100", currency: .eur)
+        func link(
+            _ amount: String, purchase: ScopedReference<EventComponent>?, state: LifecycleState = .active
+        ) throws -> RefundLink {
+            let money = try Money(amount, currency: .eur)
+            return try RefundLink(
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+                allocation: .init(
+                    refund: fixture.componentReference, purchase: purchase, amount: money,
+                    coverageBasis: purchase == nil ? nil : .init(purchaseMoney: money)),
+                received: money)
+        }
+        // Two 60 EUR refunds cover a 100 EUR purchase twice over: 120 - 100.
+        let two = [try link("60", purchase: purchase), try link("60", purchase: purchase)]
+        #expect(try RefundLink.excess(of: two, purchase: purchase, cost: cost) == Money("20", currency: .eur))
+        // A trashed link and a link to another purchase do not count.
+        let noisy = [
+            try link("60", purchase: purchase),
+            try link("60", purchase: purchase, state: .trashed(removedAt: Date(timeIntervalSince1970: 1))),
+            try link("60", purchase: other),
+        ]
+        #expect(try RefundLink.excess(of: noisy, purchase: purchase, cost: cost) == Money("0", currency: .eur))
+        // An unlinked refund counts for no purchase.
+        let unlinked = [try link("500", purchase: nil)]
+        #expect(try RefundLink.excess(of: unlinked, purchase: purchase, cost: cost) == Money("0", currency: .eur))
+        // One link equal to the cost leaves no excess.
+        let exact = [try link("100", purchase: purchase)]
+        #expect(try RefundLink.excess(of: exact, purchase: purchase, cost: cost) == Money("0", currency: .eur))
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try RefundLink.excess(of: two, purchase: purchase, cost: Money("100", currency: .usd))
         }
     }
 }

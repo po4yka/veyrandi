@@ -117,12 +117,17 @@ extension LedgerRecoveryTests {
     @Test("Over-refund keeps all received cash and flags the purchase discrepancy")
     func overRefund() throws {
         let fixture = try LedgerFixture()
+        let purchase = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: .init())
         let link = try RefundLink(
             metadata: fixture.metadata,
-            allocation: .init(refund: fixture.componentReference, amount: Money("120", currency: .eur)),
+            allocation: .init(
+                refund: fixture.componentReference, purchase: purchase, amount: Money("120", currency: .eur),
+                coverageBasis: .init(purchaseMoney: Money("120", currency: .eur))),
             received: Money("120", currency: .eur)
         )
-        #expect(try link.excess(over: Money("100", currency: .eur)) == Money("20", currency: .eur))
+        #expect(
+            try RefundLink.excess(of: [link], purchase: purchase, cost: Money("100", currency: .eur))
+                == Money("20", currency: .eur))
         #expect(link.amount == (try Money("120", currency: .eur)))
         #expect(throws: DomainValidationError.outOfRange("refund allocation")) {
             try RefundLink(

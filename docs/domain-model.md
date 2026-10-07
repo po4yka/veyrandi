@@ -183,7 +183,7 @@ not change the old payment. Expected refunds remain obligations or candidates. A
 known purchase amount still records all received cash. Flag the excess as an
 over-refund or explicit credit for review; do not clamp the actual movement.
 Refund allocations may not exceed received refund money; discrepancies against
-original purchase cost remain visible.
+original purchase cost remain visible. The excess over a purchase is the sum of the covered amounts of all effective links to that purchase, in the purchase currency, less the purchase cost; trashed links and links to other purchases do not count.
 
 ## Bilateral transfers between spaces
 
