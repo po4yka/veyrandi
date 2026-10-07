@@ -106,7 +106,7 @@
 - [x] 6.20 Fix: date the normalization at the earlier of the cutoff and the period end (G-planning-plans-subs-7)
 - [x] 6.21 Test first: a subscription whose terms and recurrence terms all end before the date has normalized zero and no gap, and a hole between terms keeps the gap (G-planning-plans-subs-8)
 - [x] 6.22 Fix: return known zero when all terms end before the date and keep the gap otherwise (G-planning-plans-subs-8)
-- [ ] 6.23 Test: table-driven normalization for every `RecurrenceSchedule` case (monthly every N, yearly every N, daily, interval, weekly with several weekdays) with independently computed rationals, a positive actual and a refund reduction (F804)
+- [x] 6.23 Test: table-driven normalization for every `RecurrenceSchedule` case (monthly every N, yearly every N, daily, interval, weekly with several weekdays) with independently computed rationals, a positive actual and a refund reduction (F804)
 
 ## 7. Subscription discovery (SubscriptionDiscovery.swift)
 
