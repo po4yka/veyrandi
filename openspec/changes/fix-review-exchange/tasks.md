@@ -116,8 +116,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 23. F150 Per-currency staleness versus pair usability
 
-- [ ] 23.1 Add an Application test: with `asOf` 10 and limit 4, USD has rows on days 7 and 2 and EUR has rows on days 9 and 2, so the only date with both legs is day 2; `stale` is false, `staleCurrencies` is empty and a EUR to USD conversion throws `stale`; with only USD day 7 and EUR day 9 there is no common date and the conversion throws `unavailable`. Expected green: it pins the documented rule.
-- [ ] 23.2 Document in `docs/currency-rate-integrations.md` that `stale` and `staleCurrencies` are per currency and that conversion applies the same-date rule. Check: `git diff --check`.
+- [x] 23.1 Add an Application test: with `asOf` 10 and limit 4, USD has rows on days 7 and 2 and EUR has rows on days 9 and 2, so the only date with both legs is day 2; `stale` is false, `staleCurrencies` is empty and a EUR to USD conversion throws `stale`; with only USD day 7 and EUR day 9 there is no common date and the conversion throws `unavailable`. Expected green: it pins the documented rule.
+- [x] 23.2 Document in `docs/currency-rate-integrations.md` that `stale` and `staleCurrencies` are per currency and that conversion applies the same-date rule. Check: `git diff --check`.
 
 ## 24. F149 Deterministic equal-path choice
 

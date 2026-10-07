@@ -114,4 +114,33 @@ struct FXReadConversionTests {
             table: read.table, from: "USD", to: "GEL", asOf: today.adding(days: -3), kind: .officialReference)
         #expect(earlier.multiplier == ExactRational(try ExactDecimal("2.5")))
     }
+
+    /// `stale` and `staleCurrencies` judge each currency by its newest row. A conversion needs both legs on
+    /// one date, so a pair can be unusable while no currency is stale.
+    @Test func pairUsabilityFollowsTheSameDateRuleNotThePerCurrencyStaleness() async throws {
+        let currencies: Set<String> = ["USD", "EUR", "GEL"]
+        let split = try await Self.read(
+            source: .nbg,
+            rows: [
+                Self.row(.nbg, "USD", "GEL", kind: .officialReference, offset: -3),
+                Self.row(.nbg, "USD", "GEL", kind: .officialReference, offset: -8),
+                Self.row(.nbg, "EUR", "GEL", kind: .officialReference, offset: -1),
+                Self.row(.nbg, "EUR", "GEL", kind: .officialReference, offset: -8),
+            ], currencies: currencies)
+        #expect(!split.stale)
+        #expect(split.staleCurrencies.isEmpty)
+        let pair = try Self.pair("EUR", "USD")
+        #expect(throws: FXError.stale) { try split.conversion(pair: pair, kind: .officialReference) }
+        let allowed = try split.conversion(pair: pair, kind: .officialReference, allowsStale: true)
+        #expect(try allowed.date == Self.today().adding(days: -8))
+
+        let disjoint = try await Self.read(
+            source: .nbg,
+            rows: [
+                Self.row(.nbg, "USD", "GEL", kind: .officialReference, offset: -3),
+                Self.row(.nbg, "EUR", "GEL", kind: .officialReference, offset: -1),
+            ], currencies: currencies)
+        #expect(!disjoint.stale)
+        #expect(throws: FXError.unavailable) { try disjoint.conversion(pair: pair, kind: .officialReference) }
+    }
 }

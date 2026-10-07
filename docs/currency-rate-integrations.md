@@ -114,6 +114,9 @@ range read is the range end. For per-day pricing inside a range, call
 Conversion can still report `unavailable` or `conflict`. The default age limit
 is four days; choose a different limit explicitly for quarterly reporting or
 other source schedules. Stale conversions fail unless `allowsStale` is true.
+`stale` and `staleCurrencies` judge each currency by its newest row. A conversion
+needs both legs on one date, so it can fail as `stale` or `unavailable` while no
+currency is stale; the conversion result is the pair check.
 
 The supplied cache is bounded memory storage. It lasts only for the service
 process. A future durable adapter can implement `FXRateCache`; persistence,
