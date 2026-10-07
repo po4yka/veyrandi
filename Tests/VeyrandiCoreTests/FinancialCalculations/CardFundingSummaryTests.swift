@@ -17,12 +17,9 @@ import VeyrandiCore
             currentReadBasis: fixture.base.basis)
     }
 
-    private func rate(_ source: Currency, _ destination: Currency, _ value: String, _ day: FinancialDate) throws
-        -> ExchangeRateBasis
-    {
+    private func rate(_ pair: CurrencyPair, _ value: String, _ day: FinancialDate) throws -> ExchangeRateBasis {
         try ExchangeRateBasis(
-            pair: .init(source: source, destination: destination), rate: ExactDecimal(value),
-            provenance: .init(source: "Synthetic summary rate", date: day))
+            pair: pair, rate: ExactDecimal(value), provenance: .init(source: "Synthetic summary rate", date: day))
     }
 
     /// A 40 EUR reserve whose estimate rate converts to GEL, so the allocation rate cannot reach USD.
@@ -30,12 +27,12 @@ import VeyrandiCore
         let day = fixture.base.day
         let assignment = try FundingAssignment(
             money: Money("40", currency: .eur), source: .pool, targetEstimate: Money("34", currency: .gel),
-            exchangeRate: rate(.eur, .gel, "0.85", day))
+            exchangeRate: rate(.init(source: .eur, destination: .gel), "0.85", day))
         let allocation = try FundingAllocation(
             metadata: fixture.base.metadata, target: fixture.read.bindings[0].target, assignment: assignment)
         var records = fixture.read.funding.records
         records.allocations = [allocation]
-        if let reportingRate { records.rates = [try rate(.eur, .usd, reportingRate, day)] }
+        if let reportingRate { records.rates = [try rate(.init(source: .eur, destination: .usd), reportingRate, day)] }
         return records
     }
 

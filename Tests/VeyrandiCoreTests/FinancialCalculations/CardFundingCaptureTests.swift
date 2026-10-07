@@ -2,11 +2,10 @@ import Testing
 import VeyrandiCore
 
 @Suite struct CardFundingCaptureTests {
+    private typealias Input = CalculationInputRevision
     private static let useID = EntityID<FundingUse>()
 
-    private func summaryInputs(_ read: CardFundingRead, _ fixture: CardFundingFixture) throws
-        -> [CalculationInputRevision]
-    {
+    private func summaryInputs(_ read: CardFundingRead, _ fixture: CardFundingFixture) throws -> [Input] {
         try CardFundingEngine.summary(
             binding: fixture.request.binding, read: read, currentReadBasis: fixture.base.basis
         ).context.inputs
@@ -58,11 +57,10 @@ import VeyrandiCore
         let source = try #require(fixture.read.funding.records.allocations.first)
         func variant(target: ScopedReference<FundingTarget>, period: FinancialDateRange?) throws -> CardFundingRead {
             var records = fixture.read.funding.records
-            records.allocations = [
-                try FundingAllocation(
-                    id: source.id, metadata: source.metadata, target: target, assignment: source.assignment,
-                    period: period)
-            ]
+            let allocation = try FundingAllocation(
+                id: source.id, metadata: source.metadata, target: target, assignment: source.assignment,
+                period: period)
+            records.allocations = [allocation]
             return try read(fixture, records: records)
         }
         let day = fixture.base.day
