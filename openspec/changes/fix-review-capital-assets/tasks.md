@@ -204,8 +204,16 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 - [x] 42.1 Confirm with `rg ValuationInput Sources Tests docs` that only the declaration, `RecordFamilyCoverage`, one test and two docs mention it. TDD is not applicable to dead-code removal; the build is the check.
 - [x] 42.2 Delete the type, its coverage entry and test case, and correct the rows in `docs/data-model.md` and `docs/business-models.md`. Check: `swift build --build-tests` and the record family coverage test pass.
 
-## 43. Final checks
+## 43. Independent review corrections
 
-- [ ] 43.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the totals in evidence.md.
-- [ ] 43.2 Run `./tools/lint.sh` after formatting changed Swift files with `xcrun swift-format format -i`.
-- [ ] 43.3 Run `./tools/openspec.sh validate fix-review-capital-assets --strict --no-interactive` and `git diff --check`.
+- [x] 43.1 G-capital-assets-1: add tests for a reviewed quantity adjustment increase and decrease on an empty position and keep the unreviewed one skipped. Red for the first two. In `CostBasisHistoryState.apply`, skip a conversion without positive quantity, and an adjustment without a reviewed lot selection.
+- [x] 43.2 G-capital-assets-8: add tests with the distribution ID sorting before and after the conversion ID in the validation and in the holding, and a distribution of the new asset on the conversion date. Red. Check every action of one date against the asset held at the start of the date in `validateActions` and in `AssetHoldingState`.
+- [x] 43.3 F282: build `CostBasisRecordIndex` once and use it in `validateDisposals`, `validateAcquisitions`, `validateCorporateLots` and `CostTradeActualValidation`. Behavior preserving, so the large-record test stays the check. Closed-lot pruning is deferred by design, so F282 is partly addressed.
+- [x] 43.4 F280: the limit stays. Ratios are `ExactDecimal`, so a non-terminating ratio fails closed and a reverse split uses a quantity adjustment decrease. A rational ratio type (numerator and denominator) is the long-term option and is not delivered here.
+- [x] 43.5 Commit messages: reword the two subjects over 72 characters and give the three style commits a body, on this unpushed branch only.
+
+## 44. Final checks
+
+- [ ] 44.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the totals in evidence.md.
+- [ ] 44.2 Run `./tools/lint.sh` after formatting changed Swift files with `xcrun swift-format format -i`.
+- [ ] 44.3 Run `./tools/openspec.sh validate fix-review-capital-assets --strict --no-interactive` and `git diff --check`.

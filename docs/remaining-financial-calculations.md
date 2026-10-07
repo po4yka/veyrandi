@@ -286,11 +286,15 @@ a quantity change from a corporate event is a quantity adjustment action.
 Cost history starts at `initialAsset`, the asset of the lots when they were
 acquired. Effective actions up to the cutoff, in date order, must follow the
 conversion chain from that asset (A to B, then B to C); an action of any other
-asset fails as an invalid value. Trashed actions and actions after the cutoff
-are not checked. A conversion or quantity adjustment dated while the history
-holds no positive quantity changes no lot and needs no reviewed lot adjustment;
-the conversion still moves the asset chain. A cutoff before the position anchor
-fails as an out-of-range value.
+asset fails as an invalid value. Every action of one date belongs to the asset
+held at the start of that date, so a distribution of the old asset on the date
+of a conversion is valid whatever the record IDs. Trashed actions and actions
+after the cutoff are not checked. A conversion dated while the history holds no
+positive quantity changes no lot and needs no reviewed lot adjustment; it still
+moves the asset chain. A quantity adjustment dated then is skipped only when it
+has no reviewed lot adjustment; a reviewed one is applied, so the review decides
+whether the quantity may change. A cutoff before the position anchor fails as
+an out-of-range value.
 
 A conversion or quantity adjustment changes lots only through a reviewed lot
 adjustment for an effective action. A split and a distribution take no reviewed
