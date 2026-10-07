@@ -39,8 +39,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F692 Unused allocation period
 
-- [ ] 8.1 TDD is not applicable to removal of a dead field; the build and the existing card funding tests are the check. Confirm with `rg -n "\.period|period:" Sources/VeyrandiCore/Domain/Planning/Funding*.swift Sources/VeyrandiCore/Domain/Planning/CardFundingEngine.swift` that no engine reads the value.
-- [ ] 8.2 Remove `period` from `FundingAllocation` in `Sources/VeyrandiCore/Domain/Planning/Funding.swift`, the argument in `Sources/VeyrandiCore/Domain/Planning/CardFundingEngine.swift` and `Tests/VeyrandiCoreTests/FinancialCalculations/CardFundingBoundaryTests.swift`, and the `period` column in `docs/data-model.md`. Check: `swift build --build-tests` and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter CardFundingBoundaryTests` pass.
+- [x] 8.1 Not reproduced: `BudgetCashFunding.swift` reads `allocation.period`, so the field is not dead; pinned by a funding run test instead. Original task: TDD is not applicable to removal of a dead field; the build and the existing card funding tests are the check. Confirm with `rg -n "\.period|period:" Sources/VeyrandiCore/Domain/Planning/Funding*.swift Sources/VeyrandiCore/Domain/Planning/CardFundingEngine.swift` that no engine reads the value.
+- [x] 8.2 Skipped, field kept (see 8.1). Original task: remove `period` from `FundingAllocation` in `Sources/VeyrandiCore/Domain/Planning/Funding.swift`, the argument in `Sources/VeyrandiCore/Domain/Planning/CardFundingEngine.swift` and `Tests/VeyrandiCoreTests/FinancialCalculations/CardFundingBoundaryTests.swift`, and the `period` column in `docs/data-model.md`. Check: `swift build --build-tests` and `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter CardFundingBoundaryTests` pass.
 
 ## 9. G-planning-funding-forecast-3 Protected reserve purpose
 

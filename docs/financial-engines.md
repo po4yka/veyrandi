@@ -98,6 +98,7 @@ share its target. Account and pooled allocations draw on the same backing. A fal
 in backing exposes shortage instead of creating credit. Missing balances or rates
 block proposals that depend on them. Original assigned denomination stays fixed;
 an FX estimate changes target coverage only.
+An allocation period scopes budget cash funding to one budget period. The funding run reserves backing for every effective allocation, whatever its period, so current and future period allocations all reduce the unassigned pool.
 
 Proposals apply priority, explicit order and stable identity. Top-up requests the
 positive target gap; fixed contribution retains its stated amount. Amount-by-date

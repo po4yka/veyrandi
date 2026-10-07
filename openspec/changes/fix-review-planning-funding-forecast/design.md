@@ -37,7 +37,7 @@ Decision: `FundingDefinition.init` requires a fixed amount to use the target cur
 
 ### Allocation period and availability (F692, F391)
 
-F692: no rule defines period semantics, and inventing one could reject valid backing. Decision: remove `FundingAllocation.period`, its init argument and the `period` column in `docs/data-model.md`; update the one call in `CardFundingEngine.swift` and one test. Add the field back when a rule exists. F391: remove `FundingAvailability.unassigned(after:)`, because `FundingEngine` already defines unassigned on outstanding assignments and shortage. Keep `available` and `deficit`. The two tests that used the method move to `FundingEngine.evaluate` with the same numbers.
+F692: `FundingAllocation.period` is read by `BudgetCashFunding.swift` to scope budget cash funding, so the field is not dead. The funding run reserves backing for every effective allocation across current and future periods (f-100). Decision: keep the field, pin the funding run behavior with a test and state it in `docs/financial-engines.md`. F391: remove `FundingAvailability.unassigned(after:)`, because `FundingEngine` already defines unassigned on outstanding assignments and shortage. Keep `available` and `deficit`. The two tests that used the method move to `FundingEngine.evaluate` with the same numbers.
 
 ### Protected reserve (G-3)
 

@@ -20,6 +20,20 @@ struct FundingEngineBoundaryTests {
         #expect(next.assigned == (try Money("280", currency: .eur)))
         #expect(next.gaps == run.gaps)
     }
+    @Test func periodScopedAllocationStillReservesBackingInTheFundingRun() throws {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+        let original = try #require(records.allocations.first)
+        records.allocations = [
+            try FundingAllocation(
+                id: original.id, metadata: original.metadata, target: original.target,
+                assignment: original.assignment,
+                period: FinancialDateRange(start: executionDay(20), end: executionDay(27)))
+        ]
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.assigned == (try Money("300", currency: .eur)))
+        #expect(run.unassigned == (try Money("200", currency: .eur)))
+    }
     @Test func independentSourceShortagesAreSummedOnce() throws {
         let basis = try executionBasis()
         var records = try fundedRecords(basis: basis, cash: "30", assigned: "50")
