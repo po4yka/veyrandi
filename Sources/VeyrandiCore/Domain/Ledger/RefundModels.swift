@@ -20,6 +20,7 @@ public struct RefundAllocation: Hashable, Sendable {
         amount: Money, coverageBasis: RefundCoverageBasis? = nil
     ) throws {
         try purchase?.require(spaceID: refund.spaceID)
+        guard purchase != refund else { throw DomainValidationError.invalidValue("refund self coverage") }
         try amount.requirePositive()
         try amount.requireEntryPrecision()
         guard (purchase == nil) == (coverageBasis == nil) else {
@@ -85,11 +86,16 @@ public struct RefundLink: Hashable, DomainEntity {
         try received.requireEntryPrecision()
         guard Set(links.map(\.id)).count == links.count else { throw DomainValidationError.duplicateIdentity }
         var total = Money(.zero, currency: received.currency)
+        var coveredPurchases: Set<ScopedReference<EventComponent>> = []
         for link in links {
             try link.metadata.require(spaceID: refund.spaceID)
             guard link.refund == refund else { throw DomainValidationError.missingReference("refund allocation owner") }
             try link.amount.require(currency: received.currency)
-            if link.metadata.state.hasFinancialEffect { total = try total.adding(link.amount) }
+            guard link.metadata.state.hasFinancialEffect else { continue }
+            if let purchase = link.purchase, !coveredPurchases.insert(purchase).inserted {
+                throw DomainValidationError.invalidValue("duplicate refund coverage")
+            }
+            total = try total.adding(link.amount)
         }
         guard total.amount <= received.amount else { throw DomainValidationError.outOfRange("refund allocations") }
     }

@@ -129,8 +129,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 26. F106 Refund self-coverage and duplicate pairs
 
-- [ ] 26.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: an allocation whose purchase equals its refund throws `invalidValue("refund self coverage")`; two effective links with one pair fail `validateAllocations` with `invalidValue("duplicate refund coverage")`; a trashed duplicate passes. Red: all are accepted.
-- [ ] 26.2 Add both guards. Check: focused `LedgerRetainedBasisTests` pass.
+- [x] 26.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: an allocation whose purchase equals its refund throws `invalidValue("refund self coverage")`; two effective links with one pair fail `validateAllocations` with `invalidValue("duplicate refund coverage")`; a trashed duplicate passes. Red: all are accepted.
+- [x] 26.2 Add both guards. Check: focused `LedgerRetainedBasisTests` pass.
 
 ## 27. F81 Refund conversion uses lossy multiply
 

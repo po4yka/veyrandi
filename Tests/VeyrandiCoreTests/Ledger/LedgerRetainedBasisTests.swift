@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -84,6 +85,39 @@ struct LedgerRetainedBasisTests {
             try allocation(rate: longRate, covered: "617.28")
         }
         _ = try allocation(rate: "0.5", covered: "617.28")
+    }
+
+    @Test("A refund cannot cover itself and a pair is covered once")
+    func refundCoverageIsNotSelfOrDuplicate() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let purchase = ScopedReference<EventComponent>(spaceID: space, id: .init())
+        let received = try Money("100", currency: .eur)
+        #expect(throws: DomainValidationError.invalidValue("refund self coverage")) {
+            try RefundAllocation(
+                refund: fixture.componentReference, purchase: fixture.componentReference,
+                amount: Money("10", currency: .eur), coverageBasis: .init(purchaseMoney: Money("10", currency: .eur)))
+        }
+        func link(_ amount: String, purchase: ScopedReference<EventComponent>, state: LifecycleState = .active) throws
+            -> RefundLink
+        {
+            try RefundLink(
+                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+                allocation: .init(
+                    refund: fixture.componentReference, purchase: purchase, amount: Money(amount, currency: .eur),
+                    coverageBasis: .init(purchaseMoney: Money(amount, currency: .eur))),
+                received: received)
+        }
+        let first = try link("30", purchase: purchase)
+        let second = try link("20", purchase: purchase)
+        #expect(throws: DomainValidationError.invalidValue("duplicate refund coverage")) {
+            try RefundLink.validateAllocations([first, second], refund: fixture.componentReference, received: received)
+        }
+        let trashed = try link("20", purchase: purchase, state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))
+        try RefundLink.validateAllocations([first, trashed], refund: fixture.componentReference, received: received)
+        let otherPurchase = try link("20", purchase: .init(spaceID: space, id: .init()))
+        try RefundLink.validateAllocations(
+            [first, otherPurchase], refund: fixture.componentReference, received: received)
     }
 
     @Test("Separate refund allocations can exactly cover received money")
