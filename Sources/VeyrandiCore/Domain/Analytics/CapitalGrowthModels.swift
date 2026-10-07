@@ -165,8 +165,14 @@ public enum CapitalGrowthEngine {
         try right.requireCurrent(current)
         guard let first = left.value, let second = right.value, left.context == right.context,
             left.context == context, first.initial.currency == second.initial.currency,
-            first.start == second.start, first.path.map(\.date) == second.path.map(\.date)
+            first.start == second.start
         else {
+            return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["unaligned scenarios"])
+        }
+        guard first.depletion == nil, second.depletion == nil else {
+            return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["depleted scenario"])
+        }
+        guard first.path.map(\.date) == second.path.map(\.date) else {
             return try .init(context: context, formula: "capital.compare", value: nil, gaps: ["unaligned scenarios"])
         }
         let differences = try zip(first.path, second.path).map { try $0.nominal.subtracting($1.nominal) }

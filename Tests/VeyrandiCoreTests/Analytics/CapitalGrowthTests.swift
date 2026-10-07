@@ -162,11 +162,30 @@ struct CapitalGrowthTests {
         let otherDates = try scenario(fixture, days: [1, 3])
         let otherStart = try scenario(fixture, start: -1)
         let otherCurrency = try scenario(fixture, initial: Money("100", currency: .eur))
-        let depleted = try scenario(fixture, beginning: "-101")
-        for other in [otherDates, otherStart, otherCurrency, depleted] {
+        for other in [otherDates, otherStart, otherCurrency] {
             let result = try compare(fixture, base, other)
             #expect(result.value == nil)
             #expect(result.gaps == ["unaligned scenarios"])
+        }
+    }
+
+    @Test func aDepletedScenarioIsNeverComparedAsIfItWereAligned() throws {
+        let fixture = try AnalyticsFixture()
+        let initial = try fixture.money("100")
+        func simulate(_ periods: [CapitalGrowthPeriod]) throws -> FinancialCalculationResult<CapitalGrowthScenario> {
+            try CapitalGrowthEngine.simulate(
+                context: fixture.context, current: fixture.context.basis,
+                initial: initial, start: fixture.day, periods: periods)
+        }
+        // The first scenario is depleted in its second period, so its path ends on day 1, like the second one.
+        let depleted = try simulate([period(fixture, day: 1), period(fixture, day: 2, beginning: "-101")])
+        let truncated = try simulate([period(fixture, day: 1)])
+        #expect(depleted.value?.depletion?.periodIndex == 1)
+        #expect(truncated.value?.depletion == nil)
+        for (left, right) in [(depleted, truncated), (truncated, depleted), (depleted, depleted)] {
+            let result = try compare(fixture, left, right)
+            #expect(result.value == nil)
+            #expect(result.gaps == ["depleted scenario"])
         }
     }
 

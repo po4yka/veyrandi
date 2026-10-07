@@ -19,7 +19,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F812 Capital growth coverage
 
-- [x] 4.1 Add tests in `CapitalGrowthTests`: `compare` with aligned scenarios returns per-date nominal differences; different dates, a different start and a different currency give the gap "unaligned scenarios"; a depleted scenario compared with a full one is unaligned; two compounding periods with return 0.10 then 0.05 give 115.5; a period with a loss and tax rate 0.3 has tax 0; a negative return reduces capital. These pass on the fixed code from groups 2 and 3; record that no red is expected.
+- [x] 4.1 Add tests in `CapitalGrowthTests`: `compare` with aligned scenarios returns per-date nominal differences; different dates, a different start and a different currency give the gap "unaligned scenarios"; a depleted scenario compared with a full or truncated one gives the gap "depleted scenario" (group 35); two compounding periods with return 0.10 then 0.05 give 115.5; a period with a loss and tax rate 0.3 has tax 0; a negative return reduces capital. These pass on the fixed code from groups 2 and 3; record that no red is expected.
 
 ## 5. F496 Cash retention window
 

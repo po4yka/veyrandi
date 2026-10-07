@@ -22,7 +22,7 @@ Capital growth and time-weighted return SHALL reach their documented limit of 40
 - **THEN** the return is 0.32 and no period reports a discarded remainder
 
 ### Requirement: Capital depletion outcome
-A growth scenario SHALL treat a period whose opening or closing capital would be negative as a result, not as a failure. The simulation MUST stop at that period, return the path of the earlier periods, retain a typed depletion with the period number and its cause, and add a gap that names the period. The cause SHALL be a withdrawal when the opening capital after the beginning flow is negative, and costs when the closing capital after fees, tax and the ending flow is negative. A negative initial amount, a currency mismatch and a non-increasing date MUST still fail as invalid input. A comparison of a depleted scenario with another scenario MUST report unaligned scenarios.
+A growth scenario SHALL treat a period whose opening or closing capital would be negative as a result, not as a failure. The simulation MUST stop at that period, return the path of the earlier periods, retain a typed depletion with the period number and its cause, and add a gap that names the period. The cause SHALL be a withdrawal when the opening capital after the beginning flow is negative, and costs when the closing capital after fees, tax and the ending flow is negative. A negative initial amount, a currency mismatch and a non-increasing date MUST still fail as invalid input. A comparison of a depleted scenario with another scenario MUST return no value and the gap "depleted scenario", even when the dates of the partial path match the other scenario.
 
 #### Scenario: Withdrawal exceeds capital
 - **WHEN** capital 100 has a first-period beginning flow of -150
