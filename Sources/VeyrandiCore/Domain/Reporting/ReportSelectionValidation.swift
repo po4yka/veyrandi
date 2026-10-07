@@ -52,7 +52,9 @@ enum ReportSelectionValidation {
 
 enum ContextReportAllocation {
     static func validate(_ read: FinancialReportRead, index: ReportIndex) throws {
-        for (ref, group) in index.contextLinksByEvent {
+        // Lower event ids first, so the reported error does not depend on dictionary order.
+        let targets = index.contextLinksByEvent.sorted { $0.key.id.rawValue.uuidString < $1.key.id.rawValue.uuidString }
+        for (ref, group) in targets {
             guard let event = index.eventsByID[ref.id] else {
                 throw DomainValidationError.missingReference("context event")
             }

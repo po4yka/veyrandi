@@ -95,8 +95,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 19. F631 Validation error order
 
-- [ ] 19.1 Add a test in `ReportSelectionScopeTests.swift`: two selected invalid links on different events (missing event and cap exceeded); the error is the same in 20 runs and comes from the lower event id. Red: varies by hash seed.
-- [ ] 19.2 Iterate validation targets sorted by event id in `ContextReportAllocation.validate`. Check: focused `ReportSelectionScopeTests` pass.
+- [x] 19.1 Add a test in `ReportSelectionScopeTests.swift`: two selected invalid links on different events (missing event and cap exceeded); the error is the same in 20 runs and comes from the lower event id. Red: varies by hash seed.
+- [x] 19.2 Iterate validation targets sorted by event id in `ContextReportAllocation.validate`. Check: focused `ReportSelectionScopeTests` pass.
 
 ## 20. F721 Mixed-currency apportionment
 

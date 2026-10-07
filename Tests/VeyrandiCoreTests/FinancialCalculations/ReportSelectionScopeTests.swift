@@ -150,4 +150,61 @@ import VeyrandiCore
         let result = try calculate(associations: .init(contexts: [trip]))
         #expect(result.value?.rows.count == 1)
     }
+
+    // MARK: Error order
+
+    private func expense(_ amount: String, id: EntityID<LedgerEvent>) throws -> LedgerEvent {
+        let money = try Money(amount, currency: .usd)
+        let component = try EventComponent(metadata: base.metadata, purpose: .expense, amount: money)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: base.unit,
+            amount: money.negated())
+        return try LedgerEvent(
+            id: id, metadata: base.metadata,
+            dates: DateRoles(financialDate: base.day, recordedAt: base.metadata.createdAt),
+            content: .init(components: [component], movements: [movement]))
+    }
+
+    /// Two selected links are invalid: one points at a missing event, the other is an over-cap
+    /// apportionment of an existing event. The error must come from the lower event id every time.
+    private func errorWhenMissingEventIs(
+        _ missingID: EntityID<LedgerEvent>, overCapEventIs overCapID: EntityID<LedgerEvent>
+    ) throws -> DomainValidationError? {
+        let trip = try context()
+        let overCap = try expense("100", id: overCapID)
+        let shares = try (0..<2).map { _ in
+            try ContextLink(
+                metadata: base.metadata, context: .init(spaceID: space, id: trip.id),
+                target: .event(.init(spaceID: space, id: overCapID)),
+                attribution: .apportioned(Money("60", currency: .usd)))
+        }
+        let missing = try ContextLink(
+            metadata: base.metadata, context: .init(spaceID: space, id: trip.id),
+            target: .event(.init(spaceID: space, id: missingID)))
+        var selection = FinancialReportSelection()
+        selection.contexts = [.init(spaceID: space, id: trip.id)]
+        do {
+            _ = try FinancialReportEngine.calculate(
+                .init(
+                    source: fixture.source([overCap]),
+                    query: .init(period: .init(start: base.day, end: base.day), selection: selection),
+                    associations: .init(contexts: [trip], contextLinks: shares + [missing])),
+                currentReadBasis: base.basis)
+            return nil
+        } catch let error as DomainValidationError {
+            return error
+        }
+    }
+
+    private let lowID = EntityID<LedgerEvent>(UUID(uuidString: "00000000-0000-0000-0000-000000000001")!)
+    private let highID = EntityID<LedgerEvent>(UUID(uuidString: "FFFFFFFF-FFFF-FFFF-FFFF-FFFFFFFFFFFF")!)
+
+    @Test func theLowerEventIdDecidesWhichInvalidLinkIsReported() throws {
+        for _ in 0..<20 {
+            let lowMissing = try errorWhenMissingEventIs(lowID, overCapEventIs: highID)
+            #expect(lowMissing == .missingReference("context event"))
+            let highMissing = try errorWhenMissingEventIs(highID, overCapEventIs: lowID)
+            #expect(highMissing == .outOfRange("context shares"))
+        }
+    }
 }
