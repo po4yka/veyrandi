@@ -232,6 +232,7 @@ Every candidate is uncertain. A candidate does not create or cancel a subscripti
 
 For a card's signed balance `b`, `debt = max(-b, 0)` and `credit = max(b, 0)`.
 A reviewed funded purchase reassigns backing to the repayment reserve once.
+Repeated requests for one actual are separate partial reserves, and the actual caps their total. A retry against a stale read fails the basis check.
 Principal payment consumes reserve and creates no new expense. Refund, credit,
 fee, old debt and funding shortage remain separate. Same-currency payment has
 balanced liquid-cash/card principal sides. Foreign payment has separate parts

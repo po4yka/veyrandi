@@ -105,8 +105,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 21. F334 Repeated card request
 
-- [ ] 21.1 Add tests: a request resubmitted against a stale read fails with a conflict; an identical request on a fresh read is accepted while capacity remains and rejected when it would exceed the actual or allocation. These pass today; the decision is no code change (design: Card summary).
-- [ ] 21.2 Add one sentence to `docs/remaining-financial-calculations.md`: repeated requests are separate partial reserves; the basis check rejects a stale retry.
+- [x] 21.1 Add tests: a request resubmitted against a stale read fails with a conflict; an identical request on a fresh read is accepted while capacity remains and rejected when it would exceed the actual or allocation. These pass today; the decision is no code change (design: Card summary).
+- [x] 21.2 Add one sentence to `docs/remaining-financial-calculations.md`: repeated requests are separate partial reserves; the basis check rejects a stale retry.
 
 ## 22. F337 Card summary reserve
 
