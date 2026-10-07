@@ -199,13 +199,27 @@ and before settlement, actual-link and term validation. A trashed settlement is 
 checked for date or currency.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
-explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not
-interest. Intermediate dates do not round accrued interest or change the exact
-liability. Accepted future settlements apply before proposals. Mixed-currency
-budgets hold captured multipliers constant. Negative amortization, infeasible
-minimums and horizon exhaustion remain explicit. A fee date must be after the cutoff and not after the last request date, and a budget date must be a request date; otherwise the request fails. Exact balances decide allocation
-and completion; rounded money fields are displays. Avalanche is an ordering rule,
-not an optimality proof under arbitrary fees.
+explicit priority. Stable debt IDs break ties. Avalanche ranks an interest-free
+loan at rate zero, whatever its terms say. Pauses stop proposed payment, not
+interest. Interest accrues over the open segment of each loan. A segment ends
+only at a payment or an accepted settlement of that loan, so a request, fee or
+settlement date of another loan, or one that changes no balance, never changes
+30/360 interest. A positive payment first posts the accrued interest rounded
+half-even to the currency minor unit; a date without a payment does not round,
+so sub-minor interest still carries. Recorded fees dated after the cutoff and
+scenario fees on the same date add up. A fee date must be after the cutoff and
+not after the last request date, a budget date must be a request date, and a
+loan must be owed, active and open at the cutoff; otherwise the request fails
+and the error names the debt. Accepted future settlements apply before
+proposals. Payoff credit is the debt position overpayment plus credit from
+accepted settlements. Mixed-currency budgets hold captured multipliers
+constant. Negative amortization is set when principal plus interest after the
+proposed payments is above its value at the previous request date (the cutoff
+at first) once accepted reductions are added back; fees and non-request dates
+do not change it. Infeasible minimums and horizon exhaustion remain explicit.
+Exact balances decide allocation and completion; rounded money fields are
+displays. Avalanche is an ordering rule, not an optimality proof under
+arbitrary fees.
 
 Installments floor equal principal shares to minor units and put the residual in
 the last installment: `100 -> 33.33, 33.33, 33.34`. Interest and fees are separate.
