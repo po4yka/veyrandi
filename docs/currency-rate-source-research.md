@@ -69,6 +69,9 @@ The observed JSON contained date strings with a `Z` suffix. Their apparent
 publication time did not match the stated local publication hour. Preserve the
 raw fields and effective calendar date. Confirm the endpoint's timestamp
 semantics before using them as UTC publication instants.
+The integration takes the written calendar day of `validFromDate` (or the batch `date`) without a time zone shift
+and keeps the item `date` text as the raw date. A test pins this for a non-midnight value such as
+`2026-10-02T20:00:00.000Z`.
 
 ### Bank of Russia
 
@@ -155,6 +158,11 @@ were not called. Catalog coverage does not prove each historical pair/date.
 | [Open Exchange Rates](https://openexchangerates.org/signup) | Developer: USD 12, hourly, 10,000; Enterprise: USD 47, 30 minutes, 100,000; Unlimited: USD 97, five minutes, unlimited | [Plan guide](https://support.openexchangerates.org/article/69-plans-pricing-guide) states history from 1999; RUB/GEL start dates unverified |
 | [currencyapi.com](https://currencyapi.com/pricing/) | Small: USD 9.99, hourly, 15,000; Medium: USD 39.99, 60 seconds, 600,000; VAT excluded | [Homepage](https://currencyapi.com/) states history from 1999; RUB/GEL start dates unverified; Free is private-use only |
 
+The ExchangeRate-API historical response has no timestamp. It carries `year`,
+`month` and `day` next to `base_code` and `conversion_rates`, and the
+integration reads the date from those fields and rejects a response for another
+day. The test fixture follows that documented shape.
+
 Ordinary ExchangeRate-API and Open Exchange Rates data are representative
 midpoint rates, not executable bank prices. Open Exchange Rates separately
 offers a VIP product with bid/ask and intraday features; these are not ordinary
@@ -206,6 +214,8 @@ neither is a good default for current four-currency conversion.
 [H.10 methodology](https://www.federalreserve.gov/releases/h10/about.htm),
 [current table](https://www.federalreserve.gov/releases/h10/current/),
 [Treasury methodology](https://fiscal.treasury.gov/reports-statements/treasury-reporting-rates-exchange).
+
+A live check of the Data Download Program on 2026-10-07 (public GET requests, no credential) showed that it accepts both `from=2026-09-28` and `from=09/28/2026`, so the adapter sends ISO dates. The CSV writes every cell in quotes, and the identifier label is `Unique Identifier: ` with a trailing space, so the parser compares the trimmed label. A window that holds only a weekend returns the header rows and no data rows.
 
 For a bank-specific estimate, TBC documents commercial GEL rates and separate
 NBG official-rate endpoints. Requests need a registered developer API key.

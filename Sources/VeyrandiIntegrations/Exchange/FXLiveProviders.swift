@@ -6,16 +6,30 @@ public enum FXLiveProviders {
         source: FXSource, credentials: (any FXCredentialStore)? = nil,
         options: FXProviderOptions
     ) throws -> FXProviderClient {
-        let limits = try FXTransportLimits(maximumBytes: source == .ecb ? 32_000_000 : 4_000_000)
-        return FXProviderClient(
-            source: source,
-            dependencies: FXDependencies(transport: FXURLSessionTransport(limits: limits), credentials: credentials),
-            options: options)
+        try client(source: source, transport: transport(for: source), credentials: credentials, options: options)
     }
+    /// One transport, and so one URL session, serves every source that has the same size limit.
     public static func all(
         credentials: (any FXCredentialStore)? = nil,
         options: FXProviderOptions
     ) throws -> [FXProviderClient] {
-        try FXSource.allCases.map { try make(source: $0, credentials: credentials, options: options) }
+        var transports: [Int: FXURLSessionTransport] = [:]
+        return try FXSource.allCases.map { source in
+            let limit = FXResponseLimit.bytes(for: source)
+            let shared = try transports[limit] ?? transport(for: source)
+            transports[limit] = shared
+            return client(source: source, transport: shared, credentials: credentials, options: options)
+        }
+    }
+    private static func transport(for source: FXSource) throws -> FXURLSessionTransport {
+        FXURLSessionTransport(limits: try FXTransportLimits(maximumBytes: FXResponseLimit.bytes(for: source)))
+    }
+    private static func client(
+        source: FXSource, transport: FXURLSessionTransport, credentials: (any FXCredentialStore)?,
+        options: FXProviderOptions
+    ) -> FXProviderClient {
+        FXProviderClient(
+            source: source, dependencies: FXDependencies(transport: transport, credentials: credentials),
+            options: options)
     }
 }

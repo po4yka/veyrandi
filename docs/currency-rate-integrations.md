@@ -39,18 +39,41 @@ contract that permits secure direct native access.
 | `treasury` | JSON Fiscal Data | None | Latest quarter, quarter at/before date, range; reporting rates |
 | `tbc` | JSON | `apikey` header | Latest bank buy/sell; `.tbcOfficial` adds date/range; optional sandbox host |
 
-Historical ranges have at most 366 days. Daily endpoints are called once per
-requested date. `FXProviderOptions.maximumRequests` defaults to 32 and can be set
-from 1 through 366. An oversized daily range fails before any request. Treasury
-pagination uses the same budget. ECB reads its historical table once. Split
-long periods into explicit queries and choose a budget that respects provider
+Historical ranges have at most 366 days. A range never reaches past the
+retrieval day in UTC, except NBG and CBR, which publish the next day's table
+early and get one more day. Providers can reject a date that has not started,
+so later days are not requested, and a range that starts after the last allowed
+day returns an empty table without a request. Daily endpoints
+are called once per requested date. ECB, Federal Reserve and Treasury ranges are
+one windowed request each (Treasury adds one request per extra page).
+`FXProviderOptions.maximumRequests` defaults to 32 and can be set from 1
+through 366. A read fails before any request when its minimum cost exceeds the
+budget: one request per span or day, and two for a Treasury latest or date read
+(discovery plus the first page). Treasury pagination uses the same budget. A
+failed day fails the whole read; a partial table is never returned. Split long
+periods into explicit queries and choose a budget that respects provider
 quotas. There are no silent retries or automatic source changes.
 
-Treasury first discovers the relevant quarter, then reads every page for that
-exact quarter. Its human currency names need explicit ISO mappings. The adapter
+Requests send `Accept: application/xml` to CBR and ECB, `text/csv` to the Federal Reserve and `application/json` to every other source. Only sources that define a date parameter receive one: NBG, Frankfurter, currencyAPI, exchangerate.host and the TBC official route send `date`, and CBR sends `date_req`. ExchangeRate-API and Open Exchange Rates put the day in the path, and ECB, the Federal Reserve and Treasury express it as a file, `from`/`to` window or `filter`. Query values are percent-encoded outside the unreserved characters, so an exchangerate.host key with `+` or `&` stays one value. `FXQuery.currencies` is a coverage hint for the result: no request carries it, because forwarding it would change which pivot legs exist and the reviewed contracts do not all define a filter.
+
+NBG and CBR publish the next day's table early. When a latest read holds only
+dates after the retrieval day in UTC, the client sends one more dated request
+for the day before the earliest date and merges both tables, so a conversion at
+today's cutoff finds the table in force. The extra request counts against the
+budget.
+
+A Federal Reserve date read requests the ten days that end on the date and keeps
+the latest observation at or before it, so weekends and holidays resolve to the
+previous business day. A Federal Reserve range reads exactly the range.
+
+Treasury latest and date reads first discover the relevant quarter with a one-row
+request (`page[size]=1`), then read every page of 1,000 rows for that exact quarter.
+Pages sort by `-record_date,country_currency_desc`, so a row cannot move between pages. The rows of all pages must add up to `meta.total-count`; a missing count or a different row total fails the read with an invalid response, because a skipped row would otherwise leave a partial table. A Treasury range reads every page of one
+window query on `record_date`. Its human currency names need explicit ISO mappings. The adapter
 has mappings for the four priority currencies and selected major currencies.
 Additional mappings can be supplied through `treasuryMappings`. Unmapped names,
 exact values and record dates remain in `FXTable.unmapped`; they are not guessed.
+An unmapped row is evidence only: a zero, malformed or missing rate does not fail the read and is kept with a nil value, while a mapped row with an unusable rate still fails it. Fiscal Data used the label "Turkey-Lira" for the old lira until 2007 (values near 1,420,000 per dollar on 2003-12-31) and for the new lira from 2015, so the default mapping to TRY applies only to record dates from 2015-01-01; earlier rows stay unmapped. A mapping from `treasuryMappings` applies to every date.
 
 ## UI integration example
 
@@ -130,13 +153,17 @@ the provider error: the caller sees the original typed error.
 The normalizers accept the Core fiat registry, including historical fiat codes.
 They exclude metals, fund units and codes outside that registry from monetary
 quotes. Treasury human labels use the separate unmapped evidence path above.
+The registry check runs before the value is read: a null, object, zero or
+malformed value for an excluded code is ignored. A malformed, zero or negative
+value for a registered code fails the whole read with an invalid response, so a
+table never hides a bad row (fail closed).
 
 ## Dates and exact calculations
 
 A quote means `value` units of the quote currency for `nominal` units of the base
 currency. Both are exact decimal tokens. Normalization never passes a rate
 through a binary floating-point value. Division, inversion and pivot conversion
-use `ExactRational`. JSON decimal exponents and XML decimal commas are supported.
+use `ExactRational`. JSON decimal exponents and the Bank of Russia decimal comma (one comma between digits, CBR only) are supported. Other decimal text, a timestamp that is not plain digits and a date text with a malformed time part fail the read. A provider instant before 1990-01-01 fails the read. Observations and unmapped entries are sorted by every field they hold, so the table does not depend on input or hash order.
 
 `FXEvidence.referenceDate` is the source's date. `FXPublication.dateRole` explains
 whether that date means an effective date, an observation day or a reporting
@@ -148,6 +175,7 @@ for latest reads, and is explicitly marked as an observation. The official
 supports a date parameter; it does not confirm the returned effective date. The TBC official route interprets
 `value` as GEL per currency unit; use NBG directly when nominal quantity and
 an authoritative effective date are required.
+A dated TBC official row carries the requested day, not a confirmed effective date, and its raw-date text says so; compare it with the NBG route when the effective date matters. The `value` field is taken as GEL per one unit with nominal 1. Verify per-unit quoting against live data before relying on currencies that NBG quotes per 100.
 
 Generic conversions require matching provider, date and rate kind. They support
 one direct/inverse leg or two legs through a common pivot. They do not combine
@@ -224,15 +252,20 @@ fields, historical dates and page requests are bounded. XML entity declarations
 and duplicate JSON keys are rejected. Task cancellation is checked during
 fetches and streaming. No TLS exceptions are installed.
 
-`FXError` separates missing credentials, authentication, quotas, HTTP status,
+`FXError` separates missing credentials, authentication, credential-store failures, quotas, HTTP status,
 malformed data, size limits, conflicts, stale evidence, missing rates and disabled
 sources. Raw response bodies, full authenticated URLs and provider errors do not
-enter these failures. `FXHTTPRequest.description` contains only the host. Avoid
-logging its public URL or headers: some provider contracts put the key in a path
-or query.
+enter these failures. `FXHTTPRequest.description`, its debug description, `dump` and the
+reflection `Mirror` expose only the host. Avoid logging the public `url` or
+`headers` properties: some provider contracts put the key in a path or query. HTTP 401 and 403 map to an authentication failure only for sources that
+need a credential. A keyless source reports the HTTP status, because a block by
+the provider is not a rejected key.
 
-`FXKeychainCredentials` stores each source key with
+`FXKeychainCredentials` stores each source key in the data protection Keychain
+(`kSecUseDataProtectionKeychain`, so macOS behaves like iOS) with
 `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and synchronization disabled.
+A locked or unavailable store, a Keychain status error and a damaged item throw
+`FXError.credentialStoreUnavailable`; `unauthorized` is reserved for a key that the provider rejects.
 Credential replacement and removal affect only this store's service and source
 account. No protected resource, entitlement or privacy manifest entry was added.
 The future app composition must repeat the privacy review when it activates

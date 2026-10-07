@@ -18,6 +18,13 @@ indirect enum FXJSON {
             }
         }
     }
+    /// The text of a string or number, or nil for JSON null.
+    var textOrNil: String? {
+        get throws {
+            if case .null = self { return nil }
+            return try text
+        }
+    }
     var bool: Bool? { if case .flag(let value) = self { return value }; return nil }
     subscript(key: String) -> FXJSON? { if case .object(let value) = self { return value[key] }; return nil }
     func required(_ key: String) throws -> FXJSON {
@@ -29,8 +36,8 @@ struct FXJSONParser {
     private let bytes: [UInt8]
     private var index = 0
     private var nodes = 0
-    init(data: Data) throws {
-        guard data.count <= 4_000_000 else { throw FXError.responseTooLarge }
+    init(data: Data, source: FXSource) throws {
+        guard data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         bytes = Array(data)
     }
     mutating func parse() throws -> FXJSON {

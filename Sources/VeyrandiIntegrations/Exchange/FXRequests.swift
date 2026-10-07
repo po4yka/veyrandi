@@ -3,33 +3,42 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension FXProviderClient {
-    func request(_ query: FXQuery, date: FinancialDate? = nil, page: Int = 1) async throws -> FXHTTPRequest {
+    func request(
+        _ query: FXQuery, span: FXRequestSpan = .latest, page: Int = 1, pageSize: Int = 1000
+    ) async throws -> FXHTTPRequest {
+        let date = span.anchor
         var parameters: [URLQueryItem] = []
-        var headers = ["Accept": "application/json", "User-Agent": "Veyrandi/0.1"]
+        var headers = ["Accept": accept, "User-Agent": "Veyrandi/0.1"]
         let key = try await credential()
         let endpoint = try endpoint(query, date: date, key: key)
-        if let date { parameters.append(URLQueryItem(name: dateParameter, value: dateValue(date))) }
-        parameters += extraParameters(date: date, page: page, key: key)
+        if let date, let name = dateParameter(query) {
+            parameters.append(FXQueryEncoding.item(name, dateValue(date)))
+        }
+        parameters += try extraParameters(span: span, page: page, pageSize: pageSize, key: key)
         if source == .currencyAPI || source == .tbc { headers["apikey"] = key }
         if source == .openExchangeRates { headers["Authorization"] = "Token \(key ?? "")" }
-        // ExchangeRate-API encodes the historical date in its documented path.
-        if source == .exchangeRatePaid || source == .openExchangeRates {
-            parameters.removeAll { $0.name == dateParameter }
-        }
         var components = URLComponents(string: endpoint)
-        if !parameters.isEmpty { components?.queryItems = parameters }
+        if !parameters.isEmpty { components?.percentEncodedQueryItems = parameters }
         guard let url = components?.url else { throw FXError.invalidRequest }
         return FXHTTPRequest(url: url, headers: headers)
     }
 
-    private func extraParameters(date: FinancialDate?, page: Int, key: String?) -> [URLQueryItem] {
+    private var accept: String {
+        switch source {
+        case .cbr, .ecb: return "application/xml"
+        case .federalReserve: return "text/csv"
+        default: return "application/json"
+        }
+    }
+
+    private func extraParameters(span: FXRequestSpan, page: Int, pageSize: Int, key: String?) throws -> [URLQueryItem] {
         switch source {
         case .frankfurter:
-            return [URLQueryItem(name: "base", value: "USD"), URLQueryItem(name: "expand", value: "providers")]
-        case .currencyAPI: return [URLQueryItem(name: "base_currency", value: "USD")]
-        case .exchangeRateHost: return [URLQueryItem(name: "access_key", value: key)]
-        case .federalReserve: return fedParameters(date: date)
-        case .treasury: return treasuryParameters(date: date, page: page)
+            return [FXQueryEncoding.item("base", "USD"), FXQueryEncoding.item("expand", "providers")]
+        case .currencyAPI: return [FXQueryEncoding.item("base_currency", "USD")]
+        case .exchangeRateHost: return [FXQueryEncoding.item("access_key", key ?? "")]
+        case .federalReserve: return try fedParameters(span: span)
+        case .treasury: return treasuryParameters(span: span, page: page, pageSize: pageSize)
         default: return []
         }
     }
@@ -41,7 +50,7 @@ extension FXProviderClient {
             throw CancellationError()
         } catch let error as FXError { throw error } catch {
             try Task.checkCancellation()
-            throw FXError.unauthorized
+            throw FXError.credentialStoreUnavailable
         }
         guard let key = loaded, !key.isEmpty,
             key.count <= 512, key.utf8.allSatisfy({ (33...126).contains($0) })
@@ -88,31 +97,63 @@ extension FXProviderClient {
         return "https://api.frankfurter.dev/v2/rates"
     }
 
-    private var dateParameter: String {
-        source == .cbr ? "date_req" : "date"
+    /// The query parameter that selects a day, or nil when the source takes the day in its path or its window.
+    private func dateParameter(_ query: FXQuery) -> String? {
+        switch source {
+        case .cbr: return "date_req"
+        case .nbg, .frankfurter, .currencyAPI, .exchangeRateHost: return "date"
+        case .tbc: return query.variant == .tbcOfficial ? "date" : nil
+        default: return nil
+        }
     }
     private func dateValue(_ date: FinancialDate) -> String {
         if source == .cbr { return String(format: "%02d/%02d/%04d", date.day, date.month, date.year) }
         return FXDateText.string(date)
     }
-    private func fedParameters(date: FinancialDate?) -> [URLQueryItem] {
+    /// A dated read asks for the ten days that end on the date, because the H.10 file has no row on days without
+    /// an observation; `filtered` then keeps the latest observation at or before the date.
+    private func fedParameters(span: FXRequestSpan) throws -> [URLQueryItem] {
         var values = [
             "rel": "H10", "series": "60f32914ab61dfab590e0e470153e3ae", "filetype": "csv",
             "label": "include", "layout": "seriescolumn", "type": "package",
         ]
-        if let date {
-            values["from"] = dateValue(date); values["to"] = dateValue(date)
-        } else {
-            values["lastobs"] = "10"
+        switch span {
+        case .latest: values["lastobs"] = "10"
+        case .day(let date): values["from"] = dateValue(try date.adding(days: -10)); values["to"] = dateValue(date)
+        case .span(let start, let end): values["from"] = dateValue(start); values["to"] = dateValue(end)
         }
-        return values.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
+        return values.sorted { $0.key < $1.key }.map { FXQueryEncoding.item($0.key, $0.value) }
     }
-    private func treasuryParameters(date: FinancialDate?, page: Int) -> [URLQueryItem] {
+    private func treasuryParameters(span: FXRequestSpan, page: Int, pageSize: Int) -> [URLQueryItem] {
         var items = [
-            URLQueryItem(name: "sort", value: "-record_date"), URLQueryItem(name: "page[size]", value: "1000"),
-            URLQueryItem(name: "page[number]", value: String(page)),
+            FXQueryEncoding.item("sort", "-record_date,country_currency_desc"),
+            FXQueryEncoding.item("page[size]", String(pageSize)),
+            FXQueryEncoding.item("page[number]", String(page)),
         ]
-        if let date { items.append(URLQueryItem(name: "filter", value: "record_date:lte:\(FXDateText.string(date))")) }
+        switch span {
+        case .latest: break
+        case .day(let date):
+            items.append(FXQueryEncoding.item("filter", "record_date:lte:\(FXDateText.string(date))"))
+        case .span(let start, let end):
+            items.append(
+                FXQueryEncoding.item(
+                    "filter",
+                    "record_date:gte:\(FXDateText.string(start)),record_date:lte:\(FXDateText.string(end))"))
+        }
         return items
+    }
+}
+
+/// Query items are percent-encoded outside the unreserved set, so a credential with `+`, `&` or `%` stays one value.
+enum FXQueryEncoding {
+    private static let unreserved = CharacterSet(
+        charactersIn: "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~")
+
+    static func item(_ name: String, _ value: String) -> URLQueryItem {
+        URLQueryItem(name: encode(name), value: encode(value))
+    }
+
+    private static func encode(_ text: String) -> String {
+        text.addingPercentEncoding(withAllowedCharacters: unreserved) ?? ""
     }
 }

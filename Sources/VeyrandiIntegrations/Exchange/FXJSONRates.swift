@@ -4,7 +4,7 @@ import VeyrandiCore
 
 extension FXNormalization {
     func json(_ data: Data) throws -> FXTable {
-        var parser = try FXJSONParser(data: data)
+        var parser = try FXJSONParser(data: data, source: source)
         let root = try parser.parse()
         try providerError(root)
         switch source {
@@ -13,6 +13,7 @@ extension FXNormalization {
         case .currencyAPI: return try currencyAPI(root)
         case .exchangeRateHost: return try exchangeHost(root)
         case .tbc: return try tbc(root)
+        case .exchangeRatePaid where requestedDate != nil: return try history(root)
         default: return try standard(root)
         }
     }
@@ -26,28 +27,48 @@ extension FXNormalization {
             let identifier =
                 (try? root["error-type"]?.text) ?? (try? root["error"]?["code"]?.text) ?? (try? root["status"]?.text)
                 ?? ""
-            if ["invalid-key", "101", "102", "401"].contains(identifier) { throw FXError.unauthorized }
+            if ["invalid-key", "inactive-account", "101", "102", "401"].contains(identifier) {
+                throw FXError.unauthorized
+            }
             if ["quota-reached", "104", "429"].contains(identifier) { throw FXError.quotaExceeded }
-            if identifier == "unsupported-code" { throw FXError.unsupported }
+            if ["unsupported-code", "plan-upgrade-required"].contains(identifier) { throw FXError.unsupported }
+            if identifier == "no-data-available" { throw FXError.unavailable }
             throw FXError.invalidResponse
         }
     }
     private func standard(_ root: FXJSON) throws -> FXTable {
-        let base = try (root["base_code"] ?? root.required("base")).text
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
         let date = try FXDateText.day(instant)
+        try requireNotAfterRequestedDay(date)
+        let rows = try midpoints(root, date, FXPublication(instant: instant, dateRole: .observation))
+        let next = try root["time_next_update_unix"].flatMap { value -> Date? in
+            if case .null = value { return nil }
+            return try stamp(value)
+        }
+        return try table(rows, next: next)
+    }
+    /// The ExchangeRate-API historical response has no timestamp. The day is in `year`, `month` and `day`, and it
+    /// must be the requested day.
+    private func history(_ root: FXJSON) throws -> FXTable {
+        let parts = try ["year", "month", "day"].map { key in
+            guard let value = try Int(root.required(key).text) else { throw FXError.invalidResponse }
+            return value
+        }
+        guard let requestedDate, let date = try? FinancialDate(year: parts[0], month: parts[1], day: parts[2]),
+            date == requestedDate
+        else { throw FXError.invalidResponse }
+        return try table(try midpoints(root, date, FXPublication(dateRole: .observation)))
+    }
+    private func midpoints(_ root: FXJSON, _ date: FinancialDate, _ stamp: FXPublication) throws -> [FXObservation] {
+        let base = try (root["base_code"] ?? root.required("base")).text
         let values = try (root["conversion_rates"] ?? root.required("rates")).object
         var rows: [FXObservation] = []
         for (code, value) in values {
             if let quote = try quote(base: base, code: code, value: value.text) {
-                rows.append(
-                    try row(
-                        quote, date: date, kind: .indicativeMidpoint,
-                        publication: FXPublication(instant: instant)))
+                rows.append(try row(quote, date: date, kind: .indicativeMidpoint, publication: stamp))
             }
         }
-        let next = try root["time_next_update_unix"].map(stamp)
-        return try table(rows, next: next)
+        return rows
     }
     private func nbg(_ root: FXJSON) throws -> FXTable {
         var rows: [FXObservation] = []
@@ -62,7 +83,7 @@ extension FXNormalization {
                     rows.append(
                         try row(
                             quote, date: date, kind: .officialReference,
-                            publication: FXPublication(rawDate: try item["date"]?.text)))
+                            publication: FXPublication(rawDate: try item["date"]?.textOrNil)))
                 }
             }
         }
@@ -100,13 +121,14 @@ extension FXNormalization {
     }
     private func currencyAPI(_ root: FXJSON) throws -> FXTable {
         let instant = try FXDateText.timestamp(root.required("meta").required("last_updated_at").text)
+        try requireNotAfterRequestedDay(FXDateText.day(instant))
         var rows: [FXObservation] = []
         for (code, item) in try root.required("data").object {
             if let quote = try quote(base: "USD", code: code, value: item.required("value").text) {
                 rows.append(
                     try row(
                         quote, date: FXDateText.day(instant), kind: .unspecified,
-                        publication: FXPublication(instant: instant)))
+                        publication: FXPublication(instant: instant, dateRole: .observation)))
             }
         }
         return try table(rows)
@@ -114,6 +136,7 @@ extension FXNormalization {
     private func exchangeHost(_ root: FXJSON) throws -> FXTable {
         let base = try root.required("source").text
         let instant = try stamp(root.required("timestamp"))
+        try requireNotAfterRequestedDay(FXDateText.day(instant))
         var rows: [FXObservation] = []
         for (pair, value) in try root.required("quotes").object {
             guard pair.count == 6, pair.hasPrefix(base) else { throw FXError.invalidResponse }
@@ -121,7 +144,7 @@ extension FXNormalization {
                 rows.append(
                     try row(
                         quote, date: FXDateText.day(instant), kind: .indicativeMidpoint,
-                        publication: FXPublication(instant: instant)))
+                        publication: FXPublication(instant: instant, dateRole: .observation)))
             }
         }
         return try table(rows)

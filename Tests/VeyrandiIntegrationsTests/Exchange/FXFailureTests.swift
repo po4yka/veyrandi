@@ -29,12 +29,16 @@ struct FXFailureTests {
             source: .currencyAPI,
             dependencies: FXDependencies(transport: FXFailedTransport(), credentials: FXFailedCredential()),
             options: try FXProviderOptions())
-        await #expect(throws: FXError.unauthorized) { try await client.fetch(FXQuery(source: .currencyAPI)) }
+        await #expect(throws: FXError.credentialStoreUnavailable) {
+            try await client.fetch(FXQuery(source: .currencyAPI))
+        }
     }
 
     @Test func treasuryInvalidDecimalIsTyped() async throws {
-        let payload =
-            #"{"data":[{"country_currency_desc":"Euro Zone-Euro","exchange_rate":"bad","record_date":"2026-09-30"}]}"#
+        let payload = """
+            {"data":[{"country_currency_desc":"Euro Zone-Euro","exchange_rate":"bad","record_date":"2026-09-30"}],\
+            "meta":{"total-count":1,"total-pages":1}}
+            """
         let client = FXProviderClient(
             source: .treasury, dependencies: FXDependencies(transport: FXFixtureTransport(payload)),
             options: try FXProviderOptions())
