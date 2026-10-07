@@ -274,7 +274,11 @@ and connective words use the secondary label color. Brightness, not hue, sets th
 hierarchy. A sentence can contain an inline chip that names an entity, such as a
 category, an account, or a trip. A screen shows at most one summary sentence card;
 a story page (section 7) is its own form.
-Rows or a chart follow it.
+Rows or a chart follow it. The
+[Difference card mockup](docs/design/mockups/difference-card.html) of 2026-10-07
+shows the Overview hero and its sentence in every value, period, state, locale,
+text size, and surface case, and adds proposals for sticker styles and kinds,
+sentences with several stickers, and card surface styles.
 
 **Design defaults:**
 
