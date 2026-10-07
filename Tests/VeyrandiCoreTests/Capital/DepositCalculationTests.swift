@@ -158,6 +158,27 @@ extension DepositCalculationTests {
         #expect(result.gaps == ["inactive deposit: \(agreement.id.rawValue.uuidString)"])
     }
 
+    @Test func eachInactiveDepositNamesItsOwnGap() throws {
+        let space = SpaceID()
+        let context = try CapitalCalculationFixture.context(
+            metadata: RecordMetadata(spaceID: space), cutoff: CapitalCalculationFixture.date(30))
+        var gaps: Set<String> = []
+        var ids: [EntityID<DepositAgreement>] = []
+        for _ in 0..<2 {
+            let agreement = try DepositAgreement(
+                metadata: RecordMetadata(spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+                accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
+            let input = try DepositCalculationInput(
+                agreement: agreement, opened: CapitalCalculationFixture.date(),
+                maturity: CapitalCalculationFixture.date(1, month: 6), terms: [])
+            let result = try DepositEngine.evaluate(input, context: context, currentBasis: context.basis)
+            gaps.formUnion(result.gaps)
+            ids.append(agreement.id)
+        }
+        #expect(gaps == Set(ids.map { "inactive deposit: \($0.rawValue.uuidString)" }))
+        #expect(gaps.count == 2)
+    }
+
     @Test func inactiveDepositStillFailsScopeChecks() throws {
         let space = SpaceID()
         let other = SpaceID()

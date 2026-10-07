@@ -105,8 +105,8 @@
 
 ## 22. Inactive gap does not name the record (G-capital-debt-4)
 
-- [ ] 22.1 Failing test, issue G-capital-debt-4: Add tests: two trashed debts and two trashed deposits give four distinct gaps that contain their identities. Red: one anonymous gap each. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 22.2 Fix, issue G-capital-debt-4: Build the gap text with the identity in `DebtEngine`, `DebtPortfolioEngine` and `DepositEngine` (decision 5). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 22.1 Failing test, issue G-capital-debt-4: Add tests: two trashed debts and two trashed deposits give four distinct gaps that contain their identities. Red: one anonymous gap each. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests|DepositCalculationTests'`; record red or the stated reason in `evidence.md`. (already fixed by 2daef25 (F294); debt portfolio test existed, deposit test added)
+- [x] 22.2 Fix, issue G-capital-debt-4: Build the gap text with the identity in `DebtEngine`, `DebtPortfolioEngine` and `DepositEngine` (decision 5). Verify: the same filter is green; record green in `evidence.md`. (no code change, gaps read inactive debt/deposit: <uuid>)
 
 ## 23. Quadratic scans in portfolio actual-cap validation (F316)
 
