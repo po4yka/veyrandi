@@ -121,6 +121,12 @@ restore, the adapter must validate its reviewed related-record replacements befo
 committing the complete read. Active coverage cannot survive a trashed actual.
 Legitimate negative balances expose shortage without prohibiting accounting edits.
 
+The ledger is the single authority for what it owns. `fundingRead` replaces the supplied
+accounts, units, events and balances with the ledger values and keeps the supplied targets,
+allocations, uses, rates and reassignments. `forecastRead` replaces the supplied units,
+events and starting balances and keeps the supplied obligations, coverage, settlements,
+assumptions and rates. A supplied value for a replaced collection is ignored, not rejected.
+
 Store generation includes all relevant ledger and planning mutations. A trusted
 adapter must stamp the ledger read with that common generation and recheck current
 store, principal and access identity before acceptance. These values are read

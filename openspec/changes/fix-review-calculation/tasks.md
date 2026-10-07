@@ -79,8 +79,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 16. F224 Ledger authority in engine reads
 
-- [ ] 16.1 Add tests in `FinancialEngineReadContractTests.swift`: a funding read replaces supplied accounts, units, events and balances with the ledger values and keeps supplied targets and allocations; a forecast read replaces supplied units, events and starting balances and keeps supplied obligations, assumptions and rates. These pass today; they are the missing evidence. No red is expected; record that.
-- [ ] 16.2 No code change. Add a paragraph to `docs/financial-engines.md` that states which collections the ledger replaces, and name the record-type split recommendation in the handoff.
+- [x] 16.1 Add tests in `FinancialEngineReadContractTests.swift`: a funding read replaces supplied accounts, units, events and balances with the ledger values and keeps supplied targets and allocations; a forecast read replaces supplied units, events and starting balances and keeps supplied obligations, assumptions and rates. These pass today; they are the missing evidence. No red is expected; record that.
+- [x] 16.2 No code change. Add a paragraph to `docs/financial-engines.md` that states which collections the ledger replaces, and name the record-type split recommendation in the handoff.
 
 ## 17. F239 Capture space check
 
