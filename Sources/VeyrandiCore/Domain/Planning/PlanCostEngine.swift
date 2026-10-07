@@ -73,6 +73,10 @@ public enum PlanCostEngine {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["inactive plan"])
         }
+        guard !input.selected.isEmpty else {
+            return try FinancialCalculationResult(
+                context: context, formula: "plan-cost-v1", value: nil, gaps: ["no selected variant"])
+        }
         var state = PlanCostState(context: context)
         let selected = input.components.filter {
             input.selected.contains($0.variant.id) && $0.metadata.state.hasFinancialEffect

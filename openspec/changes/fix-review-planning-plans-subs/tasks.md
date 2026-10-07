@@ -52,10 +52,10 @@
 
 ## 4. Plan costs and hierarchy (PlanCostEngine.swift, PlanCostHierarchy.swift, PlanCostState.swift)
 
-- [ ] 4.1 Test first: a plan with two candidate variants and no selection returns no value and a no-selected-variant gap, and a selected variant without components stays a known zero (F436)
-- [ ] 4.2 Fix: return no value and the gap when an effective plan has no selected variant (F436)
-- [ ] 4.3 Test first, uncertain: a selected optional component counts in cash, consumed and intent totals (G-planning-plans-subs-13)
-- [ ] 4.4 Fix only if 4.3 is red; otherwise document that `required` governs completion only (G-planning-plans-subs-13)
+- [x] 4.1 Test first: a plan with two candidate variants and no selection returns no value and a no-selected-variant gap, and a selected variant without components stays a known zero (F436)
+- [x] 4.2 Fix: return no value and the gap when an effective plan has no selected variant (F436)
+- [x] 4.3 Test first, uncertain: a selected optional component counts in cash, consumed and intent totals (G-planning-plans-subs-13)
+- [x] 4.4 Fix only if 4.3 is red; otherwise document that `required` governs completion only (G-planning-plans-subs-13): not reproduced, the test is green on current code; the docs sentence is part of 8.1
 - [ ] 4.5 Test first: a tax base that lists an included child whose parent is trashed gives an unknown tax range and a gap without throwing, and a base outside the input components throws (F427)
 - [ ] 4.6 Fix: treat a dropped base component as unavailable in `resolveTaxes` and `includeTax`, and keep the throw for cycles and unknown ids (F427)
 - [ ] 4.7 Test first: a tax base that lists a trashed component or a component of an unselected variant gives an unknown tax range and a gap (G-planning-plans-subs-5)
