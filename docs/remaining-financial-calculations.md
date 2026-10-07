@@ -194,6 +194,9 @@ amounts, actual parts, rates, accrual policy, day count, initial fees, fee charg
 and the event movements that bound actual portions.
 A debt or deposit that opens after the cutoff returns no value and a `not yet open`
 gap with its identity. Only more than 36600 elapsed days fails.
+A trashed debt or deposit returns an `inactive` gap with its identity after scope checks
+and before settlement, actual-link and term validation. A trashed settlement is not
+checked for date or currency.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
 explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not

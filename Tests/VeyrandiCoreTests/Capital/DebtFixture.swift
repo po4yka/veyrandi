@@ -11,9 +11,10 @@ struct DebtFixture {
         principal: String = "1000", direction: DebtDirection = .owed, state: LifecycleState = .active,
         space: SpaceID = SpaceID()
     ) throws {
-        metadata = try RecordMetadata(spaceID: space, state: state)
+        // Records other than the debt stay active, so a trashed debt can own live settlements.
+        metadata = try RecordMetadata(spaceID: space)
         debt = try Debt(
-            metadata: metadata,
+            metadata: RecordMetadata(spaceID: space, state: state),
             definition: DebtDefinition(name: "Loan", direction: direction, principal: Money(principal, currency: .usd)))
         opened = try CapitalCalculationFixture.date()
     }

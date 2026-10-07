@@ -116,20 +116,20 @@ public enum DebtEngine {
         try context.requireCurrent(currentBasis)
         let captured = try context.capturing(DebtInputCapture.inputs(input))
         try input.debt.metadata.require(spaceID: context.basis.spaceID)
+        try DebtCalculationValidation.validateScope(input, space: context.basis.spaceID)
+        let identity = input.debt.id.rawValue.uuidString
+        guard input.debt.metadata.state.hasFinancialEffect else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "debt-position", value: nil, gaps: ["inactive debt: \(identity)"])
+        }
         guard input.opened <= context.cutoff else {
             return try FinancialCalculationResult(
-                context: captured, formula: "debt-position", value: nil,
-                gaps: ["debt not yet open: \(input.debt.id.rawValue.uuidString)"])
+                context: captured, formula: "debt-position", value: nil, gaps: ["debt not yet open: \(identity)"])
         }
         guard input.opened.days(to: context.cutoff) <= 36600 else {
             throw DomainValidationError.outOfRange("debt horizon")
         }
-        try DebtCalculationValidation.validate(input, space: context.basis.spaceID)
-        guard input.debt.metadata.state.hasFinancialEffect else {
-            return try FinancialCalculationResult(
-                context: captured, formula: "debt-position", value: nil,
-                gaps: ["inactive debt"])
-        }
+        try DebtCalculationValidation.validateRecords(input)
         let value = try DebtCalculationState(input: input).position(at: context.cutoff)
         return try FinancialCalculationResult(context: captured, formula: "debt-position", value: value)
     }

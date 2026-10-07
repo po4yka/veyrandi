@@ -1,8 +1,13 @@
 enum DebtCalculationValidation {
-    static func validate(_ input: DebtCalculationInput, space: SpaceID) throws {
+    /// Scope and identity checks. They run for every debt, including an inactive one.
+    static func validateScope(_ input: DebtCalculationInput, space: SpaceID) throws {
         try CapitalArithmetic.scoped(input.terms, space: space)
         try CapitalArithmetic.scoped(input.settlements.map(\.settlement), space: space)
         try CapitalArithmetic.scoped(input.events, space: space)
+    }
+
+    /// Record checks. They run only for a debt with financial effect.
+    static func validateRecords(_ input: DebtCalculationInput) throws {
         try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
         try validateTerms(input)
         try validateFees(input)
