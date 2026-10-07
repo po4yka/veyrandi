@@ -63,7 +63,8 @@ console.log(JSON.stringify({screen, detail, html, source:page.document.querySele
         self.assertNotIn('Weekly groceries', result['html'])
         self.assertIn('Bus pass', result['source'])
         self.assertIn('−€30.00', result['source'])
-        self.assertIn('Read-only actual demo record', result['source'])
+        self.assertIn('Changes with Edit', result['source'])
+        self.assertIn('Open in Transactions', result['source'])
 
     def test_over_envelopes_have_no_pace_tick_and_pace_plot_contains_spending(self):
         result = run("""

@@ -280,7 +280,7 @@ page.document.querySelector('[data-action="entry:Expense"]').click();
 console.log(JSON.stringify({invalidDate, review, editedDate:page.document.getElementById('entry-date').value}));
 """)
         self.assertEqual(result['invalidDate'], '2026-09-30')
-        self.assertIn('2026-09-30', result['review'])
+        self.assertIn('Wed 30 Sep', result['review'])
         self.assertIn('€12.50', result['review'])
         self.assertEqual(result['editedDate'], '2026-09-30')
 

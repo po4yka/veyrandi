@@ -341,15 +341,93 @@ svg.pace .lbl.delta{font-weight:600}
 .ai-page{font-size:15px;line-height:1.45}.ai-page label{display:block;margin:16px 0}.ai-page textarea{display:block;width:100%;box-sizing:border-box;min-height:90px;margin-top:8px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);color:var(--label);font:17px var(--font-content);padding:12px}
 .ai-page button,.lead>button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;background:var(--fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 
-.preview-backdrop{position:absolute;inset:54px 0 24px;background:rgba(0,0,0,.28);z-index:30;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box}
-.preview-sheet{background:var(--lead);color:var(--lead-ink);border-radius:24px;padding:20px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;box-shadow:0 8px 32px rgba(0,0,0,.16)}
-.preview-sheet h2{font:700 24px var(--font-content);margin:0 0 12px}.preview-sheet p{font-size:15px;line-height:1.45;margin:12px 0}
-.preview-sheet .preview-label{font-size:12px;color:var(--lead-ink2);margin:0 0 8px}.preview-sheet .preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.preview-sheet button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint-lead);background:var(--lead-fill);cursor:pointer}
+/* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 12 = 50, DESIGN.md §9) ===== */
+.app{--sheet:#F2F2F7;--sheet-cell:#FFF}
+.app.dark{--sheet:#1C1C1E;--sheet-cell:#2C2C2E}
+.preview-backdrop{position:absolute;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:flex-end;padding:0 12px 12px;box-sizing:border-box}
+.preview-sheet{background:var(--sheet);color:var(--label);border-radius:50px;width:100%;max-height:calc(100% - 66px);box-sizing:border-box;box-shadow:0 12px 40px rgba(0,0,0,.22),inset 0 0 0 .5px rgba(255,255,255,.18);display:flex;flex-direction:column;overflow:hidden}
+.preview-sheet .grab{width:36px;height:5px;border-radius:3px;background:var(--label3);margin:8px auto 0;flex:none}
+.preview-sheet .nav{display:flex;align-items:center;min-height:56px;padding:0 14px;gap:8px;flex:none}
+.preview-sheet .nav h2{flex:1;text-align:center;font:600 17px/1.2 var(--font-content);color:var(--label);margin:0;min-width:0;overflow-wrap:anywhere}
+.preview-sheet .nav .tb{height:44px;min-width:44px;width:44px;border-radius:22px;padding:0;flex:none}
+.preview-sheet .nav .tb.txt{width:auto;padding:0 14px;font:400 17px var(--font-content)}
+.preview-sheet .nav .tb.txt.primary{background:var(--tint);color:var(--on-tint);font-weight:600}
+.preview-sheet .nav .tb.ph{visibility:hidden}
+.preview-sheet .nav .tb .sf{font-size:15px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.preview-sheet .hero,.preview-sheet .hero .sign{color:var(--label)}.preview-sheet .hero .cur,.preview-sheet .hero .approx{color:var(--label2)}
+.preview-sheet .hero.pos,.preview-sheet .hero.pos .sign,.preview-sheet .hero.pos .cur{color:var(--pos)}
+.preview-sheet .payee{font:500 17px/1.3 var(--font-content);color:var(--label);margin-top:8px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.preview-sheet .payee .lc{width:20px;height:20px;flex:none;color:var(--cc)}.preview-sheet .payee .lc.pos{color:var(--pos)}
+.preview-sheet .cap{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:4px 0 16px}
+.preview-sheet .body{flex:1;min-height:0;overflow:auto;padding:4px 20px 26px;scrollbar-width:none}
+.preview-sheet .body::-webkit-scrollbar{display:none}
+.preview-sheet h3{font:600 17px var(--font-content);margin:18px 0 6px}
+.preview-sheet p{font-size:15px;line-height:1.45;margin:12px 0}
+.preview-sheet .preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.preview-sheet button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer}
+.preview-sheet button.primary{background:var(--tint);color:var(--on-tint)}
+.preview-sheet button.danger{color:var(--neg)}
 .preview-sheet button:disabled{opacity:.5;cursor:default}.preview-sheet label{display:block;font-size:15px;margin:12px 0}
-.preview-sheet input,.preview-sheet select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:6px;background:var(--bg);color:var(--label);border:1px solid var(--sep);border-radius:10px;padding:9px 12px;font:17px var(--font-content)}
-.preview-sheet .error{color:var(--lead-neg)}.preview-sheet .preview-item{padding:12px 0;border-top:1px solid var(--sep)}
+.preview-sheet input,.preview-sheet select,.preview-sheet textarea{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:6px;background:var(--sheet-cell);color:var(--label);border:1px solid var(--sep);border-radius:10px;padding:9px 12px;font:17px var(--font-content)}
+.preview-sheet .error{color:var(--neg)}.preview-sheet .preview-item{padding:12px 0;border-top:1px solid var(--sep)}
+.preview-sheet .help{font:400 13px/1.4 var(--font-content);color:var(--label2);margin:8px 0 0}
 .preview-sheet .preview-item p{margin:6px 0}.preview-sheet .preview-item button{font-size:13px;padding:8px 10px}
+/* grouped cells (settings style) for the record detail and the field sheets */
+.grp{background:var(--sheet-cell);border-radius:20px;margin:0 0 18px;overflow:hidden}
+.grp .cell{display:flex;align-items:center;gap:12px;min-height:46px;padding:7px 16px;position:relative;font:400 17px var(--font-content);color:var(--label);border:0;background:none;width:100%;text-align:left;box-sizing:border-box;border-radius:0}
+.grp button.cell{cursor:pointer}
+.grp .cell+.cell::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.grp .cell .k{flex:1;min-width:0;overflow-wrap:anywhere}
+.grp .cell .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px}
+.grp .cell .v{color:var(--label2);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px;max-width:62%;min-width:0;text-align:right;overflow-wrap:anywhere}
+.grp .cell .v.ph{color:var(--label3)}
+.grp .cell .v .lc{width:18px;height:18px;color:var(--cc);flex:none}
+.grp .cell .v.wide{flex:1;max-width:none;color:var(--label);justify-content:flex-start;text-align:left}
+.grp .cell .chev{color:var(--label3);font-size:12px;flex:none}
+.grp .cell .sf.check{font-size:15px;color:var(--tint);flex:none}
+.grp .cell.danger{color:var(--neg);justify-content:center}
+.grp .cell.action{color:var(--tint);justify-content:center}
+.sh2{font:400 13px/1.35 var(--font-content);color:var(--label2);padding:0 16px 7px;margin:0}
+/* record detail page */
+.app.page-record .scroll{background:var(--sheet)}
+.page-record .toolbar .ttl{opacity:1}
+.toolbar .tb.back{padding:0 14px 0 10px;gap:5px;font:400 17px var(--font-content)}
+.toolbar .tb.back .sf{font-size:15px}
+.lead.detail{padding-top:124px;padding-bottom:22px}
+.lead.detail .hero{margin-top:0}
+.hero.pos,.hero.pos .sign,.hero.pos .cur{color:var(--lead-pos)}
+.hero .approx{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:4px}
+.lead .payee{font:500 17px/1.3 var(--font-content);color:var(--lead-ink);margin-top:10px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.lead .payee .lc{width:20px;height:20px;flex:none;color:var(--cc)}
+.lead .payee .lc.pos{color:var(--lead-pos)}
+.page.detail{padding:18px 16px 0}
+.notice{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 12px 10px 16px;border-radius:16px;background:var(--fill2);font:400 15px/1.3 var(--font-content);color:var(--label)}
+.notice .sp{flex:1}
+.notice button{min-height:36px;border:0;border-radius:12px;padding:6px 12px;font:600 15px var(--font-content);color:var(--tint);background:none;cursor:pointer}
+.banner{background:var(--sheet-cell);border-radius:20px;padding:14px 16px;margin:0 0 18px;font:400 15px/1.4 var(--font-content);color:var(--label)}
+.banner b{font-weight:600}
+.banner .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.banner button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer}
+.banner button.primary{background:var(--tint);color:var(--on-tint)}
+.tagline{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.tagline span{padding:2px 9px;border-radius:999px;background:var(--fill2);font-size:13px;color:var(--label)}
+/* toolbar menu (Change category, Duplicate, Move to Trash) */
+.menu-dim{position:absolute;inset:0;z-index:30}
+.menu{position:absolute;right:20px;top:120px;width:250px;z-index:31;border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px;text-align:left}
+.menu button:first-child{box-shadow:none}
+.menu button .sf{font-size:15px;color:var(--label2)}
+.menu button.danger,.menu button.danger .sf{color:var(--neg)}
+/* confirmation (Discard changes, Move to Trash) */
+.ask-dim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:55}
+.ask{position:absolute;left:12px;right:12px;bottom:26px;z-index:60}
+.ask .box{border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+.ask .box .t{font:400 13px/1.4 var(--font-content);color:var(--label2);padding:14px 16px;text-align:center}
+.ask .box .t b{display:block;color:var(--label);font-weight:600;font-size:15px;margin-bottom:2px}
+.ask .box button{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;border:0;background:none;font:400 19px var(--font-content);color:var(--tint);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px}
+.ask .box button.danger{color:var(--neg)}
+.ask .box button.primary{font-weight:600}
 .sh button{border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer;min-height:44px}
 button.row{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .row-main{display:flex;align-items:center;flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer;min-height:44px}
@@ -372,6 +450,9 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .tabbar .tab-item{overflow-wrap:anywhere;line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
 .app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
+.app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .lead .payee,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
+.app.xl .banner,.app.xl .notice,.app.xl .grp .cell .k small,.app.xl .sh2,.app.xl .preview-sheet .help,.app.xl .tagline span{font-size:16px}
+.app.xl .hero .approx{font-size:32px}.app.xl .grp .cell .v{max-width:100%}.app.xl .ask .box .t{font-size:16px}.app.xl .ask .box .t b{font-size:18px}
 .app.xl .preview-sheet input,.app.xl .preview-sheet select,.app.xl .preview-sheet textarea{font-size:21px}
 .chip.plain,.chip.sticker.plain{display:inline;white-space:normal;padding:0;margin-left:0;border-radius:0;background:none;line-height:inherit;vertical-align:baseline;overflow-wrap:anywhere}
 .chip.sticker.plain .stk{position:static;display:inline-flex;width:1em;height:1em;margin-right:.2em;background:none;box-shadow:none;transform:none;vertical-align:-.08em}
@@ -616,7 +697,7 @@ function scenarioInput(name) {
 }
 function selectReviewScenario(name) {
   if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
-  reviewScenario = name; D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden';
+  reviewScenario = name; clearLedgerEdits(); D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden'; UI.notice = null; UI.rule = null; UI.recordMenu = false; UI.trashAsk = null;
   UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
 }
 function emptyActualPeriod() {
@@ -732,7 +813,7 @@ function screenTransactions() {
     return `<div class="gh"><b>${label}</b><span class="tab">${total}</span></div><div class="rows">${records.map((x) =>
       r(x.category, esc(x.title), `${categoryName(x.category)} · ${esc(x.account)}`, x.amountMinor / 100, { amt2: esc(originalMoney(x.originalAmount)), route: 'record:' + x.id })).join('')}</div>`;
   }).join('');
-  const days = `<div class="page">
+  const days = `${UI.notice ? `<div class="notice" role="status">${esc(tr(UI.notice.text))}<span class="sp"></span><button type="button" data-action="${esc(UI.notice.action)}">${esc(tr(UI.notice.label))}</button></div>` : ''}<div class="page">
     <div class="rows" style="margin-top:4px">${row({ key: 'draft:souvenirs', lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: 'Souvenirs', s: tr("Draft \u00b7 amount missing \u00b7 saved 23 Sep") })}</div>
     ${groups}
   </div>`;
@@ -1227,6 +1308,20 @@ const RU_COPY = {
   "Add": "Добавить",
   "10 units · current price unavailable": "10 единиц · текущая цена недоступна"
 };
+Object.entries({
+  "Back": "Назад", "Save": "Сохранить", "Apply": "Применить", "Undo": "Вернуть", "Duplicate": "Дублировать", "Amount": "Сумма", "None": "Нет",
+  "Trip or event": "Поездка или событие", "Payee": "Получатель", "Payer": "Плательщик", "Note": "Заметка", "Tags": "Теги", "Attachment": "Вложение",
+  "Add note": "Добавить заметку", "Add tags": "Добавить теги", "Add attachment": "Добавить вложение", "Changes with Edit": "Меняется через «Изменить»",
+  "Conversion": "Пересчёт", "Original amount": "Исходная сумма", "Rate": "Курс", "Reporting amount": "Сумма в валюте отчёта",
+  "Move to Trash": "В корзину", "Move to Trash?": "Переместить в корзину?", "Change category": "Изменить категорию", "Moved to Trash": "Перемещено в корзину",
+  "Read-only space": "Пространство только для чтения", "Fields open for viewing. Ask the owner for edit access.": "Поля открыты для просмотра. Попросите у владельца доступ на изменение.",
+  "Review batch": "Проверить записи", "Not now": "Не сейчас", "Discard changes?": "Отменить изменения?", "Typed changes are not saved.": "Введённые изменения не сохранены.",
+  "Discard": "Отменить", "Keep editing": "Продолжить", "Take photo": "Снять фото", "Choose photo": "Выбрать фото", "Choose file": "Выбрать файл",
+  "Remove attachment": "Удалить вложение", "Camera": "Камера", "Photos": "Фото", "Edit record": "Изменение операции",
+  "The amount keeps two decimals. A currency change uses the current rate.": "Сумма хранит два знака после запятой. Смена валюты использует текущий курс.",
+  "Enter a positive amount with at most two decimal places and a valid 2026 date up to today.": "Введите положительную сумму не более чем с двумя знаками после запятой и корректную дату 2026 года не позже сегодняшней.",
+  "This record is no longer available.": "Эта операция больше недоступна.", "Open in Transactions": "Открыть в Операциях",
+}).forEach(([key, value]) => { if (!Object.hasOwn(RU_COPY, key)) RU_COPY[key] = value; }); /* existing translations win */
 function appLocale() { return S.lang === 'ru' ? 'ru-RU' : 'en-GB'; }
 function tr(key) { return S.lang === 'ru' && Object.hasOwn(RU_COPY, key) ? RU_COPY[key] : key; }
 const categoryName = (id) => tr((CAT[id] || CAT.uncat)[0]);
@@ -1243,7 +1338,11 @@ function originalMoney(value) {
   const match = /^([₾€$])(-?\d+(?:\.\d{1,2})?)$/.exec(value);
   return match ? fmt(Number(match[2]), { '₾':'GEL', '€':'EUR', '$':'USD' }[match[1]]) : value;
 }
-function recordDate(iso) { return S.lang === 'ru' ? new Date(iso + 'T00:00:00Z').toLocaleDateString('ru-RU', {day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}) : iso; }
+function recordDate(iso) {
+  const d = new Date(iso + 'T00:00:00Z'), year = d.getUTCFullYear() !== 2026;
+  if (S.lang === 'ru') return d.toLocaleDateString('ru-RU', { weekday: 'short', day: 'numeric', month: 'short', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+  return `${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getUTCMonth()]}${year ? ' ' + d.getUTCFullYear() : ''}`;
+}
 function countText(count, enSingular, enPlural, ruOne, ruFew, ruMany) {
   if (S.lang !== 'ru') return `${count} ${count === 1 ? enSingular : enPlural}`;
   const form = new Intl.PluralRules('ru-RU').select(count);
@@ -1251,6 +1350,17 @@ function countText(count, enSingular, enPlural, ruOne, ruFew, ruMany) {
 }
 
 const MESSAGES = {
+  "convertedLabel": ["Approximately {amount}, converted from {original}", "Приблизительно {amount}, пересчитано из {original}"],
+  "rateLine": ["1 € = {rate} · {date}", "1 € = {rate} · {date}"],
+  "ruleOffer": ["Apply {category} to {payee}?", "Применить «{category}» к «{payee}»?"],
+  "ruleBody": ["{count} with another category. A payee rule sets {category} for new records of this payee. History changes only after Apply in the batch preview.", "{count} с другой категорией. Правило получателя задаёт «{category}» для новых операций этого получателя. История меняется только после «Применить» в предпросмотре."],
+  "ruleBodyNone": ["No earlier record of this payee has another category. A payee rule sets {category} for new records of this payee.", "У более ранних операций этого получателя другая категория отсутствует. Правило получателя задаёт «{category}» для новых операций."],
+  "batchTitle": ["Earlier records of {payee}", "Более ранние операции «{payee}»"],
+  "batchIntro": ["Apply sets {category} on {count}. Nothing changes before Apply.", "«Применить» задаёт «{category}» для {count}. До этого ничего не меняется."],
+  "ruleSaved": ["Rule saved · {category} for {payee} · {count} updated", "Правило сохранено · «{category}» для «{payee}» · обновлено: {count}"],
+  "ruleSavedNone": ["Rule saved · {category} for {payee}", "Правило сохранено · «{category}» для «{payee}»"],
+  "trashBody": ["{title} leaves the ledger and its totals. Restore it from Trash in Settings within 30 days.", "«{title}» покидает журнал и итоги. Восстановить из корзины в настройках можно в течение 30 дней."],
+  "attachFailed": ["{source} is unavailable in this preview. The record keeps its current attachment.", "{source} недоступен в этом примере. Вложение операции не изменилось."],
   "overviewCaption": [
     "Difference · 1–{date} · in progress",
     "Разница · 1–{date} · период продолжается"
@@ -1552,7 +1662,7 @@ function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', weekStart: 'monday' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
@@ -1562,11 +1672,12 @@ function readHash() {
   if (['paper', 'ink'].includes(h.get('lead'))) S.lead = h.get('lead');
   if (Object.hasOwn(L10N, h.get('lang'))) S.lang = h.get('lang');
   if (['sticker', 'flat'].includes(h.get('chips'))) S.chips = h.get('chips');
+  if (['rw', 'ro'].includes(h.get('detail'))) S.detail = h.get('detail');
   if (Object.hasOwn(PROFILES, h.get('profile'))) S.profile = h.get('profile');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
 }
 function writeHash() {
-  const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips });
+  const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
   if (S.profile !== 'large') h.set('profile', S.profile);
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   history.replaceState(null, '', '#' + h.toString());
@@ -1580,6 +1691,7 @@ function statusBar() {
 }
 /* Toolbar: the inline title with the space as its subtitle (shown after the large title scrolls away), one trailing glass group (context item + More), and the labeled tinted Add (DESIGN.md §3). */
 function toolbar() {
+  if (UI.page && UI.page.startsWith('record:')) return recordToolbar(recordView(UI.page.slice(7)));
   const s = SCREENS[S.screen];
   const ctx = { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen] || ['eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
@@ -1593,7 +1705,213 @@ function tabbar() {
 }
 
 /* All actions below are an offline prototype. They do not save records or call a provider. */
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', agendaExpanded: false, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+/* ===== Record detail (DESIGN.md §6 "Design defaults for records"). Edits live in memory and re-derive every total. ===== */
+const RECORD_EXTRAS = { 'dinner-17': { note: 'Birthday dinner', tags: ['friends'] }, services: { attachment: 'Invoice.pdf' } };
+const TAG_OPTIONS = ['friends', 'food', 'work', 'travel', 'home'];
+const TRIP_OPTIONS = ['Tbilisi trip'];
+const RATES = { EUR: 1, GEL: 2.857, USD: 1.08 };
+const ACCOUNTS = ['Everyday', 'Cash', 'Credit card', 'Lari account', 'Savings'];
+const LEDGER_EDITS = {}; const TRASHED = new Set(); const PAYEE_RULES = [];
+function clearLedgerEdits() { Object.keys(LEDGER_EDITS).forEach((k) => delete LEDGER_EDITS[k]); TRASHED.clear(); PAYEE_RULES.length = 0; }
+function applyLedgerEdits(input) {
+  input.ledger = input.ledger.filter((x) => !TRASHED.has(x.id)).map((x) => {
+    const e = LEDGER_EDITS[x.id]; if (!e) return x;
+    const out = { ...x };
+    ['amount', 'date', 'category', 'account', 'title', 'originalAmount'].forEach((k) => { if (e[k] !== undefined) out[k] = e[k]; });
+    if (out.originalAmount === null) delete out.originalAmount;
+    return out;
+  });
+  return input;
+}
+function rederive() { D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); }
+function editRecord(id, patch) { LEDGER_EDITS[id] = { ...(LEDGER_EDITS[id] || {}), ...patch }; rederive(); }
+function recordView(id) { const r = D.monthActual.find((x) => x.id === id); return r ? { ...(RECORD_EXTRAS[id] || {}), ...r, ...(LEDGER_EDITS[id] || {}) } : null; }
+function parseMoneyText(value) { const mt = /^([₾€$])(-?\d+(?:\.\d{1,2})?)$/.exec(value || ''); return mt ? { cur: { '₾': 'GEL', '€': 'EUR', '$': 'USD' }[mt[1]], value: Number(mt[2]) } : null; }
+const cssq = (v) => String(v).replace(/["\\]/g, (c) => "\\" + c);
+const recordType = (r) => r.amountMinor > 0 ? 'Income' : 'Expense';
+const payeeOf = (r) => r.payee || r.title;
+const isReadOnly = () => S.detail === 'ro';
+function recordHero(r) {
+  const v = r.amountMinor / 100, income = v > 0, orig = parseMoneyText(r.originalAmount);
+  let h = hero(v, 'EUR', { sign: income });
+  if (income) h = h.replace('class="hero"', 'class="hero pos"');
+  if (orig && !hiddenAmounts) h = h.replace(/aria-label="[^"]*"/, `aria-label="${esc(msg('convertedLabel', { amount: fmt(v, 'EUR', { sign: income }), original: originalMoney(r.originalAmount) }))}"`).replace('>', '><span class="approx" aria-hidden="true">≈</span>');
+  return h;
+}
+function recordHead(r) {
+  const income = r.amountMinor > 0, c = CAT[r.category] || CAT.uncat;
+  const orig = r.originalAmount && !hiddenAmounts ? `${esc(originalMoney(r.originalAmount))} · ` : '';
+  return `${recordHero(r)}<div class="payee" style="${cc(r.category)}">${lc(c[1], { cls: income ? 'pos' : '' })}<span>${esc(payeeOf(r))}</span></div><p class="cap">${orig}${esc(recordDate(r.date))} · ${esc(r.account)}</p>${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
+}
+function cell(label, value, o = {}) {
+  const v = `<span class="v${o.ph ? ' ph' : ''}">${value}</span>`;
+  if (isReadOnly() || o.locked || !o.action) return `<div class="cell"><span class="k">${esc(tr(label))}</span>${v}</div>`;
+  return `<button type="button" class="cell" data-action="${esc(o.action)}"><span class="k">${esc(tr(label))}</span>${v}<span class="chev">${sf('chevron.forward')}</span></button>`;
+}
+function recordBody(r, o = {}) {
+  const income = r.amountMinor > 0, c = CAT[r.category] || CAT.uncat, orig = parseMoneyText(r.originalAmount), ro = isReadOnly(), tags = r.tags || [];
+  const catValue = `<span style="${cc(r.category)}">${lc(c[1])}</span>${esc(categoryName(r.category))}`;
+  const inPlace = `<div class="grp" aria-label="${esc(tr('Details'))}">
+    ${cell('Category', catValue, { action: 'field:category' })}
+    ${cell('Trip or event', r.trip ? esc(r.trip) : tr('None'), { action: 'field:trip', ph: !r.trip })}
+    ${cell(income ? 'Payer' : 'Payee', esc(payeeOf(r)), { action: 'field:payee' })}
+    ${cell('Note', r.note ? esc(r.note) : tr(ro ? 'None' : 'Add note'), { action: 'field:note', ph: !r.note })}
+    ${cell('Tags', tags.length ? `<span class="tagline">${tags.map((t) => `<span>${esc(t)}</span>`).join('')}</span>` : tr(ro ? 'None' : 'Add tags'), { action: 'field:tags', ph: !tags.length })}
+    ${cell('Attachment', r.attachment ? esc(r.attachment) : tr(ro ? 'None' : 'Add attachment'), { action: 'field:attachment', ph: !r.attachment })}
+  </div>`;
+  const locked = `${ro ? '' : `<p class="sh2">${tr('Changes with Edit')}</p>`}<div class="grp" aria-label="${esc(tr('Changes with Edit'))}">
+    ${cell('Amount', m(Math.abs(orig ? orig.value : r.amountMinor / 100), orig ? orig.cur : 'EUR'), { locked: true })}
+    ${cell('Currency', orig ? orig.cur : 'EUR', { locked: true })}
+    ${cell('Account', esc(r.account), { locked: true })}
+    ${cell('Type', tr(recordType(r)), { locked: true })}
+    ${cell('Date', esc(recordDate(r.date)), { locked: true })}
+  </div>`;
+  const conversion = orig ? `<p class="sh2">${tr('Conversion')}</p><div class="grp" aria-label="${esc(tr('Conversion'))}">
+    ${cell('Original amount', m(orig.value, orig.cur), { locked: true })}
+    ${cell('Rate', esc(msg('rateLine', { rate: `${(orig.value / Math.abs(r.amountMinor / 100)).toLocaleString(appLocale(), { maximumFractionDigits: 3 })} ${SYM[orig.cur]}`, date: recordDate(r.date) })), { locked: true })}
+    ${cell('Reporting amount', `≈ ${m(r.amountMinor / 100)}`, { locked: true })}
+  </div>` : '';
+  const actions = ro ? '' : `<div class="grp">
+    <button type="button" class="cell action" data-action="record-duplicate">${tr('Duplicate')}</button>
+    <button type="button" class="cell danger" data-action="record-trash">${tr('Move to Trash')}</button>
+  </div>`;
+  const open = o.inSheet ? `<div class="grp"><button type="button" class="cell action" data-action="open-record:${esc(r.id)}">${tr('Open in Transactions')}</button></div>` : '';
+  return `${ruleBanner(r)}${inPlace}${locked}${conversion}${actions}${open}`;
+}
+function ruleBanner(r) {
+  const rule = UI.rule; if (!rule || rule.id !== r.id) return '';
+  if (rule.saved) return `<div class="banner" role="status">${esc(rule.saved)}</div>`;
+  const earlier = earlierRecords(r), count = countText(earlier.length, 'earlier record', 'earlier records', 'более ранняя операция', 'более ранние операции', 'более ранних операций');
+  return `<div class="banner" role="status"><b>${esc(msg('ruleOffer', { category: categoryName(r.category), payee: payeeOf(r) }))}</b><div>${esc(earlier.length ? msg('ruleBody', { count, category: categoryName(r.category) }) : msg('ruleBodyNone', { category: categoryName(r.category) }))}</div><div class="acts">${earlier.length ? `<button type="button" class="primary" data-action="rule-batch">${tr('Review batch')}</button>` : `<button type="button" class="primary" data-action="rule-apply">${tr('Apply')}</button>`}<button type="button" data-action="rule-dismiss">${tr('Not now')}</button></div></div>`;
+}
+function earlierRecords(r) { const payee = payeeOf(r); return D.monthActual.filter((x) => x.id !== r.id && payeeOf(recordView(x.id)) === payee && x.category !== r.category && x.date <= r.date); }
+function recordPage(id) {
+  const r = recordView(id);
+  if (!r) return `<div class="lead">${trow(T('transactions'), '')}</div><div class="page"><p class="private-note">${tr('This record is no longer available.')}</p></div>`;
+  return `<div class="lead detail">${recordHead(r)}</div><div class="page detail">${recordBody(r)}</div>`;
+}
+function recordToolbar(r) {
+  return `<div class="toolbar">
+    <button class="tb glass back" type="button" data-action="page-back">${sf('chevron.backward')}<span>${esc(T('transactions'))}</span></button>
+    <div class="ttl"><b>${r ? esc(tr(recordType(r))) : ''}</b></div>
+    ${r && !isReadOnly() ? `<div class="tb glass group"><button class="ib" type="button" data-action="record-edit" aria-label="${esc(tr('Edit'))}">${sf('pencil')}</button><button class="ib" type="button" data-action="record-menu" aria-label="${esc(tr('More'))}" aria-haspopup="menu" aria-expanded="${UI.recordMenu ? 'true' : 'false'}">${sf('ellipsis')}</button></div>` : ''}
+  </div>`;
+}
+function recordMenu() {
+  if (!UI.recordMenu || !UI.page || !UI.page.startsWith('record:')) return '';
+  return `<div class="menu-dim" data-action="menu-close"></div><div class="menu" role="menu" aria-label="${esc(tr('More'))}">
+    <button type="button" role="menuitem" data-action="field:category">${tr('Change category')}${sf('tag')}</button>
+    <button type="button" role="menuitem" data-action="record-duplicate">${tr('Duplicate')}${sf('doc.on.doc')}</button>
+    <button type="button" role="menuitem" class="danger" data-action="record-trash">${tr('Move to Trash')}${sf('trash')}</button>
+  </div>`;
+}
+function openRecord(id, el) {
+  const r = recordView(id); if (!r) return;
+  if (UI.sheet) { showSheet(() => payeeOf(recordView(id)), () => { const v = recordView(id); return recordHead(v) + recordBody(v, { inSheet: true }); }, false, el, { raw: true, key: 'record:' + id }); return; }
+  UI.page = 'record:' + id; UI.recordMenu = false; UI.rule = null; render();
+  document.querySelector('[data-action="page-back"]')?.focus({ preventScroll: true });
+}
+const currentRecordId = () => UI.sheet && UI.sheet.key && UI.sheet.key.startsWith('record:') ? UI.sheet.key.slice(7) : UI.page && UI.page.startsWith('record:') ? UI.page.slice(7) : UI.sheet ? UI.fieldRecord : null;
+function fieldSheet(title, body, el, o = {}) { showSheet(title, body, false, el, { key: 'field', nav: o.nav, raw: o.raw }); }
+function recordActions(action, el) {
+  if (UI.recordMenu && action !== 'record-menu') UI.recordMenu = false;
+  if (action === 'page-back') { const id = UI.page.slice(7); UI.page = null; UI.rule = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return true; }
+  if (action.startsWith('open-record:')) { const id = action.slice(12); UI.sheet = null; S.screen = 'transactions'; openRecord(id, el); return true; }
+  if (action === 'record-menu') { UI.recordMenu = !UI.recordMenu; render(); if (!UI.recordMenu) document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
+  if (action === 'menu-close') { UI.recordMenu = false; render(); document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
+  const id = currentRecordId(); const r = id ? recordView(id) : null;
+  if (!r) return false;
+  if (action.startsWith('field:')) {
+    if (isReadOnly()) return true;
+    UI.fieldRecord = id; const field = action.slice(6);
+    const check = (on) => on ? sf('checkmark', { cls: 'check' }) : '';
+    if (field === 'category') {
+      const ids = Object.keys(CAT).filter((k) => r.amountMinor > 0 ? k === 'income' : !['income', 'transfer'].includes(k));
+      fieldSheet('Category', () => `<div class="grp">${ids.map((k) => `<button type="button" class="cell" data-action="set-category:${k}" aria-pressed="${k === r.category}">${glyph(k)}<span class="v wide">${esc(categoryName(k))}</span>${check(k === r.category)}</button>`).join('')}</div>`, el);
+      return true;
+    }
+    if (field === 'trip') { fieldSheet('Trip or event', () => `<div class="grp">${['', ...TRIP_OPTIONS].map((t) => `<button type="button" class="cell" data-action="set-trip:${esc(t)}" aria-pressed="${(r.trip || '') === t}"><span class="k">${t ? esc(t) : tr('None')}${t ? '<small>3–9 Oct</small>' : ''}</span>${check((r.trip || '') === t)}</button>`).join('')}</div>`, el); return true; }
+    if (field === 'payee') { fieldSheet(r.amountMinor > 0 ? 'Payer' : 'Payee', () => `<label>${tr(r.amountMinor > 0 ? 'Payer' : 'Payee')}<input id="field-payee" maxlength="80" value="${esc(payeeOf(r))}" autocomplete="off"></label>`, el, { nav: { left: { label: 'Cancel', action: 'field-cancel' }, right: { label: 'Done', action: 'save-payee', primary: true } } }); return true; }
+    if (field === 'note') { fieldSheet('Note', () => `<label>${tr('Note')}<textarea id="field-note" rows="4" maxlength="500">${esc(r.note || '')}</textarea></label>`, el, { nav: { left: { label: 'Cancel', action: 'field-cancel' }, right: { label: 'Done', action: 'save-note', primary: true } } }); return true; }
+    if (field === 'tags') { fieldSheet('Tags', () => { const cur = recordView(id).tags || []; return `<div class="grp">${TAG_OPTIONS.map((t) => `<button type="button" class="cell" data-action="toggle-tag:${esc(t)}" aria-pressed="${cur.includes(t)}"><span class="k">${esc(t)}</span>${check(cur.includes(t))}</button>`).join('')}</div>`; }, el); return true; }
+    if (field === 'attachment') { UI.attachError = null; fieldSheet('Attachment', () => `<div class="grp"><button type="button" class="cell" data-action="attach:Camera"><span class="k">${tr('Take photo')}</span>${sf('camera')}</button><button type="button" class="cell" data-action="attach:Photos"><span class="k">${tr('Choose photo')}</span>${sf('photo')}</button><button type="button" class="cell" data-action="attach:file"><span class="k">${tr('Choose file')}</span>${sf('doc')}</button></div>${recordView(id).attachment ? `<div class="grp"><button type="button" class="cell danger" data-action="attach:remove">${tr('Remove attachment')}</button></div>` : ''}${UI.attachError ? `<p class="error" role="alert">${esc(UI.attachError)}</p>` : ''}`, el); return true; }
+  }
+  if (action.startsWith('set-category:')) { const cat = action.slice(13), changed = cat !== r.category; editRecord(id, { category: cat }); UI.rule = changed ? { id } : UI.rule; backSheet(); return true; }
+  if (action.startsWith('set-trip:')) { editRecord(id, { trip: action.slice(9) || null }); backSheet(); return true; }
+  if (action === 'save-payee') { const v = document.getElementById('field-payee').value.trim(); if (v) editRecord(id, { payee: v }); backSheet(); return true; }
+  if (action === 'save-note') { editRecord(id, { note: document.getElementById('field-note').value.trim() || null }); backSheet(); return true; }
+  if (action === 'field-cancel') { backSheet(); return true; }
+  if (action.startsWith('toggle-tag:')) { const t = action.slice(11), cur = r.tags || []; editRecord(id, { tags: cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t] }); render(); document.querySelector(`[role="dialog"] [data-action="${cssq(action)}"]`)?.focus(); return true; }
+  if (action.startsWith('attach:')) {
+    const source = action.slice(7);
+    if (source === 'remove') { editRecord(id, { attachment: null }); backSheet(); return true; }
+    if (source === 'file') { editRecord(id, { attachment: 'Receipt.pdf' }); backSheet(); return true; }
+    UI.attachError = msg('attachFailed', { source: tr(source) }); render(); document.querySelector('[role="dialog"]').focus(); return true; /* a failure keeps the old value (DESIGN.md §6) */
+  }
+  if (action === 'rule-dismiss') { UI.rule = null; render(); return true; }
+  if (action === 'rule-apply') { PAYEE_RULES.push({ payee: payeeOf(r), category: r.category }); UI.rule = { id, saved: msg('ruleSavedNone', { category: categoryName(r.category), payee: payeeOf(r) }) }; render(); return true; }
+  if (action === 'rule-batch') {
+    const earlier = earlierRecords(r), count = countText(earlier.length, 'record', 'records', 'операция', 'операции', 'операций');
+    UI.fieldRecord = id;
+    showSheet(() => msg('batchTitle', { payee: payeeOf(r) }), () => `<p>${esc(msg('batchIntro', { category: categoryName(r.category), count }))}</p><div class="rows">${earlier.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(categoryName(x.category))} → ${esc(categoryName(r.category))}`, amt: m(x.amountMinor / 100), chev: false })).join('')}</div><div class="preview-actions"><button type="button" class="primary" data-action="rule-batch-apply">${tr('Apply')}</button>${actionButton('Cancel', 'close')}</div>`, false, el, { key: 'batch', raw: true });
+    return true;
+  }
+  if (action === 'rule-batch-apply') {
+    const earlier = earlierRecords(r); earlier.forEach((x) => { LEDGER_EDITS[x.id] = { ...(LEDGER_EDITS[x.id] || {}), category: r.category }; }); rederive();
+    PAYEE_RULES.push({ payee: payeeOf(r), category: r.category });
+    UI.rule = { id, saved: msg('ruleSaved', { category: categoryName(r.category), payee: payeeOf(r), count: countText(earlier.length, 'record', 'records', 'операция', 'операции', 'операций') }) };
+    closeSheet(); return true;
+  }
+  if (action === 'record-duplicate') { UI.entry = { kind: recordType(r), title: payeeOf(r), amount: Math.abs(r.amountMinor / 100).toFixed(2), date: '2026-09-24' }; if (!UI.sheet) UI.returnAction = 'record-duplicate'; entryForm(recordType(r)); return true; }
+  if (action === 'record-trash') { UI.trashAsk = id; render(); document.querySelector('.ask button')?.focus(); return true; }
+  if (action === 'trash-cancel') { UI.trashAsk = null; render(); document.querySelector('[data-action="record-trash"]')?.focus(); return true; }
+  if (action === 'trash-confirm') {
+    TRASHED.add(id); rederive(); UI.trashAsk = null; UI.rule = null; UI.sheet = null; UI.page = null; S.screen = 'transactions';
+    UI.notice = { text: 'Moved to Trash', action: 'untrash:' + id, label: 'Undo' }; render(); document.querySelector('.notice button')?.focus(); return true;
+  }
+  if (action === 'record-edit') {
+    if (hiddenAmounts) { showSheet(() => 'Edit record', () => ''); return true; }
+    const orig = parseMoneyText(r.originalAmount);
+    UI.editDraft = { id, amount: Math.abs(orig ? orig.value : r.amountMinor / 100).toFixed(2), currency: orig ? orig.cur : 'EUR', account: r.account, type: recordType(r), date: r.date };
+    editSheet(); return true;
+  }
+  if (action === 'edit-cancel') {
+    const d = UI.editDraft; readEditForm();
+    const dirty = d && ['amount', 'currency', 'account', 'type', 'date'].some((k) => d[k] !== d.base[k]);
+    if (!dirty) { UI.editDraft = null; closeSheet(); return true; }
+    UI.sheet.ask = () => `<div class="ask-dim"></div><div class="ask" role="alertdialog" aria-labelledby="ask-title"><div class="box"><div class="t"><b id="ask-title">${tr('Discard changes?')}</b>${tr('Typed changes are not saved.')}</div><button type="button" class="danger" data-action="edit-discard">${tr('Discard')}</button><button type="button" class="primary" data-action="edit-keep">${tr('Keep editing')}</button></div></div>`;
+    render(); document.querySelector('.ask button')?.focus(); return true;
+  }
+  if (action === 'edit-keep') { UI.sheet.ask = null; render(); document.getElementById('edit-amount')?.focus(); return true; }
+  if (action === 'edit-discard') { UI.editDraft = null; closeSheet(); return true; }
+  if (action === 'edit-save') {
+    readEditForm(); const d = UI.editDraft, value = Number(d.amount.replace(',', '.'));
+    const parsedDate = new Date(d.date + 'T00:00:00Z'), validDate = /^2026-\d{2}-\d{2}$/.test(d.date) && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === d.date && d.date <= '2026-09-24';
+    if (!(value > 0) || !/^\d+([.,]\d{1,2})?$/.test(d.amount) || !validDate) { editSheet('Enter a positive amount with at most two decimal places and a valid 2026 date up to today.'); document.getElementById(!(value > 0) || !/^\d+([.,]\d{1,2})?$/.test(d.amount) ? 'edit-amount' : 'edit-date').focus(); return true; }
+    const eur = Math.round((value / RATES[d.currency]) * 100) / 100;
+    editRecord(id, { amount: (d.type === 'Income' ? '' : '-') + eur.toFixed(2), date: d.date, account: d.account, originalAmount: d.currency === 'EUR' ? null : `${SYM[d.currency]}${value.toFixed(2)}`, category: d.type === 'Income' && r.category !== 'income' ? 'income' : d.type === 'Expense' && r.category === 'income' ? 'uncat' : r.category });
+    UI.editDraft = null; closeSheet(); return true;
+  }
+  if (action.startsWith('edit-type:')) { readEditForm(); UI.editDraft.type = action.slice(10); editSheet(); return true; }
+  return false;
+}
+function readEditForm() { const d = UI.editDraft; if (!d || !document.getElementById('edit-amount')) return; d.amount = document.getElementById('edit-amount').value.trim(); d.currency = document.getElementById('edit-currency').value; d.account = document.getElementById('edit-account').value; d.date = document.getElementById('edit-date').value; }
+function editSheet(error = '') {
+  const d = UI.editDraft; d.base ||= { ...d };
+  showSheet(() => 'Edit record', () => `${error ? `<p class="error" role="alert">${esc(tr(error))}</p>` : ''}
+    <label>${tr('Type')}<div class="seg" role="group" aria-label="${esc(tr('Type'))}" style="margin-top:6px">${['Expense', 'Income'].map((t) => `<button type="button" data-action="edit-type:${t}" aria-pressed="${d.type === t}">${esc(tr(t))}</button>`).join('')}</div></label>
+    <label>${tr('Amount')}<input id="edit-amount" inputmode="decimal" value="${esc(d.amount)}" autocomplete="off"></label>
+    <label>${tr('Currency')}<select id="edit-currency">${Object.keys(RATES).map((c) => `<option value="${c}"${d.currency === c ? ' selected' : ''}>${c} ${SYM[c]}</option>`).join('')}</select></label>
+    <p class="help">${tr('The amount keeps two decimals. A currency change uses the current rate.')}</p>
+    <label>${tr('Account')}<select id="edit-account">${ACCOUNTS.map((a) => `<option value="${esc(a)}"${d.account === a ? ' selected' : ''}>${esc(a)}</option>`).join('')}</select></label>
+    <label>${tr('Date')}<input id="edit-date" type="date" value="${esc(d.date)}" min="2026-01-01" max="2026-09-24"></label>`, false, null, { key: 'edit', nav: { left: { label: 'Cancel', action: 'edit-cancel' }, right: { label: 'Save', action: 'edit-save', primary: true } } });
+}
+function trashAsk() {
+  if (!UI.trashAsk) return '';
+  const r = recordView(UI.trashAsk); if (!r) return '';
+  return `<div class="ask-dim" data-action="trash-cancel"></div><div class="ask" role="alertdialog" aria-labelledby="ask-title"><div class="box"><div class="t"><b id="ask-title">${tr('Move to Trash?')}</b>${esc(msg('trashBody', { title: payeeOf(r) }))}</div><button type="button" class="danger" data-action="trash-confirm">${tr('Move to Trash')}</button><button type="button" data-action="trash-cancel">${tr('Cancel')}</button></div></div>`;
+}
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', agendaExpanded: false, returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', recordMenu: false, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
@@ -1714,14 +2032,20 @@ const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
-  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">${tr("Offline demo · no records are saved")}</p>${UI.sheet.parent ? `<div class="preview-actions">${actionButton('Back to source records', 'sheet-back')}</div>` : ''}<h2 id="preview-title">${esc(tr(sheetValue(UI.sheet.title)))}</h2>${sheetValue(UI.sheet.body)}${UI.entryDismissal ? '' : `<div class="preview-actions">${actionButton('Close', 'close')}</div>`}</section></div>`;
+  const sheet = UI.sheet, t = sheetValue(sheet.title), title = sheet.raw ? t : tr(t), nav = sheet.nav || {};
+  const left = nav.left ? `<button type="button" class="tb glass txt" data-action="${esc(nav.left.action)}">${esc(tr(nav.left.label))}</button>` : sheet.parent ? `<button type="button" class="tb glass" data-action="sheet-back">${sf('chevron.backward')}<span class="vh">${esc(tr('Back'))}</span></button>` : '<span class="tb ph" aria-hidden="true"></span>';
+  const right = nav.right ? `<button type="button" class="tb glass txt${nav.right.primary ? ' primary' : ''}" data-action="${esc(nav.right.action)}">${esc(tr(nav.right.label))}</button>` : UI.entryDismissal ? '<span class="tb ph" aria-hidden="true"></span>' : `<button type="button" class="tb glass" data-action="close">${sf('xmark')}<span class="vh">${esc(tr('Close'))}</span></button>`;
+  return `<div class="preview-backdrop" data-action="${nav.left ? esc(nav.left.action) : 'close'}"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><div class="grab" aria-hidden="true"></div><div class="nav">${left}<h2 id="preview-title">${esc(title)}</h2>${right}</div><div class="body">${sheetValue(sheet.body)}</div></section></div>${sheet.ask ? sheet.ask() : ''}`;
 }
-function showSheet(title, body, privacySafe = false, source = null) {
-  const parent = source && UI.sheet && !hiddenAmounts
+/* showSheet(title, body, privacySafe, source, o): source is the control that opened a level above the open sheet (Back returns to it); o.key replaces the open level with the same key; o.raw keeps a typed name exactly as entered; o.nav gives text buttons (Cancel / Save). */
+function showSheet(title, body, privacySafe = false, source = null, o = {}) {
+  let parent = source && UI.sheet && !hiddenAmounts
     ? { sheet: UI.sheet, scroll: document.querySelector('[role="dialog"]').scrollTop, action: source.dataset.action } : null;
-  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body, parent };
+  if (o.key && UI.sheet && UI.sheet.key === o.key) parent = UI.sheet.parent || null;
+  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body, parent, raw: !!o.raw, key: o.key, nav: o.nav };
   render(); document.querySelector('[role="dialog"]').focus();
 }
+const backSheet = () => { if (UI.sheet && UI.sheet.parent) backToSourceRecords(); else closeSheet(); };
 function backToSourceRecords() {
   const parent = UI.sheet?.parent;
   if (!parent) return;
@@ -1771,6 +2095,8 @@ function budgetScopeDetail() {
     <h3>${tr("Excluded actual source records")}</h3><div class="rows">${rows(D.budgetExcluded)}</div>`);
 }
 function handleAction(action, el) {
+  if (recordActions(action, el)) return;
+  if (action.startsWith('untrash:')) { TRASHED.delete(action.slice(8)); rederive(); UI.notice = null; render(); document.querySelector(`[data-action="record:${cssq(action.slice(8))}"]`)?.focus({ preventScroll: true }); return; }
   if (action === 'overview-summary') {
     const scope = categoryScope('overview');
     showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${cashValues({incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:m(record.amountMinor/100,'EUR',{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
@@ -1859,7 +2185,7 @@ function handleAction(action, el) {
     showSheet(() => msg('categorySourceTitle', {category:categoryName(category)}),() => `<p>${msg('categorySourceScope', {dates:esc(scope.caption),status:esc(tr(scope.status)),amount:m(actualSum(records,-1)/100)})}</p><div class="rows">${records.map((record) => row({ lead: glyph(category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${esc(record.account)}`, amt: m(record.amountMinor / 100), amt2: esc(originalMoney(record.originalAmount)), route: 'record:' + record.id })).join('')}</div>`); return;
   }
   if (action.startsWith('category:')) { UI.filters = { Category: CAT[action.slice(9)][0] }; UI.query = ''; UI.sheet = null; S.screen = 'transactions'; render(); return; }
-  if (action.startsWith('record:')) { const record = D.monthActual.find((x) => x.id === action.slice(7)); if (record) showSheet(() => record.title,() => `<p>${esc(recordDate(record.date))} · ${esc(categoryName(record.category))} · ${esc(record.account)}</p><p>${m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 })}${record.originalAmount ? msg('originalAmount', {amount:esc(originalMoney(record.originalAmount))}) : ''}</p><p>${tr("Read-only actual demo record. Editing is not included in this preview.")}</p>`, false, el); return; }
+  if (action.startsWith('record:')) { openRecord(action.slice(7), el); return; }
   if (action === 'detail' && el.dataset.title === tr('Compare periods')) { showSheet(() => 'Compare periods',() => `<p>${tr("September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.")}</p>`); return; }
   if (action === 'detail' && el.dataset.title === tr('September story')) { showSheet(() => 'September story',() => `<p>${tr("The demo date is 24 September. The month is still in progress. A completed month story is unavailable in this fixture.")}</p>`); return; }
   if (action === 'detail') { const key = el.dataset.detailKey; const detail = () => ROW_DETAILS.get(key) || {title:el.dataset.title,description:el.dataset.description,value:el.dataset.value}; showSheet(() => detail().title || 'Details',() => `<p>${esc(detail().description)}</p><p>${esc(detail().value)}</p><p>${tr("Read-only demo detail. Changes to this item are not included in this preview.")}</p>`); return; }
@@ -1903,6 +2229,7 @@ function handleAction(action, el) {
 }
 function bindActions() {
   document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
+    if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
     if (!UI.sheet) UI.returnAction = el.dataset.action;
     handleAction(el.dataset.action, el);
@@ -1917,13 +2244,15 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
+  const menu = document.querySelector('.menu');
+  if (menu) { menu.querySelector('button')?.focus(); menu.addEventListener('keydown', (event) => { if (event.key === 'Escape') { UI.recordMenu = false; render(); document.querySelector('[data-action="record-menu"]')?.focus(); } }); }
   const dialog = document.querySelector('[role="dialog"]');
   if (dialog) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.toolbar').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');
     dialog.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape') { event.preventDefault(); closeSheet(); }
+      if (event.key === 'Escape') { event.preventDefault(); if (UI.sheet.ask) { UI.sheet.ask = null; render(); document.querySelector('[role="dialog"]').focus(); } else closeSheet(); }
       if (event.key === 'Tab') {
-        const controls = [...dialog.querySelectorAll('button:not([disabled]), input, select')]; const i = controls.indexOf(document.activeElement);
+        const controls = [...dialog.querySelectorAll('button:not([disabled]), input, select, textarea')]; const i = controls.indexOf(document.activeElement);
         if (event.shiftKey && i <= 0) { event.preventDefault(); controls.at(-1)?.focus(); }
         else if (!event.shiftKey && (i < 0 || i === controls.length - 1)) { event.preventDefault(); controls[0]?.focus(); }
       }
@@ -1938,13 +2267,13 @@ function render() {
   const s = SCREENS[S.screen];
   const profile = PROFILES[S.profile];
   document.getElementById('stage').innerHTML = `
-    <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips</div>
+    <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, no records are saved</div>
     <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
-          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
-          ${tabbar()}${sheetMarkup()}
+          <div class="scroll" id="scroll" data-view="${view}">${UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') ? recordPage(UI.page.slice(7)) : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
+          ${tabbar()}${recordMenu()}${sheetMarkup()}${trashAsk()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
@@ -2028,6 +2357,7 @@ function renderPanel() {
     <h2>Content width</h2><div class="opt">${b(S.profile === 'large', '440 × 956', 'profile:large')}${b(S.profile === 'compact', '375 × 812', 'profile:compact')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
+    <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Application language</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU', 'lang:ru')}</div>
     <h2>Shown direction</h2><p style="margin:0;color:#555">Normal root views compare a solid grouped-background lead surface with plain supporting sections and inset hairlines. In Overview, the first visible Customize block supplies the lead. Titles, periods, figures, sentences, and charts follow each screen's content. The earlier prototype (root-screens.html) contains other flow and iPad examples; those examples do not prove native behavior.</p>
@@ -2036,14 +2366,14 @@ function renderPanel() {
     const [k, v] = el.dataset.act.split(':');
     if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'detail') { S.detail = v; UI.recordMenu = false; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
 }
 const NOTES = {
   overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet.',
-  transactions: 'The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
+  transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
   planning: 'The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The normal view contains Net worth, a growth sentence, Assets, Liabilities, a trend line, and account, investment, and debt examples. These are illustration fixtures; historical balance reconciliation is outside this fixture.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',

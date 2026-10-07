@@ -54,10 +54,11 @@ page.document.querySelector('[data-go="transactions"]').click();
 page.document.getElementById('scroll').scrollTop=480;
 page.document.querySelector('[data-action^="record:"]').click();
 const opened=page.document.getElementById('scroll').scrollTop;
-page.document.querySelector('[data-action="close"]').click();
-console.log(JSON.stringify({opened, closed:page.document.getElementById('scroll').scrollTop}));
+const page_=page.run('UI.page');
+page.document.querySelector('[data-action="page-back"]').click();
+console.log(JSON.stringify({opened, page:page_, closed:page.document.getElementById('scroll').scrollTop}));
 """)
-        self.assertEqual(result, {'opened': 480, 'closed': 480})
+        self.assertEqual(result, {'opened': 0, 'page': 'record:supermarket', 'closed': 480})
 
     def test_ai_page_keeps_its_scroll_separate_from_analytics_root(self):
         result = navigate("""

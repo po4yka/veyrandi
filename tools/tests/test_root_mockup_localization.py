@@ -52,7 +52,7 @@ const search = page.document.querySelector('[role="dialog"]').textContent;
 page.document.getElementById('search-query').value = 'продукты';
 page.document.querySelector('[data-action="apply-search"]').click();
 page.document.querySelector('[data-action="record:groceries-2"]').click();
-console.log(JSON.stringify({filter, selected, search, detail:page.document.querySelector('[role="dialog"]').textContent, ids:page.run('filteredRecords().map(x => x.id)')}));
+console.log(JSON.stringify({filter, selected, search, detail:page.document.getElementById('scroll').textContent, ids:page.run('filteredRecords().map(x => x.id)')}));
 """)
         self.assertIn('Продукты', data['filter'])
         self.assertIn('Продукты', data['selected'])
@@ -125,8 +125,8 @@ for (const query of ['3\\u00a0200,00', '−702,00', '150,71', '1 2 34,56', '−7
 }
 page.run("UI.query = ''; render()");
 page.document.querySelector('[data-action="record:market"]').click();
-const original = page.document.querySelector('[role="dialog"]').textContent;
-page.document.querySelector('[data-action="close"]').click();
+const original = page.document.getElementById('scroll').textContent;
+page.document.querySelector('[data-action="page-back"]').click();
 page.run("UI.query = '3\\u00a0200,00'; hiddenAmounts = true; render()");
 console.log(JSON.stringify({results, original, hiddenCount:page.run('filteredRecords().length'), canonical:page.run("D.ledger.find(x => x.id === 'market').originalAmount")}));
 """)

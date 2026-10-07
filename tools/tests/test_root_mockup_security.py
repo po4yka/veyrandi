@@ -23,7 +23,7 @@ class RootMockupSecurityTests(unittest.TestCase):
     def test_hash_markup_cannot_create_elements_or_survive_canonical_url(self):
         self.run_script("""
             const payload = '<img data-injected="yes" src="x" onerror="alert(1)">';
-            for (const field of ['screen', 'mode', 'pal', 'size', 'lead', 'lang', 'chips']) {
+            for (const field of ['screen', 'mode', 'pal', 'size', 'lead', 'lang', 'chips', 'detail']) {
               const runtime = loadMockup(mockup);
               runtime.location.hash = '#' + new URLSearchParams({[field]: payload});
               runtime.run('readHash(); render();');
@@ -50,7 +50,7 @@ class RootMockupSecurityTests(unittest.TestCase):
         self.run_script("""
             const runtime = loadMockup(mockup);
             const expected = {screen: 'capital', mode: 'dark', pal: 'copper',
-              size: 'xxL', lead: 'ink', lang: 'ru', chips: 'flat'};
+              size: 'xxL', lead: 'ink', lang: 'ru', chips: 'flat', detail: 'ro'};
             runtime.location.hash = '#' + new URLSearchParams(expected);
             runtime.run('readHash(); render();');
             assert.deepEqual(Object.fromEntries(new URLSearchParams(runtime.location.hash.slice(1))), expected);
