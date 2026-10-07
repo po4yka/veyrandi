@@ -189,11 +189,11 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 37. F808 Shopping test coverage
 
-- [ ] 37.1 Add cases in `ShoppingCalculationTests.swift`: a checked item, an unchecked item, a trashed item and a priceless item with exact `total`, `checkedTotal`, `estimatedItems` and gaps; an EUR item converted to USD; a missing rate gap. Check: all pass after group 28.
+- [x] 37.1 Add cases in `ShoppingCalculationTests.swift`: a checked item, an unchecked item, a trashed item and a priceless item with exact `total`, `checkedTotal`, `estimatedItems` and gaps; an EUR item converted to USD; a missing rate gap. Check: all pass after group 28.
 
 ## 38. G-life-11 Inventory docs
 
-- [ ] 38.1 Add the `BillSettlementCalculation.swift` row (`BillSettlementKind`, `BillSettlement`) to `docs/business-models.md`, update the new fields (`BillSummary.receivedTotal`, `forgivenTotal`, `HabitSummary.upcoming`, `ShiftTiming.paidMilliseconds`) and the renamed validator in the existing rows or text, and name BillSettlement in the shared-bills row of `docs/data-model.md`. TDD is not applicable: documentation. Check: `rg BillSettlement docs` finds both rows and `git diff --check` is clean.
+- [x] 38.1 Add the `BillSettlementCalculation.swift` row (`BillSettlementKind`, `BillSettlement`) to `docs/business-models.md`, update the new fields (`BillSummary.receivedTotal`, `forgivenTotal`, `HabitSummary.upcoming`, `ShiftTiming.paidMilliseconds`) and the renamed validator in the existing rows or text, and name BillSettlement in the shared-bills row of `docs/data-model.md`. TDD is not applicable: documentation. Check: `rg BillSettlement docs` finds both rows and `git diff --check` is clean.
 
 ## 39. Closing checks
 
