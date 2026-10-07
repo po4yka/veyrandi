@@ -186,8 +186,10 @@ category descendant flag, the tag links, the context links, and per period the
 closed basis and the cash funding target as named input values. Two runs that
 differ in any of them have different captured inputs.
 
-Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
-missing endpoints. Tax components use an explicit component base and user rate.
+Plan unit costs use `quantity * unit price`; a unit price without a quantity
+means quantity one. A cost is priced either by a unit price or by an estimate
+range: a quantity without a unit price, or a unit price together with an
+estimate range, is rejected. Low/target/high scenarios retain missing endpoints. Tax components use an explicit component base and user rate.
 Included children and included taxes do not add cost twice. Exclusive variants
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop

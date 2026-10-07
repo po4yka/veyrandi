@@ -155,8 +155,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 31. F343 Cost pricing consistency
 
-- [ ] 31.1 Add tests in `CostPricingTests`: quantity without a unit price throws; a unit price with a non-empty estimate throws; a unit price alone has quantity one; quantity 3 and price 10 give low, target and high 30. Red for the first two.
-- [ ] 31.2 Validate in `CostPricing.init` and update `RemainingPlanFixture` to pass a quantity only with a price. Check: focused tests and the plan tests pass.
+- [x] 31.1 Add tests in `CostPricingTests`: quantity without a unit price throws; a unit price with a non-empty estimate throws; a unit price alone has quantity one; quantity 3 and price 10 give low, target and high 30. Red for the first two.
+- [x] 31.2 Validate in `CostPricing.init` and update `RemainingPlanFixture` to pass a quantity only with a price. Check: focused tests and the plan tests pass.
 
 ## 32. F344 Optional cost totals
 

@@ -13,6 +13,13 @@ public struct CostPricing: Hashable, Sendable {
     ) throws {
         if let quantity, quantity.isNegative { throw DomainValidationError.outOfRange("cost quantity") }
         if let unitPrice { try PlanningValidation.nonnegative(unitPrice) }
+        // The engine prices a component from quantity times unit price, or from the estimate range, never both.
+        if quantity != nil, unitPrice == nil {
+            throw DomainValidationError.invalidValue("cost quantity without unit price")
+        }
+        if unitPrice != nil, estimate.low != nil || estimate.target != nil || estimate.high != nil {
+            throw DomainValidationError.invalidValue("cost unit price with estimate")
+        }
         self.quantity = quantity
         self.unitPrice = unitPrice
         self.estimate = estimate
