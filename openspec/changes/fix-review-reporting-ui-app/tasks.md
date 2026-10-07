@@ -60,8 +60,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 12. F806 Group order
 
-- [ ] 12.1 Add tests: day groups across 9 and 10 October and across 9 September and 10 October; currency groups by code; purpose groups in declaration order; category, counterparty and account groups by id with the absent key first. Red: day 10 sorts before day 9.
-- [ ] 12.2 Replace `String(describing:)` with a comparator per key kind in `FinancialReportGrouping.swift`. Check: focused `FinancialReportOrderingTests` pass.
+- [x] 12.1 Add tests: day groups across 9 and 10 October and across 9 September and 10 October; currency groups by code; purpose groups in declaration order; category, counterparty and account groups by id with the absent key first. Red: day 10 sorts before day 9.
+- [x] 12.2 Replace `String(describing:)` with a comparator per key kind in `FinancialReportGrouping.swift`. Check: focused `FinancialReportGroupOrderTests` pass (the group tests live in their own file).
 
 ## 13. F615 Drill-down sources
 

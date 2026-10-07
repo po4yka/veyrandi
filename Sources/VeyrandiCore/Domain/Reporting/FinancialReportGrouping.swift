@@ -1,3 +1,5 @@
+import Foundation
+
 public enum FinancialReportGrouping: Hashable, Sendable { case day, category, counterparty, purpose, currency, account }
 public enum FinancialReportGroupKey: Hashable, Sendable {
     case day(FinancialDate)
@@ -48,7 +50,7 @@ extension FinancialReport {
                 cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow),
                 unknownValueRows: rows.filter { $0.value == nil }.count,
                 unknownCashRows: rows.filter { $0.cashInflow == nil || $0.cashOutflow == nil }.count)
-        }.sorted { String(describing: $0.key) < String(describing: $1.key) }
+        }.sorted { $0.key.precedes($1.key) }
     }
 
     private static func groupKey(
@@ -62,5 +64,32 @@ extension FinancialReport {
         case .currency: .currency(row.original.currency)
         case .account: .account(row.accounts.first)
         }
+    }
+}
+
+extension FinancialReportGroupKey {
+    /// Calendar order for days, code order for currencies, declaration order for purposes, and id order for
+    /// references with the absent key first. A report groups by one kind, so keys of different kinds never meet.
+    fileprivate func precedes(_ other: Self) -> Bool {
+        switch (self, other) {
+        case (.day(let first), .day(let second)): first < second
+        case (.currency(let first), .currency(let second)): first.code < second.code
+        case (.purpose(let first), .purpose(let second)): Self.rank(first) < Self.rank(second)
+        case (.category(let first), .category(let second)): Self.precedes(first?.id.rawValue, second?.id.rawValue)
+        case (.counterparty(let first), .counterparty(let second)):
+            Self.precedes(first?.id.rawValue, second?.id.rawValue)
+        case (.account(let first), .account(let second)): Self.precedes(first?.id.rawValue, second?.id.rawValue)
+        default: false
+        }
+    }
+
+    private static func rank(_ purpose: ComponentPurpose) -> Int {
+        ComponentPurpose.allCases.firstIndex(of: purpose) ?? ComponentPurpose.allCases.count
+    }
+
+    private static func precedes(_ first: UUID?, _ second: UUID?) -> Bool {
+        guard let first else { return second != nil }
+        guard let second else { return false }
+        return first.uuidString < second.uuidString
     }
 }
