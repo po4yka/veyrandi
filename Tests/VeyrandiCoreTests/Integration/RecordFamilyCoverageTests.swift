@@ -91,6 +91,13 @@ struct RecordFamilyCoverageTests {
         }
     }
 
+    @Test("A statistical observation is a global dataset record that no archive family restores")
+    func statisticalObservationIsGlobal() throws {
+        let analysisOnly = try review(of: StatisticalObservation.self, families: [.analysis])
+        #expect(throws: DomainValidationError.scopeMismatch) { try analysisOnly() }
+        try review(of: CalculationSnapshot.self, families: [.analysis])()
+    }
+
     @Test("User-held access records still restore with the access family")
     func restorableAccessRecords() throws {
         try review(of: SpaceMember.self, families: [.access])()

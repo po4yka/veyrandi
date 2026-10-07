@@ -147,8 +147,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 30. G-integration-b-4 Statistical observation scope (uncertain)
 
-- [ ] 30.1 Add a test in `RecordFamilyCoverageTests.swift`: a restore review that names a statistical observation in the analysis family throws `scopeMismatch`. Red today (see group 18); this group adds no extra code beyond group 18.
-- [ ] 30.2 Document `StatisticalObservation` as a global published dataset record in `docs/data-model.md` and `docs/business-models.md`. Check: `rg StatisticalObservation docs` shows the decision.
+- [x] 30.1 Add a test in `RecordFamilyCoverageTests.swift`: a restore review that names a statistical observation in the analysis family throws `scopeMismatch`. Red today (see group 18); this group adds no extra code beyond group 18.
+- [x] 30.2 Document `StatisticalObservation` as a global published dataset record in `docs/data-model.md` and `docs/business-models.md`. Check: `rg StatisticalObservation docs` shows the decision.
 
 ## 31. F600 Statistical observation validation
 
@@ -157,8 +157,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 32. G-integration-b-5 Saved fact owner (uncertain)
 
-- [ ] 32.1 Try to reproduce: no saved-fact rule is implemented, and the docs name the private-fact rule only for the future feature. Record in evidence.md that no test can be red.
-- [ ] 32.2 Add a sentence to `docs/data-model.md` that private saved facts stay in local-only spaces and that the owner field returns with the saved fact feature. No code change.
+- [x] 32.1 Try to reproduce: no saved-fact rule is implemented, and the docs name the private-fact rule only for the future feature. Record in evidence.md that no test can be red.
+- [x] 32.2 Add a sentence to `docs/data-model.md` that private saved facts stay in local-only spaces and that the owner field returns with the saved fact feature. No code change.
 
 ## 33. F588 Saved fact pins its snapshot
 
