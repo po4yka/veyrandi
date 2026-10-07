@@ -57,7 +57,9 @@ struct AssetHoldingState {
             ? quantity.adding(movement.definition.quantity)
             : quantity.subtracting(movement.definition.quantity)
         guard !quantity.isNegative else { throw DomainValidationError.outOfRange("holding oversale") }
-        if let cost = input.movementCosts[movement.id], oldQuantity.isZero && increase {
+        if quantity.isZero {
+            try clearBasis(supplied: input.movementCosts[movement.id])
+        } else if let cost = input.movementCosts[movement.id], oldQuantity.isZero && increase {
             guard !cost.value.isNegative else { throw DomainValidationError.outOfRange("movement basis") }
             basis = cost
         } else if let cost = input.movementCosts[movement.id], let previous = basis {
@@ -69,6 +71,15 @@ struct AssetHoldingState {
         } else {
             basis = nil
             gaps.append("movement cost not supplied")
+        }
+    }
+    /// Nothing remains, so no basis remains. A supplied cost must equal the basis it removes.
+    private mutating func clearBasis(supplied cost: ExactQuantity?) throws {
+        if let previous = basis {
+            if let cost, cost != previous { throw DomainValidationError.invalidValue("movement basis") }
+            basis = ExactQuantity(value: .zero, unit: previous.unit)
+        } else if let cost {
+            basis = ExactQuantity(value: .zero, unit: cost.unit)
         }
     }
     private var positionReference: ScopedReference<AssetPosition> {

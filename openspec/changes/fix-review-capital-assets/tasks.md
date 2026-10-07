@@ -28,8 +28,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 6. F249 Full disposal basis
 
-- [ ] 6.1 Add tests: disposal to zero without cost gives basis 0 and no gap; with cost 60 against basis 100 fails; a later acquisition with cost sets the new basis. Red.
-- [ ] 6.2 Zero-quantity branch in `AssetHoldingState`: remove the whole basis, no gap, reject a differing supplied cost.
+- [x] 6.1 Add tests: disposal to zero without cost gives basis 0 and no gap; with cost 60 against basis 100 fails; a later acquisition with cost sets the new basis. Red.
+- [x] 6.2 Zero-quantity branch in `AssetHoldingState`: remove the whole basis, no gap, reject a differing supplied cost.
 
 ## 7. F248 Known basis dropped on decrease
 

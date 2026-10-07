@@ -297,3 +297,52 @@ struct HoldingMovementCostTests {
         #expect(throws: DomainValidationError.currencyMismatch) { try scenario.evaluate(input) }
     }
 }
+
+struct HoldingFullDisposalTests {
+    @Test(arguments: [AssetMovementKind.disposal, .transferOut])
+    func decreaseToZeroRemovesTheWholeBasisWithoutAGap(kind: AssetMovementKind) throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100")
+        let exit = try scenario.movement(kind, "4", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [exit]))
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("0")))
+        #expect(result.value?.openingBasis == (try HoldingExpect.usd("0")))
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func suppliedCostEqualToTheBasisIsAccepted() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100")
+        let sale = try scenario.movement(.disposal, "4", day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("100")])
+        #expect(try scenario.evaluate(input).value?.openingBasis == (try HoldingExpect.usd("0")))
+    }
+
+    @Test func suppliedCostThatDiffersFromTheBasisIsRejected() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100")
+        let sale = try scenario.movement(.disposal, "4", day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("60")])
+        #expect(throws: DomainValidationError.invalidValue("movement basis")) { try scenario.evaluate(input) }
+    }
+
+    @Test func laterAcquisitionWithCostSetsTheNewBasis() throws {
+        let scenario = try HoldingScenario(quantity: "4", cost: "100")
+        let sale = try scenario.movement(.disposal, "4", day: 2)
+        let purchase = try scenario.movement(.acquisition, "2", day: 3)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [sale, purchase],
+            movementCosts: [purchase.id: try HoldingExpect.usd("30")])
+        let result = try scenario.evaluate(input)
+        #expect(result.value?.quantity == (try HoldingExpect.decimal("2")))
+        #expect(result.value?.openingBasis == (try HoldingExpect.usd("30")))
+        #expect(result.gaps.isEmpty)
+    }
+
+    @Test func unknownBasisStaysUnknownWithoutAnExtraGap() throws {
+        let scenario = try HoldingScenario(quantity: "4")
+        let sale = try scenario.movement(.disposal, "4", day: 2)
+        let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
+        #expect(result.value?.openingBasis == nil)
+        #expect(result.gaps == ["unknown opening basis"])
+    }
+}
