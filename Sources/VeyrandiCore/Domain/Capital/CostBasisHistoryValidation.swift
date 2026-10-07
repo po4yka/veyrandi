@@ -3,7 +3,9 @@ enum CostBasisHistoryValidation {
         let space = context.basis.spaceID
         try records.position.metadata.require(spaceID: space)
         try records.initialAsset.require(spaceID: space)
-        guard records.position.basis.asOf <= context.cutoff else { throw DomainValidationError.conflict }
+        guard records.position.basis.asOf <= context.cutoff else {
+            throw DomainValidationError.outOfRange("history opening date")
+        }
         try CapitalArithmetic.scoped(records.lots, space: space)
         try CapitalArithmetic.scoped(records.trades, space: space)
         try CapitalArithmetic.scoped(records.disposals, space: space)
