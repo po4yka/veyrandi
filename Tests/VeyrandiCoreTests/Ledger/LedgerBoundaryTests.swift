@@ -136,6 +136,12 @@ struct LedgerBoundaryTests {
         #expect(
             try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned, retained])
                 == .anchored(Money("800", currency: .eur)))
+        // Nothing credits the holding unit, so its balance is the retained amount below zero.
+        let holdingOpening = try AccountOpening(
+            metadata: fixture.metadata, unit: holding, amount: Money("0", currency: .eur), date: date)
+        #expect(
+            try LedgerBalance.asOf(date, opening: holdingOpening, events: [exposure, returned, retained])
+                == .anchored(Money("-200", currency: .eur)))
         #expect(throws: DomainValidationError.invalidValue("debit component direction")) {
             try depositEvent(fixture, .retainedDeposit, "200", on: holding, date: date)
         }
