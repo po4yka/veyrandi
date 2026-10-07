@@ -9,15 +9,33 @@ struct LedgerRetainedBasisTests {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let basis = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-            ledger: Money("95", currency: .eur), dateBasis: .bankValue
+            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(3), dateBasis: .bankValue
         )
         let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
         #expect(reconciliation.basis.dateBasis == .bankValue)
+        #expect(reconciliation.basis.ledgerGeneration == Revision(3))
         #expect(reconciliation.accountUnit.id == fixture.unit.id)
         #expect(try reconciliation.difference == Money("5", currency: .eur))
         #expect(throws: DomainValidationError.scopeMismatch) {
             try Reconciliation(metadata: RecordMetadata(spaceID: .init()), basis: basis)
         }
+    }
+
+    @Test("A retained basis with a non-financial date basis never produces an adjustment")
+    func nonFinancialBasisConflicts() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let account = try Account(
+            id: fixture.unit.account.id, metadata: fixture.metadata, name: "Synthetic", type: .bank)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("100", currency: .eur), date: date)
+        let book = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], openings: [opening])
+        let basis = try ReconciliationBasis(
+            unit: fixture.unit, cutoff: date, statement: Money("80", currency: .eur),
+            ledger: Money("100", currency: .eur), ledgerGeneration: book.generation, dateBasis: .bankValue)
+        let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
+        #expect(throws: DomainValidationError.conflict) { try book.reconciliationAdjustment(reconciliation) }
     }
 
     @Test("Foreign refund preserves received cash and original currency coverage")

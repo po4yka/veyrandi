@@ -127,13 +127,13 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 26. F71 Reconciliation freshness
 
-- [ ] 26.1 F71: Add tests in `LedgerBookProjectionTests.swift` and `LedgerRetainedBasisTests.swift`: a reconciliation keeps `ledgerGeneration` in its basis and revision `.initial`; a stale generation conflicts; `reconcile` has no date basis parameter (the old bank value call is removed); a retained basis with a non-financial date basis still conflicts. Red: compile failure on the new field.
-- [ ] 26.2 F71: Add `ledgerGeneration` to `ReconciliationBasis`, drop the `dateBasis` parameter of `reconcile`, and compare the field in `reconciliationAdjustment`. Update `docs/business-models.md` if it lists the signature. Check: focused `LedgerBookProjectionTests` and `LedgerRetainedBasisTests`.
+- [x] 26.1 F71: Add tests in `LedgerBookProjectionTests.swift` and `LedgerRetainedBasisTests.swift`: a reconciliation keeps `ledgerGeneration` in its basis and revision `.initial`; a stale generation conflicts; `reconcile` has no date basis parameter (the old bank value call is removed); a retained basis with a non-financial date basis still conflicts. Red: compile failure on the new field.
+- [x] 26.2 F71: Add `ledgerGeneration` to `ReconciliationBasis`, drop the `dateBasis` parameter of `reconcile`, and compare the field in `reconciliationAdjustment`. Update `docs/business-models.md` if it lists the signature. Check: focused `LedgerBookProjectionTests` and `LedgerRetainedBasisTests`.
 
 ## 27. F816 Mislabelled tests
 
-- [ ] 27.1 F816: Rename `correctionAndSeparatePurchase` in `LedgerBalanceTests.swift` to name its two separate purchases, and cite `replacementAndReplay` for the correction rule. No behavior change; TDD is not applicable.
-- [ ] 27.2 F816: Record in evidence.md that the four tests in `LifeBoundaryTests`, `AssetValuationCalculationTests`, `BusinessCalculationTests` and `RemainingPlanRegressionTests` belong to other areas.
+- [x] 27.1 F816: Rename `correctionAndSeparatePurchase` in `LedgerBalanceTests.swift` to name its two separate purchases, and cite `replacementAndReplay` for the correction rule. No behavior change; TDD is not applicable.
+- [x] 27.2 F816: Record in evidence.md that the four tests in `LifeBoundaryTests`, `AssetValuationCalculationTests`, `BusinessCalculationTests` and `RemainingPlanRegressionTests` belong to other areas.
 
 ## 28. F58 Execution path tests
 

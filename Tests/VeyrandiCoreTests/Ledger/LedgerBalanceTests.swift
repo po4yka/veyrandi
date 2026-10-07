@@ -26,8 +26,9 @@ struct LedgerBalanceTests {
         )
     }
 
-    @Test("Corrected event replaces its effect and a separate purchase stays separate")
-    func correctionAndSeparatePurchase() throws {
+    // The correction rule (a replacement event replaces the effect of the original) is tested in `replacementAndReplay`.
+    @Test("Two separate purchases both reduce the balance")
+    func twoSeparatePurchases() throws {
         let fixture = try LedgerFixture()
         let opening = try AccountOpening(
             metadata: fixture.metadata, unit: fixture.unit, amount: Money("100", currency: .eur), date: day(1)

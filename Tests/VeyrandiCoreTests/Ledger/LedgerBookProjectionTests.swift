@@ -65,8 +65,27 @@ extension LedgerBookProjectionTests {
             authorDeviceID: UUID())
         let accepted = try book.applying(command, at: Date(timeIntervalSince1970: 100)).book
         #expect(try accepted.balance(for: unit, asOf: day).basis == .anchored(Money("80", currency: .eur)))
-        #expect(throws: DomainValidationError.invalidState("incompatible opening date basis")) {
-            try book.reconcile(unit: unit, asOf: day, statement: Money("80", currency: .eur), dateBasis: .bankValue)
-        }
+    }
+
+    @Test("A reconciliation keeps the book generation in its basis and goes stale when the book changes")
+    func reconciliationFreshness() throws {
+        let fixture = try LedgerFixture()
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        let account = try Account(
+            id: fixture.unit.account.id, metadata: fixture.metadata, name: "Synthetic", type: .bank)
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("100", currency: .eur), date: day)
+        let book = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [account], units: [fixture.unit], openings: [opening])
+        let comparison = try book.reconcile(
+            unit: opening.accountUnit, asOf: day, statement: Money("80", currency: .eur))
+        #expect(comparison.basis.ledgerGeneration == book.generation)
+        #expect(comparison.metadata.revision == .initial)
+        let expense = try fixture.expense("5", date: day)
+        let command = try LedgerCommand(
+            identity: CommandIdentity(payloadDigest: "expense"), operations: [.event(expense)],
+            authorDeviceID: UUID())
+        let changed = try book.applying(command, at: Date(timeIntervalSince1970: 100)).book
+        #expect(throws: DomainValidationError.conflict) { try changed.reconciliationAdjustment(comparison) }
     }
 }

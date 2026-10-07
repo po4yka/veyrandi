@@ -8,9 +8,11 @@ public struct ReconciliationBasis: Hashable, Sendable {
     public let dateBasis: LedgerDateBasis
     public let statement: Money
     public let ledger: Money
+    /// The book generation that produced `ledger`; a changed book makes the comparison stale.
+    public let ledgerGeneration: Revision
 
     public init(
-        unit: AccountUnit, cutoff: FinancialDate, statement: Money, ledger: Money,
+        unit: AccountUnit, cutoff: FinancialDate, statement: Money, ledger: Money, ledgerGeneration: Revision,
         dateBasis: LedgerDateBasis = .financial
     ) throws {
         try statement.require(currency: unit.currency)
@@ -22,6 +24,7 @@ public struct ReconciliationBasis: Hashable, Sendable {
         self.dateBasis = dateBasis
         self.statement = statement
         self.ledger = ledger
+        self.ledgerGeneration = ledgerGeneration
     }
 }
 

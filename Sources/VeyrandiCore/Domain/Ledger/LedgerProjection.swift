@@ -113,25 +113,22 @@ private struct LedgerActivityAccumulator {
 extension LedgerBook {
     public func reconcile(
         unit: ScopedReference<AccountUnit>, asOf cutoff: FinancialDate, statement: Money,
-        dateBasis: LedgerDateBasis = .financial, at instant: Date = Date()
+        at instant: Date = Date()
     ) throws -> Reconciliation {
-        guard dateBasis == .financial else {
-            throw DomainValidationError.invalidState("incompatible opening date basis")
-        }
         let balance = try balance(for: unit, asOf: cutoff)
         guard case .anchored(let ledger) = balance.basis,
             let record = units.first(where: { $0.id == unit.id })
         else { throw DomainValidationError.invalidState("unavailable reconciliation basis") }
-        let basis = try ReconciliationBasis(unit: record, cutoff: cutoff, statement: statement, ledger: ledger)
-        return try Reconciliation(
-            metadata: RecordMetadata(spaceID: spaceID, revision: generation, createdAt: instant), basis: basis)
+        let basis = try ReconciliationBasis(
+            unit: record, cutoff: cutoff, statement: statement, ledger: ledger, ledgerGeneration: generation)
+        return try Reconciliation(metadata: RecordMetadata(spaceID: spaceID, createdAt: instant), basis: basis)
     }
 
     public func reconciliationAdjustment(
         _ reconciliation: Reconciliation, at instant: Date = Date()
     ) throws -> LedgerEvent? {
         try reconciliation.metadata.require(spaceID: spaceID)
-        guard reconciliation.metadata.revision == generation, reconciliation.basis.dateBasis == .financial else {
+        guard reconciliation.basis.ledgerGeneration == generation, reconciliation.basis.dateBasis == .financial else {
             throw DomainValidationError.conflict
         }
         let balance = try balance(for: reconciliation.accountUnit, asOf: reconciliation.cutoff)
