@@ -12,5 +12,5 @@
 
 ## 3. Reachable review actions
 
-- [ ] 3.1 Observe failing action checks, then pass routed detail, entry preview, privacy, chart, search, filter, period, and customization checks; record commands in evidence.md.
-- [ ] 3.2 Add the handoff, run the repository and combined checks, review the final diff, and prepare a scoped commit for this repair and its tests on main; preserve the original work.
+- [x] 3.1 Observe failing action checks, then pass routed detail, entry preview, privacy, chart, search, filter, period, and customization checks; record commands in evidence.md.
+- [x] 3.2 Add the handoff, run the repository and combined checks, review the final diff, and prepare a scoped commit for this repair and its tests on main; preserve the original work.

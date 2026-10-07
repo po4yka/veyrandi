@@ -1,0 +1,81 @@
+# Root-screen mockup handoff
+
+## Artifact and question
+
+[root-screens-v2.html](root-screens-v2.html) is an offline iPhone design prototype.
+It supports review of the five root screens and bounded actions from those screens.
+The P1 repair changes URL handling, actual-record fixtures, and review routes.
+Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
+
+## Sources
+
+- [DESIGN.md](../../../DESIGN.md), sections 3–5, 10–13.
+- [Product decisions](../../product-decisions.md), [domain model](../../domain-model.md),
+  and [data model](../../data-model.md).
+- [Private display](../../features/experience/f-077-private-display-lock.md).
+- [Development workflow specification](../../../openspec/specs/development-workflow/spec.md):
+  exact financial presentation, hidden values, and native handoff.
+- [P1 repair change](../../../openspec/changes/fix-root-mockup-p1/proposal.md)
+  and its [evidence](../../../openspec/changes/fix-root-mockup-p1/evidence.md).
+
+## Components and scope
+
+| HTML surface | Native candidate | Native question |
+| --- | --- | --- |
+| Five root destinations and detail routes | TabView and NavigationStack | Preserve selection and return focus |
+| Review overlays and entry chooser | Native sheet, Form, Picker, and TextField | Keyboard, validation, dismissal, and draft ownership |
+| Space and More commands | Menu | Reachability and permitted commands |
+| Budget reallocation | Review sheet | Exact before/after assignments and failed-save recovery |
+| Charts and source rows | Swift Charts and List | Accessible exact values and selected records |
+| Overview customization | Native editable list | Reorder, hidden blocks, and menu alternatives |
+
+The HTML is a fixed 440 × 956 render profile. It does not prove adaptive iPhone
+or iPad layout. The app minimum remains iOS 26; the visual reference is iOS 27.
+CSS material does not prove native Liquid Glass. No Swift or Xcode graph changed.
+
+## States, data, and simulated outcomes
+
+The actual fixture has 23 records with signed decimal-string money and integer
+minor-unit aggregates. September income is EUR 3410.00 and expense is EUR 1378.22.
+The expenses on 22–24 September are EUR 137.97; the same records supply the current
+week. Drafts and planned occurrences do not enter actual totals.
+
+The fixture cutoff is 24 September 2026. All data is synthetic. EUR is the reporting
+currency. The original account and conversion example remains an illustration:
+GEL 150.71 corresponds to EUR 52.75 at the stated rate of 0.35 EUR per GEL.
+Opening balances and historical balance reconciliation are outside this fixture.
+
+Review actions use temporary in-memory state. Entry and reallocation expose a
+preview; they do not save an app record. Provider-dependent routes name their
+unavailable behavior. AI content is a labeled local example, not a provider answer.
+Search, filters, period controls, chart modes, and customization change the review
+surface. Hidden mode removes displayed amounts and derived financial cues without
+changing source records. Its active entry field exception follows DESIGN.md.
+
+## Observed evidence and limits
+
+Node regression checks load the real script and exercise URL input, generated
+templates, and dispatched control events. Independent Python Decimal calculations
+check the ledger. The runtime harness has no layout or accessibility engine.
+See the change evidence for exact commands and outcomes.
+
+Browser render, responsive layout, screen-reader output, touch behavior, focus in
+a real browser, keyboard insets, and native material checks are unrun. The browser
+tool rejected local-file navigation in this conversation; no alternate browser
+automation was used to bypass that restriction.
+
+## Native validation plan and first TDD slice
+
+| Scenario | Proposed native check | Status |
+| --- | --- | --- |
+| Source records match weekly and monthly values | Swift Testing at the report query boundary with independent exact expectations | Proposed, unrun |
+| Root command opens its task and dismissal returns | XCTest UI action and focus checks | Proposed, unrun |
+| Hidden mode covers values, charts, details, and spoken text | UI checks plus VoiceOver inspection | Proposed, unrun |
+| Entry validates and preserves an unsaved draft | UI failure-path checks; e2e only when persistence is implemented | Proposed, unrun |
+| Approved appearance in light, dark, and larger text | Simulator inspection and reviewed SnapshotTesting comparison | Proposed, unrun |
+
+Production TDD is not applicable to this artifact-only repair. The first proposed
+native slice is the report query: source expenses of 38.20, 3.60, 18.03, 12.40,
+12.99, and 52.75 must produce 137.97 for 22–24 September and the covered week.
+A bounded production specification and an observed failing Swift test must precede
+that implementation. This handoff does not authorize app integration.

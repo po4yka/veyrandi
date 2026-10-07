@@ -290,6 +290,26 @@ svg.pace .lbl.delta{font-weight:600}
 .app.xl .lead .figs .f .v{font-size:20px}.app.xl .gh b{font-size:18px}
 .app.xl svg.pace .lbl{font-size:15px}
 
+
+/* Offline interaction previews stay inside the app frame. */
+.week button.d{border:0;background:none;color:inherit;font:inherit;min-height:44px;cursor:pointer;padding:0}
+.ai-page{font-size:15px;line-height:1.45}.ai-page label{display:block;margin:16px 0}.ai-page textarea{display:block;width:100%;box-sizing:border-box;min-height:90px;margin-top:8px;border:1px solid var(--sep);border-radius:12px;background:var(--bg);color:var(--label);font:17px var(--font-content);padding:12px}
+.ai-page button,.lead>button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;background:var(--fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
+
+.preview-backdrop{position:absolute;inset:54px 0 24px;background:rgba(0,0,0,.28);z-index:30;display:flex;align-items:flex-end;padding:12px;box-sizing:border-box}
+.preview-sheet{background:var(--lead);color:var(--lead-ink);border-radius:24px;padding:20px;width:100%;max-height:100%;overflow:auto;box-sizing:border-box;box-shadow:0 8px 32px rgba(0,0,0,.16)}
+.preview-sheet h2{font:700 24px var(--font-content);margin:0 0 12px}.preview-sheet p{font-size:15px;line-height:1.45;margin:12px 0}
+.preview-sheet .preview-label{font-size:12px;color:var(--lead-ink2);margin:0 0 8px}.preview-sheet .preview-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.preview-sheet button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint-lead);background:var(--lead-fill);cursor:pointer}
+.preview-sheet button:disabled{opacity:.5;cursor:default}.preview-sheet label{display:block;font-size:15px;margin:12px 0}
+.preview-sheet input,.preview-sheet select{display:block;box-sizing:border-box;width:100%;min-height:44px;margin-top:6px;background:var(--bg);color:var(--label);border:1px solid var(--sep);border-radius:10px;padding:9px 12px;font:17px var(--font-content)}
+.preview-sheet .error{color:var(--lead-neg)}.preview-sheet .preview-item{padding:12px 0;border-top:1px solid var(--sep)}
+.preview-sheet .preview-item p{margin:6px 0}.preview-sheet .preview-item button{font-size:13px;padding:8px 10px}
+.sh button{border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer;min-height:44px}
+button.row{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.row-main{display:flex;align-items:center;flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer;min-height:44px}
+.row-main .tx{flex:1}.fchip{border:0;font:inherit;color:inherit;cursor:pointer}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}
+
 </style>
 </head>
 <body>
@@ -318,7 +338,9 @@ function lc(name, o = {}) {
 }
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const r2 = (v) => Math.round(v * 100) / 100;
+let hiddenAmounts = false;
 function fmt(v, cur = 'EUR', o = {}) {
+  if (hiddenAmounts) return `${SYM[cur] || cur + ' '}••••`;
   const n = Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const sign = v < 0 ? '−' : o.sign && v > 0 ? '+' : '';
   return `${sign}${SYM[cur] || cur + ' '}${n}`;
@@ -350,16 +372,17 @@ function chip(id, text) {
 }
 const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
 function sec(o) {
-  const h = `<div class="sh"><h2>${esc(o.title)}${o.chev === false ? '' : sf('chevron.forward')}</h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
+  const h = `<div class="sh"><h2><button type="button" data-action="section:${esc(o.title)}">${esc(o.title)}${o.chev === false ? '' : sf('chevron.forward')}</button></h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
   return `<section class="sec" aria-label="${esc(o.title)}">${h}${o.body}</section>`;
 }
 function row(o) {
   const amt = o.amt !== undefined ? `<div class="amt"><div class="a${o.amtCls ? ' ' + o.amtCls : ''}">${o.amt}</div>${o.amt2 ? `<div class="b">${o.amt2}</div>` : ''}</div>` : '';
   const chev = o.chev === false ? '' : `<span class="chev">${sf('chevron.forward')}</span>`;
-  return `<a class="row" href="#">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${o.action || ''}${chev}</a>`;
+  const plain = (x) => String(x || '').replace(/<[^>]*>/g, '');
+  return `<div class="row"><button type="button" class="row-main" data-action="${esc(o.route || 'detail')}" data-title="${esc(plain(o.t))}" data-description="${esc(plain(o.s))}" data-value="${esc(plain(o.amt) + (o.amt2 ? ' · ' + plain(o.amt2) : ''))}">${o.lead || ''}<div class="tx"><div class="t">${o.t}</div>${o.s ? `<div class="s">${o.s}</div>` : ''}${o.extra || ''}</div>${amt}${chev}</button>${o.action || ''}</div>`;
 }
 function seg(items, active, o = {}) {
-  return `<div class="seg" role="group" aria-label="${esc(o.label || '')}">${items.map((x) => `<button type="button" aria-pressed="${x === active}">${esc(x)}</button>`).join('')}</div>`;
+  return `<div class="seg" role="group" aria-label="${esc(o.label || '')}">${items.map((x) => `<button type="button" data-action="segment:${esc(o.label || '')}:${esc(x)}" aria-pressed="${x === active}">${esc(x)}</button>`).join('')}</div>`;
 }
 const statusChip = (kind, text) => `<span class="status-chip ${kind}">${sf(kind === 'warn' ? 'exclamationmark.triangle' : kind === 'neg' ? 'exclamationmark.circle' : 'info.circle')}${esc(text)}</span>`;
 /* Envelope bar: ink on a neutral track, red only when over, with the even-pace tick (DESIGN.md §5). */
@@ -368,8 +391,8 @@ function mini(frac, o = {}) {
 }
 /* Title row of the lead sheet: the large title at x 20 and the period control (a stepper where the screen is period-scoped, an as-of date where it is a snapshot). */
 /* Large title with the space as its subtitle (navigationSubtitle); the subtitle is the space menu, a 44 pt target. */
-const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" aria-label="Space: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button></div><span class="sp"></span>${right || ''}</div>`;
-const stepper = (label, o = {}) => `<div class="stepper" role="group" aria-label="Period"><button type="button" aria-label="Previous period">${sf('chevron.backward')}</button><span>${esc(label)}</span><button type="button" aria-label="Next period"${o.last ? ' disabled' : ''}>${sf('chevron.forward')}</button></div>`;
+const trow = (title, right) => `<div class="trow"><div class="tt"><h1>${esc(title)}</h1><button type="button" class="spacebtn" data-action="space" aria-label="Space: ${esc(T('space'))}">${esc(T('space'))}${sf('chevron.up.chevron.down')}</button></div><span class="sp"></span>${right || ''}</div>`;
+const stepper = (label, o = {}) => `<div class="stepper" role="group" aria-label="Period"><button type="button" data-action="period:previous" aria-label="Previous period">${sf('chevron.backward')}</button><span>${esc(periodLabel())}</span><button type="button" data-action="period:next" aria-label="Next period"${o.last && !(UI.period[S.screen] || 0) ? ' disabled' : ''}>${sf('chevron.forward')}</button></div>`;
 const asof = (t) => `<span class="asof">${esc(t)}</span>`;
 
 /* ===== synthetic data: one set, every total derived from it (EUR reporting currency; 1 GEL = 0.35 EUR) ===== */
@@ -494,9 +517,8 @@ function leadOverview() {
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">Difference · 1–${TODAY.label} · in progress</div>
     <p class="sent">You earned <span class="v">${fmt(D.income)}</span> and spent <span class="v">${fmt(D.expense)}</span>. The largest share went to ${chip('housing', 'Housing')} <span class="v">${fmt(D.cats[0][1])}</span>.</p>
-    <div class="chead">${seg(['Over time', 'Flow'], 'Over time', { label: 'Cash flow view' })}<span class="legend">Spent by week · <i class="ev"></i> income</span></div>
-    <div class="cols">${cols}</div>
-    <div class="ax">${D.weeks.map((w) => `<span class="${w.cur ? 'cur' : ''}">${w.l}</span>`).join('')}</div>
+    <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Spent by week · <i class="ev"></i> income'}</span></div>
+    ${UI.flow === 'Flow' ? flowList() : `<div class="cols">${cols}</div><div class="ax">${D.weeks.map((w) => `<span class="${w.cur ? 'cur' : ''}">${w.l}</span>`).join('')}</div>`}
   </div>`;
 }
 const accountRow = (a) => row({
@@ -506,31 +528,41 @@ const accountRow = (a) => row({
 function screenOverview() {
   const accounts = sec({ title: 'Accounts', right: m(D.accTotal), body: `<div class="rows">${D.accounts.map(accountRow).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map(upRow).join('')}</div>
-    <div class="more"><button class="link">All ${D.upcoming.length} upcoming ${sf('chevron.forward')}</button></div>` });
+    <div class="more"><button type="button" class="link" data-action="section:Upcoming">All ${D.upcoming.length} upcoming ${sf('chevron.forward')}</button></div>` });
   const total = D.expense;
   const cats = sec({ title: 'Categories', right: `${m(total)} <small>spent</small>`, body: `
     <div class="strip" aria-hidden="true">${D.cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div>
     <div class="rows">${D.cats.slice(0, 4).map(([id, v]) => row({ lead: glyph(id), t: esc(CAT[id][0]), s: `${Math.round((v / total) * 100)}% of spending`, amt: m(v), chev: false })).join('')}</div>
-    <div class="more"><button class="link">All ${D.cats.length} categories ${sf('chevron.forward')}</button></div>` });
+    <div class="more"><button type="button" class="link" data-action="section:Categories">All ${D.cats.length} categories ${sf('chevron.forward')}</button></div>` });
   const ctx = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
     lead: cover('luggage'), t: 'Tbilisi trip', s: '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: `planned of ${fmt(900)}`,
   })}</div>` });
   const insight = sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
     lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Laptop plan ≈ 80 work hours', s: 'About 0.5 of a monthly net pay · a money comparison, not time lost',
   })}</div>` });
-  return `${leadOverview()}<div class="page">${accounts}${upcoming}${cats}${ctx}${insight}
-    <div class="center" style="padding:18px 0 10px"><button class="btnf">${sf('slider.horizontal.3')} Customize Overview</button></div></div>`;
+  const subscriptions = sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ t: x.n, s: `Renews ${x.next}`, amt: m(x.v) })).join('')}</div>` });
+  const cash = leadOverview();
+  const blocks = { accounts, upcoming, categories: cats, context: ctx, insight, subscriptions };
+  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
+  const first = visible[0];
+  const plainCash = () => cash.replace('<div class="lead">', '<div class="cashflow">').replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
+  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : '<p class="private-note">All dashboard blocks are hidden. Source records remain available in their sections.</p>'}</div>`;
+  return `${lead}<div class="page">${visible.slice(1).map((id) => id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]).join('')}
+    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} Customize Overview</button></div></div>`;
 }
 
 /* ===== Transactions ===== */
 function screenTransactions() {
   const r = (c, t, s, v, o = {}) => row({ lead: glyph(c), t, s, amt: m(v, 'EUR', { sign: c === 'income' }), amtCls: c === 'income' ? 'pos' : '', amt2: o.amt2, route: o.route });
+  const filtered = !!UI.query || Object.keys(UI.filters).length > 0;
+  const matching = filtered ? filteredRecords() : D.monthActual;
+  const expense = actualSum(matching, -1) / 100;
   const lead = `<div class="lead">
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
-    ${hero(-D.expense)}
-    <div class="cap">Spent · <b>${D.transactionCount} transactions</b> · 1–${TODAY.label}</div>
+    ${hero(-expense)}
+    <div class="cap">Spent · <b>${matching.length} ${filtered ? 'matching record' + (matching.length === 1 ? '' : 's') : 'transactions'}</b> · ${filtered ? 'September actual ledger' : '1–' + TODAY.label}</div>
   </div>`;
-  const chips = `<div class="chips">${['Account', 'Type', 'Category', 'Currency'].map((f) => `<span class="fchip">${f} ${sf('chevron.down')}</span>`).join('')}</div>`;
+  const chips = recordFilters();
   const dates = [...new Set(D.monthActual.map((x) => x.date))].sort().reverse();
   const groups = dates.map((date) => {
     const records = D.monthActual.filter((x) => x.date === date);
@@ -547,7 +579,7 @@ function screenTransactions() {
     <div class="rows" style="margin-top:4px">${row({ lead: `<div class="g">${sf('square.and.pencil')}</div>`, t: 'Souvenirs', s: 'Draft · amount missing · saved 23 Sep' })}</div>
     ${groups}
   </div>`;
-  return `${lead}${chips}${days}`;
+  return `${lead}${chips}${UI.query || Object.keys(UI.filters).length ? renderRecordList() : days}`;
 }
 
 /* ===== Planning ===== */
@@ -590,11 +622,11 @@ function screenPlanning() {
       lead: glyph(e.c), t: esc(e.n), amt: m(e.spent), chev: false,
       s: over ? `<span class="neg">${sf('exclamationmark.circle', { size: 11 })} Over</span> by ${m(e.spent - e.limit)} of ${m(e.limit)}` : `${m(e.limit - e.spent)} left of ${m(e.limit)}`,
       extra: mini(e.spent / e.limit, { over, pace: b.pace, cc: cc(e.c) }),
-      action: over ? '<button class="btn-mini" type="button">Cover</button>' : '',
+      action: over ? `<button class="btn-mini" type="button" data-action="cover:${e.c}">Cover</button>` : '',
     });
   }).join('')}</div>` });
   const days = [['Thu', 24, true], ['Fri', 25], ['Sat', 26], ['Sun', 27], ['Mon', 28], ['Tue', 29], ['Wed', 30]];
-  const week = `<div class="week">${days.map(([w, n, t]) => `<div class="d${t ? ' today' : ''}"><div class="w">${w}</div><div class="n">${n}</div><div class="dots">${D.upcoming.filter((u) => u.mo === 'Sep' && u.d === n).map((u) => `<i style="${cc(u.c)}"></i>`).join('')}</div></div>`).join('')}</div>`;
+  const week = `<div class="week">${days.map(([w, n, t]) => `<button type="button" class="d${t ? ' today' : ''}" data-action="day:${n}" aria-label="${w} ${n} Sep"><div class="w">${w}</div><div class="n">${n}</div><div class="dots">${D.upcoming.filter((u) => u.mo === 'Sep' && u.d === n).map((u) => `<i style="${cc(u.c)}"></i>`).join('')}</div></button>`).join('')}</div>`;
   const groups = ['This week', 'Next week', 'Later'].map((g) => {
     const items = D.upcoming.filter((u) => upGroup(u) === g);
     return items.length ? `<div class="gh"><b>${g}</b><span class="tab">${fmt(items.reduce((s, u) => s + u.v, 0))}</span></div><div class="rows">${items.map(upRow).join('')}</div>` : '';
@@ -602,7 +634,7 @@ function screenPlanning() {
   const upcoming = sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>· 14 days</small>`, body: `${week}${groups}` });
   const subs = sec({ title: 'Subscriptions', right: `${m(D.subsMonth)} <small>/ month</small>`, body: `<div class="rows">
       ${D.subs.slice(0, 3).map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: `Monthly · renews ${x.next}`, amt: m(x.v) })).join('')}
-    </div><div class="more"><button class="link">All ${D.subs.length} · about ${fmt(D.subsYear)} a year ${sf('chevron.forward')}</button></div>` });
+    </div><div class="more"><button type="button" class="link" data-action="section:Subscriptions">All ${D.subs.length} · about ${fmt(D.subsYear)} a year ${sf('chevron.forward')}</button></div>` });
   const goal = sec({ title: 'Goals', body: `<div class="rows">${row({
     lead: `<div class="g ringrow"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="var(--track)" stroke-width="6"/><circle cx="22" cy="22" r="17" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round" stroke-dasharray="${0.6 * 106.8} 106.8" transform="rotate(-90 22 22)"/></svg></div>`,
     t: 'Emergency fund · 60%', s: `${m(3000)} of ${m(5000)} in Savings · next ${m(250)} on 1 Oct`,
@@ -645,13 +677,18 @@ function screenCapital() {
 
 /* ===== Analytics ===== */
 function screenAnalytics() {
+  const scope = analyticsScope();
+  const records = scope.records;
+  if (!records.length) return `<div class="lead">${trow(T('analytics'), stepper(periodLabel(), { last: true }))}${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}<p class="private-note">No demo data for ${esc(periodLabel())}. This fixture contains September 2026 only.</p>${actionButton('Return to current period', 'period:current')}</div>`;
+  const expense = actualSum(records, -1) / 100;
+  const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((x) => x.category === id), -1) / 100]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]);
   const lead = `<div class="lead">
     ${trow(T('analytics'), stepper('Sep 2026', { last: true }))}
-    <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], 'Month', { label: 'Period' })}</div>
-    ${hero(-D.expense)}
-    <div class="cap">Spent · in progress · 1–${TODAY.label}</div>
-    <div class="strip lead-strip" aria-hidden="true">${D.cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div>
-    <div class="cap2"><span>${CAT[D.cats[0][0]][0]} ${Math.round((D.cats[0][1] / D.expense) * 100)}% · ${CAT[D.cats[1][0]][0]} ${Math.round((D.cats[1][1] / D.expense) * 100)}% · ${CAT[D.cats[2][0]][0]} ${Math.round((D.cats[2][1] / D.expense) * 100)}%</span><span>${D.cats.length} categories</span></div>
+    <div class="chead" style="margin-top:4px">${seg(['Week', 'Month', 'Year'], UI.range, { label: 'Period' })}</div>
+    ${hero(-expense)}
+    <div class="cap">Spent · ${esc(scope.status)} · ${esc(scope.caption)}</div>
+    <div class="strip lead-strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div>
+    <div class="cap2"><span>${cats.slice(0, 3).map(([id, amount]) => `${esc(CAT[id][0])} ${Math.round(amount / expense * 100)}%`).join(' · ')}</span><span>${cats.length} categories</span></div>
   </div>`;
   const insights = sec({ title: 'Insights', right: `3 <small>new</small>`, body: `<div class="rows">
       ${row({ lead: `<div class="g">${sf('lightbulb')}</div>`, t: 'Laptop plan ≈ 80 work hours', s: 'About 0.5 of a monthly net pay · a money comparison, not time lost' })}
@@ -705,16 +742,202 @@ function statusBar() {
 /* Toolbar: the inline title with the space as its subtitle (shown after the large title scrolls away), one trailing glass group (context item + More), and the labeled tinted Add (DESIGN.md §3). */
 function toolbar() {
   const s = SCREENS[S.screen];
-  const ctx = { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen] || ['eye', 'Hide amounts'];
+  const ctx = { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen] || ['eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
     <div class="ttl"><b>${T(S.screen)}</b><small>${T('space')}</small></div>
-    <div class="tb glass group"><button class="ib" type="button" aria-label="${ctx[1]}">${sf(ctx[0])}</button><button class="ib" type="button" aria-label="More">${sf('ellipsis')}</button></div>
-    <button class="tb add" type="button" aria-label="${T('add')}">${sf('plus')}<span>${T('add')}</span></button>
+    <div class="tb glass group"><button class="ib" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${ctx[1]}">${sf(ctx[0])}</button><button class="ib" type="button" data-action="more" aria-label="More">${sf('ellipsis')}</button></div>
+    <button class="tb add" type="button" data-action="add" aria-label="${T('add')}">${sf('plus')}<span>${T('add')}</span></button>
   </div>`;
 }
 function tabbar() {
   return `<nav class="tabbar glass" aria-label="Sections">${Object.entries(SCREENS).map(([id, s]) => `<a class="tab-item" href="#" data-go="${id}" ${id === S.screen ? 'aria-current="page"' : ''}>${sf(id === S.screen ? s[2] : s[1])}<span>${T(id)}</span></a>`).join('')}</nav><div class="home"></div>`;
 }
+
+/* All actions below are an offline prototype. They do not save records or call a provider. */
+const UI = { sheet: null, returnAction: 'add', entry: null, query: '', filters: {}, period: {}, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '' };
+
+function aiPage() {
+  const answer = UI.aiState === 'example' ? `<section aria-label="Fixture response"><h2>Fixture response</h2>${hiddenAmounts ? '<p>Amounts are hidden. Financial details and derived facts are hidden too.</p>' : `<p>September actual spending is ${m(D.expense)}. ${esc(CAT[D.cats[0][0]][0])} has the largest total, ${m(D.cats[0][1])}.</p><p>Source: the ${D.transactionCount} actual September demo records. No generated prediction or provider answer.</p>`}</section>` : UI.aiState === 'unavailable' ? '<p role="status">No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.</p>' : '';
+  return `<div class="lead">${trow('Ask AI', '')}<p class="private-note">No AI provider is connected. This is an offline conversation preview in Analytics.</p>${actionButton('Back to Analytics', 'ai-back')}</div><div class="page ai-page"><p>Use the fixture example, or enter a question to inspect the unavailable-provider state. Nothing is sent or saved.</p>${actionButton('What did I spend in September?', 'ai-example')}${answer}<label>Question<textarea id="ai-query" maxlength="200" rows="3">${esc(UI.aiQuery)}</textarea></label>${actionButton('Preview provider state', 'ai-submit')}</div>`;
+}
+
+const BLOCK_NAMES = { cashflow: 'Cash flow', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
+function customizeSheet() {
+  const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
+  const rows = visible.map((id, index) => `<div class="preview-item"><b>${esc(BLOCK_NAMES[id])}</b><div class="preview-actions">${actionButton('Move up', 'dashboard:up:' + id, index ? '' : 'disabled')}${actionButton('Move down', 'dashboard:down:' + id, index < visible.length - 1 ? '' : 'disabled')}${actionButton('Hide', 'dashboard:hide:' + id)}</div></div>`).join('');
+  const hidden = draft.hidden.map((id) => `<div class="preview-item"><b>${esc(BLOCK_NAMES[id])}</b>${actionButton('Show', 'dashboard:show:' + id)}</div>`).join('');
+  const add = Object.keys(BLOCK_NAMES).filter((id) => !draft.order.includes(id)).map((id) => actionButton(BLOCK_NAMES[id], 'dashboard:add:' + id)).join('');
+  showSheet('Customize Overview', `<p>Changes apply to this browser demo only. Hide retains source records in the related sections. Cancel discards the arrangement.</p><h3>On the dashboard</h3>${rows || '<p>All blocks are hidden.</p>'}<h3>Hidden</h3>${hidden || '<p>No hidden blocks.</p>'}<h3>Add blocks</h3><div class="preview-actions">${add || '<p>All demo blocks are already added.</p>'}</div><div class="preview-actions">${actionButton('Done', 'dashboard-done')}${actionButton('Cancel', 'close')}</div>`, true);
+}
+
+function amountMinor(text) {
+  const match = /^(\d+)(?:[.,](\d{1,2}))?$/.exec(String(text));
+  if (!match) return null;
+  const value = Number(match[1]) * 100 + Number((match[2] || '').padEnd(2, '0'));
+  return Number.isSafeInteger(value) ? value : null;
+}
+function coverForm(category, error = '') {
+  const target = D.envelopes.find((x) => x.c === category);
+  const donors = D.envelopes.filter((x) => x.c !== category && x.limit > x.spent);
+  if (!UI.cover || UI.cover.category !== category) UI.cover = { category, source: '', amount: (amountMinor(target.spent.toFixed(2)) - amountMinor(target.limit.toFixed(2))) / 100 + '' };
+  showSheet('Cover ' + target.n, `<p>Preview a budget limit move to ${esc(target.n)}. Ledger records and account balances stay the same.</p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<label>From envelope<select id="cover-source"><option value=""${UI.cover.source ? '' : ' selected'}>Select a source envelope</option>${donors.map((x) => `<option value="${x.c}"${UI.cover.source === x.c ? ' selected' : ''}>${esc(x.n)} · ${fmt((amountMinor(x.limit.toFixed(2)) - amountMinor(x.spent.toFixed(2))) / 100)} available</option>`).join('')}</select></label><label>Amount · EUR<input id="cover-amount" inputmode="decimal" value="${esc(UI.cover.amount)}"></label><div class="preview-actions">${actionButton('Review limits', 'review-cover', donors.length ? '' : 'disabled')}</div>`);
+}
+function analyticsScope() {
+  const offset = UI.period.analytics || 0;
+  const iso = (date) => date.toISOString().slice(0, 10);
+  let start, end, label, caption, status = 'in progress';
+  if (UI.range === 'Week') {
+    start = new Date(Date.UTC(2026, 8, 21 + offset * 7));
+    end = new Date(Date.UTC(2026, 8, 27 + offset * 7));
+    const month = start.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    const endMonth = end.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+    label = `${start.getUTCDate()}${month === endMonth ? '' : ' ' + month}–${end.getUTCDate()} ${endMonth} ${end.getUTCFullYear()}`;
+    caption = offset === 0 ? '21–24 Sep' : label;
+    status = offset === 0 ? 'in progress' : 'closed period';
+    if (iso(start) < '2026-09-01') { caption += ' · September records only'; status = 'partial fixture'; }
+  } else if (UI.range === 'Year') {
+    const year = 2026 + offset;
+    start = new Date(Date.UTC(year, 0, 1)); end = new Date(Date.UTC(year, 11, 31));
+    label = String(year); caption = `${year} · available records: September only`; status = 'partial fixture';
+  } else {
+    start = new Date(Date.UTC(2026, 8 + offset, 1)); end = new Date(Date.UTC(2026, 9 + offset, 0));
+    label = start.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+    caption = '1–24 Sep';
+  }
+  return { label, caption, status, records: D.monthActual.filter((x) => x.date >= iso(start) && x.date <= iso(end)) };
+}
+function periodLabel() {
+  if (S.screen === 'analytics') return analyticsScope().label;
+  return new Date(Date.UTC(2026, 8 + (UI.period[S.screen] || 0), 1)).toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">No demo data for ${esc(periodLabel())}. This fixture contains September 2026 only.</p>${actionButton('Return to September', 'period:current')}</div>`; }
+function flowList() {
+  const other = D.cats.slice(4), otherTotal = r2(other.reduce((sum, [, value]) => sum + value, 0));
+  return `<div class="preview-summary"><p>Pooled income → expenses and difference · September · EUR</p><div class="rows">${row({ lead: glyph('income'), t: 'Income', s: 'All recorded income sources, pooled', amt: m(D.income), route: 'category:income' })}</div><h3>Expense · ${m(D.expense)}</h3><div class="rows">${D.cats.slice(0, 4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], s: 'September actual spending', amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: 'Other', s: `${other.length} smaller categories`, amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ t: 'Difference', s: 'Income minus actual expense', amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>Category totals and the difference use the same period. Records do not link an income source to a spending category.</p></div>`;
+}
+function sectionDetail(title, el) {
+  const fullLists = {
+    Accounts: () => D.accounts.map(accountRow).join(''),
+    Upcoming: () => D.upcoming.map(upRow).join(''),
+    Categories: () => D.cats.map(([id, v]) => row({ lead: glyph(id), t: CAT[id][0], s: 'September actual spending', amt: m(v), route: 'category:' + id })).join(''),
+    Subscriptions: () => D.subs.map((x) => row({ lead: `<div class="g">${lc(x.ic)}</div>`, t: x.n, s: `Monthly · renews ${x.next}`, amt: m(x.v) })).join(''),
+  };
+  const body = fullLists[title] ? `<div class="rows">${fullLists[title]()}</div>` : el.closest('.sec')?.querySelector('.rows')?.innerHTML || '<p>No extra demo records are available for this block.</p>';
+  showSheet(title, body);
+}
+
+function recordFilters() {
+  return `<div class="chips">${['Account','Type','Category','Currency'].map((f) => `<button type="button" class="fchip" data-action="filter:${f}" aria-pressed="${!!UI.filters[f]}">${esc(UI.filters[f] || f)} ${sf('chevron.down')}</button>`).join('')}</div>${UI.query || Object.keys(UI.filters).length ? `<div class="private-note">Filtered records${UI.query && !hiddenAmounts ? ` · ${esc(UI.query)}` : ''} ${actionButton('Clear search and filters', 'clear-search')}</div>` : ''}`;
+}
+function recordField(record, field) {
+  return { Account: record.account, Type: record.amountMinor > 0 ? 'Income' : 'Expense', Category: CAT[record.category][0], Currency: record.originalAmount ? 'GEL' : 'EUR' }[field];
+}
+function filteredRecords() {
+  const query = UI.query.toLowerCase().trim(); const numeric = /^[-+]?\d+(?:[.,]\d{1,2})?$/.test(query) ? Math.abs(Number(query.replace(',', '.'))) : null;
+  return D.monthActual.filter((record) => Object.entries(UI.filters).every(([key, value]) => recordField(record, key) === value) && (!query || (numeric !== null ? !hiddenAmounts && (Math.abs(record.amountMinor) === Math.round(numeric * 100) || Number((record.originalAmount || '').replace(/[^0-9.]/g, '')) === numeric) : `${record.title} ${record.account} ${CAT[record.category][0]}`.toLowerCase().includes(query))));
+}
+function renderRecordList() {
+  const records = filteredRecords();
+  return `<div class="page"><p class="private-note">${records.length} matching records${hiddenAmounts ? ' · Amount matching is off while amounts are hidden.' : ''}</p>${records.length ? `<div class="rows">${records.map((record) => row({ t: esc(record.title), s: hiddenAmounts ? `${record.date} · Amounts are hidden` : `${record.date} · ${CAT[record.category][0]} · ${record.account}`, amt: hiddenAmounts ? '' : m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 }), route: 'record:' + record.id })).join('')}</div>` : '<p class="private-note">No matching records. Clear the search or select another filter.</p>'}</div>`;
+}
+
+function privateScreen() {
+  const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof('24 Sep') : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="Amounts are hidden"><span class="cur">€</span><span>••••</span></div><p class="private-note">Amounts are hidden. Charts, comparisons, and sensitive facts are hidden too.</p></div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'transactions' && !names.length ? '<p class="private-note">No matching records. Amount matching is off while amounts are hidden.</p>' : ''}${names.map((name) => row({ t: esc(name), s: 'Amounts are hidden', route: 'private-detail' })).join('')}</div>`;
+}
+const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(label)}</button>`;
+function sheetMarkup() {
+  if (!UI.sheet) return '';
+  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">Offline demo · no records are saved</p><h2 id="preview-title">${esc(UI.sheet.title)}</h2>${UI.sheet.body}<div class="preview-actions">${actionButton('Close', 'close')}</div></section></div>`;
+}
+function showSheet(title, body, privacySafe = false) { UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: '<p>Amounts are hidden. Show amounts from More to inspect financial details.</p>' } : { title, body }; render(); document.querySelector('[role="dialog"]').focus(); }
+function closeSheet() { UI.sheet = null; UI.entry = null; UI.draftDashboard = null; render(); document.querySelector(`[data-action="${UI.returnAction}"]`)?.focus(); }
+function entryForm(kind, error = '') {
+  UI.entry ||= { kind, title: '', amount: '', date: '2026-09-24' };
+  if (hiddenAmounts && !error) UI.entry.amount = ''; /* Only active typed digits may remain visible. */
+  showSheet(`Add ${kind.toLowerCase()}`, `<p>Enter a ${esc(kind.toLowerCase())} and inspect its review. This demo keeps no record after closing.</p>${error ? `<p class="error" role="alert">${esc(error)}</p>` : ''}<label>Name<input id="entry-title" maxlength="80" value="${esc(UI.entry.title)}" autocomplete="off"></label><label>Amount · EUR<input id="entry-amount" inputmode="decimal" value="${esc(UI.entry.amount)}" autocomplete="off"></label><label>Date<input id="entry-date" type="date" value="${esc(UI.entry.date)}"></label><p>Account: Everyday${kind === 'Transfer' ? ' → Savings' : ''}. Use synthetic values only.</p><div class="preview-actions">${actionButton('Review', 'review-entry')}${actionButton('Cancel', 'close')}</div>`, true);
+}
+function handleAction(action, el) {
+
+  if (action === 'ai') { UI.page = 'ai'; UI.aiState = 'idle'; UI.aiQuery = ''; UI.sheet = null; render(); return; }
+  if (action === 'ai-back') { UI.page = null; render(); return; }
+  if (action === 'ai-example') { UI.aiState = 'example'; UI.aiQuery = ''; render(); return; }
+  if (action === 'ai-submit') { UI.aiQuery = document.getElementById('ai-query').value.trim(); UI.aiState = 'unavailable'; render(); return; }
+  if (action === 'customize') { UI.draftDashboard = { order: [...UI.dashboard], hidden: [...UI.hiddenBlocks] }; customizeSheet(); return; }
+  if (action.startsWith('dashboard:')) {
+    const [, kind, id] = action.split(':'), draft = UI.draftDashboard;
+    if (kind === 'hide') draft.hidden.push(id);
+    if (kind === 'show') draft.hidden = draft.hidden.filter((x) => x !== id);
+    if (kind === 'add') draft.order.push(id);
+    if (kind === 'up' || kind === 'down') { const visible = draft.order.filter((x) => !draft.hidden.includes(x)), current = visible.indexOf(id), peer = visible[current + (kind === 'up' ? -1 : 1)]; if (peer) { const a = draft.order.indexOf(id), b = draft.order.indexOf(peer); [draft.order[a], draft.order[b]] = [draft.order[b], draft.order[a]]; } }
+    customizeSheet(); return;
+  }
+  if (action === 'dashboard-done') { UI.dashboard = [...UI.draftDashboard.order]; UI.hiddenBlocks = [...UI.draftDashboard.hidden]; UI.draftDashboard = null; UI.sheet = null; render(); return; }
+  if (action.startsWith('cover:')) { UI.cover = null; coverForm(action.slice(6)); return; }
+  if (action === 'review-cover') {
+    UI.cover.source = document.getElementById('cover-source').value;
+    UI.cover.amount = document.getElementById('cover-amount').value.trim();
+    const target = D.envelopes.find((x) => x.c === UI.cover.category), donor = D.envelopes.find((x) => x.c === UI.cover.source && x.c !== target.c);
+    const amount = amountMinor(UI.cover.amount), donorLimit = donor ? amountMinor(donor.limit.toFixed(2)) : 0, donorSpent = donor ? amountMinor(donor.spent.toFixed(2)) : 0;
+    if (!donor || amount === null || amount <= 0 || amount > donorLimit - donorSpent) { coverForm(UI.cover.category, 'Select a source envelope and use a positive amount within the source envelope available limit.'); return; }
+    const targetLimit = amountMinor(target.limit.toFixed(2));
+    showSheet('Budget limit preview', `<p>Move ${fmt(amount / 100)} from ${esc(donor.n)} to ${esc(target.n)}.</p><p>${esc(donor.n)} limit: ${fmt(donorLimit / 100)} → ${fmt((donorLimit - amount) / 100)}</p><p>${esc(target.n)} limit: ${fmt(targetLimit / 100)} → ${fmt((targetLimit + amount) / 100)}</p><p>Total budget limit stays ${fmt(D.budget.limit)}. No ledger record or account balance changes.</p><p>Nothing was saved. This demo shows a proposal only.</p>`); return;
+  }
+  if (action === 'space') { showSheet('Personal space', '<p>Personal is the only space with demo records. Space changes, invitations, and sharing are outside this offline preview.</p><div class="preview-actions"><button type="button" disabled>Personal · selected</button><button type="button" disabled>Add a space · unavailable</button></div>', true); return; }
+  if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; render(); return; }
+  if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; } render(); return; }
+  if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
+  if (action === 'flow-other') { showSheet('Other categories', `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: CAT[id][0], amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
+  if (action.startsWith('category:')) { UI.filters = { Category: CAT[action.slice(9)][0] }; UI.query = ''; UI.sheet = null; S.screen = 'transactions'; render(); return; }
+  if (action.startsWith('record:')) { const record = D.monthActual.find((x) => x.id === action.slice(7)); if (record) showSheet(record.title, `<p>${esc(record.date)} · ${esc(CAT[record.category][0])} · ${esc(record.account)}</p><p>${m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 })}${record.originalAmount ? ' · ' + esc(record.originalAmount) + ' original' : ''}</p><p>Read-only actual demo record. Editing is not included in this preview.</p>`); return; }
+  if (action === 'detail' && el.dataset.title === 'Compare periods') { showSheet('Compare periods', '<p>September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.</p>'); return; }
+  if (action === 'detail' && el.dataset.title === 'September story') { showSheet('September story', '<p>The demo date is 24 September. The month is still in progress. A completed month story is unavailable in this fixture.</p>'); return; }
+  if (action === 'detail') { showSheet(el.dataset.title || 'Details', `<p>${esc(el.dataset.description)}</p><p>${esc(el.dataset.value)}</p><p>Read-only demo detail. Changes to this item are not included in this preview.</p>`); return; }
+  if (action.startsWith('day:')) { const day = Number(action.slice(4)), items = D.upcoming.filter((x) => x.mo === 'Sep' && x.d === day); showSheet(day + ' Sep · Upcoming', items.length ? `<div class="rows">${items.map(upRow).join('')}</div>` : '<p>No planned payment in the demo fixture for this day.</p>'); return; }
+  if (action === 'search') { showSheet('Search records', `<label>Search by name, category, account${hiddenAmounts ? '' : ', or amount'}<input id="search-query" value="${esc(UI.query)}" maxlength="80" autocomplete="off"></label><p>${hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Search uses the September demo ledger, including EUR amounts and original GEL amounts.'}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>`, true); return; }
+  if (action === 'apply-search') { UI.query = document.getElementById('search-query').value.trim(); UI.sheet = null; render(); return; }
+  if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
+  if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet('Filter by ' + key.toLowerCase(), `<div class="preview-actions">${actionButton('Any ' + key.toLowerCase(), 'set-filter:' + key + ':')}${options.map((x) => actionButton(x, 'set-filter:' + key + ':' + x)).join('')}</div>`, true); return; }
+  if (action.startsWith('set-filter:')) { const [, key, value] = action.split(':'); if (value) UI.filters[key] = value; else delete UI.filters[key]; UI.sheet = null; render(); return; }
+  if (action === 'privacy') { hiddenAmounts = !hiddenAmounts; if (hiddenAmounts) { UI.aiQuery = ''; if (/^[-+]?\d/.test(UI.query)) UI.query = ''; } UI.sheet = null; UI.entry = null; render(); return; }
+  if (action === 'private-detail') { showSheet('Details', ''); return; }
+  if (action === 'more') { showSheet('More', `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${S.screen === 'overview' ? actionButton('Customize Overview', 'customize') : ''}${actionButton('About this preview', 'about')}</div>`, true); return; }
+  if (action === 'about') { showSheet('About this preview', '<p>Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.</p>', true); return; }
+  if (action === 'close') { closeSheet(); return; }
+  if (action === 'add') { UI.entry = null; showSheet('Add', `<p>Choose an entry type to inspect its form and review.</p><div class="preview-actions">${['Expense','Income','Transfer','Planned payment'].map((kind) => actionButton(kind, 'entry:' + kind)).join('')}</div>`, true); return; }
+  if (action.startsWith('entry:')) { entryForm(action.slice(6)); return; }
+  if (action === 'review-entry') {
+    UI.entry.title = document.getElementById('entry-title').value.trim(); UI.entry.amount = document.getElementById('entry-amount').value.trim();
+    const date = UI.entry.date = document.getElementById('entry-date').value;
+    const amount = amountMinor(UI.entry.amount), parsedDate = new Date(date + 'T00:00:00Z');
+    const validDate = /^2026-\d{2}-\d{2}$/.test(date) && Number.isFinite(parsedDate.getTime()) && parsedDate.toISOString().slice(0, 10) === date;
+    if (!UI.entry.title || amount === null || amount <= 0 || !validDate) {
+      entryForm(UI.entry.kind, 'Enter a name, a positive amount with at most two decimal places, and a valid 2026 date.');
+      document.getElementById(!UI.entry.title ? 'entry-title' : amount === null || amount <= 0 ? 'entry-amount' : 'entry-date').focus(); return;
+    }
+    showSheet('Entry review', `<p>${esc(UI.entry.kind)} · ${esc(UI.entry.title)}</p><p>${fmt(amount / 100)} · ${esc(date)} · Everyday${UI.entry.kind === 'Transfer' ? ' → Savings' : ''}</p><p>Nothing was saved. This preview does not change the ledger.</p><div class="preview-actions">${actionButton('Edit', 'entry:' + UI.entry.kind)}</div>`, true); return;
+  }
+}
+function bindActions() {
+  document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
+    event.preventDefault(); event.stopPropagation();
+    if (!UI.sheet) UI.returnAction = el.dataset.action;
+    handleAction(el.dataset.action, el);
+  }));
+  const dialog = document.querySelector('[role="dialog"]');
+  if (dialog) {
+    document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.toolbar').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') { event.preventDefault(); closeSheet(); }
+      if (event.key === 'Tab') {
+        const controls = [...dialog.querySelectorAll('button:not([disabled]), input, select')]; const i = controls.indexOf(document.activeElement);
+        if (event.shiftKey && i <= 0) { event.preventDefault(); controls.at(-1)?.focus(); }
+        else if (!event.shiftKey && (i < 0 || i === controls.length - 1)) { event.preventDefault(); controls[0]?.focus(); }
+      }
+    });
+  }
+}
+
 function render() {
   const s = SCREENS[S.screen];
   document.getElementById('stage').innerHTML = `
@@ -723,10 +946,10 @@ function render() {
       <div class="screen"><div class="island"></div>
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}" data-pal="${esc(S.pal)}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
-          <div class="scroll" id="scroll">${s[3]()}</div>
-          ${tabbar()}
+          <div class="scroll" id="scroll">${UI.page === 'ai' ? aiPage() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : s[3]()}</div>
+          ${tabbar()}${sheetMarkup()}
         </div></div></div>
-    <div class="foot">The address keeps the current view. Figures are synthetic and every total is derived from one data set. Glass is a CSS approximation; real Liquid Glass refracts and adapts.</div>`;
+    <div class="foot">The address keeps the current view. Figures are synthetic and every total is derived from one data set. Actions are offline previews; no records are saved and no service is called. Glass is a CSS approximation; real Liquid Glass refracts and adapts.</div>`;
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
   const leadH = sc.querySelector('.lead').offsetHeight;
@@ -738,8 +961,9 @@ function render() {
     app.classList.toggle('past-lead', y >= leadH - 100);
   };
   sc.addEventListener('scroll', onScroll);
-  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; update(); }));
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; update(); }));
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+  bindActions();
   renderPanel();
   renderNotes();
   writeHash();
