@@ -44,11 +44,11 @@ struct HistoryScenario {
 
     /// A trade with its cash event. A buy moves the cash out, a sell moves it in.
     func trade(
-        _ side: TradeSide, quantity: String, gross: String, fees: String = "0", day: Int = 1, month: Int = 1,
+        _ side: TradeSide, quantity: String, gross: String, fees: String = "0", day: Int = 1,
         on suppliedDate: FinancialDate? = nil, id: EntityID<Trade> = EntityID(),
         metadata override: RecordMetadata? = nil
     ) throws -> (trade: Trade, event: LedgerEvent) {
-        let date = try suppliedDate ?? CapitalCalculationFixture.date(day, month: month)
+        let date = try suppliedDate ?? CapitalCalculationFixture.date(day)
         let event = try CapitalCalculationFixture.assetEvent(
             metadata, gross: gross, fees: fees, on: date, outgoing: side == .buy)
         let trade = try Trade(

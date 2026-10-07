@@ -19,17 +19,7 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.missingReference("trade cash selection")
             }
         }
-        for adjustment in records.corporateLots {
-            try adjustment.action.require(spaceID: space)
-            guard let action = records.actions.first(where: { $0.id == adjustment.action.id }) else {
-                throw DomainValidationError.missingReference("corporate lot selection")
-            }
-            switch action.kind {
-            case .conversion, .quantityAdjustment: break
-            case .split, .distribution:
-                throw DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")
-            }
-        }
+        try validateCorporateLots(records, space: space)
         let position = ScopedReference(spaceID: space, id: records.position.id)
         for lot in records.lots {
             guard lot.position == position else { throw DomainValidationError.missingReference("history lot owner") }
@@ -43,6 +33,20 @@ enum CostBasisHistoryValidation {
         try validateDisposals(records)
         try validateAcquisitions(records)
         try CostTradeActualValidation.validate(records)
+    }
+
+    private static func validateCorporateLots(_ records: CostBasisRecords, space: SpaceID) throws {
+        for adjustment in records.corporateLots {
+            try adjustment.action.require(spaceID: space)
+            guard let action = records.actions.first(where: { $0.id == adjustment.action.id }) else {
+                throw DomainValidationError.missingReference("corporate lot selection")
+            }
+            switch action.kind {
+            case .conversion, .quantityAdjustment: break
+            case .split, .distribution:
+                throw DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")
+            }
+        }
     }
 
     /// Effective actions up to the cutoff follow the conversion chain that starts at the initial asset, in date

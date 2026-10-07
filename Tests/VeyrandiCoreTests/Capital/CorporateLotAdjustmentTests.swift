@@ -218,13 +218,10 @@ struct CorporateLotAdjustmentTests {
         #expect(throws: DomainValidationError.missingReference("reviewed corporate lot basis")) {
             try CostBasisEngine.evaluate(records, context: context, currentBasis: context.basis)
         }
+        let adjustment = try scenario.adjustment(
+            for: conversion, lots: [scenario.replacementLot(quantity: "6", cost: "100")], basis: .preserve)
         let reviewed = CostBasisRecords(
-            base: base, actions: [conversion], acquisitionTrades: [:],
-            corporateLots: [
-                scenario.adjustment(
-                    for: conversion, lots: [try scenario.replacementLot(quantity: "6", cost: "100")],
-                    basis: .preserve)
-            ])
+            base: base, actions: [conversion], acquisitionTrades: [:], corporateLots: [adjustment])
         let result = try CostBasisEngine.evaluate(reviewed, context: context, currentBasis: context.basis)
         #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("6")])
     }
@@ -280,14 +277,13 @@ struct ReviewedReplacementLotTests {
     @Test func historyRejectsReviewedLotsForASplit() throws {
         let scenario = try LotAdjustmentScenario()
         let split = try scenario.split()
+        let adjustment = try scenario.adjustment(
+            for: split, lots: [scenario.replacementLot(quantity: "6", cost: "999")],
+            basis: .replacement(scenario.money("999")))
         let records = CostBasisRecords(
             base: CostBasisRecords(position: scenario.position, lots: [scenario.lot]),
             actions: [split], acquisitionTrades: [:],
-            corporateLots: [
-                scenario.adjustment(
-                    for: split, lots: [try scenario.replacementLot(quantity: "6", cost: "999")],
-                    basis: .replacement(try scenario.money("999")))
-            ])
+            corporateLots: [adjustment])
         let context = try CapitalCalculationFixture.context(
             metadata: scenario.metadata, cutoff: CapitalCalculationFixture.date(3))
         #expect(throws: DomainValidationError.invalidValue("reviewed lots need a conversion or adjustment")) {

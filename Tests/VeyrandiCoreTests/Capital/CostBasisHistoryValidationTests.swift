@@ -40,28 +40,27 @@ struct HistoryCurrencyTests {
 
 struct HistoryLargeRecordSetTests {
     /// 400 days with one buy of 1 unit costing 10 and, the next day, one sell of that unit for 12.
-    private typealias PairSet = (
-        lots: [CostLot], trades: [Trade], events: [LedgerEvent],
-        acquisitions: [EntityID<CostLot>: ScopedReference<Trade>]
-    )
-
-    private func pairs(_ scenario: HistoryScenario) throws -> PairSet {
+    private struct PairSet {
         var lots: [CostLot] = []
         var trades: [Trade] = []
         var events: [LedgerEvent] = []
         var acquisitions: [EntityID<CostLot>: ScopedReference<Trade>] = [:]
+    }
+
+    private func pairs(_ scenario: HistoryScenario) throws -> PairSet {
+        var set = PairSet()
         let anchor = try CapitalCalculationFixture.date()
         for index in 0..<400 {
             let buyDate = try anchor.adding(days: 2 * index + 1)
             let buy = try scenario.trade(.buy, quantity: "1", gross: "10", on: buyDate)
             let lot = try scenario.lot(on: buyDate, quantity: "1", cost: "10")
             let sell = try scenario.trade(.sell, quantity: "1", gross: "12", on: buyDate.adding(days: 1))
-            lots.append(lot)
-            trades += [buy.trade, sell.trade]
-            events += [buy.event, sell.event]
-            acquisitions[lot.id] = ScopedReference(spaceID: scenario.metadata.spaceID, id: buy.trade.id)
+            set.lots.append(lot)
+            set.trades += [buy.trade, sell.trade]
+            set.events += [buy.event, sell.event]
+            set.acquisitions[lot.id] = ScopedReference(spaceID: scenario.metadata.spaceID, id: buy.trade.id)
         }
-        return (lots, trades, events, acquisitions)
+        return set
     }
 
     private func records(
@@ -260,12 +259,9 @@ struct HistoryDisposalRowTests {
         let set = try records(scenario, rows: ["2", "3"])
         let result = try scenario.evaluate(set.records)
         let sale = try #require(result.value?.realized[set.sale])
-        #expect(
-            sale.allocations == [
-                try SpecificLotQuantity(
-                    lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: set.lot.id),
-                    quantity: ExactDecimal("5"))
-            ])
+        let expected = try SpecificLotQuantity(
+            lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: set.lot.id), quantity: ExactDecimal("5"))
+        #expect(sale.allocations == [expected])
         #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("5")])
     }
 
@@ -297,14 +293,13 @@ struct HistoryCorporateChainTests {
     private func reviewed(
         _ scenario: HistoryScenario, lot: CostLot, action: CorporateAction, quantity: String
     ) throws -> CorporateLotAdjustment {
-        CorporateLotAdjustment(
-            action: ScopedReference(spaceID: scenario.metadata.spaceID, id: action.id),
-            lots: [
-                try CostInventoryLot(
-                    lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: lot.id),
-                    acquired: lot.basis.acquired, quantity: ExactDecimal(quantity),
-                    cost: MoneyCalculations.quantity(Money("100", currency: .usd)))
-            ], basis: .preserve)
+        let replacement = try CostInventoryLot(
+            lot: ScopedReference(spaceID: scenario.metadata.spaceID, id: lot.id),
+            acquired: lot.basis.acquired, quantity: ExactDecimal(quantity),
+            cost: MoneyCalculations.quantity(Money("100", currency: .usd)))
+        return CorporateLotAdjustment(
+            action: ScopedReference(spaceID: scenario.metadata.spaceID, id: action.id), lots: [replacement],
+            basis: .preserve)
     }
 
     @Test func splitOfAnUnrelatedAssetFails() throws {
