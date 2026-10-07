@@ -168,3 +168,14 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 - [x] 34.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the counts in evidence.md.
 - [x] 34.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`; fix findings at the source.
 - [x] 34.3 Run `./tools/openspec.sh validate fix-review-analytics --strict --no-interactive`, then read the final diff for placeholder markers, skipped tests and unticked tasks.
+
+## 35. Independent review follow-up
+
+- [x] 35.1 G-analytics-6: add `CapitalGrowthTests.aDepletedScenarioIsNeverComparedAsIfItWereAligned` (a scenario depleted in period 2 against one given one period, in both orders and against itself) and remove the depleted case from the unalignment test. Red: the comparison returned differences with no gap. Make `compare` return no value and the gap "depleted scenario" when either scenario is depleted.
+- [x] 35.2 F501: add a credit account with `AccountInclusionPolicy(liquidFunding: true)` to `CashRetentionTests`. Red: the credit unit joined the cash system and gave a deficit and gaps. Require `type != .credit` in the participation predicate.
+- [x] 35.3 F499: add `CashRetentionMixedTransfersTests.weightedLegsShareSourceLotsInProportionWhateverTheirIdentifiers` (two sources of different ages, two weighted destinations, five identifier assignments). Red: two assignments gave a different age. Pool the source lots in a canonical order, give each destination its weight share of every lot, and sort legs by identifier bytes.
+- [x] 35.4 F498: replace the missing-opening test with `aMissingOpeningIsABalanceFactForAUnitThatHoldsOrOwesCash` and `aUnitWithoutAnOpeningThatOwesCashReportsTheMissingOpening`. Red: a unit that only receives cash, or only owes cash before the window, had no gap. Add the balance-fact gap in `result()`.
+- [x] 35.5 F516: assert `nonConverged` in `aRelativeOnlyToleranceCannotLocateARootAtZero`. It passes on unchanged code (pinning test).
+- [x] 35.6 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors`, `./tools/lint.sh` and strict validation, and record the result in evidence.md.
+- [ ] 35.7 Commit subjects over 72 characters (21f226e, 43950c5), hard-wrapped commit bodies, and the two style commits (0898bdc, d40f2e1) need a history rewrite of this unpushed branch. The rewrite was blocked in this run and is left to the maintainer; the new commits follow the rules.
+
