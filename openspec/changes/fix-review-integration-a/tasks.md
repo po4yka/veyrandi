@@ -29,8 +29,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 6. F530 Manifest cutoff
 
-- [ ] 6.1 Add tests in `AnalysisRecordsTests.swift`: a cutoff earlier than a snapshot's `calculatedAt` fails with `invalidState`; a cutoff equal to it passes. Existing tests that use `Date()` must build the snapshot with an explicit `calculatedAt` earlier than the cutoff. Red.
-- [ ] 6.2 Compare each resolved snapshot's `definition.calculatedAt` with `cutoff` in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass.
+- [x] 6.1 Add tests in `AnalysisRecordsTests.swift`: a cutoff earlier than a snapshot's `calculatedAt` fails with `invalidState`; a cutoff equal to it passes. Existing tests that use `Date()` must build the snapshot with an explicit `calculatedAt` earlier than the cutoff. Red.
+- [x] 6.2 Compare each resolved snapshot's `definition.calculatedAt` with `cutoff` in `ContextManifest.validate`. Check: focused `AnalysisRecordsTests` pass.
 
 ## 7. F552 Manifest overlap in init (uncertain)
 

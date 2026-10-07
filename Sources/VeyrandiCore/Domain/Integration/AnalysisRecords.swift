@@ -131,6 +131,9 @@ public struct ContextManifest: Hashable, DomainEntity {
             guard resolved.snapshot.metadata.state.hasFinancialEffect else {
                 throw DomainValidationError.invalidState("trashed context snapshot")
             }
+            guard resolved.snapshot.definition.calculatedAt <= cutoff else {
+                throw DomainValidationError.invalidState("context cutoff")
+            }
             guard resolved.disclosure.isContained(in: analysis.request.scope),
                 resolved.disclosure.domains.contains(input.domain), !omittedDomains.contains(input.domain),
                 resolved.disclosure.domains.isDisjoint(with: omittedDomains)

@@ -120,7 +120,7 @@ struct AnalysisRecordsTests {
             snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id),
             revision: snapshot.metadata.revision, domain: .activity)
         let manifest = try ContextManifest(
-            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Date(), inputs: [input])
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         #expect(throws: DomainValidationError.scopeMismatch) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: scope)])
         }
@@ -140,7 +140,7 @@ struct AnalysisRecordsTests {
         let input = SnapshotReference(
             snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
         let manifest = try ContextManifest(
-            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Date(), inputs: [input])
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: scope)])
         let wrongID = try contextSnapshot(metadata: metadata, period: period)
         #expect(throws: DomainValidationError.self) {
@@ -168,6 +168,28 @@ struct AnalysisRecordsTests {
         #expect(throws: DomainValidationError.scopeMismatch) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: privateFields)])
         }
+    }
+
+    @Test("A context cutoff cannot precede the snapshots it covers")
+    func manifestCutoff() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil)
+        let input = SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let early = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id),
+            cutoff: Self.calculatedAt.addingTimeInterval(-1), inputs: [input])
+        #expect(throws: DomainValidationError.invalidState("context cutoff")) {
+            try early.validate(run: run, resolvedInputs: resolved)
+        }
+        let exact = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.calculatedAt, inputs: [input])
+        try exact.validate(run: run, resolvedInputs: resolved)
     }
 
     @Test("Resolved attachment inputs require private-document scope")
@@ -226,6 +248,9 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
     }
 
+    private static let calculatedAt = Date(timeIntervalSince1970: 1_000)
+    private static let cutoff = Date(timeIntervalSince1970: 2_000)
+
     private struct AuthorizationFixture {
         let spaceID = SpaceID()
         let principal: EntityID<LocalIdentity>
@@ -279,7 +304,7 @@ struct AnalysisRecordsTests {
 
     private func contextSnapshot(
         metadata: RecordMetadata, period: FinancialDateRange?, records: [CalculationInputRevision] = [],
-        disclosure: CalculationDisclosure? = nil
+        disclosure: CalculationDisclosure? = nil, calculatedAt: Date = AnalysisRecordsTests.calculatedAt
     ) throws -> CalculationSnapshot {
         let read = try CalculationReadBasis(
             spaceID: metadata.spaceID, principal: .init(), storeID: UUID(),
@@ -300,7 +325,9 @@ struct AnalysisRecordsTests {
         let program = try CalculationProgram(
             formula: "context-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
-        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
-            .makeSnapshot(metadata: metadata, currentReadBasis: read)
+        return try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read, calculatedAt: calculatedAt
+        )
+        .makeSnapshot(metadata: metadata, currentReadBasis: read)
     }
 }
