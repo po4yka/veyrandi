@@ -322,6 +322,7 @@ Work pay uses effective fixed/hourly/piece terms, unpaid breaks, explicit overti
 and user deductions. Hourly gross is
 `base rate * (regular hours + overtime hours * multiplier)`;
 `net = gross * (1 - user deduction rate)`.
+Effective shifts of one job must not overlap. Intervals are half open, so a shift may start when another ends, and a zero-length shift never overlaps. Overlapping shifts fail with `invalidValue("overlapping work shifts")`, because paying both would invent pay.
 Business allocations validate every client and actual cap. A client must be an effective counterparty with the client role. A refund allocated as expense reduces expenses on a cash basis. If expenses become negative, the result carries the gap `business-net-negative-expense`, and a positive-profit tax base uses `income - max(expenses, 0)` so that a refund never raises a tax estimate. A business tax choice whose rule is removed is skipped. A rule that does not cover the period end adds zero tax and the gap `business-tax-rule-not-effective`. Both rule records stay in the captured inputs. `LifeCalculationEngine.tax` still throws for a rule that is not effective on the given date. Income, expense,
 reimbursement and asset purchase stay distinct. User tax uses a selected income,
 positive profit or manual base. Estimates are not statutory filing calculations.

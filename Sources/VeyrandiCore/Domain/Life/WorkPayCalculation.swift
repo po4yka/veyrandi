@@ -1,3 +1,5 @@
+import Foundation
+
 public struct WorkPayEntry: Hashable, Sendable {
     public let shift: Shift
     public let financialDate: FinancialDate
@@ -55,6 +57,7 @@ public enum LifeCalculationEngine {
             guard term.job.id == read.job.id else { throw DomainValidationError.missingReference("pay job") }
         }
         for entry in read.entries { try entry.shift.metadata.require(spaceID: read.context.basis.spaceID) }
+        try requireNonOverlappingShifts(read)
         let captured = try WorkPayCapture.context(read)
         var state = WorkPayState(currency: read.context.reportingCurrency)
         for entry in read.entries where entry.shift.metadata.state.hasFinancialEffect {
@@ -70,5 +73,21 @@ public enum LifeCalculationEngine {
             context: captured, formula: "work-pay",
             value: WorkPayTotals(read: read, gross: state.gross, net: state.net, paidHours: state.hours),
             gaps: state.gaps)
+    }
+
+    /// Effective shifts of the job use half-open intervals, so a shift may start when another ends.
+    private static func requireNonOverlappingShifts(_ read: WorkPayRead) throws {
+        let timings = read.entries.map(\.shift)
+            .filter { $0.metadata.state.hasFinancialEffect && $0.job.id == read.job.id }
+            .map(\.timing)
+            .filter { $0.endedAt > $0.startedAt }
+            .sorted { $0.startedAt < $1.startedAt }
+        var latestEnd: Date?
+        for timing in timings {
+            if let latestEnd, timing.startedAt < latestEnd {
+                throw DomainValidationError.invalidValue("overlapping work shifts")
+            }
+            latestEnd = max(latestEnd ?? timing.endedAt, timing.endedAt)
+        }
     }
 }

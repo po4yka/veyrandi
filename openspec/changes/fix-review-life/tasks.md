@@ -160,9 +160,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 31. G-life-7 Overlapping shifts (uncertain)
 
-- [ ] 31.1 Add tests: shifts 08:00 to 12:00 and 11:00 to 15:00 of one job fail with `invalidValue("overlapping work shifts")`; 08:00 to 12:00 and 12:00 to 15:00 succeed; a trashed overlapping shift is ignored; shifts of different jobs are not compared. Red: the overlap is paid twice. If it throws today, stop and report.
-- [ ] 31.2 Add the overlap check to `LifeCalculationEngine.work`. Check: focused suites pass.
-- [ ] 31.3 Document the rule in `docs/remaining-financial-calculations.md`.
+- [x] 31.1 Add tests: shifts 08:00 to 12:00 and 11:00 to 15:00 of one job fail with `invalidValue("overlapping work shifts")`; 08:00 to 12:00 and 12:00 to 15:00 succeed; a trashed overlapping shift is ignored; shifts of different jobs are not compared. Red: the overlap is paid twice. If it throws today, stop and report.
+- [x] 31.2 Add the overlap check to `LifeCalculationEngine.work`. Check: focused suites pass.
+- [x] 31.3 Document the rule in `docs/remaining-financial-calculations.md`.
 
 ## 32. F483 Exact paid duration
 
