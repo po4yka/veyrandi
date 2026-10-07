@@ -156,6 +156,6 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 31. Integration checks
 
-- [ ] 31.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the pass count in evidence.md.
-- [ ] 31.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh` and fix every finding.
-- [ ] 31.3 Run `./tools/openspec.sh validate fix-review-exchange --strict --no-interactive`, then run `./tools/check.sh` and `git diff --check`; confirm no `.skip`, `.disabled` or placeholder test was added.
+- [x] 31.1 Run the full suite: `swift test --jobs 3 -Xswiftc -warnings-as-errors 2>&1 | grep -E 'Test run with|failed|error:' | head -40` and record the pass count in evidence.md.
+- [x] 31.2 Format changed Swift files with `xcrun swift-format format -i <files>`, then run `./tools/lint.sh` and fix every finding.
+- [x] 31.3 Run `./tools/openspec.sh validate fix-review-exchange --strict --no-interactive`, then run `./tools/check.sh` and `git diff --check`; confirm no `.skip`, `.disabled` or placeholder test was added.
