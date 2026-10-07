@@ -154,8 +154,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 31. F368 Goal progress ignores funding shortage (uncertain)
 
-- [ ] 31.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: a funding run with positive `exactShortage` yields the gap "funding shortage" and a partial result; a run without shortage has no such gap. Red: no gap. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
-- [ ] 31.2 In `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` add the gap when `funding.exactShortage` is positive. Document that funded means assigned in the Goal progress text of `docs/financial-engines.md` if absent. Check: the same filter passes.
+- [x] 31.1 Add a `Tests/VeyrandiCoreTests/Planning/GoalProgressBoundaryTests.swift` case: a funding run with positive `exactShortage` yields the gap "funding shortage" and a partial result; a run without shortage has no such gap. Red: no gap. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter GoalProgressBoundaryTests`.
+- [x] 31.2 In `Sources/VeyrandiCore/Domain/Planning/GoalProgress.swift` add the gap when `funding.exactShortage` is positive. Document that funded means assigned in the Goal progress text of `docs/financial-engines.md` if absent. Check: the same filter passes.
 
 ## 32. F367 Goal progress depends on reporting-currency FX
 

@@ -35,6 +35,7 @@ public enum GoalProgress {
         var assignmentsKnown = true
         var funded = PlanningEngineArithmetic.zero(context.reportingCurrency)
         var gaps: [String] = funding.gaps.isEmpty ? [] : ["incomplete funding backing"]
+        if funding.exactShortage.value.isPositive { gaps.append("funding shortage") }
         for allocation in funding.read.records.allocations where allocation.target == goal.target {
             guard let remaining = funding.outstanding[allocation.id] else { continue }
             guard let converted = try context.converted(remaining) else {

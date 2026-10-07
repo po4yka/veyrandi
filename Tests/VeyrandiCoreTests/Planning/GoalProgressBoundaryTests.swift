@@ -58,6 +58,18 @@ struct GoalProgressBoundaryTests {
     }
 }
 
+extension GoalProgressBoundaryTests {
+    @Test func fundingShortageIsAGapAndKeepsTheAssignedValue() throws {
+        // 300 USD is assigned but only 100 USD of cash backs it, so 200 USD of the assignment is unbacked.
+        let short = try progress(target: "500", allocations: [.init("300", .usd)], cash: "100")
+        #expect(short.gaps == ["funding shortage"])
+        #expect(try short.value?.funded == usd("300"))
+
+        let backed = try progress(target: "500", allocations: [.init("300", .usd)], cash: "300")
+        #expect(backed.gaps.isEmpty)
+    }
+}
+
 // MARK: - Fixture
 
 private struct AllocationSpec {

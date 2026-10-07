@@ -150,7 +150,9 @@ A missing accepted rate stays a gap; later market FX cannot change that principa
 For a goal, `funded` is outstanding backing once per target:
 `needed = max(target - funded, 0)`, `overfunded = max(funded - target, 0)`.
 `ratio = funded / target` requires a positive known target. Incomplete backing
-remains a coverage gap. Shared references do not create another wealth position.
+remains a coverage gap. A positive funding shortage adds the gap "funding
+shortage", because `funded` counts assigned money that is not fully backed.
+Shared references do not create another wealth position.
 
 Subscription cost separates paid actuals, calendar-expanded future charges and
 monthly normalization. Paused/skipped slots do not add a charge. Access days use
