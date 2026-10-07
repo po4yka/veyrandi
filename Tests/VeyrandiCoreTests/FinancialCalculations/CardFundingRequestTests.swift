@@ -144,6 +144,25 @@ import VeyrandiCore
         }
     }
 
+    @Test func existingLinkDatedAfterAnEarlierCutoffStillSummarizes() throws {
+        let fixture = try CardFundingFixture()
+        let accepted = try CardFundingEngine.accept(
+            fixture.request, read: fixture.read, currentReadBasis: fixture.base.basis)
+        // Reading the same records as of the day before the purchase keeps the link and its use.
+        let earlier = try CardFundingRead(
+            funding: .init(
+                basis: accepted.funding.basis, cutoff: fixture.base.day.adding(days: -1),
+                reportingCurrency: .usd, records: accepted.funding.records),
+            bindings: accepted.bindings, links: accepted.links)
+        let result = try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: earlier, currentReadBasis: earlier.funding.basis)
+        #expect(result.value != nil)
+        // A new request for an actual dated after the cutoff is still rejected.
+        #expect(throws: DomainValidationError.missingReference("card actual")) {
+            try CardFundingEngine.accept(fixture.request, read: earlier, currentReadBasis: earlier.funding.basis)
+        }
+    }
+
     @Test func manyLinksAreAcceptedAndSummarizedInOneRun() throws {
         let fixture = try CardFundingFixture()
         let metadata = fixture.base.metadata

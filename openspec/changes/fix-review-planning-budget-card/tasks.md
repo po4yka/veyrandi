@@ -140,8 +140,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 28. F353 Links after the cutoff
 
-- [ ] 28.1 Add tests: a read with an existing link whose actual is dated after the cutoff summarizes successfully; a new request for that actual fails. Red for the first.
-- [ ] 28.2 Add the cutoff flag to `actual` and skip the check for existing links. Check: focused tests pass.
+- [x] 28.1 Add tests: a read with an existing link whose actual is dated after the cutoff summarizes successfully; a new request for that actual fails. Red for the first.
+- [x] 28.2 Add the cutoff flag to `actual` and skip the check for existing links. Check: focused tests pass.
 
 ## 29. F339 Joint purchase cap
 

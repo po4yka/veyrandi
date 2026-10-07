@@ -6,8 +6,7 @@ struct CardFundingIndex {
 
     init(_ read: CardFundingRead) {
         var components: [EntityID<EventComponent>: ResolvedFinancialComponent] = [:]
-        for event in read.funding.records.events
-        where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= read.funding.cutoff {
+        for event in read.funding.records.events where event.metadata.state.hasFinancialEffect {
             for component in event.components where components[component.id] == nil {
                 components[component.id] = .init(event: event, component: component)
             }
@@ -35,7 +34,7 @@ enum CardFundingValidation {
         for link in read.links { try link.metadata.require(spaceID: read.funding.basis.spaceID) }
         for link in links {
             let binding = try self.binding(link.request.binding, read: read)
-            let actual = try actual(link.request, binding: binding, read: read, index: index)
+            let actual = try actual(link.request, binding: binding, read: read, index: index, enforceCutoff: false)
             try coverage(link.request, actual: actual, read: read, index: index, includeNew: false)
             guard let use = index.uses[link.use],
                 use.metadata.state.hasFinancialEffect, use.allocation == link.request.allocation,
@@ -101,11 +100,14 @@ enum CardFundingValidation {
     }
 
     static func actual(
-        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex
+        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex,
+        enforceCutoff: Bool = true
     ) throws -> ResolvedFinancialComponent {
         try request.actual.require(spaceID: read.funding.basis.spaceID)
         try request.allocation.require(spaceID: read.funding.basis.spaceID)
-        guard let resolved = index.components[request.actual.id] else {
+        guard let resolved = index.components[request.actual.id],
+            !enforceCutoff || resolved.event.dates.financialDate <= read.funding.cutoff
+        else {
             throw DomainValidationError.missingReference("card actual")
         }
         let event = resolved.event
