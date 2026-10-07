@@ -8,9 +8,10 @@ public enum EvidenceMatchingEngine {
             throw DomainValidationError.outOfRange("evidence matching limit")
         }
         try validate(records, spaceID: context.basis.spaceID)
-        let active = records.evidence.filter { $0.metadata.state.hasFinancialEffect }
+        let effective = records.evidence.filter { $0.metadata.state.hasFinancialEffect }
             .sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }
-        let groups = group(active)
+        let groups = group(effective)
+        let active = effective.filter { ![.removed, .reversed].contains($0.observation.status) }
         let reviewed = Set(records.decisions.flatMap { $0.evidence.map(\.id) })
             .union(records.correctionLinks.map { $0.evidence.id })
         var candidates: [EvidenceMatchCandidate] = []

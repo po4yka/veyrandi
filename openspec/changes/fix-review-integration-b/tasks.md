@@ -4,8 +4,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 1. F572 Removed and reversed observations
 
-- [ ] 1.1 Add tests in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift`: two observations with equal amount and date where one has status `.removed` (then `.reversed`) give no candidate, and both stay in `result.value.identityGroups` when they share an identity. Red: a candidate is produced.
-- [ ] 1.2 Filter candidate evidence on status in addition to `hasFinancialEffect`; build identity groups from all observations with financial effect. Check: focused `EvidenceMatchingTests`.
+- [x] 1.1 Add tests in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift`: two observations with equal amount and date where one has status `.removed` (then `.reversed`) give no candidate, and both stay in `result.value.identityGroups` when they share an identity. Red: a candidate is produced.
+- [x] 1.2 Filter candidate evidence on status in addition to `hasFinancialEffect`; build identity groups from all observations with financial effect. Check: focused `EvidenceMatchingTests`.
 
 ## 2. F573 Group observation order
 

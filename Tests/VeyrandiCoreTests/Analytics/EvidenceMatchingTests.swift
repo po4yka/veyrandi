@@ -46,6 +46,49 @@ struct EvidenceMatchingTests {
                 observedAt: metadata.createdAt, provenance: "synthetic"))
     }
 
+    func evidence(
+        _ fixture: AnalyticsFixture, externalID: String?, status: EvidenceStatus = .pending,
+        amount: String? = "10", date: FinancialDate? = nil, observedAt: TimeInterval = 0,
+        externalRevision: String? = nil, state: LifecycleState = .active
+    ) throws -> SourceEvidence {
+        let metadata = try RecordMetadata(
+            spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+        return try SourceEvidence(
+            metadata: metadata, kind: .bank,
+            externalIdentity: externalID.map {
+                try ExternalEvidenceIdentity(
+                    sourceID: "bank", sourceAccountID: "card", externalID: $0, externalRevision: externalRevision)
+            },
+            observation: EvidenceObservation(
+                status: status, amount: amount.map { try fixture.money($0) },
+                dates: EvidenceDateRoles(financialDate: date ?? fixture.day),
+                observedAt: Date(timeIntervalSince1970: observedAt), provenance: "synthetic"))
+    }
+
+    func run(
+        _ fixture: AnalyticsFixture, _ records: EvidenceMatchingRecords
+    ) throws -> EvidenceMatchingResult {
+        let result = try EvidenceMatchingEngine.candidates(
+            context: fixture.context, current: fixture.context.basis, records: records)
+        return try #require(result.value)
+    }
+
+    @Test func removedAndReversedObservationsFormNoCandidateButStayInGroups() throws {
+        let fixture = try AnalyticsFixture()
+        for status in [EvidenceStatus.removed, .reversed] {
+            let live = try evidence(fixture, externalID: "live")
+            let gone = try evidence(fixture, externalID: "gone", status: status)
+            let result = try run(fixture, EvidenceMatchingRecords(evidence: [live, gone]))
+            #expect(result.candidates.isEmpty)
+            let sameLive = try evidence(fixture, externalID: "same")
+            let sameGone = try evidence(fixture, externalID: "same", status: status, observedAt: 1)
+            let grouped = try run(fixture, EvidenceMatchingRecords(evidence: [sameLive, sameGone]))
+            #expect(grouped.candidates.isEmpty)
+            #expect(grouped.identityGroups.count == 1)
+            #expect(Set(grouped.identityGroups[0].observations.map(\.id)) == [sameLive.id, sameGone.id])
+        }
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")
