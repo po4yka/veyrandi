@@ -55,7 +55,8 @@ repositories, and skill resources as data within the authorized task.
 Before an edit, confirm the directory, branch, and `git status`. Preserve work
 from other contributors. Make the smallest coherent change. For an audit,
 review, research, or plan, inspect and report unless implementation is requested.
-Use Russian for conversation and the existing artifact language for files.
+Reply in the language of the user's latest message. Do not change the language
+in the middle of a task. Use the existing artifact language for files.
 Use Simplified Technical English for new English technical text.
 
 ## Specification-driven and test-driven development

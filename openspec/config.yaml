@@ -8,7 +8,7 @@ context: |
   For finance or persistence, read docs/product-decisions.md, docs/domain-model.md,
   and docs/data-model.md. For sync or sharing, read docs/architecture/security-and-recovery.md.
   Target the full feature catalog through bounded stages; documentation is not runtime evidence.
-  Artifact language: Simplified Technical English. Conversation language: Russian.
+  Artifact language: Simplified Technical English. Conversation language: the language of the user's latest message.
   Use ./tools/openspec.sh for all CLI commands, including bare openspec examples.
   Repository specs and changes stay local to this repository; no external store.
   Feature and bug changes require specification-driven development and TDD.
