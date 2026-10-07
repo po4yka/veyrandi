@@ -119,8 +119,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. G-planning-obligations-4 Movement capture
 
-- [ ] 22.1 Add a test through `SubscriptionDiscovery`: two ledgers equal except for one movement amount give different captured input values, and the captured inputs include the movement reference. Red: the inputs are equal.
-- [ ] 22.2 Make `PlanningEngineCapture.ledger` return `FinancialLedgerCapture.records(book)`. Check: focused discovery, budget and plan-actual tests pass.
+- [x] 22.1 Add a test through `SubscriptionDiscovery`: two ledgers equal except for one movement amount give different captured input values, and the captured inputs include the movement reference. Red: the inputs are equal.
+- [x] 22.2 Make `PlanningEngineCapture.ledger` return `FinancialLedgerCapture.records(book)`. Check: focused discovery, budget and plan-actual tests pass.
 
 ## 23. F404 Same-currency coverage
 
