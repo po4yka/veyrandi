@@ -37,10 +37,8 @@ struct DebtPayoffState {
         balances = positions.map { $0.principal.value }
         interests = positions.map { CapitalArithmetic.positive($0.interest.value) }
         fees = positions.map { CapitalArithmetic.positive($0.fees.value) }
-        credits = try positions.map { position in
-            try position.overpayment.value.adding(CapitalArithmetic.positive(position.interest.value.negated()))
-                .adding(CapitalArithmetic.positive(position.fees.value.negated()))
-        }
+        // The position clamps principal, interest and fees at zero, so its overpayment is the whole credit.
+        credits = positions.map { $0.overpayment.value }
         requestDates = Set(request.dates)
         let schedule = DebtPayoffSchedule(request: request, cutoff: context.cutoff)
         acceptedByDate = schedule.acceptedByDate

@@ -76,8 +76,8 @@
 
 ## 16. Position and payoff disagree on overpaid interest (F310)
 
-- [ ] 16.1 Failing test, issue F310: Add an equivalence test: a loan whose payment overpaid interest by 5 gives `DebtPayoffOutcome.credits == position.overpayment` and payoff charges full later interest; `position.interest` and `position.fees` are never negative. Red: credits and interest differ. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 16.2 Fix, issue F310: Set payoff `credits` from `position.overpayment` only; drop the `positive(-interest)` and `positive(-fees)` terms and the unused netting paths; clamp is done in 4. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 16.1 Failing test, issue F310 (not reproduced after the F309 fix: the clamp already removed the negative interest): Add an equivalence test: a loan whose payment overpaid interest by 5 gives `DebtPayoffOutcome.credits == position.overpayment` and payoff charges full later interest; `position.interest` and `position.fees` are never negative. Red: credits and interest differ. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPayoffCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 16.2 Fix, issue F310: Set payoff `credits` from `position.overpayment` only; drop the `positive(-interest)` and `positive(-fees)` terms and the unused netting paths; clamp is done in 4. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 17. Payoff failure and ordering branches have no tests (F826)
 
