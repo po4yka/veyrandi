@@ -17,22 +17,38 @@ struct DepositScenarioTests {
         }
     }
 
-    /// A deposit of `principal` USD opened on 2026-01-01 with one term over `[opened, maturity]`.
+    /// A deposit of `principal` USD opened on 2026-01-01 with the given terms as `(start, end, policy)`.
     static func scenario(
-        principal: String = "1000", policy: DepositPolicy, maturityDay: Int = 10, cashFlows: [DepositCashFlow] = []
+        principal: String = "1000", terms: [(start: FinancialDate, end: FinancialDate, policy: DepositPolicy)],
+        maturity: FinancialDate, cashFlows: [DepositCashFlow] = []
     ) throws -> Scenario {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let agreement = try DepositAgreement(
             metadata: metadata, accountUnit: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
             principal: Money(principal, currency: .usd))
-        let opened = try CapitalCalculationFixture.date()
-        let maturity = try CapitalCalculationFixture.date(maturityDay)
-        let term = try DepositTerms(
-            metadata: metadata, agreement: ScopedReference(spaceID: metadata.spaceID, id: agreement.id),
-            effective: FinancialDateRange(start: opened, end: maturity), policy: policy)
+        let records = try terms.map {
+            try DepositTerms(
+                metadata: metadata, agreement: ScopedReference(spaceID: metadata.spaceID, id: agreement.id),
+                effective: FinancialDateRange(start: $0.start, end: $0.end), policy: $0.policy)
+        }
         let input = try DepositCalculationInput(
-            agreement: agreement, opened: opened, maturity: maturity, terms: [term], cashFlows: cashFlows)
+            agreement: agreement, opened: CapitalCalculationFixture.date(), maturity: maturity, terms: records,
+            cashFlows: cashFlows)
         return Scenario(metadata: metadata, agreement: agreement, input: input)
+    }
+
+    /// One term over `[opened, maturity]`, with the maturity on the given day of January 2026.
+    static func scenario(
+        principal: String = "1000", policy: DepositPolicy, maturityDay: Int = 10, cashFlows: [DepositCashFlow] = []
+    ) throws -> Scenario {
+        let maturity = try CapitalCalculationFixture.date(maturityDay)
+        return try scenario(
+            principal: principal, terms: [(CapitalCalculationFixture.date(), maturity, policy)], maturity: maturity,
+            cashFlows: cashFlows)
+    }
+
+    private func day(_ day: Int, month: Int = 1, year: Int = 2026) throws -> FinancialDate {
+        try CapitalCalculationFixture.date(day, month: month, year: year)
     }
 
     @Test func closeEarlyAtOrAfterMaturityIsNotAnEarlyClose() throws {
@@ -53,5 +69,101 @@ struct DepositScenarioTests {
         #expect(early.earlyFee.value == (try exact("5")))
         // 3 days of interest less the fee of 5.
         #expect(early.terminal.value == (try exact("998")))
+    }
+
+    @Test func replacementRateChargesNoFeeAndLowersTheTerminalValue() throws {
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), earlyWithdrawal: .replacementAnnualRate(ExactDecimal("0.0365")))
+        let value = try #require(
+            Self.scenario(policy: policy).evaluate(cutoff: day(3), closeEarly: true).value)
+        // 2 days at the replacement rate 0.0365: 1000 * 0.0001 * 2 = 0.2.
+        #expect(value.earlyClose)
+        #expect(value.earlyFee.value == .zero)
+        #expect(value.terminal.value == (try exact("1000.2")))
+    }
+
+    @Test func prohibitedEarlyCloseThrowsOnlyWhenClosingEarly() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"), earlyWithdrawal: .prohibited)
+        let scenario = try Self.scenario(policy: policy)
+        #expect(throws: DomainValidationError.invalidState("early withdrawal prohibited")) {
+            try scenario.evaluate(cutoff: day(4), closeEarly: true)
+        }
+        let value = try #require(scenario.evaluate(cutoff: day(4)).value)
+        #expect(value.terminal.value == (try exact("1003")))
+    }
+
+    @Test func withdrawalAboveTheBalanceFails() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let flow = try DepositCashFlow(date: day(3), money: Money("-1001", currency: .usd))
+        let scenario = try Self.scenario(policy: policy, cashFlows: [flow])
+        #expect(throws: DomainValidationError.outOfRange("deposit withdrawal balance")) {
+            try scenario.evaluate(cutoff: day(5))
+        }
+    }
+
+    @Test func partialWithdrawalLowersTheBalanceFromItsDate() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let flow = try DepositCashFlow(date: day(3), money: Money("-400", currency: .usd))
+        let value = try #require(
+            Self.scenario(policy: policy, cashFlows: [flow]).evaluate(cutoff: day(5)).value)
+        // 2 days on 1000 earn 2.0, then 2 days on 600 earn 1.2.
+        #expect(value.principal.value == (try exact("600")))
+        #expect(value.grossInterest.value == (try exact("3.2")))
+        #expect(value.terminal.value == (try exact("603.2")))
+    }
+
+    @Test func rateChangeInTheMiddleSplitsTheAccrual() throws {
+        let first = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let second = try DepositPolicy(annualRate: ExactDecimal("0.73"))
+        let scenario = try Self.scenario(
+            terms: [(day(1), day(3), first), (day(4), day(10), second)], maturity: day(10))
+        let value = try #require(scenario.evaluate(cutoff: day(6)).value)
+        // 3 days at 1.0 a day, then 2 days at 2.0 a day.
+        #expect(value.grossInterest.value == (try exact("7")))
+        #expect(value.terminal.value == (try exact("1007")))
+    }
+
+    @Test func gapBetweenRateIntervalsFails() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let scenario = try Self.scenario(terms: [(day(1), day(3), policy)], maturity: day(10))
+        #expect(throws: DomainValidationError.missingReference("deposit rate interval")) {
+            try scenario.evaluate(cutoff: day(6))
+        }
+    }
+
+    @Test func weeklyCapitalizationCompoundsOnTheChosenWeekday() throws {
+        // 2026-01-01 is a Thursday (weekday 4), so interest joins the balance on Jan 8 and Jan 15.
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), interest: .compound(capitalization: .weekly(every: 1, weekdays: [4])))
+        let scenario = try Self.scenario(principal: "10000", policy: policy, maturityDay: 15)
+        let value = try #require(scenario.evaluate(cutoff: day(15)).value)
+        // Week 1: 10000 * 0.001 * 7 = 70. Week 2: 10070 * 0.001 * 7 = 70.49.
+        #expect(value.grossInterest.value == (try exact("140.49")))
+        #expect(value.terminal.value == (try exact("10140.49")))
+    }
+
+    @Test func yearlyCapitalizationCompoundsOnTheAnniversary() throws {
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.1"), interest: .compound(capitalization: .yearly(every: 1, month: 1, day: 1)))
+        let maturity = try day(1, year: 2028)
+        let scenario = try Self.scenario(
+            principal: "10000", terms: [(day(1), maturity, policy)], maturity: maturity)
+        let value = try #require(scenario.evaluate(cutoff: maturity).value)
+        // 365 days a year at 0.1 on actual/365: 1000, then 1100 on the capitalized 11000.
+        #expect(value.grossInterest.value == (try exact("2100")))
+        #expect(value.terminal.value == (try exact("12100")))
+    }
+
+    @Test func monthlyDay31CapitalizesOnTheLastDayOfShortMonths() throws {
+        let policy = try DepositPolicy(
+            annualRate: ExactDecimal("0.365"), interest: .compound(capitalization: .monthly(every: 1, day: 31)))
+        let maturity = try day(31, month: 3)
+        let scenario = try Self.scenario(
+            principal: "1000000", terms: [(day(1), maturity, policy)], maturity: maturity)
+        let value = try #require(scenario.evaluate(cutoff: day(2, month: 3)).value)
+        // 1000 a day. Jan: 30 days = 30000 joins on Jan 31. Feb: 28 * 1030 = 28840 joins on Feb 28 (the clamp).
+        // Mar 1 and Mar 2 then earn 2 * 1058.84 = 2117.68.
+        #expect(value.grossInterest.value == (try exact("60957.68")))
+        #expect(value.terminal.value == (try exact("1060957.68")))
     }
 }
