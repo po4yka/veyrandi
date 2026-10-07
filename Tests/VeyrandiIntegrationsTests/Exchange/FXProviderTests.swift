@@ -159,6 +159,7 @@ struct FXProviderTests {
             }
           ],
           "meta": {
+            "total-count": 1,
             "total-pages": 1
           },
           "links": {}

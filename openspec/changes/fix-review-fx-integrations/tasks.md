@@ -165,23 +165,23 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 33. F190 Treasury page order and completeness
 
-- [ ] 33.1 Add tests in `FXTreasuryTests.swift`: page requests carry `sort=-record_date,country_currency_desc`; pages that hold 3 rows with `total-count` 4 fail with `invalidResponse`; a response without `total-count` fails; a matching count succeeds. Update `FXTreasuryPaginationTests` and the other Treasury fixtures with `total-count`. Red: the sort key is `-record_date` and mismatches are accepted.
-- [ ] 33.2 Change the sort and verify the count in `treasurySnapshot`. Check: `FXTreasuryTests` and `FXTreasuryPaginationTests` pass.
+- [x] 33.1 Add tests in `FXTreasuryTests.swift`: page requests carry `sort=-record_date,country_currency_desc`; pages that hold 3 rows with `total-count` 4 fail with `invalidResponse`; a response without `total-count` fails; a matching count succeeds. Update `FXTreasuryPaginationTests` and the other Treasury fixtures with `total-count`. Red: the sort key is `-record_date` and mismatches are accepted.
+- [x] 33.2 Change the sort and verify the count in `treasurySnapshot`. Check: `FXTreasuryTests` and `FXTreasuryPaginationTests` pass.
 
 ## 34. F171 Turkey-Lira mapping
 
-- [ ] 34.1 Add tests in `FXTreasuryTests.swift`: "Turkey-Lira" 1420000.0 dated 2003-12-31 is unmapped with its value and date; 2.6 dated 2026-09-30 maps to TRY; 2014-12-31 is unmapped and 2015-01-01 maps; a caller mapping `["Turkey-Lira": "TRY"]` applies to 2003-12-31. Red: the 2003 row becomes TRY 1420000.
-- [ ] 34.2 Replace the default mapping dictionary with `(identifier, code, since)` entries; only "Turkey-Lira" has a bound. Check: `FXTreasuryTests` passes. Update the Treasury paragraph and the label history in the docs.
+- [x] 34.1 Add tests in `FXTreasuryTests.swift`: "Turkey-Lira" 1420000.0 dated 2003-12-31 is unmapped with its value and date; 2.6 dated 2026-09-30 maps to TRY; 2014-12-31 is unmapped and 2015-01-01 maps; a caller mapping `["Turkey-Lira": "TRY"]` applies to 2003-12-31. Red: the 2003 row becomes TRY 1420000.
+- [x] 34.2 Replace the default mapping dictionary with `(identifier, code, since)` entries; only "Turkey-Lira" has a bound. Check: `FXTreasuryTests` passes. Update the Treasury paragraph and the label history in the docs.
 
 ## 35. F207 Unmapped row with a bad rate
 
-- [ ] 35.1 Add tests in `FXTreasuryTests.swift`: a snapshot with "Euro Zone-Euro" 0.9 and "Zimbabwe-Dollar" "0.0" returns the EUR observation and an unmapped Zimbabwe entry with nil value; the same with "bad" and a missing `exchange_rate` field; a mapped row with "0" or "bad" still throws `invalidResponse` (existing `treasuryInvalidDecimalIsTyped` stays). Red: the first case throws.
-- [ ] 35.2 Look up the mapping before parsing the rate (design: Treasury mapping and snapshot checks). Check: `FXTreasuryTests` and `FXFailureTests` pass.
+- [x] 35.1 Add tests in `FXTreasuryTests.swift`: a snapshot with "Euro Zone-Euro" 0.9 and "Zimbabwe-Dollar" "0.0" returns the EUR observation and an unmapped Zimbabwe entry with nil value; the same with "bad" and a missing `exchange_rate` field; a mapped row with "0" or "bad" still throws `invalidResponse` (existing `treasuryInvalidDecimalIsTyped` stays). Red: the first case throws.
+- [x] 35.2 Look up the mapping before parsing the rate (design: Treasury mapping and snapshot checks). Check: `FXTreasuryTests` and `FXFailureTests` pass.
 
 ## 36. F183 Treasury discovery size
 
-- [ ] 36.1 Add a test in `FXTreasuryTests.swift`: the discovery request has `page[size]=1` and the following page requests have `page[size]=1000`. Red: discovery asks for 1000.
-- [ ] 36.2 Set the discovery page size to 1. Check: `FXTreasuryTests` passes.
+- [x] 36.1 Add a test in `FXTreasuryTests.swift`: the discovery request has `page[size]=1` and the following page requests have `page[size]=1000`. Red: discovery asks for 1000.
+- [x] 36.2 Set the discovery page size to 1. Check: `FXTreasuryTests` passes.
 
 ## 37. F198 Parser and numeric gaps
 

@@ -64,12 +64,14 @@ A Federal Reserve date read requests the ten days that end on the date and keeps
 the latest observation at or before it, so weekends and holidays resolve to the
 previous business day. A Federal Reserve range reads exactly the range.
 
-Treasury latest and date reads first discover the relevant quarter, then read
-every page for that exact quarter. A Treasury range reads every page of one
+Treasury latest and date reads first discover the relevant quarter with a one-row
+request (`page[size]=1`), then read every page of 1,000 rows for that exact quarter.
+Pages sort by `-record_date,country_currency_desc`, so a row cannot move between pages. The rows of all pages must add up to `meta.total-count`; a missing count or a different row total fails the read with an invalid response, because a skipped row would otherwise leave a partial table. A Treasury range reads every page of one
 window query on `record_date`. Its human currency names need explicit ISO mappings. The adapter
 has mappings for the four priority currencies and selected major currencies.
 Additional mappings can be supplied through `treasuryMappings`. Unmapped names,
 exact values and record dates remain in `FXTable.unmapped`; they are not guessed.
+An unmapped row is evidence only: a zero, malformed or missing rate does not fail the read and is kept with a nil value, while a mapped row with an unusable rate still fails it. Fiscal Data used the label "Turkey-Lira" for the old lira until 2007 (values near 1,420,000 per dollar on 2003-12-31) and for the new lira from 2015, so the default mapping to TRY applies only to record dates from 2015-01-01; earlier rows stay unmapped. A mapping from `treasuryMappings` applies to every date.
 
 ## UI integration example
 

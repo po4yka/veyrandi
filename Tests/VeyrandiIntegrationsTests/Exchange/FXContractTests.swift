@@ -164,7 +164,8 @@ struct FXContractTests {
                   "exchange_rate": "123.456",
                   "record_date": "2026-09-30"
                 }
-              ]
+              ],
+              "meta": { "total-count": 1, "total-pages": 1 }
             }
             """#
         let table = try await client(.treasury, transport: FXFixtureTransport(payload)).fetch(
@@ -299,7 +300,7 @@ struct FXTableOrderTests {
             let items = values.map {
                 #"{"country_currency_desc":"Zimbabwe-Dollar","exchange_rate":"\#($0)","record_date":"2026-09-30"}"#
             }.joined(separator: ",")
-            let body = #"{"data":[\#(items)],"meta":{"total-pages":1}}"#
+            let body = #"{"data":[\#(items)],"meta":{"total-count":\#(values.count),"total-pages":1}}"#
             let transport = FXScriptedTransport { _ in FXHTTPResponse(status: 200, data: Data(body.utf8)) }
             let period = try fxRange(fxDay(2026, 8, 2), fxDay(2026, 9, 30))
             return try await fxClient(.treasury, transport: transport)

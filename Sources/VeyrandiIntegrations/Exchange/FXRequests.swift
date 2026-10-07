@@ -3,7 +3,9 @@ import VeyrandiApplication
 import VeyrandiCore
 
 extension FXProviderClient {
-    func request(_ query: FXQuery, span: FXRequestSpan = .latest, page: Int = 1) async throws -> FXHTTPRequest {
+    func request(
+        _ query: FXQuery, span: FXRequestSpan = .latest, page: Int = 1, pageSize: Int = 1000
+    ) async throws -> FXHTTPRequest {
         let date = span.anchor
         var parameters: [URLQueryItem] = []
         var headers = ["Accept": accept, "User-Agent": "Veyrandi/0.1"]
@@ -12,7 +14,7 @@ extension FXProviderClient {
         if let date, let name = dateParameter(query) {
             parameters.append(FXQueryEncoding.item(name, dateValue(date)))
         }
-        parameters += try extraParameters(span: span, page: page, key: key)
+        parameters += try extraParameters(span: span, page: page, pageSize: pageSize, key: key)
         if source == .currencyAPI || source == .tbc { headers["apikey"] = key }
         if source == .openExchangeRates { headers["Authorization"] = "Token \(key ?? "")" }
         var components = URLComponents(string: endpoint)
@@ -29,14 +31,14 @@ extension FXProviderClient {
         }
     }
 
-    private func extraParameters(span: FXRequestSpan, page: Int, key: String?) throws -> [URLQueryItem] {
+    private func extraParameters(span: FXRequestSpan, page: Int, pageSize: Int, key: String?) throws -> [URLQueryItem] {
         switch source {
         case .frankfurter:
             return [FXQueryEncoding.item("base", "USD"), FXQueryEncoding.item("expand", "providers")]
         case .currencyAPI: return [FXQueryEncoding.item("base_currency", "USD")]
         case .exchangeRateHost: return [FXQueryEncoding.item("access_key", key ?? "")]
         case .federalReserve: return try fedParameters(span: span)
-        case .treasury: return treasuryParameters(span: span, page: page)
+        case .treasury: return treasuryParameters(span: span, page: page, pageSize: pageSize)
         default: return []
         }
     }
@@ -122,10 +124,10 @@ extension FXProviderClient {
         }
         return values.sorted { $0.key < $1.key }.map { FXQueryEncoding.item($0.key, $0.value) }
     }
-    private func treasuryParameters(span: FXRequestSpan, page: Int) -> [URLQueryItem] {
+    private func treasuryParameters(span: FXRequestSpan, page: Int, pageSize: Int) -> [URLQueryItem] {
         var items = [
             FXQueryEncoding.item("sort", "-record_date,country_currency_desc"),
-            FXQueryEncoding.item("page[size]", "1000"),
+            FXQueryEncoding.item("page[size]", String(pageSize)),
             FXQueryEncoding.item("page[number]", String(page)),
         ]
         switch span {
