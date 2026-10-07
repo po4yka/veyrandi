@@ -44,10 +44,22 @@ public struct ActionIntent: Hashable, DomainEntity {
         requestID: UUID = UUID(), terms: ProviderActionTerms
     ) throws {
         try terms.sourceAccount?.require(spaceID: metadata.spaceID)
+        if let quoteExpiresAt = terms.quoteExpiresAt, quoteExpiresAt <= metadata.createdAt {
+            throw DomainValidationError.invalidValue("provider quote expiry")
+        }
         self.id = id
         self.metadata = metadata
         self.requestID = requestID
         self.terms = terms
+    }
+
+    /// Check that a quote exists and is still valid at the instant. A quote ends at its expiry.
+    public func requireQuoteValid(at instant: Date) throws {
+        try IntegrationValidation.requireFinite(instant, field: "quote check instant")
+        guard let quoteExpiresAt = terms.quoteExpiresAt else {
+            throw DomainValidationError.missingReference("provider quote")
+        }
+        if instant >= quoteExpiresAt { throw DomainValidationError.expired }
     }
 }
 

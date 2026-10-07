@@ -142,8 +142,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 29. F541 Quote expiry
 
-- [ ] 29.1 Add tests in `ServiceOutcomeTests.swift`: an exchange intent whose quote expiry is not later than `metadata.createdAt` fails; `requireQuoteValid(at:)` fails with `expired` at the expiry, passes one second before, and fails with `missingReference` without a quote. Red: compile failure for the check.
-- [ ] 29.2 Add the creation check to `ActionIntent.init` and `requireQuoteValid(at:)`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 29.1 Add tests in `ServiceOutcomeTests.swift`: an exchange intent whose quote expiry is not later than `metadata.createdAt` fails; `requireQuoteValid(at:)` fails with `expired` at the expiry, passes one second before, and fails with `missingReference` without a quote. Red: compile failure for the check.
+- [x] 29.2 Add the creation check to `ActionIntent.init` and `requireQuoteValid(at:)`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 30. F559 Provider action terms
 

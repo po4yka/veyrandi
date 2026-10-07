@@ -326,4 +326,32 @@ struct ServiceOutcomeTests {
         try valid.validate(archive: archive)
     }
 
+    @Test("A provider quote must expire after the intent is created and cannot be used at its expiry")
+    func quoteExpiry() throws {
+        let spaceID = SpaceID()
+        let createdAt = Date(timeIntervalSince1970: 1_000)
+        let expiresAt = Date(timeIntervalSince1970: 1_600)
+        let metadata = try RecordMetadata(spaceID: spaceID, createdAt: createdAt)
+        let source = ScopedReference<Account>(spaceID: spaceID, id: .init())
+        func terms(quoteExpiresAt: Date?) throws -> ProviderActionTerms {
+            try ProviderActionTerms(
+                kind: .exchange, provider: .init(), sourceAccount: source, amount: Money("100.00", currency: .usd),
+                quoteExpiresAt: quoteExpiresAt)
+        }
+        for invalid in [createdAt, Date(timeIntervalSince1970: 999)] {
+            #expect(throws: DomainValidationError.invalidValue("provider quote expiry")) {
+                try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: invalid))
+            }
+        }
+        let intent = try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: expiresAt))
+        try intent.requireQuoteValid(at: Date(timeIntervalSince1970: 1_599))
+        #expect(throws: DomainValidationError.expired) { try intent.requireQuoteValid(at: expiresAt) }
+        #expect(throws: DomainValidationError.expired) {
+            try intent.requireQuoteValid(at: Date(timeIntervalSince1970: 1_601))
+        }
+        let quoteless = try ActionIntent(metadata: metadata, terms: terms(quoteExpiresAt: nil))
+        #expect(throws: DomainValidationError.missingReference("provider quote")) {
+            try quoteless.requireQuoteValid(at: createdAt)
+        }
+    }
 }
