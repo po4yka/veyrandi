@@ -89,8 +89,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 18. F136 Range reads convert at the range end (uncertain)
 
-- [ ] 18.1 Add a test: a range read whose table has an earlier day with a different rate converts at the newest eligible day at or before the range end, and `FXConversion.resolve` with an explicit earlier `asOf` returns the earlier rate. Expected green: it documents the behavior and shows the per-day path; if a reproducible wrong-date result appears, stop and replan.
-- [ ] 18.2 Document in `docs/currency-rate-integrations.md` that `FXRead` conversions resolve at the cutoff and that per-day pricing uses `FXConversion.resolve` with an explicit date. No code change. Check: `git diff --check` and the link check of `./tools/check.sh` pass at the end.
+- [x] 18.1 Add a test: a range read whose table has an earlier day with a different rate converts at the newest eligible day at or before the range end, and `FXConversion.resolve` with an explicit earlier `asOf` returns the earlier rate. Expected green: it documents the behavior and shows the per-day path; if a reproducible wrong-date result appears, stop and replan. Result: not reproduced; the test is green on current code and is kept as coverage.
+- [x] 18.2 Document in `docs/currency-rate-integrations.md` that `FXRead` conversions resolve at the cutoff and that per-day pricing uses `FXConversion.resolve` with an explicit date. No code change. Check: `git diff --check` and the link check of `./tools/check.sh` pass at the end.
 
 ## 19. F148 Quantized rate that is not positive
 

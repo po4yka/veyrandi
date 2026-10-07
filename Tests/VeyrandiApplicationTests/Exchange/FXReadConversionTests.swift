@@ -87,4 +87,31 @@ struct FXReadConversionTests {
         let allowed = try read.conversion(pair: pair, kind: .blendedReference, allowsStale: true)
         #expect(try allowed.freshnessDate == Self.today().adding(days: -10))
     }
+
+    @Test func rangeReadConvertsAtTheRangeEndAndPerDayPricingUsesAnExplicitDate() async throws {
+        let today = try Self.today()
+        func usdGel(_ value: String, offset: Int) throws -> FXObservation {
+            FXObservation(
+                source: .nbg, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal(value)),
+                evidence: try FXEvidence(
+                    provider: "NBG", referenceDate: today.adding(days: offset), kind: .officialReference))
+        }
+        let table = try FXTable(
+            source: .nbg,
+            observations: [try usdGel("2.5", offset: -3), try usdGel("2.6", offset: -1), try usdGel("2.9", offset: 0)],
+            retrievedAt: Date(timeIntervalSince1970: 0))
+        let service = try FXRateService(
+            providers: [StaticProvider(source: .nbg, table: table)], cache: FXMemoryCache(),
+            enabledSources: [.nbg])
+        let range = try FinancialDateRange(start: today.adding(days: -4), end: today.adding(days: -1))
+        let read = try await service.read(
+            FXQuery(source: .nbg, period: .range(range), currencies: ["USD", "GEL"]), asOf: today,
+            policy: FXReadPolicy())
+        let atEnd = try read.conversion(pair: Self.pair("USD", "GEL"), kind: .officialReference)
+        #expect(atEnd.date == (try today.adding(days: -1)))
+        #expect(atEnd.multiplier == ExactRational(try ExactDecimal("2.6")))
+        let earlier = try FXConversion.resolve(
+            table: read.table, from: "USD", to: "GEL", asOf: today.adding(days: -3), kind: .officialReference)
+        #expect(earlier.multiplier == ExactRational(try ExactDecimal("2.5")))
+    }
 }

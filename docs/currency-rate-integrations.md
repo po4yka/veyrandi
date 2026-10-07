@@ -108,6 +108,9 @@ currency coverage: `complete` when every requested currency has a row, `partial`
 when some do, and `unavailable` when none do. It does not promise that every pair
 has a coherent path. `FXRead.table` holds only the rows up to the cutoff, with the
 source, retrieval time, next update time and unmapped evidence of the fetched table.
+`FXRead.conversion` and `FXRead.bankConversion` resolve at the cutoff, which for a
+range read is the range end. For per-day pricing inside a range, call
+`FXConversion.resolve` or `bankResolve` with `read.table` and an explicit `asOf`.
 Conversion can still report `unavailable` or `conflict`. The default age limit
 is four days; choose a different limit explicitly for quarterly reporting or
 other source schedules. Stale conversions fail unless `allowsStale` is true.
