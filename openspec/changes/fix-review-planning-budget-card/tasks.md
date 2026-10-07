@@ -95,8 +95,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 19. F342 Card capture values
 
-- [ ] 19.1 Add a test: two reads with equal ids, revisions and amounts but different use kinds, allocation periods or consumption rates give different `context.inputs`. Red.
-- [ ] 19.2 Add the named values in `CardFundingCapture` (design: Card capture). Check: focused tests pass.
+- [x] 19.1 Add a test: two reads with equal ids, revisions and amounts but different use kinds, allocation periods or consumption rates give different `context.inputs`. Red.
+- [x] 19.2 Add the named values in `CardFundingCapture` (design: Card capture). Check: focused tests pass.
 
 ## 20. G-x-invariants-api-13 Card capture cost
 
