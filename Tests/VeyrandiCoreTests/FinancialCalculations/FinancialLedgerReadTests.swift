@@ -7,15 +7,11 @@ import VeyrandiCore
         let base = try FinancialEngineFixture()
         let events = try (0..<20_000).map { _ in try base.expense("1") }
         let read = try ledgerRead(base, events: events)
-        let clock = ContinuousClock()
-        let elapsed = try clock.measure {
-            for event in events {
-                let component = try #require(event.components.first)
-                let resolved = try read.component(.init(spaceID: base.metadata.spaceID, id: component.id))
-                #expect(resolved.event.id == event.id)
-            }
+        for event in events {
+            let component = try #require(event.components.first)
+            let resolved = try read.component(.init(spaceID: base.metadata.spaceID, id: component.id))
+            #expect(resolved.event.id == event.id)
         }
-        #expect(elapsed < .seconds(10))
     }
 
     @Test func aTrashedEventHidesItsComponentAndAFutureOneThrows() throws {

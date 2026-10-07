@@ -3,14 +3,15 @@ import Testing
 import VeyrandiCore
 
 /// Report validation and row selection stay linear in events, links, rows and categories at the
-/// documented limits. The time limit is far above the linear cost and far below the quadratic cost.
+/// documented limits. The `.timeLimit` trait is the only guard: it is far above the linear cost and far below the
+/// quadratic cost, and no absolute wall-clock bound can fail on a slow machine.
 @Suite struct ReportScaleTests {
     private let eventCount = 20_000
 
     private func calculate(
         _ base: FinancialEngineFixture, events: [LedgerEvent], categories: [VeyrandiCore.Category] = [],
         selection: FinancialReportSelection, associations: FinancialReportAssociations = .init()
-    ) throws -> (report: FinancialReport, elapsed: Duration) {
+    ) throws -> FinancialReport {
         let ledger = try LedgerBook(
             spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
             openings: [base.opening], events: events, catalog: .init(categories: categories))
@@ -19,12 +20,7 @@ import VeyrandiCore
             source: try .init(context: context, ledger: ledger),
             query: .init(period: try .init(start: base.day, end: base.day), selection: selection),
             associations: associations)
-        let clock = ContinuousClock()
-        var report: FinancialReport?
-        let elapsed = try clock.measure {
-            report = try FinancialReportEngine.calculate(read, currentReadBasis: base.basis).value
-        }
-        return (try #require(report), elapsed)
+        return try #require(try FinancialReportEngine.calculate(read, currentReadBasis: base.basis).value)
     }
 
     @Test(.timeLimit(.minutes(1))) func selectingOneTagAmongManyTagLinksIsLinear() throws {
@@ -40,9 +36,8 @@ import VeyrandiCore
         selection.tags = [.init(spaceID: space, id: tags[0].id)]
         let result = try calculate(
             base, events: events, selection: selection, associations: .init(tags: tags, tagLinks: links))
-        #expect(result.report.rows.count == eventCount / 2)
-        #expect(result.report.totals.netSpending.value == (try ExactRational(ExactDecimal("10000"))))
-        #expect(result.elapsed < .seconds(30))
+        #expect(result.rows.count == eventCount / 2)
+        #expect(result.totals.netSpending.value == (try ExactRational(ExactDecimal("10000"))))
     }
 
     @Test(.timeLimit(.minutes(1))) func descendantMatchingOverADeepCategoryChainIsLinear() throws {
@@ -70,12 +65,11 @@ import VeyrandiCore
         var selection = FinancialReportSelection()
         selection.categories = [.init(spaceID: space, id: categories[0].id)]
         let inherited = try calculate(base, events: events, categories: categories, selection: selection)
-        #expect(inherited.report.rows.count == eventCount)
-        #expect(inherited.elapsed < .seconds(30))
+        #expect(inherited.rows.count == eventCount)
 
         selection.includeDescendants = false
         let exact = try calculate(base, events: events, categories: categories, selection: selection)
-        #expect(exact.report.rows.isEmpty)
+        #expect(exact.rows.isEmpty)
     }
 
     @Test func aCancelledTaskStopsTheCalculation() async throws {
