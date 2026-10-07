@@ -213,3 +213,49 @@ extension LedgerBookExecutionTests {
         #expect(applied.book.journal.count == 1501)
     }
 }
+
+extension LedgerBookExecutionTests {
+    @Test("A deposit exposure moves cash when created, stops when trashed and returns when restored")
+    func depositExposureLifecycle() throws {
+        let fixture = try LedgerExecutionFixture()
+        let space = fixture.book.spaceID
+        let component = try EventComponent(
+            metadata: fixture.ledger.metadata, purpose: .depositExposure, amount: Money("40", currency: .eur))
+        let movement = try AccountMovement(
+            metadata: fixture.ledger.metadata, component: .init(spaceID: space, id: component.id),
+            unit: fixture.ledger.unit, amount: Money("-40", currency: .eur))
+        let event = try LedgerEvent(
+            metadata: fixture.ledger.metadata, dates: .init(financialDate: fixture.day),
+            content: .init(components: [component], movements: [movement]))
+        let target = LedgerEntityReference.event(.init(spaceID: space, id: event.id))
+        func cash(_ book: LedgerBook) throws -> BalanceBasis {
+            try book.balance(for: movement.accountUnit, asOf: fixture.day).basis
+        }
+        // The opening holds 100 EUR, so the 40 EUR exposure leaves 60.
+        let created = try fixture.book.applying(
+            LedgerCommand(
+                identity: CommandIdentity(payloadDigest: "exposure"), operations: [.event(event)],
+                authorDeviceID: UUID()),
+            at: fixture.instant
+        ).book
+        #expect(try cash(created) == .anchored(Money("60", currency: .eur)))
+        let removed = try created.applying(
+            LedgerCommand(
+                identity: CommandIdentity(
+                    payloadDigest: "trash-exposure", expectedRevisions: [.init(target: target, revision: .initial)]),
+                operations: [.trashEvents([event.id])], authorDeviceID: UUID()),
+            at: fixture.instant
+        ).book
+        #expect(try cash(removed) == .anchored(Money("100", currency: .eur)))
+        let group = try #require(removed.trash.first)
+        let restored = try removed.applying(
+            LedgerCommand(
+                identity: CommandIdentity(
+                    payloadDigest: "restore-exposure",
+                    expectedRevisions: [.init(target: target, revision: Revision(1))]),
+                operations: [.restore(group.group.id)], authorDeviceID: UUID()),
+            at: fixture.instant
+        ).book
+        #expect(try cash(restored) == .anchored(Money("60", currency: .eur)))
+    }
+}

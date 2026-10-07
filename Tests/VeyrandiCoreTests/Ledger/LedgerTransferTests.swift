@@ -9,7 +9,7 @@ struct LedgerTransferTests {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur))
         let destination = try side(space: SpaceID(), amount: Money("90", currency: .usd))
         let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])
-        #expect(throws: (any Error).self) {
+        #expect(throws: DomainValidationError.missingReference("bilateral conversion")) {
             try CrossSpaceTransfer(source: source, destination: destination, terms: .init(disclosure: disclosure))
         }
     }
@@ -93,7 +93,7 @@ struct LedgerTransferTests {
             purpose: .transferPrincipal, amount: Money("100", currency: .eur)
         )
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
-        #expect(throws: (any Error).self) {
+        #expect(throws: DomainValidationError.invalidValue("transfer sides")) {
             try LedgerEvent(
                 metadata: fixture.metadata, dates: .init(financialDate: date),
                 content: .init(components: [principal], movements: [fixture.movement("-100")])

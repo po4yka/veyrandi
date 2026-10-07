@@ -13,7 +13,7 @@ struct LedgerRecoveryTests {
             dates: try DateRoles(financialDate: try FinancialDate(year: 2026, month: 10, day: 3))
         )
         let draft = try Draft(metadata: fixture.metadata, candidate: candidate)
-        #expect(throws: (any Error).self) { try draft.requireComplete() }
+        #expect(throws: DomainValidationError.invalidValue("positive money required")) { try draft.requireComplete() }
     }
 }
 

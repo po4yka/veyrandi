@@ -137,11 +137,11 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 28. F58 Execution path tests
 
-- [ ] 28.1 F58: Add tests in `LedgerBookExecutionTests.swift` for a depositExposure event applied and trashed with its group restored, and for the clock errors of group 17 through a restore command. Group 13 covers multi-removal. Record that category applicability is not tested because no rule states a mismatch result.
+- [x] 28.1 F58: Add tests in `LedgerBookExecutionTests.swift` for a depositExposure event applied and trashed with its group restored, and for the clock errors of group 17 through a restore command. Group 13 covers multi-removal. Record that category applicability is not tested because no rule states a mismatch result.
 
 ## 29. F802 Exact validation errors
 
-- [ ] 29.1 F802: Replace each `(any Error).self` matcher in `LedgerBoundaryTests.swift` with the exact error (`invalidValue("classification total")` or the actual text, `missingReference("accepted conversion basis")`, `invalidValue("component movement amount")`, the zero movement error), and add one test per unnamed branch: `debit component direction`, `credit component direction`, `transfer amount`, `principal settlement sides`, `mixed-denomination component needs separate parts`. Expected: green; run a mutation check that deleting the direction check turns its test red.
+- [x] 29.1 F802: Replace each `(any Error).self` matcher in `LedgerBoundaryTests.swift` with the exact error (`invalidValue("classification total")` or the actual text, `missingReference("accepted conversion basis")`, `invalidValue("component movement amount")`, the zero movement error), and add one test per unnamed branch: `debit component direction`, `credit component direction`, `transfer amount`, `principal settlement sides`, `mixed-denomination component needs separate parts`. Expected: green; run a mutation check that deleting the direction check turns its test red.
 
 ## 30. Documentation and integration
 
