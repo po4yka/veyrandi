@@ -41,11 +41,11 @@ import VeyrandiCore
                 pieces: ExactDecimal(pieces), fixedPeriods: ExactDecimal(periods))
         }
 
-        func calculate(_ entries: [WorkPayEntry], reporting: Currency = .usd) throws
+        func calculate(_ entries: [WorkPayEntry], reporting: Currency = .usd, rates: [ExchangeRateBasis] = []) throws
             -> FinancialCalculationResult<WorkPayTotals>
         {
             let context = try FinancialCalculationContext(
-                basis: base.basis, cutoff: base.day, reportingCurrency: reporting)
+                basis: base.basis, cutoff: base.day, reportingCurrency: reporting, rates: rates)
             return try LifeCalculationEngine.work(
                 WorkPayRead(context: context, job: job, terms: [terms], entries: entries),
                 currentReadBasis: base.basis)
@@ -161,5 +161,31 @@ import VeyrandiCore
         let parts = try Parts(overtime: "2")
         let entry = try parts.entry(parts.shift(800_000_000.1, 800_028_800.3), overtime: "28800.201")
         #expect(throws: DomainValidationError.outOfRange("overtime seconds")) { try parts.calculate([entry]) }
+    }
+
+    // F807
+    @Test func twoEntriesAggregateHoursGrossAndNet() throws {
+        let parts = try Parts(deduction: "0.2")
+        let first = try parts.entry(parts.shift(28800, 32400))
+        let second = try parts.entry(parts.shift(36000, 43200))
+        let totals = try #require(try parts.calculate([first, second]).value)
+        #expect(totals.paidHours == (try ExactRational(ExactDecimal("3"))))
+        #expect(totals.gross.value == (try ExactRational(ExactDecimal("30"))))
+        #expect(totals.net.value == (try ExactRational(ExactDecimal("24"))))
+    }
+
+    @Test func foreignRateIsConvertedBeforeTheUserDeduction() throws {
+        let basis = try PayBasis.hourly(Money("10", currency: .eur))
+        let parts = try Parts(basis: basis, deduction: "0.1")
+        let rate = try ExchangeRateBasis(
+            pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("1.1"),
+            provenance: RateProvenance(source: "Synthetic", date: parts.base.day))
+        let entry = try parts.entry(parts.shift(0, 10800))
+        let result = try parts.calculate([entry], rates: [rate])
+        let totals = try #require(result.value)
+        // 3 hours at 10 EUR is 30 EUR, which is 33 USD at 1.1, and 29.7 USD after a deduction of 0.1.
+        #expect(totals.gross.value == (try ExactRational(ExactDecimal("33"))))
+        #expect(totals.net.value == (try ExactRational(ExactDecimal("29.7"))))
+        #expect(result.gaps.isEmpty)
     }
 }

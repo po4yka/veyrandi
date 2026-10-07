@@ -171,7 +171,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 33. F807 Work pay test coverage
 
-- [ ] 33.1 Add tests: two entries aggregate hours and gross; an overtime value equal to the paid seconds; an EUR rate converted to USD with a user deduction; fractional-second timestamps. Check: all pass after group 32; a red case is a new finding.
+- [x] 33.1 Add tests: two entries aggregate hours and gross; an overtime value equal to the paid seconds; an EUR rate converted to USD with a user deduction; fractional-second timestamps. Check: all pass after group 32; a red case is a new finding.
 
 ## 34. F488 Quantities per pay basis
 
