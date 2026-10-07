@@ -131,6 +131,12 @@ reserve is also kept: the budget has no link to the card request that tells
 the two apart. A funding gap blocks the budget only when it concerns the
 source unit or the currency of an allocation on the target.
 
+A cash assignment budget takes its capacity only from funding: its periods
+carry no limit and no rollover, because outstanding backing is already moved
+by the user into the next allocation and a carry would count it twice. An
+expense-limit budget takes no cash funding. Input that does not fit the mode is
+rejected instead of ignored.
+
 A budget result captures, besides record revisions, the date basis, the
 category descendant flag, the tag and context associations, and per period the
 closed basis and the cash funding target as named input values. Two runs that

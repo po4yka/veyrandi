@@ -14,6 +14,9 @@ struct BudgetCashFundingFixture {
     var extraUnits: [AccountUnit] = []
     var extraOpenings: [AccountOpening] = []
     var rates: [ExchangeRateBasis] = []
+    var mode: BudgetMode = .cashAssignment
+    var limit: Money?
+    var rollover: RolloverMode = .none
 
     init(purpose: FundingPurpose = .envelope) throws {
         fixture = try FinancialEngineFixture()
@@ -86,10 +89,10 @@ struct BudgetCashFundingFixture {
             cutoff: fixture.day, reportingCurrency: .usd, records: records)
         let funding = try FundingEngine.evaluate(read: read, currentReadBasis: fixture.basis)
         let budget = try Budget(
-            metadata: fixture.metadata, definition: .init(name: "Envelope", mode: .cashAssignment, currency: .usd))
+            metadata: fixture.metadata, definition: .init(name: "Envelope", mode: mode, currency: .usd))
         let period = try BudgetPeriod(
             metadata: fixture.metadata, budget: .init(spaceID: fixture.metadata.spaceID, id: budget.id),
-            definition: .init(dates: budgetDates, rollover: BudgetRollover()))
+            definition: .init(dates: budgetDates, limit: limit, rollover: BudgetRollover(mode: rollover)))
         var retained = BudgetRetainedBasis()
         retained.cashFunding[period.id] = try .init(target: targetReference, funding: funding)
         let context = try FinancialCalculationContext(

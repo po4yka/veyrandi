@@ -112,7 +112,7 @@ extension RemainingBudgetRegressionTests {
         let period = try BudgetPeriod(
             metadata: fixture.metadata, budget: .init(spaceID: fixture.metadata.spaceID, id: budget.id),
             definition: .init(
-                dates: .init(start: fixture.day, end: fixture.day), rollover: BudgetRollover(mode: .signed)))
+                dates: .init(start: fixture.day, end: fixture.day), rollover: BudgetRollover()))
         var retained = BudgetRetainedBasis()
         retained.cashFunding[period.id] = try .init(target: targetRef, funding: funding)
         let context = try FinancialCalculationContext(

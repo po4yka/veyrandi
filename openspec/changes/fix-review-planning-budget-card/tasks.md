@@ -30,8 +30,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 6. F327 Mode inputs and cash carry
 
-- [ ] 6.1 Add tests: cash mode with a limit, cash mode with signed rollover and expense mode with cash funding each throw an invalid value; a valid cash period reports carry zero. Red.
-- [ ] 6.2 Add the mode checks to `BudgetEngine.validate`, set cash carry to zero, and change the existing cash test to rollover none. Check: focused tests pass.
+- [x] 6.1 Add tests: cash mode with a limit, cash mode with signed rollover and expense mode with cash funding each throw an invalid value; a valid cash period reports carry zero. Red.
+- [x] 6.2 Add the mode checks to `BudgetEngine.validate`, set cash carry to zero, and change the existing cash test to rollover none. Check: focused tests pass.
 
 ## 7. F332 Carry from unfinished periods
 

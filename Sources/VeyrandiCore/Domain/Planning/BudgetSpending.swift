@@ -17,6 +17,14 @@ extension BudgetEngine {
             for money in [period.definition.limit, period.definition.rollover.cap].compactMap({ $0 }) {
                 try money.require(currency: input.budget.definition.currency)
             }
+            if input.budget.definition.mode == .cashAssignment {
+                guard period.definition.limit == nil, period.definition.rollover.mode == .none else {
+                    throw DomainValidationError.invalidValue("cash assignment period limit or rollover")
+                }
+            }
+        }
+        guard input.budget.definition.mode == .cashAssignment || input.retained.cashFunding.isEmpty else {
+            throw DomainValidationError.invalidValue("cash funding for an expense limit budget")
         }
         try validateAssociations(input, context: context)
         try PlanningValidation.unique(input.selection.rules.map(\.id))

@@ -98,4 +98,32 @@ struct BudgetCashFundingTests {
         #expect(period.value?.first?.capacity?.value == (try rational("300")))
         #expect(period.gaps.isEmpty)
     }
+
+    @Test func cashModeRejectsAPeriodLimit() throws {
+        var scenario = try BudgetCashFundingFixture()
+        scenario.allocations = [try scenario.allocation("300")]
+        scenario.limit = try Money("100", currency: .usd)
+        #expect(throws: DomainValidationError.self) { try scenario.evaluate(budgetDates: scenario.range(1, 31)) }
+    }
+
+    @Test func cashModeRejectsRollover() throws {
+        var scenario = try BudgetCashFundingFixture()
+        scenario.allocations = [try scenario.allocation("300")]
+        scenario.rollover = .signed
+        #expect(throws: DomainValidationError.self) { try scenario.evaluate(budgetDates: scenario.range(1, 31)) }
+    }
+
+    @Test func expenseModeRejectsCashFunding() throws {
+        var scenario = try BudgetCashFundingFixture()
+        scenario.allocations = [try scenario.allocation("300")]
+        scenario.mode = .expenseLimit
+        #expect(throws: DomainValidationError.self) { try scenario.evaluate(budgetDates: scenario.range(1, 31)) }
+    }
+
+    @Test func validCashPeriodReportsZeroCarry() throws {
+        var scenario = try BudgetCashFundingFixture()
+        scenario.allocations = [try scenario.allocation("300")]
+        let period = try scenario.evaluate(budgetDates: scenario.range(1, 31)).value?.first
+        #expect(period?.carry?.value == .zero)
+    }
 }
