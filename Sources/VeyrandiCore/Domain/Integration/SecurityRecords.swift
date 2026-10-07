@@ -14,6 +14,16 @@ public struct ProtectedPayload: Hashable, Sendable {
     }
 }
 
+/// Every textual form shows the format identifier and the byte count only, so logs and test output never carry
+/// wrapped key or recovery bytes. `Hashable` and `Equatable` still compare the bytes.
+extension ProtectedPayload: CustomStringConvertible, CustomDebugStringConvertible, CustomReflectable {
+    public var description: String { "ProtectedPayload(formatID: \(formatID), \(bytes.count) bytes)" }
+    public var debugDescription: String { description }
+    public var customMirror: Mirror {
+        Mirror(self, children: ["formatID": formatID, "byteCount": bytes.count], displayStyle: .struct)
+    }
+}
+
 public enum DeviceAccessState: Hashable, Sendable {
     case authorized, suspended, revoked
 }

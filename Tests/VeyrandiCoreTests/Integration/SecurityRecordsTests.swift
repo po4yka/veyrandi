@@ -85,4 +85,42 @@ struct SecurityRecordsTests {
         }
     }
 
+    @Test("Textual output of protected payloads shows the format and byte count and never the bytes")
+    func payloadDescriptions() throws {
+        let secret = Data([0xAB, 0xCD, 0xEF])
+        let spaceID = SpaceID()
+        let metadata = try RecordMetadata(spaceID: spaceID)
+        let access = AccessRevision(spaceID: spaceID, generation: .initial)
+        let epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
+        let payload = try ProtectedPayload(formatID: "synthetic-wrapped", bytes: secret)
+        let grant = try KeyGrant(
+            metadata: metadata,
+            terms: .init(
+                epoch: .init(spaceID: spaceID, id: epoch.id),
+                recipient: .device(.init(spaceID: spaceID, id: .init())), accessRevision: access,
+                validity: .init(issuedAt: Date(timeIntervalSince1970: 100))),
+            wrappedMaterial: payload)
+        let recovery = try RecoveryDescriptor(
+            metadata: metadata, epoch: .init(spaceID: spaceID, id: epoch.id), protectedMaterial: payload)
+        func dumped(_ value: some Any) -> String {
+            var output = ""
+            dump(value, to: &output)
+            return output
+        }
+        func outputs(_ value: some Any) -> [String] {
+            [String(describing: value), String(reflecting: value), "\(value)", dumped(value)]
+        }
+        for value: any Any in [payload, grant, recovery] {
+            for text in outputs(value) {
+                let lowered = text.lowercased()
+                #expect(text.contains("synthetic-wrapped"), "\(text)")
+                #expect(text.contains("3 bytes") || text.contains("byteCount"), "\(text)")
+                #expect(!lowered.contains("abcdef") && !lowered.contains("ab cd ef"), "\(text)")
+                // Byte values print as list items or as a comma list; UUID digits never follow "- " or "[".
+                let listed = ["- 171", "- 205", "- 239", "[171", "171, 205", "205, 239"]
+                #expect(!listed.contains { text.contains($0) }, "\(text)")
+            }
+        }
+        #expect(payload.bytes == secret)
+    }
 }

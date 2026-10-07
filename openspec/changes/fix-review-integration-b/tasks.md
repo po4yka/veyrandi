@@ -117,8 +117,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 24. F585 Protected bytes in descriptions
 
-- [ ] 24.1 Add tests in `SecurityRecordsTests.swift`: `String(describing:)`, `String(reflecting:)` and `dump` of a payload and of a `KeyGrant` and `RecoveryDescriptor` that hold bytes 1, 2, 3 contain the format id and the count, and no byte list. Red: reflection output shows the bytes.
-- [ ] 24.2 Add `CustomStringConvertible`, `CustomDebugStringConvertible` and `CustomReflectable` to `ProtectedPayload`. Check: focused `SecurityRecordsTests`.
+- [x] 24.1 Add tests in `SecurityRecordsTests.swift`: `String(describing:)`, `String(reflecting:)` and `dump` of a payload and of a `KeyGrant` and `RecoveryDescriptor` that hold bytes 1, 2, 3 contain the format id and the count, and no byte list. Red: reflection output shows the bytes.
+- [x] 24.2 Add `CustomStringConvertible`, `CustomDebugStringConvertible` and `CustomReflectable` to `ProtectedPayload`. Check: focused `SecurityRecordsTests`.
 
 ## 25. F586 Key epoch lifecycle
 
