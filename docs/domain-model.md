@@ -273,6 +273,8 @@ cash exposure, not consumed expense; return reduces exposure, retention creates
 expense, and dispute retains exposure with uncertainty. Same deposit identity
 cannot also become a duplicate standalone net-worth asset.
 
+In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is a debit component on the unit that held the money; it is not a cash-neutral reclassification. Booking retention on cash after a cash exposure outflow therefore reduces cash twice, so a flow that retains an already paid deposit books it on the unit that holds the deposit.
+
 ## Debt, cards, installments, investments, and deposits
 
 Debt supports owed and receivable direction, principal, terms revisions, interest,

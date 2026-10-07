@@ -113,6 +113,40 @@ struct LedgerBoundaryTests {
         let fixture = try LedgerFixture()
         #expect(throws: (any Error).self) { try fixture.movement("0") }
     }
+
+    @Test("Deposit exposure, return and retention follow the debit and credit rules")
+    func depositMovements() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let holdingAccount = try Account(metadata: fixture.metadata, name: "Synthetic deposit", type: .bank)
+        let holding = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: holdingAccount.id),
+            currency: .eur)
+        func event(_ purpose: ComponentPurpose, _ amount: String, on unit: AccountUnit, sign: String = "")
+            throws -> LedgerEvent
+        {
+            let component = try EventComponent(
+                metadata: fixture.metadata, purpose: purpose, amount: Money(amount, currency: .eur))
+            let movement = try AccountMovement(
+                metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
+                unit: unit, amount: Money(sign + amount, currency: .eur))
+            return try LedgerEvent(
+                metadata: fixture.metadata, dates: .init(financialDate: date),
+                content: .init(components: [component], movements: [movement]))
+        }
+        let exposure = try event(.depositExposure, "500", on: fixture.unit, sign: "-")
+        let returned = try event(.depositReturn, "300", on: fixture.unit)
+        let retained = try event(.retainedDeposit, "200", on: holding, sign: "-")
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur), date: date)
+        // Retention is a debit on the unit that held the money; cash moves only by the exposure and return.
+        #expect(
+            try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned, retained])
+                == .anchored(Money("800", currency: .eur)))
+        #expect(throws: DomainValidationError.invalidValue("debit component direction")) {
+            try event(.retainedDeposit, "200", on: holding)
+        }
+    }
 }
 
 struct LedgerFixture {
