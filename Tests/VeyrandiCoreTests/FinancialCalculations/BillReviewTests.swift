@@ -319,4 +319,21 @@ import VeyrandiCore
             }
         }
     }
+
+    // F477
+    @Test func participantRowsDoNotDependOnShareInputOrder() throws {
+        let fixture = try LifeReviewFixture()
+        let parts = try fixture.parts()
+        let source = try fixture.source([parts.event])
+        let forward = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, shares: [parts.personal, parts.shared]),
+            currentReadBasis: fixture.base.basis)
+        let reversed = try LifeCalculationEngine.bill(
+            fixture.read(parts, source: source, shares: [parts.shared, parts.personal]),
+            currentReadBasis: fixture.base.basis)
+        let rows = try #require(forward.value).participants
+        #expect(rows == (try #require(reversed.value).participants))
+        let order = rows.map(\.participant.id.rawValue.uuidString)
+        #expect(order == order.sorted())
+    }
 }

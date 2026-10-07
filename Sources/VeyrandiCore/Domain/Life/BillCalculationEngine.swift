@@ -198,7 +198,11 @@ struct BillCalculationState {
         var rows: [BillParticipantSummary] = []
         var personal = ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))
         var receivable = personal
-        for share in read.shares where share.metadata.state.hasFinancialEffect {
+        let shares = read.shares.filter { $0.metadata.state.hasFinancialEffect }.sorted {
+            ($0.participant.id.rawValue.uuidString, $0.id.rawValue.uuidString)
+                < ($1.participant.id.rawValue.uuidString, $1.id.rawValue.uuidString)
+        }
+        for share in shares {
             guard let row = try summary(share, context: context) else {
                 return try .init(
                     context: context, formula: "split-bill", value: nil,

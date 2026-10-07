@@ -48,8 +48,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F477 Row order
 
-- [ ] 9.1 Add a test: the same shares in two orders give equal `participants` arrays, sorted by participant id then share id. Red: the orders differ.
-- [ ] 9.2 Sort the shares in `BillCalculationState.result`. Check: focused suites pass.
+- [x] 9.1 Add a test: the same shares in two orders give equal `participants` arrays, sorted by participant id then share id. Red: the orders differ.
+- [x] 9.2 Sort the shares in `BillCalculationState.result`. Check: focused suites pass.
 
 ## 10. F468 Reconciliation totals (uncertain)
 
