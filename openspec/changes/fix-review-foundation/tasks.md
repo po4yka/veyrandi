@@ -29,8 +29,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. F34 Reduced rational invariant
 
-- [ ] 6.1 Add a seeded randomized test in `Tests/VeyrandiCoreTests/Numerics/ExactRationalTests.swift`: for 500 random small fractions and chains of add, multiply and divide, canonical numerator and denominator equal an independent reduction with `Int` gcd, the denominator is positive, equal values are equal and hash equal. This test passes today; it is the missing evidence, so no red is expected. Record that in evidence.md.
-- [ ] 6.2 Add `assert(!denominator.isZero)` to the internal `RationalRepresentation` initializers. Check: focused `ExactRationalTests` pass in debug.
+- [x] 6.1 Add a seeded randomized test in `Tests/VeyrandiCoreTests/Numerics/ExactRationalTests.swift`: for 500 random small fractions and chains of add, multiply and divide, canonical numerator and denominator equal an independent reduction with `Int` gcd, the denominator is positive, equal values are equal and hash equal. This test passes today; it is the missing evidence, so no red is expected. Record that in evidence.md.
+- [x] 6.2 Add `assert(!denominator.isZero)` to the internal `RationalRepresentation` initializers. Check: focused `ExactRationalTests` pass in debug.
 
 ## 7. F728 Division and digit-count cost
 
