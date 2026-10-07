@@ -310,13 +310,14 @@ extension FundingEngineBoundaryTests {
             progress.value?.funded == ExactQuantity(value: ExactRational(try ExactDecimal("60")), unit: .money(.usd)))
     }
 
-    @Test func nonReciprocalSameDayRatesConflictAtEvaluation() throws {
+    @Test func directRateWinsOverNonReciprocalSameDayInverseAtEvaluation() throws {
         let basis = try executionBasis()
         let direct = try ExchangeRateBasis(
             pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
             provenance: RateProvenance(source: "Synthetic", date: executionDay()))
         let records = try usdBackedRecords(basis: basis, rates: [direct, eurToUsd("1.2")])
-        #expect(throws: DomainValidationError.conflict) { try fundingRun(basis: basis, records: records) }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.available == (try Money("108", currency: .eur)))
     }
 
     @Test func zeroBalanceWithoutRateDoesNotBlockTheRun() throws {
