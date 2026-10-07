@@ -44,12 +44,15 @@ struct BudgetCalculationState {
         let ratio =
             try spendingKnown
             ? effective.flatMap { $0.value.isPositive ? try spending.value.divided(by: $0.value) : nil } : nil
+        let exhausted =
+            spendingKnown && spending.value.isPositive && (capacity?.value.isPositive ?? false)
+            && !(effective?.value.isPositive ?? true)
         let closed = input.retained.closedBases[period.id]
         if let closed { try closed.unit.requireMatching(spending.unit) }
         results.append(
             BudgetPeriodCalculation(
                 period: period.id, spending: spending, capacity: effective,
-                remaining: remaining, carry: next, ratio: ratio, closedSpending: closed,
+                remaining: remaining, carry: next, ratio: ratio, capacityExhausted: exhausted, closedSpending: closed,
                 closedDivergence: try spendingKnown ? closed.map { try spending.subtracting($0) } : nil))
     }
 }

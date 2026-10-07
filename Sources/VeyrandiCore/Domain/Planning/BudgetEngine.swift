@@ -35,11 +35,13 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let remaining: ExactQuantity?
     public let carry: ExactQuantity?
     public let ratio: ExactRational?
+    /// True when the stated capacity is positive, carry or funding left no effective capacity, and spending is positive.
+    public let capacityExhausted: Bool
     public let closedSpending: ExactQuantity?
     public let closedDivergence: ExactQuantity?
     public func reaches(_ threshold: ExactRational) throws -> Bool? {
         guard !threshold.isNegative else { throw DomainValidationError.outOfRange("budget threshold") }
-        guard let ratio else { return nil }
+        guard let ratio else { return capacityExhausted ? true : nil }
         return try ratio.compared(to: threshold) != .orderedAscending
     }
 }

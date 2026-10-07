@@ -35,13 +35,13 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 7. F332 Carry from unfinished periods
 
-- [x] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red. (gap texts are equal for periods until F331-era gap attribution appends the period id, so the test checks presence)
-- [x] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass. (gap texts are equal for periods until F331-era gap attribution appends the period id, so the test checks presence)
+- [x] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red. (gap texts are equal for periods until gap attribution (G-planning-budget-card-4) appends the period id, so the test checks presence)
+- [x] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass. (gap texts are equal for periods until gap attribution (G-planning-budget-card-4) appends the period id, so the test checks presence)
 
 ## 8. F331 Threshold against exhausted capacity
 
-- [ ] 8.1 Add tests: limit 100, signed carry -150, spending 30 gives nil ratio, `capacityExhausted` true and `reaches(1)` true; limit 0 with spending 30 gives `reaches` nil; spending 0 with exhausted capacity gives nil. Red for the first case.
-- [ ] 8.2 Add `capacityExhausted` and use it in `reaches`. Check: focused tests pass.
+- [x] 8.1 Add tests: limit 100, signed carry -150, spending 30 gives nil ratio, `capacityExhausted` true and `reaches(1)` true; limit 0 with spending 30 gives `reaches` nil; spending 0 with exhausted capacity gives nil. Red for the first case.
+- [x] 8.2 Add `capacityExhausted` and use it in `reaches`. Check: focused tests pass.
 
 ## 9. F333 Period expansion at calendar limits
 

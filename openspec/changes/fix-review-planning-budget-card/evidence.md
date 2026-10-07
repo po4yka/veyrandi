@@ -11,3 +11,4 @@ Record each issue after its test is red and its fix is green. Use the real comma
 | F803 | BudgetRolloverTests, BudgetSpendingTests (11 tests) | `swift test --filter Budget` | not applicable: coverage added, no failure | all pass on current code |
 | F327 | BudgetCashFundingTests.cashModeRejectsAPeriodLimit, cashModeRejectsRollover, expenseModeRejectsCashFunding, validCashPeriodReportsZeroCarry | `swift test --filter BudgetCashFundingTests` | 3 of 4 failed: no error was thrown (zero-carry case already passed) | all pass |
 | F332 | BudgetRolloverTests.carryFromAnUnfinishedPeriodIsProvisionalAndPassesOn (+ ended-period and no-rollover controls) | `swift test --filter BudgetRolloverTests` | no provisional gap was raised | pass; controls raise no gap |
+| F331 | BudgetThresholdTests (3 tests) | `swift test --filter BudgetThresholdTests` | limit 100 with carry -150: capacityExhausted false and reaches(1) nil | pass; zero limit and zero spending stay nil |

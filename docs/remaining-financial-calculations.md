@@ -113,6 +113,12 @@ cutoff applies before any selected bank or local date:
 
 `capacity = period limit + prior carry`; `remaining = capacity - spending`.
 
+The ratio is `spending / capacity` when capacity is positive and spending is
+known. When the stated limit (or the assigned amount in cash mode) is positive
+but carry leaves no capacity, the ratio stays unavailable, and a period with
+positive spending reports `capacityExhausted`: every threshold counts as
+reached. A zero stated limit has no threshold state.
+
 Rollover is zero, positive-only or signed. A cap restricts only positive carry.
 An unknown prior carry makes dependent capacity unknown. Carry from a period
 that ends after the cutoff is provisional: later periods keep the value and list
