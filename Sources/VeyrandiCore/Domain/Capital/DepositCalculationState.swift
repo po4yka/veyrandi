@@ -9,7 +9,6 @@ struct DepositCalculationState {
     init(input: DepositCalculationInput, end: FinancialDate, closeEarly: Bool) throws {
         self.input = input
         self.end = end
-        self.earlyClose = closeEarly
         terms = input.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
             $0.effective.start < $1.effective.start
         }
@@ -23,6 +22,7 @@ struct DepositCalculationState {
         }
         let policy = terms.first { $0.effective.contains(end) }?.policy
         let early = closeEarly && end < input.maturity
+        earlyClose = early
         if early, policy == nil { throw DomainValidationError.missingReference("early-close terms") }
         if early, case .prohibited = policy?.earlyWithdrawal {
             throw DomainValidationError.invalidState("early withdrawal prohibited")

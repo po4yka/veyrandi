@@ -244,7 +244,9 @@ Deposit simple interest is `sum(balance * rate * year fraction)`. Net accrued
 interest joins capital only on supplied capitalization boundaries.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
-close fail. Early-close terms can impose a fee or replace the scenario rate.
+close fail. Early-close terms can impose a fee or replace the scenario rate. A
+close request at or after maturity is not an early close: the scenario reports
+`earlyClose == false` and no fee.
 An estimate does not record received interest.
 
 ACT/365 Fixed uses actual days/365; ACT/360 uses actual days/360.

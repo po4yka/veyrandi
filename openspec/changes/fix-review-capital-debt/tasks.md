@@ -124,8 +124,8 @@
 
 ## 26. Deposit early-close flag is the request flag (F292)
 
-- [ ] 26.1 Failing test, issue F292: Add a test: `closeEarly` with a cutoff at or after maturity reports `earlyClose == false` and fee zero. Red: true. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 26.2 Fix, issue F292: Store the computed early value in `DepositCalculationState.earlyClose`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 26.1 Failing test, issue F292: Add a test: `closeEarly` with a cutoff at or after maturity reports `earlyClose == false` and fee zero. Red: true. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 26.2 Fix, issue F292: Store the computed early value in `DepositCalculationState.earlyClose`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 27. Deposit early withdrawal, withdrawals and capitalization are untested (F796)
 
