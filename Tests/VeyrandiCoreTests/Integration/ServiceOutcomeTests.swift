@@ -14,6 +14,34 @@ struct ServiceOutcomeTests {
         #expect(unknown.settledCost == nil)
     }
 
+    @Test("A usage record must match the run identity, space and funding")
+    func usageRunLink() throws {
+        let spaceID = SpaceID()
+        let payer = ServicePayer.userAccount(.init())
+        let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
+        let run = try AnalysisRun(
+            metadata: RecordMetadata(spaceID: spaceID), conversation: .init(spaceID: spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: payer))
+        let amounts = try UsageAmounts(
+            inputTokens: 10, outputTokens: 20, estimatedCost: Money("0.02", currency: .usd),
+            settledCost: Money("0.018", currency: .eur))
+        func record(run runID: EntityID<AnalysisRun>, funding: ServicePayer) throws -> UsageRecord {
+            try UsageRecord(
+                metadata: RecordMetadata(spaceID: spaceID), run: .init(spaceID: spaceID, id: runID),
+                funding: funding, amounts: amounts)
+        }
+        try record(run: run.id, funding: payer).validate(run: run)
+        #expect(throws: DomainValidationError.invalidValue("usage funding")) {
+            try record(run: run.id, funding: .application).validate(run: run)
+        }
+        #expect(throws: DomainValidationError.invalidValue("usage funding")) {
+            try record(run: run.id, funding: .userAccount(.init())).validate(run: run)
+        }
+        #expect(throws: DomainValidationError.missingReference("analysis run")) {
+            try record(run: .init(), funding: payer).validate(run: run)
+        }
+    }
+
     @Test("A saved action requires its command result")
     func savedAction() throws {
         let spaceID = SpaceID()

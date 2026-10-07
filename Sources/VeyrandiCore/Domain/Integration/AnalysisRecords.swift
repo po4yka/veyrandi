@@ -327,4 +327,12 @@ public struct UsageRecord: Hashable, DomainEntity {
         self.funding = funding
         self.amounts = amounts
     }
+
+    /// Usage is billed to the payer that the run authorized.
+    public func validate(run analysis: AnalysisRun) throws {
+        guard run.id == analysis.id, run.spaceID == analysis.metadata.spaceID else {
+            throw DomainValidationError.missingReference("analysis run")
+        }
+        guard funding == analysis.request.funding else { throw DomainValidationError.invalidValue("usage funding") }
+    }
 }

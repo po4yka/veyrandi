@@ -54,8 +54,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 11. F554 Usage funding
 
-- [ ] 11.1 Add tests in `ServiceOutcomeTests.swift`: a user-account usage record against an application-funded run fails; equal funding passes; another run ID fails; cost currencies EUR and USD in one `UsageAmounts` stay valid. Red.
-- [ ] 11.2 Add `UsageRecord.validate(run:)`. Check: focused `ServiceOutcomeTests` pass.
+- [x] 11.1 Add tests in `ServiceOutcomeTests.swift`: a user-account usage record against an application-funded run fails; equal funding passes; another run ID fails; cost currencies EUR and USD in one `UsageAmounts` stay valid. Red.
+- [x] 11.2 Add `UsageRecord.validate(run:)`. Check: focused `ServiceOutcomeTests` pass.
 
 ## 12. F535 Private documents need attachments
 
