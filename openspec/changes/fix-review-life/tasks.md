@@ -181,7 +181,7 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 35. F810 Business test coverage
 
-- [ ] 35.1 Rename the test that claims user tax but passes none. Add cases for `BusinessTaxBase.income`, `.positiveProfit` with a loss, `.manual`, a refund allocation, an asset purchase and a period end after the cutoff (gap `business-future-period`). Check: all pass after groups 13 to 15; a red case is a new finding.
+- [x] 35.1 Rename the test that claims user tax but passes none. Add cases for `BusinessTaxBase.income`, `.positiveProfit` with a loss, `.manual`, a refund allocation, an asset purchase and a period end after the cutoff (gap `business-future-period`). Check: all pass after groups 13 to 15; a red case is a new finding.
 
 ## 36. F809 Habit and warranty test coverage
 
