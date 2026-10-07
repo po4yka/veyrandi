@@ -104,6 +104,30 @@ struct LedgerTransferTests {
         _ = try CrossSpaceTransfer(source: source, destination: destination, terms: .init(disclosure: disclosure))
     }
 
+    @Test("Bilateral conversion uses the exact rate product")
+    func bilateralConversionIsExact() throws {
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        func transfer(rate: String, destination amount: String) throws -> CrossSpaceTransfer {
+            let source = try side(space: SpaceID(), amount: Money("-1234.56", currency: .eur))
+            let destination = try side(space: SpaceID(), amount: Money(amount, currency: .usd))
+            let basis = try ExchangeRateBasis(
+                pair: .init(source: .eur, destination: .usd), rate: ExactDecimal(rate),
+                provenance: .init(source: "Synthetic accepted rate", date: date))
+            return try CrossSpaceTransfer(
+                source: source, destination: destination,
+                terms: .init(
+                    disclosure: .init(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID]),
+                    conversionBasis: basis))
+        }
+        // 1234.56 x 0.50000405002592016588906168999481596683 = 617.2850...096448, which rounds up to 617.29.
+        let longRate = "0.50000405002592016588906168999481596683"
+        _ = try transfer(rate: longRate, destination: "617.29")
+        #expect(throws: DomainValidationError.invalidValue("bilateral converted amount")) {
+            try transfer(rate: longRate, destination: "617.28")
+        }
+        _ = try transfer(rate: "0.5", destination: "617.28")
+    }
+
     @Test("Bilateral completion needs both acknowledgements and current authority")
     func bilateralCompletion() throws {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur), acknowledged: true)

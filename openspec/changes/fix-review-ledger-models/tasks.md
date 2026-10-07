@@ -99,8 +99,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 20. F80 Bilateral conversion uses lossy multiply
 
-- [ ] 20.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: -1234.56 EUR to 617.29 USD at 0.50000405002592016588906168999481596683 is accepted and 617.28 throws `invalidValue("bilateral converted amount")`; add a no-regression case of -1234.56 EUR to 617.28 USD at 0.5, which both paths accept. Red: 617.28 is accepted and 617.29 rejected.
-- [ ] 20.2 Use `MoneyCalculations.converted(original, using: basis).money` in `CrossSpaceTransfer.init`. Check: focused `LedgerTransferTests` and `ManualConversionLedgerTests` pass.
+- [x] 20.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: -1234.56 EUR to 617.29 USD at 0.50000405002592016588906168999481596683 is accepted and 617.28 throws `invalidValue("bilateral converted amount")`; add a no-regression case of -1234.56 EUR to 617.28 USD at 0.5, which both paths accept. Red: 617.28 is accepted and 617.29 rejected.
+- [x] 20.2 Use `MoneyCalculations.converted(original, using: basis).money` in `CrossSpaceTransfer.init`. Check: focused `LedgerTransferTests` and `ManualConversionLedgerTests` pass.
 
 ## 21. F85 Bilateral state consistency
 

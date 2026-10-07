@@ -73,9 +73,7 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
             guard let basis = terms.conversionBasis,
                 basis.pair == CurrencyPair(source: source.amount.currency, destination: destination.amount.currency)
             else { throw DomainValidationError.missingReference("bilateral conversion") }
-            let original = try source.amount.amount.negated()
-            let converted = try Money(original.multiplied(by: basis.rate), currency: destination.amount.currency)
-                .rounded()
+            let converted = try MoneyCalculations.converted(source.amount.negated(), using: basis).money
             guard converted == destination.amount else {
                 throw DomainValidationError.invalidValue("bilateral converted amount")
             }
