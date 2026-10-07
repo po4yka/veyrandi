@@ -221,7 +221,7 @@ public struct ImportBatch: Hashable, DomainEntity {
         guard selected.count == ids.count else { throw DomainValidationError.missingReference("import row") }
         let accepted = try priorResults(in: prior)
         for row in selected {
-            guard row.state == .ready, accepted[row.stableSourceRowID] == nil else {
+            guard row.state == .ready, row.metadata.state.isActive, accepted[row.stableSourceRowID] == nil else {
                 throw DomainValidationError.invalidState("import selection")
             }
             let draft = try Draft(metadata: row.metadata, candidate: row.candidate)

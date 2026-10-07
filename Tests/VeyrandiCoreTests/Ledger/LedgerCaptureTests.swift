@@ -152,4 +152,31 @@ struct LedgerCaptureTests {
         let otherDigest = try batch(fixture, digest: "digest-C", rowIDs: ["row1"])
         #expect(try otherDigest.selectedRows(Set(otherDigest.rows.map(\.id)), prior: prior) == otherDigest.rows)
     }
+
+    // MARK: F100 trashed and archived import rows
+
+    @Test("Trashed and archived ready rows cannot be selected; active rows and an empty selection can")
+    func inactiveRowsAreNotSelectable() throws {
+        let fixture = try LedgerFixture()
+        let spaceID = fixture.metadata.spaceID
+        func row(_ id: String, _ state: LifecycleState) throws -> ImportRow {
+            try ImportRow(
+                metadata: RecordMetadata(spaceID: spaceID, createdAt: fixture.metadata.createdAt, state: state),
+                stableSourceRowID: id, candidate: candidate(fixture))
+        }
+        let active = try row("active", .active)
+        let trashed = try row("trashed", .trashed(removedAt: Date(timeIntervalSince1970: 100)))
+        let archived = try row("archived", .archived)
+        let source = try ImportSourceIdentity(sourceName: "Synthetic file", contentDigest: "digest-A")
+        let batch = try ImportBatch(
+            metadata: fixture.metadata, configuration: .init(source: source, mapping: mapping()),
+            rows: [active, trashed, archived])
+        #expect(try batch.selectedRows([active.id], prior: []) == [active])
+        #expect(try batch.selectedRows([], prior: []).isEmpty)
+        for inactive in [trashed, archived] {
+            #expect(throws: DomainValidationError.invalidState("import selection")) {
+                try batch.selectedRows([inactive.id], prior: [])
+            }
+        }
+    }
 }

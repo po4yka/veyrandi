@@ -34,8 +34,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 7. F100 Trashed import rows
 
-- [ ] 7.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: a ready row with trashed metadata and a ready row with archived metadata fail `selectedRows` with `invalidState("import selection")`, an active ready row passes, and an empty selection returns an empty list. Red: the trashed row is returned.
-- [ ] 7.2 Require `row.metadata.state.isActive` in `selectedRows`. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass.
+- [x] 7.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerCaptureTests.swift`: a ready row with trashed metadata and a ready row with archived metadata fail `selectedRows` with `invalidState("import selection")`, an active ready row passes, and an empty selection returns an empty list. Red: the trashed row is returned.
+- [x] 7.2 Require `row.metadata.state.isActive` in `selectedRows`. Check: focused `LedgerCaptureTests` and `LedgerRecoveryTests` pass.
 
 ## 8. F101 Non-finite instants
 
