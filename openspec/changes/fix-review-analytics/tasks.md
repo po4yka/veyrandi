@@ -9,8 +9,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 2. F512 Capital growth period limit
 
-- [ ] 2.1 Add tests in `CapitalGrowthTests`: 480 monthly periods (capital 10000, contribution 100, return 0.00417, fee rate 0.001, tax 0.15) return 480 points; 4,096 periods with return 0.00417 return 4,096 points; a two-period case with a terminating product reports no rounded period; the policy is retained. Red: the first two throw `outOfRange("rational representation")`.
-- [ ] 2.2 Quantize closing capital and the inflation factor to 20 decimals half-even after each period; add `stateRounded` to `CapitalGrowthPoint` and the policy to `CapitalGrowthScenario`. Update the growth paragraph in `docs/remaining-financial-calculations.md` and the sentence in `docs/numerical-analytics.md`. Check: focused `CapitalGrowthTests`.
+- [x] 2.1 Add tests in `CapitalGrowthTests`: 480 monthly periods (capital 10000, contribution 100, return 0.00417, fee rate 0.001, tax 0.15) return 480 points; 4,096 periods with return 0.00417 return 4,096 points; a two-period case with a terminating product reports no rounded period; the policy is retained. Red: the first two throw `outOfRange("rational representation")`.
+- [x] 2.2 Quantize closing capital and the inflation factor to 20 decimals half-even after each period; add `stateRounded` to `CapitalGrowthPoint` and the policy to `CapitalGrowthScenario`. Update the growth paragraph in `docs/remaining-financial-calculations.md` and the sentence in `docs/numerical-analytics.md`. Check: focused `CapitalGrowthTests`.
 
 ## 3. G-analytics-6 Capital depletion
 

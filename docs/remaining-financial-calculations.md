@@ -262,8 +262,13 @@ Growth scenarios use explicit beginning/end flows and periodic assumptions:
 `fee = fixed fee + gross * fee fraction`;
 `tax = max(gross - opening - fee, 0) * user tax fraction`;
 `closing = gross - fee - tax + ending flow`.
-Real capital divides nominal capital by the cumulative inflation factor. These
-paths do not record actual gains, interest or user tax payments.
+Real capital divides nominal capital by the cumulative inflation factor. After
+every period the closing capital and the cumulative inflation factor are
+quantized to 20 decimals, half-even, so a path of up to 4096 periods stays inside
+the exact-number limits. Each growth point records `stateRounded`, and the
+scenario retains the quantization policy. A terminating product such as
+1.10 * 1.05 is never rounded. These paths do not record actual gains, interest
+or user tax payments.
 
 Earning equivalents combine matched jobs by total income and total hours.
 `income periods = cost / income`; `work hours = cost * hours / income`;

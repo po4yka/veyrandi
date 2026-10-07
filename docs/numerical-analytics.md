@@ -149,5 +149,6 @@ residual does not establish a small rate error.
 The request allows at most 4096 flows and 4096 root iterations. TWR is a separate
 exact ratio calculation over valuations around external flows; it does not use
 the binary root solver. Capital growth uses explicit periodic returns and exact
-arithmetic. Statistical distribution bands and population resolution bounds are
+arithmetic with a recorded 20-decimal half-even quantization of the state after
+each period. Statistical distribution bands and population resolution bounds are
 also separate from numerical evaluation-error intervals.

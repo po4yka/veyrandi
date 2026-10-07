@@ -5,3 +5,4 @@ Record each behavior test with its real command and observed red and green resul
 | issue | test | command | red | green |
 | --- | --- | --- | --- | --- |
 | F515 | BracketedRootSolverTests.evaluationFailureKeepsTheCauseOfTheThrownError; PortfolioReturnTests.longHorizonUnderflowReportsTheNonfiniteCause | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'BracketedRootSolverTests|PortfolioReturnTests' | 4 issues with a stub cause that is always nil | 17 tests passed |
+| F512 | CapitalGrowthTests.longMonthlyScenariosReachTheDocumentedPeriodLimit; aTerminatingProductIsNeverRounded | swift test --jobs 3 -Xswiftc -warnings-as-errors --filter CapitalGrowthTests | terminating-product test failed on the missing policy; the 480/4096-period test did not finish within 100 s on exact rationals and was killed | 5 tests passed (about 5.6 s) |

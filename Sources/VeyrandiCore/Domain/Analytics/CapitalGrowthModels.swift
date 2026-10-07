@@ -55,6 +55,7 @@ public struct CapitalGrowthPoint: Hashable, Sendable {
     public let fees: ExactQuantity
     public let tax: ExactQuantity
     public let inflationFactor: ExactRational
+    public let stateRounded: Bool
 }
 
 public struct CapitalGrowthScenario: Hashable, Sendable {
@@ -62,6 +63,7 @@ public struct CapitalGrowthScenario: Hashable, Sendable {
     public let start: FinancialDate
     public let periods: [CapitalGrowthPeriod]
     public let path: [CapitalGrowthPoint]
+    public let quantization: DecimalQuantization
 }
 
 public enum CapitalGrowthEngine {
@@ -73,6 +75,7 @@ public enum CapitalGrowthEngine {
         guard !initial.isNegative, periods.count <= 4096 else {
             throw DomainValidationError.outOfRange("growth scenario")
         }
+        let quantization = try DecimalQuantization(scale: 20, rounding: .halfEven)
         var capital = ExactRational(initial.amount)
         var inflation = ExactRational.one
         var previous = start
@@ -82,21 +85,26 @@ public enum CapitalGrowthEngine {
             try period.flows.beginning.require(currency: initial.currency)
             try period.costs.fixedFee.require(currency: initial.currency)
             let step = try grow(capital: capital, period: period)
-            inflation = try inflation.multiplied(by: .one.adding(period.inflationRate))
-            capital = step.capital
+            let closing = try step.capital.quantized(using: quantization)
+            let grownInflation = try inflation.multiplied(by: .one.adding(period.inflationRate))
+                .quantized(using: quantization)
+            capital = ExactRational(closing.value)
+            inflation = ExactRational(grownInflation.value)
             let unit = NumericUnit.money(initial.currency)
             points.append(
                 CapitalGrowthPoint(
                     date: period.date, nominal: ExactQuantity(value: capital, unit: unit),
                     real: ExactQuantity(value: try capital.divided(by: inflation), unit: unit),
                     fees: ExactQuantity(value: step.fees, unit: unit), tax: ExactQuantity(value: step.tax, unit: unit),
-                    inflationFactor: inflation))
+                    inflationFactor: inflation,
+                    stateRounded: closing.wasRounded || grownInflation.wasRounded))
             previous = period.date
         }
         return try .init(
             context: context, formula: "capital.growth",
             value: CapitalGrowthScenario(
-                initial: initial, start: start, periods: periods, path: points))
+                initial: initial, start: start, periods: periods, path: points,
+                quantization: quantization))
     }
     private static func grow(
         capital: ExactRational, period: CapitalGrowthPeriod
