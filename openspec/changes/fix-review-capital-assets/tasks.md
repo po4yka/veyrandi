@@ -78,7 +78,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 16. G-capital-assets-13 Ownership 0 and zero-quantity cost (uncertain)
 
-- [ ] 16.1 Write tests first that pin the accepted behavior: ownership 0 values to a complete zero (see 40.1); a zero-quantity position with cost 50 keeps basis 50 until a later acquisition with cost 30 sets basis 30. Fix only if a test shows a wrong amount; none is expected, so no fix task. Record the result in evidence.md.
+- [x] 16.1 (not reproduced: both tests pass on current code) Write tests first that pin the accepted behavior: ownership 0 values to a complete zero (see 40.1); a zero-quantity position with cost 50 keeps basis 50 until a later acquisition with cost 30 sets basis 30. Fix only if a test shows a wrong amount; none is expected, so no fix task. Record the result in evidence.md.
 
 ## 17. F291 Event evidence omits account movements
 
