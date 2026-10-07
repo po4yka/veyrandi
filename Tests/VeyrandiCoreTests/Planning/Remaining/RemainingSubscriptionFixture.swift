@@ -32,7 +32,7 @@ struct RemainingSubscriptionFixture {
     }
     func input(access: [ServiceInterval] = []) -> SubscriptionCostInput {
         var records = SubscriptionCostRecords()
-        records.recurrenceTerms = [.init(terms: terms)]
+        records.recurrenceTerms = [.init(terms: terms, anchor: terms.effective.start)]
         records.terms = [price]
         records.access = access
         return .init(subscription: subscription, rule: rule, period: period, ledger: finance.book, records: records)

@@ -34,7 +34,8 @@ principal retain their own purposes. Financial openings are not bank-date anchor
 ## Obligation calendar
 
 Generate nominal slots from an explicit stable anchor, rather than adding months
-to an already clamped day. January 31 therefore becomes February's last day and
+to an already clamped day. The caller passes the anchor with every terms record and
+keeps it unchanged across terms revisions, so the phase survives a terms change. January 31 therefore becomes February's last day and
 March 31. The selected skip policy omits the invalid month day. Weekly schedules
 use ISO weekdays, Monday 1 through Sunday 7. Effective terms cannot overlap.
 Pauses skip slots and preserve phase. A bounded request fails if its limit is

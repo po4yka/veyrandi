@@ -5,9 +5,9 @@ public struct AnchoredRecurrenceTerms: Hashable, Sendable {
     public let terms: RecurrenceTerms
     public let anchor: FinancialDate
 
-    public init(terms: RecurrenceTerms, anchor: FinancialDate? = nil) {
+    public init(terms: RecurrenceTerms, anchor: FinancialDate) {
         self.terms = terms
-        self.anchor = anchor ?? terms.effective.start
+        self.anchor = anchor
     }
 }
 

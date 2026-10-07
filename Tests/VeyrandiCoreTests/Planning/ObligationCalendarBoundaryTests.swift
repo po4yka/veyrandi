@@ -12,7 +12,7 @@ struct ObligationCalendarBoundaryTests {
             id: original.terms.id, metadata: original.terms.metadata,
             effective: range, settings: original.terms.settings)
         let dates = try ObligationCalendar.expand(
-            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: range)
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: range)
         #expect(
             dates.map(\.dueDate) == [
                 try fixture.day(2023, 2, 28), try fixture.day(2024, 2, 29), try fixture.day(2025, 2, 28),
@@ -22,8 +22,11 @@ struct ObligationCalendarBoundaryTests {
         let skipped = try RecurrenceTerms(
             id: term.id, metadata: term.metadata, effective: range, settings: skippedSettings)
         #expect(
-            try ObligationCalendar.expand(rule: rule, terms: [AnchoredRecurrenceTerms(terms: skipped)], within: range)
-                .map(\.dueDate) == [fixture.day(2024, 2, 29)])
+            try ObligationCalendar.expand(
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: skipped, anchor: skipped.effective.start)],
+                within: range
+            )
+            .map(\.dueDate) == [fixture.day(2024, 2, 29)])
         let (intervalRule, interval, _) = try fixture.fixture(schedule: .interval(days: 10))
         let intervalWindow = try FinancialDateRange(start: fixture.day(2024, 1, 20), end: fixture.day(2024, 2, 1))
         #expect(
@@ -47,8 +50,10 @@ struct ObligationCalendarBoundaryTests {
         let rule = try RecurrenceRule(
             metadata: metadata, name: "Last day", terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
         #expect(
-            try ObligationCalendar.expand(rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: window)
-                .map(\.dueDate) == [end])
+            try ObligationCalendar.expand(
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window
+            )
+            .map(\.dueDate) == [end])
         let overlapping = try RecurrenceRule(
             metadata: metadata, name: "Overlap",
             terms: [
@@ -58,7 +63,10 @@ struct ObligationCalendarBoundaryTests {
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(
                 rule: overlapping,
-                terms: [AnchoredRecurrenceTerms(terms: term), AnchoredRecurrenceTerms(terms: second)], within: window)
+                terms: [
+                    AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start),
+                    AnchoredRecurrenceTerms(terms: second, anchor: second.effective.start),
+                ], within: window)
         }
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(rule: rule, terms: [], within: window)
@@ -66,7 +74,9 @@ struct ObligationCalendarBoundaryTests {
         let foreign = try RecurrenceTerms(
             id: term.id, metadata: RecordMetadata(spaceID: SpaceID()), effective: window, settings: settings)
         #expect(throws: DomainValidationError.self) {
-            try ObligationCalendar.expand(rule: rule, terms: [AnchoredRecurrenceTerms(terms: foreign)], within: window)
+            try ObligationCalendar.expand(
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: foreign, anchor: foreign.effective.start)],
+                within: window)
         }
     }
 
@@ -133,7 +143,9 @@ struct ObligationCalendarBoundaryTests {
             terms: rule.terms + [ScopedReference(spaceID: metadata.spaceID, id: historical.id)])
         #expect(throws: DomainValidationError.self) {
             try ObligationCalendar.expand(
-                rule: complete, terms: [entry, AnchoredRecurrenceTerms(terms: historical)], within: window)
+                rule: complete,
+                terms: [entry, AnchoredRecurrenceTerms(terms: historical, anchor: historical.effective.start)],
+                within: window)
         }
     }
 

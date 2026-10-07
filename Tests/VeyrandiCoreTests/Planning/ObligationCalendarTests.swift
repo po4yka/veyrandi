@@ -17,7 +17,7 @@ struct ObligationCalendarTests {
         let terms = try RecurrenceTerms(metadata: metadata, effective: window, settings: settings)
         let reference = ScopedReference<RecurrenceTerms>(spaceID: metadata.spaceID, id: terms.id)
         let rule = try RecurrenceRule(metadata: metadata, name: "Bill", terms: [reference])
-        return (rule, AnchoredRecurrenceTerms(terms: terms), window)
+        return (rule, AnchoredRecurrenceTerms(terms: terms, anchor: terms.effective.start), window)
     }
 
     @Test func monthlyPhaseRetainsNominalDay() throws {
@@ -51,7 +51,7 @@ struct ObligationCalendarTests {
         let march = OccurrenceKey(rule: ref, termsRevision: .initial, slot: try day(2024, 3, 31))
         let adjustment = CalendarOverride(key: march, dueDate: try day(2024, 4, 2))
         let slots = try ObligationCalendar.expand(
-            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: window,
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window,
             context: CalendarExpansionContext(existing: [existing], overrides: [adjustment]))
         #expect(slots[0].state == .existing(.skipped))
         #expect(slots[1].state == .paused)
@@ -80,7 +80,7 @@ struct ObligationCalendarTests {
             let reference = ScopedReference<RecurrenceTerms>(spaceID: metadata.spaceID, id: term.id)
             let rule = try RecurrenceRule(metadata: metadata, name: "DST", terms: [reference])
             let slots = try ObligationCalendar.expand(
-                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: range)
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: range)
             let instant = try #require(slots.first?.instant)
             var calendar = Calendar(identifier: .gregorian)
             calendar.timeZone = try #require(TimeZone(identifier: "America/New_York"))
@@ -247,7 +247,8 @@ struct ObligationCalendarTests {
         let rule = try RecurrenceRule(
             metadata: metadata, name: "Stride", terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
         #expect(throws: DomainValidationError.self) {
-            try ObligationCalendar.expand(rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: window)
+            try ObligationCalendar.expand(
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window)
         }
     }
 
@@ -261,7 +262,7 @@ struct ObligationCalendarTests {
             slot: try day(2024, 1, 31))
         let pending = try Occurrence(metadata: rule.metadata, key: key)
         let slots = try ObligationCalendar.expand(
-            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: window,
+            rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: window,
             context: CalendarExpansionContext(existing: [pending]))
         #expect(slots.first?.state == .paused)
         let unknown = OccurrenceKey(rule: key.rule, termsRevision: Revision(88), slot: key.slot)
@@ -312,7 +313,9 @@ struct ObligationCalendarTests {
             metadata: metadata, name: "Missing civil day",
             terms: [ScopedReference(spaceID: metadata.spaceID, id: term.id)])
         let slot = try #require(
-            ObligationCalendar.expand(rule: rule, terms: [AnchoredRecurrenceTerms(terms: term)], within: range).first)
+            ObligationCalendar.expand(
+                rule: rule, terms: [AnchoredRecurrenceTerms(terms: term, anchor: term.effective.start)], within: range
+            ).first)
         let instant = try #require(slot.instant)
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = try #require(TimeZone(identifier: "Pacific/Apia"))

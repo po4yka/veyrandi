@@ -4,9 +4,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. G-planning-obligations-1 Anchor default
 
-- [ ] 1.1 Update every `AnchoredRecurrenceTerms(terms:)` call in the two existing calendar test files to pass `anchor:`. Add a test in `ObligationCalendarLifecycleTests.swift`: interval of 10 days anchored on 2024-01-01 in terms A (to 2024-01-31) and terms B (from 2024-02-01) with the same anchor gives 01-01, 01-11, 01-21, 01-31, 02-10, 02-20. Red: compile failure on the missing argument label rule, then the old default gives 02-01.
-- [ ] 1.2 Remove the default in `ObligationCalendar.swift` so `anchor` is a required argument. Check: focused `ObligationCalendar` suites pass.
-- [ ] 1.3 Update the "Obligation calendar" section of `docs/financial-engines.md`: the anchor is an explicit argument that the caller keeps across terms revisions.
+- [x] 1.1 Update every `AnchoredRecurrenceTerms(terms:)` call in the two existing calendar test files to pass `anchor:`. Add a test in `ObligationCalendarLifecycleTests.swift`: interval of 10 days anchored on 2024-01-01 in terms A (to 2024-01-31) and terms B (from 2024-02-01) with the same anchor gives 01-01, 01-11, 01-21, 01-31, 02-10, 02-20. Red: compile failure on the missing argument label rule, then the old default gives 02-01.
+- [x] 1.2 Remove the default in `ObligationCalendar.swift` so `anchor` is a required argument. Check: focused `ObligationCalendar` suites pass.
+- [x] 1.3 Update the "Obligation calendar" section of `docs/financial-engines.md`: the anchor is an explicit argument that the caller keeps across terms revisions.
 
 ## 2. F407 Archived rule and terms
 
