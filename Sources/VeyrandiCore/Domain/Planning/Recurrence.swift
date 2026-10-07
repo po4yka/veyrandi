@@ -25,7 +25,6 @@ public enum RecurrenceSchedule: Hashable, Sendable {
 }
 
 public enum MissingDayPolicy: String, Hashable, Sendable { case lastValidDay, skip }
-public enum DuePostingPolicy: String, Hashable, Sendable { case obligationAndDraft, authorizedDeterministicProfile }
 
 public struct ScheduleClock: Hashable, Sendable {
     public let hour: Int?
@@ -51,17 +50,15 @@ public struct RecurrenceSettings: Hashable, Sendable {
     public let schedule: RecurrenceSchedule
     public let clock: ScheduleClock
     public let missingDay: MissingDayPolicy
-    public let posting: DuePostingPolicy
 
     public init(
         schedule: RecurrenceSchedule, clock: ScheduleClock,
-        missingDay: MissingDayPolicy = .lastValidDay, posting: DuePostingPolicy = .obligationAndDraft
+        missingDay: MissingDayPolicy = .lastValidDay
     ) throws {
         try schedule.validate()
         self.schedule = schedule
         self.clock = clock
         self.missingDay = missingDay
-        self.posting = posting
     }
 }
 

@@ -134,8 +134,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 25. F406 Posting policy
 
-- [ ] 25.1 Confirm with `rg "DuePostingPolicy|\.posting|posting:" Sources Tests docs` that only `Recurrence.swift`, one test line and two docs rows mention it. TDD is not applicable to dead-code removal; the build is the check.
-- [ ] 25.2 Delete the enum and field, the test line, and the names in `docs/business-models.md` and the "pause/posting policy" cell of `docs/data-model.md`. Check: `swift build --build-tests` passes and `rg` finds nothing.
+- [x] 25.1 Confirm with `rg "DuePostingPolicy|\.posting|posting:" Sources Tests docs` that only `Recurrence.swift`, one test line and two docs rows mention it. TDD is not applicable to dead-code removal; the build is the check.
+- [x] 25.2 Delete the enum and field, the test line, and the names in `docs/business-models.md` and the "pause/posting policy" cell of `docs/data-model.md`. Check: `swift build --build-tests` passes and `rg` finds nothing.
 
 ## 26. F411 Interval bound
 

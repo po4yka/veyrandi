@@ -2,12 +2,11 @@ import Testing
 import VeyrandiCore
 
 struct PlanningBoundaryTests {
-    @Test func scheduleRetainsZoneAndPolicies() throws {
+    @Test func scheduleRetainsZoneAndMissingDayPolicy() throws {
         let settings = try RecurrenceSettings(
             schedule: .monthly(every: 1, day: 31), clock: ScheduleClock(timeZoneIdentifier: "Asia/Tbilisi"))
         #expect(settings.clock.timeZoneIdentifier == "Asia/Tbilisi")
         #expect(settings.missingDay == .lastValidDay)
-        #expect(settings.posting == .obligationAndDraft)
         #expect(throws: DomainValidationError.self) {
             try RecurrenceSchedule.weekly(every: 0, weekdays: [1]).validate()
         }
