@@ -336,9 +336,16 @@ break streaks and coverage. A consumed link is evidence, not a new movement.
 Warranty status follows the supplied date range and states no legal coverage.
 
 Local evidence matching groups stable source/account/external identity before
-amount/date/merchant fingerprint candidates. Conflicting revisions need review.
-Explicit match/separate decisions and correction links suppress new suggestions.
-Pending evidence and candidates do not become accepted actuals.
+amount/date fingerprint candidates. Equal merchant labels only select the
+merchant basis; a missing or different label keeps the candidate. Removed,
+reversed and trashed observations form no candidate; removed and reversed ones
+stay in their group. A group orders its observations by instant, external
+revision and id, and its review flag is set when the observations carry more
+than one amount or financial date. The flag describes the data only; decisions
+never clear it. Explicit match/separate decisions suppress only the pairs they
+name, by stable identity, so a provider refresh keeps the decision. Correction
+links silence the whole identity. Pending evidence and candidates do not
+become accepted actuals.
 
 ## Resource limits and validation evidence
 

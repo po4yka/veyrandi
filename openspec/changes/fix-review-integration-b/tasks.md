@@ -39,8 +39,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 8. F570 Evidence without a fingerprint
 
-- [ ] 8.1 Add tests: live evidence with no financial date, with a zero amount and with no amount appears in `notFingerprintable`; evidence with all three is not listed; removed evidence is not listed. Red: the property does not exist.
-- [ ] 8.2 Add `notFingerprintable` to `EvidenceMatchingResult`, sorted by evidence id. Check: focused `EvidenceMatchingTests`.
+- [x] 8.1 Add tests: live evidence with no financial date, with a zero amount and with no amount appears in `notFingerprintable`; evidence with all three is not listed; removed evidence is not listed. Red: the property does not exist.
+- [x] 8.2 Add `notFingerprintable` to `EvidenceMatchingResult`, sorted by evidence id. Check: focused `EvidenceMatchingTests`.
 
 ## 9. F574 Decision consistency
 

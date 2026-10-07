@@ -11,7 +11,10 @@ public struct EvidenceStableIdentity: Hashable, Sendable {
 
 public struct EvidenceIdentityGroup: Hashable, Sendable {
     public let identity: EvidenceStableIdentity
+    /// Observations ordered by instant, then external revision, then id; the latest observation is last.
     public let observations: [SourceEvidence]
+    /// True when the observations carry more than one amount or financial date. This flags the data only;
+    /// recorded decisions never clear it.
     public let requiresReview: Bool
 }
 

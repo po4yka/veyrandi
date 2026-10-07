@@ -189,6 +189,24 @@ struct EvidenceMatchingTests {
         #expect(elapsed < .seconds(1), "took \(elapsed)")
     }
 
+    @Test func identityGroupFlagsChangedAmountOrFinancialDate() throws {
+        let fixture = try AnalyticsFixture()
+        let later = try fixture.day.adding(days: 1)
+        func flag(_ items: [SourceEvidence], decisions: [MatchDecision] = []) throws -> Bool {
+            try run(fixture, EvidenceMatchingRecords(evidence: items, decisions: decisions))
+                .identityGroups[0].requiresReview
+        }
+        let base = try evidence(fixture, externalID: "one")
+        let sameAgain = try evidence(fixture, externalID: "one", observedAt: 1)
+        let otherDate = try evidence(fixture, externalID: "one", date: later, observedAt: 1)
+        let otherAmount = try evidence(fixture, externalID: "one", amount: "11", observedAt: 1)
+        #expect(try flag([base, sameAgain]) == false)
+        #expect(try flag([base, otherDate]) == true)
+        #expect(try flag([base, otherAmount]) == true)
+        let reviewed = try decision(fixture, [base, otherDate])
+        #expect(try flag([base, otherDate], decisions: [reviewed]) == true)
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")

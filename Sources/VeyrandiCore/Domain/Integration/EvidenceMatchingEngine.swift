@@ -94,7 +94,8 @@ public enum EvidenceMatchingEngine {
         return groups.map { identity, observations in
             EvidenceIdentityGroup(
                 identity: identity, observations: observations.sorted(by: observedBefore),
-                requiresReview: Set(observations.compactMap { $0.observation.amount }).count > 1)
+                requiresReview: Set(observations.compactMap { $0.observation.amount }).count > 1
+                    || Set(observations.compactMap { $0.observation.dates?.financialDate }).count > 1)
         }.sorted {
             identityOrder($0.identity).lexicographicallyPrecedes(identityOrder($1.identity))
         }
