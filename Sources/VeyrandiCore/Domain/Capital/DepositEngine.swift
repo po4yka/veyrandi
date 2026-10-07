@@ -18,6 +18,7 @@ public struct DepositCalculationInput: Hashable, Sendable {
         agreement: DepositAgreement, opened: FinancialDate, maturity: FinancialDate,
         terms: [DepositTerms], cashFlows: [DepositCashFlow] = []
     ) throws {
+        guard cashFlows.count <= 4096 else { throw DomainValidationError.outOfRange("deposit cash flows") }
         guard opened < maturity, cashFlows.allSatisfy({ $0.date >= opened && $0.date <= maturity }) else {
             throw DomainValidationError.outOfRange("deposit maturity")
         }

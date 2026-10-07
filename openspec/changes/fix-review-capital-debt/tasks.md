@@ -133,8 +133,8 @@
 
 ## 28. Deposit cash flows are unbounded (F732)
 
-- [ ] 28.1 Failing test, issue F732: Add tests: 4097 cash flows are rejected with `outOfRange`; a grouped result for 4096 flows equals the sum of its flows. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 28.2 Fix, issue F732: Add the count limit to `DepositCalculationInput`; group flows by date once in `evaluate`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 28.1 Failing test, issue F732: Add tests: 4097 cash flows are rejected with `outOfRange`; a grouped result for 4096 flows equals the sum of its flows. Red: accepted. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DepositScenarioTests'`; record red or the stated reason in `evidence.md`.
+- [x] 28.2 Fix, issue F732: Add the count limit to `DepositCalculationInput`; group flows by date once in `evaluate`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 29. Partial withdrawals ignore the prohibition (uncertain) (F304)
 

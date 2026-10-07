@@ -166,4 +166,24 @@ struct DepositScenarioTests {
         #expect(value.grossInterest.value == (try exact("60957.68")))
         #expect(value.terminal.value == (try exact("1060957.68")))
     }
+
+    @Test func cashFlowCountIsLimitedTo4096() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let flow = try DepositCashFlow(date: day(3), money: Money("1", currency: .usd))
+        let tooMany = Array(repeating: flow, count: 4097)
+        #expect(throws: DomainValidationError.outOfRange("deposit cash flows")) {
+            _ = try Self.scenario(policy: policy, cashFlows: tooMany)
+        }
+    }
+
+    @Test func manyCashFlowsOnOneDateAddUpLikeTheirSum() throws {
+        let policy = try DepositPolicy(annualRate: ExactDecimal("0.365"))
+        let flow = try DepositCashFlow(date: day(3), money: Money("1", currency: .usd))
+        let scenario = try Self.scenario(policy: policy, cashFlows: Array(repeating: flow, count: 4096))
+        let value = try #require(scenario.evaluate(cutoff: day(5)).value)
+        // 2 days on 1000 earn 2.0, then 2 days on 1000 + 4096 = 5096 earn 10.192.
+        #expect(value.principal.value == (try exact("5096")))
+        #expect(value.grossInterest.value == (try exact("12.192")))
+        #expect(value.terminal.value == (try exact("5108.192")))
+    }
 }

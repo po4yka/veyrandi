@@ -394,6 +394,7 @@ Pending evidence and candidates do not become accepted actuals.
 | Debt/deposit horizon | 36600 elapsed days for debt accrual and deposit scenarios |
 | Debt payoff | 128 loans, 4096 dates, 36600 elapsed days |
 | Debt portfolio, installments, economic wealth | 4096 debts/dates/positions respectively |
+| Deposit scenario | 4096 cash flows |
 | TWR, MWR, growth and earnings | 4096 periods/flows/entries; root iterations 1...4096 |
 | Empirical/threshold distribution | 100000 rows |
 | Cash retention | Requested events 1...100000; 100000 total movements |

@@ -51,8 +51,9 @@ struct DepositCalculationState {
         var gross = ExactRational.zero
         var tax = ExactRational.zero
         var netPrincipal = balance
+        let flowsByDate = Dictionary(grouping: input.cashFlows, by: \.date)
         for (index, date) in boundaries.enumerated() {
-            for flow in input.cashFlows where flow.date == date {
+            for flow in flowsByDate[date] ?? [] {
                 balance = try balance.adding(ExactRational(flow.money.amount))
                 netPrincipal = try netPrincipal.adding(ExactRational(flow.money.amount))
             }
