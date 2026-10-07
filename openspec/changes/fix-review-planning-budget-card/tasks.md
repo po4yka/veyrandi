@@ -60,8 +60,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 12. F320 Missing-date gap
 
-- [ ] 12.1 Add tests: an income event without the bank date keeps spending known and raises no gap; an expense without the bank date raises the gap in every period. Red for the first.
-- [ ] 12.2 Raise the gap only for events with a consumption component. Check: focused tests pass.
+- [x] 12.1 Add tests: an income event without the bank date keeps spending known and raises no gap; an expense without the bank date raises the gap in every period. Red for the first.
+- [x] 12.2 Raise the gap only for events with a consumption component. Check: focused tests pass.
 
 ## 13. F351 Tag and context links
 

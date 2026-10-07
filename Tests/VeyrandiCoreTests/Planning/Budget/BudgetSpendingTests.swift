@@ -100,4 +100,28 @@ struct BudgetSpendingTests {
         selection.rules = [try scenario.rule(.init(contexts: [context]))]
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("40")))
     }
+
+    @Test func incomeWithoutTheSelectedDateRaisesNoGap() throws {
+        var scenario = try BudgetScenario()
+        try scenario.addPeriod(0, 0, limit: "500")
+        scenario.events = [try scenario.event(.income, "100", outgoing: false)]
+        var selection = BudgetCalculationSelection()
+        selection.dateBasis = .bankBooking
+        let result = try scenario.evaluate(selection: selection)
+        #expect(result.gaps.isEmpty)
+        #expect(result.value?.first?.spending.value == (try rational("0")))
+    }
+
+    @Test func expenseWithoutTheSelectedDateRaisesTheGapInEveryPeriod() throws {
+        var scenario = try BudgetScenario()
+        let first = try scenario.addPeriod(0, 0, limit: "500")
+        let second = try scenario.addPeriod(1, 1, limit: "500")
+        scenario.events = [try scenario.fixture.expense("40")]
+        var selection = BudgetCalculationSelection()
+        selection.dateBasis = .bankBooking
+        let result = try scenario.evaluate(selection: selection)
+        #expect(result.gaps.contains { $0.hasPrefix("budget missing date") })
+        #expect(result.value?.map(\.period) == [first.id, second.id])
+        #expect(result.value?.allSatisfy { $0.spending.value.isZero } == true)
+    }
 }

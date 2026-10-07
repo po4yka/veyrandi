@@ -69,7 +69,9 @@ extension BudgetEngine {
         for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
             guard event.dates.financialDate <= context.cutoff else { continue }
             guard let day = event.dates.day(for: input.selection.dateBasis) else {
-                gaps.append("budget missing date \(event.id.rawValue)")
+                if try event.components.contains(where: { try consumption($0, event: event) }) {
+                    gaps.append("budget missing date \(event.id.rawValue)")
+                }
                 continue
             }
             guard period.definition.dates.contains(day), day <= context.cutoff else { continue }
