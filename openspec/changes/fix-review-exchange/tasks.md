@@ -94,8 +94,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. F148 Quantized rate that is not positive
 
-- [ ] 19.1 Add Core tests in `FXAcceptedBasisTests`: a multiplier of 1/3000 at scale 2 throws `precisionLoss`; scale 6 succeeds; `applying(to:)` stays exact for the same conversion. Red: the error is `invalidValue("exchange rate")`.
-- [ ] 19.2 Check the quantized value in `acceptedBasis` and throw `DomainValidationError.precisionLoss`. State in `docs/currency-rate-integrations.md` that `applying(to:)` is exact and the basis rate is the quantized value. Check: focused `FXAcceptedBasisTests` pass.
+- [x] 19.1 Add Core tests in `FXAcceptedBasisTests`: a multiplier of 1/3000 at scale 2 throws `precisionLoss`; scale 6 succeeds; `applying(to:)` stays exact for the same conversion. Red: the error is `invalidValue("exchange rate")`.
+- [x] 19.2 Check the quantized value in `acceptedBasis` and throw `DomainValidationError.precisionLoss`. State in `docs/currency-rate-integrations.md` that `applying(to:)` is exact and the basis rate is the quantized value. Check: focused `FXAcceptedBasisTests` pass.
 
 ## 20. F134 Accepted-basis provenance
 

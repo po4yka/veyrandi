@@ -155,8 +155,9 @@ conversion is disabled for individual bank buy/sell kinds.
 
 `FXConversion.acceptedBasis(pair:quantization:)` requires an explicit
 `DecimalQuantization` for the existing `ExchangeRateBasis`. It returns the exact
-derivation, each evidence leg and the quantization result. `applying(to:destination:)`
-produces an exact monetary quantity. Fetches and conversions never change a
+derivation, each evidence leg and the quantization result. The basis rate is the
+quantized value; a rate that quantizes to zero fails with `precisionLoss`. `applying(to:destination:)`
+produces an exact monetary quantity from the derivation, not from the quantized rate. Fetches and conversions never change a
 ledger operation, balance, accepted rate or recorded payment.
 
 ## Manual operation rates

@@ -10,6 +10,7 @@ extension FXConversion {
             let leg = legs.first
         else { throw FXError.invalidRequest }
         let decimal = try multiplier.quantized(using: quantization)
+        guard decimal.value.isPositive else { throw DomainValidationError.precisionLoss }
         let evidence = try RateProvenance(source: "\(leg.source.rawValue):\(leg.evidence.provider)", date: date)
         let basis = try ExchangeRateBasis(pair: pair, rate: decimal.value, provenance: evidence)
         return FXAcceptedBasis(basis: basis, derivation: self, quantization: decimal)
