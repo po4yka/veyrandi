@@ -92,8 +92,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 19. G-analytics-4 Population reach reasons
 
-- [ ] 19.1 Add tests in `StatisticalComparisonTests`: an unavailable comparison with the gap "unsupported distribution tail" gives that gap; a comparison from another context gives "unmatched calculation context"; a different population contract gives "unmatched population"; a display quantum of 400 on 0.60 to 0.70 of 10000 gives display bounds 6000 to 7200. Red: the first two give "unmatched population".
-- [ ] 19.2 Split the guard in `PopulationReachEngine.evaluate`. Check: focused `StatisticalComparisonTests`.
+- [x] 19.1 Add tests in `StatisticalComparisonTests`: an unavailable comparison with the gap "unsupported distribution tail" gives that gap; a comparison from another context gives "unmatched calculation context"; a different population contract gives "unmatched population"; a display quantum of 400 on 0.60 to 0.70 of 10000 gives display bounds 6000 to 7200. Red: the first two give "unmatched population".
+- [x] 19.2 Split the guard in `PopulationReachEngine.evaluate`. Check: focused `StatisticalComparisonTests`.
 
 ## 20. F495 Cutoff for returns
 

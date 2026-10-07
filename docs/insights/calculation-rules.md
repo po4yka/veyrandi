@@ -71,7 +71,8 @@ match the rank contract. With population interval `[N_low, N_high]` and rank
 interval `[p_low, p_high]`, exact count bounds are
 `[N_low * p_low, N_high * p_high]`. Display lower bounds round down and upper
 bounds round up to a positive stated source quantum. Resolution bands do not
-become statistical confidence intervals.
+become statistical confidence intervals. An unavailable comparison returns its own
+gaps; a context mismatch and a population mismatch have separate gaps.
 
 ## Purchase and earning equivalents
 

@@ -40,6 +40,85 @@ struct StatisticalComparisonTests {
         #expect(try result.value?.displayBounds.lower == fixture.rational("2"))
         #expect(try result.value?.displayBounds.upper == fixture.rational("3"))
     }
+    func thresholdComparison(
+        _ fixture: AnalyticsFixture, selected value: String, context: FinancialCalculationContext? = nil,
+        reference: StatisticalMetricContract? = nil
+    ) throws -> (StatisticalMetricContract, FinancialCalculationResult<StatisticalComparison>) {
+        let definition = try contract(fixture)
+        let distribution = try ThresholdDistribution(thresholds: [
+            DistributionThreshold(
+                value: fixture.rational("20000"),
+                below: RationalInterval(lower: fixture.rational("0.60"), upper: fixture.rational("0.60"))),
+            DistributionThreshold(
+                value: fixture.rational("100000"),
+                below: RationalInterval(lower: fixture.rational("0.70"), upper: fixture.rational("0.70"))),
+        ])
+        let selected = try StatisticalSelectedValue(
+            contract: definition, value: ExactQuantity(value: fixture.rational(value), unit: .money(.usd)))
+        let comparison = try StatisticalComparisonEngine.compare(
+            context: context ?? fixture.context, current: fixture.context.basis,
+            selected: selected, reference: (definition, .thresholds(distribution)))
+        return (definition, comparison)
+    }
+
+    @Test func populationReachKeepsTheReasonOfAnUnavailableComparison() throws {
+        let fixture = try AnalyticsFixture()
+        let (definition, comparison) = try thresholdComparison(fixture, selected: "100001")
+        #expect(comparison.gaps == ["unsupported distribution tail"])
+        let population = try StatisticalPopulationCount(
+            contract: definition,
+            count: RationalInterval(lower: fixture.rational("10"), upper: fixture.rational("10")))
+        let result = try PopulationReachEngine.evaluate(
+            context: fixture.context, current: fixture.context.basis, comparison: comparison,
+            population: population)
+        #expect(result.value == nil)
+        #expect(result.gaps == ["unsupported distribution tail"])
+    }
+
+    @Test func populationReachNamesAContextMismatch() throws {
+        let fixture = try AnalyticsFixture()
+        let other = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: fixture.day.adding(days: 1), reportingCurrency: .usd)
+        let (definition, comparison) = try thresholdComparison(fixture, selected: "60000", context: other)
+        let population = try StatisticalPopulationCount(
+            contract: definition,
+            count: RationalInterval(lower: fixture.rational("10"), upper: fixture.rational("10")))
+        let result = try PopulationReachEngine.evaluate(
+            context: fixture.context, current: fixture.context.basis, comparison: comparison,
+            population: population)
+        #expect(result.value == nil)
+        #expect(result.gaps == ["unmatched calculation context"])
+    }
+
+    @Test func populationReachNamesAPopulationContractMismatch() throws {
+        let fixture = try AnalyticsFixture()
+        let (_, comparison) = try thresholdComparison(fixture, selected: "60000")
+        let population = try StatisticalPopulationCount(
+            contract: contract(fixture, population: .household),
+            count: RationalInterval(lower: fixture.rational("10"), upper: fixture.rational("10")))
+        let result = try PopulationReachEngine.evaluate(
+            context: fixture.context, current: fixture.context.basis, comparison: comparison,
+            population: population)
+        #expect(result.value == nil)
+        #expect(result.gaps == ["unmatched population"])
+    }
+
+    @Test func populationDisplayBoundsUseTheDisplayQuantum() throws {
+        let fixture = try AnalyticsFixture()
+        let (definition, comparison) = try thresholdComparison(fixture, selected: "60000")
+        let population = try StatisticalPopulationCount(
+            contract: definition,
+            count: RationalInterval(lower: fixture.rational("10000"), upper: fixture.rational("10000")),
+            displayQuantum: fixture.rational("400"))
+        let result = try PopulationReachEngine.evaluate(
+            context: fixture.context, current: fixture.context.basis, comparison: comparison,
+            population: population)
+        #expect(try result.value?.exactBounds.lower == fixture.rational("6000"))
+        #expect(try result.value?.exactBounds.upper == fixture.rational("7000"))
+        #expect(try result.value?.displayBounds.lower == fixture.rational("6000"))
+        #expect(try result.value?.displayBounds.upper == fixture.rational("7200"))
+    }
+
     @Test func incomeCannotHaveAHourUnit() throws {
         let fixture = try AnalyticsFixture()
         let valid = try contract(fixture)
