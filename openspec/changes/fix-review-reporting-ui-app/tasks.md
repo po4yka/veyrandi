@@ -21,8 +21,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 4. F680 Report row order
 
-- [ ] 4.1 Add a test in `FinancialReportOrderingTests.swift`: events whose ids sort opposite to their dates produce rows in selected date, financial date, recording instant, id order. Red.
-- [ ] 4.2 Sort events by the tuple in `FinancialReportEngine.calculate`. Check: focused `FinancialReportOrderingTests` pass.
+- [x] 4.1 Add a test in `FinancialReportOrderingTests.swift`: events whose ids sort opposite to their dates produce rows in selected date, financial date, recording instant, id order. Red.
+- [x] 4.2 Sort events by the tuple in `FinancialReportEngine.calculate`. Check: focused `FinancialReportOrderingTests` pass.
 
 ## 5. F616 Comparison alignment
 

@@ -6,9 +6,7 @@ public enum FinancialReportEngine {
         try ReportSelectionValidation.validate(read)
         var state = FinancialReportState(read: read)
         if read.query.period.end > read.source.context.cutoff { state.gaps.append("report-future-period") }
-        let ordered = read.source.ledger.events.sorted {
-            $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
+        let ordered = read.source.ledger.events.sorted { precedes($0, $1, basis: read.query.dateBasis) }
         for event in ordered where event.metadata.state.hasFinancialEffect {
             try state.include(event)
         }
@@ -16,6 +14,18 @@ public enum FinancialReportEngine {
         return try .init(
             context: ReportAssociationValidation.capturedContext(read), formula: "ledger-report", value: report,
             gaps: state.gaps)
+    }
+
+    /// Report order: selected date, financial date, recording instant, then event id. An undated event sorts by its financial date.
+    private static func precedes(_ first: LedgerEvent, _ second: LedgerEvent, basis: LedgerDateBasis) -> Bool {
+        let firstDate = first.dates.day(for: basis) ?? first.dates.financialDate
+        let secondDate = second.dates.day(for: basis) ?? second.dates.financialDate
+        if firstDate != secondDate { return firstDate < secondDate }
+        if first.dates.financialDate != second.dates.financialDate {
+            return first.dates.financialDate < second.dates.financialDate
+        }
+        if first.dates.recordedAt != second.dates.recordedAt { return first.dates.recordedAt < second.dates.recordedAt }
+        return first.id.rawValue.uuidString < second.id.rawValue.uuidString
     }
 
     public static func compare(
