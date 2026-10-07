@@ -64,4 +64,40 @@ struct ObligationCalendarClockTests {
         #expect(slots.count == 20_000)
         #expect(slots.allSatisfy { $0.instant != nil })
     }
+
+    func expect(
+        _ date: FinancialDate, zone: String, hour: Int, minute: Int, instant: TimeInterval,
+        adjustment: CalendarClockAdjustment = .none, sourceLocation: SourceLocation = #_sourceLocation
+    ) throws {
+        let resolved = try slot(date: date, zone: zone, hour: hour, minute: minute)
+        #expect(resolved.dueDate == date, sourceLocation: sourceLocation)
+        #expect(resolved.instant?.timeIntervalSince1970 == instant, sourceLocation: sourceLocation)
+        #expect(resolved.clockAdjustment == adjustment, sourceLocation: sourceLocation)
+    }
+
+    @Test func instantsUseProlepticGregorianDaysAcrossTheJulianCutover() throws {
+        try expect(day(1582, 10, 10), zone: "UTC", hour: 9, minute: 0, instant: -12_219_692_400)
+        try expect(day(1582, 10, 5), zone: "UTC", hour: 9, minute: 0, instant: -12_219_692_400 - 5 * 86400)
+        try expect(day(1582, 10, 20), zone: "UTC", hour: 9, minute: 0, instant: -12_219_692_400 + 10 * 86400)
+        try expect(day(1500, 3, 1), zone: "UTC", hour: 9, minute: 0, instant: -14_826_639_600)
+    }
+
+    @Test func zonesWithSubMinuteOffsetsResolveToTheirLocalMeanOffset() throws {
+        try expect(day(1950, 3, 15), zone: "Africa/Monrovia", hour: 2, minute: 30, instant: -624_833_130)
+        try expect(day(1950, 3, 15), zone: "Africa/Monrovia", hour: 12, minute: 0, instant: -624_798_930)
+        try expect(day(1900, 1, 1), zone: "Europe/Lisbon", hour: 0, minute: 30, instant: -2_208_984_795)
+        try expect(day(2024, 3, 15), zone: "Africa/Monrovia", hour: 12, minute: 0, instant: 1_710_504_000)
+    }
+
+    @Test func gapsMoveToTheFirstValidInstantAndFoldsTakeTheEarlierOne() throws {
+        try expect(
+            day(2024, 3, 10), zone: "America/New_York", hour: 2, minute: 30, instant: 1_710_054_000,
+            adjustment: .missingTime)
+        try expect(
+            day(2011, 12, 30), zone: "Pacific/Apia", hour: 9, minute: 0, instant: 1_325_239_200,
+            adjustment: .missingTime)
+        try expect(
+            day(2024, 11, 3), zone: "America/New_York", hour: 1, minute: 30, instant: 1_730_611_800,
+            adjustment: .repeatedTime)
+    }
 }

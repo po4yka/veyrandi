@@ -32,15 +32,15 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. F402 and G-x-crash-surface-13 Proleptic day
 
-- [ ] 6.1 F402: add a test in `ObligationCalendarClockTests.swift` for a UTC schedule at 09:00 on 1582-10-10: due date 1582-10-10, instant -12219692400, adjustment none. Red: the instant is the 1582-10-20 value and 1582-10-05 to 14 give `missingTime`. Write 7.1 together with this task so both are red first.
-- [ ] 6.2 G-x-crash-surface-13: add a test for UTC 09:00 on 1500-03-01 whose instant equals the proleptic arithmetic value (day index minus 719,162 times 86,400 plus 32,400). Red: Foundation returns -14825775600.
-- [ ] 6.3 Replace the `Calendar` use in `ObligationCalendarClock.swift` with the proleptic computation of the design (day index, offset probes, candidate check, bisection for a gap). Keep the New York gap, New York fold and Apia missing-day tests green. Check: focused suites pass.
-- [ ] 6.4 State the proleptic rule for instants in `docs/financial-engines.md`.
+- [x] 6.1 F402: add a test in `ObligationCalendarClockTests.swift` for a UTC schedule at 09:00 on 1582-10-10: due date 1582-10-10, instant -12219692400, adjustment none. Red: the instant is the 1582-10-20 value and 1582-10-05 to 14 give `missingTime`. Write 7.1 together with this task so both are red first.
+- [x] 6.2 G-x-crash-surface-13: add a test for UTC 09:00 on 1500-03-01 whose instant equals the proleptic arithmetic value (day index minus 719,162 times 86,400 plus 32,400). Red: Foundation returns -14825775600.
+- [x] 6.3 Replace the `Calendar` use in `ObligationCalendarClock.swift` with the proleptic computation of the design (day index, offset probes, candidate check, bisection for a gap). Keep the New York gap, New York fold and Apia missing-day tests green. Check: focused suites pass.
+- [x] 6.4 State the proleptic rule for instants in `docs/financial-engines.md`.
 
 ## 7. G-planning-obligations-7 Sub-minute offsets
 
-- [ ] 7.1 Add tests: Africa/Monrovia 1950-03-15 02:30 gives -624833130 with adjustment none; Europe/Lisbon 1900-01-01 00:30 gives -2208984795; Monrovia 12:00 and a modern date still resolve. Red: both historical cases throw `invalidValue("calendar local time")`.
-- [ ] 7.2 Confirm the 6.3 change turns 7.1 green; no extra code. Check: focused `ObligationCalendarClockTests` pass.
+- [x] 7.1 Add tests: Africa/Monrovia 1950-03-15 02:30 gives -624833130 with adjustment none; Europe/Lisbon 1900-01-01 00:30 gives -2208984795; Monrovia 12:00 and a modern date still resolve. Red: both historical cases throw `invalidValue("calendar local time")`.
+- [x] 7.2 Confirm the 6.3 change turns 7.1 green; no extra code. Check: focused `ObligationCalendarClockTests` pass.
 
 ## 8. F403 Anchor after effective start
 

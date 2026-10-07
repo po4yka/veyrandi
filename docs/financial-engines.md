@@ -44,7 +44,9 @@ exceeded; it cannot silently return a complete-looking truncated calendar.
 
 Date-only schedules retain no invented instant. Timed schedules use their stored
 zone. A repeated local time selects the earlier instant; a missing local time moves
-to the first valid instant. Results disclose clock adjustment. Device travel does
+to the first valid instant. The local day is a proleptic Gregorian day, with no
+1582 cutover, and the zone offset may include seconds, as in historical local mean
+time. Results disclose clock adjustment. Device travel does
 not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
