@@ -44,8 +44,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F130 Cache save failure
 
-- [ ] 9.1 Add a test with a cache whose `save` throws and whose `load` returns an older table: the read returns the fresh network table with origin network and no refresh error. Red: it returns the older cached table with a refresh error.
-- [ ] 9.2 Move the save out of the fetch `do` block and make it non-fatal. Check: focused `FXServiceTests` pass.
+- [x] 9.1 Add a test with a cache whose `save` throws and whose `load` returns an older table: the read returns the fresh network table with origin network and no refresh error. Red: it returns the older cached table with a refresh error.
+- [x] 9.2 Move the save out of the fetch `do` block and make it non-fatal. Check: focused `FXServiceTests` pass.
 
 ## 10. F137 Unknown errors and failing cache load
 

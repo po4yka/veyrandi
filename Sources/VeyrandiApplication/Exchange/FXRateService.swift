@@ -94,21 +94,24 @@ public actor FXRateService {
         try FXCapabilities.describe(requested.source).validate(requested)
         let query = try Self.bounded(requested, asOf: asOf)
         try Task.checkCancellation()
+        let table: FXTable
         do {
-            let table = try await sharedFetch(provider, query)
+            let fetched = try await sharedFetch(provider, query)
             try Task.checkCancellation()
-            guard table.source == query.source else { throw FXError.invalidResponse }
-            try await cache.save(table, for: query)
-            return result(table: table, query: query, asOf: asOf, policy: policy, failure: nil)
+            guard fetched.source == query.source else { throw FXError.invalidResponse }
+            table = fetched
         } catch is CancellationError { throw CancellationError() } catch {
             try Task.checkCancellation()
             let safe = error as? FXError ?? .transport
-            guard policy.allowsOfflineCache, let table = try await cache.load(query), table.source == query.source
+            guard policy.allowsOfflineCache, let cached = try await cache.load(query), cached.source == query.source
             else {
                 throw safe
             }
-            return result(table: table, query: query, asOf: asOf, policy: policy, failure: safe)
+            return result(table: cached, query: query, asOf: asOf, policy: policy, failure: safe)
         }
+        // The cache holds public data. A failed save must not discard rates that were just fetched.
+        try? await cache.save(table, for: query)
+        return result(table: table, query: query, asOf: asOf, policy: policy, failure: nil)
     }
 
     /// Rejects a period that starts after `asOf` and clamps a range that ends after it, so no request asks for the future.
