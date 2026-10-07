@@ -191,7 +191,9 @@ malformed data, size limits, conflicts, stale evidence, missing rates and disabl
 sources. Raw response bodies, full authenticated URLs and provider errors do not
 enter these failures. `FXHTTPRequest.description` contains only the host. Avoid
 logging its public URL or headers: some provider contracts put the key in a path
-or query.
+or query. HTTP 401 and 403 map to an authentication failure only for sources that
+need a credential. A keyless source reports the HTTP status, because a block by
+the provider is not a rejected key.
 
 `FXKeychainCredentials` stores each source key with
 `kSecAttrAccessibleWhenUnlockedThisDeviceOnly` and synchronization disabled.

@@ -65,11 +65,24 @@ struct FXContractTests {
         #expect(await recorder.recorded().isEmpty)
     }
 
-    @Test(arguments: [401, 403, 429, 500]) func safeHTTPFailures(_ status: Int) async throws {
-        let expected: FXError = status == 429 ? .quotaExceeded : (status == 500 ? .http(500) : .unauthorized)
+    @Test(arguments: [401, 403, 429, 500]) func keylessHTTPFailures(_ status: Int) async throws {
+        let expected: FXError = status == 429 ? .quotaExceeded : .http(status)
         await #expect(throws: expected) {
             try await client(.nbg, transport: FXFixtureTransport("private response body", status: status))
                 .fetch(FXQuery(source: .nbg))
+        }
+    }
+
+    @Test(arguments: [401, 403, 429, 500]) func keyedHTTPFailures(_ status: Int) async throws {
+        let expected: FXError =
+            switch status {
+            case 429: .quotaExceeded
+            case 500: .http(500)
+            default: .unauthorized
+            }
+        await #expect(throws: expected) {
+            try await client(.currencyAPI, transport: FXFixtureTransport("private response body", status: status))
+                .fetch(FXQuery(source: .currencyAPI))
         }
     }
 

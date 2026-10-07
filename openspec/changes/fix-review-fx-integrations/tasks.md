@@ -36,8 +36,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 7. F204 Keyless 401 and 403
 
-- [ ] 7.1 Change `safeHTTPFailures` in `FXContractTests.swift`: NBG (keyless) with 401 and 403 expects `.http(status)`; a keyed source (currencyAPI with the fixture credential) with 401 and 403 expects `.unauthorized`. Red: NBG returns `unauthorized`.
-- [ ] 7.2 Map 401 and 403 to `unauthorized` only when `FXCapabilities.requiresCredential` is true. Check: `FXContractTests` passes.
+- [x] 7.1 Change `safeHTTPFailures` in `FXContractTests.swift`: NBG (keyless) with 401 and 403 expects `.http(status)`; a keyed source (currencyAPI with the fixture credential) with 401 and 403 expects `.unauthorized`. Red: NBG returns `unauthorized`.
+- [x] 7.2 Map 401 and 403 to `unauthorized` only when `FXCapabilities.requiresCredential` is true. Check: `FXContractTests` passes.
 
 ## 8. F188 Federal Reserve dated reads
 

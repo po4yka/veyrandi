@@ -62,7 +62,9 @@ extension FXProviderClient {
         guard response.data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         switch response.status {
         case 200..<300: return
-        case 401, 403: throw FXError.unauthorized
+        case 401, 403:
+            let credentialed = FXCapabilities.describe(source).requiresCredential
+            throw credentialed ? FXError.unauthorized : FXError.http(response.status)
         case 429: throw FXError.quotaExceeded
         default: throw FXError.http(response.status)
         }
