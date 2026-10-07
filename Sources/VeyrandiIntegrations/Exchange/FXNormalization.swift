@@ -24,8 +24,8 @@ struct FXNormalization {
     }
     func quote(base: String, code: String, value: String, nominal: String = "1") throws -> FXQuote? {
         guard code != base else { return nil }
-        guard (try? Currency(code: code, minorUnits: 0)) != nil,
-            (try? Currency(code: base, minorUnits: 0)) != nil
+        guard (try? Currency(code: code)) != nil,
+            (try? Currency(code: base)) != nil
         else { return nil }
         return try FXQuote(
             base: base, quote: code, value: FXNumeric.decimal(value), nominal: FXNumeric.decimal(nominal))

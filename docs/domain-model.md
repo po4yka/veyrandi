@@ -70,6 +70,8 @@ values use the same absolute allocation followed by the original sign. The
 allocated parts must equal the accepted whole. Store a manual adjustment as an
 explicit part, not a hidden rounding correction.
 
+`MoneyAllocator` is the rule for proportional shares of one accepted whole. It has no engine caller yet; a flow that splits one accepted amount by weight must use it, and a flow with its own rule must state that rule. Scheduled-slot suggestions in [financial engines](financial-engines.md) are a different case on purpose: they distribute residual minor units across the remaining contribution slots so that the suggestions equal the gap, and they do not rank slots by fractional remainder.
+
 Entry uses a positive magnitude and explicit event purpose. Movements use signed
 values: receipt is positive, payment is negative. Refund, opening, transfer,
 interest, fee, and reconciliation are distinct purposes. Zero-net transfers can
@@ -81,6 +83,14 @@ Store financial date, optional event instant and captured time-zone identifier,
 source local date/time, booking date, value date, and recording instant separately
 when supplied. The financial date is required for an actual event. Default the
 event time zone from the device at entry; later travel does not change old dates.
+A captured event with an instant must agree with it: the instant's local date in
+the captured zone equals the captured date, and its hour, minute and second equal
+the captured time when one is present (fractions of a second are not compared).
+A mismatch fails as `invalidValue("captured event time")`. Without an instant, the
+local date and time are kept as entered. The defaults for the current time, the
+device zone and a new identity (`RecordMetadata`, `DateRoles`, `EntityID`) capture
+entry-time facts only. Engines and application code pass an explicit instant and
+identity and must not rely on those defaults.
 Reports default to financial date and may select another named date basis.
 A missing bank date stays missing. Gregorian date-only values form the internal
 basis; locale/calendar choices affect input and display, not stored identity.

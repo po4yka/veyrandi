@@ -21,6 +21,24 @@ struct DecimalQuantizationTests {
         #expect(try above.compared(to: tie) == .orderedDescending)
     }
 
+    @Test("Quantization never materializes the scaled numerator as an accepted magnitude")
+    func quantizationIntermediateBound() throws {
+        var huge = try ExactRational(ExactDecimal("1" + String(repeating: "0", count: 127)))
+        for _ in 0..<5 { huge = try huge.multiplied(by: huge) }
+        #expect(huge.canonicalNumerator.count == 4065)
+        let nearOne = try huge.adding(.one).divided(by: huge)
+        let result = try nearOne.quantized(using: DecimalQuantization(scale: 127))
+        #expect(result.value == .one)
+        #expect(result.wasRounded)
+        #expect(result.basis == nearOne)
+        let ceiled = try nearOne.quantized(using: DecimalQuantization(scale: 20, rounding: .ceiling))
+        #expect(ceiled.value == (try ExactDecimal("1." + String(repeating: "0", count: 19) + "1")))
+        #expect(throws: DomainValidationError.outOfRange("rational representation")) {
+            try ExactRational(ExactDecimal("1" + String(repeating: "0", count: 127)))
+                .multiplied(by: huge).multiplied(by: huge)
+        }
+    }
+
     @Test("Scale limits are explicit and exact outputs retain no-rounding evidence")
     func scaleAndRepresentation() throws {
         #expect(throws: DomainValidationError.outOfRange("decimal scale")) { try DecimalQuantization(scale: -1) }

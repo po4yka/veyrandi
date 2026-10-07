@@ -12,7 +12,10 @@ public struct QuantityInterval: Hashable, Sendable {
     }
 
     public func quantizedOutward(scale: Int) throws -> QuantizedQuantityInterval {
-        QuantizedQuantityInterval(bounds: try basis.quantizedOutward(scale: scale), basis: self)
+        if case .money(let currency) = unit, scale > currency.minorUnits {
+            throw DomainValidationError.outOfRange("interval scale")
+        }
+        return QuantizedQuantityInterval(bounds: try basis.quantizedOutward(scale: scale), basis: self)
     }
 }
 

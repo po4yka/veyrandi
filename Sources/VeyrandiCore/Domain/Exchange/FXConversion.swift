@@ -9,8 +9,8 @@ public struct FXConversion: Hashable, Sendable {
         table: FXTable, from: String, to destination: String,
         asOf: FinancialDate, kind: FXRateKind
     ) throws -> Self {
-        _ = try Currency(code: from, minorUnits: 0)
-        _ = try Currency(code: destination, minorUnits: 0)
+        _ = try Currency(code: from)
+        _ = try Currency(code: destination)
         if from == destination {
             return Self(sourceCurrency: from, destinationCurrency: destination, multiplier: .one, legs: [], date: asOf)
         }

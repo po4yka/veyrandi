@@ -8,22 +8,39 @@ public struct QuantizedDecimal: Hashable, Sendable {
 
 extension ExactRational {
     public func quantized(using policy: DecimalQuantization) throws -> QuantizedDecimal {
-        let scaled = try representation.numerator.magnitude.scaledByPowerOfTen(policy.scale)
-        let division = try scaled.quotientAndRemainder(dividingBy: representation.denominator)
-        var quotient = division.quotient
-        if try shouldIncrement(quotient: quotient, remainder: division.remainder, rounding: policy.rounding) {
-            quotient = try quotient.adding(.one)
+        // Long division past the radix point: `numerator * 10^scale` is never built as an accepted magnitude.
+        let denominator = representation.denominator
+        var division = try representation.numerator.magnitude.quotientAndRemainder(dividingBy: denominator)
+        var integer = division.quotient
+        var fraction = UnsignedMagnitude.zero
+        var remaining = policy.scale
+        while remaining > 0 {
+            let chunk = min(UnsignedMagnitude.digitsPerLimb, remaining)
+            let next = division.remainder.scratchMultiplied(byPowerOfTen: chunk)
+            division = try next.quotientAndRemainder(dividingBy: denominator)
+            fraction = try fraction.scaledByPowerOfTen(chunk).adding(division.quotient)
+            remaining -= chunk
         }
-        let digits = quotient.decimalString
-        let padded = String(repeating: "0", count: max(0, policy.scale + 1 - digits.count)) + digits
-        let cut = padded.index(padded.endIndex, offsetBy: -policy.scale)
-        let decimal = policy.scale == 0 ? padded : String(padded[..<cut]) + "." + String(padded[cut...])
+        let remainder = division.remainder
+        let lastDigitIsEven = policy.scale == 0 ? integer.isEven : fraction.isEven
+        if try shouldIncrement(remainder: remainder, lastDigitIsEven: lastDigitIsEven, rounding: policy.rounding) {
+            fraction = try fraction.adding(.one)
+            if fraction == (try UnsignedMagnitude.one.scaledByPowerOfTen(policy.scale)) {
+                integer = try integer.adding(.one)
+                fraction = .zero
+            }
+        }
+        var decimal = integer.decimalString
+        if policy.scale > 0 {
+            let digits = fraction.decimalString
+            decimal += "." + String(repeating: "0", count: policy.scale - digits.count) + digits
+        }
         let result = try ExactDecimal((isNegative ? "-" : "") + decimal)
-        return QuantizedDecimal(value: result, basis: self, policy: policy, wasRounded: !division.remainder.isZero)
+        return QuantizedDecimal(value: result, basis: self, policy: policy, wasRounded: !remainder.isZero)
     }
 
     private func shouldIncrement(
-        quotient: UnsignedMagnitude, remainder: UnsignedMagnitude, rounding: DecimalRounding
+        remainder: UnsignedMagnitude, lastDigitIsEven: Bool, rounding: DecimalRounding
     ) throws -> Bool {
         guard !remainder.isZero else { return false }
         switch rounding {
@@ -33,7 +50,7 @@ extension ExactRational {
         case .ceiling: return !isNegative
         case .halfEven:
             let complement = try representation.denominator.subtracting(remainder)
-            return remainder > complement || (remainder == complement && !quotient.isEven)
+            return remainder > complement || (remainder == complement && !lastDigitIsEven)
         }
     }
 }

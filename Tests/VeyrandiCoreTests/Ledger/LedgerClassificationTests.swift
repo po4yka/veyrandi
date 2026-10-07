@@ -26,14 +26,14 @@ struct LedgerClassificationTests {
         }
     }
 
-    @Test("Currency code and unit identity remain unique even with conflicting precision")
+    @Test("Currency code and unit identity remain unique")
     func currencyCodeIdentity() throws {
         let fixture = try LedgerFixture()
-        let conflictingPrecision = try AccountUnit(
-            metadata: fixture.metadata, account: fixture.unit.account, currency: Currency(code: "EUR", minorUnits: 3)
+        let duplicateUnit = try AccountUnit(
+            metadata: fixture.metadata, account: fixture.unit.account, currency: .eur
         )
         #expect(throws: DomainValidationError.duplicateIdentity) {
-            try AccountUnit.validateUnique([fixture.unit, conflictingPrecision])
+            try AccountUnit.validateUnique([fixture.unit, duplicateUnit])
         }
         let reusedID = try AccountUnit(
             id: fixture.unit.id, metadata: fixture.metadata, account: fixture.unit.account, currency: .usd

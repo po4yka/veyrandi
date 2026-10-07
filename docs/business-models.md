@@ -21,14 +21,21 @@ application commands must supply and validate all referenced records, current
 revisions and access state before an accepted write.
 
 `ExactDecimal` uses strict plain base-ten input, exact parse round trips and
-checked Foundation arithmetic. Repeating exact division fails with
-`precisionLoss`. Half-even rounding is explicit. `MoneyAllocator` uses the largest
-remainder method and stable recipient-ID ties to preserve minor units. There is
-no product amount ceiling; finite representation limits fail explicitly. Currency
-codes use the Foundation ISO inventory with non-fiat metal, fund and test units
-excluded. Historical fiat codes remain valid for dated records. The selected
-minor-unit metadata must be consistent in an accepted currency catalog; a currency
-code cannot create two units of the same account.
+exact integer arithmetic. A result with more than 38 significant digits fails
+with `precisionLoss`; an exponent outside -128 through 127 fails with
+`outOfRange`. Repeating exact division fails with `precisionLoss`, and division
+by zero fails as `invalidValue("division by zero")`. Half-even rounding is
+explicit. `MoneyAllocator` uses exact integer arithmetic and the largest
+remainder method, with ties resolved by ascending recipient-ID bytes, to preserve
+minor units; the weight digits do not limit it. There is no product amount
+ceiling; finite representation limits fail explicitly. Currency
+codes come from a fiat catalog pinned in the product (`CurrencyCatalog`), so
+acceptance does not depend on the operating system release. Metal, fund, unit of
+account, composite and test codes are excluded, including XFO, XFU, XRE and XEU.
+Historical fiat codes remain valid for dated records. `Currency(code:)` derives the
+minor units from the catalog, and `Currency(code:minorUnits:)` fails with
+`invalidValue("currency precision")` when the pair differs from it, so a code
+cannot carry two precisions.
 
 The [numerical contract](numerical-contracts.md) adds exact rational arithmetic,
 explicit decimal quantization, units and outward intervals. Intermediate money
@@ -55,7 +62,9 @@ device zone and remain in the record. Future financial dates remain valid.
 Archive retains financial effects. Trash excludes them. A balance before its
 opening is unknown, and a trashed opening is unavailable. Negative balances are
 valid; `FundingAvailability` separates available funding from deficit. The
-`TrashGroup` recovery window is exactly 30 UTC days. Detailed revision payloads
+`TrashGroup` recovery window is exactly 30 UTC days, from
+`LifecycleState.recoveryWindow`. A `Space` name is trimmed, has
+1 through 100 characters, and holds no control or format characters. Detailed revision payloads
 are optional; command identity, expected revisions and replay outcome remain
 explicit. Pure replay checks do not establish a durable transaction.
 
@@ -142,8 +151,11 @@ entry. Small embedded values do not require separate database tables.
 | [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `DuePostingPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
 | [Subscriptions.swift](../Sources/VeyrandiCore/Domain/Planning/Subscriptions.swift) | `Subscription`, `SubscriptionTerms`, `ServiceIntervalKind`, `ServiceInterval` |
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
+| [CurrencyCatalog.swift](../Sources/VeyrandiCore/Domain/Primitives/CurrencyCatalog.swift) | `CurrencyCatalog` (internal pinned fiat codes and minor units) |
 | [DateRoles.swift](../Sources/VeyrandiCore/Domain/Primitives/DateRoles.swift) | `LocalTime`, `CapturedLocalEvent`, `BankDateRoles`, `DateRoles` |
+| [DecimalCoefficient.swift](../Sources/VeyrandiCore/Domain/Primitives/DecimalCoefficient.swift) | `DecimalCoefficient` (internal exact decimal arithmetic) |
 | [DomainValidationError.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainValidationError.swift) | `DomainValidationError` |
+| [DomainText.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainText.swift) | `DomainText` (internal label validation) |
 | [EntityPointer.swift](../Sources/VeyrandiCore/Domain/Primitives/EntityPointer.swift) | `DomainEntity`, `EntityPointer` |
 | [ExactDecimal.swift](../Sources/VeyrandiCore/Domain/Primitives/ExactDecimal.swift) | `ExactDecimal` |
 | [FinancialDate.swift](../Sources/VeyrandiCore/Domain/Primitives/FinancialDate.swift) | `FinancialDate`, `FinancialDateRange` |
@@ -151,7 +163,7 @@ entry. Small embedded values do not require separate database tables.
 | [MoneyAllocation.swift](../Sources/VeyrandiCore/Domain/Primitives/MoneyAllocation.swift) | `WeightedShare`, `AllocatedShare`, `MoneyAllocator` |
 | [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata`, `SpaceMode`, `Space` |
 | [TypedIdentity.swift](../Sources/VeyrandiCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
-| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization`, `NumericResultPolicy` |
+| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
 | [ExactQuantity.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
 | [ExactRational.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
 | [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations` |

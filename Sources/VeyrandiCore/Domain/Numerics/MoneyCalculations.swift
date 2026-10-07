@@ -24,11 +24,9 @@ public enum MoneyCalculations {
         return QuantizedMoney(money: Money(quantization.value, currency: currency), quantization: quantization)
     }
 
-    public static func converted(
-        _ money: Money, using rate: ExchangeRateBasis, policy: DecimalQuantization? = nil
-    ) throws -> QuantizedMoney {
-        let selectedPolicy = try policy ?? DecimalQuantization(scale: rate.pair.destination.minorUnits)
-        let result = try quantize(convert(money, using: rate), using: selectedPolicy)
+    public static func converted(_ money: Money, using rate: ExchangeRateBasis) throws -> QuantizedMoney {
+        let policy = try DecimalQuantization(scale: rate.pair.destination.minorUnits)
+        let result = try quantize(convert(money, using: rate), using: policy)
         return QuantizedMoney(money: result.money, quantization: result.quantization, exchangeRate: rate)
     }
 }

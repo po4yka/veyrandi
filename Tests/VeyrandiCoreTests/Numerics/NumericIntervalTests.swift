@@ -29,6 +29,32 @@ struct NumericIntervalTests {
         #expect(!point.lower.wasRounded && !point.upper.wasRounded)
     }
 
+    @Test("Money interval scale cannot exceed the currency precision")
+    func moneyIntervalScale() throws {
+        let third = try ExactRational(numerator: .one, denominator: ExactDecimal("3"))
+        func interval(_ unit: NumericUnit) throws -> QuantityInterval {
+            try QuantityInterval(
+                lower: ExactQuantity(value: third, unit: unit), upper: ExactQuantity(value: .one, unit: unit))
+        }
+        let yen = try Currency(code: "JPY", minorUnits: 0)
+        #expect(try interval(.money(.eur)).quantizedOutward(scale: 2).lower.value == (try ExactDecimal("0.33")))
+        #expect(try interval(.money(.eur)).quantizedOutward(scale: 0).lower.value == .zero)
+        #expect(try interval(.money(yen)).quantizedOutward(scale: 0).upper.value == .one)
+        for (unit, scale) in [(NumericUnit.money(.eur), 3), (.money(yen), 2)] {
+            #expect(throws: DomainValidationError.outOfRange("interval scale")) {
+                try interval(unit).quantizedOutward(scale: scale)
+            }
+        }
+        let count = try NumericUnit.count(CountUnit(identifier: "item"))
+        #expect(try interval(count).quantizedOutward(scale: 30).lower.wasRounded)
+        let unit = try QuantityInterval(
+            lower: ExactQuantity(value: .zero, unit: count), upper: ExactQuantity(value: .one, unit: count))
+        #expect(try unit.quantizedOutward(scale: 127).upper.value == .one)
+        #expect(throws: DomainValidationError.outOfRange("decimal scale")) {
+            try interval(count).quantizedOutward(scale: 128)
+        }
+    }
+
     @Test("Outward quantization preserves exact recurring interval containment")
     func outwardContainment() throws {
         let interval = try RationalInterval(

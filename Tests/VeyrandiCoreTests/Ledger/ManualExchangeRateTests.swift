@@ -58,11 +58,8 @@ extension ManualExchangeRateTests {
     @Test("Manual basis rejects identity pairs and nonfinite observation time")
     func invalidEvidence() throws {
         let day = try FinancialDate(year: 2026, month: 10, day: 4)
-        let usdPrecision = try Currency(code: "USD", minorUnits: 3)
-        for destination in [Currency.usd, usdPrecision] {
-            #expect(throws: DomainValidationError.invalidValue("same currency conversion")) {
-                try ExchangeRateBasis.manual(pair: .init(source: .usd, destination: destination), rate: .one, date: day)
-            }
+        #expect(throws: DomainValidationError.invalidValue("same currency conversion")) {
+            try ExchangeRateBasis.manual(pair: .init(source: .usd, destination: .usd), rate: .one, date: day)
         }
         #expect(throws: DomainValidationError.invalidValue("rate observation time")) {
             try ExchangeRateBasis.manual(

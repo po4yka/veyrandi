@@ -4,23 +4,22 @@ public struct Currency: Hashable, Sendable {
     public let code: String
     public let minorUnits: Int
 
-    public init(code: String, minorUnits: Int) throws {
+    /// Creates a catalog currency. Its precision comes from the pinned catalog.
+    public init(code: String) throws {
         guard code.utf8.count == 3, code.utf8.allSatisfy({ (65...90).contains($0) }),
-            Self.fiatCodes.contains(code)
+            let minorUnits = CurrencyCatalog.minorUnits(for: code)
         else {
             throw DomainValidationError.invalidValue("currency code")
         }
-        guard (0...9).contains(minorUnits) else { throw DomainValidationError.outOfRange("currency precision") }
         self.code = code
         self.minorUnits = minorUnits
     }
 
-    // Keep historical fiat codes for dated imports. ISO metal, fund and test units are not account money.
-    private static let excludedCodes: Set<String> = [
-        "XAU", "XAG", "XPD", "XPT", "XBA", "XBB", "XBC", "XBD", "XDR", "XSU", "XUA", "XTS", "XXX",
-        "CHE", "CHW", "CLF", "COU", "MXV", "USN", "USS", "UYI", "UYW", "ECV", "BOV",
-    ]
-    private static let fiatCodes = Set(Locale.Currency.isoCurrencies.map(\.identifier)).subtracting(excludedCodes)
+    /// Checks a code and precision pair, for example a decoded one, against the catalog.
+    public init(code: String, minorUnits: Int) throws {
+        try self.init(code: code)
+        guard minorUnits == self.minorUnits else { throw DomainValidationError.invalidValue("currency precision") }
+    }
 
     private init(knownCode: String, minorUnits: Int) {
         code = knownCode

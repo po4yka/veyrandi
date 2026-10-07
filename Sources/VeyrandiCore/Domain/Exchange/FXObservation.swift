@@ -22,8 +22,8 @@ public struct FXQuote: Hashable, Sendable {
     public let nominal: ExactDecimal
 
     public init(base: String, quote: String, value: ExactDecimal, nominal: ExactDecimal = .one) throws {
-        _ = try Currency(code: base, minorUnits: 0)
-        _ = try Currency(code: quote, minorUnits: 0)
+        _ = try Currency(code: base)
+        _ = try Currency(code: quote)
         guard base != quote, value.isPositive, nominal.isPositive else { throw FXError.invalidResponse }
         self.base = base; self.quote = quote; self.value = value; self.nominal = nominal
     }

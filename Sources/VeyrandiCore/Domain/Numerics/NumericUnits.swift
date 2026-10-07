@@ -5,10 +5,10 @@ public enum DurationUnit: String, Hashable, Sendable {
 public struct CountUnit: Hashable, Sendable {
     public let identifier: String
     public init(identifier: String) throws {
-        guard !identifier.isEmpty, identifier.contains(where: { !$0.isWhitespace }) else {
+        guard let label = DomainText.label(identifier, maximumLength: 256) else {
             throw DomainValidationError.invalidValue("count unit")
         }
-        self.identifier = identifier
+        self.identifier = label
     }
 }
 
