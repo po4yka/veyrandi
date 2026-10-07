@@ -110,8 +110,8 @@
 
 ## 23. Quadratic scans in portfolio actual-cap validation (F316)
 
-- [ ] 23.1 Failing test, issue F316: Measure first: a portfolio input with 2000 events and 2000 actual parts; add the equivalence test (same errors and positions as before) with `.timeLimit`. Record the measured time; do not claim red when it is not observed. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPortfolioScaleTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 23.2 Fix, issue F316: Build the component and event dictionaries per input once in `DebtPortfolioValidation` and `DebtCalculationValidation.validatePart`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 23.1 Failing test, issue F316: Measure first: a portfolio input with 2000 events and 2000 actual parts; add the equivalence test (same errors and positions as before) with `.timeLimit`. Record the measured time; do not claim red when it is not observed. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtPortfolioScaleTests'`; record red or the stated reason in `evidence.md`. (not red: 14.4 s before, under the 1 minute limit)
+- [x] 23.2 Fix, issue F316: Build the component and event dictionaries per input once in `DebtPortfolioValidation` and `DebtCalculationValidation.validatePart`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 24. Statement and installment validation paths have no tests (F824)
 
