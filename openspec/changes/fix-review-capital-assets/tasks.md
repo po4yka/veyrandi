@@ -87,7 +87,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 18. F793 Day-count conventions untested
 
-- [ ] 18.1 Add a table-driven `CapitalDayCount.yearFraction` test with hand-worked values: ACT/365 2024-01-01 to 2025-01-01 is 366/365; ACT/360 2026-01-01 to 2026-04-01 is 90/360; leap 2024-02-28 to 2024-03-01 is 2 days, non-leap 2025 is 1 day; 30U 2026-01-31 to 2026-03-31 is 60/360; 30U 2025-02-28 to 2025-03-31 is 30/360; 30U 2025-02-28 to 2026-02-28 is 1; ISDA with start day 30 and 31 to a day 31 end is 60/360 and with start day 15 is 76/360; E360 2026-01-31 to 2026-03-31 is 60/360. Test-only; fix any case that is red in the same group.
+- [x] 18.1 Add a table-driven `CapitalDayCount.yearFraction` test with hand-worked values: ACT/365 2024-01-01 to 2025-01-01 is 366/365; ACT/360 2026-01-01 to 2026-04-01 is 90/360; leap 2024-02-28 to 2024-03-01 is 2 days, non-leap 2025 is 1 day; 30U 2026-01-31 to 2026-03-31 is 60/360; 30U 2025-02-28 to 2025-03-31 is 30/360; 30U 2025-02-28 to 2026-02-28 is 1; ISDA with start day 30 and 31 to a day 31 end is 60/360 and with start day 15 is 76/360; E360 2026-01-31 to 2026-03-31 is 60/360. Test-only; fix any case that is red in the same group.
 
 ## 19. F830 Corporate lot adjustment untested
 
