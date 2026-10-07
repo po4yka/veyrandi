@@ -113,7 +113,9 @@ acceptance and common-read checks.
 ## Budgets, plans, goals and subscriptions
 
 Budget periods follow their original anchor. Monthly/yearly boundaries clamp an
-absent month day without moving the anchor for later periods. Expense-limit
+absent month day without moving the anchor for later periods. When the next
+boundary lies after 9999-12-31, the last period ends on 9999-12-31 and no
+later period exists; a cycle size that overflows is still rejected. Expense-limit
 spending uses one component/split selection and confirmed refunds. The financial
 cutoff applies before any selected bank or local date:
 
@@ -121,19 +123,92 @@ cutoff applies before any selected bank or local date:
 
 `capacity = period limit + prior carry`; `remaining = capacity - spending`.
 
+The ratio is `spending / capacity` when capacity is positive and spending is
+known. When the stated limit (or the assigned amount in cash mode) is positive
+but carry leaves no capacity, the ratio stays unavailable, and a period with
+positive spending reports `capacityExhausted`: every threshold counts as
+reached. A zero stated limit has no threshold state.
+
 Rollover is zero, positive-only or signed. A cap restricts only positive carry.
-An unknown prior carry makes dependent capacity unknown. Closed periods retain
+An unknown prior carry makes dependent capacity unknown. Carry from a period
+that ends after the cutoff is provisional: later periods keep the value and list
+a "budget carry provisional" gap while that carry flows into them. Closed periods retain
 their previous basis and expose divergence after an actual correction. Cash
 assignment budgets use current funding assignments and outstanding backing;
-they do not convert an expense limit into available cash.
+they do not convert an expense limit into available cash. An allocation counts
+for a budget period when its own period lies inside the budget period, or when
+it has no period and the budget period contains the cutoff. An allocation in a
+disjoint period belongs to that other period. An allocation that overlaps the
+budget period without lying inside it, and a period-less allocation for a
+period without the cutoff, cannot be attributed: the budget reports a gap and
+its capacity stays unknown. Capacity is the allocation minus released and
+reassigned uses. A reassignment to a debt-repayment target is the funding move
+of a card purchase, which spending already counts in full, so capacity keeps it
+and `capacity - spending = remaining` holds. A manual move into a repayment
+reserve is also kept: the budget has no link to the card request that tells
+the two apart. A funding gap blocks the budget only when it concerns the
+source unit or the currency of an allocation on the target.
 
-Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
-missing endpoints. Tax components use an explicit component base and user rate.
-Included children and included taxes do not add cost twice. Exclusive variants
+A cash assignment budget takes its capacity only from funding: its periods
+carry no limit and no rollover, because outstanding backing is already moved
+by the user into the next allocation and a carry would count it twice. An
+expense-limit budget takes no cash funding. Input that does not fit the mode is
+rejected instead of ignored.
+
+Trashed budget periods have no result and do not take part in the overlap
+check; two active periods that overlap are rejected. An event without the
+selected date raises a "budget missing date" gap only when it has a consumption
+component. Budget rules read tag links on the event, the component or the split,
+and effective context links on the event, the same records the report engine
+reads. A link must point at an existing ledger record. A context link with an
+apportioned amount cannot be counted, because the budget has no share rule: a
+slice that matches a rule only through such a link raises a "budget context
+share" gap and is not counted. A refund component without classification
+splits has no category: when it is not selected and an active inclusion rule is
+restricted by category, the budget raises a "budget unclassified refund" gap,
+because the refund may belong to a counted expense.
+
+A budget rule has an effect unless it is trashed: an archived rule still
+includes or excludes spending, like an archived budget, period or event.
+
+Budget rules resolve like classification rules: the matching rules with the
+lowest priority number decide. If they all include, the slice counts; if any
+excludes, it does not. A tie between an include and an exclude rule excludes the
+slice and raises a "budget rule review" gap. When no rule matches, the slice
+counts unless the budget has an inclusion rule.
+
+A period with a `closedSnapshot` reference is closed, and the retained read
+supplies its closed basis. A closed period without a basis raises a "budget
+closed basis missing" gap and reports no closed spending. A basis for a period
+without a snapshot reference is rejected, because it would show divergence for a
+period that was never closed.
+
+Every budget gap belongs to one period: its text ends with " period <id>", and
+`BudgetPeriodCalculation.gaps` lists the gaps of that period, each once.
+`isComplete` is true when the list is empty. Spending stays the known partial
+sum, so a consumer reads `isComplete` to learn whether it is exact. The result
+gap list is the union of the period lists.
+
+A budget result captures, besides record revisions, the date basis, the
+category descendant flag, the tag links, the context links, and per period the
+closed basis and the cash funding target as named input values. Two runs that
+differ in any of them have different captured inputs.
+
+Plan unit costs use `quantity * unit price`; a unit price without a quantity
+means quantity one. A cost is priced either by a unit price or by an estimate
+range: a quantity without a unit price, or a unit price together with an
+estimate range, is rejected. Low/target/high scenarios retain missing endpoints. Tax components use an explicit component base and user rate.
+`required` affects plan completion only: an optional cost stays in the totals, so
+an optional cost with an unknown price keeps the totals unknown and raises the
+unknown-cost gap. Included children and included taxes do not add cost twice. Exclusive variants
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop
 future intent cost while surviving commitments remain payable.
-Descendant plans roll up once; cancellation excludes only the cancelled plan's
+`PlanCostEngine` does not read `EstimateRevision` records or quote expiry
+(`EstimateBasis.expiresAt`) yet. It prices a component from its current
+definition, so an expired quote does not mark the result stale. Marking stale
+costs needs an effective-revision rule and an as-of instant, and is a later
+slice. Descendant plans roll up once; cancellation excludes only the cancelled plan's
 intent costs. Active descendants retain their intentions. Required surviving
 payment stages still need settlement.
 
@@ -181,6 +256,7 @@ Every candidate is uncertain. A candidate does not create or cancel a subscripti
 
 For a card's signed balance `b`, `debt = max(-b, 0)` and `credit = max(b, 0)`.
 A reviewed funded purchase reassigns backing to the repayment reserve once.
+Repeated requests for one actual are separate partial reserves, and the actual caps their total. A retry against a stale read fails the basis check.
 Principal payment consumes reserve and creates no new expense. Refund, credit,
 fee, old debt and funding shortage remain separate. Same-currency payment has
 balanced liquid-cash/card principal sides. Foreign payment has separate parts

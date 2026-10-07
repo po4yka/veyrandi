@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -47,6 +48,86 @@ struct CostHierarchyTests {
             metadata: metadata, variant: ScopedReference(spaceID: metadata.spaceID, id: EntityID()), name: "Child",
             parent: ScopedReference(spaceID: metadata.spaceID, id: parent.id))
         #expect(throws: DomainValidationError.self) { try CostComponent.validateHierarchy([parent, child]) }
+    }
+
+    private func trashedMetadata(like metadata: RecordMetadata) throws -> RecordMetadata {
+        try RecordMetadata(
+            spaceID: metadata.spaceID, createdAt: metadata.createdAt,
+            state: .trashed(removedAt: metadata.createdAt.addingTimeInterval(1)))
+    }
+
+    @Test func trashedComponentWithAMissingParentPasses() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
+        let orphan = try component(
+            metadata: trashedMetadata(like: metadata), variant: variant, name: "Trashed orphan",
+            parent: ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
+        let root = try component(metadata: metadata, variant: variant, name: "Root")
+        try CostComponent.validateHierarchy([root, orphan])
+    }
+
+    @Test func effectiveComponentWithAMissingParentStillThrows() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
+        let orphan = try component(
+            metadata: metadata, variant: variant, name: "Orphan",
+            parent: ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
+        #expect(throws: DomainValidationError.missingReference("parent cost")) {
+            try CostComponent.validateHierarchy([orphan])
+        }
+    }
+
+    @Test func cycleThroughATrashedComponentIsFoundFromAnEffectiveRoot() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
+        let activeID = EntityID<CostComponent>()
+        let trashedID = EntityID<CostComponent>()
+        let active = try component(
+            id: activeID, metadata: metadata, variant: variant, name: "Active",
+            parent: ScopedReference(spaceID: metadata.spaceID, id: trashedID))
+        let hidden = try component(
+            id: trashedID, metadata: trashedMetadata(like: metadata), variant: variant, name: "Hidden",
+            parent: ScopedReference(spaceID: metadata.spaceID, id: activeID))
+        #expect(throws: DomainValidationError.invalidValue("cost cycle")) {
+            try CostComponent.validateHierarchy([active, hidden])
+        }
+    }
+
+    @Test func largeHierarchiesValidateAndKeepTheirErrors() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let variant = ScopedReference<PlanVariant>(spaceID: metadata.spaceID, id: EntityID())
+        let count = 10000
+        let ids = (0..<count).map { _ in EntityID<CostComponent>() }
+        func reference(_ id: EntityID<CostComponent>) -> ScopedReference<CostComponent> {
+            ScopedReference(spaceID: metadata.spaceID, id: id)
+        }
+        // A chain: each component is the child of the previous one.
+        let chain = try (0..<count).map {
+            try component(
+                id: ids[$0], metadata: metadata, variant: variant, name: "Chain",
+                parent: $0 == 0 ? nil : reference(ids[$0 - 1]))
+        }
+        try CostComponent.validateHierarchy(chain)
+        // A star: every component is a child of the first one.
+        let star = try (0..<count).map {
+            try component(
+                id: ids[$0], metadata: metadata, variant: variant, name: "Star",
+                parent: $0 == 0 ? nil : reference(ids[0]))
+        }
+        try CostComponent.validateHierarchy(star)
+        // A cycle at the end of a long chain: the last two components are parents of each other.
+        let cyclic = try (0..<count).map { index -> CostComponent in
+            let parent: ScopedReference<CostComponent>?
+            switch index {
+            case 0: parent = reference(ids[count - 1])
+            case count - 1: parent = reference(ids[count - 2])
+            default: parent = reference(ids[index + 1])
+            }
+            return try component(id: ids[index], metadata: metadata, variant: variant, name: "Cycle", parent: parent)
+        }
+        #expect(throws: DomainValidationError.invalidValue("cost cycle")) {
+            try CostComponent.validateHierarchy(cyclic)
+        }
     }
 
     private func component(

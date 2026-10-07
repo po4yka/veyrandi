@@ -9,15 +9,15 @@ public enum BudgetPeriodEngine {
         guard maximum > 0, maximum <= 100000 else { throw DomainValidationError.outOfRange("budget period limit") }
         var results: [FinancialDateRange] = []
         var index = try initialIndex(anchor: anchor, cycle: cycle, date: within.start)
-        while true {
-            let start = try boundary(anchor: anchor, cycle: cycle, index: index)
+        while let start = try representableBoundary(anchor: anchor, cycle: cycle, index: index) {
             if start > within.end { break }
-            let next = try boundary(anchor: anchor, cycle: cycle, index: index + 1)
-            let end = try next.adding(days: -1)
+            let next = try representableBoundary(anchor: anchor, cycle: cycle, index: index + 1)
+            let end = try next?.adding(days: -1) ?? FinancialDate(year: 9999, month: 12, day: 31)
             if end >= within.start {
                 guard results.count < maximum else { throw DomainValidationError.outOfRange("budget period limit") }
                 results.append(try FinancialDateRange(start: start, end: end))
             }
+            if next == nil { break }
             index += 1
         }
         return results
@@ -52,6 +52,13 @@ public enum BudgetPeriodEngine {
         return start > date ? max(0, candidate - 1) : candidate
     }
     static func boundary(anchor: FinancialDate, cycle: BudgetCycle, index: Int) throws -> FinancialDate {
+        guard let date = try representableBoundary(anchor: anchor, cycle: cycle, index: index) else {
+            throw DomainValidationError.outOfRange("budget date")
+        }
+        return date
+    }
+    /// Returns nil when the boundary lies after 9999-12-31. A cycle size that overflows still throws.
+    static func representableBoundary(anchor: FinancialDate, cycle: BudgetCycle, index: Int) throws -> FinancialDate? {
         let count: Int
         let multiplier: Int
         switch cycle {
@@ -73,11 +80,14 @@ public enum BudgetPeriodEngine {
         let (offset, offsetOverflow) = step.multipliedReportingOverflow(by: index)
         guard !overflow, !offsetOverflow else { throw DomainValidationError.outOfRange("budget cycle size") }
         switch cycle {
-        case .days, .weeks: return try anchor.adding(days: offset)
+        case .days, .weeks:
+            let last = try FinancialDate(year: 9999, month: 12, day: 31)
+            return offset > anchor.days(to: last) ? nil : try anchor.adding(days: offset)
         case .months, .years:
             let (monthIndex, monthOverflow) = ((anchor.year - 1) * 12 + anchor.month - 1).addingReportingOverflow(
                 offset)
-            guard !monthOverflow, monthIndex < 9999 * 12 else { throw DomainValidationError.outOfRange("budget date") }
+            guard !monthOverflow else { throw DomainValidationError.outOfRange("budget date") }
+            guard monthIndex < 9999 * 12 else { return nil }
             let year = monthIndex / 12 + 1
             let month = monthIndex % 12 + 1
             return try FinancialDate(

@@ -4,10 +4,11 @@ public enum CardFundingEngine {
         currentReadBasis: CalculationReadBasis
     ) throws -> CardFundingRead {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
-        try CardFundingValidation.validate(read)
+        let index = CardFundingIndex(read)
+        try CardFundingValidation.validate(read, index: index)
         let binding = try CardFundingValidation.binding(request.binding, read: read)
-        let actual = try CardFundingValidation.actual(request, binding: binding, read: read)
-        try CardFundingValidation.coverage(request, actual: actual, read: read)
+        let actual = try CardFundingValidation.actual(request, binding: binding, read: read, index: index)
+        try CardFundingValidation.coverage(request, actual: actual, read: read, index: index)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let prepared = try CardFundingMutation.make(request, binding: binding, read: read)
         var mutation = prepared.0
@@ -27,13 +28,20 @@ public enum CardFundingEngine {
         currentReadBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<CardReserveSummary> {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
-        try CardFundingValidation.validate(read)
+        try CardFundingValidation.validate(read, index: CardFundingIndex(read))
         let binding = try CardFundingValidation.binding(reference, read: read)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let context = try CardFundingValidation.context(read)
-        let reserve = try FundingAcceptanceValidation.funded(
-            target: binding.target,
-            currency: context.reportingCurrency, run: run)
+        var reserve: ExactRational = .zero
+        var reserveRateMissing = false
+        for allocation in read.funding.records.allocations where allocation.target == binding.target {
+            guard let remaining = run.outstanding[allocation.id] else { continue }
+            if let converted = try context.converted(remaining) {
+                reserve = try reserve.adding(converted.value)
+            } else {
+                reserveRateMissing = true
+            }
+        }
         let signed: Money?
         if case .anchored(let balance) = read.funding.records.balances[binding.card] {
             signed = balance
@@ -42,19 +50,31 @@ public enum CardFundingEngine {
         }
         let debt = try signed.map { try $0.isNegative ? $0.negated() : Money(.zero, currency: $0.currency) }
         let credit = signed.map { $0.isPositive ? $0 : Money(.zero, currency: $0.currency) }
-        let converted = try debt.flatMap { try context.converted($0) }
-        let unreserved = try converted.map {
-            ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
+        let converted = try debt.flatMap {
+            $0.isZero ? ExactQuantity(value: .zero, unit: .money(context.reportingCurrency)) : try context.converted($0)
         }
-        var gaps = run.gaps.map { String(describing: $0) }
+        let unreserved =
+            try reserveRateMissing
+            ? nil
+            : converted.map {
+                ExactQuantity(value: FundingArithmetic.positive(try $0.value.subtracting(reserve)), unit: $0.unit)
+            }
+        var gaps = run.gaps.map { gap -> String in
+            switch gap {
+            case .balance(let unit): "funding-balance \(unit.id.rawValue.uuidString)"
+            case .ineligibleSource(let unit): "funding-ineligible-source \(unit.id.rawValue.uuidString)"
+            case .conversion(let pair): "funding-conversion \(pair.source.code)/\(pair.destination.code)"
+            }
+        }.sorted()
         if signed == nil { gaps.append("card-balance") }
         if debt != nil && converted == nil { gaps.append("card-debt-rate") }
+        if reserveRateMissing { gaps.append("card-reserve-rate") }
         return try .init(
             context: context, formula: "card-reserve",
             value: .init(
                 read: read, signedBalance: signed,
                 debt: debt, credit: credit, reserve: .init(value: reserve, unit: .money(context.reportingCurrency)),
-                unreservedDebt: unreserved, fundingShortage: run.exactShortage), gaps: gaps)
+                unreservedDebt: unreserved, readFundingShortage: run.exactShortage), gaps: gaps)
     }
 }
 
@@ -71,7 +91,9 @@ enum CardFundingMutation {
         let consume: Bool
         switch request.adjustment.action {
         case .purchase:
-            guard source.target != binding.target else {
+            guard source.target != binding.target,
+                !CardFundingValidation.isRepaymentReserve(source.target, read: read)
+            else {
                 throw DomainValidationError.invalidValue("card purchase backing")
             }
             destination = binding.target; consume = false

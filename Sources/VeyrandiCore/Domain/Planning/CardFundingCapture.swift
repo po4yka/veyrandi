@@ -27,16 +27,15 @@ enum CardFundingCapture {
         context = try context.capturing(
             records.allocations.map {
                 try FinancialInputCapture.record(
-                    .init(spaceID: space, id: $0.id), metadata: $0.metadata,
-                    values: [.money(name: "amount", value: $0.assignment.money)])
+                    .init(spaceID: space, id: $0.id), metadata: $0.metadata, values: allocationValues($0))
             })
         context = try context.capturing(
             records.uses.map {
                 try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
-                    values: [.money(name: "amount", value: $0.money)])
+                    values: useValues($0, rate: records.consumptionRates[$0.id]))
             })
-        for event in records.events { context = try capture(event, context: context) }
+        context = try context.capturing(records.events.flatMap { try eventRecords($0, space: space) })
         return try context.capturing(
             read.bindings.map {
                 try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
@@ -46,15 +45,11 @@ enum CardFundingCapture {
                 })
     }
 
-    private static func capture(
-        _ event: LedgerEvent, context: FinancialCalculationContext
-    ) throws -> FinancialCalculationContext {
-        let space = context.basis.spaceID
+    private static func eventRecords(_ event: LedgerEvent, space: SpaceID) throws -> [CalculationInputRevision] {
         let eventRecord = try FinancialInputCapture.record(
             .init(spaceID: space, id: event.id), metadata: event.metadata,
             values: [.date(name: "financialDate", value: event.dates.financialDate)])
-        let records =
-            try [eventRecord]
+        return try [eventRecord]
             + event.components.map {
                 try FinancialInputCapture.record(
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
@@ -65,6 +60,37 @@ enum CardFundingCapture {
                     .init(spaceID: space, id: $0.id), metadata: $0.metadata,
                     values: [.money(name: "amount", value: $0.amount)])
             }
-        return try context.capturing(records)
+    }
+
+    private static func allocationValues(_ allocation: FundingAllocation) -> [CalculationInputValue] {
+        var values: [CalculationInputValue] = [
+            .money(name: "amount", value: allocation.assignment.money),
+            .label(name: "target", value: allocation.target.id.rawValue.uuidString),
+        ]
+        if let period = allocation.period {
+            values += [.date(name: "periodStart", value: period.start), .date(name: "periodEnd", value: period.end)]
+        } else {
+            values.append(.missing(name: "period", reason: "No allocation period"))
+        }
+        return values
+    }
+
+    private static func useValues(_ use: FundingUse, rate: ExchangeRateBasis?) -> [CalculationInputValue] {
+        let kind: String
+        switch use.kind {
+        case .consumed(let component):
+            kind = "consumed \(component.id.rawValue.uuidString)"
+        case .released(let confirmed):
+            kind = "released confirmed=\(confirmed)"
+        case .reassigned(let target, let confirmed):
+            kind = "reassigned \(target.id.rawValue.uuidString) confirmed=\(confirmed)"
+        }
+        var values: [CalculationInputValue] = [
+            .money(name: "amount", value: use.money),
+            .label(name: "allocation", value: use.allocation.id.rawValue.uuidString),
+            .label(name: "kind", value: kind),
+        ]
+        if let rate { values.append(.rate(name: "consumptionRate", value: rate)) }
+        return values
     }
 }

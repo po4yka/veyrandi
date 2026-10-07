@@ -20,7 +20,7 @@ struct RemainingPlanFixture {
             definition: .init(
                 name: name, kind: kind,
                 pricing: .init(
-                    quantity: ExactDecimal(quantity),
+                    quantity: price == nil ? nil : ExactDecimal(quantity),
                     unitPrice: price.map { try Money($0, currency: .usd) }, estimate: EstimateRange())))
     }
     func estimate(_ costs: [CostComponent]) throws -> FinancialCalculationResult<PlanCostCalculation> {

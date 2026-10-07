@@ -2,8 +2,8 @@ public struct BudgetCalculationSelection: Hashable, Sendable {
     public var rules: [BudgetRule] = []
     public var dateBasis: LedgerDateBasis = .financial
     public var includeCategoryDescendants = true
-    public var tags: [EntityID<ClassificationSplit>: Set<ScopedReference<Tag>>] = [:]
-    public var contexts: [EntityID<ClassificationSplit>: Set<ScopedReference<Context>>] = [:]
+    public var tagLinks: [TagLink] = []
+    public var contextLinks: [ContextLink] = []
     public init() {}
 }
 public struct BudgetRetainedBasis: Hashable, Sendable {
@@ -35,11 +35,17 @@ public struct BudgetPeriodCalculation: Hashable, Sendable {
     public let remaining: ExactQuantity?
     public let carry: ExactQuantity?
     public let ratio: ExactRational?
+    /// True when the stated capacity is positive, no effective capacity is left, and spending is positive.
+    public let capacityExhausted: Bool
     public let closedSpending: ExactQuantity?
     public let closedDivergence: ExactQuantity?
+    /// Gaps of this period, each ending with the period id.
+    public let gaps: [String]
+    /// True when no gap affects this period, so spending, capacity and divergence are exact.
+    public var isComplete: Bool { gaps.isEmpty }
     public func reaches(_ threshold: ExactRational) throws -> Bool? {
         guard !threshold.isNegative else { throw DomainValidationError.outOfRange("budget threshold") }
-        guard let ratio else { return nil }
+        guard let ratio else { return capacityExhausted ? true : nil }
         return try ratio.compared(to: threshold) != .orderedAscending
     }
 }
@@ -51,16 +57,17 @@ public enum BudgetEngine {
         try context.requireCurrent(current)
         try validate(input, context: context)
         let captured =
-            [PlanningEngineCapture.record(input.budget.id, input.budget.metadata)]
-            + input.periods.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            try [budgetCapture(input)]
+            + input.periods.map { try periodCapture($0, input: input) }
             + input.selection.rules.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+            + input.selection.contextLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
             + PlanningEngineCapture.ledger(input.ledger) + captureFunding(input)
         let context = try context.capturing(captured)
         guard input.budget.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "budget-period-v1", value: nil, gaps: ["inactive budget"])
         }
-        var state = BudgetCalculationState(input: input, context: context)
+        var state = try BudgetCalculationState(input: input, context: context)
         let periods = input.periods.filter { $0.metadata.state.hasFinancialEffect }
             .sorted { $0.definition.dates.start < $1.definition.dates.start }
         for period in periods { try state.include(period) }
@@ -82,5 +89,44 @@ extension BudgetEngine {
             carry = try PlanningEngineArithmetic.minimum(carry, MoneyCalculations.quantity(cap))
         }
         return carry
+    }
+}
+
+extension BudgetEngine {
+    /// Captures the inputs that change a result but are not records: selection flags and associations.
+    static func budgetCapture(_ input: BudgetCalculationInput) throws -> CalculationInputRevision {
+        let selection = input.selection
+        return try FinancialInputCapture.record(
+            ScopedReference(spaceID: input.budget.metadata.spaceID, id: input.budget.id),
+            metadata: input.budget.metadata,
+            values: [
+                .label(name: "dateBasis", value: selection.dateBasis.rawValue),
+                .label(name: "includeCategoryDescendants", value: String(selection.includeCategoryDescendants)),
+                .label(name: "tagLinks", value: canonical(selection.tagLinks)),
+            ])
+    }
+    static func periodCapture(_ period: BudgetPeriod, input: BudgetCalculationInput) throws -> CalculationInputRevision {
+        var values: [CalculationInputValue] = []
+        if let closed = input.retained.closedBases[period.id] {
+            values.append(.exact(name: "closedBasis", value: closed))
+        }
+        if let source = input.retained.cashFunding[period.id] {
+            values.append(.label(name: "cashFundingTarget", value: source.target.id.rawValue.uuidString))
+        }
+        return try FinancialInputCapture.record(
+            ScopedReference(spaceID: period.metadata.spaceID, id: period.id), metadata: period.metadata,
+            values: values)
+    }
+    private static func canonical(_ links: [TagLink]) -> String {
+        links.map { link in
+            let target: String
+            switch link.target {
+            case .event(let reference): target = "event:" + reference.id.rawValue.uuidString
+            case .component(let reference): target = "component:" + reference.id.rawValue.uuidString
+            case .split(let reference): target = "split:" + reference.id.rawValue.uuidString
+            }
+            return target + "=" + link.tag.id.rawValue.uuidString
+        }
+        .sorted().joined(separator: ";")
     }
 }
