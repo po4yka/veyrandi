@@ -42,9 +42,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 8. F482 Native claim quantization
 
-- [ ] 8.1 Add tests for bills and business: EUR component 32.07 at accepted rate 1.25 accepts a USD claim of 40.09 and rejects 40.10 with an out-of-range error; two claims of 20.05 and 20.04 (exact sum 32.072) are accepted. Red: 40.09 fails.
-- [ ] 8.2 Quantize the aggregate native claim to the component currency's minor units (half-even) before the cap comparison in both engines. Check: focused suites pass.
-- [ ] 8.3 Document the quantization in `docs/remaining-financial-calculations.md`.
+- [x] 8.1 Add tests for bills and business: EUR component 32.07 at accepted rate 1.25 accepts a USD claim of 40.09 and rejects 40.10 with an out-of-range error; two claims of 20.05 and 20.04 (exact sum 32.072) are accepted. Red: 40.09 fails.
+- [x] 8.2 Quantize the aggregate native claim to the component currency's minor units (half-even) before the cap comparison in both engines. Check: focused suites pass.
+- [x] 8.3 Document the quantization in `docs/remaining-financial-calculations.md`.
 
 ## 9. F477 Row order
 

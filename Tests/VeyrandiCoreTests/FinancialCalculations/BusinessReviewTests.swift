@@ -65,4 +65,23 @@ import VeyrandiCore
             try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
         }
     }
+
+    // F482
+    @Test(arguments: [(["40.09"], true), (["40.10"], false), (["20.05", "20.04"], true)])
+    func foreignShareIsQuantizedToTheComponentMinorUnits(_ shares: [String], _ valid: Bool) throws {
+        let fixture = try LifeReviewFixture()
+        let (euroAccount, euro) = try fixture.eurUnit()
+        let rate = try fixture.eurRate("1.25", on: fixture.base.day)
+        let income = try fixture.eurEvent(.income, "32.07", unit: euro, rates: [rate])
+        let read = try read(
+            fixture, events: [income], extra: [(euroAccount, euro)],
+            allocations: shares.map { (income, .income, try Money($0, currency: .usd)) })
+        if valid {
+            _ = try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+        } else {
+            #expect(throws: DomainValidationError.outOfRange("business actual shares")) {
+                try LifeCalculationEngine.business(read, currentReadBasis: fixture.base.basis)
+            }
+        }
+    }
 }

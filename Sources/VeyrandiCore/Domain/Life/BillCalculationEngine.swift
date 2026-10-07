@@ -21,9 +21,11 @@ extension LifeCalculationEngine {
             try BillCalculationValidation.validate(read, coverage: &coverage)
             var state = BillCalculationState(read: read)
             for settlement in read.settlements { try state.include(settlement) }
-            for (reference, native) in state.actualCaps {
-                let total = try (claims[reference] ?? .zero).adding(native)
-                try BillCalculationState.requireWithinLimit(total, limit: state.actualLimits[reference])
+            for (reference, claim) in state.actualClaims {
+                let total = try (claims[reference] ?? .zero).adding(claim.native)
+                guard try ActualClaimCap.isWithin(total, limit: claim.limit) else {
+                    throw DomainValidationError.outOfRange("bill actual coverage")
+                }
                 claims[reference] = total
             }
         }
@@ -111,13 +113,18 @@ enum BillCalculationValidation {
 
 }
 
+/// The exact native claims on one repayment actual and the limit they share.
+struct BillActualClaim {
+    let native: ExactRational
+    let limit: Money
+}
+
 struct BillCalculationState {
     let read: BillCalculationRead
     var received: [EntityID<BillShare>: Money] = [:]
     var forgiven: [EntityID<BillShare>: Money] = [:]
     var disputed: [EntityID<BillShare>: Money] = [:]
-    var actualCaps: [ScopedReference<EventComponent>: ExactRational] = [:]
-    var actualLimits: [ScopedReference<EventComponent>: Money] = [:]
+    var actualClaims: [ScopedReference<EventComponent>: BillActualClaim] = [:]
     var shareClaims: [EntityID<BillShare>: Money] = [:]
 
     mutating func include(_ settlement: BillSettlement) throws {
@@ -167,16 +174,11 @@ struct BillCalculationState {
         guard let amount = try accepted.converted(settlement.amount) else {
             throw DomainValidationError.missingReference("accepted conversion basis")
         }
-        let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
-        try Self.requireWithinLimit(cap, limit: limit)
-        actualCaps[ref] = cap
-        actualLimits[ref] = limit
-    }
-
-    static func requireWithinLimit(_ claim: ExactRational, limit: Money?) throws {
-        guard let limit, try claim.compared(to: ExactRational(limit.amount)) != .orderedDescending else {
+        let native = try (actualClaims[ref]?.native ?? .zero).adding(amount.value)
+        guard try ActualClaimCap.isWithin(native, limit: limit) else {
             throw DomainValidationError.outOfRange("bill actual coverage")
         }
+        actualClaims[ref] = .init(native: native, limit: limit)
     }
 
     private mutating func claim(_ amount: Money, share: BillShare) throws {

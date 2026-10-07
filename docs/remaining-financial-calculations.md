@@ -345,6 +345,8 @@ A bill received settlement and a business reimbursement accept a repayment actua
 
 When a bill settlement or business allocation needs the accepted conversion of its actual's event and that event has no eligible rate for the currency pair at its financial date, the calculation fails with `missingReference("accepted conversion basis")`. A rate dated after the event's financial date is not eligible. A currency mismatch error stays for real mismatches only.
 
+A bill or business cap check converts each claim to the currency of the actual component at the event's accepted rate and keeps the exact sum per component. Before it compares the sum with the component limit, it quantizes the sum to the component currency's minor units with half-even rounding. The quantization applies to the aggregate claim, not to each claim.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.

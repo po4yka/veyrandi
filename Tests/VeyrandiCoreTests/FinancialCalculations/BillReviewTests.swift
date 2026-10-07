@@ -298,4 +298,25 @@ import VeyrandiCore
                 fixture.read(parts, source: source, settlements: [settlement]), currentReadBasis: fixture.base.basis)
         }
     }
+
+    // F482
+    @Test(arguments: [(["40.09"], true), (["40.10"], false), (["20.05", "20.04"], true)])
+    func foreignClaimIsQuantizedToTheComponentMinorUnits(_ claims: [String], _ valid: Bool) throws {
+        let fixture = try LifeReviewFixture()
+        let (euroAccount, euro) = try fixture.eurUnit()
+        let rate = try fixture.eurRate("1.25", on: fixture.base.day)
+        let parts = try fixture.parts(personal: "20", shared: "80")
+        let receipt = try fixture.eurEvent(.debtPrincipal, "32.07", unit: euro, rates: [rate])
+        let source = try fixture.source([parts.event, receipt], extra: [(euroAccount, euro)])
+        let settlements = try claims.map { try fixture.received(parts.shared, $0, actual: receipt) }
+        let read = fixture.read(parts, source: source, settlements: settlements)
+        if valid {
+            let result = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+            #expect(result.value != nil)
+        } else {
+            #expect(throws: DomainValidationError.outOfRange("bill actual coverage")) {
+                try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+            }
+        }
+    }
 }

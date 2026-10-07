@@ -42,7 +42,7 @@ struct BusinessCalculationState {
             throw DomainValidationError.missingReference("accepted conversion basis")
         }
         let total = try (caps[allocation.component] ?? .zero).adding(native.value)
-        guard try total.compared(to: ExactRational(limit.amount)) != .orderedDescending else {
+        guard try ActualClaimCap.isWithin(total, limit: limit) else {
             throw DomainValidationError.outOfRange("business actual shares")
         }
         caps[allocation.component] = total
