@@ -142,8 +142,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 29. F583 Envelope epoch purpose (uncertain)
 
-- [ ] 29.1 Add tests: a write against a retired epoch throws `epochRetired`; a write against a pending epoch throws `epochPending`; a historical read against a retired epoch passes; both fail for a trashed epoch record and for another space. Red expected for the write and trashed cases; if none is red, close the group as a documented decision.
-- [ ] 29.2 Add `EnvelopePurpose` and `require(epoch:purpose:)`. Check: focused `SecurityRecordsTests`.
+- [x] 29.1 Add tests: a write against a retired epoch throws `epochRetired`; a write against a pending epoch throws `epochPending`; a historical read against a retired epoch passes; both fail for a trashed epoch record and for another space. Red expected for the write and trashed cases; if none is red, close the group as a documented decision.
+- [x] 29.2 Add `EnvelopePurpose` and `require(epoch:purpose:)`. Check: focused `SecurityRecordsTests`.
 
 ## 30. G-integration-b-4 Statistical observation scope (uncertain)
 

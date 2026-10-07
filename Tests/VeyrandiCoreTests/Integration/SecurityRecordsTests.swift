@@ -61,6 +61,44 @@ struct SecurityRecordsTests {
             )
         }
     }
+    @Test("An envelope write needs the current epoch and a historical read may use a retired one")
+    func envelopeEpochPurpose() throws {
+        let space = SpaceID()
+        let metadata = try RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created)
+        let current = SpaceKeyEpoch(metadata: metadata, generation: .initial)
+        let envelope = try EncryptedEnvelope(
+            metadata: metadata,
+            descriptor: .init(objectID: UUID(), revision: .initial, epoch: .init(spaceID: space, id: current.id)),
+            payload: .init(formatID: "synthetic-envelope", bytes: Data([7])))
+        func epoch(_ state: KeyEpochState, record: LifecycleState = .active, in space: SpaceID = space)
+            throws -> SpaceKeyEpoch
+        {
+            SpaceKeyEpoch(
+                id: current.id, metadata: try RecordMetadata(spaceID: space, state: record),
+                generation: .initial, epochState: state)
+        }
+        try envelope.require(epoch: current, purpose: .write)
+        try envelope.require(epoch: current, purpose: .historicalRead)
+        try envelope.require(epoch: epoch(.retired), purpose: .historicalRead)
+        #expect(throws: KeyGrantValidationError.epochRetired) {
+            try envelope.require(epoch: epoch(.retired), purpose: .write)
+        }
+        #expect(throws: KeyGrantValidationError.epochPending) {
+            try envelope.require(epoch: epoch(.pending), purpose: .write)
+        }
+        for purpose in [EnvelopePurpose.write, .historicalRead] {
+            #expect(throws: KeyGrantValidationError.epochInactive) {
+                try envelope.require(epoch: epoch(.current, record: .archived), purpose: purpose)
+            }
+            #expect(throws: DomainValidationError.scopeMismatch) {
+                try envelope.require(epoch: epoch(.current, in: SpaceID()), purpose: purpose)
+            }
+            #expect(throws: DomainValidationError.conflict) {
+                try envelope.require(epoch: SpaceKeyEpoch(metadata: metadata, generation: .initial), purpose: purpose)
+            }
+        }
+    }
+
     @Test("A member key grant checks current membership and exact recipient")
     func memberRecipient() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID(), createdAt: SecurityRecordsTests.created)

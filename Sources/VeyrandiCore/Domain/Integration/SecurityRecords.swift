@@ -124,7 +124,7 @@ public struct KeyGrantTerms: Hashable, Sendable {
     }
 }
 
-/// The cause of a failed key grant check. Missing references and expiry keep `DomainValidationError`.
+/// The cause of a failed key grant or envelope epoch check. Missing references and expiry keep `DomainValidationError`.
 public enum KeyGrantValidationError: Error, Hashable, Sendable {
     case recipientRevoked, recipientSuspended, recipientInactive, staleAccessRevision
     case epochRetired, epochPending, epochInactive, grantInactive, issuedBeforeEpoch
@@ -243,6 +243,12 @@ public struct EnvelopeDescriptor: Hashable, Sendable {
     }
 }
 
+/// Why a caller checks an envelope against its epoch. A write needs the current epoch. A historical read may use a
+/// retired epoch, because old envelopes keep the epoch that sealed them.
+public enum EnvelopePurpose: Hashable, Sendable {
+    case write, historicalRead
+}
+
 public struct EncryptedEnvelope: Hashable, DomainEntity {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
@@ -260,9 +266,16 @@ public struct EncryptedEnvelope: Hashable, DomainEntity {
         self.payload = payload
     }
 
-    public func require(epoch: SpaceKeyEpoch) throws {
+    public func require(epoch: SpaceKeyEpoch, purpose: EnvelopePurpose) throws {
         try epoch.metadata.require(spaceID: metadata.spaceID)
         guard epoch.id == descriptor.epoch.id else { throw DomainValidationError.conflict }
+        guard epoch.metadata.state == .active else { throw KeyGrantValidationError.epochInactive }
+        guard purpose == .write else { return }
+        switch epoch.epochState {
+        case .retired: throw KeyGrantValidationError.epochRetired
+        case .pending: throw KeyGrantValidationError.epochPending
+        case .current: break
+        }
     }
 }
 
