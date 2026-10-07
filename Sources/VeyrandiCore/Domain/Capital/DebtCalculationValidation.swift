@@ -82,7 +82,7 @@ enum DebtCalculationValidation {
         }
         let portion = try resolvedPortion(part, component: component, direction: input.debt.definition.direction)
         let movements = event.movements.filter { $0.component.id == part.component.id }
-        let limit = try actualLimit(component: component, movements: movements, input: input)
+        let limit = try actualLimit(component: component, movements: movements, debt: input.debt)
         try part.actualMoney.require(currency: component.amount.currency)
         let total = try (used[part.component] ?? Money(.zero, currency: part.actualMoney.currency)).adding(
             part.actualMoney)
@@ -91,18 +91,37 @@ enum DebtCalculationValidation {
         return portion
     }
 
+    /// The limit for a debt: a balanced principal needs the debt's linked liability account.
+    static func actualLimit(component: EventComponent, movements: [AccountMovement], debt: Debt) throws -> Money {
+        let direction = debt.definition.direction
+        guard
+            debt.definition.liabilityAccount != nil
+                || movements.allSatisfy({ $0.amount.isNegative == (direction == .owed) })
+        else { throw DomainValidationError.invalidValue("debt settlement direction") }
+        return try actualLimit(
+            component: component, movements: movements, direction: direction,
+            linkedAccount: debt.definition.liabilityAccount)
+    }
+
+    /// The amount of a repayment actual that one debt may claim. A balanced debtPrincipal component (net zero)
+    /// is limited to its linked side: the movements at `linkedAccount`, or without one the movements that
+    /// have the sign of the debt's repayment.
     static func actualLimit(
-        component: EventComponent, movements: [AccountMovement], input: DebtCalculationInput
+        component: EventComponent, movements: [AccountMovement], direction: DebtDirection,
+        linkedAccount: ScopedReference<AccountUnit>?
     ) throws -> Money {
-        let outgoing = input.debt.definition.direction == .owed
+        let outgoing = direction == .owed
         guard !movements.isEmpty else { throw DomainValidationError.missingReference("debt settlement movements") }
         if movements.allSatisfy({ $0.amount.isNegative == outgoing }) { return component.amount }
-        guard component.purpose == .debtPrincipal, let anchor = input.debt.definition.liabilityAccount,
+        guard component.purpose == .debtPrincipal,
             movements.allSatisfy({ $0.amount.currency == component.amount.currency })
         else { throw DomainValidationError.invalidValue("debt settlement direction") }
-        let linked = movements.filter { $0.accountUnit == anchor }
+        let isLinked: (AccountMovement) -> Bool = { movement in
+            linkedAccount.map { movement.accountUnit == $0 } ?? (movement.amount.isNegative != outgoing)
+        }
+        let linked = movements.filter(isLinked)
         guard !linked.isEmpty, linked.allSatisfy({ $0.amount.isNegative != outgoing }),
-            movements.contains(where: { $0.accountUnit != anchor && $0.amount.isNegative == outgoing })
+            movements.contains(where: { !isLinked($0) && $0.amount.isNegative == outgoing })
         else { throw DomainValidationError.invalidValue("debt settlement liability side") }
         let net = try movements.reduce(Money(.zero, currency: component.amount.currency)) {
             try $0.adding($1.amount)

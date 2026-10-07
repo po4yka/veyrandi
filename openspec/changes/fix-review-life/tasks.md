@@ -31,9 +31,9 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 6. G-life-1 Linked principal repayment actuals
 
-- [ ] 6.1 Add tests: a bill received settlement of 40 on a balanced receivable component (position -40, cash +40) is valid; 41 fails with `outOfRange("bill actual coverage")`; movements -40 and +30 fail with an invalid-value error; a business reimbursement of a balanced debtPrincipal component (-40, +40) is valid with a limit of 40. Red: `invalidValue("bill repayment actual")` and `invalidValue("business actual purpose")`.
-- [ ] 6.2 Change `DebtCalculationValidation.actualLimit` to take `direction` and `linkedAccount` and update its two Capital callers. Use it in `BillCalculationState.claimActual` (account of the share's receivable Debt) and `BusinessCalculationState.validatePurpose` (nil account). Check: focused bill, business and debt suites pass.
-- [ ] 6.3 Document the repayment shapes in `docs/remaining-financial-calculations.md`.
+- [x] 6.1 Add tests: a bill received settlement of 40 on a balanced receivable component (position -40, cash +40) is valid; 41 fails with `outOfRange("bill actual coverage")`; movements -40 and +30 fail with an invalid-value error; a business reimbursement of a balanced debtPrincipal component (-40, +40) is valid with a limit of 40. Red: `invalidValue("bill repayment actual")` and `invalidValue("business actual purpose")`.
+- [x] 6.2 Change `DebtCalculationValidation.actualLimit` to take `direction` and `linkedAccount` and update its two Capital callers. Use it in `BillCalculationState.claimActual` (account of the share's receivable Debt) and `BusinessCalculationState.validatePurpose` (nil account). Check: focused bill, business and debt suites pass.
+- [x] 6.3 Document the repayment shapes in `docs/remaining-financial-calculations.md`.
 
 ## 7. G-life-4 Missing conversion basis
 

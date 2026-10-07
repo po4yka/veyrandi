@@ -4,7 +4,7 @@ import VeyrandiCore
 @Suite struct BillReviewTests {
     // F490
     @Test func billActualAfterCutoffReturnsGapNotThrow() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let future = try FinancialDate(year: 2026, month: 10, day: 10)
         let parts = try fixture.parts(actualDate: future)
         let read = fixture.read(parts, source: try fixture.source([parts.event]))
@@ -14,7 +14,7 @@ import VeyrandiCore
     }
 
     @Test func billActualOnCutoffHasSummaryAndNoGap() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let read = fixture.read(parts, source: try fixture.source([parts.event]))
         let result = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
@@ -24,7 +24,7 @@ import VeyrandiCore
 
     // G-life-2
     @Test func twoBillsCannotOverClaimOneReceivableDebt() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let debt = try fixture.debt(principal: "100")
         let first = try fixture.parts(personal: "20", shared: "80", debt: debt)
         let second = try fixture.parts(personal: "20", shared: "80", debt: debt)
@@ -37,7 +37,7 @@ import VeyrandiCore
     }
 
     @Test func billsWithinTheDebtPrincipalPassPortfolioValidation() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let debt = try fixture.debt(principal: "100")
         let first = try fixture.parts(personal: "60", shared: "40", debt: debt)
         let second = try fixture.parts(personal: "40", shared: "60", debt: debt)
@@ -47,7 +47,7 @@ import VeyrandiCore
     }
 
     @Test func portfolioRejectsTheSameBillTwice() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let read = fixture.read(parts, source: try fixture.source([parts.event]))
         #expect(throws: DomainValidationError.duplicateIdentity) {
@@ -57,7 +57,7 @@ import VeyrandiCore
 
     // F818
     @Test func receivedAndForgivenSettlementsCannotExceedTheShare() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let receipt = try fixture.receipt("50")
         let source = try fixture.source([parts.event, receipt])
@@ -78,7 +78,7 @@ import VeyrandiCore
     }
 
     @Test func inactiveBillIsRejected() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let trashed = try RecordMetadata(
             spaceID: fixture.space, createdAt: fixture.base.metadata.createdAt,
@@ -96,7 +96,7 @@ import VeyrandiCore
 
     @Test(arguments: ["purpose", "total"])
     func billActualMustBeTheExpenseOfTheBillTotal(_ mismatch: String) throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let base = fixture.base
         let parts = try fixture.parts()
         let event: LedgerEvent
@@ -125,7 +125,7 @@ import VeyrandiCore
     }
 
     @Test func billCurrencyWithoutRateReturnsRateGap() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let base = fixture.base
         let eurAccount = try Account(metadata: base.metadata, name: "Euro account", type: .bank)
         let eurUnit = try AccountUnit(
@@ -160,7 +160,7 @@ import VeyrandiCore
 
     @Test(arguments: ["personal share", "currency"])
     func settlementNeedsASharedShareInItsCurrency(_ invalid: String) throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let receipt = try fixture.receipt("50")
         let source = try fixture.source([parts.event, receipt])
@@ -178,7 +178,7 @@ import VeyrandiCore
 
     // F470
     @Test func removedShareOfAnotherBillIsRejected() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: EntityID<SplitBill>()))
         let read = fixture.read(
@@ -189,7 +189,7 @@ import VeyrandiCore
     }
 
     @Test func activeSettlementOfARemovedShareOfTheSameBillIsRejected() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: parts.bill.id))
         let settlement = try BillSettlement(
@@ -204,7 +204,7 @@ import VeyrandiCore
     }
 
     @Test func removedSettlementOfARemovedShareHasNoEffect() throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
         let removed = try fixture.removedShare(of: .init(spaceID: fixture.space, id: parts.bill.id))
         let settlement = try BillSettlement(
@@ -220,7 +220,7 @@ import VeyrandiCore
     // F469
     @Test(arguments: [("60", "60", false), ("40", "60", true)])
     func twoBillsCannotOverClaimOneRepaymentComponent(_ first: String, _ second: String, _ valid: Bool) throws {
-        let fixture = try BillReviewFixture()
+        let fixture = try LifeReviewFixture()
         let one = try fixture.parts(personal: "20", shared: "80")
         let two = try fixture.parts(personal: "20", shared: "80")
         let receipt = try fixture.receipt("100")
@@ -238,6 +238,44 @@ import VeyrandiCore
             #expect(throws: DomainValidationError.outOfRange("bill actual coverage")) {
                 try LifeCalculationEngine.validateBillPortfolio(reads, currentReadBasis: fixture.base.basis)
             }
+        }
+    }
+
+    // G-life-1
+    @Test(arguments: [("40", true), ("41", false)])
+    func balancedLinkedReceiptIsAValidRepaymentActual(_ claim: String, _ valid: Bool) throws {
+        let fixture = try LifeReviewFixture()
+        let (positionAccount, position) = try fixture.positionUnit()
+        let debt = try fixture.debt(principal: "41", liabilityAccount: position)
+        let parts = try fixture.parts(personal: "59", shared: "41", debt: debt)
+        let receipt = try fixture.balancedReceipt(position: "40", cash: "40", positionUnit: position)
+        let source = try fixture.source([parts.event, receipt], extra: [(positionAccount, position)])
+        let settlement = try fixture.received(parts.shared, claim, actual: receipt)
+        let read = fixture.read(parts, source: source, debts: [debt], settlements: [settlement])
+        if valid {
+            let result = try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+            let row = try #require(result.value?.participants.first { !$0.personal })
+            #expect(row.received.value == (try ExactRational(ExactDecimal("40"))))
+        } else {
+            #expect(throws: DomainValidationError.outOfRange("bill actual coverage")) {
+                try LifeCalculationEngine.bill(read, currentReadBasis: fixture.base.basis)
+            }
+        }
+    }
+
+    @Test func unbalancedMixedReceiptIsRejected() throws {
+        let fixture = try LifeReviewFixture()
+        let (positionAccount, position) = try fixture.positionUnit()
+        let debt = try fixture.debt(principal: "40", liabilityAccount: position)
+        let parts = try fixture.parts(personal: "60", shared: "40", debt: debt)
+        let receipt = try fixture.balancedReceipt(
+            position: "40", cash: "30", component: "10", positionUnit: position)
+        let source = try fixture.source([parts.event, receipt], extra: [(positionAccount, position)])
+        let settlement = try fixture.received(parts.shared, "10", actual: receipt)
+        #expect(throws: DomainValidationError.invalidValue("unbalanced debt settlement")) {
+            try LifeCalculationEngine.bill(
+                fixture.read(parts, source: source, debts: [debt], settlements: [settlement]),
+                currentReadBasis: fixture.base.basis)
         }
     }
 }

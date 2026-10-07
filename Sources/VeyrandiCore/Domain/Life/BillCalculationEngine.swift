@@ -131,7 +131,7 @@ struct BillCalculationState {
         else { throw DomainValidationError.invalidValue("bill settlement share") }
         switch settlement.kind {
         case .received(let ref):
-            try claimActual(settlement, reference: ref)
+            try claimActual(settlement, reference: ref, share: share)
             try claim(settlement.amount, share: share)
             guard settlement.date <= read.source.context.cutoff else { return }
             received[share.id] = try (received[share.id] ?? Money(.zero, currency: share.amount.currency)).adding(
@@ -149,12 +149,18 @@ struct BillCalculationState {
     }
 
     private mutating func claimActual(
-        _ settlement: BillSettlement, reference ref: ScopedReference<EventComponent>
+        _ settlement: BillSettlement, reference ref: ScopedReference<EventComponent>, share: BillShare
     ) throws {
         let actual = try read.source.component(ref, includeFuture: true)
         guard actual.component.purpose == .debtPrincipal, actual.event.dates.financialDate == settlement.date,
-            actual.movements.allSatisfy({ $0.amount.isPositive }), ref != read.bill.actual
+            ref != read.bill.actual
         else { throw DomainValidationError.invalidValue("bill repayment actual") }
+        let linkedAccount = share.definition.receivable.flatMap { receivable in
+            read.debts.first { $0.id == receivable.id }?.definition.liabilityAccount
+        }
+        let limit = try DebtCalculationValidation.actualLimit(
+            component: actual.component, movements: actual.movements, direction: .receivable,
+            linkedAccount: linkedAccount)
         let accepted = try FinancialCalculationContext(
             basis: read.source.context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
@@ -162,9 +168,9 @@ struct BillCalculationState {
             throw DomainValidationError.currencyMismatch
         }
         let cap = try (actualCaps[ref] ?? .zero).adding(amount.value)
-        try Self.requireWithinLimit(cap, limit: actual.component.amount)
+        try Self.requireWithinLimit(cap, limit: limit)
         actualCaps[ref] = cap
-        actualLimits[ref] = actual.component.amount
+        actualLimits[ref] = limit
     }
 
     static func requireWithinLimit(_ claim: ExactRational, limit: Money?) throws {

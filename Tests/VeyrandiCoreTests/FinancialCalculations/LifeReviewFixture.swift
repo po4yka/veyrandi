@@ -11,7 +11,7 @@ struct BillReviewParts {
     let shared: BillShare
 }
 
-struct BillReviewFixture {
+struct LifeReviewFixture {
     let base: FinancialEngineFixture
     var space: SpaceID { base.metadata.spaceID }
 
@@ -69,7 +69,7 @@ struct BillReviewFixture {
     }
 
     func positionUnit() throws -> (Account, AccountUnit) {
-        let account = try Account(metadata: base.metadata, name: "Loan position", type: .bank)
+        let account = try Account(metadata: base.metadata, name: "Loan position", type: .credit)
         let unit = try AccountUnit(
             metadata: base.metadata, account: .init(spaceID: space, id: account.id), currency: .usd)
         return (account, unit)
@@ -89,11 +89,14 @@ struct BillReviewFixture {
 
     /// A repayment actual: the position unit decreases by `position` while cash increases by `cash`.
     func balancedReceipt(
-        position: String, cash: String, positionUnit: AccountUnit, on date: FinancialDate? = nil
+        position: String, cash: String, component amount: String? = nil, positionUnit: AccountUnit,
+        on date: FinancialDate? = nil
     ) throws -> LedgerEvent {
         let cashMoney = try Money(cash, currency: .usd)
         let positionMoney = try Money(position, currency: .usd)
-        let component = try EventComponent(metadata: base.metadata, purpose: .debtPrincipal, amount: cashMoney)
+        let component = try EventComponent(
+            metadata: base.metadata, purpose: .debtPrincipal,
+            amount: amount.map { try Money($0, currency: .usd) } ?? cashMoney)
         let ref = ScopedReference<EventComponent>(spaceID: space, id: component.id)
         let movements = try [
             AccountMovement(metadata: base.metadata, component: ref, unit: base.unit, amount: cashMoney),

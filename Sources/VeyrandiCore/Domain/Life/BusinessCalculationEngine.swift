@@ -34,7 +34,7 @@ struct BusinessCalculationState {
         }
         let actual = try read.source.component(allocation.component, includeFuture: true)
         let flow = try ReportFlow.kind(component: actual.component, movements: actual.event.movements)
-        try validatePurpose(allocation.definition.purpose, actual: actual, flow: flow)
+        let limit = try validatePurpose(allocation.definition.purpose, actual: actual, flow: flow)
         let acceptedContext = try FinancialCalculationContext(
             basis: context.basis, cutoff: actual.event.dates.financialDate,
             reportingCurrency: actual.component.amount.currency, rates: actual.event.content.conversionRates)
@@ -43,7 +43,7 @@ struct BusinessCalculationState {
             throw DomainValidationError.currencyMismatch
         }
         let total = try (caps[allocation.component] ?? .zero).adding(native.value)
-        guard try total.compared(to: ExactRational(actual.component.amount.amount)) != .orderedDescending else {
+        guard try total.compared(to: ExactRational(limit.amount)) != .orderedDescending else {
             throw DomainValidationError.outOfRange("business actual shares")
         }
         caps[allocation.component] = total
@@ -59,9 +59,10 @@ struct BusinessCalculationState {
         values[allocation.definition.purpose] = try (values[allocation.definition.purpose] ?? .zero).adding(signed)
     }
 
+    /// Checks the actual against the allocation purpose and returns the amount that allocations may claim.
     private func validatePurpose(
         _ purpose: BusinessPurpose, actual: ResolvedFinancialComponent, flow: ReportFlow
-    ) throws {
+    ) throws -> Money {
         let valid: Bool
         switch purpose {
         case .income: valid = flow.income
@@ -71,12 +72,15 @@ struct BusinessCalculationState {
                 actual.component.purpose == .assetPrincipal
                 && actual.movements.allSatisfy { $0.amount.isNegative }
         case .reimbursement:
-            valid =
-                [.debtPrincipal, .depositReturn].contains(actual.component.purpose)
-                && actual.movements.allSatisfy { $0.amount.isPositive }
+            if actual.component.purpose == .debtPrincipal {
+                return try DebtCalculationValidation.actualLimit(
+                    component: actual.component, movements: actual.movements, direction: .receivable,
+                    linkedAccount: nil)
+            }
+            valid = actual.component.purpose == .depositReturn && actual.movements.allSatisfy { $0.amount.isPositive }
         }
         guard valid else { throw DomainValidationError.invalidValue("business actual purpose") }
-
+        return actual.component.amount
     }
 
     mutating func result() throws -> FinancialCalculationResult<BusinessSummary> {
