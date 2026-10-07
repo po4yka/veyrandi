@@ -7,10 +7,53 @@ struct LedgerTransferTests {
     func foreignBilateralNeedsBasis() throws {
         let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur))
         let destination = try side(space: SpaceID(), amount: Money("90", currency: .usd))
-        let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])
-        #expect(throws: (any Error).self) {
+        let spaces: Set<SpaceID> = [source.event.spaceID, destination.event.spaceID]
+        let disclosure = CrossSpaceDisclosure(permittedReaderSpaces: spaces)
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        func basis(_ pair: CurrencyPair) throws -> ExchangeRateBasis {
+            try ExchangeRateBasis(
+                pair: pair, rate: ExactDecimal("0.9"), provenance: .init(source: "Synthetic accepted rate", date: date))
+        }
+        let accepted = try basis(.init(source: .eur, destination: .usd))
+        let transfer = try CrossSpaceTransfer(
+            source: source, destination: destination,
+            terms: .init(disclosure: disclosure, conversionBasis: accepted))
+        #expect(transfer.terms.conversionBasis == accepted)
+        #expect(transfer.source.amount == (try Money("-100", currency: .eur)))
+        #expect(transfer.destination.amount == (try Money("90", currency: .usd)))
+        // 100 EUR at 0.9 is exactly 90 USD, so 91 USD is not the converted amount.
+        let wrongDestination = try side(space: destination.event.spaceID, amount: Money("91", currency: .usd))
+        #expect(throws: DomainValidationError.invalidValue("bilateral converted amount")) {
+            try CrossSpaceTransfer(
+                source: source, destination: wrongDestination,
+                terms: .init(disclosure: disclosure, conversionBasis: accepted))
+        }
+        // A basis for the opposite pair does not describe this conversion.
+        let reversed = try basis(.init(source: .usd, destination: .eur))
+        #expect(throws: DomainValidationError.missingReference("bilateral conversion")) {
+            try CrossSpaceTransfer(
+                source: source, destination: destination,
+                terms: .init(disclosure: disclosure, conversionBasis: reversed))
+        }
+        #expect(throws: DomainValidationError.missingReference("bilateral conversion")) {
             try CrossSpaceTransfer(source: source, destination: destination, terms: .init(disclosure: disclosure))
         }
+    }
+
+    @Test("A cross-space transfer discloses only to its own spaces and may record a conflict")
+    func scopedDisclosureAndConflict() throws {
+        let source = try side(space: SpaceID(), amount: Money("-100", currency: .eur))
+        let destination = try side(space: SpaceID(), amount: Money("100", currency: .eur))
+        let spaces: Set<SpaceID> = [source.event.spaceID, destination.event.spaceID]
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try CrossSpaceTransfer(
+                source: source, destination: destination,
+                terms: .init(disclosure: .init(permittedReaderSpaces: spaces.union([SpaceID()]))))
+        }
+        let conflict = try CrossSpaceTransfer(
+            source: source, destination: destination,
+            terms: .init(disclosure: .init(permittedReaderSpaces: spaces), state: .conflict("Amounts disagree")))
+        #expect(conflict.state == .conflict("Amounts disagree"))
     }
 
     @Test("Foreign transfer and fee preserve exact side amounts and one fee expense")

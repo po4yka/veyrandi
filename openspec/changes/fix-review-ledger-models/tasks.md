@@ -144,11 +144,11 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 29. F119 Test gaps for scoped models
 
-- [ ] 29.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerScopedModelTests.swift`: `EntryTemplate` rejects a foreign-space unit, category or association and a blank name; `AttachmentLink` and `TagLink` reject a foreign-space target; `CounterpartyAlias` rejects a blank name; `ClassificationSplit.validateTotal` rejects a short total, a foreign component and a foreign space; `selectedRows` accepts an empty selection. Test-only: record any red result as a new finding.
+- [x] 29.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerScopedModelTests.swift`: `EntryTemplate` rejects a foreign-space unit, category or association and a blank name; `AttachmentLink` and `TagLink` reject a foreign-space target; `CounterpartyAlias` rejects a blank name; `ClassificationSplit.validateTotal` rejects a short total, a foreign component and a foreign space; `selectedRows` accepts an empty selection. Test-only: record any red result as a new finding.
 
 ## 30. F834 Foreign-currency cross-space transfer tests
 
-- [ ] 30.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift` and tighten `foreignBilateralNeedsBasis` to the exact error: success for -100 EUR to 90 USD with a EUR to USD basis of 0.9 that retains the basis; `invalidValue("bilateral converted amount")` for 91 USD; `missingReference("bilateral conversion")` for a USD to EUR pair and for no basis; `scopeMismatch` for a reader space outside both spaces; a `.conflict` state with a reason is valid. Test-only: record any red result as a new finding.
+- [x] 30.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift` and tighten `foreignBilateralNeedsBasis` to the exact error: success for -100 EUR to 90 USD with a EUR to USD basis of 0.9 that retains the basis; `invalidValue("bilateral converted amount")` for 91 USD; `missingReference("bilateral conversion")` for a USD to EUR pair and for no basis; `scopeMismatch` for a reader space outside both spaces; a `.conflict` state with a reason is valid. Test-only: record any red result as a new finding.
 
 ## 31. Documentation closeout
 
