@@ -165,8 +165,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 33. F346 Cost hierarchy lifecycle
 
-- [ ] 33.1 Add tests in `CostHierarchyTests`: a trashed component with a missing parent passes; an effective component with a missing parent throws; a cycle through a trashed component is still found from an effective root. Red for the first.
-- [ ] 33.2 Start chains only from components with financial effect. Check: focused tests pass.
+- [x] 33.1 Add tests in `CostHierarchyTests`: a trashed component with a missing parent passes; an effective component with a missing parent throws; a cycle through a trashed component is still found from an effective root. Red for the first.
+- [x] 33.2 Start chains only from components with financial effect. Check: focused tests pass.
 
 ## 34. G-planning-budget-card-9 Cost hierarchy cost
 

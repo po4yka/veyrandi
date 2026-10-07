@@ -69,7 +69,7 @@ public struct CostComponent: DomainEntity, Hashable, Sendable {
     public static func validateHierarchy(_ components: [Self]) throws {
         try PlanningValidation.unique(components.map(\.id))
         let byID = Dictionary(uniqueKeysWithValues: components.map { ($0.id, $0) })
-        for component in components {
+        for component in components where component.metadata.state.hasFinancialEffect {
             var seen: Set<EntityID<Self>> = [component.id]
             var parent = component.definition.parent
             while let reference = parent {
