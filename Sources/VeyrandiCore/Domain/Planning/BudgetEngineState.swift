@@ -1,20 +1,22 @@
 struct BudgetCalculationState {
     let input: BudgetCalculationInput
     let context: FinancialCalculationContext
+    let index: BudgetSpendingIndex
     var carry: ExactQuantity
     var carryKnown = true
     /// True while the carry flowing into the next period came from a period that ends after the cutoff.
     var carryProvisional = false
     var results: [BudgetPeriodCalculation] = []
     var gaps: [String] = []
-    init(input: BudgetCalculationInput, context: FinancialCalculationContext) {
+    init(input: BudgetCalculationInput, context: FinancialCalculationContext) throws {
         self.input = input
         self.context = context
+        index = try BudgetSpendingIndex(input, cutoff: context.cutoff)
         carry = PlanningEngineArithmetic.zero(input.budget.definition.currency)
     }
     mutating func include(_ period: BudgetPeriod) throws {
         var found: [String] = []
-        let spending = try BudgetEngine.spend(input, period: period, context: context, gaps: &found)
+        let spending = try BudgetEngine.spend(input, index: index, period: period, context: context, gaps: &found)
         let spendingKnown = found.isEmpty
         let cash =
             try input.budget.definition.mode == .cashAssignment

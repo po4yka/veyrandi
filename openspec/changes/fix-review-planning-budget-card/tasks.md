@@ -55,8 +55,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 11. F352 Budget spending index
 
-- [ ] 11.1 Add a characterization test with 366 daily periods and 2000 events that compares per-period spending with an expected table. It passes before and after; red is not expected for a performance change.
-- [ ] 11.2 Build the spending index once per evaluation (design: Budget performance). Check: all budget tests pass unchanged.
+- [x] 11.1 Add a characterization test with 366 daily periods and 2000 events that compares per-period spending with an expected table. It passes before and after; red is not expected for a performance change.
+- [x] 11.2 Build the spending index once per evaluation (design: Budget performance). Check: all budget tests pass unchanged.
 
 ## 12. F320 Missing-date gap
 

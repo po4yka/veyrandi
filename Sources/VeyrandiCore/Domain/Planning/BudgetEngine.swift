@@ -67,7 +67,7 @@ public enum BudgetEngine {
             return try FinancialCalculationResult(
                 context: context, formula: "budget-period-v1", value: nil, gaps: ["inactive budget"])
         }
-        var state = BudgetCalculationState(input: input, context: context)
+        var state = try BudgetCalculationState(input: input, context: context)
         let periods = input.periods.filter { $0.metadata.state.hasFinancialEffect }
             .sorted { $0.definition.dates.start < $1.definition.dates.start }
         for period in periods { try state.include(period) }

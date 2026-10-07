@@ -87,48 +87,39 @@ extension BudgetEngine {
         }
     }
     static func spend(
-        _ input: BudgetCalculationInput, period: BudgetPeriod,
+        _ input: BudgetCalculationInput, index: BudgetSpendingIndex, period: BudgetPeriod,
         context: FinancialCalculationContext, gaps: inout [String]
     ) throws -> ExactQuantity {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
-        let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
-        let links = BudgetLinkIndex(input.selection)
-        let restrictsByCategory = input.selection.rules.contains {
-            $0.metadata.state.hasFinancialEffect && !$0.selection.excluded && !$0.selection.categories.isEmpty
-        }
-        for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
-            guard event.dates.financialDate <= context.cutoff else { continue }
-            guard let day = event.dates.day(for: input.selection.dateBasis) else {
-                if try event.components.contains(where: { try consumption($0, event: event) }) {
-                    gaps.append("budget missing date \(event.id.rawValue)")
-                }
+        for entry in index.entries(in: period.definition.dates) {
+            let event = entry.event
+            guard entry.day != nil else {
+                gaps.append("budget missing date \(event.id.rawValue)")
                 continue
             }
-            guard period.definition.dates.contains(day), day <= context.cutoff else { continue }
-            for part in event.components {
-                guard try consumption(part, event: event) else { continue }
+            for part in entry.consumed {
                 let splits = event.content.classifications.filter { $0.component.id == part.id }
                 let relatedAccounts = Set(
                     event.movements.filter { $0.component.id == part.id }
-                        .compactMap { accounts[$0.accountUnit.id] })
-                let eventTargets = links.targets(event: event, component: part)
-                let contexts = links.contexts(event: event)
+                        .compactMap { index.accounts[$0.accountUnit.id] })
+                let eventTargets = index.links.targets(event: event, component: part)
+                let contexts = index.links.contexts(event: event)
                 if splits.isEmpty {
                     let slice = BudgetSliceSelection(
-                        categories: [], accounts: relatedAccounts, tags: links.tags(eventTargets),
+                        categories: [], accounts: relatedAccounts, tags: index.links.tags(eventTargets),
                         contexts: contexts.full, sharedContexts: contexts.shared)
                     if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                         try add(
                             part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
-                    } else if part.purpose == .refund, restrictsByCategory {
+                    } else if part.purpose == .refund, index.restrictsByCategory {
                         gaps.append("budget unclassified refund \(part.id.rawValue)")
                     }
                 } else {
                     for split in splits where split.metadata.state.hasFinancialEffect {
+                        let target = ClassificationTarget.split(.init(spaceID: event.metadata.spaceID, id: split.id))
                         let slice = BudgetSliceSelection(
-                            categories: categories(split.category, input: input), accounts: relatedAccounts,
-                            tags: links.tags(
-                                eventTargets.union([.split(.init(spaceID: event.metadata.spaceID, id: split.id))])),
+                            categories: index.categories(split.category),
+                            accounts: relatedAccounts, tags: index.links.tags(eventTargets.union([target])),
                             contexts: contexts.full, sharedContexts: contexts.shared)
                         if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                             try add(
@@ -140,19 +131,6 @@ extension BudgetEngine {
             }
         }
         return total
-    }
-    static func categories(_ category: ScopedReference<Category>?, input: BudgetCalculationInput) -> Set<
-        ScopedReference<Category>
-    > {
-        guard let category else { return [] }
-        var selected: Set<ScopedReference<Category>> = [category]
-        guard input.selection.includeCategoryDescendants else { return selected }
-        let records = Dictionary(uniqueKeysWithValues: input.ledger.catalog.categories.map { ($0.id, $0) })
-        var current = records[category.id]
-        while let parent = current?.parent, selected.insert(parent).inserted {
-            current = records[parent.id]
-        }
-        return selected
     }
     static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
         if [.expense, .fee, .retainedDeposit, .refund].contains(part.purpose) { return true }
@@ -214,42 +192,4 @@ struct BudgetSliceSelection {
     let contexts: Set<ScopedReference<Context>>
     /// Contexts that reach the slice only through an apportioned link.
     let sharedContexts: Set<ScopedReference<Context>>
-}
-
-/// Tag and context links of one evaluation, indexed by target.
-struct BudgetLinkIndex {
-    private let tagsByTarget: [ClassificationTarget: Set<ScopedReference<Tag>>]
-    private let contextsByEvent:
-        [EntityID<LedgerEvent>: (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>)]
-
-    init(_ selection: BudgetCalculationSelection) {
-        tagsByTarget = Dictionary(grouping: selection.tagLinks, by: \.target).mapValues { Set($0.map(\.tag)) }
-        var contexts:
-            [EntityID<LedgerEvent>: (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>)] = [:]
-        for link in selection.contextLinks where link.metadata.state.hasFinancialEffect {
-            guard case .event(let reference) = link.target else { continue }
-            var entry = contexts[reference.id] ?? ([], [])
-            if link.attribution == .fullReference {
-                entry.full.insert(link.context)
-            } else {
-                entry.shared.insert(link.context)
-            }
-            contexts[reference.id] = entry
-        }
-        contextsByEvent = contexts
-    }
-
-    func targets(event: LedgerEvent, component: EventComponent) -> Set<ClassificationTarget> {
-        let space = event.metadata.spaceID
-        return [.event(.init(spaceID: space, id: event.id)), .component(.init(spaceID: space, id: component.id))]
-    }
-
-    func tags(_ targets: Set<ClassificationTarget>) -> Set<ScopedReference<Tag>> {
-        targets.reduce(into: []) { $0.formUnion(tagsByTarget[$1] ?? []) }
-    }
-
-    func contexts(event: LedgerEvent) -> (full: Set<ScopedReference<Context>>, shared: Set<ScopedReference<Context>>) {
-        let entry = contextsByEvent[event.id] ?? ([], [])
-        return (entry.full, entry.shared.subtracting(entry.full))
-    }
 }
