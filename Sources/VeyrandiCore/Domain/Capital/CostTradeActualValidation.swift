@@ -1,7 +1,7 @@
 enum CostTradeActualValidation {
-    static func validate(_ records: CostBasisRecords) throws {
+    static func validate(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         var used: Set<ScopedReference<EventComponent>> = []
-        for trade in records.trades where trade.metadata.state.hasFinancialEffect {
+        for trade in records.trades where trade.metadata.state.hasFinancialEffect && trade.terms.date <= cutoff {
             guard let event = records.events.first(where: { $0.id == trade.cashEvent.id }),
                 event.metadata.state.hasFinancialEffect, event.dates.financialDate == trade.terms.date
             else {

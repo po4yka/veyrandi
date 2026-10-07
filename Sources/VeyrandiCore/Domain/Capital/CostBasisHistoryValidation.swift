@@ -32,9 +32,9 @@ enum CostBasisHistoryValidation {
             }
         }
         try validateActions(records, cutoff: context.cutoff)
-        try validateDisposals(records)
-        try validateAcquisitions(records)
-        try CostTradeActualValidation.validate(records)
+        try validateDisposals(records, cutoff: context.cutoff)
+        try validateAcquisitions(records, cutoff: context.cutoff)
+        try CostTradeActualValidation.validate(records, cutoff: context.cutoff)
     }
 
     private static func validateCorporateLots(_ records: CostBasisRecords, space: SpaceID) throws {
@@ -74,14 +74,16 @@ enum CostBasisHistoryValidation {
         }
     }
 
-    private static func validateDisposals(_ records: CostBasisRecords) throws {
+    /// Links and scope are checked for every record. Lifecycle and date rules apply only to records up to the cutoff, so
+    /// a later record that is still incomplete does not fail an earlier calculation.
+    private static func validateDisposals(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         for disposal in records.disposals {
             guard let lot = records.lots.first(where: { $0.id == disposal.lot.id }),
                 let trade = records.trades.first(where: { $0.id == disposal.trade.id }), trade.terms.side == .sell
             else {
                 throw DomainValidationError.missingReference("history disposal links")
             }
-            if disposal.metadata.state.hasFinancialEffect {
+            if disposal.metadata.state.hasFinancialEffect, trade.terms.date <= cutoff {
                 guard lot.metadata.state.hasFinancialEffect, trade.metadata.state.hasFinancialEffect,
                     lot.basis.acquired <= trade.terms.date
                 else {
@@ -91,7 +93,7 @@ enum CostBasisHistoryValidation {
         }
     }
 
-    private static func validateAcquisitions(_ records: CostBasisRecords) throws {
+    private static func validateAcquisitions(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         for (lotID, reference) in records.acquisitionTrades {
             try reference.require(spaceID: records.position.metadata.spaceID)
             guard let lot = records.lots.first(where: { $0.id == lotID }),
@@ -103,6 +105,7 @@ enum CostBasisHistoryValidation {
         }
         let acquired = records.lots.filter {
             $0.metadata.state.hasFinancialEffect && $0.basis.acquired > records.position.basis.asOf
+                && $0.basis.acquired <= cutoff
         }
         for lot in acquired {
             guard records.acquisitionTrades[lot.id] != nil else {
@@ -117,7 +120,8 @@ enum CostBasisHistoryValidation {
                 throw DomainValidationError.invalidValue("lot of a trashed acquisition trade")
             }
         }
-        for trade in records.trades where trade.metadata.state.hasFinancialEffect && trade.terms.side == .buy {
+        for trade in records.trades
+        where trade.metadata.state.hasFinancialEffect && trade.terms.side == .buy && trade.terms.date <= cutoff {
             let lots = records.lots.filter {
                 $0.metadata.state.hasFinancialEffect && records.acquisitionTrades[$0.id]?.id == trade.id
             }

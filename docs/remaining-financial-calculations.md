@@ -242,7 +242,10 @@ cost; when a lot cost is unknown, the known costs must not exceed it and the
 history reports the cost gap. A position without a cost states no check.
 The lots of a buy trade follow the same rule against gross plus fees: equal when
 every lot cost is known, and not above it when one is unknown. An active lot
-bought after the anchor needs a buy trade with financial effect.
+bought after the anchor needs a buy trade with financial effect. These lot,
+trade cash and disposal date checks apply only to records dated on or before the
+cutoff, so a later incomplete record does not fail an earlier calculation; links,
+owner and scope checks still cover every record.
 
 Each supplied movement cost, adjustment cost and basis treatment must be keyed by
 an effective record of the right kind in the same input: a movement, a quantity
