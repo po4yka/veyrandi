@@ -5,9 +5,8 @@ public struct LocalizedLabel: Hashable, Sendable {
     public let russian: String
 
     public init(english: String, russian: String) throws {
-        guard !english.isEmpty, !russian.isEmpty else { throw DomainValidationError.invalidValue("localized label") }
-        self.english = english
-        self.russian = russian
+        self.english = try IntegrationValidation.requireNonblank(english, field: "localized label")
+        self.russian = try IntegrationValidation.requireNonblank(russian, field: "localized label")
     }
 }
 
@@ -24,9 +23,8 @@ public struct ActionDefinition: Hashable, DomainEntity {
     public init(
         id: EntityID<Self> = .init(), stableID: String, title: LocalizedLabel, kind: AutomationActionKind
     ) throws {
-        guard !stableID.isEmpty else { throw DomainValidationError.invalidValue("action identity") }
         self.id = id
-        self.stableID = stableID
+        self.stableID = try IntegrationValidation.requireNonblank(stableID, field: "action identity")
         self.title = title
         self.kind = kind
     }

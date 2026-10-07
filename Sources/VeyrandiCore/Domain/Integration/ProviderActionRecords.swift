@@ -63,14 +63,13 @@ public struct AuthorizationResult: Hashable, DomainEntity {
         state: ExternalActionState, providerReference: String? = nil
     ) throws {
         try intent.require(spaceID: metadata.spaceID)
-        guard providerReference.map({ !$0.isEmpty }) ?? true else {
-            throw DomainValidationError.invalidValue("provider action reference")
-        }
         self.id = id
         self.metadata = metadata
         self.intent = intent
         self.state = state
-        self.providerReference = providerReference
+        self.providerReference = try providerReference.map {
+            try IntegrationValidation.requireNonblank($0, field: "provider action reference", maximumLength: 4096)
+        }
     }
 }
 

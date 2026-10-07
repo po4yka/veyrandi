@@ -99,8 +99,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 20. G-x-invariants-api-10 Blank identifiers
 
-- [ ] 20.1 Add tests: whitespace-only values fail in `ProviderProfile` (service, label), `CredentialReference`, `SourceCapability` (connector, contract revision), `ExternalAccountIdentity`, `FeedProgress` cursors, `ActionDefinition.stableID`, `LocalizedLabel`, and `AuthorizationResult.providerReference`; " service " is stored as "service"; a zero-width character fails. Red.
-- [ ] 20.2 Add `IntegrationValidation.requireNonblank` over `DomainText.label` and use it in the owned records except those handled by their own groups. Check: focused `ConnectionRecordsTests`, `ServiceOutcomeTests` and `AnalysisScopeTests` pass. Records in integration-b files are not changed here.
+- [x] 20.1 Add tests: whitespace-only values fail in `ProviderProfile` (service, label), `CredentialReference`, `SourceCapability` (connector, contract revision), `ExternalAccountIdentity`, `FeedProgress` cursors, `ActionDefinition.stableID`, `LocalizedLabel`, and `AuthorizationResult.providerReference`; " service " is stored as "service"; a zero-width character fails. Red.
+- [x] 20.2 Add `IntegrationValidation.requireNonblank` over `DomainText.label` and use it in the owned records except those handled by their own groups. Check: focused `ConnectionRecordsTests`, `ServiceOutcomeTests` and `AnalysisScopeTests` pass. Records in integration-b files are not changed here.
 
 ## 21. F545 Source region codes
 

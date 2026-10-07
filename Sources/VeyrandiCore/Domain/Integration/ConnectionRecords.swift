@@ -19,9 +19,8 @@ public struct CredentialReference: Hashable, Sendable {
         handle: UUID = UUID(), serviceID: String, owner: EntityID<LocalIdentity>,
         authentication: ServiceAuthentication
     ) throws {
-        guard !serviceID.isEmpty else { throw DomainValidationError.invalidValue("credential service") }
         self.handle = handle
-        self.serviceID = serviceID
+        self.serviceID = try IntegrationValidation.requireNonblank(serviceID, field: "credential service")
         self.owner = owner
         self.authentication = authentication
     }
@@ -38,7 +37,8 @@ public struct ProviderProfile: Hashable, DomainEntity {
         id: EntityID<Self> = .init(), serviceID: String, label: String, route: ServiceRoute,
         credential: CredentialReference? = nil
     ) throws {
-        guard !serviceID.isEmpty, !label.isEmpty else { throw DomainValidationError.invalidValue("provider identity") }
+        let serviceID = try IntegrationValidation.requireNonblank(serviceID, field: "provider identity")
+        let label = try IntegrationValidation.requireNonblank(label, field: "provider identity")
         guard credential.map({ $0.serviceID == serviceID }) ?? true else {
             throw DomainValidationError.invalidValue("credential service mismatch")
         }
@@ -96,11 +96,10 @@ public struct SourceCapability: Hashable, DomainEntity {
         connectorID: String, contractRevision: String, datasets: Set<SourceDataset>,
         eligibility: SourceEligibility, authentication: ServiceAuthentication
     ) throws {
-        guard !connectorID.isEmpty, !contractRevision.isEmpty, !datasets.isEmpty else {
-            throw DomainValidationError.invalidValue("source capability")
-        }
-        self.connectorID = connectorID
-        self.contractRevision = contractRevision
+        guard !datasets.isEmpty else { throw DomainValidationError.invalidValue("source capability") }
+        self.connectorID = try IntegrationValidation.requireNonblank(connectorID, field: "source capability")
+        self.contractRevision = try IntegrationValidation.requireNonblank(
+            contractRevision, field: "source capability")
         self.datasets = datasets
         self.eligibility = eligibility
         self.authentication = authentication
@@ -118,12 +117,10 @@ public struct ExternalAccountIdentity: Hashable, Sendable {
     public let accountID: String
 
     public init(connectorID: String, connection: EntityID<ProviderProfile>, accountID: String) throws {
-        guard !connectorID.isEmpty, !accountID.isEmpty else {
-            throw DomainValidationError.invalidValue("external account identity")
-        }
-        self.connectorID = connectorID
+        self.connectorID = try IntegrationValidation.requireNonblank(
+            connectorID, field: "external account identity")
         self.connection = connection
-        self.accountID = accountID
+        self.accountID = try IntegrationValidation.requireNonblank(accountID, field: "external account identity")
     }
 }
 
@@ -153,10 +150,12 @@ public struct FeedProgress: Hashable, Sendable {
         batchStartCursor: String? = nil, stagedPageCursor: String? = nil,
         finalCursor: String? = nil, acceptance: FeedAcceptance
     ) throws {
-        let cursors = [batchStartCursor, stagedPageCursor, finalCursor].compactMap { $0 }
-        guard cursors.allSatisfy({ !$0.isEmpty }) else {
-            throw DomainValidationError.invalidValue("empty cursor")
+        func cursor(_ text: String?) throws -> String? {
+            try text.map { try IntegrationValidation.requireNonblank($0, field: "empty cursor", maximumLength: 4096) }
         }
+        let batchStartCursor = try cursor(batchStartCursor)
+        let stagedPageCursor = try cursor(stagedPageCursor)
+        let finalCursor = try cursor(finalCursor)
         guard finalCursor == nil || acceptance == .complete else {
             throw DomainValidationError.invalidState("incomplete final cursor")
         }
