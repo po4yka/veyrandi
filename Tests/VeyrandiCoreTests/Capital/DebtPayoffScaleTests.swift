@@ -2,11 +2,12 @@ import Testing
 import VeyrandiCore
 
 struct DebtPayoffScaleTests {
-    /// 4096 request dates every 8th day, and 3000 accepted future waivers of 0.01 on days that are no request date.
+    /// 4096 request dates every 8th day, and 12000 accepted future waivers of 0.01 on odd days, which are no request date.
+    /// The size is chosen so that a payoff timeline that scans every settlement for every date exceeds the time limit.
     @Test(.timeLimit(.minutes(1))) func manyAcceptedSettlementsKeepPayoffLinear() throws {
         let fixture = try DebtFixture(principal: "1000")
-        let waivers = try (0..<3000).map { index in
-            try fixture.noncash(principal: "0.01", on: 1 + index * 8 + (index % 7))
+        let waivers = try (0..<12000).map { index in
+            try fixture.noncash(principal: "0.01", on: 1 + index * 2)
         }
         let input = try fixture.input(settlements: waivers, policy: DebtCalculationPolicy(accrual: .interestFree))
         let zero = try Money("0", currency: .usd)
@@ -17,7 +18,7 @@ struct DebtPayoffScaleTests {
         let context = try fixture.context(cutoff: fixture.day(0))
         let result = try DebtPayoffEngine.evaluate(request, context: context, currentBasis: context.basis)
         let outcome = try #require(result.value)
-        #expect(outcome.remaining[fixture.reference] == (try Money("970", currency: .usd)))
+        #expect(outcome.remaining[fixture.reference] == (try Money("880", currency: .usd)))
         #expect(outcome.payments.isEmpty)
         #expect(result.gaps == ["payoff horizon exhausted"])
     }
