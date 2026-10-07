@@ -4,7 +4,7 @@ import Testing
 @testable import VeyrandiCore
 
 struct FXAcceptedBasisTests {
-    static let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+    static var day: FinancialDate { get throws { try FinancialDate(year: 2026, month: 10, day: 3) } }
 
     static func observation(
         _ code: String, _ value: String, source: FXSource = .nbg, provider: String = "NBG",
@@ -24,7 +24,7 @@ struct FXAcceptedBasisTests {
     @Test func tinyRateThatQuantizesToZeroIsAPrecisionLoss() throws {
         let table = try Self.table([Self.observation("USD", "3000")])
         let conversion = try FXConversion.resolve(
-            table: table, from: "GEL", to: "USD", asOf: Self.day, kind: .officialReference)
+            table: table, from: "GEL", to: "USD", asOf: (try Self.day), kind: .officialReference)
         let pair = CurrencyPair(source: .gel, destination: .usd)
         #expect(throws: DomainValidationError.precisionLoss) {
             try conversion.acceptedBasis(pair: pair, quantization: DecimalQuantization(scale: 2, rounding: .halfEven))
@@ -42,9 +42,9 @@ struct FXAcceptedBasisTests {
             Self.observation("USD", "2.6", publication: published), Self.observation("EUR", "3"),
         ])
         let direct = try FXConversion.resolve(
-            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+            table: nbg, from: "USD", to: "GEL", asOf: (try Self.day), kind: .officialReference)
         let pivot = try FXConversion.resolve(
-            table: nbg, from: "USD", to: "EUR", asOf: Self.day, kind: .officialReference)
+            table: nbg, from: "USD", to: "EUR", asOf: (try Self.day), kind: .officialReference)
         let tbc = try Self.table(
             [
                 Self.observation("USD", "2.6", source: .tbc, provider: "TBC", kind: .bankBuy),
@@ -52,7 +52,7 @@ struct FXAcceptedBasisTests {
                 Self.observation("EUR", "2.86", source: .tbc, provider: "TBC", kind: .bankBuy),
                 Self.observation("EUR", "2.97", source: .tbc, provider: "TBC", kind: .bankSell),
             ], source: .tbc)
-        let bankCross = try FXConversion.bankResolve(table: tbc, from: "EUR", to: "USD", asOf: Self.day)
+        let bankCross = try FXConversion.bankResolve(table: tbc, from: "EUR", to: "USD", asOf: (try Self.day))
         let quantization = try DecimalQuantization(scale: 6, rounding: .halfEven)
 
         let official = try direct.acceptedBasis(
@@ -73,15 +73,15 @@ struct FXAcceptedBasisTests {
     @Test func preferredSourceMatchesTheSourceOfAnAcceptedBasis() throws {
         let nbg = try Self.table([Self.observation("USD", "2.6")])
         let conversion = try FXConversion.resolve(
-            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+            table: nbg, from: "USD", to: "GEL", asOf: (try Self.day), kind: .officialReference)
         let pair = CurrencyPair(source: .usd, destination: .gel)
         let accepted = try conversion.acceptedBasis(
             pair: pair, quantization: DecimalQuantization(scale: 6, rounding: .halfEven))
-        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day)
+        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: (try Self.day))
 
         func selected(_ preferred: String) throws -> ExchangeRateBasis? {
             try ExchangeSelection.select(
-                pair: pair, asOf: Self.day, rates: [accepted.basis, manual],
+                pair: pair, asOf: (try Self.day), rates: [accepted.basis, manual],
                 policy: ExchangeSelectionPolicy(preferredSource: preferred, preferManual: false)
             )?.observation
         }
@@ -95,7 +95,7 @@ struct FXAcceptedBasisTests {
     @Test func aCallerSuppliedIdentifierMakesRepeatedBasesEqual() throws {
         let nbg = try Self.table([Self.observation("USD", "2.6")])
         let conversion = try FXConversion.resolve(
-            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+            table: nbg, from: "USD", to: "GEL", asOf: (try Self.day), kind: .officialReference)
         let pair = CurrencyPair(source: .usd, destination: .gel)
         let quantization = try DecimalQuantization(scale: 6, rounding: .halfEven)
         let first = try conversion.acceptedBasis(pair: pair, quantization: quantization)
@@ -108,13 +108,13 @@ struct FXAcceptedBasisTests {
         #expect(fixedFirst.basis.id == id)
         #expect(fixedFirst.basis == fixedSecond.basis)
 
-        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day, id: id)
+        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: (try Self.day), id: id)
         let manualDecimal = try ExchangeRateBasis.manual(
-            pair: pair, rate: ExactDecimal("2.5"), date: Self.day, id: id)
+            pair: pair, rate: ExactDecimal("2.5"), date: (try Self.day), id: id)
         #expect(manual.id == id)
         #expect(manual == manualDecimal)
         #expect(
-            try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day)
-                != ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day))
+            try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: (try Self.day))
+                != ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: (try Self.day)))
     }
 }

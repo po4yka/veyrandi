@@ -106,7 +106,7 @@ extension FXConversionTests {
 }
 
 extension FXConversionTests {
-    private static let day = try! FinancialDate(year: 2026, month: 10, day: 3)
+    private static var day: FinancialDate { get throws { try FinancialDate(year: 2026, month: 10, day: 3) } }
 
     private func quote(
         _ base: String, _ value: String, provider: String, quote: String = "GEL", nominal: String = "1"
@@ -114,7 +114,7 @@ extension FXConversionTests {
         FXObservation(
             source: .nbg,
             quote: try FXQuote(base: base, quote: quote, value: ExactDecimal(value), nominal: ExactDecimal(nominal)),
-            evidence: try FXEvidence(provider: provider, referenceDate: Self.day, kind: .officialReference))
+            evidence: try FXEvidence(provider: provider, referenceDate: (try Self.day), kind: .officialReference))
     }
 
     private func permutations<T>(_ items: [T]) -> [[T]] {
@@ -128,7 +128,7 @@ extension FXConversionTests {
     private func resolve(_ rows: [FXObservation], from: String, to destination: String) throws -> FXConversion {
         let table = try FXTable(source: .nbg, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
         return try FXConversion.resolve(
-            table: table, from: from, to: destination, asOf: Self.day, kind: .officialReference)
+            table: table, from: from, to: destination, asOf: (try Self.day), kind: .officialReference)
     }
 
     @Test func equalDirectPathsChooseTheSameLegWhateverTheRowOrder() throws {
@@ -191,7 +191,7 @@ extension FXConversionTests {
         let rows = try [("2.6", FXRateKind.bankBuy), ("2.7", .bankSell)].map { value, kind in
             FXObservation(
                 source: .tbc, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal(value)),
-                evidence: try FXEvidence(provider: "TBC", referenceDate: Self.day, kind: kind))
+                evidence: try FXEvidence(provider: "TBC", referenceDate: (try Self.day), kind: kind))
         }
         return try FXTable(source: .tbc, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
     }
@@ -200,15 +200,15 @@ extension FXConversionTests {
     func genericResolveRejectsTheBankKinds(kind: FXRateKind, pair: (String, String)) throws {
         let table = try bankTable()
         #expect(throws: FXError.invalidRequest) {
-            try FXConversion.resolve(table: table, from: pair.0, to: pair.1, asOf: Self.day, kind: kind)
+            try FXConversion.resolve(table: table, from: pair.0, to: pair.1, asOf: (try Self.day), kind: kind)
         }
     }
 
     @Test func bankResolveKeepsBuyForSellingAndSellForBuyingTheCurrency() throws {
         let table = try bankTable()
-        let selling = try FXConversion.bankResolve(table: table, from: "USD", to: "GEL", asOf: Self.day)
+        let selling = try FXConversion.bankResolve(table: table, from: "USD", to: "GEL", asOf: (try Self.day))
         #expect(selling.multiplier == ExactRational(try ExactDecimal("2.6")))
-        let buying = try FXConversion.bankResolve(table: table, from: "GEL", to: "USD", asOf: Self.day)
+        let buying = try FXConversion.bankResolve(table: table, from: "GEL", to: "USD", asOf: (try Self.day))
         #expect(buying.multiplier == (try ExactRational.one.divided(by: ExactRational(ExactDecimal("2.7")))))
         #expect(buying.legs.map(\.evidence.kind) == [.bankSell])
     }
@@ -229,9 +229,11 @@ extension FXConversionTests {
     }
 
     @Test func aLargeTableResolvesAtTheNewestDateWithBothLegs() throws {
-        let codes = Array(
-            "AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BDT BGN BND BOB BRL BSD BWP BZD CAD CHF CNY COP CRC CZK DKK DOP DZD EGP ETB GBP GHS GTQ HKD HNL HUF IDR ILS INR JMD KES"
-                .split(separator: " ").map(String.init))
+        let codes = [
+            "AED", "AFN", "ALL", "AMD", "ANG", "AOA", "ARS", "AUD", "AWG", "AZN", "BDT", "BGN", "BND", "BOB", "BRL",
+            "BSD", "BWP", "BZD", "CAD", "CHF", "CNY", "COP", "CRC", "CZK", "DKK", "DOP", "DZD", "EGP", "ETB", "GBP",
+            "GHS", "GTQ", "HKD", "HNL", "HUF", "IDR", "ILS", "INR", "JMD", "KES",
+        ]
         #expect(codes.count == 40)
         func code(_ index: Int) -> String { codes[index] }
         var rows: [FXObservation] = []
@@ -247,7 +249,7 @@ extension FXConversionTests {
         }
         let table = try FXTable(source: .nbg, observations: rows, retrievedAt: Date(timeIntervalSince1970: 0))
         let result = try FXConversion.resolve(
-            table: table, from: code(0), to: code(1), asOf: Self.day, kind: .officialReference)
+            table: table, from: code(0), to: code(1), asOf: (try Self.day), kind: .officialReference)
         #expect(result.date == (try Self.day.adding(days: -10)))
         #expect(result.multiplier == (try ExactRational(numerator: ExactDecimal("2"), denominator: ExactDecimal("3"))))
     }
@@ -265,12 +267,12 @@ extension FXConversionTests {
                 try bank("USD", "2.6", .bankBuy, offset: 0),
                 try bank("USD", "2.6", .bankBuy, offset: -1), try bank("EUR", "3", .bankSell, offset: -1),
             ], retrievedAt: Date(timeIntervalSince1970: 0))
-        let result = try FXConversion.bankResolve(table: table, from: "USD", to: "EUR", asOf: Self.day)
+        let result = try FXConversion.bankResolve(table: table, from: "USD", to: "EUR", asOf: (try Self.day))
         #expect(result.date == (try Self.day.adding(days: -1)))
         #expect(
             result.multiplier == (try ExactRational(numerator: ExactDecimal("2.6"), denominator: ExactDecimal("3"))))
         #expect(throws: FXError.unavailable) {
-            try FXConversion.bankResolve(table: table, from: "USD", to: "GBP", asOf: Self.day)
+            try FXConversion.bankResolve(table: table, from: "USD", to: "GBP", asOf: (try Self.day))
         }
     }
 }
