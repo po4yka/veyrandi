@@ -20,12 +20,11 @@ struct CapturedAccountMovementTests {
 
         func event(first: String, second: String, revision: UInt64 = 0) throws -> LedgerEvent {
             let reference = ScopedReference(spaceID: metadata.spaceID, id: component.id)
-            func movement(_ id: EntityID<AccountMovement>, _ amount: String, _ revision: UInt64) throws
-                -> AccountMovement
-            {
-                try AccountMovement(
-                    id: id, metadata: RecordMetadata(spaceID: metadata.spaceID, revision: Revision(revision)),
-                    component: reference, unit: unit, amount: Money(amount, currency: .usd))
+            func movement(_ id: EntityID<AccountMovement>, _ amount: String, _ rev: UInt64) throws -> AccountMovement {
+                let record = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(rev))
+                return try AccountMovement(
+                    id: id, metadata: record, component: reference, unit: unit,
+                    amount: Money(amount, currency: .usd))
             }
             return try LedgerEvent(
                 id: eventID, metadata: metadata, dates: DateRoles(financialDate: CapitalCalculationFixture.date(2)),
