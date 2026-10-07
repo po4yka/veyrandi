@@ -11,11 +11,11 @@ struct EvidenceMatchingTests {
             status: .pending, amount: fixture.money("10"),
             dates: EvidenceDateRoles(financialDate: fixture.day), observedAt: metadata.createdAt,
             provenance: "synthetic")
-        let first = SourceEvidence(
+        let first = try SourceEvidence(
             metadata: metadata, kind: .bank,
             externalIdentity: try ExternalEvidenceIdentity(
                 sourceID: "bank", sourceAccountID: "card", externalID: "1"), observation: observation)
-        let second = SourceEvidence(
+        let second = try SourceEvidence(
             metadata: metadata, kind: .bank,
             externalIdentity: try ExternalEvidenceIdentity(
                 sourceID: "bank", sourceAccountID: "card", externalID: "2"), observation: observation)

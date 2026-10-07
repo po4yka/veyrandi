@@ -109,8 +109,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 22. F115 Evidence record validation
 
-- [ ] 22.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift`: whitespace-only provenance, a sub-minor-unit amount, a non-finite observation time, whitespace identity strings and manual evidence with an external identity each throw; an identity with revision `"  "` equals one with no revision; bank evidence without identity passes. Red: all are accepted or compile-incompatible.
-- [ ] 22.2 Make `EvidenceObservation.init` and `SourceEvidence.init` throwing and use `DomainText.label` in `ExternalEvidenceIdentity`. Add `try` at the call sites in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift` and `Ledger/LedgerClassificationTests.swift`. Check: focused `LedgerEvidenceTests`, `EvidenceMatchingTests` and `LedgerClassificationTests` pass.
+- [x] 22.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerEvidenceTests.swift`: whitespace-only provenance, a sub-minor-unit amount, a non-finite observation time, whitespace identity strings and manual evidence with an external identity each throw; an identity with revision `"  "` equals one with no revision; bank evidence without identity passes. Red: all are accepted or compile-incompatible.
+- [x] 22.2 Make `EvidenceObservation.init` and `SourceEvidence.init` throwing and use `DomainText.label` in `ExternalEvidenceIdentity`. Add `try` at the call sites in `Tests/VeyrandiCoreTests/Analytics/EvidenceMatchingTests.swift` and `Ledger/LedgerClassificationTests.swift`. Check: focused `LedgerEvidenceTests`, `EvidenceMatchingTests` and `LedgerClassificationTests` pass.
 
 ## 23. F99 Typed link uniqueness
 

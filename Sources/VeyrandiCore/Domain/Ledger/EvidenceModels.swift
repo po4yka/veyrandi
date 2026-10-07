@@ -9,13 +9,14 @@ public struct ExternalEvidenceIdentity: Hashable, Sendable {
     public let externalID: String
     public let externalRevision: String?
     public init(sourceID: String, sourceAccountID: String, externalID: String, externalRevision: String? = nil) throws {
-        guard !sourceID.isEmpty, !sourceAccountID.isEmpty, !externalID.isEmpty else {
-            throw DomainValidationError.invalidValue("external evidence identity")
-        }
-        self.sourceID = sourceID
-        self.sourceAccountID = sourceAccountID
-        self.externalID = externalID
-        self.externalRevision = externalRevision
+        guard let source = DomainText.label(sourceID, maximumLength: 256),
+            let account = DomainText.label(sourceAccountID, maximumLength: 256),
+            let external = DomainText.label(externalID, maximumLength: 256)
+        else { throw DomainValidationError.invalidValue("external evidence identity") }
+        self.sourceID = source
+        self.sourceAccountID = account
+        self.externalID = external
+        self.externalRevision = externalRevision.flatMap { DomainText.label($0, maximumLength: 256) }
     }
 }
 
@@ -44,7 +45,14 @@ public struct EvidenceObservation: Hashable, Sendable {
     public init(
         status: EvidenceStatus, amount: Money? = nil, dates: EvidenceDateRoles? = nil,
         observedAt: Date, provenance: String
-    ) {
+    ) throws {
+        try amount?.requireEntryPrecision()
+        guard observedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.invalidValue("observation time")
+        }
+        guard let provenance = DomainText.label(provenance, maximumLength: 512) else {
+            throw DomainValidationError.invalidValue("evidence provenance")
+        }
         self.status = status
         self.amount = amount
         self.dates = dates
@@ -63,7 +71,10 @@ public struct SourceEvidence: Hashable, DomainEntity {
         id: EntityID<SourceEvidence> = .init(), metadata: RecordMetadata,
         kind: EvidenceSourceKind, externalIdentity: ExternalEvidenceIdentity? = nil,
         observation: EvidenceObservation
-    ) {
+    ) throws {
+        guard kind != .manual || externalIdentity == nil else {
+            throw DomainValidationError.invalidValue("manual evidence identity")
+        }
         self.id = id
         self.metadata = metadata
         self.kind = kind

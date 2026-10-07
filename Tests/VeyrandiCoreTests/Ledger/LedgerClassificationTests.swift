@@ -130,12 +130,12 @@ struct LedgerClassificationTests {
     func evidenceDates() throws {
         let fixture = try LedgerFixture()
         let bankDate = try FinancialDate(year: 2026, month: 10, day: 3)
-        let observation = EvidenceObservation(
+        let observation = try EvidenceObservation(
             status: .pending, amount: try Money("10", currency: .eur),
             dates: .init(bank: .init(booking: bankDate)), observedAt: Date(timeIntervalSince1970: 100),
             provenance: "Synthetic bank observation"
         )
-        let evidence = SourceEvidence(metadata: fixture.metadata, kind: .bank, observation: observation)
+        let evidence = try SourceEvidence(metadata: fixture.metadata, kind: .bank, observation: observation)
         #expect(evidence.observation.dates?.financialDate == nil)
         #expect(evidence.observation.dates?.bank.booking == bankDate)
         #expect(evidence.observation.status == .pending)
