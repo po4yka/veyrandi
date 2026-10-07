@@ -92,12 +92,12 @@ struct HoldingCashLinkTests {
 
 struct HistoryCashLinkTests {
     private func records(
-        _ metadata: RecordMetadata, accountUnit: AccountUnit, statedAccount: Account
+        _ metadata: RecordMetadata, accountUnit: AccountUnit, statedAccount: Account?, suppliedUnits: Bool = true
     ) throws -> CostBasisRecords {
         let base = try CapitalCalculationFixture.position(metadata)
         let position = try AssetPosition(
             id: base.id, metadata: metadata, asset: base.asset,
-            account: ScopedReference(spaceID: metadata.spaceID, id: statedAccount.id), basis: base.basis)
+            account: statedAccount.map { ScopedReference(spaceID: metadata.spaceID, id: $0.id) }, basis: base.basis)
         let reference = ScopedReference(spaceID: metadata.spaceID, id: position.id)
         let lot = try CostLot(
             metadata: metadata, position: reference,
@@ -117,7 +117,7 @@ struct HistoryCashLinkTests {
             trade: ScopedReference(spaceID: metadata.spaceID, id: sale.id), quantity: ExactDecimal("1"))
         return CostBasisRecords(
             position: position, lots: [lot], trades: [sale], disposals: [disposal], events: [event],
-            accountUnits: [accountUnit])
+            accountUnits: suppliedUnits ? [accountUnit] : [])
     }
 
     private func evaluate(_ records: CostBasisRecords, _ metadata: RecordMetadata) throws -> CostBasisHistory? {
@@ -132,6 +132,23 @@ struct HistoryCashLinkTests {
         let otherUnit = try CapitalCalculationFixture.brokerUnit(metadata).unit
         let records = try records(metadata, accountUnit: otherUnit, statedAccount: stated)
         #expect(throws: DomainValidationError.invalidValue("cash account")) {
+            try evaluate(records, metadata)
+        }
+    }
+
+    @Test func aPositionWithoutAnAccountSkipsTheCheck() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let unit = try CapitalCalculationFixture.brokerUnit(metadata).unit
+        let records = try records(metadata, accountUnit: unit, statedAccount: nil, suppliedUnits: false)
+        #expect(try evaluate(records, metadata)?.inventory.lots.first?.quantity == (try ExactDecimal("2")))
+    }
+
+    @Test func aMissingAccountUnitIsAMissingReference() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let broker = try CapitalCalculationFixture.brokerUnit(metadata)
+        let records = try records(
+            metadata, accountUnit: broker.unit, statedAccount: broker.account, suppliedUnits: false)
+        #expect(throws: DomainValidationError.missingReference("cash account unit")) {
             try evaluate(records, metadata)
         }
     }
