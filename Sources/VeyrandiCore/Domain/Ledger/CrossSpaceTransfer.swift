@@ -95,4 +95,29 @@ public struct CrossSpaceTransfer: Hashable, DomainEntity {
             revisions[destination.event.spaceID] == destination.accessRevision
         else { throw DomainValidationError.conflict }
     }
+
+    /// Checks that two committed side events belong to this transfer: same identity and space as the
+    /// references, this transfer as correlation, outgoing source and incoming destination, and a principal
+    /// movement equal to the side amount.
+    public func requireSideEvents(source sourceEvent: LedgerEvent, destination destinationEvent: LedgerEvent) throws {
+        try Self.requireSideEvent(sourceEvent, side: source, direction: .outgoing, transfer: id)
+        try Self.requireSideEvent(destinationEvent, side: destination, direction: .incoming, transfer: id)
+    }
+
+    private static func requireSideEvent(
+        _ event: LedgerEvent, side: TransferSide, direction: TransferDirection, transfer: EntityID<CrossSpaceTransfer>
+    ) throws {
+        guard event.id == side.event.id, event.metadata.spaceID == side.event.spaceID else {
+            throw DomainValidationError.missingReference("bilateral side event")
+        }
+        guard case .bilateralSide(let correlation, let actual) = event.content.annotations.transferTopology,
+            correlation == transfer
+        else { throw DomainValidationError.invalidValue("bilateral correlation") }
+        guard actual == direction else { throw DomainValidationError.invalidValue("bilateral side direction") }
+        let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
+        let principal = event.movements.filter { principalIDs.contains($0.component.id) }
+        guard principal.count == 1, principal[0].amount == side.amount else {
+            throw DomainValidationError.invalidValue("bilateral side amount")
+        }
+    }
 }

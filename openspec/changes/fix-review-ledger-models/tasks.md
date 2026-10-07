@@ -84,8 +84,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 17. F84 Side event reconciliation
 
-- [ ] 17.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: matching outgoing and incoming side events pass `requireSideEvents`; another correlation, swapped directions, another event id or space, and a principal amount that differs from the side each throw the named errors. Red: compile failure, the check does not exist.
-- [ ] 17.2 Add `CrossSpaceTransfer.requireSideEvents(source:destination:)`. Check: focused `LedgerTransferTests` pass.
+- [x] 17.1 Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerTransferTests.swift`: matching outgoing and incoming side events pass `requireSideEvents`; another correlation, swapped directions, another event id or space, and a principal amount that differs from the side each throw the named errors. Red: compile failure, the check does not exist.
+- [x] 17.2 Add `CrossSpaceTransfer.requireSideEvents(source:destination:)`. Check: focused `LedgerTransferTests` pass.
 
 ## 18. F108 Authority error kinds (uncertain)
 

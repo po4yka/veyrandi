@@ -108,6 +108,63 @@ struct LedgerTransferTests {
         }
     }
 
+    @Test("Side events must match the transfer they belong to")
+    func sideEventsReconcileWithTransfer() throws {
+        let outgoingSpace = try LedgerFixture()
+        let incomingSpace = try LedgerFixture()
+        let transferID = EntityID<CrossSpaceTransfer>()
+        let sourceEventID = EntityID<LedgerEvent>()
+        let destinationEventID = EntityID<LedgerEvent>()
+        let source = try TransferSide(
+            event: .init(spaceID: outgoingSpace.metadata.spaceID, id: sourceEventID),
+            command: .init(spaceID: outgoingSpace.metadata.spaceID, id: .init()),
+            amount: Money("-100", currency: .eur), accessRevision: .initial)
+        let destination = try TransferSide(
+            event: .init(spaceID: incomingSpace.metadata.spaceID, id: destinationEventID),
+            command: .init(spaceID: incomingSpace.metadata.spaceID, id: .init()),
+            amount: Money("100", currency: .eur), accessRevision: .initial)
+        let transfer = try CrossSpaceTransfer(
+            id: transferID, source: source, destination: destination,
+            terms: .init(
+                disclosure: .init(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])))
+        let outgoing = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: transferID, direction: .outgoing, amount: "-100")
+        let incoming = try sideEvent(
+            incomingSpace, id: destinationEventID, correlation: transferID, direction: .incoming, amount: "100")
+        try transfer.requireSideEvents(source: outgoing, destination: incoming)
+
+        let otherCorrelation = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: .init(), direction: .outgoing, amount: "-100")
+        #expect(throws: DomainValidationError.invalidValue("bilateral correlation")) {
+            try transfer.requireSideEvents(source: otherCorrelation, destination: incoming)
+        }
+        let reversedSource = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: transferID, direction: .incoming, amount: "100")
+        #expect(throws: DomainValidationError.invalidValue("bilateral side direction")) {
+            try transfer.requireSideEvents(source: reversedSource, destination: incoming)
+        }
+        let reversedDestination = try sideEvent(
+            incomingSpace, id: destinationEventID, correlation: transferID, direction: .outgoing, amount: "-100")
+        #expect(throws: DomainValidationError.invalidValue("bilateral side direction")) {
+            try transfer.requireSideEvents(source: outgoing, destination: reversedDestination)
+        }
+        let otherID = try sideEvent(
+            outgoingSpace, id: .init(), correlation: transferID, direction: .outgoing, amount: "-100")
+        #expect(throws: DomainValidationError.missingReference("bilateral side event")) {
+            try transfer.requireSideEvents(source: otherID, destination: incoming)
+        }
+        let otherSpace = try sideEvent(
+            incomingSpace, id: sourceEventID, correlation: transferID, direction: .outgoing, amount: "-100")
+        #expect(throws: DomainValidationError.missingReference("bilateral side event")) {
+            try transfer.requireSideEvents(source: otherSpace, destination: incoming)
+        }
+        let otherAmount = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: transferID, direction: .outgoing, amount: "-99")
+        #expect(throws: DomainValidationError.invalidValue("bilateral side amount")) {
+            try transfer.requireSideEvents(source: otherAmount, destination: incoming)
+        }
+    }
+
     @Test("Default local transfer cannot omit its credit side")
     func localSideRequired() throws {
         let fixture = try LedgerFixture()
@@ -149,6 +206,22 @@ struct LedgerTransferTests {
                 )
             )
         }
+    }
+
+    private func sideEvent(
+        _ fixture: LedgerFixture, id: EntityID<LedgerEvent>, correlation: EntityID<CrossSpaceTransfer>,
+        direction: TransferDirection, amount: String
+    ) throws -> LedgerEvent {
+        let value = try Money(amount, currency: .eur)
+        let principal = try EventComponent(
+            id: fixture.componentReference.id, metadata: fixture.metadata, purpose: .transferPrincipal,
+            amount: value.isNegative ? value.negated() : value)
+        return try LedgerEvent(
+            id: id, metadata: fixture.metadata,
+            dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
+            content: .init(
+                components: [principal], movements: [fixture.movement(amount)],
+                annotations: .init(transferTopology: .bilateralSide(correlation: correlation, direction: direction))))
     }
 
     private func side(space: SpaceID, amount: Money, acknowledged: Bool = false) throws -> TransferSide {
