@@ -165,6 +165,6 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 34. Closeout
 
-- [ ] 34.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the counts in evidence.md.
-- [ ] 34.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`; fix findings at the source.
-- [ ] 34.3 Run `./tools/openspec.sh validate fix-review-analytics --strict --no-interactive`, then read the final diff for placeholder markers, skipped tests and unticked tasks.
+- [x] 34.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the counts in evidence.md.
+- [x] 34.2 Format changed Swift files with `xcrun swift-format format -i` and run `./tools/lint.sh`; fix findings at the source.
+- [x] 34.3 Run `./tools/openspec.sh validate fix-review-analytics --strict --no-interactive`, then read the final diff for placeholder markers, skipped tests and unticked tasks.
