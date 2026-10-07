@@ -32,7 +32,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | Entity | Main fields and relations | Required integrity |
 | --- | --- | --- |
 | `Space` | ID, name, private/shared mode, owner reference, revision | Financial ownership boundary; local private identity needs no registration. |
-| `Account` | space, name, type, order, archive state, inclusion/liquidity policy | Existing activity cannot be reinterpreted by changing type. |
+| `Account` | space, name, type, order, archive state, liquid-funding setting | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
 | `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account. |
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |

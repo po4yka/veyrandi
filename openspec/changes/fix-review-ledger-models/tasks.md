@@ -4,8 +4,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 1. F121 Unread netWorth setting
 
-- [ ] 1.1 Confirm with `rg netWorth Sources Tests App` that only `AccountModels.swift` reads or sets it. TDD is not applicable to dead-field removal; the build is the check.
-- [ ] 1.2 Delete `netWorth` from `AccountInclusionPolicy` and `standard(for:)`; update `docs/data-model.md` (Account row) and the Dependencies paragraph of `docs/features/records/f-005-accounts.md` to say the consolidated-total setting returns with its derivation. Check: `swift build --build-tests` passes and `rg netWorth Sources Tests` finds nothing.
+- [x] 1.1 Confirm with `rg netWorth Sources Tests App` that only `AccountModels.swift` reads or sets it. TDD is not applicable to dead-field removal; the build is the check.
+- [x] 1.2 Delete `netWorth` from `AccountInclusionPolicy` and `standard(for:)`; update `docs/data-model.md` (Account row) and the Dependencies paragraph of `docs/features/records/f-005-accounts.md` to say the consolidated-total setting returns with its derivation. Check: `swift build --build-tests` passes and `rg netWorth Sources Tests` finds nothing.
 
 ## 2. F94 Liquid funding on credit and investment accounts
 

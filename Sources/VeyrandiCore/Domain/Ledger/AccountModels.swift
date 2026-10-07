@@ -5,16 +5,14 @@ public enum AccountType: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct AccountInclusionPolicy: Hashable, Sendable {
-    public let netWorth: Bool
     public let liquidFunding: Bool
 
-    public init(netWorth: Bool = true, liquidFunding: Bool = false) {
-        self.netWorth = netWorth
+    public init(liquidFunding: Bool = false) {
         self.liquidFunding = liquidFunding
     }
 
     public static func standard(for type: AccountType) -> Self {
-        .init(netWorth: true, liquidFunding: [.bank, .cash, .savings].contains(type))
+        .init(liquidFunding: [.bank, .cash, .savings].contains(type))
     }
 }
 
