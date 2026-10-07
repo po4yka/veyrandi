@@ -109,7 +109,7 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 ## 22. F50 Retained deposit
 
 - [x] 22.1 F50: Add tests in `LedgerBoundaryTests.swift`: a depositExposure out of cash, a depositReturn into cash, and a retainedDeposit debited from a separate deposit-holding unit are accepted and change cash by -500 and +300 only; a retainedDeposit with a positive movement fails with `invalidValue("debit component direction")`. Expected: green; they pin the debit rule and give the missing coverage.
-- [x] 22.2 F50: Add the representation sentence to `docs/domain-model.md` (debit on the holding unit, double reduction on cash). Record the open planning item in evidence.md. TDD is not applicable to the sentence.
+- [x] 22.2 F50: Add the representation paragraph to `docs/domain-model.md` (debit on the unit the caller picks, double reduction on cash, cash-neutral model open with a TODO(author) for the planning area) and pin the holding unit balance in `depositMovements`. Record the open planning item in evidence.md. TDD is not applicable to the sentence.
 
 ## 23. F57 Missing date disclosure
 
