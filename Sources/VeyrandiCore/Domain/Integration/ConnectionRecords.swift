@@ -45,6 +45,9 @@ public struct ProviderProfile: Hashable, DomainEntity {
         guard route != .local || credential == nil else {
             throw DomainValidationError.invalidValue("credential on local route")
         }
+        guard credential?.authentication != .localOnly else {
+            throw DomainValidationError.invalidValue("local-only credential on remote route")
+        }
         self.id = id
         self.serviceID = serviceID
         self.label = label

@@ -94,8 +94,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 19. F565 Provider authentication and route
 
-- [ ] 19.1 Add tests in `ConnectionRecordsTests.swift`: a direct and a provider-hosted route with a `.localOnly` credential fail with `invalidValue`; a direct route with a native OAuth credential and a provider-hosted route with no credential pass. Red.
-- [ ] 19.2 Reject a `.localOnly` credential in `ProviderProfile.init`. Check: focused `ConnectionRecordsTests` pass.
+- [x] 19.1 Add tests in `ConnectionRecordsTests.swift`: a direct and a provider-hosted route with a `.localOnly` credential fail with `invalidValue`; a direct route with a native OAuth credential and a provider-hosted route with no credential pass. Red.
+- [x] 19.2 Reject a `.localOnly` credential in `ProviderProfile.init`. Check: focused `ConnectionRecordsTests` pass.
 
 ## 20. G-x-invariants-api-10 Blank identifiers
 

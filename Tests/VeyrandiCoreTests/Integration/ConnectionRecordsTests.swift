@@ -46,4 +46,24 @@ struct ConnectionRecordsTests {
             first, bind(identity, .trashed(removedAt: Date())),
         ])
     }
+
+    @Test("A remote route cannot hold a local-only credential")
+    func routeAuthentication() throws {
+        let owner = EntityID<LocalIdentity>()
+        func credential(_ authentication: ServiceAuthentication) throws -> CredentialReference {
+            try CredentialReference(serviceID: "source-a", owner: owner, authentication: authentication)
+        }
+        for route in [ServiceRoute.direct, .providerHosted] {
+            #expect(throws: DomainValidationError.invalidValue("local-only credential on remote route")) {
+                try ProviderProfile(
+                    serviceID: "source-a", label: "Provider", route: route,
+                    credential: credential(.localOnly))
+            }
+        }
+        let direct = try ProviderProfile(
+            serviceID: "source-a", label: "Provider", route: .direct, credential: credential(.nativeOAuth))
+        #expect(direct.credential?.authentication == .nativeOAuth)
+        let hosted = try ProviderProfile(serviceID: "source-a", label: "Provider", route: .providerHosted)
+        #expect(hosted.credential == nil)
+    }
 }
