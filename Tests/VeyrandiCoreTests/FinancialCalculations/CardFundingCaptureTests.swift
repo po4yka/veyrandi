@@ -72,4 +72,21 @@ import VeyrandiCore
         let inputs = try [base, periodic, retargeted].map { try summaryInputs($0, fixture) }
         #expect(Set(inputs).count == 3)
     }
+
+    @Test func manyEventsAreCapturedOnceEach() throws {
+        let fixture = try CardFundingFixture()
+        let count = 3000
+        var records = fixture.read.funding.records
+        records.events = try (0..<count).map { _ in try fixture.base.expense("1") }
+        let inputs = try summaryInputs(try read(fixture, records: records), fixture)
+        // 2 accounts, 2 units, 2 targets, 1 allocation and 1 binding, then an event, a component and a movement each.
+        #expect(inputs.count == 8 + 3 * count)
+        let sample = try #require(records.events.last)
+        let captured = try #require(inputs.first { $0.reference.rawValue == sample.id.rawValue })
+        #expect(
+            captured.values == [.date(name: "financialDate", value: sample.dates.financialDate)])
+        let component = try #require(sample.components.first)
+        let capturedComponent = try #require(inputs.first { $0.reference.rawValue == component.id.rawValue })
+        #expect(capturedComponent.values == [.money(name: "amount", value: component.amount)])
+    }
 }

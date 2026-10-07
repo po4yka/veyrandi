@@ -100,8 +100,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 20. G-x-invariants-api-13 Card capture cost
 
-- [ ] 20.1 Add a characterization test with 3000 events that checks the captured input count and one sample record. It passes before and after; red is not expected.
-- [ ] 20.2 Collect all event records and call `capturing` once. Check: card tests pass unchanged.
+- [x] 20.1 Add a characterization test with 3000 events that checks the captured input count and one sample record. It passes before and after; red is not expected.
+- [x] 20.2 Collect all event records and call `capturing` once. Check: card tests pass unchanged.
 
 ## 21. F334 Repeated card request
 
