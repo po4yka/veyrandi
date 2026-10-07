@@ -85,15 +85,29 @@ public struct FXObservation: Hashable, Sendable {
         self.source = source; self.quote = quote; self.evidence = evidence
     }
 
-    /// A total order on observations: provider, pair, kind, then the published value and nominal.
+    /// An order on observations: provider, pair, kind, the published value and nominal, then the publication
+    /// evidence (instant, raw date, series, date role) and the contributor count. Rows that still compare equal
+    /// differ only in contributor detail beyond the count; they carry the same rate, so either one is a valid choice.
     static func ordersBefore(_ lhs: Self, _ rhs: Self) -> Bool {
         func key(_ row: Self) -> [String] {
             [row.evidence.provider, row.quote.base, row.quote.quote, row.evidence.kind.rawValue]
         }
-        let (left, right) = (key(lhs), key(rhs))
-        if left != right { return left.lexicographicallyPrecedes(right) }
+        let (leftKey, rightKey) = (key(lhs), key(rhs))
+        if leftKey != rightKey { return leftKey.lexicographicallyPrecedes(rightKey) }
         if lhs.quote.value != rhs.quote.value { return lhs.quote.value < rhs.quote.value }
-        return lhs.quote.nominal < rhs.quote.nominal
+        if lhs.quote.nominal != rhs.quote.nominal { return lhs.quote.nominal < rhs.quote.nominal }
+        let (left, right) = (lhs.evidence.publication, rhs.evidence.publication)
+        if (left?.instant) != (right?.instant) {
+            return (left?.instant ?? .distantPast) < (right?.instant ?? .distantPast)
+        }
+        let (leftText, rightText) = (
+            [left?.rawDate, left?.seriesIdentifier, left?.dateRole.rawValue],
+            [right?.rawDate, right?.seriesIdentifier, right?.dateRole.rawValue]
+        )
+        if leftText != rightText {
+            return leftText.map { $0 ?? "" }.lexicographicallyPrecedes(rightText.map { $0 ?? "" })
+        }
+        return lhs.evidence.contributors.count < rhs.evidence.contributors.count
     }
 }
 

@@ -159,6 +159,39 @@ extension FXConversionTests {
         #expect(chosen.count == 1)
     }
 
+    @Test func rowsThatDifferOnlyInPublicationChooseTheSameEvidenceWhateverTheRowOrder() throws {
+        func published(_ instant: TimeInterval?, raw: String?, series: String? = nil) throws -> FXObservation {
+            let publication = try FXPublication(
+                instant: instant.map { Date(timeIntervalSince1970: $0) }, rawDate: raw, seriesIdentifier: series)
+            return FXObservation(
+                source: .nbg, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal("2.5")),
+                evidence: try FXEvidence(
+                    provider: "A", referenceDate: Self.day, kind: .officialReference, publication: publication))
+        }
+        let rows = [
+            try published(200, raw: "b"), try published(100, raw: "b"), try published(100, raw: "a"),
+            try published(nil, raw: nil), try published(100, raw: "a", series: "s"),
+        ]
+        let chosen = try Set(permutations(rows).map { try resolve($0, from: "USD", to: "GEL").legs })
+        #expect(chosen.count == 1)
+    }
+
+    @Test func rowsThatDifferOnlyInContributorCountChooseTheSameEvidenceWhateverTheRowOrder() throws {
+        func blended(_ contributors: Int) throws -> FXObservation {
+            let inputs = try (0..<contributors).map { index in
+                try FXContributor(
+                    provider: "C\(index)", date: Self.day, rate: ExactDecimal("2.5"), excluded: false)
+            }
+            return FXObservation(
+                source: .nbg, quote: try FXQuote(base: "USD", quote: "GEL", value: ExactDecimal("2.5")),
+                evidence: try FXEvidence(
+                    provider: "A", referenceDate: Self.day, kind: .officialReference, contributors: inputs))
+        }
+        let rows = [try blended(2), try blended(0), try blended(1)]
+        let chosen = try Set(permutations(rows).map { try resolve($0, from: "USD", to: "GEL").legs })
+        #expect(chosen.count == 1)
+    }
+
     @Test func aDirectObservationWinsOverATriangulatedPath() throws {
         let rows = [
             try quote("USD", "2.5", provider: "A"), try quote("EUR", "3", provider: "A"),
