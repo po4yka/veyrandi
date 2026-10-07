@@ -464,11 +464,14 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tagline span{padding:2px 9px;border-radius:999px;background:var(--fill2);font-size:13px;color:var(--label)}
 /* toolbar menu (Change category, Duplicate, Move to Trash) */
 .menu-dim{position:absolute;inset:0;z-index:30}
-.menu{position:absolute;right:20px;top:120px;width:250px;z-index:31;border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
-.menu button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px;text-align:left}
+.menu{position:absolute;right:20px;top:120px;width:max-content;min-width:250px;max-width:calc(100% - 40px);z-index:31;border-radius:22px;overflow:hidden;background:var(--glass-fill);backdrop-filter:blur(24px) saturate(180%);-webkit-backdrop-filter:blur(24px) saturate(180%);box-shadow:inset 0 0 0 .5px var(--glass-rim),0 12px 32px rgba(0,0,0,.28)}
+.menu button{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;min-height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px;text-align:left}
 .menu button:first-child{box-shadow:none}
 .menu button .sf{font-size:15px;color:var(--label2)}
 .menu button.danger,.menu button.danger .sf{color:var(--neg)}
+.menu .msep{height:8px;background:var(--glass-edge)}.menu .msep+button{box-shadow:none}
+.menu button:focus-visible{outline:none;background:color-mix(in srgb,currentColor 9%,transparent)}
+.tb.group .ib[aria-expanded="true"]{background:color-mix(in srgb,currentColor 14%,transparent)}
 /* confirmation (Discard changes, Move to Trash) */
 .ask-dim{position:absolute;inset:0;background:rgba(0,0,0,.25);z-index:55}
 .ask{position:absolute;left:12px;right:12px;bottom:26px;z-index:60}
@@ -1248,7 +1251,7 @@ function scenarioInput(name) {
 }
 function selectReviewScenario(name) {
   if (!REVIEW_SCENARIOS.some(([key]) => key === name)) return;
-  reviewScenario = name; clearLedgerEdits(); D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden'; UI.notice = null; UI.rule = null; UI.recordMenu = false; UI.trashAsk = null;
+  reviewScenario = name; clearLedgerEdits(); D = deriveFixture(scenarioInput(name)); hiddenAmounts = name === 'hidden'; UI.notice = null; UI.rule = null; UI.menu = null; UI.trashAsk = null;
   UI.sheet = null; UI.entry = null; UI.entryDismissal = null; UI.cover = null; UI.page = null; UI.query = ''; UI.filters = {}; UI.cashSelection = null; UI.period = {}; UI.scroll = {};
 }
 function emptyActualPeriod() {
@@ -2025,8 +2028,18 @@ const RU_COPY = {
   "Search uses the September demo ledger, including EUR amounts and original GEL amounts.": "Поиск использует операции примера за сентябрь, включая суммы EUR и исходные суммы GEL.",
   "Show amounts": "Показать суммы",
   "Hide amounts": "Скрыть суммы",
-  "About this preview": "Об этом примере",
-  "Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.": "Локальный пример взаимодействия. Все значения искусственные. Операции, счета, поставщики и финансовые сервисы не подключены. Материал стекла и навигация приблизительно показаны средствами браузера.",
+  "Trash": "Корзина",
+  "Trash is empty.": "Корзина пуста.",
+  "Records stay in Trash for 30 days. Restore returns a record to its account and its totals.": "Операции хранятся в корзине 30 дней. «Восстановить» возвращает операцию на её счёт и в итоги.",
+  "Restore": "Восстановить",
+  "Select": "Выбрать",
+  "Import statement": "Импорт выписки",
+  "Export records": "Экспорт операций",
+  "Export report": "Экспорт отчёта",
+  "Edit budget": "Изменить бюджет",
+  "Month calendar": "Календарь месяца",
+  "Add account": "Добавить счёт",
+  "Categories report": "Отчёт по категориям",
   "Personal space": "Личное пространство",
   "Personal is the only space with demo records. Space changes, invitations, and sharing are outside this offline preview.": "Операции примера есть только в личном пространстве. Смена пространства, приглашения и общий доступ недоступны в этом локальном примере.",
   "Personal · selected": "Личное · выбрано",
@@ -2536,7 +2549,7 @@ function toolbar() {
   const ctx = { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen] || ['eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
     <div class="ttl"><b>${T(S.screen)}</b><small>${T('space')}</small></div>
-    <div class="tb glass group"><button class="ib" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${sf(ctx[0])}</button><button class="ib" type="button" data-action="more" aria-label="${tr('More')}">${sf('ellipsis')}</button></div>
+    <div class="tb glass group"><button class="ib" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${sf(ctx[0])}</button>${menuButton('more')}</div>
     <button class="tb add" type="button" data-action="add" aria-label="${T('add')}">${sf('plus')}<span>${T('add')}</span></button>
   </div>`;
 }
@@ -2634,32 +2647,67 @@ function recordToolbar(r) {
   return `<div class="toolbar">
     <button class="tb glass back" type="button" data-action="page-back">${sf('chevron.backward')}<span>${esc(T('transactions'))}</span></button>
     <div class="ttl"><b>${r ? esc(tr(recordType(r))) : ''}</b></div>
-    ${r && !isReadOnly() ? `<div class="tb glass group"><button class="ib" type="button" data-action="record-edit" aria-label="${esc(tr('Edit'))}">${sf('pencil')}</button><button class="ib" type="button" data-action="record-menu" aria-label="${esc(tr('More'))}" aria-haspopup="menu" aria-expanded="${UI.recordMenu ? 'true' : 'false'}">${sf('ellipsis')}</button></div>` : ''}
+    ${r && !isReadOnly() ? `<div class="tb glass group"><button class="ib" type="button" data-action="record-edit" aria-label="${esc(tr('Edit'))}">${sf('pencil')}</button>${menuButton('record-menu')}</div>` : ''}
   </div>`;
 }
-function recordMenu() {
-  if (!UI.recordMenu || !UI.page || !UI.page.startsWith('record:')) return '';
-  return `<div class="menu-dim" data-action="menu-close"></div><div class="menu" role="menu" aria-label="${esc(tr('More'))}">
-    <button type="button" role="menuitem" data-action="field:category">${tr('Change category')}${sf('tag')}</button>
-    <button type="button" role="menuitem" data-action="record-duplicate">${tr('Duplicate')}${sf('doc.on.doc')}</button>
-    <button type="button" role="menuitem" class="danger" data-action="record-trash">${tr('Move to Trash')}${sf('trash')}</button>
-  </div>`;
+/* ===== Anchored menus (DESIGN.md §2 native menus; handoff "Space and More commands → Menu").
+   Every ellipsis control toggles one pull-down menu under the toolbar. UI.menu holds the action of the open control.
+   Items are grouped like a native Menu: a thick separator between groups, the destructive item last and red. ===== */
+const mi = (label, icon, action, o = {}) => ({ label, icon, action, ...o });
+const privacyItem = () => mi(hiddenAmounts ? 'Show amounts' : 'Hide amounts', hiddenAmounts ? 'eye' : 'eye.slash', 'privacy');
+/* a product command outside this preview: the item stays reachable and explains itself in a sheet */
+const unavailable = (label, icon) => mi(label, icon, 'unavailable:' + label);
+/* Root More: the privacy action on every screen (DESIGN.md §12 "a visible privacy action"), then the commands of the screen.
+   Working routes: Customize, Month calendar, Snapshots, Valuation basis, Compare periods, Categories report, Trash.
+   A read-only space keeps only the routes that read (no Select, Import, Trash, Edit budget, Add account). */
+function rootMenuGroups() {
+  const rw = !isReadOnly();
+  const screen = {
+    overview: [[mi('Customize Overview', 'slider.horizontal.3', 'customize')]],
+    transactions: [[rw && unavailable('Select', 'checkmark.circle.fill'), rw && unavailable('Import statement', 'square.and.arrow.down'), unavailable('Export records', 'square.and.arrow.up')], [rw && mi('Trash', 'trash', 'trash')]],
+    planning: [[mi('Month calendar', 'calendar', 'agenda-expand'), rw && unavailable('Edit budget', 'pencil')]],
+    capital: [[mi('Snapshots', 'list.bullet', 'capital-snapshots'), mi('Valuation basis', 'info.circle', 'valuation-basis')], [rw && unavailable('Add account', 'plus.circle')]],
+    analytics: [[mi('Compare periods', 'arrow.left.arrow.right', 'analysis-comparison'), mi('Categories report', 'chart.pie', 'analytics-categories'), unavailable('Export report', 'square.and.arrow.up')]],
+  }[S.screen] || [];
+  return [[privacyItem()], ...screen];
+}
+const MENUS = {
+  more: rootMenuGroups,
+  'record-menu': () => UI.page && UI.page.startsWith('record:') ? [[mi('Change category', 'tag', 'field:category'), mi('Duplicate', 'doc.on.doc', 'record-duplicate')], [mi('Move to Trash', 'trash', 'record-trash', { danger: true })]] : [],
+  'trip-more': () => [[privacyItem()], [!isReadOnly() && mi('Link existing records', 'link', 'trip-link'), !isReadOnly() && mi('Close trip', 'flag', 'trip-close')]],
+  'pl-sub-menu': () => [[mi('Open merchant', 'arrow.up.right', 'pl-sub-noop:Open merchant')], [!isReadOnly() && mi('Pause', 'clock', 'pl-sub-noop:Pause'), !isReadOnly() && mi('Cancel subscription', 'xmark.circle', 'pl-sub-noop:Cancel subscription', { danger: true })]],
+};
+const isMenuOpener = (action) => Object.hasOwn(MENUS, action.split(':')[0]) && (action === 'more' || action === 'record-menu' || action === 'trip-more' || action.startsWith('pl-sub-menu:'));
+const menuButton = (action) => `<button class="ib" type="button" data-action="${esc(action)}" aria-label="${esc(tr('More'))}" aria-haspopup="menu" aria-expanded="${UI.menu === action ? 'true' : 'false'}">${sf('ellipsis')}</button>`;
+function menuMarkup() {
+  if (!UI.menu) return '';
+  const groups = MENUS[UI.menu.split(':')[0]]().map((g) => g.filter(Boolean)).filter((g) => g.length);
+  if (!groups.length) return '';
+  const item = (x) => `<button type="button" role="menuitem"${x.danger ? ' class="danger"' : ''} data-action="${esc(x.action)}">${esc(tr(x.label))}${sf(x.icon)}</button>`;
+  return `<div class="menu-dim" data-action="menu-close"></div><div class="menu" role="menu" aria-label="${esc(tr('More'))}" data-opener="${esc(UI.menu)}">${groups.map((g) => g.map(item).join('')).join('<div class="msep" role="separator"></div>')}</div>`;
+}
+const focusAction = (action) => document.querySelector(`[data-action="${cssq(action)}"]`)?.focus({ preventScroll: true });
+function toggleMenu(action) { UI.menu = UI.menu === action ? null : action; render(); if (!UI.menu) focusAction(action); }
+function closeMenu() { const opener = UI.menu; if (!opener) return; UI.menu = null; render(); focusAction(opener); }
+/* Trash (DESIGN.md §1: the 30-day trash stays reachable): the records moved to Trash in this session, each with Restore. Names and dates only, so the sheet is safe in hidden mode. */
+function trashSheet() {
+  showSheet(() => 'Trash', () => {
+    const items = scenarioInput(reviewScenario).ledger.filter((x) => TRASHED.has(x.id)).map((x) => ({ ...x, ...(LEDGER_EDITS[x.id] || {}) }));
+    return `<p>${tr('Records stay in Trash for 30 days. Restore returns a record to its account and its totals.')}</p>${items.length ? items.map((r) => `<div class="preview-item"><b>${esc(r.title)}</b><p>${esc(recordDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(tr(r.account))}</p>${actionButton('Restore', 'untrash:' + r.id)}</div>`).join('') : `<p>${tr('Trash is empty.')}</p>`}`;
+  }, true);
 }
 function openRecord(id, el) {
   const r = recordView(id); if (!r) return;
   if (UI.sheet) { showSheet(() => payeeOf(recordView(id)), () => { const v = recordView(id); return recordHead(v) + recordBody(v, { inSheet: true }); }, false, el, { raw: true, key: 'record:' + id }); return; }
   UI.pageReturn = pageDef() ? UI.page : null;
-  UI.page = 'record:' + id; UI.recordMenu = false; UI.rule = null; render();
+  UI.page = 'record:' + id; UI.menu = null; UI.rule = null; render();
   document.querySelector('[data-action="page-back"]')?.focus({ preventScroll: true });
 }
 const currentRecordId = () => UI.sheet && UI.sheet.key && UI.sheet.key.startsWith('record:') ? UI.sheet.key.slice(7) : UI.page && UI.page.startsWith('record:') ? UI.page.slice(7) : UI.sheet ? UI.fieldRecord : null;
 function fieldSheet(title, body, el, o = {}) { showSheet(title, body, false, el, { key: 'field', nav: o.nav, raw: o.raw }); }
 function recordActions(action, el) {
-  if (UI.recordMenu && action !== 'record-menu') UI.recordMenu = false;
   if (action === 'page-back') { const id = UI.page.slice(7); UI.page = UI.pageReturn || null; UI.pageReturn = null; UI.rule = null; render(); document.querySelector(`[data-action="record:${cssq(id)}"]`)?.focus({ preventScroll: true }); return true; }
   if (action.startsWith('open-record:')) { const id = action.slice(12); UI.sheet = null; S.screen = 'transactions'; openRecord(id, el); return true; }
-  if (action === 'record-menu') { UI.recordMenu = !UI.recordMenu; render(); if (!UI.recordMenu) document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
-  if (action === 'menu-close') { UI.recordMenu = false; render(); document.querySelector('[data-action="record-menu"]')?.focus(); return true; }
   const id = currentRecordId(); const r = id ? recordView(id) : null;
   if (!r) return false;
   if (action.startsWith('field:')) {
@@ -2752,7 +2800,7 @@ function trashAsk() {
   const r = recordView(UI.trashAsk); if (!r) return '';
   return `<div class="ask-dim" data-action="trash-cancel"></div><div class="ask" role="alertdialog" aria-labelledby="ask-title"><div class="box"><div class="t"><b id="ask-title">${tr('Move to Trash?')}</b>${esc(msg('trashBody', { title: payeeOf(r) }))}</div><button type="button" class="danger" data-action="trash-confirm">${tr('Move to Trash')}</button><button type="button" data-action="trash-cancel">${tr('Cancel')}</button></div></div>`;
 }
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', recordMenu: false, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 function aiPage() {
   const answer = UI.aiState === 'example' ? `<section aria-label="${esc(tr("Fixture response"))}"><h2>${tr("Fixture response")}</h2>${hiddenAmounts ? `<p>${tr("Amounts are hidden. Financial details and derived facts are hidden too.")}</p>` : `<p>${msg('AIExpense', {expense:m(D.expense),detail:D.cats.length ? msg('AICategory', {category:esc(categoryName(D.cats[0][0])),amount:m(D.cats[0][1])}) : tr('No recorded expense in this scope.')})}</p><p>${msg('AISource', {count:D.transactionCount})}</p>`}</section>` : UI.aiState === 'unavailable' ? `<p role="status">${tr("No AI provider is connected. Your question was not sent. Try the fixture example to inspect a response state.")}</p>` : '';
@@ -2950,10 +2998,13 @@ function budgetScopeDetail() {
     <h3>${tr("Excluded actual source records")}</h3><div class="rows">${rows(D.budgetExcluded)}</div>`);
 }
 function handleAction(action, el) {
+  if (action === 'menu-close') { closeMenu(); return; }
+  if (isMenuOpener(action)) { toggleMenu(action); return; }
+  if (UI.menu) UI.menu = null; /* a chosen item closes its menu */
   if (recordActions(action, el)) return;
   const hk = action.split(':')[0];
   if (ACTION_HANDLERS[hk] && ACTION_HANDLERS[hk](action.includes(':') ? action.slice(hk.length + 1) : '', el, action) !== false) return;
-  if (action.startsWith('untrash:')) { TRASHED.delete(action.slice(8)); rederive(); UI.notice = null; render(); document.querySelector(`[data-action="record:${cssq(action.slice(8))}"]`)?.focus({ preventScroll: true }); return; }
+  if (action.startsWith('untrash:')) { TRASHED.delete(action.slice(8)); rederive(); UI.notice = null; render(); (UI.sheet ? document.querySelector('[role="dialog"]') : document.querySelector(`[data-action="record:${cssq(action.slice(8))}"]`))?.focus({ preventScroll: true }); return; }
   if (action === 'overview-summary') {
     const scope = categoryScope('overview');
     showSheet(() => 'Cash flow', () => `<p>${msg('currentReportScope', {dates:esc(scope.caption),status:esc(tr(scope.status))})}</p>${cashValues({incMinor:actualSum(scope.records, 1),expMinor:actualSum(scope.records, -1),diffMinor:actualSum(scope.records, 1)-actualSum(scope.records, -1)})}<div class="rows">${scope.records.map((record) => row({lead:glyph(record.category),t:esc(record.title),s:`${esc(recordDate(record.date))} · ${esc(record.account)}`,amt:m(record.amountMinor/100,'EUR',{sign:record.amountMinor>0}),amtCls:record.amountMinor>0?'pos':'',route:'record:'+record.id})).join('')}</div>`);
@@ -3067,8 +3118,8 @@ function handleAction(action, el) {
   if (action.startsWith('set-filter:')) { const [, key, value] = action.split(':'); if (value) UI.filters[key] = value; else delete UI.filters[key]; UI.sheet = null; render(); return; }
   if (action === 'privacy') { hiddenAmounts = !hiddenAmounts; if (hiddenAmounts) { UI.aiQuery = ''; if (queryMoney(UI.query) !== null) UI.query = ''; UI.searchDraft = null; } UI.sheet = null; UI.entry = null; render(); return; }
   if (action === 'private-detail') { showSheet(() => 'Details',() => ''); return; }
-  if (action === 'more') { showSheet(() => 'More',() => `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${S.screen === 'overview' ? actionButton('Customize Overview', 'customize') : ''}${actionButton('About this preview', 'about')}</div>`, true); return; }
-  if (action === 'about') { showSheet(() => 'About this preview',() => `<p>${tr("Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.")}</p>`, true); return; }
+  if (action === 'trash') { trashSheet(); return; }
+  if (action.startsWith('unavailable:')) { const label = action.slice(12); showSheet(() => label, () => `<p>${esc(tr('Not available in this preview.'))}</p>`, true); return; }
   if (action === 'close') { closeSheet(); return; }
   if (action === 'sheet-back') { backToSourceRecords(); return; }
   if (action === 'keep-entry') { keepEntry(); return; }
@@ -3091,8 +3142,10 @@ function bindActions() {
   document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
     if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
-    if (!UI.sheet) { UI.returnAction = el.dataset.action; UI.returnKey = el.dataset.detailKey || ''; }
+    const opener = el.closest('.menu')?.dataset.opener;
+    if (!UI.sheet) { UI.returnAction = opener || el.dataset.action; UI.returnKey = opener ? '' : el.dataset.detailKey || ''; }
     handleAction(el.dataset.action, el);
+    if (opener && !UI.sheet && !UI.trashAsk && !UI.menu) focusAction(opener); /* DESIGN.md §11: focus returns to the initiating control */
   }));
   document.querySelectorAll('.app [role="button"][data-action]').forEach((el) => el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); handleAction(el.dataset.action, el); } }));
   document.querySelectorAll('.sent[data-summary-category]').forEach((sentence) => {
@@ -3106,7 +3159,18 @@ function bindActions() {
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
   const menu = document.querySelector('.menu');
-  if (menu) { menu.querySelector('button')?.focus(); menu.addEventListener('keydown', (event) => { if (event.key === 'Escape') { UI.recordMenu = false; render(); document.querySelector('[data-action="record-menu"]')?.focus(); } }); }
+  if (menu) {
+    document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');
+    const opener = document.querySelector(`[data-action="${cssq(UI.menu)}"]`);
+    if (opener?.getBoundingClientRect && menu.offsetParent) { const o = opener.getBoundingClientRect(), p = menu.offsetParent.getBoundingClientRect(); menu.setAttribute('style', `right:${Math.round(p.right - o.right)}px;top:${Math.round(o.bottom - p.top + 6)}px`); } /* the trailing edge of the menu aligns with its control, as a native Menu does */
+    const items = [...menu.querySelectorAll('[role="menuitem"]')]; items[0]?.focus();
+    menu.addEventListener('keydown', (event) => {
+      const i = items.indexOf(document.activeElement);
+      if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); closeMenu(); }
+      else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') { event.preventDefault(); items[i < 0 ? 0 : (i + (event.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length]?.focus(); }
+      else if (event.key === 'Home' || event.key === 'End') { event.preventDefault(); (event.key === 'Home' ? items[0] : items.at(-1))?.focus(); }
+    });
+  }
   const dialog = document.querySelector('[role="dialog"]');
   if (dialog) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.toolbar').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');
@@ -3134,7 +3198,7 @@ function render() {
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll" data-view="${view}">${pageDef() ? pageDef().def.body(pageDef().arg) : UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') ? recordPage(UI.page.slice(7)) : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]()}</div>
-          ${tabbar()}${recordMenu()}${sheetMarkup()}${trashAsk()}
+          ${tabbar()}${menuMarkup()}${sheetMarkup()}${trashAsk()}
         </div></div></div>
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
@@ -3150,7 +3214,7 @@ function render() {
   sc.scrollTop = UI.scroll[view] || 0;
   onScroll();
   sc.addEventListener('scroll', onScroll);
-  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; update(); }));
+  document.querySelectorAll('[data-go]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); S.screen = a.dataset.go; UI.page = null; UI.sheet = null; UI.menu = null; update(); }));
   document.querySelectorAll('.app a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   bindActions();
   observeChipFit();
@@ -3222,12 +3286,13 @@ function renderPanel() {
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Application language</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU', 'lang:ru')}</div>
     <h2>Shown direction</h2><p style="margin:0;color:#555">Normal root views compare a solid grouped-background lead surface with plain supporting sections and inset hairlines. In Overview, the first visible Customize block supplies the lead. Titles, periods, figures, sentences, and charts follow each screen's content. The earlier prototype (root-screens.html) contains other flow and iPad examples; those examples do not prove native behavior.</p>
+    <h2>About this preview</h2><p class="credits">Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
     const [k, v] = el.dataset.act.split(':');
     if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'detail') { S.detail = v; UI.recordMenu = false; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
+    if (k === 'screen') S.screen = v; if (k === 'mode') S.dark = v === 'dark'; if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v;
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -3338,18 +3403,14 @@ PAGES['subscription'] = {
       : `<div class="row pl-row-static"><div class="tx"><div class="t">${esc(tr('No payment yet this month'))}</div></div></div>`;
     return `${lead}<div class="page">${plSec('Payments', `<div class="rows">${rows}</div>`, payments.length ? m(payments.reduce((s, r) => s + r.amountMinor, 0) / 100) : '')}</div>`;
   },
-  toolbar: (name) => backToolbar(name, 'page-close', `<div class="tb glass group"><button class="ib" type="button" data-action="pl-sub-menu:${esc(name)}" aria-label="${esc(tr('More'))}" aria-haspopup="dialog">${sf('ellipsis')}</button></div>`),
+  toolbar: (name) => backToolbar(name, 'page-close', `<div class="tb glass group">${menuButton('pl-sub-menu:' + name)}</div>`),
 };
 ACTION_HANDLERS['subscription'] = (name) => {
   if (!D.subs.some((s) => s.n === name)) return false;
-  UI.page = 'subscription:' + name; UI.sheet = null; UI.recordMenu = false; render();
+  UI.page = 'subscription:' + name; UI.sheet = null; UI.menu = null; render();
   document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
 };
-/* the More menu of the page as a sheet: Open merchant, Pause, Cancel subscription; a read-only space keeps the route only */
-ACTION_HANDLERS['pl-sub-menu'] = (name) => {
-  const items = isReadOnly() ? ['Open merchant'] : ['Open merchant', 'Pause', 'Cancel subscription'];
-  showSheet(() => name, () => `<div class="preview-actions">${items.map((k) => actionButton(k, 'pl-sub-noop:' + k)).join('')}</div>`, true, null, { raw: true, key: 'pl-sub-menu' });
-};
+/* the More menu of the page (MENUS['pl-sub-menu']): Open merchant, Pause, Cancel subscription; a read-only space keeps the route only */
 ACTION_HANDLERS['pl-sub-noop'] = (label, el) => { showSheet(() => label, () => `<p>${esc(tr('Not available in this preview.'))}</p>`, true, el); };
 /* /LANE:planning JS */
 /* LANE:capital JS (owned by the capital lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
@@ -3592,13 +3653,13 @@ function tpPage() {
   </div>`;
 }
 function tpToolbar() {
-  const more = `<div class="tb glass group"><button class="ib" type="button" data-action="trip-more" aria-label="${esc(tr('More'))}">${sf('ellipsis')}</button></div>`;
+  const more = `<div class="tb glass group">${menuButton('trip-more')}</div>`;
   const add = isReadOnly() ? '' : `<button class="tb add" type="button" data-action="trip-add" aria-label="${esc(T('add'))}">${sf('plus')}<span>${esc(T('add'))}</span></button>`;
   return backToolbar(TP.name, 'page-close', more + add);
 }
 PAGES['trip'] = { body: () => tpPage(), toolbar: () => tpToolbar(), cls: 'page-trip' };
 function tpOpen() {
-  UI.page = 'trip'; UI.sheet = null; UI.recordMenu = false; render();
+  UI.page = 'trip'; UI.sheet = null; UI.menu = null; render();
   document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
 }
 /* the entry context row (g-entry-chip): the trip sticker with a 44 pt remove control outside the chip; after a remove the row keeps its label and shows Add with a chevron, so the form height does not change */
@@ -3665,7 +3726,6 @@ ACTION_HANDLERS['entry-context-remove'] = () => tpEntryContextSet('');
 ACTION_HANDLERS['entry-context-add'] = () => tpEntryContextSet(TP.key);
 ACTION_HANDLERS['trip-settle'] = () => { if (isReadOnly()) return; TP.settled = false; tpSettleSheet(); };
 ACTION_HANDLERS['trip-settle-confirm'] = () => { TP.settled = true; tpSettleSheet(); document.querySelector('[role="dialog"]')?.focus(); };
-ACTION_HANDLERS['trip-more'] = () => showSheet(() => 'More', () => `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${isReadOnly() ? '' : actionButton('Link existing records', 'trip-link') + actionButton('Close trip', 'trip-close')}${actionButton('About this preview', 'about')}</div>`, true);
 ACTION_HANDLERS['trip-close'] = () => { if (isReadOnly()) return; showSheet(() => 'Close trip', () => `<p>${esc(tr('Close trip moves the trip to the past and stops new records from joining it. Linked records stay as they are. Nothing is saved in this preview.'))}</p><div class="preview-actions">${actionButton('Not now', 'close')}</div>`, true); };
 /* /LANE:trips JS */
 /* LANE:analytics JS (owned by the analytics lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
@@ -3961,7 +4021,7 @@ ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
 };
 /* /LANE:analytics JS */
 readHash();
-window.addEventListener('hashchange', () => { retainReviewDraft(); readHash(); render(); });
+window.addEventListener('hashchange', () => { retainReviewDraft(); readHash(); UI.menu = null; render(); });
 render();
 
 </script>

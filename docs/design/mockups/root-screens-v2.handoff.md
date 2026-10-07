@@ -268,3 +268,39 @@ the context-menu event, return focus, and hidden/empty/incomplete states. Browse
 keyboard activation and visual fit remain unrun. The [artifact map](README.md)
 names current composition and detailed interaction sources; the earlier root
 prototype is reference material, not a competing current composition.
+
+## More menu (2026-10-07)
+
+Every ellipsis control of the prototype opens one anchored pull-down menu under
+its toolbar group, the native Menu of the handoff table above. The control is a
+menu button (`aria-haspopup="menu"`, `aria-expanded`); the menu is a `role="menu"`
+list of `menuitem` buttons in groups with a thick separator, the trailing SF
+Symbol of each command, and the destructive command last in red. Focus enters the
+first item; the arrow keys, Home, and End move inside the menu; Escape, Tab, and a
+tap outside close it and return focus to the control. A chosen command closes the
+menu and, when it opens a sheet, Close returns focus to the control. A tab change
+and a hub navigation close an open menu. The review note "About this preview"
+left the app and lives in the review panel.
+
+| Control | Commands | First check |
+| --- | --- | --- |
+| Root More, every screen | Hide amounts or Show amounts first (DESIGN.md §12 keeps a visible privacy action where the eye button gives way to Search or Ask AI) | The privacy state changes before the screen re-renders |
+| Overview | Customize Overview | The same editable list as the visible Customize button |
+| Transactions | Select, Import statement, Export records; Trash | Trash lists the records moved there in the session with Restore; a restore re-derives the totals; names and dates only, so hidden mode keeps the sheet |
+| Planning | Month calendar, Edit budget | Month calendar is the agenda month sheet |
+| Capital | Snapshots, Valuation basis; Add account | The same routes as Show as list and the Info button |
+| Analytics | Compare periods, Categories report, Export report | The comparison and the categories report of the Analytics lane |
+| Record page | Change category, Duplicate; Move to Trash (destructive) | Move to Trash keeps its confirmation |
+| Subscription page | Open merchant; Pause, Cancel subscription (destructive) | A read-only space keeps Open merchant only |
+| Trip page | Hide amounts; Link existing records, Close trip | A read-only space keeps the privacy action only |
+
+A read-only space removes Select, Import statement, Trash, Edit budget, and Add
+account from the root menu. A product command outside this preview (Select,
+Import statement, Export records, Export report, Edit budget, Add account) stays
+reachable and opens a one-line "Not available in this preview" sheet, so the
+menu shows the complete command set of the screen. Settings, appearance, and
+membership stay with the space menu (DESIGN.md §3), not with More.
+`tools/tests/test_root_mockup_more_menu.py` checks the items per screen and
+locale, the keyboard, focus return, the Trash route, and the read-only set.
+Native menu geometry, VoiceOver menu announcement, and the pointer hover state
+on iPad remain unrun.
