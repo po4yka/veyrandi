@@ -4,8 +4,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F360 Missing-replacement forecast gap hidden from native paths
 
-- [ ] 1.1 Add `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: a USD assumption with an absent replacement makes the USD path partial and leaves EUR complete; an assumption without money marks every path partial; a EUR obligation covered by a USD actual after the horizon marks both paths. Red: the USD path reports complete. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
-- [ ] 1.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunCoverage.swift` match `.replacement` through the assumptions with `replacedBy` equal to the reference, and `.coveredOutsideHorizon` through the obligation due currency or the covered actual currency. Check: the same filter passes.
+- [x] 1.1 Add `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: a USD assumption with an absent replacement makes the USD path partial and leaves EUR complete; an assumption without money marks every path partial; a EUR obligation covered by a USD actual after the horizon marks both paths. Red: the USD path reports complete. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
+- [x] 1.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunCoverage.swift` match `.replacement` through the assumptions with `replacedBy` equal to the reference, and `.coveredOutsideHorizon` through the obligation due currency or the covered actual currency. Check: the same filter passes.
 
 ## 2. G-planning-funding-forecast-8 Forecast starting basis (uncertain)
 

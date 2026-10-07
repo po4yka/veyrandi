@@ -75,6 +75,7 @@ Keep conversion exact until a stated presentation boundary. Unknown openings,
 dates and rates remain missing coverage. Each path has explicit coverage; unavailable
 paths do not assert that their retained partial number is a known balance. Coverage whose actual lies outside the
 run horizon must not hide an expected payment without an explicit gap.
+A native currency path reports a replacement gap in the currency of the replaced assumption, and a covered-outside-horizon gap in the obligation and covered actual currencies. An assumption without an amount marks every path.
 
 Scenario assumptions and overrides affect only their run. They never post actuals,
 change obligations or make expected income available for today's funding.

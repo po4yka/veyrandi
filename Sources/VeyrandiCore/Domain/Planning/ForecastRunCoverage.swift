@@ -7,8 +7,20 @@ enum ForecastRunCoverage {
             case .assumptionAmount(let reference), .assumptionDate(let reference):
                 let money = read.records.assumptions.first { $0.id == reference.id }?.money
                 return money == nil || money?.currency == currency
-            case .replacement(let reference), .coveredOutsideHorizon(let reference, _):
-                return read.records.obligations.first { $0.id == reference.id }?.terms.due.currency == currency
+            case .replacement(let reference):
+                return read.records.assumptions.contains { assumption in
+                    guard assumption.metadata.state.hasFinancialEffect, assumption.replacedBy == reference else {
+                        return false
+                    }
+                    return assumption.money == nil || assumption.money?.currency == currency
+                }
+            case .coveredOutsideHorizon(let reference, let actual):
+                if read.records.obligations.first(where: { $0.id == reference.id })?.terms.due.currency == currency {
+                    return true
+                }
+                return read.records.coverage.contains {
+                    $0.actualComponent == actual && $0.amounts.actualMoney.currency == currency
+                }
             case .coverageActual(let reference):
                 let covered = read.records.coverage.filter { $0.actualComponent == reference }
                 return covered.contains { $0.amounts.obligationMoney.currency == currency }

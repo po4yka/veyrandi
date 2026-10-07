@@ -135,4 +135,96 @@ struct ForecastRunBoundaryTests {
                 reportingCurrency: .eur, records: read.records)
         }
     }
+
+    @Test func absentReplacementMarksOnlyTheReplacedAssumptionCurrency() throws {
+        let read = try forecastReadWithUSDUnit()
+        var records = read.records
+        let absent = ScopedReference<Obligation>(spaceID: read.basis.spaceID, id: EntityID())
+        records.assumptions.append(
+            try ForecastAssumption(
+                metadata: RecordMetadata(spaceID: read.basis.spaceID), money: Money("-900", currency: .usd),
+                date: executionDay(5), replacedBy: absent))
+        let run = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
+        #expect(run.gaps.contains(.replacement(absent)))
+        if case .partial(let missing) = try coverage(of: .usd, in: run) {
+            #expect(missing.count == 1 && missing[0].hasPrefix("missing replacement"))
+        } else {
+            Issue.record("USD path must be partial")
+        }
+        #expect(try coverage(of: .eur, in: run) == .complete)
+    }
+
+    @Test func absentReplacementWithoutAmountMarksEveryPath() throws {
+        let read = try forecastReadWithUSDUnit()
+        var records = read.records
+        let absent = ScopedReference<Obligation>(spaceID: read.basis.spaceID, id: EntityID())
+        records.assumptions.append(
+            try ForecastAssumption(
+                metadata: RecordMetadata(spaceID: read.basis.spaceID), money: nil, date: nil, replacedBy: absent))
+        let run = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
+        for currency in [Currency.eur, .usd] {
+            if case .partial(let missing) = try coverage(of: currency, in: run) {
+                #expect(missing.contains { $0.hasPrefix("missing replacement") })
+            } else {
+                Issue.record("\(currency.code) path must be partial")
+            }
+        }
+    }
+
+    @Test func coverageOutsideHorizonMarksObligationAndActualCurrencies() throws {
+        let base = try forecastReadWithUSDUnit()
+        var records = base.records
+        let metadata = try RecordMetadata(spaceID: base.basis.spaceID)
+        let usdUnit = try #require(records.units.first { $0.currency == .usd })
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .usd))
+        let actual = ScopedReference(spaceID: base.basis.spaceID, id: component.id)
+        let movement = try AccountMovement(
+            metadata: metadata, component: actual, unit: usdUnit, amount: Money("-100", currency: .usd))
+        records.events.append(
+            try LedgerEvent(
+                metadata: metadata, dates: DateRoles(financialDate: executionDay(8)),
+                content: LedgerEventContent(components: [component], movements: [movement])))
+        let obligation = try #require(records.obligations.first)
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
+            provenance: RateProvenance(source: "User", date: executionDay(3)))
+        records.rates = [rate]
+        records.coverage.append(
+            try PaidCoverage(
+                metadata: metadata, obligation: ScopedReference(spaceID: base.basis.spaceID, id: obligation.id),
+                actualComponent: actual,
+                amounts: CoverageAmounts(
+                    obligationMoney: Money("90", currency: .eur), actualMoney: Money("100", currency: .usd),
+                    exchangeRate: rate)))
+        let run = try ForecastRun.evaluate(read: forecastRead(base, records: records), currentReadBasis: base.basis)
+        for currency in [Currency.eur, .usd] {
+            if case .partial(let missing) = try coverage(of: currency, in: run) {
+                #expect(missing.contains { $0.hasPrefix("covered outside horizon") })
+            } else {
+                Issue.record("\(currency.code) path must be partial")
+            }
+        }
+    }
+}
+
+private func forecastRead(_ read: ForecastRead, records: ForecastRecords) throws -> ForecastRead {
+    try ForecastRead(
+        basis: read.basis, cutoff: read.cutoff, horizon: read.horizon,
+        reportingCurrency: read.reportingCurrency, records: records)
+}
+
+private func forecastReadWithUSDUnit() throws -> ForecastRead {
+    let read = try coveredForecastRead()
+    var records = read.records
+    let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
+    let unit = try AccountUnit(
+        metadata: metadata, account: ScopedReference(spaceID: read.basis.spaceID, id: EntityID()), currency: .usd)
+    records.units.append(unit)
+    records.startingBalances[ScopedReference(spaceID: read.basis.spaceID, id: unit.id)] = .anchored(
+        try Money("100", currency: .usd))
+    return try forecastRead(read, records: records)
+}
+
+private func coverage(of currency: Currency, in run: ForecastRun) throws -> CalculationCoverage {
+    try #require(run.currencyPaths.first { $0.currency == currency }).coverage
 }
