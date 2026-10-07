@@ -126,4 +126,27 @@ import VeyrandiCore
         #expect(result.value?.longestAvoidedStreak == 1)
         #expect(result.value?.estimatedAvoidedCost.value == .zero)
     }
+
+    // F464: a rule version is a record revision; a stated estimate freezes the past value.
+    @Test func statedEstimateSurvivesABaselineEditAndTheRuleRevisionIsCaptured() throws {
+        let fixture = try HabitReviewFixture(days: 2, baseline: Money("5", currency: .usd))
+        let stated = try fixture.occurrence(0, .avoided(estimatedCost: Money("3", currency: .usd)))
+        let unstated = try fixture.occurrence(1, .avoided(estimatedCost: nil))
+        let edited = try HabitRule(
+            id: fixture.rule.id,
+            metadata: RecordMetadata(
+                spaceID: fixture.space, revision: Revision(1), createdAt: fixture.base.metadata.createdAt),
+            name: fixture.rule.name, recurrence: fixture.rule.recurrence,
+            baselineCost: Money("8", currency: .usd))
+        let before = try fixture.calculate(fixture.read(occurrences: [stated, unstated]))
+        let after = try fixture.calculate(fixture.read(occurrences: [stated, unstated], rule: edited))
+        #expect(before.value?.estimatedAvoidedCost.value == (try ExactRational(ExactDecimal("8"))))
+        #expect(after.value?.estimatedAvoidedCost.value == (try ExactRational(ExactDecimal("11"))))
+        let pointer = EntityPointer(fixture.ruleReference)
+        func revision(_ result: FinancialCalculationResult<HabitSummary>) -> Revision? {
+            result.context.inputs.first { $0.reference == pointer }?.revision
+        }
+        #expect(revision(before) == Revision(0))
+        #expect(revision(after) == Revision(1))
+    }
 }

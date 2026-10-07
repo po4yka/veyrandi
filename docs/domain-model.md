@@ -331,7 +331,7 @@ Disputed or forgiven shares need explicit settlement revisions. The disputed amo
 
 Shopping lists support quantity/unit/discount/tax estimates and link checkout
 to an actual; estimates do not move cash. Habit baselines and avoided-spending
-comparisons are estimates with dated rule versions. Warranty records link an
+comparisons are estimates. A rule version is a record revision, and a result captures the revision it used. A recalculation uses the current rule baseline. An occurrence that states its own estimate keeps that value after a baseline edit. Warranty records link an
 item, proof, terms, dates and reminders; a wishlist is a plan, not another asset
 or expense. A warranty reminder is not proof of legal cover.
 

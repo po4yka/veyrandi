@@ -136,8 +136,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 26. F464 Baseline versions (uncertain)
 
-- [ ] 26.1 Add a test: an avoided occurrence with a stated estimate keeps it after the rule baseline changes, and the captured rule revision changes. Expected result: green. If it is red, stop and report.
-- [ ] 26.2 Clarify "dated rule versions" in `docs/domain-model.md` as record revisions plus occurrence estimates.
+- [x] 26.1 (not reproduced: the test is green on the current code) Add a test: an avoided occurrence with a stated estimate keeps it after the rule baseline changes, and the captured rule revision changes. Expected result: green. If it is red, stop and report.
+- [x] 26.2 Clarify "dated rule versions" in `docs/domain-model.md` as record revisions plus occurrence estimates.
 
 ## 27. G-life-6 Unconsumed links (uncertain)
 
