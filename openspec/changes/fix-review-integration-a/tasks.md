@@ -24,8 +24,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 5. G-integration-a-2 Manifest names the disclosed domains
 
-- [ ] 5.1 Add tests in `AnalysisRecordsTests.swift`: a snapshot disclosing activity and attachments with an input that lists only activity fails with `scopeMismatch`; an input that lists both passes; an empty `domains` set fails at construction. Red: `domains` does not exist, so the first red is the compile failure; record the old behavior (a single-domain input validates) from the unchanged code.
-- [ ] 5.2 Replace `SnapshotReference.domain` with `domains` and require equality with the resolved disclosure domains in `ContextManifest.validate`; update every test call site. Check: focused `AnalysisRecordsTests` pass.
+- [x] 5.1 Add tests in `AnalysisRecordsTests.swift`: a snapshot disclosing activity and attachments with an input that lists only activity fails with `scopeMismatch`; an input that lists both passes; an empty `domains` set fails at construction. Red: `domains` does not exist, so the first red is the compile failure; record the old behavior (a single-domain input validates) from the unchanged code.
+- [x] 5.2 Replace `SnapshotReference.domain` with `domains` and require equality with the resolved disclosure domains in `ContextManifest.validate`; update every test call site. Check: focused `AnalysisRecordsTests` pass.
 
 ## 6. F530 Manifest cutoff
 

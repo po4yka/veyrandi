@@ -116,9 +116,9 @@ struct AnalysisRecordsTests {
             conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
         let snapshot = try contextSnapshot(metadata: metadata, period: nil)
-        let input = SnapshotReference(
+        let input = try SnapshotReference(
             snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id),
-            revision: snapshot.metadata.revision, domain: .activity)
+            revision: snapshot.metadata.revision, domains: [.activity])
         let manifest = try ContextManifest(
             run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         #expect(throws: DomainValidationError.scopeMismatch) {
@@ -137,8 +137,8 @@ struct AnalysisRecordsTests {
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
         let snapshot = try contextSnapshot(metadata: metadata, period: period)
-        let input = SnapshotReference(
-            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
         let manifest = try ContextManifest(
             run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: scope)])
@@ -178,8 +178,8 @@ struct AnalysisRecordsTests {
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
         let snapshot = try contextSnapshot(metadata: metadata, period: nil)
-        let input = SnapshotReference(
-            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
         let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
         let early = try ContextManifest(
             run: .init(spaceID: metadata.spaceID, id: run.id),
@@ -195,8 +195,8 @@ struct AnalysisRecordsTests {
     @Test("A manifest cannot list a domain as both an input and an omission")
     func manifestOverlapAtConstruction() throws {
         let spaceID = SpaceID()
-        let input = SnapshotReference(
-            snapshot: .init(spaceID: spaceID, id: .init()), revision: .initial, domain: .activity)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: spaceID, id: .init()), revision: .initial, domains: [.activity])
         #expect(throws: DomainValidationError.scopeMismatch) {
             try ContextManifest(
                 run: .init(spaceID: spaceID, id: .init()), cutoff: Self.cutoff, inputs: [input],
@@ -213,8 +213,8 @@ struct AnalysisRecordsTests {
             request: .init(scope: scope, recipients: [], funding: .application))
         let runReference = ScopedReference<AnalysisRun>(spaceID: metadata.spaceID, id: run.id)
         let snapshot = try contextSnapshot(metadata: metadata, period: nil)
-        let input = SnapshotReference(
-            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
         let disclosed = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
         let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: disclosed)]
 
@@ -233,6 +233,40 @@ struct AnalysisRecordsTests {
         let allOmitted = try ContextManifest(
             run: runReference, cutoff: Self.cutoff, inputs: [], omittedDomains: [.activity, .budgets])
         try allOmitted.validate(run: run, resolvedInputs: [])
+    }
+
+    @Test("An input names every domain that its resolved snapshot discloses")
+    func manifestInputDomains() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let pointer = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: metadata.spaceID, id: .init()))
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [.init(reference: pointer, revision: .initial, values: [])],
+            disclosure: CalculationDisclosure(domains: [.activity, .attachments], includesPrivateDocuments: true))
+        let scope = try AnalysisScope(
+            spaces: [metadata.spaceID], domains: [.activity, .attachments], includesPrivateDocuments: true)
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let reference = ScopedReference<CalculationSnapshot>(spaceID: metadata.spaceID, id: snapshot.id)
+        let partial = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff,
+            inputs: [try SnapshotReference(snapshot: reference, revision: .initial, domains: [.activity])],
+            omittedDomains: [])
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try partial.validate(run: run, resolvedInputs: resolved)
+        }
+        let full = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff,
+            inputs: [
+                try SnapshotReference(
+                    snapshot: reference, revision: .initial, domains: [.activity, .attachments])
+            ])
+        try full.validate(run: run, resolvedInputs: resolved)
+        #expect(throws: DomainValidationError.invalidValue("snapshot domains")) {
+            try SnapshotReference(snapshot: reference, revision: .initial, domains: [])
+        }
     }
 
     @Test("Resolved attachment inputs require private-document scope")

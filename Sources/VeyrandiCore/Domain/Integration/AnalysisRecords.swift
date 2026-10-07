@@ -79,12 +79,16 @@ public struct AnalysisRun: Hashable, DomainEntity {
 public struct SnapshotReference: Hashable, Sendable {
     public let snapshot: ScopedReference<CalculationSnapshot>
     public let revision: Revision
-    public let domain: FinancialDomain
+    /// Every domain that the resolved snapshot disclosed to the provider.
+    public let domains: Set<FinancialDomain>
 
-    public init(snapshot: ScopedReference<CalculationSnapshot>, revision: Revision, domain: FinancialDomain) {
+    public init(
+        snapshot: ScopedReference<CalculationSnapshot>, revision: Revision, domains: Set<FinancialDomain>
+    ) throws {
+        guard !domains.isEmpty else { throw DomainValidationError.invalidValue("snapshot domains") }
         self.snapshot = snapshot
         self.revision = revision
-        self.domain = domain
+        self.domains = domains
     }
 }
 
@@ -103,7 +107,7 @@ public struct ContextManifest: Hashable, DomainEntity {
         guard Set(inputs.map { $0.snapshot }).count == inputs.count else {
             throw DomainValidationError.duplicateIdentity
         }
-        guard inputs.allSatisfy({ !omittedDomains.contains($0.domain) }) else {
+        guard inputs.allSatisfy({ $0.domains.isDisjoint(with: omittedDomains) }) else {
             throw DomainValidationError.scopeMismatch
         }
         self.id = id
@@ -138,14 +142,14 @@ public struct ContextManifest: Hashable, DomainEntity {
                 throw DomainValidationError.invalidState("context cutoff")
             }
             guard resolved.disclosure.isContained(in: analysis.request.scope),
-                resolved.disclosure.domains.contains(input.domain), !omittedDomains.contains(input.domain),
+                resolved.disclosure.domains == input.domains,
                 resolved.disclosure.domains.isDisjoint(with: omittedDomains)
             else { throw DomainValidationError.scopeMismatch }
         }
         guard omittedDomains.isSubset(of: analysis.request.scope.domains) else {
             throw DomainValidationError.scopeMismatch
         }
-        let covered = omittedDomains.union(inputs.map(\.domain))
+        let covered = inputs.reduce(into: omittedDomains) { $0.formUnion($1.domains) }
         guard analysis.request.scope.domains.isSubset(of: covered) else {
             throw DomainValidationError.missingReference("context domain")
         }
