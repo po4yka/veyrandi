@@ -167,8 +167,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 34. F580 Manifest flags
 
-- [ ] 34.1 Add tests in the new `Tests/VeyrandiCoreTests/Integration/TransferRecordsTests.swift`: `includesAttachments` is true exactly when `.attachments` is a family; `includesDrafts: true` without `.sourceEvidence` throws `invalidValue`. Red: the flag is stored and the draft case passes.
-- [ ] 34.2 Derive `includesAttachments`, validate `includesDrafts`; update `RestoreReview.validate` and the tests that pass `includesAttachments`. Check: focused `TransferRecordsTests` and `ServiceOutcomeTests`.
+- [x] 34.1 Add tests in the new `Tests/VeyrandiCoreTests/Integration/TransferRecordsTests.swift`: `includesAttachments` is true exactly when `.attachments` is a family; `includesDrafts: true` without `.sourceEvidence` throws `invalidValue`. Red: the flag is stored and the draft case passes.
+- [x] 34.2 Derive `includesAttachments`, validate `includesDrafts`; update `RestoreReview.validate` and the tests that pass `includesAttachments`. Check: focused `TransferRecordsTests` and `ServiceOutcomeTests`.
 
 ## 35. F582 Export purpose, request and state
 

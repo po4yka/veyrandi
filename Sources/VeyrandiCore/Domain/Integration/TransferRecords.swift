@@ -7,22 +7,26 @@ public enum RecordFamily: Hashable, Sendable, CaseIterable {
 public struct CoverageManifest: Hashable, Sendable {
     public let spaces: Set<SpaceID>
     public let families: Set<RecordFamily>
+    /// Drafts are a subset of the source evidence family, so this flag needs that family.
     public let includesDrafts: Bool
-    public let includesAttachments: Bool
     public let excludedReferences: Set<EntityPointer>
+    /// Attachments are covered exactly when the attachments family is listed.
+    public var includesAttachments: Bool { families.contains(.attachments) }
 
     public init(
         spaces: Set<SpaceID>, families: Set<RecordFamily>, includesDrafts: Bool = false,
-        includesAttachments: Bool = false, excludedReferences: Set<EntityPointer> = []
+        excludedReferences: Set<EntityPointer> = []
     ) throws {
         guard !spaces.isEmpty, !families.isEmpty else { throw DomainValidationError.invalidValue("empty coverage") }
+        guard !includesDrafts || families.contains(.sourceEvidence) else {
+            throw DomainValidationError.invalidValue("drafts need the source evidence family")
+        }
         for reference in excludedReferences {
             guard spaces.contains(reference.spaceID) else { throw DomainValidationError.scopeMismatch }
         }
         self.spaces = spaces
         self.families = families
         self.includesDrafts = includesDrafts
-        self.includesAttachments = includesAttachments
         self.excludedReferences = excludedReferences
     }
 }
@@ -151,8 +155,7 @@ public struct RestoreReview: Hashable, DomainEntity {
         for reference in selection.references {
             guard !reference.isNonRestorableTarget,
                 descriptor.manifest.families.contains(where: { $0.contains(reference) }),
-                !reference.isTarget(Draft.self) || descriptor.manifest.includesDrafts,
-                !reference.isTarget(Attachment.self) || descriptor.manifest.includesAttachments
+                !reference.isTarget(Draft.self) || descriptor.manifest.includesDrafts
             else { throw DomainValidationError.scopeMismatch }
         }
     }

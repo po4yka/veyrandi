@@ -64,7 +64,7 @@ struct RecordFamilyCoverageTests {
         let reference = EntityPointer(ScopedReference<Entity>(spaceID: source, id: .init()))
         let archive = try EncryptedArchiveDescriptor(
             manifest: CoverageManifest(
-                spaces: [source], families: families, includesDrafts: true, includesAttachments: true),
+                spaces: [source], families: families),
             formatID: "synthetic", payload: .init(formatID: "synthetic-encrypted", bytes: Data([1])),
             createdAt: Date())
         let review = try RestoreReview(

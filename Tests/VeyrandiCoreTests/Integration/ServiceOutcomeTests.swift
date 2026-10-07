@@ -96,7 +96,7 @@ struct ServiceOutcomeTests {
         #expect(throws: DomainValidationError.scopeMismatch) { try review.validate(archive: archive) }
     }
 
-    @Test("Restore requires typed family coverage and explicit draft/document flags")
+    @Test("Restore requires typed family coverage and the explicit draft flag")
     func restoreFamilyCoverage() throws {
         let source = SpaceID()
         let event = EntityPointer(ScopedReference<LedgerEvent>(spaceID: source, id: .init()))
@@ -104,7 +104,7 @@ struct ServiceOutcomeTests {
         let draft = EntityPointer(ScopedReference<Draft>(spaceID: source, id: .init()))
         let attachment = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: source, id: .init()))
         let archive = try EncryptedArchiveDescriptor(
-            manifest: .init(spaces: [source], families: [.ledger, .sourceEvidence, .attachments]),
+            manifest: .init(spaces: [source], families: [.ledger, .sourceEvidence]),
             formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
         let destination = SpaceID()
         for rejected in [wrongFamily, draft, attachment] {
@@ -112,6 +112,15 @@ struct ServiceOutcomeTests {
                 metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
                 selection: .init(sourceToDestination: [source: destination], references: [rejected]))
             #expect(throws: DomainValidationError.scopeMismatch) { try review.validate(archive: archive) }
+        }
+        let withAttachments = try EncryptedArchiveDescriptor(
+            manifest: .init(spaces: [source], families: [.sourceEvidence, .attachments], includesDrafts: true),
+            formatID: "synthetic", payload: .init(formatID: "synthetic", bytes: Data([1])), createdAt: Date())
+        for accepted in [draft, attachment] {
+            try RestoreReview(
+                metadata: .init(spaceID: destination), archive: withAttachments.id, mode: .newSpace,
+                selection: .init(sourceToDestination: [source: destination], references: [accepted])
+            ).validate(archive: withAttachments)
         }
         let valid = try RestoreReview(
             metadata: .init(spaceID: destination), archive: archive.id, mode: .newSpace,
