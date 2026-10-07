@@ -47,12 +47,14 @@ struct CashRetentionState {
         }
         participatingReferences = Set(
             participating.map { ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: $0.id) })
+        var openings: [ScopedReference<AccountUnit>: AccountOpening] = [:]
+        for opening in read.ledger.openings where opening.metadata.state.hasFinancialEffect {
+            openings[opening.accountUnit] = openings[opening.accountUnit] ?? opening
+        }
         for unit in participating {
             let reference = ScopedReference<AccountUnit>(spaceID: read.ledger.spaceID, id: unit.id)
             var queue = CashRetentionQueue()
-            if let opening = read.ledger.openings.first(where: {
-                $0.accountUnit == reference && $0.metadata.state.hasFinancialEffect
-            }) {
+            if let opening = openings[reference] {
                 anchors[reference] = opening.date
                 if opening.date <= request.window.end {
                     if opening.amount.isPositive {

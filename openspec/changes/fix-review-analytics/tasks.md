@@ -42,8 +42,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F520 Cash retention cost
 
-- [ ] 9.1 TDD is not applicable to the lookup and sort-key change; the behavior tests of groups 6 to 8 and the existing suites are the check. Add the 5,000-receipt case to `CashRetentionOrderTests` if it is not already there from group 6.
-- [ ] 9.2 Index openings by unit once, and compare precomputed UUID byte keys in the sort comparators. Check: focused cash retention suites and the bulk case.
+- [x] 9.1 TDD is not applicable to the lookup and sort-key change; the behavior tests of groups 6 to 8 and the existing suites are the check. Add the 5,000-receipt case to `CashRetentionOrderTests` if it is not already there from group 6.
+- [x] 9.2 Index openings by unit once, and compare precomputed UUID byte keys in the sort comparators. Check: focused cash retention suites and the bulk case.
 
 ## 10. F498 Window-scoped gaps
 
