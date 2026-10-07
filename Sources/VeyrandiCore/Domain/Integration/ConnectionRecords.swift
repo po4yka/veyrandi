@@ -147,6 +147,15 @@ public struct FeedScope: Hashable, Sendable {
         self.dataset = dataset
         self.connectionGeneration = connectionGeneration
     }
+
+    /// The connector, connection profile, dataset and region must all agree with the source capability.
+    /// By convention the connector identifier is the service identifier of the connection.
+    public func validate(capability: SourceCapability, profile: ProviderProfile, region: String) throws {
+        guard source.connectorID == capability.connectorID, source.connection == profile.id,
+            profile.serviceID == capability.connectorID,
+            capability.supports(dataset, regionCode: region)
+        else { throw DomainValidationError.scopeMismatch }
+    }
 }
 
 public enum FeedAcceptance: Hashable, Sendable {

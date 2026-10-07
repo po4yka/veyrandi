@@ -43,7 +43,7 @@ struct ConnectionRecordsTests {
         }
         try ExternalAccountBinding.requireUnique([first, bind(identity, .archived)])
         try ExternalAccountBinding.requireUnique([
-            first, bind(identity, .trashed(removedAt: Date())),
+            first, bind(identity, .trashed(removedAt: Date().addingTimeInterval(3600))),
         ])
     }
 
@@ -123,5 +123,39 @@ struct ConnectionRecordsTests {
         try checkpoint.requireCurrent(generation: Revision(1))
         #expect(throws: DomainValidationError.conflict) { try checkpoint.requireCurrent(generation: Revision(2)) }
         #expect(throws: DomainValidationError.conflict) { try checkpoint.requireCurrent(generation: Revision(0)) }
+    }
+
+    @Test("A feed scope must match the source capability, the connection and the region")
+    func scopeAgainstCapability() throws {
+        let profile = try ProviderProfile(serviceID: "source-a", label: "Source A", route: .direct)
+        let capability = try SourceCapability(
+            connectorID: "source-a", contractRevision: "1", datasets: [.accounts, .transactions],
+            eligibility: .init(regionCodes: ["US"], availability: .supported), authentication: .nativeOAuth)
+        func scope(
+            connector: String = "source-a", connection: EntityID<ProviderProfile>? = nil,
+            dataset: SourceDataset = .transactions
+        ) throws -> FeedScope {
+            FeedScope(
+                source: try ExternalAccountIdentity(
+                    connectorID: connector, connection: connection ?? profile.id, accountID: "ext-1"),
+                dataset: dataset, connectionGeneration: Revision(1))
+        }
+        try scope().validate(capability: capability, profile: profile, region: "us")
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scope(connector: "source-b").validate(capability: capability, profile: profile, region: "US")
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scope(connection: .init()).validate(capability: capability, profile: profile, region: "US")
+        }
+        let renamed = try ProviderProfile(id: profile.id, serviceID: "source-b", label: "Source B", route: .direct)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scope().validate(capability: capability, profile: renamed, region: "US")
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scope(dataset: .trades).validate(capability: capability, profile: profile, region: "US")
+        }
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scope().validate(capability: capability, profile: profile, region: "GE")
+        }
     }
 }

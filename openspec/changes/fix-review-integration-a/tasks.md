@@ -113,8 +113,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 23. G-integration-a-13 Feed scope against capability
 
-- [ ] 23.1 Add tests in `ConnectionRecordsTests.swift`: a scope with another connector, another connection ID, a profile service different from the connector, an unsupported dataset or an unsupported region fails `validate` with `scopeMismatch`; a matching scope passes. Red: compile failure.
-- [ ] 23.2 Add `FeedScope.validate(capability:profile:region:)`. Check: focused `ConnectionRecordsTests` pass. Add the naming convention (connector identifier equals the service identifier) to `docs/architecture/integrations.md`.
+- [x] 23.1 Add tests in `ConnectionRecordsTests.swift`: a scope with another connector, another connection ID, a profile service different from the connector, an unsupported dataset or an unsupported region fails `validate` with `scopeMismatch`; a matching scope passes. Red: compile failure.
+- [x] 23.2 Add `FeedScope.validate(capability:profile:region:)`. Check: focused `ConnectionRecordsTests` pass. Add the naming convention (connector identifier equals the service identifier) to `docs/architecture/integrations.md`.
 
 ## 24. G-integration-a-14 Scope generation (uncertain)
 

@@ -43,7 +43,9 @@ See [connector architecture](../connectors/architecture.md) and
 | App | Reviewed registry and concrete adapter composition | No duplicated normalization or ledger rules |
 
 The host owns credentials and authentication; the adapter describes the supported
-profile and request needs. Store secrets through the approved Keychain service.
+profile and request needs. A connector identifier is the service identifier of
+its connection profile, and a feed scope is valid only for a dataset and region
+that the source capability supports. Store secrets through the approved Keychain service.
 Do not put values in manifests, logs, Shortcuts, evidence exports, or ledger backup.
 Native OAuth needs the provider's approved callback and public-client flow.
 Restricted keys need declared permissions; disclose when those cannot be verified.
@@ -110,7 +112,9 @@ linkage remains reviewable; amount-only matching cannot merge distinct purchases
 An expired cursor starts a bounded reviewed rescan, preserving accepted identity
 and unavailable-history gaps. Source edits cannot erase user corrections silently.
 
-Each run carries its connection and scope generation. Pause, unlink, access loss,
+Each run carries its connection and scope generation. One connection generation
+covers scope changes: adding or removing an account or dataset, a pause, or an
+unlink bumps it. Pause, unlink, access loss,
 or scope change invalidates pending work. Reject a late page before staging and
 again before commit. Cancellation cannot undo an already committed command.
 Disconnect clears local credentials and reports remote revocation accurately;
