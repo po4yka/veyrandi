@@ -63,7 +63,7 @@ extension AssetValuationCalculationTests {
                 context: context, currentBasis: context.basis
             ).value)
         #expect(holding.quantity == (try ExactDecimal("4")))
-        #expect(holding.openingBasis?.value == ExactRational(try ExactDecimal("100")))
+        #expect(holding.currentBasis?.value == ExactRational(try ExactDecimal("100")))
         let quote = try PriceObservation(
             metadata: metadata, asset: asset,
             basis: PriceBasis(
@@ -116,7 +116,7 @@ extension AssetValuationCalculationTests {
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let result = try AssetPositionRun.evaluate(input, context: context, currentBasis: context.basis)
-        #expect(result.value?.openingBasis == cost)
+        #expect(result.value?.currentBasis == cost)
         #expect(result.gaps.isEmpty)
     }
 }

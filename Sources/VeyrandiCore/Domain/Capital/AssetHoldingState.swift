@@ -23,7 +23,7 @@ struct AssetHoldingState {
         AssetHolding(
             context: context, input: input, asOf: asOf, asset: asset, quantity: quantity,
             ownership: input.position.basis.ownership,
-            openingBasis: basis, distributions: distributions)
+            currentBasis: basis, distributions: distributions)
     }
     mutating func reduce(to cutoff: FinancialDate) throws {
         asOf = cutoff

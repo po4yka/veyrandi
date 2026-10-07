@@ -7,7 +7,7 @@ struct HoldingSplitRatioTests {
         let split = try scenario.action(.split(ratio: HoldingExpect.decimal("0.5")), day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, actions: [split]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("1.5")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("30")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("30")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -30,6 +30,6 @@ struct HoldingSplitRatioTests {
             position: scenario.position, actions: [adjustment], basisTreatments: [adjustment.id: .preserve])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("90")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("90")))
     }
 }

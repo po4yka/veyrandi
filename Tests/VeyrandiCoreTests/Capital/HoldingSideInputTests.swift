@@ -75,3 +75,15 @@ struct HoldingSideInputTests {
         #expect(base == (try inputs(cost: "10", treatment: .preserve)))
     }
 }
+
+struct HoldingCurrentBasisTests {
+    @Test func afterADisposalTheHoldingExposesTheReducedBasisAndTheAnchorStaysReadable() throws {
+        let scenario = try HoldingScenario(quantity: "10", cost: "100")
+        let sale = try scenario.movement(.disposal, "4", day: 2)
+        let input = AssetPositionInput(
+            position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("40")])
+        let holding = try #require(try scenario.evaluate(input).value)
+        #expect(holding.currentBasis == (try HoldingExpect.usd("60")))
+        #expect(holding.input.position.basis.cost == (try Money("100", currency: .usd)))
+    }
+}

@@ -72,7 +72,7 @@ struct AssetHoldingTests {
             position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("40")])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("6")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("60")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("60")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -87,7 +87,7 @@ struct AssetHoldingTests {
             ])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("30")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("30")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -134,7 +134,7 @@ struct AssetHoldingTests {
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("8")))
         #expect(result.value?.asset == target)
-        #expect(result.value?.openingBasis == (basis == "-" ? nil : try HoldingExpect.usd(basis)))
+        #expect(result.value?.currentBasis == (basis == "-" ? nil : try HoldingExpect.usd(basis)))
         #expect(result.gaps == gaps)
     }
 }
@@ -154,7 +154,7 @@ struct HoldingCorporateActionTests {
             AssetPositionInput(position: other, actions: [adjustment]))
         #expect(named.value?.quantity == (try HoldingExpect.decimal("4")))
         #expect(unnamed.value?.quantity == (try HoldingExpect.decimal("5")))
-        #expect(unnamed.value?.openingBasis == (try HoldingExpect.usd("50")))
+        #expect(unnamed.value?.currentBasis == (try HoldingExpect.usd("50")))
     }
 
     @Test func quantityAdjustmentIncreaseAddsQuantityAndSuppliedCost() throws {
@@ -168,7 +168,7 @@ struct HoldingCorporateActionTests {
             adjustmentCosts: [adjustment.id: try Money("30", currency: .usd)])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("6")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("130")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("130")))
     }
 
     @Test func distributionScalesPerUnitAmountByQuantityAndOwnership() throws {
@@ -231,7 +231,7 @@ struct HoldingSameDayOrderTests {
             movementCosts: [acquisition.id: try HoldingExpect.usd("30")])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("7")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("50")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("50")))
     }
 
     @Test func splitAndQuantityAdjustmentOnOneDateAreRejected() throws {
@@ -305,7 +305,7 @@ struct HoldingFullDisposalTests {
         let exit = try scenario.movement(kind, "4", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [exit]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("0")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("0")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("0")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -314,7 +314,7 @@ struct HoldingFullDisposalTests {
         let sale = try scenario.movement(.disposal, "4", day: 2)
         let input = AssetPositionInput(
             position: scenario.position, movements: [sale], movementCosts: [sale.id: try HoldingExpect.usd("100")])
-        #expect(try scenario.evaluate(input).value?.openingBasis == (try HoldingExpect.usd("0")))
+        #expect(try scenario.evaluate(input).value?.currentBasis == (try HoldingExpect.usd("0")))
     }
 
     @Test func suppliedCostThatDiffersFromTheBasisIsRejected() throws {
@@ -334,7 +334,7 @@ struct HoldingFullDisposalTests {
             movementCosts: [purchase.id: try HoldingExpect.usd("30")])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("2")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("30")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("30")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -342,7 +342,7 @@ struct HoldingFullDisposalTests {
         let scenario = try HoldingScenario(quantity: "4")
         let sale = try scenario.movement(.disposal, "4", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
         #expect(result.gaps == ["unknown opening basis"])
     }
 }
@@ -354,7 +354,7 @@ struct HoldingDecreaseBasisTests {
         let exit = try scenario.movement(kind, "1", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [exit]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("75")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("75")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -364,7 +364,7 @@ struct HoldingDecreaseBasisTests {
         let sale = try scenario.movement(.disposal, "1", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
         #expect(result.gaps == ["movement cost not supplied"])
     }
 
@@ -372,14 +372,14 @@ struct HoldingDecreaseBasisTests {
         let scenario = try HoldingScenario(quantity: "4", policy: .average)
         let sale = try scenario.movement(.disposal, "1", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [sale]))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
     }
 
     @Test func averagePolicyIncreaseWithoutCostStaysUnknown() throws {
         let scenario = try HoldingScenario(quantity: "4", cost: "100", policy: .average)
         let purchase = try scenario.movement(.acquisition, "1", day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, movements: [purchase]))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
         #expect(result.gaps == ["movement cost not supplied"])
     }
 }
@@ -401,18 +401,18 @@ struct HoldingQuantityAdjustmentBasisTests {
     @Test func preserveKeepsTheTotalBasis() throws {
         let result = try decrease(.preserve)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("90")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("90")))
         #expect(result.gaps.isEmpty)
     }
 
     @Test func fractionScalesTheBasis() throws {
         let result = try decrease(.fraction(HoldingExpect.decimal("0.5")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("45")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("45")))
     }
 
     @Test func replacementSetsTheBasis() throws {
         let result = try decrease(.replacement(HoldingExpect.usd("20")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("20")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("20")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -420,7 +420,7 @@ struct HoldingQuantityAdjustmentBasisTests {
     func missingOrUnknownTreatmentLeavesTheBasisUnknown(treatment: CorporateBasisTreatment?) throws {
         let result = try decrease(treatment)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("3")))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
         #expect(result.gaps == ["unknown adjustment basis"])
     }
 
@@ -435,7 +435,7 @@ struct HoldingQuantityAdjustmentBasisTests {
             adjustmentCosts: [adjustment.id: try Money("30", currency: .usd)])
         let result = try scenario.evaluate(input)
         #expect(result.value?.quantity == (try HoldingExpect.decimal("2")))
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("30")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("30")))
         #expect(result.gaps.isEmpty)
     }
 
@@ -446,7 +446,7 @@ struct HoldingQuantityAdjustmentBasisTests {
                 position: scenario.positionReference, increase: true, quantity: HoldingExpect.decimal("2")),
             day: 2)
         let result = try scenario.evaluate(AssetPositionInput(position: scenario.position, actions: [adjustment]))
-        #expect(result.value?.openingBasis == nil)
+        #expect(result.value?.currentBasis == nil)
         #expect(result.gaps == ["unknown adjustment basis"])
     }
 
@@ -459,7 +459,7 @@ struct HoldingQuantityAdjustmentBasisTests {
         let input = AssetPositionInput(
             position: scenario.position, actions: [adjustment], basisTreatments: [adjustment.id: .preserve])
         let result = try scenario.evaluate(input)
-        #expect(result.value?.openingBasis == (try HoldingExpect.usd("0")))
+        #expect(result.value?.currentBasis == (try HoldingExpect.usd("0")))
         #expect(result.gaps.isEmpty)
     }
 }

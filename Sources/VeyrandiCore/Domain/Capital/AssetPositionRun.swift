@@ -44,7 +44,8 @@ public struct AssetHolding: Hashable, Sendable {
     public let asset: ScopedReference<Asset>
     public let quantity: ExactDecimal
     public let ownership: ExactDecimal
-    public let openingBasis: ExactQuantity?
+    /// The basis at `asOf`, after movements and corporate actions. The anchor basis is `input.position.basis.cost`.
+    public let currentBasis: ExactQuantity?
     public let distributions: [HoldingDistribution]
 }
 

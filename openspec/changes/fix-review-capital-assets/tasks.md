@@ -58,8 +58,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 12. F268 openingBasis naming
 
-- [ ] 12.1 Add a test that after a disposal the holding exposes the reduced basis as `currentBasis`, and the anchor basis is still `input.position.basis.cost`. Red: compile error.
-- [ ] 12.2 Rename `AssetHolding.openingBasis` to `currentBasis` and update call sites and tests.
+- [x] 12.1 Add a test that after a disposal the holding exposes the reduced basis as `currentBasis`, and the anchor basis is still `input.position.basis.cost`. Red: compile error.
+- [x] 12.2 Rename `AssetHolding.openingBasis` to `currentBasis` and update call sites and tests.
 
 ## 13. F253 Trashed movements fail evaluation
 
