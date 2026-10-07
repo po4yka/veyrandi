@@ -141,7 +141,7 @@ struct LedgerCommandWorkingRead {
         let revision = try previous.map { try $0.revision.advanced() } ?? .initial
         let createdAt = previous?.createdAt ?? value.createdAt
         guard instant >= (previous?.updatedAt ?? value.updatedAt) else {
-            throw DomainValidationError.invalidValue("command timestamp")
+            throw DomainValidationError.invalidValue("command timestamp precedes record update")
         }
         return try RecordMetadata(
             spaceID: spaceID, revision: revision, createdAt: createdAt,

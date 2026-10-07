@@ -333,7 +333,8 @@ extension LedgerBookCommandSafetyTests {
         let known = [ExpectedLedgerRevision(target: scenario.target, revision: .initial)]
         try scenario.rejects(
             scenario.created, scenario.command([.event(scenario.event)], revisions: known),
-            with: .invalidValue("command timestamp"), at: scenario.fixture.instant.addingTimeInterval(-1))
+            with: .invalidValue("command timestamp precedes record update"),
+            at: scenario.fixture.instant.addingTimeInterval(-1))
     }
 }
 

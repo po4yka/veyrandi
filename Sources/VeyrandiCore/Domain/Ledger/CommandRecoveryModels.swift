@@ -152,7 +152,8 @@ public struct TrashGroup: Hashable, DomainEntity {
     }
 
     public func requireRestorable(at instant: Date, availableMembers: Set<LedgerEntityReference>) throws {
-        guard instant >= removedAt, instant < purgeAfter else { throw DomainValidationError.expired }
+        guard instant >= removedAt else { throw DomainValidationError.invalidValue("restore before removal") }
+        guard instant < purgeAfter else { throw DomainValidationError.expired }
         guard members.isSubset(of: availableMembers) else {
             throw DomainValidationError.missingReference("trash group member")
         }

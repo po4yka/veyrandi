@@ -260,3 +260,43 @@ extension LedgerRecoveryTests {
         }
     }
 }
+
+/// A restore before the removal is a clock error, and only the end of the recovery window is expiry (F61).
+extension LedgerRecoveryTests {
+    @Test("A restore before the removal is a clock error; the window ends exactly at purgeAfter")
+    func restoreClockBoundaries() throws {
+        let fixture = try LedgerFixture()
+        let removedAt = Date(timeIntervalSince1970: 1_000)
+        let member = LedgerEntityReference.event(.init(spaceID: fixture.metadata.spaceID, id: .init()))
+        let group = try TrashGroup(
+            metadata: fixture.metadata, members: [member], removedAt: removedAt,
+            removalCommand: .init(spaceID: fixture.metadata.spaceID, id: .init()))
+        #expect(throws: DomainValidationError.invalidValue("restore before removal")) {
+            try group.requireRestorable(at: removedAt.addingTimeInterval(-1), availableMembers: [member])
+        }
+        try group.requireRestorable(at: removedAt, availableMembers: [member])
+        try group.requireRestorable(at: group.purgeAfter.addingTimeInterval(-1), availableMembers: [member])
+        #expect(throws: DomainValidationError.expired) {
+            try group.requireRestorable(at: group.purgeAfter, availableMembers: [member])
+        }
+    }
+
+    @Test("A restore command before the removal instant fails; at the removal instant it succeeds")
+    func restoreCommandClock() throws {
+        let fixture = try LedgerExecutionFixture()
+        let event = try fixture.ledger.expense("20", date: fixture.day)
+        let target = LedgerEntityReference.event(.init(spaceID: fixture.book.spaceID, id: event.id))
+        let created = try fixture.book.applying(command("create", [.event(event)]), at: fixture.instant).book
+        let removal = try command(
+            "remove", [.trashEvents([event.id])], revisions: [.init(target: target, revision: .initial)])
+        let removedAt = fixture.instant.addingTimeInterval(10)
+        let removed = try created.applying(removal, at: removedAt).book
+        let group = try #require(removed.trash.first).group.id
+        let restoration = try command(
+            "restore", [.restore(group)], revisions: [.init(target: target, revision: Revision(1))])
+        #expect(throws: DomainValidationError.invalidValue("restore before removal")) {
+            try removed.applying(restoration, at: removedAt.addingTimeInterval(-1))
+        }
+        #expect(try removed.applying(restoration, at: removedAt).book.trash.isEmpty)
+    }
+}

@@ -83,8 +83,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 17. F61 Clock errors
 
-- [ ] 17.1 F61: Add tests in `LedgerBookCommandSafetyTests.swift` and `LedgerRecoveryTests.swift`: a command before the record update fails with `invalidValue("command timestamp precedes record update")`; a restore before removal fails with `invalidValue("restore before removal")`; a restore at `purgeAfter` still fails with `expired`; a restore at `removedAt` succeeds. Red for the two messages.
-- [ ] 17.2 F61: Change the messages in `rebasedMetadata` and split the guard in `TrashGroup.requireRestorable`. Check: focused `LedgerRecoveryTests` and `LedgerBookExecutionTests`.
+- [x] 17.1 F61: Add tests in `LedgerBookCommandSafetyTests.swift` and `LedgerRecoveryTests.swift`: a command before the record update fails with `invalidValue("command timestamp precedes record update")`; a restore before removal fails with `invalidValue("restore before removal")`; a restore at `purgeAfter` still fails with `expired`; a restore at `removedAt` succeeds. Red for the two messages.
+- [x] 17.2 F61: Change the messages in `rebasedMetadata` and split the guard in `TrashGroup.requireRestorable`. Check: focused `LedgerRecoveryTests` and `LedgerBookExecutionTests`.
 
 ## 18. F120 Conversion rate date
 
