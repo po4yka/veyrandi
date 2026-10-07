@@ -91,4 +91,30 @@ struct FXAcceptedBasisTests {
         #expect(try selected("nbg:officialReference/OTHER") == nil)
         #expect(try selected("Manual") == manual)
     }
+
+    @Test func aCallerSuppliedIdentifierMakesRepeatedBasesEqual() throws {
+        let nbg = try Self.table([Self.observation("USD", "2.6")])
+        let conversion = try FXConversion.resolve(
+            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+        let pair = CurrencyPair(source: .usd, destination: .gel)
+        let quantization = try DecimalQuantization(scale: 6, rounding: .halfEven)
+        let first = try conversion.acceptedBasis(pair: pair, quantization: quantization)
+        let second = try conversion.acceptedBasis(pair: pair, quantization: quantization)
+        #expect(first.basis != second.basis)
+
+        let id = EntityID<ExchangeRateBasis>()
+        let fixedFirst = try conversion.acceptedBasis(pair: pair, quantization: quantization, id: id)
+        let fixedSecond = try conversion.acceptedBasis(pair: pair, quantization: quantization, id: id)
+        #expect(fixedFirst.basis.id == id)
+        #expect(fixedFirst.basis == fixedSecond.basis)
+
+        let manual = try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day, id: id)
+        let manualDecimal = try ExchangeRateBasis.manual(
+            pair: pair, rate: ExactDecimal("2.5"), date: Self.day, id: id)
+        #expect(manual.id == id)
+        #expect(manual == manualDecimal)
+        #expect(
+            try ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day)
+                != ExchangeRateBasis.manual(pair: pair, rate: "2.5", date: Self.day))
+    }
 }

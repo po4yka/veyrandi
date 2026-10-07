@@ -159,6 +159,7 @@ derivation, each evidence leg and the quantization result. The basis rate is the
 quantized value; a rate that quantizes to zero fails with `precisionLoss`. `applying(to:destination:)`
 produces an exact monetary quantity from the derivation, not from the quantized rate.
 The basis provenance source reads `<source>:<kind>/<provider>`, with one `kind/provider` part per leg joined by `+`, for example `tbc:bankBuy/TBC+bankSell/TBC`. Its `observedAt` is the publication instant of the first leg when the provider gives one. The nominal, raw precision and other legs' instants stay in the derivation.
+`acceptedBasis` and both `ExchangeRateBasis.manual` overloads take an optional `id:`; pass a stored identifier to derive an equal basis again, otherwise each call creates a new identity.
 `ExchangeSelectionPolicy.preferredSource` without `:` matches the text before the first `:` of the provenance source, so `nbg` selects `nbg:officialReference/NBG`; a value with `:` must equal the whole provenance source.
 
 Fetches and conversions never change a

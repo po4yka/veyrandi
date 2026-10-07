@@ -111,8 +111,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. F155 Stable basis identifier (uncertain)
 
-- [ ] 22.1 Add a Core test: accepting the same conversion twice without an identifier gives unequal bases (documents the cause); with the same `id:` both are equal; `ExchangeRateBasis.manual` behaves the same. Red for the `id:` cases (compile failure only).
-- [ ] 22.2 Add an `id:` parameter with the default `EntityID()` to `acceptedBasis` and both `ExchangeRateBasis.manual` overloads. Check: focused `FXAcceptedBasisTests` and `OperationConversionTests` pass.
+- [x] 22.1 Add a Core test: accepting the same conversion twice without an identifier gives unequal bases (documents the cause); with the same `id:` both are equal; `ExchangeRateBasis.manual` behaves the same. Red for the `id:` cases (compile failure only).
+- [x] 22.2 Add an `id:` parameter with the default `EntityID()` to `acceptedBasis` and both `ExchangeRateBasis.manual` overloads. Check: focused `FXAcceptedBasisTests` and `OperationConversionTests` pass.
 
 ## 23. F150 Per-currency staleness versus pair usability
 

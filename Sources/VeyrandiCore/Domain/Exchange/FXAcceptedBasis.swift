@@ -13,7 +13,9 @@ extension FXConversion {
         return "\(first.source.rawValue):" + parts.joined(separator: "+")
     }
 
-    public func acceptedBasis(pair: CurrencyPair, quantization: DecimalQuantization) throws -> FXAcceptedBasis {
+    public func acceptedBasis(
+        pair: CurrencyPair, quantization: DecimalQuantization, id: EntityID<ExchangeRateBasis> = .init()
+    ) throws -> FXAcceptedBasis {
         guard pair.source.code == sourceCurrency, pair.destination.code == destinationCurrency,
             let leg = legs.first
         else { throw FXError.invalidRequest }
@@ -21,7 +23,7 @@ extension FXConversion {
         guard decimal.value.isPositive else { throw DomainValidationError.precisionLoss }
         let evidence = try RateProvenance(
             source: provenanceSource, date: date, observedAt: leg.evidence.publication?.instant)
-        let basis = try ExchangeRateBasis(pair: pair, rate: decimal.value, provenance: evidence)
+        let basis = try ExchangeRateBasis(id: id, pair: pair, rate: decimal.value, provenance: evidence)
         return FXAcceptedBasis(basis: basis, derivation: self, quantization: decimal)
     }
     public func applying(to money: Money, destination: Currency) throws -> ExactQuantity {
