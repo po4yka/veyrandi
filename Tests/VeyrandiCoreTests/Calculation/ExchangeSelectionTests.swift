@@ -77,6 +77,87 @@ struct ExchangeSelectionTests {
         }
     }
 
+    @Test func aPairBuiltFromCurrencyCodesSelectsForCatalogMoney() throws {
+        let usd = try Currency(code: "USD")
+        let eur = try Currency(code: "EUR")
+        let quote = try rate(usd, eur, "0.9", on: try Self.date(10, 4))
+        let selected = try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [quote])
+        #expect(selected?.observation == quote)
+        #expect(selected?.inverted == false)
+        let reverse = try ExchangeSelection.select(
+            pair: CurrencyPair(source: .eur, destination: .usd), asOf: asOf, rates: [quote])
+        #expect(reverse?.inverted == true)
+        // A precision that differs from the catalog cannot be built, so one code never has two precisions.
+        #expect(throws: (any Error).self) { try Currency(code: "EUR", minorUnits: 3) }
+    }
+
+    @Test func theAllowedSourceFiltersEveryObservationIncludingManualOverrides() throws {
+        let policy = try ExchangeSelectionPolicy(allowedSource: "ECB")
+        let manualOther = try rate(.usd, .eur, "0.8", on: asOf, origin: "Manual", manual: true)
+        let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 3))
+        let manualAllowed = try rate(.usd, .eur, "0.7", on: try Self.date(10, 2), origin: "ECB", manual: true)
+        #expect(
+            try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [manualOther], policy: policy) == nil)
+        #expect(
+            try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [manualOther, automatic], policy: policy)?
+                .observation == automatic)
+        #expect(
+            try ExchangeSelection.select(
+                pair: usdToEur, asOf: asOf, rates: [manualOther, automatic, manualAllowed], policy: policy)?
+                .observation == manualAllowed)
+    }
+
+    @Test func aDirectQuoteBeatsAnInvertedQuoteOfTheSameDate() throws {
+        let direct = try rate(.eur, .usd, "1.10", on: asOf)
+        let inverse = try rate(.usd, .eur, "0.9091", on: asOf)
+        let eurToUsd = CurrencyPair(source: .eur, destination: .usd)
+        for rates in [[direct, inverse], [inverse, direct]] {
+            let selected = try #require(try ExchangeSelection.select(pair: eurToUsd, asOf: asOf, rates: rates))
+            #expect(selected.observation == direct)
+            #expect(!selected.inverted)
+            #expect(selected.multiplier == ExactRational(try ExactDecimal("1.10")))
+        }
+    }
+
+    @Test func aNewerInvertedQuoteBeatsAnOlderDirectQuote() throws {
+        let olderDirect = try rate(.eur, .usd, "1.10", on: try Self.date(10, 3))
+        let newerInverse = try rate(.usd, .eur, "0.8", on: asOf)
+        let selected = try #require(
+            try ExchangeSelection.select(
+                pair: CurrencyPair(source: .eur, destination: .usd), asOf: asOf, rates: [olderDirect, newerInverse]))
+        #expect(selected.observation == newerInverse)
+        #expect(selected.inverted)
+    }
+
+    @Test func unequalInvertedQuotesOnOneDateStillConflict() throws {
+        let first = try rate(.usd, .eur, "0.8", on: asOf)
+        let second = try rate(.usd, .eur, "0.9", on: asOf)
+        #expect(throws: DomainValidationError.conflict) {
+            try ExchangeSelection.select(
+                pair: CurrencyPair(source: .eur, destination: .usd), asOf: asOf, rates: [first, second])
+        }
+    }
+
+    @Test func aSameDayRoundedReciprocalDoesNotConflictWithTheDirectQuote() throws {
+        let direct = try rate(.usd, .eur, "0.92", on: asOf)
+        let inverse = try rate(.eur, .usd, "1.087", on: asOf)
+        let selected = try #require(try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [inverse, direct]))
+        #expect(selected.observation == direct)
+        #expect(selected.multiplier == ExactRational(try ExactDecimal("0.92")))
+    }
+
+    @Test func directQuotesOfOneSourceAndDateStillConflictWhenTheyDiffer() throws {
+        let morning = try ExchangeRateBasis(
+            id: EntityID(), pair: usdToEur, rate: ExactDecimal("0.92"),
+            provenance: RateProvenance(source: "ECB", date: asOf, observedAt: Date(timeIntervalSince1970: 1_000)))
+        let evening = try ExchangeRateBasis(
+            id: EntityID(), pair: usdToEur, rate: ExactDecimal("0.93"),
+            provenance: RateProvenance(source: "ECB", date: asOf, observedAt: Date(timeIntervalSince1970: 2_000)))
+        #expect(throws: DomainValidationError.conflict) {
+            try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [morning, evening])
+        }
+    }
+
     @Test(.timeLimit(.minutes(1)))
     func manyRatesConvertEveryAmountWithTheLatestAcceptedRateOfItsPair() throws {
         let codes = ["USD", "EUR", "RUB", "GEL", "GBP", "JPY", "CHF", "AUD", "CAD", "SEK", "NOK"]

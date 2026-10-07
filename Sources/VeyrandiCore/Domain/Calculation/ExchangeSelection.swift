@@ -1,15 +1,15 @@
 public struct ExchangeSelectionPolicy: Hashable, Sendable {
     public let maximumAgeDays: Int?
-    public let preferredSource: String?
+    public let allowedSource: String?
     public let preferManual: Bool
 
-    public init(maximumAgeDays: Int? = nil, preferredSource: String? = nil, preferManual: Bool = true) throws {
+    public init(maximumAgeDays: Int? = nil, allowedSource: String? = nil, preferManual: Bool = true) throws {
         guard maximumAgeDays.map({ $0 >= 0 }) ?? true else {
             throw DomainValidationError.outOfRange("exchange freshness")
         }
-        if let preferredSource { try PlanningValidation.name(preferredSource) }
+        if let allowedSource { try PlanningValidation.name(allowedSource) }
         self.maximumAgeDays = maximumAgeDays
-        self.preferredSource = preferredSource
+        self.allowedSource = allowedSource
         self.preferManual = preferManual
     }
 }
@@ -64,13 +64,15 @@ public enum ExchangeSelection {
         let selectedPolicy = try policy ?? ExchangeSelectionPolicy()
         var best: ExchangeRateBasis?
         for rate in rates where isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy) {
-            if let current = best, !precedes(rate, current, policy: selectedPolicy) { continue }
+            if let current = best, !precedes(rate, current, pair: pair, policy: selectedPolicy) { continue }
             best = rate
         }
         guard let best else { return nil }
         let result = try resolved(best, pair: pair)
         for rate in rates where rate.id != best.id && rate.provenance.date == best.provenance.date {
-            guard isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy) else { continue }
+            guard isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy),
+                (rate.pair == pair) == (best.pair == pair)
+            else { continue }
             if selectedPolicy.preferManual, rate.provenance.manualOverride != best.provenance.manualOverride {
                 continue
             }
@@ -88,18 +90,20 @@ public enum ExchangeSelection {
             rate.pair == pair
             || (rate.pair.source == pair.destination && rate.pair.destination == pair.source)
         return matches && rate.provenance.date <= asOf
-            && (policy.preferredSource == nil || rate.provenance.source == policy.preferredSource)
+            && (policy.allowedSource == nil || rate.provenance.source == policy.allowedSource)
             && (policy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
     }
 
-    /// The selection order: manual first when preferred, then the latest date, then the lower observation ID.
+    /// The selection order: manual first when preferred, then the latest date, then a direct quote before an
+    /// inverted one, then the lower observation ID.
     private static func precedes(
-        _ lhs: ExchangeRateBasis, _ rhs: ExchangeRateBasis, policy: ExchangeSelectionPolicy
+        _ lhs: ExchangeRateBasis, _ rhs: ExchangeRateBasis, pair: CurrencyPair, policy: ExchangeSelectionPolicy
     ) -> Bool {
         if policy.preferManual, lhs.provenance.manualOverride != rhs.provenance.manualOverride {
             return lhs.provenance.manualOverride
         }
         if lhs.provenance.date != rhs.provenance.date { return lhs.provenance.date > rhs.provenance.date }
+        if (lhs.pair == pair) != (rhs.pair == pair) { return lhs.pair == pair }
         return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
     }
 

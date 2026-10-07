@@ -49,23 +49,23 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F225 Same-code currencies
 
-- [ ] 10.1 Add a test in `ExchangeSelectionTests.swift`: a pair built from `Currency(code: "USD")` and `Currency(code: "EUR")` selects for `.usd` and `.eur` money; `Currency(code: "EUR", minorUnits: 3)` still throws, so mixed precision cannot be built. This test passes today because of the pinned catalog (foundation F3). No red is expected; record that.
-- [ ] 10.2 No code change. State in the design and evidence that the catalog removed the cause.
+- [x] 10.1 Add a test in `ExchangeSelectionTests.swift`: a pair built from `Currency(code: "USD")` and `Currency(code: "EUR")` selects for `.usd` and `.eur` money; `Currency(code: "EUR", minorUnits: 3)` still throws, so mixed precision cannot be built. This test passes today because of the pinned catalog (foundation F3). No red is expected; record that.
+- [x] 10.2 No code change. State in the design and evidence that the catalog removed the cause.
 
 ## 11. F214 Allowed source
 
-- [ ] 11.1 Add tests in `ExchangeSelectionTests.swift`: with allowed source "ECB", a "Manual" override is not selected and returns no rate; a manual override whose source is "ECB" is selected; the policy is built with `allowedSource:`. Red: compile failure for the new name; record the behavior with the old name as well (the manual "Manual" override is excluded, which the rename keeps).
-- [ ] 11.2 Rename `preferredSource` to `allowedSource` in `ExchangeSelectionPolicy` and the filter. Align the wording in `docs/remaining-financial-calculations.md` and `docs/currency-rate-source-research.md` to "restrict source". Check: focused `ExchangeSelectionTests` pass.
+- [x] 11.1 Add tests in `ExchangeSelectionTests.swift`: with allowed source "ECB", a "Manual" override is not selected and returns no rate; a manual override whose source is "ECB" is selected; the policy is built with `allowedSource:`. Red: compile failure for the new name; record the behavior with the old name as well (the manual "Manual" override is excluded, which the rename keeps).
+- [x] 11.2 Rename `preferredSource` to `allowedSource` in `ExchangeSelectionPolicy` and the filter. Align the wording in `docs/remaining-financial-calculations.md` and `docs/currency-rate-source-research.md` to "restrict source". Check: focused `ExchangeSelectionTests` pass.
 
 ## 12. F668 Direct quote precedence
 
-- [ ] 12.1 Add tests in `ExchangeSelectionTests.swift`: EUR to USD 1.10 and USD to EUR 0.9091 on the same date, converting EUR to USD, select the direct quote and do not throw; a newer inverted quote beats an older direct quote; two direct quotes 0.8 and 0.9 on one date still throw `conflict`; two inverted quotes that disagree still throw. Red: the first throws `conflict`.
-- [ ] 12.2 Add orientation to the precedence and to the conflict group in `ExchangeSelection`. Check: focused `ExchangeSelectionTests` and `CommonFinancialBoundaryTests` pass. Update the selection paragraph in `docs/remaining-financial-calculations.md`.
+- [x] 12.1 Add tests in `ExchangeSelectionTests.swift`: EUR to USD 1.10 and USD to EUR 0.9091 on the same date, converting EUR to USD, select the direct quote and do not throw; a newer inverted quote beats an older direct quote; two direct quotes 0.8 and 0.9 on one date still throw `conflict`; two inverted quotes that disagree still throw. Red: the first throws `conflict`.
+- [x] 12.2 Add orientation to the precedence and to the conflict group in `ExchangeSelection`. Check: focused `ExchangeSelectionTests` and `CommonFinancialBoundaryTests` pass. Update the selection paragraph in `docs/remaining-financial-calculations.md`.
 
 ## 13. F215 Same-day direct and inverse (uncertain)
 
-- [ ] 13.1 Add the test from the failure scenario in `ExchangeSelectionTests.swift`: USD to EUR 0.92 and EUR to USD 1.087 on the cutoff, converting USD to EUR, select 0.92 exactly. Add a case for two same-source, same-date direct quotes with different `observedAt` and rates, which must still throw `conflict`. Run it on the unchanged code and record whether the first case is red.
-- [ ] 13.2 If the first case is red, the fix of task 12.2 covers it. Record the result in evidence.md. Do not add an `observedAt` tie-break; the design keeps the conflict.
+- [x] 13.1 Add the test from the failure scenario in `ExchangeSelectionTests.swift`: USD to EUR 0.92 and EUR to USD 1.087 on the cutoff, converting USD to EUR, select 0.92 exactly. Add a case for two same-source, same-date direct quotes with different `observedAt` and rates, which must still throw `conflict`. Run it on the unchanged code and record whether the first case is red.
+- [x] 13.2 If the first case is red, the fix of task 12.2 covers it. Record the result in evidence.md. Do not add an `observedAt` tie-break; the design keeps the conflict.
 
 ## 14. F230 Rates order
 

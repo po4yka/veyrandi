@@ -46,8 +46,13 @@ limits, not a product ceiling on money amounts. Requests fail when they exceed a
 limit; calculations do not silently truncate inputs.
 
 `ExchangeSelection.select` considers direct and inverse observations on or before
-the cutoff. Inversion is exact. The policy can restrict source, maximum age and
-manual precedence. Conflicting selected observations fail. Missing or stale FX
+the cutoff. Inversion is exact. The policy can restrict source (the allowed source
+filters every observation, a manual override included), maximum age and manual
+precedence. The order is manual first when preferred, then the latest date, then a
+direct quote before an inverted one, then the lower observation ID. Observations
+that differ only in orientation never conflict, because a rounded reciprocal is not
+a second quote. Unequal observations of the same date, manual status and
+orientation fail as a conflict. Missing or stale FX
 does not become parity. TWR valuations and investor flows select rates on their
 own financial dates under the captured exchange policy. Scenario FX is a retained assumption, not a future quote.
 
