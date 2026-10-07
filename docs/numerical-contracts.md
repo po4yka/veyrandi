@@ -41,7 +41,8 @@ Each accepted integer magnitude and checked arithmetic intermediate has at most
 values (normalized operands and trial products) can use one extra limb; they do
 not become accepted magnitudes. This is a computation resource limit, not an application
 amount ceiling. A reducible operation can still fail if its checked intermediate
-exceeds the limit. Inputs remain unchanged on failure. The finite decimal result
+exceeds the limit. A limb at or above the base returns
+`invalidValue("magnitude limb")`. Inputs remain unchanged on failure. The finite decimal result
 boundary can be smaller and independently reject a result.
 
 For limb lengths `n` and `m`, addition and subtraction use `O(max(n,m))` work;

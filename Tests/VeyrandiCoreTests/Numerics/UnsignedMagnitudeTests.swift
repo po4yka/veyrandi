@@ -129,4 +129,17 @@ struct UnsignedMagnitudeTests {
             try magnitude("1").scaledByPowerOfTen(4097)
         }
     }
+
+    @Test(
+        "A limb at or above the base is rejected", arguments: [[1_000_000_000], [5, 1_000_000_000], [UInt32.max, 1]])
+    func limbRange(limbs: [UInt32]) {
+        #expect(throws: DomainValidationError.invalidValue("magnitude limb")) {
+            try UnsignedMagnitude(checked: limbs)
+        }
+    }
+
+    @Test("The largest valid limb is accepted")
+    func largestLimb() throws {
+        #expect(try UnsignedMagnitude(checked: [999_999_999, 999_999_999]).decimalString == "999999999999999999")
+    }
 }

@@ -45,8 +45,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F38 Limb range
 
-- [ ] 9.1 Add a `@testable` test: `UnsignedMagnitude(checked: [1_000_000_000])` throws `invalidValue("magnitude limb")`. Red: it traps or returns a wrong value today.
-- [ ] 9.2 Validate limbs in `init(checked:)`. Check: focused numerics tests pass.
+- [x] 9.1 Add a `@testable` test: `UnsignedMagnitude(checked: [1_000_000_000])` throws `invalidValue("magnitude limb")`. Red: it traps or returns a wrong value today.
+- [x] 9.2 Validate limbs in `init(checked:)`. Check: focused numerics tests pass.
 
 ## 10. F13 Allocation precision and sort
 

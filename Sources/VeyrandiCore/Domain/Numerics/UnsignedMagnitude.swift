@@ -22,6 +22,9 @@ struct UnsignedMagnitude: Hashable, Comparable, Sendable {
     }
 
     init(checked values: [UInt32]) throws {
+        guard values.allSatisfy({ UInt64($0) < Self.base }) else {
+            throw DomainValidationError.invalidValue("magnitude limb")
+        }
         self.init(unchecked: values)
         guard decimalDigitCount <= Self.maximumDigits else {
             throw DomainValidationError.outOfRange("rational representation")
