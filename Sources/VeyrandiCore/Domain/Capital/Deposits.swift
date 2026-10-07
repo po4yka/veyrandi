@@ -19,7 +19,15 @@ public struct DepositPolicy: Hashable, Sendable {
     ) throws {
         guard !annualRate.isNegative else { throw DomainValidationError.outOfRange("deposit rate") }
         try PlanningValidation.fraction(userTaxRate)
-        if case .compound(let schedule) = interest { try schedule.validate() }
+        if case .compound(let schedule) = interest {
+            try schedule.validate()
+            if dayCount == .thirtyU360 {
+                switch schedule {
+                case .daily, .weekly, .interval: throw DomainValidationError.invalidValue("30U/360 capitalization")
+                case .monthly, .yearly: break
+                }
+            }
+        }
         switch earlyWithdrawal {
         case .prohibited, .allowed: break
         case .fee(let money): try PlanningValidation.nonnegative(money)
@@ -54,6 +62,23 @@ public struct DepositAgreement: DomainEntity, Hashable, Sendable {
         self.accountUnit = accountUnit
         self.principal = principal
         self.receivedInterest = receivedInterest
+    }
+}
+
+extension DepositAgreement {
+    /// Checks that each received-interest link names an active interest component of the supplied events.
+    public func validateReceivedInterest(_ events: [LedgerEvent]) throws {
+        let components = Dictionary(
+            events.flatMap(\.components).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        for reference in receivedInterest {
+            guard let component = components[reference.id] else {
+                throw DomainValidationError.missingReference("deposit received interest")
+            }
+            try component.metadata.require(spaceID: metadata.spaceID)
+            guard component.purpose == .interest, component.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidValue("deposit received interest")
+            }
+        }
     }
 }
 

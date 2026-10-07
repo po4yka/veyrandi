@@ -44,19 +44,54 @@ extension InstallmentEngine {
         return lines
     }
 
+    /// Digits kept after the radix point in each product of the power `(1 + i)^n`.
+    private static let annuityPowerScale = 60
+    /// The most fraction digits a period rate may have. It bounds the amplification of the power rounding.
+    private static let maximumRateScale = 12
+
+    /// The exact payment, with `(1 + i)^n` held as a fixed-point integer of 60 fraction digits.
+    ///
+    /// Every factor of the square-and-multiply loop is at least 1, so each rounding adds a relative error of at
+    /// most 5e-61, and at most about 24 products are rounded for 4096 periods. The denominator
+    /// `(1 + i)^n - 1` is at least `n * i`, which is at least 1e-12 for a rate with at most 12 decimals. The
+    /// relative error of the payment therefore stays below 1e-40, far under the minor unit that rounds it.
     private static func annuity(principal: Money, rate: ExactDecimal, periods: Int) throws -> ExactRational {
         if rate.isZero { return try ExactRational(principal.amount).divided(by: CapitalArithmetic.rational(periods)) }
-        let increment = try ExactRational.one.adding(ExactRational(rate))
-        var power = ExactRational.one
-        var factor = increment
+        let one = try UnsignedMagnitude.one.scaledByPowerOfTen(annuityPowerScale)
+        var factor = try one.adding(fixedPoint(rate))
+        var power = one
         var exponent = periods
         while exponent > 0 {
-            if exponent % 2 == 1 { power = try power.multiplied(by: factor) }
+            if exponent % 2 == 1 { power = try fixedProduct(power, factor, one: one) }
             exponent /= 2
-            if exponent > 0 { factor = try factor.multiplied(by: factor) }
+            if exponent > 0 { factor = try fixedProduct(factor, factor, one: one) }
         }
-        return try ExactRational(principal.amount).multiplied(by: ExactRational(rate))
-            .multiplied(by: power).divided(by: power.subtracting(.one))
+        let growth = try ExactRational(
+            representation: RationalRepresentation(
+                numerator: SignedMagnitude(magnitude: power, isNegative: false),
+                denominator: power.subtracting(one)
+            ).reduced())
+        return try ExactRational(principal.amount).multiplied(by: ExactRational(rate)).multiplied(by: growth)
+    }
+
+    /// A nonnegative rate of at most `maximumRateScale` decimals as an integer scaled by `10^annuityPowerScale`.
+    private static func fixedPoint(_ rate: ExactDecimal) throws -> UnsignedMagnitude {
+        let parts = rate.canonicalString.split(separator: ".", omittingEmptySubsequences: false)
+        let fraction = parts.count == 2 ? String(parts[1]) : ""
+        guard fraction.count <= maximumRateScale else {
+            throw DomainValidationError.outOfRange("amortization rate scale")
+        }
+        let padded = fraction + String(repeating: "0", count: annuityPowerScale - fraction.count)
+        return UnsignedMagnitude(finiteDecimalDigits: String(parts[0]) + padded)
+    }
+
+    /// The product of two scaled integers, rounded half up to the scale.
+    private static func fixedProduct(
+        _ left: UnsignedMagnitude, _ right: UnsignedMagnitude, one: UnsignedMagnitude
+    ) throws -> UnsignedMagnitude {
+        let division = try left.multiplied(by: right).quotientAndRemainder(dividingBy: one)
+        let isHalfOrMore = try division.remainder.adding(division.remainder) >= one
+        return isHalfOrMore ? try division.quotient.adding(.one) : division.quotient
     }
     private static func minMoney(_ first: Money, _ second: Money) -> Money {
         first.amount <= second.amount ? first : second

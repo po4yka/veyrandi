@@ -1,9 +1,20 @@
 enum DebtCalculationValidation {
-    static func validate(_ input: DebtCalculationInput, space: SpaceID) throws {
+    /// Scope and identity checks. They run for every debt, including an inactive one.
+    static func validateScope(_ input: DebtCalculationInput, space: SpaceID) throws {
         try CapitalArithmetic.scoped(input.terms, space: space)
         try CapitalArithmetic.scoped(input.settlements.map(\.settlement), space: space)
         try CapitalArithmetic.scoped(input.events, space: space)
+    }
+
+    /// Record checks. They run only for a debt with financial effect.
+    static func validateRecords(_ input: DebtCalculationInput) throws {
         try PlanningValidation.unique(input.events.flatMap { $0.components.map(\.id) })
+        try validateTerms(input)
+        try validateFees(input)
+        try validateSettlements(input)
+    }
+
+    private static func validateTerms(_ input: DebtCalculationInput) throws {
         let terms = input.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
             $0.effective.start < $1.effective.start
         }
@@ -15,16 +26,29 @@ enum DebtCalculationValidation {
                 throw DomainValidationError.invalidValue("overlapping debt terms")
             }
         }
+    }
+
+    private static func validateFees(_ input: DebtCalculationInput) throws {
+        for fee in input.fees {
+            try fee.amount.require(currency: input.debt.definition.principal.currency)
+            guard fee.date >= input.opened else { throw DomainValidationError.invalidValue("debt fee date") }
+        }
+    }
+
+    private static func validateSettlements(_ input: DebtCalculationInput) throws {
         var actualUse: [ScopedReference<EventComponent>: Money] = [:]
+        let index = DebtEventIndex(input.events)
         for dated in input.settlements {
             let settlement = dated.settlement
-            guard settlement.debt.id == input.debt.id, dated.date >= input.opened else {
+            guard settlement.debt.id == input.debt.id else {
                 throw DomainValidationError.invalidValue("dated debt settlement")
             }
-            try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
+            // A trashed settlement has no financial effect, so its date and currency are not checked.
             guard settlement.metadata.state.hasFinancialEffect else { continue }
+            guard dated.date >= input.opened else { throw DomainValidationError.invalidValue("dated debt settlement") }
+            try settlement.amounts.principal.require(currency: input.debt.definition.principal.currency)
             if case .payment(let reference) = settlement.kind {
-                try validateActual(dated, input: input, reference: reference, used: &actualUse)
+                try validateActual(dated, input: input, index: index, reference: reference, used: &actualUse)
             } else if !dated.actualParts.isEmpty {
                 throw DomainValidationError.invalidValue("noncash actual parts")
             }
@@ -32,7 +56,7 @@ enum DebtCalculationValidation {
     }
 
     private static func validateActual(
-        _ dated: DatedDebtSettlement, input: DebtCalculationInput,
+        _ dated: DatedDebtSettlement, input: DebtCalculationInput, index: DebtEventIndex,
         reference: ScopedReference<EventComponent>,
         used: inout [ScopedReference<EventComponent>: Money]
     ) throws {
@@ -44,7 +68,7 @@ enum DebtCalculationValidation {
         try PlanningValidation.unique(parts.map(\.component))
         var amounts: [DebtSettlementPortion: Money] = [:]
         for part in parts {
-            let purpose = try validatePart(part, date: dated.date, input: input, used: &used)
+            let purpose = try validatePart(part, date: dated.date, input: input, index: index, used: &used)
             amounts[purpose] = try (amounts[purpose] ?? Money(.zero, currency: actual.currency)).adding(
                 part.actualMoney)
         }
@@ -54,10 +78,19 @@ enum DebtCalculationValidation {
             (.principal, dated.settlement.amounts.principal),
             (.interest, dated.settlement.amounts.interest), (.fees, dated.settlement.amounts.fees),
         ]
-        for (purpose, target) in targets {
-            let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
-            try PlanningValidation.conversion(
-                source: source, target: target, rate: dated.settlement.amounts.exchangeRate)
+        let rate = dated.settlement.amounts.exchangeRate
+        if actual.currency == input.debt.definition.principal.currency {
+            for (purpose, target) in targets {
+                let source = amounts[purpose] ?? Money(.zero, currency: actual.currency)
+                try PlanningValidation.conversion(source: source, target: target, rate: rate)
+            }
+            return
+        }
+        let expected = try DebtPortionAllocation.allocate(
+            sources: amounts, target: input.debt.definition.principal.currency, rate: rate)
+        for (purpose, target) in targets
+        where (expected[purpose] ?? Money(.zero, currency: target.currency)) != target {
+            throw DomainValidationError.invalidValue("converted coverage")
         }
     }
 
@@ -70,18 +103,18 @@ enum DebtCalculationValidation {
     }
 
     private static func validatePart(
-        _ part: DebtActualPart, date: FinancialDate, input: DebtCalculationInput,
+        _ part: DebtActualPart, date: FinancialDate, input: DebtCalculationInput, index: DebtEventIndex,
         used: inout [ScopedReference<EventComponent>: Money]
     ) throws -> DebtSettlementPortion {
         try part.component.require(spaceID: input.debt.metadata.spaceID)
-        guard let event = input.events.first(where: { $0.components.contains(where: { $0.id == part.component.id }) }),
-            event.metadata.state.hasFinancialEffect, event.dates.financialDate == date,
-            let component = event.components.first(where: { $0.id == part.component.id })
+        guard let entry = index[part.component], entry.event.metadata.state.hasFinancialEffect,
+            entry.event.dates.financialDate == date
         else {
             throw DomainValidationError.missingReference("debt settlement actual")
         }
+        let component = entry.component
         let portion = try resolvedPortion(part, component: component, direction: input.debt.definition.direction)
-        let movements = event.movements.filter { $0.component.id == part.component.id }
+        let movements = entry.movements
         let limit = try actualLimit(component: component, movements: movements, debt: input.debt)
         try part.actualMoney.require(currency: component.amount.currency)
         let total = try (used[part.component] ?? Money(.zero, currency: part.actualMoney.currency)).adding(

@@ -255,6 +255,9 @@ Every candidate is uncertain. A candidate does not create or cancel a subscripti
 ## Cards, debts and deposits
 
 For a card's signed balance `b`, `debt = max(-b, 0)` and `credit = max(b, 0)`.
+A statement balance and minimum payment use the currency entry precision, both
+have one currency, and the minimum payment cannot exceed `debt`, so a statement
+in credit allows only a zero minimum.
 A reviewed funded purchase reassigns backing to the repayment reserve once.
 Repeated requests for one actual are separate partial reserves, and the actual caps their total. A retry against a stale read fails the basis check.
 Principal payment consumes reserve and creates no new expense. Refund, credit,
@@ -268,40 +271,103 @@ Opening, cutoff, rate changes and settlements create boundaries. Start is includ
 and end is excluded. Settlements apply before accrual on their financial day;
 noncash reductions precede cash payments at a shared date. Principal, interest
 and fee portions remain separate and linked actual portions have global caps.
+A foreign payment converts its actual total once to the debt currency at minor-unit
+precision. The rounded total is allocated to principal, interest and fees by largest
+remainder of the exact portion conversions; ties go to principal, interest, then fees.
 Balanced card principal resolves the debt's explicit linked liability unit.
 Local and portfolio-wide claims must fit both the component and that unit side.
-Overpayment is credit. A waiver/write-off cannot exceed the amount owed. Missing
-rate intervals fail unless the request explicitly selects interest-free terms.
+Overpayment is credit: a principal, interest or fee portion paid above what was
+owed is clamped at zero and the excess joins the overpayment credit, so no owed
+portion is negative and later accrual starts from zero. A waiver/write-off cannot
+exceed the amount owed. Missing rate intervals fail unless the request explicitly
+selects interest-free terms.
+Dated fee charges add to the fee portion on their financial day, before that day's
+settlements. A fee earns no interest, so a charge does not start or split an
+accrual segment. A fee dated before opening, in another currency or beyond entry
+precision fails. A debt result captures the opening date, settlement dates and
+amounts, actual parts, rates, accrual policy, day count, initial fees, fee charges
+and the event movements that bound actual portions.
+A debt or deposit that opens after the cutoff returns no value and a `not yet open`
+gap with its identity. Only more than 36600 elapsed days fails.
+A trashed debt or deposit returns an `inactive` gap with its identity after scope checks
+and before settlement, actual-link and term validation. A trashed settlement is not
+checked for date or currency.
 
 Payoff scenarios pay minimums first, then use avalanche, snowball or a complete
-explicit priority. Stable debt IDs break ties. Pauses stop proposed payment, not
-interest. Intermediate dates do not round accrued interest or change the exact
-liability. Accepted future settlements apply before proposals. Mixed-currency
-budgets hold captured multipliers constant. Negative amortization, infeasible
-minimums and horizon exhaustion remain explicit. Exact balances decide allocation
-and completion; rounded money fields are displays. Avalanche is an ordering rule,
-not an optimality proof under arbitrary fees.
+explicit priority. Stable debt IDs break ties. Avalanche ranks an interest-free
+loan at rate zero, whatever its terms say. Pauses stop proposed payment, not
+interest. Interest accrues over the open segment of each loan. A segment ends
+only at a payment or an accepted settlement of that loan, so a request, fee or
+settlement date of another loan, or one that changes no balance, never changes
+30/360 interest. A positive payment first posts the accrued interest rounded
+half-even to the currency minor unit; a date without a payment does not round,
+so sub-minor interest still carries. Recorded fees dated after the cutoff and
+scenario fees on the same date add up. A fee date must be after the cutoff and
+not after the last request date, a budget date must be a request date, and a
+loan must be owed, active and open at the cutoff; otherwise the request fails
+and the error names the debt. Accepted future settlements apply before
+proposals. The budget of a request date includes the accepted payments dated on
+it, converted with the captured multiplier: proposals can spend only what is
+left, never below zero, and minimums above that remainder are infeasible.
+Payoff credit is the debt position overpayment plus credit from
+accepted settlements. Mixed-currency budgets hold captured multipliers
+constant. Negative amortization is set when principal plus interest after the
+proposed payments is above its value at the previous request date (the cutoff
+at first) once accepted reductions are added back; fees and non-request dates
+do not change it. Infeasible minimums, a missing budget and horizon exhaustion
+remain explicit. A missing budget or infeasible minimums stop the run with only
+that gap; the outcome then shows the state at the stop date, and later accrual,
+settlements and fees do not apply. Horizon exhaustion is reported only after the
+run has processed every date.
+Exact balances decide allocation and completion; rounded money fields are
+displays. Avalanche is an ordering rule, not an optimality proof under
+arbitrary fees.
 
 Installments floor equal principal shares to minor units and put the residual in
-the last installment: `100 -> 33.33, 33.33, 33.34`. Interest and fees are separate.
+the last installment: `100 -> 33.33, 33.33, 33.34`. `schedule` takes separate `interest` and `fees` arrays
+and each line carries both; the line total is principal plus interest plus fees.
+Interest and fees must use entry precision. A purchase below one minor unit per
+installment fails with `invalidValue("installment equal share")`, because the lines
+could not become obligations with a positive due amount. Principal obligations
+must be payable, financially effective and owned by the agreement
+(`.installment` with the agreement id); `.independent`, debt-owned and other-agreement
+obligations fail with `invalidValue("installment principal owner")`. Listing one
+obligation in two agreements is not checked by one agreement.
 Cancellation does not waive the principal. Annuity amortization takes an explicit
 effective period rate `i`, principal `P` and period count `n`:
-`payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`.
-Regular payments and per-period interest use native minor-unit rounding; the last
+`payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`. The rate has
+at most 12 decimals; more decimals fail with `outOfRange("amortization rate scale")`.
+The power `(1+i)^n` is held as a fixed-point number of 60 fraction digits, rounded
+after each product. The relative payment error stays below `1e-40`, far under the
+minor unit that rounds the payment. Regular payments and per-period interest use native minor-unit rounding; the last
 payment settles the remaining principal and interest. Fees stay separate. The
 period rate is not an inferred annual APR.
 
 Deposit simple interest is `sum(balance * rate * year fraction)`. Net accrued
 interest joins capital only on supplied capitalization boundaries.
+At each boundary the credited net interest is rounded half-even to the currency minor
+unit and the remainder stays in the exact accrued carry, so the terminal value keeps
+the total net interest. Gross interest and tax stay exact.
+A boundary capitalizes under the term in force on the day before it, which is the term
+of the segment it ends. The capitalization grid counts from the deposit opening date,
+not from the start of the term that introduces the schedule.
 `user tax = gross segment interest * user rate`. Terms, flows and capitalization
 dates split segments. Missing intervals, excessive withdrawal or prohibited early
-close fail. Early-close terms can impose a fee or replace the scenario rate.
-An estimate does not record received interest.
+close fail, and so does an early-close fee above balance plus net accrued interest. A prohibited term also rejects a withdrawal dated before maturity under
+that term; a fee or replacement rate applies to a close only. Early-close terms can impose a fee or replace the scenario rate. A
+close request at or after maturity is not an early close: the scenario reports
+`earlyClose == false` and no fee.
+An estimate does not record received interest. `DepositAgreement.validateReceivedInterest`
+checks that each received-interest link names an active interest component of the supplied events.
+The deposit engines take no events, so the caller that holds both the agreement and its events must call this method. It does not check that a component falls inside the deposit date range.
 
 ACT/365 Fixed uses actual days/365; ACT/360 uses actual days/360.
 Named 30/360 policies use adjusted endpoint days: ISDA bond basis, European 30E
 and US/SIA 30U with end-of-February rules. These policies are distinct. Do not
 divide a non-additive 30/360 segment into daily approximations.
+A deposit policy with 30U/360 accepts only simple interest or monthly and yearly
+capitalization, because daily, weekly and interval segments would split a non-additive
+count.
 
 ## Holdings, valuation and wealth
 
@@ -533,6 +599,8 @@ candidates do not become accepted actuals.
 | Debt/deposit horizon | 36600 elapsed days for debt accrual and deposit scenarios |
 | Debt payoff | 128 loans, 4096 dates, 36600 elapsed days |
 | Debt portfolio, installments, economic wealth | 4096 debts/dates/positions respectively |
+| Annuity amortization | 4096 periods; period rate with at most 12 decimals |
+| Deposit scenario | 4096 cash flows |
 | TWR, MWR, growth and earnings | 4096 periods/flows/entries; root iterations 1...4096 |
 | Empirical/threshold distribution | 100000 rows |
 | Cash retention | Requested events 1...100000; 100000 total movements |

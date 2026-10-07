@@ -9,7 +9,6 @@ struct DepositCalculationState {
     init(input: DepositCalculationInput, end: FinancialDate, closeEarly: Bool) throws {
         self.input = input
         self.end = end
-        self.earlyClose = closeEarly
         terms = input.terms.filter { $0.metadata.state.hasFinancialEffect }.sorted {
             $0.effective.start < $1.effective.start
         }
@@ -23,6 +22,7 @@ struct DepositCalculationState {
         }
         let policy = terms.first { $0.effective.contains(end) }?.policy
         let early = closeEarly && end < input.maturity
+        earlyClose = early
         if early, policy == nil { throw DomainValidationError.missingReference("early-close terms") }
         if early, case .prohibited = policy?.earlyWithdrawal {
             throw DomainValidationError.invalidState("early withdrawal prohibited")
@@ -41,6 +41,11 @@ struct DepositCalculationState {
         for flow in input.cashFlows {
             try flow.money.require(currency: input.agreement.principal.currency)
             guard flow.date >= input.opened else { throw DomainValidationError.outOfRange("deposit flow date") }
+            let withdrawsEarly = flow.money.isNegative && flow.date <= end && flow.date < input.maturity
+            let prohibited = terms.first { $0.effective.contains(flow.date) }?.policy.earlyWithdrawal == .prohibited
+            if withdrawsEarly && prohibited {
+                throw DomainValidationError.invalidState("early withdrawal prohibited")
+            }
         }
     }
 
@@ -51,8 +56,9 @@ struct DepositCalculationState {
         var gross = ExactRational.zero
         var tax = ExactRational.zero
         var netPrincipal = balance
+        let flowsByDate = Dictionary(grouping: input.cashFlows, by: \.date)
         for (index, date) in boundaries.enumerated() {
-            for flow in input.cashFlows where flow.date == date {
+            for flow in flowsByDate[date] ?? [] {
                 balance = try balance.adding(ExactRational(flow.money.amount))
                 netPrincipal = try netPrincipal.adding(ExactRational(flow.money.amount))
             }
@@ -69,13 +75,19 @@ struct DepositCalculationState {
             tax = try tax.adding(withheld)
             netAccrued = try netAccrued.adding(accrued.subtracting(withheld))
             if try capitalizes(on: next, policy: term.policy) {
-                balance = try balance.adding(netAccrued)
-                netAccrued = .zero
+                let credited = try ExactRational(
+                    CapitalArithmetic.money(netAccrued, currency: input.agreement.principal.currency).amount)
+                balance = try balance.adding(credited)
+                netAccrued = try netAccrued.subtracting(credited)
             }
         }
         let currency = input.agreement.principal.currency
         func quantity(_ value: ExactRational) -> ExactQuantity { ExactQuantity(value: value, unit: .money(currency)) }
-        let terminal = try balance.adding(netAccrued).subtracting(ExactRational(earlyFee.amount))
+        let value = try balance.adding(netAccrued)
+        guard try value.compared(to: ExactRational(earlyFee.amount)) != .orderedAscending else {
+            throw DomainValidationError.outOfRange("early-close fee")
+        }
+        let terminal = try value.subtracting(ExactRational(earlyFee.amount))
         return DepositScenario(
             input: input, earlyClose: earlyClose, principal: quantity(netPrincipal), grossInterest: quantity(gross),
             userTax: quantity(tax),
@@ -94,8 +106,9 @@ struct DepositCalculationState {
         for flow in input.cashFlows where flow.date <= end { dates.insert(flow.date) }
         var date = input.opened
         while date < end {
+            let previous = date
             date = try date.adding(days: 1)
-            let policy = terms.first(where: { $0.effective.contains(date) })?.policy
+            let policy = terms.first(where: { $0.effective.contains(previous) })?.policy
             if let policy, try capitalizes(on: date, policy: policy) {
                 dates.insert(date)
             }
