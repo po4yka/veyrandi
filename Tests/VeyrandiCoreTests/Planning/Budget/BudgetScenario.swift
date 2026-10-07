@@ -26,13 +26,14 @@ struct BudgetScenario {
     @discardableResult
     mutating func addPeriod(
         _ start: Int, _ end: Int, limit: String? = nil, rollover: BudgetRollover? = nil,
-        state: LifecycleState = .active
+        state: LifecycleState = .active, closed: Bool = false
     ) throws -> BudgetPeriod {
         let period = try BudgetPeriod(
             metadata: metadata(state), budget: reference,
             definition: .init(
                 dates: .init(start: fixture.day.adding(days: start), end: fixture.day.adding(days: end)),
-                limit: limit.map { try Money($0, currency: .usd) }, rollover: rollover ?? BudgetRollover()))
+                limit: limit.map { try Money($0, currency: .usd) }, rollover: rollover ?? BudgetRollover(),
+                closedSnapshot: closed ? .init(spaceID: fixture.metadata.spaceID, id: EntityID()) : nil))
         periods.append(period)
         return period
     }

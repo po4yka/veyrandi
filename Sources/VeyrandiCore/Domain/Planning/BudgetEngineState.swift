@@ -40,6 +40,8 @@ struct BudgetCalculationState {
         }
         carry = next ?? carry
         carryKnown = next != nil
+        let closed = input.retained.closedBases[period.id]
+        if closed == nil, period.definition.closedSnapshot != nil { found.append("budget closed basis missing") }
         var periodGaps = found.reduce(into: [String]()) { list, gap in
             let text = gap + " period \(period.id.rawValue)"
             if !list.contains(text) { list.append(text) }
@@ -52,7 +54,6 @@ struct BudgetCalculationState {
         let exhausted =
             spendingKnown && spending.value.isPositive && (capacity?.value.isPositive ?? false)
             && !(effective?.value.isPositive ?? true)
-        let closed = input.retained.closedBases[period.id]
         if let closed { try closed.unit.requireMatching(spending.unit) }
         results.append(
             BudgetPeriodCalculation(

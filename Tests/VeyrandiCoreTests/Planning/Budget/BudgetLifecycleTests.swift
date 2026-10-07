@@ -42,4 +42,35 @@ struct BudgetLifecycleTests {
         ]
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("40")))
     }
+
+    @Test func closedPeriodWithoutABasisIsAGapAndHasNoClosedSpending() throws {
+        var scenario = try BudgetScenario()
+        try scenario.addPeriod(0, 0, limit: "500", closed: true)
+        scenario.events = [try scenario.fixture.expense("40")]
+        let result = try scenario.evaluate()
+        let row = try #require(result.value?.first)
+        #expect(row.closedSpending == nil)
+        #expect(row.closedDivergence == nil)
+        #expect(!row.isComplete)
+        #expect(result.gaps.contains { $0.hasPrefix("budget closed basis missing") })
+    }
+
+    @Test func closedBasisForAnOpenPeriodIsRejected() throws {
+        var scenario = try BudgetScenario()
+        let period = try scenario.addPeriod(0, 0, limit: "500")
+        var retained = BudgetRetainedBasis()
+        retained.closedBases[period.id] = MoneyCalculations.quantity(try Money("40", currency: .usd))
+        #expect(throws: DomainValidationError.self) { try scenario.evaluate(retained: retained) }
+    }
+
+    @Test func closedPeriodWithABasisReportsDivergence() throws {
+        var scenario = try BudgetScenario()
+        let period = try scenario.addPeriod(0, 0, limit: "500", closed: true)
+        scenario.events = [try scenario.fixture.expense("40")]
+        var retained = BudgetRetainedBasis()
+        retained.closedBases[period.id] = MoneyCalculations.quantity(try Money("30", currency: .usd))
+        let row = try #require(scenario.evaluate(retained: retained).value?.first)
+        #expect(row.closedDivergence?.value == (try rational("10")))
+        #expect(row.isComplete)
+    }
 }

@@ -169,6 +169,12 @@ excludes, it does not. A tie between an include and an exclude rule excludes the
 slice and raises a "budget rule review" gap. When no rule matches, the slice
 counts unless the budget has an inclusion rule.
 
+A period with a `closedSnapshot` reference is closed, and the retained read
+supplies its closed basis. A closed period without a basis raises a "budget
+closed basis missing" gap and reports no closed spending. A basis for a period
+without a snapshot reference is rejected, because it would show divergence for a
+period that was never closed.
+
 Every budget gap belongs to one period: its text ends with " period <id>", and
 `BudgetPeriodCalculation.gaps` lists the gaps of that period, each once.
 `isComplete` is true when the list is empty. Spending stays the known partial

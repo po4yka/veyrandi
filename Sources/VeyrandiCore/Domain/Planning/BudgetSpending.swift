@@ -50,6 +50,10 @@ extension BudgetEngine {
         else {
             throw DomainValidationError.missingReference("budget retained period")
         }
+        let closedIDs = Set(input.periods.filter { $0.definition.closedSnapshot != nil }.map(\.id))
+        guard Set(input.retained.closedBases.keys).isSubset(of: closedIDs) else {
+            throw DomainValidationError.invalidValue("budget closed basis without a closed snapshot")
+        }
         try validateLinks(input, context: context)
         for source in input.retained.cashFunding.values { try source.funding.requireCurrent(context.basis) }
     }

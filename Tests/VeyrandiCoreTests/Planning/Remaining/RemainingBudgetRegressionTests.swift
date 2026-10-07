@@ -35,7 +35,8 @@ struct RemainingBudgetRegressionTests {
             metadata: fixture.metadata, budget: reference,
             definition: .init(
                 dates: .init(start: fixture.day, end: fixture.day), limit: Money("100", currency: .usd),
-                rollover: BudgetRollover(mode: .signed, cap: Money("5", currency: .usd))))
+                rollover: BudgetRollover(mode: .signed, cap: Money("5", currency: .usd)),
+                closedSnapshot: .init(spaceID: fixture.metadata.spaceID, id: EntityID())))
         let second = try BudgetPeriod(
             metadata: fixture.metadata, budget: reference,
             definition: .init(

@@ -90,8 +90,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 18. F330 Closed snapshot linkage
 
-- [ ] 18.1 Add tests: a snapshot period without a basis lists "budget closed basis missing" and has no closed spending; a basis for a period without a snapshot throws an invalid value. Red.
-- [ ] 18.2 Check the linkage in `validateAssociations` and `include`, and add a snapshot reference to the existing divergence test. Check: focused tests pass.
+- [x] 18.1 Add tests: a snapshot period without a basis lists "budget closed basis missing" and has no closed spending; a basis for a period without a snapshot throws an invalid value. Red.
+- [x] 18.2 Check the linkage in `validateAssociations` and `include`, and add a snapshot reference to the existing divergence test. Check: focused tests pass.
 
 ## 19. F342 Card capture values
 

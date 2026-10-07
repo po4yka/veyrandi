@@ -2,9 +2,9 @@ import Testing
 import VeyrandiCore
 
 struct BudgetCaptureTests {
-    private func splitScenario() throws -> (BudgetScenario, ClassificationSplit) {
+    private func splitScenario(closed: Bool = false) throws -> (BudgetScenario, ClassificationSplit) {
         var scenario = try BudgetScenario()
-        try scenario.addPeriod(0, 0, limit: "150")
+        try scenario.addPeriod(0, 0, limit: "150", closed: closed)
         let event = try scenario.fixture.expense("100")
         let part = try #require(event.components.first)
         let split = try ClassificationSplit(
@@ -55,7 +55,7 @@ struct BudgetCaptureTests {
     }
 
     @Test func closedBasisChangesCapturedInputs() throws {
-        let (scenario, _) = try splitScenario()
+        let (scenario, _) = try splitScenario(closed: true)
         let period = try #require(scenario.periods.first)
         var first = BudgetRetainedBasis()
         first.closedBases[period.id] = MoneyCalculations.quantity(try Money("90", currency: .usd))
