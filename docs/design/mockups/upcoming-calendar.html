@@ -628,8 +628,9 @@ function lead() {
   } else {
     const days = Object.entries(byDay(items));
     const top = days.map(([d, xs]) => [d, sum(xs)]).sort((a, b) => b[1] - a[1])[0];
-    cap = `Recorded expense · 1–${TODAY.d} ${MONTH.short} · <b>${items.length} records</b>`;
-    figs = [['Largest day', `${fmt(top[1])} · ${top[0]} ${MONTH.short}`], ['Days with records', `${days.length} of ${TODAY.d}`]];
+    const through = Math.max(TODAY.d, ...items.map((x) => x.d));
+    cap = `Recorded expense · 1–${through} ${MONTH.short} · <b>${items.length} records</b>`;
+    figs = [['Largest day', `${fmt(top[1])} · ${top[0]} ${MONTH.short}`], ['Days with records', `${days.length} of ${through}`]];
   }
   return `<div class="lead">
     <div class="trow"><div class="tt"><h1>Upcoming</h1><div class="sub">Personal</div></div><span class="sp"></span>${stepper(`${MONTH.short} ${MONTH.year}`)}</div>
@@ -650,7 +651,7 @@ function dayList() {
     const xs = map[d];
     const rows = xs.map((x) => (S.view === 'planned'
       ? row({ lead: glyph(x.c, { ring: true, b: x.b }), t: esc(x.n), s: `${CAT[x.c][0]} · ${x.kind}${x.d < TODAY.d ? ' · handled' : ''}`, amt: m(x.v) })
-      : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${CAT[x.c][0]} · ${x.a}`, amt: m(x.v) }))).join('');
+      : row({ lead: glyph(x.c, { b: x.b }), t: esc(x.n), s: `${CAT[x.c][0]} · ${x.a}${x.d > TODAY.d ? ' · Dated after today' : ''}`, amt: m(x.v) }))).join('');
     const tod = d === TODAY.d ? '<span class="tod">Today</span>' : '';
     return `<div class="dg${d === S.day ? ' sel' : ''}" id="day-${d}"><div class="gh"><b>${tod}${dayLabel(d)}</b><span class="tab">${fmt(sum(xs))}</span></div><div class="rows">${rows}</div></div>`;
   };
@@ -810,6 +811,38 @@ function fitAmount() {
   while (f.scrollWidth > f.clientWidth + 0.5 && size > 17) { size -= 2; f.style.fontSize = size + 'px'; }
 }
 
+/* Recorded entry owns a separate draft. Save changes this mockup's in-memory list. */
+let RECORD = null;
+function recordAmount() {
+  const raw = RECORD.amount.trim().replace(',', '.');
+  if (!/^\d+(?:\.\d{1,2})?$/.test(raw)) return null;
+  const value = Number(raw);
+  return value > 0 && Number.isSafeInteger(Math.round(value * 100)) ? r2(value) : null;
+}
+const recordValid = () => recordAmount() !== null && RECORD.name.trim().length > 0;
+function recordSheet() {
+  if (!RECORD) return '';
+  const d = RECORD;
+  const heading = `<div class="grab" aria-hidden="true"></div><div class="nav"><span class="tb ph"></span><div class="ttl">Add record</div><button class="tb glass" type="button" aria-label="Close" data-record="close">${sf('xmark')}</button></div>`;
+  const scope = `<div class="sh2">Expense</div><div class="grp"><div class="cell"><span class="k">Date</span><span class="v">${dayLabel(d.day)}</span></div><div class="cell"><span class="k">Saves to</span><span class="v">${esc(d.space)}</span></div><div class="cell"><span class="k">Pays from</span><span class="v">Everyday · EUR</span></div><div class="cell"><span class="k">Category</span><span class="v">Uncategorized</span></div></div>`;
+  const body = d.state === 'saved'
+    ? `<div class="body"><div class="saved"><div class="ok">${sf('checkmark')}</div><h3>Saved</h3><div class="sum">${esc(d.name.trim())} · ${fmt(recordAmount())}</div><p>${dayLabel(d.day)} · ${esc(d.space)}</p><div class="acts"><button class="btn-primary" type="button" data-record="done">Done</button></div></div></div>`
+    : `<div class="body"><div class="grp"><label class="cell"><span class="k">Amount · EUR</span><input class="inl" type="text" inputmode="decimal" aria-label="Amount in EUR" data-record-field="amount" value="${esc(d.amount)}" placeholder="0.00"></label><label class="cell"><span class="k">Name</span><input class="inl" type="text" aria-label="Record name" data-record-field="name" value="${esc(d.name)}" placeholder="Expense name"></label></div>${scope}</div><div class="savebar"><button class="btn-primary" type="button" data-record="save"${recordValid() ? '' : ' disabled'}>${recordValid() ? `Save ${fmt(recordAmount())}` : 'Save'}</button></div>`;
+  const ask = d.state === 'discard' ? `<div class="ask-dim" data-record="keep"></div><div class="ask" role="dialog" aria-label="Discard this record?"><div class="box"><div class="t">Discard this record?</div><button type="button" class="danger" data-record="discard">${sf('trash')}Discard</button><button type="button" data-record="keep">Keep editing</button></div></div>` : '';
+  return `<div class="dim" data-record="close"></div><div class="sheet${ask ? ' asking' : ''}" role="dialog" aria-label="Add record">${heading}${body}</div>${ask}`;
+}
+function recordAction(action) {
+  if (action === 'open') { S.add = ''; RECORD = { day: S.day, space: 'Personal', amount: '', name: '', state: 'form' }; }
+  else if (!RECORD) return;
+  else if (action === 'save' && RECORD.state === 'form' && recordValid()) {
+    RECORDED.push({ d: RECORD.day, n: RECORD.name.trim(), c: 'uncat', v: recordAmount(), a: 'Everyday' });
+    RECORD.state = 'saved';
+  } else if (action === 'keep') RECORD.state = 'form';
+  else if (action === 'close' && RECORD.state !== 'saved' && (RECORD.amount || RECORD.name)) RECORD.state = 'discard';
+  else if (['close', 'discard', 'done'].includes(action)) RECORD = null;
+  update();
+}
+
 /* ===== shell ===== */
 const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8']];
 function render() {
@@ -820,9 +853,10 @@ function render() {
         <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}" data-pal="${S.pal}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll">${lead()}${dayList()}</div>
-          <div class="addbar"><button class="tb glass" type="button" data-add="pick">${sf('plus')}<span>${S.view === 'planned' ? 'Add subscription' : 'Add record'}</span></button></div>
+          <div class="addbar"><button class="tb glass" type="button" ${S.view === 'planned' ? 'data-add="pick"' : 'data-record="open"'}>${sf('plus')}<span>${S.view === 'planned' ? 'Add subscription' : 'Add record'}</span></button></div>
           <div class="home"></div>
           ${addSheet()}
+          ${recordSheet()}
         </div></div></div>
     <div class="foot">The address keeps the current view and the selected day. A day in the grid selects it and scrolls the list; list scroll does not change the selection. Glass is a CSS approximation.</div>`;
   const sc = document.getElementById('scroll');
@@ -856,6 +890,13 @@ function render() {
     S.add = next; update();
   }));
   app.querySelectorAll('.sheet input').forEach((i) => i.addEventListener('click', (e) => e.stopPropagation()));
+  app.querySelectorAll('[data-record]').forEach((el) => el.addEventListener('click', (e) => { e.preventDefault(); recordAction(el.dataset.record); }));
+  app.querySelectorAll('[data-record-field]').forEach((el) => el.addEventListener('input', () => {
+    RECORD[el.dataset.recordField] = el.value;
+    const save = app.querySelector('[data-record="save"]');
+    if (recordValid()) save.removeAttribute('disabled'); else save.setAttribute('disabled', '');
+    save.textContent = recordValid() ? `Save ${fmt(recordAmount())}` : 'Save';
+  }));
   fitAmount();
   app.querySelectorAll('a[href="#"]').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
   renderPanel();
@@ -885,7 +926,7 @@ function renderNotes() {
     <p><b>One sheet.</b> The lead sheet holds the title row with the period stepper, the Planned / Recorded control, the hero (the month total of the current view), one caption, two figures, and the grid; the page below is the day-grouped list. The block content rule holds: three figures, one chart, one list.</p>
     <p><b>Grid.</b> Monday-first weeks, 7 square tiles with 16 pt corners. A tile with an item takes a light tint of the item color and holds one round glass disc: the merchant logo or the category glyph in white on the item color. The day number sits small in the bottom-right corner; a busy day adds a "+N" count at the bottom-left. Today shows the number in the tint pill. Days outside the month are muted and empty. The selected day has a glass keyline and scrolls the list to its group. The glass capsule at the bottom is the sheet's one action.</p>
     <p><b>Marks.</b> A subscription with a known merchant shows the merchant logo on a disc in the brand color (owner decision 2026-10-07); every other item shows the category glyph on a disc in the category color, so cash, markets, and items without a merchant keep a mark. The ring of a planned occurrence (owner decision 2026-10-05) stays in the list rows, where planned and recorded items can meet.</p>
-    <p><b>Totals.</b> The hero is the sum of the rows in the list; the group headers are the day sums; the Recorded total equals the Overview expense of September (${fmt(sum(RECORDED))}). The repayment appears in Planned, not in Recorded expense.</p>
+    <p><b>Totals.</b> The hero is the sum of the rows in the list; the group headers are the day sums. The initial Recorded total equals the Overview expense of September (€1,378.22); adding a demo record changes only this page. The repayment appears in Planned, not in Recorded expense.</p>
     <p><b>Accessibility.</b> Each tile is one button with one label ("Tuesday 1 September, 3 planned, €761.90"). At the larger text size the tiles grow to 76 pt with larger discs and numbers.</p>
     <h2>Add subscription</h2>
     <p><b>One sheet, a navigation stack.</b> The capsule opens the sheet at the large detent with the service picker: a search field, the popular services as discs, Custom, and the candidates that discovery found (at least three similar charges; a variable price shows its range). Nothing is created before Save. A service pushes the form; Back keeps the draft and only changes the service.</p>
@@ -894,6 +935,8 @@ function renderNotes() {
     <p><b>Category and payment.</b> Six chips in Settings order then All, two lines at most, 44 pt hit areas; a known service preselects its category with "From rule:". At the larger text size the category is a row. Saves to comes before Pays from because the accounts depend on the space; Note is an inline field.</p>
     <p><b>Saved, failed, discard.</b> Save names the amount in one phrase ("Save €12.99 a month") and stays disabled without an amount and a name. Saved is a neutral status with Done and Add another (owner decision 2026-10-04). A failed save keeps the draft and offers Retry. Close, a tap outside, or a swipe down on a changed form opens the Discard question anchored to Close; an unchanged form closes at once.</p>
     <p><b>Not drawn.</b> The iPad sheet and the keyboard focus order.</p>
+    <h2>Add record</h2>
+    <p>Recorded opens expense input for the selected calendar date and Personal space. The demo uses Everyday in EUR and Uncategorized. A valid Save adds the row and updates totals in this page's memory; reload resets the synthetic data. Saved offers Done. A changed draft requires Discard; Keep editing retains the values.</p>
     <h2>Adapted from the references</h2>
     <p>Kept: the month at a glance, the scheduled total above the grid, marks on the days, Today, a day-grouped list under the grid. Changed: merchant logos stay for subscriptions and category discs cover everything else; the tile tint uses the item color at low strength on the sheet fill; the segmented Monthly / All control becomes Planned / Recorded, because All recurring is the Subscriptions list on Planning; the month moves with the period stepper, not with swipe only.</p>
     <h2>Credits</h2><p>Merchant logos: Simple Icons (CC0 1.0). The logos are trademarks of their owners and appear only as merchant identity in this review mockup.</p>

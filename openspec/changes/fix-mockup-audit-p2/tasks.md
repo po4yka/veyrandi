@@ -17,8 +17,8 @@
 
 ## 4. Recorded opens Add record
 
-- [ ] 4.1 Observe the focused regression fail for this scenario.
-- [ ] 4.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 4.1 Observe the focused regression fail for this scenario.
+- [x] 4.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 5. Subscription transitions preserve the draft
 

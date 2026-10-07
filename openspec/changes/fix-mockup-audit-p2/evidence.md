@@ -17,3 +17,17 @@ resolve. `git diff --check` passed. TDD is not applicable to this prose correcti
 Task 9 structured review (`autoreview --mode local --no-web-search --max-priority P2`)
 passed on an isolated copy of the staged patch with no actionable findings.
 Strict OpenSpec validation passed before implementation and before this commit.
+
+## 4. Recorded entry route
+
+`python3 -m unittest tools.tests.test_upcoming_mockup_audit_p2 -v` first failed
+because Add record opened Add subscription (two tests). The separate input and
+in-memory save passed those tests. A third test failed for a future actual without
+Dated after today; the repaired date label and range passed all three tests.
+The parent reran all three successfully. EUR 12.34 on 9 September changes the
+Recorded total from EUR 1378.22 to EUR 1390.56 without changing Planned.
+An independent agent checked scope, invalid input, comma input, double save,
+cancel, and list return. Structured isolated review through P2 passed with no
+accepted/actionable findings. The first full check passed 124 Python and 506 Swift
+tests; the later future-date regression passed separately. Log:
+`.local-output/mockup-audit-p2-check-1.log`. Native and browser checks remain unrun.
