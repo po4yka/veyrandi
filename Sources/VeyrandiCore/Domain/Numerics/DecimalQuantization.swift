@@ -12,8 +12,3 @@ public struct DecimalQuantization: Hashable, Sendable {
         self.rounding = rounding
     }
 }
-
-public enum NumericResultPolicy: Hashable, Sendable {
-    case exact
-    case quantized(DecimalQuantization)
-}

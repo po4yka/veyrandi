@@ -151,7 +151,7 @@ entry. Small embedded values do not require separate database tables.
 | [MoneyAllocation.swift](../Sources/VeyrandiCore/Domain/Primitives/MoneyAllocation.swift) | `WeightedShare`, `AllocatedShare`, `MoneyAllocator` |
 | [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata`, `SpaceMode`, `Space` |
 | [TypedIdentity.swift](../Sources/VeyrandiCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
-| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization`, `NumericResultPolicy` |
+| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
 | [ExactQuantity.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
 | [ExactRational.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
 | [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations` |

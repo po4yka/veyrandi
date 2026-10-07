@@ -55,8 +55,6 @@ it does not promise constant running time for all supported inputs.
 `DecimalQuantization(scale:rounding:)` accepts scale 0 through 127. Its default
 mode is `.halfEven`. Other modes are `.floor`, `.ceiling`, `.towardZero` and
 `.awayFromZero`. Invalid scales return `outOfRange("decimal scale")`.
-`NumericResultPolicy.exact` retains a rational result;
-`.quantized(DecimalQuantization)` selects an explicit output boundary.
 
 For `x = sign * n/d`, quantization obtains the exact integer quotient and
 remainder of `n * 10^scale / d`. Half-even increments when the remainder exceeds

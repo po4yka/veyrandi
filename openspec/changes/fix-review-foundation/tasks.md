@@ -4,8 +4,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 1. F26 Unused NumericResultPolicy
 
-- [ ] 1.1 Confirm with `rg NumericResultPolicy Sources Tests` that only the declaration and docs mention it. TDD is not applicable to dead-code removal; the build is the check.
-- [ ] 1.2 Delete the enum from `DecimalQuantization.swift`, its sentence in `docs/numerical-contracts.md`, and its name in the `docs/business-models.md` inventory row. Check: `swift build --build-tests` passes and `rg NumericResultPolicy` finds nothing.
+- [x] 1.1 Confirm with `rg NumericResultPolicy Sources Tests` that only the declaration and docs mention it. TDD is not applicable to dead-code removal; the build is the check.
+- [x] 1.2 Delete the enum from `DecimalQuantization.swift`, its sentence in `docs/numerical-contracts.md`, and its name in the `docs/business-models.md` inventory row. Check: `swift build --build-tests` passes and `rg NumericResultPolicy` finds nothing.
 
 ## 2. F40 Conversion policy override
 
