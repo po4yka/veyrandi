@@ -92,8 +92,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 19. G-integration-b-6 Reminder topic and target
 
-- [ ] 19.1 Add tests in `Tests/VeyrandiCoreTests/Integration/ReminderRecordsTests.swift`: each topic accepts its target types and rejects a key grant, a recovery descriptor and another reminder with `invalidValue`; a wrong-space target throws `scopeMismatch`. Red: any target is accepted and no topic exists.
-- [ ] 19.2 Add `ReminderTopic` with its pairing table and a `topic` field; check the pairing in the initializer. Check: focused `ReminderRecordsTests`.
+- [x] 19.1 Add tests in `Tests/VeyrandiCoreTests/Integration/ReminderRecordsTests.swift`: each topic accepts its target types and rejects a key grant, a recovery descriptor and another reminder with `invalidValue`; a wrong-space target throws `scopeMismatch`. Red: any target is accepted and no topic exists.
+- [x] 19.2 Add `ReminderTopic` with its pairing table and a `topic` field; check the pairing in the initializer. Check: focused `ReminderRecordsTests`.
 
 ## 20. F593 Delivery check and transitions
 

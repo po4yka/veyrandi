@@ -13,21 +13,41 @@ public enum ReminderSchedule: Hashable, Sendable {
     }
 }
 
+/// The closed set of things a reminder can be about. The per-topic opt-in belongs to the settings feature.
+public enum ReminderTopic: Hashable, Sendable, CaseIterable {
+    case obligation, subscription, plan, warranty
+
+    /// Pairing table: the record types a reminder of this topic may point at.
+    internal func allows(_ target: EntityPointer) -> Bool {
+        switch self {
+        case .obligation: return target.isTarget(Obligation.self) || target.isTarget(Occurrence.self)
+        case .subscription: return target.isTarget(Subscription.self) || target.isTarget(SubscriptionTerms.self)
+        case .plan:
+            return target.isTarget(PlannedSpending.self) || target.isTarget(Milestone.self)
+                || target.isTarget(PaymentStage.self)
+        case .warranty: return target.isTarget(OwnedItem.self) || target.isTarget(WarrantyTerms.self)
+        }
+    }
+}
+
 public struct ReminderDefinition: Hashable, DomainEntity {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
+    public let topic: ReminderTopic
     public let target: EntityPointer
     public let schedule: ReminderSchedule
     public let enabled: Bool
 
     public init(
-        id: EntityID<Self> = .init(), metadata: RecordMetadata, target: EntityPointer,
+        id: EntityID<Self> = .init(), metadata: RecordMetadata, topic: ReminderTopic, target: EntityPointer,
         schedule: ReminderSchedule, enabled: Bool = true
     ) throws {
         try target.require(spaceID: metadata.spaceID)
+        guard topic.allows(target) else { throw DomainValidationError.invalidValue("reminder target") }
         try schedule.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
+        self.topic = topic
         self.target = target
         self.schedule = schedule
         self.enabled = enabled
