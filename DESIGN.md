@@ -539,7 +539,10 @@ records and indicate missing or stale valuation/rate inputs.
   snapshot breaks the line. The line follows the trend-line rule above.
 - Debt detail shows a repayment timeline. A planned step never changes the
   remaining amount. The repayment sheet offers the next planned amount, the remaining
-  amount, and a custom amount; an amount above the remaining amount asks for correction.
+  amount, and a custom amount. An amount above the remaining debt previews the
+  resulting credit balance and requires explicit confirmation before saving.
+  Invalid input requests correction. A failed save preserves the input and the
+  saved debt balance, and offers Retry.
 
 ## 6. Entry, editing, and review
 

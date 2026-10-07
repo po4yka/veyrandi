@@ -16,7 +16,8 @@ Track personal obligations and receivables with partial settlements and a clear 
 ## Acceptance
 
 - A partial repayment reduces the open amount and remains linked to the corresponding cash record.
-- A payment above the remaining obligation or a failed save requests correction; it does not silently erase the debt.
+- A payment above the remaining debt previews the resulting credit balance and requires explicit confirmation before saving. For principal 100 with principal payments of 70 and 40, the remaining principal is zero and the credit balance is 10; interest and fees stay separate.
+- Invalid input requests correction. A failed save preserves the input and the saved debt balance, and offers Retry.
 
 ## Dependencies and decisions
 
