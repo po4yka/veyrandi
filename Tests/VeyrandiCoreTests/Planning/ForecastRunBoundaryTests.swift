@@ -272,6 +272,40 @@ struct ForecastRunBoundaryTests {
     }
 }
 
+extension ForecastRunBoundaryTests {
+    @Test func inverseOnlyRateConvertsTheReportingPathAndCountsAsConversionPath() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = ForecastRecords()
+        for currency in [Currency.usd, .eur] {
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()),
+                currency: currency)
+            records.units.append(unit)
+            if currency == .usd {
+                records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+                    try Money("120", currency: .usd))
+            }
+        }
+        records.rates = [
+            try ExchangeRateBasis(
+                pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+                provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        ]
+        let read = try ForecastRead(
+            basis: basis, cutoff: executionDay(),
+            horizon: FinancialDateRange(start: executionDay(), end: executionDay(7)), reportingCurrency: .eur,
+            records: records)
+        let run = try ForecastRun.evaluate(read: read, currentReadBasis: basis)
+        #expect(run.reportingPath.initial == MoneyCalculations.quantity(try Money("100", currency: .eur)))
+        #expect(!run.gaps.contains(.conversion(CurrencyPair(source: .usd, destination: .eur))))
+        guard case .partial = run.reportingPath.coverage else {
+            Issue.record("the missing EUR balance must leave a known but partial path")
+            return
+        }
+    }
+}
+
 private func forecastRead(_ read: ForecastRead, records: ForecastRecords) throws -> ForecastRead {
     try ForecastRead(
         basis: read.basis, cutoff: read.cutoff, horizon: read.horizon,

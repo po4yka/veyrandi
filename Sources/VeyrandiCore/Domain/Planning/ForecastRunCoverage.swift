@@ -46,7 +46,7 @@ enum ForecastRunCoverage {
             if let currency { return unit.currency == currency }
             return unit.currency == read.reportingCurrency
                 || read.records.rates.contains {
-                    $0.pair.source == unit.currency && $0.pair.destination == read.reportingCurrency
+                    Set([$0.pair.source, $0.pair.destination]) == [unit.currency, read.reportingCurrency]
                 }
         }
         let missingBaseline = gaps.contains {

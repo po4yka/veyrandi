@@ -242,6 +242,77 @@ struct FundingEngineBoundaryTests {
     }
 }
 
+extension FundingEngineBoundaryTests {
+    @Test func inverseOnlyRateConvertsEveryFundingPath() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let records = try usdBackedRecords(basis: basis, rates: [eurToUsd("1.2")])
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.isComplete)
+        #expect(run.available == (try Money("100", currency: .eur)))
+
+        let target = try #require(records.targets.first)
+        let reference = ScopedReference(spaceID: basis.spaceID, id: target.id)
+        let plan = try FundingEngine.propose(
+            run: run, requests: [FundingRequest(target: reference, money: Money("60", currency: .usd))],
+            currentReadBasis: basis)
+        #expect(try #require(plan.proposals.first).suggested == (try Money("60", currency: .usd)))
+
+        var mutation = FundingMutation()
+        mutation.allocations = [
+            try FundingAllocation(
+                metadata: metadata, target: reference, assignment: FundingAssignment(money: Money("60", currency: .usd))
+            )
+        ]
+        let accepted = try FundingEngine.accept(run: run, mutation: mutation, currentReadBasis: basis)
+        let next = try FundingEngine.evaluate(read: accepted, currentReadBasis: accepted.basis)
+        #expect(next.assigned == (try Money("50", currency: .eur)))
+        #expect(next.isComplete)
+
+        let goal = try SavingsGoal(metadata: metadata, target: reference)
+        let context = try FinancialCalculationContext(
+            basis: accepted.basis, cutoff: executionDay(), reportingCurrency: .eur, rates: records.rates)
+        let progress = try GoalProgress.evaluate(
+            goal: goal, target: target, funding: next, context: context, current: accepted.basis)
+        #expect(progress.gaps.isEmpty)
+        #expect(progress.value?.funded.value == ExactRational(try ExactDecimal("50")))
+    }
+
+    @Test func nonReciprocalSameDayRatesConflictAtEvaluation() throws {
+        let basis = try executionBasis()
+        let direct = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+        let records = try usdBackedRecords(basis: basis, rates: [direct, eurToUsd("1.2")])
+        #expect(throws: DomainValidationError.conflict) { try fundingRun(basis: basis, records: records) }
+    }
+
+    private func eurToUsd(_ value: String) throws -> ExchangeRateBasis {
+        try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal(value),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
+    }
+
+    private func usdBackedRecords(basis: CalculationReadBasis, rates: [ExchangeRateBasis]) throws -> FundingRecords {
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let account = try Account(metadata: metadata, name: "Dollars", type: .bank)
+        let unit = try AccountUnit(
+            metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .usd)
+        var records = FundingRecords()
+        records.accounts = [account]
+        records.units = [unit]
+        records.balances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
+            try Money("120", currency: .usd))
+        records.targets = [
+            try FundingTarget(
+                metadata: metadata, name: "Trip",
+                definition: FundingDefinition(purpose: .plan, target: Money("600", currency: .usd)))
+        ]
+        records.rates = rates
+        return records
+    }
+}
+
 func fundingRun(basis: CalculationReadBasis, records: FundingRecords) throws -> FundingRun {
     let read = try FundingRead(basis: basis, cutoff: executionDay(), reportingCurrency: .eur, records: records)
     return try FundingEngine.evaluate(read: read, currentReadBasis: basis)

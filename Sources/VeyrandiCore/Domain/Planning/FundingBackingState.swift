@@ -26,7 +26,8 @@ struct FundingBackingState {
             try balance.require(currency: unit.currency)
             guard
                 let converted = try FundingArithmetic.converted(
-                    balance, to: read.reportingCurrency, rates: read.records.rates)
+                    balance, to: read.reportingCurrency, rates: read.records.rates,
+                    asOf: read.cutoff)
             else {
                 gaps.insert(.conversion(CurrencyPair(source: unit.currency, destination: read.reportingCurrency)))
                 continue
@@ -48,7 +49,8 @@ struct FundingBackingState {
         for (reference, capacity) in sources where capacity.isNegative {
             guard let unit = read.records.units.first(where: { $0.id == reference.id }),
                 let factor = try FundingArithmetic.converted(
-                    Money(.one, currency: unit.currency), to: read.reportingCurrency, rates: read.records.rates)
+                    Money(.one, currency: unit.currency), to: read.reportingCurrency, rates: read.records.rates,
+                    asOf: read.cutoff)
             else { continue }
             accounts = try accounts.adding(capacity.negated().multiplied(by: factor))
         }
@@ -75,7 +77,8 @@ struct FundingBackingState {
     private mutating func reserve(_ remaining: Money, source: FundingSource) throws {
         guard
             let converted = try FundingArithmetic.converted(
-                remaining, to: read.reportingCurrency, rates: read.records.rates)
+                remaining, to: read.reportingCurrency, rates: read.records.rates,
+                asOf: read.cutoff)
         else {
             gaps.insert(.conversion(CurrencyPair(source: remaining.currency, destination: read.reportingCurrency)))
             return

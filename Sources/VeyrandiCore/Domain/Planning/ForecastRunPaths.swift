@@ -26,7 +26,8 @@ struct ForecastRunPaths {
                     coverage: ForecastRunCoverage.native(currency: currency, read: read, gaps: gaps)))
             guard
                 let factor = try FundingArithmetic.converted(
-                    Money(.one, currency: currency), to: read.reportingCurrency, rates: read.records.rates)
+                    Money(.one, currency: currency), to: read.reportingCurrency, rates: read.records.rates,
+                    asOf: read.cutoff)
             else {
                 gaps.insert(.conversion(CurrencyPair(source: currency, destination: read.reportingCurrency)))
                 continue

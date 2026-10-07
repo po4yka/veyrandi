@@ -60,7 +60,8 @@ struct FundingProposalState {
     private func reportingFactor(_ currency: Currency) throws -> ExactRational {
         guard
             let factor = try FundingArithmetic.converted(
-                Money(.one, currency: currency), to: run.read.reportingCurrency, rates: run.read.records.rates)
+                Money(.one, currency: currency), to: run.read.reportingCurrency,
+                rates: run.read.records.rates, asOf: run.read.cutoff)
         else { throw DomainValidationError.currencyMismatch }
         return factor
     }
