@@ -7,8 +7,11 @@ struct DebtFixture {
     let debt: Debt
     let opened: FinancialDate
 
-    init(principal: String = "1000", direction: DebtDirection = .owed, state: LifecycleState = .active) throws {
-        metadata = try RecordMetadata(spaceID: SpaceID(), state: state)
+    init(
+        principal: String = "1000", direction: DebtDirection = .owed, state: LifecycleState = .active,
+        space: SpaceID = SpaceID()
+    ) throws {
+        metadata = try RecordMetadata(spaceID: space, state: state)
         debt = try Debt(
             metadata: metadata,
             definition: DebtDefinition(name: "Loan", direction: direction, principal: Money(principal, currency: .usd)))

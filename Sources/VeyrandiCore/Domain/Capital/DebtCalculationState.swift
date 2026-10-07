@@ -36,7 +36,8 @@ struct DebtCalculationState {
                 principal = .zero
             }
             if index < boundaries.count - 1 {
-                interest = try interest.adding(accrued(principal: principal, start: date, end: boundaries[index + 1]))
+                interest = try interest.adding(
+                    DebtAccrual.interest(principal: principal, input: input, from: date, to: boundaries[index + 1]))
             }
         }
         let currency = input.debt.definition.principal.currency
@@ -45,18 +46,6 @@ struct DebtCalculationState {
             input: input, principal: quantity(principal), interest: quantity(interest), fees: quantity(fees),
             overpayment: quantity(overpayment), paid: quantity(totals[0]), waived: quantity(totals[1]),
             writtenOff: quantity(totals[2]))
-    }
-
-    private func accrued(principal: ExactRational, start: FinancialDate, end: FinancialDate) throws -> ExactRational {
-        if input.accrualPolicy == .interestFree { return .zero }
-        guard
-            let term = input.terms.first(where: { $0.metadata.state.hasFinancialEffect && $0.effective.contains(start) }
-            )
-        else {
-            throw DomainValidationError.missingReference("debt rate interval")
-        }
-        return try principal.multiplied(by: ExactRational(term.annualRate))
-            .multiplied(by: CapitalDayCount.yearFraction(from: start, to: end, convention: input.dayCount))
     }
 
     private func dates(to cutoff: FinancialDate) throws -> [FinancialDate] {

@@ -11,8 +11,8 @@
 
 ## 3. Zero principal after the last term (F311)
 
-- [ ] 3.1 Failing test, issue F311: Add tests: a repaid `datedTerms` loan evaluated after its last term ended, and a zero-principal debt with no terms at a later cutoff, both return zero interest; the same debt inside `evaluatePortfolio` does not throw. Red: `missing rate interval`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 3.2 Fix, issue F311: Make `DebtCalculationState` use `DebtAccrual.interest` and delete its private `accrued`. Verify: the same filter is green; record green in `evidence.md`.
+- [x] 3.1 Failing test, issue F311: Add tests: a repaid `datedTerms` loan evaluated after its last term ended, and a zero-principal debt with no terms at a later cutoff, both return zero interest; the same debt inside `evaluatePortfolio` does not throw. Red: `missing rate interval`. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'DebtCalculationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 3.2 Fix, issue F311: Make `DebtCalculationState` use `DebtAccrual.interest` and delete its private `accrued`. Verify: the same filter is green; record green in `evidence.md`.
 
 ## 4. Noncash cap against prepaid interest and fees (F309)
 
