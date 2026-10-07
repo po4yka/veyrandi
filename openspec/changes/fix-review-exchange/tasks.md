@@ -126,8 +126,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 25. F714 Direct observation over triangle (uncertain)
 
-- [ ] 25.1 Add Core tests: a table with a direct USD/EUR row and a USD/GEL plus EUR/GEL triangle with a different multiplier resolves to the direct row; a direct row and its inverse row with different multipliers still throws `conflict`; without a direct row the triangle is used. Red for the first case (it throws `conflict` today).
-- [ ] 25.2 Build direct candidates first and triangulate only when none exists. Check: focused `FXConversionTests` pass.
+- [x] 25.1 Add Core tests: a table with a direct USD/EUR row and a USD/GEL plus EUR/GEL triangle with a different multiplier resolves to the direct row; a direct row and its inverse row with different multipliers still throws `conflict`; without a direct row the triangle is used. Red for the first case (it throws `conflict` today).
+- [x] 25.2 Build direct candidates first and triangulate only when none exists. Check: focused `FXConversionTests` pass.
 
 ## 26. F145 Generic conversion with bank kinds
 

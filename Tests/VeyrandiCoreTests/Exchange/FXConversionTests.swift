@@ -158,4 +158,32 @@ extension FXConversionTests {
         let chosen = try Set(permutations(rows).map { try resolve($0, from: "USD", to: "GEL").legs })
         #expect(chosen.count == 1)
     }
+
+    @Test func aDirectObservationWinsOverATriangulatedPath() throws {
+        let rows = [
+            try quote("USD", "2.5", provider: "A"), try quote("EUR", "3", provider: "A"),
+            try quote("USD", "0.9", provider: "A", quote: "EUR"),
+        ]
+        let result = try resolve(rows, from: "USD", to: "EUR")
+        #expect(result.legs.count == 1)
+        #expect(result.multiplier == ExactRational(try ExactDecimal("0.9")))
+        let inverse = try resolve(rows, from: "EUR", to: "USD")
+        #expect(inverse.legs.count == 1)
+        #expect(inverse.multiplier == (try ExactRational.one.divided(by: ExactRational(ExactDecimal("0.9")))))
+    }
+
+    @Test func conflictingDirectAndInverseObservationsStillConflict() throws {
+        let rows = [
+            try quote("USD", "0.9", provider: "A", quote: "EUR"), try quote("EUR", "1.2", provider: "A", quote: "USD"),
+        ]
+        #expect(throws: FXError.conflict) { try resolve(rows, from: "USD", to: "EUR") }
+    }
+
+    @Test func withoutADirectObservationTheTriangleIsUsed() throws {
+        let rows = [try quote("USD", "2.5", provider: "A"), try quote("EUR", "3", provider: "A")]
+        let result = try resolve(rows, from: "USD", to: "EUR")
+        #expect(result.legs.count == 2)
+        #expect(
+            result.multiplier == (try ExactRational(numerator: ExactDecimal("2.5"), denominator: ExactDecimal("3"))))
+    }
 }

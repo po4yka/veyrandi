@@ -21,24 +21,28 @@ public struct FXConversion: Hashable, Sendable {
         for date in Set(eligible.map(\.evidence.referenceDate)).sorted(by: >) {
             let rows = eligible.filter { $0.evidence.referenceDate == date }.sorted(by: FXObservation.ordersBefore)
             let paths = try candidates(rows: rows, from: from, to: destination)
-            // Candidates come in row order, so on equal leg counts the first one is the smallest by row key.
-            guard let first = paths.min(by: { $0.legs.count < $1.legs.count }) else { continue }
+            // Candidates come in row order and share one leg count, so the first is the smallest by row key.
+            guard let first = paths.first else { continue }
             guard paths.allSatisfy({ $0.multiplier == first.multiplier }) else { throw FXError.conflict }
             return first
         }
         throw FXError.unavailable
     }
 
+    /// The direct and inverse observations of the pair; only when there are none, the paths through a common pivot.
     private static func candidates(rows: [FXObservation], from: String, to destination: String) throws -> [Self] {
-        var paths: [Self] = []
+        var direct: [Self] = []
         for row in rows {
             if let rate = try direction(row, from: from, to: destination) {
-                paths.append(
+                direct.append(
                     Self(
                         sourceCurrency: from, destinationCurrency: destination, multiplier: rate, legs: [row],
                         date: row.evidence.referenceDate))
             }
-            if row.evidence.kind == .bankBuy || row.evidence.kind == .bankSell { continue }
+        }
+        if !direct.isEmpty { return direct }
+        var triangulated: [Self] = []
+        for row in rows where row.evidence.kind != .bankBuy && row.evidence.kind != .bankSell {
             let pivot: String
             if row.quote.base == from {
                 pivot = row.quote.quote
@@ -50,7 +54,7 @@ public struct FXConversion: Hashable, Sendable {
             guard pivot != destination, let first = try direction(row, from: from, to: pivot) else { continue }
             for other in rows where other.evidence.provider == row.evidence.provider {
                 if let second = try direction(other, from: pivot, to: destination) {
-                    paths.append(
+                    triangulated.append(
                         Self(
                             sourceCurrency: from, destinationCurrency: destination,
                             multiplier: try first.multiplied(by: second), legs: [row, other],
@@ -58,7 +62,7 @@ public struct FXConversion: Hashable, Sendable {
                 }
             }
         }
-        return paths
+        return triangulated
     }
 
     private static func direction(_ row: FXObservation, from: String, to destination: String) throws -> ExactRational? {
