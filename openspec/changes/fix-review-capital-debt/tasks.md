@@ -186,8 +186,8 @@
 
 ## 39. Installment schedule merges interest and fees (G-capital-debt-6)
 
-- [ ] 39.1 Failing test, issue G-capital-debt-6: Update the schedule tests: a line has `interest` and `fees` and `total` is principal plus both; mismatched array lengths throw; the spec scenario 100 over three dates stays 33.33, 33.33, 33.34. Red: compile failure. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'InstallmentValidationTests|CapitalEngineTests'`; record red or the stated reason in `evidence.md`.
-- [ ] 39.2 Fix, issue G-capital-debt-6: Replace `charges` with `interest` and `fees` in `InstallmentLine` and `schedule`; update every call site and test (breaking change). Verify: the same filter is green; record green in `evidence.md`.
+- [x] 39.1 Failing test, issue G-capital-debt-6: Update the schedule tests: a line has `interest` and `fees` and `total` is principal plus both; mismatched array lengths throw; the spec scenario 100 over three dates stays 33.33, 33.33, 33.34. Red: compile failure. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'InstallmentValidationTests|CapitalEngineTests'`; record red or the stated reason in `evidence.md`.
+- [x] 39.2 Fix, issue G-capital-debt-6: Replace `charges` with `interest` and `fees` in `InstallmentLine` and `schedule`; update every call site and test (breaking change). Verify: the same filter is green; record green in `evidence.md`.
 
 ## 40. Schedule emits zero-principal lines and skips precision checks (F302)
 

@@ -232,7 +232,8 @@ displays. Avalanche is an ordering rule, not an optimality proof under
 arbitrary fees.
 
 Installments floor equal principal shares to minor units and put the residual in
-the last installment: `100 -> 33.33, 33.33, 33.34`. Interest and fees are separate.
+the last installment: `100 -> 33.33, 33.33, 33.34`. `schedule` takes separate `interest` and `fees` arrays
+and each line carries both; the line total is principal plus interest plus fees.
 Cancellation does not waive the principal. Annuity amortization takes an explicit
 effective period rate `i`, principal `P` and period count `n`:
 `payment = P * i * (1+i)^n / ((1+i)^n - 1)`, or `P/n` when `i = 0`. The rate has

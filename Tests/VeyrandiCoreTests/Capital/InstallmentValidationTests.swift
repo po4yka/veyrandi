@@ -19,17 +19,39 @@ struct InstallmentValidationTests {
         }
     }
 
-    @Test func scheduleChargesMustMatchTheDatesAndTheCurrency() throws {
-        #expect(throws: DomainValidationError.invalidValue("installment charges")) {
-            try InstallmentEngine.schedule(purchase: usd("100"), dates: dates([1, 2, 3]), charges: [usd("1")])
+    @Test func scheduleInterestAndFeesMustMatchTheDates() throws {
+        #expect(throws: DomainValidationError.invalidValue("installment interest")) {
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: dates([1, 2, 3]), interest: [usd("1")])
+        }
+        #expect(throws: DomainValidationError.invalidValue("installment fees")) {
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: dates([1, 2, 3]), fees: [usd("1")])
+        }
+    }
+
+    @Test func scheduleInterestAndFeesMustUseTheCurrencyAndBeNonnegative() throws {
+        let days = try dates([1, 2])
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try InstallmentEngine.schedule(
+                purchase: usd("100"), dates: days, interest: [usd("1"), Money("1", currency: .eur)])
         }
         #expect(throws: DomainValidationError.currencyMismatch) {
             try InstallmentEngine.schedule(
-                purchase: usd("100"), dates: dates([1, 2]), charges: [usd("1"), Money("1", currency: .eur)])
+                purchase: usd("100"), dates: days, fees: [usd("1"), Money("1", currency: .eur)])
         }
         #expect(throws: DomainValidationError.outOfRange("negative amount")) {
-            try InstallmentEngine.schedule(purchase: usd("100"), dates: dates([1, 2]), charges: [usd("1"), usd("-1")])
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: days, interest: [usd("1"), usd("-1")])
         }
+        #expect(throws: DomainValidationError.outOfRange("negative amount")) {
+            try InstallmentEngine.schedule(purchase: usd("100"), dates: days, fees: [usd("1"), usd("-1")])
+        }
+    }
+
+    @Test func scheduleKeepsInterestAndFeesApartInEveryLine() throws {
+        let lines = try InstallmentEngine.schedule(
+            purchase: usd("100"), dates: dates([1, 2]), interest: [usd("3"), usd("2")], fees: [usd("0"), usd("1.50")])
+        #expect(lines.map(\.interest.amount) == (try ["3", "2"].map(ExactDecimal.init)))
+        #expect(lines.map(\.fees.amount) == (try ["0", "1.50"].map(ExactDecimal.init)))
+        #expect(try lines.map { try $0.total.amount } == (try ["53", "53.50"].map(ExactDecimal.init)))
     }
 
     @Test func amortizationRejectsUnorderedDuplicateAndMismatchedPeriods() throws {
