@@ -134,8 +134,8 @@ Groups follow the issue order of the review file `ledger-models.json`. Each beha
 
 ## 27. F81 Refund conversion uses lossy multiply
 
-- [ ] 27.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: purchase 1234.56 EUR covered as 617.29 USD at the 38-digit rate of group 20 is accepted and 617.28 throws `invalidValue("refund converted coverage")`. Red: 617.28 is accepted and 617.29 rejected.
-- [ ] 27.2 Use `MoneyCalculations.converted(basis.purchaseMoney, using: rate).money` in `RefundAllocation.validateConversion`. Check: focused `LedgerRetainedBasisTests` pass.
+- [x] 27.1 Add a test in `Tests/VeyrandiCoreTests/Ledger/LedgerRetainedBasisTests.swift`: purchase 1234.56 EUR covered as 617.29 USD at the 38-digit rate of group 20 is accepted and 617.28 throws `invalidValue("refund converted coverage")`. Red: 617.28 is accepted and 617.29 rejected.
+- [x] 27.2 Use `MoneyCalculations.converted(basis.purchaseMoney, using: rate).money` in `RefundAllocation.validateConversion`. Check: focused `LedgerRetainedBasisTests` pass.
 
 ## 28. F88 Purchase-level refund excess
 

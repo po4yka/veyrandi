@@ -44,8 +44,7 @@ public struct RefundAllocation: Hashable, Sendable {
             guard let rate = basis.conversionBasis,
                 rate.pair == CurrencyPair(source: basis.purchaseMoney.currency, destination: amount.currency)
             else { throw DomainValidationError.missingReference("refund conversion") }
-            let converted = try Money(basis.purchaseMoney.amount.multiplied(by: rate.rate), currency: amount.currency)
-                .rounded()
+            let converted = try MoneyCalculations.converted(basis.purchaseMoney, using: rate).money
             guard converted == amount else { throw DomainValidationError.invalidValue("refund converted coverage") }
         }
     }

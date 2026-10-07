@@ -64,6 +64,28 @@ struct LedgerRetainedBasisTests {
             coverageBasis: .init(purchaseMoney: Money("50", currency: .eur)))
     }
 
+    @Test("Refund coverage conversion uses the exact rate product")
+    func refundConversionIsExact() throws {
+        let fixture = try LedgerFixture()
+        let purchase = ScopedReference<EventComponent>(spaceID: fixture.metadata.spaceID, id: .init())
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        func allocation(rate: String, covered amount: String) throws -> RefundAllocation {
+            let basis = try ExchangeRateBasis(
+                pair: .init(source: .eur, destination: .usd), rate: ExactDecimal(rate),
+                provenance: .init(source: "Synthetic accepted rate", date: date))
+            return try RefundAllocation(
+                refund: fixture.componentReference, purchase: purchase, amount: Money(amount, currency: .usd),
+                coverageBasis: .init(purchaseMoney: Money("1234.56", currency: .eur), conversionBasis: basis))
+        }
+        // 1234.56 x 0.50000405002592016588906168999481596683 = 617.2850...096448, which rounds up to 617.29.
+        let longRate = "0.50000405002592016588906168999481596683"
+        _ = try allocation(rate: longRate, covered: "617.29")
+        #expect(throws: DomainValidationError.invalidValue("refund converted coverage")) {
+            try allocation(rate: longRate, covered: "617.28")
+        }
+        _ = try allocation(rate: "0.5", covered: "617.28")
+    }
+
     @Test("Separate refund allocations can exactly cover received money")
     func completeRefundAllocations() throws {
         let fixture = try LedgerFixture()
