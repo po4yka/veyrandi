@@ -50,4 +50,19 @@ struct FXGoldenTests {
                 try fxDay(2026, 10, 1), try fxDay(2026, 10, 2), try fxDay(2026, 10, 3),
             ])
     }
+
+    // MARK: Date role of timestamp rows (F202)
+
+    @Test(arguments: [
+        FXSource.exchangeRateOpen, .exchangeRatePaid, .openExchangeRates, .currencyAPI, .exchangeRateHost,
+    ])
+    func timestampRowsAreObservationDates(_ source: FXSource) async throws {
+        let table = try await fxClient(source, transport: FXFixtureTransport(FXProviderTests.payload(source)))
+            .fetch(FXQuery(source: source))
+        #expect(!table.observations.isEmpty)
+        for row in table.observations {
+            #expect(row.evidence.publication?.dateRole == .observation)
+            #expect(row.evidence.publication?.instant != nil)
+        }
+    }
 }

@@ -90,8 +90,8 @@ Coupling: implement group 6 (the limits constant) before group 1, because the CS
 
 ## 18. F202 Date role of timestamp rows
 
-- [ ] 18.1 Add a test in `FXGoldenTests.swift`: rows from exchangeRateOpen, exchangeRatePaid latest, openExchangeRates, currencyAPI and exchangeRateHost have `publication.dateRole == .observation`. Red: `.effective`.
-- [ ] 18.2 Pass `dateRole: .observation` at the three call sites. Check: `FXGoldenTests` passes.
+- [x] 18.1 Add a test in `FXGoldenTests.swift`: rows from exchangeRateOpen, exchangeRatePaid latest, openExchangeRates, currencyAPI and exchangeRateHost have `publication.dateRole == .observation`. Red: `.effective`.
+- [x] 18.2 Pass `dateRole: .observation` at the three call sites. Check: `FXGoldenTests` passes.
 
 ## 19. F686 NBG date prefix (uncertain)
 

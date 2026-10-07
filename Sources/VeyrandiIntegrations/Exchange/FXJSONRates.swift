@@ -40,7 +40,8 @@ extension FXNormalization {
         let instant = try stamp(root["time_last_update_unix"] ?? root.required("timestamp"))
         let date = try FXDateText.day(instant)
         try requireNotAfterRequestedDay(date)
-        let rows = try indicativeRows(root, date: date, publication: FXPublication(instant: instant))
+        let rows = try indicativeRows(
+            root, date: date, publication: FXPublication(instant: instant, dateRole: .observation))
         let next = try root["time_next_update_unix"].flatMap { value -> Date? in
             if case .null = value { return nil }
             return try stamp(value)
@@ -130,7 +131,7 @@ extension FXNormalization {
                 rows.append(
                     try row(
                         quote, date: FXDateText.day(instant), kind: .unspecified,
-                        publication: FXPublication(instant: instant)))
+                        publication: FXPublication(instant: instant, dateRole: .observation)))
             }
         }
         return try table(rows)
@@ -146,7 +147,7 @@ extension FXNormalization {
                 rows.append(
                     try row(
                         quote, date: FXDateText.day(instant), kind: .indicativeMidpoint,
-                        publication: FXPublication(instant: instant)))
+                        publication: FXPublication(instant: instant, dateRole: .observation)))
             }
         }
         return try table(rows)
