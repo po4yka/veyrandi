@@ -74,8 +74,8 @@ enum CostBasisHistoryValidation {
         }
     }
 
-    /// Links and scope are checked for every record. Lifecycle and date rules apply only to records up to the cutoff, so
-    /// a later record that is still incomplete does not fail an earlier calculation.
+    /// Links and scope are checked for every record. Lifecycle and date rules apply only to records up to the
+    /// cutoff, so a later record that is still incomplete does not fail an earlier calculation.
     private static func validateDisposals(_ records: CostBasisRecords, cutoff: FinancialDate) throws {
         for disposal in records.disposals {
             guard let lot = records.lots.first(where: { $0.id == disposal.lot.id }),
