@@ -35,8 +35,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 7. F332 Carry from unfinished periods
 
-- [ ] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red.
-- [ ] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass.
+- [x] 7.1 Add tests: carry from a period that ends after the cutoff gives the next period capacity with the carry and a "budget carry provisional" gap, and passes the state to a third period; carry from an ended period and rollover none give no gap. Red. (gap texts are equal for periods until F331-era gap attribution appends the period id, so the test checks presence)
+- [x] 7.2 Track `carryProvisional` in `BudgetCalculationState` (design: Rollover from unfinished periods). Check: focused tests pass. (gap texts are equal for periods until F331-era gap attribution appends the period id, so the test checks presence)
 
 ## 8. F331 Threshold against exhausted capacity
 

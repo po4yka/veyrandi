@@ -3,6 +3,8 @@ struct BudgetCalculationState {
     let context: FinancialCalculationContext
     var carry: ExactQuantity
     var carryKnown = true
+    /// True while the carry flowing into the next period came from a period that ends after the cutoff.
+    var carryProvisional = false
     var results: [BudgetPeriodCalculation] = []
     var gaps: [String] = []
     init(input: BudgetCalculationInput, context: FinancialCalculationContext) {
@@ -31,6 +33,11 @@ struct BudgetCalculationState {
             try period.definition.rollover.mode == .none
             ? PlanningEngineArithmetic.zero(input.budget.definition.currency)
             : remaining.map { try BudgetEngine.rollover($0, policy: period.definition.rollover) }
+        if carryProvisional && carryKnown && effective != nil { gaps.append("budget carry provisional") }
+        if next != nil {
+            let carries = period.definition.rollover.mode != .none
+            carryProvisional = carries && (carryProvisional || period.definition.dates.end > context.cutoff)
+        }
         carry = next ?? carry
         carryKnown = next != nil
         if effective == nil { gaps.append("budget capacity \(period.id.rawValue)") }

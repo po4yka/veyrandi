@@ -114,7 +114,9 @@ cutoff applies before any selected bank or local date:
 `capacity = period limit + prior carry`; `remaining = capacity - spending`.
 
 Rollover is zero, positive-only or signed. A cap restricts only positive carry.
-An unknown prior carry makes dependent capacity unknown. Closed periods retain
+An unknown prior carry makes dependent capacity unknown. Carry from a period
+that ends after the cutoff is provisional: later periods keep the value and list
+a "budget carry provisional" gap while that carry flows into them. Closed periods retain
 their previous basis and expose divergence after an actual correction. Cash
 assignment budgets use current funding assignments and outstanding backing;
 they do not convert an expense limit into available cash. An allocation counts

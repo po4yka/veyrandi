@@ -43,4 +43,42 @@ struct BudgetRolloverTests {
         #expect(signed[0].carry?.value == (try rational("-30")))
         #expect(signed[1].capacity?.value == (try rational("70")))
     }
+
+    private func provisional(_ gaps: [String]) -> Int { gaps.filter { $0.hasPrefix("budget carry provisional") }.count }
+
+    @Test func carryFromAnUnfinishedPeriodIsProvisionalAndPassesOn() throws {
+        var scenario = try BudgetScenario()
+        let rollover = try BudgetRollover(mode: .signed)
+        try scenario.addPeriod(0, 2, limit: "100", rollover: rollover)
+        try scenario.addPeriod(3, 5, limit: "100", rollover: rollover)
+        try scenario.addPeriod(6, 8, limit: "100", rollover: rollover)
+        scenario.events = [try scenario.fixture.expense("30")]
+        let result = try scenario.evaluate()
+        let periods = try #require(result.value)
+        #expect(periods[1].capacity?.value == (try rational("170")))
+        #expect(periods[2].capacity?.value == (try rational("270")))
+        // Equal gap texts collapse into one entry until gaps carry the period id.
+        #expect(provisional(result.gaps) > 0)
+    }
+
+    @Test func carryFromAnEndedPeriodIsFinal() throws {
+        var scenario = try BudgetScenario()
+        scenario.cutoffOffset = 1
+        let rollover = try BudgetRollover(mode: .signed)
+        try scenario.addPeriod(0, 0, limit: "100", rollover: rollover)
+        try scenario.addPeriod(1, 1, limit: "100", rollover: rollover)
+        scenario.events = [try scenario.fixture.expense("30")]
+        let result = try scenario.evaluate()
+        #expect(result.value?.last?.capacity?.value == (try rational("170")))
+        #expect(provisional(result.gaps) == 0)
+    }
+
+    @Test func noRolloverFromAnUnfinishedPeriodIsNotProvisional() throws {
+        var scenario = try BudgetScenario()
+        try scenario.addPeriod(0, 2, limit: "100")
+        try scenario.addPeriod(3, 5, limit: "100")
+        let result = try scenario.evaluate()
+        #expect(result.value?.last?.capacity?.value == (try rational("100")))
+        #expect(provisional(result.gaps) == 0)
+    }
 }
