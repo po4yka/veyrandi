@@ -172,7 +172,7 @@
 
 ## 36. Installment amortization edge cases are untested (F844)
 
-- [ ] 36.1 Failing test, issue F844: Add tests: fees with a length mismatch; JPY (0 decimals) and KWD (3 decimals); one period; a negative-amortization rate case; unsorted and duplicate dates. Hand-computed. Tests-only for existing behavior: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
+- [x] 36.1 Failing test, issue F844: Add tests: fees with a length mismatch; JPY (0 decimals) and KWD (3 decimals); one period; a negative-amortization rate case; unsorted and duplicate dates. Hand-computed. Tests-only for existing behavior: green at once; record that red is not applicable. Verify: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter 'AmortizationTests'`; record red or the stated reason in `evidence.md`.
 
 ## 37. Annuity exponent as exact rational: long terms (F307)
 
