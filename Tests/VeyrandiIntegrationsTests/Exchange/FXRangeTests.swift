@@ -16,6 +16,17 @@ struct FXRangeTests {
         #expect(dates == ["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-04", "2026-10-05"])
     }
 
+    @Test(arguments: [FXSource.openExchangeRates, .currencyAPI, .exchangeRateHost, .frankfurter])
+    func sourcesThatCannotPublishAheadStopAtTheRetrievalDay(_ source: FXSource) async throws {
+        let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(source)) }
+        let period = try fxRange(fxDay(2026, 10, 3), fxDay(2026, 10, 8))
+        _ = try? await fxClient(source, transport: transport, now: FXTestClock.october4)
+            .fetch(FXQuery(source: source, period: period))
+        let urls = await transport.recorded().map(\.url.absoluteString)
+        #expect(urls.count == 2)
+        #expect(urls.allSatisfy { !$0.contains("2026-10-05") && !$0.contains("2026-10-06") })
+    }
+
     @Test func rangeEntirelyInTheFutureIsEmptyWithoutRequests() async throws {
         let transport = FXScriptedTransport { _ in ok(FXProviderTests.payload(.nbg)) }
         let period = try fxRange(fxDay(2026, 10, 10), fxDay(2026, 10, 12))
