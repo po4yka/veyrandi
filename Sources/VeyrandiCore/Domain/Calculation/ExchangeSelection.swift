@@ -20,32 +20,60 @@ public struct SelectedExchangeRate: Hashable, Sendable {
     public let multiplier: ExactRational
 }
 
+/// Rates grouped by currency pair, in either orientation, so one selection scans only its own pair.
+/// The index is derived from the rates, so it never takes part in equality or hashing.
+struct ExchangeRateIndex: Hashable, Sendable {
+    private struct Key: Hashable, Sendable {
+        let low: String
+        let high: String
+
+        init(_ pair: CurrencyPair) {
+            let codes = [pair.source.code, pair.destination.code].sorted()
+            low = codes[0]
+            high = codes[1]
+        }
+    }
+
+    private let byPair: [Key: [ExchangeRateBasis]]
+
+    init(_ rates: [ExchangeRateBasis]) {
+        byPair = Dictionary(grouping: rates) { Key($0.pair) }
+    }
+
+    func candidates(for pair: CurrencyPair) -> [ExchangeRateBasis] { byPair[Key(pair)] ?? [] }
+
+    static func == (lhs: Self, rhs: Self) -> Bool { true }
+
+    func hash(into hasher: inout Hasher) {}
+}
+
 public enum ExchangeSelection {
     public static func select(
         pair: CurrencyPair, asOf: FinancialDate, rates: [ExchangeRateBasis],
         policy: ExchangeSelectionPolicy? = nil
     ) throws -> SelectedExchangeRate? {
         try PlanningValidation.unique(rates.map(\.id))
+        return try select(pair: pair, asOf: asOf, validatedRates: rates, policy: policy)
+    }
+
+    /// Selects from rates whose observation IDs the caller already proved unique, for example an immutable context.
+    static func select(
+        pair: CurrencyPair, asOf: FinancialDate, validatedRates rates: [ExchangeRateBasis],
+        policy: ExchangeSelectionPolicy? = nil
+    ) throws -> SelectedExchangeRate? {
         let selectedPolicy = try policy ?? ExchangeSelectionPolicy()
-        let eligible = rates.filter { rate in
-            let matches =
-                rate.pair == pair
-                || (rate.pair.source == pair.destination && rate.pair.destination == pair.source)
-            return matches && rate.provenance.date <= asOf
-                && (selectedPolicy.preferredSource == nil || rate.provenance.source == selectedPolicy.preferredSource)
-                && (selectedPolicy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
+        var best: ExchangeRateBasis?
+        for rate in rates where isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy) {
+            if let current = best, !precedes(rate, current, policy: selectedPolicy) { continue }
+            best = rate
         }
-        let ordered = eligible.sorted {
-            if selectedPolicy.preferManual, $0.provenance.manualOverride != $1.provenance.manualOverride {
-                return $0.provenance.manualOverride
-            }
-            if $0.provenance.date != $1.provenance.date { return $0.provenance.date > $1.provenance.date }
-            return $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
-        guard let first = ordered.first else { return nil }
-        let result = try resolved(first, pair: pair)
-        for rate in ordered.dropFirst() where rate.provenance.date == first.provenance.date {
-            if selectedPolicy.preferManual, rate.provenance.manualOverride != first.provenance.manualOverride {
+        guard let best else { return nil }
+        let result = try resolved(best, pair: pair)
+        for rate in rates
+        where rate.id != best.id && rate.provenance.date == best.provenance.date
+            && isEligible(rate, pair: pair, asOf: asOf, policy: selectedPolicy)
+        {
+            if selectedPolicy.preferManual, rate.provenance.manualOverride != best.provenance.manualOverride {
                 continue
             }
             guard try resolved(rate, pair: pair).multiplier == result.multiplier else {
@@ -53,6 +81,28 @@ public enum ExchangeSelection {
             }
         }
         return result
+    }
+
+    private static func isEligible(
+        _ rate: ExchangeRateBasis, pair: CurrencyPair, asOf: FinancialDate, policy: ExchangeSelectionPolicy
+    ) -> Bool {
+        let matches =
+            rate.pair == pair
+            || (rate.pair.source == pair.destination && rate.pair.destination == pair.source)
+        return matches && rate.provenance.date <= asOf
+            && (policy.preferredSource == nil || rate.provenance.source == policy.preferredSource)
+            && (policy.maximumAgeDays.map { rate.provenance.date.days(to: asOf) <= $0 } ?? true)
+    }
+
+    /// The selection order: manual first when preferred, then the latest date, then the lower observation ID.
+    private static func precedes(
+        _ lhs: ExchangeRateBasis, _ rhs: ExchangeRateBasis, policy: ExchangeSelectionPolicy
+    ) -> Bool {
+        if policy.preferManual, lhs.provenance.manualOverride != rhs.provenance.manualOverride {
+            return lhs.provenance.manualOverride
+        }
+        if lhs.provenance.date != rhs.provenance.date { return lhs.provenance.date > rhs.provenance.date }
+        return lhs.id.rawValue.uuidString < rhs.id.rawValue.uuidString
     }
 
     private static func resolved(_ rate: ExchangeRateBasis, pair: CurrencyPair) throws -> SelectedExchangeRate {

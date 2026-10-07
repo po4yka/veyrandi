@@ -5,6 +5,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
     public let rates: [ExchangeRateBasis]
     public let inputs: [CalculationInputRevision]
     public let exchangePolicy: ExchangeSelectionPolicy?
+    private let rateIndex: ExchangeRateIndex
 
     public init(
         basis: CalculationReadBasis, cutoff: FinancialDate, reportingCurrency: Currency,
@@ -15,6 +16,7 @@ public struct FinancialCalculationContext: Hashable, Sendable {
         self.cutoff = cutoff
         self.reportingCurrency = reportingCurrency
         self.rates = rates
+        rateIndex = ExchangeRateIndex(rates)
         exchangePolicy = nil
         guard inputs.count <= 100000 else { throw DomainValidationError.outOfRange("financial inputs") }
         try PlanningValidation.unique(inputs.map(\.reference))
@@ -56,20 +58,25 @@ public struct FinancialCalculationContext: Hashable, Sendable {
 
     private init(base: Self, exchangePolicy: ExchangeSelectionPolicy?) {
         basis = base.basis; cutoff = base.cutoff; reportingCurrency = base.reportingCurrency
-        rates = base.rates; inputs = base.inputs; self.exchangePolicy = exchangePolicy
+        rates = base.rates; rateIndex = base.rateIndex; inputs = base.inputs; self.exchangePolicy = exchangePolicy
     }
 
     public func requireCurrent(_ current: CalculationReadBasis) throws {
         guard basis == current else { throw DomainValidationError.conflict }
     }
 
+    /// Selects among the pair's rates only. The initializer proved the observation IDs unique.
+    func selectedRate(pair: CurrencyPair, asOf: FinancialDate) throws -> SelectedExchangeRate? {
+        try ExchangeSelection.select(
+            pair: pair, asOf: asOf, validatedRates: rateIndex.candidates(for: pair), policy: exchangePolicy)
+    }
+
     public func converted(_ money: Money, to currency: Currency? = nil) throws -> ExactQuantity? {
         let target = currency ?? reportingCurrency
         if money.currency == target { return MoneyCalculations.quantity(money) }
         guard
-            let selected = try ExchangeSelection.select(
-                pair: CurrencyPair(source: money.currency, destination: target), asOf: cutoff, rates: rates,
-                policy: exchangePolicy)
+            let selected = try selectedRate(
+                pair: CurrencyPair(source: money.currency, destination: target), asOf: cutoff)
         else { return nil }
         return ExactQuantity(
             value: try ExactRational(money.amount).multiplied(by: selected.multiplier), unit: .money(target))

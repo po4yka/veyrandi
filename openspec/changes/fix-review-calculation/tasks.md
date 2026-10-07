@@ -44,8 +44,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 9. F241 Exchange selection cost
 
-- [ ] 9.1 Create `ExchangeSelectionTests.swift` with the baseline cases of group 21 (they pass today). Add a test with `.timeLimit(.minutes(1))`: a context with 5,000 rates for 50 pairs converts 5,000 amounts, and every result uses the latest accepted rate of its pair. Record the run time on the unchanged code.
-- [ ] 9.2 Rewrite `ExchangeSelection.select` as a best-candidate pass and a conflict pass with no sort, add the internal `validatedRates` entry, and use it in `FinancialCalculationContext.converted` and `PortfolioReturnExchange.convert`. Check: focused `ExchangeSelectionTests`, `CommonFinancialBoundaryTests`, `PortfolioReturnTests` pass and the time is recorded.
+- [x] 9.1 Create `ExchangeSelectionTests.swift` with the baseline cases of group 21 (they pass today). Add a test with `.timeLimit(.minutes(1))`: a context with 5,000 rates for 50 pairs converts 5,000 amounts, and every result uses the latest accepted rate of its pair. Record the run time on the unchanged code.
+- [x] 9.2 Rewrite `ExchangeSelection.select` as a best-candidate pass and a conflict pass with no sort, add the internal `validatedRates` entry, add the per-pair `ExchangeRateIndex` to the context, and use both in `FinancialCalculationContext.converted` and `PortfolioReturnExchange.convert`. Check: focused `ExchangeSelectionTests`, `CommonFinancialBoundaryTests`, `PortfolioReturnTests` pass and the time is recorded.
 
 ## 10. F225 Same-code currencies
 

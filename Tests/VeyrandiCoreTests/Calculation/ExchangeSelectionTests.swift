@@ -1,0 +1,116 @@
+import Foundation
+import Testing
+import VeyrandiCore
+
+struct ExchangeSelectionTests {
+    private let asOf: FinancialDate
+
+    init() throws { asOf = try Self.date(10, 4) }
+
+    private static func date(_ month: Int, _ day: Int) throws -> FinancialDate {
+        try FinancialDate(year: 2026, month: month, day: day)
+    }
+
+    private func id(_ number: Int) throws -> EntityID<ExchangeRateBasis> {
+        let text = "00000000-0000-0000-0000-" + String(format: "%012d", number)
+        return EntityID(try #require(UUID(uuidString: text)))
+    }
+
+    private func rate(
+        _ source: Currency, _ destination: Currency, _ value: String, on day: FinancialDate,
+        origin: String = "ECB", manual: Bool = false, number: Int = 0
+    ) throws -> ExchangeRateBasis {
+        try ExchangeRateBasis(
+            id: number == 0 ? EntityID() : id(number), pair: CurrencyPair(source: source, destination: destination),
+            rate: ExactDecimal(value), provenance: RateProvenance(source: origin, date: day, manualOverride: manual))
+    }
+
+    private let usdToEur = CurrencyPair(source: .usd, destination: .eur)
+
+    @Test func ageExactlyAtTheLimitIsEligibleAndOneDayOlderIsNot() throws {
+        let policy = try ExchangeSelectionPolicy(maximumAgeDays: 3)
+        let atLimit = try rate(.usd, .eur, "0.9", on: try Self.date(10, 1))
+        let tooOld = try rate(.usd, .eur, "0.9", on: try Self.date(9, 30))
+        let selected = try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [atLimit], policy: policy)
+        #expect(selected?.observation == atLimit)
+        #expect(try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [tooOld], policy: policy) == nil)
+    }
+
+    @Test func aFutureDatedObservationIsRejected() throws {
+        let future = try rate(.usd, .eur, "0.9", on: try Self.date(10, 5))
+        #expect(try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [future]) == nil)
+    }
+
+    @Test(arguments: [true, false])
+    func aManualOverrideBeatsANewerAutomaticQuoteOnlyWhenManualPreferenceIsOn(preferManual: Bool) throws {
+        let manual = try rate(.usd, .eur, "0.8", on: try Self.date(9, 1), origin: "Manual", manual: true)
+        let automatic = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4))
+        let policy = try ExchangeSelectionPolicy(preferManual: preferManual)
+        let selected = try ExchangeSelection.select(
+            pair: usdToEur, asOf: asOf, rates: [automatic, manual], policy: policy)
+        #expect(selected?.observation == (preferManual ? manual : automatic))
+    }
+
+    @Test func equalQuotesSelectTheLowerObservationID() throws {
+        let low = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4), number: 1)
+        let high = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4), number: 2)
+        for rates in [[low, high], [high, low]] {
+            #expect(try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: rates)?.observation == low)
+        }
+    }
+
+    @Test func inverseSelectionUsesTheExactReciprocal() throws {
+        let quote = try rate(.usd, .eur, "3", on: try Self.date(10, 4))
+        let selected = try #require(
+            try ExchangeSelection.select(
+                pair: CurrencyPair(source: .eur, destination: .usd), asOf: asOf, rates: [quote]))
+        #expect(selected.inverted)
+        let three = ExactRational(try ExactDecimal("3"))
+        #expect(try selected.multiplier.multiplied(by: three) == .one)
+    }
+
+    @Test func unequalQuotesOfOneOrientationOnOneDateConflict() throws {
+        let first = try rate(.usd, .eur, "0.8", on: try Self.date(10, 4))
+        let second = try rate(.usd, .eur, "0.9", on: try Self.date(10, 4))
+        #expect(throws: DomainValidationError.conflict) {
+            try ExchangeSelection.select(pair: usdToEur, asOf: asOf, rates: [first, second])
+        }
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func manyRatesConvertEveryAmountWithTheLatestAcceptedRateOfItsPair() throws {
+        let codes = ["USD", "EUR", "RUB", "GEL", "GBP", "JPY", "CHF", "AUD", "CAD", "SEK", "NOK"]
+        let currencies = try codes.map { try Currency(code: $0) }
+        // One orientation per currency pair: opposite quotes of one pair are a separate rule.
+        let pairs = currencies.enumerated().flatMap { index, source in
+            currencies[(index + 1)...].map { CurrencyPair(source: source, destination: $0) }
+        }.prefix(50)
+        var rates: [ExchangeRateBasis] = []
+        for (index, pair) in pairs.enumerated() {
+            for offset in 0..<100 {
+                let day = try Self.date(1 + offset / 28, 1 + offset % 28)
+                rates.append(
+                    try rate(
+                        pair.source, pair.destination, String((index + 1) * 1000 + offset), on: day))
+            }
+        }
+        #expect(rates.count == 5000)
+        let fixture = try CalculationFixture()
+        let context = try FinancialCalculationContext(
+            basis: fixture.readBasis, cutoff: fixture.day, reportingCurrency: .eur, rates: rates)
+        var converted = 0
+        for (index, pair) in pairs.enumerated() {
+            for amount in 1...100 {
+                let money = try Money(String(amount), currency: pair.source)
+                let result = try #require(try context.converted(money, to: pair.destination))
+                let expected = Int64(amount * ((index + 1) * 1000 + 99))
+                #expect(
+                    result
+                        == ExactQuantity(
+                            value: ExactRational(ExactDecimal(integer: expected)), unit: .money(pair.destination)))
+                converted += 1
+            }
+        }
+        #expect(converted == 5000)
+    }
+}
