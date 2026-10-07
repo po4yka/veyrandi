@@ -1,4 +1,3 @@
-import Testing
 import VeyrandiCore
 
 /// A daily synthetic habit that starts on the shared fixture day and runs for `days` days.

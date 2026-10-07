@@ -1,7 +1,5 @@
 import Foundation
 
-@testable import VeyrandiIntegrations
-
 /// One scripted exchange: the stub calls the script on a background queue for every request to its host.
 final class FXStubLoader: @unchecked Sendable {
     private let owner: URLProtocol

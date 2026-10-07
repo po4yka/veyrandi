@@ -1,5 +1,3 @@
-import Foundation
-
 public struct Currency: Hashable, Sendable {
     public let code: String
     public let minorUnits: Int
