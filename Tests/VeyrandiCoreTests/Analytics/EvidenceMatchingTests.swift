@@ -237,7 +237,7 @@ struct EvidenceMatchingTests {
         let noAmount = try evidence(fixture, id: zero + "2", externalID: nil, amount: nil)
         let metadata = try RecordMetadata(
             spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
-        let noDate = SourceEvidence(
+        let noDate = try SourceEvidence(
             id: EntityID(try #require(UUID(uuidString: zero + "4"))), metadata: metadata, kind: .bank,
             observation: EvidenceObservation(
                 status: .pending, amount: try fixture.money("10"), observedAt: Date(timeIntervalSince1970: 0),
