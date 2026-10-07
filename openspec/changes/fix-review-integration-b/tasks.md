@@ -44,8 +44,8 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 9. F574 Decision consistency
 
-- [ ] 9.1 Add tests: a separate decision with one evidence item throws `invalidValue`; one evidence item matched to two events throws `conflict`; a pair both separated and matched throws `conflict`; a consistent set passes. Red: all inconsistent sets are accepted.
-- [ ] 9.2 Add the three checks to the engine validation. Check: focused `EvidenceMatchingTests`. Report to the integrator that `MatchDecision` stays in the ledger-models area.
+- [x] 9.1 Add tests: a separate decision with one evidence item throws `invalidValue`; one evidence item matched to two events throws `conflict`; a pair both separated and matched throws `conflict`; a consistent set passes. Red: all inconsistent sets are accepted.
+- [x] 9.2 Add the three checks to the engine validation. Check: focused `EvidenceMatchingTests`. Report to the integrator that `MatchDecision` stays in the ledger-models area.
 
 ## 10. F608 Evidence matching model tests
 

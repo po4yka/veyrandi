@@ -344,8 +344,9 @@ revision and id, and its review flag is set when the observations carry more
 than one amount or financial date. The flag describes the data only; decisions
 never clear it. Explicit match/separate decisions suppress only the pairs they
 name, by stable identity, so a provider refresh keeps the decision. Correction
-links silence the whole identity. Pending evidence and candidates do not
-become accepted actuals.
+links silence the whole identity. Live evidence without a non-zero amount or a
+financial date is listed as not fingerprintable. Pending evidence and
+candidates do not become accepted actuals.
 
 ## Resource limits and validation evidence
 

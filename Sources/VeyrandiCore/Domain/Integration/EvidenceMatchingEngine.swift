@@ -48,6 +48,8 @@ public enum EvidenceMatchingEngine {
                         basis: candidateBasis(first, second, merchants: records.merchantLabels)))
             }
         }
+        let unlisted = active.filter { fingerprint($0) == nil }
+            .map { ScopedReference<SourceEvidence>(spaceID: context.basis.spaceID, id: $0.id) }
         let capture = try context.capturing(
             records.evidence.map {
                 FinancialInputCapture.record(
@@ -57,7 +59,7 @@ public enum EvidenceMatchingEngine {
         return try .init(
             context: capture, formula: "evidence.candidates",
             value: EvidenceMatchingResult(
-                records: records, identityGroups: groups, candidates: candidates))
+                records: records, identityGroups: groups, candidates: candidates, notFingerprintable: unlisted))
     }
 
     /// A review key is the stable identity of an observation, else its own id, so a decision survives a provider refresh.

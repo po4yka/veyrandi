@@ -11,3 +11,4 @@ Record each behavior test with its real command and observed red and green resul
 | F569 | EvidenceMatchingTests.merchantLabelsChooseTheBasisAndNeverRemoveACandidate | swift test --filter EvidenceMatchingTests | 2 issues: one-sided and different labels gave no candidate | passed |
 | F575 | EvidenceMatchingTests.largeEvidenceSetFindsTheOnePairQuickly | swift test --filter largeEvidenceSetFindsTheOnePairQuickly | same result, but 14.29 s against a 1 s bound (time-only red) | passed in 0.165 s |
 | F571 | EvidenceMatchingTests.identityGroupFlagsChangedAmountOrFinancialDate | swift test --filter identityGroupFlagsChangedAmountOrFinancialDate | 2 issues: date change did not set the flag | passed |
+| F570 | EvidenceMatchingTests.evidenceWithoutAFingerprintIsListed | swift test --filter evidenceWithoutAFingerprintIsListed | property did not exist (compile error); with an empty list the expectation failed | passed |

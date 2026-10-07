@@ -207,6 +207,27 @@ struct EvidenceMatchingTests {
         #expect(try flag([base, otherDate], decisions: [reviewed]) == true)
     }
 
+    @Test func evidenceWithoutAFingerprintIsListed() throws {
+        let fixture = try AnalyticsFixture()
+        let zero = "00000000-0000-0000-0000-00000000000"
+        let complete = try evidence(fixture, id: zero + "1", externalID: nil)
+        let zeroAmount = try evidence(fixture, id: zero + "3", externalID: nil, amount: "0")
+        let noAmount = try evidence(fixture, id: zero + "2", externalID: nil, amount: nil)
+        let metadata = try RecordMetadata(
+            spaceID: fixture.context.basis.spaceID, createdAt: Date(timeIntervalSince1970: 0))
+        let noDate = SourceEvidence(
+            id: EntityID(try #require(UUID(uuidString: zero + "4"))), metadata: metadata, kind: .bank,
+            observation: EvidenceObservation(
+                status: .pending, amount: try fixture.money("10"), observedAt: Date(timeIntervalSince1970: 0),
+                provenance: "synthetic"))
+        let removed = try evidence(fixture, id: zero + "5", externalID: nil, status: .removed, amount: nil)
+        let result = try run(
+            fixture, EvidenceMatchingRecords(evidence: [complete, zeroAmount, noAmount, noDate, removed]))
+        #expect(
+            result.notFingerprintable
+                == [noAmount, zeroAmount, noDate].map { reference(fixture, $0) })
+    }
+
     @Test func identitiesGroupObservationsWhileFingerprintsOnlySuggest() throws {
         let fixture = try AnalyticsFixture()
         let first = try observation(fixture, externalID: "one")

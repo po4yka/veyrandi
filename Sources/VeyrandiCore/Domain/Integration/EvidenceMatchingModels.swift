@@ -46,6 +46,9 @@ public struct EvidenceMatchingResult: Hashable, Sendable {
     public let records: EvidenceMatchingRecords
     public let identityGroups: [EvidenceIdentityGroup]
     public let candidates: [EvidenceMatchCandidate]
+    /// Live evidence with no non-zero amount or no financial date, sorted by id. It can still join an identity
+    /// group but never forms a fingerprint candidate.
+    public let notFingerprintable: [ScopedReference<SourceEvidence>]
 }
 
 struct EvidenceFingerprint: Hashable {
