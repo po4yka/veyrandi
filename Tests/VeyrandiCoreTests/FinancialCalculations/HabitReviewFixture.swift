@@ -62,4 +62,20 @@ struct HabitReviewFixture {
     func calculate(_ read: HabitCalculationRead) throws -> FinancialCalculationResult<HabitSummary> {
         try LifeCalculationEngine.habit(read, currentReadBasis: base.basis)
     }
+
+    func event(_ purpose: ComponentPurpose, amount: String = "5") throws -> LedgerEvent {
+        let money = try Money(amount, currency: .usd)
+        let component = try EventComponent(metadata: base.metadata, purpose: purpose, amount: money)
+        let positive = [.income, .refund].contains(purpose)
+        let movement = try AccountMovement(
+            metadata: base.metadata, component: .init(spaceID: space, id: component.id), unit: base.unit,
+            amount: positive ? money : money.negated())
+        return try .init(
+            metadata: base.metadata, dates: .init(financialDate: base.day),
+            content: .init(components: [component], movements: [movement]))
+    }
+
+    func consumed(_ offset: Int, by event: LedgerEvent) throws -> HabitOccurrence {
+        try occurrence(offset, .consumed(actual: .init(spaceID: space, id: event.id)))
+    }
 }

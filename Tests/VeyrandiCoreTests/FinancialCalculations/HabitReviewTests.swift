@@ -59,4 +59,19 @@ import VeyrandiCore
             try fixture.calculate(fixture.read(occurrences: [occurrence]))
         }
     }
+
+    // G-life-9
+    @Test(arguments: [(ComponentPurpose.income, false), (.expense, true), (.fee, true)])
+    func consumedLinkNeedsAnExpenseOrFeeComponent(_ purpose: ComponentPurpose, _ valid: Bool) throws {
+        let fixture = try HabitReviewFixture()
+        let event = try fixture.event(purpose)
+        let read = try fixture.read(occurrences: [fixture.consumed(0, by: event)], events: [event])
+        if valid {
+            #expect(try fixture.calculate(read).value?.consumed == 1)
+        } else {
+            #expect(throws: DomainValidationError.invalidValue("habit actual coverage")) {
+                try fixture.calculate(read)
+            }
+        }
+    }
 }

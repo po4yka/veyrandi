@@ -59,12 +59,20 @@ struct HabitCalculationState {
             }
             if case .consumed(let actual) = occurrence.outcome, let actual {
                 guard actuals.insert(actual).inserted,
-                    read.source.ledger.events.contains(where: {
-                        $0.id == actual.id && $0.metadata.state.hasFinancialEffect
-                            && $0.dates.financialDate <= read.source.context.cutoff
+                    try read.source.ledger.events.contains(where: {
+                        try $0.id == actual.id && $0.metadata.state.hasFinancialEffect
+                            && $0.dates.financialDate <= read.source.context.cutoff && Self.hasExpense($0)
                     })
                 else { throw DomainValidationError.invalidValue("habit actual coverage") }
             }
+        }
+    }
+
+    /// A consumed habit spends money, so its actual needs an effective expense or fee component.
+    private static func hasExpense(_ event: LedgerEvent) throws -> Bool {
+        try event.components.contains {
+            try $0.metadata.state.hasFinancialEffect
+                && ReportFlow.kind(component: $0, movements: event.movements).expense
         }
     }
 

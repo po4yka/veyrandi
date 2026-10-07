@@ -353,6 +353,8 @@ A bill summary orders its participant rows by participant ID, then share ID, wha
 
 A habit calculation checks the space of every occurrence, removed ones included. A removed occurrence has no other effect. An effective occurrence must belong to the habit rule. An effective occurrence dated outside the history period is ignored. An effective occurrence inside the period on a date that the schedule does not list, for example a paused date, fails with `missingReference("habit nominal slot")`.
 
+A consumed outcome that links an actual needs an effective event on or before the cutoff with an effective expense or fee component. An income-only event fails with `invalidValue("habit actual coverage")`. One event links at most one occurrence.
+
 Local evidence matching groups stable source/account/external identity before
 amount/date/merchant fingerprint candidates. Conflicting revisions need review.
 Explicit match/separate decisions and correction links suppress new suggestions.

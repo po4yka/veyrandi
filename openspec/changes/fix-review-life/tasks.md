@@ -116,8 +116,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 22. G-life-9 Consumed link must be an expense
 
-- [ ] 22.1 Add tests: a consumed outcome that links an income-only event fails with `invalidValue("habit actual coverage")`; a link to an expense event and to a fee-only event succeeds. Red: the income link is accepted.
-- [ ] 22.2 Require an effective expense or fee component through `ReportFlow.kind`. Check: focused suites pass.
+- [x] 22.1 Add tests: a consumed outcome that links an income-only event fails with `invalidValue("habit actual coverage")`; a link to an expense event and to a fee-only event succeeds. Red: the income link is accepted.
+- [x] 22.2 Require an effective expense or fee component through `ReportFlow.kind`. Check: focused suites pass.
 
 ## 23. F461 Future slots
 
