@@ -108,30 +108,34 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 
 /* ===== app layer: the lead sheet, cropped to the Difference card ===== */
 .app{width:var(--w,375px)}
-.lead{background:var(--lead);color:var(--lead-ink);padding:22px 20px 22px;border-radius:26px;position:relative;box-sizing:border-box}
+.lead{background:var(--lead);color:var(--lead-ink);padding:24px 20px 24px;border-radius:26px;position:relative;box-sizing:border-box}
+/* the tappable region: hero, caption, and sentence; controls stay outside it as siblings */
+.lead .body{display:block;cursor:pointer}
 .lead .trow{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .lead .trow h1{font:700 22px/1.2 var(--font-content);letter-spacing:-.01em;margin:0;color:var(--lead-ink)}
-.lead .trow .per{font:600 15px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:6px}
-.lead .trow .per .sf{font-size:12px;color:var(--tint-lead)}
+.lead .trow .per{font:600 var(--cap-s,15px) var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:.4em;min-height:44px}
+.lead .trow .per .sf{font-size:.8em;color:var(--tint-lead)}
 /* hero: Geist Bold digits; the sign and the currency share one size (0.58 of the digits) and the Medium weight; the sign keeps the label color, the currency the caption color; the whole figure scales down as one unit */
 .hero{display:flex;align-items:baseline;font:700 var(--hero,48px)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px;white-space:nowrap;width:max-content;max-width:100%;transform-origin:left bottom}
 .hero .cur{font:500 .58em var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:.07em}
 .hero .sign{font:500 .58em var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:.02em}
 .hero.code .cur{font-size:.5em;margin-right:.14em}
 .hero.hid span:last-child{letter-spacing:.06em}
-.hero.hero-state{font:600 var(--state,24px)/1.3 var(--font-content);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;width:auto}
+.hero.hero-state{font:600 var(--state,28px)/1.3 var(--font-content);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;width:auto}
 .lead .cap{font:400 var(--cap-s,15px)/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
-.lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;margin:-6px 0;border:0;background:none;color:var(--tint-lead);cursor:pointer;font-size:15px;padding:0}
 .sent{font:600 var(--sent,22px)/1.28 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em;position:relative}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sent .n{color:var(--lead-ink)}
 .sent .st{color:var(--lead-ink)}
 /* chip CSS lives in the stickers fragment, injected below */
 /* one resolving action can stay on the card */
-.lead .act{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;margin-top:14px;border:0;border-radius:12px;background:var(--lead-fill);color:var(--tint-lead);font:600 var(--cap-s,15px) var(--font-content);cursor:pointer}
-.lead .act .sf{font-size:13px}
+.lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint-lead);font:600 var(--cap-s,15px) var(--font-content);cursor:pointer}
+.lead .act .sf{font-size:.85em}
 .lead .act.prominent{background:var(--tint-lead);color:var(--on-tint,#FFF)}
+.nw{white-space:nowrap}
+.lead .trow .per{white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 /* loading: static placeholders in the sheet fill; no shimmer and no gradient (DESIGN.md §4, space change) */
 .ph{background:var(--lead-fill);border-radius:8px;height:1em;display:block}
 .ph.hero{height:var(--hero,48px);width:62%;border-radius:12px;margin-top:10px}
@@ -144,38 +148,50 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .dark .pagebg{background:#000}
 /* the page under an Ink sheet keeps the light category colors */
 .app.ink:not(.dark) .pagebg{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-travel:#743DD4;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
-.card{--lead:#FFF;--lead-ink:#000;--lead-ink2:rgba(60,60,67,.60);--lead-fill:rgba(120,120,128,.12);--lead-mix:14%;--hero:34px;--state:20px;border-radius:26px;padding:16px 16px 18px}
+.card{--lead:#FFF;--lead-ink:#000;--lead-ink2:rgba(60,60,67,.60);--lead-fill:rgba(120,120,128,.12);--lead-mix:14%;--hero:34px;--state:24px;border-radius:26px;padding:16px 16px 16px}
 .dark .card{--lead:#1C1C1E;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.60);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%}
 .card .bh{display:flex;align-items:center;justify-content:space-between;font:600 17px var(--font-content);color:var(--lead-ink);margin:0}
-.card .bh .sf{font-size:12px;color:var(--lead-ink2)}
+.card .bh .sf{font-size:.7em;color:var(--lead-ink2)}
 .card .hero{margin-top:8px}
 .card .sent{font-size:calc(var(--sent,22px)*.86);margin-top:12px}
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
-/* --- flat (default) and sticker: the original rules, unchanged --- */
+/* --- flat (default): the original rules, unchanged --- */
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
 .chip.neutral{background:var(--lead-fill)}
 .chip.neutral .lc{color:var(--lead-ink)}
-.chip.sticker{position:relative;padding:.14em .6em .14em 1.5em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible;line-height:1.3}
-.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
-.card .chip.sticker{--chip-bg:var(--lead-fill)}
-.chip.sticker .stk{position:absolute;left:-.46em;top:-.32em;width:1.5em;height:1.5em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.28);z-index:1}
-.chip.sticker .stk .lc{width:.95em;height:.95em;color:#FFF;stroke-width:2.2}
-.chip.sticker.neutral .stk{background:var(--c-uncat)}
-.dark .chip.sticker .stk,.ink:not(.dark) .chip.sticker .stk{box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.6)}
 .chip.plain{display:inline;padding:0;margin:0;background:none;border-radius:0;white-space:normal;color:var(--lead-ink);font-weight:600;font-size:1em;vertical-align:baseline}
 .chip.plain .lc{width:.9em;height:.9em;vertical-align:-.08em;margin-right:.18em}
-.chip.plain .stk{position:static;display:inline;transform:none;box-shadow:none;background:none;width:auto;height:auto;margin-right:.18em}
-.chip.plain .stk .lc{color:var(--chipc);width:.9em;height:.9em;stroke-width:2;vertical-align:-.08em}
-.chip.plain.neutral .stk .lc,.chip.plain.neutral .lc{color:var(--lead-ink)}
+.chip.plain.neutral .lc{color:var(--lead-ink)}
 
-/* --- shared parts of the other kinds ---
-   Faces get their colors from inline variables: --fb face fill, --ff face ink, --gc glyph color, --band calendar band.
-   Root rules of new styles use :not(.plain), so the plain form above still wins. */
-.chip{--chip-on-tint:var(--on-tint,#FFF)}
-.app.ink:not(.dark) .chip{--chip-on-tint:#131315}
+/* --- mark tokens.
+   Light appearance: light identity colors, a white mark, a white keyline, and a drop shadow.
+   Dark and Ink: dark identity colors, a near-black mark, a keyline in the sheet color, and no shadow.
+   Ink does not set a dark neutral color, so the chip sets it for the near-black mark.
+   --stk-sh:initial makes each style use its own light shadow. --stk-fill is the sheet fill as a solid color. --- */
+.chip{--on-identity:#FFF;--stk-key:#FFF;--stk-sh:initial;--stk-fill:color-mix(in srgb,rgb(120 120 128) 14%,var(--lead))}
+.app.dark .chip,.app.ink:not(.dark) .chip{--on-identity:#1C1C1E;--stk-key:var(--lead);--stk-sh:0 0 #0000;--stk-fill:color-mix(in srgb,#FFF 10%,var(--lead));--c-uncat:#8E8E93}
+/* the page under an Ink sheet keeps the light identity colors, so its chips use the light marks */
+.app.ink:not(.dark) .pagebg .chip{--on-identity:#FFF;--stk-key:#FFF;--stk-sh:initial;--stk-fill:color-mix(in srgb,rgb(120 120 128) 14%,var(--lead));--c-uncat:#6C6C70;--lead-warn:#B94E00;--lead-neg:#D41329;--lead-pos:#00812F}
+/* the Ink card in light appearance uses the dark identity colors, so its chips use the dark marks */
+.app:not(.dark) .lead.cs-inkcard .chip{--on-identity:#1C1C1E;--stk-key:var(--lead);--stk-sh:0 0 #0000;--stk-fill:color-mix(in srgb,#FFF 10%,var(--lead));--c-uncat:#8E8E93;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-pos:#30D158}
+
+/* --- words: the mark and the first word are one unit, so the plain form never leaves a mark at a line end.
+   In a capsule the wrappers have no box, so the capsule layout does not change. --- */
+.chip:not(.plain) .cx-lw,.chip .cx-nm{display:contents}
+.chip.plain .cx-lw{white-space:nowrap}
+/* a spoken form for text that VoiceOver cannot read well; the visible text is hidden from VoiceOver */
+.chip .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* --- shared parts of the other kinds and styles ---
+   Faces get their colors from inline variables: --fb face fill, --ff face mark, --gc glyph color.
+   Root rules of new styles use :not(.plain), so the plain form below still wins. */
 .chip.cx-ent:not(.plain){background:var(--lead-fill)}
-.chip.sticker.cx-ent:not(.plain){background:var(--chip-bg,var(--lead-fill))}
+/* the words set the baseline of the chip, so a mark of any shape does not move the chip */
+.chip.cx:not(.plain){align-items:baseline}
+.chip.cx .cx-lw>i{align-self:center}
+/* the original flat chip takes its baseline from the bottom of its glyph; a new flat chip moves up by the same amount to align with it */
+.chip.cx-ent:not(.sticker):not([class*=" st-"]):not(.plain){vertical-align:.083em}
 /* a glyph in the text run */
 .chip .cx-gl{display:inline-flex;align-items:center;flex:none;color:var(--gc)}
 .chip .cx-gl .lc{color:var(--gc)}
@@ -185,159 +201,140 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .chip .cx-bd.cx-rd{border-radius:50%}
 .chip .cx-bd .lc{width:.72em;height:.72em;color:var(--ff);stroke-width:2.2}
 .chip .cx-bd .sf{font-size:.62em;color:var(--ff)}
-/* the name sets the baseline of the chip, so a mark of any shape does not move the chip */
-.chip .cx-nm{align-self:baseline}
-.chip.plain .cx-nm{display:inline}
-/* the original flat chip takes its baseline from the bottom of its glyph; a new flat chip moves up by the same amount to align with it */
-.chip.cx-ent:not(.sticker):not([class*=" st-"]):not(.plain){vertical-align:.083em}
 /* the inner box of a badge; it fills the badge and centers the content */
-.chip .cx-bd,.chip.st-disc .stk{position:relative}
+.chip .cx-bd,.chip.st-disc .stk,.chip.st-stack .stk{position:relative}
 .chip .cx-in{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
 .chip .cx-row{display:inline-flex;align-items:center;gap:.1em;flex:none}
 .chip .cx-row .cx-bd{margin:-.09em 0}
-/* letters and initials */
+/* letters and initials use the face mark color */
 .chip .cx-t{font:700 .62em/1 var(--font-display);color:var(--ff);letter-spacing:0}
 .chip .cx-t.cx-t2{font-size:.5em}
-.chip .stk .cx-t{font-size:.8em}
-.chip .stk .cx-t.cx-t2{font-size:.62em}
-/* the external mark: the route opens another app from the context menu */
-.chip .cx-ext{display:inline-flex;align-items:center;flex:none;font-size:.66em;color:var(--lead-ink2);margin-left:-.1em}
-.chip .cx-ext .sf{color:var(--lead-ink2)}
+.chip .stk .cx-t{font-size:.64em}
+.chip .stk .cx-t.cx-t2{font-size:.5em}
 /* a tile face in sticker, tile, stack, and disc */
 .chip .stk.cx-f,.chip .cx-grp .cx-f{background:var(--fb);color:var(--ff)}
 .chip .stk.cx-f .lc,.chip .cx-grp .cx-f .lc{color:var(--ff)}
-.chip .stk.cx-f .sf,.chip .cx-grp .cx-f .sf{font-size:.78em;color:var(--ff)}
+.chip .stk.cx-f .sf,.chip .cx-grp .cx-f .sf{font-size:.64em;color:var(--ff)}
 .chip .stk.cx-rd{border-radius:50%}
-/* a group of faces: tiles fan over the leading edge, the first on top */
-.chip .cx-grp .cx-f{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:34%;box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.28)}
-.chip .cx-grp .cx-f:nth-child(1){z-index:3}
-.chip .cx-grp .cx-f:nth-child(2){left:.52em;z-index:2}
-.chip .cx-grp .cx-f:nth-child(3){left:1.04em;z-index:1}
-.dark .chip .cx-grp .cx-f,.ink:not(.dark) .chip .cx-grp .cx-f{box-shadow:0 0 0 .115em #FFF,0 .16em .32em rgba(0,0,0,.6)}
 
-/* --- sticker: other kinds and groups --- */
-.chip.sticker .stk.cx-grp{background:none;box-shadow:none;transform:none}
+/* --- capsules with a tile (sticker, tile, stack, disc): not taller than the sentence line.
+   The capsule is 1.36 em of the chip font, and a tile is at most 1.18 em. A short trailing pad keeps punctuation close.
+   The .04 em lift centers the capsule in the line box, so the line does not grow. --- */
+.chip.sticker:not(.plain),.chip.st-tile:not(.plain),.chip.st-stack:not(.plain),.chip.st-disc:not(.plain){line-height:1.2;padding-top:.08em;padding-bottom:.08em;padding-right:.45em;vertical-align:.04em}
+
+/* --- sticker: a tilted solid tile over the leading edge of a neutral pill. The pill is white on Paper. --- */
+.chip.sticker:not(.plain){position:relative;padding-left:1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));overflow:visible}
+.app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF}
+.card .chip.sticker{--chip-bg:var(--lead-fill)}
+.chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh,0 .16em .32em rgba(0,0,0,.28));z-index:1}
+.chip.sticker .stk .lc{width:.75em;height:.75em;stroke-width:2.2}
+
+/* --- tile: an upright rounded-square tile over the leading edge of a neutral pill --- */
+.chip.st-tile:not(.plain){position:relative;padding-left:1.16em;margin-left:.46em;background:var(--lead-fill);overflow:visible}
+.chip.st-tile .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:26%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .1em var(--stk-key),var(--stk-sh,0 .08em .22em rgba(0,0,0,.18));z-index:1}
+.chip.st-tile .stk .lc{width:.74em;height:.74em;stroke-width:2.2}
+.chip.st-tile .stk.cx-rd{border-radius:50%}
+
+/* --- groups: two or three faces fan over the leading edge, the first on top --- */
+.chip:not(.plain) .stk.cx-grp{background:none;box-shadow:none;transform:none}
+.chip .cx-grp .cx-f{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:34%;box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh,0 .16em .32em rgba(0,0,0,.28))}
+.chip .cx-grp .cx-f:nth-child(1){z-index:3}
+.chip .cx-grp .cx-f:nth-child(2){left:.62em;z-index:2}
+.chip .cx-grp .cx-f:nth-child(3){left:1.24em;z-index:1}
 .chip.sticker .cx-grp .cx-f:nth-child(1){transform:rotate(-8deg)}
 .chip.sticker .cx-grp .cx-f:nth-child(2){transform:rotate(4deg)}
-.chip.sticker .cx-grp .cx-f:nth-child(3){transform:rotate(12deg)}
-.chip.sticker.cx-n2:not(.plain){padding-left:2.02em}
-.chip.sticker.cx-n3:not(.plain){padding-left:2.56em}
+.chip.sticker .cx-grp .cx-f:nth-child(3){transform:rotate(8deg)}
+.chip.sticker.cx-n2:not(.plain){padding-left:1.74em}
+.chip.sticker.cx-n3:not(.plain){padding-left:2.36em}
+.chip.st-tile .cx-grp .cx-f{border-radius:26%;box-shadow:0 0 0 .1em var(--stk-key),var(--stk-sh,0 .08em .22em rgba(0,0,0,.18))}
+.chip.st-tile.cx-n2:not(.plain){padding-left:1.78em}
+.chip.st-tile.cx-n3:not(.plain){padding-left:2.4em}
+
+/* --- stack: a capsule in a capsule stays round. One entity shows one small disc inside the pill;
+   a group fans two or three discs over the edge. Each disc is offset by .7 em, so more than half of each disc shows outside the keyline of the disc on top. --- */
+.chip.st-stack:not(.plain){background:var(--stk-fill);padding-left:.2em;gap:.3em}
+.chip.st-stack .stk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.18em;height:1.18em;margin:-.09em 0;border-radius:50%}
+.chip.st-stack .stk .lc{width:.72em;height:.72em;stroke-width:2.2}
+.chip.st-stack .stk.cx-f .sf,.chip.st-stack .cx-grp .cx-f .sf{font-size:.6em}
+.chip.st-stack .stk .cx-t{font-size:.62em}
+.chip.st-stack .stk .cx-t.cx-t2{font-size:.5em}
+.chip.st-stack.cx-n2:not(.plain),.chip.st-stack.cx-n3:not(.plain){position:relative;margin-left:.42em;padding-left:1.76em;overflow:visible}
+.chip.st-stack.cx-n3:not(.plain){padding-left:2.46em}
+.chip.st-stack .stk.cx-grp{position:absolute;left:-.42em;top:50%;width:1.18em;height:1.18em;margin:-.59em 0 0}
+.chip.st-stack .cx-grp .cx-f{border-radius:50%;box-shadow:0 0 0 .1em var(--stk-fill)}
+.chip.st-stack .cx-grp .cx-f:nth-child(2){left:.7em}
+.chip.st-stack .cx-grp .cx-f:nth-child(3){left:1.4em}
+
+/* --- disc: a solid round disc inside the leading edge of a neutral pill --- */
+.chip.st-disc:not(.plain){background:var(--stk-fill);padding-left:.16em;gap:.3em}
+.chip.st-disc .stk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.18em;height:1.18em;margin:-.09em 0;border-radius:50%}
+.chip.st-disc .stk .lc{width:.7em;height:.7em;stroke-width:2.2}
+.chip.st-disc .stk.cx-f .sf,.chip.st-disc .cx-grp .cx-f .sf{font-size:.6em}
+.chip.st-disc .stk .cx-t{font-size:.6em}
+.chip.st-disc .stk .cx-t.cx-t2{font-size:.48em}
+.chip.st-disc .stk.cx-grp{width:auto}
+.chip.st-disc .cx-grp .cx-f{position:relative;flex:none;width:1.18em;height:1.18em;border-radius:50%;box-shadow:0 0 0 .09em var(--stk-fill);transform:none}
+.chip.st-disc .cx-grp .cx-f:nth-child(n){left:0}
+.chip.st-disc .cx-grp .cx-f+.cx-f{margin-left:-.42em}
 
 /* --- outline: a 1 pt keyline in the identity color at reduced opacity, no fill --- */
 .chip.st-outline:not(.plain){--klp:45%;background:none;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--chipc) var(--klp),transparent)}
 .chip.st-outline.neutral:not(.plain),.chip.st-outline.cx-ent:not(.plain){--klp:26%}
 .chip.st-outline.ck-merchant:not(.plain){--klp:45%}
 
-/* --- tile: an upright app-icon tile with a white keyline over the leading edge --- */
-.chip.st-tile:not(.plain){position:relative;padding:.14em .6em .14em 1.4em;margin-left:.46em;background:var(--lead-fill);overflow:visible;line-height:1.3}
-.chip.st-tile .stk{position:absolute;left:-.46em;top:50%;width:1.42em;height:1.42em;margin-top:-.71em;border-radius:26%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 .1em #FFF,0 .08em .22em rgba(0,0,0,.18);z-index:1}
-.chip.st-tile .stk .lc{width:.9em;height:.9em;stroke-width:2.2}
-.chip.st-tile .stk.cx-rd{border-radius:50%}
-.chip.st-tile .stk.cx-grp{background:none;box-shadow:none}
-.chip.st-tile .cx-grp .cx-f{border-radius:26%;box-shadow:0 0 0 .1em #FFF,0 .08em .22em rgba(0,0,0,.18)}
-.dark .chip.st-tile .stk.cx-f,.ink:not(.dark) .chip.st-tile .stk.cx-f,.dark .chip.st-tile .cx-grp .cx-f,.ink:not(.dark) .chip.st-tile .cx-grp .cx-f{box-shadow:0 0 0 .1em #FFF,0 .08em .22em rgba(0,0,0,.5)}
-.chip.st-tile.cx-n2:not(.plain){padding-left:1.92em}
-.chip.st-tile.cx-n3:not(.plain){padding-left:2.44em}
-
-/* --- stack: one small tile inside the pill, or a fan of two or three tiles over the edge --- */
-.chip.st-stack:not(.plain){background:var(--lead-fill);padding:.1em .55em .1em .2em;gap:.3em}
-.chip.st-stack .stk{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.2em;height:1.2em;margin:-.1em 0;border-radius:26%}
-.chip.st-stack .stk .lc{width:.74em;height:.74em;stroke-width:2.2}
-.chip.st-stack .stk.cx-f .sf,.chip.st-stack .cx-grp .cx-f .sf{font-size:.64em}
-.chip.st-stack .stk .cx-t{font-size:.64em}
-.chip.st-stack .stk .cx-t.cx-t2{font-size:.5em}
-.chip.st-stack .stk.cx-rd{border-radius:50%}
-.chip.st-stack.cx-n2:not(.plain),.chip.st-stack.cx-n3:not(.plain){position:relative;margin-left:.42em;padding:.14em .6em .14em 1.84em;overflow:visible;line-height:1.3}
-.chip.st-stack.cx-n3:not(.plain){padding-left:2.28em}
-.chip.st-stack .stk.cx-grp{position:absolute;left:-.42em;top:50%;width:1.3em;height:1.3em;margin:-.65em 0 0;background:none}
-.chip.st-stack .cx-grp .cx-f{border-radius:26%;box-shadow:0 0 0 .1em #FFF,0 .1em .24em rgba(0,0,0,.22)}
-.chip.st-stack .cx-grp .cx-f:nth-child(1){transform:rotate(-10deg)}
-.chip.st-stack .cx-grp .cx-f:nth-child(2){left:.44em}
-.chip.st-stack .cx-grp .cx-f:nth-child(3){left:.88em;transform:rotate(10deg)}
-.dark .chip.st-stack .cx-grp .cx-f,.ink:not(.dark) .chip.st-stack .cx-grp .cx-f{box-shadow:0 0 0 .1em #FFF,0 .1em .24em rgba(0,0,0,.55)}
-
-/* --- disc: a solid round disc inside the leading edge of a neutral pill --- */
-.chip.st-disc:not(.plain){background:var(--lead-fill);padding:.1em .55em .1em .16em;gap:.3em}
-.chip.st-disc .stk{display:inline-flex;align-items:center;justify-content:center;flex:none;width:1.2em;height:1.2em;margin:-.1em 0;border-radius:50%}
-.chip.st-disc .stk .lc{width:.7em;height:.7em;stroke-width:2.2}
-.chip.st-disc .stk.cx-f .sf,.chip.st-disc .cx-grp .cx-f .sf{font-size:.6em}
-.chip.st-disc .stk .cx-t{font-size:.6em}
-.chip.st-disc .stk .cx-t.cx-t2{font-size:.48em}
-.chip.st-disc .stk.cx-grp{width:auto;background:none}
-.chip.st-disc .cx-grp .cx-f{position:relative;width:1.2em;height:1.2em;border-radius:50%;box-shadow:0 0 0 .09em var(--lead);transform:none}
-.chip.st-disc .cx-grp .cx-f:nth-child(n){left:0}
-.chip.st-disc .cx-grp .cx-f+.cx-f{margin-left:-.42em}
-
-/* --- tag: text only in the sheet fill --- */
+/* --- tag: text only in the sheet fill (count, status, rate, space, date, app, account, person) --- */
 .chip.st-tag:not(.plain){background:var(--lead-fill);padding:.1em .55em}
 
-/* --- mono: label-color marks on the sheet fill (colors come from the faces) --- */
+/* --- mono: label-color marks on the sheet fill (the same kinds as tag; colors come from the faces) --- */
 .chip.st-mono:not(.plain){background:var(--lead-fill)}
 
-/* --- date: a calendar page, month band on top and the day number below --- */
-.chip .cx-bd.cx-cal,.chip .stk.cx-cal{overflow:hidden;background:var(--fb)}
-.chip .cx-cal .cx-in{flex-direction:column;justify-content:flex-start;align-items:stretch}
-.chip .cx-bd.cx-cal{border-radius:24%;box-shadow:0 0 0 .5px rgba(0,0,0,.16)}
-.chip .cx-cal .cx-mo{display:flex;align-items:center;justify-content:center;flex:none;height:32%;background:var(--band);color:#FFF;font:700 0/1 var(--font-display);letter-spacing:.02em;text-transform:uppercase}
-.chip .cx-cal .cx-dy{flex:1;display:flex;align-items:center;justify-content:center;font:600 .6em/1 var(--font-display);color:var(--ff);font-variant-numeric:tabular-nums}
-.chip.sticker .stk.cx-cal .cx-mo,.chip.st-tile .stk.cx-cal .cx-mo{font-size:.28em}
-.chip.sticker .stk.cx-cal .cx-dy,.chip.st-tile .stk.cx-cal .cx-dy{font-size:.68em}
-.chip.st-stack .stk.cx-cal .cx-dy{font-size:.56em}
-.chip.st-disc .stk.cx-cal{background:var(--band)}
-.chip.st-disc .stk.cx-cal .cx-in{flex-direction:row;align-items:center;justify-content:center}
-.chip.st-disc .stk.cx-cal .cx-mo{display:none}
-.chip.st-disc .stk.cx-cal .cx-dy{flex:none;color:#FFF;font-size:.58em}
-
-/* --- plain form for the new kinds and styles: no capsule; one small inline mark, then the words --- */
+/* --- plain form: no capsule; one small inline mark, then the words --- */
 .chip.plain .cx-gl{display:inline;margin-right:.18em}
 .chip.plain .cx-gl .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;color:var(--gc)}
 .chip.plain .cx-gl .sf{font-size:.9em}
 .chip.plain .cx-row{display:inline;margin-right:.08em}
 .chip.plain .cx-row .cx-gl{margin-right:.1em}
+.chip.plain .stk{position:static;display:inline;transform:none;box-shadow:none;background:none;width:auto;height:auto;margin:0 .18em 0 0}
 .chip.plain .cx-bd,.chip.plain .stk.cx-b{display:inline-block;position:relative;width:1em;height:1em;margin:0 .2em 0 0;vertical-align:-.14em;transform:none;box-shadow:none;background:var(--fb)}
 .chip.plain .cx-row .cx-bd{margin-right:.1em}
 .chip.plain .stk.cx-b.cx-sq{border-radius:26%}
 .chip.plain .stk.cx-b.cx-rd{border-radius:50%}
-.chip.plain .stk.cx-b.cx-cal,.chip.plain .cx-bd.cx-cal{border-radius:24%;box-shadow:0 0 0 .5px rgba(0,0,0,.16)}
 .chip.plain .stk.cx-b .lc,.chip.plain .cx-bd .lc{width:.64em;height:.64em;margin:0;vertical-align:0;color:var(--ff)}
 .chip.plain .stk.cx-b .sf,.chip.plain .cx-bd .sf{font-size:.56em;color:var(--ff)}
 .chip.plain .stk .cx-t,.chip.plain .cx-bd .cx-t{font-size:.56em}
 .chip.plain .stk .cx-t.cx-t2,.chip.plain .cx-bd .cx-t.cx-t2{font-size:.46em}
-.chip.plain .stk.cx-cal .cx-mo,.chip.plain .cx-bd.cx-cal .cx-mo{font-size:0}
-.chip.plain .stk.cx-cal .cx-dy,.chip.plain .cx-bd.cx-cal .cx-dy{font-size:.5em}
-.chip.plain.st-disc .stk.cx-cal{background:var(--band)}
 .chip.plain .stk.cx-g{display:inline;position:static;width:auto;height:auto;margin:0 .18em 0 0;transform:none;box-shadow:none;background:none;border-radius:0}
 .chip.plain .stk.cx-g .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;stroke-width:2;color:var(--gc)}
 .chip.plain .stk.cx-g .sf{font-size:.9em;color:var(--gc)}
 .chip.plain .stk.cx-grp{display:inline;position:static;width:auto;height:auto;margin:0 .08em 0 0;transform:none;box-shadow:none;background:none}
 .chip.plain .cx-grp .cx-f{position:static;display:inline;width:auto;height:auto;margin:0 .1em 0 0;transform:none;box-shadow:none;background:none;border-radius:0}
 .chip.plain .cx-grp .cx-f .lc{width:.9em;height:.9em;vertical-align:-.08em;margin:0;stroke-width:2;color:var(--gc)}
-.chip.plain .cx-ext{display:inline;margin-left:.12em;font-size:.6em;vertical-align:.3em}
-/* the dark keyline rules above are more specific than the plain reset; the plain form has no keyline in any appearance */
+/* the keyline rules above are more specific than the plain reset; the plain form has no keyline in any appearance */
 .app .chip.plain .stk,.app .chip.plain .stk.cx-f,.app .chip.plain .cx-grp .cx-f{box-shadow:none}
 /* the plain mark sits in the text run: no offsets from the tile styles, no overlap from the disc group */
 .chip.plain .stk.cx-b,.chip.plain .stk.cx-g{inset:auto}
 .chip.plain .cx-grp .cx-f+.cx-f{margin-left:0}
-/* the original neutral sticker tile is more specific than the plain reset */
-.chip.plain.neutral .stk{background:none}
 
 /* ===== card surface styles (cards fragment) =====
    Each style is one solid surface: a flat fill, no glass, no drop shade on content.
    Nested corners are concentric: inner radius = outer radius - inset, at least 4 pt.
-   Sizes use --hero, --state, --cap-s, and --sent, so xxL and AX3 scale. */
+   A card is head, .body (the card button), and foot (the action). .body has no box of its own.
+   Text and glyph sizes use --hero, --state, --cap-s, --sent, or em, so xxL and AX3 scale.
+   Spacing uses the 4, 8, 12, 16, 24, and 32 pt steps. */
 
 /* figures row: Income and Expense as label and value pairs, in the label color at every sign */
-.lead .figs{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--lead-ink3)}
+.lead .figs{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--lead-ink3)}
 .lead .figs .f{min-width:0}
 .lead .figs .k{font:400 calc(var(--cap-s,15px)*.87)/1.3 var(--font-content);color:var(--lead-ink2)}
-.lead .figs .v{font:600 calc(var(--cap-s,15px)*1.13)/1.3 var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:2px}
+.lead .figs .v{font:600 calc(var(--cap-s,15px)*1.13)/1.3 var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap;margin-top:4px}
 
 /* outline: system background card with a keyline on a plain page; the keyline replaces a shadow */
 .app .lead.cs-outline{--lead:var(--bg);background:var(--bg);border:1px solid var(--sep)}
 .pagebg:has(> .lead.cs-outline){background:var(--bg)}
 
-/* inkcard: near-black card with white ink in the light page (Ink sheet values); in Dark it is the elevated grouped card from .card */
+/* inkcard: near-black card with white ink in the light page (Ink sheet values) */
 .app:not(.dark) .lead.cs-inkcard{--lead:#131315;--lead-ink:#FFF;--lead-ink2:rgba(235,235,245,.62);--lead-ink3:rgba(235,235,245,.34);--lead-fill:rgba(255,255,255,.10);--lead-mix:22%;
+  --lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;
   --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-travel:#B082F7;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1;--c-uncat:#8E8E93}
 .app:not(.dark)[data-pal=harbor] .lead.cs-inkcard{--tint-lead:#5FBFCD}
 .app:not(.dark)[data-pal=lagoon] .lead.cs-inkcard{--tint-lead:#8FA3FF}
@@ -345,79 +342,98 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app:not(.dark)[data-pal=twilight] .lead.cs-inkcard{--tint-lead:#B3A6FF}
 .app:not(.dark)[data-pal=copper] .lead.cs-inkcard{--tint-lead:#E09A7E}
 .app:not(.dark) .lead.cs-inkcard.pressed::after{background:rgba(255,255,255,.08)}
+/* the sticker pill on the inkcard uses the card fill; a white pill would hide the white chip text */
+.app:not(.dark) .lead.cs-inkcard .chip.sticker{--chip-bg:var(--lead-fill)}
+/* inkcard in Dark: the elevated grouped card, one step above the page card, so the two stay distinct */
+.app.dark .lead.cs-inkcard{--lead:#2C2C2E;--lead-ink:#FFF}
 
-/* light cards in the page under an Ink sheet: controls use the light-appearance tint and a dark press overlay */
-.app.ink:not(.dark) .pagebg .lead.cs-outline,.app.ink:not(.dark) .pagebg .lead.cs-compact{--tint-lead:var(--tint)}
-.app.ink:not(.dark) .pagebg .lead.cs-outline.pressed::after,.app.ink:not(.dark) .pagebg .lead.cs-compact.pressed::after{background:rgba(0,0,0,.06)}
+/* light cards in the page under an Ink sheet: the light appearance values, not the Ink sheet values.
+   The inkcard keeps its own dark values. */
+.app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard){--tint-lead:var(--tint);--lead-ink3:rgba(60,60,67,.30);--lead-track:rgba(118,118,128,.18);
+  --lead-pos:#00812F;--lead-warn:#B94E00;--lead-neg:#D41329}
+.app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard) .chip{--chip-on-tint:var(--on-tint,#FFF)}
+.app.ink:not(.dark) .pagebg .lead:not(.cs-inkcard).pressed::after{background:rgba(0,0,0,.06)}
 
 /* poster: hero at 7/6 of the lead size (56 at L), sentence at 0.86 (19 at L), more space */
-.lead.cs-poster{padding:28px 24px 30px}
+.lead.cs-poster{padding:24px}
 .lead.cs-poster .hero:not(.hero-state){font-size:calc(var(--hero,48px)*1.1667);margin-top:24px}
 .lead.cs-poster .ph.hero{height:calc(var(--hero,48px)*1.1667);margin-top:24px}
 .lead.cs-poster .hero.hero-state{margin-top:24px}
 .lead.cs-poster .cap{margin-top:8px}
 .lead.cs-poster .sent{font-size:calc(var(--sent,22px)*.86);margin-top:32px}
-.lead.cs-poster .act{margin-top:20px}
+.lead.cs-poster .act{margin-top:24px}
 
-/* compact: block header, hero 34 from .card, caption; a state sentence stays */
-.lead.cs-compact .cap{margin-top:2px}
-
-/* inset: the hero and caption in an inner card at an 8 pt inset; 26 - 8 = 18 pt corners */
-.lead.cs-inset{--cs-inner:#FFFFFF;padding:8px 8px 22px}
+/* inset: the title on the sheet; the hero and caption in an inner card at an 8 pt inset; 26 - 8 = 18 pt corners.
+   The sentence and the action align with the inner card text at 8 + 12 = 20 pt. */
+.lead.cs-inset{--cs-inner:#FFFFFF;padding:8px 8px 24px}
 .app.dark .lead.cs-inset{--cs-inner:#2C2C2E}
 .app.ink:not(.dark) .lead.cs-inset{--cs-inner:#232326}
-.lead.cs-inset .cs-panel{background:var(--cs-inner);border-radius:18px;padding:14px 12px 16px}
-.lead.cs-inset .cs-body{padding:0 12px}
+.lead.cs-inset .cs-head{padding:16px 12px 8px}
+.lead.cs-inset .cs-panel{background:var(--cs-inner);border-radius:18px;padding:16px 12px}
+.lead.cs-inset .cs-panel > :first-child{margin-top:0}
+.lead.cs-inset .cs-text,.lead.cs-inset .cs-foot{padding:0 12px}
 
-/* cover: a solid tint band with a Lucide context icon at an 8 pt inset (18 pt corners); financial text stays on the sheet */
-.lead.cs-cover{padding:8px 8px 22px}
-.lead.cs-cover .cs-band{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:92px;box-sizing:border-box;padding:14px 14px 14px 16px;border-radius:18px;background:var(--tint);color:var(--on-tint,#FFF)}
+/* cover: a solid tint band with a Lucide context icon at an 8 pt inset (18 pt corners); financial text stays on the sheet.
+   The band text, the icon, and the band height are in em of the caption size, so they scale with Dynamic Type. */
+.lead.cs-cover{padding:8px 8px 24px}
+.lead.cs-cover .cs-band{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;min-height:6.4em;box-sizing:border-box;padding:16px;border-radius:18px;
+  background:var(--tint);color:var(--on-tint,#FFF);font-size:var(--cap-s,15px)}
 .lead.cs-cover .cs-band-text{display:flex;flex-direction:column;min-width:0}
-.lead.cs-cover .cs-band-kind{font:400 calc(var(--cap-s,15px)*.87)/1.3 var(--font-content);color:var(--on-tint,#FFF)}
-.lead.cs-cover .cs-band-name{font:600 calc(var(--cap-s,15px)*1.33)/1.2 var(--font-content);color:var(--on-tint,#FFF);overflow-wrap:anywhere}
-.lead.cs-cover .cs-band .lc{flex:none;width:40px;height:40px;stroke-width:1.75;color:var(--on-tint,#FFF)}
-.lead.cs-cover .cs-body{padding:0 12px}
-.lead.cs-cover .hero{margin-top:14px}
+.lead.cs-cover .cs-band-kind{font:400 .87em/1.3 var(--font-content);color:var(--on-tint,#FFF)}
+.lead.cs-cover .cs-band-name{font:600 1.33em/1.2 var(--font-content);color:var(--on-tint,#FFF);overflow-wrap:anywhere}
+.lead.cs-cover .cs-band .lc{flex:none;width:2.667em;height:2.667em;stroke-width:1.75;color:var(--on-tint,#FFF)}
+.lead.cs-cover .cs-text,.lead.cs-cover .cs-foot{padding:0 12px}
+.lead.cs-cover .hero,.lead.cs-cover .ph.hero{margin-top:16px}
 
 /* banner: the sheet under the status bar, edge to edge; square top corners, 38 pt bottom corners, 20 pt sides */
-.lead.cs-banner{border-radius:0 0 38px 38px;padding:26px 20px 28px}
+.lead.cs-banner{border-radius:0 0 38px 38px;padding:24px 20px}
 
 /* split: hero left, figures right when the content box is 400 pt or wider; stacks below that and at AX3 */
 .lead.cs-split{container:cs-split / inline-size}
 .lead.cs-split .cs-l{min-width:0}
 @container cs-split (min-width: 400px){
-  .app:not(.ax3) .lead.cs-split .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:20px;align-items:end;margin-top:12px}
+  .app:not(.ax3) .lead.cs-split .cs-grid{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:24px;align-items:end;margin-top:12px}
   .app:not(.ax3) .lead.cs-split .cs-r .figs{flex-direction:column;gap:4px;margin-top:0;padding-top:0;border-top:0;text-align:right}
 }
 
-/* tinted and category: an inner fill that covers the whole sheet; the sheet value is kept as --cs-base for the mix */
-.lead.cs-tinted,.lead.cs-category{--cs-base:var(--lead);background:none;padding:0}
-.lead .cs-fill{border-radius:inherit;padding:22px 20px 22px;background:var(--lead)}
-.lead.cs-tinted .cs-fill{--lead:color-mix(in srgb,var(--tint) var(--lead-mix),var(--cs-base))}
-.lead.cs-category .cs-fill{--lead:color-mix(in srgb,var(--cc,var(--c-uncat)) var(--lead-mix),var(--cs-base))}
+/* tinted and category: the sheet fill is a mix of a color into the sheet value.
+   The children get the mixed value as --lead, so chip fills mix with the tinted sheet. --cs-base keeps the plain sheet value. */
+.lead.cs-tinted,.lead.cs-category{--cs-base:var(--lead)}
+.lead.cs-tinted{background:color-mix(in srgb,var(--tint) var(--lead-mix),var(--lead))}
+.lead.cs-tinted > *{--lead:color-mix(in srgb,var(--tint) var(--lead-mix),var(--cs-base))}
+.lead.cs-category{background:color-mix(in srgb,var(--cc,var(--c-uncat)) var(--lead-mix),var(--lead))}
+.lead.cs-category > *{--lead:color-mix(in srgb,var(--cc,var(--c-uncat)) var(--lead-mix),var(--cs-base))}
+.lead.cs-category:has(> .cs-cc[data-cc=housing]){--cc:var(--c-housing)}
+.lead.cs-category:has(> .cs-cc[data-cc=groceries]){--cc:var(--c-groceries)}
+.lead.cs-category:has(> .cs-cc[data-cc=eating]){--cc:var(--c-eating)}
+.lead.cs-category:has(> .cs-cc[data-cc=transport]){--cc:var(--c-transport)}
+.lead.cs-category:has(> .cs-cc[data-cc=travel]){--cc:var(--c-travel)}
+.lead.cs-category:has(> .cs-cc[data-cc=subs]){--cc:var(--c-subs)}
+.lead.cs-category:has(> .cs-cc[data-cc=health]){--cc:var(--c-health)}
+.lead.cs-category:has(> .cs-cc[data-cc=fees]){--cc:var(--c-fees)}
 
 /* sentence first (conflicts with the 2026-10-06 decision): sentence at 26, hero at 34 under it */
-.lead.cs-sentence-first .sent{font-size:calc(var(--sent,22px)*1.18);margin-top:10px}
-.lead.cs-sentence-first .hero:not(.hero-state){font-size:calc(var(--hero,48px)*.708);margin-top:18px}
-.lead.cs-sentence-first .ph.hero{height:calc(var(--hero,48px)*.708);margin-top:18px}
-.lead.cs-sentence-first .hero.hero-state{margin-top:18px}
+.lead.cs-sentence-first .sent{font-size:calc(var(--sent,22px)*1.18);margin-top:8px}
+.lead.cs-sentence-first .hero:not(.hero-state){font-size:calc(var(--hero,48px)*.708);margin-top:16px}
+.lead.cs-sentence-first .ph.hero{height:calc(var(--hero,48px)*.708);margin-top:16px}
+.lead.cs-sentence-first .hero.hero-state{margin-top:16px}
 .lead.cs-sentence-first .ph.l1{margin-top:12px}
 
 /* glue: a white-ink card in the light page gives the sticker pill the fill, not white on white */
 .lead.cs-inkcard .chip.sticker{--chip-bg:var(--lead-fill)}
 /* text sizes: L (default), xxL, AX3; the hero keeps one size per surface and scales down only to fit */
-.app.xxl{--hero:56px;--state:28px;--cap-s:18px;--sent:26px}
-.app.ax3{--hero:64px;--state:36px;--cap-s:24px;--sent:36px}
+.app.xxl{--hero:56px;--state:32px;--cap-s:18px;--sent:26px}
+.app.ax3{--hero:64px;--state:40px;--cap-s:24px;--sent:36px}
 .app.xxl .card{--hero:40px}.app.ax3 .card{--hero:48px}
 .app.xxl .lead .trow h1{font-size:26px}.app.ax3 .lead .trow h1{font-size:34px}
 .app.xxl .card .bh{font-size:21px}.app.ax3 .card .bh{font-size:28px}
-.app.xxl .lead .act{font-size:18px}.app.ax3 .lead .act{font-size:24px;min-height:52px}
+.app.ax3 .lead .act{min-height:52px}
 /* pressed: the whole card is one control that opens the detail; a quiet darkening, no scale */
 .lead.pressed::after{content:"";position:absolute;inset:0;border-radius:inherit;background:rgba(0,0,0,.06);pointer-events:none}
 .dark .lead.pressed::after,.ink:not(.dark) .lead.pressed::after{background:rgba(255,255,255,.08)}
 /* context menu, iOS 27 glass menu as a static mock on the review layer */
 .menu{margin-top:10px;width:250px;border-radius:14px;background:var(--glass-fill);box-shadow:0 0 0 .5px var(--glass-edge),0 10px 30px var(--glass-shadow);backdrop-filter:blur(18px);color:var(--glass-ink);font:400 17px var(--font-content);overflow:hidden}
-.menu div{display:flex;align-items:center;justify-content:space-between;padding:11px 16px;border-bottom:.5px solid var(--glass-edge)}
+.menu div{display:flex;align-items:center;justify-content:space-between;min-height:44px;padding:0 16px;border-bottom:.5px solid var(--glass-edge)}
 .menu div:last-child{border-bottom:0}
 .menu .sf{font-size:17px;color:var(--glass-ink)}
 .menu .lc{width:20px;height:20px}
@@ -430,7 +446,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 <main class="stage" id="stage"></main>
 <aside class="notes" id="notes"></aside>
 <script>
-const SF = {"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"],"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"arrow.clockwise":[0.8623,1.0488,0.1147,1766,2148,"M883 2148C1371 2148 1766 1753 1766 1264C1766 1220 1730 1184 1686 1184C1642 1184 1605 1220 1605 1264C1605 1663 1282 1986 883 1986C484 1986 161 1663 161 1264C161 865 484 542 883 542C972 542 1057 558 1136 587C1187 607 1247 578 1248 516C1249 465 1211 446 1184 436C1092 401 990 382 883 382C395 382 0 777 0 1265C0 1753 395 2148 883 2148ZM1154 502 791 863C774 878 768 898 768 919C768 965 802 1000 846 1000C871 1000 889 991 904 977L1316 563C1334 545 1342 525 1342 503C1342 481 1333 459 1316 443L905 25C889 10 871 0 846 0C802 0 768 37 768 82C768 103 774 125 790 140Z"],"chevron.up.chevron.down":[0.6499,0.9404,0.1177,1331,1926,"M666 0C640 0 617 10 597 30L26 578C11 593 0 614 0 643C0 695 39 735 91 735C113 735 137 729 158 708L666 211L1173 708C1195 728 1218 735 1240 735C1292 735 1331 695 1331 643C1331 614 1321 593 1305 578L734 30C714 10 691 0 666 0ZM666 1926C691 1926 714 1915 734 1896L1305 1348C1321 1332 1331 1312 1331 1282C1331 1230 1292 1191 1240 1191C1218 1191 1195 1198 1173 1218L666 1715L158 1218C137 1197 113 1191 91 1191C39 1191 0 1230 0 1282C0 1312 11 1332 26 1348L597 1896C617 1915 640 1926 666 1926Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"tag":[1.1089,1.1089,0.2358,2271,2271,"M1216 2126 2191 1149C2266 1074 2271 1031 2271 926V546C2271 440 2246 407 2170 331L1940 101C1865 26 1832 0 1726 0H1345C1240 0 1198 5 1123 80L145 1056C2 1199 0 1347 146 1493L779 2125C926 2271 1073 2269 1216 2126ZM1108 2005C1037 2077 960 2078 887 2004L266 1384C193 1311 194 1234 265 1163L1236 194C1257 174 1277 161 1311 161H1732C1764 161 1784 173 1806 194L2078 466C2099 487 2110 508 2110 539V961C2110 994 2098 1015 2078 1035ZM1609 800C1687 800 1746 739 1746 663C1746 586 1687 526 1609 526C1531 526 1472 586 1472 663C1472 739 1531 800 1609 800Z"],"exclamationmark.triangle":[1.0234,0.9277,0.1089,2096,1900,"M273 1900H1823C1993 1900 2096 1782 2096 1629C2096 1582 2082 1533 2057 1489L1281 137C1229 46 1140 0 1048 0C956 0 866 46 815 137L39 1489C12 1534 0 1582 0 1629C0 1782 103 1900 273 1900ZM274 1743C204 1743 162 1689 162 1628C162 1609 166 1585 177 1564L952 213C973 176 1011 160 1048 160C1085 160 1122 176 1143 213L1918 1565C1929 1586 1934 1609 1934 1628C1934 1689 1890 1743 1821 1743ZM1048 1226C1096 1226 1124 1198 1125 1146L1139 619C1140 568 1100 530 1047 530C993 530 955 567 956 618L969 1146C970 1197 998 1226 1048 1226ZM1048 1551C1106 1551 1156 1505 1156 1447C1156 1388 1107 1343 1048 1343C989 1343 940 1389 940 1447C940 1504 990 1551 1048 1551Z"],"exclamationmark.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM1019 1200C1066 1200 1094 1173 1095 1121L1110 593C1111 542 1071 504 1018 504C964 504 926 541 927 592L940 1121C941 1172 969 1200 1019 1200ZM1019 1525C1076 1525 1126 1479 1126 1421C1126 1363 1077 1317 1019 1317C960 1317 911 1364 911 1421C911 1478 961 1525 1019 1525Z"],"checkmark.seal":[1.1401,1.1406,0.2158,2335,2336,"M562 2035H778C799 2035 814 2041 829 2056L983 2209C1109 2336 1226 2335 1352 2209L1506 2056C1521 2041 1536 2035 1557 2035H1773C1952 2035 2035 1953 2035 1773V1557C2035 1536 2041 1522 2056 1506L2208 1352C2335 1226 2334 1110 2208 983L2056 829C2041 814 2035 799 2035 779V562C2035 384 1953 300 1773 300H1557C1536 300 1521 295 1506 280L1352 127C1226 0 1109 1 983 127L829 280C814 295 799 300 778 300H562C383 300 300 382 300 562V779C300 799 295 814 280 829L127 983C0 1110 1 1226 127 1352L280 1506C295 1522 300 1536 300 1557V1773C300 1952 383 2035 562 2035ZM562 1876C473 1876 459 1862 459 1773V1504C459 1474 450 1451 428 1429L239 1241C176 1177 176 1159 239 1095L428 907C450 885 459 862 459 831V562C459 472 472 459 562 459H831C862 459 885 451 907 428L1095 239C1159 176 1177 176 1240 239L1429 428C1450 451 1474 459 1504 459H1773C1862 459 1876 473 1876 562V831C1876 862 1886 885 1908 907L2097 1095C2160 1159 2160 1177 2097 1241L1908 1429C1886 1451 1876 1474 1876 1504V1773C1876 1862 1862 1876 1773 1876H1504C1474 1876 1450 1885 1429 1908L1240 2097C1177 2160 1159 2160 1095 2097L907 1908C885 1885 862 1876 831 1876ZM1059 1642C1092 1642 1120 1626 1140 1596L1597 876C1608 857 1621 835 1621 812C1621 768 1581 739 1540 739C1514 739 1489 754 1470 784L1055 1450L858 1195C834 1163 812 1154 785 1154C741 1154 707 1189 707 1234C707 1255 716 1277 730 1296L974 1596C999 1629 1026 1642 1059 1642Z"],"arrow.left.arrow.right":[0.9526,1.1533,0.2246,1951,2362,"M194 529C149 532 125 565 125 598C125 631 149 663 194 667L515 689H1851C1903 689 1940 652 1940 599C1940 547 1903 510 1851 510H515ZM685 1048 470 840 188 599 470 359 685 150C702 133 711 114 711 88C711 36 675 0 622 0C600 0 574 10 556 28L41 532C0 571 2 629 41 666L556 1170C574 1188 600 1199 622 1199C675 1199 711 1162 711 1110C711 1085 702 1065 685 1048ZM1757 1693 1437 1673H100C49 1673 11 1710 11 1762C11 1815 49 1852 100 1852H1437L1757 1830C1802 1826 1826 1794 1826 1761C1826 1728 1802 1696 1757 1693ZM1266 2211C1249 2228 1241 2248 1241 2274C1241 2326 1276 2362 1329 2362C1352 2362 1378 2351 1395 2334L1911 1830C1950 1792 1951 1734 1911 1695L1395 1191C1378 1174 1352 1163 1329 1163C1276 1163 1241 1199 1241 1251C1241 1277 1249 1297 1266 1313L1481 1522L1764 1762L1481 2003Z"],"doc.text":[0.8213,1.0469,0.1709,1682,2144,"M1209 1206H450C414 1206 387 1233 387 1267C387 1302 414 1329 450 1329H1209C1244 1329 1270 1302 1270 1267C1270 1233 1244 1206 1209 1206ZM1209 1555H450C414 1555 387 1583 387 1618C387 1652 414 1678 450 1678H1209C1244 1678 1270 1652 1270 1618C1270 1583 1244 1555 1209 1555ZM310 2144H1372C1579 2144 1682 2039 1682 1831V923C1682 794 1667 738 1587 656L1036 95C960 17 897 0 785 0H310C104 0 0 106 0 314V1831C0 2040 103 2144 310 2144ZM317 1983C214 1983 161 1928 161 1828V317C161 218 214 161 318 161H763V742C763 868 826 930 951 930H1521V1828C1521 1928 1468 1983 1364 1983ZM969 779C929 779 914 763 914 723V192L1490 779Z"],"person.2":[1.3599,0.9043,0.0996,2785,1852,"M1283 1852H2539C2706 1852 2785 1802 2785 1692C2785 1430 2454 1051 1911 1051C1369 1051 1038 1430 1038 1692C1038 1802 1117 1852 1283 1852ZM1235 1701C1209 1701 1199 1694 1199 1673C1199 1508 1453 1202 1911 1202C2370 1202 2624 1508 2624 1673C2624 1694 2613 1701 2587 1701ZM1912 926C2150 926 2344 715 2344 457C2344 201 2151 0 1912 0C1674 0 1480 205 1480 459C1480 716 1674 926 1912 926ZM1912 775C1766 775 1641 636 1641 459C1641 285 1763 151 1912 151C2061 151 2183 282 2183 457C2183 634 2059 775 1912 775ZM203 1852H988C940 1825 904 1765 911 1704H179C158 1704 149 1696 149 1676C149 1428 432 1197 759 1197C884 1197 998 1227 1095 1284C1126 1244 1163 1209 1208 1177C1079 1093 924 1049 759 1049C340 1049 0 1353 0 1685C0 1797 68 1852 203 1852ZM760 935C966 935 1135 750 1135 523C1135 301 968 122 760 122C554 122 385 304 385 525C385 751 554 935 760 935ZM760 786C637 786 534 669 534 525C534 384 636 271 760 271C886 271 987 382 987 523C987 669 883 786 760 786Z"],"arrow.up.right":[0.7266,0.7251,0.0132,1488,1485,"M38 1447C75 1483 126 1485 164 1447L1179 433L1383 213C1417 179 1417 134 1384 102C1351 69 1305 68 1272 102L1052 306L38 1321C0 1359 1 1410 38 1447ZM1306 737V1106C1306 1154 1348 1197 1397 1197C1445 1197 1488 1157 1488 1102L1487 97C1487 39 1449 0 1390 0H384C328 0 290 42 290 90C290 138 333 179 380 179H728L1330 159Z"],"calendar":[0.9731,0.8989,0.0977,1993,1841,"M314 1841H1680C1889 1841 1993 1737 1993 1531V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM299 1680C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V1540C1832 1633 1782 1680 1693 1680ZM802 816H861C896 816 907 806 907 771V712C907 677 896 666 861 666H802C767 666 755 677 755 712V771C755 806 767 816 802 816ZM1134 816H1193C1228 816 1240 806 1240 771V712C1240 677 1228 666 1193 666H1134C1099 666 1087 677 1087 712V771C1087 806 1099 816 1134 816ZM1466 816H1525C1560 816 1572 806 1572 771V712C1572 677 1560 666 1525 666H1466C1431 666 1420 677 1420 712V771C1420 806 1431 816 1466 816ZM470 1143H528C564 1143 575 1133 575 1098V1039C575 1004 564 994 528 994H470C434 994 423 1004 423 1039V1098C423 1133 434 1143 470 1143ZM802 1143H861C896 1143 907 1133 907 1098V1039C907 1004 896 994 861 994H802C767 994 755 1004 755 1039V1098C755 1133 767 1143 802 1143ZM1134 1143H1193C1228 1143 1240 1133 1240 1098V1039C1240 1004 1228 994 1193 994H1134C1099 994 1087 1004 1087 1039V1098C1087 1133 1099 1143 1134 1143ZM1466 1143H1525C1560 1143 1572 1133 1572 1098V1039C1572 1004 1560 994 1525 994H1466C1431 994 1420 1004 1420 1039V1098C1420 1133 1431 1143 1466 1143ZM470 1471H528C564 1471 575 1460 575 1425V1366C575 1331 564 1321 528 1321H470C434 1321 423 1331 423 1366V1425C423 1460 434 1471 470 1471ZM802 1471H861C896 1471 907 1460 907 1425V1366C907 1331 896 1321 861 1321H802C767 1321 755 1331 755 1366V1425C755 1460 767 1471 802 1471ZM1134 1471H1193C1228 1471 1240 1460 1240 1425V1366C1240 1331 1228 1321 1193 1321H1134C1099 1321 1087 1331 1087 1366V1425C1087 1460 1099 1471 1134 1471Z"],"calendar.badge.plus":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1914 1839C1877 1839 1853 1815 1853 1778V1582H1657C1621 1582 1596 1558 1596 1521C1596 1484 1621 1460 1657 1460H1853V1264C1853 1228 1877 1203 1914 1203C1951 1203 1975 1228 1975 1264V1460H2170C2207 1460 2232 1484 2232 1521C2232 1558 2207 1582 2170 1582H1975V1778C1975 1815 1951 1839 1914 1839Z"],"chart.bar":[1.2407,0.9194,0.1069,2541,1883,"M236 1883H505C661 1883 742 1808 742 1660V807C742 659 661 583 505 583H236C80 583 0 659 0 807V1660C0 1808 80 1883 236 1883ZM262 1732C186 1732 159 1706 159 1631V836C159 760 186 734 262 734H479C556 734 583 760 583 836V1631C583 1706 556 1732 479 1732ZM1135 1883H1405C1561 1883 1641 1808 1641 1660V516C1641 368 1561 292 1405 292H1135C979 292 899 368 899 516V1660C899 1808 979 1883 1135 1883ZM1162 1732C1085 1732 1058 1706 1058 1631V545C1058 470 1085 443 1162 443H1379C1456 443 1482 470 1482 545V1631C1482 1706 1456 1732 1379 1732ZM2034 1883H2304C2460 1883 2541 1808 2541 1660V224C2541 76 2460 0 2304 0H2034C1879 0 1799 76 1799 224V1660C1799 1808 1879 1883 2034 1883ZM2061 1732C1985 1732 1958 1706 1958 1631V253C1958 178 1985 151 2061 151H2278C2355 151 2382 178 2382 253V1631C2382 1706 2355 1732 2278 1732Z"],"list.bullet":[0.9839,0.7134,0.0044,2015,1461,"M126 252C196 252 252 196 252 126C252 57 196 0 126 0C56 0 0 57 0 126C0 196 56 252 126 252ZM568 207H1933C1978 207 2015 172 2015 126C2015 81 1978 46 1933 46H568C522 46 487 81 487 126C487 172 522 207 568 207ZM126 857C196 857 252 801 252 731C252 661 196 605 126 605C56 605 0 661 0 731C0 801 56 857 126 857ZM568 811H1933C1978 811 2015 776 2015 731C2015 686 1978 650 1933 650H568C522 650 487 686 487 731C487 776 522 811 568 811ZM126 1461C196 1461 252 1405 252 1335C252 1266 196 1210 126 1210C56 1210 0 1266 0 1335C0 1405 56 1461 126 1461ZM568 1416H1933C1978 1416 2015 1381 2015 1335C2015 1290 1978 1255 1933 1255H568C522 1255 487 1290 487 1335C487 1381 522 1416 568 1416Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"]};
+const SF = {"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"arrow.clockwise":[0.8623,1.0488,0.1147,1766,2148,"M883 2148C1371 2148 1766 1753 1766 1264C1766 1220 1730 1184 1686 1184C1642 1184 1605 1220 1605 1264C1605 1663 1282 1986 883 1986C484 1986 161 1663 161 1264C161 865 484 542 883 542C972 542 1057 558 1136 587C1187 607 1247 578 1248 516C1249 465 1211 446 1184 436C1092 401 990 382 883 382C395 382 0 777 0 1265C0 1753 395 2148 883 2148ZM1154 502 791 863C774 878 768 898 768 919C768 965 802 1000 846 1000C871 1000 889 991 904 977L1316 563C1334 545 1342 525 1342 503C1342 481 1333 459 1316 443L905 25C889 10 871 0 846 0C802 0 768 37 768 82C768 103 774 125 790 140Z"],"chevron.up.chevron.down":[0.6499,0.9404,0.1177,1331,1926,"M666 0C640 0 617 10 597 30L26 578C11 593 0 614 0 643C0 695 39 735 91 735C113 735 137 729 158 708L666 211L1173 708C1195 728 1218 735 1240 735C1292 735 1331 695 1331 643C1331 614 1321 593 1305 578L734 30C714 10 691 0 666 0ZM666 1926C691 1926 714 1915 734 1896L1305 1348C1321 1332 1331 1312 1331 1282C1331 1230 1292 1191 1240 1191C1218 1191 1195 1198 1173 1218L666 1715L158 1218C137 1197 113 1191 91 1191C39 1191 0 1230 0 1282C0 1312 11 1332 26 1348L597 1896C617 1915 640 1926 666 1926Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"chart.bar":[1.2407,0.9194,0.1069,2541,1883,"M236 1883H505C661 1883 742 1808 742 1660V807C742 659 661 583 505 583H236C80 583 0 659 0 807V1660C0 1808 80 1883 236 1883ZM262 1732C186 1732 159 1706 159 1631V836C159 760 186 734 262 734H479C556 734 583 760 583 836V1631C583 1706 556 1732 479 1732ZM1135 1883H1405C1561 1883 1641 1808 1641 1660V516C1641 368 1561 292 1405 292H1135C979 292 899 368 899 516V1660C899 1808 979 1883 1135 1883ZM1162 1732C1085 1732 1058 1706 1058 1631V545C1058 470 1085 443 1162 443H1379C1456 443 1482 470 1482 545V1631C1482 1706 1456 1732 1379 1732ZM2034 1883H2304C2460 1883 2541 1808 2541 1660V224C2541 76 2460 0 2304 0H2034C1879 0 1799 76 1799 224V1660C1799 1808 1879 1883 2034 1883ZM2061 1732C1985 1732 1958 1706 1958 1631V253C1958 178 1985 151 2061 151H2278C2355 151 2382 178 2382 253V1631C2382 1706 2355 1732 2278 1732Z"],"calendar":[0.9731,0.8989,0.0977,1993,1841,"M314 1841H1680C1889 1841 1993 1737 1993 1531V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM299 1680C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V1540C1832 1633 1782 1680 1693 1680ZM802 816H861C896 816 907 806 907 771V712C907 677 896 666 861 666H802C767 666 755 677 755 712V771C755 806 767 816 802 816ZM1134 816H1193C1228 816 1240 806 1240 771V712C1240 677 1228 666 1193 666H1134C1099 666 1087 677 1087 712V771C1087 806 1099 816 1134 816ZM1466 816H1525C1560 816 1572 806 1572 771V712C1572 677 1560 666 1525 666H1466C1431 666 1420 677 1420 712V771C1420 806 1431 816 1466 816ZM470 1143H528C564 1143 575 1133 575 1098V1039C575 1004 564 994 528 994H470C434 994 423 1004 423 1039V1098C423 1133 434 1143 470 1143ZM802 1143H861C896 1143 907 1133 907 1098V1039C907 1004 896 994 861 994H802C767 994 755 1004 755 1039V1098C755 1133 767 1143 802 1143ZM1134 1143H1193C1228 1143 1240 1133 1240 1098V1039C1240 1004 1228 994 1193 994H1134C1099 994 1087 1004 1087 1039V1098C1087 1133 1099 1143 1134 1143ZM1466 1143H1525C1560 1143 1572 1133 1572 1098V1039C1572 1004 1560 994 1525 994H1466C1431 994 1420 1004 1420 1039V1098C1420 1133 1431 1143 1466 1143ZM470 1471H528C564 1471 575 1460 575 1425V1366C575 1331 564 1321 528 1321H470C434 1321 423 1331 423 1366V1425C423 1460 434 1471 470 1471ZM802 1471H861C896 1471 907 1460 907 1425V1366C907 1331 896 1321 861 1321H802C767 1321 755 1331 755 1366V1425C755 1460 767 1471 802 1471ZM1134 1471H1193C1228 1471 1240 1460 1240 1425V1366C1240 1331 1228 1321 1193 1321H1134C1099 1321 1087 1331 1087 1366V1425C1087 1460 1099 1471 1134 1471Z"],"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"],"list.bullet":[0.9839,0.7134,0.0044,2015,1461,"M126 252C196 252 252 196 252 126C252 57 196 0 126 0C56 0 0 57 0 126C0 196 56 252 126 252ZM568 207H1933C1978 207 2015 172 2015 126C2015 81 1978 46 1933 46H568C522 46 487 81 487 126C487 172 522 207 568 207ZM126 857C196 857 252 801 252 731C252 661 196 605 126 605C56 605 0 661 0 731C0 801 56 857 126 857ZM568 811H1933C1978 811 2015 776 2015 731C2015 686 1978 650 1933 650H568C522 650 487 686 487 731C487 776 522 811 568 811ZM126 1461C196 1461 252 1405 252 1335C252 1266 196 1210 126 1210C56 1210 0 1266 0 1335C0 1405 56 1461 126 1461ZM568 1416H1933C1978 1416 2015 1381 2015 1335C2015 1290 1978 1255 1933 1255H568C522 1255 487 1290 487 1335C487 1381 522 1416 568 1416Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"],"tag":[1.1089,1.1089,0.2358,2271,2271,"M1216 2126 2191 1149C2266 1074 2271 1031 2271 926V546C2271 440 2246 407 2170 331L1940 101C1865 26 1832 0 1726 0H1345C1240 0 1198 5 1123 80L145 1056C2 1199 0 1347 146 1493L779 2125C926 2271 1073 2269 1216 2126ZM1108 2005C1037 2077 960 2078 887 2004L266 1384C193 1311 194 1234 265 1163L1236 194C1257 174 1277 161 1311 161H1732C1764 161 1784 173 1806 194L2078 466C2099 487 2110 508 2110 539V961C2110 994 2098 1015 2078 1035ZM1609 800C1687 800 1746 739 1746 663C1746 586 1687 526 1609 526C1531 526 1472 586 1472 663C1472 739 1531 800 1609 800Z"],"exclamationmark.triangle":[1.0234,0.9277,0.1089,2096,1900,"M273 1900H1823C1993 1900 2096 1782 2096 1629C2096 1582 2082 1533 2057 1489L1281 137C1229 46 1140 0 1048 0C956 0 866 46 815 137L39 1489C12 1534 0 1582 0 1629C0 1782 103 1900 273 1900ZM274 1743C204 1743 162 1689 162 1628C162 1609 166 1585 177 1564L952 213C973 176 1011 160 1048 160C1085 160 1122 176 1143 213L1918 1565C1929 1586 1934 1609 1934 1628C1934 1689 1890 1743 1821 1743ZM1048 1226C1096 1226 1124 1198 1125 1146L1139 619C1140 568 1100 530 1047 530C993 530 955 567 956 618L969 1146C970 1197 998 1226 1048 1226ZM1048 1551C1106 1551 1156 1505 1156 1447C1156 1388 1107 1343 1048 1343C989 1343 940 1389 940 1447C940 1504 990 1551 1048 1551Z"],"exclamationmark.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM1019 1200C1066 1200 1094 1173 1095 1121L1110 593C1111 542 1071 504 1018 504C964 504 926 541 927 592L940 1121C941 1172 969 1200 1019 1200ZM1019 1525C1076 1525 1126 1479 1126 1421C1126 1363 1077 1317 1019 1317C960 1317 911 1364 911 1421C911 1478 961 1525 1019 1525Z"],"checkmark.seal":[1.1401,1.1406,0.2158,2335,2336,"M562 2035H778C799 2035 814 2041 829 2056L983 2209C1109 2336 1226 2335 1352 2209L1506 2056C1521 2041 1536 2035 1557 2035H1773C1952 2035 2035 1953 2035 1773V1557C2035 1536 2041 1522 2056 1506L2208 1352C2335 1226 2334 1110 2208 983L2056 829C2041 814 2035 799 2035 779V562C2035 384 1953 300 1773 300H1557C1536 300 1521 295 1506 280L1352 127C1226 0 1109 1 983 127L829 280C814 295 799 300 778 300H562C383 300 300 382 300 562V779C300 799 295 814 280 829L127 983C0 1110 1 1226 127 1352L280 1506C295 1522 300 1536 300 1557V1773C300 1952 383 2035 562 2035ZM562 1876C473 1876 459 1862 459 1773V1504C459 1474 450 1451 428 1429L239 1241C176 1177 176 1159 239 1095L428 907C450 885 459 862 459 831V562C459 472 472 459 562 459H831C862 459 885 451 907 428L1095 239C1159 176 1177 176 1240 239L1429 428C1450 451 1474 459 1504 459H1773C1862 459 1876 473 1876 562V831C1876 862 1886 885 1908 907L2097 1095C2160 1159 2160 1177 2097 1241L1908 1429C1886 1451 1876 1474 1876 1504V1773C1876 1862 1862 1876 1773 1876H1504C1474 1876 1450 1885 1429 1908L1240 2097C1177 2160 1159 2160 1095 2097L907 1908C885 1885 862 1876 831 1876ZM1059 1642C1092 1642 1120 1626 1140 1596L1597 876C1608 857 1621 835 1621 812C1621 768 1581 739 1540 739C1514 739 1489 754 1470 784L1055 1450L858 1195C834 1163 812 1154 785 1154C741 1154 707 1189 707 1234C707 1255 716 1277 730 1296L974 1596C999 1629 1026 1642 1059 1642Z"],"doc.text":[0.8213,1.0469,0.1709,1682,2144,"M1209 1206H450C414 1206 387 1233 387 1267C387 1302 414 1329 450 1329H1209C1244 1329 1270 1302 1270 1267C1270 1233 1244 1206 1209 1206ZM1209 1555H450C414 1555 387 1583 387 1618C387 1652 414 1678 450 1678H1209C1244 1678 1270 1652 1270 1618C1270 1583 1244 1555 1209 1555ZM310 2144H1372C1579 2144 1682 2039 1682 1831V923C1682 794 1667 738 1587 656L1036 95C960 17 897 0 785 0H310C104 0 0 106 0 314V1831C0 2040 103 2144 310 2144ZM317 1983C214 1983 161 1928 161 1828V317C161 218 214 161 318 161H763V742C763 868 826 930 951 930H1521V1828C1521 1928 1468 1983 1364 1983ZM969 779C929 779 914 763 914 723V192L1490 779Z"],"calendar.badge.plus":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1914 1839C1877 1839 1853 1815 1853 1778V1582H1657C1621 1582 1596 1558 1596 1521C1596 1484 1621 1460 1657 1460H1853V1264C1853 1228 1877 1203 1914 1203C1951 1203 1975 1228 1975 1264V1460H2170C2207 1460 2232 1484 2232 1521C2232 1558 2207 1582 2170 1582H1975V1778C1975 1815 1951 1839 1914 1839Z"]};
 const LUCIDE = {"arrow-left-right":"<path d=\"M8 3 4 7l4 4\" /> <path d=\"M4 7h16\" /> <path d=\"m16 21 4-4-4-4\" /> <path d=\"M20 17H4\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","briefcase":"<path d=\"M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","calendar-sync":"<path d=\"M11 10v4h4\" /> <path d=\"m11 14 1.535-1.605a5 5 0 018 1.5\" /> <path d=\"M16 2v3\" /> <path d=\"m21 18-1.535 1.605a5 5 0 01-8-1.5\" /> <path d=\"M21 22v-4h-4\" /> <path d=\"M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517\" /> <path d=\"M3 9h4\" /> <path d=\"M8 2v3\" />","chart-line":"<path d=\"M3 3v16a2 2 0 0 0 2 2h16\" /> <path d=\"m19 9-5 5-4-4-3 3\" />","circle-dashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />","cloud":"<path d=\"M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z\" />","credit-card":"<rect width=\"20\" height=\"14\" x=\"2\" y=\"5\" rx=\"2\" /> <line x1=\"2\" x2=\"22\" y1=\"10\" y2=\"10\" /> <path d=\"M6 14h2\" />","hand-coins":"<path d=\"M11 15h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 17\" /> <path d=\"m7 21 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9\" /> <path d=\"m2 16 6 6\" /> <circle cx=\"16\" cy=\"9\" r=\"2.9\" /> <circle cx=\"6\" cy=\"5\" r=\"3\" />","handshake":"<path d=\"m11 17 2 2a1 1 0 1 0 3-3\" /> <path d=\"m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4\" /> <path d=\"m21 3 1 11h-2\" /> <path d=\"M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3\" /> <path d=\"M3 4h8\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","landmark":"<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />","languages":"<path d=\"m5 8 6 6\" /> <path d=\"m4 14 6-6 2-3\" /> <path d=\"M2 5h12\" /> <path d=\"M7 2h1\" /> <path d=\"m22 22-5-10-5 10\" /> <path d=\"M14 18h6\" />","laptop":"<path d=\"M18 5a2 2 0 0 1 2 2v8.526a2 2 0 0 0 .212.897l1.068 2.127a1 1 0 0 1-.9 1.45H3.62a1 1 0 0 1-.9-1.45l1.068-2.127A2 2 0 0 0 4 15.526V7a2 2 0 0 1 2-2z\" /> <path d=\"M20.054 15.987H3.946\" />","life-buoy":"<circle cx=\"12\" cy=\"12\" r=\"10\" /> <path d=\"m4.93 4.93 4.24 4.24\" /> <path d=\"m14.83 9.17 4.24-4.24\" /> <path d=\"m14.83 14.83 4.24 4.24\" /> <path d=\"m9.17 14.83-4.24 4.24\" /> <circle cx=\"12\" cy=\"12\" r=\"4\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","mountain-snow":"<path d=\"m8 3 4 8 5-5 5 15H2L8 3z\" /> <path d=\"M4.14 15.08c2.62-1.57 5.24-1.43 7.86.42 2.74 1.94 5.49 2 8.23.19\" />","music":"<path d=\"M9 18V5l12-2v13\" /> <circle cx=\"6\" cy=\"18\" r=\"3\" /> <circle cx=\"18\" cy=\"16\" r=\"3\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","receipt-text":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","smartphone":"<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /> <path d=\"M12 18h.01\" />","tv-minimal-play":"<path d=\"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z\" /> <path d=\"M7 21h10\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","vault":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /> <circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" /> <path d=\"m7.9 7.9 2.7 2.7\" /> <circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" /> <path d=\"m13.4 10.6 2.7-2.7\" /> <circle cx=\"7.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\" /> <path d=\"m7.9 16.1 2.7-2.7\" /> <circle cx=\"16.5\" cy=\"16.5\" r=\".5\" fill=\"currentColor\" /> <path d=\"m13.4 13.4 2.7 2.7\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" />","zap":"<path d=\"M15.914 4a1.5 1.5 0 00-2.474-1.561l-9 9A1.5 1.5 0 005.5 14h4.002a.5.5 0 01.471.666L8.086 20a1.5 1.5 0 002.475 1.56l9-9A1.5 1.5 0 0018.5 10h-3.997a.5.5 0 01-.472-.667z\" />"};
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 function sf(name, o = {}) {
@@ -448,8 +464,8 @@ function lc(name, o = {}) {
 }
 
 /* ===== review state ===== */
-const S = { dark: false, ink: false, pal: 'harbor', sticker: 'sticker', card: 'lead', width: 375, lang: 'en' };
-const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
+const S = { dark: false, ink: false, pal: 'lagoon', sticker: 'sticker', card: 'lead', width: 375, lang: 'en' };
+const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F', true], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
 const SYM = { EUR: '€', GEL: '₾', USD: '$' };
 const CAT = {
   housing: ['Housing', 'house'], groceries: ['Groceries', 'shopping-basket'], eating: ['Eating out', 'utensils'], transport: ['Transport', 'bus'],
@@ -473,13 +489,13 @@ function hero(v, cur, lang, o = {}) {
   const sign = v < 0 ? '<span class="sign">−</span>' : o.sign && v > 0 ? '<span class="sign">+</span>' : '';
   const n = num(v, lang);
   const body = lang === 'ru' ? `<span>${n}</span><span class="cur"> ${symbol || cur}</span>` : `<span class="cur">${symbol || cur}</span><span>${n}</span>`;
-  return `<div class="hero${code ? ' code' : ''}" aria-label="${esc(fmt(v, cur, lang, o))}">${sign}${body}</div>`;
+  return `<div class="hero${code ? ' code' : ''}">${sign}${body}</div>`;
 }
 function heroHidden(cur, lang) {
   const symbol = SYM[cur] || cur;
-  return `<div class="hero hid" aria-label="${esc(T('Amounts are hidden', lang))}">${lang === 'ru' ? `<span>••••</span><span class="cur"> ${symbol}</span>` : `<span class="cur">${symbol}</span><span>••••</span>`}</div>`;
+  return `<div class="hero hid">${lang === 'ru' ? `<span>••••</span><span class="cur"> ${symbol}</span>` : `<span class="cur">${symbol}</span><span>••••</span>`}</div>`;
 }
-function heroState(text, lang) { return `<div class="hero hero-state" aria-label="${esc(T(text, lang))}">${esc(T(text, lang))}</div>`; }
+function heroState(text, lang) { return `<div class="hero hero-state">${esc(T(text, lang))}</div>`; }
 
 /* ===== copy: one localized string per sentence, with typed placeholders; Russian can reorder spans ===== */
 const STR = {
@@ -487,7 +503,7 @@ const STR = {
   'Difference': 'Разница',
   'in progress': 'период продолжается',
   'Estimate': 'Оценка',
-  'Incomplete': 'Не полностью',
+  'Incomplete': 'Неполные данные',
   'Unavailable': 'Недоступно',
   'No records': 'Нет операций',
   'Amounts are hidden': 'Суммы скрыты',
@@ -496,22 +512,25 @@ const STR = {
   'Add rate': 'Добавить курс',
   'Retry': 'Повторить',
   'Conversion basis': 'Основа пересчёта',
+  'Open Cash flow': 'Открыть движение денег', 'Show as list': 'Показать списком', 'Hide amounts': 'Скрыть суммы', 'Open': 'Открыть', 'Open in Calendar': 'Открыть в Календаре', 'Actions': 'Действия',
   'Sep 2026': 'Сен 2026',
   '1–24 Sep': '1–24 сен', '1–31 Aug': '1–31 авг', '1 Sep': '1 сен', '7–20 Sep': '7–20 сен', '1 Jan – 24 Sep': '1 янв – 24 сен', 'Oct 2026': 'Окт 2026', '2026': '2026 год',
   'October': 'Октябрь',
 };
-const T = (s, lang) => lang === 'ru' ? STR[s] ?? s : s;
+/* a day never separates from its month: U+00A0 between a digit and a month word */
+const nb = (s) => String(s).replace(/(\d) (?=[A-Za-zА-Яа-яЁё])/g, '$1\u00A0');
+const T = (s, lang) => nb(lang === 'ru' ? STR[s] ?? s : s);
 const v = (s) => `<span class="v">${s}</span>`;
 const MSG = {
   both: ['You earned {income} and spent {expense}.', 'Вы получили {income} и потратили {expense}.'],
-  largest: ['The largest share went to {chip} {amount}.', 'Больше всего пришлось на {chip}: {amount}.'],
+  largest: ['The largest share went to {chip} {amount}.', 'Больше всего — {chip}: {amount}.'],
   incomeOnly: ['You earned {income} and recorded no expense.', 'Вы получили {income}; расходов не учтено.'],
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
   estimate: ['You earned {income} and spent an estimated {expense}.', 'Вы получили {income} и потратили примерно {expense}.'],
   empty: ['No records for {period}. Add a transaction or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
   future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планы».'],
-  incomplete: ['You earned {income}. The expense is incomplete: {count} has no current rate.', 'Вы получили {income}. Расход не полный: {count} без текущего курса.'],
+  incomplete: ['You earned {income}. The expense is incomplete: {count} has no current rate.', 'Вы получили {income}. Расход неполный: {count} без текущего курса.'],
   error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'Не удалось загрузить операции за {period}. Сохранённые операции не изменились.'],
   hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}. Суммы скрыты.'],
   recordGel: ['1 record in GEL', '1 операция в GEL'],
@@ -531,12 +550,11 @@ function plainName(cat, lang) { const name = typeof cat === 'string' ? CAT[cat][
 /* ===== the card ===== */
 function card(c, o = {}) {
   const lang = c.lang || S.lang, cur = c.cur || 'EUR';
-  const period = T(c.period, lang);
+  const period = `<span class="nw">${T(c.period, lang)}</span>`;
   const captionParts = [T('Difference', lang), period];
   if (c.status === 'progress') captionParts.push(T('in progress', lang));
   if (c.status === 'estimate') captionParts.push(`<b>${T('Estimate', lang)}</b>`);
   let caption = captionParts.join(' · ');
-  if (c.status === 'estimate') caption += `<button type="button" class="info" aria-label="${esc(T('Conversion basis', lang))}">${sf('info.circle')}</button>`;
   const f = (x, s) => v(fmt(x, cur, lang, s ? { sign: true } : {}));
   let figure, sentence, action = '', read = '';
   const state = c.state || 'ok';
@@ -598,9 +616,12 @@ function card(c, o = {}) {
     state, lang, cur,
   };
   parts.title = cs.header === 'block' ? parts.titleBlock : parts.titleLead;
-  const inner = cs.compose ? cs.compose(parts, c, lang) : `${parts.title}${figure}${parts.caption}${parts.sentence}${action}`;
+  /* a style composes three slots; only the body is the tappable region, so controls never sit inside the button */
+  const composed = cs.compose ? cs.compose(parts, c, lang) : null;
+  const slots = composed && typeof composed === 'object' ? composed : { head: parts.title, body: `${figure}${parts.caption}${parts.sentence}`, foot: action };
   const cls = `lead${cs.cls ? ' ' + cs.cls : ''}${o.pressed ? ' pressed' : ''}`;
-  const sheet = `<div class="${cls}" role="button"${o.noLabel ? '' : ` aria-label="${esc(readout(c, lang, cur))}"`}>${inner}</div>`;
+  const body = `<div class="body" role="button"${o.noLabel ? '' : ` aria-label="${esc(readout(c, lang, cur))}"`}>${slots.body || ''}</div>`;
+  const sheet = `<div class="${cls}">${slots.head || ''}${body}${slots.foot || ''}</div>`;
   return cs.wrap ? `<div class="pagebg">${sheet}</div>` : sheet;
 }
 /* what VoiceOver reads for the card: one element, exact values, no icon names */
@@ -611,7 +632,7 @@ function readout(c, lang, cur) {
   const period = T(c.period, lang);
   const f = (x, s) => fmt(x, cur, lang, s ? { sign: true } : {});
   let head;
-  if (state === 'hidden') head = `${T('Difference', lang)}, ${T('Amounts are hidden', lang)}, ${period}`;
+  if (state === 'hidden') head = `${T('Difference', lang)}, ${period}`;
   else if (state === 'empty' || state === 'future') head = `${T('Difference', lang)}, ${T('No records', lang)}, ${period}`;
   else if (state === 'incomplete') head = `${T('Difference', lang)}, ${T('Incomplete', lang)}, ${period}`;
   else if (state === 'error') head = `${T('Difference', lang)}, ${T('Unavailable', lang)}, ${period}`;
@@ -625,6 +646,24 @@ function readout(c, lang, cur) {
   return `${head}. ${sent}`;
 }
 
+/* custom VoiceOver actions and context-menu items of the card: every chip route, the conversion basis, the list, and hidden mode */
+function chipName(spec, lang) { const n = spec.name || (spec.id && CAT[spec.id] ? CAT[spec.id][0] : spec.text) || ''; const txt = Array.isArray(n) ? n[lang === 'ru' ? 1 : 0] : (lang === 'ru' ? RU_CAT[n] ?? n : n); return txt; }
+function cardActions(c, lang) {
+  const items = [{ t: T('Open Cash flow', lang), icon: sf('chart.bar') }];
+  const chips = [];
+  if (c.cat && !c.sentence && !c.tie && c.expense > 0 && !(c.state && c.state !== 'ok' && c.state !== 'estimate')) chips.push(chipSpec(c.cat[0]));
+  Object.values(c.vars || {}).forEach((d) => { if (d.chip) chips.push(chipSpec(d.chip)); });
+  chips.forEach((sp) => {
+    if (sp.kind === 'date') items.push({ t: T('Open in Calendar', lang), icon: sf('calendar') });
+    else if (sp.kind === 'count' || sp.kind === 'status' || sp.kind === 'rate') return;
+    else items.push({ t: `${T('Open', lang)} ${chipName(sp, lang)}`, icon: sp.icon && LUCIDE[sp.icon] ? lc(sp.icon) : sf('chevron.forward') });
+  });
+  if (c.status === 'estimate') items.push({ t: T('Conversion basis', lang), icon: sf('info.circle') });
+  items.push({ t: T('Show as list', lang), icon: sf('list.bullet') });
+  items.push({ t: T('Hide amounts', lang), icon: sf('eye.slash') });
+  return items;
+}
+
 /* ===== cases ===== */
 const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing', 752.50], period: '1–24 Sep', status: 'progress' };
 /* fragments: sticker styles, kinds, and groups; card styles and groups. Inserted after BASE so case data can spread it. */
@@ -632,14 +671,16 @@ const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing'
    The template inserts this script after BASE and before GROUPS. */
 const STICKER_STYLES = [
   { id: 'flat', label: 'Flat (default)', proposal: false, note: 'Capsule in the category tile color or the sheet fill. The glyph uses the identity color. DESIGN.md §4.' },
-  { id: 'sticker', label: 'Sticker', proposal: true, note: 'A tilted solid tile with a white keyline overlaps the leading edge of a neutral pill.' },
+  { id: 'sticker', label: 'Sticker', proposal: true, note: 'A tilted solid tile overlaps the leading edge of a neutral pill. Light appearance: a white keyline and a shadow. Dark and Ink: a keyline in the sheet color and no shadow.' },
   { id: 'outline', label: 'Outline', proposal: true, note: 'No fill. A 1 pt keyline in the identity color at reduced opacity. The glyph uses the identity color.' },
-  { id: 'tile', label: 'Tile', proposal: true, note: 'An upright rounded-square tile, like an app icon, with a white keyline. It overlaps the leading edge of a neutral pill.' },
-  { id: 'stack', label: 'Stack', proposal: true, note: 'A group fans two or three solid tiles over the leading edge. One entity shows one small tile inside the pill.' },
-  { id: 'disc', label: 'Disc', proposal: true, note: 'A solid round disc with a white glyph or letter inside the leading edge of a neutral pill.' },
-  { id: 'tag', label: 'Tag', proposal: true, note: 'Text only in the sheet fill. No glyph. For a status word or a count.' },
-  { id: 'mono', label: 'Mono', proposal: true, note: 'Neutral. The glyph and the marks use the label color on the sheet fill.' },
+  { id: 'tile', label: 'Tile', proposal: true, note: 'An upright rounded-square tile, like an app icon, with a keyline. It overlaps the leading edge of a neutral pill.' },
+  { id: 'stack', label: 'Stack', proposal: true, note: 'Round marks, because the pill is round. A group fans two or three discs over the leading edge. One entity shows one small disc inside the pill.' },
+  { id: 'disc', label: 'Disc', proposal: true, note: 'A solid round disc inside the leading edge of a neutral pill. The mark is white in light appearance and near black in Dark and Ink.' },
+  { id: 'tag', label: 'Tag', proposal: true, note: 'Text only in the sheet fill. No glyph. For count, status, rate, space, date, app, account, and person. A category, merchant, or trip shows as Flat.' },
+  { id: 'mono', label: 'Mono', proposal: true, note: 'Neutral. The marks use the label color on the sheet fill. The same kinds as Tag; a category, merchant, or trip shows as Flat.' },
 ];
+/* Tag and Mono remove the identity color, so they apply only to kinds without an identity color. */
+const STK_NEUTRAL_KINDS = ['count', 'status', 'rate', 'space', 'date', 'app', 'account', 'person'];
 
 /* --- helpers --- */
 const stkL = (x, lang) => (Array.isArray(x) ? x[lang === 'ru' ? 1 : 0] : x);
@@ -655,6 +696,19 @@ function stkName(spec, lang) {
   const n = raw === undefined || raw === null ? '' : String(raw);
   return k === 'category' && lang === 'ru' ? RU_CAT[n] ?? n : n;
 }
+/* The mark and the first word are one unit (.cx-lw), so the plain form cannot wrap between them.
+   A date uses U+00A0, so the day and the month are one word.
+   With a spoken form, the visible words are hidden from VoiceOver and the .sr span gives the spoken words. */
+function stkWords(text, mark, spoken) {
+  const s = String(text);
+  const i = s.indexOf(' ');
+  const first = i < 0 ? s : s.slice(0, i);
+  const rest = i < 0 ? '' : s.slice(i);
+  const ah = spoken ? ' aria-hidden="true"' : '';
+  return `<span class="cx-lw">${mark}<span class="cx-nm"${ah}>${esc(first)}</span></span>`
+    + (rest ? `<span class="cx-nm"${ah}>${esc(rest)}</span>` : '')
+    + (spoken ? `<span class="sr">${esc(spoken)}</span>` : '');
+}
 /* status tones: the glyph or the tile can use the tone color; the words keep the label color */
 const STK_TONE = {
   warn: ['var(--lead-warn)', 'exclamationmark.triangle'],
@@ -663,31 +717,35 @@ const STK_TONE = {
   neutral: ['', 'info.circle'],
 };
 
-/* One face is one mark: a glyph ('g', colored glyph in inline styles) or a badge ('b', a solid shape with a letter, a glyph, or a date). */
+/* One face is one mark: a glyph ('g', a colored glyph in inline styles) or a badge ('b', a solid shape with a letter or a glyph).
+   A solid identity fill always carries the --on-identity mark: white in light appearance, near black in Dark and Ink.
+   Entity kinds use Lucide; status and app use SF Symbols. */
 function stkFace(spec, lang) {
-  const W = '#FFF', NB = 'var(--c-uncat)', L = 'var(--lead-ink)';
+  const ON = 'var(--on-identity)', NB = 'var(--c-uncat)', L = 'var(--lead-ink)', FILL = 'var(--stk-fill)';
   switch (spec.kind || 'category') {
     case 'category': {
       const c = spec.neutral ? NB : `var(--c-${spec.id || 'uncat'})`;
-      return { t: 'g', shape: 'sq', bg: c, fg: W, gc: spec.neutral ? L : c, html: lc(spec.icon || 'circle-dashed') };
+      return { t: 'g', shape: 'sq', bg: c, fg: ON, gc: spec.neutral ? L : c, html: lc(spec.icon || 'circle-dashed') };
     }
-    case 'account': return { t: 'g', shape: 'sq', bg: NB, fg: W, gc: L, html: lc(spec.icon || 'landmark') };
-    case 'merchant': return { t: 'b', shape: 'rd', bg: spec.color || NB, fg: W, html: spec.mark ? `<b class="cx-t">${esc(spec.mark)}</b>` : stkIcon(spec.icon) };
+    case 'account': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc(spec.icon || 'landmark') };
+    case 'merchant': return { t: 'b', shape: 'rd', bg: spec.color || NB, fg: ON, html: spec.mark ? `<b class="cx-t">${esc(spec.mark)}</b>` : stkIcon(spec.icon) };
     case 'person': {
       const ini = String(spec.initials || '');
-      return { t: 'b', shape: 'rd', bg: spec.color || 'var(--lead-fill)', fg: spec.color ? W : L, html: `<b class="cx-t${ini.length > 1 ? ' cx-t2' : ''}">${esc(ini)}</b>` };
+      return { t: 'b', shape: 'rd', bg: spec.color || FILL, fg: spec.color ? ON : L, html: `<b class="cx-t${ini.length > 1 ? ' cx-t2' : ''}">${esc(ini)}</b>` };
     }
-    case 'trip': return { t: 'b', shape: 'sq', bg: 'var(--tint-lead)', fg: 'var(--chip-on-tint)', html: lc(spec.icon || 'plane') };
-    case 'date': return { t: 'b', shape: 'cal', bg: '#FFF', fg: '#1C1C1E', band: spec.neutral ? NB : 'var(--lead-neg)', html: `<b class="cx-mo">${esc(stkL(spec.month, lang) || '')}</b><b class="cx-dy">${esc(spec.day || '')}</b>` };
-    case 'count': return { t: 'g', shape: 'sq', bg: NB, fg: W, gc: L, html: stkIcon(spec.icon || 'receipt-text') };
+    /* a trip is a context: a neutral tile in the sheet fill with a label-color glyph; the cover band belongs to the card styles */
+    case 'trip': return { t: 'g', shape: 'sq', bg: FILL, fg: L, gc: L, html: lc(spec.icon || 'plane') };
+    /* a date: the calendar glyph in the label color, or a label-color tile with the on-identity mark */
+    case 'date': return { t: 'g', shape: 'sq', bg: L, fg: ON, gc: L, html: sf('calendar') };
+    case 'count': return { t: 'g', shape: 'sq', bg: FILL, fg: L, gc: L, html: stkIcon(spec.icon || 'receipt-text') };
     case 'status': {
       const [c, icon] = STK_TONE[spec.tone] || STK_TONE.neutral;
-      return { t: 'g', shape: 'sq', bg: c || NB, fg: W, gc: c || L, html: stkIcon(spec.icon || icon) };
+      return { t: 'g', shape: 'sq', bg: c || NB, fg: ON, gc: c || L, html: stkIcon(spec.icon || icon) };
     }
-    case 'rate': return { t: 'g', shape: 'sq', bg: NB, fg: W, gc: L, html: sf('arrow.left.arrow.right') };
-    case 'app': return { t: 'b', shape: 'sq', bg: L, fg: 'var(--lead)', html: stkIcon(spec.icon || 'doc.text') };
-    case 'space': return { t: 'g', shape: 'sq', bg: NB, fg: W, gc: L, html: sf('person.2') };
-    default: return { t: 'g', shape: 'sq', bg: NB, fg: W, gc: L, html: lc('circle-dashed') };
+    case 'rate': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('arrow-left-right') };
+    case 'app': return { t: 'b', shape: 'sq', bg: L, fg: ON, html: stkIcon(spec.icon || 'doc.text') };
+    case 'space': return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('handshake') };
+    default: return { t: 'g', shape: 'sq', bg: NB, fg: ON, gc: L, html: lc('circle-dashed') };
   }
 }
 /* A count can name a group: items is a list of category ids or specs, at most three marks. */
@@ -697,20 +755,20 @@ function stkFaces(spec, lang, style) {
     : [stkFace(spec, lang)];
   if (style === 'mono') {
     fs = fs.map((f) => {
-      if (f.shape === 'cal') return { ...f, bg: 'var(--lead)', fg: 'var(--lead-ink)', band: 'var(--lead-ink)' };
-      if (f.t === 'g') return { ...f, gc: 'var(--lead-ink)', bg: 'var(--lead-ink)', fg: 'var(--lead)' };
-      if (f.bg === 'var(--lead-fill)') return f;
-      return { ...f, bg: 'var(--lead-ink)', fg: 'var(--lead)' };
+      if (f.t === 'g') return { ...f, gc: 'var(--lead-ink)', bg: 'var(--lead-ink)', fg: 'var(--on-identity)' };
+      if (f.bg === 'var(--stk-fill)') return f;
+      return { ...f, bg: 'var(--lead-ink)', fg: 'var(--on-identity)' };
     });
   }
-  /* tile and stack show a merchant as an app-icon square */
-  if (style === 'tile' || style === 'stack') fs = fs.map((f) => (spec.kind === 'merchant' ? { ...f, shape: 'sq' } : f));
+  /* tile shows a merchant as an app-icon square; stack shows every mark as a disc */
+  if (style === 'tile') fs = fs.map((f) => (spec.kind === 'merchant' ? { ...f, shape: 'sq' } : f));
+  if (style === 'stack') fs = fs.map((f) => ({ ...f, shape: 'rd' }));
   return fs;
 }
 /* A badge holds its content in an absolute inner box, so its baseline is its bottom edge, as for an SVG glyph. Text in the badge then does not move the chip down. */
 const stkBody = (f) => (f.t === 'b' ? `<b class="cx-in">${f.html}</b>` : f.html);
 function stkVars(f) {
-  return esc(`--fb:${f.bg};--ff:${f.fg};--gc:${f.gc || f.fg}${f.band ? `;--band:${f.band}` : ''}`);
+  return esc(`--fb:${f.bg};--ff:${f.fg};--gc:${f.gc || f.fg}`);
 }
 /* inline styles (flat, outline, mono): a glyph sits in the text run; a badge is a small solid shape */
 function stkInline(f, tag) {
@@ -720,24 +778,25 @@ function stkInline(f, tag) {
 
 /* ===== the chip =====
    spec.kind: category, account, merchant, person, trip, date, count, status, rate, app, space.
+   spec.spoken: optional words for VoiceOver when the visible text is not speakable, such as a rate.
+   spec.link is ignored: a route lives in the context menu and the custom actions of the card.
    style: the argument, else spec.style, else the panel style. The root keeps the class chip. */
 function renderChip(spec, lang, style) {
   spec = spec || {};
   style = style || spec.style || (typeof S !== 'undefined' ? S.sticker : 'flat') || 'flat';
   if (!STICKER_STYLES.some((x) => x.id === style)) style = 'flat';
   const k = spec.kind || 'category';
-  const name = esc(stkName(spec, lang));
-  const ext = spec.link ? `<i class="cx-ext" aria-hidden="true">${sf('arrow.up.right')}</i>` : '';
-  /* flat and sticker categories keep the original markup */
-  if (k === 'category') {
+  if ((style === 'tag' || style === 'mono') && !STK_NEUTRAL_KINDS.includes(k)) style = 'flat';
+  const name = stkName(spec, lang);
+  const spoken = spec.spoken ? stkL(spec.spoken, lang) : '';
+  /* the flat category keeps the original look; the word wrapper has no box in the capsule */
+  if (k === 'category' && style === 'flat') {
     const nc = spec.neutral ? ' neutral' : '';
-    const chipc = `var(--c-${spec.id || 'uncat'})`;
-    if (style === 'flat') return `<span class="chip${nc}" style="--chipc:${chipc}">${lc(spec.icon || 'circle-dashed')}${name}</span>`;
-    if (style === 'sticker') return `<span class="chip sticker${nc}" style="--chipc:${chipc}"><i class="stk" aria-hidden="true">${lc(spec.icon || 'circle-dashed')}</i>${name}</span>`;
+    return `<span class="chip${nc}" style="--chipc:var(--c-${spec.id || 'uncat'})">${stkWords(name, lc(spec.icon || 'circle-dashed'))}</span>`;
   }
   const fs = stkFaces(spec, lang, style);
   const chipc = k === 'category' ? `var(--c-${spec.id || 'uncat'})` : k === 'merchant' && spec.color ? spec.color : 'var(--lead-ink)';
-  const cls = ['chip', style === 'flat' ? '' : style === 'sticker' ? 'sticker' : 'st-' + style, 'ck-' + k,
+  const cls = ['chip', 'cx', style === 'flat' ? '' : style === 'sticker' ? 'sticker' : 'st-' + style, 'ck-' + k,
     k === 'category' ? (spec.neutral ? 'neutral' : '') : 'cx-ent', fs.length > 1 ? 'cx-n' + fs.length : ''].filter(Boolean).join(' ');
   let mark = '';
   if (style === 'flat' || style === 'outline' || style === 'mono') {
@@ -747,11 +806,13 @@ function renderChip(spec, lang, style) {
       ? `<i class="stk cx-grp" aria-hidden="true">${fs.map((f) => `<b class="cx-f cx-${f.t} cx-${f.shape}" style="${stkVars(f)}">${stkBody(f)}</b>`).join('')}</i>`
       : `<i class="stk cx-f cx-${fs[0].t} cx-${fs[0].shape}" aria-hidden="true" style="${stkVars(fs[0])}">${stkBody(fs[0])}</i>`;
   }
-  return `<span class="${cls}" style="--chipc:${esc(chipc)}">${mark}<span class="cx-nm">${name}</span>${ext}</span>`;
+  return `<span class="${cls}" style="--chipc:${esc(chipc)}">${stkWords(name, mark, spoken)}</span>`;
 }
 
-/* ===== review boards: every case spreads BASE from the template ===== */
-const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего пришлось на {chip}: {amount}.'];
+/* ===== review boards: every case spreads BASE from the template =====
+   Russian copy puts every chip after a dash or a colon, so a name keeps its typed form.
+   Dates use U+00A0 between the day and the month. */
+const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
 const STK_REF_VARS = { income: { amount: 3410.00 }, expense: { amount: 1378.22 }, chip: { chip: 'housing' }, amount: { amount: 752.50 } };
 const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, ...BASE, sentence: STK_REF, vars: STK_REF_VARS, sticker: id, proposal: id !== 'flat', why, ...more });
 
@@ -761,86 +822,101 @@ const STK_FIX = {
   streamly: { kind: 'merchant', name: 'Streamly', mark: 'S', color: '#E4572E' },
   anna: { kind: 'person', name: ['Anna', 'Анна'], initials: 'A', color: '#7C8591' },
   lisbon: { kind: 'trip', name: ['Lisbon', 'Лиссабон'], icon: 'plane' },
-  oct1: { kind: 'date', text: ['1 Oct', '1 окт'], day: '1', month: ['Oct', 'Окт'], link: 'calendar' },
-  oct3: { kind: 'date', text: ['3 Oct', '3 окт'], day: '3', month: ['Oct', 'Окт'] },
-  sep1: { kind: 'date', text: ['1 Sep', '1 сен'], day: '1', month: ['Sep', 'Сен'] },
+  oct1: { kind: 'date', text: ['1 Oct', '1 окт'], link: 'calendar' },
+  oct3: { kind: 'date', text: ['3 Oct', '3 окт'] },
+  sep1: { kind: 'date', text: ['1 Sep', '1 сен'] },
   records: { kind: 'count', text: ['23 records', '23 операции'], icon: 'receipt-text' },
   three: { kind: 'count', text: ['3 categories', '3 категории'], items: ['housing', 'groceries', 'eating'] },
   near: { kind: 'status', text: ['near the limit', 'близок к лимиту'], tone: 'warn', icon: 'exclamationmark.triangle' },
-  rate: { kind: 'rate', text: ['0.35 €/₾', '0,35 €/₾'] },
+  rate: { kind: 'rate', text: ['0.35 €/₾', '0,35 €/₾'], spoken: ['0.35 euros per lari', '0,35 евро за лари'] },
   calendar: { kind: 'app', name: ['Calendar', 'Календарь'], icon: 'calendar.badge.plus', link: true },
   home: { kind: 'space', name: ['Home', 'Дом'] },
   longCat: { kind: 'category', id: 'housing', name: 'Household, utilities and home insurance', icon: 'house' },
 };
 
 const STICKER_GROUPS = [
-  { id: 'sticker-styles', title: 'Chip styles', why: 'The reference card once for each chip style. Each board keeps its style when the panel changes. Flat is the default (DESIGN.md §4); every other style is a proposal. The fit rule applies to every style: a chip that does not fit on one line shows its glyph and words without a capsule.', cases: [
+  { id: 'sticker-styles', title: 'Chip styles', why: 'The reference card once for each chip style. Each board keeps its style when the panel changes. Flat is the default (DESIGN.md §4); every other style is a proposal. In every style a chip is not taller than the sentence line. The fit rule applies to every style: a chip that does not fit on one line shows its glyph and words without a capsule, and the glyph stays with the first word.', cases: [
     stkRef('flat', 'Flat', 'A capsule in the category tile color, the category glyph in the category color, and the name in the label color. This is the default.', { sub: 'default' }),
-    stkRef('sticker', 'Sticker', 'A solid tile in the category color, tilted by 8 degrees, with a white keyline. It overlaps the leading edge of a neutral pill. The pill is white on Paper.'),
+    stkRef('sticker', 'Sticker', 'A solid tile in the category color, tilted by 8 degrees. It overlaps the leading edge of a neutral pill and is not taller than the text line. Light appearance: a white mark, a white keyline, and a shadow; the pill is white on Paper. Dark and Ink: a near-black mark, a keyline in the sheet color, and no shadow.'),
     stkRef('outline', 'Outline', 'No fill. A 1 pt keyline in the category color at 45 % opacity. The glyph uses the category color and the name uses the label color.'),
-    stkRef('tile', 'Tile', 'An upright rounded-square tile with a 26 % corner radius and a white keyline, like an app icon. It overlaps the leading edge of a neutral pill. The tile is solid; no gradient.'),
-    stkRef('stack', 'Stack', 'One entity shows one small solid tile inside the leading edge of the pill. A group, such as 3 categories, fans its tiles over the edge (see Chip kinds).'),
-    stkRef('disc', 'Disc', 'A solid disc in the identity color with a white glyph, inside the leading edge of a neutral pill. This is the merchant mark of DESIGN.md §5 used for every kind.'),
-    stkRef('tag', 'Tag', 'Text only in the sheet fill. No glyph, so the category color does not show. Use it for a status word or a count, not for a category.'),
-    stkRef('mono', 'Mono', 'The glyph uses the label color on the sheet fill. Category identity is the name only, so the chip is quiet next to colored rows.'),
+    stkRef('tile', 'Tile', 'An upright rounded-square tile with a 26 % corner radius, like an app icon. It overlaps the leading edge of a neutral pill. The keyline is white in light appearance and the sheet color in Dark and Ink. The tile is solid; no gradient.'),
+    stkRef('stack', 'Stack', 'Round marks, because a capsule in a capsule stays round. One entity shows one small solid disc inside the leading edge of the pill. A group, such as 3 categories, fans its discs over the edge; each disc shows more than half (see Chip kinds).'),
+    stkRef('disc', 'Disc', 'A solid disc in the identity color inside the leading edge of a neutral pill. The mark is white in light appearance and near black in Dark and Ink, for 3:1 or more. This is the merchant mark of DESIGN.md §5 used for every kind.'),
+    stkRef('tag', 'Tag', 'Text only in the sheet fill. Tag applies to count, status, rate, space, date, app, account, and person. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat.'),
+    stkRef('mono', 'Mono', 'Label-color marks on the sheet fill, for the same kinds as Tag. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat. See Chip kinds for Mono on the other kinds.'),
   ] },
-  { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the other kinds are proposals. The chip text is always the label color, and the chip is never a separate control.', cases: [
-    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место после категории {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
+  { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the other kinds are proposals. The chip text is always the label color, and the chip is never a separate control. A route, such as Open in Calendar, is in the context menu and the custom actions of the card, not on the chip.', cases: [
+    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
       why: 'The identity color marks the glyph and the tile. The name uses the label color. The plain name "Groceries" in the sentence is not a chip, because one chip is the rule.' },
-    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Со счёта {chip} оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
+    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
       why: 'An account is a neutral entity: the glyph uses the label color and the capsule uses the sheet fill. The Lucide glyph shows the account type.' },
     { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: 15.99 }, chip: { chip: STK_FIX.streamly } },
-      why: 'A synthetic merchant mark: a white letter on a solid disc in a brand-like color (DESIGN.md §5). No real logo. The capsule stays neutral; only the disc has color.' },
-    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Записи участника {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.anna } },
-      why: 'A member of a shared space. The avatar is a circle with the initial in white on a solid neutral color. The initial is a decorative copy of the name.' },
-    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
-      why: 'A trip is a context, so its mark is a small cover in the solid palette tint with the on-tint glyph. The capsule and the name stay neutral, so the chip does not look like a control.' },
-    { id: 'stk-kind-date', title: 'Date with Calendar link', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, оплатить до {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
-      why: 'A calendar-page mark: a month band in the system calendar red and the day number. The mark repeats the date text and is hidden from VoiceOver. The small arrow means the context menu opens the system Calendar; the chip itself is not a link.' },
-    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.records } },
-      why: 'A count is neutral: a label-color glyph and the sheet fill. The count text carries the plural form of the locale.' },
-    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода, {amount} из {expense}, приходится на {chip}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.three } },
-      why: 'One chip names a group: Housing, Groceries, and Eating out. Stack fans three solid tiles; inline styles show three glyphs in a row. The count text names the group, so the marks are decorative.' },
+      why: 'A synthetic merchant mark: a letter on a solid disc in a brand-like color (DESIGN.md §5). No real logo. The letter is white in light appearance and near black in Dark and Ink. The capsule stays neutral; only the disc has color.' },
+    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.anna } },
+      why: 'A member of a shared space. The avatar is a circle with the initial on a solid neutral color: white in light appearance, near black in Dark and Ink. The initial is a decorative copy of the name.' },
+    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка — {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
+      why: 'A trip is a context, so its mark is neutral: a label-color glyph, or a tile in the sheet fill in the tile styles. The capsule and the name stay neutral, so the chip does not look like a control. A trip cover belongs to the card styles, not to the chip.' },
+    { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
+      why: 'The SF calendar glyph in the label color, or a label-color tile in the tile styles. No month band and no app-icon shape, so the chip does not look like the Calendar app. The glyph is hidden from VoiceOver. Open in Calendar is a context menu item and a custom action of the card.' },
+    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.records } },
+      why: 'A count is neutral: a label-color glyph and the sheet fill in every appearance. The count text carries the plural form of the locale.' },
+    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.three } },
+      why: 'One chip names a group: Housing, Groceries, and Eating out. Stack fans three discs; inline styles show three glyphs in a row. The count text names the group, so the marks are decorative.' },
     { id: 'stk-kind-status', title: 'Status', ...BASE, proposal: true, sentence: ['{label} is {chip}: {amount} of {limit}.', '{label}: {chip}, {amount} из {limit}.'], vars: { label: { text: ['Eating out', 'Кафе и рестораны'] }, chip: { chip: STK_FIX.near }, amount: { amount: 168.40 }, limit: { amount: 200.00 } },
-      why: 'A status word with its SF glyph. The glyph can use the warning color; the words stay in the label color, so the status does not depend on color.' },
-    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана по курсу {chip}: {amount}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: 52.75 } },
-      why: 'A rate is neutral, with the two-arrow SF glyph. 150.71 GEL at 0.35 EUR per GEL gives 52.75 EUR. The rate digits are text in the chip, not an amount span.' },
-    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду, {amount} {date}, добавлен в приложение {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
-      why: 'A system app or route: a white SF glyph on a solid tile in the label color, with the external mark. No real app icon. The route is a context menu item and a custom VoiceOver action of the card.' },
-    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
-      why: 'A shared space is neutral, with the two-person SF glyph. The space name is the name that the members gave it.' },
+      why: 'A status word with its SF glyph. The glyph can use the warning color; a warning tile carries a near-black mark in Dark and Ink. The words stay in the label color, so the status does not depend on color.' },
+    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана в {amount}, курс — {chip}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: 52.75 } },
+      why: 'A rate is neutral, with the Lucide two-arrow glyph. 150.71 GEL at 0.35 EUR per GEL gives 52.75 EUR. The rate digits are text in the chip, not an amount span. VoiceOver reads "0.35 euros per lari", not the symbols.' },
+    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
+      why: 'A system app: an SF glyph on a solid tile in the label color. No real app icon and no external mark. The route is a context menu item and a custom VoiceOver action of the card.' },
+    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
+      why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
   ] },
   { id: 'sticker-several', title: 'Several chips', why: 'Proposal. DESIGN.md §4 allows one chip in a sentence, so every board here needs an owner decision. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
-    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего пришлось на две категории: {a} — {x}, {b} — {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
-    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего пришлось на {chip}: {amount}, оплачено со счёта {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'A colored category chip and a neutral account chip. The neutral chip keeps the category as the main mark.' },
-    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Следующий платёж в категории {cat} — {merchant}: {amount}, {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
       why: 'Three chips of three kinds in one sentence. The line breaks between chips, never inside one.' },
-    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство {space}: {amount}; больше всего пришлось на {cat}, в основном оплачено участником {person} со счёта {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22 }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22 }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
       why: 'Four chips on 440 pt content. The sentence becomes a row of marks and is harder to read than the one-chip form. This board shows the limit, not a recommendation.' },
-    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', '{a}, {b} и {c}: {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22 } },
-      why: 'A chip starts the sentence, and two chips have only a comma between them. The comma stays with the chip before it, so a line never starts with a comma.' },
-    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего пришлось на две категории: {a} — {x}, {b} — {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
-      why: 'Russian puts each chip after a colon or before a dash, so a name keeps its typed form.' },
-    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Следующий платёж в категории {cat} — {merchant}: {amount}, {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
-      why: 'The long Russian category name "Подписки" and the dash keep the merchant name in its typed form.' },
-    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat} {amount}, paid from {acct} on {date}.', 'Больше всего пришлось на {cat}: {amount}, оплачено со счёта {acct} {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
-      why: 'At AX3 the long category chip does not fit on one line, so it shows the plain form and its name wraps. The short chips still fit and keep their capsules.' },
-    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat} {amount}, paid from {acct}.', 'Больше всего пришлось на {cat}: {amount}, оплачено со счёта {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22 } },
+      why: 'A chip starts the English sentence, and two chips have only a comma between them. The comma stays with the chip before it, so a line never starts with a comma. Russian puts the list after a colon, so each name keeps its typed form.' },
+    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+      why: 'Russian puts each chip after a dash and its amount after a colon, so a name keeps its typed form.' },
+    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+      why: 'Each chip follows a dash, so the category, the merchant, and the date keep their typed forms. The date keeps the day and the month together.' },
+    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat} {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
+      why: 'At AX3 the long category chip does not fit on one line, so it shows the plain form and its name wraps. The glyph stays with the first word. The short chips still fit and keep their capsules.' },
+    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat} {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'The case has chips in its sentence, but hidden mode ignores that sentence. The hidden sentence names the subject and shows no chip, no amount, and no sign.' },
   ] },
 ];
 
 /* ===== card surface styles (cards fragment) =====
    One Difference card on other surfaces. The data, the copy, and the chip rule stay the same.
-   compose(parts, c, lang) returns the inner HTML of the .lead element. parts.figs and parts.caption can be empty. */
+   compose(parts, c, lang) returns { head, body, foot } as HTML strings. The template puts them in this order:
+   head (title row, block header, or cover band), then .body (the card button: hero, caption, sentence, and figures),
+   then foot (the action button). Do not put a control in body. parts.figs, parts.caption, and parts.action can be empty. */
 const CS_DETAIL_STATES = ['empty', 'future', 'incomplete', 'error'];
 function csText(pair, lang) { return Array.isArray(pair) ? pair[lang === 'ru' ? 1 : 0] : String(pair == null ? '' : pair); }
 function csCategoryId(c) {
   const first = c.cat && c.cat[0];
   const id = typeof first === 'string' ? first : first && first.id;
   return typeof id === 'string' && /^[a-z]+$/.test(id) ? id : 'uncat';
+}
+/* An action in a style with a side inset gets a wrapper that aligns it with the text. */
+function csFoot(p) { return p.action ? `<div class="cs-foot">${p.action}</div>` : ''; }
+/* Figures and split show Income and Expense in the figures row, so the sentence keeps only the largest-share clause.
+   parts has no separate clause, so this rebuilds it with the template copy helpers (msg, chipHTML, v, fmt).
+   If the case has its own sentence, no largest category, or a missing helper, the full sentence stays. */
+function csShareSentence(p, c, lang) {
+  if (!(p.state === 'ok' || p.state === 'estimate') || c.sentence || !(c.expense > 0)) return p.sentence;
+  if (typeof msg !== 'function' || typeof chipHTML !== 'function' || typeof v !== 'function' || typeof fmt !== 'function') return p.sentence;
+  const amount = (x) => v(fmt(x, p.cur, lang));
+  if (c.tie) return `<p class="sent">${msg('tie', lang, { a: `<span class="n">${esc(plainName(c.tie[0], lang))}</span>`, b: `<span class="n">${esc(plainName(c.tie[1], lang))}</span>`, amount: amount(c.tie[2]) })}</p>`;
+  if (c.cat) return `<p class="sent">${msg('largest', lang, { chip: chipHTML(c.cat[0], lang), amount: amount(c.cat[1]) })}</p>`;
+  return p.sentence;
 }
 const CARD_STYLES = [
   { id: 'lead', label: 'Lead sheet (default)', proposal: false, cls: '', wrap: false, header: 'lead',
@@ -852,38 +928,46 @@ const CARD_STYLES = [
   { id: 'inkcard', label: 'Ink card', proposal: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
     note: 'Near-black card with white ink in the light page. In Dark it is the elevated grouped card.' },
   { id: 'figures', label: 'Lead with figures', proposal: true, cls: 'cs-figures', wrap: false, header: 'lead',
-    note: 'Lead sheet with an Income and Expense row under the sentence. The row repeats two sentence amounts.',
-    compose: (p) => `${p.title}${p.figure}${p.caption}${p.sentence}${p.figs}${p.action}` },
+    note: 'Lead sheet with an Income and Expense row. The sentence keeps only the largest share.',
+    compose: (p, c, lang) => ({ head: p.title, body: `${p.figure}${p.caption}${csShareSentence(p, c, lang)}${p.figs}`, foot: p.action }) },
   { id: 'poster', label: 'Poster', proposal: true, cls: 'cs-poster', wrap: false, header: 'lead',
     note: 'Hero 56, sentence 19, more space. The hero is larger than the lead size.' },
   { id: 'compact', label: 'Compact block', proposal: true, cls: 'card cs-compact', wrap: true, header: 'block',
     note: 'Hero and caption only. The sentence moves to the detail. A state sentence and its action stay.',
-    compose: (p) => `${p.title}${p.figure}${p.caption}${CS_DETAIL_STATES.includes(p.state) ? p.sentence : ''}${p.action}` },
+    compose: (p) => ({ head: p.title, body: `${p.figure}${p.caption}${CS_DETAIL_STATES.includes(p.state) ? p.sentence : ''}`, foot: p.action }) },
   { id: 'inset', label: 'Inset figure', proposal: false, cls: 'cs-inset', wrap: false, header: 'lead',
-    note: 'The hero and caption in an inner card at an 8 pt inset with 18 pt corners. The sheet holds the sentence.',
-    compose: (p) => `<div class="cs-panel">${p.title}${p.figure}${p.caption}</div><div class="cs-body">${p.sentence}${p.action}</div>` },
+    note: 'The title on the sheet, the hero and caption in an inner card at an 8 pt inset with 18 pt corners. The sheet holds the sentence.',
+    compose: (p) => ({ head: `<div class="cs-head">${p.title}</div>`, body: `<div class="cs-panel">${p.figure}${p.caption}</div><div class="cs-text">${p.sentence}</div>`, foot: csFoot(p) }) },
   { id: 'cover', label: 'Context cover', proposal: false, cls: 'cs-cover', wrap: false, header: 'lead',
     note: 'A solid tint cover with a context icon for a trip or event page. Use it only in a context.',
     compose: (p, c, lang) => {
       const cover = c.cover || { name: ['Trip', 'Поездка'], icon: 'luggage' };
       const icon = lc(cover.icon || 'luggage', { size: 40 }) || lc('luggage', { size: 40 });
       const kind = lang === 'ru' ? 'Поездка' : 'Trip';
-      return `<div class="cs-band"><div class="cs-band-text"><span class="cs-band-kind">${esc(kind)}</span><span class="cs-band-name">${esc(csText(cover.name, lang))}</span></div>${icon}</div><div class="cs-body">${p.figure}${p.caption}${p.sentence}${p.action}</div>`;
+      return {
+        head: `<div class="cs-band"><div class="cs-band-text"><span class="cs-band-kind">${esc(kind)}</span><span class="cs-band-name">${esc(csText(cover.name, lang))}</span></div>${icon}</div>`,
+        body: `<div class="cs-text">${p.figure}${p.caption}${p.sentence}</div>`,
+        foot: csFoot(p),
+      };
     } },
   { id: 'banner', label: 'Edge-to-edge sheet', proposal: false, cls: 'cs-banner', wrap: false, header: 'lead',
     note: 'The real lead sheet shape under the status bar: square top corners, 38 pt bottom corners.' },
   { id: 'split', label: 'Split', proposal: true, cls: 'cs-split', wrap: false, header: 'lead',
-    note: 'Hero left, figures right at 400 pt of content or more. It stacks at 375 pt and at AX3.',
-    compose: (p) => `${p.title}<div class="cs-grid"><div class="cs-l">${p.figure}${p.caption}</div>${p.figs ? `<div class="cs-r">${p.figs}</div>` : ''}</div>${p.sentence}${p.action}` },
+    note: 'Hero left, figures right at 400 pt of content or more. The sentence keeps only the largest share.',
+    compose: (p, c, lang) => ({
+      head: p.title,
+      body: `<div class="cs-grid"><div class="cs-l">${p.figure}${p.caption}</div>${p.figs ? `<div class="cs-r">${p.figs}</div>` : ''}</div>${csShareSentence(p, c, lang)}`,
+      foot: p.action,
+    }) },
   { id: 'tinted', label: 'Tinted sheet', proposal: true, cls: 'cs-tinted', wrap: false, header: 'lead',
-    note: 'The palette tint mixed into the sheet. Conflicts with DESIGN.md §9: the tint is for controls and covers.',
-    compose: (p) => `<div class="cs-fill">${p.title}${p.figure}${p.caption}${p.sentence}${p.action}</div>` },
+    note: 'The palette tint mixed into the sheet. Conflicts with DESIGN.md §9: the tint is for controls and covers.' },
   { id: 'category', label: 'Category-tinted sheet', proposal: true, cls: 'cs-category', wrap: false, header: 'lead',
     note: 'The largest category color mixed into the sheet. Conflicts with DESIGN.md §9 neutral first.',
-    compose: (p, c) => `<div class="cs-fill" style="--cc:var(--c-${csCategoryId(c)})">${p.title}${p.figure}${p.caption}${p.sentence}${p.action}</div>` },
+    /* The head carries the category id. cards.css reads it with :has() and sets the color on the whole sheet. */
+    compose: (p, c) => ({ head: `<div class="cs-cc" data-cc="${csCategoryId(c)}">${p.title}</div>`, body: `${p.figure}${p.caption}${p.sentence}`, foot: p.action }) },
   { id: 'sentence-first', label: 'Sentence first', proposal: true, cls: 'cs-sentence-first', wrap: false, header: 'lead',
     note: 'Sentence at 26 first, hero at 34 under it. Conflicts with the owner decision of 2026-10-06.',
-    compose: (p) => `${p.title}${p.sentence}${p.figure}${p.caption}${p.action}` },
+    compose: (p) => ({ head: p.title, body: `${p.sentence}${p.figure}${p.caption}`, foot: p.action }) },
 ];
 
 /* Cases are built on read: this fragment runs before BASE is declared, so a spread of BASE here would fail. */
@@ -894,18 +978,19 @@ function csCases() {
     sentence: ['You spent {spent} on {trip} so far.', 'Вы потратили {spent} в поездке {trip}.'],
     vars: { trip: { chip: { kind: 'trip', name: ['Lisbon', 'Лиссабон'], icon: 'plane' } }, spent: { amount: 412.30 } },
   };
+  const share = 'In native use the sentence drops these two amounts and keeps only the largest share, as shown here.';
   return [
     { id: 'cs-lead', title: 'Lead sheet', sub: 'default', ...BASE, card: 'lead', why: 'The Overview lead: the grouped background as a solid sheet, the title row with the period, and hero 48 above the sentence.' },
     { id: 'cs-page', title: 'Card in page', ...BASE, card: 'page', why: 'The Cash flow block after Customize moves it down. A white card on the grouped background, the block header with a chevron, and hero 34.' },
     { id: 'cs-outline', title: 'Outline card', ...BASE, card: 'outline', why: 'A system background card with a 1 pt keyline on a plain page. Use it where the page is not grouped. The keyline replaces a shadow.' },
-    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', proposal: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The Ink sheet is an open proposal. In Dark this is the elevated grouped card.' },
-    { id: 'cs-figures', title: 'Lead with figures', ...BASE, card: 'figures', proposal: true, why: 'An Income and Expense row under the sentence. It repeats two amounts that the sentence gives, so the block answers its question twice.' },
+    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', proposal: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The Ink sheet is an open proposal. In Dark this is the elevated grouped card, one step lighter than the page card.' },
+    { id: 'cs-figures', title: 'Lead with figures', ...BASE, card: 'figures', proposal: true, why: `An Income and Expense row under the sentence. The row repeats two amounts that the full sentence gives. ${share}` },
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
-    { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only; the sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
-    { id: 'cs-inset', title: 'Inset figure', ...BASE, card: 'inset', why: 'The hero and caption sit in an inner card at an 8 pt inset with 18 pt corners (26 minus 8). The sheet holds the sentence.' },
+    { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
+    { id: 'cs-inset', title: 'Inset figure', ...BASE, card: 'inset', why: 'The title row stays on the sheet. The hero and caption sit in an inner card at an 8 pt inset with 18 pt corners: the 26 pt sheet radius minus the inset. The sheet holds the sentence.' },
     { id: 'cs-cover', title: 'Trip cover', ...BASE, ...trip, card: 'cover', why: 'A solid tint cover with a Lucide context icon on a trip page. The tint fills only the cover. The hero and the sentence stay on the sheet.' },
     { id: 'cs-banner', title: 'Edge-to-edge sheet', ...BASE, card: 'banner', why: 'The lead sheet as it sits under the status bar: square top corners, 38 pt bottom corners, and 20 pt side margins.' },
-    { id: 'cs-split', title: 'Split', ...BASE, card: 'split', proposal: true, why: 'At 375 pt the figures stack under the caption. The figures repeat the sentence amounts.' },
+    { id: 'cs-split', title: 'Split', ...BASE, card: 'split', proposal: true, why: `At 375 pt the figures stack under the caption. The figures repeat two amounts of the full sentence. ${share}` },
     { id: 'cs-tinted', title: 'Tinted sheet', ...BASE, card: 'tinted', proposal: true, why: 'The palette tint mixed into the sheet at the tile percentage. Conflicts with DESIGN.md §9: the tint marks controls and covers, not ordinary content.' },
     { id: 'cs-category', title: 'Category-tinted sheet', ...BASE, card: 'category', proposal: true, why: 'The largest category color mixed into the sheet. Conflicts with §9 neutral first. The fill changes with the data, and the chip sits on its own color.' },
     { id: 'cs-sentence-first', title: 'Sentence first', ...BASE, card: 'sentence-first', proposal: true, why: 'The sentence at 26 leads and the hero at 34 follows. Conflicts with the owner decision of 2026-10-06: the Difference hero sits above the sentence.' },
@@ -945,13 +1030,13 @@ const GROUPS = [
   { id: 'state', title: 'State', why: 'Empty, partial (Incomplete), estimate, error, loading, and hidden each have their own sentence (DESIGN.md §4). A state word stays in the hero or the caption because it changes the meaning of the figure.', cases: [
     { id: 'empty', title: 'Empty', state: 'empty', period: '1–24 Sep', why: 'The empty state puts its action in place: one button, no greeting, no exclamation mark.' },
     { id: 'incomplete', title: 'Incomplete', state: 'incomplete', ...BASE, why: 'A missing current GEL rate makes the consolidated sum incomplete. The hero says Incomplete; Income stays exact; one resolving action stays on the card.' },
-    { id: 'estimate', title: 'Estimate', ...BASE, status: 'estimate', why: 'A converted record at an accepted older rate: the caption carries the word Estimate in the label color and an Info button opens the conversion basis. Spent reads "an estimated".' },
+    { id: 'estimate', title: 'Estimate', ...BASE, status: 'estimate', why: 'A converted record at an accepted older rate: the caption carries the word Estimate in the label color. Conversion basis is a custom action and a menu item, not a button inside the card. Spent reads "an estimated".' },
     { id: 'error', title: 'Load failure', state: 'error', period: '1–24 Sep', why: 'No fabricated figure. The sentence names the affected period and that saved records are safe; Retry stays on the card.' },
     { id: 'loading', title: 'Loading', state: 'loading', period: '1–24 Sep', why: 'Static placeholders in the sheet fill, one unit. No shimmer, no gradient, no digit roll on first view.' },
     { id: 'hidden', title: 'Hidden mode', state: 'hidden', ...BASE, why: 'The symbol stays next to the hidden value. The sentence names the subject and the period and states that amounts are hidden. No sign, no chip, no direction words.' },
   ] },
   { id: 'locale', title: 'Locale and currency', why: 'The locale sets the order of symbol and digits; the sign stays with the digits. A currency without a symbol shows its code at the caption size.', cases: [
-    { id: 'ru', title: 'Russian', ...BASE, lang: 'ru', why: 'Space grouping, decimal comma, trailing symbol with a narrow space. The chip follows a colon so the typed name keeps its form.' },
+    { id: 'ru', title: 'Russian', ...BASE, lang: 'ru', why: 'Space grouping, decimal comma, trailing symbol with a narrow space. The chip follows a dash so the typed name keeps its form in any case.' },
     { id: 'ru-neg', title: 'Russian, negative', ...BASE, lang: 'ru', diff: -412.33, income: 965.89, why: 'The minus stays with the digits before the trailing symbol.' },
     { id: 'usd', title: 'USD reporting currency', ...BASE, cur: 'USD', why: 'Symbol in the caption color at 0.58 of the digits.' },
     { id: 'gel', title: 'GEL reporting currency', ...BASE, cur: 'GEL', why: 'The lari symbol at the same prefix size.' },
@@ -961,7 +1046,7 @@ const GROUPS = [
   { id: 'size', title: 'Text size and width', why: 'Dynamic Type applies to both faces. The hero keeps its size per surface and scales down only to fit. A chip that no longer fits on one line shows in plain form; at accessibility sizes it can take its own line.', cases: [
     { id: 'xxl', title: 'xxL', ...BASE, size: 'xxl', why: 'Body 21: hero 56, sentence 26. The chip still fits on one line.' },
     { id: 'ax3', title: 'AX3', ...BASE, size: 'ax3', why: 'Body 40: hero 64, sentence 36. The chip still fits on one line, so it keeps its capsule and the amount moves to the next line.' },
-    { id: 'ax3-ru', title: 'AX3, Russian', ...BASE, size: 'ax3', lang: 'ru', why: 'The same fit rule with the Russian order; the chip follows the colon.' },
+    { id: 'ax3-ru', title: 'AX3, Russian', ...BASE, size: 'ax3', lang: 'ru', why: 'The same fit rule with the Russian order; the chip follows the dash.' },
     { id: 'wide', title: '440 pt content', ...BASE, width: 440, why: 'iPhone Pro Max or an iPad column. The same component with more room; the hero does not grow.' },
     { id: 'wide-long', title: '440 pt, long category', ...BASE, width: 440, cat: [{ id: 'housing', name: 'Household, utilities and home insurance', icon: 'house' }, 752.50], why: 'With more width the long chip can fit on its own line and keeps its capsule.' },
   ] },
@@ -969,8 +1054,8 @@ const GROUPS = [
     { id: 'lead', title: 'Lead sheet', sub: '48 pt hero', ...BASE, why: 'The grouped background as the sheet, 26 pt corners in this crop; the real sheet has 38 pt bottom corners under the status bar.' },
     { id: 'card', title: 'Card in the page', sub: '34 pt hero', ...BASE, card: 'page', why: 'Block header with the chevron, the hero at 34, the sentence at 19. Same copy, same chip rule.' },
     { id: 'card-dark', title: 'Card, hidden mode', ...BASE, card: 'page', state: 'hidden', why: 'The card keeps the hidden sentence and the symbol next to the hidden value.' },
-    { id: 'pressed', title: 'Pressed', ...BASE, pressed: true, why: 'A quiet darkening of the whole sheet while pressed; no scale, no glow. Release opens the Cash flow detail.' },
-    { id: 'menu', title: 'Context menu', ...BASE, menu: true, why: 'The chip is not a control. Its destination is a menu item and a custom VoiceOver action of the card. Secondary routes live here, not as links in the text.' },
+    { id: 'pressed', title: 'Pressed', ...BASE, pressed: true, why: 'A quiet darkening of the whole sheet while pressed; no scale, no glow. Release opens the Cash flow detail. The period control and the action are separate controls outside the tappable region.' },
+    { id: 'menu', title: 'Context menu', ...BASE, menu: true, why: 'The chip is not a control. Its destination is a menu item and a custom VoiceOver action of the card, listed under every board. Secondary routes live here, not as links in the text.' },
   ] },
   ...(typeof STICKER_GROUPS !== 'undefined' ? STICKER_GROUPS : []),
   ...(typeof CARD_GROUPS !== 'undefined' ? CARD_GROUPS : []),
@@ -986,17 +1071,11 @@ function renderPanel() {
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
-    <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; sign and currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence. Surface: the lead sheet or a card, solid, no gradient, no glass.</p>
+    <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; sign and currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence, never taller than the line. Surface: the lead sheet or a card, solid, no gradient, no glass. Structure: the title row and period control, then the tappable region (hero, caption, sentence), then one optional action as a separate control.</p>
     <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a case that needs an owner decision. Every other board follows DESIGN.md §2, §4, and §13.</p>`;
 }
-function menuHTML(lang) {
-  const ru = lang === 'ru';
-  return `<div class="menu" role="menu" aria-label="${ru ? 'Карточка движения денег' : 'Cash flow card'}">
-    <div>${ru ? 'Открыть движение денег' : 'Open Cash flow'}${sf('chart.bar')}</div>
-    <div>${ru ? 'Открыть «Жильё»' : 'Open Housing'}${lc('house')}</div>
-    <div>${ru ? 'Показать списком' : 'Show as list'}${sf('list.bullet')}</div>
-    <div>${ru ? 'Скрыть суммы' : 'Hide amounts'}${sf('eye.slash')}</div>
-  </div>`;
+function menuHTML(c, lang) {
+  return `<div class="menu" role="menu" aria-label="${lang === 'ru' ? 'Карточка движения денег' : 'Cash flow card'}">${cardActions(c, lang).map((i) => `<div role="menuitem">${esc(i.t)}${i.icon}</div>`).join('')}</div>`;
 }
 function board(c) {
   const lang = c.lang || S.lang;
@@ -1005,9 +1084,10 @@ function board(c) {
   const html = card(c, { pressed: c.pressed });
   const reads = readout(c, lang, c.cur || 'EUR');
   return `<section class="board" data-case="${c.id}"><h3>${esc(c.title)}${c.sub ? `<small>${esc(c.sub)}</small>` : ''}${c.open ? '<span class="tag">Open</span>' : ''}${c.lang && c.lang !== S.lang ? `<small>${c.lang === 'ru' ? 'ru' : 'en'}</small>` : ''}${c.proposal ? '<span class="tag ok">Proposal</span>' : ''}</h3>
-    <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(lang) : ''}</div>
+    <div class="${cls}" data-pal="${S.pal}" style="--w:${width}px">${html}${c.menu ? menuHTML(c, lang) : ''}</div>
     <p class="why" style="max-width:${width}px">${esc(c.why)}</p>
     <p class="reads" style="max-width:${width}px"><b>VoiceOver</b> ${esc(reads)}</p>
+    <p class="reads" style="max-width:${width}px"><b>${T('Actions', lang)}</b> ${esc(cardActions(c, lang).map((i) => i.t).join(' · '))}</p>
   </section>`;
 }
 function renderStage() {
@@ -1041,6 +1121,18 @@ function renderNotes() {
     </table>
     <h2>Motion (§10)</h2><p>A value change rolls only the changed digits. A sign, currency, Incomplete, Estimate, or hidden change crossfades the whole figure; a state change crossfades the whole sentence; a replaced chip crossfades. No motion on first view, tab return, or space change. This page shows final values only.</p>
     <h2>Accessibility</h2><p>The card is one element. The VoiceOver line under each board is the proposed label: Difference, the signed exact value, the period and status, then the sentence with exact values and no icon names. The chip destination is a custom action. Text wraps at every size; names and amounts do not truncate.</p>
+    <h2>Audit of 2026-10-07, applied</h2>
+    <ul>
+      <li>Structure: the card is no longer one button that holds other buttons. The tappable region holds the hero, caption, and sentence; the period control and the action are separate controls. The Info button is gone; Conversion basis is a custom action and menu item.</li>
+      <li>Dark and Ink marks: solid identity tiles use a near-black mark instead of white, so every glyph is 3:1 or better. Keylines use the sheet color in Dark and Ink, with no drop shadow there.</li>
+      <li>Date and app stickers: no Calendar-icon look, no red band, no external-link arrow; the route is a menu item and a custom action.</li>
+      <li>Chips never exceed the sentence line; the plain form keeps the glyph with the first word; punctuation sits close to a capsule.</li>
+      <li>Ink appearance: cards in the page reset the tint, status tones, and the pressed overlay to light values.</li>
+      <li>Dynamic Type: the period control, glyphs, cover band, and figures scale with the size tokens; the state word is larger than the sentence.</li>
+      <li>Russian: a chip follows a dash or a colon, never a preposition; a day never separates from its month; "неполный" and "Неполные данные".</li>
+      <li>Hidden mode speaks the hidden statement once; the rate chip has a spoken form.</li>
+      <li>Spacing on the 4/8/12/16/24/32 scale; action buttons are capsules; Lagoon is the default palette; the trip tile is neutral; Tag and Mono keep category identity by falling back to the flat chip.</li>
+    </ul>
     <h2>Open for the owner</h2>
     <ul>
       <li>Tie for the largest share: two plain names and no chip, or one chip for the first by name order.</li>
@@ -1049,7 +1141,7 @@ function renderNotes() {
       <li>Estimate: the caption word with an Info button (shown), or the word inside the sentence only.</li>
       <li>Several stickers in one sentence: DESIGN.md §4 allows one chip. The "Several stickers" group shows what two, three, and four chips look like; accepting any of them changes that rule.</li>
       <li>New sticker kinds (account, merchant, person, trip, date, count, status, rate, app, space) and the date and app stickers that open a system app: DESIGN.md names only entity chips (category, account, trip). A chip stays part of the card; its destination is a menu item and a VoiceOver action.</li>
-      <li>Sticker details: the tilted sticker tile rises into the line above at AX3 (from the original sticker design); in the stack style the second and third tiles of a group show only as narrow strips; a merchant mark is a rounded square in the tile and stack styles and a disc elsewhere.</li>
+      <li>Sticker details: a merchant mark is a rounded square in the tile and stack styles and a disc elsewhere.</li>
       <li>Card styles: the lead sheet and the page card follow DESIGN.md. Tinted, category-tinted, and sentence-first cards conflict with §9 (tint on content) or with the 2026-10-06 decision (hero above the sentence) and are shown for comparison only.</li>
     </ul>
     <h2>Native handoff</h2>
@@ -1057,7 +1149,7 @@ function renderNotes() {
       <tr><td>Hero</td><td>Text with Geist Bold and Medium runs, tabular digits, minimumScaleFactor on one line</td><td>Snapshot at L, xxL, AX3 in both appearances; the sign stays with the digits in en and ru</td></tr>
       <tr><td>Sentence and chip</td><td>AttributedString with a custom attribute for the chip; one localized string with typed placeholders</td><td>The fit rule: capsule only when the chip and its punctuation fit one line; a long name at 375 pt shows the plain form</td></tr>
       <tr><td>States</td><td>One enum: ok, empty, future, incomplete, estimate, error, loading, hidden</td><td>Swift Testing at the summary boundary: each state produces its sentence; hidden shows no chip and no sign</td></tr>
-      <tr><td>Card</td><td>Button with a context menu and accessibility actions</td><td>UI test: the card opens the detail; the chip route is a menu item and a custom action</td></tr>
+      <tr><td>Card</td><td>A tappable region (hero, caption, sentence) with a context menu and custom accessibility actions; the period control and the resolving action are sibling controls</td><td>UI test: the region opens the detail; Retry, Add rate, and Add transaction are reachable as their own VoiceOver stops; each chip route and Conversion basis appear as custom actions</td></tr>
     </table>
     <p>Unrun: native rendering, VoiceOver output, Dynamic Type on device, and the digit roll. Browser layout of this page is checked in the evidence of the change that adds it.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide, ISC. SF Symbols are Apple artwork for a mock-up of an app for Apple platforms and are not covered by the repository license.</div>`;
