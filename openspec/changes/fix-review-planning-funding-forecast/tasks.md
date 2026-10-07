@@ -19,8 +19,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F380 Forecast aborts on a dispute after future coverage
 
-- [ ] 4.1 Add `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: a 100 EUR obligation with disputed 100 and a linked payment dated after the cutoff evaluates and adds no flow; a disputed amount in another currency still throws a currency mismatch. Red: `outOfRange` is thrown for the first case. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
-- [ ] 4.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunState.swift` `captureObligations`, remove the `disputed.amount <= remaining.amount` guard and keep the currency and nonnegative checks. Check: the same filter passes.
+- [x] 4.1 Add `Tests/VeyrandiCoreTests/Planning/ForecastRunBoundaryTests.swift` cases: a 100 EUR obligation with disputed 100 and a linked payment dated after the cutoff evaluates and adds no flow; a disputed amount in another currency still throws a currency mismatch. Red: `outOfRange` is thrown for the first case. Check: `swift test --jobs 3 -Xswiftc -warnings-as-errors --filter ForecastRunBoundaryTests`.
+- [x] 4.2 In `Sources/VeyrandiCore/Domain/Planning/ForecastRunState.swift` `captureObligations`, remove the `disputed.amount <= remaining.amount` guard and keep the currency and nonnegative checks. Check: the same filter passes.
 
 ## 5. F642 Missing entry precision
 

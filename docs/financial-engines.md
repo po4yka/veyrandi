@@ -66,6 +66,7 @@ remaining obligations and unmaterialized assumptions. Explicit source links repl
 an assumption by its obligation and covered obligation portions by actuals. A due
 900 obligation covered by actual 300 contributes actual 300 plus remaining 600,
 not 1,800. An unlinked equal amount is not proof of the same economic payment.
+A dispute does not change any forecast flow; the run checks its currency and sign but not its size against the remaining amount, which the obligation calendar validates for the current date.
 
 Sort by financial day and stable source identity, sum each day, then emit end-of-day
 balances. This makes input order irrelevant and avoids an invented intraday order.
