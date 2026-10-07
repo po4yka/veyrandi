@@ -6,8 +6,8 @@ Implementation order differs from the numbering in three places, to keep each fi
 
 ## 1. F325 Cash funding allocation period
 
-- [ ] 1.1 Add tests in `BudgetCashFundingTests`: an allocation inside the period counts; a disjoint allocation adds nothing and raises no gap; an overlapping allocation and a period-less allocation for a non-cutoff period raise "budget funding period" and give no capacity. Red.
-- [ ] 1.2 Attribute allocations by containment in `BudgetCashFunding.cashFunding` and raise the gap (design: Cash-assignment funding). Check: focused `BudgetCashFundingTests` and the existing cash test pass.
+- [x] 1.1 Add tests in `BudgetCashFundingTests`: an allocation inside the period counts; a disjoint allocation adds nothing and raises no gap; an overlapping allocation and a period-less allocation for a non-cutoff period raise "budget funding period" and give no capacity. Red.
+- [x] 1.2 Attribute allocations by containment in `BudgetCashFunding.cashFunding` and raise the gap (design: Cash-assignment funding). Check: focused `BudgetCashFundingTests` and the existing cash test pass.
 
 ## 2. F324 Cash ratio and card purchase
 

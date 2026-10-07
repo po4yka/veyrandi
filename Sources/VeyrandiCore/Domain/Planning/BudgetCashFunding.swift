@@ -25,21 +25,30 @@ extension BudgetEngine {
         }
         try source.funding.requireCurrent(context.basis)
         guard source.funding.read.cutoff == context.cutoff else { throw DomainValidationError.conflict }
+        let records = source.funding.read.records
+        let allocations = records.allocations.filter {
+            $0.target == source.target && $0.metadata.state.hasFinancialEffect
+        }
         guard source.funding.isComplete else {
             gaps.append("budget funding incomplete")
             return nil
         }
         var assigned = PlanningEngineArithmetic.zero(input.budget.definition.currency)
         var outstanding = assigned
-        for allocation in source.funding.read.records.allocations where allocation.target == source.target {
-            guard allocation.metadata.state.hasFinancialEffect,
-                allocation.period == period.definition.dates
-                    || (allocation.period == nil && period.definition.dates.contains(context.cutoff))
-            else { continue }
-            let released = source.funding.read.records.uses.filter {
+        for allocation in allocations {
+            switch attribution(of: allocation, to: period.definition.dates, cutoff: context.cutoff) {
+            case .disjoint: continue
+            case .ambiguous:
+                gaps.append("budget funding period")
+                return nil
+            case .contained: break
+            }
+            let released = records.uses.filter {
                 guard $0.allocation.id == allocation.id else { return false }
-                if case .consumed = $0.kind { return false }
-                return true
+                switch $0.kind {
+                case .consumed: return false
+                case .reassigned, .released: return true
+                }
             }
             let net = try allocation.remaining(after: released)
             guard let remaining = source.funding.outstanding[allocation.id],
@@ -54,6 +63,19 @@ extension BudgetEngine {
         }
         return BudgetFundingAmounts(assigned: assigned, outstanding: outstanding)
     }
+    private enum Attribution { case contained, disjoint, ambiguous }
+
+    /// An allocation counts when its period lies inside the budget period, or when it has no period and the
+    /// budget period contains the cutoff. A disjoint allocation belongs to another period. Anything else
+    /// cannot be attributed without inventing a split.
+    private static func attribution(
+        of allocation: FundingAllocation, to dates: FinancialDateRange, cutoff: FinancialDate
+    ) -> Attribution {
+        guard let range = allocation.period else { return dates.contains(cutoff) ? .contained : .ambiguous }
+        if dates.start <= range.start && range.end <= dates.end { return .contained }
+        return range.end < dates.start || dates.end < range.start ? .disjoint : .ambiguous
+    }
+
     static func captureFunding(_ input: BudgetCalculationInput) -> [CalculationInputRevision] {
         input.retained.cashFunding.values.flatMap {
             $0.funding.read.records.targets.map { PlanningEngineCapture.record($0.id, $0.metadata) }

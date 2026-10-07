@@ -117,7 +117,13 @@ Rollover is zero, positive-only or signed. A cap restricts only positive carry.
 An unknown prior carry makes dependent capacity unknown. Closed periods retain
 their previous basis and expose divergence after an actual correction. Cash
 assignment budgets use current funding assignments and outstanding backing;
-they do not convert an expense limit into available cash.
+they do not convert an expense limit into available cash. An allocation counts
+for a budget period when its own period lies inside the budget period, or when
+it has no period and the budget period contains the cutoff. An allocation in a
+disjoint period belongs to that other period. An allocation that overlaps the
+budget period without lying inside it, and a period-less allocation for a
+period without the cutoff, cannot be attributed: the budget reports a gap and
+its capacity stays unknown.
 
 Plan unit costs use `quantity * unit price`. Low/target/high scenarios retain
 missing endpoints. Tax components use an explicit component base and user rate.

@@ -1,0 +1,67 @@
+import VeyrandiCore
+
+/// Builds a cash-assignment budget with one period and one funding target for budget tests.
+struct BudgetCashFundingFixture {
+    let fixture: FinancialEngineFixture
+    let target: FundingTarget
+    let targetReference: ScopedReference<FundingTarget>
+    var extraTargets: [FundingTarget] = []
+    var allocations: [FundingAllocation] = []
+    var uses: [FundingUse] = []
+    var ledgerEvents: [LedgerEvent] = []
+    var extraAccounts: [(Account, AccountUnit)] = []
+    var rates: [ExchangeRateBasis] = []
+
+    init(purpose: FundingPurpose = .envelope) throws {
+        fixture = try FinancialEngineFixture()
+        target = try FundingTarget(
+            metadata: fixture.metadata, name: "Envelope", definition: .init(purpose: purpose))
+        targetReference = .init(spaceID: fixture.metadata.spaceID, id: target.id)
+    }
+
+    func allocation(_ amount: String, period: FinancialDateRange? = nil) throws -> FundingAllocation {
+        try FundingAllocation(
+            metadata: fixture.metadata, target: targetReference,
+            assignment: .init(money: Money(amount, currency: .usd)), period: period)
+    }
+
+    func use(_ allocation: FundingAllocation, _ amount: String, kind: FundingUseKind) throws -> FundingUse {
+        try FundingUse(
+            metadata: fixture.metadata, allocation: .init(spaceID: fixture.metadata.spaceID, id: allocation.id),
+            money: Money(amount, currency: .usd), kind: kind)
+    }
+
+    func range(_ startDay: Int, _ endDay: Int, month: Int = 10) throws -> FinancialDateRange {
+        try FinancialDateRange(
+            start: FinancialDate(year: 2026, month: month, day: startDay),
+            end: FinancialDate(year: 2026, month: month, day: endDay))
+    }
+
+    func evaluate(budgetDates: FinancialDateRange) throws -> FinancialCalculationResult<[BudgetPeriodCalculation]> {
+        let ledger = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account] + extraAccounts.map(\.0),
+            units: [fixture.unit] + extraAccounts.map(\.1), openings: [fixture.opening], events: ledgerEvents)
+        var records = FundingRecords()
+        records.targets = [target] + extraTargets
+        records.allocations = allocations
+        records.uses = uses
+        records.rates = rates
+        let read = try fixture.read(ledger: ledger).fundingRead(
+            cutoff: fixture.day, reportingCurrency: .usd, records: records)
+        let funding = try FundingEngine.evaluate(read: read, currentReadBasis: fixture.basis)
+        let budget = try Budget(
+            metadata: fixture.metadata, definition: .init(name: "Envelope", mode: .cashAssignment, currency: .usd))
+        let period = try BudgetPeriod(
+            metadata: fixture.metadata, budget: .init(spaceID: fixture.metadata.spaceID, id: budget.id),
+            definition: .init(dates: budgetDates, rollover: BudgetRollover()))
+        var retained = BudgetRetainedBasis()
+        retained.cashFunding[period.id] = try .init(target: targetReference, funding: funding)
+        let context = try FinancialCalculationContext(
+            basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)
+        return try BudgetEngine.evaluate(
+            .init(budget: budget, periods: [period], ledger: ledger, retained: retained),
+            context: context, current: fixture.basis)
+    }
+}
+
+func rational(_ text: String) throws -> ExactRational { ExactRational(try ExactDecimal(text)) }
