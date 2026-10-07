@@ -107,13 +107,13 @@ Groups follow the issue order of the review file `integration-b.json`. Each beha
 
 ## 22. F578 Foreign space references
 
-- [ ] 22.1 Add a test in `Tests/VeyrandiCoreTests/Integration/AnalysisRecordsTests.swift`: a snapshot with a reference in space B and a disclosure that lists both spaces throws `scopeMismatch`. Red: it is accepted.
-- [ ] 22.2 Require every reference space to equal the snapshot space. Check: focused `AnalysisRecordsTests`.
+- [x] 22.1 Add a test in `Tests/VeyrandiCoreTests/Integration/AnalysisRecordsTests.swift`: a snapshot with a reference in space B and a disclosure that lists both spaces throws `scopeMismatch`. Red: it is accepted.
+- [x] 22.2 Require every reference space to equal the snapshot space. Check: focused `AnalysisRecordsTests`.
 
 ## 23. F577 Retained inputs outside the period
 
-- [ ] 23.1 Add tests: a disclosure for October with a retained input dated September 30 throws `scopeMismatch`; an input dated October 15 passes; an input without dates passes; a disclosure without a period accepts all. Red: the September case passes.
-- [ ] 23.2 Check each dated retained input against the disclosure period with `CalculationDateValidation.selectedDate` and the financial date. Check: focused `AnalysisRecordsTests`.
+- [x] 23.1 Add tests: a disclosure for October with a retained input dated September 30 throws `scopeMismatch`; an input dated October 15 passes; an input without dates passes; a disclosure without a period accepts all. Red: the September case passes.
+- [x] 23.2 Check each dated retained input against the disclosure period with `CalculationDateValidation.selectedDate` and the financial date. Check: focused `AnalysisRecordsTests`.
 
 ## 24. F585 Protected bytes in descriptions
 

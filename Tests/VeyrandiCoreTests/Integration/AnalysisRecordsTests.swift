@@ -164,9 +164,47 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
     }
 
+    @Test("A disclosure that lists more spaces still accepts a snapshot from one space")
+    func disclosureListingExtraSpaces() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [.init(reference: reference, revision: .initial, values: [])])
+        let both = try AnalysisScope(spaces: [metadata.spaceID, SpaceID()], domains: [.activity])
+        let input = try ResolvedContextInput(snapshot: snapshot, disclosure: both)
+        #expect(input.snapshot.inputs.map(\.reference) == [reference])
+    }
+
+    @Test("Retained inputs must lie inside the disclosed period")
+    func retainedInputDates() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let october = try FinancialDateRange(
+            start: .init(year: 2026, month: 10, day: 1), end: .init(year: 2026, month: 10, day: 31))
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity], period: october)
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let record = CalculationInputRevision(reference: reference, revision: .initial, values: [])
+        func snapshot(inputDay: FinancialDate?, dated: Bool = true) throws -> CalculationSnapshot {
+            try contextSnapshot(
+                metadata: metadata, period: october, records: [record], inputDay: inputDay, dated: dated)
+        }
+        let september = try FinancialDate(year: 2026, month: 9, day: 30)
+        let november = try FinancialDate(year: 2026, month: 11, day: 1)
+        let middle = try FinancialDate(year: 2026, month: 10, day: 15)
+        for outside in [september, november] {
+            #expect(throws: DomainValidationError.scopeMismatch, "\(outside)") {
+                try ResolvedContextInput(snapshot: snapshot(inputDay: outside), disclosure: scope)
+            }
+        }
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: middle), disclosure: scope)
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: nil, dated: false), disclosure: scope)
+        let unbounded = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: september), disclosure: unbounded)
+    }
+
     private func contextSnapshot(
         metadata: RecordMetadata, period: FinancialDateRange?, records: [CalculationInputRevision] = [],
-        disclosure: CalculationDisclosure? = nil
+        disclosure: CalculationDisclosure? = nil, inputDay: FinancialDate? = nil, dated: Bool = true
     ) throws -> CalculationSnapshot {
         let read = try CalculationReadBasis(
             spaceID: metadata.spaceID, principal: .init(), storeID: UUID(),
@@ -177,7 +215,7 @@ struct AnalysisRecordsTests {
                 record: record,
                 metadata: RecordMetadata(spaceID: metadata.spaceID, revision: record.revision), readBasis: read,
                 details: CalculationInputDetails(
-                    dates: DateRoles(financialDate: day),
+                    dates: dated ? DateRoles(financialDate: inputDay ?? day) : nil,
                     disclosure: disclosure ?? CalculationDisclosure(domains: [.activity])))
         }
         let query = try CalculationQuery(
