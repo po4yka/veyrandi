@@ -18,6 +18,9 @@ struct RemainingDepositTests {
         let accepted = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.5"),
             provenance: .init(source: "Accepted settlement", date: finance.day))
+        let later = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
+            provenance: .init(source: "Later observation", date: finance.day.adding(days: 1)))
         let returned = try LedgerEvent(
             metadata: finance.metadata, dates: .init(financialDate: finance.day),
             content: .init(
@@ -57,7 +60,15 @@ struct RemainingDepositTests {
         let inverse = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("2"),
             provenance: accepted.provenance)
-        for evidence in [[inverse], []] {
+        let laterContext = try FinancialCalculationContext(
+            basis: finance.basis, cutoff: finance.day.adding(days: 2), reportingCurrency: .usd,
+            rates: [market, later])
+        for (evidence, evidenceContext) in [([inverse], context), ([], context), ([], laterContext)] {
+            let evidenceEstimate = try PlanCostEngine.evaluate(
+                .init(
+                    plan: fixture.plan.plan, variants: [fixture.plan.variant],
+                    selected: [fixture.plan.variant.id], components: [cost]),
+                context: evidenceContext, current: finance.basis)
             let revised = try LedgerEvent(
                 id: returned.id, metadata: returned.metadata, dates: returned.dates,
                 content: .init(
@@ -67,8 +78,8 @@ struct RemainingDepositTests {
                 spaceID: finance.metadata.spaceID, accounts: [finance.account], units: [finance.unit, foreign],
                 openings: [finance.opening], events: [paid, revised])
             let recalculated = try PlanActualEngine.evaluate(
-                .init(estimate: estimate, ledger: revisedLedger, records: records),
-                context: context, current: finance.basis)
+                .init(estimate: evidenceEstimate, ledger: revisedLedger, records: records),
+                context: evidenceContext, current: finance.basis)
             if evidence.isEmpty {
                 #expect(!recalculated.gaps.isEmpty)
                 #expect(recalculated.value?.variance == nil)

@@ -2,7 +2,7 @@ import Testing
 import VeyrandiCore
 
 @Suite struct CardFundingBoundaryTests {
-    @Test func acceptedRateBoundsHistoricalCardCoverage() throws {
+    @Test func laterInverseObservationCannotExpandHistoricalCardCoverage() throws {
         let fixture = try CardFundingFixture()
         let base = fixture.base
         let component = try EventComponent(
@@ -14,6 +14,9 @@ import VeyrandiCore
         let accepted = try ExchangeRateBasis(
             pair: .init(source: .eur, destination: .usd), rate: ExactDecimal("0.5"),
             provenance: .init(source: "Accepted card transaction", date: base.day))
+        let later = try ExchangeRateBasis(
+            pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("1"),
+            provenance: .init(source: "Later inverse observation", date: base.day.adding(days: 1)))
         let event = try LedgerEvent(
             metadata: base.metadata, dates: .init(financialDate: base.day),
             content: .init(
@@ -21,6 +24,7 @@ import VeyrandiCore
                 annotations: .init(conversionRates: [accepted])))
         var records = fixture.read.funding.records
         records.events = [event]
+        records.rates.append(later)
         records.balances[.init(spaceID: base.metadata.spaceID, id: fixture.cardUnit.id)] = .anchored(
             try Money("-20", currency: .usd))
         let read = CardFundingRead(
