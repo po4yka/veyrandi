@@ -39,9 +39,7 @@ struct AssetHoldingState {
             guard actions.filter(\.kind.changesQuantity).count <= 1 else {
                 throw DomainValidationError.invalidValue("same-day corporate actions")
             }
-            for action in actions where action.asset == asset {
-                try apply(action, startQuantity: startQuantity)
-            }
+            for action in actions { try apply(action, startQuantity: startQuantity) }
             let movements = input.movements.filter {
                 $0.definition.date == date && $0.metadata.state.hasFinancialEffect
             }.sorted { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }

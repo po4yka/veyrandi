@@ -365,4 +365,40 @@ struct HistoryCorporateChainTests {
         #expect(
             result.value?.inventory.lots.map(\.cost) == [try MoneyCalculations.quantity(Money("100", currency: .usd))])
     }
+
+    /// A distribution does not change the quantity, so it belongs to the asset held at the start of its date.
+    @Test(arguments: [true, false])
+    func distributionOfTheOldAssetOnTheConversionDateIsAcceptedInEitherIDOrder(distributionFirst: Bool) throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let target = reference(scenario, asset())
+        let conversion = try scenario.action(
+            .conversion(target: target, ratio: ExactDecimal("2")), day: 2,
+            id: EntityID(HistoryScenario.uuid(distributionFirst ? 2 : 1)))
+        let distribution = try scenario.action(
+            .distribution(perUnit: Money("1", currency: .usd)), day: 2,
+            id: EntityID(HistoryScenario.uuid(distributionFirst ? 1 : 2)))
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]),
+            actions: [conversion, distribution], acquisitionTrades: [:],
+            corporateLots: [try reviewed(scenario, lot: lot, action: conversion, quantity: "6")])
+        let result = try scenario.evaluate(records)
+        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("6")])
+    }
+
+    @Test func distributionOfTheNewAssetOnTheConversionDateFails() throws {
+        let scenario = try HistoryScenario(quantity: "3", cost: "100")
+        let lot = try scenario.lot(quantity: "3", cost: "100")
+        let target = reference(scenario, asset())
+        let conversion = try scenario.action(.conversion(target: target, ratio: ExactDecimal("2")), day: 2)
+        let distribution = try scenario.action(
+            .distribution(perUnit: Money("1", currency: .usd)), day: 2, asset: target)
+        let records = CostBasisRecords(
+            base: CostBasisRecords(position: scenario.position, lots: [lot]),
+            actions: [conversion, distribution], acquisitionTrades: [:],
+            corporateLots: [try reviewed(scenario, lot: lot, action: conversion, quantity: "6")])
+        #expect(throws: DomainValidationError.invalidValue("unrelated corporate action")) {
+            try scenario.evaluate(records)
+        }
+    }
 }
