@@ -82,7 +82,7 @@ extension AssetValuationCalculationTests {
         #expect(value.value?.reportingValue?.value == ExactRational(try ExactDecimal("100")))
         #expect(value.value?.quote == quote)
     }
-    @Test func staleProviderPriceIsUnavailableAndFutureQuoteCannotWin() throws {
+    @Test func staleProviderPriceIsUnavailable() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let position = try CapitalCalculationFixture.position(metadata)
         let context = try CapitalCalculationFixture.context(

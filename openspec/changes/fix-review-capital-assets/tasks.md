@@ -197,7 +197,7 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 41. F798 Valuation selection untested
 
-- [ ] 41.1 Add multi-quote tests: manual over provider, `manualFirst` false, explicit quote, newer financial date wins, same-date conflicting price throws, expired quote, future-dated quote ignored, EUR to USD valuation with a captured rate feeding net worth. Rename the misleading future-quote test. Test-only.
+- [x] 41.1 Add multi-quote tests: manual over provider, `manualFirst` false, explicit quote, newer financial date wins, same-date conflicting price throws, expired quote, future-dated quote ignored, EUR to USD valuation with a captured rate feeding net worth. Rename the misleading future-quote test. Test-only.
 
 ## 42. G-capital-assets-12 Dead ValuationInput
 
