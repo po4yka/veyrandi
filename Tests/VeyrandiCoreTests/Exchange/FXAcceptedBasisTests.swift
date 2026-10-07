@@ -34,4 +34,39 @@ struct FXAcceptedBasisTests {
         #expect(basis.basis.rate == (try ExactDecimal("0.000333")))
         #expect(try conversion.applying(to: Money("3000", currency: .gel), destination: .usd).value == .one)
     }
+
+    @Test func provenanceNamesTheKindAndEveryLegProvider() throws {
+        let instant = Date(timeIntervalSince1970: 1_790_000_000)
+        let published = try FXPublication(instant: instant)
+        let nbg = try Self.table([
+            Self.observation("USD", "2.6", publication: published), Self.observation("EUR", "3"),
+        ])
+        let direct = try FXConversion.resolve(
+            table: nbg, from: "USD", to: "GEL", asOf: Self.day, kind: .officialReference)
+        let pivot = try FXConversion.resolve(
+            table: nbg, from: "USD", to: "EUR", asOf: Self.day, kind: .officialReference)
+        let tbc = try Self.table(
+            [
+                Self.observation("USD", "2.6", source: .tbc, provider: "TBC", kind: .bankBuy),
+                Self.observation("USD", "2.7", source: .tbc, provider: "TBC", kind: .bankSell),
+                Self.observation("EUR", "2.86", source: .tbc, provider: "TBC", kind: .bankBuy),
+                Self.observation("EUR", "2.97", source: .tbc, provider: "TBC", kind: .bankSell),
+            ], source: .tbc)
+        let bankCross = try FXConversion.bankResolve(table: tbc, from: "EUR", to: "USD", asOf: Self.day)
+        let quantization = try DecimalQuantization(scale: 6, rounding: .halfEven)
+
+        let official = try direct.acceptedBasis(
+            pair: CurrencyPair(source: .usd, destination: .gel), quantization: quantization)
+        let pivoted = try pivot.acceptedBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), quantization: quantization)
+        let crossed = try bankCross.acceptedBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), quantization: quantization)
+
+        #expect(official.basis.provenance.source == "nbg:officialReference/NBG")
+        #expect(pivoted.basis.provenance.source == "nbg:officialReference/NBG+officialReference/NBG")
+        #expect(crossed.basis.provenance.source == "tbc:bankBuy/TBC+bankSell/TBC")
+        #expect(official.basis.provenance.observedAt == instant)
+        #expect(pivoted.basis.provenance.observedAt == instant)
+        #expect(crossed.basis.provenance.observedAt == nil)
+    }
 }

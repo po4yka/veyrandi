@@ -99,8 +99,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 20. F134 Accepted-basis provenance
 
-- [ ] 20.1 Add Core tests: the provenance of an official NBG rate, a TBC bank buy and sell cross, and a pivot cross differ and name the kind and every leg provider; `observedAt` is the first leg's publication instant when present and nil otherwise. Red.
-- [ ] 20.2 Add `FXConversion.provenanceSource` and use it in `acceptedBasis` with `observedAt`. Update the accepted-basis paragraph of `docs/currency-rate-integrations.md` and remove the "exceeds provenance fields" sentence from `docs/currency-rate-source-research.md` if it is now false. Check: focused `FXAcceptedBasisTests` pass.
+- [x] 20.1 Add Core tests: the provenance of an official NBG rate, a TBC bank buy and sell cross, and a pivot cross differ and name the kind and every leg provider; `observedAt` is the first leg's publication instant when present and nil otherwise. Red.
+- [x] 20.2 Add `FXConversion.provenanceSource` and use it in `acceptedBasis` with `observedAt`. Update the accepted-basis paragraph of `docs/currency-rate-integrations.md` and remove the "exceeds provenance fields" sentence from `docs/currency-rate-source-research.md` if it is now false. Check: focused `FXAcceptedBasisTests` pass.
 
 ## 21. G-x-invariants-api-14 Preferred source matches accepted bases
 
