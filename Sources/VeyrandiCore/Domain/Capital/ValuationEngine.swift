@@ -38,7 +38,7 @@ public enum ValuationEngine {
             throw DomainValidationError.conflict
         }
         let captured = try context.capturing(
-            holding.input.capturedRecords + CapitalArithmetic.inputs(quotes))
+            try holding.input.capturedRecords() + CapitalArithmetic.inputs(quotes))
         try holding.asset.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(quotes, space: context.basis.spaceID)
         try policy.explicitQuote?.require(spaceID: context.basis.spaceID)

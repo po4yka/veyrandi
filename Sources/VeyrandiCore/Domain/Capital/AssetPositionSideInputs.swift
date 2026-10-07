@@ -39,17 +39,17 @@ extension AssetPositionInput {
 
     /// The records a calculation captures for this input, including every supplied cost and treatment,
     /// so a change of a side value changes the captured evidence.
-    var capturedRecords: [CalculationInputRevision] {
-        CapitalArithmetic.inputs([position]) + CapitalArithmetic.inputs([asset]) + CapitalArithmetic.inputs(events)
+    func capturedRecords() throws -> [CalculationInputRevision] {
+        try CapitalArithmetic.inputs([position]) + CapitalArithmetic.inputs([asset]) + CapitalArithmetic.inputs(events)
             + CapitalArithmetic.inputs(accountUnits)
             + movements.map { movement in
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     ScopedReference(spaceID: movement.metadata.spaceID, id: movement.id),
                     metadata: movement.metadata,
                     values: movementCosts[movement.id].map { [.exact(name: "suppliedCost", value: $0)] } ?? [])
             }
             + actions.map { action in
-                FinancialInputCapture.record(
+                try FinancialInputCapture.record(
                     ScopedReference(spaceID: action.metadata.spaceID, id: action.id),
                     metadata: action.metadata, values: sideValues(of: action))
             }

@@ -28,7 +28,7 @@ enum CapitalArithmetic {
                         metadata: component.metadata, values: [.money(name: "amount", value: component.amount)])
                 }
                 + event.movements.map { movement in
-                    FinancialInputCapture.record(
+                    try FinancialInputCapture.record(
                         ScopedReference(spaceID: movement.metadata.spaceID, id: movement.id),
                         metadata: movement.metadata, values: [.money(name: "amount", value: movement.amount)])
                 }

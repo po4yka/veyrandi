@@ -40,7 +40,7 @@ public enum CostBasisEngine {
             trade.metadata.state.hasFinancialEffect
         else { throw DomainValidationError.invalidValue("disposal trade") }
         try trade.terms.gross.require(currency: inventory.currency)
-        let tradeReferences = Set(CapitalArithmetic.inputs([trade]).map(\.reference))
+        let tradeReferences = Set(try CapitalArithmetic.inputs([trade]).map(\.reference))
         guard inventory.inputs.allSatisfy({ !tradeReferences.contains($0.reference) }) else {
             throw DomainValidationError.invalidValue("trade already disposed")
         }

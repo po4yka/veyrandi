@@ -75,7 +75,7 @@ public enum AssetPositionRun {
         try CapitalArithmetic.scoped(input.accountUnits, space: context.basis.spaceID)
         try input.requireSideInputKeys()
         try requireSuppliedCosts(input)
-        let captured = try context.capturing(input.capturedRecords)
+        let captured = try context.capturing(input.capturedRecords())
         guard input.position.basis.asOf <= context.cutoff else {
             throw DomainValidationError.outOfRange("holding opening date")
         }
