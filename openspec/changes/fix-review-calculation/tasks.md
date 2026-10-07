@@ -24,8 +24,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 5. F242 Missing literals must match the basis
 
-- [ ] 5.1 Add tests in `CalculationScopeTests.swift`: a missing literal with a gap that the basis lacks fails with `invalidValue("calculation gap outside basis")`; a literal that repeats a basis gap gives an unavailable result; the existing foreign-pointer literal still fails with `scopeMismatch`. Red: the first returns an unavailable result for an unrecorded gap.
-- [ ] 5.2 Check literal gaps against `basis.gaps` in `CalculationResolver.value` after the scope check. Check: focused `CalculationScopeTests` and `CalculationFailureTests` pass.
+- [x] 5.1 Add tests in `CalculationScopeTests.swift`: a missing literal with a gap that the basis lacks fails with `invalidValue("calculation gap outside basis")`; a literal that repeats a basis gap gives an unavailable result; the existing foreign-pointer literal still fails with `scopeMismatch`. Red: the first returns an unavailable result for an unrecorded gap.
+- [x] 5.2 Check literal gaps against `basis.gaps` in `CalculationResolver.value` after the scope check. Check: focused `CalculationScopeTests` and `CalculationFailureTests` pass.
 
 ## 6. F221 Resolver lookups
 

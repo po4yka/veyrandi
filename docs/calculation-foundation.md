@@ -92,7 +92,9 @@ The text of an unavailable reason or a partial coverage list shows at most ten
 sorted gap descriptions, then one entry "and N more gaps". This is a display
 bound. The basis, the trace omission sets, and a saved basis keep every gap.
 
-A literal or a formula over only known fields cannot hide query gaps. Any basis
+A literal or a formula over only known fields cannot hide query gaps. A literal
+missing datum may only repeat gaps that the basis records; any other gap fails
+with an invalid value after the scope check. Any basis
 gap that no partial sum explicitly accounts for makes the final result
 unavailable. Each instruction retains its operand values, output, omissions,
 and optional quantization. Every instruction must contribute to the output DAG;

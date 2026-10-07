@@ -54,6 +54,9 @@ struct CalculationResolver {
         switch operand {
         case .literal(let value):
             try value.requireScope(basis.readBasis.spaceID)
+            guard value.missing.isSubset(of: basis.gaps) else {
+                throw DomainValidationError.invalidValue("calculation gap outside basis")
+            }
             return value
         case .step(let id):
             guard let value = steps[id] else { throw DomainValidationError.missingReference("calculation step") }
