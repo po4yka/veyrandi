@@ -4,8 +4,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 1. F67 Replay identity digest and order
 
-- [ ] 1.1 F67: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift`: whitespace-only and newline-only digests fail with `invalidValue("payload digest")`; `CommandResult.replay` returns the outcome for the same expected revisions in another order; a reused digest with a changed set conflicts. Red.
-- [ ] 1.2 F67: Trim-check the digest in `CommandIdentity.init` and give `CommandIdentity` set-based `==` and `hash(into:)` in `CommandRecoveryModels.swift`; make `replay` compare identities. Check: focused `LedgerRecoveryTests`.
+- [x] 1.1 F67: Add tests in `Tests/VeyrandiCoreTests/Ledger/LedgerRecoveryTests.swift`: whitespace-only and newline-only digests fail with `invalidValue("payload digest")`; `CommandResult.replay` returns the outcome for the same expected revisions in another order; a reused digest with a changed set conflicts. Red.
+- [x] 1.2 F67: Trim-check the digest in `CommandIdentity.init` and give `CommandIdentity` set-based `==` and `hash(into:)` in `CommandRecoveryModels.swift`; make `replay` compare identities. Check: focused `LedgerRecoveryTests`.
 
 ## 2. F68 Representable totals
 

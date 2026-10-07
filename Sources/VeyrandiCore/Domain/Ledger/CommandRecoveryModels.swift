@@ -62,13 +62,27 @@ public struct CommandIdentity: Hashable, Sendable {
     public init(
         operationID: UUID = UUID(), payloadDigest: String, expectedRevisions: [ExpectedLedgerRevision] = []
     ) throws {
-        guard !payloadDigest.isEmpty else { throw DomainValidationError.invalidValue("payload digest") }
+        guard !payloadDigest.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw DomainValidationError.invalidValue("payload digest")
+        }
         guard Set(expectedRevisions.map(\.target)).count == expectedRevisions.count else {
             throw DomainValidationError.duplicateIdentity
         }
         self.operationID = operationID
         self.payloadDigest = payloadDigest
         self.expectedRevisions = expectedRevisions
+    }
+
+    /// Expected revisions have unique targets, so they are a mapping and their order carries no meaning.
+    public static func == (lhs: CommandIdentity, rhs: CommandIdentity) -> Bool {
+        lhs.operationID == rhs.operationID && lhs.payloadDigest == rhs.payloadDigest
+            && Set(lhs.expectedRevisions) == Set(rhs.expectedRevisions)
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(operationID)
+        hasher.combine(payloadDigest)
+        hasher.combine(Set(expectedRevisions))
     }
 }
 
@@ -105,9 +119,7 @@ public struct CommandResult: Hashable, DomainEntity {
     public func replay(_ command: CommandIdentity, spaceID: SpaceID) throws -> CommandOutcome? {
         guard spaceID == metadata.spaceID else { throw DomainValidationError.scopeMismatch }
         guard command.operationID == identity.operationID else { return nil }
-        guard command.payloadDigest == identity.payloadDigest,
-            command.expectedRevisions == identity.expectedRevisions
-        else { throw DomainValidationError.conflict }
+        guard command == identity else { throw DomainValidationError.conflict }
         return outcome
     }
 }

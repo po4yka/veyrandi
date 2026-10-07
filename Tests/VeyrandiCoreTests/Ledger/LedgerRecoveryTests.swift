@@ -44,6 +44,34 @@ extension LedgerRecoveryTests {
             try result.replay(CommandIdentity(payloadDigest: "synthetic-A"), spaceID: fixture.metadata.spaceID) == nil)
     }
 
+    @Test("A blank payload digest is rejected")
+    func blankDigestRejected() {
+        for digest in ["", " ", "\n", " \t\n "] {
+            #expect(throws: DomainValidationError.invalidValue("payload digest")) {
+                try CommandIdentity(payloadDigest: digest)
+            }
+        }
+    }
+
+    @Test("Replay ignores the order of expected revisions and conflicts on a changed set")
+    func replayIgnoresRevisionOrder() throws {
+        let fixture = try LedgerFixture()
+        let space = fixture.metadata.spaceID
+        let first = ExpectedLedgerRevision(target: .event(.init(spaceID: space, id: .init())), revision: .initial)
+        let second = ExpectedLedgerRevision(target: .unit(.init(spaceID: space, id: .init())), revision: Revision(2))
+        let identity = try CommandIdentity(payloadDigest: "synthetic-A", expectedRevisions: [first, second])
+        let target = LedgerEntityReference.event(.init(spaceID: space, id: .init()))
+        let result = try CommandResult(metadata: fixture.metadata, identity: identity, outcome: .committed([target]))
+        let reordered = try CommandIdentity(
+            operationID: identity.operationID, payloadDigest: "synthetic-A", expectedRevisions: [second, first])
+        #expect(reordered == identity)
+        #expect(reordered.hashValue == identity.hashValue)
+        #expect(try result.replay(reordered, spaceID: space) == .committed([target]))
+        let changed = try CommandIdentity(
+            operationID: identity.operationID, payloadDigest: "synthetic-A", expectedRevisions: [first])
+        #expect(throws: DomainValidationError.conflict) { try result.replay(changed, spaceID: space) }
+    }
+
     @Test("Trash expiry is exactly thirty UTC days and missing members prevent restore")
     func trashWindow() throws {
         let fixture = try LedgerFixture()
