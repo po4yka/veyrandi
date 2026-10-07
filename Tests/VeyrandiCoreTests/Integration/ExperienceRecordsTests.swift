@@ -80,7 +80,9 @@ struct ExperienceRecordsTests {
         let limited = try GrantValidity(issuedAt: issued, expiresAt: Date(timeIntervalSince1970: 200))
         let lapsed = try EntitlementEvidence(owner: owner, productID: "pro", validity: limited, state: .current)
         try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 199))
-        #expect(throws: DomainValidationError.expired) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 200)) }
+        #expect(throws: DomainValidationError.expired) {
+            try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 200))
+        }
         #expect(throws: DomainValidationError.self) { try lapsed.requireCurrent(at: Date(timeIntervalSince1970: 99)) }
     }
 
