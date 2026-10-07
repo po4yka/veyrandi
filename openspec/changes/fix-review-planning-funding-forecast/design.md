@@ -9,7 +9,7 @@ Public test boundaries: `ForecastRun.evaluate` and `ForecastRead` (`ForecastRunB
 ## Goals / Non-Goals
 
 - Goal: every conversion, quantization and lifecycle rule in the funding and forecast engines follows the documented rule, and a failure names its cause.
-- Non-goal: change ledger, obligation, budget or card funding rules. `CardFundingEngine.swift` only loses the removed `period` argument.
+- Non-goal: change ledger, obligation, budget or card funding rules. `CardFundingEngine.swift` is untouched because the allocation `period` field is kept (F692).
 - Non-goal: entry precision for `ObligationTerms.due`, `DebtDefinition.principal`, split bills and business records (F642 cites them). The same `requireEntryPrecision` call belongs in those constructors, and their areas own the files.
 - When the docs do not settle a rule, the conservative option wins: fail closed or report a gap; never invent money.
 
