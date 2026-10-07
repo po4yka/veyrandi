@@ -140,6 +140,13 @@ Any other owner, or a plan outside the estimate, is a missing reference, and the
 obligation record is a captured read input. An active link to a trashed cost is
 invalid. An active link to a cost outside the selected estimate adds a gap that
 names the link. A trashed plan returns no value with the estimate gaps.
+A deposit exposure, and the exposure, return and retained deposit links, belong to
+active deposit costs. For a cost with an exposure, returns and retentions are valued
+from the accepted native settlements converted once to the reporting currency, so
+`refunded` and `consumed` do not depend on market rates. A return or retained link on
+a cost without an active exposure adds a gap. A refund above the payments of its cost
+adds a gap and hides variance and unpaid cash. `payableCommitments` is the total of
+payable commitments and `survivingCommitments` is the subtotal of cancelled plans.
 Payment does not establish fulfilment: completion requires required components,
 stages and milestones, with explicit waiver/optional decisions. A cancelled plan
 cannot complete. Plan comparison requires the same horizon, cost inclusion and

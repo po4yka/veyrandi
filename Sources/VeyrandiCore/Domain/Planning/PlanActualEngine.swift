@@ -40,6 +40,7 @@ public struct PlanActualCalculation: Hashable, Sendable {
     public let disputed: ExactQuantity
     public let variance: ExactQuantity?
     public let unpaidCash: ExactQuantity?
+    public let payableCommitments: ExactQuantity
     public let survivingCommitments: ExactQuantity
 }
 public enum PlanActualEngine {
@@ -76,18 +77,23 @@ public enum PlanActualEngine {
         for link in active where !selected.contains(link.cost.id) {
             state.gaps.append("plan link outside the selected estimate \(link.id.rawValue)")
         }
+        var deposits = PlanDepositState(
+            context: context, input: input, actuals: actuals, currentActuals: currentActuals)
+        try deposits.validate()
         for link in active where selected.contains(link.cost.id) {
             guard let part = currentActuals[link.actual.id] else { continue }
+            // The returns and retentions of a cost with an exposure are valued from its accepted settlements.
+            if deposits.settles(link, purpose: part.purpose) { continue }
             try state.include(
                 link, purpose: part.purpose,
                 intent: estimate.intentComponents.contains(link.cost.id))
         }
-        var deposits = PlanDepositState(
-            context: context, input: input, actuals: actuals, currentActuals: currentActuals)
-        try deposits.validate()
+        try state.requireRefundsWithinPayments()
         try deposits.project(selected: selected)
         state.exposure = deposits.exposure
         state.disputed = deposits.disputed
+        state.refunds = try state.refunds.adding(deposits.refundedTotal)
+        state.consumed = try state.consumed.adding(deposits.retainedTotal)
         state.gaps += deposits.gaps
         try includeCommitments(input, state: &state)
         return try FinancialCalculationResult(
@@ -151,6 +157,13 @@ public enum PlanActualEngine {
                 [.expense, .fee, .refund, .depositExposure, .depositReturn, .retainedDeposit].contains(actual.purpose)
             else {
                 throw DomainValidationError.invalidValue("ineligible plan actual")
+            }
+            if PlanDepositState.purposes.contains(actual.purpose) {
+                for link in links {
+                    guard costs[link.cost.id]?.definition.kind == .deposit else {
+                        throw DomainValidationError.invalidValue("plan actual purpose")
+                    }
+                }
             }
             try PlanActualLink.validate(links, actual: reference, available: actual.amount)
         }

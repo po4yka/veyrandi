@@ -49,9 +49,12 @@ struct PlanDepositState {
     let linksByAllocation: [PlanDepositAllocation: [PlanActualLink]]
     let settlementsByExposure: [EntityID<DepositExposure>: [PlanDepositSettlement]]
     let exposureAllocations: Set<PlanDepositAllocation>
+    let exposureCosts: Set<ScopedReference<CostComponent>>
     let eventsByComponent: [EntityID<EventComponent>: LedgerEvent]
     var exposure: ExactQuantity
     var disputed: ExactQuantity
+    var refundedTotal: ExactQuantity
+    var retainedTotal: ExactQuantity
     var gaps: [String] = []
     init(
         context: FinancialCalculationContext, input: PlanActualInput,
@@ -72,11 +75,20 @@ struct PlanDepositState {
             records.exposures.filter { $0.metadata.state.hasFinancialEffect }.map {
                 PlanDepositAllocation(cost: $0.cost, actual: $0.payment)
             })
+        exposureCosts = Set(records.exposures.filter { $0.metadata.state.hasFinancialEffect }.map(\.cost))
         eventsByComponent = Dictionary(
             input.ledger.events.flatMap { event in event.components.map { ($0.id, event) } },
             uniquingKeysWith: { first, _ in first })
         exposure = PlanningEngineArithmetic.zero(context.reportingCurrency)
         disputed = exposure
+        refundedTotal = exposure
+        retainedTotal = exposure
+    }
+    /// The purposes whose actuals are deposit movements and so belong to deposit costs.
+    static let purposes: Set<ComponentPurpose> = [.depositExposure, .depositReturn, .retainedDeposit]
+    /// Whether the deposit projection values this link, instead of the generic link totals.
+    func settles(_ link: PlanActualLink, purpose: ComponentPurpose) -> Bool {
+        [.depositReturn, .retainedDeposit].contains(purpose) && exposureCosts.contains(link.cost)
     }
     mutating func validate() throws {
         let records = input.records
@@ -86,8 +98,13 @@ struct PlanDepositState {
                 PlanDepositAllocation(cost: $0.cost, actual: $0.payment)
             })
         try PlanningValidation.unique(records.depositSettlements.map(\.id))
+        let depositCosts = Set(
+            records.costs.filter { $0.metadata.state.hasFinancialEffect && $0.definition.kind == .deposit }.map(\.id))
         for item in records.exposures where item.metadata.state.hasFinancialEffect {
             try item.metadata.require(spaceID: context.basis.spaceID)
+            guard depositCosts.contains(item.cost.id) else {
+                throw DomainValidationError.invalidValue("deposit exposure cost")
+            }
             guard let part = actuals[item.payment.id], part.purpose == .depositExposure else {
                 throw DomainValidationError.invalidValue("deposit actual basis")
             }
@@ -161,20 +178,26 @@ struct PlanDepositState {
             guard !balance.value.isNegative else { throw DomainValidationError.outOfRange("deposit as-of exposure") }
             let converted = try convert(balance)
             let dispute = try context.converted(item.amounts.disputed)
-            if let converted, let dispute {
+            let returnedValue = try convert(returned)
+            let retainedValue = try convert(retained)
+            if let converted, let dispute, let returnedValue, let retainedValue {
                 exposure = try exposure.adding(converted)
                 disputed = try disputed.adding(dispute)
+                refundedTotal = try refundedTotal.adding(returnedValue)
+                retainedTotal = try retainedTotal.adding(retainedValue)
             } else {
                 gaps.append("deposit exposure FX \(item.id.rawValue)")
             }
         }
         for link in input.records.links where link.metadata.state.hasFinancialEffect {
-            guard selected.contains(link.cost.id), currentActuals[link.actual.id]?.purpose == .depositExposure else {
-                continue
-            }
-            if !exposureAllocations.contains(PlanDepositAllocation(cost: link.cost, actual: link.actual)) {
-                gaps.append("deposit exposure missing \(link.actual.id.rawValue)")
-            }
+            guard selected.contains(link.cost.id), let purpose = currentActuals[link.actual.id]?.purpose,
+                Self.purposes.contains(purpose)
+            else { continue }
+            let hasExposure =
+                purpose == .depositExposure
+                ? exposureAllocations.contains(PlanDepositAllocation(cost: link.cost, actual: link.actual))
+                : exposureCosts.contains(link.cost)
+            if !hasExposure { gaps.append("deposit exposure missing \(link.actual.id.rawValue)") }
         }
     }
     func convert(_ value: ExactQuantity) throws -> ExactQuantity? {
