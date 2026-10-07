@@ -201,8 +201,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 42. G-capital-assets-12 Dead ValuationInput
 
-- [ ] 42.1 Confirm with `rg ValuationInput Sources Tests docs` that only the declaration, `RecordFamilyCoverage`, one test and two docs mention it. TDD is not applicable to dead-code removal; the build is the check.
-- [ ] 42.2 Delete the type, its coverage entry and test case, and correct the rows in `docs/data-model.md` and `docs/business-models.md`. Check: `swift build --build-tests` and the record family coverage test pass.
+- [x] 42.1 Confirm with `rg ValuationInput Sources Tests docs` that only the declaration, `RecordFamilyCoverage`, one test and two docs mention it. TDD is not applicable to dead-code removal; the build is the check.
+- [x] 42.2 Delete the type, its coverage entry and test case, and correct the rows in `docs/data-model.md` and `docs/business-models.md`. Check: `swift build --build-tests` and the record family coverage test pass.
 
 ## 43. Final checks
 
