@@ -110,8 +110,8 @@
 
 ## 7. Subscription discovery (SubscriptionDiscovery.swift)
 
-- [ ] 7.1 Test first: charges already linked to a tracked subscription give no candidate (F432)
-- [ ] 7.2 Fix: add `tracked` links to `evaluate` and remove their charges before clustering (F432)
+- [x] 7.1 Test first: charges already linked to a tracked subscription give no candidate (F432)
+- [x] 7.2 Fix: add `tracked` links to `evaluate` and remove their charges before clustering (F432)
 - [ ] 7.3 Test first, uncertain: the middle pair 10.00 and 10.01 gives the exact target 10.005 and an uncertain candidate (F457)
 - [ ] 7.4 Fix only if 7.3 is red; otherwise document the exact midpoint (F457)
 - [ ] 7.5 Test first: monthly 9.99 charges with one 49.99 purchase give the monthly candidate, and charges of 5, 50 and 500 at 7-day spacing give none (F431)

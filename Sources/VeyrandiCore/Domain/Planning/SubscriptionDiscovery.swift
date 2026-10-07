@@ -22,19 +22,21 @@ public struct SubscriptionDiscoveryCandidate: Hashable, Sendable {
 public enum SubscriptionDiscovery {
     public typealias Result = FinancialCalculationResult<[SubscriptionDiscoveryCandidate]>
     public static func evaluate(
-        ledger: LedgerBook, dismissed: Set<SubscriptionPattern> = [],
+        ledger: LedgerBook, tracked: [SubscriptionActualLink] = [], dismissed: Set<SubscriptionPattern> = [],
         context: FinancialCalculationContext, current: CalculationReadBasis
     ) throws -> Result {
         try context.requireCurrent(current)
         guard ledger.spaceID == current.spaceID, ledger.generation == current.storeGeneration else {
             throw DomainValidationError.conflict
         }
-        let context = try context.capturing(PlanningEngineCapture.ledger(ledger))
+        let context = try context.capturing(
+            PlanningEngineCapture.ledger(ledger) + tracked.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+        let owned = Set(tracked.filter { $0.metadata.state.hasFinancialEffect }.map(\.actual.id))
         var grouped: [SubscriptionMerchant: [SubscriptionAcceptedCharge]] = [:]
         for event in ledger.events
         where event.metadata.state.hasFinancialEffect && event.dates.financialDate <= context.cutoff {
             for part in event.components where part.purpose == .expense {
-                guard let merchant = part.counterparty else { continue }
+                guard let merchant = part.counterparty, !owned.contains(part.id) else { continue }
                 let movements = event.movements.filter { $0.component.id == part.id }
                 guard movements.allSatisfy({ $0.amount.isNegative }) else { continue }
                 let key = SubscriptionMerchant(merchant: merchant, currency: part.amount.currency)
