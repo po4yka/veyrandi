@@ -6,6 +6,7 @@ struct CalculationStepOutcome {
 
 enum CalculationArithmetic {
     static func apply(_ operation: CalculationOperation, values: [CalculationDatum]) throws -> CalculationStepOutcome {
+        try requireOperandKinds(operation, values: values)
         let missing = values.reduce(into: Set<CalculationGap>()) { $0.formUnion($1.missing) }
         if case .sum(_, let unit, let policy) = operation {
             return try sum(values, unit: unit, policy: policy, missing: missing)
@@ -21,6 +22,25 @@ enum CalculationArithmetic {
                 omissions: [], quantization: rounded)
         }
         return CalculationStepOutcome(value: try binary(operation, values: values), omissions: [], quantization: nil)
+    }
+
+    /// Rejects a present operand of the wrong kind before any missing operand can short-circuit the step.
+    private static func requireOperandKinds(
+        _ operation: CalculationOperation, values: [CalculationDatum]
+    ) throws {
+        for (index, value) in values.enumerated() where value.missing.isEmpty {
+            switch (operation, index) {
+            case (.applyRatio, 0):
+                guard case .ratio = value else { throw DomainValidationError.invalidValue("ratio operand") }
+            case (.convertMoney, 0):
+                guard case .quantity(let quantity) = value, case .money = quantity.unit else {
+                    throw DomainValidationError.invalidValue("money operand")
+                }
+            case (.convertMoney, 1):
+                guard case .rate = value else { throw DomainValidationError.invalidValue("rate operand") }
+            default: _ = try quantity(value)
+            }
+        }
     }
 
     static func quantity(_ value: CalculationDatum) throws -> ExactQuantity {
@@ -56,9 +76,10 @@ enum CalculationArithmetic {
 
     private static func convert(_ values: [CalculationDatum]) throws -> CalculationDatum {
         let quantity = try quantity(values[0])
-        guard case .rate(let rate) = values[1], case .money(let currency) = quantity.unit,
-            currency == rate.pair.source
-        else { throw DomainValidationError.currencyMismatch }
+        guard case .rate(let rate) = values[1], case .money(let currency) = quantity.unit else {
+            throw DomainValidationError.invalidValue("rate operand")
+        }
+        guard currency == rate.pair.source else { throw DomainValidationError.currencyMismatch }
         return .quantity(
             ExactQuantity(
                 value: try quantity.value.multiplied(by: ExactRational(rate.rate)),
@@ -69,15 +90,15 @@ enum CalculationArithmetic {
         _ values: [CalculationDatum], unit: NumericUnit, policy: CalculationSumPolicy,
         missing: Set<CalculationGap>
     ) throws -> CalculationStepOutcome {
-        if policy == .strict, !missing.isEmpty {
-            return CalculationStepOutcome(value: .missing(missing), omissions: [], quantization: nil)
-        }
         var total = ExactQuantity(value: .zero, unit: unit)
         var included = 0
         for value in values {
             if case .missing = value { continue }
             total = try total.adding(quantity(value))
             included += 1
+        }
+        if policy == .strict, !missing.isEmpty {
+            return CalculationStepOutcome(value: .missing(missing), omissions: [], quantization: nil)
         }
         if included == 0, !missing.isEmpty {
             return CalculationStepOutcome(value: .missing(missing), omissions: [], quantization: nil)

@@ -31,7 +31,8 @@ extension NumericUnit {
 }
 
 extension CalculationInputValue {
-    var datum: CalculationDatum {
+    /// The datum of a captured value, or `nil` for a declared-missing field, which is a gap and not a value.
+    var datum: CalculationDatum? {
         switch self {
         case .money(_, let value):
             return .quantity(ExactQuantity(value: ExactRational(value.amount), unit: .money(value.currency)))
@@ -42,8 +43,7 @@ extension CalculationInputValue {
         case .price(_, let value): return .price(value)
         case .date(_, let value): return .date(value)
         case .label(_, let value): return .label(value)
-        case .missing(let name, let reason):
-            return .label("missing field \(name): \(reason)")
+        case .missing: return nil
         }
     }
 }

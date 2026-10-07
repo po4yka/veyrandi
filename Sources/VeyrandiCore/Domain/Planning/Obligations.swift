@@ -112,9 +112,10 @@ public enum CoverageValidation {
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {
         try PlanningValidation.unique(coverage.map(\.id))
+        let active = Dictionary(
+            grouping: coverage.filter { $0.metadata.state.hasFinancialEffect }, by: \.actualComponent)
         for (reference, money) in available {
-            let assigned = coverage.filter { $0.actualComponent == reference && $0.metadata.state.hasFinancialEffect }
-                .map(\.amounts.actualMoney)
+            let assigned = (active[reference] ?? []).map(\.amounts.actualMoney)
             let sum = try PlanningValidation.total(assigned, currency: money.currency)
             guard sum.amount <= money.amount else { throw DomainValidationError.outOfRange("actual coverage") }
         }

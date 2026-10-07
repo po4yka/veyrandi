@@ -56,8 +56,7 @@ enum FinancialLedgerCapture {
     private static func record<Record: DomainEntity>(
         _ id: EntityID<Record>, _ metadata: RecordMetadata, values: [CalculationInputValue] = []
     ) -> CalculationInputRevision {
-        FinancialInputCapture.record(
-            .init(spaceID: metadata.spaceID, id: id), metadata: metadata, values: values)
+        FinancialInputCapture.record(id, metadata: metadata, values: values)
     }
 }
 

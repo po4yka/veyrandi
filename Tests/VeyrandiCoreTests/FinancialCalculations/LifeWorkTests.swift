@@ -76,7 +76,7 @@ extension LifeWorkTests {
         let projection = try FinancialCalculationResult(
             context: result.context, formula: result.formula,
             value: result.value?.gross, gaps: result.gaps
-        ).inputValue(name: "pay")
+        ).inputValue(name: "pay", currentReadBasis: base.basis)
         if case .missing = projection {} else { Issue.record("Missing work FX must stay missing") }
     }
 }

@@ -21,8 +21,10 @@ extension LifeCalculationEngine {
             status = .openEnded; days = nil
         }
         let records = [
-            FinancialInputCapture.record(.init(spaceID: context.basis.spaceID, id: item.id), metadata: item.metadata),
-            FinancialInputCapture.record(.init(spaceID: context.basis.spaceID, id: terms.id), metadata: terms.metadata),
+            try FinancialInputCapture.record(
+                .init(spaceID: context.basis.spaceID, id: item.id), metadata: item.metadata),
+            try FinancialInputCapture.record(
+                .init(spaceID: context.basis.spaceID, id: terms.id), metadata: terms.metadata),
         ]
         return try .init(
             context: context.capturing(records), formula: "warranty-dates",

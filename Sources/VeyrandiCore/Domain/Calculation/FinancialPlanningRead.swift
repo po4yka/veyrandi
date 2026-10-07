@@ -43,20 +43,30 @@ extension FinancialEngineRead {
                 (ScopedReference(spaceID: basis.spaceID, id: $0.id), $0.amount)
             })
         try CoverageValidation.validateActualCoverage(records.coverage, available: available)
+        for amount in available.values { try PlanningValidation.nonnegative(amount) }
+        let coverageByObligation = Dictionary(grouping: records.coverage, by: { $0.obligation.id })
         for obligation in records.obligations where obligation.metadata.state.hasFinancialEffect {
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
             let settlement = records.settlements[reference] ?? .init()
             _ = try obligation.remaining(
-                after: records.coverage.filter { $0.obligation.id == obligation.id },
+                after: coverageByObligation[obligation.id] ?? [],
                 waived: settlement.waived, cancelled: settlement.cancelled)
         }
         let currentActuals = Set(
             ledger.events.filter { $0.dates.financialDate <= cutoff }.flatMap { $0.components.map(\.id) })
-        let currentCoverage = records.coverage.filter { currentActuals.contains($0.actualComponent.id) }
+        let currentByObligation = Dictionary(
+            grouping: records.coverage.filter { currentActuals.contains($0.actualComponent.id) },
+            by: { $0.obligation.id })
+        // The global coverage check above already covers every obligation, so each status call receives
+        // only its own coverage and the actual amounts that coverage uses.
         let calendar = try records.obligations.map { obligation in
             let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
+            let coverage = currentByObligation[obligation.id] ?? []
+            let used = Dictionary(
+                coverage.compactMap { link in available[link.actualComponent].map { (link.actualComponent, $0) } },
+                uniquingKeysWith: { first, _ in first })
             return try ObligationCalendar.status(
-                obligation: obligation, coverage: currentCoverage, availableActual: available,
+                obligation: obligation, coverage: coverage, availableActual: used,
                 settlement: records.settlements[reference] ?? .init(), asOf: cutoff)
         }
         let captured = try fundingRead(cutoff: cutoff, reportingCurrency: reportingCurrency, records: records.funding)
@@ -70,6 +80,9 @@ enum PlanningReadValidation {
         let effective = Set(
             ledger.events.filter { $0.metadata.state.hasFinancialEffect }.flatMap { $0.components.map(\.id) })
         let obligations = Set(records.obligations.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
+        let obligationsByID = Dictionary(
+            records.obligations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let movementsByComponent = Dictionary(grouping: ledger.events.flatMap(\.movements), by: \.component)
         for coverage in records.coverage where coverage.metadata.state.hasFinancialEffect {
             guard effective.contains(coverage.actualComponent.id) else {
                 throw DomainValidationError.invalidState("active coverage without active actual")
@@ -77,19 +90,20 @@ enum PlanningReadValidation {
             guard obligations.contains(coverage.obligation.id) else {
                 throw DomainValidationError.invalidState("active coverage without active obligation")
             }
-            try direction(coverage, records: records, ledger: ledger)
+            try direction(coverage, obligations: obligationsByID, movements: movementsByComponent)
         }
     }
 
     private static func direction(
-        _ coverage: PaidCoverage, records: FinancialPlanningRecords, ledger: LedgerBook
+        _ coverage: PaidCoverage, obligations: [EntityID<Obligation>: Obligation],
+        movements: [ScopedReference<EventComponent>: [AccountMovement]]
     ) throws {
-        guard let obligation = records.obligations.first(where: { $0.id == coverage.obligation.id }) else {
+        guard let obligation = obligations[coverage.obligation.id] else {
             throw DomainValidationError.missingReference("coverage obligation")
         }
-        let movements = ledger.events.flatMap(\.movements).filter { $0.component == coverage.actualComponent }
+        let linked = movements[coverage.actualComponent] ?? []
         let payable = obligation.terms.direction == .payable
-        guard !movements.isEmpty, movements.allSatisfy({ payable ? $0.amount.isNegative : $0.amount.isPositive }) else {
+        guard !linked.isEmpty, linked.allSatisfy({ payable ? $0.amount.isNegative : $0.amount.isPositive }) else {
             throw DomainValidationError.invalidValue("coverage actual direction")
         }
     }

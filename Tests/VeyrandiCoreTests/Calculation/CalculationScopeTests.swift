@@ -32,6 +32,27 @@ struct CalculationScopeTests {
         }
     }
 
+    @Test func aMissingLiteralMustMatchTheBasisGaps() throws {
+        let fixture = try CalculationFixture()
+        let recorded = EntityPointer(ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID()))
+        let unrecorded = EntityPointer(ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID()))
+        let basis = try CalculationBasis(
+            query: fixture.query(selection: [recorded]), readBasis: fixture.readBasis, inputs: [])
+        func run(_ gap: CalculationGap) throws -> CalculationEvaluation {
+            let program = try CalculationProgram(
+                formula: "missing literal", instructions: [], output: .literal(.missing([gap])))
+            return try CalculationEvaluator.execute(
+                program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        }
+        #expect(throws: DomainValidationError.invalidValue("calculation gap outside basis")) {
+            try run(.missingRecord(unrecorded))
+        }
+        let repeated = try run(.missingRecord(recorded))
+        if case .unavailable = repeated.result.coverage {} else { Issue.record("recorded gap was not unavailable") }
+        let foreign = EntityPointer(ScopedReference<LedgerEvent>(spaceID: SpaceID(), id: EntityID()))
+        #expect(throws: DomainValidationError.scopeMismatch) { try run(.missingRecord(foreign)) }
+    }
+
     @Test func callerCannotDisableTheExecutionResourceCeiling() throws {
         #expect(throws: DomainValidationError.outOfRange("calculation program")) {
             try CalculationProgram(

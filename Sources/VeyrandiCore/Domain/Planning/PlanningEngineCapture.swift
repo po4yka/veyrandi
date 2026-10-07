@@ -2,7 +2,7 @@ enum PlanningEngineCapture {
     static func record<Record: DomainEntity>(
         _ id: EntityID<Record>, _ metadata: RecordMetadata
     ) -> CalculationInputRevision {
-        FinancialInputCapture.record(ScopedReference(spaceID: metadata.spaceID, id: id), metadata: metadata)
+        FinancialInputCapture.record(id, metadata: metadata)
     }
     static func ledger(_ book: LedgerBook) -> [CalculationInputRevision] {
         book.accounts.map { record($0.id, $0.metadata) } + book.units.map { record($0.id, $0.metadata) }

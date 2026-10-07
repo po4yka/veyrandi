@@ -265,8 +265,8 @@ must be checked for the exact feed before release.
 
 The existing Core types retain a positive decimal rate, currency pair, source,
 reference date, optional retrieval instant and manual override.
-`ExchangeSelection` handles direct and inverse rates, date cutoffs, source
-preference, maximum age and manual priority. It does not fetch network data
+`ExchangeSelection` handles direct and inverse rates, date cutoffs, a source
+restriction, maximum age and manual priority. It does not fetch network data
 or traverse a pivot graph. See
 [rate models](../Sources/VeyrandiCore/Domain/Ledger/ExchangeRateModels.swift) and
 [selection](../Sources/VeyrandiCore/Domain/Calculation/ExchangeSelection.swift).

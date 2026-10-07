@@ -65,4 +65,32 @@ struct CalculationArithmeticTests {
             try CalculationEvaluator.execute(program: wrongOutput, basis: basis, currentReadBasis: fixture.readBasis)
         }
     }
+
+    @Test func conversionOperandsFailWithTheirOwnError() throws {
+        let fixture = try CalculationFixture()
+        let basis = try CalculationBasis(query: fixture.query(selection: []), readBasis: fixture.readBasis, inputs: [])
+        let step = try CalculationStepID("result")
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
+            provenance: RateProvenance(source: "manual", date: fixture.day))
+        let dollars = CalculationOperand.literal(.quantity(ExactQuantity(value: .one, unit: .money(.usd))))
+        let euros = CalculationOperand.literal(.quantity(ExactQuantity(value: .one, unit: .money(.eur))))
+        let scalar = CalculationOperand.literal(.quantity(ExactQuantity(value: .one, unit: .scalar)))
+        func run(_ amount: CalculationOperand, _ rateOperand: CalculationOperand) throws -> CalculationEvaluation {
+            let program = try CalculationProgram(
+                formula: "convert",
+                instructions: [CalculationInstruction(id: step, operation: .convertMoney(amount, rate: rateOperand))],
+                output: .step(step))
+            return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: fixture.readBasis)
+        }
+        #expect(throws: DomainValidationError.invalidValue("money operand")) {
+            try run(scalar, .literal(.rate(rate)))
+        }
+        #expect(throws: DomainValidationError.invalidValue("rate operand")) {
+            try run(dollars, .literal(.label("0.9")))
+        }
+        #expect(throws: DomainValidationError.currencyMismatch) {
+            try run(euros, .literal(.rate(rate)))
+        }
+    }
 }

@@ -91,16 +91,16 @@ struct HabitCalculationState {
     func result(slots: [FinancialDate]) throws -> FinancialCalculationResult<HabitSummary> {
         let space = read.source.context.basis.spaceID
         let records =
-            [
+            try [
                 FinancialInputCapture.record(.init(spaceID: space, id: read.rule.id), metadata: read.rule.metadata),
                 FinancialInputCapture.record(
                     .init(spaceID: space, id: read.schedule.rule.id), metadata: read.schedule.rule.metadata),
             ]
             + read.schedule.terms.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.terms.id), metadata: $0.terms.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.terms.id), metadata: $0.terms.metadata)
             }
             + read.history.occurrences.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
             }
         return try .init(
             context: read.source.context.capturing(records), formula: "habit-estimate",

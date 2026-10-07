@@ -43,7 +43,7 @@ import VeyrandiCore
         #expect(!result.calculation.gaps.isEmpty)
         let fields = try #require(result.calculation.context.inputs.first).values
         #expect(fields.contains(.money(name: "fixedAmount", value: try Money("10", currency: .eur))))
-        if case .missing = try result.calculation.inputValue(name: "tax") {
+        if case .missing = try result.calculation.inputValue(name: "tax", currentReadBasis: base.basis) {
         } else {
             Issue.record("Missing fixed tax FX must remain unavailable")
         }

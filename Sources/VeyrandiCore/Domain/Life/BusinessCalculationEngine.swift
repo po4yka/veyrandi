@@ -23,7 +23,7 @@ struct BusinessCalculationState {
         let context = read.source.context
         try allocation.metadata.require(spaceID: context.basis.spaceID)
         records.append(
-            FinancialInputCapture.record(
+            try FinancialInputCapture.record(
                 .init(spaceID: context.basis.spaceID, id: allocation.id),
                 metadata: allocation.metadata, values: [.money(name: "share", value: allocation.definition.share)]))
         guard allocation.metadata.state.hasFinancialEffect else { return }
