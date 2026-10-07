@@ -14,8 +14,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 3. F801 Reconstructed read integrity tests
 
-- [ ] 3.1 F801: Add negative tests in a new `Tests/VeyrandiCoreTests/Ledger/LedgerReadIntegrityTests.swift` for reads built with `LedgerBook.init` alone: removed unit account, removed opening unit, removed movement unit, removed counterparty and removed category on an effective event, rewound generation, balanced debt movement without a credit side. Assert each exact `DomainValidationError`. Expected: green on unchanged code (the guards exist); record that, and run one mutation check that deleting a guard turns its test red.
-- [ ] 3.2 F801: Add record-based tests in the same file after task 7.2: a trash entry with wrong prior or current effects, a missing removal command, a missing revision command. Same expectation.
+- [x] 3.1 F801: Add negative tests in a new `Tests/VeyrandiCoreTests/Ledger/LedgerReadIntegrityTests.swift` for reads built with `LedgerBook.init` alone: removed unit account, removed opening unit, removed movement unit, removed counterparty and removed category on an effective event, rewound generation, balanced debt movement without a credit side. Assert each exact `DomainValidationError`. Expected: green on unchanged code (the guards exist); record that, and run one mutation check that deleting a guard turns its test red. (green on first run; prior-effects case is covered at the LedgerTrashEntry initializer by F46)
+- [x] 3.2 F801: Add record-based tests in the same file after task 7.2: a trash entry with wrong prior or current effects, a missing removal command, a missing revision command. Same expectation. (green on first run; prior-effects case is covered at the LedgerTrashEntry initializer by F46)
 
 ## 4. F47 Reconstructed state consistency
 
