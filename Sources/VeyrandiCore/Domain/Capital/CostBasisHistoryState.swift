@@ -10,14 +10,23 @@ struct CostBasisHistoryState {
         self.records = records
         self.cutoff = cutoff
         asset = records.initialAsset
-        let currency =
-            records.lots.compactMap(\.basis.cost).first?.currency
-            ?? records.trades.first?.terms.gross.currency ?? records.position.basis.cost?.currency ?? defaultCurrency
+        let currency = try Self.currency(records) ?? defaultCurrency
         inventory = try CostBasisInventory(
             position: ScopedReference(
                 spaceID: records.position.metadata.spaceID,
                 id: records.position.id), currency: currency, lots: [])
     }
+    /// The one currency that effective lots, effective trades and the position cost state, whatever their order.
+    private static func currency(_ records: CostBasisRecords) throws -> Currency? {
+        var currencies = Set(
+            records.lots.filter(\.metadata.state.hasFinancialEffect).compactMap { $0.basis.cost?.currency })
+        currencies.formUnion(
+            records.trades.filter(\.metadata.state.hasFinancialEffect).map { $0.terms.gross.currency })
+        if let cost = records.position.basis.cost { currencies.insert(cost.currency) }
+        guard currencies.count <= 1 else { throw DomainValidationError.currencyMismatch }
+        return currencies.first
+    }
+
     var value: CostBasisHistory {
         CostBasisHistory(asOf: cutoff, records: records, inventory: inventory, realized: realized)
     }

@@ -105,8 +105,8 @@ Groups follow the issue order of `capital-assets.json`. Each behavior group has 
 
 ## 22. F257 History currency inference
 
-- [ ] 22.1 Add tests: a trashed EUR lot listed before live USD lots succeeds in USD for both orders; live USD and EUR lots fail with a currency mismatch. Red.
-- [ ] 22.2 Derive the currency from effective lots, effective trades and the position cost in `CostBasisHistoryState`.
+- [x] 22.1 Add tests: a trashed EUR lot listed before live USD lots succeeds in USD for both orders; live USD and EUR lots fail with a currency mismatch. Red.
+- [x] 22.2 Derive the currency from effective lots, effective trades and the position cost in `CostBasisHistoryState`.
 
 ## 23. F282 Quadratic history work
 
