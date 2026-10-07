@@ -104,6 +104,47 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             assert.equal(page.document.querySelector('[role="dialog"]'), null, 'scenario reset clears the pending decision');
         """)
 
+    def test_record_back_restores_source_scope_scroll_and_focus(self):
+        self.run_script("""
+            const routes = [
+              ['overview', ['category-records:overview:groceries']],
+              ['overview', ['cash-week:3', 'cash-operations']],
+              ['analytics', ['segment:Period:Week', 'period:previous', 'analytics-flow']],
+              ['analytics', ['segment:Period:Month', 'category-records:analytics:eating']],
+            ];
+            for (const [root, actions] of routes) {
+              page.document.querySelector('[data-act="scenario:normal"]').click();
+              page.document.querySelector('[data-go="' + root + '"]').click();
+              for (const action of actions) click(action);
+              const parent = page.document.querySelector('[role="dialog"]');
+              const sourceText = parent.textContent;
+              const scope = page.document.querySelector('.stepper').textContent;
+              const space = page.document.querySelector('.spacebtn').textContent;
+              parent.scrollTop = 217;
+              const recordAction = parent.querySelector('[data-action^="record:"]').dataset.action;
+              click(recordAction);
+              const back = page.document.querySelector('[data-action="sheet-back"]');
+              assert.ok(back, root + ' record needs Back to its source list');
+              back.click();
+              const restored = page.document.querySelector('[role="dialog"]');
+              assert.equal(restored.textContent, sourceText);
+              assert.equal(restored.scrollTop, 217);
+              assert.equal(page.document.activeElement.dataset.action, recordAction);
+              assert.equal(page.document.querySelector('.stepper').textContent, scope);
+              assert.equal(page.document.querySelector('.spacebtn').textContent, space);
+              click(recordAction); click('close');
+              assert.equal(page.document.querySelector('[role="dialog"]'), null, 'Close exits the whole task');
+            }
+            page.document.querySelector('[data-go="overview"]').click();
+            click('category-records:overview:groceries'); click('record:market');
+            page.document.querySelector('[data-act="scenario:hidden"]').click();
+            click('private-detail');
+            const hidden = page.document.querySelector('[role="dialog"]');
+            assert.ok(hidden.textContent.includes('Amounts are hidden'));
+            assert.ok(!hidden.textContent.includes('52.75'));
+            assert.equal(hidden.querySelector('[data-action="sheet-back"]'), null);
+        """)
+
 
 if __name__ == "__main__":
     unittest.main()

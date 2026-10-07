@@ -192,3 +192,10 @@ Cancel and Escape use the same decision; Escape from the question keeps the task
 Keep editing restores the entered fields and the prior form or review. Discard
 clears only the unsaved entry. An unchanged form or chooser closes directly.
 The event regression covers these paths, date-only edits, and localized copy.
+
+A record opened from an Overview category, Cash flow source list, or Analytics
+source list now has Back to source records. Back restores the source list, its
+temporary scroll position, and focus on the opened record. Period and space stay
+unchanged. Close still exits the whole task. Hidden mode clears the open route;
+it cannot restore a prior financial list. The source harness checks route state
+and requested focus, not browser scrolling or screen-reader announcements.

@@ -1082,6 +1082,7 @@ const RU_COPY = {
   "Details": "Подробности",
   "Offline demo · no records are saved": "Локальный пример · операции не сохраняются",
   "Close": "Закрыть",
+  "Back to source records": "Назад к исходным операциям",
   "Discard this entry?": "Не сохранять эту запись?",
   "The entry has not been saved. Keep editing or discard the draft.": "Запись не сохранена. Продолжите ввод или удалите черновик.",
   "Keep editing": "Продолжить ввод",
@@ -1666,9 +1667,23 @@ const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
 function sheetMarkup() {
   if (!UI.sheet) return '';
-  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">${tr("Offline demo · no records are saved")}</p><h2 id="preview-title">${esc(tr(sheetValue(UI.sheet.title)))}</h2>${sheetValue(UI.sheet.body)}${UI.entryDismissal ? '' : `<div class="preview-actions">${actionButton('Close', 'close')}</div>`}</section></div>`;
+  return `<div class="preview-backdrop"><section class="preview-sheet" role="dialog" aria-modal="true" aria-labelledby="preview-title" tabindex="-1"><p class="preview-label">${tr("Offline demo · no records are saved")}</p>${UI.sheet.parent ? `<div class="preview-actions">${actionButton('Back to source records', 'sheet-back')}</div>` : ''}<h2 id="preview-title">${esc(tr(sheetValue(UI.sheet.title)))}</h2>${sheetValue(UI.sheet.body)}${UI.entryDismissal ? '' : `<div class="preview-actions">${actionButton('Close', 'close')}</div>`}</section></div>`;
 }
-function showSheet(title, body, privacySafe = false) { UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body }; render(); document.querySelector('[role="dialog"]').focus(); }
+function showSheet(title, body, privacySafe = false, source = null) {
+  const parent = source && UI.sheet && !hiddenAmounts
+    ? { sheet: UI.sheet, scroll: document.querySelector('[role="dialog"]').scrollTop, action: source.dataset.action } : null;
+  UI.sheet = hiddenAmounts && !privacySafe ? { title: 'Details', body: () => `<p>${tr("Amounts are hidden. Show amounts from More to inspect financial details.")}</p>` } : { title, body, parent };
+  render(); document.querySelector('[role="dialog"]').focus();
+}
+function backToSourceRecords() {
+  const parent = UI.sheet?.parent;
+  if (!parent) return;
+  if (hiddenAmounts) { showSheet('Details', ''); return; }
+  UI.sheet = parent.sheet; render();
+  const dialog = document.querySelector('[role="dialog"]');
+  dialog.scrollTop = parent.scroll;
+  (dialog.querySelector(`[data-action="${parent.action}"]`) || dialog).focus({ preventScroll: true });
+}
 function keepEntry() {
   const pending = UI.entryDismissal;
   if (!pending) return;
@@ -1786,7 +1801,7 @@ function handleAction(action, el) {
     showSheet(() => msg('categorySourceTitle', {category:categoryName(category)}),() => `<p>${msg('categorySourceScope', {dates:esc(scope.caption),status:esc(tr(scope.status)),amount:m(actualSum(records,-1)/100)})}</p><div class="rows">${records.map((record) => row({ lead: glyph(category), t: esc(record.title), s: `${esc(recordDate(record.date))} · ${esc(record.account)}`, amt: m(record.amountMinor / 100), amt2: esc(originalMoney(record.originalAmount)), route: 'record:' + record.id })).join('')}</div>`); return;
   }
   if (action.startsWith('category:')) { UI.filters = { Category: CAT[action.slice(9)][0] }; UI.query = ''; UI.sheet = null; S.screen = 'transactions'; render(); return; }
-  if (action.startsWith('record:')) { const record = D.monthActual.find((x) => x.id === action.slice(7)); if (record) showSheet(() => record.title,() => `<p>${esc(recordDate(record.date))} · ${esc(categoryName(record.category))} · ${esc(record.account)}</p><p>${m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 })}${record.originalAmount ? msg('originalAmount', {amount:esc(originalMoney(record.originalAmount))}) : ''}</p><p>${tr("Read-only actual demo record. Editing is not included in this preview.")}</p>`); return; }
+  if (action.startsWith('record:')) { const record = D.monthActual.find((x) => x.id === action.slice(7)); if (record) showSheet(() => record.title,() => `<p>${esc(recordDate(record.date))} · ${esc(categoryName(record.category))} · ${esc(record.account)}</p><p>${m(record.amountMinor / 100, 'EUR', { sign: record.amountMinor > 0 })}${record.originalAmount ? msg('originalAmount', {amount:esc(originalMoney(record.originalAmount))}) : ''}</p><p>${tr("Read-only actual demo record. Editing is not included in this preview.")}</p>`, false, el); return; }
   if (action === 'detail' && el.dataset.title === tr('Compare periods')) { showSheet(() => 'Compare periods',() => `<p>${tr("September is the only month with demo ledger records. August has no fixture, so this preview cannot calculate a comparison.")}</p>`); return; }
   if (action === 'detail' && el.dataset.title === tr('September story')) { showSheet(() => 'September story',() => `<p>${tr("The demo date is 24 September. The month is still in progress. A completed month story is unavailable in this fixture.")}</p>`); return; }
   if (action === 'detail') { const key = el.dataset.detailKey; const detail = () => ROW_DETAILS.get(key) || {title:el.dataset.title,description:el.dataset.description,value:el.dataset.value}; showSheet(() => detail().title || 'Details',() => `<p>${esc(detail().description)}</p><p>${esc(detail().value)}</p><p>${tr("Read-only demo detail. Changes to this item are not included in this preview.")}</p>`); return; }
@@ -1801,6 +1816,7 @@ function handleAction(action, el) {
   if (action === 'more') { showSheet(() => 'More',() => `<div class="preview-actions">${actionButton(hiddenAmounts ? 'Show amounts' : 'Hide amounts', 'privacy')}${S.screen === 'overview' ? actionButton('Customize Overview', 'customize') : ''}${actionButton('About this preview', 'about')}</div>`, true); return; }
   if (action === 'about') { showSheet(() => 'About this preview',() => `<p>${tr("Offline interaction demo. All figures are synthetic. No record, account, provider, or financial service is connected. Glass and navigation are browser approximations.")}</p>`, true); return; }
   if (action === 'close') { closeSheet(); return; }
+  if (action === 'sheet-back') { backToSourceRecords(); return; }
   if (action === 'keep-entry') { keepEntry(); return; }
   if (action === 'discard-entry') { closeSheet(true); return; }
   if (action === 'add') { UI.entry = null; showSheet(() => 'Add',() => `<p>${tr("Choose an entry type to inspect its form and review.")}</p><div class="preview-actions">${['Expense','Income','Transfer','Planned payment'].map((kind) => actionButton(kind, 'entry:' + kind)).join('')}</div>`, true); return; }

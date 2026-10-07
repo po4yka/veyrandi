@@ -76,3 +76,14 @@ Escape from the question are covered. All 91 root mockup tests passed.
 The second repository check passed 129 Python and 506 Swift tests
 (`.local-output/mockup-audit-p2-check-2.log`). Isolated structured review through
 P2 passed with no accepted/actionable findings. Browser focus remains unrun.
+
+## 3. Return to source records
+
+`python3 -m unittest tools.tests.test_root_mockup_audit_p2.RootMockupAuditP2Tests.test_record_back_restores_source_scope_scroll_and_focus -v`
+failed with `overview record needs Back to its source list`. The repaired route
+stores the parent sheet, scroll, and originating record action. Back restores them
+without changing period or space; Close exits the task. Hidden mode drops the
+private route. Overview category, selected Cash flow week, Analytics previous-week
+Cash flow, and Analytics category routes pass. All 92 root tests passed and
+`git diff --check` passed. Isolated structured review through P2 returned no
+accepted/actionable findings. Actual browser focus remains unrun.

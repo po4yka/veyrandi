@@ -12,8 +12,8 @@
 
 ## 3. Record details restore the parent list
 
-- [ ] 3.1 Observe the focused regression fail for this scenario.
-- [ ] 3.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
+- [x] 3.1 Observe the focused regression fail for this scenario.
+- [x] 3.2 Repair the scenario, verify focused checks, and record evidence and handoff limits.
 
 ## 4. Recorded opens Add record
 
