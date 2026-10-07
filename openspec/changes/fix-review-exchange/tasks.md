@@ -19,18 +19,18 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 4. F788 Cache eviction and never-downgrade tests
 
-- [ ] 4.1 Add `FXCacheTests` cases: capacity 0 and 1001 throw `invalidRequest`, 1 and 1000 are accepted; a table of another source throws `invalidResponse`; an older table does not replace a newer one; eviction removes the oldest entry when the capacity is reached and not when an existing key is overwritten. These tests describe current behavior and are expected to be green; record that. The ignored-older-save case with a full cache is red until group 5.
-- [ ] 4.2 No production change; check: the cases above pass on unchanged code except the one named, which group 5 fixes.
+- [x] 4.1 Add `FXCacheTests` cases: capacity 0 and 1001 throw `invalidRequest`, 1 and 1000 are accepted; a table of another source throws `invalidResponse`; an older table does not replace a newer one; eviction removes the oldest entry when the capacity is reached and not when an existing key is overwritten. These tests describe current behavior and are expected to be green; record that. The ignored-older-save case with a full cache is red until group 5.
+- [x] 4.2 No production change; check: the cases above pass on unchanged code except the one named, which group 5 fixes.
 
 ## 5. F143 Deterministic least-recently-used eviction
 
-- [ ] 5.1 Add `FXCacheTests` cases: three entries with equal `retrievedAt`, load the first, save a fourth into capacity three, and expect the second-oldest unused entry to be the victim, repeated 50 times with fresh caches; an ignored older save into a full cache evicts nothing. Red.
-- [ ] 5.2 Add a use counter to `FXMemoryCache`, update it in `load` and `save`, evict the lowest counter, and check the stale-save rule before eviction. Check: focused `FXCacheTests` pass.
+- [x] 5.1 Add `FXCacheTests` cases: three entries with equal `retrievedAt`, load the first, save a fourth into capacity three, and expect the second-oldest unused entry to be the victim, repeated 50 times with fresh caches; an ignored older save into a full cache evicts nothing. Red.
+- [x] 5.2 Add a use counter to `FXMemoryCache`, update it in `load` and `save`, evict the lowest counter, and check the stale-save rule before eviction. Check: focused `FXCacheTests` pass.
 
 ## 6. F147 Empty table does not replace evidence
 
-- [ ] 6.1 Add tests: a non-empty cached table followed by a newer empty table for the same key still loads as non-empty; an empty table is stored when no entry exists; through `FXRateService.read`, an empty successful fetch returns the empty network result and a later failed refresh falls back to the non-empty table. Red.
-- [ ] 6.2 Skip the replacement in `FXMemoryCache.save` when the new table has no observations and the entry has some. Check: focused `FXCacheTests` and `FXServiceTests` pass.
+- [x] 6.1 Add tests: a non-empty cached table followed by a newer empty table for the same key still loads as non-empty; an empty table is stored when no entry exists; through `FXRateService.read`, an empty successful fetch returns the empty network result and a later failed refresh falls back to the non-empty table. Red.
+- [x] 6.2 Skip the replacement in `FXMemoryCache.save` when the new table has no observations and the entry has some. Check: focused `FXCacheTests` and `FXServiceTests` pass.
 
 ## 7. F160 Coalesced identical reads
 

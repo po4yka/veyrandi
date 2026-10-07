@@ -83,6 +83,11 @@ state. The caller supplies its financial date, normally derived from the device
 calendar. The adapter uses UTC only to interpret provider timestamps. It does
 not infer the user's financial date or bank event date.
 
+`FXMemoryCache` keeps one table for each source, period and variant. The currency
+set is not part of the key. When the cache is full, it removes the least recently
+used entry. It never replaces a table with an older one, and an empty table never
+replaces a table that has rows.
+
 `FXRead` exposes network/cache origin, attribution URL, missing currencies,
 stale currencies, availability and a safe refresh error. Availability describes
 currency coverage. It does not promise that every pair has a coherent path.

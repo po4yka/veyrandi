@@ -7,22 +7,43 @@ public protocol FXRateCache: Sendable {
 }
 
 public actor FXMemoryCache: FXRateCache {
-    private var tables: [FXCacheKey: FXTable] = [:]
+    private struct Entry {
+        var table: FXTable
+        var lastUse: UInt64
+    }
+
+    private var entries: [FXCacheKey: Entry] = [:]
+    private var useCounter: UInt64 = 0
     private let capacity: Int
     public init(capacity: Int = 32) throws {
         guard (1...1000).contains(capacity) else { throw FXError.invalidRequest }; self.capacity = capacity
     }
-    public func load(_ query: FXQuery) -> FXTable? { tables[query.cacheKey] }
+    public func load(_ query: FXQuery) -> FXTable? {
+        let key = query.cacheKey
+        guard var entry = entries[key] else { return nil }
+        entry.lastUse = nextUse()
+        entries[key] = entry
+        return entry.table
+    }
     public func save(_ table: FXTable, for query: FXQuery) throws {
         guard table.source == query.source else { throw FXError.invalidResponse }
-        if tables.count >= capacity, tables[query.cacheKey] == nil {
-            let oldest = tables.min { $0.value.retrievedAt < $1.value.retrievedAt }?.key
-            if let oldest { tables.removeValue(forKey: oldest) }
+        let key = query.cacheKey
+        if let current = entries[key]?.table {
+            if current.retrievedAt > table.retrievedAt { return }
+            if table.observations.isEmpty, !current.observations.isEmpty { return }
+        } else if entries.count >= capacity {
+            if let leastRecent = entries.min(by: { $0.value.lastUse < $1.value.lastUse })?.key {
+                entries.removeValue(forKey: leastRecent)
+            }
         }
-        if let current = tables[query.cacheKey], current.retrievedAt > table.retrievedAt { return }
-        tables[query.cacheKey] = table
+        entries[key] = Entry(table: table, lastUse: nextUse())
     }
-    public func removeAll() { tables.removeAll() }
+    public func removeAll() { entries.removeAll() }
+
+    private func nextUse() -> UInt64 {
+        useCounter += 1
+        return useCounter
+    }
 }
 
 public enum FXReadOrigin: Sendable { case network, cache }

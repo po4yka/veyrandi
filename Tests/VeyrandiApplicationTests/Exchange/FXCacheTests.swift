@@ -44,4 +44,108 @@ struct FXCacheTests {
         #expect(read.origin == .cache)
         #expect(read.missingCurrencies == ["EUR"])
     }
+
+    @Test(arguments: [0, 1001, -1]) func invalidCapacityIsRejected(capacity: Int) {
+        #expect(throws: FXError.invalidRequest) { try FXMemoryCache(capacity: capacity) }
+    }
+
+    @Test(arguments: [1, 1000]) func boundaryCapacityIsAccepted(capacity: Int) throws {
+        _ = try FXMemoryCache(capacity: capacity)
+    }
+
+    @Test func tableOfAnotherSourceIsRejected() async throws {
+        let cache = try FXMemoryCache()
+        let foreign = try Self.table(retrievedAt: 1, source: .ecb)
+        await #expect(throws: FXError.invalidResponse) { try await cache.save(foreign, for: Self.query()) }
+        #expect(try await cache.load(Self.query()) == nil)
+    }
+
+    @Test func olderTableDoesNotReplaceANewerOne() async throws {
+        let cache = try FXMemoryCache()
+        try await cache.save(Self.table(retrievedAt: 20), for: Self.query())
+        try await cache.save(Self.table(retrievedAt: 10), for: Self.query())
+        #expect(try await cache.load(Self.query())?.retrievedAt == Date(timeIntervalSince1970: 20))
+    }
+
+    @Test func overwritingAKeyEvictsNothing() async throws {
+        let cache = try FXMemoryCache(capacity: 2)
+        try await cache.save(Self.table(retrievedAt: 1), for: Self.query(day: 0))
+        try await cache.save(Self.table(retrievedAt: 2), for: Self.query(day: 1))
+        try await cache.save(Self.table(retrievedAt: 3), for: Self.query(day: 1))
+        try await cache.save(Self.table(retrievedAt: 0), for: Self.query(day: 0))
+        #expect(try await cache.load(Self.query(day: 0))?.retrievedAt == Date(timeIntervalSince1970: 1))
+        #expect(try await cache.load(Self.query(day: 1))?.retrievedAt == Date(timeIntervalSince1970: 3))
+    }
+
+    @Test func fullCacheEvictsTheLeastRecentlyUsedEntryEvenWhenRetrievalTimesAreEqual() async throws {
+        for _ in 0..<50 {
+            let cache = try FXMemoryCache(capacity: 3)
+            for offset in 0..<3 { try await cache.save(Self.table(retrievedAt: 5), for: Self.query(day: offset)) }
+            _ = try await cache.load(Self.query(day: 0))
+            try await cache.save(Self.table(retrievedAt: 5), for: Self.query(day: 3))
+            #expect(try await cache.load(Self.query(day: 1)) == nil)
+            #expect(try await cache.load(Self.query(day: 0)) != nil)
+            #expect(try await cache.load(Self.query(day: 2)) != nil)
+            #expect(try await cache.load(Self.query(day: 3)) != nil)
+        }
+    }
+
+    @Test func recentlyLoadedEntrySurvivesEvictionDespiteAnOlderRetrievalTime() async throws {
+        let cache = try FXMemoryCache(capacity: 2)
+        try await cache.save(Self.table(retrievedAt: 1), for: Self.query(day: 0))
+        try await cache.save(Self.table(retrievedAt: 2), for: Self.query(day: 1))
+        _ = try await cache.load(Self.query(day: 0))
+        try await cache.save(Self.table(retrievedAt: 3), for: Self.query(day: 2))
+        #expect(try await cache.load(Self.query(day: 0)) != nil)
+        #expect(try await cache.load(Self.query(day: 1)) == nil)
+    }
+
+    @Test func ignoredOlderSaveIntoAFullCacheEvictsNothing() async throws {
+        let cache = try FXMemoryCache(capacity: 2)
+        try await cache.save(Self.table(retrievedAt: 5), for: Self.query(day: 0))
+        try await cache.save(Self.table(retrievedAt: 6), for: Self.query(day: 1))
+        try await cache.save(Self.table(retrievedAt: 1), for: Self.query(day: 1))
+        #expect(try await cache.load(Self.query(day: 0)) != nil)
+        #expect(try await cache.load(Self.query(day: 1))?.retrievedAt == Date(timeIntervalSince1970: 6))
+    }
+
+    @Test func emptyTableDoesNotReplaceCachedEvidence() async throws {
+        let cache = try FXMemoryCache()
+        try await cache.save(Self.table(retrievedAt: 10), for: Self.query())
+        try await cache.save(Self.table(retrievedAt: 20, rows: 0), for: Self.query())
+        #expect(try await cache.load(Self.query())?.observations.count == 1)
+    }
+
+    @Test func emptyTableIsStoredWhenNothingIsCached() async throws {
+        let cache = try FXMemoryCache()
+        try await cache.save(Self.table(retrievedAt: 20, rows: 0), for: Self.query())
+        let loaded = try await cache.load(Self.query())
+        #expect(loaded?.observations.isEmpty == true)
+    }
+
+    @Test func emptyFetchIsReturnedButDoesNotHideLaterCacheFallback() async throws {
+        let cache = try FXMemoryCache()
+        let rich = try Self.table(retrievedAt: 10)
+        try await cache.save(rich, for: Self.query())
+        let provider = ScriptedProvider(results: [
+            .success(try Self.table(retrievedAt: 20, rows: 0)), .failure(.transport),
+        ])
+        let service = try FXRateService(providers: [provider], cache: cache, enabledSources: [.nbg])
+        let day = try Self.day()
+        let first = try await service.read(Self.query(), asOf: day, policy: FXReadPolicy())
+        #expect(first.origin == .network)
+        #expect(first.table.observations.isEmpty)
+        let second = try await service.read(Self.query(), asOf: day, policy: FXReadPolicy())
+        #expect(second.origin == .cache)
+        #expect(second.table.observations.count == 1)
+    }
+}
+
+actor ScriptedProvider: FXRateProvider {
+    nonisolated let source: FXSource = .nbg
+    private var results: [Result<FXTable, FXError>]
+    init(results: [Result<FXTable, FXError>]) { self.results = results }
+    func fetch(_ query: FXQuery) throws -> FXTable {
+        try results.removeFirst().get()
+    }
 }
