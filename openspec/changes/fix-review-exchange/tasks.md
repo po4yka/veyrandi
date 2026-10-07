@@ -74,8 +74,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 15. F157 Availability for disjoint coverage
 
-- [ ] 15.1 Add tests: a table with only USD and EUR rows read for RUB and GEL is `unavailable` with both missing; RUB, USD and GEL with RUB missing is `partial`; all covered is `complete`. Red: the first case is `partial`.
-- [ ] 15.2 Derive availability from the intersection of the requested and covered currencies. Check: focused `FXServiceTests` pass. Update the availability sentence in `docs/currency-rate-integrations.md`.
+- [x] 15.1 Add tests: a table with only USD and EUR rows read for RUB and GEL is `unavailable` with both missing; RUB, USD and GEL with RUB missing is `partial`; all covered is `complete`. Red: the first case is `partial`.
+- [x] 15.2 Derive availability from the intersection of the requested and covered currencies. Check: focused `FXServiceTests` pass. Update the availability sentence in `docs/currency-rate-integrations.md`.
 
 ## 16. F162 Cutoff-filtered read table
 

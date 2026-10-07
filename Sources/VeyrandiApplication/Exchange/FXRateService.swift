@@ -204,7 +204,7 @@ public actor FXRateService {
         }
         let stale = !staleCodes.isEmpty
         let availability: FXReadAvailability =
-            eligible.isEmpty ? .unavailable : (missing.isEmpty ? .complete : .partial)
+            missing.count == query.currencies.count ? .unavailable : (missing.isEmpty ? .complete : .partial)
         return FXRead(
             cutoff: cutoff, maximumAgeDays: policy.maximumAgeDays, table: table,
             origin: failure == nil ? .network : .cache, stale: stale,

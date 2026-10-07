@@ -45,4 +45,18 @@ struct FXReadCoverageTests {
         #expect(read.missingCurrencies.isEmpty)
         #expect(read.availability == .complete)
     }
+
+    @Test func tableThatCoversNoRequestedCurrencyIsUnavailable() async throws {
+        let read = try await Self.read(
+            rows: [Self.row("USD", "EUR", offset: 0)], currencies: ["RUB", "GEL"])
+        #expect(read.availability == .unavailable)
+        #expect(read.missingCurrencies == ["RUB", "GEL"])
+    }
+
+    @Test func tableThatCoversSomeRequestedCurrenciesIsPartial() async throws {
+        let read = try await Self.read(
+            rows: [Self.row("USD", "GEL", offset: 0)], currencies: ["RUB", "USD", "GEL"])
+        #expect(read.availability == .partial)
+        #expect(read.missingCurrencies == ["RUB"])
+    }
 }

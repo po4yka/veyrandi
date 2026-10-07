@@ -104,7 +104,9 @@ provider request.
 
 `FXRead` exposes network/cache origin, attribution URL, missing currencies,
 stale currencies, availability and a safe refresh error. Availability describes
-currency coverage. It does not promise that every pair has a coherent path.
+currency coverage: `complete` when every requested currency has a row, `partial`
+when some do, and `unavailable` when none do. It does not promise that every pair
+has a coherent path.
 Conversion can still report `unavailable` or `conflict`. The default age limit
 is four days; choose a different limit explicitly for quarterly reporting or
 other source schedules. Stale conversions fail unless `allowsStale` is true.
