@@ -158,6 +158,6 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 30. Closing checks
 
-- [ ] 30.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the result in evidence.md.
-- [ ] 30.2 Run `xcrun swift-format format -i` on changed Swift files and `./tools/lint.sh`; record the result.
-- [ ] 30.3 Run `./tools/openspec.sh validate fix-review-planning-obligations --strict --no-interactive` and `git diff --check`; record the result.
+- [x] 30.1 Run the full `swift test --jobs 3 -Xswiftc -warnings-as-errors` and record the result in evidence.md.
+- [x] 30.2 Run `xcrun swift-format format -i` on changed Swift files and `./tools/lint.sh`; record the result.
+- [x] 30.3 Run `./tools/openspec.sh validate fix-review-planning-obligations --strict --no-interactive` and `git diff --check`; record the result.
