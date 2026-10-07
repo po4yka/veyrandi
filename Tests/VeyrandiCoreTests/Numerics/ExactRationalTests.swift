@@ -114,4 +114,38 @@ struct ExactRationalTests {
             }
         }
     }
+
+    @Test(
+        "Multi-limb operands reduce to the lowest terms with a positive denominator",
+        arguments: [
+            (
+                "2436536037139274848426648041855199640", "222441237013097772832573818088631034",
+                "6686817703467044660", "610466653875831171"
+            ),
+            (
+                "-113687759736024268028651871389377035", "1269387586267799319268864282729712065",
+                "-651718759535842119", "7276805392361912821"
+            ),
+            (
+                "1811872463255073714315998746977138042", "35411247507059077834734272391005658",
+                "6502400916308486309", "127082966879392341"
+            ),
+            (
+                "-9303900201875727353807425934276206162", "6585461233840222488256295344200448346",
+                "-9763244160839084437", "6910592820499118921"
+            ),
+        ])
+    func multiLimbReduction(
+        numerator: String, denominator: String, reducedNumerator: String, reducedDenominator: String
+    )
+        throws
+    {
+        let value = try ExactRational(numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator))
+        #expect(value.canonicalNumerator == reducedNumerator)
+        #expect(value.canonicalDenominator == reducedDenominator)
+        let flipped = try ExactRational(
+            numerator: ExactDecimal(numerator), denominator: ExactDecimal(denominator)
+        ).negated()
+        #expect(flipped.canonicalDenominator == reducedDenominator)
+    }
 }
