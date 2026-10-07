@@ -181,6 +181,135 @@ extension LedgerBookCommandSafetyTests {
     }
 }
 
+/// One test per guard of `LedgerBook.applying`; each asserts the exact error and that the book is unchanged.
+extension LedgerBookCommandSafetyTests {
+    private struct GuardScenario {
+        let fixture: LedgerExecutionFixture
+        let event: LedgerEvent
+        let created: LedgerBook
+        let removed: LedgerBook
+
+        init() throws {
+            fixture = try LedgerExecutionFixture()
+            event = try fixture.ledger.expense("20", date: fixture.day)
+            created = try fixture.book.applying(
+                LedgerCommand(
+                    identity: CommandIdentity(payloadDigest: "create"), operations: [.event(event)],
+                    authorDeviceID: UUID()), at: fixture.instant
+            ).book
+            let eventTarget = LedgerEntityReference.event(.init(spaceID: fixture.book.spaceID, id: event.id))
+            let removal = try LedgerCommand(
+                identity: CommandIdentity(
+                    payloadDigest: "remove", expectedRevisions: [.init(target: eventTarget, revision: .initial)]),
+                operations: [.trashEvents([event.id])], authorDeviceID: UUID())
+            removed = try created.applying(removal, at: fixture.instant).book
+        }
+
+        var target: LedgerEntityReference { .event(.init(spaceID: created.spaceID, id: event.id)) }
+
+        func command(
+            _ operations: [LedgerCommandOperation], revisions: [ExpectedLedgerRevision] = []
+        ) throws -> LedgerCommand {
+            try LedgerCommand(
+                identity: CommandIdentity(payloadDigest: "guard", expectedRevisions: revisions),
+                operations: operations, authorDeviceID: UUID())
+        }
+
+        func rejects(
+            _ book: LedgerBook, _ command: LedgerCommand, with error: DomainValidationError,
+            at instant: Date? = nil, sourceLocation: SourceLocation = #_sourceLocation
+        ) throws {
+            let before = book
+            #expect(throws: error, sourceLocation: sourceLocation) {
+                try book.applying(command, at: instant ?? fixture.instant.addingTimeInterval(10))
+            }
+            #expect(book == before, sourceLocation: sourceLocation)
+        }
+    }
+
+    @Test("An empty command is rejected")
+    func emptyCommand() throws {
+        #expect(throws: DomainValidationError.invalidValue("empty ledger command")) {
+            try LedgerCommand(identity: CommandIdentity(payloadDigest: "empty"), operations: [], authorDeviceID: UUID())
+        }
+    }
+
+    @Test("A command that repeats a target is rejected")
+    func duplicateTarget() throws {
+        let scenario = try GuardScenario()
+        let other = try scenario.fixture.ledger.expense("5", date: scenario.fixture.day)
+        try scenario.rejects(
+            scenario.created, scenario.command([.event(other), .event(other)]), with: .duplicateIdentity)
+    }
+
+    @Test("An omitted or extra expected revision is rejected")
+    func expectedRevisionSet() throws {
+        let scenario = try GuardScenario()
+        let correction = try LedgerEvent(
+            id: scenario.event.id, metadata: scenario.event.metadata, dates: scenario.event.dates,
+            content: scenario.fixture.ledger.expense("15", date: scenario.fixture.day).content)
+        try scenario.rejects(scenario.created, scenario.command([.event(correction)]), with: .conflict)
+        let extra = ExpectedLedgerRevision(
+            target: .opening(scenario.fixture.opening.accountUnitOpeningReference), revision: .initial)
+        let fresh = try scenario.fixture.ledger.expense("5", date: scenario.fixture.day)
+        try scenario.rejects(scenario.created, scenario.command([.event(fresh)], revisions: [extra]), with: .conflict)
+    }
+
+    @Test("An empty, missing or already removed event cannot be removed")
+    func removalGuards() throws {
+        let scenario = try GuardScenario()
+        try scenario.rejects(
+            scenario.created, scenario.command([.trashEvents([])]), with: .invalidValue("empty event removal"))
+        try scenario.rejects(
+            scenario.created, scenario.command([.trashEvents([.init()])]), with: .missingReference("removed event"))
+        let known = [ExpectedLedgerRevision(target: scenario.target, revision: Revision(1))]
+        try scenario.rejects(
+            scenario.removed, scenario.command([.trashEvents([scenario.event.id])], revisions: known),
+            with: .invalidState("already removed event"))
+    }
+
+    @Test("A restore needs an existing group and an unchanged trashed event")
+    func restoreGuards() throws {
+        let scenario = try GuardScenario()
+        try scenario.rejects(
+            scenario.removed, scenario.command([.restore(.init())]), with: .missingReference("trash group"))
+        let group = try #require(scenario.removed.trash.first)
+        let trashed = scenario.removed.events[0]
+        let drifted = try LedgerEvent(
+            id: trashed.id, metadata: trashed.metadata,
+            dates: DateRoles(financialDate: scenario.fixture.day.adding(days: 1)), content: trashed.content)
+        let rebuilt = try LedgerBook(
+            spaceID: scenario.removed.spaceID, generation: scenario.removed.generation,
+            accounts: scenario.removed.accounts, units: scenario.removed.units, openings: scenario.removed.openings,
+            events: [drifted], catalog: scenario.removed.catalog, execution: scenario.removed.execution)
+        let known = [ExpectedLedgerRevision(target: scenario.target, revision: Revision(1))]
+        try scenario.rejects(
+            rebuilt, scenario.command([.restore(group.group.id)], revisions: known), with: .conflict)
+    }
+
+    @Test("A removed event cannot be corrected and a removed record cannot be written directly")
+    func removedRecordGuards() throws {
+        let scenario = try GuardScenario()
+        let known = [ExpectedLedgerRevision(target: scenario.target, revision: Revision(1))]
+        try scenario.rejects(
+            scenario.removed, scenario.command([.event(scenario.removed.events[0])], revisions: known),
+            with: .invalidState("correction of removed event"))
+        let trashed = try scenario.fixture.ledger.expense(
+            "5", date: scenario.fixture.day, state: .trashed(removedAt: scenario.fixture.instant))
+        try scenario.rejects(
+            scenario.created, scenario.command([.event(trashed)]), with: .invalidState("direct removed record"))
+    }
+
+    @Test("A command instant before the last update of a changed record is rejected")
+    func earlierInstant() throws {
+        let scenario = try GuardScenario()
+        let known = [ExpectedLedgerRevision(target: scenario.target, revision: .initial)]
+        try scenario.rejects(
+            scenario.created, scenario.command([.event(scenario.event)], revisions: known),
+            with: .invalidValue("command timestamp"), at: scenario.fixture.instant.addingTimeInterval(-1))
+    }
+}
+
 struct LedgerExecutionFixture {
     let ledger: LedgerFixture
     let day: FinancialDate

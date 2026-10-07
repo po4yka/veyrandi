@@ -44,7 +44,7 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 9. F800 Command guard rail tests
 
-- [ ] 9.1 F800: Add one test per guard in `LedgerBookCommandSafetyTests.swift` (empty command, duplicate target, omitted and extra expected revision, empty removal, missing event, already removed event, restore of a missing group, correction of a removed event, direct removed record, earlier command instant, restore conflict). Assert the exact error and that the original book is equal. Expected: green; run a mutation check that relaxing the set-equality guard to a subset turns the omitted-revision test red.
+- [x] 9.1 F800: Add one test per guard in `LedgerBookCommandSafetyTests.swift` (empty command, duplicate target, omitted and extra expected revision, empty removal, missing event, already removed event, restore of a missing group, correction of a removed event, direct removed record, earlier command instant, restore conflict). Assert the exact error and that the original book is equal. Expected: green; run a mutation check that relaxing the set-equality guard to a subset turns the omitted-revision test red. (green on first run; mutation check recorded in evidence.md)
 
 ## 10. F62 Validator cost
 
