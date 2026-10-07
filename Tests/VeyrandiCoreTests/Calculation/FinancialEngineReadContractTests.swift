@@ -124,4 +124,72 @@ struct FinancialEngineReadContractTests {
             name: "amount", currentReadBasis: basis(fixture, generation: Revision(5)))
         #expect(projected == .missing(name: "amount", reason: "Unknown cost"))
     }
+
+    // MARK: Planning validation cost and coverage direction (F228, F236)
+
+    private struct PlanningFixture {
+        let fixture: FinancialEngineFixture
+        let read: FinancialEngineRead
+        let events: [LedgerEvent]
+        let obligations: [Obligation]
+        let coverage: [PaidCoverage]
+    }
+
+    private func reference<T: DomainEntity>(_ fixture: FinancialEngineFixture, _ id: EntityID<T>)
+        -> ScopedReference<T>
+    {
+        .init(spaceID: fixture.metadata.spaceID, id: id)
+    }
+
+    private func largePlanning(
+        obligationCount: Int, eventCount: Int, coverageCount: Int
+    ) throws -> PlanningFixture {
+        let fixture = try FinancialEngineFixture()
+        let opening = try AccountOpening(
+            metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000000", currency: .usd), date: fixture.day)
+        let events = try (0..<eventCount).map { _ in try fixture.expense("2") }
+        let ledger = try LedgerBook(
+            spaceID: fixture.metadata.spaceID, accounts: [fixture.account], units: [fixture.unit],
+            openings: [opening], events: events)
+        let obligations = try (0..<obligationCount).map { _ in
+            try Obligation(
+                metadata: fixture.metadata,
+                terms: ObligationTerms(direction: .payable, due: Money("100", currency: .usd), dueDate: fixture.day))
+        }
+        let coverage = try (0..<coverageCount).map { index in
+            let component = try #require(events[index].components.first)
+            return try PaidCoverage(
+                metadata: fixture.metadata, obligation: reference(fixture, obligations[index % obligationCount].id),
+                actualComponent: reference(fixture, component.id),
+                amounts: CoverageAmounts(
+                    obligationMoney: Money("1", currency: .usd), actualMoney: Money("1", currency: .usd)))
+        }
+        return PlanningFixture(
+            fixture: fixture, read: try fixture.read(ledger: ledger), events: events, obligations: obligations,
+            coverage: coverage)
+    }
+
+    @Test(.timeLimit(.minutes(1)))
+    func planningValidationOfAMidSizeLedgerMatchesDirectCalendarStatus() throws {
+        let planning = try largePlanning(obligationCount: 300, eventCount: 2000, coverageCount: 1000)
+        let fixture = planning.fixture
+        var records = FinancialPlanningRecords()
+        records.obligations = planning.obligations
+        records.coverage = planning.coverage
+        let evaluation = try planning.read.validatePlanning(
+            read: FinancialPlanningRead(basis: planning.read.basis, records: records), cutoff: fixture.day,
+            reportingCurrency: .usd, currentReadBasis: planning.read.basis)
+        #expect(evaluation.calendar.count == 300)
+        let available = Dictionary(
+            uniqueKeysWithValues: planning.events.flatMap(\.components).map {
+                (reference(fixture, $0.id), $0.amount)
+            })
+        for obligation in planning.obligations.prefix(30) {
+            let direct = try ObligationCalendar.status(
+                obligation: obligation, coverage: planning.coverage, availableActual: available, asOf: fixture.day)
+            let item = try #require(evaluation.calendar.first { $0.obligation.id == obligation.id })
+            #expect(item == direct)
+            #expect(item.paid.amount.isPositive)
+        }
+    }
 }
