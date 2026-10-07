@@ -55,8 +55,8 @@ Order notes: group 7 (F805) and group 24 and 25 (F621, F784) are test-gap groups
 
 ## 11. F627 Group coverage
 
-- [ ] 11.1 Add tests in `FinancialReportGroupCoverageTests.swift`: a group of unrated EUR rows has `unknownValueRows == rows.count` and expenses 0; a group with a missing cash rate has `unknownCashRows > 0`; a complete group has both 0. Red: the properties do not exist.
-- [ ] 11.2 Add the two counts to `FinancialReportGroup` in `grouped(by:)`. Check: focused `FinancialReportGroupCoverageTests` pass.
+- [x] 11.1 Add tests in `FinancialReportGroupCoverageTests.swift`: a group of unrated EUR rows has `unknownValueRows == rows.count` and expenses 0; a group with a missing cash rate has `unknownCashRows > 0`; a complete group has both 0. Red: the properties do not exist.
+- [x] 11.2 Add the two counts to `FinancialReportGroup` in `grouped(by:)`. Check: focused `FinancialReportGroupCoverageTests` pass.
 
 ## 12. F806 Group order
 

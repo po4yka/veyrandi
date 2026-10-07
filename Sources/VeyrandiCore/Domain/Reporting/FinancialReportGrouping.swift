@@ -17,6 +17,10 @@ public struct FinancialReportGroup: Hashable, Sendable {
     public let cashInflow: ExactQuantity
     public let cashOutflow: ExactQuantity
     public let netCashFlow: ExactQuantity
+    /// Rows whose value is unknown; the income, expense and refund totals skip them.
+    public let unknownValueRows: Int
+    /// Rows with an unknown cash side; the cash totals skip the unknown side.
+    public let unknownCashRows: Int
 }
 
 extension FinancialReport {
@@ -41,7 +45,9 @@ extension FinancialReport {
             return try FinancialReportGroup(
                 key: key, rows: rows, income: income,
                 expenses: expense, refunds: refund, netSpending: expense.subtracting(refund),
-                cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow))
+                cashInflow: cashInflow, cashOutflow: cashOutflow, netCashFlow: cashInflow.subtracting(cashOutflow),
+                unknownValueRows: rows.filter { $0.value == nil }.count,
+                unknownCashRows: rows.filter { $0.cashInflow == nil || $0.cashOutflow == nil }.count)
         }.sorted { String(describing: $0.key) < String(describing: $1.key) }
     }
 

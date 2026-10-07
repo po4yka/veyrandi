@@ -301,6 +301,8 @@ This cash calculation does not reuse the economic account-share weight: balanced
 principal cash -40/card +40 has global net cash flow zero, while a cash-only view
 has -40 and zero expense. Each row has optional signed `cashFlow`; missing cash
 FX leaves it unavailable and adds a gap. Grouping uses these same row amounts.
+A group total skips rows with an unknown value or cash side; `unknownValueRows` and
+`unknownCashRows` count them, so a caller can tell a partial group total.
 `FinancialReport.flowTotalsComplete` is true when every income, expense and refund
 row has a value and a date. A cash-rate gap, or a gap on a row that is none of
 these (for example a transfer principal without a rate), does not clear it.

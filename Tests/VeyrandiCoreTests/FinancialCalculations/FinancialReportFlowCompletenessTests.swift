@@ -5,7 +5,7 @@ import VeyrandiCore
 /// Worked example: income 1000 and expense 400 in USD give savings 600 and a savings rate of 0.60.
 /// A gap that does not touch income, expense or refund rows must not hide that rate.
 @Suite struct FinancialReportFlowCompletenessTests {
-    private struct Scenario {
+    struct Scenario {
         let base: FinancialEngineFixture
         let eurAccount: Account
         let eurUnit: AccountUnit
