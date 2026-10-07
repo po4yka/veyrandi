@@ -24,9 +24,10 @@ revisions and access state before an accepted write.
 exact integer arithmetic. A result with more than 38 significant digits fails
 with `precisionLoss`; an exponent outside -128 through 127 fails with
 `outOfRange`. Repeating exact division fails with `precisionLoss`, and division
-by zero fails as `invalidValue("division by zero")`. Half-even rounding is explicit. `MoneyAllocator` uses the largest
-remainder method and stable recipient-ID ties to preserve minor units. There is
-no product amount ceiling; finite representation limits fail explicitly. Currency
+by zero fails as `invalidValue("division by zero")`. Half-even rounding is
+explicit. `MoneyAllocator` uses exact integer arithmetic and the largest
+remainder method, with ties resolved by ascending recipient-ID bytes, to preserve
+minor units; the weight digits do not limit it. There is no product amount ceiling; finite representation limits fail explicitly. Currency
 codes use the Foundation ISO inventory with non-fiat metal, fund and test units
 excluded. Historical fiat codes remain valid for dated records. The selected
 minor-unit metadata must be consistent in an accepted currency catalog; a currency
@@ -145,6 +146,7 @@ entry. Small embedded values do not require separate database tables.
 | [Subscriptions.swift](../Sources/VeyrandiCore/Domain/Planning/Subscriptions.swift) | `Subscription`, `SubscriptionTerms`, `ServiceIntervalKind`, `ServiceInterval` |
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
 | [DateRoles.swift](../Sources/VeyrandiCore/Domain/Primitives/DateRoles.swift) | `LocalTime`, `CapturedLocalEvent`, `BankDateRoles`, `DateRoles` |
+| [DecimalCoefficient.swift](../Sources/VeyrandiCore/Domain/Primitives/DecimalCoefficient.swift) | `DecimalCoefficient` (internal exact decimal arithmetic) |
 | [DomainValidationError.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainValidationError.swift) | `DomainValidationError` |
 | [DomainText.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainText.swift) | `DomainText` (internal label validation) |
 | [EntityPointer.swift](../Sources/VeyrandiCore/Domain/Primitives/EntityPointer.swift) | `DomainEntity`, `EntityPointer` |

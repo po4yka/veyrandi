@@ -50,8 +50,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 10. F13 Allocation precision and sort
 
-- [ ] 10.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/MoneyAllocationTests.swift`: weights 1, 1e-21 and 1e18 split EUR 10 returns 0, 0, 10 and sums to 10; equal-remainder ties follow ascending UUID order for 20 shuffled recipients. Red: the extreme-weight case throws `precisionLoss`.
-- [ ] 10.2 Rewrite `MoneyAllocator` on exact integers using `DecimalCoefficient` from task 16.2, delete `AllocationRemainder.swift`, and sort with a precomputed UUID byte key. Update the allocator sentences in `docs/business-models.md`. Check: focused `MoneyAllocationTests` pass.
+- [x] 10.1 Add tests in `Tests/VeyrandiCoreTests/Primitives/MoneyAllocationTests.swift`: weights 1, 1e-21 and 1e18 split EUR 10 returns 0, 0, 10 and sums to 10; equal-remainder ties follow ascending UUID order for 20 shuffled recipients. Red: the extreme-weight case throws `precisionLoss`.
+- [x] 10.2 Rewrite `MoneyAllocator` on exact integers using `DecimalCoefficient` from task 16.2, delete `AllocationRemainder.swift`, and sort with a precomputed UUID byte key. Update the allocator sentences in `docs/business-models.md`. Check: focused `MoneyAllocationTests` pass.
 
 ## 11. F3 Currency precision
 
