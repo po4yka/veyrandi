@@ -46,6 +46,9 @@ extension ObligationCalendar {
             guard try calendarDates(entry: entry, window: slotWindow, limit: 1) == [override.key.slot] else {
                 throw DomainValidationError.invalidValue("override nominal slot")
             }
+            guard !override.skipped || (override.dueDate == nil && override.amount == nil) else {
+                throw DomainValidationError.invalidValue("skipped override")
+            }
             try override.amount?.requirePositive()
             try override.key.rule.require(spaceID: rule.metadata.spaceID)
             guard override.key.rule.id == rule.id else { throw DomainValidationError.missingReference("override rule") }

@@ -276,6 +276,28 @@ struct ObligationCalendarLifecycleTests {
         #expect(slots.first { $0.key.slot == slot }?.state == .existing(.skipped))
     }
 
+    @Test func skippedOverrideCannotAlsoMoveOrPriceTheSlot() throws {
+        let (rule, entry, window) = try januaryDaily(ruleState: .active, termsState: .active)
+        let slot = try #require(ObligationCalendar.expand(rule: rule, terms: [entry], within: window).first)
+        func expand(_ override: CalendarOverride) throws -> [CalendarSlot] {
+            try ObligationCalendar.expand(
+                rule: rule, terms: [entry], within: window, context: CalendarExpansionContext(overrides: [override]))
+        }
+        let later = try day(2024, 1, 20)
+        let amount = try Money("70", currency: .eur)
+        #expect(throws: DomainValidationError.invalidValue("skipped override")) {
+            try expand(CalendarOverride(key: slot.key, dueDate: later, skipped: true))
+        }
+        #expect(throws: DomainValidationError.invalidValue("skipped override")) {
+            try expand(CalendarOverride(key: slot.key, skipped: true, amount: amount))
+        }
+        let skipped = try expand(CalendarOverride(key: slot.key, skipped: true)).first { $0.key == slot.key }
+        #expect(skipped?.state == .skipped)
+        let postponed = try expand(CalendarOverride(key: slot.key, dueDate: later)).first { $0.key == slot.key }
+        #expect(postponed?.dueDate == later)
+        #expect(postponed?.state == .planned)
+    }
+
     /// Monthly on the 15th over the first quarter of 2024; earlier occurrences sit on other days.
     func retroactiveMonthlyFixture() throws -> (RecurrenceRule, AnchoredRecurrenceTerms, FinancialDateRange) {
         let metadata = try metadata(SpaceID())

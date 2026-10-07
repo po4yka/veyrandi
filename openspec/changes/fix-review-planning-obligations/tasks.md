@@ -93,8 +93,8 @@ Groups follow the issue order of the review file. Each behavior group has a fail
 
 ## 17. F419 Skipped overrides
 
-- [ ] 17.1 Add tests: a skipped override with a due date fails with `invalidValue("skipped override")`; the same with an amount; a skipped override alone and a postponing override alone pass. Red: the contradictory override is carried through.
-- [ ] 17.2 Reject the combination in `validateOverrides`. Check: focused suites pass.
+- [x] 17.1 Add tests: a skipped override with a due date fails with `invalidValue("skipped override")`; the same with an amount; a skipped override alone and a postponing override alone pass. Red: the contradictory override is carried through.
+- [x] 17.2 Reject the combination in `validateOverrides`. Check: focused suites pass.
 
 ## 18. F398 Stale overrides
 

@@ -51,6 +51,7 @@ time. Results disclose clock adjustment. Device travel does
 not rewrite the schedule zone or financial day.
 
 Preparation retains nominal occurrence identity across overrides and term changes.
+A slot override either skips the slot or changes its due date or amount; an override that skips and also sets a due date or an amount is invalid.
 An already processed economic slot is reused. A trashed occurrence records nothing,
 and preparation of a slot whose only record is trashed fails closed: restore or
 permanently remove the record first. An archived occurrence still records its slot. A processed occurrence whose
