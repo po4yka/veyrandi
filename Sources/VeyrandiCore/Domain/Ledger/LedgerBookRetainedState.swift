@@ -51,6 +51,7 @@ extension LedgerBook {
                 current.allSatisfy({ $0.metadata.state == .trashed(removedAt: entry.group.removedAt) })
             else { throw DomainValidationError.invalidState("trash current effects") }
         }
+        try validateTrashCoverage()
         for record in revisions {
             try record.target.requireLedgerSpace(spaceID)
             try record.command.require(spaceID: spaceID)
@@ -58,6 +59,7 @@ extension LedgerBook {
                 throw DomainValidationError.missingReference("revision command")
             }
         }
+        try validateRevisionRecords()
     }
 
     private func validateReplayState() throws {
@@ -71,6 +73,7 @@ extension LedgerBook {
         for record in journal {
             try record.result.metadata.require(spaceID: spaceID)
             try validateCommandScope(record.command)
+            try validateCommitted(record)
         }
     }
 

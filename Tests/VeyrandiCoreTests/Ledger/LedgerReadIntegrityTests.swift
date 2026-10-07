@@ -189,3 +189,117 @@ extension LedgerReadIntegrityTests {
         }
     }
 }
+
+/// Reads whose trash state, results and revision records disagree with each other.
+extension LedgerReadIntegrityTests {
+    func createResultReference(_ book: LedgerBook) -> ScopedReference<CommandResult> {
+        .init(spaceID: book.spaceID, id: book.journal[0].result.id)
+    }
+
+    func replacingJournal(
+        _ book: LedgerBook, outcome: CommandOutcome
+    ) throws -> LedgerExecutionState {
+        let record = book.journal[0]
+        let result = try CommandResult(
+            id: record.result.id, metadata: record.result.metadata, identity: record.result.identity,
+            outcome: outcome)
+        return LedgerExecutionState(
+            journal: [try LedgerCommandRecord(command: record.command, result: result)] + book.journal.dropFirst(),
+            trash: book.trash, revisions: book.revisions)
+    }
+
+    @Test("A trashed event without a trash group fails the read")
+    func trashedEventWithoutGroup() throws {
+        let event = try fixture.ledger.expense("20", date: fixture.day, state: .trashed(removedAt: removedAt))
+        #expect(throws: DomainValidationError.invalidState("trashed event without group")) {
+            try book(events: [event])
+        }
+    }
+
+    @Test("A trashed event covered by two trash groups fails the read")
+    func trashedEventInTwoGroups() throws {
+        let (_, _, removed) = try createdAndRemoved()
+        let first = try #require(removed.trash.first)
+        let second = try TrashGroup(
+            metadata: first.group.metadata, members: first.group.members, removedAt: first.group.removedAt,
+            removalCommand: first.group.removalCommand)
+        let execution = LedgerExecutionState(
+            journal: removed.journal,
+            trash: removed.trash + [try LedgerTrashEntry(group: second, priorEvents: first.priorEvents)],
+            revisions: removed.revisions)
+        #expect(throws: DomainValidationError.duplicateIdentity) { try rebuilt(removed, execution: execution) }
+    }
+
+    @Test("A journal result that is not committed fails the read")
+    func uncommittedResult() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let execution = try replacingJournal(created, outcome: .unresolved("pending"))
+        #expect(throws: DomainValidationError.invalidState("command outcome")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+
+    @Test("A committed result that omits an explicit target of its command fails the read")
+    func resultMissingExplicitTarget() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let execution = try replacingJournal(created, outcome: .committed([]))
+        #expect(throws: DomainValidationError.invalidState("command result targets")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+
+    @Test("A revision record above the entity revision fails the read")
+    func revisionAboveEntity() throws {
+        let (event, created, _) = try createdAndRemoved()
+        let target = LedgerEntityReference.event(.init(spaceID: spaceID, id: event.id))
+        let record = try RevisionRecord(
+            target: target, revision: Revision(5), command: createResultReference(created), authorDeviceID: UUID())
+        let execution = LedgerExecutionState(journal: created.journal, trash: [], revisions: [record])
+        #expect(throws: DomainValidationError.invalidState("revision above entity")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+
+    @Test("A revision record for an unknown entity fails the read")
+    func revisionOfUnknownEntity() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let record = try RevisionRecord(
+            target: .event(.init(spaceID: spaceID, id: .init())), revision: .initial,
+            command: createResultReference(created), authorDeviceID: UUID())
+        let execution = LedgerExecutionState(
+            journal: created.journal, trash: [], revisions: created.revisions + [record])
+        #expect(throws: DomainValidationError.missingReference("revision entity")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+
+    @Test("A duplicate revision record fails the read")
+    func duplicateRevisionRecord() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let execution = LedgerExecutionState(
+            journal: created.journal, trash: [], revisions: created.revisions + created.revisions)
+        #expect(throws: DomainValidationError.duplicateIdentity) { try rebuilt(created, execution: execution) }
+    }
+
+    @Test("A revision record whose target its command did not commit fails the read")
+    func revisionTargetNotCommitted() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let stray = try RevisionRecord(
+            target: .unit(.init(spaceID: spaceID, id: fixture.ledger.unit.id)), revision: .initial,
+            command: createResultReference(created), authorDeviceID: UUID())
+        let execution = LedgerExecutionState(
+            journal: created.journal, trash: [], revisions: created.revisions + [stray])
+        #expect(throws: DomainValidationError.invalidState("revision target")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+
+    @Test("A committed target without a revision record fails the read")
+    func committedTargetWithoutRecord() throws {
+        let (_, created, _) = try createdAndRemoved()
+        let execution = LedgerExecutionState(journal: created.journal, trash: [], revisions: [])
+        #expect(throws: DomainValidationError.missingReference("revision record")) {
+            try rebuilt(created, execution: execution)
+        }
+    }
+}

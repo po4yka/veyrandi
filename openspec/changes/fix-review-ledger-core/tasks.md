@@ -19,8 +19,8 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 4. F47 Reconstructed state consistency
 
-- [ ] 4.1 F47: Add tests in `LedgerReadIntegrityTests.swift`: a trashed event with no group, an event covered by two groups, a result whose ID differs from the operation ID, a non-committed outcome, a result missing an explicit command target, a revision record above the entity revision, a duplicate revision record, a record whose target is not committed by its command, and a committed target without a record. Red.
-- [ ] 4.2 F47: Add reverse coverage, result checks and revision checks to `validateExecution` in `LedgerBookRetainedState.swift`. Fix any existing fixture that builds a trashed event without a group by using a removal command. Check: focused `LedgerReadIntegrityTests` and the whole `Ledger` folder.
+- [x] 4.1 F47: Add tests in `LedgerReadIntegrityTests.swift`: a trashed event with no group, an event covered by two groups, a result whose ID differs from the operation ID, a non-committed outcome, a result missing an explicit command target, a revision record above the entity revision, a duplicate revision record, a record whose target is not committed by its command, and a committed target without a record. Red.
+- [x] 4.2 F47: Add reverse coverage, result checks and revision checks to `validateExecution` in `LedgerBookRetainedState.swift`. Fix any existing fixture that builds a trashed event without a group by using a removal command. Check: focused `LedgerReadIntegrityTests` and the whole `Ledger` folder.
 
 ## 5. F127 Exchange basis identity
 
