@@ -22,7 +22,7 @@ public struct SubscriptionDiscoveryCandidate: Hashable, Sendable {
 public enum SubscriptionDiscovery {
     public typealias Result = FinancialCalculationResult<[SubscriptionDiscoveryCandidate]>
     public static func evaluate(
-        ledger: LedgerBook, tracked: [SubscriptionActualLink] = [], dismissed: Set<SubscriptionPattern> = [],
+        ledger: LedgerBook, tracked: [SubscriptionActualLink], dismissed: Set<SubscriptionPattern> = [],
         context: FinancialCalculationContext, current: CalculationReadBasis
     ) throws -> Result {
         try context.requireCurrent(current)

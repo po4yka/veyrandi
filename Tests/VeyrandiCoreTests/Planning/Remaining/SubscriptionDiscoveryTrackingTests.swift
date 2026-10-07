@@ -29,4 +29,17 @@ struct SubscriptionDiscoveryTrackingTests {
         let tracked = try scenario.parts.map { try scenario.link($0, trashed: true) }
         #expect(try scenario.evaluate(tracked: tracked).count == 1)
     }
+
+    // A link of another space is a scope error, not a silent exclusion of a charge by its actual id.
+    @Test func aLinkOfAnotherSpaceThrows() throws {
+        let scenario = try Self.monthly()
+        let space = SpaceID()
+        let metadata = try RecordMetadata(spaceID: space, createdAt: scenario.finance.metadata.createdAt)
+        let foreign = try SubscriptionActualLink(
+            metadata: metadata, subscription: .init(spaceID: space, id: EntityID<Subscription>()),
+            actual: .init(spaceID: space, id: scenario.parts[0].id), share: scenario.parts[0].amount)
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try scenario.evaluate(tracked: [foreign])
+        }
+    }
 }

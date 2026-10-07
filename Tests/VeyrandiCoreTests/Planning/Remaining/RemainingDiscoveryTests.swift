@@ -26,12 +26,13 @@ struct RemainingDiscoveryTests {
             openings: [fixture.opening], events: events, catalog: .init(counterparties: [merchant]))
         let context = try FinancialCalculationContext(
             basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)
-        let result = try SubscriptionDiscovery.evaluate(ledger: ledger, context: context, current: fixture.basis)
+        let result = try SubscriptionDiscovery.evaluate(
+            ledger: ledger, tracked: [], context: context, current: fixture.basis)
         let candidate = try #require(result.value?.first)
         #expect(candidate.chargeRange.target?.amount == (try ExactDecimal("25")))
         #expect(candidate.pattern.cadence == .months(1))
         let dismissed = try SubscriptionDiscovery.evaluate(
-            ledger: ledger, dismissed: [candidate.pattern],
+            ledger: ledger, tracked: [], dismissed: [candidate.pattern],
             context: context, current: fixture.basis)
         #expect(dismissed.value?.isEmpty == true)
     }
