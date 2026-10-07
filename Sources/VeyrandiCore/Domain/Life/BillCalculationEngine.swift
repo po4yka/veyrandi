@@ -9,7 +9,8 @@ extension LifeCalculationEngine {
         return try state.result()
     }
 
-    /// Validates several bills together: effective shares that link one receivable Debt must not exceed its principal, and received settlements must not over-claim one repayment component.
+    /// Validates several bills together. Effective shares that link one receivable Debt must not exceed its principal.
+    /// Received settlements must not over-claim one repayment component.
     public static func validateBillPortfolio(
         _ reads: [BillCalculationRead], currentReadBasis: CalculationReadBasis
     ) throws {
