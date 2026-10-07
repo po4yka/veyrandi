@@ -4,8 +4,8 @@ Groups follow the issue order of `integration-a.json`. Each behavior group has a
 
 ## 1. F566 Duplicate external account binding
 
-- [ ] 1.1 Add tests in `Tests/VeyrandiCoreTests/Integration/ConnectionRecordsTests.swift`: two active bindings with the same `ExternalAccountIdentity` and different accounts fail `requireUnique` with `duplicateIdentity`; a trashed twin and an archived twin pass; different account IDs for one connector pass. Red: the API does not exist, so write the call and see the compile failure, then stub nothing.
-- [ ] 1.2 Add `ExternalAccountBinding.requireUnique(_:)` in `AccountBinding.swift`. Check: focused `ConnectionRecordsTests` pass.
+- [x] 1.1 Add tests in `Tests/VeyrandiCoreTests/Integration/ConnectionRecordsTests.swift`: two active bindings with the same `ExternalAccountIdentity` and different accounts fail `requireUnique` with `duplicateIdentity`; a trashed twin and an archived twin pass; different account IDs for one connector pass. Red: the API does not exist, so write the call and see the compile failure, then stub nothing.
+- [x] 1.2 Add `ExternalAccountBinding.requireUnique(_:)` in `AccountBinding.swift`. Check: focused `ConnectionRecordsTests` pass.
 
 ## 2. F527 Run lifecycle and run state
 
