@@ -93,18 +93,18 @@ Groups follow the issue order of the review file `ledger-core.json`. Each behavi
 
 ## 19. F49 Principal movement netting
 
-- [ ] 19.1 F49: Add tests in `LedgerTransferTests.swift`: transfer principal 100 EUR with A -100, A +50, B +50 fails with `invalidValue("transfer amount")`; a debt principal with the same shape fails; plain A -100, B +100 passes; an asset principal and a reconciliation keep the net-only rule. Red for the first two.
-- [ ] 19.2 F49: Net per unit in `validateMovementMoney` for the two principal purposes. Add one sentence about the net-only purposes to `docs/domain-model.md`. Check: focused `LedgerTransferTests` and `LedgerBookTransferExecutionTests`.
+- [x] 19.1 F49: Add tests in `LedgerTransferTests.swift`: transfer principal 100 EUR with A -100, A +50, B +50 fails with `invalidValue("transfer amount")`; a debt principal with the same shape fails; plain A -100, B +100 passes; an asset principal and a reconciliation keep the net-only rule. Red for the first two.
+- [x] 19.2 F49: Net per unit in `validateMovementMoney` for the two principal purposes. Add one sentence about the net-only purposes to `docs/domain-model.md`. Check: focused `LedgerTransferTests` and `LedgerBookTransferExecutionTests`.
 
 ## 20. F73 Currency group order
 
-- [ ] 20.1 F73: Add a test in `LedgerBoundaryTests.swift` that builds an event with one invalid EUR group and one invalid USD group and asserts the EUR error; run it in five separate processes. Red only when hash order differs; if no run is red, record it as missing evidence.
-- [ ] 20.2 F73: Iterate the groups in ascending currency code order. Check: focused `LedgerBoundaryTests` repeated five times.
+- [x] 20.1 F73: Add a test in `LedgerBoundaryTests.swift` that builds an event with one invalid EUR group and one invalid USD group and asserts the EUR error; run it in five separate processes. Red only when hash order differs; if no run is red, record it as missing evidence.
+- [x] 20.2 F73: Iterate the groups in ascending currency code order. Check: focused `LedgerBoundaryTests` repeated five times.
 
 ## 21. F60 Cross-currency transfer shape
 
-- [ ] 21.1 F60: Add tests in `LedgerTransferTests.swift`: EUR A -100, EUR B +100 and USD C +110 with a 1.10 basis fails with `invalidValue("cross-currency transfer sides")`; the second review example (USD +200 B, -90 C) and a three-currency shape fail; EUR A -100 and USD C +110 passes; two outgoing EUR units with one USD incoming unit pass. Red for the first.
-- [ ] 21.2 F60: Add the two-group, one-out, one-in rule to `validateMovementMoney`. Check: focused `LedgerTransferTests`, `ManualConversionLedgerTests`, and `LedgerBookTransferExecutionTests`.
+- [x] 21.1 F60: Add tests in `LedgerTransferTests.swift`: EUR A -100, EUR B +100 and USD C +110 with a 1.10 basis fails with `invalidValue("cross-currency transfer sides")`; the second review example (USD +200 B, -90 C) and a three-currency shape fail; EUR A -100 and USD C +110 passes; two outgoing EUR units with one USD incoming unit pass. Red for the first.
+- [x] 21.2 F60: Add the two-group, one-out, one-in rule to `validateMovementMoney`. Check: focused `LedgerTransferTests`, `ManualConversionLedgerTests`, and `LedgerBookTransferExecutionTests`.
 
 ## 22. F50 Retained deposit
 

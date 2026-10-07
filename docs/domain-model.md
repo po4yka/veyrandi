@@ -131,6 +131,8 @@ bases. A transfer groups both principal sides and any fees. Same-currency
 principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
 
+Transfer and debt principal movements net per account unit before the amount check, so offsetting movements on one unit are not a second side. A cross-currency transfer principal has exactly two currencies: every unit of one nets negative, every unit of the other nets positive, and each side equals the component amount converted with the accepted basis; any other shape fails as `invalidValue("cross-currency transfer sides")`. Other purposes, such as asset principal and reconciliation, check only the net total of their movements.
+
 Category is optional. **Design default:** categories have an acyclic hierarchy
 with no product depth cap. Income/expense applicability is explicit. Renaming
 or moving retains identity; reports use current labels and saved snapshots
