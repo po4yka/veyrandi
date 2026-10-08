@@ -134,7 +134,7 @@ public struct FundingAllocation: DomainEntity, Hashable, Sendable {
         }
         let consumed = try PlanningValidation.total(
             uses.filter { $0.metadata.state.hasFinancialEffect }.map(\.money), currency: assignment.money.currency)
-        let remaining = try assignment.money.subtracting(consumed)
+        let remaining = consumed.isZero ? assignment.money : try assignment.money.subtracting(consumed)
         guard !remaining.amount.isNegative else { throw DomainValidationError.outOfRange("funding use") }
         return remaining
     }
