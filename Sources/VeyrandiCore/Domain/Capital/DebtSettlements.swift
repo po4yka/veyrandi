@@ -33,6 +33,7 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
 }
 
 public struct DebtSettlement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DebtSettlement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let debt: ScopedReference<Debt>
@@ -85,6 +86,7 @@ public struct StatementBasis: Hashable, Sendable {
 }
 
 public struct CardStatement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardStatement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let accountUnit: ScopedReference<AccountUnit>

@@ -128,6 +128,7 @@ public struct CalculationResult: Hashable, Sendable {
 }
 
 public struct CalculationSnapshot: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CalculationSnapshot"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: CalculationDefinition

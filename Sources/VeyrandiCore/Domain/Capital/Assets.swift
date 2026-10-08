@@ -29,6 +29,7 @@ public struct AssetDefinition: Hashable, Sendable {
 }
 
 public struct Asset: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Asset"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: AssetDefinition
@@ -63,6 +64,7 @@ public struct PositionBasis: Hashable, Sendable {
 }
 
 public struct AssetPosition: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "AssetPosition"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let asset: ScopedReference<Asset>
@@ -110,6 +112,7 @@ public struct AssetMovementDefinition: Hashable, Sendable {
 }
 
 public struct AssetMovement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "AssetMovement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let position: ScopedReference<AssetPosition>
@@ -151,6 +154,7 @@ public struct TradeTerms: Hashable, Sendable {
 }
 
 public struct Trade: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Trade"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let position: ScopedReference<AssetPosition>

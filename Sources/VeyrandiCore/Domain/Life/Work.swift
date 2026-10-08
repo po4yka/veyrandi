@@ -15,6 +15,7 @@ public struct PayAdjustments: Hashable, Sendable {
 }
 
 public struct Job: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Job"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -35,6 +36,7 @@ public struct Job: DomainEntity, Hashable, Sendable {
 }
 
 public struct PayTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PayTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>
@@ -97,6 +99,7 @@ public struct ShiftTiming: Hashable, Sendable {
 }
 
 public struct Shift: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Shift"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>
@@ -118,6 +121,7 @@ public struct Shift: DomainEntity, Hashable, Sendable {
 }
 
 public struct WorkEstimate: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "WorkEstimate"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>

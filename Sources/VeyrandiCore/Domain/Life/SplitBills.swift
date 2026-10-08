@@ -1,4 +1,5 @@
 public struct SplitBill: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SplitBill"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -34,6 +35,7 @@ public struct SplitBill: DomainEntity, Hashable, Sendable {
 }
 
 public struct BillParticipant: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillParticipant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let bill: ScopedReference<SplitBill>
@@ -77,6 +79,7 @@ public struct BillShareDefinition: Hashable, Sendable {
 }
 
 public struct BillShare: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillShare"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let bill: ScopedReference<SplitBill>

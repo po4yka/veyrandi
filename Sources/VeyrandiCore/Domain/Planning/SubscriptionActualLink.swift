@@ -1,4 +1,5 @@
 public struct SubscriptionActualLink: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SubscriptionActualLink"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let subscription: ScopedReference<Subscription>

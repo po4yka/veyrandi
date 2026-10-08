@@ -46,7 +46,7 @@ struct CashRetentionState {
         participating = read.ledger.units.filter { unit in
             unit.metadata.state.hasFinancialEffect
                 && accounts[unit.account.id].map {
-                    $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding && $0.type != .credit
+                    $0.metadata.state.hasFinancialEffect && $0.inclusion.liquidFunding
                 }
                     ?? false
         }

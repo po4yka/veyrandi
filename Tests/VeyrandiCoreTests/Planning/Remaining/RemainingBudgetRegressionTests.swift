@@ -72,7 +72,7 @@ struct RemainingBudgetRegressionTests {
         selection.rules = try [false, true].map {
             try BudgetRule(
                 metadata: fixture.metadata, budget: reference,
-                priority: 1, selection: .init(excluded: $0))
+                rank: 1, selection: .init(excluded: $0))
         }
         let context = try FinancialCalculationContext(
             basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)

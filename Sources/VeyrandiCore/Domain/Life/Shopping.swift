@@ -1,4 +1,5 @@
 public struct ShoppingList: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ShoppingList"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -64,6 +65,7 @@ public struct ShoppingItemDefinition: Hashable, Sendable {
 }
 
 public struct ShoppingItem: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ShoppingItem"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let list: ScopedReference<ShoppingList>

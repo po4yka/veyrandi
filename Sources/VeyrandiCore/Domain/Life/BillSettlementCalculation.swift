@@ -4,6 +4,7 @@ public enum BillSettlementKind: Hashable, Sendable {
     case disputed
 }
 public struct BillSettlement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillSettlement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let share: ScopedReference<BillShare>

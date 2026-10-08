@@ -52,6 +52,7 @@ public struct RefundAllocation: Hashable, Sendable {
 }
 
 public struct RefundLink: Hashable, DomainEntity {
+    public static let stableTag = "RefundLink"
     public let id: EntityID<RefundLink>
     public let metadata: RecordMetadata
     public let allocation: RefundAllocation

@@ -18,6 +18,7 @@ public enum CategoryApplicability: String, Hashable, Sendable {
 }
 
 public struct Category: Hashable, DomainEntity {
+    public static let stableTag = "Category"
     public let id: EntityID<Category>
     public let metadata: RecordMetadata
     public let name: String
@@ -70,6 +71,7 @@ public struct Category: Hashable, DomainEntity {
 }
 
 public struct Tag: Hashable, DomainEntity {
+    public static let stableTag = "Tag"
     public let id: EntityID<Tag>
     public let metadata: RecordMetadata
     public let name: String
@@ -86,6 +88,7 @@ public struct Tag: Hashable, DomainEntity {
 public enum CounterpartyRole: String, Hashable, Sendable, CaseIterable { case merchant, recipient, person, client }
 
 public struct Counterparty: Hashable, DomainEntity {
+    public static let stableTag = "Counterparty"
     public let id: EntityID<Counterparty>
     public let metadata: RecordMetadata
     public let name: String
@@ -122,6 +125,7 @@ public struct CounterpartyAlias: Hashable, Sendable {
 }
 
 public struct ClassificationSplit: Hashable, DomainEntity {
+    public static let stableTag = "ClassificationSplit"
     public let id: EntityID<ClassificationSplit>
     public let metadata: RecordMetadata
     public let component: ScopedReference<EventComponent>
@@ -250,9 +254,10 @@ public struct RuleAction: Hashable, Sendable {
 }
 
 public struct ClassificationRule: Hashable, DomainEntity {
+    public static let stableTag = "ClassificationRule"
     public let id: EntityID<ClassificationRule>
     public let metadata: RecordMetadata
-    /// Lower rank wins. Funding and budget `priority` fields rank the other way: higher wins.
+    /// Lower rank wins, as for a budget rule `rank`. The funding `priority` orders the other way: higher first.
     public let rank: Int
     public let conditions: [RuleCondition]
     public let action: RuleAction
@@ -305,6 +310,7 @@ public struct ClassificationRule: Hashable, DomainEntity {
 }
 
 public struct EntryTemplate: Hashable, DomainEntity {
+    public static let stableTag = "EntryTemplate"
     public let id: EntityID<EntryTemplate>
     public let metadata: RecordMetadata
     public let name: String

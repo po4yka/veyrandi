@@ -20,6 +20,7 @@ public struct OwnedItemDefinition: Hashable, Sendable {
 }
 
 public struct OwnedItem: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "OwnedItem"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: OwnedItemDefinition
@@ -54,6 +55,7 @@ public struct WarrantyCoverage: Hashable, Sendable {
 }
 
 public struct WarrantyTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "WarrantyTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let item: ScopedReference<OwnedItem>

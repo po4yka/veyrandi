@@ -45,6 +45,7 @@ public struct CrossSpaceTransferTerms: Hashable, Sendable {
 }
 
 public struct CrossSpaceTransfer: Hashable, DomainEntity {
+    public static let stableTag = "CrossSpaceTransfer"
     public let id: EntityID<CrossSpaceTransfer>
     public let source: TransferSide
     public let destination: TransferSide

@@ -102,6 +102,18 @@ struct PlanningBoundaryTests {
         #expect(throws: error) { try ScheduleClock(timeZoneIdentifier: zone, hour: hour, minute: minute) }
     }
 
+    @Test(arguments: ["EST", "PST", "IST"])
+    func scheduleClockRejectsLegacyZoneAbbreviations(zone: String) {
+        #expect(throws: DomainValidationError.invalidValue("timezone")) {
+            try ScheduleClock(timeZoneIdentifier: zone, hour: 9, minute: 0)
+        }
+    }
+
+    @Test(arguments: ["America/New_York", "Europe/Berlin", "UTC"])
+    func scheduleClockAcceptsCanonicalZones(zone: String) throws {
+        #expect(try ScheduleClock(timeZoneIdentifier: zone, hour: 9, minute: 0).timeZoneIdentifier == zone)
+    }
+
     @Test func scheduleClockAcceptsTheLastValidTimeAndNoTime() throws {
         let last = try ScheduleClock(timeZoneIdentifier: "UTC", hour: 23, minute: 59)
         #expect(last.hour == 23 && last.minute == 59)

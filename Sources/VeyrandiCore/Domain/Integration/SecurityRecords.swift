@@ -29,6 +29,7 @@ public enum DeviceAccessState: Hashable, Sendable {
 }
 
 public struct DeviceAuthorization: Hashable, DomainEntity {
+    public static let stableTag = "DeviceAuthorization"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let owner: EntityID<LocalIdentity>
@@ -54,6 +55,7 @@ public enum KeyEpochState: Hashable, Sendable {
 }
 
 public struct SpaceKeyEpoch: Hashable, DomainEntity {
+    public static let stableTag = "SpaceKeyEpoch"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let generation: Revision
@@ -131,6 +133,7 @@ public enum KeyGrantValidationError: Error, Hashable, Sendable {
 }
 
 public struct KeyGrant: Hashable, DomainEntity {
+    public static let stableTag = "KeyGrant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: KeyGrantTerms
@@ -250,6 +253,7 @@ public enum EnvelopePurpose: Hashable, Sendable {
 }
 
 public struct EncryptedEnvelope: Hashable, DomainEntity {
+    public static let stableTag = "EncryptedEnvelope"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let descriptor: EnvelopeDescriptor
@@ -280,6 +284,7 @@ public struct EncryptedEnvelope: Hashable, DomainEntity {
 }
 
 public struct RecoveryDescriptor: Hashable, DomainEntity {
+    public static let stableTag = "RecoveryDescriptor"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let epoch: ScopedReference<SpaceKeyEpoch>
@@ -298,6 +303,7 @@ public struct RecoveryDescriptor: Hashable, DomainEntity {
 }
 
 public struct ReplicaCheckpoint: Hashable, DomainEntity {
+    public static let stableTag = "ReplicaCheckpoint"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let device: ScopedReference<DeviceAuthorization>
@@ -318,6 +324,7 @@ public struct ReplicaCheckpoint: Hashable, DomainEntity {
 }
 
 public struct SyncConflict: Hashable, DomainEntity {
+    public static let stableTag = "SyncConflict"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let objectID: UUID

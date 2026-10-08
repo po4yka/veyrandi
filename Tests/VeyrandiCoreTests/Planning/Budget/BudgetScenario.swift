@@ -76,9 +76,9 @@ struct BudgetScenario {
     }
 
     func rule(
-        priority: Int = 0, state: LifecycleState = .active, _ selection: BudgetSelection = .init()
+        rank: Int = 0, state: LifecycleState = .active, _ selection: BudgetSelection = .init()
     ) throws -> BudgetRule {
-        try BudgetRule(metadata: metadata(state), budget: reference, priority: priority, selection: selection)
+        try BudgetRule(metadata: metadata(state), budget: reference, rank: rank, selection: selection)
     }
 
     /// Returns fixture metadata in `state`.

@@ -27,6 +27,7 @@ public struct CredentialReference: Hashable, Sendable {
 }
 
 public struct ProviderProfile: Hashable, DomainEntity {
+    public static let stableTag = "ProviderProfile"
     public let id: EntityID<Self>
     public let serviceID: String
     public let label: String
@@ -98,6 +99,7 @@ public struct SourceEligibility: Hashable, Sendable {
 }
 
 public struct SourceCapability: Hashable, DomainEntity {
+    public static let stableTag = "SourceCapability"
     public let connectorID: String
     public let contractRevision: String
     public let datasets: Set<SourceDataset>
@@ -195,6 +197,7 @@ public struct FeedProgress: Hashable, Sendable {
 }
 
 public struct FeedCheckpoint: Hashable, DomainEntity {
+    public static let stableTag = "FeedCheckpoint"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let scope: FeedScope

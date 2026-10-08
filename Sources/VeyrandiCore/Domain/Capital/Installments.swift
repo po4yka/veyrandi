@@ -1,4 +1,5 @@
 public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "InstallmentAgreement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let purchase: ScopedReference<EventComponent>

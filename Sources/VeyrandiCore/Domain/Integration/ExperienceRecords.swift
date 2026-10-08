@@ -24,6 +24,7 @@ public struct CalendarPreferences: Hashable, Sendable {
 }
 
 public struct AppSettings: Hashable, DomainEntity {
+    public static let stableTag = "AppSettings"
     public let id: EntityID<Self>
     public let language: AppLanguage
     public let reportingCurrency: Currency
@@ -78,6 +79,7 @@ public struct PresentationPreferences: Hashable, Sendable {
 }
 
 public struct PersonSettings: Hashable, DomainEntity {
+    public static let stableTag = "PersonSettings"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let privacy: PrivacyPreferences
@@ -114,6 +116,7 @@ public struct DashboardBlock: Hashable, Sendable {
 /// The blocks in the person's order. A kind appears at most once, so the kind identifies the block. An empty or
 /// fully hidden layout is valid; the design gives that state its own screen.
 public struct DashboardLayout: Hashable, DomainEntity {
+    public static let stableTag = "DashboardLayout"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let owner: EntityID<LocalIdentity>
@@ -137,6 +140,7 @@ public enum EntitlementState: Hashable, Sendable {
 
 /// Evidence metadata only. Constructing it does not validate a StoreKit transaction.
 public struct EntitlementEvidence: Hashable, DomainEntity {
+    public static let stableTag = "EntitlementEvidence"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let productID: String

@@ -65,6 +65,7 @@ public enum ReminderTopic: Hashable, Sendable, CaseIterable {
 }
 
 public struct ReminderDefinition: Hashable, DomainEntity {
+    public static let stableTag = "ReminderDefinition"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let topic: ReminderTopic
@@ -105,6 +106,7 @@ public enum ReminderDeliveryState: Hashable, Sendable {
 }
 
 public struct ReminderDelivery: Hashable, DomainEntity {
+    public static let stableTag = "ReminderDelivery"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let reminder: ScopedReference<ReminderDefinition>
