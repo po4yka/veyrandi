@@ -126,14 +126,31 @@ class IconExportTests(unittest.TestCase):
         self.source.write_bytes(png(1023, 1023))
         for target in ("illustration", "app-icon"):
             with self.subTest(target=target):
-                result = self.run_cli("--target", target)
+                result = self.run_cli("--target", target, "--style", "nimble")
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn("at least 1024", result.stderr)
                 self.assertFalse(self.output.exists() and list(self.output.iterdir()))
 
-    def test_app_icon_default_and_symbol_only_subject(self):
-        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--subject", "✨"))
-        self.assertEqual(manifest["style"], "nimble")
+    def test_app_icon_requires_explicit_style_without_creating_output(self):
+        original = self.source.read_bytes()
+        result = self.run_cli("--target", "app-icon")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("--style is required for app-icon", result.stderr)
+        self.assertFalse(self.output.exists())
+        self.assertEqual(self.source.read_bytes(), original)
+
+    def test_app_icon_preserves_selected_style_and_symbol_only_subject(self):
+        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--style", "pulse",
+                                               "--subject", "✨"))
+        self.assertEqual(manifest["style"], "pulse")
+        self.assertEqual(manifest["target"], "app-icon")
+        self.assertEqual(manifest["subject"], "✨")
+
+    def test_custom_app_icon_style_is_not_replaced_by_a_catalog_profile(self):
+        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--style", "custom",
+                                               "--subject", "A crisp pixel emblem"))
+        self.assertEqual(manifest["style"], "custom")
+        self.assertEqual(manifest["subject"], "A crisp pixel emblem")
 
     def test_unknown_style_invalid_palette_and_blank_subject_fail(self):
         for args in (("--style", "../escape"), ("--palette", "[]"),

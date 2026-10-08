@@ -50,8 +50,10 @@ Use [ios-app-icons](../.agents/skills/ios-app-icons/SKILL.md)
 for custom illustrations or app-icon artwork. It derives an application brief,
 explores distinct concepts, compares actual renders, and refines a recommended
 or user-selected direction. All 24 profiles provide material-specific app-icon
-guidance and flat illustration adaptations. Linepop and Nimble are fallbacks
-after identity discovery. Repository-local tooling exports exact image sources;
+guidance and flat illustration adaptations. Linepop is the illustration fallback;
+app-icon profiles are selected explicitly. Supplied visual references inform
+graphic studies before material refinement. Comparison may reject the entire
+batch; it does not force a winner. Repository-local tooling exports exact image sources;
 native preparation separates authored material from Composer effects.
 DESIGN.md owns palette and placement.
 Controls and category/context glyphs retain SF Symbols and Lucide.

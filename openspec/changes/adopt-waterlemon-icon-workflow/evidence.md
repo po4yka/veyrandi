@@ -261,3 +261,50 @@ On the combined PR branch, `mise exec -- build-gate -- ./tools/check.sh` exited 
 OpenSpec validation, and diff whitespace checks passed. The smaller tooling count
 than the original checkout reflects the PR's narrower mockup scope. Existing
 open tasks remain open; no new generated icon or native visual check is claimed.
+
+## Corrections after the generated concept trial (2026-10-08)
+
+Two bounded workers updated workflow instructions and style construction checks.
+The parent reconciled the source contracts, export boundary, metadata prompt,
+and all 24 profiles. Instructions now carry actual reference inputs, prioritize
+observable qualities, inspect graphic studies before finish, compare complete
+tiles and optical weight, reject weak batches, and distinguish concept revision
+from local repair. Existing flat illustration and native preparation boundaries
+remain. Production TDD is not applicable to the prose; exporter behavior uses TDD.
+
+- `test_app_icon_requires_explicit_style_without_creating_output` failed because
+  export returned success without a style; it passed after the explicit-style
+  requirement. Illustration exports retain their tested Linepop default.
+- Independent review found that noncatalog graphic directions also need an honest
+  export route. `test_custom_app_icon_style_is_not_replaced_by_a_catalog_profile`
+  failed with `Unknown style: custom`, then passed after the explicit custom
+  value was supported. Unknown/path-like styles remain rejected. The final
+  `mise exec -- python3 -m unittest tools.tests.test_icon_export` passed 13 tests.
+- A separate evaluator inspected the previous proposal/reference pixels and
+  rejected the batch rather than recommending its least weak member. It also
+  exercised a fixed-palette exploration with user-reserved selection, a scoped
+  ear edit, and private-reference text fallback. Its anatomy-wording ambiguity
+  was corrected. These are observed instruction decisions, not audience research.
+- A live trial generated three independent one-color graphic studies with an
+  actual supplied reference image attached. Source alpha, not color thresholds,
+  supplied the geometry previews at 180/60/32 pixels. G1 retained a clear stepped
+  V; G2 read as a broken pair of panels and did not advance; G3 retained a curious
+  hourglass outline and two distinct eye openings at 32 pixels. One selected G3
+  treatment used its exact source plus a second supplied material reference.
+  Its ivory face, narrow enamel edges, and blue-teal field were inspected at full,
+  180, 60, and 32 pixels on light/dark surrounds. Source prompts, reference roles,
+  exports, and review sheets remain in `.local-output/icon-quality-trial/`.
+  This is a bounded workflow trial, not user approval or a production icon.
+  Photographic surrounds, exact native mask, and native appearance variants were
+  not verified. Existing Composer task 3.2 remains open.
+- `quick_validate.py .agents/skills/ios-app-icons`, `python3 tools/verify-skills.py`,
+  strict OpenSpec validation, and `git diff --check` passed. Only this skill's
+  lock entry changed. The archive provenance and existing license metadata were
+  preserved; no reference artwork or trial images enter the repository commit.
+- `mise exec -- build-gate -- ./tools/check.sh` exited 0: 231 tooling tests and
+  2,027 Swift tests passed; production line coverage was 96.46% against the
+  unchanged 96.45% floor. Log: `.local-output/icon-quality-fixes-check.log`.
+  A final independent static review reported no remaining actionable findings.
+
+Instruction checks and this sample do not guarantee future aesthetic quality;
+they make the observed failure modes actionable before selection and delivery.

@@ -19,6 +19,11 @@ The owner approved a repository-local adaptation and Harbor with sparse stickers
   and refine distinct concepts with observed evidence.
 - Restore distinct material directions to all 24 app-icon profiles while keeping
   in-app illustrations flat and native effects separate from authored artwork.
+- Correct the observed concept trial: carry visual references into generation,
+  test distinct graphic constructions before finish, compare complete tiles and
+  valid silhouettes, and reject weak batches before local refinement.
+- Require an explicit app-icon export style so technical metadata does not
+  silently assign the Nimble profile to unrelated artwork.
 
 ## Capabilities
 

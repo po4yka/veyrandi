@@ -872,9 +872,11 @@ use purposeful material, depth, lighting, and texture. Production layers separat
 intrinsic artwork detail from native Icon Composer effects and the system mask;
 avoid applying the same lighting or shadow twice. Preserve monochrome-first
 recognition and inspect the supported appearances. A concept palette is an
-exploration, not a change to application color tokens. Linepop for illustrations
-and Nimble for app icons are fallback directions when the identity brief does not
-suggest a better profile. This does not authorize production artwork integration.
+exploration, not a change to application color tokens. Linepop is the illustration
+fallback. Choose app-icon profiles from the identity brief and supplied references;
+no automatic material or palette fixes the launcher direction. Inspect graphic
+studies before material refinement, and reject a batch when no candidate meets
+the brief. This does not authorize production artwork integration.
 
 **Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
 points as layout inputs. Let native controls determine their metrics. Use continuous
