@@ -57,6 +57,10 @@ review key, and the DESIGN.md section 10 table kept as text.
 frame per other mockup, the links that carry the shared state, the frames mounted
 only when visible, the frame key in every mockup, and the artifact cards kept to a
 summary with the details in a disclosure.
+`test_design_index_decisions.py` checks the Open decisions cards: one card for
+each decision with its full text, the header counts derived from the list, the
+grouping and order, the state and area filters, and the A/B frames whose option
+keys each mockup reads.
 The tests do not render a browser; the OpenSpec evidence files named in the
 index record the observed browser checks. Research notes and captures stay in
 the ignored `.local-output/design-research/` directory.
