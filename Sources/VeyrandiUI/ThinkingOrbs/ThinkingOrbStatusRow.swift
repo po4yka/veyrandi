@@ -49,9 +49,10 @@ public struct ThinkingOrbStatusRow: View {
         if let onCancel {
             Button(action: onCancel) {
                 Text("Cancel", bundle: VeyrandiTypography.localizationBundle)
-                    .frame(minHeight: 44)
             }
             .buttonStyle(.bordered)
+            // The large native size is at least 44 points tall at every text size.
+            .controlSize(.large)
             .accessibilityIdentifier("orb.cancel")
         }
     }

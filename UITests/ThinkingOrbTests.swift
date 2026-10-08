@@ -40,6 +40,18 @@ final class ThinkingOrbTests: XCTestCase {
     }
 
     @MainActor
+    func testCancelUsesANativeTouchTarget() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let cancel = app.buttons["orb.cancel"]
+        XCTAssertTrue(cancel.waitForExistence(timeout: 5))
+        // A large native control reaches 44 points without extra padding inside the bezel.
+        XCTAssertGreaterThanOrEqual(cancel.frame.height, 44)
+        XCTAssertLessThanOrEqual(cancel.frame.height, 52)
+    }
+
+    @MainActor
     func testNativeAccessibility() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)"]
