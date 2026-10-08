@@ -270,7 +270,9 @@ the provider is not a rejected key.
 A locked or unavailable store, a Keychain status error and a damaged item throw
 `FXError.credentialStoreUnavailable`; `unauthorized` is reserved for a key that the provider rejects.
 Credential replacement and removal affect only this store's service and source
-account. No protected resource, entitlement or privacy manifest entry was added.
+account. Round-trip tests keep their items in a temporary file Keychain through
+an internal macOS initializer; see `docs/testing.md`. No protected resource,
+entitlement or privacy manifest entry was added.
 The future app composition must repeat the privacy review when it activates
 these network services.
 
