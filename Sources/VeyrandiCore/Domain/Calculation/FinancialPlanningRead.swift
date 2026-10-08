@@ -81,6 +81,7 @@ enum PlanningReadValidation {
         let obligationsByID = Dictionary(
             records.obligations.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         let movementsByComponent = Dictionary(grouping: ledger.events.flatMap(\.movements), by: \.component)
+        let sides = CoverageSides(ledger: ledger)
         for coverage in records.coverage where coverage.metadata.state.hasFinancialEffect {
             guard effective.contains(coverage.actualComponent.id) else {
                 throw DomainValidationError.invalidState("active coverage without active actual")
@@ -88,18 +89,19 @@ enum PlanningReadValidation {
             guard obligations.contains(coverage.obligation.id) else {
                 throw DomainValidationError.invalidState("active coverage without active obligation")
             }
-            try direction(coverage, obligations: obligationsByID, movements: movementsByComponent)
+            try direction(coverage, obligations: obligationsByID, movements: movementsByComponent, sides: sides)
         }
     }
 
     private static func direction(
         _ coverage: PaidCoverage, obligations: [EntityID<Obligation>: Obligation],
-        movements: [ScopedReference<EventComponent>: [AccountMovement]]
+        movements: [ScopedReference<EventComponent>: [AccountMovement]], sides: CoverageSides
     ) throws {
         guard let obligation = obligations[coverage.obligation.id] else {
             throw DomainValidationError.missingReference("coverage obligation")
         }
-        let linked = movements[coverage.actualComponent] ?? []
+        let linked = try sides.payerSide(
+            of: movements[coverage.actualComponent] ?? [], component: coverage.actualComponent)
         let payable = obligation.terms.direction == .payable
         guard !linked.isEmpty, linked.allSatisfy({ payable ? $0.amount.isNegative : $0.amount.isPositive }) else {
             throw DomainValidationError.invalidValue("coverage actual direction")
@@ -123,5 +125,43 @@ enum PlanningReadValidation {
                 throw DomainValidationError.missingReference("settlement obligation")
             }
         }
+    }
+}
+
+/// The movements of a covering component that decide its direction. A balanced debt or transfer principal
+/// component moves value between two sides. The movements on credit accounts are its counter side, so they are
+/// left out. Every other component keeps all its movements.
+private struct CoverageSides {
+    private let creditUnits: Set<ScopedReference<AccountUnit>>
+    private let purposes: [ScopedReference<EventComponent>: ComponentPurpose]
+
+    init(ledger: LedgerBook) {
+        let creditAccounts = Set(ledger.accounts.filter { $0.type == .credit }.map(\.id))
+        creditUnits = Set(
+            ledger.units.filter { creditAccounts.contains($0.account.id) }
+                .map { ScopedReference(spaceID: ledger.spaceID, id: $0.id) })
+        purposes = Dictionary(
+            ledger.events.flatMap(\.components).map {
+                (ScopedReference(spaceID: ledger.spaceID, id: $0.id), $0.purpose)
+            },
+            uniquingKeysWith: { first, _ in first })
+    }
+
+    func payerSide(
+        of movements: [AccountMovement], component: ScopedReference<EventComponent>
+    ) throws -> [AccountMovement] {
+        guard let purpose = purposes[component], [.debtPrincipal, .transferPrincipal].contains(purpose),
+            try isBalanced(movements)
+        else { return movements }
+        return movements.filter { !creditUnits.contains($0.accountUnit) }
+    }
+
+    private func isBalanced(_ movements: [AccountMovement]) throws -> Bool {
+        for group in Dictionary(grouping: movements, by: { $0.amount.currency }).values {
+            guard try PlanningValidation.total(group.map(\.amount), currency: group[0].amount.currency).isZero else {
+                return false
+            }
+        }
+        return !movements.isEmpty
     }
 }

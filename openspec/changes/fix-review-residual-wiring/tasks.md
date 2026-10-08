@@ -24,8 +24,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 5. F236 balanced coverage
 
-- [ ] 5.1 Change `aBalancedMixedSignComponentCannotBackPaidCoverage` to the new rule and add tests in `FinancialEngineReadContractTests.swift`: balanced `debtPrincipal` card repayment backs a payable and not a receivable; balanced receipt (cash in, credit account out) backs a receivable and not a payable; balanced `transferPrincipal` bank to card backs a payable; an own-account transfer still fails; an unbalanced mixed component still fails. Observe red.
-- [ ] 5.2 Evaluate direction on movements outside credit accounts for balanced principal components. Update `docs/financial-engines.md`. Check: focused suites and `ForecastTransferCoverageTests`.
+- [x] 5.1 Change `aBalancedMixedSignComponentCannotBackPaidCoverage` to the new rule and add tests in `FinancialEngineReadContractTests.swift`: balanced `debtPrincipal` card repayment backs a payable and not a receivable; balanced receipt (cash in, credit account out) backs a receivable and not a payable; balanced `transferPrincipal` bank to card backs a payable; an own-account transfer still fails; an unbalanced mixed component still fails. Observe red.
+- [x] 5.2 Evaluate direction on movements outside credit accounts for balanced principal components. Update `docs/financial-engines.md`. Check: focused suites and `ForecastTransferCoverageTests`.
 
 ## 6. F345 estimate revisions
 
