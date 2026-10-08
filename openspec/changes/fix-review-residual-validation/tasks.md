@@ -23,10 +23,10 @@ Each fix has a failing-test task before the fix task. Record real red and green 
 
 ## 5. F612 Accepted event report exclusion
 
-- [ ] 5.1 Add tests for `DraftReviewDetails.annotations(applying:)`: review exclusion alone, rule exclusion alone, both, neither with the note copied. Red: the method does not exist, so the first red run uses a stub that returns default annotations and fails the exclusion expectations. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter AcceptedAnnotationsTests`.
-- [ ] 5.2 Implement the method in `DraftReviewDetails.swift`. Check: the same filter passes.
+- [x] 5.1 Add tests for `DraftReviewDetails.annotations(applying:)`: review exclusion alone, rule exclusion alone, both, neither with the note copied. Red: the method does not exist, so the first red run uses a stub that returns default annotations and fails the exclusion expectations. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter AcceptedAnnotationsTests`.
+- [x] 5.2 Implement the method in `DraftReviewDetails.swift`. Check: the same filter passes.
 
 ## 6. Close
 
-- [ ] 6.1 Update `docs/domain-model.md` and `docs/data-model.md` for the changed rules.
+- [x] 6.1 Update `docs/domain-model.md` and `docs/data-model.md` for the changed rules.
 - [ ] 6.2 Run the full tests, `./tools/lint.sh`, strict validation and `./tools/check-specs.sh`; confirm a clean tree.

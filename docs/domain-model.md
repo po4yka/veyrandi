@@ -150,7 +150,7 @@ categories must agree or be absent. Contradictory categories require review, and
 result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
 An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
-and reconciliation still include it. Explicit exclusion wins over every other report selection.
+and reconciliation still include it. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
