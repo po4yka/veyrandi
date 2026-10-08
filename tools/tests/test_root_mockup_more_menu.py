@@ -85,7 +85,7 @@ q('[data-action="more"]').click(); out.hiddenItems = items(); q('.menu [data-act
 q('[data-go="capital"]').click(); q('[data-action="more"]').click(); q('.menu [data-action="capital-snapshots"]').click();
 out.snapshots = [q('[role="dialog"]').textContent.includes('Snapshots'), !q('.menu'), page.run('UI.returnAction')];
 q('[data-action="close"]').click(); out.afterSheet = page.document.activeElement.getAttribute('aria-label');
-q('[data-action="more"]').click(); q('.menu [data-action="unavailable:Add account"]').click();
+q('[data-action="more"]').click(); q('.menu [data-action="add-account"]').click();
 out.unavailable = q('[role="dialog"]').textContent; q('[data-action="close"]').click(); out.afterUnavailable = page.document.activeElement.getAttribute('aria-label');
 q('[data-action="more"]').click(); q('[data-go="analytics"]').click(); out.afterTab = [!q('.menu'), page.run('UI.menu')];
 console.log(JSON.stringify(out));
@@ -94,7 +94,8 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['hiddenItems'][0], 'Show amounts')
         self.assertEqual(data['snapshots'], [True, True, 'more'])
         self.assertEqual(data['afterSheet'], 'More')
-        self.assertEqual(data['unavailable'], 'Add accountCloseNot available in this preview.')
+        self.assertIn('Add account', data['unavailable'])
+        self.assertIn('Create account', data['unavailable'])
         self.assertEqual(data['afterUnavailable'], 'More')
         self.assertEqual(data['afterTab'], [True, None])
 

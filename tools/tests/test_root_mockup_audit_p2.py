@@ -37,7 +37,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               if (task === 'entry') { click('add'); click('entry:Expense'); }
               if (task === 'cover') { page.document.querySelector('[data-go="planning"]').click(); click('cover:eating'); }
               if (task === 'search') { page.document.querySelector('[data-go="transactions"]').click(); click('search'); }
-              if (task === 'ai') { page.document.querySelector('[data-go="analytics"]').click(); click('ai'); }
+              if (task === 'ai') { page.run("ST.ai.route = 'device'"); page.document.querySelector('[data-go="analytics"]').click(); click('ai'); }
               for (const variant of variants) {
                 for (const [id, value] of Object.entries(values)) page.nodes[id].value = value;
                 if (variant === 'hash') {
@@ -120,7 +120,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               const sourceText = parent.textContent;
               const scope = page.document.querySelector('.stepper')?.textContent || '';
               const space = page.document.querySelector('.spacebtn')?.textContent || '';
-              parent.scrollTop = 217;
+              parent.querySelector('.body').scrollTop = 217; /* the sheet body is the scroller */
               const recordAction = parent.querySelector('[data-action^="record:"]').dataset.action;
               click(recordAction);
               const back = page.document.querySelector('[data-action="sheet-back"]');
@@ -128,7 +128,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               back.click();
               const restored = page.document.querySelector('[role="dialog"]');
               assert.equal(restored.textContent, sourceText);
-              assert.equal(restored.scrollTop, 217);
+              assert.equal(restored.querySelector('.body').scrollTop, 217);
               assert.equal(page.document.activeElement.dataset.action, recordAction);
               assert.equal(page.document.querySelector('.stepper')?.textContent || '', scope);
               assert.equal(page.document.querySelector('.spacebtn')?.textContent || '', space);

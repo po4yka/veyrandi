@@ -131,7 +131,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
         css = MOCKUP.read_text()
         self.assertNotIn('.app[lang=ru] .tabbar .tab-item{font-size:9px', css, 'tab labels keep the native size')
         self.assertIn('.tabbar .tab-item span{max-width:100%;white-space:nowrap}', css)
-        self.assertNotIn('text-overflow:ellipsis', css)
+        self.assertEqual(css.count('text-overflow:ellipsis'), 2, 'only the inline toolbar title and its space subtitle may end in an ellipsis')
         # The sticker tile sits on its own line box (no overlap with the line above); dark and ink keylines use the sheet color.
         self.assertRegex(css, r"\.chip\.sticker \.stk\{[^\n]*top:50%;[^\n]*margin-top:-\.59em")
         self.assertIn('--stk-key:var(--lead);--stk-sh:0 0 #0000', css)

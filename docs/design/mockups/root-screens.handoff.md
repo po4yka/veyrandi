@@ -284,7 +284,7 @@ left the app and lives in the review panel.
 
 | Control | Commands | First check |
 | --- | --- | --- |
-| Root More, every screen | Hide amounts or Show amounts first (DESIGN.md §12 keeps a visible privacy action where the eye button gives way to Search or Ask AI) | The privacy state changes before the screen re-renders |
+| Root More, every screen | Hide amounts or Show amounts first (DESIGN.md §12 keeps a visible privacy action where the eye button gives way to Search or Ask AI). Outside Personal the eye button stays and More holds Members and Space settings, which work without records | The privacy state changes before the screen re-renders |
 | Overview | Customize Overview | The same editable list as the visible Customize button |
 | Transactions | Select, Import statement, Export records; Trash | Trash lists the records moved there in the session with Restore; a restore re-derives the totals; names and dates only, so hidden mode keeps the sheet |
 | Planning | Month calendar, Edit budget | Month calendar is the agenda month sheet |
@@ -304,3 +304,109 @@ membership stay with the space menu (DESIGN.md §3), not with More.
 locale, the keyboard, focus return, the Trash route, and the read-only set.
 Native menu geometry, VoiceOver menu announcement, and the pointer hover state
 on iPad remain unrun.
+
+## Settings, spaces, setup, and app lock (2026-10-08)
+
+Every root screen now has a glass avatar with the space monogram at the leading
+toolbar edge. It opens one Settings sheet, the "consistent account or space menu"
+of DESIGN.md §3. The space subtitle under the large title keeps a quick switcher
+menu (spaces, New space, Join with an invitation, Settings) that aligns with its
+leading edge. The avatar placement is a proposal in the notes panel and in the
+open decisions of the design index; DESIGN.md does not fix the control.
+
+The monogram is the first grapheme of the space name, uppercased with the locale, so a flag or a ZWJ emoji stays whole (`Intl.Segmenter`, with `Array.from` as the fallback). Spaces that would share a monogram get two letters (the first letters of the first two words, or the first two graphemes), and then three. The disc uses the neutral fill with a label-color letter. The tint appears only as the ring of the current space in the switcher and as the focus ring (DESIGN.md §9: the tint marks the one prominent action). This avatar style is part of the same proposal. A long space name keeps two lines in the switcher menu and one line with an ellipsis in the inline toolbar title, and wraps left-aligned in the large-title subtitle. Settings shows the full name. The Long names fixture adds a 60-character space name.
+
+Reference research used the Mobbin flows and screens for finance settings,
+avatar-opened account sheets, first-run account setup, shared-member lists, and
+app lock prompts. The common patterns kept are an identity card at the top of
+the account sheet, inset grouped rows with trailing values, a docked primary
+button in setup, and an exact preview before an invitation. The distinct
+Veyrandi elements are the scope headers of §12, a neutral row style (monochrome
+SF Symbols, no colored icon tiles), and a solid lock cover with the requested
+destination. Research media and product names stay out of the repository.
+
+| HTML surface | Native candidate | First check |
+| --- | --- | --- |
+| Space avatar on every root toolbar | Leading ToolbarItem Button with the space monogram; accessibility label "Settings and spaces · Personal" | The label names the current space; Close returns focus to the avatar |
+| Space subtitle menu | navigationSubtitle with a Menu: spaces with a checkmark, New space, Join, Settings | Selecting a space closes Settings, empties the old content at once, and resets every scroll position (§4) |
+| Settings sheet | Large sheet with a NavigationStack and a Form | Sections in order: spaces; Hide amounts and the lock; This space · name; You in name; You · all spaces (Sync and backup is its first row, because backup, sync, and connections belong to the person on all spaces, DESIGN.md §12; its second line shows the sync status); Help |
+| Scope pages | NavigationLink destinations with Toggle, Picker (inline), and LabeledContent | A switch row is one control with role switch; a choice row is a radio in a radiogroup |
+| Appearance, Language and region | Picker rows that write the person-wide settings | Theme and palette change the app at once; System follows the iPhone appearance (the preview reads `prefers-color-scheme`, and the review panel Appearance keys set the theme radio); Harbor is the accepted default and the first palette row; language and week start follow the review keys |
+| Privacy and lock | Toggle for Hide amounts, app lock, app switcher; inline Picker for lock timing and Lock Screen output | Lock Screen output defaults to Generic; hidden mode and the lock take priority (§16); a read-only sample under Lock Screen and under Show amounts in notifications shows the text with the amount masked when hidden mode or the lock holds it |
+| App lock cover | A full-screen cover above the app chrome with the Face ID button and the passcode fallback | The cover names the destination screen and no space; unlock returns to the same screen; the chrome behind is inert and no alert stays above it |
+| Members and sharing, invitation | List of members with roles; a role Picker; an invitation preview sheet | The preview names the exact space, role, rights, and expiry before a link exists; Remove and Revoke ask first |
+| New space, Join with an invitation | Sheet with Cancel and Create; a link field with a preview | Create turns off at the first tap; an empty name shows an error; a link that is empty, not a Veyrandi link, expired, revoked, or already joined shows an alert above the field and changes nothing; only `veyrandi://join/studio` opens the preview |
+| A space without records | Root lead with the space name, an empty state, and Add, Import, and Members capsules | No value of the previous space stays on screen; Search, Ask AI, and the More commands read the Personal demo ledger, so another space keeps the privacy action only; Settings shows only that space's own data: counts are zero, Categories lists the default set with zero counts and no tags, Customize Overview is hidden, and the offline queue lists only its own changes plus a count of changes in other spaces; the entry form says "No account in this space yet", disables Review with the reason "Add an account first", and offers Add account; no Personal account, tag, or record name appears |
+| First-launch setup | Three full-screen steps with a docked Button and its reason | Common currencies EUR, GEL, RUB, USD with nothing selected; Create turns off at the first tap; a failed save keeps the entries |
+| Sync and backup | Sync status, devices, recovery kit, encrypted backup, scoped restore | Offline lists queued changes; a conflict offers Keep mine or Keep the other change; the recovery kit flow is a warning with an acknowledgement, the fixture words once (masked in hidden mode), Save to Files and Print, a two-word confirmation with an error, and a result; iCloud sync turns off only after an ask that states there is no bypass; Remove device asks first and states the revocation; restore creates a new space from a copy after a preview (Replace is owner-only behind an ask), a damaged copy is refused, and Automatic backup is off by default |
+| AI analysis | Inline Picker of routes with a review sheet for a cloud route | A cloud route changes only after the review names the recipient, the data, and the payer; there is no automatic fallback |
+
+The review panel has a Flows group: First-launch setup, Lock the app, Leave the app (locks at once only when the lock is on and set to Immediately; a timed setting keeps the app open), the setup
+save result (Succeeds or Fails), and the sync state (Synced, Offline queue,
+Conflict). These are review inputs, not app settings.
+
+Product commands outside this preview (import, a manual rate, connections, the
+share sheet, a new reporting currency) stay reachable and open a "Not available in this preview" level with Back.
+Space deletion and leaving work in memory. Delete asks first and lists the
+records, members, and devices; it is offered only to the owner and never for
+Personal ("Personal cannot be deleted."). Leave asks first; an owner names a new
+owner first, or deletes the space when no other member exists. Both end in the
+Personal space with a status line. Turning off the AI data review on a cloud
+route asks first and names the recipient; the route review also says that the
+route can change at any time and, in a shared space, that records of other
+members can be sent. The Entry setting drives Add: Input chooser keeps the type chooser, Amount first opens an Expense with the amount field focused, and Full form opens the Expense form; Income, Transfer, and Planned payment need the chooser. The default account
+of a person in one space is named in the entry form and its review, and the Transfer demo destination changes when the default is Savings; it is still undefined in the product decisions
+and the data model (§12); it is an open decision in the design index.
+
+Copy terms are fixed across the Settings lane. The currency that totals use is the reporting currency in setup and in Settings (one term in the prototype). The Russian prototype term for the offline demo is "в этом примере". The recovery kit is only the kit; a restore keeps records added after the backup in a separate copy of those records. The row for sync and backup is "Sync and backup", and its first group is "Status". The row that arranges Overview is "Customize Overview", as in the sheet. The role page title names the member ("Role of Anna") and has no repeated group header. A value in a row has a unit ("3 members", "5 on", "Lock off"). A cloud route review ends in one whole phrase per route: "Use your OpenAI key", "Use your Anthropic key", "Use your OpenRouter key", "Use your ChatGPT plan". "Use on this device" is the phrase for the device route; that route changes without a review.
+
+What's new lists the changes in this version. The sheet shows by itself after an update with visible changes. It never shows at first launch, over an unsaved entry, or over the app lock. The prototype shows the list from Help and from the review panel button What's new after update. The sheet has a version title and a Done button. The panel button is skipped, with a one-line reason in the panel, while setup, the app lock, or an entry draft is active; the suppression itself is a native rule and not UI copy.
+
+Setup is entered only through the review panel in this prototype; a native app starts it at first launch. After a successful save the prototype keeps the created account and its opening balance (`ST.personalSetup`). The empty Overview, Records, Plans, and Analytics lead shows the account line, and Capital lists the account with the balance; hidden mode masks the amount and a typed name stays as typed. The panel toggle Show demo records switches Personal between the created account and the fixed demo ledger.
+
+Status banners (DESIGN.md §2) have a bold title of two or three words, the detail below, and one action where one exists: Link expired, Invitation created, and Not saved. The invitation preview (the space, the role, the rights, and the expiry) is a card, not a banner, because it is content that the person reads before a decision. In Appearance, Haptics sits in the Feedback group with the footer "Native control feedback follows the iPhone setting." In the native build, turning Haptics on plays one sample so the person feels the result; the preview has no haptic output. The Hide amounts tile in the Settings root keeps the glyph of the current state (eye.slash when amounts are hidden), tints the glyph and the tile fill when on, and says On or Off in text.
+
+`tools/tests/test_root_mockup_settings.py` checks the avatar on every root, the
+scope order, focus return, the space switch and scroll reset, hidden-mode Back,
+the Entry and default account effects, the System theme, the notification and Lock Screen samples, Leave the app, the setup reasons and the second-tap guard, the failed save, the lock cover and
+destination, the AI route review, the typed space name, and Russian copy.
+Headless Chrome screenshots of the main states in light, dark, RU, and xxL at the
+compact width were inspected; no runtime error and no new horizontal overflow
+appeared. The RU xxL compact Overview already overflows on one amount on `main`.
+A separate review pass found typed space names inserted as HTML, Personal values in
+another space, a one-tap invitation revoke, and tests that did not fail on a
+broken guard; these are fixed, and a deliberate break of the save guard, the
+subtitle escaping, or the hidden-mode Back rule now fails a test. Radio rows have
+no arrow-key movement, and currency names keep the lowercase that the locale
+gives (DESIGN.md §2 forbids a case change in code).
+Native Form layout, VoiceOver output, Face ID, iCloud, sharing, and Liquid
+Glass remain unrun.
+
+## Settings audit (2026-10-08)
+
+A second audit used seven independent lanes (logic, privacy, accessibility,
+DESIGN.md conformance, rendered UI/UX, EN/RU copy, and flow completeness) with
+one skeptic per lane. 135 findings survived (7 high, 44 medium, 84 low). They
+were fixed in 33 serial batches; a final independent review re-ran every test,
+rendered the new states in both appearances, both languages, and both text
+sizes, and fuzzed 3161 clicks through Settings three levels deep with no error.
+
+Main corrections: a space switch resets the period, search, filters, and
+selections; the Viewer role and the read-only option hide every changing control
+(`stCanWrite`, `stCanExport`, `stCanDelete`); another space never shows Personal
+values; every destructive action asks first and states its result; alerts trap
+focus and return it; Back restores the scroll and the opening row; the inline
+toolbar title keeps its words next to the avatar; menus stay inside the app at
+375 pt; the sync state shows on the roots; Settings drive the app (theme,
+palette, language, week start, entry mode, AI route); and the prototype has
+real flows for Add account, Add category, Export records, recovery kit, scoped
+restore, reporting currency, notification permission states, lock failure with
+the passcode, setup completion, What's new, country comparisons, and the AI key
+route. Administrators can invite and revoke; only the Owner changes roles.
+
+Deferred, outside this request: statement import mapping and review (F-023,
+F-024), connections, widgets, Shortcuts, Apple Pay, and share-sheet guides
+(F-084, F-090, F-094, F-224 to F-226), and per-tab entry forms for budgets,
+subscriptions, accounts, and valuations. Still open: the RU xxL compact tab bar
+labels collide, and one RU xxL compact Overview amount overflows; both are the
+same on the base commit and lie outside the settings lane.

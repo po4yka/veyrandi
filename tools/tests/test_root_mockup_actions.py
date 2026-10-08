@@ -153,6 +153,7 @@ page.document.querySelector('[aria-label="Ask AI"]').click();
 const ai = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="ai-example"]').click();
 const answer = page.document.getElementById('scroll').textContent;
+page.run("ST.ai.route = 'device'; render()");
 page.document.getElementById('ai-query').value = 'Invent a prediction';
 page.document.querySelector('[data-action="ai-submit"]').click();
 const unavailable = page.document.getElementById('scroll').textContent;
