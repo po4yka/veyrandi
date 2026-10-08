@@ -93,3 +93,11 @@ the newly required pole, packet, and edge fades.
   `|OrbContrastTests` added passed 5 tests. The real Canvas renders no pixels at zero visibility.
 - Logs: `.local-output/thinking-orbs-choreography/core/{visibility,render}-{red,green}.log`.
   A temporary read-only environment-key compile error was fixed before recording behavioral RED.
+
+### Working choreography
+
+- `swift test --filter OrbWorkingTests`: RED had 6 expected issues for uniform radii,
+  missing ghost paths, and repeated sample-step frames. GREEN passed both tests (both size cases).
+- Working now uses cached varied paths, independent signed particle speeds, role-specific radii
+  and ink, and a slower assembly rotation. Inline has its own timing and density.
+- Logs: `.local-output/thinking-orbs-choreography/core/working-{red,green}.log`.

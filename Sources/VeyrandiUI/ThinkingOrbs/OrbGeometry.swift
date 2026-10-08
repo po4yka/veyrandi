@@ -132,22 +132,6 @@ enum OrbGeometry {
         }
     }
 
-    static func working(size: ThinkingOrbSize, time: Double) -> OrbFrame {
-        let count = size == .inline ? 14 : 40
-        var dots: [OrbDot] = []
-        for orbit in 0..<3 {
-            for index in 0..<count {
-                let phase = Double(index) / Double(count) * 2 * .pi + time * 0.85
-                let point = OrbPoint(
-                    horizontal: Darwin.cos(phase), vertical: Darwin.sin(phase) * 0.3, depth: Darwin.sin(phase)
-                )
-                .rotated(yaw: Double(orbit) * 2 * .pi / 3, tilt: 0.45)
-                dots.append(dot(point, size: size))
-            }
-        }
-        return sorted(dots)
-    }
-
     static func dot(_ point: OrbPoint, size: ThinkingOrbSize, emphasis: Double = 1) -> OrbDot {
         let depth = min(1, max(0, (point.depth + 1) / 2))
         return OrbDot(

@@ -27,7 +27,7 @@
 ## 5. Complete audited choreography
 
 - [x] 5.1 Validate the expanded motion contract and preserve the existing PR fixes.
-- [ ] 5.2 Implement independent Working orbits and role-specific depth with observed red/green sequence tests.
+- [x] 5.2 Implement independent Working orbits and role-specific depth with observed red/green sequence tests.
 - [ ] 5.3 Implement Searching, Solving, Listening, and Connecting choreography with observed red/green tests.
 - [ ] 5.4 Implement Weaving, Composing, Breathing, and Shaping choreography with observed red/green tests.
 - [ ] 5.5 Add timed render comparisons, review both-size and both-appearance candidates, and pass comparison mode.
