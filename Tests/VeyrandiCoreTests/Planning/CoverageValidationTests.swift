@@ -17,7 +17,7 @@ struct CoverageValidationTests {
     ) throws -> PaidCoverage {
         let money = try Money(amount, currency: currency)
         return try PaidCoverage(
-            metadata: RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state),
+            metadata: RecordMetadata.fixture(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state),
             obligation: ScopedReference(spaceID: spaceID, id: EntityID()), actualComponent: component,
             amounts: CoverageAmounts(obligationMoney: money, actualMoney: money))
     }

@@ -1,4 +1,5 @@
 public struct ExternalAccountBinding: Hashable, DomainEntity {
+    public static let stableTag = "ExternalAccountBinding"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let source: ExternalAccountIdentity

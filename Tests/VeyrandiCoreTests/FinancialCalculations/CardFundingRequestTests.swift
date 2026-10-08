@@ -96,7 +96,7 @@ import VeyrandiCore
     private static let trashed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 100))
 
     private func trashedMetadata(_ fixture: CardFundingFixture) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt, state: Self.trashed)
     }
 

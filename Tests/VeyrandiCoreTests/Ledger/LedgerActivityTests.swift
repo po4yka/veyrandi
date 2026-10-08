@@ -11,7 +11,7 @@ struct LedgerActivityTests {
     func classification(_ row: ClassificationRow) throws {
         let setup = try ActivitySetup()
         let day = setup.day(3)
-        let amount = row.signed.hasPrefix("-") ? String(row.signed.dropFirst()) : row.signed
+        let amount = row.component ?? (row.signed.hasPrefix("-") ? String(row.signed.dropFirst()) : row.signed)
         let event = try setup.event(row.purpose, amount, legs: [(setup.eur, row.signed)], dates: setup.dates(day))
         let activity = try setup.book([event]).activity(in: .init(start: day, end: day))
         let total = try #require(activity.totals.first)
@@ -159,11 +159,13 @@ struct ClassificationRow: Sendable {
     let expenses: String
     let refunds: String
     let income: String
+    /// The component amount when it differs from the movement, as for the neutral movement of a retained deposit.
+    var component: String?
 
     static let table: [ClassificationRow] = [
         .init(purpose: .expense, signed: "-10", expenses: "10", refunds: "0", income: "0"),
         .init(purpose: .fee, signed: "-2", expenses: "2", refunds: "0", income: "0"),
-        .init(purpose: .retainedDeposit, signed: "-7", expenses: "7", refunds: "0", income: "0"),
+        .init(purpose: .retainedDeposit, signed: "0", expenses: "7", refunds: "0", income: "0", component: "7"),
         .init(purpose: .refund, signed: "4", expenses: "0", refunds: "4", income: "0"),
         .init(purpose: .income, signed: "100", expenses: "0", refunds: "0", income: "100"),
         .init(purpose: .interest, signed: "3", expenses: "0", refunds: "0", income: "3"),
@@ -205,7 +207,7 @@ private struct ActivitySetup {
         _ purpose: ComponentPurpose, _ amount: String, legs: [(AccountUnit, String)], dates: DateRoles,
         currency: Currency = .eur, state: LifecycleState = .active
     ) throws -> LedgerEvent {
-        let metadata = try RecordMetadata(
+        let metadata = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)
         let component = try EventComponent(
             metadata: metadata, purpose: purpose, amount: Money(amount, currency: currency))

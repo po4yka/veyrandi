@@ -51,7 +51,7 @@ struct CostHierarchyTests {
     }
 
     private func trashedMetadata(like metadata: RecordMetadata) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt,
             state: .trashed(removedAt: metadata.createdAt.addingTimeInterval(1)))
     }

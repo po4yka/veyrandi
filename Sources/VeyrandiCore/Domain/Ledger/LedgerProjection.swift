@@ -130,9 +130,7 @@ extension LedgerBook {
         _ reconciliation: Reconciliation, at instant: Date = Date()
     ) throws -> LedgerEvent? {
         try reconciliation.metadata.require(spaceID: spaceID)
-        guard reconciliation.basis.ledgerGeneration == generation, reconciliation.basis.dateBasis == .financial else {
-            throw DomainValidationError.conflict
-        }
+        guard reconciliation.basis.ledgerGeneration == generation else { throw DomainValidationError.conflict }
         let balance = try balance(for: reconciliation.accountUnit, asOf: reconciliation.cutoff)
         guard balance.basis == .anchored(reconciliation.ledger) else { throw DomainValidationError.conflict }
         let difference = try reconciliation.difference

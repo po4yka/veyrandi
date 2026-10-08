@@ -5,7 +5,7 @@ struct PlanCostRulesTests {
     private func decimal(_ text: String) throws -> ExactRational { ExactRational(try ExactDecimal(text)) }
 
     private func trashed(_ metadata: RecordMetadata) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
     }
 

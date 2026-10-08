@@ -50,7 +50,7 @@ struct RemainingBudgetSelectionTests {
         var selection = BudgetCalculationSelection()
         selection.rules.append(
             try BudgetRule(
-                metadata: fixture.metadata, budget: reference, priority: 0,
+                metadata: fixture.metadata, budget: reference, rank: 0,
                 selection: .init(
                     categories: [.init(spaceID: fixture.metadata.spaceID, id: excluded.id)], excluded: true))
         )
@@ -90,7 +90,7 @@ struct RemainingBudgetSelectionTests {
         var selection = BudgetCalculationSelection()
         selection.rules.append(
             try BudgetRule(
-                metadata: fixture.metadata, budget: reference, priority: 0,
+                metadata: fixture.metadata, budget: reference, rank: 0,
                 selection: .init(categories: [.init(spaceID: fixture.metadata.spaceID, id: parent.id)]))
         )
         let context = try FinancialCalculationContext(

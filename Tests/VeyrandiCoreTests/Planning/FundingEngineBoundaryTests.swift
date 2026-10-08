@@ -320,6 +320,12 @@ extension FundingEngineBoundaryTests {
         #expect(run.available == (try Money("108", currency: .eur)))
     }
 
+    @Test func fundingReadRejectsASecondRateForOneOrderedPair() throws {
+        let basis = try executionBasis()
+        let records = try usdBackedRecords(basis: basis, rates: [usdToEur("0.9"), usdToEur("0.95")])
+        #expect(throws: DomainValidationError.duplicateIdentity) { try fundingRun(basis: basis, records: records) }
+    }
+
     @Test func zeroBalanceWithoutRateDoesNotBlockTheRun() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
@@ -466,7 +472,7 @@ extension FundingEngineBoundaryTests {
 
     @Test func effectiveRecordsCannotHangUnderTrashedParents() throws {
         let basis = try executionBasis()
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
         var records = try fundedRecords(basis: basis)
@@ -496,6 +502,12 @@ extension FundingEngineBoundaryTests {
         records.targets = trashedTarget.targets
         records.uses = []
         _ = try fundingRun(basis: basis, records: records)
+    }
+
+    private func usdToEur(_ value: String) throws -> ExchangeRateBasis {
+        try ExchangeRateBasis(
+            pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal(value),
+            provenance: RateProvenance(source: "Synthetic", date: executionDay()))
     }
 
     private func eurToUsd(_ value: String) throws -> ExchangeRateBasis {

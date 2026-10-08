@@ -7,7 +7,7 @@ struct PlanCostIncludedChildTests {
     private func money(_ text: String) throws -> Money { try Money(text, currency: .usd) }
 
     private func trashed(_ metadata: RecordMetadata) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
     }
 

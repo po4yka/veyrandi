@@ -4,6 +4,7 @@ public enum ComponentPurpose: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct EventComponent: Hashable, DomainEntity {
+    public static let stableTag = "EventComponent"
     public let id: EntityID<EventComponent>
     public let metadata: RecordMetadata
     public let purpose: ComponentPurpose
@@ -25,7 +26,10 @@ public struct EventComponent: Hashable, DomainEntity {
     }
 }
 
+/// A signed money movement on one account unit. A zero amount is the neutral movement of a retained deposit, which
+/// names the unit that held the deposit and moves no money; `LedgerEvent` requires every other movement to be nonzero.
 public struct AccountMovement: Hashable, DomainEntity {
+    public static let stableTag = "AccountMovement"
     public let id: EntityID<AccountMovement>
     public let metadata: RecordMetadata
     public let component: ScopedReference<EventComponent>
@@ -40,7 +44,6 @@ public struct AccountMovement: Hashable, DomainEntity {
         try unit.metadata.require(spaceID: metadata.spaceID)
         guard amount.currency == unit.currency else { throw DomainValidationError.currencyMismatch }
         try amount.requireEntryPrecision()
-        try amount.requireNonzero()
         self.id = id
         self.metadata = metadata
         self.component = component
@@ -91,6 +94,7 @@ public struct LedgerEventContent: Hashable, Sendable {
 }
 
 public struct LedgerEvent: Hashable, DomainEntity {
+    public static let stableTag = "LedgerEvent"
     public let id: EntityID<LedgerEvent>
     public let metadata: RecordMetadata
     public let dates: DateRoles

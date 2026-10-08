@@ -82,15 +82,26 @@ extension DebtPayoffCalculationTests {
             metadata: metadata,
             definition: DebtDefinition(
                 name: "Small", direction: .owed,
-                principal: Money("0.004", currency: .usd)))
+                principal: Money("1.00", currency: .usd)))
+        let reference = ScopedReference(spaceID: metadata.spaceID, id: debt.id)
+        let start = try CapitalCalculationFixture.date()
+        let date = try CapitalCalculationFixture.date(5)
+        // At 36.5% a year, 1.00 USD earns exactly 0.004 USD of interest in four days.
+        // The waiver clears the principal and leaves that calculated sub-minor interest, which was never entered.
+        let term = try DebtTerms(
+            metadata: metadata, debt: reference,
+            effective: FinancialDateRange(start: start, end: date), annualRate: ExactDecimal("0.365"))
+        let waiver = try DebtSettlement(
+            metadata: metadata, debt: reference, kind: .waiver,
+            amounts: DebtSettlementAmounts(
+                principal: Money("1.00", currency: .usd),
+                interest: Money("0", currency: .usd), fees: Money("0", currency: .usd)))
         let input = try DebtCalculationInput(
-            debt: debt, opened: CapitalCalculationFixture.date(),
-            policy: DebtCalculationPolicy(accrual: .interestFree))
-        let date = try CapitalCalculationFixture.date(2)
+            debt: debt, opened: start,
+            records: DebtCalculationRecords(terms: [term], settlements: [DatedDebtSettlement(waiver, date: date)]))
         let loan = try DebtPayoffLoan(input: input, minimum: Money("0", currency: .usd))
         let request = try DebtPayoffRequest(loans: [loan], dates: [date], budgets: [date: Money("0", currency: .usd)])
-        let context = try CapitalCalculationFixture.context(
-            metadata: metadata, cutoff: CapitalCalculationFixture.date())
+        let context = try CapitalCalculationFixture.context(metadata: metadata, cutoff: start)
         let result = try DebtPayoffEngine.evaluate(request, context: context, currentBasis: context.basis)
         #expect(result.value?.completed == false)
     }

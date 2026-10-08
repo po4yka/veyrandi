@@ -43,7 +43,7 @@ struct PlanActualLinkCostTests {
     // F424: an active claim on a trashed cost is a data error.
     @Test func activeLinkToTrashedCostThrowsInvalidState() throws {
         let setup = try Setup()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: setup.space, createdAt: setup.fixture.finance.metadata.createdAt,
             state: .trashed(removedAt: setup.fixture.finance.metadata.createdAt))
         let trashed = try CostComponent(

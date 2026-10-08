@@ -9,7 +9,7 @@ enum CardPaymentEvidence {
         guard !outgoing.isEmpty,
             outgoing.allSatisfy({ movement in
                 guard let account = lookup.account(of: movement) else { return false }
-                return account.inclusion.liquidFunding && account.type != .credit
+                return account.inclusion.liquidFunding
             })
         else { throw DomainValidationError.invalidValue("card payment liquid source") }
         let incoming = try creditedMovements(actual: actual, binding: binding)

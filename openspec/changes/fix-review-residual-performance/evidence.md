@@ -29,3 +29,7 @@ All commands ran in the residual-performance worktree on the final tree.
 | ./tools/check-specs.sh | this change passes; the one failing item is the archived fix-review-reporting-ui-app (tasks 30.5 and 30.6 open by design) |
 
 Not run: `./tools/analyze.sh`, `./tools/build.sh` and the Simulator lanes. The change touches only Core sources and Core tests.
+
+## Review corrections
+
+`origin/main` was merged into the branch. The conflicts in `FundingUseResolution.swift` and `CardPaymentEvidence.swift` were resolved by keeping the main-side removal of the `type != .credit` check on the liquid source accounts together with the new `CardRepaymentLookup`. After the merge `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes (1663 tests in 272 suites, plus 178, 91 and 9 tests in the other targets, no issues), `./tools/lint.sh` is clean, and strict validation of this change passes. `./tools/check-specs.sh` passes this change; its one failing item is the archived fix-review-reporting-ui-app, which fails the same way on `origin/main`.

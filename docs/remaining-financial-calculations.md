@@ -172,7 +172,7 @@ A budget rule has an effect unless it is trashed: an archived rule still
 includes or excludes spending, like an archived budget, period or event.
 
 Budget rules resolve like classification rules: the matching rules with the
-lowest priority number decide. If they all include, the slice counts; if any
+lowest rank decide. If they all include, the slice counts; if any
 excludes, it does not. A tie between an include and an exclude rule excludes the
 slice and raises a "budget rule review" gap. When no rule matches, the slice
 counts unless the budget has an inclusion rule.
@@ -679,7 +679,7 @@ A later receipt first clears a deficit. Within one financial day the replay
 orders receipts first, then principal transfers, then spending; each class is
 ordered by event recorded time, then event ID bytes, then movement ID bytes. A
 spend entered before a same-day receipt is therefore funded by it, and the result
-does not depend on entry order.
+does not depend on entry order. A zero movement moves no cash and is skipped. The default spending purposes are expense, fee and interest; a retained deposit is not one, because its cash left with its deposit exposure.
 Transfers preserve source age; accepted FX scales fragments exactly. A transfer
 with more than one leg on a side needs a complete reviewed allocation or remains unknown. Reviewed weights fix only the amounts per leg: the lots
 taken from the source legs are pooled oldest first, and each destination leg receives its weight share of every

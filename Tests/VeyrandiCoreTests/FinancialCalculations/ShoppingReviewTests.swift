@@ -14,7 +14,7 @@ import VeyrandiCore
         }
 
         func removed() throws -> RecordMetadata {
-            try RecordMetadata(
+            try RecordMetadata.fixture(
                 spaceID: space, createdAt: base.metadata.createdAt, state: .trashed(removedAt: base.metadata.createdAt))
         }
 
@@ -80,7 +80,7 @@ import VeyrandiCore
         let parts = try Parts()
         let list = try parts.list(linking: [])
         let foreign = SpaceID()
-        let metadata = try RecordMetadata(
+        let metadata = try RecordMetadata.fixture(
             spaceID: foreign, createdAt: parts.base.metadata.createdAt,
             state: .trashed(removedAt: parts.base.metadata.createdAt))
         let item = try ShoppingItem(

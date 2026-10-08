@@ -22,7 +22,7 @@ struct CashRetentionBook {
     }
 
     func metadata(at seconds: TimeInterval = 0, state: LifecycleState = .active) throws -> RecordMetadata {
-        try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: seconds), state: state)
+        try RecordMetadata.fixture(spaceID: space, createdAt: Date(timeIntervalSince1970: seconds), state: state)
     }
 
     func date(_ offset: Int) throws -> FinancialDate { try day.adding(days: offset) }

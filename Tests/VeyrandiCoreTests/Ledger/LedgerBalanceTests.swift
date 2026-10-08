@@ -61,7 +61,7 @@ struct LedgerBalanceTests {
             try LedgerBalance.asOf(day(3), opening: opening, events: [archived])
                 == .anchored(Money("90", currency: .eur))
         )
-        let deletedMetadata = try RecordMetadata(
+        let deletedMetadata = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100))
         )
@@ -129,7 +129,8 @@ extension LedgerFixture {
     func expense(
         _ value: String, date: FinancialDate, state: LifecycleState = .active, unit target: AccountUnit? = nil
     ) throws -> LedgerEvent {
-        let eventMetadata = try RecordMetadata(spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: state)
+        let eventMetadata = try RecordMetadata.fixture(
+            spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: state)
         let component = try EventComponent(
             metadata: eventMetadata, purpose: .expense, amount: Money(value, currency: .eur))
         let movement = try AccountMovement(

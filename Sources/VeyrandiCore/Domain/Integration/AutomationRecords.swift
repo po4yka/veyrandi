@@ -15,6 +15,7 @@ public enum AutomationActionKind: Hashable, Sendable {
 }
 
 public struct ActionDefinition: Hashable, DomainEntity {
+    public static let stableTag = "ActionDefinition"
     public let id: EntityID<Self>
     public let stableID: String
     public let title: LocalizedLabel
@@ -35,6 +36,7 @@ public enum AutomationPostingPolicy: Hashable, Sendable {
 }
 
 public struct AutomationProfile: Hashable, DomainEntity {
+    public static let stableTag = "AutomationProfile"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: EntityID<ActionDefinition>
@@ -66,6 +68,7 @@ public struct AutomationProfile: Hashable, DomainEntity {
 }
 
 public struct ActionBinding: Hashable, DomainEntity {
+    public static let stableTag = "ActionBinding"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let profile: ScopedReference<AutomationProfile>
@@ -85,6 +88,7 @@ public struct ActionBinding: Hashable, DomainEntity {
 }
 
 public struct ActionInvocation: Hashable, DomainEntity {
+    public static let stableTag = "ActionInvocation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let binding: ScopedReference<ActionBinding>
@@ -115,6 +119,7 @@ public enum ReviewState: Hashable, Sendable {
 }
 
 public struct ReviewCheckpoint: Hashable, DomainEntity {
+    public static let stableTag = "ReviewCheckpoint"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let invocation: ScopedReference<ActionInvocation>
@@ -152,6 +157,7 @@ public enum AutomationOutcomeState: Hashable, Sendable {
 }
 
 public struct AutomationOutcome: Hashable, DomainEntity {
+    public static let stableTag = "AutomationOutcome"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let invocation: ScopedReference<ActionInvocation>

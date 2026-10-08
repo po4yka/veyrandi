@@ -29,7 +29,7 @@ import VeyrandiCore
 
     private func context(state: LifecycleState = .active) throws -> Context {
         try Context(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+            metadata: RecordMetadata.fixture(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
             definition: .init(name: "Trip", kind: .trip))
     }
 
@@ -134,7 +134,7 @@ import VeyrandiCore
 
     @Test func selectingATrashedTagIsAnInvalidState() throws {
         let tag = try VeyrandiCore.Tag(
-            metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: trashed),
+            metadata: RecordMetadata.fixture(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: trashed),
             name: "Holiday")
         let link = try TagLink(
             target: .event(.init(spaceID: space, id: event.id)), tag: .init(spaceID: space, id: tag.id))

@@ -326,7 +326,7 @@ A manual tax rate and a shopping user tax rate SHALL be fractions from 0 through
 - **THEN** creation succeeds
 
 ### Requirement: Calculation snapshot and query invariants
-A calculation query SHALL order its selection by space, type name and identity. A calculation definition SHALL store source vintages sorted and without duplicates, and each vintage MUST be a valid name. A calculation result with an unavailable value MUST carry an unavailable coverage with the same reason. Snapshot creation MUST require active record metadata at the initial revision.
+A calculation query SHALL order its selection by space, stable type tag and identity. A calculation definition SHALL store source vintages sorted and without duplicates, and each vintage MUST be a valid name. A calculation result with an unavailable value MUST carry an unavailable coverage with the same reason. Snapshot creation MUST require active record metadata at the initial revision.
 
 #### Scenario: Same identity in two spaces
 - **WHEN** a selection holds pointers with the same type and UUID in two spaces
@@ -1141,3 +1141,45 @@ A holding whose quantity times ownership is zero SHALL value to exactly zero in 
 #### Scenario: Orphan opening cost
 - **WHEN** a position has quantity 0 and cost 50 and a later acquisition supplies cost 30
 - **THEN** the current basis after the acquisition is 30
+
+### Requirement: Stable entity tags
+
+Every `DomainEntity` type SHALL declare an explicit static `stableTag`. The tag of a type SHALL equal the declared name of the type, and no two types SHALL share a tag. An entity pointer SHALL keep the tag of its target type, and every order over entity pointers SHALL use the tag, never a name that the runtime derives from the module or the type.
+
+#### Scenario: Order follows the tag
+
+- **WHEN** two entity types have tags that sort in the opposite order of their declared names
+- **THEN** pointers to them sort by the tag, in every input permutation, in a calculation basis and in the text of missing-record gaps
+
+#### Scenario: Tags are unique and match the type name
+
+- **WHEN** the tags of all domain entity types are listed
+- **THEN** each tag equals its type name and no tag appears twice
+
+### Requirement: Cash retention default spending and neutral movements
+The default spending purposes of a cash retention request SHALL be expense, fee and interest. The retained deposit purpose MUST NOT be a default spending purpose, because the cash of a retained deposit left the account with its deposit exposure. Cash retention replay SHALL ignore a movement with a zero amount: it consumes no lot, creates no receipt and creates no unmatched spending.
+
+#### Scenario: Retention after exposure
+- **WHEN** a deposit exposure of 500 leaves a unit that holds a dated receipt of 1000, and a later retained deposit of 200 has a zero movement on the same unit
+- **THEN** the replay consumes 500 once, at the exposure date
+- **AND** the retained deposit adds no consumption and no gap
+- **AND** the default request does not contain the retained deposit purpose
+
+### Requirement: Debt, bill and business money entry precision
+User-entered money in debt, split-bill and business records SHALL have no more fractional digits than its currency allows. This covers the debt principal, each debt settlement principal, interest, fee and actual amount, the debt payoff minimum and dated fees, the debt opening fees, the split-bill total, each bill share amount, each business allocation share and a fixed manual tax amount. A higher-precision amount SHALL fail with precision loss when the record is made. Calculated intermediate values keep exact rationals.
+
+#### Scenario: Sub-minor debt principal
+- **WHEN** a debt definition with a principal of 1000.005 USD is made
+- **THEN** construction fails with precision loss
+
+#### Scenario: Sub-minor bill amounts
+- **WHEN** a split bill total, a bill share amount, a business allocation share or a fixed manual tax amount has a third fraction digit in USD
+- **THEN** construction fails with precision loss
+
+#### Scenario: Sub-minor settlement and payoff amounts
+- **WHEN** a debt settlement principal, interest, fee or actual amount, a payoff minimum, a payoff dated fee or the debt opening fees has a third fraction digit in USD
+- **THEN** construction fails with precision loss
+
+#### Scenario: Minor-unit amounts
+- **WHEN** the same records are made with two fraction digits in USD
+- **THEN** all are accepted unchanged

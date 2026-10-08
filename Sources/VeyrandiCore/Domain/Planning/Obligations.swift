@@ -30,6 +30,7 @@ public struct ObligationTerms: Hashable, Sendable {
         direction: ObligationDirection, due: Money, dueDate: FinancialDate, owner: ObligationOwner = .independent
     ) throws {
         try due.requirePositive()
+        try due.requireEntryPrecision()
         self.direction = direction
         self.due = due
         self.dueDate = dueDate
@@ -38,6 +39,7 @@ public struct ObligationTerms: Hashable, Sendable {
 }
 
 public struct Obligation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Obligation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: ObligationTerms
@@ -78,6 +80,8 @@ public struct CoverageAmounts: Hashable, Sendable {
     public init(obligationMoney: Money, actualMoney: Money, exchangeRate: ExchangeRateBasis? = nil) throws {
         try obligationMoney.requirePositive()
         try actualMoney.requirePositive()
+        try obligationMoney.requireEntryPrecision()
+        try actualMoney.requireEntryPrecision()
         try PlanningValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
         self.obligationMoney = obligationMoney
         self.actualMoney = actualMoney
@@ -86,6 +90,7 @@ public struct CoverageAmounts: Hashable, Sendable {
 }
 
 public struct PaidCoverage: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PaidCoverage"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let obligation: ScopedReference<Obligation>

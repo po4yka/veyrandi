@@ -35,6 +35,7 @@ public enum DraftState: Hashable, Sendable {
 }
 
 public struct Draft: Hashable, DomainEntity {
+    public static let stableTag = "Draft"
     public let id: EntityID<Draft>
     public let metadata: RecordMetadata
     public let candidate: DraftCandidate
@@ -114,6 +115,7 @@ public enum ImportRowState: Hashable, Sendable {
 }
 
 public struct ImportRow: Hashable, DomainEntity {
+    public static let stableTag = "ImportRow"
     public let id: EntityID<ImportRow>
     public let metadata: RecordMetadata
     public let stableSourceRowID: String
@@ -181,6 +183,7 @@ public struct ImportBatchConfiguration: Hashable, Sendable {
 }
 
 public struct ImportBatch: Hashable, DomainEntity {
+    public static let stableTag = "ImportBatch"
     public let id: EntityID<ImportBatch>
     public let metadata: RecordMetadata
     public let configuration: ImportBatchConfiguration

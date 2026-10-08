@@ -93,6 +93,7 @@ public enum CommandOutcome: Hashable, Sendable {
 }
 
 public struct CommandResult: Hashable, DomainEntity {
+    public static let stableTag = "CommandResult"
     public let id: EntityID<CommandResult>
     public let metadata: RecordMetadata
     public let identity: CommandIdentity
@@ -125,6 +126,7 @@ public struct CommandResult: Hashable, DomainEntity {
 }
 
 public struct TrashGroup: Hashable, DomainEntity {
+    public static let stableTag = "TrashGroup"
     public let id: EntityID<TrashGroup>
     public let metadata: RecordMetadata
     public let members: Set<LedgerEntityReference>

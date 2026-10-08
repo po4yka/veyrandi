@@ -51,7 +51,7 @@ combined total incomplete. Never substitute a rate of one between currencies.
 
 ## Exact values
 
-Owner policy: fiat money first; a movement is nonzero; a zero opening is valid.
+Owner policy: fiat money first; a movement is nonzero, except the neutral movement of a retained deposit; a zero opening is valid.
 There is no product amount ceiling. The numeric representation is finite and
 checked: input, multiplication, aggregation, and conversion must detect overflow
 or loss of required precision and leave the accepted state unchanged.
@@ -144,13 +144,13 @@ retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. Tags are many-to-many.
 Counterparties use one identity with merchant, recipient, person, or client roles;
 confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
-an archived rule is disabled. Funding and budget `priority` fields rank the other way: the highest priority
-comes first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
+an archived rule is disabled. Budget rules use a `rank` in the same direction. Only the funding `priority`
+orders the other way: the highest priority is served first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
 categories must agree or be absent. Contradictory categories require review, and the merge gives the same
 result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
 An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
-and reconciliation still include it. Explicit exclusion wins over every other report selection.
+and reconciliation still include it. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
@@ -168,7 +168,7 @@ Do not report an unreviewed partial result as success.
 
 Trash removes effects immediately and keeps a recoverable aggregate for 30 days
 from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
-change this interval. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
+change this interval. A trashed record has `createdAt <= removedAt <= updatedAt`, because removal is an update. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
 A transfer's principal and fees move together. Restoration checks references,
 versions, paid coverage, and funding and reinstates one effect or returns a
 reviewable conflict. Optional history does not retain deleted payload forever.
@@ -286,9 +286,7 @@ cash exposure, not consumed expense; return reduces exposure, retention creates
 expense, and dispute retains exposure with uncertainty. Same deposit identity
 cannot also become a duplicate standalone net-worth asset.
 
-In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is a debit component on whatever unit the caller picks; it is not a cash-neutral reclassification, and nothing credits a holding unit. Booking retention on cash after a cash exposure outflow reduces cash twice, and booking it on a separate unit leaves that unit below zero. A cash-neutral deposit model is an open item.
-
-TODO(author): Design a cash-neutral deposit model in the planning area (`PlanActualState`, `FundingUseResolution`, `CashRetentionModels`). Until then the double-reduction problem is documented, not removed.
+In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is cash-neutral: the exposure already took the money, so retention moves none. A retained deposit names the unit that held the deposit with a zero movement, its component amount is the retained expense, and a retained deposit with a nonzero movement is rejected, so retention cannot reduce a balance a second time. It needs no conversion basis. Plan actuals count the deposit cash once, at the exposure, and count the retained part as consumed cost. A retained deposit does not consume funding again, because the exposure consumed it, and cash retention does not treat it as spending, because its cash left with the exposure.
 
 ## Debt, cards, installments, investments, and deposits
 

@@ -35,9 +35,7 @@ public struct RecordMetadata: Hashable, Sendable {
             update.timeIntervalSinceReferenceDate.isFinite, update >= createdAt
         else { throw DomainValidationError.invalidValue("record timestamps") }
         if case .trashed(let removal) = state {
-            // Known gap (design.md, F8): a stricter rule would also require updatedAt >= removal
-            // once the Ledger fixtures set removal times consistently.
-            guard removal.timeIntervalSinceReferenceDate.isFinite, removal >= createdAt else {
+            guard removal.timeIntervalSinceReferenceDate.isFinite, removal >= createdAt, update >= removal else {
                 throw DomainValidationError.invalidValue("removal timestamp")
             }
         }
@@ -59,6 +57,7 @@ public enum SpaceMode: Hashable, Sendable {
 }
 
 public struct Space: Hashable, Sendable, DomainEntity {
+    public static let stableTag = "Space"
     public let id: SpaceID
     public let name: String
     public let mode: SpaceMode

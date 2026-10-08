@@ -76,7 +76,9 @@ enum ReportRowSelection {
                 else { throw DomainValidationError.currencyMismatch }
                 amount = try ExactRational(movement.amount.amount).multiplied(by: accepted.multiplier)
             }
-            let positive = try amount.isNegative ? ExactRational.zero.subtracting(amount) : amount
+            let magnitude = try amount.isNegative ? ExactRational.zero.subtracting(amount) : amount
+            // The neutral movement of a retained deposit has no amount, so each unit it names weighs the same.
+            let positive = magnitude.isZero ? ExactRational.one : magnitude
             total = try total.adding(positive)
             amounts[account] = try (amounts[account] ?? .zero).adding(positive)
         }

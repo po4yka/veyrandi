@@ -9,9 +9,9 @@ enum FundingUseResolution {
                 let reference = ScopedReference(spaceID: read.basis.spaceID, id: component.id)
                 guard components[reference] == nil else { throw DomainValidationError.duplicateIdentity }
                 let movements = event.movements.filter { $0.component == reference }
+                // A retained deposit is cash-neutral: the deposit exposure already consumed the funding.
                 let allowed: Set<ComponentPurpose> = [
-                    .expense, .fee, .interest, .assetPrincipal, .debtPrincipal,
-                    .depositExposure, .retainedDeposit,
+                    .expense, .fee, .interest, .assetPrincipal, .debtPrincipal, .depositExposure,
                 ]
                 let outgoing =
                     allowed.contains(component.purpose)
@@ -57,7 +57,7 @@ enum FundingUseResolution {
         let credits = incoming.allSatisfy { lookup.account(of: $0)?.type == .credit }
         let liquid = outgoing.allSatisfy { movement in
             guard let account = lookup.account(of: movement) else { return false }
-            return account.inclusion.liquidFunding && account.type != .credit
+            return account.inclusion.liquidFunding
         }
         return credits && liquid
     }

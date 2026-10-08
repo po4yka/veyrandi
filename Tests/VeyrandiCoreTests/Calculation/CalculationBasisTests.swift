@@ -30,10 +30,10 @@ struct CalculationBasisTests {
                 ]
             }
         }
-        func key(_ pointer: EntityPointer) -> String { pointer.typeName + ":" + pointer.rawValue.uuidString }
+        func key(_ pointer: EntityPointer) -> String { pointer.stableTag + ":" + pointer.rawValue.uuidString }
         let references = pointers()
         let expected = references.map(key).sorted()
-        #expect(Set(references.map(\.typeName)).count == 3)
+        #expect(Set(references.map(\.stableTag)).count == 3)
         let inputs = try references.map { reference in
             try ResolvedCalculationInput(
                 record: CalculationInputRevision(

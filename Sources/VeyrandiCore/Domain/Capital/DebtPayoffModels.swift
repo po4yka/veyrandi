@@ -14,9 +14,11 @@ public struct DebtPayoffLoan: Hashable, Sendable {
     ) throws {
         try minimum.require(currency: input.debt.definition.principal.currency)
         try PlanningValidation.nonnegative(minimum)
+        try minimum.requireEntryPrecision()
         for fee in feesByDate.values {
             try fee.require(currency: minimum.currency)
             try PlanningValidation.nonnegative(fee)
+            try fee.requireEntryPrecision()
         }
         self.input = input
         self.minimum = minimum

@@ -73,7 +73,7 @@ struct ServiceOutcomeTests {
             for action: ActionDefinition, policy: AutomationPostingPolicy, state: LifecycleState = .active
         ) throws -> AutomationProfile {
             AutomationProfile(
-                metadata: try RecordMetadata(spaceID: spaceID, state: state), definition: action.id,
+                metadata: try RecordMetadata.fixture(spaceID: spaceID, state: state), definition: action.id,
                 postingPolicy: policy)
         }
         let write = try action(.deterministicWrite)
@@ -126,7 +126,7 @@ struct ServiceOutcomeTests {
             lifecycle: LifecycleState = .active
         ) throws -> ReviewCheckpoint {
             try ReviewCheckpoint(
-                metadata: RecordMetadata(spaceID: spaceID, state: lifecycle),
+                metadata: RecordMetadata.fixture(spaceID: spaceID, state: lifecycle),
                 invocation: .init(spaceID: spaceID, id: .init()), expectedVersions: versions, reviewState: state)
         }
         #expect(throws: DomainValidationError.invalidState("approval without versions")) {

@@ -11,7 +11,7 @@ struct CapitalLifecycleTests {
             basis: LotBasis(acquired: FinancialDate(year: 2026, month: 10, day: 3), quantity: ExactDecimal("3")))
         let states: [LifecycleState] = [.active, .archived, .trashed(removedAt: Date(timeIntervalSince1970: 10))]
         for state in states {
-            let child = try RecordMetadata(spaceID: space, createdAt: metadata.createdAt, state: state)
+            let child = try RecordMetadata.fixture(spaceID: space, createdAt: metadata.createdAt, state: state)
             let disposal = try LotDisposal(
                 metadata: child, lot: ScopedReference(spaceID: space, id: lot.id),
                 trade: ScopedReference(spaceID: space, id: EntityID()), quantity: ExactDecimal("2"))

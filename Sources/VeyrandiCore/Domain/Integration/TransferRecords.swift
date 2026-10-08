@@ -58,6 +58,7 @@ public enum TransferState: Hashable, Sendable {
 }
 
 public struct ExportJob: Hashable, DomainEntity {
+    public static let stableTag = "ExportJob"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let manifest: CoverageManifest
@@ -117,6 +118,7 @@ public struct ExportDefinition: Hashable, Sendable {
 }
 
 public struct EncryptedArchiveDescriptor: Hashable, DomainEntity {
+    public static let stableTag = "EncryptedArchiveDescriptor"
     public let id: EntityID<Self>
     public let manifest: CoverageManifest
     public let payload: ProtectedPayload
@@ -157,6 +159,7 @@ public struct RestoreSelection: Hashable, Sendable {
 }
 
 public struct RestoreReview: Hashable, DomainEntity {
+    public static let stableTag = "RestoreReview"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let archive: EntityID<EncryptedArchiveDescriptor>

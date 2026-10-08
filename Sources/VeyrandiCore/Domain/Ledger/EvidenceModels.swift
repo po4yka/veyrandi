@@ -62,6 +62,7 @@ public struct EvidenceObservation: Hashable, Sendable {
 }
 
 public struct SourceEvidence: Hashable, DomainEntity {
+    public static let stableTag = "SourceEvidence"
     public let id: EntityID<SourceEvidence>
     public let metadata: RecordMetadata
     public let kind: EvidenceSourceKind
@@ -148,6 +149,7 @@ public struct AttachmentDescriptor: Hashable, Sendable {
 }
 
 public struct Attachment: Hashable, DomainEntity {
+    public static let stableTag = "Attachment"
     public let id: EntityID<Attachment>
     public let metadata: RecordMetadata
     public let descriptor: AttachmentDescriptor

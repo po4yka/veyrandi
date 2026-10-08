@@ -114,3 +114,38 @@ struct FundingConsumptionTests {
         return try FundingEngine.evaluate(read: read, currentReadBasis: basis)
     }
 }
+
+// F50: the funding that paid a deposit is consumed by the deposit exposure. A retained deposit moves no money.
+struct FundingDepositRetentionTests {
+    private func run(consuming purpose: ComponentPurpose, movement: String) throws -> FundingRun {
+        let basis = try executionBasis()
+        var records = try fundedRecords(basis: basis, assigned: "300")
+        let unit = try #require(records.units.first)
+        let allocation = try #require(records.allocations.first)
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        let component = try EventComponent(metadata: metadata, purpose: purpose, amount: Money("200", currency: .eur))
+        let reference = ScopedReference(spaceID: basis.spaceID, id: component.id)
+        let moved = try AccountMovement(
+            metadata: metadata, component: reference, unit: unit, amount: Money(movement, currency: .eur))
+        let event = try LedgerEvent(
+            metadata: metadata, dates: .init(financialDate: executionDay(3)),
+            content: .init(components: [component], movements: [moved]))
+        let use = try FundingUse(
+            metadata: metadata, allocation: .init(spaceID: basis.spaceID, id: allocation.id),
+            money: Money("200", currency: .eur), kind: .consumed(reference))
+        records.events = [event]
+        records.uses = [use]
+        return try fundingRun(basis: basis, records: records)
+    }
+
+    @Test func aDepositExposureConsumesTheFundingThatPaidIt() throws {
+        let funding = try run(consuming: .depositExposure, movement: "-200")
+        #expect(funding.outstanding.values.first == (try Money("100", currency: .eur)))
+    }
+
+    @Test func aRetainedDepositCannotConsumeFundingAgain() throws {
+        #expect(throws: DomainValidationError.missingReference("funding consumption actual")) {
+            try run(consuming: .retainedDeposit, movement: "0")
+        }
+    }
+}

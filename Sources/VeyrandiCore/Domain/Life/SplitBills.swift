@@ -1,4 +1,5 @@
 public struct SplitBill: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SplitBill"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -12,6 +13,7 @@ public struct SplitBill: DomainEntity, Hashable, Sendable {
         try PlanningValidation.name(name)
         try actual.require(spaceID: metadata.spaceID)
         try total.requirePositive()
+        try total.requireEntryPrecision()
         self.id = id
         self.metadata = metadata
         self.name = name
@@ -34,6 +36,7 @@ public struct SplitBill: DomainEntity, Hashable, Sendable {
 }
 
 public struct BillParticipant: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillParticipant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let bill: ScopedReference<SplitBill>
@@ -66,6 +69,7 @@ public struct BillShareDefinition: Hashable, Sendable {
         receivable: ScopedReference<Debt>? = nil
     ) throws {
         try PlanningValidation.nonnegative(amount)
+        try amount.requireEntryPrecision()
         guard !personal || receivable == nil else {
             throw DomainValidationError.invalidValue("personal bill receivable")
         }
@@ -77,6 +81,7 @@ public struct BillShareDefinition: Hashable, Sendable {
 }
 
 public struct BillShare: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillShare"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let bill: ScopedReference<SplitBill>

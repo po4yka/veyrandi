@@ -48,6 +48,7 @@ public struct CostDefinition: Hashable, Sendable {
 }
 
 public struct CostComponent: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CostComponent"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let variant: ScopedReference<PlanVariant>
@@ -112,6 +113,7 @@ public struct EstimateBasis: Hashable, Sendable {
 }
 
 public struct EstimateRevision: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "EstimateRevision"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let component: ScopedReference<CostComponent>

@@ -63,7 +63,7 @@ struct IdentityAccessTests {
         let access = AccessRevision(spaceID: spaceID, generation: .initial)
         let later = Date().addingTimeInterval(3600)
         func metadata(_ space: SpaceID = spaceID, _ state: LifecycleState = .active) throws -> RecordMetadata {
-            try RecordMetadata(spaceID: space, createdAt: issuedAt, state: state)
+            try RecordMetadata.fixture(spaceID: space, createdAt: issuedAt, state: state)
         }
         let member = SpaceMember(metadata: try metadata(), identityID: .init())
         func grant(state: LifecycleState = .active) throws -> RoleGrant {
@@ -145,7 +145,7 @@ struct IdentityAccessTests {
             _ state: InvitationState = .pending, lifecycle: LifecycleState = .active
         ) throws -> SpaceInvitation {
             try SpaceInvitation(
-                metadata: RecordMetadata(spaceID: spaceID, createdAt: issuedAt, state: lifecycle), terms: terms,
+                metadata: RecordMetadata.fixture(spaceID: spaceID, createdAt: issuedAt, state: lifecycle), terms: terms,
                 invitationState: state)
         }
         let pending = try invitation()

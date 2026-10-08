@@ -289,15 +289,23 @@ Funding records SHALL be rejected when an effective allocation belongs to a targ
 - **THEN** read construction fails with an invalid state and the actual cap is unchanged
 
 ### Requirement: Funding exchange selection
-Funding and forecast conversions SHALL use the dated direct-or-inverse selection of the financial values rules. An inverse-only rate converts exactly. Non-reciprocal rates dated the same day for one pair SHALL fail as a conflict at evaluation. Evaluation, proposal, acceptance, forecast and goal progress SHALL agree on one rate set.
+Funding and forecast conversions SHALL use the dated direct-or-inverse selection of the financial values rules, including its direct quote precedence. An inverse-only rate converts exactly. A direct quote SHALL win over an inverted quote of the same date, even when the two are not reciprocal. A funding or forecast rate set SHALL hold at most one rate for each ordered currency pair, and building a read with a second rate for the same ordered pair MUST fail as a duplicate identity. In a calculation context, which can hold several rates for one pair, quotes of one orientation dated the same day whose rates differ SHALL fail as a conflict at selection. Evaluation, proposal, acceptance, forecast and goal progress SHALL agree on one rate set.
 
 #### Scenario: Inverse-only rate
 - **WHEN** only EUR/USD 0.5 exists and a USD allocation is valued in EUR
 - **THEN** evaluation converts it with exact inversion and records no conversion gap
 
+#### Scenario: Direct quote and non-reciprocal inverted quote on one day
+- **WHEN** USD/EUR 0.9 and EUR/USD 1.2 have the same date, which are not reciprocal, and a USD allocation is valued in EUR
+- **THEN** evaluation uses the direct USD/EUR quote and reports no conflict
+
 #### Scenario: Conflicting same-day pair
-- **WHEN** USD/EUR and EUR/USD are not reciprocal and have the same date
-- **THEN** evaluation fails with a conflict
+- **WHEN** a calculation context holds two USD/EUR quotes with different rates and the same date, and goal progress converts between the two currencies
+- **THEN** selection fails with a conflict
+
+#### Scenario: Second rate for one ordered pair in a funding read
+- **WHEN** a funding read holds two USD/EUR rates
+- **THEN** building the read fails as a duplicate identity
 
 ### Requirement: Funding backing gaps
 A balance or allocation of zero SHALL NOT need a conversion rate and SHALL NOT create a gap. An allocation with money outstanding whose account source is not an eligible unit SHALL create an ineligible-source gap, not a missing-balance gap. A missing anchored balance SHALL stay a missing-balance gap.
@@ -528,26 +536,6 @@ Planning engine input capture for a ledger SHALL record each account movement wi
 #### Scenario: Movement edit changes the captured inputs
 - **WHEN** a subscription discovery runs over a ledger whose movement amount differs by one minor unit but whose event revision is equal
 - **THEN** the captured input values differ
-
-### Requirement: Budget rule precedence and lifecycle
-Budget selection SHALL apply every budget rule that has financial effect. An archived rule keeps its effect; only a trashed rule is inert. Among the rules that match one component or split, the group with the lowest priority number SHALL decide, the same direction as classification rules. Inside that group an exclusion wins over an inclusion and raises the review gap. When no rule matches, the slice is included unless an active inclusion rule exists. A trashed rule MUST NOT change the result.
-
-#### Scenario: Archived rule keeps its effect
-- **WHEN** the only include rule of a budget is archived and the ledger holds a matching expense 100 and an unmatched expense 40
-- **THEN** spending is 100, not 140
-
-#### Scenario: Lower priority number wins
-- **WHEN** an include rule with priority 1 and an exclude rule with priority 5 both match an expense 100
-- **THEN** the expense is counted and no review gap is raised
-- **AND** the same rules with the priorities swapped exclude the expense
-
-#### Scenario: Equal priority conflict
-- **WHEN** an include rule and an exclude rule with the same priority both match an expense
-- **THEN** the expense is excluded and the period lists a "budget rule review" gap
-
-#### Scenario: Trashed rule is inert
-- **WHEN** a trashed exclude rule matches an expense 100
-- **THEN** the expense is counted and no gap is raised
 
 ### Requirement: Budget spending inputs
 A missing-date gap SHALL be raised only for an event that holds a consumption component and passes the cutoff check. Income and transfer events without the selected date MUST NOT make a period unknown. Tag and context rules SHALL match through tag links targeting an event, a component or a split, and through effective context links targeting an event. An unsplit component SHALL match a rule through its event or component links. A trashed context link MUST NOT match. A context link with an apportioned share SHALL raise a gap and MUST NOT be counted as a full match. A tag link or context link that targets an event, component or split missing from the ledger MUST be rejected. An unclassified refund that is not selected while an active inclusion rule is restricted by category SHALL raise a gap.
@@ -1102,3 +1090,75 @@ Discovery SHALL take the actual links of tracked subscriptions and SHALL exclude
 #### Scenario: Even-count midpoint
 - **WHEN** the middle pair of four charges is 10.00 and 10.01
 - **THEN** the target is 10.005 and the candidate is uncertain
+
+### Requirement: Direction of ordering fields
+
+A record field named rank SHALL order lower first: the lowest rank wins. A record field named priority SHALL order higher first: the highest priority is served first. No field SHALL use the word priority for the lower-wins direction. A classification rule and a budget rule SHALL carry a rank. A funding definition SHALL carry a priority. The documentation of each field SHALL state its direction.
+
+#### Scenario: Budget rule field name
+
+- **WHEN** a budget rule is built with rank 1
+- **THEN** the rule exposes the value as `rank` and has no field named priority
+
+#### Scenario: Funding definition field name
+
+- **WHEN** a funding definition is built with priority 100
+- **THEN** the definition exposes the value as `priority`, and a target with priority 100 is funded before a target with priority 0
+
+### Requirement: Budget rule rank and lifecycle
+Budget selection SHALL apply every budget rule that has financial effect. An archived rule keeps its effect; only a trashed rule is inert. Among the rules that match one component or split, the group with the lowest rank SHALL decide, the same direction as classification rules. Inside that group an exclusion wins over an inclusion and raises the review gap. When no rule matches, the slice is included unless an active inclusion rule exists. A trashed rule MUST NOT change the result.
+
+#### Scenario: Archived rule keeps its effect
+- **WHEN** the only include rule of a budget is archived and the ledger holds a matching expense 100 and an unmatched expense 40
+- **THEN** spending is 100, not 140
+
+#### Scenario: Lower rank wins
+- **WHEN** an include rule with rank 1 and an exclude rule with rank 5 both match an expense 100
+- **THEN** the expense is counted and no review gap is raised
+- **AND** the same rules with the ranks swapped exclude the expense
+
+#### Scenario: Equal rank conflict
+- **WHEN** an include rule and an exclude rule with the same rank both match an expense
+- **THEN** the expense is excluded and the period lists a "budget rule review" gap
+
+#### Scenario: Trashed rule is inert
+- **WHEN** a trashed exclude rule matches an expense 100
+- **THEN** the expense is counted and no gap is raised
+
+### Requirement: Cash-neutral deposit retention in plan actuals
+Plan actual evaluation SHALL count the cash of a deposit once, at its deposit exposure. A retained deposit linked to a deposit cost with an active exposure SHALL add its share to consumed cost and MUST NOT add to gross paid cash. A deposit return SHALL add its share to refunded cash. Refundable exposure SHALL be the paid amount less the returned and retained settlements.
+
+#### Scenario: Exposure, partial return and retention
+- **WHEN** a deposit of 500 is paid, 300 is returned and 200 is retained, and each event is linked to the deposit cost with a matching settlement
+- **THEN** gross paid is 500, refunded is 300, net cash paid is 200, consumed cost is 200 and refundable exposure is 0
+- **AND** the ledger cash balance fell by 200 in total
+
+### Requirement: Retained deposit is not a funding consumption
+Funding use resolution SHALL accept a consumed funding use only for an outgoing actual component. A retained deposit moves no money, so it is not outgoing. A consumed funding use that names a retained deposit MUST fail with a missing reference error named "funding consumption actual". The funding that paid the deposit is consumed by the deposit exposure.
+
+#### Scenario: Consumption of exposure and of retention
+- **WHEN** a consumed funding use names a deposit exposure of 500
+- **THEN** the use is effective
+- **AND** a consumed funding use that names the retained deposit of 200 fails as a missing funding consumption actual
+
+### Requirement: Retained deposit in account budgets
+A budget SHALL count a retained deposit at its component amount as consumption, and SHALL select its accounts from the units named by its neutral movements.
+
+#### Scenario: Account-restricted budget
+- **WHEN** a budget selects one account and a retained deposit of 200 has a neutral movement on a unit of that account
+- **THEN** the budget total includes 200
+
+### Requirement: Obligation money entry precision
+The due amount of an obligation and both amounts of a paid coverage SHALL have no more fractional digits than their currency allows. A higher-precision amount SHALL fail with precision loss when the terms or the coverage amounts are made. Calculated intermediate values keep exact rationals.
+
+#### Scenario: Sub-minor due amount
+- **WHEN** obligation terms with a due amount of 100.005 USD are made
+- **THEN** construction fails with precision loss
+
+#### Scenario: Minor-unit due amount
+- **WHEN** obligation terms with a due amount of 100.00 USD are made
+- **THEN** the terms are accepted unchanged
+
+#### Scenario: Sub-minor coverage amount
+- **WHEN** coverage amounts with an obligation money or actual money of 100.005 USD are made
+- **THEN** construction fails with precision loss

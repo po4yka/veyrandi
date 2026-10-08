@@ -35,7 +35,7 @@ import VeyrandiCore
         let space = base.metadata.spaceID
         let metadata =
             item.inactive
-            ? try RecordMetadata(
+            ? try RecordMetadata.fixture(
                 spaceID: space, createdAt: base.metadata.createdAt, state: .trashed(removedAt: base.metadata.createdAt))
             : base.metadata
         let owned = try OwnedItem(metadata: base.metadata, definition: .init(name: "Synthetic item"))

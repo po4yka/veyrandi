@@ -103,6 +103,23 @@ extension GoalProgressBoundaryTests {
         #expect(try result.value?.needed == usd("375"))
     }
 
+    @Test func directContextRateWinsOverANonReciprocalSameDayInverse() throws {
+        // 100 EUR converts into USD at the direct 1.2, not at the inverse of the unrelated 0.8 (125 USD).
+        let result = try progress(
+            target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
+            contextRates: [exchange(.usd, .eur, "0.8"), exchange(.eur, .usd, "1.2")])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("120"))
+    }
+
+    @Test func unequalSameDayContextRatesOfOneOrientationConflict() throws {
+        #expect(throws: DomainValidationError.conflict) {
+            try progress(
+                target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
+                contextRates: [exchange(.usd, .eur, "0.8"), exchange(.usd, .eur, "0.85")])
+        }
+    }
+
     @Test func coverageUsesLiveContextRatesNotTheRetainedEstimate() throws {
         // The assignment retained 135 USD at 1.5, and the live rate is 1.2: coverage is 108 USD.
         var held = Allocation("90", .eur)
@@ -214,7 +231,7 @@ extension GoalProgressBoundaryTests {
         let read = try FundingRead(
             basis: basis, cutoff: executionDay(), reportingCurrency: fundingReporting, records: records)
         let funding = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
-        let goalMetadata = try RecordMetadata(
+        let goalMetadata = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: goalState)
         let goal = try SavingsGoal(metadata: goalMetadata, target: reference)
         let context = try FinancialCalculationContext(

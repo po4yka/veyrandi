@@ -50,7 +50,6 @@ struct FundingBackingState {
 
     private func eligible(_ account: Account, unit: AccountUnit) -> Bool {
         account.metadata.state.isActive && unit.metadata.state.isActive && account.inclusion.liquidFunding
-            && account.type != .credit && account.type != .investment
     }
 
     func shortage(unassigned: ExactRational) throws -> ExactRational {

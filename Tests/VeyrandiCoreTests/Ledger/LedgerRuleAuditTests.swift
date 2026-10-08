@@ -7,7 +7,7 @@ struct LedgerRuleAuditTests {
     @Test("A removed high-priority rule cannot override an effective rule")
     func removedRuleDoesNotWin() throws {
         let fixture = try LedgerFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let high = try ClassificationRule(

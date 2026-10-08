@@ -29,7 +29,7 @@ public struct CapturedLocalEvent: Hashable, Sendable {
         date: FinancialDate, time: LocalTime? = nil, timeZoneIdentifier: String = TimeZone.current.identifier,
         instant: Date? = nil
     ) throws {
-        guard let zone = TimeZone(identifier: timeZoneIdentifier),
+        guard let zone = DomainTimeZone.zone(for: timeZoneIdentifier),
             instant?.timeIntervalSinceReferenceDate.isFinite ?? true
         else { throw DomainValidationError.invalidValue("captured event time") }
         if let instant, !Self.matches(instant, in: zone, date: date, time: time) {

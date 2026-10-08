@@ -17,6 +17,7 @@ public struct PlanDepositSettlementBasis: Hashable, Sendable {
     }
 }
 public struct PlanDepositSettlement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PlanDepositSettlement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let basis: PlanDepositSettlementBasis

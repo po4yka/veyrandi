@@ -174,11 +174,11 @@ extension BudgetEngine {
             gaps.append("budget context share")
             return false
         }
-        // The lowest priority number wins, as in classification rules.
-        guard let priority = matching.map(\.priority).min() else {
+        // The lowest rank wins, as in classification rules.
+        guard let best = matching.map(\.rank).min() else {
             return !active.contains(where: { !$0.selection.excluded })
         }
-        let top = matching.filter { $0.priority == priority }
+        let top = matching.filter { $0.rank == best }
         let excludes = top.contains(where: { $0.selection.excluded })
         if excludes && top.contains(where: { !$0.selection.excluded }) { gaps.append("budget rule review") }
         return !excludes

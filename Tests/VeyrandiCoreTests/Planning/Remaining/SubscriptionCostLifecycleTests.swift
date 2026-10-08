@@ -39,7 +39,8 @@ struct SubscriptionCostLifecycleTests {
         }
 
         static func metadata(_ finance: FinancialEngineFixture, state: LifecycleState) throws -> RecordMetadata {
-            try RecordMetadata(spaceID: finance.metadata.spaceID, createdAt: finance.metadata.createdAt, state: state)
+            try RecordMetadata.fixture(
+                spaceID: finance.metadata.spaceID, createdAt: finance.metadata.createdAt, state: state)
         }
 
         mutating func addPrice(

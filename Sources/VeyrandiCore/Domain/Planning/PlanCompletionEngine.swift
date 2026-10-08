@@ -1,4 +1,5 @@
 public struct ComponentFulfilment: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ComponentFulfilment"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let component: ScopedReference<CostComponent>
