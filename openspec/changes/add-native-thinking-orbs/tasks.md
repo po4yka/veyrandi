@@ -32,4 +32,4 @@
 - [x] 5.4 Implement Weaving, Composing, Breathing, and Shaping choreography with observed red/green tests.
 - [x] 5.5 Add timed render comparisons, review both-size and both-appearance candidates, and pass comparison mode.
 - [x] 5.6 Inspect native iPhone/iPad motion and relevant lifecycle/Reduce Motion behavior; record actual checks and gaps.
-- [ ] 5.7 Run strict specs, check.sh, full analysis, and the full Simulator gate; commit and push verified slices to PR #7.
+- [x] 5.7 Run strict specs, check.sh, full analysis, and the full Simulator gate; commit and push verified slices to PR #7.

@@ -281,3 +281,18 @@ Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native c
   accessibility audits and semantic labels passed, but they are different evidence.
 - Physical-device energy and frame-rate performance remain explicitly unverified.
   OpenSpec task 4.2 stays open; this change has not been archived or marked ready to merge.
+
+### Final choreography gate
+
+- `VEYRANDI_ANALYSIS_JOBS=8 ./tools/analyze.sh` passed. The fresh unsigned test build
+  and semantic analysis cover all **658 first-party Swift files**, with zero violations.
+  The scan was slow while other validation jobs used the same host; no unrelated job
+  was stopped and no analysis scope or quality floor was reduced.
+  Full log: `.local-output/thinking-orbs-choreography/analyze.log`.
+  Compiler inputs and group logs: `.local-output/static-analysis.6bCSnP/`.
+- The analyzer build also satisfies the unsigned app build check. Its prepared test
+  products were reused for the passing iOS 27 snapshot comparison.
+- Final strict OpenSpec validation and `git diff --check` passed. All implementation,
+  regression, snapshot, and evidence slices were committed and pushed to PR #7.
+  The current manual acceptance limits above remain explicit; no merge or publication
+  was performed.
