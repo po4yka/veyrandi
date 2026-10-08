@@ -4,8 +4,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 1. Account binding uniqueness
 
-- [ ] 1.1 Add tests in `Tests/VeyrandiCoreTests/Integration/EvidenceMatchingBindingTests.swift`: two active bindings for one identity fail with `duplicateIdentity`; an archived duplicate passes and the bindings are captured; a foreign-space binding fails with `scopeMismatch`; a repeated binding ID fails. Observe red.
-- [ ] 1.2 Add `accountBindings` to `EvidenceMatchingRecords`, validate and capture it in `EvidenceMatchingEngine`. Check: focused test suite.
+- [x] 1.1 Add tests in `Tests/VeyrandiCoreTests/Integration/EvidenceMatchingBindingTests.swift`: two active bindings for one identity fail with `duplicateIdentity`; an archived duplicate passes and the bindings are captured; a foreign-space binding fails with `scopeMismatch`; a repeated binding ID fails. Observe red.
+- [x] 1.2 Add `accountBindings` to `EvidenceMatchingRecords`, validate and capture it in `EvidenceMatchingEngine`. Check: focused test suite.
 
 ## 2. Deposit input capture
 

@@ -26,7 +26,10 @@ public enum EvidenceMatchingEngine {
                 try FinancialInputCapture.record(
                     ScopedReference<SourceEvidence>(spaceID: context.basis.spaceID, id: $0.id),
                     metadata: $0.metadata)
-            })
+            }
+                + records.accountBindings.map {
+                    FinancialInputCapture.record($0.id, metadata: $0.metadata)
+                })
         return try .init(
             context: capture, formula: "evidence.candidates",
             value: EvidenceMatchingResult(
@@ -181,6 +184,9 @@ public enum EvidenceMatchingEngine {
             }
         }
         try requireConsistent(records.decisions)
+        try PlanningValidation.unique(records.accountBindings.map(\.id))
+        for binding in records.accountBindings { try binding.metadata.require(spaceID: spaceID) }
+        try ExternalAccountBinding.requireUnique(records.accountBindings)
         for link in records.correctionLinks {
             try link.evidence.require(spaceID: spaceID)
             guard link.target.spaceID == spaceID, ids.contains(link.evidence.id), link.relation == .correction else {

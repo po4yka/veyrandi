@@ -746,7 +746,12 @@ when one evidence item is matched to two events, or when one pair is both
 separated and matched. Correction
 links silence the whole identity. Live evidence without a non-zero amount or a
 financial date is listed as not fingerprintable. Pending evidence and
-candidates do not become accepted actuals.
+candidates do not become accepted actuals. The records also hold the external
+account bindings of the read. The read fails with a duplicate identity when
+two active bindings claim one external account or share a record id, and with
+a scope mismatch for a binding of another space. Archived and trashed
+bindings do not count for uniqueness. Matching does not use the bindings; they
+are captured inputs.
 
 ## Resource limits and validation evidence
 
