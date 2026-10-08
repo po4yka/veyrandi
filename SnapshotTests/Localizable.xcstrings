@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "Processing the selected records. You can cancel this operation." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Processing the selected records. You can cancel this operation."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обработка выбранных записей. Вы можете отменить эту операцию."
+          }
+        }
+      },
+      "comment" : "Synthetic status for processing indicator snapshots."
+    }
+  },
+  "version" : "1.0"
+}

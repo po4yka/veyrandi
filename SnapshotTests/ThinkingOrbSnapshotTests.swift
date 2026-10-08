@@ -1,7 +1,7 @@
 import SnapshotTesting
 import SwiftUI
 import UIKit
-@testable import VeyrandiUI
+import VeyrandiUI
 import XCTest
 
 final class ThinkingOrbSnapshotTests: XCTestCase {
@@ -42,9 +42,10 @@ final class ThinkingOrbSnapshotTests: XCTestCase {
 
     @MainActor
     private func assertStatus(locale: String, dark: Bool, testName: String = #function, line: UInt = #line) {
+        // The caller supplies the status text. This synthetic text lives in the test bundle catalog.
         let label = LocalizedStringResource(
             "Processing the selected records. You can cancel this operation.",
-            bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+            bundle: .forClass(ThinkingOrbSnapshotTests.self))
         let row = ThinkingOrbStatusRow(state: .searching, label: label, isActive: false) {}
             .environment(\.locale, Locale(identifier: locale))
             .environment(\.dynamicTypeSize, .accessibility3)

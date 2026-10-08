@@ -21,8 +21,7 @@ struct OrbRenderingTests {
     @Test("Narrow and large-text status rows grow without fixed-height clipping")
     func adaptiveStatus() throws {
         let label = LocalizedStringResource(
-            "Processing the selected records. You can cancel this operation.",
-            bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+            stringLiteral: "Processing the selected records. You can cancel this operation.")
         let row = ThinkingOrbStatusRow(state: .searching, label: label, isActive: false) {}
         let wide = ImageRenderer(content: row.frame(width: 600))
         let narrow = ImageRenderer(content: row.frame(width: 180))
@@ -34,17 +33,27 @@ struct OrbRenderingTests {
         #expect(largeImage.height > wideImage.height)
     }
 
-    @Test("Status without Cancel renders and required strings have Russian translations")
+    @Test("The production catalog contains no test or development preview strings")
+    func productionCatalog() {
+        let keys = [
+            "Processing the selected records. You can cancel this operation.", "Processing preview",
+            "Development preview only", "Restart preview", "Preview canceled", "Working", "Shaping",
+        ]
+        for key in keys {
+            let resource = LocalizedStringResource(
+                String.LocalizationValue(key), locale: Locale(identifier: "ru"),
+                bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+            #expect(String(localized: resource) == key)
+        }
+    }
+
+    @Test("Status without Cancel renders and Cancel has a Russian translation")
     func localizedStatus() throws {
-        let label = LocalizedStringResource(
-            "Processing preview", locale: Locale(identifier: "ru"),
-            bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
-        #expect(String(localized: label) == "Обработка примера")
         let cancel = LocalizedStringResource(
             "Cancel", locale: Locale(identifier: "ru"),
             bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
         #expect(String(localized: cancel) == "Отменить")
-        let row = ThinkingOrbStatusRow(state: .breathing, label: label, isActive: false)
+        let row = ThinkingOrbStatusRow(state: .breathing, label: "Обработка примера", isActive: false)
         let renderer = ImageRenderer(content: row.environment(\.locale, Locale(identifier: "ru")).frame(width: 335))
         #expect(renderer.cgImage != nil)
     }

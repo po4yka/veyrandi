@@ -35,6 +35,8 @@ public packages, persistence, gradients, or decorative idle loops.
   does not reset the phase.
   The icon is accessibility-hidden and never announces frames.
 - A DEBUG-only app gallery uses synthetic state, native controls, and explicit outcome buttons.
+  It uses verbatim English development text, so the shipped catalog holds only production
+  strings (Cancel). Synthetic snapshot status text lives in the snapshot test bundle catalog.
   The ordinary Home remains the default. Previews do not depend on services.
 - Public test boundaries: renderer frame output for state/size/time; playback update/elapsed
   output for lifecycle inputs; status view and native Cancel action. Internal subsystem types

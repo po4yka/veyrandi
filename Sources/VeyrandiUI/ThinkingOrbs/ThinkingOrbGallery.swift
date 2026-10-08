@@ -2,13 +2,13 @@
     import SwiftUI
 
     /// Explicit synthetic examples, with no provider, persistence, or financial operation.
+    /// This development screen uses verbatim English, so the shipped catalog holds no DEBUG strings.
     public struct ThinkingOrbGallery: View {
         public init() {}
 
         @State private var selected = ThinkingOrbState.working
         @State private var playing = true
-        @State private var outcome: LocalizedStringKey?
-        @Environment(\.locale) private var locale
+        @State private var outcome: String?
 
         public var body: some View {
             NavigationStack {
@@ -31,7 +31,7 @@
             VStack(alignment: .leading, spacing: 12) {
                 Picker(selection: $selected) {
                     ForEach(ThinkingOrbState.allCases, id: \.self) { state in
-                        text(LocalizedStringKey(state.rawValue.capitalized)).tag(state)
+                        text(state.rawValue.capitalized).tag(state)
                     }
                 } label: {
                     text("Pattern")
@@ -83,15 +83,13 @@
         }
 
         private var statusLabel: LocalizedStringResource {
-            LocalizedStringResource(
-                "Processing preview", locale: locale,
-                bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
+            LocalizedStringResource(stringLiteral: "Processing preview")
         }
 
         private var patterns: some View {
             ForEach(ThinkingOrbState.allCases, id: \.self) { state in
                 HStack(spacing: 20) {
-                    text(LocalizedStringKey(state.rawValue.capitalized))
+                    text(state.rawValue.capitalized)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     ThinkingOrb(state: state, size: .inline, isActive: playing)
                     ThinkingOrb(state: state, size: .regular, isActive: playing)
@@ -101,8 +99,8 @@
             }
         }
 
-        private func text(_ key: LocalizedStringKey) -> Text {
-            Text(key, bundle: VeyrandiTypography.localizationBundle)
+        private func text(_ value: String) -> Text {
+            Text(verbatim: value)
         }
     }
 #endif

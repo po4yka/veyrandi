@@ -120,11 +120,7 @@ struct OrbStatusLayout: Layout {
     }
 }
 
-#Preview("Localized processing status") {
-    ThinkingOrbStatusRow(
-        state: .searching,
-        label: LocalizedStringResource(
-            "Processing preview", bundle: .atURL(VeyrandiTypography.localizationBundle.bundleURL))
-    ) {}
-    .padding()
+#Preview("Processing status") {
+    ThinkingOrbStatusRow(state: .searching, label: "Processing preview") {}
+        .padding()
 }
