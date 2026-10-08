@@ -747,6 +747,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app.ax3 .pagebg.ucc-two{grid-template-columns:1fr}
 
 header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
+/* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
+body.frame{display:block;min-height:0;background:transparent}
+html:has(body.frame){background:transparent}
+body.frame header.top,body.frame aside,body.frame .stage .meta,body.frame .stage .foot{display:none}
+body.frame .stage,body.frame main.stage{padding:12px;overflow:visible}
 </style>
 </head>
 <body>
@@ -779,6 +784,7 @@ const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F'], 
 function readHash() {
   let h;
   try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
+  if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (['light', 'dark', 'ink'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; S.ink = h.get('mode') === 'ink'; }
   if (STICKER_STYLES.some((st) => st.id === h.get('sticker'))) S.sticker = h.get('sticker');
   if (CARD_STYLES.some((st) => st.id === h.get('card'))) S.card = h.get('card');

@@ -21,6 +21,9 @@ apply `size`, `lang`, and `weekStart`) from its address, follows a changed
 address, and links back to the index from its header. The keys and the
 checklist for a new artifact are in [docs/design/README.md](../README.md).
 
+Each mockup also reads `frame=1`, which hides its review header and panels so the
+index can show it as a live frame on its Screens wall.
+
 The root agenda owns day selection and inline calendar expansion. The detailed
 calendar owns the month sheet and its entry tasks. Both demonstrate Monday and
 Sunday week starts; Monday is the demo default. The index passes one week start

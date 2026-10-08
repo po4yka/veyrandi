@@ -583,3 +583,7 @@ The Planning lead has two rows under the hero. Row 1 is the 15 pt secondary capt
 | --- | --- | --- | --- |
 | Caption row | One `Text` per part joined with a no-break space and a dot, in a wrapping layout | 15 pt secondary; the lead word in the label color, Medium | The dot is not read as a separate item; a line never starts with it |
 | Planning figures row | `HStack` of two `VStack` figures, wrapping under each other at accessibility sizes (`ViewThatFits` or a flow `Layout`) | Key 13 pt secondary, value 17 pt semibold with tabular figures; 28 pt gap in a row, 12 pt between wrapped figures; status symbol 1 em in the warning or negative color | Each figure reads as one element: "Even pace, 320.00 euro" and "Status, Over 107.72 euro"; absent in hidden mode |
+
+## Frame mode for the design hub wall (audit finding IX-7, 2026-10-08)
+
+The address key `frame=1` puts the mockup in a frame mode for the Screens wall of the [design documentation index](../index.html): the review header, both side panels, the meta line, and the footnote are hidden and the page background is transparent, so the page shows the device alone. The index loads the root mockup five times, once per screen key, at 471 by 987 CSS pixels (the device with its bezel) and scales each frame to 220 pt wide. The frame mode is review chrome only: it changes no app layer, token, string, or state, and it is never written back by `writeHash`. The other four mockups read the same key and show their boards alone. Nothing here describes native behavior, and the frame mode has no native counterpart.

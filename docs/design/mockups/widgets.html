@@ -372,6 +372,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .app.xl .sy-sent{font-size:25px}
 .app.xl .sy-isl-c{font-size:16px}
 /* /LANE:widgets CSS */
+/* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
+body.frame{display:block;min-height:0;background:transparent}
+html:has(body.frame){background:transparent}
+body.frame header.top,body.frame aside,body.frame .stage .meta,body.frame .stage .foot{display:none}
+body.frame .stage,body.frame main.stage{padding:12px;overflow:visible}
 </style>
 </head>
 <body>
@@ -645,6 +650,7 @@ const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], 
 const S = { dark: false, look: 'color', hidden: false, lockAmounts: false, stale: false, pal: 'harbor', size: 'L', stickers: true };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('look')) S.look = h.get('look');
   S.hidden = h.get('hidden') === '1'; S.lockAmounts = h.get('lock') === 'amounts'; S.stale = h.get('stale') === '1';

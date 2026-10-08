@@ -27,6 +27,11 @@ state to all embeds:
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
 | `motion` | `full`, `reduced` | root screens |
 
+Every current mockup also reads `frame=1`, a frame mode for the index: the review
+header, panels, and notes are hidden and the page shows the device or the boards
+alone. The Screens wall of the index loads each mockup this way, scaled, and
+mounts a frame only when it scrolls into view.
+
 Each mockup adds its own keys, for example `screen` on the root screens, `view`
 on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
 `width` on the card catalogs. The index keeps an embed's own keys when it can
@@ -48,6 +53,10 @@ the root mockup.
 `test_design_index_motion.py` checks the motion board of the Motion part: the
 replayable specimens, their tokens compared with the root mockup, the Motion
 review key, and the DESIGN.md section 10 table kept as text.
+`test_design_index_screens.py` checks the Screens wall: five root frames and one
+frame per other mockup, the links that carry the shared state, the frames mounted
+only when visible, the frame key in every mockup, and the artifact cards kept to a
+summary with the details in a disclosure.
 The tests do not render a browser; the OpenSpec evidence files named in the
 index record the observed browser checks. Research notes and captures stay in
 the ignored `.local-output/design-research/` directory.

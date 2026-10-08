@@ -477,6 +477,28 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 .art .embed button.show{font:12px var(--font-content);padding:5px 10px;border-radius:999px;border:1px solid #cfcfd6;background:#fff;cursor:pointer;color:#111}
 .art iframe{display:block;width:100%;height:920px;border:1px solid var(--rule);border-radius:10px;background:#E9E9EE;margin-top:8px}
 .art .addr{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text3);margin-top:6px;overflow-wrap:anywhere}
+.art .sum{margin:6px 0 0}
+.art .act{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin-top:8px}
+.art .act .own{margin-top:0}
+.art .embed:empty{display:none}
+.art details.more{margin-top:6px}
+.art details.more>summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0;font:600 13px/20px var(--font-content);color:var(--link)}
+.art details.more>p:first-of-type{margin-top:0}
+/* ===== screens wall: live frames of the mockups, scaled to 220 pt wide ===== */
+.wall h3{font-size:15px;line-height:1.3;margin:20px 0 2px}
+.wall h3:first-child{margin-top:6px}
+.wall .wnote{margin:0 0 6px}
+.wall-row{list-style:none;margin:0;padding:8px 4px 14px;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+.tile{position:relative;flex:none;width:220px;max-width:none;margin:0;scroll-snap-align:start}
+.tile .clip{position:relative;width:220px;height:calc(220px * var(--fh) / var(--fw));border-radius:var(--rad);overflow:hidden;background:var(--page);box-shadow:0 0 0 1px var(--rule)}
+.tile iframe{position:absolute;left:0;top:0;display:block;width:calc(var(--fw) * 1px);height:calc(var(--fh) * 1px);border:0;transform:scale(calc(220 / var(--fw)));transform-origin:0 0;pointer-events:none;background:transparent}
+.tile .tl{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 8px;min-height:44px;box-sizing:border-box;padding:10px 2px 0;color:var(--text);text-decoration:none}
+.tile .tl::after{content:"";position:absolute;inset:0;border-radius:var(--rad)}
+.tile .tl b{font-weight:600;font-size:13px}
+.tile .tl .go{margin-left:auto;font-size:12px;font-weight:600;color:var(--link)}
+.tile .tl:hover b{text-decoration:underline}
+.tile .tl:focus-visible{outline:none}
+.tile:has(.tl:focus-visible) .clip{outline:2px solid var(--link);outline-offset:3px}
 .credits{font-size:11px;color:var(--text3);margin-top:16px;line-height:1.4}
 @media (min-width:901px) and (min-height:620px){
   .stage{position:sticky;top:calc(var(--head) + 14px)}
@@ -772,7 +794,8 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 
 <section id="screens">
   <h2>Screens and surfaces</h2>
-  <p class="lead-in">Each mockup is one self-contained HTML file with synthetic data, its own review panel, and notes that mark what is shown, proposed, checked, and unrun. The shared review state above applies to each embed. Open a mockup in its own tab for its full panel; the link carries the shared state.</p>
+  <p class="lead-in">Each mockup is one self-contained HTML file with synthetic data, its own review panel, and notes that mark what is shown, proposed, checked, and unrun. The shared review state above applies to each frame and each embed. The wall shows the live mockups first; select a frame to open the full mockup, with its panel, in a new tab. The link carries the shared state.</p>
+  <div class="wall" id="wall"></div>
   <div id="artifacts"></div>
 </section>
 
@@ -791,6 +814,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     <tr><td class="k"><code>tools/tests/test_design_index_charts.py</code></td><td>The chart gallery: eight tiles, each with a title, a rule, a chart, and a text equivalent; the control order, the week labels, the column and track radius, the fixture values, the stripe pattern, and the ring gap compared with the root mockup; the amounts control and the hidden variant of every tile; no gradient, no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_motion.py</code></td><td>The motion board: eight cards, each with a Replay button, its timing, its Reduce Motion behavior, and a text equivalent; the tokens equal those of the root mockup; the animations a Replay starts, with their durations, curves, and targets (only the changed digits, the tracks kept when hidden, the marks never animated); nothing plays on load; Reduced from the review bar and from the system setting; the latest Replay wins; the Motion review key reaches the root mockup only; and all fourteen rows of the DESIGN.md section 10 table, word for word. Browser timing and feel are unrun.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_palette.py</code></td><td>The palette board and the token board: each tile's bands, hex values, and tint roles; the Harbor proposal mark; the selected tile; token and category values compared with the stylesheet; the neutral spacing squares.</td></tr>
+    <tr><td class="k"><code>tools/tests/test_design_index_screens.py</code></td><td>The screens wall: five root frames and one frame per other mockup, each with a link that carries the shared state, a frame mounted only when it scrolls into view and hidden from the pointer and VoiceOver, the wall following the review state, the frame address key in every mockup, and the artifact cards kept to a summary with Limits, Tests, and the address in a Details disclosure.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index.py</code></td><td>This page: every mockup is registered and linked, the shared review state reaches every current mockup through its address, and the page loads no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_root_mockup_*.py</code></td><td>Root screens: actions, adaptive content width, annotations, audit repairs, budget, Capital, cash flow, categories, composition, data, localization, periods, scenarios, security of address inputs, semantics, and state.</td></tr>
     <tr><td class="k"><code>tools/tests/test_upcoming_mockup_audit_p2.py</code></td><td>Upcoming calendar: entry routes, draft retention, and week start.</td></tr>
@@ -870,6 +894,7 @@ const ARTIFACTS = [
   {
     id: 'root', title: 'Root screens', file: 'mockups/root-screens.html', handoff: 'mockups/root-screens.handoff.md', status: 'current',
     tests: 'tools/tests/test_root_mockup_*.py', rules: 'DESIGN.md §1, §3, §4, §5, §6, §7, §10',
+    summary: 'The five root screens on iPhone, each with one lead sheet, its source records, search, filters, and bounded actions.',
     owns: 'The five root screens on iPhone: Overview, Transactions, Planning, Capital, and Analytics. Each opens with one lead sheet (large title, period control, hero figure, summary sentence where §4 allows one, chart), then plain sections. It owns the bounded root actions, search and filters, source records, the record detail page, summary details, draft review, the Planning agenda with inline calendar expansion, and the net worth history. Ask AI includes an offline Libraries.dev processing example with nine orbs, two sizes, pause, Reduce Motion, and explicit outcomes. Native implementation uses VeyrandiUI.',
     limits: 'Summaries, budget sources, and record lists derive from one synthetic ledger. Entry and budget moves stay unsaved previews. Difficult-data fixtures (empty period, negative difference, missing rate, incomplete valuation, hidden amounts, long names) stay in memory.',
     own: { screen: 'overview' },
@@ -879,6 +904,7 @@ const ARTIFACTS = [
   {
     id: 'calendar', title: 'Upcoming calendar', file: 'mockups/upcoming-calendar.html', handoff: 'mockups/upcoming-calendar.handoff.md', status: 'current',
     tests: 'tools/tests/test_upcoming_mockup_audit_p2.py', rules: 'DESIGN.md §5 (Upcoming), §6',
+    summary: 'The month sheet that Expand opens from Upcoming, in a Planned view and a Recorded view.',
     owns: 'The month sheet that Expand opens from Upcoming: the period stepper, the Planned and Recorded views, the month total and two figures, the grid with category marks, the day-grouped list, selected-date entry, and the subscription draft with its transitions.',
     limits: 'A separate synthetic fixture. The record save is an in-memory simulation; the stepper is static.',
     own: { view: 'planned' },
@@ -888,6 +914,7 @@ const ARTIFACTS = [
   {
     id: 'difference', title: 'Difference card', file: 'mockups/difference-card.html', handoff: null, status: 'current',
     tests: 'tools/tests/test_design_index.py', rules: 'DESIGN.md §2 (hero), §4 (summary sentence)',
+    summary: 'The Overview Difference hero and its summary sentence in every state, locale, text size, and style.',
     owns: 'The Overview lead as a catalog: the Difference hero, its caption, and the summary sentence with one chip, in every state (ok, empty, future, incomplete, estimate, error, loading, hidden), both locales, text sizes, widths, and the sticker and card styles.',
     limits: 'Boards are the same component with other data. Width and the Ink appearance are panel-only controls.',
     own: {},
@@ -897,6 +924,7 @@ const ARTIFACTS = [
   {
     id: 'cards', title: 'Card use cases', file: 'mockups/card-use-cases.html', handoff: null, status: 'current',
     tests: 'tools/tests/test_design_index.py', rules: 'DESIGN.md §4, §7, §8, §16',
+    summary: 'The card system on Planning, Capital, trips, insights, and the system surfaces beyond the app.',
     owns: 'The card system on its other surfaces: the summary card on Planning, Capital, a trip, and an insight; stickers outside a sentence; the hero kinds (count, days, percent, pace) and the cases the Difference catalog did not cover, including read-only, offline, and stale conditions, a Live Activity, a notification, and the AI change preview.',
     limits: 'Boards change one thing each. Several items are marked Open because they would change a §4 rule.',
     own: {},
@@ -906,6 +934,7 @@ const ARTIFACTS = [
   {
     id: 'widgets', title: 'Widgets', file: 'mockups/widgets.html', handoff: 'mockups/widgets.handoff.md', status: 'current',
     tests: 'tools/tests/test_widget_mockup_*.py', rules: 'DESIGN.md §16',
+    summary: 'Home Screen, Lock Screen, StandBy, and Control Center widgets in three looks and in hidden mode.',
     owns: 'The Home Screen, Lock Screen, StandBy, and Control Center widgets in the full-color, tinted, and clear looks; hidden mode, the Lock Screen amount permission, a stale snapshot, and visible row counts.',
     limits: 'Figures match the root mockup by value, not by a shared ledger. Native widget privacy and lock enforcement need platform validation.',
     own: { look: 'color', hidden: '0' },
@@ -978,6 +1007,7 @@ const DECISIONS = [
   { area: 'Design hub', state: 'applied', item: 'Palette board and token board by the 2026-10-08 audit (findings IX-2 and IX-3): the palette table is a board with one tile per palette. Each tile shows hard-edged deep, middle, and pale bands with their hex values and, on a neutral surface below them, the roles that may carry the tint at product size: the prominent Add capsule, a selected segment, a link, a trend line that ends in a tint dot, and a trip cover in the solid middle color with pale artwork. The tile of the chosen palette has a ring and the word Selected. Harbor is the accepted default. Its middle #26808F and pale #8FD3DD stay proposals of the context cover card because DESIGN.md defines only its tint, and the tile says so. The token board shows each token at 64 pt with its hex and whether it may carry the tint (only the tint does), and all nine category identity colors, Uncategorized included, as the glyph on its tile step beside the bare color. The spacing scale squares use a neutral fill with an ink outline instead of the tint.', source: 'index.html', note: 'DESIGN.md §9' },
   { area: 'Design hub', state: 'applied', item: 'Chart gallery by the 2026-10-08 audit (findings IX-4 and OV-18): the Charts specimen is a gallery of eight tiles on the lead surface, drawn from the root mockup markup and tokens: Over time with the reserved readout slot at rest and selected, Flow as flat bands, planned stripes with the dashed line after today, the share strip with its rows, budget bars with the even-pace tick and the Ahead and Over states, the pace chart, the progress ring with its gap and its reached state, and the trend line. The control order (Over time, then Flow), the dated week labels, the 16 pt columns on 6 pt tracks, and the fixture values come from the root mockup, and test_design_index_charts.py compares them with it so the two cannot drift. The Amounts Shown and Hidden control belongs to the gallery only: the review bar has no amounts key because the other specimens do not follow one (finding IX-15).', source: 'index.html', note: 'DESIGN.md \u00a75' },
   { area: 'Design hub', state: 'applied', item: 'Motion board and Motion control by the 2026-10-08 audit (findings IX-5 and OV-19): the Motion part is a board of eight replayable specimens at product size in 240 by 160 pt frames: amount update (only the changed digits roll), Cash flow mode change in a fixed frame, hide and show, selection (band and readout crossfade, marks unchanged), the tab lens, the sheet from the Add capsule, goal reached, and card to detail. Each has a Replay button, its timing, its Reduce Motion behavior, and a text equivalent. The specimens read the same --mo-* duration and curve tokens as the root mockup, and nothing plays on load. A Motion control in the review bar (Full and Reduced, address key motion, read by the root mockup only) and the system Reduce Motion setting both play the Reduce Motion column. The full DESIGN.md section 10 table stays below the board as text with all fourteen rows. The timing constants remain the review values of the root mockup (see its motion timing proposal), and the goal-reached specimen has no counterpart in the root mockup yet. test_design_index_motion.py keeps the board, the tokens, and the table in step with DESIGN.md and the root mockup.', source: 'index.html', note: 'DESIGN.md \u00a710' },
+  { area: 'Design hub', state: 'applied', item: 'Screens wall by the 2026-10-08 audit (finding IX-7): the Screens and surfaces part opens with a wall of live frames. The five root screens (Overview, Transactions, Planning, Capital, Analytics) are the root mockup itself, scaled to 220 pt wide with the device bezel, and one frame follows for each other mockup. A frame mounts when it scrolls into view, ignores the pointer, is hidden from VoiceOver, and follows the shared review state; its caption is a link that opens the full mockup, with its panel and the shared state, in a new tab. The row scrolls inside its own container. Each mockup reads the address key frame=1 and then shows only its device or its boards. An artifact card is a title row with its Open and Handoff links, one sentence of what it owns, and its own controls with the embed button; the full ownership text, the limits, the DESIGN.md sections, the test path, and the address sit in a native Details disclosure. The frames are local files, so the page still loads no network resource. test_design_index_screens.py keeps the wall, the frame key, and the cards in step.', source: 'index.html', note: 'DESIGN.md \u00a71, \u00a74' },
 ];
 const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
@@ -1722,15 +1752,48 @@ function renderOwn(id) {
 function renderArtifacts() {
   document.getElementById('artifacts').innerHTML = ARTIFACTS.map((a) => {
     const controls = ownControls(a);
-    const links = [`<a href="${mockupURL(a.id)}" target="_blank" rel="noopener" data-open="${a.id}">Open ↗</a>`, a.handoff ? `<a href="${a.handoff}">Handoff</a>` : '', a.tests ? `<span class="small">Tests: <code>${esc(a.tests)}</code></span>` : '<span class="small">No template tests</span>'].filter(Boolean).join('');
+    const links = [`<a href="${mockupURL(a.id)}" target="_blank" rel="noopener" data-open="${a.id}">Open ↗</a>`, a.handoff ? `<a href="${a.handoff}">Handoff</a>` : ''].filter(Boolean).join('');
     return `<article class="art" id="art-${a.id}" data-artifact="${a.id}">
-      <div class="ah"><h3>${esc(a.title)}</h3><span class="status ${a.status === 'reference' ? 'reference' : 'default'}">${a.status === 'reference' ? 'Reference' : 'Current'}</span><span class="small">${esc(a.rules)}</span><span class="links">${links}</span></div>
-      <p>${esc(a.owns)}</p>
-      <p class="small"><b>Limits.</b> ${esc(a.limits)}</p>
-      ${controls ? `<div class="own" data-own="${a.id}">${controls}</div>` : ''}
-      <div class="embed"><button type="button" class="show" data-act="embed:${a.id}" aria-expanded="false">Show the mockup here</button><div class="addr" data-addr="${a.id}">${esc(a.file)}#${esc(mockupHash(a.id))}</div></div>
+      <div class="ah"><h3>${esc(a.title)}</h3><span class="status ${a.status === 'reference' ? 'reference' : 'default'}">${a.status === 'reference' ? 'Reference' : 'Current'}</span><span class="links">${links}</span></div>
+      <p class="sum">${esc(a.summary)}</p>
+      <div class="act">${controls ? `<div class="own" data-own="${a.id}">${controls}</div>` : ''}<button type="button" class="show" data-act="embed:${a.id}" aria-expanded="false">Show the mockup here</button></div>
+      <details class="more"><summary>Details</summary>
+        <p>${esc(a.owns)}</p>
+        <p class="small"><b>Limits.</b> ${esc(a.limits)}</p>
+        <p class="small"><b>Rules.</b> ${esc(a.rules)}</p>
+        <p class="small">${a.tests ? `<b>Tests.</b> <code>${esc(a.tests)}</code>` : 'No template tests'}</p>
+        <div class="addr" data-addr="${a.id}">${esc(a.file)}#${esc(mockupHash(a.id))}</div>
+      </details>
+      <div class="embed"></div>
     </article>`;
   }).join('');
+}
+/* ----- screens wall: the five root screens, then one frame per other mockup ----- */
+/* A tile mounts its live frame when it scrolls into view. The frame is the mockup itself in its frame mode (address key frame=1, the device or the boards alone), scaled to 220 pt wide. */
+const WALL_FRAME = { root: [471, 987, 36], other: [500, 680, 20] };
+const wallTiles = (group) => (group === 'root'
+  ? artifact('root').controls[0][2].map(([screen, label]) => ({ key: `root:${screen}`, id: 'root', own: { screen }, label, name: `the ${label} screen`, size: WALL_FRAME.root }))
+  : ARTIFACTS.filter((a) => a.id !== 'root').map((a) => ({ key: a.id, id: a.id, own: {}, label: a.title, name: a.title, size: WALL_FRAME.other })));
+const wallTile = (key) => [...wallTiles('root'), ...wallTiles('other')].find((t) => t.key === key);
+const wallHash = (t) => mockupHash(t.id, S, Object.assign({}, OWN[t.id], t.own));
+const wallOpenURL = (t) => `${artifact(t.id).file}#${wallHash(t)}`;
+const wallFrameURL = (t) => `${wallOpenURL(t)}&frame=1`;
+function renderWall() {
+  const row = (group) => `<ul class="wall-row" aria-label="${group === 'root' ? 'The five root screens' : 'The other mockups'}">${wallTiles(group).map((t) => `<li class="tile" data-thumb="${t.key}" style="--fw:${t.size[0]};--fh:${t.size[1]};--rad:${t.size[2]}px"><div class="clip"></div><a class="tl" href="${wallOpenURL(t)}" target="_blank" rel="noopener" data-thumb-open="${t.key}" aria-label="Open ${esc(t.name)} in a new tab"><b>${esc(t.label)}</b><span class="go" aria-hidden="true">Open ↗</span></a></li>`).join('')}</ul>`;
+  document.getElementById('wall').innerHTML = `<h3>The five root screens</h3><p class="small wnote">Live frames of the root mockup. They follow the review state above.</p>${row('root')}<h3>The other mockups</h3><p class="small wnote">One live frame each, at the top of its page.</p>${row('other')}`;
+  observeWall();
+}
+function mountThumb(tile) {
+  const clip = tile.querySelector('.clip');
+  if (!clip || clip.querySelector('iframe')) return;
+  const t = wallTile(tile.dataset.thumb);
+  clip.innerHTML = `<iframe data-thumb-frame="${t.key}" src="${wallFrameURL(t)}" title="${esc(t.label)} frame" tabindex="-1" aria-hidden="true"></iframe>`;
+}
+function observeWall() {
+  const tiles = document.querySelectorAll('[data-thumb]');
+  if (!('IntersectionObserver' in window)) { tiles.forEach(mountThumb); return; }
+  const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { mountThumb(en.target); io.unobserve(en.target); } }), { rootMargin: '300px' });
+  tiles.forEach((tile) => io.observe(tile));
 }
 function renderDecisions() {
   const areas = [...new Set(DECISIONS.map((d) => d.area))];
@@ -1748,6 +1811,11 @@ function syncFrames() {
   });
   document.querySelectorAll('[data-addr]').forEach((el) => { el.textContent = `${artifact(el.dataset.addr).file}#${mockupHash(el.dataset.addr)}`; });
   document.querySelectorAll('[data-open]').forEach((el) => { el.setAttribute('href', mockupURL(el.dataset.open)); });
+  document.querySelectorAll('iframe[data-thumb-frame]').forEach((frame) => {
+    const url = wallFrameURL(wallTile(frame.dataset.thumbFrame));
+    if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
+  });
+  document.querySelectorAll('[data-thumb-open]').forEach((el) => { el.setAttribute('href', wallOpenURL(wallTile(el.dataset.thumbOpen))); });
 }
 function toggleEmbed(id, btn) {
   const art = document.querySelector(`[data-artifact="${id}"]`);
@@ -1788,7 +1856,7 @@ function bind() {
   }
 }
 function boot() {
-  renderNav(); renderReview(); renderSpecimens(); renderArtifacts(); renderDecisions(); bind(); writeHash(); measureHead();
+  renderNav(); renderReview(); renderSpecimens(); renderWall(); renderArtifacts(); renderDecisions(); bind(); writeHash(); measureHead();
   if ('ResizeObserver' in window) {
     new ResizeObserver(measureHead).observe(document.querySelector('header.top'));
     new ResizeObserver(fitGallery).observe(document.querySelector('.stage[data-stage=charts]'));

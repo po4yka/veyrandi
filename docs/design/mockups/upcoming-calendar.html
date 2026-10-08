@@ -463,6 +463,11 @@ svg.pace .lbl.delta{font-weight:600}
 .ask.bottom .box button{justify-content:center;font-size:19px;height:54px;color:var(--tint)}
 .app.xl .grp .cell{font-size:21px;min-height:54px}.app.xl .grp .cell .k small{font-size:16px}.app.xl .amt-entry .help{font-size:16px}.app.xl .amt-entry .payee{font-size:18px}.app.xl .svc button{font-size:14px}.app.xl .sheet .nav .ttl{font-size:20px}.app.xl .btn-primary,.app.xl .btn-secondary{font-size:20px}.app.xl .sheet .sh2,.app.xl .sheet .foot2,.app.xl .sheet .sub{font-size:16px}.app.xl .amt-entry .field{font-size:56px}
 
+/* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
+body.frame{display:block;min-height:0;background:transparent}
+html:has(body.frame){background:transparent}
+body.frame header.top,body.frame aside,body.frame .stage .meta,body.frame .stage .foot{display:none}
+body.frame .stage,body.frame main.stage{padding:12px;overflow:visible}
 </style>
 </head>
 <body>
@@ -579,6 +584,7 @@ const byDay = (items) => items.reduce((o, x) => ((o[x.d] = o[x.d] || []).push(x)
 const S = { view: 'planned', dark: false, size: 'L', pal: 'harbor', day: TODAY.d, weekStart: 'monday', add: '', from: 'filled' };
 function readHash(o = {}) {
   const h = new URLSearchParams(location.hash.slice(1));
+  if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (VIEWS[h.get('view')]) S.view = h.get('view');
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
   if (h.get('size')) S.size = h.get('size');
