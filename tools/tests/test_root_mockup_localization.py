@@ -42,7 +42,8 @@ console.log(JSON.stringify({screens, currency:page.run('fmt(-1378.22)'), ledger:
     def test_search_and_filters_keep_keys_but_use_russian_category_names(self):
         data = browser("""
 page.run("S.screen = 'transactions'; render()");
-page.document.querySelector('[data-action="filter:Category"]').click();
+page.document.querySelector('[data-action="filters"]').click();
+page.document.querySelector('[role="dialog"] [data-action="filter:Category"]').click();
 const filter = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="set-filter:Category:Groceries"]').click();
 const selected = page.document.querySelector('[data-action="filter:Category"]').textContent;

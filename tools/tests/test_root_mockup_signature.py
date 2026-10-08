@@ -2022,3 +2022,179 @@ return out;"""
             self.assertRegex(rule, re.escape(token + ':var(' + source + ')') + r'(;|$)', token)
         self.assertIn('--lead-sep:rgba(235,235,245', rule)
         self.assertNotRegex(MOCKUP.read_text(), r'(?m)^\.app:not\(\.ink\) \.lead\{[^}]*--label')
+
+
+class TransactionsSearchAndFilterTokenTests(unittest.TestCase):
+    """TX-1 (merged with CH-20): the Transactions lead has one 44 pt capsule search field with a trailing filter control, and the applied filters are removable tint tokens in one wrapping row. The four grey chips with chevrons and no selected state are gone."""
+
+    FILTERS = "UI.filters = {Account: 'Everyday', Category: 'Groceries'}"
+
+    def test_no_filter_applied_shows_the_field_and_the_filter_control_but_no_token_row_and_no_grey_chips(self):
+        data = browser("""
+const lead = page.document.querySelector('.lead'), control = lead.querySelector('.record-search .rs-filter');
+console.log(JSON.stringify({field: lead.querySelectorAll('.record-search').length, main: lead.querySelector('.record-search .rs-main').getAttribute('data-action'), control: control.getAttribute('data-action'),
+  label: control.getAttribute('aria-label'), symbol: control.querySelectorAll('svg.sf').length, count: control.querySelectorAll('b').length, tokens: lead.querySelectorAll('.ftokens, .ftoken').length,
+  chips: lead.querySelectorAll('.chips, .fchip').length, summary: lead.querySelectorAll('.record-summary').length}));
+""", "S.screen = 'transactions'")
+        self.assertEqual(data, {'field': 1, 'main': 'search', 'control': 'filters', 'label': 'Filters', 'symbol': 1, 'count': 0, 'tokens': 0, 'chips': 0, 'summary': 1})
+        self.assertNotIn("class=\"chips\"", MOCKUP.read_text())
+        self.assertNotIn('fchip', MOCKUP.read_text())
+
+    def test_applied_filters_are_removable_tokens_with_a_remove_label_and_the_control_counts_them(self):
+        data = browser("""
+const lead = () => page.document.querySelector('.lead');
+const tokens = () => lead().querySelectorAll('.ftoken').map((t) => ({text: t.querySelector('.ft-edit').textContent, edit: t.querySelector('.ft-edit').getAttribute('data-action'),
+  editLabel: t.querySelector('.ft-edit').getAttribute('aria-label'), remove: t.querySelector('.ft-x').getAttribute('data-action'), removeLabel: t.querySelector('.ft-x').getAttribute('aria-label'), glyph: t.querySelectorAll('.ft-x svg.sf').length}));
+const before = {tokens: tokens(), group: lead().querySelector('.ftokens').getAttribute('aria-label'), control: lead().querySelector('.rs-filter').getAttribute('aria-label'), on: lead().querySelector('.rs-filter').getAttribute('class'), ids: page.run('filteredRecords().length')};
+lead().querySelector('[data-action="filter-remove:Account"]').click();
+const after = {tokens: tokens(), control: lead().querySelector('.rs-filter').getAttribute('aria-label'), ids: page.run('filteredRecords().length'), filters: page.run('JSON.stringify(UI.filters)'), focus: page.document.activeElement && page.document.activeElement.getAttribute && page.document.activeElement.getAttribute('data-action')};
+lead().querySelector('[data-action="filter-remove:Category"]').click();
+const none = {tokens: lead().querySelectorAll('.ftokens, .ftoken').length, control: lead().querySelector('.rs-filter').getAttribute('aria-label'), records: page.run('filteredRecords().length'), note: lead().querySelectorAll('.private-note').length};
+console.log(JSON.stringify({before, after, none}));
+""", "S.screen = 'transactions'; " + self.FILTERS)
+        self.assertEqual([t['text'] for t in data['before']['tokens']], ['Everyday', 'Groceries'])
+        self.assertEqual([t['editLabel'] for t in data['before']['tokens']], ['Account: Everyday', 'Category: Groceries'])
+        self.assertEqual([t['edit'] for t in data['before']['tokens']], ['filter:Account', 'filter:Category'])
+        self.assertEqual([t['remove'] for t in data['before']['tokens']], ['filter-remove:Account', 'filter-remove:Category'])
+        self.assertEqual([t['removeLabel'] for t in data['before']['tokens']], ['Remove filter Account: Everyday', 'Remove filter Category: Groceries'])
+        self.assertEqual([t['glyph'] for t in data['before']['tokens']], [1, 1], 'a real SF Symbol xmark, not a text character')
+        self.assertEqual(data['before']['group'], 'Applied filters')
+        self.assertEqual(data['before']['control'], 'Filters, 2')
+        self.assertIn('on', data['before']['on'].split())
+        self.assertEqual(data['before']['ids'], 4)
+        self.assertEqual([t['text'] for t in data['after']['tokens']], ['Groceries'])
+        self.assertEqual(data['after']['control'], 'Filters, 1')
+        self.assertEqual(data['after']['filters'], '{"Category":"Groceries"}')
+        self.assertGreater(data['after']['ids'], data['before']['ids'])
+        self.assertEqual(data['after']['focus'], 'filters', 'focus returns to the filter control after a removal')
+        self.assertEqual(data['none'], {'tokens': 0, 'control': 'Filters', 'records': 23, 'note': 0})
+
+    def test_the_filter_control_opens_one_sheet_with_the_four_existing_choices_and_an_empty_state(self):
+        data = browser("""
+const open = () => page.document.querySelector('.lead .rs-filter').click();
+open();
+const dialog = () => page.document.querySelector('[role="dialog"]');
+const empty = {text: dialog().querySelector('.body').textContent, routes: dialog().querySelectorAll('.row-main').map((r) => r.getAttribute('data-action')), values: dialog().querySelectorAll('.row-main .s').map((r) => r.textContent)};
+dialog().querySelector('[data-action="filter:Category"]').click();
+const choices = dialog().querySelectorAll('[data-action^="set-filter:Category:"]').map((b) => b.getAttribute('data-action'));
+dialog().querySelector('[data-action="set-filter:Category:Groceries"]').click();
+const applied = {dialog: page.document.querySelectorAll('[role="dialog"]').length, tokens: page.document.querySelectorAll('.lead .ftoken').map((t) => t.querySelector('.ft-edit').textContent)};
+open();
+const again = {text: dialog().querySelector('.body').textContent, values: dialog().querySelectorAll('.row-main .s').map((r) => r.textContent)};
+console.log(JSON.stringify({empty, choices, applied, again}));
+""", "S.screen = 'transactions'")
+        self.assertEqual(data['empty']['routes'], ['filter:Account', 'filter:Type', 'filter:Category', 'filter:Currency'])
+        self.assertIn('No filters are applied', data['empty']['text'])
+        self.assertEqual(data['empty']['values'], ['Any value'] * 4)
+        self.assertIn('set-filter:Category:', data['choices'])
+        self.assertIn('set-filter:Category:Groceries', data['choices'])
+        self.assertEqual(data['applied'], {'dialog': 0, 'tokens': ['Groceries']})
+        self.assertIn('Applied: 1', data['again']['text'])
+        self.assertEqual(data['again']['values'], ['Any value', 'Any value', 'Groceries', 'Any value'])
+
+    def test_russian_names_the_tokens_the_remove_action_and_the_empty_state(self):
+        data = browser("""
+const lead = page.document.querySelector('.lead');
+const tokens = lead.querySelectorAll('.ftoken').map((t) => [t.querySelector('.ft-edit').textContent, t.querySelector('.ft-edit').getAttribute('aria-label'), t.querySelector('.ft-x').getAttribute('aria-label')]);
+const control = lead.querySelector('.rs-filter').getAttribute('aria-label'), group = lead.querySelector('.ftokens').getAttribute('aria-label');
+lead.querySelector('.rs-filter').click();
+const sheet = page.document.querySelector('[role="dialog"]').textContent;
+console.log(JSON.stringify({tokens, control, group, sheet}));
+""", "S.lang = 'ru'; S.screen = 'transactions'; " + self.FILTERS)
+        self.assertEqual(data['tokens'], [['Everyday', 'Счёт: Everyday', 'Убрать фильтр: Счёт: Everyday'], ['Продукты', 'Категория: Продукты', 'Убрать фильтр: Категория: Продукты']])
+        self.assertEqual(data['control'], 'Фильтры, 2')
+        self.assertEqual(data['group'], 'Применённые фильтры')
+        self.assertIn('Применено: 2', data['sheet'])
+        empty = browser("page.document.querySelector('.lead .rs-filter').click(); console.log(JSON.stringify(page.document.querySelector('[role=\"dialog\"]').textContent))", "S.lang = 'ru'; S.screen = 'transactions'")
+        self.assertIn('Фильтры не заданы', empty)
+        self.assertIn('Любое значение', empty)
+
+    def test_hidden_amounts_keep_the_field_the_control_and_the_tokens_on_the_page_below_the_lead(self):
+        data = browser("""
+const tools = page.document.querySelector('.rec-tools');
+console.log(JSON.stringify({inLead: page.document.querySelector('.lead').querySelectorAll('.record-search, .ftoken').length, control: !!tools.querySelector('.rs-filter'), tokens: tools.querySelectorAll('.ftoken').length,
+  rows: page.document.querySelectorAll('.page .row').length, text: page.document.getElementById('scroll').textContent.includes('€3')}));
+""", "hiddenAmounts = true; S.screen = 'transactions'; " + self.FILTERS)
+        self.assertEqual(data, {'inLead': 0, 'control': True, 'tokens': 2, 'rows': 4, 'text': False})
+
+    def test_the_read_only_space_and_the_difficult_data_fixtures_keep_the_filter_controls(self):
+        data = browser("""
+const lead = page.document.querySelector('.lead');
+console.log(JSON.stringify({control: !!lead.querySelector('.rs-filter'), tokens: lead.querySelectorAll('.ftoken').length, edit: lead.querySelectorAll('.ftoken [data-action^="filter:"]').length, remove: lead.querySelectorAll('.ft-x').length}));
+""", "S.detail = 'ro'; S.screen = 'transactions'; " + self.FILTERS)
+        self.assertEqual(data, {'control': True, 'tokens': 2, 'edit': 2, 'remove': 2})
+
+    def test_the_field_is_a_44_pt_capsule_and_a_token_is_a_32_pt_tint_capsule_with_no_gradient(self):
+        field = css_rule('.record-search')
+        self.assertIn('min-height:44px', field)
+        self.assertIn('border-radius:22px', field)
+        self.assertIn('background:var(--lead-fill)', field)
+        token = css_rule('.ftoken')
+        self.assertIn('min-height:32px', token)
+        self.assertIn('border-radius:16px', token)
+        self.assertIn('background:color-mix(in srgb,var(--tint-lead) 14%,transparent)', token)
+        self.assertIn('color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink))', token)
+        self.assertIn('font:500 15px', token)
+        for selector in ('.record-search', '.ftokens', '.ftoken', '.ftoken .ft-x', '.rec-tools'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+        self.assertIn('inset:-6px -6px -6px 0', MOCKUP.read_text(), 'the remove control keeps a 44 pt hit area')
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for geometry and computed colors')
+    def test_geometry_hit_areas_and_wrapping_hold_at_both_widths_and_xxl_with_four_filters(self):
+        measure = """
+const out = {};
+for (const [name, profile, size, lang] of [['440', 'large', 'L', 'en'], ['375', 'compact', 'L', 'ru'], ['375-xxl', 'compact', 'xxL', 'ru'], ['440-xxl', 'large', 'xxL', 'en']]) {
+  S.profile = profile; S.size = size; S.lang = lang; S.screen = 'transactions'; UI.filters = {Account: 'Everyday', Type: 'Expense', Category: 'Groceries', Currency: 'EUR'}; hiddenAmounts = false; render();
+  const lead = document.querySelector('.lead'), field = lead.querySelector('.record-search').getBoundingClientRect(), lr = lead.getBoundingClientRect();
+  const tokens = [...lead.querySelectorAll('.ftoken')].map((t) => t.getBoundingClientRect()), x = [...lead.querySelectorAll('.ft-x')].map((b) => b.getBoundingClientRect());
+  const control = lead.querySelector('.rs-filter').getBoundingClientRect();
+  const hit = (b) => { const a = getComputedStyle(b, '::after'); return {h: b.getBoundingClientRect().height - parseFloat(a.top) - parseFloat(a.bottom) * -1, w: b.getBoundingClientRect().width - parseFloat(a.left) * -1 - parseFloat(a.right) * -1}; };
+  out[name] = {fieldH: field.height, controlW: control.width, controlH: control.height, tokenH: tokens.map((t) => Math.round(t.height)), xW: x.map((b) => Math.round(b.width)),
+    inside: tokens.every((t) => t.left >= lr.left && t.right <= lr.right + 0.5), pageScroll: document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+    rows: new Set(tokens.map((t) => Math.round(t.top))).size, xHit: [...lead.querySelectorAll('.ft-x')].map((b) => { const a = getComputedStyle(b, '::after'); return [parseFloat(a.top), parseFloat(a.bottom), parseFloat(a.right)]; })[0], noClip: [...lead.querySelectorAll('.ft-edit')].every((e) => e.scrollWidth <= e.clientWidth + 1)};
+}
+return out;"""
+        data = chrome_probe('screen=transactions', '', measure)
+        for name, one in data.items():
+            self.assertGreaterEqual(one['fieldH'], 44, name)
+            self.assertGreaterEqual(one['controlW'], 44, name)
+            self.assertGreaterEqual(one['controlH'], 44, name)
+            self.assertTrue(one['inside'], name)
+            self.assertTrue(one['noClip'], name)
+            self.assertEqual(one['xHit'], [-6, -6, -6], name)
+            self.assertTrue(all(h >= (44 if 'xxl' in name else 32) for h in one['tokenH']), name)
+        self.assertEqual(data['440']['tokenH'], [32, 32, 32, 32])
+        self.assertEqual(data['440']['fieldH'], 44)
+        self.assertEqual(data['440']['xW'], [32, 32, 32, 32])
+        self.assertGreaterEqual(data['375-xxl']['rows'], 2, 'tokens wrap at xxL instead of scrolling or clipping')
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
+    def test_the_token_label_holds_4_5_to_1_on_its_tint_in_every_palette_and_lead(self):
+        measure = """
+const parse = (c) => { let m = c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?/); if (m) return [+m[1] * 255, +m[2] * 255, +m[3] * 255, m[4] === undefined ? 1 : +m[4]]; m = c.match(/rgba?\\(([^)]+)\\)/); const p = m[1].split(/[ ,\\/]+/).map(Number); return [p[0], p[1], p[2], p[3] === undefined ? 1 : p[3]]; };
+const lum = ([r, g, b]) => { const f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
+const over = (top, base) => [0, 1, 2].map((i) => top[i] * top[3] + base[i] * (1 - top[3])).concat([1]);
+const ratio = (a, b) => (Math.max(lum(a), lum(b)) + .05) / (Math.min(lum(a), lum(b)) + .05);
+const out = {};
+S.screen = 'transactions'; UI.filters = {Category: 'Groceries'};
+for (const pal of PALS.map((p) => p[0])) for (const [name, dark, lead] of [['paper', false, 'paper'], ['dark', true, 'paper'], ['ink', false, 'ink']]) {
+  S.pal = pal; S.dark = dark; S.lead = lead; render();
+  const token = document.querySelector('.ftoken'), base = parse(getComputedStyle(document.querySelector('.lead')).backgroundColor), fill = parse(getComputedStyle(token).backgroundColor);
+  const surface = over(fill, base), text = parse(getComputedStyle(token.querySelector('.ft-edit')).color);
+  out[pal + '-' + name] = Math.round(ratio(over(text, surface), surface) * 100) / 100;
+  const field = over(parse(getComputedStyle(document.querySelector('.record-search')).backgroundColor), base), count = parse(getComputedStyle(document.querySelector('.rs-filter b')).color);
+  out[pal + '-' + name + '-count'] = Math.round(ratio(over(count, field), field) * 100) / 100;
+}
+return out;"""
+        data = chrome_probe('screen=transactions', '', measure)
+        self.assertEqual(len(data), 30)
+        self.assertEqual({key: value for key, value in data.items() if value < 4.5}, {})
+
+    def test_the_hub_records_the_change_as_applied_and_the_handoff_describes_it(self):
+        index = (ROOT / 'docs/design/index.html').read_text()
+        entry = [line for line in index.splitlines() if 'Transactions search and filters by the 2026-10-08 audit' in line]
+        self.assertEqual(len(entry), 1)
+        self.assertIn("state: 'applied'", entry[0])
+        handoff = (ROOT / 'docs/design/mockups/root-screens.handoff.md').read_text()
+        self.assertIn('## Transactions search and filter tokens (audit finding TX-1, 2026-10-08)', handoff)
+        self.assertIn('Remove filter Category: Groceries', handoff)

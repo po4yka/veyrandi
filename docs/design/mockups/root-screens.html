@@ -390,12 +390,21 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .dark .seg button[aria-pressed=true]{background:rgba(255,255,255,.3);color:#FFF}
 .status-chip{display:inline-flex;align-items:center;gap:5px;font:500 13px var(--font-content);color:var(--label);padding:5px 11px 5px 9px;border-radius:999px;background:var(--fill2)}
 .status-chip .sf{font-size:12px}.status-chip.warn .sf{color:var(--warn)}.status-chip.neg .sf{color:var(--neg)}
-.chips{display:flex;gap:8px;padding:14px 20px 0;overflow-x:auto;scrollbar-width:none}
-.chips::-webkit-scrollbar{display:none}
-.fchip{display:inline-flex;align-items:center;gap:4px;height:36px;position:relative;padding:0 12px 0 14px;border-radius:18px;background:var(--fill2);font:500 15px var(--font-content);color:var(--label);white-space:nowrap}
-.fchip .sf{font-size:10px;color:var(--label2)}
-.fchip::after{content:"";position:absolute;left:0;right:0;top:-4px;bottom:-4px} /* 44 pt hit area */
-.chips{padding-top:16px}
+/* Transactions search and applied filters (TX-1): one 44 pt capsule field with a trailing filter control, then applied filters as removable 32 pt tint tokens that wrap and never clip. The token row is absent when no filter is applied. */
+.record-search{display:flex;align-items:stretch;min-height:44px;border-radius:22px;background:var(--lead-fill)}
+.record-search button{border:0;background:none;color:var(--lead-ink2);font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;text-align:left;border-radius:22px}
+.record-search .rs-main{flex:1;min-width:0;padding:0 4px 0 14px;overflow-wrap:anywhere}.record-search .rs-main.has-query{color:var(--lead-ink)}.record-search .sf{font-size:15px;color:var(--lead-ink3);flex:none}
+.record-search .rs-filter{flex:none;justify-content:center;min-width:44px;padding:0 12px;gap:6px}.record-search .rs-filter .sf{font-size:17px;color:var(--lead-ink2)}.record-search .rs-filter.on,.record-search .rs-filter.on .sf{color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink))}.record-search .rs-filter b{font:600 15px var(--font-content)}
+.ftokens{display:flex;flex-wrap:wrap;gap:12px 8px;margin:12px 0 0}
+.ftoken{flex:none;display:inline-flex;align-items:center;min-height:32px;box-sizing:border-box;max-width:100%;border-radius:16px;background:color-mix(in srgb,var(--tint-lead) 14%,transparent);color:color-mix(in srgb,var(--tint-lead) 70%,var(--lead-ink));font:500 15px var(--font-content)}
+.ftoken button{position:relative;border:0;background:none;color:inherit;font:inherit;cursor:pointer;min-height:32px}
+.ftoken .ft-edit{padding:0 2px 0 12px;text-align:left;overflow-wrap:anywhere;border-radius:16px 0 0 16px}
+.ftoken .ft-x{width:32px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:0 16px 16px 0}.ftoken .ft-x .sf{font-size:11px}
+.ftoken .ft-edit::after{content:"";position:absolute;left:0;right:0;top:-6px;bottom:-6px}.ftoken .ft-x::after{content:"";position:absolute;inset:-6px -6px -6px 0} /* 44 pt hit areas */
+.ftoken button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
+.rec-tools{padding:16px 20px 0;--lead-fill:var(--fill2);--lead-ink:var(--label);--lead-ink2:var(--label2);--lead-ink3:var(--label3);--tint-lead:var(--tint)} /* hidden-amounts mode has no lead search: the field and tokens sit on the page */
+.rec-tools .private-note{padding:12px 0 0;color:var(--label2)}
+.app.xl .ftoken,.app.xl .ftoken button{min-height:44px;font-size:18px}.app.xl .ftoken{border-radius:22px}.app.xl .ftoken .ft-edit{border-radius:22px 0 0 22px;padding-left:16px}.app.xl .ftoken .ft-x{width:44px;border-radius:0 22px 22px 0}.app.xl .ftoken .ft-x .sf{font-size:14px}
 .strip{--on-identity:#FFF;display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
 .app.dark .strip,.app.ink:not(.dark) .lead .strip{--on-identity:#1C1C1E}
 .strip i{display:flex;align-items:center;min-width:0;height:100%;background:var(--cc)}
@@ -476,7 +485,6 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .app.xl svg.pace .lbl{font-size:15px}.app.xl svg.pace{height:170px}.app.xl svg.line{height:170px}.app.xl svg.line .lbl{font-size:15px}.app.xl .lead .ctitle,.app.xl .lead .rline,.app.xl .lead .foot .link,.app.xl .lead .actbtn{font-size:18px}.app.xl .sec .secfoot{font-size:16px}.app.xl .cal .c{height:68px}.app.xl .cal .c .n{font-size:14px}.app.xl .cal .wd{font-size:13px}.app.xl .cal .c .disc{width:34px;height:34px}.app.xl .cal .c .cnt{font-size:12px}.app.xl .preview-sheet .figs .f .v{font-size:20px}.app.xl .lead .cap .info .sf{font-size:18px}
 
 
-.record-search button{width:100%;min-height:44px;text-align:left;border:0;border-radius:12px;padding:12px;background:var(--lead-fill);color:var(--lead-ink2);font:inherit;cursor:pointer;display:flex;align-items:center;gap:8px}.record-search button.has-query{color:var(--lead-ink)}.record-search button .sf{font-size:15px;color:var(--lead-ink3);flex:none}
 .record-summary p{font-size:15px;color:var(--lead-ink2)}.record-summary .figs{flex-wrap:wrap;gap:12px}.record-summary .f{flex:1;min-width:100px}
 .analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint-lead);cursor:pointer}
 /* Offline interaction previews stay inside the app frame. */
@@ -579,7 +587,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .sh button{border:0;background:none;color:inherit;font:inherit;padding:0;text-align:left;cursor:pointer;min-height:44px}
 button.row{width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .row-main{display:flex;align-items:center;flex:1;min-width:0;border:0;background:none;color:inherit;text-align:left;font:inherit;padding:0;cursor:pointer;min-height:44px}
-.row-main .tx{flex:1}.fchip{border:0;font:inherit;color:inherit;cursor:pointer}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}
+.row-main .tx{flex:1}.preview-summary{font-size:15px;line-height:1.45;padding:12px 0}.private-note{padding:16px 20px;color:var(--label2);font-size:15px}
 
 
 /* Adaptive content review: changing the profile changes the layout width, not a transform. */
@@ -591,11 +599,10 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .row .amt{max-width:100%;margin-left:auto}.row .amt .a,.row .amt .b{white-space:nowrap}
 .sec .sh{flex-wrap:wrap}.sec .sh h2{min-width:0;overflow-wrap:anywhere}
 .seg{height:auto;min-height:44px;flex-wrap:wrap;max-width:100%}.seg button{min-height:40px;overflow-wrap:anywhere}
-.fchip{height:auto;min-height:44px;padding-top:8px;padding-bottom:8px;white-space:normal;overflow-wrap:anywhere}
-.chips{flex-wrap:wrap;overflow:visible}.status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .link{min-height:44px}.tb{height:auto;min-height:44px}.toolbar{height:auto;min-height:54px}
 .app.xl .trow .tt{flex-basis:100%}.app.xl .row-main .tx{flex-basis:calc(100% - 70px)}.app.xl .row-main .g{align-self:flex-start}
-.tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini,.app.xl .btn-text,.app.xl .agenda-controls b{font-size:18px}
+.tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .btn-mini,.app.xl .btn-text,.app.xl .agenda-controls b{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
 .app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
 .app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
@@ -2801,7 +2808,7 @@ function screenTransactions() {
   const income = actualSum(matching, 1) / 100;
   const lead = `<div class="lead">
     ${trow(T('transactions'), stepper('Sep 2026', { last: true }))}
-    <div class="record-search"><button type="button" data-action="search" class="${UI.query ? 'has-query' : ''}">${sf('magnifyingglass')}<span>${esc(UI.query ? msg('queryLabel', {query:UI.query}) : tr('Search records'))}</span></button></div>
+    ${recordSearchBar()}
     ${recordFilters()}
     <div class="record-summary" aria-label="${esc(tr("Matching record summary"))}"><p>${msg('recordSummary', {count:filtered ? countText(matching.length, 'matching record', 'matching records', 'найденная операция', 'найденные операции', 'найденных операций') : countText(matching.length, 'transaction', 'transactions', 'операция', 'операции', 'операций'),date:fixtureDate(TODAY.label)})}</p><div class="figs"><div class="f"><div class="k">${tr("Income")}</div><div class="v pos">${m(income)}</div></div><div class="f"><div class="k">${tr("Expense")}</div><div class="v">${m(expense)}</div></div><div class="f"><div class="k">${tr("Difference")}</div><div class="v">${m(income - expense, 'EUR', { sign: true })}</div></div></div></div>
   </div>`;
@@ -3453,6 +3460,8 @@ const RU_COPY = {
   "Category": "Категория",
   "Currency": "Валюта",
   "Filtered records": "Отфильтрованные операции",
+  "Applied filters": "Применённые фильтры",
+  "Any value": "Любое значение",
   "Clear search and filters": "Сбросить поиск и фильтры",
   "Other": "Остальные",
   "All recorded income sources, pooled": "Все учтённые источники дохода вместе",
@@ -3916,6 +3925,18 @@ const MESSAGES = {
   "filterAny": [
     "Any {field}",
     "Любое значение: {field}"
+  ],
+  "filtersApplied": [
+    "Applied: {count}. Choose a field to change it.",
+    "Применено: {count}. Выберите поле, чтобы изменить фильтр."
+  ],
+  "filtersNone": [
+    "No filters are applied. Choose a field to narrow the records.",
+    "Фильтры не заданы. Выберите поле, чтобы сузить список операций."
+  ],
+  "filterRemove": [
+    "Remove filter {name}",
+    "Убрать фильтр: {name}"
   ],
   "originalAmount": [
     " · {amount} original",
@@ -4711,9 +4732,27 @@ function sectionDetail(title, el) {
   showSheet(title, body);
 }
 
-function recordFilters() {
-  return `<div class="chips">${['Account','Type','Category','Currency'].map((f) => `<button type="button" class="fchip" data-action="filter:${f}" aria-pressed="${!!UI.filters[f]}">${esc(filterLabel(f, UI.filters[f]))} ${sf('chevron.down')}</button>`).join('')}</div>${UI.query || Object.keys(UI.filters).length ? `<div class="private-note">${tr('Filtered records')}${UI.query && !hiddenAmounts ? ` · ${esc(UI.query)}` : ''} ${actionButton('Clear search and filters', 'clear-search')}</div>` : ''}`;
+/* TX-1: the search field is one 44 pt capsule with a trailing filter control. The control opens the filter choices (one sheet, then the existing per-field sheet); the count is a text equivalent of the applied filters. */
+const RECORD_FILTER_FIELDS = ['Account', 'Type', 'Category', 'Currency'];
+function recordSearchBar() {
+  const n = Object.keys(UI.filters).length;
+  return `<div class="record-search"><button type="button" class="rs-main${UI.query ? ' has-query' : ''}" data-action="search">${sf('magnifyingglass')}<span>${esc(UI.query ? msg('queryLabel', {query:UI.query}) : tr('Search records'))}</span></button><button type="button" class="rs-filter${n ? ' on' : ''}" data-action="filters" aria-label="${esc(n ? msg('anFiltersLabel', {n}) : tr('Filters'))}">${sf('line.3.horizontal.decrease')}${n ? `<b aria-hidden="true">${n}</b>` : ''}</button></div>`;
 }
+/* Applied filters are removable tint tokens in one row (selection treatment, DESIGN.md section 9). With no filter applied the row is absent. The label part reopens that field's choices; the xmark removes the filter. */
+function recordFilters() {
+  const applied = RECORD_FILTER_FIELDS.filter((f) => UI.filters[f]);
+  const tokens = applied.length ? `<div class="ftokens" role="group" aria-label="${esc(tr('Applied filters'))}">${applied.map((f) => `<span class="ftoken"><button type="button" class="ft-edit" data-action="filter:${f}" aria-label="${esc(tr(f) + ': ' + filterLabel(f, UI.filters[f]))}">${esc(filterLabel(f, UI.filters[f]))}</button><button type="button" class="ft-x" data-action="filter-remove:${f}" aria-label="${esc(msg('filterRemove', {name:tr(f) + ': ' + filterLabel(f, UI.filters[f])}))}">${sf('xmark')}</button></span>`).join('')}</div>` : '';
+  return `${tokens}${UI.query || applied.length ? `<div class="private-note">${tr('Filtered records')}${UI.query && !hiddenAmounts ? ` · ${esc(UI.query)}` : ''} ${actionButton('Clear search and filters', 'clear-search')}</div>` : ''}`;
+}
+ACTION_HANDLERS['filters'] = (arg, el) => {
+  const n = Object.keys(UI.filters).length;
+  showSheet(() => 'Filters', () => `<p>${msg(n ? 'filtersApplied' : 'filtersNone', {count:n})}</p><div class="rows">${RECORD_FILTER_FIELDS.map((f) => row({ t: esc(tr(f)), s: esc(UI.filters[f] ? filterLabel(f, UI.filters[f]) : tr('Any value')), route: 'filter:' + f })).join('')}</div>`, true, el);
+};
+ACTION_HANDLERS['filter-remove'] = (field) => {
+  if (!RECORD_FILTER_FIELDS.includes(field)) return;
+  delete UI.filters[field]; render();
+  document.querySelector('[data-action="filters"]')?.focus({ preventScroll: true });
+};
 function recordField(record, field) {
   return { Account: record.account, Type: record.amountMinor > 0 ? 'Income' : 'Expense', Category: CAT[record.category][0], Currency: record.originalAmount ? 'GEL' : 'EUR' }[field];
 }
@@ -4763,7 +4802,7 @@ function privateScreen() {
   if (S.screen === 'capital') return privateCapital();
   if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${S.screen === 'transactions' ? `<div class="rec-tools">${recordSearchBar()}${recordFilters()}</div>` : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
@@ -4953,7 +4992,7 @@ function handleAction(action, el) {
   if (action === 'search') { UI.searchDraft = UI.query; showSheet(() => 'Search records',() => `<label>${msg('searchLabel', {amount:hiddenAmounts ? '' : S.lang === 'ru' ? ', или сумме' : ', or amount'})}<input id="search-query" value="${esc(UI.searchDraft ?? UI.query)}" maxlength="80" autocomplete="off"></label><p>${tr(hiddenAmounts ? 'Amount matching is off while amounts are hidden.' : 'Search uses the September demo ledger, including EUR amounts and original GEL amounts.')}</p><div class="preview-actions">${actionButton('Search', 'apply-search')}</div>`, true); return; }
   if (action === 'apply-search') { UI.query = document.getElementById('search-query').value.trim(); UI.searchDraft = null; UI.sheet = null; render(); return; }
   if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
-  if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet(() => msg('filterTitle', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}),() => `<div class="preview-actions">${actionButton(msg('filterAny', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}), 'set-filter:' + key + ':')}${options.map((x) => actionButton(filterLabel(key, x), 'set-filter:' + key + ':' + x)).join('')}</div>`, true); return; }
+  if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet(() => msg('filterTitle', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}),() => `<div class="preview-actions">${actionButton(msg('filterAny', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}), 'set-filter:' + key + ':')}${options.map((x) => actionButton(filterLabel(key, x), 'set-filter:' + key + ':' + x)).join('')}</div>`, true, el); return; }
   if (action.startsWith('set-filter:')) { const [, key, value] = action.split(':'); if (value) UI.filters[key] = value; else delete UI.filters[key]; UI.sheet = null; render(); return; }
   if (action === 'privacy') { hiddenAmounts = !hiddenAmounts; moCause('privacy'); if (!hiddenAmounts) moCause('show'); if (hiddenAmounts) { UI.aiQuery = ''; if (/\d/.test(UI.aiAsked || '')) UI.aiAsked = ''; if (queryMoney(UI.query) !== null) UI.query = ''; UI.searchDraft = null; } UI.sheet = null; UI.entry = null; render(); return; }
   if (action === 'private-detail') { showSheet(() => 'Details',() => ''); return; }

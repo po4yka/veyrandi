@@ -70,7 +70,7 @@ console.log(JSON.stringify(p.run('[chipFitsLine(200, 196, 4), chipFitsLine(200, 
         self.assertIn('document.fonts.ready', source)
         self.assertIn('.app.xl .trow .tt{flex-basis:100%}', css)
         self.assertIn('.seg{height:auto;min-height:44px', css)
-        self.assertIn('.fchip{height:auto;min-height:44px', css)
+        self.assertIn('.app.xl .ftoken,.app.xl .ftoken button{min-height:44px', css)
 
 
 if __name__ == '__main__':
