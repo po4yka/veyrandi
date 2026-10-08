@@ -103,6 +103,23 @@ extension GoalProgressBoundaryTests {
         #expect(try result.value?.needed == usd("375"))
     }
 
+    @Test func directContextRateWinsOverANonReciprocalSameDayInverse() throws {
+        // 100 EUR converts into USD at the direct 1.2, not at the inverse of the unrelated 0.8 (125 USD).
+        let result = try progress(
+            target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
+            contextRates: [exchange(.usd, .eur, "0.8"), exchange(.eur, .usd, "1.2")])
+        #expect(result.gaps.isEmpty)
+        #expect(try result.value?.funded == usd("120"))
+    }
+
+    @Test func unequalSameDayContextRatesOfOneOrientationConflict() throws {
+        #expect(throws: DomainValidationError.conflict) {
+            try progress(
+                target: "500", allocations: [.init("100", .eur)], fundingReporting: .eur,
+                contextRates: [exchange(.usd, .eur, "0.8"), exchange(.usd, .eur, "0.85")])
+        }
+    }
+
     @Test func coverageUsesLiveContextRatesNotTheRetainedEstimate() throws {
         // The assignment retained 135 USD at 1.5, and the live rate is 1.2: coverage is 108 USD.
         var held = Allocation("90", .eur)

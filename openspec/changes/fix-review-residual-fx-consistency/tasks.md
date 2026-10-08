@@ -16,8 +16,8 @@
 
 ## 4. Funding exchange selection contradiction
 
-- [ ] 4.1 Add a funding test for the scenario "Conflicting same-day pair" next to `directRateWinsOverNonReciprocalSameDayInverseAtEvaluation`. Observe red, or fix the source if it fails at HEAD.
-- [ ] 4.2 Apply the MODIFIED requirement in the delta and correct the sentence in `docs/financial-engines.md`. TDD is not applicable to the text; the check is `./tools/check-specs.sh` and strict validation.
+- [x] 4.1 Add tests for the scenarios "Conflicting same-day pair" (goal progress context) and "Second rate for one ordered pair in a funding read" (funding read) next to `directRateWinsOverNonReciprocalSameDayInverseAtEvaluation`, plus a goal progress test that the direct quote wins. Observe red under a mutation of each rule; no source change was needed.
+- [x] 4.2 Apply the MODIFIED requirement in the delta and correct the sentence in `docs/financial-engines.md`. TDD is not applicable to the text; the check is `./tools/check-specs.sh` and strict validation.
 
 ## 5. Verification
 
