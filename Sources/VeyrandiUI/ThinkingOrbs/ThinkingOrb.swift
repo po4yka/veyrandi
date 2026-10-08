@@ -32,7 +32,7 @@ public struct ThinkingOrb: View {
 
     public var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !activity.shouldAnimate)) { _ in
-            let time = reduceMotion ? OrbGeometry.representativeTime : playback.elapsed(at: seconds)
+            let time = reduceMotion ? OrbGeometry.representativeTime : playback.elapsed(for: state, at: seconds)
             OrbDrawing(frame: OrbGeometry.frame(state: state, size: size, time: time), size: size)
         }
         .frame(width: size.points, height: size.points)

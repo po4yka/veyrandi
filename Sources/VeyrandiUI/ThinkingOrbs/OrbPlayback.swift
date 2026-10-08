@@ -17,8 +17,10 @@ struct OrbPlayback {
         }
     }
 
-    func elapsed(at now: Double) -> Double {
-        accumulated + (startedAt.map { max(0, now - $0) } ?? 0)
+    /// A view can draw a new state before its change handler runs. That frame starts at phase zero.
+    func elapsed(for state: ThinkingOrbState, at now: Double) -> Double {
+        guard self.state == state else { return 0 }
+        return accumulated + (startedAt.map { max(0, now - $0) } ?? 0)
     }
 }
 

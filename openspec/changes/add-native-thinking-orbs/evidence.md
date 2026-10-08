@@ -54,3 +54,9 @@
 - A ten-phase contact sheet from native iPad video was inspected at `.local-output/thinking-orbs/ipad-motion-phases.png`; all nine patterns remain in bounds at both sizes across the sampled motion.
 
 - Final strict OpenSpec validation and `git diff --check` passed. Existing snapshot references and the coverage floor remain unchanged. The Git index is empty. Native acceptance task 4.2 remains open only for the limits and next checks listed above.
+
+## Review fixes
+
+Logs for this section are under `.local-output/orb-review/`.
+
+- New pattern phase: RED: `swift test --filter OrbPlaybackTests` failed in `unsynchronizedState`. A pattern that playback had not synchronized returned 12 seconds instead of 0 (2 issues). GREEN: `OrbPlayback.elapsed(for:at:)` returns 0 for an unsynchronized state; the 12 motion tests passed (`phase-red.log`, `phase-green.log`). The first frame of a new pattern no longer uses the earlier pattern's time.
