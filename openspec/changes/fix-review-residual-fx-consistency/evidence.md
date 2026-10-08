@@ -8,3 +8,13 @@ TDD applies to the FX read tests and the funding test. Rows marked "mutation" co
 | Cache write paths | FXCacheWritePathTests (4 tests: failedRefreshWritesNothingAndLeavesTheCachedTable, tableOfAnotherSourceIsNotSavedAndIsNotAResult, olderRefreshResultDoesNotReplaceTheNewerCachedTable, emptyRefreshResultDoesNotReplaceCachedObservations) | swift test --jobs 4 -Xswiftc -warnings-as-errors --filter FXCacheWritePathTests | mutation, one per guard: save also on failure (1 issue); fetched-source guard removed (2 issues); older-table guard removed (2 issues); empty-table guard removed (1 issue) | 4 tests pass on the unmodified service; no source change needed |
 | F158 | confirmation, no new test: FXCacheTests.queriesThatDifferOnlyInCurrenciesShareOneSlot, offlineFallbackServesAWiderCurrencySet, FXCoalescingTests.readsThatDifferOnlyInCurrenciesShareOneFetchAndKeepTheirOwnCoverage, FXQueryTests.providerNameCaseDoesNotChangeIdentity | rg -n 'cacheKey' Sources/VeyrandiApplication/Exchange/FXQuery.swift; git log -1 689c584 | n/a (not reproduced) | FXCacheKey holds source, period and variant only; commit 689c584 removed the currency set; the four tests pass in the full run |
 | Funding exchange selection | FundingEngineBoundaryTests.fundingReadRejectsASecondRateForOneOrderedPair; GoalProgressBoundaryTests.directContextRateWinsOverANonReciprocalSameDayInverse and unequalSameDayContextRatesOfOneOrientationConflict; existing FundingEngineBoundaryTests.directRateWinsOverNonReciprocalSameDayInverseAtEvaluation | swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'FundingEngineBoundaryTests\|GoalProgressBoundaryTests' | mutation, one per rule: inverted quote preferred over direct (2 issues, including the existing test); conflict check disabled (1 issue); ordered-pair uniqueness removed (1 issue) | 38 tests pass on the unmodified code; no source change needed. A first draft of the test expected a conflict from FundingEngine.evaluate and got duplicateIdentity, which showed that the funding read rejects the second same-orientation rate before selection |
+
+## Final gate
+
+All commands ran in the residual-fx-consistency worktree on the final tree.
+
+| command | result |
+| --- | --- |
+| swift test --jobs 4 -Xswiftc -warnings-as-errors | pass: 1637 tests in 262 suites, plus 178, 91 and 9 tests in the other targets; no issues |
+| ./tools/lint.sh | pass, exit 0 |
+| ./tools/openspec.sh validate fix-review-residual-fx-consistency --strict --no-interactive | valid |
