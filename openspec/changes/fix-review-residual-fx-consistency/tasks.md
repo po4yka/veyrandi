@@ -7,12 +7,12 @@
 
 ## 2. Cache write paths
 
-- [ ] 2.1 Add tests for the scenarios "Failed refresh writes nothing", "Table of another source", "Older refresh result" and "Empty refresh result" through `FXRateService.read`. Observe red against a mutation of each guard, or fix the source if they fail at HEAD.
-- [ ] 2.2 Keep the guards. Expected: no source change. Check: the tests of 2.1 pass without the mutation.
+- [x] 2.1 Add tests for the scenarios "Failed refresh writes nothing", "Table of another source", "Older refresh result" and "Empty refresh result" through `FXRateService.read`. Observe red against a mutation of each guard, or fix the source if they fail at HEAD.
+- [x] 2.2 Keep the guards. Expected: no source change. Check: the tests of 2.1 pass without the mutation.
 
 ## 3. F158 cache key
 
-- [ ] 3.1 Confirm at HEAD that `FXQuery.cacheKey` omits the currency set and that the existing cache and coalescing tests cover it. Record the result as already fixed. TDD is not applicable to a confirmation.
+- [x] 3.1 Confirm at HEAD that `FXQuery.cacheKey` omits the currency set and that the existing cache and coalescing tests cover it. Record the result as already fixed. TDD is not applicable to a confirmation.
 
 ## 4. Funding exchange selection contradiction
 
