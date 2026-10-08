@@ -23,6 +23,7 @@ The exporter MUST require an explicit PNG source and SHALL never discover a
 global latest image. It MUST decode and validate a square image of at least 1024 pixels, preserve alpha,
 and produce a 1024-pixel PNG, small previews, and a technical manifest in a unique
 directory. Names SHALL preserve Unicode safely and input text SHALL remain data.
+The CLI SHALL emit its completed artifact path as UTF-8 even under an ASCII locale.
 App-icon exports MUST require an explicit style rather than infer one from target.
 An explicit custom style SHALL identify a noncatalog direction without assigning
 an unrelated profile; its concrete treatment SHALL remain in the prompt handoff.

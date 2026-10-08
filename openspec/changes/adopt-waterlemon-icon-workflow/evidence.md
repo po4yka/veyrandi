@@ -308,3 +308,19 @@ remain. Production TDD is not applicable to the prose; exporter behavior uses TD
 
 Instruction checks and this sample do not guarantee future aesthetic quality;
 they make the observed failure modes actionable before selection and delivery.
+
+### Hosted Unicode stdout regression
+
+The previous-head Apple CI run `37783249302` failed in
+`test_unicode_subject_exports_under_an_ascii_locale`: the completed artifact path
+could not be printed through ASCII stdout. Local inherited `PYTHONIOENCODING`
+had masked the condition. The test now explicitly sets `PYTHONIOENCODING=ascii`;
+`mise exec -- python3 -m unittest tools.tests.test_icon_export.IconExportTests.test_unicode_subject_exports_under_an_ascii_locale`
+reproduced the same encoding failure before the fix. The CLI now emits its path
+as UTF-8, and the test caller decodes that declared output encoding.
+
+`mise exec -- python3 -m unittest tools.tests.test_icon_export` then passed all
+13 tests. Independent static review found no actionable issues.
+`mise exec -- build-gate -- ./tools/check.sh` exited 0 with 231 tooling tests and
+2,027 Swift tests passing; production line coverage was 96.45%, meeting the
+unchanged 96.45% floor. Log: `.local-output/icon-utf8-check.log`.

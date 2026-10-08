@@ -38,7 +38,7 @@ class IconExportTests(unittest.TestCase):
                    "--subject", "кошka 猫", "--output-dir", str(self.output)]
         if source:
             command += ["--source", str(self.source)]
-        return subprocess.run(command + list(extra), capture_output=True, text=True, env=env)
+        return subprocess.run(command + list(extra), capture_output=True, encoding="utf-8", env=env)
 
     def test_source_is_required_even_with_newer_images(self):
         (self.root / "newer.png").write_bytes(png())
@@ -79,7 +79,8 @@ class IconExportTests(unittest.TestCase):
         self.assertEqual(bitmap[pixels + 31 * 4 + 3], 0)
 
     def test_unicode_subject_exports_under_an_ascii_locale(self):
-        env = dict(os.environ, LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+        env = dict(os.environ, LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0",
+                   PYTHONIOENCODING="ascii")
         folder, manifest = self.artifact(self.run_cli(env=env))
         self.assertIn("кошka-猫", str(folder))
         self.assertEqual(manifest["subject"], "кошka 猫")

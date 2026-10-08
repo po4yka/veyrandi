@@ -463,7 +463,7 @@
         "references/styles/yarn.md": "9ab65d474bc21195d7926b0583c0f4f0cc529f2a5abde3f4c072498fa67cef05",
         "references/styles/zing.md": "f737bc866f3a22fcd72315d4b108b6cd4e7c6d169b39724c6a6b1e1ac0e0936e",
         "references/styles.md": "a01dc227b35e20b4378ad6656ff903922f5e914ec1fd78dc48f0b3cd7f2138b4",
-        "scripts/export_icon.py": "0508b892fdfcf68ed7fb9587bf85b9b35d02ab52143ae05450ba947fdad6b008"
+        "scripts/export_icon.py": "d3e6044d87a19a01892a2f5cd8df82c3640635f933fb0217d4b8249967d591a3"
       },
       "license": "NOASSERTION",
       "source": {
@@ -472,7 +472,7 @@
         "type": "archive",
         "version": "1.0.30"
       },
-      "tree_sha256": "d151f4588167a8d870c7c798fddb3da5436c7fb3b5e212820db196b1129c0613"
+      "tree_sha256": "19c443f712ef46d4eacd1640489fb0c6167a11ad38e35e6394392df5f9431ddf"
     }
   }
 }
