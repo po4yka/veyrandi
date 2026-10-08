@@ -1,6 +1,6 @@
 enum CardPaymentEvidence {
     static func validate(
-        actual: ResolvedFinancialComponent, binding: CardReserveBinding, read: CardFundingRead
+        actual: ResolvedFinancialComponent, binding: CardReserveBinding, lookup: CardRepaymentLookup
     ) throws {
         guard actual.component.purpose == .debtPrincipal else {
             throw DomainValidationError.invalidValue("card payment principal")
@@ -8,12 +8,8 @@ enum CardPaymentEvidence {
         let outgoing = actual.movements.filter { $0.amount.isNegative }
         guard !outgoing.isEmpty,
             outgoing.allSatisfy({ movement in
-                guard let unit = read.funding.records.units.first(where: { $0.id == movement.accountUnit.id }) else {
-                    return false
-                }
-                return read.funding.records.accounts.contains {
-                    $0.id == unit.account.id && $0.inclusion.liquidFunding
-                }
+                guard let account = lookup.account(of: movement) else { return false }
+                return account.inclusion.liquidFunding
             })
         else { throw DomainValidationError.invalidValue("card payment liquid source") }
         let incoming = try creditedMovements(actual: actual, binding: binding)

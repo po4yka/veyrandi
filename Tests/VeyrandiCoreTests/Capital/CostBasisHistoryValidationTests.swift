@@ -87,8 +87,7 @@ struct HistoryLargeRecordSetTests {
         let shuffled = try scenario.evaluate(
             records(scenario, set: set, shuffled: true), cutoffDay: 28, cutoffMonth: 12, year: 2029)
         let value = try #require(sorted.value)
-        #expect(value.inventory.lots.count == 400)
-        #expect(value.inventory.lots.allSatisfy { $0.quantity.isZero })
+        #expect(value.inventory.lots.isEmpty)
         #expect(value.realized.count == 400)
         let gain = try value.realized.values.reduce(ExactRational.zero) {
             try $0.adding(#require($1.realizedGain).value)
@@ -126,7 +125,8 @@ struct HistorySameDayOrderTests {
         let sale = try #require(
             result.value?.realized[ScopedReference(spaceID: scenario.metadata.spaceID, id: sell.trade.id)])
         #expect(sale.realizedGain == MoneyCalculations.quantity(try Money("2", currency: .usd)))
-        #expect(result.value?.inventory.lots.map(\.quantity) == [try ExactDecimal("0")])
+        #expect(result.value?.inventory.lots.isEmpty == true)
+        #expect(sale.inventory.lots.map(\.quantity) == [try ExactDecimal("0")])
     }
 
     @Test(arguments: [1, 2, 3])

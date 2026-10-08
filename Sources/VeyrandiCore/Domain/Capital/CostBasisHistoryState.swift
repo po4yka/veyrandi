@@ -104,9 +104,13 @@ struct CostBasisHistoryState {
     private mutating func append(_ lots: [CostLot]) throws {
         let acquired = try CostBasisEngine.inventory(
             position: inventory.position, currency: inventory.currency, lots: lots)
+        try settle(lots: inventory.lots + acquired.lots)
+    }
+    /// The running inventory keeps open lots only. A closed lot never takes part in a later disposal, and the
+    /// calculation context already captures every input record of the history, so the inventory carries no inputs.
+    private mutating func settle(lots: [CostInventoryLot]) throws {
         inventory = try CostBasisInventory(
-            position: inventory.position, currency: inventory.currency,
-            lots: inventory.lots + acquired.lots, inputs: inventory.inputs + acquired.inputs)
+            position: inventory.position, currency: inventory.currency, lots: lots.filter { $0.quantity.isPositive })
     }
     /// The actual disposal rows of a trade, summed per lot in first-seen order.
     private func actualAllocations(of trade: Trade) throws -> [SpecificLotQuantity] {
@@ -130,7 +134,7 @@ struct CostBasisHistoryState {
         if !actualAllocations.isEmpty, policy != .selectedLots, Set(actualAllocations) != Set(value.allocations) {
             throw DomainValidationError.invalidValue("actual lot allocation disagrees with selected policy")
         }
-        inventory = value.inventory
+        try settle(lots: value.inventory.lots)
         realized[ScopedReference(spaceID: trade.metadata.spaceID, id: trade.id)] = value
         if value.disposedBasis == nil { gaps.append("unknown realized gain") }
     }
@@ -155,6 +159,6 @@ struct CostBasisHistoryState {
         guard let adjustment = records.corporateLots.first(where: { $0.action.id == action.id }) else {
             throw DomainValidationError.missingReference("reviewed corporate lot basis")
         }
-        inventory = try CostBasisEngine.corporateAction(inventory, action: action, adjustment: adjustment)
+        try settle(lots: CostBasisEngine.corporateAction(inventory, action: action, adjustment: adjustment).lots)
     }
 }

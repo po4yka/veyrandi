@@ -474,6 +474,12 @@ Cost history follows the same rule: corporate actions, then opening lots, then
 all buys, then all sells, with the record ID as the last tiebreak inside a group.
 A sell on a date may draw from a lot bought on that date, and the average cost
 of a sell never depends on the order of IDs.
+The history inventory lists only lots with remaining quantity: a lot that a sell
+closes leaves it, and the disposal result of that sell still shows the lot with
+quantity zero. A disposal copies only the lots it draws from, so the cost of an
+evaluation grows with the trades and the open lots, not with every lot ever
+bought. The calculation context, not the inventory, carries the input evidence
+of the history.
 At the position anchor the known costs of the held lots must equal the position
 cost; when a lot cost is unknown, the known costs must not exceed it and the
 history reports the cost gap. A position without a cost states no check.
