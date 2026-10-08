@@ -2,8 +2,8 @@
 
 ## 1. F169 remainder: credential store failures in reads
 
-- [ ] 1.1 Add tests in `Tests/VeyrandiApplicationTests/Exchange` for the scenarios "Locked store without a cache", "Locked store with a cached table" and "Rejected key stays unauthorized". Observe red against a mutation that maps the credential store error to unauthorized, or fix the source if they fail at HEAD.
-- [ ] 1.2 Keep the typed error end to end. Expected: no source change. Check: the tests of 1.1 pass without the mutation.
+- [x] 1.1 Add tests in `Tests/VeyrandiApplicationTests/Exchange` for the scenarios "Locked store without a cache", "Locked store with a cached table" and "Rejected key stays unauthorized". Observe red against a mutation that maps the credential store error to unauthorized, or fix the source if they fail at HEAD.
+- [x] 1.2 Keep the typed error end to end. Expected: no source change. Check: the tests of 1.1 pass without the mutation.
 
 ## 2. Cache write paths
 

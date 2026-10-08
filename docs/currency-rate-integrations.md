@@ -149,6 +149,9 @@ Cancellation propagates and does not return cached success, also when the cancel
 arrives while the cache loads. An adapter must throw `FXError`; the service maps
 any other error to `invalidResponse`. A cache that fails to load never replaces
 the provider error: the caller sees the original typed error.
+A credential store failure stays `credentialStoreUnavailable` in a thrown error
+and in `FXRead.refreshError`; it is never reported as `unauthorized` or
+`transport`.
 
 The normalizers accept the Core fiat registry, including historical fiat codes.
 They exclude metals, fund units and codes outside that registry from monetary
