@@ -54,6 +54,7 @@ func coveredForecastRead(paymentDay: Int = 5, end: Int = 7) throws -> ForecastRe
             direction: .payable, due: Money("900", currency: .eur), dueDate: executionDay(5)))
     let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
     var records = ForecastRecords()
+    records.accounts = funding.accounts
     records.units = funding.units
     records.startingBalances = funding.balances
     records.events = [event]
