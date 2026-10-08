@@ -162,9 +162,7 @@ struct ForecastRunBoundaryTests {
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
         var records = ForecastRecords()
         for amount in ["500", "-200"] {
-            let unit = try AccountUnit(
-                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()), currency: .usd)
-            records.units.append(unit)
+            let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
             records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
                 try Money(amount, currency: .usd))
         }
@@ -183,14 +181,12 @@ struct ForecastRunBoundaryTests {
         let trashed = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 50),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
-        let unit = try AccountUnit(
-            metadata: trashed, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()), currency: .eur)
+        var records = ForecastRecords()
+        let unit = try forecastUnit(&records, metadata: trashed, currency: .eur)
         let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
         let movement = try AccountMovement(
             metadata: metadata, component: ScopedReference(spaceID: basis.spaceID, id: component.id), unit: unit,
             amount: Money("-100", currency: .eur))
-        var records = ForecastRecords()
-        records.units = [unit]
         records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
             try Money("500", currency: .eur))
         let event = try LedgerEvent(
@@ -298,10 +294,7 @@ extension ForecastRunBoundaryTests {
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
         var records = ForecastRecords()
         for currency in [Currency.usd, .eur] {
-            let unit = try AccountUnit(
-                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()),
-                currency: currency)
-            records.units.append(unit)
+            let unit = try forecastUnit(&records, metadata: metadata, currency: currency)
             if currency == .usd {
                 records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
                     try Money("120", currency: .usd))
@@ -330,9 +323,7 @@ extension ForecastRunBoundaryTests {
         let read = try coveredForecastRead()
         var records = read.records
         let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
-        let unit = try AccountUnit(
-            metadata: metadata, account: ScopedReference(spaceID: read.basis.spaceID, id: EntityID()), currency: .usd)
-        records.units.append(unit)
+        let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
         let reference = ScopedReference(spaceID: read.basis.spaceID, id: unit.id)
         records.startingBalances[reference] = .anchored(try Money("0", currency: .usd))
         let idle = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
@@ -342,6 +333,18 @@ extension ForecastRunBoundaryTests {
         let funded = try ForecastRun.evaluate(read: forecastRead(read, records: records), currentReadBasis: read.basis)
         #expect(funded.gaps == [.conversion(CurrencyPair(source: .usd, destination: .eur))])
     }
+}
+
+/// Adds a unit and its cash account to a direct forecast read.
+private func forecastUnit(
+    _ records: inout ForecastRecords, metadata: RecordMetadata, currency: Currency
+) throws -> AccountUnit {
+    let account = try Account(metadata: RecordMetadata(spaceID: metadata.spaceID), name: "Cash", type: .cash)
+    records.accounts.append(account)
+    let unit = try AccountUnit(
+        metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: currency)
+    records.units.append(unit)
+    return unit
 }
 
 private func forecastRead(_ read: ForecastRead, records: ForecastRecords) throws -> ForecastRead {
@@ -354,9 +357,7 @@ private func forecastReadWithUSDUnit() throws -> ForecastRead {
     let read = try coveredForecastRead()
     var records = read.records
     let metadata = try RecordMetadata(spaceID: read.basis.spaceID)
-    let unit = try AccountUnit(
-        metadata: metadata, account: ScopedReference(spaceID: read.basis.spaceID, id: EntityID()), currency: .usd)
-    records.units.append(unit)
+    let unit = try forecastUnit(&records, metadata: metadata, currency: .usd)
     records.startingBalances[ScopedReference(spaceID: read.basis.spaceID, id: unit.id)] = .anchored(
         try Money("100", currency: .usd))
     return try forecastRead(read, records: records)
@@ -369,8 +370,8 @@ private func coverage(of currency: Currency, in run: ForecastRun) throws -> Calc
 private func disputedForecastRead(disputed: Money) throws -> ForecastRead {
     let basis = try executionBasis()
     let metadata = try RecordMetadata(spaceID: basis.spaceID)
-    let unit = try AccountUnit(
-        metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: EntityID()), currency: .eur)
+    var records = ForecastRecords()
+    let unit = try forecastUnit(&records, metadata: metadata, currency: .eur)
     let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .eur))
     let actual = ScopedReference(spaceID: basis.spaceID, id: component.id)
     let movement = try AccountMovement(
@@ -379,8 +380,6 @@ private func disputedForecastRead(disputed: Money) throws -> ForecastRead {
         metadata: metadata,
         terms: ObligationTerms(direction: .payable, due: Money("100", currency: .eur), dueDate: executionDay(6)))
     let reference = ScopedReference(spaceID: basis.spaceID, id: obligation.id)
-    var records = ForecastRecords()
-    records.units = [unit]
     records.startingBalances[ScopedReference(spaceID: basis.spaceID, id: unit.id)] = .anchored(
         try Money("500", currency: .eur))
     let event = try LedgerEvent(

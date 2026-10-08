@@ -22,6 +22,7 @@ public struct ForecastAssumption: Hashable, DomainEntity {
 }
 
 public struct ForecastRecords: Hashable, Sendable {
+    public var accounts: [Account] = []
     public var units: [AccountUnit] = []
     public var startingBalances: [ScopedReference<AccountUnit>: BalanceBasis] = [:]
     public var events: [LedgerEvent] = []
@@ -34,15 +35,21 @@ public struct ForecastRecords: Hashable, Sendable {
     public init() {}
 
     func validate(spaceID: SpaceID) throws {
+        try PlanningValidation.unique(accounts.map(\.id))
         try AccountUnit.validateUnique(units)
         try PlanningValidation.unique(events.map(\.id))
+        try PlanningValidation.unique(events.flatMap(\.components).map(\.id))
         try PlanningValidation.unique(obligations.map(\.id))
         try PlanningValidation.unique(coverage.map(\.id))
         try PlanningValidation.unique(assumptions.map(\.id))
         let metadata =
-            units.map(\.metadata) + events.map(\.metadata) + obligations.map(\.metadata)
-            + coverage.map(\.metadata) + assumptions.map(\.metadata)
+            accounts.map(\.metadata) + units.map(\.metadata) + events.map(\.metadata)
+            + obligations.map(\.metadata) + coverage.map(\.metadata) + assumptions.map(\.metadata)
         for item in metadata { try item.require(spaceID: spaceID) }
+        let accountIDs = Set(accounts.map(\.id))
+        guard units.allSatisfy({ accountIDs.contains($0.account.id) }) else {
+            throw DomainValidationError.missingReference("forecast unit account")
+        }
         for reference in startingBalances.keys { try reference.require(spaceID: spaceID) }
         for reference in settlements.keys { try reference.require(spaceID: spaceID) }
         try FundingArithmetic.validateRates(rates)
