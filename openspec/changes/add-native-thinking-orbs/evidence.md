@@ -237,3 +237,47 @@ Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native c
 - Reviewed fresh top/lower contact sheets and full native screenshots. Evidence and
   recordings: `.local-output/thinking-orbs-choreography/iphone-native/evidence.md`.
   Appearance was restored to light. These checks do not measure frame rate or energy.
+
+- iOS 27 comparison passed all 32 snapshot tests with zero failures or skips. It
+  reused the analyzer's successful unsigned build with `xcodebuild test-without-building`
+  and recording disabled. Bundle:
+  `.local-output/thinking-orbs-choreography/compare-ios27.xcresult`.
+- An additional full-gate attempt on iOS 26.5 stalled before the first Canvas draw.
+  A process sample shows `ImageRenderer.init` waiting in UIKit `UIScreen` setup while
+  UIKit's configuration loader waits for an XPC reply. The test runner was stopped;
+  that run is not passing evidence. Stack sample:
+  `.local-output/thinking-orbs-choreography/orb-render-sample.txt`.
+  The full gate is being repeated on the established iOS 27 validation Simulator.
+
+### Updated native acceptance
+
+- Fresh iPad native output shows all nine patterns at both sizes without clipping.
+  Inspected a direct 10-second recording and a 24-frame Solving sequence through
+  turns, reverse moves, and rest. Native shapes retain separated dots. Artifacts:
+  `.local-output/thinking-orbs-choreography/ipad-native/`. Capture cadence does not
+  establish device frame rate. A runtime-tool tap that did not change Pause was
+  excluded from pause evidence; the passing native XCTest checks establish that behavior.
+- The full iOS 27 gate passed **2,105 tests**, zero failures and skips. Bundle:
+  `.local-output/tests-all-20261008T150243Z-71594.xcresult`.
+- Hosted iOS 26.5 UI tests passed **10 tests**, zero failures and skips, using the
+  prepared unsigned test build without rebuilding. They cover normal Home, all
+  lifecycle cases, real-system Reduce Motion, native cancellation, and the accessibility
+  audit. The original system setting was restored. Bundle:
+  `.local-output/thinking-orbs-choreography/reduce-motion/ui-ios26.xcresult`.
+  This passing hosted run does not establish the cause of the earlier unhosted stall.
+
+### Current acceptance limits
+
+- Exact paused/offscreen Canvas callback counts and surrounding-view invalidation
+  remain unverified. A bounded SwiftUI trace failed with `Hitches is not supported
+  on this platform`. A Time Profiler plus SwiftUI fallback failed to start recording;
+  system logs report `Device disconnected while trying to start tap`. No usable trace
+  resulted. No security setting was changed. Commands and diagnostics are in
+  `.local-output/thinking-orbs-choreography/runtime/evidence.md`.
+- Next profiling check: use a functioning Instruments host to inspect SwiftUI All
+  Updates across settled active, paused, offscreen, and background intervals. Sampling
+  alone cannot prove zero renderer callbacks. Fewer batches do not prove lower CPU time.
+- VoiceOver speech and hardware-keyboard focus traversal remain unobserved. Native
+  accessibility audits and semantic labels passed, but they are different evidence.
+- Physical-device energy and frame-rate performance remain explicitly unverified.
+  OpenSpec task 4.2 stays open; this change has not been archived or marked ready to merge.
