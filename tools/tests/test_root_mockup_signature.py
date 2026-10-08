@@ -1,4 +1,4 @@
-"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family."""
+"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation."""
 import decimal
 import json
 import os
@@ -651,3 +651,478 @@ console.log(JSON.stringify(page.document.querySelector('[data-proposal="entity-s
         gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
         self.assertTrue(gradient_props)
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+
+
+class FactCardTests(unittest.TestCase):
+    def test_overview_insight_is_a_fact_card_with_a_count_hero_and_an_hours_bar(self):
+        data = browser("""
+const card = page.document.querySelector('.fcard');
+const fill = card.querySelector('.ftrk i');
+console.log(JSON.stringify({text: card.textContent, hero: card.querySelectorAll('.hero-count').length, fill: fill.getAttribute('style'),
+  track: card.querySelector('.ftrk').getAttribute('aria-label'), ends: card.querySelector('.fends').textContent, tile: card.querySelectorAll('.g.tile').length,
+  acts: card.querySelectorAll('.act').map(x => x.dataset.action), lightbulb: page.document.getElementById('scroll').innerHTML.includes('lightbulb')}));
+""", "S.screen = 'overview'")
+        self.assertIn('Laptop plan', data['text'])
+        self.assertIn('About 0.5 of a monthly net pay', data['text'])
+        self.assertIn('A money comparison, not time lost', data['text'])
+        self.assertEqual(data['hero'], 1)
+        self.assertEqual(data['fill'], 'width:50.0%')
+        self.assertEqual(data['track'], '80 of 160 paid hours')
+        self.assertEqual(data['ends'], '0160 h paid')
+        self.assertEqual(data['tile'], 1)
+        self.assertEqual(data['acts'], ['insight-page:laptop'])
+        self.assertFalse(data['lightbulb'])
+        self.assertNotRegex(data['text'], r'(?i)clock|hourglass')
+
+    def test_hidden_mode_keeps_the_track_and_drops_the_fill_and_the_figures(self):
+        data = browser("""
+const card = page.document.createElement('div'); card.innerHTML = page.run('anFactCard()');
+console.log(JSON.stringify({track: card.querySelectorAll('.ftrk').length, fill: card.querySelectorAll('.ftrk i').length, label: card.querySelector('.ftrk').getAttribute('aria-label'),
+  ends: card.querySelectorAll('.fends').length, hero: card.querySelectorAll('.hero').length, text: card.textContent}));
+""", "hiddenAmounts = true")
+        self.assertEqual((data['track'], data['fill'], data['label'], data['ends'], data['hero']), (1, 0, None, 0, 0))
+        self.assertIn('Amounts are hidden', data['text'])
+        self.assertNotRegex(data['text'], r'\d')
+
+    def test_laptop_page_draws_the_hours_bar_of_the_owner_decision(self):
+        data = browser("""
+const lead = page.document.querySelector('.lead');
+console.log(JSON.stringify({fill: lead.querySelector('.ftrk i').getAttribute('style'), ends: lead.querySelector('.fends').textContent, label: lead.querySelector('.ftrk').getAttribute('aria-label'),
+  order: lead.innerHTML.indexOf('class="cap"') < lead.innerHTML.indexOf('class="fbar"') && lead.innerHTML.indexOf('class="fbar"') < lead.innerHTML.indexOf('class="sent"')}));
+""", "UI.page = 'insight:laptop'")
+        self.assertEqual(data['fill'], 'width:50.0%')
+        self.assertEqual(data['ends'], '0160 paid hours · September')
+        self.assertEqual(data['label'], '80 of 160 paid hours')
+        self.assertTrue(data['order'])
+
+    def test_missing_net_pay_draws_the_empty_track_only(self):
+        data = browser("""
+const card = page.document.createElement('div'); card.innerHTML = page.run('anFactCard()');
+console.log(JSON.stringify({fill: card.querySelectorAll('.ftrk i').length, hero: card.querySelector('.hero').textContent, text: card.textContent}));
+""", "selectReviewScenario('negative'); D.monthActual = D.monthActual.filter((x) => x.id !== 'salary')")
+        self.assertEqual(data['fill'], 0)
+        self.assertEqual(data['hero'], 'Incomplete')
+        self.assertIn('has no comparison', data['text'])
+
+    def test_analytics_insights_lead_with_the_fact_card_then_exact_facts(self):
+        data = browser("""
+const sec = page.document.querySelector('section[aria-label="Insights"]');
+const rows = sec.querySelectorAll('.an-fact-rows .row');
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]),
+  header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.ndot').length, lightbulb: sec.innerHTML.includes('lightbulb')}));
+page.run("AN.seen.add('laptop'); AN.seen.add('coverage'); render()");
+const after = page.document.querySelector('section[aria-label="Insights"]');
+console.log(JSON.stringify({card: sec.querySelectorAll('.fcard').length, rows: rows.map(r => [r.querySelector('.t').textContent, r.querySelector('.amt .a').textContent, r.querySelectorAll('.g.tile').length]), header: sec.querySelector('.sh').textContent, dots: sec.querySelectorAll('.ndot').length, lightbulb: sec.innerHTML.includes('lightbulb'), after: after.querySelector('.sh').textContent, afterDots: after.querySelectorAll('.ndot').length}));
+""", "S.screen = 'analytics'")
+        self.assertEqual(data['card'], 1)
+        self.assertEqual([[r[0].replace('New', ''), r[1]] for r in data['rows']], [['Subscriptions a year', '€754.44'], ['September coverage', '24 days'], ['Housing', '54.60%']])
+        self.assertTrue(all(r[2] == 1 for r in data['rows']))
+        self.assertFalse(data['lightbulb'])
+        self.assertIn('4 new', data['header'])
+        self.assertEqual(data['dots'], 4)
+        self.assertIn('2 new', data['after'])
+        self.assertEqual(data['afterDots'], 2)
+
+    def test_opening_an_insight_marks_it_as_seen(self):
+        data = browser("""
+page.document.querySelector('[data-action="insight-page:subscriptions"]').click();
+page.document.querySelector('[data-action="page-close"]').click();
+console.log(JSON.stringify({seen: [...page.run('AN.seen')], header: page.document.querySelector('section[aria-label="Insights"] .sh').textContent}));
+""", "S.screen = 'analytics'")
+        self.assertEqual(data['seen'], ['subscriptions'])
+        self.assertIn('3 new', data['header'])
+
+    def test_fact_bar_is_a_neutral_capsule_track(self):
+        track, fill, card = css_rule('.ftrk'), css_rule('.ftrk i'), css_rule('.fcard')
+        self.assertIn('height:10px', track)
+        self.assertIn('border-radius:5px', track)
+        self.assertIn('background:var(--fb-fill)', fill)
+        self.assertIn('--fb-fill:var(--ink)', css_rule('.fbar'))
+        self.assertIn('border-radius:26px', card)
+        self.assertIn('padding:16px', card)
+        self.assertIn('font-size:34px', css_rule('.fcard .hero'))
+
+
+class StoryPageTests(unittest.TestCase):
+    def test_september_story_row_opens_a_story_page_not_an_unavailable_sheet(self):
+        data = browser("""
+page.document.querySelector('[data-action="story-page"]').click();
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({page: page.run('UI.page'), dialog: page.document.querySelectorAll('[role="dialog"]').length, cover: scroll.querySelectorAll('.scover').length,
+  title: scroll.querySelector('.scover h1').textContent, caption: scroll.querySelector('.scover p').textContent, text: scroll.textContent,
+  sections: scroll.querySelectorAll('.story-sec').length, proofs: scroll.querySelectorAll('.story-sec .sproof').length, sentences: scroll.querySelectorAll('.story-sec .sent').length,
+  glyph: scroll.querySelector('.scover .lc') !== null, back: page.document.querySelectorAll('[data-action="page-close"]').length}));
+""", "S.screen = 'analytics'")
+        self.assertEqual(data['page'], 'story:september')
+        self.assertEqual(data['dialog'], 0)
+        self.assertEqual(data['cover'], 1)
+        self.assertEqual(data['title'], 'September 2026')
+        self.assertIn('Incomplete, through 24 Sep', data['caption'].replace('\u00a0', ' '))
+        self.assertNotIn('unavailable', data['text'])
+        self.assertTrue(3 <= data['sections'] <= 5)
+        self.assertEqual(data['sections'], data['proofs'])
+        self.assertEqual(data['sections'], data['sentences'])
+        self.assertTrue(data['glyph'])
+        self.assertEqual(data['back'], 1)
+
+    def test_paragraphs_state_saved_facts_and_every_value_has_a_source_row(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+const rows = scroll.querySelectorAll('.page .sec .row').map(r => r.textContent);
+console.log(JSON.stringify({paras: scroll.querySelectorAll('.story-p').map(x => x.textContent), rows, proofs: scroll.querySelectorAll('.sproof').map(x => x.getAttribute('aria-label')),
+  amounts: scroll.querySelectorAll('.story-p').map(x => x.querySelectorAll('.v').length)}));
+""", "UI.page = 'story:september'")
+        text = ' '.join(data['paras'])
+        for amount in ('€3,410.00', '€1,378.22', '+€2,031.78', '€752.50', '€826.65'):
+            self.assertIn(amount, text)
+            self.assertTrue(any(amount in row for row in data['rows']), amount)
+        self.assertIn('There are no August records to compare', text)
+        self.assertIn('the month is incomplete', text)
+        self.assertTrue(all(count <= 4 for count in data['amounts']))  # three amounts and the date at most
+        self.assertTrue(all(label for label in data['proofs'] if label is not None))
+
+    def test_hidden_mode_keeps_the_cover_and_one_sentence(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({cover: scroll.querySelectorAll('.scover').length, sentences: scroll.querySelectorAll('.story-p').map(x => x.textContent), proofs: scroll.querySelectorAll('.sproof').length, rows: scroll.querySelectorAll('.row').length, text: scroll.textContent}));
+""", "hiddenAmounts = true; UI.page = 'story:september'")
+        self.assertEqual(data['cover'], 1)
+        self.assertEqual(data['sentences'], ['This story shows amounts. Amounts are hidden.'])
+        self.assertEqual((data['proofs'], data['rows']), (0, 0))
+        self.assertNotRegex(data['text'], r'€\d')
+
+    def test_story_page_is_localized(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({title: scroll.querySelector('.scover h1').textContent, text: scroll.textContent}));
+""", "S.lang = 'ru'; UI.page = 'story:september'")
+        self.assertEqual(data['title'], 'Сентябрь 2026')
+        self.assertIn('Операций за август для сравнения нет', data['text'])
+        self.assertNotIn('Source records', data['text'])
+
+    def test_proof_visuals_are_neutral_ink_on_tracks(self):
+        self.assertIn('background:var(--track)', css_rule('.pcol .ptr'))
+        self.assertIn('background:var(--ink)', css_rule('.pcol .ptr i'))
+        self.assertIn('height:10px', css_rule('.sproof .shr .trk'))
+        self.assertGreaterEqual(int(re.search(r'min-height:(\d+)px', css_rule('.sproof')).group(1)), 64)
+        self.assertIn('min-height:188px', css_rule('.scover'))
+        self.assertIn('border-radius:26px', css_rule('.scover'))
+        self.assertIn('background:var(--lead-fill)', css_rule('.scover'))
+
+
+class AskAiConversationTests(unittest.TestCase):
+    def test_empty_page_has_scope_suggestions_and_composer_and_no_review_controls(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({scope: scroll.querySelector('.aiscope').textContent, scopeAction: scroll.querySelector('.aiscope').dataset.action,
+  suggestions: scroll.querySelectorAll('.aisug').map(x => [x.dataset.action, x.textContent]), input: scroll.querySelectorAll('input#ai-query').length, textareas: scroll.querySelectorAll('textarea').length,
+  send: scroll.querySelectorAll('.aisend[data-action="ai-submit"]').length, text: scroll.textContent, back: page.document.querySelectorAll('.toolbar [data-action="ai-back"]').length,
+  panel: page.document.getElementById('panel').querySelectorAll('[data-act^="aistate:"]').map(x => x.dataset.act)}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'")
+        self.assertEqual(data['scope'], 'Sep 2026 · Personal · EUR · All accounts')
+        self.assertEqual(data['scopeAction'], 'ai-scope')
+        self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-example-move'])
+        self.assertEqual((data['input'], data['textareas'], data['send']), (1, 0, 1))
+        self.assertNotIn('Preview provider state', data['text'])
+        self.assertNotIn('Example: recategorize', data['text'])
+        self.assertEqual(data['back'], 1)
+        self.assertEqual(data['panel'], ['aistate:idle', 'aistate:reading', 'aistate:example', 'aistate:unavailable', 'aistate:recategorize'])
+
+    def test_answer_card_leads_with_its_evidence_then_sentence_then_source(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+const card = scroll.querySelector('.aians'), html = card.innerHTML;
+console.log(JSON.stringify({question: scroll.querySelector('.aiq p').textContent, label: card.getAttribute('aria-label'), text: card.textContent,
+  order: [html.indexOf('class="strip"'), html.indexOf('class="aitxt"'), html.indexOf('class="aisrc"'), html.indexOf('ai-records')], strip: card.querySelector('.strip').getAttribute('aria-hidden')}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
+        self.assertEqual(data['question'], 'What did I spend in September?')
+        self.assertEqual(data['label'], 'Fixture response')
+        self.assertIn('€1,378.22', data['text'])
+        self.assertIn('No generated prediction or provider answer', data['text'])
+        self.assertEqual(data['order'], sorted(data['order']))
+        self.assertNotIn(-1, data['order'])
+        self.assertEqual(data['strip'], 'true')
+
+    def test_hidden_answer_keeps_the_track_and_no_amounts(self):
+        data = browser("""
+const card = page.document.querySelector('.aians');
+console.log(JSON.stringify({off: card.querySelectorAll('.strip.off').length, segments: card.querySelectorAll('.strip i').length, text: card.textContent, records: card.querySelectorAll('[data-action="ai-records"]').length}));
+""", "ST.ai.route = 'device'; hiddenAmounts = true; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'")
+        self.assertEqual((data['off'], data['segments'], data['records']), (1, 0, 0))
+        self.assertNotRegex(data['text'], r'€\d')
+        self.assertIn('Amounts are hidden', data['text'])
+
+    def test_progress_row_is_cancellable_and_cancel_says_nothing_changed(self):
+        data = browser("""
+const scroll = () => page.document.getElementById('scroll');
+const reading = scroll().querySelector('.aiprog');
+const before = {text: reading.textContent, role: reading.getAttribute('role')};
+page.document.querySelector('[data-action="ai-cancel"]').click();
+console.log(JSON.stringify({before, after: scroll().textContent, progress: scroll().querySelectorAll('.aiprog').length}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'reading'")
+        self.assertEqual(data['before'], {'text': 'Reading 23 recordsCancel', 'role': 'status'})
+        self.assertIn('Canceled. Nothing changed.', data['after'])
+        self.assertEqual(data['progress'], 0)
+
+    def test_typed_question_without_a_provider_is_not_sent_and_shows_as_a_bubble(self):
+        data = browser("""
+page.document.getElementById('ai-query').value = 'Invent a prediction';
+page.document.querySelector('[data-action="ai-submit"]').click();
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({bubble: scroll.querySelector('.aiq p').textContent, text: scroll.textContent, answers: scroll.querySelectorAll('.aians').length}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+        self.assertEqual(data['bubble'], 'Invent a prediction')
+        self.assertIn('Your question was not sent', data['text'])
+        self.assertEqual(data['answers'], 0)
+
+    def test_change_request_offers_the_preview_entry_and_apply_shows_the_result(self):
+        data = browser("""
+const scroll = () => page.document.getElementById('scroll');
+page.document.querySelector('[data-action="ai-example-move"]').click();
+page.run("UI.sheet = null; render()");
+const card = scroll().querySelector('.aians');
+const entry = {label: card.getAttribute('aria-label'), act: card.querySelectorAll('.act[data-action="an-ai-open"]').length, text: card.textContent};
+page.document.querySelector('[data-action="an-ai-open"]').click();
+page.document.querySelector('[data-action="an-ai-apply"]').click();
+console.log(JSON.stringify({entry, applied: scroll().querySelector('.an-ai-banner').textContent}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+        self.assertEqual(data['entry']['label'], 'Proposed change')
+        self.assertEqual(data['entry']['act'], 1)
+        self.assertIn('Nothing is applied before Apply', data['entry']['text'])
+        self.assertIn('1 change applied', data['applied'])
+
+    def test_review_panel_shortcut_sets_the_state(self):
+        data = browser("""
+page.document.querySelector('#panel [data-act="aistate:reading"]').click();
+console.log(JSON.stringify({page: page.run('UI.page'), state: page.run('UI.aiState'), reading: page.document.querySelectorAll('.aiprog').length}));
+""", "S.screen = 'planning'")
+        self.assertEqual(data, {'page': 'ai', 'state': 'reading', 'reading': 1})
+
+    def test_data_scope_sheet_names_the_scope(self):
+        data = browser("""
+page.document.querySelector('[data-action="ai-scope"]').click();
+console.log(JSON.stringify(page.document.querySelector('[role="dialog"]').textContent));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+        for word in ('Data scope', 'Sep 2026', 'EUR', 'All accounts', 'not available in this offline preview'):
+            self.assertIn(word, data)
+
+    def test_send_is_the_one_prominent_control_with_a_44_pt_hit_area(self):
+        send = css_rule('.aisend')
+        self.assertIn('width:44px', send)
+        self.assertIn('height:44px', send)
+        self.assertIn('background:var(--tint)', css_rule('.aisend span'))
+        self.assertIn('border-radius:50%', css_rule('.aisend span'))
+        self.assertIn('border-radius:20px', css_rule('.aiq p'))
+        self.assertIn('max-width:80%', css_rule('.aiq p'))
+        self.assertIn('border-radius:26px', css_rule('.aians'))
+
+
+class FactCardNotesAndNoGradientTests(unittest.TestCase):
+    def test_notes_mark_the_count_hero_card_and_the_proof_visuals_as_proposals(self):
+        data = browser("""
+const notes = () => page.document.getElementById('notes');
+const p = (id) => { const x = notes().querySelector(`[data-proposal="${id}"]`); return [x.getAttribute('data-status'), x.getAttribute('data-shown')]; };
+const out = {};
+page.run("S.screen = 'analytics'; render()");
+out.insights = {fact: p('fact-card'), proof: p('story-proof'), text: ['Fact cards.', 'Story page.', 'Ask AI.'].map(x => notes().textContent.includes(x))};
+page.run("UI.page = 'story:september'; render()");
+out.story = {fact: p('fact-card'), proof: p('story-proof')};
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data, {'insights': {'fact': ['proposed', 'true'], 'proof': ['proposed', 'false'], 'text': [True, True, True]}, 'story': {'fact': ['proposed', 'false'], 'proof': ['proposed', 'true']}})
+
+    def test_move_adds_no_gradient(self):
+        for selector in ('.fcard', '.fbar', '.ftrk', '.ftrk i', '.fends', '.scover', '.story', '.sproof', '.pcol .ptr', '.pcol .ptr i', '.lead>button.aiscope', '.aians', '.aiq p', '.aicomp', '.aicomp div', '.aisend span', '.aisugs', '.aiprog'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+        source = browser("console.log(JSON.stringify(page.run('anFactCard.toString() + anFactBar.toString() + anStoryPage.toString() + aiPage.toString() + anAiAnswer.toString() + anProofWeeks.toString()')));")
+        self.assertNotIn('gradient', source)
+        text = MOCKUP.read_text()
+        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
+        self.assertTrue(gradient_props)
+        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+
+    def test_cards_hold_in_every_appearance_and_text_size_variant(self):
+        variants = ['S.dark = true', "S.pal = 'copper'", "S.size = 'xxL'", "S.lead = 'ink'", "S.chips = 'flat'", "S.profile = 'compact'", "S.lang = 'ru'"]
+        for variant in variants:
+            data = browser("""
+const out = {};
+page.run("S.screen = 'analytics'; render()");
+out.insights = page.document.querySelectorAll('.fcard').length;
+page.run("UI.page = 'story:september'; render()");
+out.story = page.document.querySelectorAll('.story-sec').length;
+page.run("UI.page = 'ai'; UI.aiState = 'example'; render()");
+out.ai = page.document.querySelectorAll('.aians').length;
+console.log(JSON.stringify(out));
+""", variant)
+            self.assertEqual(data, {'insights': 1, 'story': 4, 'ai': 1}, variant)
+
+
+CHROME = pathlib.Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+
+
+def chrome_probe(fragment, setup, measure):
+    """Run setup after load in headless Chrome and return what the measure function returns. The Node harness has no layout, so geometry and computed colors are measured here."""
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        page = pathlib.Path(folder) / 'page.html'
+        script = ("<script>window.addEventListener('load',()=>{try{" + setup + "}catch(e){}setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
+                  + "})())}catch(e){o='ERR '+e}const pre=document.createElement('pre');pre.id='__out';pre.textContent=o;document.body.appendChild(pre)},300)});</script></body>")
+        page.write_text(MOCKUP.read_text().replace('</body>', script, 1))
+        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', '--virtual-time-budget=4000', '--dump-dom', f'file://{page}#{fragment}'],
+                                capture_output=True, text=True, timeout=90)
+    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
+    assert found, result.stderr[-400:]
+    import html
+    return json.loads(html.unescape(found.group(1)))
+
+
+class ReviewFixTests(unittest.TestCase):
+    def test_privacy_clears_a_typed_amount_from_the_question_bubble(self):
+        data = browser("""
+page.document.getElementById('ai-query').value = 'Did I spend 1234.50 on rent?';
+page.document.querySelector('[data-action="ai-submit"]').click();
+const out = {before: page.document.getElementById('scroll').textContent.includes('1234.50')};
+page.run("handleAction('privacy', {})");
+out.hidden = page.run('hiddenAmounts');
+out.after = page.document.getElementById('scroll').textContent.includes('1234');
+out.state = page.run('UI.aiAsked');
+page.run("UI.page = 'ai'; UI.aiState = 'unavailable'; UI.aiAsked = 'Did I spend 99 on rent?'; selectReviewScenario('hidden'); render()");
+out.scenario = page.run('UI.aiAsked');
+console.log(JSON.stringify(out));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+        self.assertEqual(data, {'before': True, 'hidden': True, 'after': False, 'state': '', 'scenario': ''})
+
+    def test_a_scope_without_records_has_no_coverage_paragraph_and_no_source_rows(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({paras: scroll.querySelectorAll('.story-p').map(x => x.textContent), proofs: scroll.querySelectorAll('.sproof').length, rows: scroll.querySelectorAll('.row').length,
+  bars: scroll.querySelectorAll('.fbar, .ftrk').length, text: scroll.textContent}));
+""", "selectReviewScenario('empty'); S.screen = 'analytics'; UI.page = 'story:september'")
+        self.assertEqual(data['paras'], ['No actual records in this scope, so there is no story to tell yet.'])
+        self.assertEqual((data['proofs'], data['rows'], data['bars']), (0, 0, 0))
+        self.assertNotIn('24 of 30', data['text'])
+
+    def test_story_source_rows_share_one_40_pt_mark_column(self):
+        data = browser("""
+const rows = page.document.getElementById('scroll').querySelectorAll('.page .sec .row');
+console.log(JSON.stringify(rows.map(r => ({title: r.querySelector('.t').textContent, mark: /\\bg\\b/.test(r.querySelector('.row-main').innerHTML.slice(0, 40)) ? 1 : 0}))));
+""", "UI.page = 'story:september'")
+        self.assertGreaterEqual(len(data), 6)
+        self.assertEqual([row for row in data if row['mark'] != 1], [])
+
+    def test_insight_share_keeps_the_two_decimals_of_the_strip(self):
+        data = browser("""
+console.log(JSON.stringify({en: page.document.getElementById('scroll').textContent, ru: (page.run("S.lang = 'ru'; UI.page = 'story:september'; render()"), page.document.getElementById('scroll').textContent)}));
+""", "S.screen = 'analytics'")
+        self.assertIn('54.60%', data['en'])
+        self.assertNotIn('55%', data['en'])
+        self.assertIn('54,60', data['ru'])
+
+    def test_fact_card_tile_corner_is_concentric(self):
+        self.assertIn('border-radius:10px', css_rule('.fcard .g.tile.neutral'))  # 26 pt card minus the 16 pt inset
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
+    def test_ask_ai_composer_is_pinned_just_above_the_tab_bar_in_every_state(self):
+        measure = ("const c=document.querySelector('.aicomp').getBoundingClientRect(),t=document.querySelector('.tabbar').getBoundingClientRect();"
+                   "return {gap:Math.round(t.top-c.bottom)}")
+        for fragment, state in (('screen=analytics&size=xxL', 'example'), ('screen=analytics&size=L', 'idle'), ('screen=analytics&size=xxL&lang=ru&profile=compact', 'recategorize'),
+                                ('screen=analytics&size=L', 'unavailable')):
+            data = chrome_probe(fragment, f"ST.ai.route = 'device'; anReviewAiState('{state}'); render();", measure)
+            self.assertTrue(-8 <= data['gap'] <= 12, (fragment, state, data))  # the surface may run a few points under the glass tab bar, which grows with the text size, but never float above it
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
+    def test_fact_card_action_holds_4_5_to_1_in_every_palette_and_lead(self):
+        measure = """
+const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255];m=c.match(/rgba?\\(([^)]+)\\)/);return m[1].split(/[ ,\\/]+/).slice(0,3).map(Number)};
+const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const out={};
+for(const scr of ['overview','analytics'])for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of ['harbor','lagoon','verdant','twilight','copper']){
+ S.screen=scr;S.dark=dark;S.lead=lead;S.pal=pal;render();
+ const a=document.querySelector('.fcard .act'),st=getComputedStyle(a),x=lum(parse(st.color)),y=lum(parse(st.backgroundColor));
+ out[[scr,dark,lead,pal].join('/')]=(Math.max(x,y)+.05)/(Math.min(x,y)+.05);
+}
+return out;"""
+        data = chrome_probe('screen=overview', '', measure)
+        self.assertEqual(len(data), 40)
+        self.assertEqual({key: value for key, value in data.items() if value < 4.5}, {})
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
+    def test_ask_ai_scope_capsule_is_a_capsule_and_holds_4_5_to_1_in_every_case(self):
+        measure = """
+const parse=(c)=>{let m=c.match(/color\\(srgb ([\\d.e-]+) ([\\d.e-]+) ([\\d.e-]+)(?: \\/ ([\\d.e-]+))?/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255,m[4]===undefined?1:+m[4]];m=c.match(/rgba?\\(([^)]+)\\)/);const p=m[1].split(/[ ,\\/]+/).map(Number);return [p[0],p[1],p[2],p.length>3?p[3]:1]};
+const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const over=(top,base)=>top.slice(0,3).map((v,i)=>v*top[3]+base[i]*(1-top[3]));
+const out={};
+for(const dark of [false,true])for(const lead of ['paper','ink'])for(const pal of ['harbor','lagoon','verdant','twilight','copper']){
+ S.screen='analytics';S.dark=dark;S.lead=lead;S.pal=pal;UI.page='ai';UI.aiState='idle';render();
+ const a=document.querySelector('.aiscope'),st=getComputedStyle(a),base=parse(getComputedStyle(document.querySelector('.lead')).backgroundColor);
+ const bg=over(parse(st.backgroundColor),base),x=lum(parse(st.color)),y=lum(bg);
+ out[[dark,lead,pal].join('/')]={ratio:(Math.max(x,y)+.05)/(Math.min(x,y)+.05),radius:st.borderRadius,height:a.getBoundingClientRect().height};
+}
+return out;"""
+        data = chrome_probe('screen=analytics', '', measure)
+        self.assertEqual(len(data), 20)
+        self.assertEqual({key: value for key, value in data.items() if value['ratio'] < 4.5}, {})
+        self.assertEqual({key: value for key, value in data.items() if not value['radius'].startswith(('999', '22'))}, {})  # a capsule, not the 14 pt lead button
+        self.assertEqual({key: value for key, value in data.items() if value['height'] < 44}, {})
+
+    def test_the_scope_capsule_rule_wins_over_the_lead_button_rule(self):
+        text = MOCKUP.read_text()
+        self.assertIn('.lead>button.aiscope{', text)
+        self.assertNotRegex(text, r'(?m)^\.aiscope\{')
+
+    def test_empty_answer_has_no_records_claim_and_no_records_pill(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({pill: scroll.querySelectorAll('[data-action="ai-records"]').length, text: scroll.textContent}));
+""", "selectReviewScenario('empty'); S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'example'; UI.aiAsked = tr(AN_AI_SPEND)")
+        self.assertEqual(data['pill'], 0)
+        self.assertNotIn('0 actual', data['text'])
+        self.assertIn('Fixture response', data['text'])
+
+    def test_sending_an_empty_question_is_a_no_op_so_no_answer_lacks_a_question(self):
+        data = browser("""
+page.document.getElementById('ai-query').value = '   ';
+page.document.querySelector('[data-action="ai-submit"]').click();
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({state: page.run('UI.aiState'), asked: page.run('UI.aiAsked'), bubbles: scroll.querySelectorAll('.aiq').length, status: scroll.querySelectorAll('.aiprog').length}));
+""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'")
+        self.assertEqual(data, {'state': 'idle', 'asked': '', 'bubbles': 0, 'status': 0})
+
+    def test_fact_card_action_name_keeps_the_new_state_until_the_insight_opens(self):
+        data = browser("""
+const label = () => page.document.querySelector('.fcard .act').getAttribute('aria-label');
+const out = {before: label()};
+page.run("AN.seen.add('laptop'); render()");
+out.after = label();
+console.log(JSON.stringify(out));
+""", "S.screen = 'overview'")
+        self.assertEqual(data, {'before': 'Open the insight: Laptop plan, New', 'after': 'Open the insight: Laptop plan'})
+
+    def test_story_source_rows_carry_the_exact_share_and_the_days_left(self):
+        data = browser("""
+console.log(JSON.stringify(page.document.getElementById('scroll').querySelectorAll('.page .sec .row').map(r => r.textContent)));
+""", "UI.page = 'story:september'")
+        rows = ' | '.join(data)
+        self.assertRegex(rows, r'54\.60\s?%[^|]*Share of expense')
+        self.assertRegex(rows, r'Days covered[^|]*6 days left')
+
+    def test_hidden_analytics_reaches_the_hidden_insights_and_the_hidden_story(self):
+        data = browser("""
+const doc = page.document, text = () => doc.getElementById('scroll').textContent;
+const out = {screen: text(), fcard: doc.querySelectorAll('.fcard').length, fill: doc.querySelectorAll('.fcard .ftrk i').length, track: doc.querySelectorAll('.fcard .ftrk').length,
+  rows: doc.querySelectorAll('.an-fact-rows .row').map(r => r.querySelector('.t').textContent), story: doc.querySelectorAll('[data-action="story-page"]').length};
+doc.querySelector('[data-action="story-page"]').click();
+out.storyText = text(); out.storyParas = doc.querySelectorAll('.story-p').map(x => x.textContent);
+page.run("UI.page = null; render()");
+doc.querySelector('[data-action="insight-page:subscriptions"]').click();
+out.subs = text();
+console.log(JSON.stringify(out));
+""", "hiddenAmounts = true; S.screen = 'analytics'")
+        self.assertEqual((data['fcard'], data['fill'], data['track'], data['story']), (1, 0, 1, 1))
+        self.assertEqual(len(data['rows']), 2)  # the share row names a category chosen by rank and its percent, so it does not show
+        self.assertNotIn('Housing', data['screen'])
+        self.assertNotRegex(data['screen'], r'€\d|\d\s?%|\d+\s?h\b')
+        self.assertEqual(data['storyParas'], ['This story shows amounts. Amounts are hidden.'])
+        self.assertNotRegex(data['storyText'], r'€\d')
+        self.assertNotRegex(data['subs'], r'€\d')

@@ -175,7 +175,7 @@ for (const route of ['off', 'openai', 'chatgpt']) {
   const text = q('#scroll').textContent;
   out[route] = {text, composer: !!q('[data-action="ai-submit"]'), field: !!q('#ai-query'), settings: !!q('#scroll [data-action="st-page:ai"]')};
   if (route === 'off') { click('ai-example'); out.offExample = q('#scroll').textContent; }
-  if (route === 'openai') { click('ai-submit'); out.submitted = q('#scroll').textContent; click('st-page:ai'); out.aiPage = {key: page.run('UI.sheet.key'), text: dialog()}; click('close'); }
+  if (route === 'openai') { q('#ai-query').value = 'What changed?'; click('ai-submit'); out.submitted = q('#scroll').textContent; click('st-page:ai'); out.aiPage = {key: page.run('UI.sheet.key'), text: dialog()}; click('close'); }
 }
 console.log(JSON.stringify(out));
 """)
@@ -203,7 +203,7 @@ page.run("ST.ai.route = 'off'; S.screen = 'analytics'; render()"); click('ai');
 const off = q('#scroll').textContent;
 page.run("ST.ai.route = 'anthropic'; render()");
 const cloud = q('#scroll').textContent;
-click('st-open'); click('st-page:ai'); click('st-runs');
+click('st-page:ai'); click('st-runs');  /* Ask AI is a pushed page with Back; its route cell opens the AI settings */
 console.log(JSON.stringify({off, cloud, runs: dialog(), key: page.run('UI.sheet.key')}));
 """, lang='ru')
         self.assertIn('Анализ ИИ выключен', data['off'])

@@ -103,7 +103,7 @@ page.document.querySelector('[data-action="close"]').click();
 page.run("S.screen = 'capital'; render()"); page.document.querySelector('[data-action="capital-snapshots"]').click(); views.snapshots = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="close"]').click();
 page.run("S.screen = 'analytics'; render()"); page.run("ST.ai.route = 'device'"); page.document.querySelector('[data-action="ai"]').click(); page.document.querySelector('[data-action="ai-example"]').click(); views.ai = page.document.getElementById('scroll').textContent;
-page.document.querySelector('[data-action="ai-submit"]').click(); views.unavailable = page.document.getElementById('scroll').textContent;
+page.document.getElementById('ai-query').value = 'Что изменилось?'; page.document.querySelector('[data-action="ai-submit"]').click(); views.unavailable = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="ai-back"]').click(); page.document.querySelector('[data-action="more"]').click(); page.document.querySelector('[data-action="privacy"]').click(); views.private = page.document.getElementById('scroll').textContent;
 console.log(JSON.stringify(views));
 """)

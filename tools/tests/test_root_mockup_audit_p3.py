@@ -113,7 +113,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             page.run("S.screen='overview'; render()");
             const overview = page.document.getElementById('scroll');
             assert.ok(overview.textContent.includes('About 0.5 of a monthly net pay'));
-            assert.ok(!overview.textContent.includes('not time lost'));
+            assert.ok(overview.textContent.includes('A money comparison, not time lost'), 'the fact card keeps the owner qualifier of DESIGN.md section 7');
             const caption = overview.querySelector('#category-values-overview p.vh');
             assert.ok(caption && caption.textContent.includes('rounded to two decimals'), 'the category scope stays as the accessible description');
             page.run("S.screen='planning'; render()");
