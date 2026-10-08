@@ -783,10 +783,12 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .hero .unit{font-size:32px}
 .lead .cap .cv{color:var(--lead-ink)}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
-.lead .cap .su{white-space:nowrap;display:inline-flex;align-items:center;gap:.25em}
-.lead .cap .su i{display:inline-flex}.lead .cap .su.warn i{color:var(--lead-warn,var(--warn))}.lead .cap .su.neg i{color:var(--lead-neg,var(--neg))}
-.lead .cap .su .sf{font-size:1em}
+.lead .cap .su,.lead .figs .su{white-space:nowrap;display:inline-flex;align-items:center;gap:.25em}
+.lead .cap .su i,.lead .figs .su i{display:inline-flex}.lead .cap .su.warn i,.lead .figs .su.warn i{color:var(--lead-warn,var(--warn))}.lead .cap .su.neg i,.lead .figs .su.neg i{color:var(--lead-neg,var(--neg))}
+.lead .cap .su .sf,.lead .figs .su .sf{font-size:1em}.lead .figs .su{font-weight:600;color:var(--lead-ink)}
 .nw{white-space:nowrap}
+/* a caption part stays whole while it fits a line; one wider than the line (a long Russian phrase at xxL) wraps inside itself instead of running past the edge */
+.cap>.nw{display:inline-block;max-width:100%;white-space:normal;vertical-align:baseline}
 .sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative;z-index:2}
 .sent .chip:not(.plain){line-height:1.15}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
@@ -2356,18 +2358,20 @@ function heroUnit(kind, value, unit, o = {}) {
   return `<div class="hero hero-unit hero-${kind}" aria-label="${esc(n + ' ' + (L2(o.spoken || unit) || ''))}"><span>${n}</span>${u(unit)}</div>`;
 }
 /* caption parts: a string (secondary, no break inside), { b } (label color, Medium: a status word or the lead word), { v } (a value in the label color),
-   { su: [tone, word, amount] } (the status unit: symbol, word, and amount as one unbreakable unit; tone warn or neg), { html } (raw). Joined with " · " that sticks to the next part. */
+   { su: [tone, word, amount] } (the status unit: symbol, word, and amount as one unbreakable unit; tone warn or neg), { html } (raw). Each part but the last ends with a no-break space and a dot, then a normal space: the dot stays on the line of the part it follows and a wrap falls after it, so a separator never starts a line (DESIGN.md section 4, Localization). */
+const statusUnit = (tone, word, amount) => `<b class="su ${tone}"><i aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(tr(L2(word)))}${amount ? '\u00A0' + esc(amount) : ''}</b>`;
 function capLine(parts, o = {}) {
   const part = (p) => {
     if (p == null || p === '') return '';
     if (typeof p === 'string' || Array.isArray(p)) return `<span class="nw">${esc(tr(L2(p)))}</span>`;
     if (p.b !== undefined) return `<b class="nw">${esc(tr(L2(p.b)))}</b>`;
     if (p.v !== undefined) return `<span class="cv nw">${esc(L2(p.v))}</span>`;
-    if (p.su) { const [tone, word, amount] = p.su; return `<b class="su ${tone}"><i aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i>${esc(tr(L2(word)))}${amount ? '\u00A0' + esc(amount) : ''}</b>`; }
+    if (p.su) return statusUnit(...p.su);
     if (p.html !== undefined) return p.html;
     return '';
   };
-  const html = parts.map((p) => [part(p), !!(p && p.su)]).filter(([h]) => h).map(([h, su], i) => (i === 0 ? h : su ? `<span class="nw"> ·\u00A0${h}</span>` : ` ·\u00A0${h}`)).join('');
+  const items = parts.map(part).filter(Boolean);
+  const html = items.map((h, i) => (i < items.length - 1 ? `${h}\u00A0· ` : h)).join('');
   return `<div class="cap${o.cls ? ' ' + o.cls : ''}">${html}</div>`;
 }
 /* one resolving action on a card: a capsule; prominent = the tint fill with on-tint text */
@@ -3012,11 +3016,12 @@ function screenPlanning() {
   const b = D.budget;
   const toCover = D.envelopes.filter((e) => e.spent > e.limit).reduce((sum, e) => sum + actualMinor(e.spent.toFixed(2)) - actualMinor(e.limit.toFixed(2)), 0) / 100;
   const worst = plMostOverEnvelope();
-  /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit · Even pace amount · status unit; the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
+  /* Planning · Budget board: Remaining hero; caption Remaining · Expense limit, then the figures Even pace and Status (the status unit); the sentence with the spent amount, the limit, and the days left, or the envelope chip and its over amount; Cover overspend as the one resolving action; the status lives in the caption, so the foot keeps the legend only */
   const lead = `<div class="lead">
     ${trow(T('planning'), stepper('Sep 2026', { last: true }))}
     ${hero(b.remaining)}
     ${plBudgetCaption(b)}
+    ${plBudgetFigs(b)}
     ${summarySentence(plBudgetSentence(b, worst), 'planning-summary')}
     ${worst && !isReadOnly() ? actCapsule('Cover overspend', 'cover:' + worst.c, { icon: 'arrow.left.arrow.right' }) : ''}
     ${paceChart(b)}
@@ -3719,8 +3724,8 @@ const MESSAGES = {
     "Продление {date}"
   ],
   "monthlyRenews": [
-    "Monthly · renews {date}",
-    "Ежемесячно · продление {date}"
+    "Monthly\u00A0· renews {date}",
+    "Ежемесячно\u00A0· продление {date}"
   ],
   "queryLabel": [
     "Search: {query}",
@@ -5320,16 +5325,16 @@ const plSubsBlock = (o = {}) => {
   return sec({ title: 'Subscriptions', chev: o.chev, right: plSubsHeaderValue(), body: `<div class="rows">${shown.map(plSubRow).join('')}</div><p class="secfoot">${msg(hiddenAmounts ? 'plSubsShownHidden' : 'plSubsShown', { shown: shown.length, count: D.subs.length })}</p>` });
 };
 const plMostOverEnvelope = () => D.envelopes.filter((e) => e.spent > e.limit).sort((a, c) => (c.spent - c.limit) - (a.spent - a.limit))[0] || null;
-/* the budget caption: Remaining · Expense limit (with the scope route) · Even pace amount, once · the status unit; hidden mode keeps the first two parts only */
+/* the budget caption: Remaining · Expense limit (with the scope route); hidden mode and the figures row below it share the same two parts */
 function plBudgetCaption(b, o = {}) {
   const info = `<button type="button" class="info" data-action="budget-scope" aria-label="${esc(tr('Budget scope'))}" aria-haspopup="dialog">${sf('info.circle')}</button>`;
-  const parts = [{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }];
-  if (!o.hidden) {
-    parts.push({ v: `${tr('Even pace')} ${fmt(b.paceAmount)}` });
-    if (b.spent > b.limit) parts.push({ su: ['neg', PL_OVER, fmt(b.spent - b.limit)] });
-    else if (b.ahead > 0) parts.push({ su: ['warn', PL_AHEAD, fmt(b.ahead)] });
-  }
-  return capLine(parts);
+  return capLine([{ b: 'Remaining' }, { html: `<span class="nw">${esc(tr('Expense limit'))} ${info}</span>` }]);
+}
+/* the budget figures: the even-pace amount once, and the status unit (Over or Ahead, symbol and word with the amount) as its own labelled figure; the shared .figs grammar, two figures under one caption; hidden mode has no figures row */
+function plBudgetFigs(b) {
+  const status = b.spent > b.limit ? ['neg', PL_OVER, b.spent - b.limit] : b.ahead > 0 ? ['warn', PL_AHEAD, b.ahead] : null;
+  const fig = (k, v) => `<div class="f"><div class="k">${esc(tr(k))}</div><div class="v">${v}</div></div>`;
+  return `<div class="figs">${fig('Even pace', esc(fmt(b.paceAmount)))}${status ? fig('Status', statusUnit(status[0], status[1], fmt(status[2]))) : ''}</div>`;
 }
 /* the budget sentence: spent, limit, and the days left; with an over envelope the second sentence names it with one chip and its over amount, and the days clause gives way (three amounts, one chip) */
 function plBudgetSentence(b, worst) {

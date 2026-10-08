@@ -296,8 +296,8 @@ console.log(JSON.stringify(results));
         self.assertNotEqual(data[0]['selectedKey'], data[1]['selectedKey'])
         self.assertIn('Fri 2 Oct', data[0]['before'])
         self.assertIn('пт 2 окт.', data[0]['ru'])
-        self.assertIn('Monthly · renews 2 Oct', data[1]['before'])
-        self.assertIn('Ежемесячно · продление 2 окт.', data[1]['ru'])
+        self.assertIn('Monthly\u00a0· renews 2 Oct', data[1]['before'])
+        self.assertIn('Ежемесячно\u00a0· продление 2 окт.', data[1]['ru'])
         for result in data:
             self.assertIn('Internet', result['ru'])
             self.assertIn('24,90', result['ru'])

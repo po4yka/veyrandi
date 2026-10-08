@@ -2198,3 +2198,116 @@ return out;"""
         handoff = (ROOT / 'docs/design/mockups/root-screens.handoff.md').read_text()
         self.assertIn('## Transactions search and filter tokens (audit finding TX-1, 2026-10-08)', handoff)
         self.assertIn('Remove filter Category: Groceries', handoff)
+
+
+class CaptionSeparatorAndPlanningFiguresTests(unittest.TestCase):
+    """PL-1 (merged with CA-13): a caption separator dot ends the part before it, so a wrap never starts a line with it (DESIGN.md section 4, Localization). The Planning lead keeps one caption row and states the even-pace amount and the status unit as two labelled figures under it."""
+
+    def test_capline_ends_each_part_but_the_last_with_a_no_break_space_a_dot_and_a_normal_space(self):
+        data = browser("""
+const cap = (parts) => page.run('capLine(' + JSON.stringify(parts) + ')');
+console.log(JSON.stringify({
+  two: cap([{b: 'Remaining'}, 'Expense limit']),
+  one: cap(['Only']),
+  skipped: cap(['A', '', null, 'B']),
+  unit: cap([{b: 'Spent'}, {su: ['neg', 'Over', '€1.00']}, 'tail']),
+}));
+""")
+        nbsp = ' '
+        self.assertEqual(data['two'], f'<div class="cap"><b class="nw">Remaining</b>{nbsp}· <span class="nw">Expense limit</span></div>')
+        self.assertEqual(data['one'], '<div class="cap"><span class="nw">Only</span></div>')
+        self.assertEqual(data['skipped'], f'<div class="cap"><span class="nw">A</span>{nbsp}· <span class="nw">B</span></div>', 'an empty part leaves no dangling dot')
+        self.assertIn(f'</b>{nbsp}· <b class="su neg">', data['unit'])
+        self.assertIn(f'</b>{nbsp}· <span class="nw">tail</span>', data['unit'])
+        for html in data.values():
+            self.assertNotRegex(html, r'[^ ]·', 'a dot always follows a no-break space')
+            self.assertNotRegex(html, r'^<div class="cap">·|· </div>', 'no dot leads or trails the caption')
+
+    def test_every_capline_caller_joins_with_the_glued_dot(self):
+        pages = ["S.screen = 'planning'", "S.screen = 'planning'; UI.page = 'subscription:Internet'", "S.screen = 'planning'; UI.page = 'trip'", "S.screen = 'planning'; UI.page = 'category:groceries'",
+                 "S.screen = 'planning'; UI.page = 'category:transport'", "S.screen = 'capital'", "S.screen = 'capital'; UI.page = 'account:Everyday'", "S.screen = 'analytics'; UI.page = 'insight:laptop'",
+                 "S.screen = 'planning'; selectReviewScenario('hidden')"]
+        for setup in pages:
+            for lang in ('en', 'ru'):
+                data = browser("""
+const caps = page.document.getElementById('scroll').querySelectorAll('div.cap').map((c) => c.innerHTML);
+console.log(JSON.stringify(caps));
+""", (f"S.lang = '{lang}'; " if lang == 'ru' else '') + setup)
+                self.assertTrue(data, setup)
+                for html in data:
+                    self.assertNotRegex(html, r'[^ ]·', f'{setup} {lang}')
+                    self.assertNotRegex(html, r'· ', f'{setup} {lang}')
+
+    def test_the_planning_caption_row_has_two_parts_and_the_pace_and_status_are_two_labelled_figures(self):
+        for lang, keys, cap, status in (('en', ['Even pace', 'Status'], 'Remaining · Expense limit', 'Over €107.72'), ('ru', ['Равномерный темп', 'Состояние'], 'Остаток · лимит расходов', 'Перерасход 107,72 €')):
+            data = browser("""
+const lead = page.document.querySelector('.lead'), cap = lead.querySelector('div.cap'), figs = lead.querySelector('.figs');
+const f = figs.querySelectorAll('.f');
+console.log(JSON.stringify({cap: cap.textContent, capInfo: cap.querySelectorAll('button.info').length, paceInCap: cap.textContent.includes('320') || cap.querySelectorAll('.su').length,
+  count: f.length, keys: f.map((x) => x.querySelector('.k').textContent), pace: f[0].querySelector('.v').textContent, status: f[1].querySelector('.v').textContent,
+  symbol: f[1].querySelectorAll('.su.neg i svg').length, hidden: f[1].querySelector('.su i').getAttribute('aria-hidden'), order: [cap, figs, lead.querySelector('.sentcard, .sent')].map((el) => lead.children.indexOf(el))}));
+""", f"S.screen = 'planning'; S.lang = '{lang}'")
+            self.assertEqual(data['cap'].strip(), cap, lang)
+            self.assertEqual((data['capInfo'], data['paceInCap']), (1, False), lang)
+            self.assertEqual((data['count'], data['keys']), (2, keys), lang)
+            self.assertEqual(data['status'], status, lang)
+            self.assertEqual((data['symbol'], data['hidden']), (1, 'true'), lang)
+            self.assertEqual(data['order'], sorted(data['order']), 'the caption row is followed by the figures row and then the summary sentence')
+            self.assertEqual(data['order'][1], data['order'][0] + 1, 'the figures row directly follows the caption row')
+
+    def test_ahead_shows_the_warning_unit_on_pace_shows_only_the_pace_figure_and_hidden_mode_has_no_figures_row(self):
+        data = browser("""
+const read = (setup) => { page.run(setup + '; render()'); const lead = page.document.querySelector('.lead');
+  return {keys: lead.querySelectorAll('.figs .k').map((k) => k.textContent), warn: lead.querySelectorAll('.figs .su.warn').length, neg: lead.querySelectorAll('.figs .su.neg').length, status: lead.querySelectorAll('.figs .f')[1]?.querySelector('.v').textContent ?? null,
+    figs: lead.querySelectorAll('.figs').length, cap: lead.querySelector('div.cap').textContent}; };
+console.log(JSON.stringify({ahead: read('D.budget.spent = 380; D.budget.ahead = 60'), pace: read('D.budget.spent = 320; D.budget.ahead = 0'), hidden: read("selectReviewScenario('hidden')")}));
+""", "S.screen = 'planning'")
+        self.assertEqual((data['ahead']['keys'], data['ahead']['warn'], data['ahead']['neg'], data['ahead']['status']), (['Even pace', 'Status'], 1, 0, 'Ahead €60.00'))
+        self.assertEqual((data['pace']['keys'], data['pace']['warn'] + data['pace']['neg'], data['pace']['status']), (['Even pace'], 0, None))
+        self.assertEqual(data['hidden']['figs'], 0)
+        self.assertEqual(data['hidden']['cap'].strip(), 'Remaining · Expense limit')
+
+    def test_the_figures_status_word_uses_the_label_color_and_a_caption_part_may_wrap_inside_itself(self):
+        css = MOCKUP.read_text()
+        self.assertRegex(css, r'\.lead \.figs \.su\{[^}]*color:var\(--lead-ink\)')
+        self.assertIn('.lead .cap .su,.lead .figs .su{white-space:nowrap', css)
+        rule = css_rule('.cap>.nw')
+        for declaration in ('display:inline-block', 'max-width:100%', 'white-space:normal'):
+            self.assertIn(declaration, rule)
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for line layout')
+    def test_no_caption_line_starts_with_a_separator_or_runs_past_the_lead_in_english_and_russian_at_both_widths_and_sizes(self):
+        measure = """
+const out = [];
+document.getElementById('scroll').querySelectorAll('div.cap, .figs').forEach((el) => {
+  const chars = [], walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) for (let i = 0; i < n.textContent.length; i++) {
+    const ch = n.textContent[i]; if (/\\s/.test(ch) && ch !== '\\u00A0') continue;
+    const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getBoundingClientRect(); if (b.width) chars.push({ch, top: Math.round(b.top), left: b.left, right: b.right});
+  }
+  const lines = {};
+  chars.forEach((c) => { const k = Object.keys(lines).find((t) => Math.abs(t - c.top) < 6); (lines[k ?? c.top] ||= []).push(c); });
+  const firsts = Object.values(lines).map((l) => l.sort((a, b) => a.left - b.left)[0].ch).join('');
+  const lead = el.closest('.lead, .tp-card') || el.parentElement, edge = lead.getBoundingClientRect().right;
+  out.push({text: el.textContent.slice(0, 50), lines: Object.keys(lines).length, firsts, over: Math.max(0, ...chars.map((c) => c.right)) > edge + 0.5});
+});
+return out;"""
+        cases = [('screen=planning', ''), ('screen=planning', "UI.page='subscription:Internet';render()"), ('screen=planning&detail=ro', "UI.page='trip';render()"),
+                 ('screen=planning', "UI.page='category:groceries';render()"), ('screen=capital', "selectReviewScenario('missing-rate');render()"),
+                 ('screen=analytics', "UI.page='insight:laptop';render()")]
+        variants = ('', '&size=xxL', '&size=xxL&profile=compact', '&size=xxL&lang=ru&profile=compact', '&lang=ru&size=xxL')
+        for fragment, setup in cases:
+            for variant in variants:
+                for line in chrome_probe(fragment + variant, setup, measure):
+                    self.assertNotRegex(line['firsts'], r'[·–—-]', f'{fragment}{variant} {setup} {line}')
+                    self.assertFalse(line['over'], f'{fragment}{variant} {setup} {line}')
+
+    def test_the_hub_records_the_change_as_applied_and_the_handoff_describes_it(self):
+        index = (ROOT / 'docs/design/index.html').read_text()
+        entry = [line for line in index.splitlines() if 'Caption separator and Planning figures by the 2026-10-08 audit' in line]
+        self.assertEqual(len(entry), 1)
+        self.assertIn("state: 'applied'", entry[0])
+        self.assertIn('PL-1', entry[0])
+        handoff = (ROOT / 'docs/design/mockups/root-screens.handoff.md').read_text()
+        self.assertIn('## Caption separator and Planning figures (audit findings PL-1 and CA-13, 2026-10-08)', handoff)
+        self.assertIn('a figures row with the even-pace amount and the status unit', handoff)
