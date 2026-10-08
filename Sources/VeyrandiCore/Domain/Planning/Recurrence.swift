@@ -1,5 +1,3 @@
-import Foundation
-
 public enum RecurrenceSchedule: Hashable, Sendable {
     case daily(every: Int)
     case weekly(every: Int, weekdays: Set<Int>)
