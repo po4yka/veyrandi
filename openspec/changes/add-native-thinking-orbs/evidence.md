@@ -83,3 +83,13 @@ public API. Contract edits are documentation only; production TDD is not applica
 Strict validation: `./tools/openspec.sh validate add-native-thinking-orbs --strict --no-interactive`
 passed before implementation. Visibility envelopes preserve stable-mark contrast while allowing
 the newly required pole, packet, and edge fades.
+
+### Visibility envelopes
+
+- `swift test --filter OrbContrastTests`: RED had 6 expected visibility issues; GREEN passed
+  3 tests. Separate visibility multiplies contrast-mapped base ink; stable mark floors are unchanged.
+- `swift test --filter 'OrbRenderingTests/transientDrawing|OrbBatchTests/visibility'`: RED had
+  2 expected failures (lost batch visibility and a fully faded mark still drawn). GREEN with
+  `|OrbContrastTests` added passed 5 tests. The real Canvas renders no pixels at zero visibility.
+- Logs: `.local-output/thinking-orbs-choreography/core/{visibility,render}-{red,green}.log`.
+  A temporary read-only environment-key compile error was fixed before recording behavioral RED.

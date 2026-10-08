@@ -3,6 +3,18 @@ import Testing
 
 @Suite("Orb mark contrast")
 struct OrbContrastTests {
+    @Test("Transient visibility fades after contrast mapping without changing stable marks")
+    func visibility() {
+        for increased in [false, true] {
+            let stable = OrbContrast.opacity(0.6, increased: increased)
+            #expect(OrbContrast.opacity(0.6, increased: increased, visibility: 0) == 0)
+            #expect(OrbContrast.opacity(0.6, increased: increased, visibility: 0.5) == stable / 2)
+            #expect(OrbContrast.opacity(0.6, increased: increased, visibility: 1) == stable)
+            #expect(OrbContrast.opacity(0.6, increased: increased, visibility: -1) == 0)
+            #expect(OrbContrast.opacity(0.6, increased: increased, visibility: 2) == stable)
+        }
+    }
+
     @Test("Standard contrast keeps a visible floor and frame order", arguments: ThinkingOrbState.allCases)
     func standard(state: ThinkingOrbState) {
         for size in ThinkingOrbSize.allCases {

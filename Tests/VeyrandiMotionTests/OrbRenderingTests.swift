@@ -5,6 +5,25 @@ import Testing
 @Suite("Native orb view boundary")
 @MainActor
 struct OrbRenderingTests {
+    @Test("The production Canvas fully fades transient dots and edges")
+    func transientDrawing() throws {
+        for visibility in [0.0, 1.0] {
+            let point = OrbPoint(horizontal: 0, vertical: 0, depth: 0)
+            let frame = OrbFrame(
+                dots: [OrbDot(point: point, radius: 1.2, opacity: 0.8, visibility: visibility)],
+                lines: [
+                    OrbLine(
+                        start: point, end: OrbPoint(horizontal: 0.8, vertical: 0, depth: 0), opacity: 0.8,
+                        visibility: visibility)
+                ])
+            let renderer = ImageRenderer(
+                content: OrbDrawing(frame: frame, size: .regular)
+                    .frame(width: 64, height: 64))
+            let pixels = try drawnPixels(#require(renderer.cgImage))
+            #expect(visibility == 0 ? pixels == 0 : pixels > 0)
+        }
+    }
+
     @Test("Every inactive pattern renders at its requested size", arguments: ThinkingOrbState.allCases)
     func render(state: ThinkingOrbState) throws {
         for size in ThinkingOrbSize.allCases {

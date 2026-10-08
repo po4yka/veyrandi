@@ -56,7 +56,7 @@ public struct ThinkingOrb: View {
     }
 }
 
-private struct OrbDrawing: View {
+struct OrbDrawing: View {
     let frame: OrbFrame
     let size: ThinkingOrbSize
     @Environment(\.colorSchemeContrast) private var contrast
@@ -65,8 +65,10 @@ private struct OrbDrawing: View {
         Canvas { context, bounds in
             let scale = min(bounds.width, bounds.height) * 0.38
             let increased = contrast == .increased
-            func shading(_ opacity: Double) -> GraphicsContext.Shading {
-                .color(.primary.opacity(OrbContrast.opacity(opacity, increased: increased)))
+            func shading(_ batch: OrbBatch) -> GraphicsContext.Shading {
+                .color(
+                    .primary.opacity(
+                        OrbContrast.opacity(batch.opacity, increased: increased, visibility: batch.visibility)))
             }
             func position(_ point: OrbPoint) -> CGPoint {
                 CGPoint(x: bounds.width / 2 + point.horizontal * scale, y: bounds.height / 2 + point.vertical * scale)
@@ -87,8 +89,8 @@ private struct OrbDrawing: View {
                     }
                 }
                 switch batch.kind {
-                case .lines: context.stroke(path, with: shading(batch.opacity), lineWidth: size == .inline ? 0.5 : 0.75)
-                case .dots: context.fill(path, with: shading(batch.opacity))
+                case .lines: context.stroke(path, with: shading(batch), lineWidth: size == .inline ? 0.5 : 0.75)
+                case .dots: context.fill(path, with: shading(batch))
                 }
             }
         }

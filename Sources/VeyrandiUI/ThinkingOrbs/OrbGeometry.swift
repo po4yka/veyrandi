@@ -18,12 +18,14 @@ struct OrbDot: Equatable, Sendable {
     let point: OrbPoint
     let radius: Double
     let opacity: Double
+    var visibility: Double = 1
 }
 
 struct OrbLine: Equatable, Sendable {
     let start: OrbPoint
     let end: OrbPoint
     let opacity: Double
+    var visibility: Double = 1
 }
 
 enum OrbMark: Equatable, Sendable {
@@ -34,6 +36,13 @@ enum OrbMark: Equatable, Sendable {
         switch self {
         case .dot(let dot): dot.point.depth
         case .line(let line): (line.start.depth + line.end.depth) / 2
+        }
+    }
+
+    var visibility: Double {
+        switch self {
+        case .dot(let dot): dot.visibility
+        case .line(let line): line.visibility
         }
     }
 
@@ -79,6 +88,7 @@ struct OrbBatch: Equatable, Sendable {
     let kind: Kind
     let opacity: Double
     var marks: [OrbMark]
+    var visibility: Double = 1
 }
 
 extension OrbFrame {
@@ -87,10 +97,11 @@ extension OrbFrame {
         var result: [OrbBatch] = []
         for mark in marks {
             let opacity = (mark.opacity / OrbBatch.opacityStep).rounded() * OrbBatch.opacityStep
-            if let last = result.last, last.kind == mark.kind, last.opacity == opacity {
+            let visibility = (mark.visibility / OrbBatch.opacityStep).rounded() * OrbBatch.opacityStep
+            if let last = result.last, last.kind == mark.kind, last.opacity == opacity, last.visibility == visibility {
                 result[result.count - 1].marks.append(mark)
             } else {
-                result.append(OrbBatch(kind: mark.kind, opacity: opacity, marks: [mark]))
+                result.append(OrbBatch(kind: mark.kind, opacity: opacity, marks: [mark], visibility: visibility))
             }
         }
         return result

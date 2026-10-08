@@ -3,6 +3,17 @@ import Testing
 
 @Suite("Orb draw batches")
 struct OrbBatchTests {
+    @Test("Visibility changes cannot disappear inside a shared draw batch")
+    func visibility() {
+        let point = OrbPoint(horizontal: 0, vertical: 0, depth: 0)
+        let frame = OrbFrame(dots: [
+            OrbDot(point: point, radius: 1, opacity: 0.8, visibility: 0),
+            OrbDot(point: point, radius: 1, opacity: 0.8, visibility: 1),
+        ])
+        #expect(frame.batches.count == 2)
+        #expect(frame.batches.flatMap(\.marks) == frame.marks)
+    }
+
     @Test("Batches keep depth order and merge dense frames into fewer draw calls", arguments: ThinkingOrbState.allCases)
     func batches(state: ThinkingOrbState) {
         for size in ThinkingOrbSize.allCases {
