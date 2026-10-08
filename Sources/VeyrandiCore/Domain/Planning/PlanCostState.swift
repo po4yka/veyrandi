@@ -12,7 +12,10 @@ struct PlanCostState {
         gapKinds[text] = kind
     }
     /// `available` holds the selected costs whose chain of included-in-parent links reaches a selected cost.
-    mutating func include(_ cost: CostComponent, available: Set<EntityID<CostComponent>>) throws {
+    /// A `quote` replaces the estimate range of the cost and adds a gap when it had expired.
+    mutating func include(
+        _ cost: CostComponent, available: Set<EntityID<CostComponent>>, quote: PlanCostQuote? = nil
+    ) throws {
         if cost.definition.pricing.includedInParent {
             guard let parent = cost.definition.parent, available.contains(parent.id) else {
                 gap("included cost missing parent \(cost.id.rawValue)", kind: cost.definition.kind)
@@ -27,11 +30,13 @@ struct PlanCostState {
             let value = try context.converted(price)?.scaled(by: ExactRational(pricing.quantity ?? .one))
             range = ExactEstimateRange(low: value, target: value, high: value)
         } else {
+            let estimate = quote?.range ?? pricing.estimate
             range = try ExactEstimateRange(
-                low: pricing.estimate.low.flatMap { try context.converted($0) },
-                target: pricing.estimate.target.flatMap { try context.converted($0) },
-                high: pricing.estimate.high.flatMap { try context.converted($0) })
+                low: estimate.low.flatMap { try context.converted($0) },
+                target: estimate.target.flatMap { try context.converted($0) },
+                high: estimate.high.flatMap { try context.converted($0) })
         }
+        if quote?.expired == true { gap("expired estimate \(cost.id.rawValue)", kind: cost.definition.kind) }
         // The price of an included child changes the totals only when it moves a deposit; `result` reports that gap.
         if range.target == nil, !excluded.contains(cost.id) {
             gap("unknown plan cost \(cost.id.rawValue)", kind: cost.definition.kind)

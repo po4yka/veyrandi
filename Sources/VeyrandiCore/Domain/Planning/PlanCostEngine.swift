@@ -28,6 +28,8 @@ public struct PlanCostInput: Hashable, Sendable {
     public var descendants: [PlannedSpending] = []
     /// The period the estimate describes. A comparison needs both sides to name the same period.
     public var horizon: FinancialDateRange?
+    /// Quotes for estimate-priced components. The latest observation up to the cutoff day prices a component.
+    public var revisions: [EstimateRevision] = []
     public init(
         plan: PlannedSpending, variants: [PlanVariant], selected: Set<EntityID<PlanVariant>>,
         components: [CostComponent], tax: [EntityID<CostComponent>: PlanTaxBasis] = [:]
@@ -68,7 +70,8 @@ public enum PlanCostEngine {
             [PlanningEngineCapture.record(input.plan.id, input.plan.metadata)]
                 + input.descendants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.variants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.components.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+                + input.components.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.revisions.map(capture))
         guard input.plan.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-cost-v1", value: nil, gaps: ["inactive plan"])
@@ -89,8 +92,9 @@ public enum PlanCostEngine {
                 && owners[$0.id].map(activePlans.contains) == true
         }
         let available = available(selected)
+        let quotes = quotes(input, cutoff: context.cutoff)
         for cost in selected where cost.definition.kind != .tax || input.tax[cost.id] == nil {
-            try state.include(cost, available: available)
+            try state.include(cost, available: available, quote: quotes[cost.id])
         }
         try resolveTaxes(input, selected: selected, state: &state)
         let value = try state.result(
@@ -150,6 +154,7 @@ public enum PlanCostEngine {
         }
         try PlanningValidation.unique(input.variants.map(\.id))
         try CostComponent.validateHierarchy(input.components)
+        try validateRevisions(input, spaceID: context.basis.spaceID)
         let componentIDs = Set(input.components.map(\.id))
         guard Set(input.tax.keys).isSubset(of: componentIDs) else {
             throw DomainValidationError.missingReference("plan tax component")

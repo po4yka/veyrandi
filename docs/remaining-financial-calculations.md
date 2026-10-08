@@ -204,10 +204,16 @@ unknown-cost gap. Included children and included taxes do not add cost twice. Ex
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop
 future intent cost while surviving commitments remain payable.
-`PlanCostEngine` does not read `EstimateRevision` records or quote expiry
-(`EstimateBasis.expiresAt`) yet. It prices a component from its current
-definition, so an expired quote does not mark the result stale. Marking stale
-costs needs an effective-revision rule and an as-of instant, and is a later slice.
+`PlanCostInput.revisions` holds `EstimateRevision` quotes. The effective revision of a
+component is the one with financial effect that was observed before the end of the cutoff day
+(UTC), with the latest observation; equal observations go to the higher record revision, then
+the lower id. It replaces the estimate range of its component. A quote is expired when its
+`EstimateBasis.expiresAt` is earlier than the start of the cutoff day in UTC, so a quote that
+expires during the cutoff day is still valid. An expired effective revision keeps the values and
+adds the gap `expired estimate <component id>` with the cost kind. A revision must belong to the
+input space and name a component of the input, and an active revision for a component that has a
+unit price fails with `invalidValue("estimate revision unit price")`. Trashed revisions and
+revisions observed after the cutoff day change nothing. Each revision is a captured input.
 A plan with no selected variant has no value and a gap; a selected variant without
 components is a known zero. `required` governs completion only, so a selected optional
 component counts in every total. A tax base that is trashed, unselected or dropped

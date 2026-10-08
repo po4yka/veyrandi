@@ -29,8 +29,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 6. F345 estimate revisions
 
-- [ ] 6.1 Add tests in `Tests/VeyrandiCoreTests/Planning/Remaining/PlanCostRevisionTests.swift` for each scenario of the requirement, including tie-breaks, a unit-priced component, a foreign space, a missing component and captured inputs. Observe red.
-- [ ] 6.2 Add `revisions` to `PlanCostInput`, resolve the effective revision, add the expired gap and the capture. Update `docs/remaining-financial-calculations.md`. Check: focused suites for plan cost.
+- [x] 6.1 Add tests in `Tests/VeyrandiCoreTests/Planning/Remaining/PlanCostRevisionTests.swift` for each scenario of the requirement, including tie-breaks, a unit-priced component, a foreign space, a missing component and captured inputs. Observe red.
+- [x] 6.2 Add `revisions` to `PlanCostInput`, resolve the effective revision, add the expired gap and the capture. Update `docs/remaining-financial-calculations.md`. Check: focused suites for plan cost.
 
 ## 7. F332 carry gap text
 
