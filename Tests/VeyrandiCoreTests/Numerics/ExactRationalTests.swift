@@ -43,6 +43,17 @@ struct ExactRationalTests {
         #expect(result.canonicalDenominator == "2")
     }
 
+    @Test("Zero added on either side keeps the other fraction")
+    func zeroSum() throws {
+        let third = try ExactRational(numerator: .one, denominator: ExactDecimal("-3"))
+        for sum in [try third.adding(.zero), try ExactRational.zero.adding(third)] {
+            #expect(sum == third)
+            #expect(sum.canonicalNumerator == "-1")
+            #expect(sum.canonicalDenominator == "3")
+        }
+        #expect(try ExactRational.zero.adding(.zero) == .zero)
+    }
+
     @Test("Equivalent finite operands reduce to one canonical fraction")
     func canonicalFraction() throws {
         let value = try ExactRational(numerator: ExactDecimal("2"), denominator: ExactDecimal("6"))

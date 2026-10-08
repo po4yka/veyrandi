@@ -2,47 +2,43 @@ enum CardFundingCapture {
     static func context(_ read: CardFundingRead) throws -> FinancialCalculationContext {
         let records = read.funding.records
         let space = read.funding.basis.spaceID
-        var context = try FinancialCalculationContext(
+        let context = try FinancialCalculationContext(
             basis: read.funding.basis, cutoff: read.funding.cutoff,
             reportingCurrency: read.funding.reportingCurrency, rates: records.rates)
-        context = try context.capturing(
-            records.accounts.map {
-                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
-            })
-        context = try context.capturing(
-            records.units.map { unit in
-                let ref = ScopedReference(spaceID: space, id: unit.id)
-                let value: CalculationInputValue
-                if case .anchored(let balance) = records.balances[ref] {
-                    value = .money(name: "balance", value: balance)
-                } else {
-                    value = .missing(name: "balance", reason: "No anchored balance")
-                }
-                return try FinancialInputCapture.record(ref, metadata: unit.metadata, values: [value])
-            })
-        context = try context.capturing(
-            records.targets.map {
-                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
-            })
-        context = try context.capturing(
-            records.allocations.map {
-                try FinancialInputCapture.record(
-                    .init(spaceID: space, id: $0.id), metadata: $0.metadata, values: allocationValues($0))
-            })
-        context = try context.capturing(
-            records.uses.map {
-                try FinancialInputCapture.record(
-                    .init(spaceID: space, id: $0.id), metadata: $0.metadata,
-                    values: useValues($0, rate: records.consumptionRates[$0.id]))
-            })
-        context = try context.capturing(records.events.flatMap { try eventRecords($0, space: space) })
-        return try context.capturing(
-            read.bindings.map {
-                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        // One capture: each `capturing` call checks and sorts every input captured so far again.
+        var inputs = try records.accounts.map {
+            try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        }
+        inputs += try records.units.map { unit in
+            let ref = ScopedReference(spaceID: space, id: unit.id)
+            let value: CalculationInputValue
+            if case .anchored(let balance) = records.balances[ref] {
+                value = .money(name: "balance", value: balance)
+            } else {
+                value = .missing(name: "balance", reason: "No anchored balance")
             }
-                + read.links.map {
-                    try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
-                })
+            return try FinancialInputCapture.record(ref, metadata: unit.metadata, values: [value])
+        }
+        inputs += try records.targets.map {
+            try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        }
+        inputs += try records.allocations.map {
+            try FinancialInputCapture.record(
+                .init(spaceID: space, id: $0.id), metadata: $0.metadata, values: allocationValues($0))
+        }
+        inputs += try records.uses.map {
+            try FinancialInputCapture.record(
+                .init(spaceID: space, id: $0.id), metadata: $0.metadata,
+                values: useValues($0, rate: records.consumptionRates[$0.id]))
+        }
+        inputs += try records.events.flatMap { try eventRecords($0, space: space) }
+        inputs += try read.bindings.map {
+            try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        }
+        inputs += try read.links.map {
+            try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+        }
+        return try context.capturing(inputs)
     }
 
     private static func eventRecords(_ event: LedgerEvent, space: SpaceID) throws -> [CalculationInputRevision] {

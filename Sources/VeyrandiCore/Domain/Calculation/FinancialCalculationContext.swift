@@ -27,10 +27,11 @@ public struct FinancialCalculationContext: Hashable, Sendable {
             for field in input.values { try field.datum?.requireScope(basis.spaceID) }
         }
         // The context is canonical: equal captures compare equal whatever order the caller used.
-        self.inputs = inputs.sorted { $0.reference.calculationOrder < $1.reference.calculationOrder }.map {
+        // The order key is built once per input, not twice per comparison.
+        self.inputs = inputs.map { (key: $0.reference.calculationOrder, input: $0) }.sorted { $0.key < $1.key }.map {
             CalculationInputRevision(
-                reference: $0.reference, revision: $0.revision, values: $0.values.sorted { $0.fieldName < $1.fieldName }
-            )
+                reference: $0.input.reference, revision: $0.input.revision,
+                values: $0.input.values.sorted { $0.fieldName < $1.fieldName })
         }
     }
 

@@ -237,5 +237,138 @@ import VeyrandiCore
         let result = try CardFundingEngine.summary(
             binding: fixture.request.binding, read: accepted, currentReadBasis: accepted.funding.basis)
         #expect(result.value?.reserve.value == (try ExactRational(ExactDecimal("20.01"))))
+        let summary = try #require(result.value)
+        #expect(result.gaps.isEmpty)
+        #expect(summary.debt == (try Money("40", currency: .usd)))
+        #expect(summary.unreservedDebt == MoneyCalculations.quantity(try Money("19.99", currency: .usd)))
+        #expect(summary.readFundingShortage == MoneyCalculations.quantity(Money(.zero, currency: .usd)))
+        try expectCanonicalCapture(result.context.inputs, read: accepted, fixture: fixture, count: count)
+    }
+
+    /// Each record of the read is one input, in the canonical order of the context.
+    private func expectCanonicalCapture(
+        _ inputs: [CalculationInputRevision], read: CardFundingRead, fixture: CardFundingFixture, count: Int
+    ) throws {
+        let space = fixture.base.metadata.spaceID
+        let perTag: [String: Int] = [
+            "Account": 2, "AccountUnit": 2, "FundingTarget": 2, "FundingAllocation": count + 2,
+            "FundingUse": count + 1, "LedgerEvent": count + 1, "EventComponent": count + 1,
+            "AccountMovement": count + 1, "CardReserveBinding": 1, "CardReserveLink": count + 1,
+        ]
+        #expect(inputs.count == 6 * count + 14)
+        #expect(inputs.allSatisfy { $0.revision == .initial })
+        #expect(Dictionary(grouping: inputs, by: \.reference.stableTag).mapValues(\.count) == perTag)
+        let keys = inputs.map { $0.reference.stableTag + ":" + $0.reference.rawValue.uuidString }
+        #expect(keys == keys.sorted())
+        #expect(inputs.allSatisfy { $0.values.map(\.fieldName) == $0.values.map(\.fieldName).sorted() })
+        func input<Record: DomainEntity>(_ id: EntityID<Record>) throws -> CalculationInputRevision {
+            try #require(inputs.first { $0.reference == EntityPointer(ScopedReference(spaceID: space, id: id)) })
+        }
+        let link = try #require(read.links.last)
+        let use = try #require(read.funding.records.uses.first { $0.id == link.use })
+        let destination = try #require(read.funding.records.reassignments.first { $0.use == link.use }).destination
+        let target = try #require(read.bindings.first).target.id.rawValue.uuidString
+        let cent = try Money("0.01", currency: .usd)
+        #expect(try input(link.id).values.isEmpty)
+        #expect(
+            try input(use.id).values == [
+                .label(name: "allocation", value: use.allocation.id.rawValue.uuidString),
+                .money(name: "amount", value: cent),
+                .label(name: "kind", value: "reassigned \(target) confirmed=false"),
+            ])
+        #expect(
+            try input(destination).values == [
+                .money(name: "amount", value: cent), .missing(name: "period", reason: "No allocation period"),
+                .label(name: "target", value: target),
+            ])
+        #expect(try input(fixture.cardUnit.id).values == [.money(name: "balance", value: Money("-40", currency: .usd))])
+        let event = try #require(read.funding.records.events.last)
+        #expect(try input(event.id).values == [.date(name: "financialDate", value: fixture.base.day)])
+        let component = try #require(event.components.first)
+        #expect(try input(component.id).values == [.money(name: "amount", value: Money("1", currency: .usd))])
+        let movement = try #require(event.movements.first)
+        #expect(try input(movement.id).values == [.money(name: "amount", value: Money("-1", currency: .usd))])
+    }
+
+    @Test func purchasePaidByTwoCardsCapsEachCardAndTheActual() throws {
+        let fixture = try CardFundingFixture()
+        let second = try withSecondCardReserve(fixture)
+        let metadata = fixture.base.metadata
+        let space = metadata.spaceID
+        let secondUnit = try #require(second.records.units.last)
+        let component = try EventComponent(metadata: metadata, purpose: .expense, amount: Money("100", currency: .usd))
+        let actual = ScopedReference(spaceID: space, id: component.id)
+        let eventID = EntityID<LedgerEvent>()
+        let movementIDs = (EntityID<AccountMovement>(), EntityID<AccountMovement>())
+        // The same purchase with the card parts given; the IDs stay, so existing links still name it.
+        func purchase(first: String, second: String) throws -> LedgerEvent {
+            try LedgerEvent(
+                id: eventID, metadata: metadata, dates: .init(financialDate: fixture.base.day),
+                content: .init(
+                    components: [component],
+                    movements: [
+                        try AccountMovement(
+                            id: movementIDs.0, metadata: metadata, component: actual, unit: fixture.cardUnit,
+                            amount: Money(first, currency: .usd)),
+                        try AccountMovement(
+                            id: movementIDs.1, metadata: metadata, component: actual, unit: secondUnit,
+                            amount: Money(second, currency: .usd)),
+                    ]))
+        }
+        func request(_ binding: CardReserveBinding, _ amount: String) throws -> CardFundingRequest {
+            CardFundingRequest(
+                binding: .init(spaceID: space, id: binding.id), allocation: fixture.request.allocation, actual: actual,
+                adjustment: try .init(amount: Money(amount, currency: .usd), action: .purchase))
+        }
+        var records = second.records
+        records.events = [try purchase(first: "-60", second: "-40")]
+        var read = CardFundingRead(
+            funding: try .init(
+                basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: second.bindings)
+        let firstCard = try #require(second.bindings.first)
+        let secondCard = try #require(second.bindings.last)
+        for (binding, amount) in [(firstCard, "30"), (firstCard, "30"), (secondCard, "40")] {
+            read = try CardFundingEngine.accept(
+                request(binding, amount), read: read, currentReadBasis: read.funding.basis)
+        }
+        #expect(read.links.count == 3)
+        let result = try CardFundingEngine.summary(
+            binding: fixture.request.binding, read: read, currentReadBasis: read.funding.basis)
+        #expect(result.value?.reserve == MoneyCalculations.quantity(try Money("60", currency: .usd)))
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(
+                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis)
+        }
+        records = read.funding.records
+        records.events = [try purchase(first: "-50", second: "-50")]
+        let even = CardFundingRead(
+            funding: try .init(
+                basis: read.funding.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: read.bindings, links: read.links)
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.summary(
+                binding: fixture.request.binding, read: even, currentReadBasis: even.funding.basis)
+        }
+        // A direct consumption of 30 shares the cap of the purchase with the reserves of both cards.
+        records = second.records
+        records.events = [try purchase(first: "-60", second: "-40")]
+        let consumption = try FundingUse(
+            metadata: metadata, allocation: fixture.request.allocation, money: Money("30", currency: .usd),
+            kind: .consumed(actual))
+        records.uses = [consumption]
+        read = CardFundingRead(
+            funding: try .init(
+                basis: fixture.base.basis, cutoff: fixture.base.day, reportingCurrency: .usd, records: records),
+            bindings: second.bindings)
+        for (binding, amount) in [(firstCard, "30"), (secondCard, "40")] {
+            read = try CardFundingEngine.accept(
+                request(binding, amount), read: read, currentReadBasis: read.funding.basis)
+        }
+        // The first card holds 30 of its 60, but the purchase is full: 30 and 40 reserved and 30 consumed.
+        #expect(throws: DomainValidationError.outOfRange("card actual reserve coverage")) {
+            try CardFundingEngine.accept(
+                request(firstCard, "0.01"), read: read, currentReadBasis: read.funding.basis)
+        }
     }
 }

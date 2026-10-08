@@ -159,13 +159,17 @@ enum CardFundingValidation {
         _ request: CardFundingRequest, actual: ResolvedFinancialComponent, read: CardFundingRead,
         index: CardFundingIndex, includeNew: Bool = true
     ) throws {
+        // Each candidate is converted once and counts toward the actual and, on the same binding, the card.
         var total: ExactRational = .zero
+        var cardReserved: ExactRational = .zero
         let requests = (index.linksByActual[request.actual] ?? []).map(\.request) + (includeNew ? [request] : [])
         for candidate in requests {
             let amount = try CardPaymentEvidence.converted(
                 candidate.adjustment.amount, to: actual.component.amount.currency,
-                event: actual.event, cutoff: read.funding.cutoff, explicit: candidate.adjustment.conversion)
-            total = try total.adding(amount.value)
+                event: actual.event, cutoff: read.funding.cutoff, explicit: candidate.adjustment.conversion
+            ).value
+            total = try total.adding(amount)
+            if candidate.binding == request.binding { cardReserved = try cardReserved.adding(amount) }
         }
         let binding = try self.binding(request.binding, read: read, index: index)
         let movements = actual.movements
@@ -181,19 +185,12 @@ enum CardFundingValidation {
         let card = try PlanningValidation.total(side.map(\.amount), currency: nativeCurrency)
         let sameDirection = movements.filter { $0.amount.isNegative == card.isNegative }
         let sideTotal = try PlanningValidation.total(sameDirection.map(\.amount), currency: nativeCurrency)
-        var cardReserved: ExactRational = .zero
-        for candidate in requests where candidate.binding == request.binding {
-            let amount = try CardPaymentEvidence.converted(
-                candidate.adjustment.amount, to: actual.component.amount.currency,
-                event: actual.event, cutoff: read.funding.cutoff, explicit: candidate.adjustment.conversion)
-            cardReserved = try cardReserved.adding(amount.value)
-        }
+        let actualAmount = ExactRational(actual.component.amount.amount)
         let portion = try ExactRational(card.amount).divided(by: ExactRational(sideTotal.amount))
-        let capacity = try ExactRational(actual.component.amount.amount).multiplied(by: portion)
+        let capacity = try actualAmount.multiplied(by: portion)
         let consumed = try index.consumedByActual.get()[request.actual] ?? .zero
         guard try cardReserved.compared(to: capacity) != .orderedDescending,
-            try total.adding(consumed).compared(to: ExactRational(actual.component.amount.amount))
-                != .orderedDescending
+            try total.adding(consumed).compared(to: actualAmount) != .orderedDescending
         else {
             throw DomainValidationError.outOfRange("card actual reserve coverage")
         }
