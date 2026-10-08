@@ -78,6 +78,29 @@ struct BudgetSpendingTests {
         #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("25")))
     }
 
+    // F50: a retained deposit is consumption of the account that held it, although its movement is neutral.
+    @Test func accountRuleCountsARetainedDepositOnItsOwnAccount() throws {
+        var scenario = try BudgetScenario()
+        try scenario.addPeriod(0, 0, limit: "500")
+        let other = try scenario.addUnit()
+        let spaceID = scenario.fixture.metadata.spaceID
+        let retained = try EventComponent(
+            metadata: scenario.fixture.metadata, purpose: .retainedDeposit, amount: Money("200", currency: .usd))
+        let neutral = try AccountMovement(
+            metadata: scenario.fixture.metadata, component: .init(spaceID: spaceID, id: retained.id), unit: other,
+            amount: Money("0", currency: .usd))
+        scenario.events = [
+            try scenario.fixture.expense("40"),
+            try LedgerEvent(
+                metadata: scenario.fixture.metadata, dates: .init(financialDate: scenario.fixture.day),
+                content: .init(components: [retained], movements: [neutral])),
+        ]
+        var selection = BudgetCalculationSelection()
+        let account = ScopedReference<Account>(spaceID: spaceID, id: other.account.id)
+        selection.rules = [try scenario.rule(.init(accounts: [account]))]
+        #expect(try scenario.evaluate(selection: selection).value?.first?.spending.value == (try rational("200")))
+    }
+
     @Test func tagRuleSelectsOnlyTheTaggedSplit() throws {
         var scenario = try BudgetScenario()
         try scenario.addPeriod(0, 0, limit: "500")

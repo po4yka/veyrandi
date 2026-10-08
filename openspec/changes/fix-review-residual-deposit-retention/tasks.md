@@ -2,16 +2,16 @@
 
 ## 1. F50 Ledger rule: a retained deposit is cash-neutral
 
-- [ ] 1.1 Write the failing ledger tests: exposure -500, return +300 and a retained deposit of 200 with a zero movement are accepted and the balance is the opening less 200; the retention leaves the balance unchanged. Observe red.
-- [ ] 1.2 Write the failing ledger tests: a retained deposit with a -200 or +200 movement is rejected as `retained deposit cash movement`; a retained deposit on a EUR component with a USD unit needs no conversion basis; an expense, fee, exposure and return with a zero movement are rejected as `zero money movement`. Observe red.
-- [ ] 1.3 Allow a zero amount in `AccountMovement` and move the nonzero rule to `LedgerEvent` validation with the retained deposit exception. Make 1.1 and 1.2 green.
-- [ ] 1.4 Change the existing assertions that the new rule makes wrong: the old deposit movement test, the zero movement test, the activity classification row and the retained deposit test fixtures. State the reason in the commit body.
-- [ ] 1.5 Write the failing activity test: a retained deposit adds its component amount to expenses and nothing else. Make it green.
+- [x] 1.1 Write the failing ledger tests: exposure -500, return +300 and a retained deposit of 200 with a zero movement are accepted and the balance is the opening less 200; the retention leaves the balance unchanged. Observe red.
+- [x] 1.2 Write the failing ledger tests: a retained deposit with a -200 or +200 movement is rejected as `retained deposit cash movement`; a retained deposit on a EUR component with a USD unit needs no conversion basis; an expense, fee, exposure and return with a zero movement are rejected as `zero money movement`. Observe red.
+- [x] 1.3 Allow a zero amount in `AccountMovement` and move the nonzero rule to `LedgerEvent` validation with the retained deposit exception. Make 1.1 and 1.2 green.
+- [x] 1.4 Change the existing assertions that the new rule makes wrong: the old deposit movement test, the zero movement test, the activity classification row and the retained deposit test fixtures. State the reason in the commit body.
+- [x] 1.5 Write the failing activity test: a retained deposit adds its component amount to expenses and nothing else. Make it green.
 
 ## 2. F50 Reports and budgets read the neutral movement
 
-- [ ] 2.1 Write the failing report test: a retained deposit gives one expense row per account with zero cash flow. Observe red, then weight a zero movement as one in `ReportRowSelection.accountShares`. Green.
-- [ ] 2.2 Write the budget test: an account-restricted budget counts a retained deposit. It passes without a code change, and the evidence says so.
+- [x] 2.1 Write the failing report test: a retained deposit gives one expense row per account with zero cash flow. Observe red, then weight a zero movement as one in `ReportRowSelection.accountShares`. Green.
+- [x] 2.2 Write the budget test: an account-restricted budget counts a retained deposit. It passes without a code change, and the evidence says so.
 
 ## 3. F50 Plan actuals and funding agree
 

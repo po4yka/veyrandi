@@ -25,6 +25,8 @@ public struct EventComponent: Hashable, DomainEntity {
     }
 }
 
+/// A signed money movement on one account unit. A zero amount is the neutral movement of a retained deposit, which
+/// names the unit that held the deposit and moves no money; `LedgerEvent` requires every other movement to be nonzero.
 public struct AccountMovement: Hashable, DomainEntity {
     public let id: EntityID<AccountMovement>
     public let metadata: RecordMetadata
@@ -40,7 +42,6 @@ public struct AccountMovement: Hashable, DomainEntity {
         try unit.metadata.require(spaceID: metadata.spaceID)
         guard amount.currency == unit.currency else { throw DomainValidationError.currencyMismatch }
         try amount.requireEntryPrecision()
-        try amount.requireNonzero()
         self.id = id
         self.metadata = metadata
         self.component = component
