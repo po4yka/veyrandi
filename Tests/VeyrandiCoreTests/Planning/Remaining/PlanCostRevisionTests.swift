@@ -103,7 +103,7 @@ struct PlanCostRevisionTests {
         let cost = try estimated("100")
         let trashed = try revision(
             cost, target: "150", observed: instant(days: -5), expires: instant(days: -3),
-            state: .trashed(removedAt: Date().addingTimeInterval(3600)))
+            state: .trashed(removedAt: instant(days: -4)))
         let future = try revision(cost, target: "190", observed: instant(days: 1, hours: 1), expires: instant(days: 5))
         let result = try evaluate([cost], [trashed, future])
         #expect(try target(result) == (try decimal("100")))
