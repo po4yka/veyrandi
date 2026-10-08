@@ -8,6 +8,8 @@ public struct ThinkingOrbStatusRow: View {
     private let onCancel: (() -> Void)?
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.locale) private var locale
+    /// Distance from the first baseline to the orb center. It follows the body text size.
+    @ScaledMetric(relativeTo: .body) private var orbBaselineOffset = 5.0
 
     public init(
         state: ThinkingOrbState, label: LocalizedStringResource, isActive: Bool = true,
@@ -32,7 +34,9 @@ public struct ThinkingOrbStatusRow: View {
         localized.locale = locale
         return HStack(alignment: .firstTextBaseline, spacing: 8) {
             ThinkingOrb(state: state, size: .inline, isActive: isActive)
-                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 5 }
+                .alignmentGuide(.firstTextBaseline) { [orbBaselineOffset] in
+                    $0[VerticalAlignment.center] + orbBaselineOffset
+                }
             Text(localized)
                 .font(.body)
                 .fixedSize(horizontal: false, vertical: true)
