@@ -132,7 +132,9 @@ reached. A zero stated limit has no threshold state.
 Rollover is zero, positive-only or signed. A cap restricts only positive carry.
 An unknown prior carry makes dependent capacity unknown. Carry from a period
 that ends after the cutoff is provisional: later periods keep the value and list
-a "budget carry provisional" gap while that carry flows into them. Closed periods retain
+a "budget carry provisional from <source period id>" gap, followed by the usual period
+attribution, while that carry flows into them. The source is the period whose rollover produced
+the carry, so a chain of unfinished periods lists a different text for each receiving period. Closed periods retain
 their previous basis and expose divergence after an actual correction. Cash
 assignment budgets use current funding assignments and outstanding backing;
 they do not convert an expense limit into available cash. An allocation counts

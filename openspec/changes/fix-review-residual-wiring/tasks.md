@@ -34,8 +34,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 7. F332 carry gap text
 
-- [ ] 7.1 Update `BudgetRolloverTests.swift` to the source-naming text and add the chain test with two different gap texts. Observe red.
-- [ ] 7.2 Track `carrySource` in `BudgetEngineState.swift`. Update the docs line. Check: focused suite.
+- [x] 7.1 Update `BudgetRolloverTests.swift` to the source-naming text and add the chain test with two different gap texts. Observe red.
+- [x] 7.2 Track `carrySource` in `BudgetEngineState.swift`. Update the docs line. Check: focused suite.
 
 ## 8. F826 debt payoff gap arrays
 
