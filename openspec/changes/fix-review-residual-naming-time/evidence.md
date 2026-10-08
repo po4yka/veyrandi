@@ -15,4 +15,4 @@
 | swift test --jobs 4 -Xswiftc -warnings-as-errors | pass: 1641 tests in 263 suites, plus 9, 178 and 84 tests in the other targets |
 | ./tools/lint.sh | pass, exit 0 |
 | ./tools/openspec.sh validate fix-review-residual-naming-time --strict --no-interactive | valid |
-| ./tools/check-specs.sh | 31 of 32 items pass; the failing item is the archived fix-review-reporting-ui-app (tasks 30.5 and 30.6 open by design), not this change |
+| ./tools/check-specs.sh | 31 of 32 items pass; the failing item is the archived fix-review-reporting-ui-app (tasks 30.5 and 30.6 open by design), not this change; the same failure exists on origin/main and is outside this change |

@@ -25,5 +25,5 @@
 
 - [x] 5.1 Full `swift test -Xswiftc -warnings-as-errors` passes.
 - [x] 5.2 `./tools/lint.sh` passes.
-- [x] 5.3 `./tools/openspec.sh validate fix-review-residual-naming-time --strict --no-interactive` and `./tools/check-specs.sh` pass.
+- [x] 5.3 `./tools/openspec.sh validate fix-review-residual-naming-time --strict --no-interactive` passes. `./tools/check-specs.sh` passes 31 of 32 items; the one failure is the archived fix-review-reporting-ui-app change (2 incomplete tasks), which this branch does not touch and which fails the same way on origin/main.
 - [x] 5.4 The working tree is clean.
