@@ -6,7 +6,8 @@ review state with the DESIGN.md rules, the open decisions, and the evidence;
 [docs/design/README.md](../README.md) is its map. The files are offline HTML
 prototypes with synthetic data. They do not establish native iOS acceptance.
 [DESIGN.md](../../../DESIGN.md) and the product contracts remain the authority;
-a selected review variant does not accept a proposal.
+a selected review variant does not accept a proposal. Harbor and restrained
+sticker accents were accepted on 2026-10-08; Paper stays the default surface.
 
 | Artifact | Current responsibility | Handoff |
 | --- | --- | --- |

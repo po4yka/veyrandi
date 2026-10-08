@@ -14,7 +14,8 @@ Russian application copy, distinct record and report tasks, and review scenarios
 The card system integration of 2026-10-07 adds the subscription, account, category,
 trip, and insight pages, the AI change preview sheet, the report filter bar, the entry
 context chip, and the Balance and Request status cards of a shared trip.
-Harbor, Ink, sticker chips, and the lead hero size remain proposals in DESIGN.md.
+Harbor and restrained sticker chips were accepted on 2026-10-08; the 48 pt lead
+hero was accepted on 2026-10-07. Ink remains a proposal in DESIGN.md.
 
 ## Sources
 
@@ -134,8 +135,8 @@ templates, and dispatched control events. Independent Python Decimal calculation
 check the ledger. The runtime harness has no layout or accessibility engine.
 See the change evidence for exact commands and outcomes.
 The review notes use Shown for HTML content, Proposed for pending owner
-decisions, and Checked for these source and template checks. Selecting Harbor,
-Ink, sticker chips, or the 48 pt hero does not accept those proposals.
+decisions, and Checked for these source and template checks. Harbor, restrained stickers, and the 48 pt hero are accepted design decisions;
+selecting Ink does not accept that proposal.
 The first visible Overview block supplies the lead sheet in the temporary
 Customize arrangement; hidden mode removes financial values and marks while
 keeping neutral Over time tracks.

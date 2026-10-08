@@ -515,7 +515,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .hero.hero-state{font-size:28px}
 
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
-/* --- flat (default): the original rules, unchanged --- */
+/* --- flat (alternative): the original rules, unchanged --- */
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
 .chip.neutral{background:var(--lead-fill)}
@@ -877,7 +877,7 @@ function chip(id, text) {
 const summarySentence = (content, action, category = '') => `<button type="button" class="sent" data-action="${action}" aria-haspopup="dialog"${category ? ` data-summary-category="${category}"` : ''}>${content}</button>`;
 const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
 /* ===== entity stickers, ported from card-use-cases.html (chip kinds: category, account, merchant, person, trip, date, count, status, rate, app, space) ===== */
-const STICKER_STYLES = [{ id: 'flat' }, { id: 'stk' }]; /* flat is the DESIGN.md default; stk is the sticker proposal (S.chips) */
+const STICKER_STYLES = [{ id: 'flat' }, { id: 'stk' }]; /* flat remains available; stk is the accepted sticker default (S.chips) */
 /* Tag and Mono remove the identity color, so they apply only to kinds without an identity color. */
 const STK_NEUTRAL_KINDS = ['count', 'status', 'rate', 'space', 'date', 'app', 'account', 'person'];
 
@@ -1816,7 +1816,7 @@ const SCREENS = {
   capital: ['Capital', 'building.classical.columns', 'building.classical.columns.fill', screenCapital],
   analytics: ['Analytics', 'chart.bar.xaxis', 'chart.bar.xaxis', screenAnalytics],
 };
-const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
+const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
 const L10N = { en: { overview: 'Overview', transactions: 'Transactions', planning: 'Planning', capital: 'Capital', analytics: 'Analytics', space: 'Personal', add: 'Add' },
   ru: { overview: 'Обзор', transactions: 'Операции', planning: 'Планирование', capital: 'Капитал', analytics: 'Аналитика', space: 'Личное', add: 'Добавить' } };
 const T = (k) => L10N[S.lang][k];
@@ -3281,7 +3281,7 @@ function renderPanel() {
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Content width</h2><div class="opt">${b(S.profile === 'large', '440 × 956', 'profile:large')}${b(S.profile === 'compact', '375 × 812', 'profile:compact')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
-    <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker', 'prop')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
+    <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
     <h2>Application language</h2><div class="opt">${b(S.lang === 'en', 'EN', 'lang:en')}${b(S.lang === 'ru', 'RU', 'lang:ru')}</div>
@@ -3311,7 +3311,7 @@ function renderNotes() {
   const proposals = [
     ['stickers', 'Sticker chips', S.chips === 'sticker', 'A category tile with a white keyline, shadow, and tilt on the sentence chip and trip cover. Flat remains available.'],
     ['ink', 'Ink lead', S.lead === 'ink' && !S.dark, 'A near-black lead sheet in light appearance only. Paper is the default; dark appearance uses the dark paper surface.'],
-    ['harbor', 'Harbor palette', S.pal === 'harbor', 'An alternative to the accepted Lagoon default tint.'],
+    ['harbor', 'Harbor palette', S.pal === 'harbor', 'Accepted default tint since 2026-10-08; Lagoon remains available.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
   ];
   document.getElementById('notes').innerHTML = `<h2>Shown · this HTML template</h2><p>${esc(NOTES[S.screen])}</p>
@@ -3321,8 +3321,8 @@ function renderNotes() {
     <p><b>Lead sheet.</b> The default arrangement uses a solid grouped-background lead surface with nominal 38 pt bottom corners, followed by plain sections with inset hairlines. This CSS surface does not establish native rendering of the summary card.</p>
     <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
     <p><b>Category icons.</b> Planned rows use a category-color ring; recorded rows use a bare glyph. Browser contrast and native icon output are unrun.</p>
-    <h2>Proposed · owner decision needed</h2>
-    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="proposed" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${shown ? 'Selected for this review' : 'Not active in this review'}; owner acceptance is pending.</small></p>`).join('')}
+    <h2>Design decisions and open proposals</h2>
+    ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
     <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;

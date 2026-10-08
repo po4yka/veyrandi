@@ -51,6 +51,22 @@ def verify(root):
                 raise ValueError(f"Invalid upstream source: {name}")
             if not (folder / "LICENSE").is_file():
                 raise ValueError(f"Missing upstream license: {name}")
+        elif source["type"] == "archive":
+            filename = source.get("filename")
+            version = source.get("version")
+            archive_hash = source.get("sha256")
+            if (
+                not isinstance(filename, str)
+                or not re.fullmatch(r"[^/\\\x00-\x1f]+\.zip", filename)
+                or not isinstance(version, str)
+                or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version)
+                or not isinstance(archive_hash, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", archive_hash)
+            ):
+                raise ValueError(f"Invalid archive source: {name}")
+            # Archives carry no LICENSE file; record terms, or SPDX NOASSERTION when none are stated.
+            if not isinstance(entry.get("license"), str) or not entry["license"].strip():
+                raise ValueError(f"Missing archive license: {name}")
         elif source["type"] == "local":
             if source.get("author") != "po4yka" or entry["license"] != "PolyForm-Noncommercial-1.0.0":
                 raise ValueError(f"Invalid local provenance: {name}")
