@@ -13,8 +13,7 @@ struct OrbRenderingTests {
             let image = try #require(renderer.cgImage)
             #expect(image.width == Int(size.points * 2))
             #expect(image.height == Int(size.points * 2))
-            let bytes = try #require(image.dataProvider?.data)
-            #expect(CFDataGetLength(bytes) > 0)
+            #expect(try drawnPixels(image) >= 20)
         }
     }
 
@@ -56,5 +55,19 @@ struct OrbRenderingTests {
         let row = ThinkingOrbStatusRow(state: .breathing, label: "Обработка примера", isActive: false)
         let renderer = ImageRenderer(content: row.environment(\.locale, Locale(identifier: "ru")).frame(width: 335))
         #expect(renderer.cgImage != nil)
+    }
+
+    /// Counts pixels with visible coverage. An empty Canvas has none.
+    private func drawnPixels(_ image: CGImage) throws -> Int {
+        var bytes = [UInt8](repeating: 0, count: image.width * image.height * 4)
+        try bytes.withUnsafeMutableBytes { buffer in
+            let context = try #require(
+                CGContext(
+                    data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8,
+                    bytesPerRow: image.width * 4, space: CGColorSpaceCreateDeviceRGB(),
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+            context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        }
+        return stride(from: 3, to: bytes.count, by: 4).filter { bytes[$0] > 16 }.count
     }
 }

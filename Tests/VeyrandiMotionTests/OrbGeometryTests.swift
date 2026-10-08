@@ -7,9 +7,14 @@ struct OrbGeometryTests {
     func distinct(size: ThinkingOrbSize) {
         let frames = ThinkingOrbState.allCases.map { OrbGeometry.frame(state: $0, size: size, time: 0.6) }
         for (index, frame) in frames.enumerated() {
-            let isDistinct = !frames.prefix(index).contains(frame)
-            #expect(isDistinct)
             #expect(frame == OrbGeometry.frame(state: ThinkingOrbState.allCases[index], size: size, time: 0.6))
+            // Dot counts differ between patterns, so compare the occupied area instead of the arrays.
+            for other in frames.prefix(index) {
+                let first = occupiedCells(frame)
+                let second = occupiedCells(other)
+                let difference = Double(first.symmetricDifference(second).count) / Double(first.union(second).count)
+                #expect(difference >= 0.2)
+            }
         }
     }
 
@@ -52,10 +57,20 @@ struct OrbGeometryTests {
         for size in ThinkingOrbSize.allCases {
             let first = OrbGeometry.frame(state: state, size: size, time: 0.6)
             #expect(first != OrbGeometry.frame(state: state, size: size, time: 1.7))
-            let inline = OrbGeometry.frame(state: state, size: .inline, time: 0.6)
-            let regular = OrbGeometry.frame(state: state, size: .regular, time: 0.6)
-            #expect(inline.dots.count < regular.dots.count)
         }
+        let inline = OrbGeometry.frame(state: state, size: .inline, time: 0.6)
+        let regular = OrbGeometry.frame(state: state, size: .regular, time: 0.6)
+        #expect(inline.dots.count < regular.dots.count)
+    }
+
+    /// Cells of a 16 by 16 grid over the drawing area that contain at least one dot.
+    private func occupiedCells(_ frame: OrbFrame) -> Set<Int> {
+        Set(
+            frame.dots.map { dot in
+                let column = min(15, max(0, Int((dot.point.horizontal + 1.2) / 2.4 * 16)))
+                let row = min(15, max(0, Int((dot.point.vertical + 1.2) / 2.4 * 16)))
+                return row * 16 + column
+            })
     }
 
     private func checkPoint(_ point: OrbPoint) {
