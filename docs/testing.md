@@ -95,6 +95,15 @@ unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
 out of production sources. Use accessibility identifiers and bounded condition
 waits for UI actions; do not use fixed sleeps to hide a timing problem.
 
+Keychain round trips run only in `swift test` on macOS. Each round-trip test
+creates a temporary file Keychain with a random password and deletes it. The
+internal macOS `FXKeychainCredentials` initializer that takes this Keychain is
+the one test seam in production sources: without it, a test cannot route the
+store away from the Keychain of the host user. The tests then
+pass without a usable login Keychain, as on the CI runner, and never write to
+the Keychain of the host user. The unsigned Simulator test host has no Keychain
+entitlement, so only the credential tests that do not call the Keychain run there.
+
 ## Screenshot profiles
 
 SnapshotTesting 1.19.6 is an exact, test-only dependency. Images use exact pixel

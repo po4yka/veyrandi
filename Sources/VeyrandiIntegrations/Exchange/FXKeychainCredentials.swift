@@ -5,14 +5,27 @@ import VeyrandiCore
 
 public actor FXKeychainCredentials: FXCredentialStore {
     private let service: String
-    private let dataProtection: Bool
+    #if os(macOS)
+        /// The file Keychain of a test store; nil selects the data protection Keychain.
+        private let fileKeychain: SecKeychain?
+    #endif
     public init(service: String = "dev.po4yka.veyrandi.exchange.user-credentials") throws {
-        try self.init(service: service, dataProtection: true)
+        self.service = try Self.validated(service)
+        #if os(macOS)
+            fileKeychain = nil
+        #endif
     }
-    /// An unsigned macOS test host has no Keychain entitlement, so tests turn the data protection Keychain off.
-    init(service: String, dataProtection: Bool) throws {
+    #if os(macOS)
+        /// Keeps every item in `fileKeychain`. An unsigned macOS test host has no data protection Keychain
+        /// entitlement, and the login Keychain belongs to the host user, so tests pass a temporary file Keychain.
+        init(service: String, fileKeychain: sending SecKeychain) throws {
+            self.service = try Self.validated(service)
+            self.fileKeychain = fileKeychain
+        }
+    #endif
+    private static func validated(_ service: String) throws -> String {
         guard !service.isEmpty, service.count <= 200 else { throw FXError.invalidRequest }
-        self.service = service; self.dataProtection = dataProtection
+        return service
     }
     public func credential(for source: FXSource) throws -> String? {
         var query = identity(source)
@@ -61,13 +74,21 @@ public actor FXKeychainCredentials: FXCredentialStore {
         ]
     }
     /// `kSecUseDataProtectionKeychain` makes macOS use the same Keychain as iOS. The legacy macOS Keychain ignores
-    /// `kSecAttrAccessible` and would store the item with different semantics.
-    nonisolated func identity(_ source: FXSource) -> [CFString: Any] {
+    /// `kSecAttrAccessible` and would store the item with different semantics. A test store names its file Keychain
+    /// for an add (`kSecUseKeychain`) and for a search (`kSecMatchSearchList`).
+    func identity(_ source: FXSource) -> [CFString: Any] {
         var identity: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: source.rawValue,
             kSecAttrSynchronizable: false,
         ]
-        if dataProtection { identity[kSecUseDataProtectionKeychain] = true }
+        #if os(macOS)
+            if let fileKeychain {
+                identity[kSecUseKeychain] = fileKeychain
+                identity[kSecMatchSearchList] = [fileKeychain]
+                return identity
+            }
+        #endif
+        identity[kSecUseDataProtectionKeychain] = true
         return identity
     }
 }
