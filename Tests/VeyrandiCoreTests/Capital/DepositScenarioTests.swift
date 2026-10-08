@@ -397,19 +397,20 @@ struct DepositScenarioTests {
                 principal: Money("1000", currency: .usd), receivedInterest: references)
         }
         let events = [interest.event, principal.event, trashed.event]
-        try agreement([]).validateReceivedInterest(events)
-        try agreement([interest.reference]).validateReceivedInterest(events)
+        let range = try FinancialDateRange(start: day(1), end: day(20))
+        try agreement([]).validateReceivedInterest(events, within: range)
+        try agreement([interest.reference]).validateReceivedInterest(events, within: range)
         #expect(throws: DomainValidationError.invalidValue("deposit received interest")) {
-            try agreement([principal.reference]).validateReceivedInterest(events)
+            try agreement([principal.reference]).validateReceivedInterest(events, within: range)
         }
         #expect(throws: DomainValidationError.invalidValue("deposit received interest")) {
-            try agreement([trashed.reference]).validateReceivedInterest(events)
+            try agreement([trashed.reference]).validateReceivedInterest(events, within: range)
         }
         #expect(throws: DomainValidationError.missingReference("deposit received interest")) {
-            try agreement([missing]).validateReceivedInterest(events)
+            try agreement([missing]).validateReceivedInterest(events, within: range)
         }
         #expect(throws: DomainValidationError.missingReference("deposit received interest")) {
-            try agreement([interest.reference]).validateReceivedInterest([])
+            try agreement([interest.reference]).validateReceivedInterest([], within: range)
         }
     }
 }

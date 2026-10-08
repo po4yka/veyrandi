@@ -1,7 +1,10 @@
 /// Captures every deposit input that changes a result, so two evaluations with different values never share inputs.
 enum DepositInputCapture {
     static func inputs(_ input: DepositCalculationInput, closeEarly: Bool) throws -> [CalculationInputRevision] {
-        try [agreementRecord(input, closeEarly: closeEarly)] + input.terms.map(termsRecord)
+        let linked = Set(input.agreement.receivedInterest.map(\.id))
+        let events = input.events.filter { event in event.components.contains { linked.contains($0.id) } }
+        return try [agreementRecord(input, closeEarly: closeEarly)] + input.terms.map(termsRecord)
+            + CapitalArithmetic.inputs(events)
     }
 
     private static func agreementRecord(

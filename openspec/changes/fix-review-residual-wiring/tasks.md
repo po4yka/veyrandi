@@ -14,8 +14,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 3. Deposit received interest
 
-- [ ] 3.1 Add tests in `DepositScenarioTests.swift`: engine evaluation with a valid link keeps the amounts; a link dated after maturity or before opening fails with `outOfRange("deposit received interest date")`; a principal, a trashed and a missing link fail through the engine. Update the direct validator test to the new signature. Observe red.
-- [ ] 3.2 Add `events` to `DepositCalculationInput`, add the date range to `validateReceivedInterest` and call it in `DepositEngine.evaluate`. Check: focused suite.
+- [x] 3.1 Add tests in `DepositScenarioTests.swift`: engine evaluation with a valid link keeps the amounts; a link dated after maturity or before opening fails with `outOfRange("deposit received interest date")`; a principal, a trashed and a missing link fail through the engine. Update the direct validator test to the new signature. Observe red.
+- [x] 3.2 Add `events` to `DepositCalculationInput`, add the date range to `validateReceivedInterest` and call it in `DepositEngine.evaluate`. Check: focused suite.
 
 ## 4. F84 side events
 
