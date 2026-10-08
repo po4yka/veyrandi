@@ -29,4 +29,4 @@ Each fix has a failing-test task before the fix task. Record real red and green 
 ## 6. Close
 
 - [x] 6.1 Update `docs/domain-model.md` and `docs/data-model.md` for the changed rules.
-- [ ] 6.2 Run the full tests, `./tools/lint.sh`, strict validation and `./tools/check-specs.sh`; confirm a clean tree.
+- [x] 6.2 Run the full tests, `./tools/lint.sh`, strict validation and `./tools/check-specs.sh`; confirm a clean tree.
