@@ -28,7 +28,9 @@ struct PlanCostRevisionTests {
     ) throws -> EstimateRevision {
         let owner = space ?? fixture.finance.metadata.spaceID
         return try EstimateRevision(
-            id: id, metadata: RecordMetadata(spaceID: owner, revision: Revision(revision), state: state),
+            id: id,
+            metadata: RecordMetadata(
+                spaceID: owner, revision: Revision(revision), createdAt: instant(days: -10), state: state),
             component: .init(spaceID: owner, id: cost.id), range: EstimateRange(target: Money(target, currency: .usd)),
             basis: EstimateBasis(observedAt: observed, expiresAt: expires, source: "vendor"))
     }
