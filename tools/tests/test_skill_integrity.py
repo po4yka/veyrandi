@@ -21,7 +21,7 @@ class SkillIntegrityTests(unittest.TestCase):
         shutil.copy2(ROOT / "tools/verify-skills.py", self.root / "tools/verify-skills.py")
         for name in (
             "skills-lock.json", "package.json", "package-lock.json", "LICENSE",
-            "DESIGN.md", "project.yml", "Package.swift",
+            "README.md", "DESIGN.md", "project.yml", "Package.swift",
             "docs/development-workflow.md", "docs/product-decisions.md",
             "docs/domain-model.md", "docs/data-model.md", "docs/testing.md",
         ):

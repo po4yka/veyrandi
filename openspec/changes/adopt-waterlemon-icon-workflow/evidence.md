@@ -197,3 +197,67 @@ After the review fixes, `mise exec -- build-gate -- ./tools/check.sh` exited 0:
 coverage against the 96.45% floor. Skill validation, strict OpenSpec validation,
 and `git diff --check` passed. Task 3.2 (clear/tinted Composer variants) and
 task 3.4 (archive redistribution terms) remain open, so the change is not archived.
+
+## Identity and material workflow refinement (2026-10-08)
+
+The owner requested subagents and a stronger icon workflow. Two bounded workers
+updated discovery/exploration and the catalog, shared art direction, and all 24
+profiles. The parent reviewed the combined instructions, reconciled DESIGN.md
+and Composer/generation boundaries, and updated only this skill's lock entry.
+The PNG exporter is byte-identical to the start of this follow-up. Production
+TDD is not applicable: this follow-up changes instructions and contracts only.
+
+A separate read-only evaluator exercised four decision paths: open tactile
+Veyrandi exploration; one exact cat-ear edit; user-reserved selection; and a
+review-only request. The evaluator derived a source-backed brief, selected
+proportional actions and stopping points, and reported no material contradictions
+in the core flow or the Ceramic, Clay, Pebble, and Glass profiles. Missing source
+images in the evaluation were correctly left as retrieval requirements. This was
+an instruction dry run, not image generation, rendered comparison, or native
+validation. No new visual-quality claim is made.
+
+Observed checks:
+
+- `python3 /Users/po4yka/.codex/skills/.system/skill-creator/scripts/quick_validate.py
+  .agents/skills/ios-app-icons`: passed.
+- `python3 tools/verify-skills.py`: passed for all 24 repository skills,
+  including links, hashes, and discovery. All 24 icon profiles are present.
+- `./tools/openspec.sh validate adopt-waterlemon-icon-workflow --strict
+  --no-interactive`: passed before instruction changes and after reconciliation.
+- `git diff --check`: passed.
+- First `mise exec -- build-gate -- ./tools/check.sh`: 307 tooling tests ran;
+  two skill-integrity success cases failed because their miniature repository
+  omitted the newly linked README.md. The real checkout link was valid. Added
+  README.md to the existing fixture copy list without changing assertions.
+- `mise exec -- python3 -m unittest tools.tests.test_skill_integrity`: all seven
+  tests passed after that fixture correction.
+- Final `mise exec -- build-gate -- ./tools/check.sh`: exit 0. All 307 tooling
+  tests and all Swift groups (9 + 180 + 1,693 + 54 + 91 = 2,027 tests) passed.
+  Production line coverage was 96.46%, above the unchanged 96.45% floor.
+  This observed full pass closes task 3.3's earlier repository-gate gap.
+  Logs: `.local-output/icon-skill-refinement-check.log` and
+  `.local-output/icon-skill-refinement-check-final.log`.
+- Final scope review: changes are limited to the icon skill, its inventory/lock,
+  the launcher-art exception in DESIGN.md, this existing OpenSpec change, and
+  the README.md fixture copy. Existing application/mockup work was preserved.
+  No image generation, native app operation, commit, push, or PR update occurred
+  in this follow-up.
+
+Earlier native clear/tinted verification gaps remain open; this instruction-only
+follow-up does not close task 3.2 or claim production artwork acceptance.
+
+## Identity workflow PR integration
+
+Integrated the identity/material follow-up on top of review-fix commit
+`826b67231481a806692301aadb0bb097e3bf110a`. Three text overlaps were reconciled
+while retaining the minimum-1024 export rule, recorded archive metadata, Harbor
+contrast corrections, and existing mockup status corrections. Exporter code and
+its review-fix tests were unchanged. Unrelated original-checkout edits stayed out.
+
+On the combined PR branch, `mise exec -- build-gate -- ./tools/check.sh` exited 0:
+229 tooling tests and all 2,027 Swift tests passed; production line coverage was
+96.46% against the unchanged 96.45% floor. Log:
+`.local-output/icon-identity-pr-check.log`. Skill validation, integrity, strict
+OpenSpec validation, and diff whitespace checks passed. The smaller tooling count
+than the original checkout reflects the PR's narrower mockup scope. Existing
+open tasks remain open; no new generated icon or native visual check is claimed.

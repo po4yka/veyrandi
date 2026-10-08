@@ -18,3 +18,9 @@
 - [ ] 3.2 Create, save, reopen, and inspect a temporary layered Icon Composer document in the required appearances and effects versions.
 - [x] 3.3 Refresh skill lock, run skill and strict spec validation, git diff --check, and build-gate -- ./tools/check.sh; inspect the final scoped diff and record results.
 - [ ] 3.4 TODO(po4yka): confirm the Waterlemon redistribution terms; replace `NOASSERTION` in `skills-lock.json` with them.
+
+## 4. Identity and material workflow refinement
+
+- [x] 4.1 Add identity discovery, distinct concept generation, comparison, shortlist, and bounded refinement instructions.
+- [x] 4.2 Give all 24 profiles material-specific app-icon guidance and flat illustration adaptations; reconcile design and Composer preparation.
+- [x] 4.3 Run independent scenario evaluations, refresh the lock, and record skill, spec, diff, and repository checks.

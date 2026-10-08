@@ -38,7 +38,7 @@ graphics, and responsive motion work together.
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None: no gradient elements, gradient zones, or gradient blocks (2026-10-04) |
+| Gradients | None in app surfaces or illustrations; launcher material studies have a separate scope in section 9 (2026-10-08) |
 | Theme | Follow the system; allow manual light or dark appearance |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -53,7 +53,7 @@ graphics, and responsive motion work together.
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
 On 2026-10-04 the owner accepted refinements from the design reference research.
-The owner also removed gradients from the product (the Gradients row above); this
+The owner also removed gradients from in-app surfaces (the Gradients row above); this
 removal replaces the gradient refinement. The sections below mark these decisions
 **Owner decision (2026-10-04)**.
 
@@ -835,7 +835,7 @@ Financial text sits on a surface with reliable contrast. A cover or an
 illustration uses solid palette colors, a context icon, artwork, or a photo. Where
 text shares that region, provide a stable, validated backing.
 
-**Owner decision (2026-10-04):** Veyrandi uses no gradients. Veyrandi has no gradient
+**Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
 no chart, ring, or control uses a gradient fill. An expressive block gets its
 character from the main figure and its chart. Since 2026-10-05, solid palette
@@ -861,11 +861,20 @@ meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
 Sticker presentation must not become chart ink, text decoration, or repeated
 ornament. SF Symbols still own controls; Lucide still owns category/context glyphs.
 
-Custom artwork follows the repository's `ios-app-icons` skill: solid flat shapes,
-readable silhouettes, and sparse color. Source artwork contains no sticker border,
-tilt, shadow, gradient, texture, or baked lighting. Native system materials and
-Icon Composer effects are separate presentation decisions. The default directions
-are Linepop for illustrations and Nimble for monochrome-first app-icon exploration.
+Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
+use solid flat shapes, readable silhouettes, and sparse color. Their source art
+contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+
+**Owner direction (2026-10-08):** app-icon exploration starts with application
+identity and compares distinct concepts before refinement. Launcher artwork is
+a separate scope from the flat in-app surface rules above: concept renders can
+use purposeful material, depth, lighting, and texture. Production layers separate
+intrinsic artwork detail from native Icon Composer effects and the system mask;
+avoid applying the same lighting or shadow twice. Preserve monochrome-first
+recognition and inspect the supported appearances. A concept palette is an
+exploration, not a change to application color tokens. Linepop for illustrations
+and Nimble for app icons are fallback directions when the identity brief does not
+suggest a better profile. This does not authorize production artwork integration.
 
 **Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
 points as layout inputs. Let native controls determine their metrics. Use continuous

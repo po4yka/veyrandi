@@ -15,6 +15,10 @@ The owner approved a repository-local adaptation and Harbor with sparse stickers
 - Add an archive source to skill integrity validation.
 - Adopt Harbor and restrained sticker presentation in the design contract.
 - Document and exercise native Icon Composer 27, including iOS 26 previews.
+- Discover application identity before generation; generate, compare, shortlist,
+  and refine distinct concepts with observed evidence.
+- Restore distinct material directions to all 24 app-icon profiles while keeping
+  in-app illustrations flat and native effects separate from authored artwork.
 
 ## Capabilities
 
