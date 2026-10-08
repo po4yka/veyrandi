@@ -157,7 +157,8 @@ An inverse-only rate converts, and a direct quote wins over an inverted quote of
 the same date even when the two are not reciprocal. A funding or forecast read
 holds at most one rate for each ordered currency pair and rejects a second one
 (`duplicateIdentity`). In a calculation context, such as goal progress, two
-same-day quotes of one orientation that disagree fail with `conflict`. A funding read rejects an effective allocation under a trashed
+same-day quotes of one orientation that disagree fail with `conflict`.
+A funding read rejects an effective allocation under a trashed
 target and an effective use of a trashed allocation (`invalidState`); the
 adapter trashes the whole group through reviewed redistribution. An allocation
 period scopes budget cash funding to one budget period. The funding run reserves

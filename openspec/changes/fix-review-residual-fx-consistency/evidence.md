@@ -18,3 +18,4 @@ All commands ran in the residual-fx-consistency worktree on the final tree.
 | swift test --jobs 4 -Xswiftc -warnings-as-errors | pass: 1637 tests in 262 suites, plus 178, 91 and 9 tests in the other targets; no issues |
 | ./tools/lint.sh | pass, exit 0 |
 | ./tools/openspec.sh validate fix-review-residual-fx-consistency --strict --no-interactive | valid |
+| ./tools/check-specs.sh | 31 passed, 1 failed. This change passes. The failure is the archived change 2026-10-08-fix-review-reporting-ui-app (2 incomplete tasks, 60/62), which this branch does not touch; it is also present on origin/main |
