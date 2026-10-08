@@ -309,15 +309,16 @@ An attachment descriptor SHALL have a blob reference that is an opaque identifie
 - **THEN** construction fails with an invalid value error
 
 ### Requirement: Consistent reconciliation record
-A reconciliation SHALL use the financial date basis until another basis is supported. An adjustment reference SHALL be accepted only when the statement and ledger values differ.
+A reconciliation SHALL always use the financial date. Its basis SHALL NOT take a date basis input until another basis is supported. An adjustment reference SHALL be accepted only when the statement and ledger values differ.
 
 #### Scenario: Zero difference with an adjustment
 - **WHEN** a reconciliation with equal statement and ledger values names an adjustment event
 - **THEN** construction fails with an invalid value error
 
 #### Scenario: Other date basis
-- **WHEN** a reconciliation basis uses the bank booking date
-- **THEN** construction fails with an invalid value error
+- **WHEN** a book reconciles a statement at a cutoff
+- **THEN** the ledger value is the balance by financial date at that cutoff
+- **AND** the reconciliation basis offers no way to name another date basis
 
 ### Requirement: Refund allocation integrity
 A refund allocation SHALL NOT cover the refund component itself. A set of effective refund links SHALL NOT hold two links for the same refund and purchase pair. Links without financial effect are ignored by this check.
@@ -574,3 +575,18 @@ A reconciliation SHALL carry the ledger generation it was read at as an explicit
 #### Scenario: Fresh reconciliation
 - **WHEN** the generation is unchanged
 - **THEN** the adjustment event moves the unit by the difference
+
+### Requirement: Accepted event annotations
+The annotations of an event accepted from a reviewed draft SHALL carry the draft review note. Report exclusion SHALL be on when the draft review sets it or when the matched classification rule action sets it. An explicit exclusion from either source wins, and no source can turn exclusion off for the other.
+
+#### Scenario: Draft review excludes
+- **WHEN** a draft review sets report exclusion and the matched rule does not
+- **THEN** the accepted annotations are excluded from reports
+
+#### Scenario: Rule excludes
+- **WHEN** a draft review does not set report exclusion and the matched rule action does
+- **THEN** the accepted annotations are excluded from reports
+
+#### Scenario: Neither excludes
+- **WHEN** neither the draft review nor the matched rule sets report exclusion
+- **THEN** the accepted annotations are not excluded and carry the note

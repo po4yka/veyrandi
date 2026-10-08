@@ -538,3 +538,14 @@ Every record that stores a time zone identifier SHALL accept only a canonical id
 - **WHEN** a captured local event is built with the identifier PST
 - **THEN** construction fails with an invalid value error
 - **AND** the identifier America/Los_Angeles is accepted
+
+### Requirement: Trashed record timestamps
+A trashed record SHALL have a finite removal time that is not before its creation time. Its update time SHALL NOT be before its removal time, because removal is an update of the record.
+
+#### Scenario: Update before removal
+- **WHEN** record metadata is made with a removal time later than its update time
+- **THEN** construction fails with an invalid value error
+
+#### Scenario: Update at removal
+- **WHEN** record metadata is made with an update time equal to its removal time
+- **THEN** the metadata is accepted
