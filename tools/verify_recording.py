@@ -9,12 +9,15 @@ HOME_CASES = {"testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
-CASES = HOME_CASES | CARD_CASES
+ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
+             "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
+             "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
+CASES = HOME_CASES | CARD_CASES | ORB_CASES
 
 
 def verify_summary(summary):
-    # Every image case fails in record mode; the readability test must pass.
-    expected_counts = {"totalTestCount": len(CASES) + 1, "failedTests": len(CASES), "passedTests": 1,
+    # Image cases fail in record mode; the three OCR/readability tests must pass.
+    expected_counts = {"totalTestCount": len(CASES) + 3, "failedTests": len(CASES), "passedTests": 3,
                        "skippedTests": 0, "expectedFailures": 0, "result": "Failed"}
     if any(summary.get(key) != value for key, value in expected_counts.items()):
         raise ValueError("Unexpected recording result counts; inspect the result bundle.")
@@ -46,4 +49,4 @@ if __name__ == "__main__":
                 raise ValueError(f"Candidate was not produced by this recording run: {name}")
     except (ValueError, KeyError, OSError) as error:
         raise SystemExit(str(error)) from error
-    print(f"{len(CASES)} recording candidates verified; the readability test passed. Image review is required.")
+    print(f"{len(CASES)} recording candidates verified; the three readability tests passed. Image review is required.")

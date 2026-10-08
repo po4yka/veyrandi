@@ -6,7 +6,15 @@ import VeyrandiUI
 struct VeyrandiApp: App {
     var body: some Scene {
         WindowGroup {
-            HomeView()
+            #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
+                    ThinkingOrbGallery()
+                } else {
+                    HomeView()
+                }
+            #else
+                HomeView()
+            #endif
         }
     }
 }
