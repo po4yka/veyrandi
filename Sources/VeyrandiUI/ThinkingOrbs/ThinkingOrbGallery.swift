@@ -86,6 +86,8 @@
                     outcome = "Preview canceled"
                 }
                 .id(run)
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("orb.status.example")
             }
         }
 
