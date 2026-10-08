@@ -402,19 +402,12 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--cc,var(--ink))}
 .mini i.over{background:var(--neg)}
 .mini b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--label);box-shadow:0 0 0 1.5px var(--bg);border-radius:1px}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:8px 0 2px;text-align:center}
-.week .w,.week .agenda-placeholder{font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;align-self:end;padding-bottom:6px}
-.week .agenda-placeholder{text-transform:none;font:400 17px/1.3 var(--font-content);color:var(--label3);padding:0;align-self:center}
-.week .d .n{font:400 17px/1.3 var(--font-content);color:var(--label);width:34px;height:34px;line-height:34px;border-radius:17px;margin:0 auto;font-variant-numeric:tabular-nums}
-.week .d.today .n{color:var(--tint);font-weight:600}
-.week .d[aria-pressed="true"] .n{background:var(--tint);color:var(--on-tint);font-weight:600}
-.week .d .dots{height:6px;display:flex;justify-content:center;gap:3px;margin-top:4px}
-.week .d .dots i{width:6px;height:6px;border-radius:3px;background:var(--cc)}
-.week .d[aria-pressed="true"]{border-radius:17px}
-.week.month .d{aspect-ratio:1;min-height:44px;border-radius:16px;background:var(--fill)}
-.agenda-placeholder{color:var(--label3);align-self:center}.agenda-day{scroll-margin-top:110px}
+.agenda-day{scroll-margin-top:110px}
 .agenda-day:focus{outline:2px solid var(--tint);outline-offset:4px;border-radius:4px}
 .agenda-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.agenda-controls b{font:600 15px var(--font-content);color:var(--label)}
+.btn-text{min-height:44px;min-width:44px;padding:0 0 0 12px;border:0;background:none;color:var(--tint);font:600 15px var(--font-content);display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;cursor:pointer;flex:none}
+.btn-text .sf{font-size:12px}
 .ringrow{position:relative}.ringrow svg{width:40px;height:40px;flex:none}.ringrow .lc{position:absolute;left:11px;top:11px;width:18px;height:18px;color:var(--ink);stroke-width:2}
 /* Planning lead: info button in the caption (44 pt hit area), legend swatches, chart readout */
 .lead .cap .info{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border:0;background:none;color:var(--tint-lead);vertical-align:middle;margin-left:2px;padding:0;position:relative;cursor:pointer}
@@ -428,18 +421,31 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 /* month grid sheet (DESIGN.md §5): square tinted tiles, category disc, corner day number */
 .cal{margin-top:16px;--tile:#E4E4E9;--tile-ink:rgba(60,60,67,.55);--disc-rim:rgba(255,255,255,.45)}
 .dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
-.cal .wd{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
-.cal .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
+.cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box}
 .cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
-.cal .c.out{background:transparent;cursor:default}
+.cal .c.out,.cal .c.past{background:transparent;cursor:default}
 .cal .c .n{position:absolute;right:7px;bottom:5px;font:500 12px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
-.cal .c.out .n{color:var(--label3)}
+.cal .c.out .n,.cal .c.past .n{color:var(--label3)}
 .cal .c.today .n{color:var(--on-tint);background:var(--tint);padding:3px 5px;right:4px;bottom:4px;border-radius:9px;font-weight:600}
 .cal .c[aria-pressed=true]{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--label) 55%,transparent),inset 0 0 0 3px rgba(255,255,255,.35)}
 .cal .c .disc{width:30px;height:30px;border-radius:50%;margin-top:7px;background:var(--cc);color:#FFF;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 var(--disc-rim),inset 0 -1px 1px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.08),0 3px 8px rgba(0,0,0,.28)}
 .cal .c .disc .lc{width:16px;height:16px;stroke-width:2.2;color:#FFF}
 .cal .c .cnt{position:absolute;left:7px;bottom:5px;font:600 10px/1 var(--font-content);color:var(--tile-ink);font-variant-numeric:tabular-nums}
+/* one calendar tile language (signature move 6): the Planning week strip is the first row of the month grid; the Overview runway is the same tile in a 14-day row */
+.cal.weekrow{margin-top:8px;margin-bottom:8px}
+.cal .c.past:disabled{color:var(--label3)}
+.cal.runway{margin-top:4px;margin-bottom:12px}
+.cal.runway .wd,.cal.runway .grid{grid-template-columns:repeat(14,minmax(0,1fr));gap:2px}
+.cal.runway .wd{font-size:10px;letter-spacing:0;padding-bottom:4px}
+.cal.runway .c{height:52px;border-radius:9px;cursor:default}
+.cal.runway .c .disc{width:72%;height:auto;aspect-ratio:1;margin-top:4px;box-shadow:inset 0 1px 0 var(--disc-rim),0 0 0 .5px rgba(0,0,0,.08)}
+.cal.runway .c .disc .lc{width:62%;height:62%}
+.cal.runway .c .n{left:0;right:0;bottom:4px;text-align:center;font-size:10px}
+.cal.runway .c.today .n{left:50%;right:auto;transform:translateX(-50%);padding:2px 3px;border-radius:7px;bottom:3px}
+.cal.runway .c .cnt{left:0;right:0;bottom:19px;text-align:center;font-size:9px}
+.app.xl .cal.runway .c{height:60px}.app.xl .cal.runway .c .disc{width:72%;height:auto}.app.xl .cal.runway .c .n{font-size:11px}.app.xl .cal.runway .c .cnt{font-size:10px;bottom:20px}.app.xl .cal.runway .wd{font-size:11px}
 .preview-sheet .viewseg{display:flex;margin:4px 0 14px}.preview-sheet .viewseg button{flex:1}
 .preview-sheet .figs{display:flex;gap:28px;margin:12px 0 0}.preview-sheet .figs .f .k{font:400 13px var(--font-content);color:var(--label2)}.preview-sheet .figs .f .v{font:600 17px var(--font-content);color:var(--label);font-variant-numeric:tabular-nums;margin-top:1px}
 .preview-sheet .gh{padding-top:18px}
@@ -467,7 +473,6 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .record-summary p{font-size:15px;color:var(--lead-ink2)}.record-summary .figs{flex-wrap:wrap;gap:12px}.record-summary .f{flex:1;min-width:100px}
 .analysis-change{margin:20px 0;padding:16px 0;border-block:1px solid var(--lead-track);font-size:17px;line-height:1.45}.analysis-change h2{font-size:22px;margin:0}.analysis-change p{margin:10px 0}.analysis-change button{min-height:44px;padding:10px 12px;border:0;border-radius:12px;font:inherit;background:var(--lead-fill);color:var(--tint-lead);cursor:pointer}
 /* Offline interaction previews stay inside the app frame. */
-.week button.d{border:0;background:none;color:inherit;font:inherit;min-height:44px;cursor:pointer;padding:0}
 .ai-page{font-size:15px;line-height:1.45}
 .lead>button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;background:var(--fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 
@@ -583,7 +588,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .chips{flex-wrap:wrap;overflow:visible}.status-chip{max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
 .link{min-height:44px}.tb{height:auto;min-height:44px}.toolbar{height:auto;min-height:54px}
 .app.xl .trow .tt{flex-basis:100%}.app.xl .row-main .tx{flex-basis:calc(100% - 70px)}.app.xl .row-main .g{align-self:flex-start}
-.tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
+.tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini,.app.xl .btn-text,.app.xl .agenda-controls b{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
 .app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
 .app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
@@ -2737,7 +2742,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
 /* Lazy getters: an empty or hidden Overview builds only the blocks it shows. */
 function overviewBlocks() {
   const accounts = () => accountsSection();
-  const upcoming = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
+  const upcoming = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
 ` });
   const total = D.expense;
   const cats = () => sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
@@ -2850,21 +2855,47 @@ const weekdayHeadings = (firstWeekday) => Array.from({ length: 7 }, (_, i) => {
   const label = new Date(Date.UTC(2026, 8, 20 + weekday)).toLocaleDateString(appLocale(), { weekday: 'short', timeZone: 'UTC' });
   return `<span class="w" data-weekday="${weekday}">${esc(label)}</span>`;
 }).join('');
+/* One calendar tile language (DESIGN.md section 5, signature move 6): the Planning week strip, the month grid sheet, and the Overview runway draw a day with the same square tinted tile: the item tint, one round disc, "+N" for a busy day, the day number in the corner, and the keyline when selected. A planned day before today with no item is inactive. */
+const upcomingOn = (iso) => D.upcoming.filter((item) => upcomingISO(item) === iso).map((item) => ({ c: item.c, v: item.v }));
+function calTile(iso, day, o = {}) {
+  const view = o.view || 'planned', k = day.length, today = iso === TODAY_ISO, past = view === 'planned' && iso < TODAY_ISO && !k, num = Number(iso.slice(8));
+  const total = day.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
+  const what = k ? `${countText(k, view === 'planned' ? 'planned item' : 'record', view === 'planned' ? 'planned items' : 'records', view === 'planned' ? 'плановый платёж' : 'операция', view === 'planned' ? 'плановых платежа' : 'операции', view === 'planned' ? 'плановых платежей' : 'операций')} · ${fmt(total)}` : tr(view === 'planned' ? 'nothing planned' : 'nothing recorded');
+  const cls = `c${today ? ' today' : ''}${k ? ' tint' : ''}${past ? ' past' : ''}${o.week ? ' wk' : ''}`;
+  const style = k ? ` style="--bc:var(--c-${CAT[day[0].c] ? day[0].c : 'uncat'})"` : '';
+  const marks = k ? `<span class="disc" style="${cc(day[0].c)}">${lc((CAT[day[0].c] || CAT.uncat)[1], { size: 17 })}</span>${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
+  if (o.runway) return `<span class="${cls}"${style}>${marks}<span class="n">${num}</span></span>`;
+  const name = `${agendaDate(iso, { weekday: 'long' })}${today ? ' · ' + tr('Today') : ''}`;
+  if (past) return `<button type="button" class="${cls}" data-day="${iso}" disabled aria-label="${esc(`${name} · ${tr('past day')}`)}"><span class="n">${num}</span></button>`;
+  const action = view === 'planned' ? `agenda-day:${iso}` : `month-record-day:${iso}`;
+  return `<button type="button" class="${cls}"${style} data-day="${iso}" data-action="${action}" aria-pressed="${iso === UI.agendaDay}" aria-label="${esc(`${name} · ${what}`)}">${marks}<span class="n">${num}</span></button>`;
+}
+/* the seven days of the selected week, from the person's week-start setting; the strip shows them and the month grid marks the same row */
+function agendaWeek() {
+  const selected = new Date(UI.agendaDay + 'T00:00:00Z'), firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
+  const start = new Date(selected); start.setUTCDate(start.getUTCDate() - (selected.getUTCDay() - firstWeekday + 7) % 7);
+  return { firstWeekday, days: Array.from({ length: 7 }, (_, i) => { const date = new Date(start); date.setUTCDate(date.getUTCDate() + i); return agendaISO(date); }) };
+}
 function agendaCalendar() {
-  const selected = new Date(UI.agendaDay + 'T00:00:00Z');
-  const firstWeekday = S.weekStart === 'sunday' ? 0 : 1;
-  const offset = (selected.getUTCDay() - firstWeekday + 7) % 7;
-  const start = new Date(selected); start.setUTCDate(start.getUTCDate() - offset);
-  const days = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(start); date.setUTCDate(date.getUTCDate() + i);
-    const iso = agendaISO(date);
-    if (![8, 9].includes(date.getUTCMonth())) return `<span class="agenda-placeholder" aria-hidden="true">${date.getUTCDate()}</span>`;
-    const items = D.upcoming.filter((item) => upcomingISO(item) === iso);
-    const total = items.reduce((sum, item) => sum + actualMinor(item.v.toFixed(2)), 0) / 100;
-    const label = `${agendaDate(iso, { weekday: 'long' })} · ${countText(items.length, 'planned item', 'planned items', 'плановый платёж', 'плановых платежа', 'плановых платежей')}${items.length ? ' · ' + fmt(total) : ''}`;
-    return `<button type="button" class="d${iso === '2026-09-24' ? ' today' : ''}" data-action="agenda-day:${iso}" aria-label="${esc(label)}" aria-pressed="${iso === UI.agendaDay}"><div class="n">${date.getUTCDate()}</div><div class="dots" aria-hidden="true">${items.map((item) => `<i style="${cc(item.c)}"></i>`).join('')}</div></button>`;
+  const { firstWeekday, days } = agendaWeek();
+  const tiles = days.map((iso) => {
+    const month = Number(iso.slice(5, 7)) - 1;
+    return [8, 9].includes(month) ? calTile(iso, upcomingOn(iso)) : `<span class="c out" aria-hidden="true"><span class="n">${Number(iso.slice(8))}</span></span>`;
   }).join('');
-  return `<div class="agenda-controls"><b>${esc(selected.toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }))}</b><button class="btn-mini" type="button" data-action="agenda-expand" aria-haspopup="dialog">${tr('Expand')}</button></div><div id="planning-calendar" class="week" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${weekdayHeadings(firstWeekday)}${days}</div>`;
+  const range = msg('weekRange', { from: agendaDate(days[0], { year: false }), to: agendaDate(days[6], { year: false }) });
+  return `<div class="agenda-controls"><b>${esc(range)}</b><button class="btn-text" type="button" data-action="agenda-expand" aria-haspopup="dialog">${tr('Expand')}${sf('chevron.down')}</button></div><div class="cal weekrow"><div class="wd">${weekdayHeadings(firstWeekday)}</div><div id="planning-calendar" class="grid" role="group" aria-label="${esc(tr('Upcoming calendar'))}">${tiles}</div></div>`;
+}
+/* Overview Upcoming runway (proposal, signature move 6): the next 14 days from today as the same tiles in one row, weekday initials above. The label lists every day with an item, so the three rows below are not the only text equivalent. Hidden mode keeps the schedule and drops the amounts. */
+function upcomingRunway() {
+  const days = Array.from({ length: 14 }, (_, i) => agendaISO(new Date(Date.UTC(2026, 8, 24 + i))));
+  const heads = days.map((iso) => `<span class="w">${esc(new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }))}</span>`).join('');
+  const tiles = days.map((iso) => calTile(iso, upcomingOn(iso), { runway: true })).join('');
+  const busy = days.filter((iso) => upcomingOn(iso).length).map((iso) => {
+    const day = upcomingOn(iso), total = day.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
+    return `${agendaDate(iso, { weekday: 'short', year: false })} ${countText(day.length, 'planned item', 'planned items', 'плановый платёж', 'плановых платежа', 'плановых платежей')}${hiddenAmounts ? '' : ' · ' + fmt(total)}`;
+  });
+  const label = msg('runwayLabel', { from: agendaDate(days[0], { year: false }), to: agendaDate(days[13], { year: false }), days: busy.length ? busy.join('; ') : tr('nothing planned') });
+  return `<div class="cal runway" role="img" aria-label="${esc(label)}"><div class="wd" aria-hidden="true">${heads}</div><div class="grid" aria-hidden="true">${tiles}</div></div>`;
 }
 /* Month grid sheet (DESIGN.md §5): Planned and Recorded views on one grid, hero total, caption, two figures, square tinted tiles with a category disc, the day-grouped list. */
 function monthItems(view, month) {
@@ -2879,15 +2910,13 @@ function monthGrid(view, month, items) {
   const count = Math.ceil((offset + monthDays) / 7) * 7;
   const start = new Date(first); start.setUTCDate(start.getUTCDate() - offset);
   const byIso = items.reduce((o, x) => ((o[x.iso] = o[x.iso] || []).push(x), o), {});
+  const week = agendaWeek().days;
   const tiles = Array.from({ length: count }, (_, i) => {
     const date = new Date(start); date.setUTCDate(date.getUTCDate() + i);
     const iso = agendaISO(date);
-    if (date.getUTCMonth() !== month) return `<span class="c out" aria-hidden="true"><span class="n">${date.getUTCDate()}</span></span>`;
-    const day = byIso[iso] || [], k = day.length, total = day.reduce((sum, x) => sum + actualMinor(x.v.toFixed(2)), 0) / 100;
-    const what = k ? `${countText(k, view === 'planned' ? 'planned item' : 'record', view === 'planned' ? 'planned items' : 'records', view === 'planned' ? 'плановый платёж' : 'операция', view === 'planned' ? 'плановых платежа' : 'операции', view === 'planned' ? 'плановых платежей' : 'операций')} · ${fmt(total)}` : tr(view === 'planned' ? 'nothing planned' : 'nothing recorded');
-    const marks = k ? `<span class="disc" style="${cc(day[0].c)}">${lc((CAT[day[0].c] || CAT.uncat)[1], { size: 17 })}</span>${k > 1 ? `<span class="cnt">+${k - 1}</span>` : ''}` : '';
-    const action = view === 'planned' ? `agenda-day:${iso}` : `month-record-day:${iso}`;
-    return `<button type="button" class="c${iso === '2026-09-24' ? ' today' : ''}${k ? ' tint' : ''}" style="${k ? `--bc:var(--c-${CAT[day[0].c] ? day[0].c : 'uncat'})` : ''}" data-action="${action}" aria-pressed="${iso === UI.agendaDay}" aria-label="${esc(`${agendaDate(iso, { weekday: 'long' })}${iso === '2026-09-24' ? ' · ' + tr('Today') : ''} · ${what}`)}">${marks}<span class="n">${date.getUTCDate()}</span></button>`;
+    /* a day of the selected week that belongs to the next or the previous month stays a real tile in the Planned view, so the strip is always one full row of the grid */
+    if (date.getUTCMonth() !== month) return view === 'planned' && week.includes(iso) && [8, 9].includes(date.getUTCMonth()) ? calTile(iso, upcomingOn(iso), { view, week: true }) : `<span class="c out" aria-hidden="true"><span class="n">${date.getUTCDate()}</span></span>`;
+    return calTile(iso, byIso[iso] || [], { view, week: week.includes(iso) });
   }).join('');
   return `<div class="cal"><div class="wd">${weekdayHeadings(firstWeekday)}</div><div id="month-grid" class="grid" role="group" aria-label="${esc(tr('Month grid'))}">${tiles}</div></div>`;
 }
@@ -2905,7 +2934,18 @@ function monthBody() {
 }
 function monthSheet() {
   UI.monthView ||= 'planned';
+  const strip = document.getElementById('planning-calendar'), from = strip && strip.getBoundingClientRect ? strip.getBoundingClientRect().top : null;
   showSheet(() => new Date(UI.agendaDay + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthBody, false, null, { key: 'month', raw: true });
+  if (from !== null) landWeek(from);
+}
+/* The month grid grows from the week strip (signature move 6): the seven tiles of the selected week travel from the strip to their row in 260 ms with a decelerating curve and no overshoot, and the other weeks and the list fade in over 200 ms. Reduce Motion shows the sheet at once. */
+function landWeek(from) {
+  if (prefersReducedMotion()) return;
+  const grid = document.getElementById('month-grid'), row = grid && grid.querySelectorAll('.c.wk');
+  if (!row || !row.length || typeof row[0].animate !== 'function' || !row[0].getBoundingClientRect) return;
+  const delta = from - row[0].getBoundingClientRect().top;
+  if (delta) row.forEach((el) => el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)' }));
+  document.querySelectorAll('#month-grid .c:not(.wk), [role="dialog"] .body > :not(.cal)').forEach((el) => { if (typeof el.animate === 'function') el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
 }
 function planningAgenda() {
   const dates = [...new Set([...D.upcoming.map(upcomingISO), UI.agendaDay])].sort();
@@ -4393,7 +4433,7 @@ function privateOverview() {
   const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>`;
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const accounts = sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) });
-  const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
+  const upcoming = sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
   const context = tpContextBlock();
   return arrangeOverview(lead, { accounts, upcoming, context }, ['accounts', 'upcoming', 'context']);
 }
@@ -4587,6 +4627,7 @@ function handleAction(action, el) {
     const day = action.slice(11);
     const date = new Date(day + 'T00:00:00Z');
     if (!/^2026-(09|10)-\d{2}$/.test(day) || !Number.isFinite(date.getTime()) || agendaISO(date) !== day) return;
+    if (day < TODAY_ISO && !upcomingOn(day).length) return; /* a day before today with no item is inactive */
     UI.agendaDay = day; if (UI.sheet && UI.sheet.key === 'month') UI.sheet = null; render();
     const group = document.getElementById('agenda-' + day);
     group?.scrollIntoView({block:'start',behavior:'instant'});
@@ -4807,9 +4848,9 @@ function renderPanel() {
   }));
 }
 const NOTES = {
-  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Upcoming draws a 14-day runway of calendar tiles above its rows. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Expand opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
+  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Insights lead with the Laptop plan fact card, then three rows that each carry their exact fact. The September story opens a story page for the incomplete month. Ask AI is a conversation page with a scope capsule, suggestions, a composer, and an evidence-first fixture answer or an unavailable-provider state.',
 };
@@ -4831,6 +4872,7 @@ function renderNotes() {
     ['fact-card', 'Count-hero fact card', !!document.querySelector('.fcard'), 'The Insight block on Overview and the lead of the Analytics Insights list are a solid 26 pt card with a count hero (80 h in Geist Bold 34 pt, the unit at 0.6), a 10 pt capsule bar, the share line, and one action. DESIGN.md section 4 gives a block no hero figure and lists the Insights block as fact, visual explanation, and detail action. The three other insight rows carry an exact fact and a label-color dot until opened.'],
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
+    ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. DESIGN.md section 4 gives Upcoming a compact event list.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
   ];
@@ -4843,6 +4885,7 @@ function renderNotes() {
     <p><b>Settings.</b> The avatar opens one sheet: the spaces with New space and Join, Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
+    <p><b>Calendar tiles.</b> One square tile draws a day in the Planning week strip, in the month grid sheet, and in the Overview runway: a neutral tile, the item color mixed in at 26 %, one round disc with the category glyph, +N for a busy day, the day number small in the corner, and today as a tint pill. A selected day has a 2 pt keyline. A day before today with no item is a dimmed inactive tile. The strip shows the selected week (the week-start setting still applies) and the month grid marks the same row, so Expand opens the grid from the strip. The tint is a second cue next to the disc and the label, and each tile has a spoken date and count.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
     <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page in 320 ms, and Reduce Motion replaces the view at once.</p>
     <p><b>Entity marks.</b> One 40 pt mark column leads every list. A recorded category row shows the tile: the category color mixed into the surface (14 % in light, 22 % in dark) behind the category-colored Lucide glyph, with a 13 pt corner. A planned occurrence keeps the solid 1.5 pt ring with no fill at the same size. Income uses the positive color; Transfer and Uncategorized use a neutral tile. The record detail leads with the same tile at 56 pt, the payee at 22 pt in the system font, and the category name under it; the hero follows. A subscription shows its item glyph in the Subscriptions category color, so Upcoming (ring) and Subscriptions (tile) share one hue, and no brand color is invented. The glyph on the tile was checked by calculation, not in a browser; native icon output is unrun.</p>
@@ -4862,6 +4905,7 @@ Object.assign(RU_COPY, {
   'Renews': 'Продление', 'Payments': 'Платежи', 'No payment yet this month': 'В этом месяце платежа ещё не было',
   'Open merchant': 'Открыть продавца', 'Pause': 'Приостановить', 'Cancel subscription': 'Отменить подписку',
   'Not available in this preview.': 'Недоступно в этом примере.', 'Unknown subscription': 'Неизвестная подписка',
+  'past day': 'прошедший день',
 });
 Object.assign(MESSAGES, {
   /* the over form of the Planning · Budget sentence: three amounts and one chip, so the days clause gives way to the envelope sentence (card catalog, one envelope over) */
@@ -4876,6 +4920,9 @@ Object.assign(MESSAGES, {
   plSubShare: ['{value}%<span class="vh"> of the monthly total</span>', '{value}%<span class="vh"> от суммы за месяц</span>'],
   plSubsShown: ['{shown} of {count} · largest first', '{shown} из {count} · сначала крупные'],
   plSubsShownHidden: ['{shown} of {count}', '{shown} из {count}'],
+  /* the calendar tile language (signature move 6): the shown week above the strip, and the runway label that lists every day with an item */
+  weekRange: ['{from} to {to}', 'с {from} по {to}'],
+  runwayLabel: ['Next 14 days, {from} to {to}: {days}', 'Ближайшие 14 дней, с {from} по {to}: {days}'],
 });
 /* the status unit words of the caption: the shared "Over" key names an envelope row state, so the caption pair carries its own Russian (card catalog: Перерасход, Опережение) */
 const PL_OVER = ['Over', 'Перерасход'], PL_AHEAD = ['Ahead', 'Опережение'];

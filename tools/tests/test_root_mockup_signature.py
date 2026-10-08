@@ -1,4 +1,4 @@
-"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation; move 5 is the Flow diagram with flat bands."""
+"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation; move 5 is the Flow diagram with flat bands; move 6 is the calendar tile language."""
 import decimal
 import json
 import os
@@ -1271,3 +1271,198 @@ return {plotW: plot.width, svgW: svg.width, heights: labels.map(r => r.height), 
             self.assertFalse(data['overlap'], fragment)
             self.assertEqual(data['image'], 'none')
             self.assertNotIn('gradient', data['fill'])
+
+
+class CalendarTileLanguageTests(unittest.TestCase):
+    """Signature move 6: the Planning week strip, the month grid, and the Overview runway draw a day with one tile."""
+    STUBS = """
+const proto = Object.getPrototypeOf(page.document), calls = [];
+proto.getBoundingClientRect = function () { return {top: this.getAttribute('id') === 'planning-calendar' ? 500 : 900}; };
+proto.animate = function (frames, options) { calls.push([this.dataset.day || this.tagName, options.duration, frames.length]); };
+"""
+
+    def test_the_week_strip_is_built_from_the_month_grid_tile(self):
+        data = browser("""
+const strip = page.document.querySelector('#planning-calendar');
+const tiles = strip.children;
+const info = tiles.map(t => ({tag: t.tagName, cls: t.getAttribute('class'), day: t.dataset.day, disabled: t.disabled, pressed: t.getAttribute('aria-pressed'), action: t.dataset.action || '',
+  disc: t.querySelectorAll('.disc').length, label: t.getAttribute('aria-label')}));
+page.run("UI.sheet = null; monthSheet()");
+const grid = page.document.querySelector('#month-grid');
+console.log(JSON.stringify({info, inCal: strip.parentElement.matches('.cal'), old: page.document.querySelectorAll('.week, .dots').length, gridCls: grid.children.find(t => t.dataset.day === '2026-09-26').getAttribute('class')}));
+""", "S.screen = 'planning'")
+        self.assertTrue(data['inCal'])
+        self.assertEqual(data['old'], 0)
+        self.assertEqual([t['day'] for t in data['info']], ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'])
+        self.assertTrue(all(t['tag'] == 'BUTTON' and t['cls'].split()[0] == 'c' for t in data['info']))
+        by_day = {t['day']: t for t in data['info']}
+        self.assertEqual(by_day['2026-09-26']['cls'], data['gridCls'].replace(' wk', ''), 'the strip and the grid draw a day with the same classes')
+        self.assertIn('tint', by_day['2026-09-26']['cls'])
+        self.assertEqual(by_day['2026-09-26']['disc'], 1)
+        self.assertEqual(by_day['2026-09-24']['pressed'], 'true')
+        self.assertIn('today', by_day['2026-09-24']['cls'])
+        self.assertIn('Saturday, 26 Sep', by_day['2026-09-26']['label'])
+        self.assertIn('1 planned item', by_day['2026-09-26']['label'])
+
+    def test_days_before_today_are_inactive_and_cannot_be_selected(self):
+        for start, past in (('monday', ['2026-09-21', '2026-09-22', '2026-09-23']), ('sunday', ['2026-09-20', '2026-09-21', '2026-09-22', '2026-09-23'])):
+            data = browser("""
+const tiles = page.document.querySelector('#planning-calendar').children;
+const out = {disabled: tiles.filter(t => t.disabled).map(t => t.dataset.day), actions: tiles.filter(t => t.disabled && t.dataset.action).length,
+  labels: tiles.filter(t => t.disabled).map(t => t.getAttribute('aria-label')), first: page.document.querySelector('.cal .wd .w').dataset.weekday};
+page.run("handleAction('agenda-day:2026-09-21', {dataset: {}})");
+out.selected = page.run('UI.agendaDay');
+console.log(JSON.stringify(out));
+""", f"S.screen = 'planning'; S.weekStart = '{start}'")
+            self.assertEqual(data['disabled'], past)
+            self.assertEqual(data['actions'], 0)
+            self.assertTrue(all('past day' in label for label in data['labels']))
+            self.assertEqual(data['selected'], '2026-09-24')
+            self.assertEqual(data['first'], '1' if start == 'monday' else '0')
+
+    def test_a_week_in_october_keeps_every_day_selectable_and_marks_the_same_row_in_the_grid(self):
+        for start, first in (('monday', '2026-09-28'), ('sunday', '2026-09-27')):
+            data = browser("""
+page.run("handleAction('agenda-day:2026-10-01', {dataset: {}})");
+const strip = page.document.querySelector('#planning-calendar').children;
+page.run("monthSheet()");
+const marked = page.document.querySelector('#month-grid').children.filter(t => t.classList.contains('wk')).map(t => t.dataset.day);
+console.log(JSON.stringify({strip: strip.map(t => t.dataset.day), active: strip.filter(t => t.dataset.action).length, marked, range: page.document.querySelector('.agenda-controls b').textContent}));
+""", f"S.screen = 'planning'; S.weekStart = '{start}'")
+            self.assertEqual(data['strip'][0], first)
+            self.assertEqual(data['active'], 7)
+            self.assertEqual(data['marked'], data['strip'], 'the grid marks the strip week as one row')
+
+    def test_expand_is_a_plain_text_button_and_the_label_shows_the_week_range(self):
+        for lang, name, prefix in (('en', 'Expand', ''), ('ru', 'Развернуть', 'с ')):
+            data = browser("""
+const button = page.document.querySelector('[data-action="agenda-expand"]');
+console.log(JSON.stringify({cls: button.getAttribute('class'), text: button.textContent, svg: button.querySelectorAll('svg.sf').length, haspopup: button.getAttribute('aria-haspopup'),
+  range: page.document.querySelector('.agenda-controls b').textContent, miniLeft: page.document.querySelectorAll('.agenda-controls .btn-mini').length}));
+""", f"S.screen = 'planning'; S.lang = '{lang}'")
+            self.assertEqual(data['cls'], 'btn-text')
+            self.assertEqual(data['text'], name)
+            self.assertEqual(data['svg'], 1)
+            self.assertEqual(data['haspopup'], 'dialog')
+            self.assertEqual(data['miniLeft'], 0)
+            self.assertTrue(data['range'].startswith(prefix) and ('21 Sep to 27 Sep' == data['range'] if lang == 'en' else ' по ' in data['range']), data['range'])
+        css = css_rule('.btn-text')
+        self.assertIn('min-height:44px', css)
+        self.assertIn('min-width:44px', css)
+        self.assertNotIn('box-shadow', css)
+
+    def test_overview_runway_shows_fourteen_tiles_with_one_label_for_every_item(self):
+        data = browser("""
+const runway = page.document.querySelector('.runway');
+const tiles = runway.querySelectorAll('.grid .c');
+console.log(JSON.stringify({role: runway.getAttribute('role'), label: runway.getAttribute('aria-label'), count: tiles.length, tint: tiles.filter(t => t.classList.contains('tint')).length,
+  discs: runway.querySelectorAll('.disc').length, first: tiles[0].getAttribute('class'), numbers: tiles.map(t => t.textContent.trim()), hiddenKids: runway.children.map(c => c.getAttribute('aria-hidden')),
+  controls: runway.querySelectorAll('button').length}));
+""", "S.screen = 'overview'")
+        self.assertEqual(data['role'], 'img')
+        self.assertEqual(data['count'], 14)
+        self.assertEqual(data['tint'], 6)
+        self.assertEqual(data['discs'], 6)
+        self.assertIn('today', data['first'])
+        self.assertEqual(data['numbers'][:3], ['24', '25', '26'])
+        self.assertEqual(data['numbers'][-1], '7')
+        self.assertEqual(data['controls'], 0)
+        self.assertEqual(data['hiddenKids'], ['true', 'true'])
+        for fragment in ('Next 14 days, 24 Sep to 7 Oct', 'Sat 26 Sep 1 planned item', 'Thu 1 Oct 1 planned item', 'Wed 7 Oct 1 planned item', '702.00'):
+            self.assertIn(fragment, data['label'])
+        self.assertEqual(data['label'].count('planned item'), 6)
+
+    def test_runway_in_russian_and_in_hidden_mode(self):
+        ru = browser("console.log(JSON.stringify(page.document.querySelector('.runway').getAttribute('aria-label')))", "S.screen = 'overview'; S.lang = 'ru'")
+        self.assertTrue(ru.startswith('Ближайшие 14 дней, с '), ru)
+        self.assertIn('плановый платёж', ru)
+        hidden = browser("""
+const runway = page.document.querySelector('.runway');
+console.log(JSON.stringify({label: runway.getAttribute('aria-label'), tint: runway.querySelectorAll('.tint').length, rows: runway.parentElement.querySelectorAll('.row').length}));
+""", "S.screen = 'overview'; hiddenAmounts = true")
+        self.assertIn('Next 14 days', hidden['label'])
+        self.assertEqual(hidden['label'].count('planned item'), 6)
+        self.assertNotRegex(hidden['label'], r'\d{2,}\.\d{2}|\u20ac|EUR|\u2022')
+        self.assertEqual(hidden['tint'], 6, 'the schedule stays: only the amounts are hidden')
+        self.assertEqual(hidden['rows'], 3)
+
+    def test_runway_with_nothing_planned_keeps_the_tiles_and_says_so(self):
+        data = browser("""
+const runway = page.document.querySelector('.runway');
+console.log(JSON.stringify({count: runway.querySelectorAll('.grid .c').length, tint: runway.querySelectorAll('.tint').length, label: runway.getAttribute('aria-label')}));
+""", "S.screen = 'overview'; D.upcoming = []")
+        self.assertEqual(data['count'], 14)
+        self.assertEqual(data['tint'], 0)
+        self.assertEqual(data['label'], 'Next 14 days, 24 Sep to 7 Oct: nothing planned')
+
+    def test_the_month_grid_opens_from_the_strip_and_reduce_motion_is_immediate(self):
+        data = browser(self.STUBS + """
+page.run("window.matchMedia = () => ({matches: false})");
+page.run("monthSheet()");
+const moving = calls.filter(c => c[1] === 260), fading = calls.filter(c => c[1] === 200);
+const out = {moving: moving.map(c => c[0]), fading: fading.length};
+calls.length = 0;
+page.run("UI.sheet = null; render(); window.matchMedia = () => ({matches: true})");
+page.run("monthSheet()");
+out.reduced = calls.length;
+console.log(JSON.stringify(out));
+""", "S.screen = 'planning'")
+        self.assertEqual(data['moving'], ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'])
+        self.assertGreater(data['fading'], 0)
+        self.assertEqual(data['reduced'], 0, 'Reduce Motion shows the sheet at once')
+
+    def test_the_transition_has_no_overshoot(self):
+        source = browser("console.log(JSON.stringify(page.run('landWeek.toString()')))")
+        self.assertIn('cubic-bezier(.22,.61,.36,1)', source)
+        self.assertIn('prefersReducedMotion()', source)
+        for curve in re.findall(r'cubic-bezier\(([^)]*)\)', source):
+            values = [float(v) for v in curve.split(',')]
+            self.assertTrue(all(0 <= v <= 1 for v in (values[1], values[3])), curve)
+
+    def test_notes_and_decisions_state_what_is_applied_and_what_is_proposed(self):
+        data = browser("""
+const notes = page.document.getElementById('notes');
+const p = notes.querySelector('[data-proposal="upcoming-runway"]');
+console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getAttribute('data-shown'), tiles: notes.textContent.includes('Calendar tiles.')}));
+""", "S.screen = 'overview'")
+        self.assertEqual(data, {'status': 'proposed', 'shown': 'true', 'tiles': True})
+        planning = browser("console.log(JSON.stringify(page.document.getElementById('notes').querySelector('[data-proposal=\"upcoming-runway\"]').getAttribute('data-shown')))", "S.screen = 'planning'")
+        self.assertEqual(planning, 'false')
+        index = (ROOT / 'docs/design/index.html').read_text()
+        self.assertRegex(index, r"state: 'applied', item: 'Calendar tile language by the 2026-10-08 audit \(signature move 6\)")
+        self.assertRegex(index, r"state: 'proposal', item: 'Overview Upcoming runway \(signature move 6\)[^\n]*note: 'DESIGN.md \u00a74")
+
+    def test_the_tile_language_adds_no_gradient(self):
+        for selector in ('.cal.weekrow', '.cal.runway', '.cal.runway .wd,.cal.runway .grid', '.cal.runway .c', '.cal.runway .c .disc', '.cal .c.past:disabled', '.btn-text', '.agenda-controls b'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+        source = browser("console.log(JSON.stringify(page.run('calTile.toString() + agendaWeek.toString() + agendaCalendar.toString() + upcomingRunway.toString() + monthGrid.toString() + landWeek.toString()')));")
+        self.assertNotRegex(source, r'gradient|mask')
+        css = MOCKUP.read_text()
+        for line in css.splitlines():
+            if re.search(r'\.cal\b|\.btn-text', line):
+                self.assertNotRegex(line, r'gradient|mask-image')
+
+    def test_tiles_fit_and_meet_the_hit_area_in_a_browser(self):
+        for fragment in ('screen=planning', 'screen=planning&size=xxL&lang=ru&profile=compact&weekStart=sunday'):
+            data = chrome_probe(fragment, "", """
+const strip = document.querySelector('#planning-calendar'), tiles = [...strip.children], box = strip.getBoundingClientRect();
+const button = document.querySelector('[data-action="agenda-expand"]').getBoundingClientRect();
+return {n: tiles.length, h: tiles.map(t => t.getBoundingClientRect().height), w: tiles.map(t => t.getBoundingClientRect().width), inside: tiles.every(t => t.getBoundingClientRect().right <= box.right + 1),
+  button: [button.width, button.height], scroll: document.documentElement.scrollWidth <= window.innerWidth, image: getComputedStyle(tiles[3]).backgroundImage};
+""")
+            self.assertEqual(data['n'], 7, fragment)
+            self.assertTrue(all(h >= 44 for h in data['h']), (fragment, data['h']))
+            self.assertTrue(all(w >= 40 for w in data['w']), (fragment, data['w']))
+            self.assertTrue(data['inside'] and data['scroll'], fragment)
+            self.assertGreaterEqual(data['button'][0], 44)
+            self.assertGreaterEqual(data['button'][1], 44)
+            self.assertEqual(data['image'], 'none')
+        for fragment in ('screen=overview', 'screen=overview&size=xxL&lang=ru&profile=compact'):
+            data = chrome_probe(fragment, "", """
+const runway = document.querySelector('.runway'), box = runway.getBoundingClientRect(), tiles = [...runway.querySelectorAll('.grid .c')].map(t => t.getBoundingClientRect());
+const rows = document.querySelector('.runway ~ .rows').getBoundingClientRect();
+return {n: tiles.length, inside: tiles.every(r => r.left >= box.left - 1 && r.right <= box.right + 1), w: Math.min(...tiles.map(r => r.width)), rowsBelow: rows.top >= box.bottom, scroll: document.documentElement.scrollWidth <= window.innerWidth};
+""")
+            self.assertEqual(data['n'], 14, fragment)
+            self.assertTrue(data['inside'] and data['rowsBelow'] and data['scroll'], (fragment, data))
+            self.assertGreaterEqual(data['w'], 20, fragment)

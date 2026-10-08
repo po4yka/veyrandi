@@ -166,9 +166,9 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             click('agenda-expand');
             const sheet = () => page.document.querySelector('[role="dialog"]');
             assert.ok(sheet(), 'Expand opens the month sheet');
-            assert.ok(sheet().querySelector('[data-action="agenda-day:2026-09-01"]'));
+            assert.ok(sheet().querySelector('[data-day="2026-09-01"]'), 'the month grid keeps every day of the month, a day before today as an inactive tile');
             assert.equal(sheet().querySelector('[data-weekday]').getAttribute('data-weekday'), '1');
-            const firstDayIndex = () => [...sheet().querySelector('#month-grid').children].findIndex(x => x.dataset.action === 'agenda-day:2026-09-01');
+            const firstDayIndex = () => [...sheet().querySelector('#month-grid').children].findIndex(x => x.dataset.day === '2026-09-01');
             assert.equal(firstDayIndex(), 1, 'Tuesday 1 Sep follows one Monday-first gap');
             const selectedDate = '2026-09-30';
             click('agenda-day:' + selectedDate);
