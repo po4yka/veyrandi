@@ -73,7 +73,7 @@ struct OrbDrawing: View {
             func position(_ point: OrbPoint) -> CGPoint {
                 CGPoint(x: bounds.width / 2 + point.horizontal * scale, y: bounds.height / 2 + point.vertical * scale)
             }
-            for batch in frame.batches {
+            for batch in frame.batches(size: size, scale: scale) {
                 var path = Path()
                 for mark in batch.marks {
                     switch mark {

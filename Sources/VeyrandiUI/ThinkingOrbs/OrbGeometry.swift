@@ -79,41 +79,6 @@ struct OrbFrame: Equatable, Sendable {
     }
 }
 
-/// Consecutive marks of one kind that share a quantized opacity. The Canvas draws one path for each batch.
-struct OrbBatch: Equatable, Sendable {
-    enum Kind: Equatable, Sendable { case dots, lines }
-
-    static let opacityStep = 1.0 / 32
-
-    let kind: Kind
-    let opacity: Double
-    var marks: [OrbMark]
-    var visibility: Double = 1
-}
-
-extension OrbFrame {
-    /// Opacity follows depth, so neighbors in depth order usually share a batch.
-    var batches: [OrbBatch] {
-        var result: [OrbBatch] = []
-        for mark in marks {
-            let opacity = (mark.opacity / OrbBatch.opacityStep).rounded() * OrbBatch.opacityStep
-            let visibility = (mark.visibility / OrbBatch.opacityStep).rounded() * OrbBatch.opacityStep
-            if let last = result.last, last.kind == mark.kind, last.opacity == opacity, last.visibility == visibility {
-                result[result.count - 1].marks.append(mark)
-            } else {
-                result.append(OrbBatch(kind: mark.kind, opacity: opacity, marks: [mark], visibility: visibility))
-            }
-        }
-        return result
-    }
-}
-
-extension OrbMark {
-    var kind: OrbBatch.Kind {
-        if case .line = self { .lines } else { .dots }
-    }
-}
-
 /// The frame boundary is deterministic: normalized geometry, sorted back to front.
 /// No display, clock, random seed, or workflow state is read here.
 enum OrbGeometry {

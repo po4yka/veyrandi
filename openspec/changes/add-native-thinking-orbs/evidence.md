@@ -154,3 +154,19 @@ Snapshot times: Shaping regular `[0.2,0.8,1.2,1.8,2.2,2.8]`, inline `[0.22,0.88,
 
 
 Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native comparison remains pending.
+
+### Occlusion-safe Canvas batches
+
+- `swift test --scratch-path .local-output/orb-batch-build --filter OrbBatchTests`:
+  RED had 15 issues after the new geometry exceeded the existing draw-call budgets.
+  GREEN passed 6 tests. The complete motion target passed 41 tests in 9 suites.
+- Projected bounds include line widths and a 0.5-point antialias margin. Dependencies
+  preserve every overlapping pair's depth order. Only disjoint marks with the same
+  quantized style share a path. Transitive occlusion, crossed strokes, antialias edges,
+  no-loss mark multisets, and actual Canvas scale have regression coverage.
+- Aggregate batches fell from 784 to 452 for 1,464 marks. Dense-frame 2x and aggregate
+  3x reduction requirements did not change. At 320 marks the bounded quadratic pass
+  checks at most 51,040 pairs; this is not a device-performance measurement.
+- Scoped strict lint, formatting, and diff checks passed. Logs:
+  `.local-output/thinking-orbs-choreography/batching/{red,green,motion-green,lint}.log`.
+  Native comparison remains pending because overlapping dots now composite separately.
