@@ -1,0 +1,27 @@
+# Tasks
+
+## 1. F169 remainder: credential store failures in reads
+
+- [ ] 1.1 Add tests in `Tests/VeyrandiApplicationTests/Exchange` for the scenarios "Locked store without a cache", "Locked store with a cached table" and "Rejected key stays unauthorized". Observe red against a mutation that maps the credential store error to unauthorized, or fix the source if they fail at HEAD.
+- [ ] 1.2 Keep the typed error end to end. Expected: no source change. Check: the tests of 1.1 pass without the mutation.
+
+## 2. Cache write paths
+
+- [ ] 2.1 Add tests for the scenarios "Failed refresh writes nothing", "Table of another source", "Older refresh result" and "Empty refresh result" through `FXRateService.read`. Observe red against a mutation of each guard, or fix the source if they fail at HEAD.
+- [ ] 2.2 Keep the guards. Expected: no source change. Check: the tests of 2.1 pass without the mutation.
+
+## 3. F158 cache key
+
+- [ ] 3.1 Confirm at HEAD that `FXQuery.cacheKey` omits the currency set and that the existing cache and coalescing tests cover it. Record the result as already fixed. TDD is not applicable to a confirmation.
+
+## 4. Funding exchange selection contradiction
+
+- [ ] 4.1 Add a funding test for the scenario "Conflicting same-day pair" next to `directRateWinsOverNonReciprocalSameDayInverseAtEvaluation`. Observe red, or fix the source if it fails at HEAD.
+- [ ] 4.2 Apply the MODIFIED requirement in the delta and correct the sentence in `docs/financial-engines.md`. TDD is not applicable to the text; the check is `./tools/check-specs.sh` and strict validation.
+
+## 5. Verification
+
+- [ ] 5.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes.
+- [ ] 5.2 `./tools/lint.sh` passes.
+- [ ] 5.3 `./tools/openspec.sh validate fix-review-residual-fx-consistency --strict --no-interactive` and `./tools/check-specs.sh` pass.
+- [ ] 5.4 The working tree is clean.
