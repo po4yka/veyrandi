@@ -11,11 +11,11 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, and summary card content through Swift Testing |
+| `unit` | Core, Typography, Card, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, and summary card content through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's home screen and visible state |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `VeyrandiSnapshotTests` | Five fixed HomeView and thirteen Difference card image comparisons |
-| `all` | All eight targets | Complete four-layer Simulator gate; the default |
+| `snapshot` | `VeyrandiSnapshotTests` | Five HomeView, thirteen Difference card, and six processing indicator image comparisons |
+| `all` | All nine targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
 
@@ -228,3 +228,16 @@ calculation tests check full read freshness, retained inputs, exact values,
 missing coverage, native actual caps, lifecycle and explicit quantization.
 Executed snapshot tests cover the exact projection boundary. They do not claim
 that the generic executor replays all internal record-kernel operations.
+
+## Processing indicator coverage
+
+`VeyrandiMotionTests` checks deterministic frame output and playback through the
+renderer and lifecycle model boundaries. The app UI tests open the DEBUG gallery
+with `-show-thinking-orbs` and check status replacement and cancellation. Normal
+launch retains Home; Release omits the gallery.
+
+Orb snapshots show all nine patterns at both sizes in light and dark appearance.
+Status snapshots cover English and Russian at accessibility text size. They use
+`isActive: false` to select the same initial frame without a test-only clock
+in the production view. Motion itself needs live Simulator inspection; still
+images do not establish pause/resume, VoiceOver speech, or device energy use.

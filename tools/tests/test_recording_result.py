@@ -10,7 +10,7 @@ from verify_recording import CASES, CARD_CASES, verify_summary
 
 def recording_summary():
     return {
-        "totalTestCount": len(CASES) + 1, "failedTests": len(CASES), "passedTests": 1,
+        "totalTestCount": len(CASES) + 3, "failedTests": len(CASES), "passedTests": 3,
         "skippedTests": 0, "expectedFailures": 0, "result": "Failed",
         "testFailures": [
             {"testName": name + "()", "targetName": "VeyrandiSnapshotTests",
@@ -30,7 +30,7 @@ class RecordingResultTests(unittest.TestCase):
 
     def test_recording_cannot_hide_an_extra_failure(self):
         summary = recording_summary()
-        summary.update(failedTests=len(CASES) + 1, passedTests=0)
+        summary.update(failedTests=len(CASES) + 1, passedTests=2)
         summary["testFailures"].append({"testName": "testLargestTextTitleIsReadable()",
                                         "failureText": "XCTAssertTrue failed"})
         with self.assertRaises(ValueError):

@@ -1,0 +1,56 @@
+# Evidence
+
+## Specification and setup
+
+- `./tools/openspec.sh validate add-native-thinking-orbs --strict --no-interactive`: passed before production edits.
+- Initial OpenSpec execution failed because local node_modules lacked braces. `npm ci --ignore-scripts --no-audit --no-fund` repaired the pinned installation; no dependency versions changed.
+- `python3 tools/verify-project.py --write`: regenerated the motion test graph from the manifests.
+
+## Slice 1: playback
+
+- RED: `swift test --filter OrbPlaybackTests`, expected behavior failure in `pauseResume`: elapsed time was 80 instead of 2 while paused, then 81 instead of 3 after resume. Compilation succeeded. Log: `.local-output/thinking-orbs/playback-red.log`.
+- GREEN: `swift test --filter 'OrbPlaybackTests|OrbWorkingTests'`: 5 tests passed, including five eligibility cases. Log: `.local-output/thinking-orbs/playback-green.log`.
+
+## Slice 2: patterns
+
+- RED: `swift test --filter OrbGeometryTests`: distinct-pattern test failed for the eight patterns that still used Working geometry, at both sizes (16 issues). Frame bounds and motion tests passed. Log: `.local-output/thinking-orbs/geometry-red.log`.
+- GREEN: `swift test --filter 'OrbGeometryTests|OrbPlaybackTests|OrbWorkingTests'`: 8 tests passed, including both size profiles and all nine state cases. Log: `.local-output/thinking-orbs/geometry-green.log`.
+
+## Slice 3: native status
+
+- RED: `VEYRANDI_SIMULATOR_ID=1B79FC9E-DA19-4874-A110-329EDFFAB942 ./tools/test-ios.sh ui`: Home passed; `ThinkingOrbTests.testCancelReplacesStatus` failed because status and Cancel were absent. The unsigned iOS build succeeded. Result details in `.local-output/thinking-orbs/status-red.log` and the corresponding xcresult.
+- GREEN: the same `test-ios.sh ui` command passed Home and cancellation tests on the dedicated iOS 27 Simulator. Log: `.local-output/thinking-orbs/status-green.log`.
+- `swift test --filter 'OrbPlaybackTests|OrbGeometryTests|OrbWorkingTests|OrbRenderingTests'`: 11 tests passed, including nine render cases, adaptive sizing, and RU resources. Log: `.local-output/thinking-orbs/native-host.log`.
+- SwiftUI's Reduce Motion environment value is read-only in the installed SDK. Image comparisons use the supported `isActive: false` input for a deterministic initial frame; actual Reduce Motion remains a native setting/lifecycle check.
+
+## Final drawing-order correction
+
+- RED: `swift test --filter OrbGeometryTests` failed with 14 expected line-order issues for Connecting across times and sizes. GREEN: the same three tests passed after lines were sorted by midpoint depth. Logs: `.local-output/thinking-orbs/line-order-red.log` and `line-order-green.log`. No drawing formula or view contract changed. The two orb sheets changed only at Connecting line intersections (iOS 27 difference bounds: x 932–994, y 949–1029). The refreshed candidates were recorded and visually inspected for both profiles; the four status references are unchanged.
+
+## Slice 4: native and integrated checks
+
+- `./tools/check.sh`: passed. Final log: `.local-output/thinking-orbs/check-clean.log`. Production coverage is 96.4557% (displayed as 96.46%); the existing 96.45% floor is unchanged. A trial floor of 96.46% rejected the unrounded result and was removed.
+- The snapshot recording inventory now includes six orb cases and all three existing OCR/readability checks. RED: `python3 -m unittest discover -s tools/tests -p test_recording_result.py` rejected the correct three-passing-test inventory. GREEN: the same four tests passed after the verifier was corrected. Logs: `recording-inventory-red.log` and `recording-inventory-green.log` under `.local-output/thinking-orbs/`.
+- Scoped recording produced exactly six expected recording failures for each registered profile, `xcode27-ios27` and `xcode27-ios26.5`. All twelve candidates were inspected. Both sizes and all patterns fit; EN/RU status wraps at accessibility3 and Cancel is below it. Existing image references were not changed.
+- `VEYRANDI_SIMULATOR_ID=1B79FC9E-DA19-4874-A110-329EDFFAB942 ./tools/test-ios.sh all`: passed, 2,064 tests, zero failures or skips. Result: `.local-output/tests-all-20261008T113121Z-16079.xcresult`. This includes normal Home launch, native cancel/complete/fail replacement, playback/state controls, scrolling, the accessibility audit, and image comparison mode.
+- `VEYRANDI_SIMULATOR_ID=AEA742E3-B370-4E46-819D-94C8108950E1 ./tools/test-ios.sh snapshot`: passed comparison on iOS 26.5. Result: `.local-output/tests-snapshot-20261008T113830Z-26847.xcresult`.
+- Unsigned Release build passed with `xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile -configuration Release -destination 'generic/platform=iOS Simulator' -derivedDataPath .local-output/ReleaseOrbs CODE_SIGNING_ALLOWED=NO build`. `strings` and `nm` confirmed that the executable has no gallery symbol or launch override. Installed Release launched with the override on the dedicated iPad and showed `home.title` and `home.description`, with no gallery controls.
+- Native output inspected on the dedicated iPhone 17 and iPad Pro 11-inch (M5, iOS 27). The gallery has no clipped marks, overlapping controls, or particle accessibility nodes. Both sizes remain legible as decorative activity cues. Active and paused output was captured in `.local-output/thinking-orbs/iphone-motion.mp4` and `ipad-motion.mp4`. The iPhone recording also includes test-runner transitions; these are not orb behavior.
+- iPad video frames at 44 and 47 seconds show the same paused phase. In the particle region, mean RGB difference was 0.000063/255 (video compression), versus 5.7194/255 between active and paused frames. This verifies visible freezing, not absence of renderer callbacks.
+
+## Remaining native acceptance limits
+
+- The five lifecycle gates, pause retention, rapid state changes, and resume without catch-up passed model tests. The view uses a paused TimelineView and keeps the timeline closure inside the orb. Runtime counts for paused/offscreen rendering and parent body invalidation are not verified: the debugger refused attachment with `Not allowed to attach to process`. Next check: attach Instruments/SwiftUI profiling to the DEBUG gallery on a host with debugger access, then compare active, paused, scrolled-out, and backgrounded intervals.
+- Accessibility hierarchy and native audit passed for descriptions, traits, clipping, and hit regions. VoiceOver speech/focus traversal and hardware-keyboard activation have not been observed. Next check: run the DEBUG gallery with VoiceOver and keyboard navigation, traverse status then Cancel, and check that frames never announce or move focus.
+- A live Reduce Motion toggle was attempted in the dedicated Simulator Settings. The automation tool failed with `HID broker socket path is too long`; tapping the row label did not change the switch. No setting was changed. Next check: toggle Settings > Accessibility > Motion > Reduce Motion while the gallery is active, then disable it and verify saved-phase resume.
+- Physical-device energy and frame-rate performance remain unverified. No device, signing, publication, commit, or push was performed.
+
+## Final validation follow-up
+
+- The first full semantic scan inspected 641 files and found four import issues in the new geometry files and geometry tests. The test import was removed. The geometry imports were narrowed to Darwin and C math calls were qualified. Removing all math imports was tested and rejected by the compiler because sin/cos were unavailable; this failure did not ship. Targeted semantic checks passed for all four corrected files, with no suppression.
+- The first all-layer repeat detected the expected two changed orb sheets. That failing run was stopped before retrying with reviewed references; it is not counted as passing evidence. Existing Home, card, and status image cases passed in that run.
+- Final `./tools/check.sh` passed after the corrections (`check-clean.log`). The final all-layer Simulator run passed all 2,064 tests with no skips or failures (`.local-output/tests-all-20261008T120056Z-72036.xcresult`). The final unsigned Release build passed (`release-clean.log`), and binary inspection again found no gallery symbol or launch override. Final iOS 26.5 snapshot comparison also passed (`.local-output/tests-snapshot-20261008T120605Z-79282.xcresult`). Final `VEYRANDI_ANALYSIS_JOBS=8 ./tools/analyze.sh` passed: compiler and semantic coverage include all 641 first-party files, with zero violations. Log: `.local-output/thinking-orbs/analyze-clean.log`; complete build and group logs: `.local-output/static-analysis.Lc5JFl/`. Its unsigned build-for-testing also covers the app build gate; no separate duplicate Debug build is required.
+
+- A ten-phase contact sheet from native iPad video was inspected at `.local-output/thinking-orbs/ipad-motion-phases.png`; all nine patterns remain in bounds at both sizes across the sampled motion.
+
+- Final strict OpenSpec validation and `git diff --check` passed. Existing snapshot references and the coverage floor remain unchanged. The Git index is empty. Native acceptance task 4.2 remains open only for the limits and next checks listed above.

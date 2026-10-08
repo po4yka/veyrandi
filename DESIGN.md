@@ -956,7 +956,13 @@ depends on a haptic.
 controls all haptics that Veyrandi adds and plays a sample when the person turns it on.
 Native control feedback follows the system setting.
 
-Use no decorative loops; financial text and chart marks remain stable. Respect
+Use no decorative loops; financial text and chart marks remain stable.
+A processing indicator may loop only while its owning workflow is active. Use
+monochrome particle marks with a readable, localized status and an optional native
+Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
+Reduce Motion uses a static representative frame. The indicator does not measure
+progress, own work, or delay outcomes. Difference card loading retains its static
+placeholders. Development galleries are available only in DEBUG builds. Respect
 Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
 tuning and timing require real-screen inspection; this baseline does not claim
 measured frame rates or approved timing constants.
