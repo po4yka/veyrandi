@@ -386,10 +386,7 @@ console.log(JSON.stringify({plan: card.querySelector('.cvplan').textContent, sub
             self.assertNotEqual(mid, pale)
 
     def test_zoom_between_card_and_trip_page_is_soft_and_reduced_motion_replaces_the_view(self):
-        data = browser("""
-const E = page.document.createElement('div').constructor;
-const calls = [];
-E.prototype.animate = function (frames, options) { calls.push({cls: this.getAttribute('class') || '', frames, options}); };
+        data = browser(MOTION_STUBS + """
 E.prototype.getBoundingClientRect = function () { return this.classList.contains('cvcard') || (this.getAttribute('class') || '') === 'cvcover' && this.parentNode && this.parentNode.classList.contains('cvcard') ? {left: 20, top: 700, width: 384, height: 132} : {left: 20, top: 128, width: 400, height: 132}; };
 const out = {};
 page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
@@ -406,35 +403,35 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(len(data['open']), 1)
         zoom = data['open'][0]
-        self.assertEqual(zoom['options']['duration'], 320)
+        tokens = motion_tokens()
+        self.assertEqual(zoom['options']['duration'], 350, 'the medium motion token')
         self.assertEqual(zoom['frames'][1], {'transform': 'none'})
         self.assertEqual(zoom['frames'][0]['transform'], 'translate(0px, 572px) scale(0.96)')
-        easing = [float(x) for x in re.search(r'cubic-bezier\(([^)]*)\)', zoom['options']['easing']).group(1).split(',')]
-        self.assertTrue(all(0 <= easing[i] <= 1 for i in (1, 3)), 'an ease-out curve that never passes the end value')
-        self.assertTrue(data['fades'] and set(data['fades']) == {200})
+        self.assertEqual(zoom['options']['easing'], tokens['--mo-ease'], 'the shared settle curve, not a literal')
+        self.assertLessEqual(bezier_peak(zoom['options']['easing']), 1e-9, 'it never passes the end value')
+        self.assertTrue(data['fades'] and set(data['fades']) == {200}, 'the short motion token')
         self.assertEqual(data['backCovers'], 1)
         self.assertEqual(data['backPage'], 1)
         self.assertEqual((data['reducedOpen'], data['reducedBack']), (0, 0), 'Reduce Motion plays no animation')
         self.assertEqual(data['reducedPage'], 1, 'the trip page still opens')
 
     def test_customize_move_settles_neighbors_without_overshoot_or_lift(self):
-        data = browser("""
-const E = page.document.createElement('div').constructor;
-const calls = [];
-E.prototype.animate = function (frames, options) { calls.push({block: this.getAttribute('data-block'), frames, options}); };
+        data = browser(MOTION_STUBS + """
+E.prototype.animate = function (frames, options) { calls.push({block: this.getAttribute('data-block'), frames, options}); return {cancel() {}, finished: new Promise(() => {})}; };
 E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
 page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
 page.document.querySelector('[data-action="customize"]').click();
 const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
+calls.length = 0;
 page.document.querySelector('[data-action="dashboard:up:accounts"]').click();
-const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration}));
+const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration, easing: c.options.easing}));
 page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
 calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
 console.log(JSON.stringify({order, moved, reduced: calls.length}));
 """)
         self.assertEqual(data['order'][:2], ['cashflow', 'accounts'])
         self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('accounts', 'translateY(50px)'), ('cashflow', 'translateY(-50px)')])
-        self.assertTrue(all(m['to'] == 'none' and m['duration'] == 240 for m in data['moved']))
+        self.assertTrue(all(m['to'] == 'none' and m['duration'] == 350 and m['easing'] == motion_tokens()['--mo-ease'] for m in data['moved']), 'the medium duration and the shared settle curve')
         self.assertEqual(data['reduced'], 0)
 
     def test_move_adds_no_gradient_and_no_opacity_ramp_to_the_cover(self):
@@ -1278,7 +1275,7 @@ class CalendarTileLanguageTests(unittest.TestCase):
     STUBS = """
 const proto = Object.getPrototypeOf(page.document), calls = [];
 proto.getBoundingClientRect = function () { return {top: this.getAttribute('id') === 'planning-calendar' ? 500 : 900}; };
-proto.animate = function (frames, options) { calls.push([this.dataset.day || this.tagName, options.duration, frames.length]); };
+proto.animate = function (frames, options) { calls.push([this.dataset.day || this.tagName, options.duration, frames.length, options.easing]); return {cancel() {}, finished: new Promise(() => {})}; };
 """
 
     def test_the_week_strip_is_built_from_the_month_grid_tile(self):
@@ -1396,11 +1393,11 @@ console.log(JSON.stringify({count: runway.querySelectorAll('.grid .c').length, t
         self.assertEqual(data['label'], 'Next 14 days, 24 Sep to 7 Oct: nothing planned')
 
     def test_the_month_grid_opens_from_the_strip_and_reduce_motion_is_immediate(self):
-        data = browser(self.STUBS + """
+        data = browser(self.STUBS + MOTION_TOKENS + """
 page.run("window.matchMedia = () => ({matches: false})");
 page.run("monthSheet()");
-const moving = calls.filter(c => c[1] === 260), fading = calls.filter(c => c[1] === 200);
-const out = {moving: moving.map(c => c[0]), fading: fading.length};
+const moving = calls.filter(c => c[1] === 350), fading = calls.filter(c => c[1] === 200);
+const out = {moving: moving.map(c => c[0]), fading: fading.length, easing: [...new Set(calls.map(c => c[3]))]};
 calls.length = 0;
 page.run("UI.sheet = null; render(); window.matchMedia = () => ({matches: true})");
 page.run("monthSheet()");
@@ -1409,15 +1406,14 @@ console.log(JSON.stringify(out));
 """, "S.screen = 'planning'")
         self.assertEqual(data['moving'], ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24', '2026-09-25', '2026-09-26', '2026-09-27'])
         self.assertGreater(data['fading'], 0)
+        self.assertEqual(data['easing'], [motion_tokens()['--mo-ease']], 'every tile and fade reads the shared settle curve')
         self.assertEqual(data['reduced'], 0, 'Reduce Motion shows the sheet at once')
 
     def test_the_transition_has_no_overshoot(self):
         source = browser("console.log(JSON.stringify(page.run('landWeek.toString()')))")
-        self.assertIn('cubic-bezier(.22,.61,.36,1)', source)
         self.assertIn('prefersReducedMotion()', source)
-        for curve in re.findall(r'cubic-bezier\(([^)]*)\)', source):
-            values = [float(v) for v in curve.split(',')]
-            self.assertTrue(all(0 <= v <= 1 for v in (values[1], values[3])), curve)
+        self.assertNotRegex(source, r'cubic-bezier|ease-out|duration:\s*\d', 'the curve and the times are the --mo-* tokens')
+        self.assertLessEqual(bezier_peak(motion_tokens()['--mo-ease']), 1e-9)
 
     def test_notes_and_decisions_state_what_is_applied_and_what_is_proposed(self):
         data = browser("""
@@ -1466,3 +1462,497 @@ return {n: tiles.length, inside: tiles.every(r => r.left >= box.left - 1 && r.ri
             self.assertEqual(data['n'], 14, fragment)
             self.assertTrue(data['inside'] and data['rowsBelow'] and data['scroll'], (fragment, data))
             self.assertGreaterEqual(data['w'], 20, fragment)
+
+
+def motion_tokens():
+    """The --mo-* custom properties declared on :root: the single definition of the motion durations and curves."""
+    root = re.search(r'(?m)^:root\{(.*?)^\}', MOCKUP.read_text(), re.S).group(1)
+    return {name: value.strip() for name, value in re.findall(r'(--mo-[\w-]+)\s*:\s*([^;]+);', root)}
+
+
+def bezier_peak(curve):
+    """The largest value a cubic-bezier easing reaches above 1, as a fraction of the travel."""
+    x1, y1, x2, y2 = [float(v) for v in re.search(r'cubic-bezier\(([^)]*)\)', curve).group(1).split(',')]
+    points = [i / 2000 for i in range(2001)]
+    return max(3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3 for t in points) - 1
+
+
+def motion_probe(fragment, setup, measure, wait=600, flags=()):
+    """Run setup after load in headless Chrome, with script errors kept, and return what measure returns after wait ms of virtual time."""
+    import html
+    import tempfile
+    with tempfile.TemporaryDirectory() as folder:
+        page = pathlib.Path(folder) / 'page.html'
+        script = ("<script>window.__errors=[];window.addEventListener('error',e=>window.__errors.push(String(e.message)));window.addEventListener('load',()=>{try{" + ANIMS + setup
+                  + "}catch(e){window.__errors.push(String(e.stack||e))}setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
+                  + "})())}catch(e){o='ERR '+e}const pre=document.createElement('pre');pre.id='__out';pre.textContent=o;document.body.appendChild(pre)}," + str(wait) + ")});</script></body>")
+        page.write_text(MOCKUP.read_text().replace('</body>', script, 1))
+        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', '--virtual-time-budget=5000', *flags, '--dump-dom', f'file://{page}#{fragment}'],
+                                capture_output=True, text=True, timeout=90)
+    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
+    assert found, result.stderr[-400:]
+    return json.loads(html.unescape(found.group(1)))
+
+
+ANIMS = ("window.anims=()=>document.getAnimations().map(a=>{const t=a.effect.target,k=t.className&&t.className.baseVal!==undefined?t.className.baseVal:t.className,g=a.effect.getTiming();"
+         "return {cls:String(k),duration:g.duration,delay:g.delay,easing:g.easing,props:[...new Set(a.effect.getKeyframes().flatMap(f=>Object.keys(f)).filter(x=>!['offset','easing','composite','computedOffset'].includes(x)))]}});")
+MOTION_TOKENS = """
+page.run('globalThis.TOKENS = ' + JSON.stringify(__TOKENS__) + "; document.documentElement = {}; window.matchMedia = () => ({matches: false}); window.getComputedStyle = () => ({getPropertyValue: (name) => TOKENS[name] || '', backgroundColor: 'rgb(0, 0, 0)', boxShadow: 'none', borderTopLeftRadius: '50px'})");
+""".replace('__TOKENS__', json.dumps(motion_tokens()))
+MOTION_STUBS = """
+const E = page.document.createElement('div').constructor;
+const calls = [];
+E.prototype.animate = function (frames, options) { calls.push({cls: this.getAttribute('class') || '', frames, options}); return {cancel() {}, finished: new Promise(() => {})}; };
+E.prototype.getBoundingClientRect = function () { return {left: 0, top: 0, width: 100, height: 50, right: 100, bottom: 50}; };
+""" + MOTION_TOKENS
+
+
+class SoftContinuityMotionTests(unittest.TestCase):
+    """Signature move 7: soft continuity motion, defined once. Tokens on :root, a Motion review control, and the motions of DESIGN.md section 10 that an HTML review can show."""
+
+    def test_the_tokens_are_defined_once_and_nothing_but_the_selection_curve_overshoots(self):
+        tokens = motion_tokens()
+        self.assertEqual({k: v for k, v in tokens.items() if k.startswith('--mo-dur')},
+                         {'--mo-dur-fast': '.12s', '--mo-dur-short': '.2s', '--mo-dur-medium': '.35s', '--mo-dur-long': '.45s', '--mo-dur-reduced': '.1s'})
+        self.assertLessEqual(bezier_peak(tokens['--mo-ease']), 1e-9, 'the settle curve never passes its end value')
+        peak = bezier_peak(tokens['--mo-ease-select'])
+        self.assertGreater(peak, 0, 'the selection curve has a small bounce')
+        self.assertLessEqual(peak, 0.03, 'about 0.1 bounce, never a large overshoot')
+        text = MOCKUP.read_text()
+        self.assertEqual(len(re.findall(r'--mo-ease-select\s*:', text)), 1)
+        self.assertEqual(len(re.findall(r'--mo-ease\s*:', text)), 1)
+        self.assertEqual(len(re.findall(r'--mo-dur-short\s*:', text)), 1)
+
+    def test_the_motion_code_reads_only_tokens(self):
+        source = browser("console.log(JSON.stringify(page.run('[moAnimate, moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moPrivacy, moRoll, moFigures, moPlay, bindScrub, landWeek, settleBlocks, playCoverZoom].map(String).join(\"\\\\n\")')));")
+        self.assertNotRegex(source, r'cubic-bezier|linear\(|ease-out|ease-in|duration:\s*\d|delay:\s*\d', 'no curve or time literal outside the tokens')
+        durations = re.findall(r"dur: '([^']+)'", source)
+        self.assertGreater(len(durations), 20)
+        self.assertTrue(all(d in motion_tokens() and d.startswith('--mo-dur') for d in durations), durations)
+        self.assertTrue(all(e in motion_tokens() and e.startswith('--mo-ease') for e in re.findall(r"ease: '([^']+)'", source)))
+        self.assertEqual(sorted(set(re.findall(r"ease: '([^']+)'", source))), ['--mo-ease-select'], 'only the lens and the thumb use the selection curve')
+        for fn in ('moLens', 'moSegments'):
+            body = browser(f"console.log(JSON.stringify(page.run('{fn}.toString()')));")
+            self.assertIn('--mo-ease-select', body)
+        for fn in ('moSheet', 'moMenu', 'moFrame', 'moRoll', 'moPrivacy'):
+            self.assertNotIn('--mo-ease-select', browser(f"console.log(JSON.stringify(page.run('{fn}.toString()')));"), fn + ' does not bounce')
+
+    def test_the_review_panel_has_a_motion_control_stored_in_the_hash(self):
+        data = browser("""
+const panel = () => page.document.getElementById('panel');
+const out = {labels: panel().querySelectorAll('[data-act^="motion:"]').map(b => b.textContent), pressed: panel().querySelectorAll('[data-act^="motion:"]').map(b => b.getAttribute('aria-pressed')),
+  attr: page.document.querySelector('.app').getAttribute('data-motion'), hash: page.location.hash};
+panel().querySelector('[data-act="motion:reduced"]').click();
+out.after = {attr: page.document.querySelector('.app').getAttribute('data-motion'), hash: page.location.hash, state: page.run('S.motion')};
+panel().querySelector('[data-act="motion:full"]').click();
+out.back = {hash: page.location.hash, state: page.run('S.motion')};
+page.location.hash = '#screen=planning&motion=reduced'; page.run('readHash()'); out.read = page.run('S.motion');
+page.location.hash = '#motion=bounce'; page.run('readHash()'); out.invalid = page.run('S.motion');
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data['labels'], ['Full (default)', 'Reduced'])
+        self.assertEqual(data['pressed'], ['true', 'false'])
+        self.assertEqual(data['attr'], 'full')
+        self.assertNotIn('motion=', data['hash'], 'the default state is not written')
+        self.assertEqual(data['after']['attr'], 'reduced')
+        self.assertIn('motion=reduced', data['after']['hash'])
+        self.assertEqual(data['back']['state'], 'full')
+        self.assertNotIn('motion=', data['back']['hash'])
+        self.assertEqual((data['read'], data['invalid']), ('reduced', 'reduced'), 'a bad value is ignored')
+
+    def test_the_review_control_and_the_system_setting_both_reduce_motion(self):
+        data = browser("""
+const out = {};
+page.run("window.matchMedia = () => ({matches: false})"); out.full = page.run('prefersReducedMotion()');
+page.run("S.motion = 'reduced'"); out.control = page.run('prefersReducedMotion()');
+page.run("S.motion = 'full'; window.matchMedia = (q) => ({matches: q.includes('reduce')})"); out.system = page.run('prefersReducedMotion()');
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data, {'full': False, 'control': True, 'system': True})
+        css = MOCKUP.read_text()
+        self.assertIn('.app[data-motion=reduced] *', css)
+        self.assertRegex(css, r'@media \(prefers-reduced-motion:reduce\)\{\.app \*')
+
+    def test_the_older_transitions_read_the_duration_token(self):
+        css = MOCKUP.read_text()
+        self.assertEqual(re.findall(r'transition:[^;}]*', css).count('transition:color var(--mo-dur-short)'), 2)
+        self.assertFalse([t for t in re.findall(r'transition:[^;}]*', css) if re.search(r'\d(ms|s)\b', t) and 'var(' not in t])
+
+    def test_scrub_snaps_to_a_covered_week_and_never_selects_an_unavailable_one(self):
+        data = browser("""
+const spans = [0, 1, 2, 3, 4].map(i => ({left: i * 80, right: i * 80 + 76, enabled: i < 4}));
+const at = (x, current) => page.run(`scrubTarget(${JSON.stringify(spans)}, ${x}, ${current})`);
+console.log(JSON.stringify({inside: at(10, -1), later: at(200, 0), gap: at(78, 0), over: at(330, 3), past: at(900, 1), before: at(-40, 2)}));
+""")
+        self.assertEqual(data, {'inside': 0, 'later': 2, 'gap': 0, 'over': 3, 'past': 3, 'before': 0})
+
+    def test_the_scrub_readout_is_the_markup_of_the_chart_readout(self):
+        data = browser("""
+const week = page.run('cashWeek(2)');
+page.run('UI.cashSelection = 2; render()');
+const shown = page.document.querySelector('.cash-readout').innerHTML;
+console.log(JSON.stringify({same: page.run('cashReadout(cashWeek(2))') === shown, empty: page.run('cashReadout(null)').includes('Select a week'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
+""")
+        self.assertEqual(data, {'same': True, 'empty': True, 'tag': 'polite'})
+
+    def test_only_the_changed_digits_roll_after_a_period_step_and_never_on_first_view(self):
+        data = browser(MOTION_STUBS + """
+const out = {};
+calls.length = 0; page.run('MO.seen = null; render()'); out.first = calls.length;
+page.document.querySelector('[data-action="segment:Period:Week"]').click();
+calls.length = 0;
+page.document.querySelector('[data-action="period:previous"]').click();
+const hero = page.document.querySelector('.hero');
+out.digits = calls.filter(c => c.cls === 'dg-old' || c.cls === 'dg-new').map(c => ({cls: c.cls, duration: c.options.duration, easing: c.options.easing, from: JSON.stringify(c.frames[0]), to: JSON.stringify(c.frames[1])}));
+out.changed = hero.querySelectorAll('.dg.ch').length; out.still = hero.querySelectorAll('.dg').length - out.changed;
+out.label = hero.getAttribute('aria-label');
+out.fixed = hero.querySelectorAll('.cur').map(x => x.textContent);
+console.log(JSON.stringify(out));
+""", "S.screen = 'analytics'")
+        self.assertEqual(data['first'], 0)
+        self.assertGreater(data['changed'], 0)
+        self.assertGreater(data['still'], 0, 'unchanged characters do not move')
+        self.assertEqual(len(data['digits']), data['changed'] * 2)
+        tokens = motion_tokens()
+        for item in data['digits']:
+            self.assertEqual(item['duration'], 350)
+            self.assertEqual(item['easing'], tokens['--mo-ease'])
+            self.assertNotIn('scale', item['from'] + item['to'])
+        self.assertEqual(sorted(i['to'] for i in data['digits']), sorted(['{"transform":"translateY(-0.9em)","opacity":0}', '{"transform":"none","opacity":1}'] * (len(data['digits']) // 2)))
+        self.assertEqual(data['fixed'], ['€'], 'the currency never moves')
+        self.assertRegex(data['label'], r'^€[\d,]+\.\d\d$', 'the spoken value is the final value at once')
+
+    def test_a_save_rolls_once_when_the_sheet_closes_and_the_other_causes_stay_still(self):
+        data = browser(MOTION_STUBS + """
+const out = {}, rolls = () => calls.filter(c => c.cls === 'dg-old' || c.cls === 'dg-new').length;
+page.run("handleAction('record:rent', {})"); calls.length = 0;
+page.run("handleAction('record-edit', {})");
+page.document.getElementById('edit-amount').value = '700.00'; page.document.getElementById('edit-currency').value = 'EUR'; page.document.getElementById('edit-account').value = 'Everyday';
+calls.length = 0; out.beforeSave = rolls();
+page.run("handleAction('edit-save', {})");
+out.afterSave = rolls(); out.open = !!page.document.querySelector('[role="dialog"]');
+calls.length = 0; page.run('render()'); out.rerender = rolls();
+page.run("S.screen = 'overview'; UI.page = null; render()"); calls.length = 0;
+page.run("handleAction('privacy', {})"); page.run("handleAction('privacy', {})");
+out.show = rolls();
+page.run("S.screen = 'capital'; render()"); page.run("S.screen = 'overview'; render()"); out.tabReturn = rolls();
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual((data['beforeSave'], data['open']), (0, False))
+        self.assertEqual(data['afterSave'] % 2, 0)
+        self.assertGreater(data['afterSave'], 0)
+        self.assertEqual((data['rerender'], data['show'], data['tabReturn']), (0, 0, 0), 'plays once; no motion on show after hidden mode or on a tab return')
+
+    def test_a_save_behind_an_open_sheet_waits_for_the_close(self):
+        data = browser(MOTION_STUBS + """
+const out = {}, rolls = () => calls.filter(c => c.cls === 'dg-old' || c.cls === 'dg-new').length;
+page.run("handleAction('record:rent', {})"); page.run("handleAction('record-edit', {})");
+page.run("editRecord('rent', {amount: '-700.00'}); render()"); out.whileOpen = rolls();
+page.run("UI.sheet = null; render()"); out.onClose = rolls();
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data['whileOpen'], 0)
+        self.assertGreater(data['onClose'], 0)
+
+    def test_reduced_motion_plays_nothing_in_either_form(self):
+        for setup in ("S.motion = 'reduced'", "window.matchMedia = (q) => ({matches: q.includes('reduce')})"):
+            data = browser(MOTION_STUBS + """
+page.run(%s);
+page.run("window.matchMedia = window.matchMedia || (() => ({matches: false}))");
+page.document.querySelector('[data-action="segment:Period:Week"]').click();
+calls.length = 0;
+page.document.querySelector('[data-action="period:previous"]').click();
+page.run("handleAction('record:rent', {})"); page.run("handleAction('record-edit', {})");
+page.run("editRecord('rent', {amount: '-700.00'}); UI.sheet = null; render()");
+page.run("handleAction('privacy', {})"); page.run("handleAction('privacy', {})");
+console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.querySelectorAll('.dg').length}));
+""" % json.dumps(setup), "S.screen = 'analytics'")
+            self.assertEqual(data['digits'], 0, setup)
+            self.assertTrue(all(name in ('mo-frame', '') or 'cash-chart' in name or 'category' in name for name in data['names']), (setup, data['names']))
+
+    def test_no_gradient_no_mask_and_no_fading_band_in_the_motion(self):
+        text = MOCKUP.read_text()
+        block = text[text.index('/* ===== Soft continuity motion (signature move 7'):text.index('</style>', text.index('/* ===== Soft continuity motion (signature move 7'))]
+        self.assertNotRegex(block, r'gradient|mask')
+        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
+        self.assertTrue(gradient_props)
+        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
+        source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, bindScrub].map(String).join(\"\\\\n\")')));")
+        self.assertNotRegex(source, r'gradient|mask')
+        for selector in ('.tab-lens', '.seg-thumb', '.cash-band', '.mo-ghost', '.dg-old'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+
+    def test_corners_stay_concentric_for_the_moving_objects(self):
+        # the lens is the tab item (27 = 31 bar corner - 4 inset), the thumb is the segment button (14 = 16 - 2), the band is the column (10)
+        self.assertIn('border-radius:27px', css_rule('.tab-lens'))
+        self.assertIn('border-radius:14px', css_rule('.seg-thumb'))
+        self.assertIn('border-radius:10px', css_rule('.cash-band'))
+        self.assertIn('border-radius:31px', css_rule('.tabbar'))
+        self.assertIn('border-radius:27px', css_rule('.tabbar .tab-item'))
+
+    def test_notes_decisions_and_handoff_state_what_is_applied_and_what_is_proposed(self):
+        data = browser("""
+const notes = page.document.getElementById('notes');
+const p = notes.querySelector('[data-proposal="motion-timing"]');
+console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getAttribute('data-shown'), motion: notes.textContent.includes('Motion. One set of tokens'), reduced: notes.textContent.includes('address key motion')}));
+""")
+        self.assertEqual(data, {'status': 'proposed', 'shown': 'true', 'motion': True, 'reduced': True})
+        self.assertEqual(browser("console.log(JSON.stringify(page.document.getElementById('notes').querySelector('[data-proposal=\"motion-timing\"]').getAttribute('data-shown')))", "S.motion = 'reduced'"), 'false')
+        index = (ROOT / 'docs/design/index.html').read_text()
+        self.assertRegex(index, r"state: 'applied', item: 'Soft continuity motion by the 2026-10-08 audit \(signature move 7\)")
+        self.assertRegex(index, r"state: 'proposal', item: 'Motion timing constants \(signature move 7\)[^\n]*note: 'DESIGN.md \\u00a710")
+        handoff = (ROOT / 'docs/design/mockups/root-screens.handoff.md').read_text()
+        self.assertIn('## Soft continuity motion (signature move 7, 2026-10-08)', handoff)
+        for word in ('withAnimation', 'sensoryFeedback', 'contentTransition', 'matchedTransitionSource', 'accessibilityReduceMotion'):
+            self.assertIn(word, handoff)
+
+    # The remaining checks run in headless Chrome: the tab lens, the segment thumb, the chart frame, the sheet, the menu, and the scrub need real layout.
+    def test_the_tab_lens_slides_on_the_selection_curve_and_the_screen_swaps_at_once(self):
+        tokens = motion_tokens()
+        data = motion_probe('screen=overview', "window.first = anims().length; document.querySelector('[data-go=capital]').click(); window.a = anims(); window.now = document.querySelector('#scroll h1').textContent;",
+                            "return {first: window.first, a: window.a, now: window.now, errors: window.__errors}")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['first'], 0, 'a first view plays nothing')
+        self.assertEqual(data['now'], 'Capital', 'the body swaps at once')
+        lens = [a for a in data['a'] if a['cls'] == 'tab-lens']
+        self.assertEqual(len(lens), 1)
+        self.assertEqual((lens[0]['duration'], lens[0]['props']), (350, ['transform']))
+        self.assertEqual(lens[0]['easing'], 'cubic-bezier(0.3, 1.2, 0.5, 1)')
+        self.assertEqual([a['cls'] for a in data['a'] if a['cls'] not in ('tab-lens', 'sf')], [], 'no crossfade or slide of the screen body')
+        self.assertEqual(tokens['--mo-ease-select'], 'cubic-bezier(.3,1.2,.5,1)')
+
+    def test_the_lens_leaves_one_item_with_one_pill_when_it_lands(self):
+        data = motion_probe('screen=overview', "document.querySelector('[data-go=capital]').click(); window.running = anims().length; document.getAnimations().forEach(a => a.finish());",
+                            "return {running: window.running, lens: document.querySelectorAll('.tab-lens').length, travel: document.querySelector('.tabbar').classList.contains('lens-travel'), pills: [...document.querySelectorAll('.tab-item')].filter(t => getComputedStyle(t).backgroundColor !== 'rgba(0, 0, 0, 0)').length}", wait=900)
+        self.assertEqual(data, {'running': 2, 'lens': 0, 'travel': False, 'pills': 1})
+
+    def test_a_tab_change_in_reduced_motion_is_one_short_crossfade(self):
+        data = motion_probe('screen=overview&motion=reduced', "document.querySelector('[data-go=capital]').click(); window.a = anims();", "return {a: window.a, errors: window.__errors}")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual([(a['cls'], a['duration'], a['props']) for a in data['a']], [('tab-lens', 100, ['opacity'])])
+
+    def test_the_segment_thumb_travels_and_the_chart_crossfades_inside_one_frame(self):
+        data = motion_probe('screen=overview', "window.before = document.querySelector('.lead .cash-chart').getBoundingClientRect().height; document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]').click(); window.a = anims(); window.hero = document.querySelector('.hero').textContent;",
+                            "return {a: window.a, errors: window.__errors, hero: window.hero}")
+        self.assertEqual(data['errors'], [])
+        by = {}
+        for a in data['a']:
+            by.setdefault(a['cls'].split(' ')[0] if 'ghost' not in a['cls'] else 'ghost', []).append(a)
+        thumb = by['seg-thumb'][0]
+        self.assertEqual((thumb['duration'], sorted(thumb['props'])), (350, ['height', 'left', 'top', 'width']), 'the thumb also travels vertically, so a wrapped control at the larger text size does not jump')
+        ghost = by['ghost'][0]
+        self.assertEqual((ghost['duration'], ghost['props']), (120, ['opacity']))
+        frame = [a for a in data['a'] if 'mo-frame' in a['cls']]
+        self.assertEqual(sorted((a['duration'], tuple(a['props'])) for a in frame), [(200, ('opacity',)), (350, ('height',))])
+        fade = [a for a in frame if a['props'] == ['opacity']][0]
+        self.assertEqual(fade['delay'], 120, 'the new chart fades in as the old one leaves, with no stagger between marks')
+        self.assertEqual(len(data['a']), 4, 'no animation per mark: thumb, ghost, fade, height')
+        self.assertTrue(all(a['easing'] != 'cubic-bezier(0.3, 1.2, 0.5, 1)' for a in frame + [ghost]), 'the chart never bounces')
+        self.assertEqual(data['hero'], '+€2,031.78', 'the hero, the sentence, and the scope do not move for a mode change')
+
+    def test_the_frame_is_clean_after_the_crossfade(self):
+        data = motion_probe('screen=overview', "document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]').click(); document.getAnimations().forEach(a => a.finish());",
+                            "return {ghosts: document.querySelectorAll('.mo-ghost').length, frame: document.querySelectorAll('.mo-frame, .mo-host').length, thumbs: document.querySelectorAll('.seg-thumb').length, chart: document.querySelectorAll('.cash-chart').length}", wait=1200)
+        self.assertEqual(data, {'ghosts': 0, 'frame': 0, 'thumbs': 0, 'chart': 1})
+
+    SAMPLE = "window.sample = (times, pick) => { const all = document.getAnimations(); all.forEach(a => a.pause()); return times.map(ms => { all.forEach(a => { a.currentTime = ms; }); return pick(ms); }); };"
+
+    def test_no_literal_curve_or_time_is_left_in_any_motion_of_the_file(self):
+        text = MOCKUP.read_text()
+        script = text[text.index('<script>'):]
+        self.assertEqual(re.findall(r"\b(?:duration|delay):\s*\d", script), [], 'every duration and delay is a --mo-dur token')
+        self.assertEqual(re.findall(r"easing:\s*'", script), [], 'every curve is a --mo-ease token')
+        self.assertNotRegex(script, r"cubic-bezier|ease-out|ease-in|linear\(")
+
+    def test_the_old_chart_is_gone_before_the_new_chart_arrives_in_every_frame(self):
+        cases = (('screen=overview', 'segment:Cash flow view:Flow'), ('screen=analytics', 'segment:Period:Week'), ('screen=capital', 'capital-range:recent'))
+        for fragment, action in cases:
+            data = motion_probe(fragment, self.SAMPLE + f"""
+const o = (el) => el ? Number(getComputedStyle(el).opacity) : null;
+document.querySelector('[data-action="{action}"]').click();
+const fade = document.getAnimations().find(a => a.effect.getTiming().delay === 120 && a.effect.target.closest('.mo-host') !== null);
+window.res = sample([0, 30, 60, 90, 119, 121, 160, 200, 250, 300], () => ({{ghost: o(document.querySelector('.mo-ghost')), chart: o(fade.effect.target)}}));
+""", "return {res: window.res, errors: window.__errors}")
+            self.assertEqual(data['errors'], [], fragment)
+            res = data['res']
+            ghosts = [r['ghost'] for r in res]
+            charts = [r['chart'] for r in res]
+            self.assertEqual(ghosts[0], 1, fragment)
+            self.assertTrue(all(a >= b for a, b in zip(ghosts, ghosts[1:])), f'{fragment}: the old chart only fades out, it never pops back: {ghosts}')
+            self.assertTrue(all(g <= 0.001 for g, ms in zip(ghosts, (0, 30, 60, 90, 119, 121, 160, 200, 250, 300)) if ms >= 119), f'{fragment}: gone after 0.12 s: {ghosts}')
+            self.assertTrue(all(a <= b + 1e-9 for a, b in zip(charts, charts[1:])), f'{fragment}: the new chart only fades in: {charts}')
+            self.assertTrue(all(g + c <= 1.02 for g, c in zip(ghosts, charts)), f'{fragment}: never a double image: {list(zip(ghosts, charts))}')
+            self.assertEqual(charts[0], 0, fragment)
+            self.assertGreater(charts[-1], 0.9, fragment)
+
+    def test_the_leaving_sheet_and_menu_copies_hold_their_end_value_until_removed(self):
+        data = motion_probe('screen=overview', self.SAMPLE + """
+document.querySelector('[data-action=add]').click(); document.getAnimations().forEach(a => a.finish());
+handleAction('close', {});
+window.sheet = sample([0, 175, 340, 360], () => { const e = document.querySelector('.mo-out'), p = e && e.querySelector('.preview-sheet'); return {bg: e && getComputedStyle(e).backgroundColor, tf: p && getComputedStyle(p).transform}; });
+document.getAnimations().forEach(a => a.finish());
+""", "return {sheet: window.sheet, errors: window.__errors, left: document.querySelectorAll('.mo-out').length}", wait=1500)
+        self.assertEqual(data['errors'], [])
+        alpha = lambda color: float(re.findall(r'[\d.]+', color)[3]) if color.startswith('rgba') else 1.0
+        backdrop = [alpha(r['bg']) for r in data['sheet']]
+        self.assertGreater(backdrop[0], 0.2)
+        self.assertTrue(all(a >= b for a, b in zip(backdrop, backdrop[1:])), backdrop)
+        self.assertEqual(backdrop[-1], 0, 'the backdrop stays clear until the copy is removed')
+        self.assertEqual(data['sheet'][0]['tf'], 'matrix(1, 0, 0, 1, 0, 0)')
+        self.assertNotEqual(data['sheet'][-1]['tf'], 'matrix(1, 0, 0, 1, 0, 0)', 'the panel stays at the source and does not pop back to full size')
+        self.assertEqual(data['left'], 0, 'the copy is removed')
+        data = motion_probe('screen=transactions', self.SAMPLE + """
+document.querySelector('[data-action=more]').click(); document.getAnimations().forEach(a => a.finish());
+closeMenu();
+window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySelector('.menu.mo-out'); return e && Number(getComputedStyle(e).opacity); });
+""", "return {menu: window.menu, errors: window.__errors}")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['menu'][0], 1)
+        self.assertTrue(0 < data['menu'][1] < 1)
+        self.assertTrue(all(v <= 0.001 for v in data['menu'][2:]), data['menu'])
+
+    def test_a_slow_mouse_press_ends_in_the_state_of_a_click(self):
+        data = motion_probe('screen=overview', """
+const btn = (i) => document.querySelectorAll('.cash-columns .wk')[i];
+const sig = () => JSON.stringify([UI.cashSelection, document.querySelector('.lead').innerHTML, document.activeElement && document.activeElement.dataset.action]);
+const mouse = (type, el) => el.dispatchEvent(new PointerEvent(type, {clientX: el.getBoundingClientRect().left + 5, clientY: 300, pointerId: 3, pointerType: 'mouse', button: 0, bubbles: true}));
+const slow = (i, then) => { mouse('pointerdown', btn(i)); setTimeout(() => { mouse('pointerup', btn(i)); btn(i).click(); then(); }, 320); };
+const fresh = (selected) => { UI.cashSelection = selected; render(); };
+window.out = {};
+fresh(null); btn(2).click(); out.fastNew = sig();
+fresh(null); slow(2, () => {
+  out.slowNew = sig();
+  setTimeout(() => { fresh(2); btn(2).click(); out.fastSame = sig(); fresh(2); slow(2, () => { out.slowSame = sig(); }); }, 150);
+});
+""", "return {out: window.out, errors: window.__errors}", wait=1500)
+        self.assertEqual(data['errors'], [])
+        out = data['out']
+        self.assertEqual(out['slowNew'], out['fastNew'], 'a slow press on a new week')
+        self.assertEqual(out['slowSame'], out['fastSame'], 'a slow press on the selected week')
+
+    def test_the_period_range_change_crossfades_the_analytics_chart_and_rolls_the_hero(self):
+        data = motion_probe('screen=analytics', "document.querySelector('[data-action=\"segment:Period:Week\"]').click(); window.a = anims(); document.querySelector('[data-action=\"period:previous\"]').click(); window.b = anims();",
+                            "return {a: window.a, b: window.b, errors: window.__errors}")
+        self.assertEqual(data['errors'], [])
+        self.assertTrue(any('hero' in a['cls'] and a['props'] == ['opacity'] and a['duration'] == 200 for a in data['a']), 'a changed length crossfades the whole figure')
+        self.assertTrue(any('mo-frame' in a['cls'] and a['props'] == ['opacity'] for a in data['a']))
+        rolls = [a for a in data['b'] if a['cls'] in ('dg-old', 'dg-new')]
+        self.assertGreater(len(rolls), 0)
+        self.assertTrue(all(a['duration'] == 350 and a['props'] == ['opacity', 'transform'] or a['props'] == ['transform', 'opacity'] for a in rolls))
+
+    def test_add_opens_its_sheet_from_the_capsule_and_closing_returns_to_it(self):
+        data = motion_probe('screen=overview', "document.querySelector('[data-action=add]').click(); window.open = anims(); window.rolePresent = document.querySelectorAll('[role=dialog]').length;"
+                            "handleAction('close', {}); window.close = anims(); window.ghostRoles = document.querySelectorAll('[role=dialog]').length + document.querySelectorAll('.mo-out [data-action], .mo-out [id]').length;",
+                            "return {open: window.open, close: window.close, errors: window.__errors, role: window.rolePresent, ghostRoles: window.ghostRoles}")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['role'], 1)
+        panel = [a for a in data['open'] if a['cls'] == 'preview-sheet'][0]
+        self.assertEqual((panel['duration'], sorted(panel['props'])), (450, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin']))
+        self.assertEqual(panel['easing'], 'cubic-bezier(0.22, 0.61, 0.36, 1)', 'no overshoot')
+        backdrop = [a for a in data['open'] if a['cls'] == 'preview-backdrop'][0]
+        self.assertEqual((backdrop['duration'], backdrop['props']), (200, ['backgroundColor']))
+        content = [a for a in data['open'] if a['cls'] in ('grab', 'nav', 'body')]
+        self.assertEqual(sorted(a['cls'] for a in content), ['body', 'grab', 'nav'])
+        self.assertTrue(all(a['delay'] == 120 and a['props'] == ['opacity'] for a in content), 'the content fades in after the morph starts')
+        closing = [a for a in data['close'] if a['cls'].startswith('preview-sheet')]
+        self.assertEqual([(a['duration'], sorted(a['props'])) for a in closing], [(350, ['backgroundColor', 'clipPath', 'transform', 'transformOrigin'])])
+        self.assertEqual(data['ghostRoles'], 0, 'the leaving copy has no role, id, or action')
+
+    def test_other_sheets_slide_up_and_the_menu_scales_from_its_control(self):
+        data = motion_probe('screen=transactions', "document.querySelector('[data-action=search]').click(); window.sheet = anims(); handleAction('close', {}); document.querySelector('[data-action=more]').click(); window.menu = anims(); window.scale = getComputedStyle(document.documentElement).getPropertyValue('--mo-menu-from');",
+                            "return {sheet: window.sheet, menu: window.menu, errors: window.__errors, scale: window.scale}")
+        self.assertEqual(data['errors'], [])
+        panel = [a for a in data['sheet'] if a['cls'] == 'preview-sheet'][0]
+        self.assertEqual((panel['duration'], panel['props']), (450, ['transform']))
+        menu = [a for a in data['menu'] if a['cls'] == 'menu']
+        self.assertEqual([(a['duration'], sorted(a['props'])) for a in menu], [(200, ['opacity', 'transform', 'transformOrigin'])])
+        self.assertEqual(data['scale'].strip(), '.92')
+
+    def test_hide_is_at_once_show_fades_over_the_short_duration_and_a_hide_stops_a_show(self):
+        data = motion_probe('screen=overview', "document.querySelector('[data-action=privacy]').click(); window.hide = anims(); window.hidden = [document.querySelector('.hero').textContent, document.querySelector('[data-action=privacy]').getAttribute('aria-label')];"
+                            "document.querySelector('[data-action=privacy]').click(); window.show = anims(); document.querySelector('[data-action=privacy]').click(); window.stop = anims();",
+                            "return {hide: window.hide, hidden: window.hidden, show: window.show, stop: window.stop, errors: window.__errors}")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['hidden'], ['€••••', 'Show amounts'])
+        self.assertEqual([a['cls'] for a in data['hide']], ['sf'], 'a hide changes the symbol only: the values are replaced at once')
+        self.assertEqual(data['hide'][0]['duration'], 200)
+        money = [a for a in data['show'] if a['cls'] != 'sf']
+        self.assertGreater(len(money), 10)
+        self.assertTrue(all(a['duration'] == 200 and a['props'] == ['opacity'] for a in money))
+        self.assertEqual([a['cls'] for a in data['stop']], ['sf'], 'a hide stops the running show')
+
+    def test_the_toolbar_symbol_follows_the_hidden_state(self):
+        data = motion_probe('screen=overview', "", "const s = () => document.querySelector('[data-action=privacy] svg').getAttribute('viewBox') + document.querySelector('[data-action=privacy] svg path').getAttribute('d').length; const a = s(); document.querySelector('[data-action=privacy]').click(); return {a, b: s()};")
+        self.assertNotEqual(data['a'], data['b'])
+        source = MOCKUP.read_text()
+        self.assertIn("[hiddenAmounts ? 'eye.slash' : 'eye'", source)
+
+    def test_the_toolbar_and_the_more_menu_show_the_same_symbol_for_the_same_state(self):
+        data = motion_probe('screen=overview', "", """
+const sig = (el) => el.querySelector('svg path').getAttribute('d');
+const pair = () => { document.querySelector('[data-action=more]').click(); const menu = sig(document.querySelector('.menu [data-action=privacy]')), bar = sig(document.querySelector('.toolbar [data-action=privacy]')); closeMenu(); return [menu, bar]; };
+const visible = pair(); handleAction('privacy', {}); const hidden = pair();
+return {visible, hidden, errors: window.__errors};""")
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['visible'][0], data['visible'][1], 'visible amounts: the same symbol in both controls')
+        self.assertEqual(data['hidden'][0], data['hidden'][1], 'hidden amounts: the same symbol in both controls')
+        self.assertNotEqual(data['visible'][0], data['hidden'][0])
+
+    def test_the_touch_and_hold_scrub_snaps_to_covered_weeks_and_keeps_the_marks(self):
+        data = motion_probe('screen=overview', """
+const cols = document.querySelector('.cash-columns'), wk = [...cols.querySelectorAll('.wk')], mid = (i) => { const r = wk[i].getBoundingClientRect(); return r.left + r.width / 2; };
+const fire = (type, x) => cols.dispatchEvent(new PointerEvent(type, {clientX: x, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true}));
+window.fills = () => [...document.querySelectorAll('.tr i')].map(i => getComputedStyle(i).backgroundColor).join('|');
+window.log = {before: window.fills(), early: null};
+fire('pointerdown', mid(0)); fire('pointermove', mid(3)); window.log.early = [cols.classList.contains('scrubbing'), UI.cashSelection]; fire('pointerup', mid(3));
+fire('pointerdown', mid(0));
+setTimeout(() => {
+  window.log.held = [cols.classList.contains('scrubbing'), document.querySelectorAll('.cash-band').length];
+  fire('pointermove', mid(2)); window.log.at2 = [UI.cashSelection, document.querySelector('.cash-dates').textContent, wk.map(b => b.getAttribute('aria-pressed')).join(','), document.querySelector('.cash-band').style.transform, window.fills() === window.log.before, window.anims().map(a => a.cls + ':' + a.duration)];
+  fire('pointermove', mid(4)); window.log.over = [UI.cashSelection];
+  fire('pointermove', mid(1)); window.log.at1 = [UI.cashSelection, document.querySelector('.cash-readout').getAttribute('aria-live')];
+  fire('pointerup', mid(1)); window.log.up = [document.querySelectorAll('.cash-band').length, UI.cashSelection, !!document.querySelector('.cash-selected'), document.querySelector('.cash-readout').getAttribute('aria-live')];
+}, 300);
+""", "return {log: window.log, errors: window.__errors, band: getComputedStyle(document.querySelector('.cash-columns')).touchAction}", wait=800)
+        log = data['log']
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(log['early'], [False, None], 'a quick drag before the hold does not scrub')
+        self.assertEqual(log['held'], [True, 1])
+        self.assertEqual(log['at2'][:3], [2, '14\u201320 Sep 2026 \u00b7 EUR', 'false,false,true,false,false'])
+        self.assertTrue(log['at2'][4], 'the marks keep their color while scrubbing')
+        self.assertIn('cash-readout:120', log['at2'][5])
+        self.assertEqual(log['over'], [2], 'the unavailable 28-30 column is never selected')
+        self.assertEqual(log['at1'], [1, 'off'])
+        self.assertEqual(log['up'], [0, 1, True, 'polite'], 'release keeps the selection and shows the Selected card')
+        self.assertEqual(data['band'], 'pan-y')
+
+    def test_a_hidden_chart_has_no_scrub_and_reduced_motion_jumps_the_band(self):
+        data = motion_probe('screen=overview', "handleAction('privacy', {}); const cols = document.querySelector('.cash-columns'); cols.dispatchEvent(new PointerEvent('pointerdown', {clientX: 300, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true}));",
+                            "return {hidden: document.querySelectorAll('.cash-band, .scrubbing').length, buttons: document.querySelectorAll('.cash-columns button.wk').length}", wait=700)
+        self.assertEqual(data, {'hidden': 0, 'buttons': 0})
+        data = motion_probe('screen=overview&motion=reduced', "UI.cashSelection = 1; render(); const cols = document.querySelector('.cash-columns'), wk = [...cols.querySelectorAll('.wk')], r = wk[2].getBoundingClientRect();"
+                            "cols.dispatchEvent(new PointerEvent('pointerdown', {clientX: r.left + 5, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true})); window.cols = cols;",
+                            "const b = document.querySelector('.cash-band'); return {band: b ? getComputedStyle(b).transitionDuration : null, anims: window.anims().length, selected: UI.cashSelection}", wait=700)
+        self.assertEqual(data['band'], '0s')
+        self.assertEqual(data['anims'], 0)
+
+    def test_the_motion_renders_cleanly_at_the_review_settings(self):
+        for fragment in ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=copper', 'screen=planning&pal=twilight&mode=dark', 'screen=analytics&lang=ru'):
+            data = motion_probe(fragment, "document.querySelector('[data-go=transactions]').click(); document.querySelector('[data-go=overview]').click(); const f = document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]'); if (f) f.click(); document.querySelector('[data-action=add]').click(); handleAction('close', {}); document.querySelector('[data-action=more]').click(); handleAction('menu-close', {}); document.getAnimations().forEach(a => a.finish());",
+                                "return {errors: window.__errors, scroll: document.documentElement.scrollWidth <= window.innerWidth, ghosts: document.querySelectorAll('.mo-out, .mo-ghost, .tab-lens, .seg-thumb').length}", wait=1500)
+            self.assertEqual(data, {'errors': [], 'scroll': True, 'ghosts': 0}, fragment)
+
+    def test_the_motion_survives_the_difficult_data_fixtures(self):
+        data = motion_probe('screen=overview', "const out = []; for (const [key] of REVIEW_SCENARIOS) { selectReviewScenario(key); render(); for (const screen of ['transactions', 'planning', 'capital', 'analytics', 'overview']) { document.querySelector(`[data-go=${screen}]`).click(); } const flow = document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]'); if (flow) flow.click(); const add = document.querySelector('[data-action=add]'); if (add) { add.click(); handleAction('close', {}); } document.querySelector('[data-action=more]').click(); handleAction('menu-close', {}); document.getAnimations().forEach(a => a.finish()); out.push(key); } window.keys = out;",
+                            "return {keys: window.keys, errors: window.__errors, leftovers: document.querySelectorAll('.mo-out, .mo-ghost, .tab-lens, .seg-thumb').length, scenarios: REVIEW_SCENARIOS.length}", wait=1500)
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(len(data['keys']), data['scenarios'])
+        self.assertGreaterEqual(data['scenarios'], 6)
+        self.assertEqual(data['leftovers'], 0)
+
+    def test_the_system_reduce_motion_flag_replaces_every_change_in_a_browser(self):
+        data = motion_probe('screen=overview', "document.querySelector('[data-go=capital]').click(); document.querySelector('[data-go=overview]').click(); document.querySelector('[data-action=add]').click(); window.a = anims();",
+                            "return {a: window.a, reduced: prefersReducedMotion(), errors: window.__errors}", flags=('--force-prefers-reduced-motion',))
+        self.assertEqual(data['errors'], [])
+        self.assertTrue(data['reduced'])
+        self.assertEqual([a['cls'] for a in data['a']], ['tab-lens'] if data['a'] else [], 'only the 0.1 s lens crossfade remains')

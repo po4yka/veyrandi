@@ -15,6 +15,11 @@
   --font-content:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
+  /* Motion tokens (signature move 7, DESIGN.md section 10). Every custom transition reads these and nothing else. Durations: fast is a readout or a content crossfade, short is a fade or a menu, medium is a travel or a frame, long is a sheet. Reduced is the one crossfade left when Motion is Reduced. --mo-ease settles with no overshoot. --mo-ease-select is for selection indicators only: a peak overshoot of about 1 % of the travel, the small bounce of DESIGN.md section 10 (SwiftUI bounce 0.1 is 0.15 %, bounce 0.3 is 4.6 %). Tune on the device. */
+  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s;
+  --mo-ease:cubic-bezier(.22,.61,.36,1);
+  --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
+  --mo-menu-from:.92;
 }
 /* --- page tokens, light --- */
 .app{
@@ -108,7 +113,7 @@ aside h2:first-child{margin-top:0}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
 .screen{position:absolute;left:15.5px;top:15.5px;width:var(--screen-w);height:var(--screen-h);border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:calc(50% - 47.335px);top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
-.status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color .2s}
+.status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
 .status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
 .status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
 .status svg{display:block;fill:currentColor}
@@ -118,7 +123,7 @@ aside h2:first-child{margin-top:0}
 .app.in-lead{--status-ink:var(--lead-ink)}
 .scroll{--pad-b:120px;position:absolute;inset:0;overflow:auto;padding:0 0 var(--pad-b);scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity .2s}
+.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short)}
 .edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 .edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
 .scrolled .edge{opacity:1}
@@ -126,7 +131,7 @@ aside h2:first-child{margin-top:0}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
 .toolbar{position:absolute;left:0;right:0;top:62px;height:54px;display:flex;align-items:center;padding:0 20px;gap:8px;z-index:12}
 .toolbar .sp{display:none}
-.toolbar .ttl{flex:1;text-align:center;color:var(--label);opacity:0;transition:opacity .2s;pointer-events:none;min-width:0;max-height:44px;overflow:hidden;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.toolbar .ttl{flex:1;text-align:center;color:var(--label);opacity:0;transition:opacity var(--mo-dur-short);pointer-events:none;min-width:0;max-height:44px;overflow:hidden;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .toolbar .ttl b{font:600 17px var(--font-content);white-space:nowrap;overflow-wrap:normal;word-break:normal;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .toolbar .ttl small{font:400 12px var(--font-content);color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
@@ -136,7 +141,7 @@ aside h2:first-child{margin-top:0}
   box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 8px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
 .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
-.tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color .2s;box-sizing:border-box}
+.tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
 .tb.group{padding:0;gap:0}
@@ -1015,7 +1020,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .banner.st-sync .t{flex:1;min-width:0}
 .banner.st-sync button{flex:none}
 /* the avatar fades out with the large title (the iOS pattern) and gives its width to the inline title; scrolling up restores it */
-.past-title .toolbar .tb.avatar{opacity:0;pointer-events:none;visibility:hidden;width:0;min-width:0;margin-right:-8px;overflow:hidden;transition:opacity .2s,visibility 0s .2s}
+.past-title .toolbar .tb.avatar{opacity:0;pointer-events:none;visibility:hidden;width:0;min-width:0;margin-right:-8px;overflow:hidden;transition:opacity var(--mo-dur-short),visibility 0s var(--mo-dur-short)}
 /* compact width and xxL: the condensed title drops the space line and Add keeps its icon only (aria-label stays), so the title keeps its width */
 .device[data-profile="compact"] .toolbar .ttl small,.app.xl .toolbar .ttl small{display:none}
 .device[data-profile="compact"] .toolbar .tb.add,.app.xl .toolbar .tb.add{padding:0}.device[data-profile="compact"] .toolbar .tb.add span,.app.xl .toolbar .tb.add span{display:none}
@@ -1033,8 +1038,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .grp .cell.action.pad,.grp .cell.action.pad .k{justify-content:flex-start;text-align:left}
 .grp .cell[role=radio] .k,.grp .cell[role=switch] .k{flex:1}
 .grp .cell[aria-disabled=true]{cursor:default}.grp .cell[aria-disabled=true] .k,.grp .cell[aria-disabled=true] .sw{opacity:.45}
-.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);flex:none;transition:background .2s}
-.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#FFF;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .2s}
+.sw{position:relative;width:51px;height:31px;border-radius:16px;background:var(--fill);flex:none;transition:background var(--mo-dur-short)}
+.sw::after{content:"";position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:50%;background:#FFF;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform var(--mo-dur-short)}
 [aria-checked=true]>.sw{background:var(--tint)}
 [aria-checked=true]>.sw::after{transform:translateX(20px)}
 .st-sw{width:22px;height:22px;border-radius:50%;flex:none}
@@ -1128,6 +1133,25 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .orb-status canvas{flex:none;display:block}
 .orb-status button{min-height:44px;flex:none}
 .app.xl .orb-status button{margin-left:0}
+/* ===== Soft continuity motion (signature move 7, DESIGN.md section 10): the tokens are the --mo-* properties on :root ===== */
+.tabbar .tab-item{position:relative}
+.tab-lens{position:absolute;border-radius:27px;pointer-events:none}
+.tabbar.lens-travel .tab-item[aria-current=page]{background:none!important}
+.seg,.seg button{position:relative}
+.seg-thumb{position:absolute;border-radius:14px;pointer-events:none}
+.seg.thumb-travel button[aria-pressed=true]{background:none!important;box-shadow:none!important}
+.mo-host{position:relative}
+.mo-frame{position:relative;overflow:hidden}
+.mo-ghost{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.mo-out,.mo-out *{pointer-events:none}
+.dg.ch{position:relative;display:inline-block;clip-path:inset(0)}
+.dg-old{position:absolute;left:0;top:0}
+.cash-columns{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.cash-columns .wk{position:relative;z-index:1}
+.cash-band{position:absolute;top:0;bottom:0;left:0;z-index:0;border-radius:10px;background:var(--cash-band);pointer-events:none;transition:transform var(--mo-dur-short) var(--mo-ease)}
+.cash-columns.scrubbing .wk[aria-pressed=true]{background:none}
+.app[data-motion=reduced] *,.app[data-motion=reduced] *::before,.app[data-motion=reduced] *::after{transition-duration:0s!important}
+@media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
 </style>
 </head>
 <body>
@@ -2578,11 +2602,13 @@ function cashWeekLabel(range) {
 function cashValues(range) {
   return `<div class="cash-values"><div><span>${tr("Income")}</span><strong class="cash-income">${m(range.incMinor / 100)}</strong></div><div><span>${tr("Expense")}</span><strong>${m(range.expMinor / 100)}</strong></div><div><span>${tr("Difference")}</span><strong>${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
 }
+/* The reserved readout above the plot: the dates and the three figures of the selected week, or the prompt. Scrubbing swaps this markup in place (signature move 7). */
+const cashReadout = (active) => active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? msg('cashReadoutCurrent') : ''}</p>${cashValues(active)}` : `<p>${tr("Recorded Income and Expense · September · EUR")}</p><p>${tr("Select a week for exact values. The current week is 21–24 Sep.")}</p>`;
 function cashChart() {
   const ranges = D.weeks.map((_, index) => cashWeek(index));
   const selected = cashWeek(UI.cashSelection), active = selected && !selected.unavailable ? selected : null;
   const maxMinor = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.incMinor, r.expMinor]));
-  const readout = active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? msg('cashReadoutCurrent') : ''}</p>${cashValues(active)}` : `<p>${tr("Recorded Income and Expense · September · EUR")}</p><p>${tr("Select a week for exact values. The current week is 21–24 Sep.")}</p>`;
+  const readout = cashReadout(active);
   const columns = ranges.map((r) => `<button type="button" class="wk${r.week.cur ? ' cur' : ''}" data-action="cash-week:${r.index}" aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}><span class="pair" aria-hidden="true">${[['income', r.incMinor], ['expense', r.expMinor]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.index}" style="height:${value / maxMinor * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' ' + tr('Sep'), '')}</span></button>`).join('');
   return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${readout}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>${tr("Income · left column")}</span><span><i aria-hidden="true"></i>${tr("Expense · right column")}</span></div><div class="cash-columns" role="group" aria-label="${esc(tr("Weekly recorded Income and Expense, shared scale from zero"))}">${columns}</div><div class="cash-chips" role="group" aria-label="${esc(tr("Select a week"))}">${ranges.map((r) => actionButton(r.dates, 'cash-week:' + r.index, `aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}`)).join('')}</div>${active ? `<section class="cash-selected" aria-label="${esc(tr("Selected week"))}"><h3>${msg('cashSelected', {dates:active.dates})}</h3><p>${msg('cashSources', {count:active.records.length})}</p><div class="cash-actions">${actionButton('Show operations', 'cash-operations')}${actionButton('Clear selection', 'cash-clear')}</div></section>` : ''}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
 }
@@ -2938,14 +2964,14 @@ function monthSheet() {
   showSheet(() => new Date(UI.agendaDay + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }), monthBody, false, null, { key: 'month', raw: true });
   if (from !== null) landWeek(from);
 }
-/* The month grid grows from the week strip (signature move 6): the seven tiles of the selected week travel from the strip to their row in 260 ms with a decelerating curve and no overshoot, and the other weeks and the list fade in over 200 ms. Reduce Motion shows the sheet at once. */
+/* The month grid grows from the week strip (signature move 6): the seven tiles of the selected week travel from the strip to their row over the medium motion duration on the settle curve with no overshoot, and the other weeks and the list fade in over the short duration (the --mo-* tokens). Reduce Motion shows the sheet at once. */
 function landWeek(from) {
   if (prefersReducedMotion()) return;
   const grid = document.getElementById('month-grid'), row = grid && grid.querySelectorAll('.c.wk');
   if (!row || !row.length || typeof row[0].animate !== 'function' || !row[0].getBoundingClientRect) return;
   const delta = from - row[0].getBoundingClientRect().top;
-  if (delta) row.forEach((el) => el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)' }));
-  document.querySelectorAll('#month-grid .c:not(.wk), [role="dialog"] .body > :not(.cal)').forEach((el) => { if (typeof el.animate === 'function') el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
+  if (delta) row.forEach((el) => moAnimate(el, [{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { dur: '--mo-dur-medium' }));
+  document.querySelectorAll('#month-grid .c:not(.wk), [role="dialog"] .body > :not(.cal)').forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
 }
 function planningAgenda() {
   const dates = [...new Set([...D.upcoming.map(upcomingISO), UI.agendaDay])].sort();
@@ -3974,7 +4000,7 @@ function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
-const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday' };
+const S = { profile: 'large', screen: 'overview', dark: false, pal: 'harbor', size: 'L', lead: 'paper', lang: 'en', chips: 'sticker', detail: 'rw', weekStart: 'monday', motion: 'full' };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (Object.hasOwn(SCREENS, h.get('screen'))) S.screen = h.get('screen');
@@ -3988,12 +4014,14 @@ function readHash() {
   if (Object.hasOwn(PROFILES, h.get('profile'))) S.profile = h.get('profile');
   if (['monday', 'sunday'].includes(h.get('weekStart'))) S.weekStart = h.get('weekStart');
   ST.lock.authFails = h.get('auth') === 'fail';
+  if (['full', 'reduced'].includes(h.get('motion'))) S.motion = h.get('motion');
 }
 function writeHash() {
   const h = new URLSearchParams({ screen: S.screen, mode: S.dark ? 'dark' : 'light', pal: S.pal, size: S.size, lead: S.lead, lang: S.lang, chips: S.chips, detail: S.detail });
   if (S.profile !== 'large') h.set('profile', S.profile);
   if (S.weekStart !== 'monday') h.set('weekStart', S.weekStart);
   if (ST.lock.authFails) h.set('auth', 'fail');
+  if (S.motion !== 'full') h.set('motion', S.motion);
   history.replaceState(null, '', '#' + h.toString());
 }
 function statusBar() {
@@ -4008,7 +4036,7 @@ function toolbar() {
   const pd = pageDef(); if (pd && pd.def.toolbar) return pd.def.toolbar(pd.arg);
   if (UI.page && UI.page.startsWith('record:')) return recordToolbar(recordView(UI.page.slice(7)));
   const s = SCREENS[S.screen];
-  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen]) || ['eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
+  const ctx = (ST.space === 'personal' && { transactions: ['magnifyingglass', 'Search'], analytics: ['sparkles', 'Ask AI'] }[S.screen]) || [hiddenAmounts ? 'eye.slash' : 'eye', hiddenAmounts ? 'Show amounts' : 'Hide amounts'];
   return `<div class="toolbar">
     ${stAvatar()}<div class="ttl"><b>${T(S.screen)}</b><small>${esc(T('space'))}</small></div>
     <div class="tb glass group"><button class="ib" type="button" data-action="${ctx[1] === 'Search' ? 'search' : ctx[1] === 'Ask AI' ? 'ai' : 'privacy'}" aria-label="${esc(tr(ctx[1]))}">${sf(ctx[0])}</button>${menuButton('more')}</div>
@@ -4039,7 +4067,7 @@ function applyLedgerEdits(input) {
   });
   return input;
 }
-function rederive() { D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); }
+function rederive() { D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); moCause('data'); }
 function editRecord(id, patch) { LEDGER_EDITS[id] = { ...(LEDGER_EDITS[id] || {}), ...patch }; rederive(); }
 function recordView(id) { const r = D.monthActual.find((x) => x.id === id); return r ? { ...(RECORD_EXTRAS[id] || {}), ...r, ...(LEDGER_EDITS[id] || {}) } : null; }
 function parseMoneyText(value) { const mt = /^([₾€$])(-?\d+(?:\.\d{1,2})?)$/.exec(value || ''); return mt ? { cur: { '₾': 'GEL', '€': 'EUR', '$': 'USD' }[mt[1]], value: Number(mt[2]) } : null; }
@@ -4117,7 +4145,7 @@ function recordToolbar(r) {
    Every ellipsis control toggles one pull-down menu under the toolbar. UI.menu holds the action of the open control.
    Items are grouped like a native Menu: a thick separator between groups, the destructive item last and red. ===== */
 const mi = (label, icon, action, o = {}) => ({ label, icon, action, ...o });
-const privacyItem = () => mi(hiddenAmounts ? 'Show amounts' : 'Hide amounts', hiddenAmounts ? 'eye' : 'eye.slash', 'privacy');
+const privacyItem = () => mi(hiddenAmounts ? 'Show amounts' : 'Hide amounts', hiddenAmounts ? 'eye.slash' : 'eye', 'privacy');
 /* a product command outside this preview: the item stays reachable and explains itself in a sheet */
 const unavailable = (label, icon) => mi(label, icon, 'unavailable:' + label);
 /* Root More: the privacy action on every screen (DESIGN.md §12 "a visible privacy action"), then the commands of the screen.
@@ -4309,9 +4337,9 @@ function orbPanel(b) {
 }
 
 const BLOCK_NAMES = { cashflow: 'Cash flow', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
-/* Motion helpers (DESIGN.md §10). Reduce Motion replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
-const prefersReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-/* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them in 240 ms with an ease-out curve, no overshoot, no lift, no shadow, no jiggle. */
+/* Motion helpers (DESIGN.md §10). Reduce Motion, the Motion review control set to Reduced or the system setting, replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
+const prefersReducedMotion = () => S.motion === 'reduced' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them over the medium motion duration on the settle curve (the --mo-* tokens), no overshoot, no lift, no shadow, no jiggle. */
 const blockTops = () => new Map([...document.querySelectorAll('[role="dialog"] .preview-item[data-block]')].filter((el) => el.getBoundingClientRect).map((el) => [el.dataset.block, el.getBoundingClientRect().top]));
 function settleBlocks(before) {
   if (prefersReducedMotion()) return;
@@ -4319,8 +4347,294 @@ function settleBlocks(before) {
     const was = before.get(el.dataset.block);
     if (was === undefined || typeof el.animate !== 'function' || !el.getBoundingClientRect) return;
     const delta = was - el.getBoundingClientRect().top;
-    if (delta) el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,.61,.36,1)' });
+    if (delta) moAnimate(el, [{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { dur: '--mo-dur-medium' });
   });
+}
+/* ===== Soft continuity motion (signature move 7, DESIGN.md section 10) =====
+   One set of tokens, the --mo-* custom properties on :root, drives every custom motion below: the durations, the no-overshoot curve, and the selection curve with the small bounce. render() rebuilds the stage, so no node survives a change; the module takes a snapshot of the old stage before the rebuild and plays the change on the new stage after it (the tab lens, the segment thumb, the digits, the column heights, the chart frame, the sheet, and the menu). Only a cause set by the action that changed the state starts a figure motion, so a first view, a tab return, and a show after hidden mode stay still. Motion Reduced, or the system Reduce Motion setting, replaces each change at once, with one short crossfade where DESIGN.md allows it. A browser without element animation, and the Node harness, play nothing. */
+const MO = { cause: new Set(), pending: false, seen: null, running: new Set(), origin: null, source: null, scrubbed: false };
+const MO_FRAMES = ['.lead .cash-chart', '#category-chart-analytics', '.capital-history .line'];
+const MO_MONEY = '.tab, .hero, .sent .v, .cash-columns .tr i, .cash-values strong, .strip i, .mini i, .shr .trk i, .day-track i, .bb .sol, .flow-node .fn-amt, .flow-svg .flow-n';
+const MO_SHADOW_REACH = 60; /* pt: the clip of the sheet morph reaches past the panel so its shadow stays */
+const SCRUB_HOLD = 250; /* ms: touch and hold before a drag scrubs the chart (DESIGN.md section 5) */
+const moCause = (name) => { MO.cause.add(name); };
+const moVar = (name) => {
+  try { return typeof window.getComputedStyle === 'function' && document.documentElement ? String(window.getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() : ''; } catch (e) { return ''; }
+};
+const moMs = (name) => { const text = moVar(name), n = parseFloat(text); return Number.isFinite(n) ? (/ms$/.test(text) ? n : n * 1000) : 0; };
+const moRect = (el) => (el && typeof el.getBoundingClientRect === 'function' ? el.getBoundingClientRect() : null);
+const moList = (root, selector) => (root ? Array.from(root.querySelectorAll(selector)) : []);
+const moPressed = (el) => el.getAttribute('aria-pressed') === 'true';
+/* Plays frames with a token duration and a token curve. It returns the animation, or null when the browser has none or the tokens are unreadable. then runs once the animation ends. */
+function moAnimate(el, frames, o = {}) {
+  if (!el || typeof el.animate !== 'function') return null;
+  const duration = moMs(o.dur || '--mo-dur-short'), easing = moVar(o.ease || '--mo-ease');
+  if (!duration || !easing) return null;
+  try {
+    const run = el.animate(frames, { duration, easing, delay: o.delay ? moMs(o.delay) : 0, fill: o.fill || 'backwards' });
+    if (run) MO.running.add(run);
+    const end = () => { if (run) MO.running.delete(run); if (o.then) o.then(); };
+    if (run && run.finished && typeof run.finished.then === 'function') run.finished.then(end, () => MO.running.delete(run)); else end();
+    return run;
+  } catch (e) { return null; }
+}
+/* A new render stops what the old one started: a hide stops a running show (DESIGN.md section 10). */
+function moCancel() {
+  MO.running.forEach((run) => { try { run.cancel(); } catch (e) { /* already finished */ } });
+  MO.running.clear();
+}
+/* A copy that shows the leaving state: it takes no input, no id, no role, and no action. */
+function moGhost(node) {
+  [node, ...moList(node, '*')].forEach((el) => ['id', 'role', 'data-action', 'tabindex', 'aria-live', 'aria-describedby', 'aria-labelledby'].forEach((attr) => el.removeAttribute(attr)));
+  node.setAttribute('aria-hidden', 'true'); node.setAttribute('inert', '');
+  return node;
+}
+function moSnapshot() {
+  const scroll = document.getElementById('scroll'), stage = document.getElementById('stage');
+  if (!scroll) return null;
+  const tabs = moList(stage, '.tab-item'), active = tabs.findIndex((tab) => tab.getAttribute('aria-current') === 'page');
+  const segs = {};
+  moList(stage, '.seg[aria-label]').forEach((seg) => {
+    const items = moList(seg, 'button'), index = items.findIndex(moPressed);
+    segs[(seg.closest('[role="dialog"]') ? 's:' : 'p:') + seg.getAttribute('aria-label')] = { index, rect: moRect(items[index]), box: moRect(seg) };
+  });
+  const backdrop = stage.querySelector('.preview-backdrop'), menu = stage.querySelector('.menu');
+  const selector = MO_FRAMES.find((sel) => stage.querySelector(sel)), chart = selector && stage.querySelector(selector);
+  const keep = (el) => (el && typeof el.cloneNode === 'function' ? el.cloneNode(true) : null);
+  return {
+    view: scroll.dataset.view,
+    tab: { index: active, rect: moRect(tabs[active]) },
+    segs,
+    sheet: backdrop ? { rect: moRect(stage.querySelector('.preview-sheet')), clone: keep(backdrop) } : null,
+    menu: menu ? { clone: keep(menu) } : null,
+    frame: chart ? { selector, rect: moRect(chart), clone: keep(chart) } : null,
+  };
+}
+/* Tab lens: the one selection object slides to the new tab on the selection curve (about 0.1 bounce) and the new symbol bounces once; the screen body swaps at once, as a native TabView does. Reduced: the lens appears with a 0.1 s crossfade. */
+function moLens(snap, reduced) {
+  const nav = document.querySelector('.tabbar'), items = moList(nav, '.tab-item'), index = items.findIndex((tab) => tab.getAttribute('aria-current') === 'page');
+  const from = snap.tab.rect, to = moRect(items[index]), box = moRect(nav);
+  if (!nav || index < 0 || snap.tab.index < 0 || snap.tab.index === index || !from || !to || !box) return;
+  const lens = document.createElement('span');
+  lens.className = 'tab-lens'; lens.setAttribute('aria-hidden', 'true');
+  lens.style.cssText = `left:${to.left - box.left}px;top:${to.top - box.top}px;width:${to.width}px;height:${to.height}px;background:${window.getComputedStyle(items[index]).backgroundColor}`;
+  nav.insertBefore(lens, nav.firstChild); nav.classList.add('lens-travel');
+  const finish = () => { lens.remove(); nav.classList.remove('lens-travel'); };
+  const run = reduced ? moAnimate(lens, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-reduced', then: finish })
+    : moAnimate(lens, [{ transform: `translateX(${from.left - to.left}px)` }, { transform: 'none' }], { dur: '--mo-dur-medium', ease: '--mo-ease-select', then: finish });
+  if (!run) { finish(); return; }
+  if (!reduced) moAnimate(items[index].querySelector('.sf'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.4 }, { transform: 'scale(1)' }], { dur: '--mo-dur-medium', ease: '--mo-ease-select' });
+}
+/* Segment thumb: a selection indicator that travels from the old segment to the new one; the labels and the control keep their place. Reduced: the thumb is already in place. */
+function moSegments(snap, reduced) {
+  if (reduced || snap.view !== document.getElementById('scroll').dataset.view) return;
+  moList(document, '.seg[aria-label]').forEach((seg) => {
+    const before = snap.segs[(seg.closest('[role="dialog"]') ? 's:' : 'p:') + seg.getAttribute('aria-label')];
+    const items = moList(seg, 'button'), index = items.findIndex(moPressed), to = moRect(items[index]), box = moRect(seg);
+    if (!before || before.index < 0 || index < 0 || before.index === index || !before.rect || !before.box || !to || !box) return;
+    const style = window.getComputedStyle(items[index]), thumb = document.createElement('span');
+    thumb.className = 'seg-thumb'; thumb.setAttribute('aria-hidden', 'true');
+    thumb.style.cssText = `background:${style.backgroundColor};box-shadow:${style.boxShadow}`;
+    seg.insertBefore(thumb, seg.firstChild); seg.classList.add('thumb-travel');
+    const finish = () => { thumb.remove(); seg.classList.remove('thumb-travel'); };
+    const place = (r, b) => ({ left: `${r.left - b.left}px`, top: `${r.top - b.top}px`, width: `${r.width}px`, height: `${r.height}px` });
+    if (!moAnimate(thumb, [place(before.rect, before.box), place(to, box)], { dur: '--mo-dur-medium', ease: '--mo-ease-select', fill: 'both', then: finish })) finish();
+  });
+}
+/* The morph of a panel from a source control: the panel scales as one block from the control's corner while a clip, rounded like the control, opens to the whole panel, and the fill moves from the control's color to the sheet color. Each property lists its first and its last value. */
+function moMorph(panel, source, from) {
+  const to = moRect(panel), scale = from.width / to.width, radius = parseFloat(window.getComputedStyle(panel).borderTopLeftRadius) || 0;
+  return {
+    transform: [`translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${scale})`, 'none'],
+    clipPath: [`inset(0px 0px ${to.height - from.height / scale}px 0px round ${from.height / 2 / scale}px)`, `inset(${-MO_SHADOW_REACH}px round ${radius + MO_SHADOW_REACH}px)`],
+    backgroundColor: [window.getComputedStyle(source).backgroundColor, window.getComputedStyle(panel).backgroundColor],
+    transformOrigin: ['0 0', '0 0'],
+  };
+}
+const moFramesOf = (spec, reverse) => {
+  const count = Object.values(spec)[0].length;
+  return Array.from({ length: count }, (_, i) => Object.fromEntries(Object.entries(spec).map(([key, values]) => [key, values[reverse ? count - 1 - i : i]])));
+};
+/* Sheet: the backdrop fades and the panel opens from its source (the Add capsule, else the bottom edge) with no overshoot; closing plays it backward on a copy of the old sheet. A level change inside an open sheet animates the height only. Reduced: at once. */
+function moSheet(snap, reduced) {
+  if (reduced) { if (!document.querySelector('.preview-backdrop')) MO.source = null; return; }
+  const app = document.querySelector('.app'), backdrop = document.querySelector('.preview-backdrop'), panel = document.querySelector('.preview-sheet');
+  const shade = (el, reverse) => moFramesOf({ backgroundColor: ['rgba(0, 0, 0, 0)', window.getComputedStyle(el).backgroundColor] }, reverse);
+  if (backdrop && !snap.sheet) {
+    const origin = MO.origin && MO.origin.action === 'add' ? MO.origin.rect : null, source = document.querySelector('[data-action="add"]');
+    MO.source = origin ? 'add' : null;
+    moAnimate(backdrop, shade(backdrop), { dur: '--mo-dur-short' });
+    if (origin && source) moAnimate(panel, moFramesOf(moMorph(panel, source, origin)), { dur: '--mo-dur-long' });
+    else if (moRect(panel) && moRect(app)) moAnimate(panel, [{ transform: `translateY(${moRect(app).bottom - moRect(panel).top}px)` }, { transform: 'none' }], { dur: '--mo-dur-long' });
+    moList(panel, ':scope > *').forEach((part) => moAnimate(part, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-fast' }));
+  } else if (!backdrop && snap.sheet && snap.sheet.clone && snap.sheet.rect && app) {
+    const ghost = moGhost(snap.sheet.clone), source = MO.source === 'add' ? document.querySelector('[data-action="add"]') : null;
+    ghost.classList.add('mo-out'); app.appendChild(ghost);
+    const sheet = ghost.querySelector('.preview-sheet'), rect = moRect(source);
+    moAnimate(ghost, shade(ghost, true), { dur: '--mo-dur-medium', fill: 'forwards', then: () => ghost.remove() });
+    if (rect && sheet) moAnimate(sheet, moFramesOf(moMorph(sheet, source, rect), true), { dur: '--mo-dur-medium', fill: 'forwards' });
+    else if (sheet) moAnimate(sheet, [{ transform: 'none' }, { transform: `translateY(${moRect(app).bottom - snap.sheet.rect.top}px)` }], { dur: '--mo-dur-medium', fill: 'forwards' });
+    MO.source = null;
+  } else if (backdrop && snap.sheet && snap.sheet.rect) {
+    const now = moRect(panel);
+    if (now && Math.abs(snap.sheet.rect.height - now.height) > 2) moAnimate(panel, [{ height: `${snap.sheet.rect.height}px` }, { height: `${now.height}px` }], { dur: '--mo-dur-medium' });
+  }
+}
+/* Menu: scales in from its control's corner and fades; it fades out on a copy. */
+function moMenu(snap, reduced) {
+  if (reduced) return;
+  const app = document.querySelector('.app'), menu = document.querySelector('.menu');
+  if (menu && !snap.menu) {
+    const from = `scale(${moVar('--mo-menu-from')})`;
+    moAnimate(menu, [{ opacity: 0, transform: from, transformOrigin: 'top right' }, { opacity: 1, transform: 'none', transformOrigin: 'top right' }], { dur: '--mo-dur-short' });
+  } else if (!menu && snap.menu && snap.menu.clone && app) {
+    const ghost = moGhost(snap.menu.clone);
+    ghost.classList.add('mo-out'); app.appendChild(ghost);
+    moAnimate(ghost, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards', then: () => ghost.remove() });
+  }
+}
+/* Chart frame: the old chart fades out on a copy that holds its end value until the frame is done, and the new one fades in, inside a frame whose height moves from the old to the new without overshoot; there is no growth from zero and no stagger. Reduced: one 0.1 s crossfade. */
+function moFrame(snap, cause, reduced) {
+  if (!(cause.has('mode') || cause.has('period')) || !snap.frame) return;
+  const chart = document.querySelector(snap.frame.selector);
+  if (!chart) return;
+  if (reduced) { moAnimate(chart, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-reduced' }); return; }
+  const host = chart.parentElement, from = snap.frame.rect, to = moRect(chart), box = moRect(host), ghost = snap.frame.clone;
+  if (!host || !from || !to || !box || !ghost) return;
+  ghost.classList.add('mo-ghost'); moGhost(ghost);
+  ghost.style.cssText += `;top:${from.top - box.top}px;left:${from.left - box.left}px;width:${from.width}px;height:${from.height}px`;
+  host.classList.add('mo-host'); host.insertBefore(ghost, chart);
+  const html = chart.tagName.toLowerCase() === 'svg' ? null : chart;
+  if (html) html.classList.add('mo-frame');
+  const finish = () => { ghost.remove(); host.classList.remove('mo-host'); if (html) html.classList.remove('mo-frame'); };
+  moAnimate(ghost, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards' });
+  const fade = moAnimate(chart, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-fast', then: html && Math.abs(from.height - to.height) > 1 ? undefined : finish });
+  if (html && Math.abs(from.height - to.height) > 1) moAnimate(html, [{ height: `${from.height}px` }, { height: `${to.height}px` }], { dur: '--mo-dur-medium', then: finish });
+  else if (!fade) finish();
+}
+/* Hide and show amounts: a hide replaces the values at once; a show fades the money back in over the short duration. The eye symbol is replaced with a crossfade. Reduced: both at once. */
+function moPrivacy(cause, reduced) {
+  if (reduced) return;
+  if (cause.has('show')) {
+    const marks = moList(document.querySelector('.app'), MO_MONEY).filter((el) => !(el.parentElement && el.parentElement.closest(MO_MONEY)));
+    marks.forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }));
+  }
+  if (cause.has('privacy')) moAnimate(document.querySelector('.toolbar [data-action="privacy"] svg'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
+}
+/* The figures that can roll: each hero with its number split from its currency, sign, and unit, each Over time mark by series and week, and the summary sentence values. */
+const MO_FIXED = /\b(cur|sign|approx|unit)\b/;
+function moHeroInfo(hero) {
+  const number = moList(hero, 'span').find((el) => !MO_FIXED.test(el.getAttribute('class') || '') && /\d/.test(el.textContent));
+  const text = hero.textContent, digits = number ? number.textContent : '';
+  return { text, number: digits, rest: digits ? text.replace(digits, '') : text };
+}
+function moFigureState() {
+  const scroll = document.getElementById('scroll'), cols = {};
+  moList(scroll, '.cash-columns .tr i').forEach((bar) => { const r = moRect(bar); if (r) cols[`${bar.dataset.series}:${bar.dataset.week}`] = r.height; });
+  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent), cols };
+}
+/* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; each Over time mark changes height from its old to its new height and never passes through zero. */
+function moRoll(before, now) {
+  const scroll = document.getElementById('scroll');
+  moList(scroll, '.hero').forEach((hero, i) => {
+    const was = before.heroes[i], is = now.heroes[i];
+    if (!was || !is || was.text === is.text) return;
+    const number = moList(hero, 'span').find((el) => el.textContent === is.number && !MO_FIXED.test(el.getAttribute('class') || ''));
+    if (!number || was.rest !== is.rest || was.number.length !== is.number.length) { moAnimate(hero, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }); return; }
+    const prev = Array.from(was.number), next = Array.from(is.number);
+    number.innerHTML = next.map((c, k) => (c === prev[k] ? `<span class="dg">${esc(c)}</span>` : `<span class="dg ch"><span class="dg-old" aria-hidden="true">${esc(prev[k])}</span><span class="dg-new">${esc(c)}</span></span>`)).join('');
+    const settle = () => { number.textContent = is.number; };
+    const out = moList(number, '.dg-old').map((old) => moAnimate(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-0.9em)', opacity: 0 }], { dur: '--mo-dur-medium', fill: 'both' }));
+    const fresh = moList(number, '.dg-new');
+    const runs = fresh.map((digit, k) => moAnimate(digit, [{ transform: 'translateY(0.9em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: '--mo-dur-medium', fill: 'both', then: k === fresh.length - 1 ? settle : undefined }));
+    if ([...out, ...runs].some((run) => !run)) settle();
+  });
+  moList(scroll, '.sent .v').forEach((el, i) => { if (before.values[i] !== undefined && before.values[i] !== el.textContent) moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }); });
+  moList(scroll, '.cash-columns .tr i').forEach((bar) => {
+    const was = before.cols[`${bar.dataset.series}:${bar.dataset.week}`], r = moRect(bar);
+    if (was > 0 && r && r.height > 0 && Math.abs(was - r.height) > 1) moAnimate(bar, [{ height: `${was}px` }, { height: `${r.height}px` }], { dur: '--mo-dur-medium' });
+  });
+}
+function moFigures(cause, animate) {
+  if (hiddenAmounts) { MO.seen = null; MO.pending = false; return; }
+  if (cause.has('data') || cause.has('period')) MO.pending = true;
+  if (document.querySelector('.preview-backdrop:not(.mo-out), .menu:not(.mo-out)')) return; /* a save plays once, when the sheet closes; a leaving copy of the sheet does not count */
+  const now = moFigureState(), before = MO.seen;
+  if (animate && MO.pending && before && before.view === now.view) moRoll(before, now);
+  MO.seen = now; MO.pending = false;
+}
+function moPlay(snap) {
+  const cause = MO.cause, ready = !!moVar('--mo-ease'), reduced = prefersReducedMotion();
+  MO.cause = new Set();
+  const attempt = (play) => { try { play(); } catch (e) { console.warn('motion', e); } };
+  if (ready && snap) {
+    attempt(() => moLens(snap, reduced)); attempt(() => moSegments(snap, reduced)); attempt(() => moSheet(snap, reduced));
+    attempt(() => moMenu(snap, reduced)); attempt(() => moFrame(snap, cause, reduced));
+  }
+  if (ready) attempt(() => moPrivacy(cause, reduced));
+  attempt(() => moFigures(cause, ready && !reduced));
+  MO.origin = null;
+}
+/* Chart scrub (DESIGN.md section 5): touch and hold, then drag. The quiet band follows the pointer and snaps to a week, the reserved readout crossfades, the marks keep their color, and a column with no covered records is never selected. Release keeps the selection. The native build adds the Selection haptic on each snap. */
+function scrubTarget(spans, x, current) {
+  const hit = spans.findIndex((span) => x >= span.left && x < span.right);
+  if (hit >= 0) return spans[hit].enabled ? hit : current;
+  const near = spans.map((span, i) => [x < span.left ? span.left - x : x - span.right, i]).filter(([, i]) => spans[i].enabled).sort((a, b) => a[0] - b[0]);
+  return near.length ? near[0][1] : current;
+}
+function bindScrub() {
+  const columns = document.querySelector('.cash-columns'), buttons = moList(columns, 'button.wk');
+  if (!buttons.length || typeof columns.setPointerCapture !== 'function') return;
+  let hold = null, down = null, scrub = null;
+  const weekOf = (button) => Number(button.dataset.action.slice(10));
+  const spans = () => buttons.map((button) => { const r = button.getBoundingClientRect(); return { left: r.left, right: r.right, enabled: !button.disabled }; });
+  const select = (position) => {
+    const week = weekOf(buttons[position]);
+    scrub.position = position;
+    scrub.band.style.transform = `translateX(${buttons[position].offsetLeft}px)`;
+    if (week === UI.cashSelection) return;
+    UI.cashSelection = week;
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === position)));
+    moList(document, '.cash-chips [data-action^="cash-week:"]').forEach((chip) => chip.setAttribute('aria-pressed', String(weekOf(chip) === week)));
+    const readout = document.querySelector('.cash-readout');
+    readout.innerHTML = cashReadout(cashWeek(week));
+    if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
+  };
+  const begin = () => {
+    hold = null;
+    const current = buttons.findIndex(moPressed), position = scrubTarget(spans(), down.x, current);
+    if (position < 0) return;
+    const band = document.createElement('span'), start = buttons[current < 0 ? position : current];
+    band.className = 'cash-band'; band.setAttribute('aria-hidden', 'true');
+    band.style.cssText = `width:${start.offsetWidth}px;transform:translateX(${start.offsetLeft}px)`;
+    columns.insertBefore(band, columns.firstChild); columns.classList.add('scrubbing');
+    try { columns.setPointerCapture(down.id); } catch (e) { /* a released pointer cannot be captured; the drag then follows the columns only */ }
+    document.querySelector('.cash-readout').setAttribute('aria-live', 'off');
+    scrub = { band, position: current };
+    select(position);
+  };
+  const end = () => {
+    clearTimeout(hold); hold = null;
+    if (!scrub) return;
+    const week = UI.cashSelection;
+    scrub = null; MO.scrubbed = true;
+    setTimeout(() => { MO.scrubbed = false; }, 100);
+    render();
+    document.querySelector(`.cash-columns [data-action="cash-week:${week}"]`)?.focus({ preventScroll: true });
+  };
+  columns.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse' && event.button) return;
+    down = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    hold = setTimeout(begin, SCRUB_HOLD);
+  });
+  columns.addEventListener('pointermove', (event) => {
+    if (!scrub) { if (hold !== null && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8) { clearTimeout(hold); hold = null; } return; }
+    event.preventDefault();
+    const next = scrubTarget(spans(), event.clientX, scrub.position);
+    if (next !== scrub.position) select(next);
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => columns.addEventListener(type, end));
+  columns.addEventListener('click', (event) => { if (MO.scrubbed) { event.preventDefault(); event.stopPropagation(); } }, true);
 }
 function customizeSheet(source = null) {
   const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
@@ -4558,7 +4872,7 @@ function handleAction(action, el) {
   if (action === 'scenario-reset') { selectReviewScenario('normal'); render(); return; }
   if (action === 'analysis-comparison') { analysisComparisonDetail(); return; }
   if (action === 'budget-scope') { budgetScopeDetail(); return; }
-  if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; UI.capitalPick = null; render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
+  if (action.startsWith('capital-range:')) { const range = action.slice(14); if (range === 'all' || range === 'recent') { UI.capitalRange = range; UI.capitalPick = null; moCause('mode'); render(); document.querySelector(`[data-action="capital-range:${range}"]`)?.focus(); } return; }
   if (action === 'capital-snapshots') { capitalSnapshotList(); return; }
   if (action.startsWith('capital-snapshot:')) { snapshotSheet(action.slice(17), el); return; }
   if (action.startsWith('capital-pick:')) { UI.capitalPick = action.slice(13); snapshotSheet(UI.capitalPick, null); return; }
@@ -4587,7 +4901,7 @@ function handleAction(action, el) {
     const targetLimit = amountMinor(target.limit.toFixed(2));
     showSheet(() => 'Budget limit preview',() => `<p>${msg('coverMove', {amount:fmt(amount/100),source:esc(tr(donor.n)),target:esc(tr(target.n))})}</p><p>${msg('coverLimit', {name:esc(tr(donor.n)),before:fmt(donorLimit/100),after:fmt((donorLimit-amount)/100)})}</p><p>${msg('coverLimit', {name:esc(tr(target.n)),before:fmt(targetLimit/100),after:fmt((targetLimit+amount)/100)})}</p><p>${msg('coverTotal', {amount:fmt(D.budget.limit)})}</p><p>${tr("Nothing was saved. This demo shows a proposal only.")}</p>`); return;
   }
-  if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; render(); return; }
+  if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; moCause('period'); render(); return; }
   if (action.startsWith('cash-')) {
     if (hiddenAmounts) { showSheet(() => 'Cash flow',() => ''); return; }
     if (action.startsWith('cash-week:')) {
@@ -4605,7 +4919,7 @@ function handleAction(action, el) {
       showSheet(() => msg('cashSourceTitle', {dates:range.dates}),() => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(x.account)} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`); return;
     }
   }
-  if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; } render(); return; }
+  if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; moCause('period'); } moCause('mode'); render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
   if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList()); return; }
   if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
@@ -4639,7 +4953,7 @@ function handleAction(action, el) {
   if (action === 'clear-search') { UI.query = ''; UI.filters = {}; render(); return; }
   if (action.startsWith('filter:')) { const key = action.slice(7); const options = [...new Set(D.monthActual.map((r) => recordField(r, key)))]; showSheet(() => msg('filterTitle', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}),() => `<div class="preview-actions">${actionButton(msg('filterAny', {field:S.lang === 'ru' ? tr(key) : key.toLowerCase()}), 'set-filter:' + key + ':')}${options.map((x) => actionButton(filterLabel(key, x), 'set-filter:' + key + ':' + x)).join('')}</div>`, true); return; }
   if (action.startsWith('set-filter:')) { const [, key, value] = action.split(':'); if (value) UI.filters[key] = value; else delete UI.filters[key]; UI.sheet = null; render(); return; }
-  if (action === 'privacy') { hiddenAmounts = !hiddenAmounts; if (hiddenAmounts) { UI.aiQuery = ''; if (/\d/.test(UI.aiAsked || '')) UI.aiAsked = ''; if (queryMoney(UI.query) !== null) UI.query = ''; UI.searchDraft = null; } UI.sheet = null; UI.entry = null; render(); return; }
+  if (action === 'privacy') { hiddenAmounts = !hiddenAmounts; moCause('privacy'); if (!hiddenAmounts) moCause('show'); if (hiddenAmounts) { UI.aiQuery = ''; if (/\d/.test(UI.aiAsked || '')) UI.aiAsked = ''; if (queryMoney(UI.query) !== null) UI.query = ''; UI.searchDraft = null; } UI.sheet = null; UI.entry = null; render(); return; }
   if (action === 'private-detail') { showSheet(() => 'Details',() => ''); return; }
   if (action === 'trash') { trashSheet(); return; }
   if (action.startsWith('unavailable:')) { const label = action.slice(12); showSheet(() => label, () => `<p>${esc(tr(stNaText(label)))}</p>`, true); return; }
@@ -4666,6 +4980,7 @@ function bindActions() {
   document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
     if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
+    MO.origin = { action: el.dataset.action, rect: moRect(el) };
     const opener = el.closest('.menu')?.dataset.opener;
     if (!el.closest('.ask') && !el.classList.contains('ask-dim')) UI.askFrom = opener || el.dataset.action;
     if (!UI.sheet) { UI.returnAction = opener || el.dataset.action; UI.returnKey = opener ? '' : el.dataset.detailKey || ''; }
@@ -4684,6 +4999,7 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
+  bindScrub();
   const menu = document.querySelector('.menu');
   if (menu) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar').setAttribute('inert', '');
@@ -4724,6 +5040,8 @@ function bindActions() {
 function render() {
   ORB_REVIEW.player?.dispose(); ORB_REVIEW.player = null;
   stRetainFields();
+  moCancel();
+  const snap = moSnapshot();
   const previousScroll = document.getElementById('scroll');
   if (previousScroll) UI.scroll[previousScroll.dataset.view] = previousScroll.scrollTop;
   const view = S.screen + (UI.page ? ':' + UI.page : '');
@@ -4733,7 +5051,7 @@ function render() {
     <div class="meta">Shown profile · ${esc(s[0])} · ${esc(profile.label)} · ${esc(PALS.find((p) => p[0] === S.pal)[1])}, ${S.dark ? 'dark' : 'light'}, ${esc(S.size)}, ${esc(S.lead)} lead, ${esc(S.lang.toUpperCase())} application language, ${esc(S.chips)} chips, ${S.detail === 'ro' ? 'read-only space' : 'editable space'} · offline demo, no records are saved</div>
     <div class="device" data-profile="${S.profile}" style="--screen-w:${profile.width}px;--screen-h:${profile.height}px"><span class="btn l" style="top:186px;height:41.7px"></span><span class="btn l" style="top:258.6px;height:67.6px"></span><span class="btn l" style="top:344.3px;height:67.6px"></span><span class="btn r" style="top:281.8px;height:106.9px"></span>
       <div class="screen"><div class="island"></div>
-        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}" data-pal="${esc(S.pal)}" lang="${S.lang}">
+        <div class="app in-lead${S.dark ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}${S.lead === 'ink' ? ' ink' : ''}${UI.page && UI.page.startsWith('record:') ? ' page-record' : ''}${pageDef() && pageDef().def.cls ? ' ' + pageDef().def.cls : ''}" data-pal="${esc(S.pal)}" data-motion="${S.motion}" lang="${S.lang}">
           ${statusBar()}<div class="edge"></div>${toolbar()}
           <div class="scroll" id="scroll" data-view="${view}">${stWithSync(pageDef() ? pageDef().def.body(pageDef().arg) : UI.page === 'ai' ? aiPage() : UI.page && UI.page.startsWith('record:') ? recordPage(UI.page.slice(7)) : ST.space !== 'personal' || stFresh() ? stSpaceScreen() : S.screen !== 'analytics' && (UI.period[S.screen] || 0) !== 0 ? emptyPeriod() : hiddenAmounts ? privateScreen() : reviewScenario === 'empty' && ['overview', 'transactions', 'analytics'].includes(S.screen) ? emptyActualPeriod() : s[3]())}</div>
           ${tabbar()}${menuMarkup()}${sheetMarkup()}${trashAsk()}${stOverlay()}
@@ -4763,6 +5081,7 @@ function render() {
     });
   }
   observeChipFit();
+  moPlay(snap);
   renderPanel();
   renderNotes();
   writeHash();
@@ -4828,6 +5147,7 @@ function renderPanel() {
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Content width</h2><div class="opt">${b(S.profile === 'large', '440 × 956', 'profile:large')}${b(S.profile === 'compact', '375 × 812', 'profile:compact')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
+    <h2>Motion</h2><div class="opt">${b(S.motion === 'full', 'Full (default)', 'motion:full')}${b(S.motion === 'reduced', 'Reduced', 'motion:reduced')}</div><p class="credits">Reduced replaces every change at once, with one 0.1 s crossfade for the tab lens and the chart. The system Reduce Motion setting applies in both states.</p>
     <h2>Chips</h2><div class="opt">${b(S.chips === 'sticker', 'Sticker', 'chips:sticker')}${b(S.chips === 'flat', 'Flat', 'chips:flat')}</div>
     <h2>Record detail</h2><div class="opt">${b(S.detail === 'rw', 'Editable space (default)', 'detail:rw')}${b(S.detail === 'ro', 'Read-only space', 'detail:ro')}</div>
     <h2>Week starts on</h2><div class="opt">${b(S.weekStart === 'monday', 'Monday (demo default)', 'weekStart:monday')}${b(S.weekStart === 'sunday', 'Sunday', 'weekStart:sunday')}</div>
@@ -4842,7 +5162,7 @@ function renderPanel() {
     if (k !== 'scenario') retainReviewDraft();
     if (k === 'scenario') selectReviewScenario(v);
     if (k === 'aistate') anReviewAiState(v);
-    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v);
+    if (k === 'screen') S.screen = v; if (k === 'mode') { S.dark = v === 'dark'; ST.theme = v; } if (k === 'pal') S.pal = v; if (k === 'size') S.size = v; if (k === 'lead') S.lead = v; if (k === 'lang') S.lang = v; if (k === 'weekStart') S.weekStart = v; if (k === 'chips') S.chips = v; if (k === 'motion' && ['full', 'reduced'].includes(v)) S.motion = v; if (k === 'detail') { S.detail = v; UI.menu = null; } if (k === 'profile' && Object.hasOwn(PROFILES, v)) S.profile = v; if (k === 'st') stPanel(v); if (k === 'orb') orbReview(v);
     update();
     if (k === 'scenario') document.querySelector(`[data-act="scenario:${reviewScenario}"]`)?.focus();
   }));
@@ -4873,6 +5193,7 @@ function renderNotes() {
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
     ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
     ['upcoming-runway', 'Upcoming runway', !!document.querySelector('.runway'), 'On Overview the Upcoming block draws the next 14 days as one row of the calendar tiles above its three rows: a 26 pt wide tile with the category tint, a disc, a +N count, and the day number, and the weekday initial above it. The runway is not a control and has one text label that lists every day with an item. DESIGN.md section 4 gives Upcoming a compact event list.'],
+    ['motion-timing', 'Motion timings and the selection bounce', !prefersReducedMotion(), 'The durations (0.12, 0.2, 0.35, and 0.45 s), the 250 ms hold before a scrub, and a selection overshoot of about 1 % of the travel are review values. DESIGN.md section 10 names only about 0.2 s for show and a bounce of about 0.1, and it claims no approved timing constants. The native values need a check on a real screen.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
   ];
@@ -4887,11 +5208,12 @@ function renderNotes() {
     <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
     <p><b>Calendar tiles.</b> One square tile draws a day in the Planning week strip, in the month grid sheet, and in the Overview runway: a neutral tile, the item color mixed in at 26 %, one round disc with the category glyph, +N for a busy day, the day number small in the corner, and today as a tint pill. A selected day has a 2 pt keyline. A day before today with no item is a dimmed inactive tile. The strip shows the selected week (the week-start setting still applies) and the month grid marks the same row, so Expand opens the grid from the strip. The tint is a second cue next to the disc and the label, and each tile has a spoken date and count.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
-    <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page in 320 ms, and Reduce Motion replaces the view at once.</p>
+    <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page over the medium motion duration (0.35 s), and Reduce Motion replaces the view at once.</p>
     <p><b>Entity marks.</b> One 40 pt mark column leads every list. A recorded category row shows the tile: the category color mixed into the surface (14 % in light, 22 % in dark) behind the category-colored Lucide glyph, with a 13 pt corner. A planned occurrence keeps the solid 1.5 pt ring with no fill at the same size. Income uses the positive color; Transfer and Uncategorized use a neutral tile. The record detail leads with the same tile at 56 pt, the payee at 22 pt in the system font, and the category name under it; the hero follows. A subscription shows its item glyph in the Subscriptions category color, so Upcoming (ring) and Subscriptions (tile) share one hue, and no brand color is invented. The glyph on the tile was checked by calculation, not in a browser; native icon output is unrun.</p>
     <p><b>Fact cards.</b> A fact card shows one number, one explaining visual, one sentence, and one action. The Laptop plan card leads with the work hours, draws the hours against the 160 paid hours as a 10 pt neutral capsule bar, states "About 0.5 of a monthly net pay" and "A money comparison, not time lost", and has one capsule that opens the insight page. The page draws the same bar under its caption. No clock imagery and no tint. Hidden mode keeps the track and drops the fill, the figures, and the ends.</p>
     <p><b>Story page.</b> The September story opens a pushed page: a 188 pt neutral cover with the Lucide calendar-range and the month name, four short paragraphs in the summary sentence style, each with one neutral proof visual, then source rows and a route to the Cash flow report. The fixture has no completed month, so the story covers September through the demo date and says it is incomplete. Hidden mode keeps the cover and one sentence.</p>
     <p><b>Ask AI.</b> The page is a conversation: the title, a scope capsule that opens the data scope, the question as a bubble, and the answer as a solid card that leads with its evidence strip, then the sentence, then the source line and a Show records route. A progress row with Cancel and the sentence "Canceled. Nothing changed." follow the specified states. A prepared change shows its category move and one capsule that opens the change preview. The composer has one prominent send control. The response is a labelled fixture: no provider is connected. The analysis route from Settings sets the page: Off shows the off note and Choose a route in place of the composer; a route shows its cell and the preview note. Review-only shortcuts to the states are in the review panel.</p>
+    <p><b>Motion.</b> One set of tokens on the page root drives every custom motion: four durations (0.12, 0.2, 0.35, and 0.45 s), one curve with no overshoot, and one selection curve with a peak overshoot of about 1 %. The tab lens and the segment thumb slide to the new item and are the only objects that bounce; the new tab symbol bounces once and the screen body swaps at once. A period step, a save from a sheet, or a change of data rolls only the changed digits of the hero figure, crossfades the sentence values, and moves each Over time column from its old height to its new height, never through zero. A first view, a tab return, and a show after hidden mode stay still. A change of mode or range fades the old chart out and the new one in, inside a frame whose height moves without overshoot, with no growth from zero and no stagger. Add opens its sheet from the capsule and the More menu scales in from its control; both close backward, and the backdrop fades. Hide replaces the values at once; show fades them in over 0.2 s, and a hide stops a running show. Touch and hold on the Over time columns, then drag, to scrub: a quiet band snaps to a covered week, the readout crossfades, the marks keep their color, a week with no covered records is never selected, and release keeps the selection. The Motion control in the panel switches Full and Reduced (address key motion). Reduced and the system Reduce Motion setting replace each change at once, with a 0.1 s crossfade for the tab lens and the chart. The browser timing is a review aid and does not establish native timing.</p>
     <h2>Design decisions and open proposals</h2>
     ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
@@ -5223,15 +5545,15 @@ function tpContextCard() {
   return `<button type="button" class="cvcard" data-action="detail" data-detail-key="context:tbilisi-trip">${tpCover()}<span class="cvinfo"><span class="cvlines"><span class="cvplan">${plan}</span><span class="cvtrack" aria-hidden="true">${fill}</span><span class="cvsub">${sub}</span></span>${sf('chevron.forward')}</span></button>`;
 }
 const tpContextBlock = () => sec({ title: 'Trips and events', chev: false, body: tpContextCard() });
-/* Card to detail continuity (DESIGN.md §10 Context opening): the cover zooms between the card and the trip page lead in 320 ms with an ease-out curve and no overshoot, and the rest of the new view fades in over 200 ms. The artwork and the days hero keep their place in the cover, because the whole cover scales as one. Reduce Motion replaces the view at once, like the native reduced transition. The harness and old browsers have no element animation, so the call then does nothing. */
+/* Card to detail continuity (DESIGN.md §10 Context opening): the cover zooms between the card and the trip page lead over the medium motion duration on the settle curve with no overshoot, and the rest of the new view fades in over the short duration (the --mo-* tokens). The artwork and the days hero keep their place in the cover, because the whole cover scales as one. Reduce Motion replaces the view at once, like the native reduced transition. The harness and old browsers have no element animation, so the call then does nothing. */
 const coverZoomFrames = (from, to) => [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: 'none' }];
 function playCoverZoom(from) {
   const cover = document.querySelector('.cvcover');
   if (!from || !cover || typeof cover.animate !== 'function' || !cover.getBoundingClientRect || prefersReducedMotion()) return;
   const to = cover.getBoundingClientRect();
   if (!(to.width > 0 && from.width > 0)) return;
-  cover.animate(coverZoomFrames(from, to), { duration: 320, easing: 'cubic-bezier(.22,.61,.36,1)' });
-  const fade = (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  moAnimate(cover, coverZoomFrames(from, to), { dur: '--mo-dur-medium' });
+  const fade = (el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
   [...document.getElementById('scroll').children].forEach((part) => (part.classList.contains('lead') ? [...part.children].filter((el) => el !== cover).forEach(fade) : fade(part)));
 }
 const coverRect = (selector) => document.querySelector(selector)?.getBoundingClientRect?.() || null;
