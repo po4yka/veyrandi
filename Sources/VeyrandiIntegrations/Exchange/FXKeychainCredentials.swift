@@ -5,22 +5,17 @@ import VeyrandiCore
 
 public actor FXKeychainCredentials: FXCredentialStore {
     private let service: String
-    #if os(macOS)
-        /// The file Keychain of a test store; nil selects the data protection Keychain.
-        private let fileKeychain: SecKeychain?
-    #endif
+    private let keychainQuery: [CFString: Any]
     public init(service: String = "dev.po4yka.veyrandi.exchange.user-credentials") throws {
         self.service = try Self.validated(service)
-        #if os(macOS)
-            fileKeychain = nil
-        #endif
+        keychainQuery = [kSecUseDataProtectionKeychain: true]
     }
     #if os(macOS)
         /// Keeps every item in `fileKeychain`. An unsigned macOS test host has no data protection Keychain
         /// entitlement, and the login Keychain belongs to the host user, so tests pass a temporary file Keychain.
         init(service: String, fileKeychain: sending SecKeychain) throws {
             self.service = try Self.validated(service)
-            self.fileKeychain = fileKeychain
+            keychainQuery = [kSecUseKeychain: fileKeychain, kSecMatchSearchList: [fileKeychain]]
         }
     #endif
     private static func validated(_ service: String) throws -> String {
@@ -77,18 +72,10 @@ public actor FXKeychainCredentials: FXCredentialStore {
     /// `kSecAttrAccessible` and would store the item with different semantics. A test store names its file Keychain
     /// for an add (`kSecUseKeychain`) and for a search (`kSecMatchSearchList`).
     func identity(_ source: FXSource) -> [CFString: Any] {
-        var identity: [CFString: Any] = [
+        let identity: [CFString: Any] = [
             kSecClass: kSecClassGenericPassword, kSecAttrService: service, kSecAttrAccount: source.rawValue,
             kSecAttrSynchronizable: false,
         ]
-        #if os(macOS)
-            if let fileKeychain {
-                identity[kSecUseKeychain] = fileKeychain
-                identity[kSecMatchSearchList] = [fileKeychain]
-                return identity
-            }
-        #endif
-        identity[kSecUseDataProtectionKeychain] = true
-        return identity
+        return identity.merging(keychainQuery) { _, value in value }
     }
 }
