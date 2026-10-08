@@ -1,0 +1,73 @@
+import Foundation
+import SwiftUI
+import Testing
+import VeyrandiUI
+
+private func text(_ parts: AttributedString, _ role: HeroRole) -> String {
+    parts.runs.filter { $0[HeroRoleAttribute.self] == role }.map { String(parts[$0.range].characters) }.joined()
+}
+
+@Suite("Hero figure parts")
+struct HeroFigurePartsTests {
+    @Test("A positive Difference in English keeps the sign at the digit role")
+    func positiveEnglish() throws {
+        let parts = HeroFigure.parts(for: .amount(try Fixture.eur("2031.78")), locale: Fixture.english)
+        #expect(String(parts.characters) == "+€2,031.78")
+        #expect(text(parts, .symbol) == "€")
+        #expect(text(parts, .figure) == "+2,031.78")
+    }
+
+    @Test("A negative Difference in Russian uses U+2212 and a no-break space before the symbol")
+    func negativeRussian() throws {
+        let parts = HeroFigure.parts(for: .amount(try Fixture.eur("-412.33")), locale: Fixture.russian)
+        #expect(String(parts.characters) == "\u{2212}412,33\u{00A0}€")
+        #expect(text(parts, .symbol) == "\u{00A0}€")
+        #expect(text(parts, .figure) == "\u{2212}412,33")
+    }
+
+    @Test("A negative Difference in English puts U+2212 before the symbol")
+    func negativeEnglish() throws {
+        let parts = HeroFigure.parts(for: .amount(try Fixture.eur("-412.33")), locale: Fixture.english)
+        #expect(String(parts.characters) == "\u{2212}€412.33")
+    }
+
+    @Test("Zero has no sign")
+    func zero() throws {
+        let parts = HeroFigure.parts(for: .amount(try Fixture.eur("0.00")), locale: Fixture.english)
+        #expect(String(parts.characters) == "€0.00")
+    }
+
+    @Test(
+        "Hidden mode keeps the symbol in locale order and shows four dots, no sign, and no digit",
+        arguments: [(Fixture.english, "€••••"), (Fixture.russian, "••••\u{00A0}€")]
+    )
+    func hidden(locale: Locale, expected: String) {
+        let parts = HeroFigure.parts(for: .hidden(Fixture.euro), locale: locale)
+        #expect(String(parts.characters) == expected)
+        #expect(text(parts, .figure) == "••••")
+    }
+
+    @Test("Every run has a role")
+    func everyRunHasARole() throws {
+        let parts = HeroFigure.parts(for: .amount(try Fixture.eur("-9876543.21")), locale: Fixture.russian)
+        #expect(!parts.characters.isEmpty)
+        #expect(parts.runs.allSatisfy { $0[HeroRoleAttribute.self] != nil })
+    }
+}
+
+@Suite("Hero figure view")
+@MainActor
+struct HeroFigureViewTests {
+    private func width(_ amount: String) throws -> Int {
+        let view = HeroFigure(.amount(try Fixture.eur(amount))).fixedSize().environment(\.locale, Fixture.english)
+        return ImageRenderer(content: view).cgImage?.width ?? 0
+    }
+
+    @Test("Tabular digits give the same width to 1111.11 and 8888.88")
+    func tabularDigits() throws {
+        let ones = try width("1111.11")
+        let eights = try width("8888.88")
+        #expect(ones > 0)
+        #expect(ones == eights)
+    }
+}

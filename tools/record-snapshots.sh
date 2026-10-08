@@ -25,10 +25,10 @@ if [ "$status" -eq 0 ]; then
     echo "Recording unexpectedly passed. Review the test configuration." >&2
     exit 1
 fi
-# The five image assertions fail by design; the readability test must pass.
+# Every image assertion fails by design; the readability test must pass.
 summary_path=".local-output/recording-$run_id.json"
 xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
 python3 tools/verify_recording.py "$summary_path" "SnapshotTests/Baselines/$VEYRANDI_SNAPSHOT_PROFILE"
 echo "Recorded review candidates for $VEYRANDI_SNAPSHOT_PROFILE. Tests failed by design."
-echo "Inspect all five PNG files, then run tools/test-ios.sh snapshot in comparison mode."
+echo "Inspect every PNG file, then run tools/test-ios.sh snapshot in comparison mode."
 echo "Recording results: $result_path"

@@ -13,6 +13,10 @@ These five XCTest cases compare `HomeView` renders with reviewed PNG baselines:
 A sixth test uses Apple's Vision text recognition on the maximum-text render.
 It checks that the full empty-state title is readable instead of truncated.
 
+`DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the
+`add-summary-card` change. Each renders at its content size at 3x with synthetic
+data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
+
 The test target uses Point-Free SnapshotTesting **1.19.6**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and
 SwiftUI from the main actor. The package supports Swift Testing too; this suite
@@ -52,7 +56,7 @@ tests do not write or update reference images. Only the explicit
 
 Use a separate recording run to generate candidates. A manually dispatched CI
 recording job can generate candidates for the hosted profile. Download and
-inspect all five images before committing them. Run the normal comparison again
+inspect every image before committing it. Run the normal comparison again
 with recording disabled. CI generates evidence; it does not approve baselines.
 
 SnapshotTesting reports a test failure while recording with `.all`, even when

@@ -1,0 +1,34 @@
+import Foundation
+import VeyrandiCore
+
+/// Resolves the card strings for one locale from the `VeyrandiUI` catalog.
+///
+/// `String(localized:locale:bundle:)` does not select the translation by its locale argument, so every lookup goes
+/// through a `LocalizedStringResource` with its locale set.
+struct Localizer {
+    let locale: Locale
+
+    func callAsFunction(_ value: String.LocalizationValue) -> String {
+        String(localized: LocalizedStringResource(value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+    }
+
+    /// A string with an explicit key, for two shapes that share an English format.
+    func callAsFunction(key: StaticString, _ value: String.LocalizationValue) -> String {
+        String(
+            localized: LocalizedStringResource(
+                key, defaultValue: value, locale: locale, bundle: .atURL(Bundle.module.bundleURL)))
+    }
+
+    /// A label head that ends with the period: a period that ends with an abbreviation, such as "сент.", also ends
+    /// the head, so the head does not add a second dot.
+    static func endingOnce(_ head: String) -> String {
+        head.hasSuffix("..") ? String(head.dropLast()) : head
+    }
+
+    /// An exact amount in the system currency format; a sign appears only when `signed` is true.
+    func money(_ money: Money, signed: Bool = false) -> String {
+        var style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
+        if signed { style = style.sign(strategy: .always(showZero: false)) }
+        return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
+    }
+}

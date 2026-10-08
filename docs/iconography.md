@@ -60,6 +60,20 @@ Record each imported filename, source revision, and any local modification in
 the resource notice. The research report does not replace these notices.
 [Pinned license](https://github.com/lucide-icons/lucide/blob/500620a2e8123f8d1db191538886dc0c223f69a9/LICENSE).
 
+### Imported assets
+
+The summary sentence chip glyphs (DESIGN.md section 4) are in
+`Sources/VeyrandiUI/Resources/Symbols.xcassets`, with the complete upstream license in
+`Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt`.
+
+| Files | Source revision | Local changes |
+| --- | --- | --- |
+| `house`, `shopping-basket`, `utensils`, `bus`, `calendar-sync`, `heart-pulse`, `receipt-text`, `plane`, `circle-dashed`, `wallet`, `tag` (`icons/<name>.svg`) | `500620a2e8123f8d1db191538886dc0c223f69a9` | Strokes converted to filled outlines with picosvg 0.23.0 (arcs to cubic curves for `tag`); written as SF Symbols template v4.0 by `tools/lucide_symbol.py` at scale 3.6, centered on the cap height, with one outline for the Ultralight, Regular, and Black variants |
+
+To add a glyph, fetch the SVG at the recorded revision, run `picosvg icon.svg > outlined.svg`, convert any arc
+with picosvg `SVGPath.arcs_to_cubics`, run `tools/lucide_symbol.py outlined.svg name`, put the result and a
+`Contents.json` in `name.symbolset`, and check it with `xcrun actool`.
+
 ## Native animation and interactive response
 
 Use native feedback first. For a custom interactive icon, a small scale or

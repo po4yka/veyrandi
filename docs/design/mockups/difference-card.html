@@ -570,8 +570,8 @@ const MSG = {
   empty: ['No records for {period}. Add a transaction or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
   future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
   incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
-  error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'Не удалось загрузить операции за {period}. Сохранённые операции не изменились.'],
-  hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}. Суммы скрыты.'],
+  error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
+  hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}: суммы скрыты.'],
   recordGel: ['1 record in GEL', '1 операции в GEL'],
 };
 function msg(key, lang, vars) { return MSG[key][lang === 'ru' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }

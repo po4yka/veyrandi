@@ -88,7 +88,7 @@ The caption SHALL be one localized string for each shape. It SHALL use the syste
 
 ### Requirement: Summary sentence forms
 
-The summary text SHALL be one or two sentences. Each sentence SHALL be one localized string with typed placeholders; code SHALL NOT join translated parts inside a sentence. Amounts, names, counts, the period, and the month SHALL use the label color; the other words SHALL use the secondary label color. Amounts SHALL be exact, SHALL use tabular digits, and SHALL NOT break across lines. The text SHALL NOT repeat the Difference. A count phrase SHALL be its own localized plural string, so that no other word of the sentence depends on the count. A Russian chip SHALL follow a dash or a colon, so that the entered name keeps its typed form. In the Russian strings, a U+00A0 SHALL precede each dash, so that a dash does not start a line.
+The summary text SHALL be one or two sentences. Each sentence SHALL be one localized string with typed placeholders; code SHALL NOT join translated parts inside a sentence. Amounts, names, counts, the period, and the month SHALL use the label color; the other words SHALL use the secondary label color. Amounts SHALL be exact, SHALL use tabular digits, and SHALL NOT break across lines. The text SHALL NOT repeat the Difference. A count phrase SHALL be its own localized plural string, so that no other word of the sentence depends on the count. A Russian chip SHALL follow a dash or a colon, so that the entered name keeps its typed form. In the Russian strings, a U+00A0 SHALL precede each dash, so that a dash does not start a line. Because a Russian period can end with an abbreviation dot ("сент."), no Russian sentence SHALL end with the period, and no text or label SHALL contain a doubled dot.
 
 In the Values and Estimate states, the first sentence states income and expense, and "an estimated" marks each side that contains a converted record at an accepted older rate:
 
@@ -119,8 +119,8 @@ The other states have one form each:
 | --- | --- | --- |
 | Empty | No records for {P}. Add a transaction or import a statement. | За {P} операций нет. Добавьте операцию или импортируйте выписку. |
 | Future | {Month} has no records yet. Planned payments are on Planning. | {Месяц}: операций пока нет. Плановые платежи находятся в разделе «Планирование». |
-| Error | Records for {P} could not be loaded. Your saved records are unchanged. | Не удалось загрузить операции за {P}. Сохранённые операции не изменились. |
-| Hidden | Cash flow for {P}. Amounts are hidden. | Движение денег за {P}. Суммы скрыты. |
+| Error | Records for {P} could not be loaded. Your saved records are unchanged. | За {P} не удалось загрузить операции. Сохранённые операции не изменились. |
+| Hidden | Cash flow for {P}. Amounts are hidden. | Движение денег за {P}: суммы скрыты. |
 
 #### Scenario: Income and expense
 

@@ -4,18 +4,23 @@ import json
 import pathlib
 import sys
 
-CASES = {"testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
-         "testIPadPortrait", "testIPadLandscape"}
+HOME_CASES = {"testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
+              "testIPadPortrait", "testIPadLandscape"}
+CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
+              "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
+              "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
+CASES = HOME_CASES | CARD_CASES
 
 
 def verify_summary(summary):
-    expected_counts = {"totalTestCount": 6, "failedTests": 5, "passedTests": 1,
+    # Every image case fails in record mode; the readability test must pass.
+    expected_counts = {"totalTestCount": len(CASES) + 1, "failedTests": len(CASES), "passedTests": 1,
                        "skippedTests": 0, "expectedFailures": 0, "result": "Failed"}
     if any(summary.get(key) != value for key, value in expected_counts.items()):
         raise ValueError("Unexpected recording result counts; inspect the result bundle.")
     failures = summary.get("testFailures", [])
     names = {failure.get("testName", "").removesuffix("()") for failure in failures}
-    if len(failures) != 5 or names != CASES or any(
+    if len(failures) != len(CASES) or names != CASES or any(
         failure.get("targetName") != "VeyrandiSnapshotTests"
         or "Record mode is on. Automatically recorded snapshot" not in failure.get("failureText", "")
         for failure in failures
@@ -41,4 +46,4 @@ if __name__ == "__main__":
                 raise ValueError(f"Candidate was not produced by this recording run: {name}")
     except (ValueError, KeyError, OSError) as error:
         raise SystemExit(str(error)) from error
-    print("Five recording candidates verified; the readability test passed. Image review is required.")
+    print(f"{len(CASES)} recording candidates verified; the readability test passed. Image review is required.")

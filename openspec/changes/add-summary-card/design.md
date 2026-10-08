@@ -70,7 +70,7 @@ The view is one `Text(AttributedString)`, so the runs share the baseline, and `.
 
 ### Card structure and intents
 
-`DifferenceCard(content:surface:onIntent:)` is a `VStack`: on a page card, the block header ("Cash flow" and a chevron) as a `Button`; then the region; then the optional resolving action as a capsule `Button`. The region is a `Button` with a plain style and a pressed overlay (no scale), `.accessibilityElement(children: .ignore)`, `.accessibilityLabel(content.accessibilityLabel)`, `.accessibilityActions` from `content.menuIntents`, and a `.contextMenu` with the same list. The header and the resolving action are siblings, so each is its own VoiceOver stop. Every route calls `onIntent` once; the owner navigates or changes data. The card keeps no state. Loading draws static rounded placeholders in the sheet fill.
+`DifferenceCard(content:surface:onIntent:)` is a `VStack`: on a page card, the block header ("Cash flow" and a chevron) as a `Button`; then the region; then the optional resolving action as a capsule `Button`. The region is a `Button` with a plain style and a pressed overlay (no scale), `.accessibilityLabel(content.accessibilityLabel)` on the `Button` itself (a `Button` is already one element; `.accessibilityElement(children: .ignore)` wraps it in a second element without the button trait, as the Simulator check of task 6.4 found), `.accessibilityActions` from `content.menuIntents`, and a `.contextMenu` with the same list. The header and the resolving action are siblings, so each is its own VoiceOver stop. Every route calls `onIntent` once; the owner navigates or changes data. The card keeps no state. Loading draws static rounded placeholders in the sheet fill.
 
 ### Motion
 
@@ -92,6 +92,9 @@ The card adds no `.animation(_:value:)`; it animates only inside the owner's tra
 - [`ViewThatFits` and the probe are layout details that unit tests cannot reach] → Snapshots cover the capsule and plain forms at 335 and 400 pt content width and at AX3.
 - [VoiceOver speech of "+€2,031.78" and of U+2212 is not documented] → The manual VoiceOver check listens to the label; if the sign or the currency is not spoken clearly, the label uses `.presentation(.fullName)` and a localized sign word.
 - [Motion, Reduce Motion, and VoiceOver speech need a running app] → Check them manually in an Xcode Preview with test controls and in the Simulator, and record the results; the Overview screen change adds the XCUITest.
+- [`ChipFitLayout` answers every ideal-size query with the chip width] → A parent that asks for the ideal width (`fixedSize()`, a horizontal `ScrollView`) wraps the sentence to the chip width. The card sits in a fixed-width column, so this does not occur there; a surface that needs an ideal width replaces `ViewThatFits` with one layout that holds the capsule, plain, and probe subviews.
+- [Core Text can treat the leading U+00A0 pad as hanging whitespace in a window of about 5 pt] → The renderer then draws no capsule for that one width. The snapshots do not show it; if a render shows it, ignore whitespace-only runs when the renderer counts chip lines.
+- [`numericText` may not animate text drawn by a custom `TextRenderer`] → Task 6.4 checks the roll of the capsule form.
 - [Snapshot baselines are new for two Xcode profiles] → Record candidates, inspect every image, then pass comparison mode; recording is not acceptance.
 
 ## TDD applicability

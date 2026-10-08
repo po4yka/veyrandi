@@ -10,9 +10,11 @@ Source: [official release](https://github.com/vercel/geist-font/releases/tag/v1.
 Specimen: [Geist](https://fonts.google.com/specimen/Geist).
 License: [OFL 1.1](../Sources/VeyrandiUI/Resources/Fonts/OFL.txt), retained unchanged and included in the resource bundle.
 
-Use `VeyrandiTypography.font` for content. Its title, headline, body, callout, and
-caption styles use the system font; its `hero`, `summary`, and `summaryChip` styles
-use Geist. All styles scale with native semantic styles. Keep native navigation and
+Use `VeyrandiTypography.font` for content. Its title, headline, body, callout,
+caption, `cardCaption`, `stateWordLead`, and `stateWord` styles use the system font;
+its `heroLead` (48), `hero` (34), `heroLeadSymbol` (28), `heroSymbol` (20), `summary`
+(22), `summaryCard` (20), `summaryChip` (19), and `summaryCardChip` (17) styles use
+Geist. All styles scale with native semantic styles. Keep native navigation and
 system-owned controls. Use `monospacedDigit()` on financial columns that need
 aligned figures. Keep system glyph fallback enabled.
 

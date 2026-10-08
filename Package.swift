@@ -3,6 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "Veyrandi",
+    defaultLocalization: "en",
     platforms: [.iOS(.v26), .macOS(.v26), .watchOS(.v26)],
     products: [
         .library(name: "VeyrandiCore", targets: ["VeyrandiCore"]),
@@ -21,6 +22,7 @@ let package = Package(
         ),
         .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"]),
         .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"]),
+        .testTarget(name: "VeyrandiCardTests", dependencies: ["VeyrandiCore", "VeyrandiUI"]),
         .testTarget(name: "VeyrandiApplicationTests", dependencies: ["VeyrandiApplication"]),
         .testTarget(name: "VeyrandiIntegrationsTests", dependencies: ["VeyrandiIntegrations"]),
     ],

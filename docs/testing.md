@@ -11,11 +11,11 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs through Swift Testing |
+| `unit` | Core, Typography, Card, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, and summary card content through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's home screen and visible state |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `VeyrandiSnapshotTests` | Five fixed HomeView image comparisons |
-| `all` | All seven targets | Complete four-layer Simulator gate; the default |
+| `snapshot` | `VeyrandiSnapshotTests` | Five fixed HomeView and thirteen Difference card image comparisons |
+| `all` | All eight targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
 
@@ -123,6 +123,13 @@ acceptance of future screens.
 An additional rendered-image test uses Apple Vision to check that the full
 empty-state title remains readable at the maximum text size.
 
+Thirteen Difference card contracts render the card, the summary sentence, and the
+hero figure at their content size with synthetic data, at 3x on the profile device,
+in `en_GB` or `ru_RU`, UTC, and the large or AX3 text size: Values (English and
+Russian), the long category name at 335 and 400 pt, AX3, Estimate, Incomplete,
+Error, hidden mode, the page card in the dark appearance, Uncategorized, an
+account chip in a sentence, and a wide hero at AX3.
+
 Normal test runs use recording mode `.never`. The runner checks for all reference
 files before invoking Xcode. A missing reference or changed
 image must fail without accepting a baseline. UI screenshot attachments help
@@ -149,7 +156,7 @@ For the hosted profile, run the `Apple CI` workflow manually with
 generates candidates and artifacts; it does not commit, approve, or publish
 references. A normal pull request or push runs comparison mode.
 
-1. Inspect the candidates for all five configurations. Check text, clipping,
+1. Inspect every candidate image. Check text, clipping,
    spacing, light/dark appearance, large text, and both tablet dimensions.
 2. Compare intentional changes with the specification and existing references.
 3. Accept only the reviewed profile images through the normal Git workflow.
