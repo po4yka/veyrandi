@@ -252,7 +252,7 @@ public struct RuleAction: Hashable, Sendable {
 public struct ClassificationRule: Hashable, DomainEntity {
     public let id: EntityID<ClassificationRule>
     public let metadata: RecordMetadata
-    /// Lower rank wins. Funding and budget `priority` fields rank the other way: higher wins.
+    /// Lower rank wins, as for a budget rule `rank`. The funding `priority` orders the other way: higher is served first.
     public let rank: Int
     public let conditions: [RuleCondition]
     public let action: RuleAction

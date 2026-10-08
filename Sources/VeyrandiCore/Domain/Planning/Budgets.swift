@@ -107,19 +107,20 @@ public struct BudgetRule: DomainEntity, Hashable, Sendable {
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let budget: ScopedReference<Budget>
-    public let priority: Int
+    /// Lower rank wins, as in classification rules. Funding priority ranks the other way: higher is served first.
+    public let rank: Int
     public let selection: BudgetSelection
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, budget: ScopedReference<Budget>,
-        priority: Int, selection: BudgetSelection
+        rank: Int, selection: BudgetSelection
     ) throws {
         try budget.require(spaceID: metadata.spaceID)
         try selection.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
         self.budget = budget
-        self.priority = priority
+        self.rank = rank
         self.selection = selection
     }
 }

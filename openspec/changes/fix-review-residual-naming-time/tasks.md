@@ -7,8 +7,8 @@
 
 ## 2. F718 Priority direction
 
-- [ ] 2.1 Add a test that `BudgetRule` exposes `rank` and no `priority`, and that `FundingDefinition` exposes `priority`, and observe it fail.
-- [ ] 2.2 Rename `BudgetRule.priority` to `rank` at every call site, fix the stale doc comments and the planning docs, and observe the tests pass.
+- [x] 2.1 Add a test that `BudgetRule` exposes `rank` and no `priority`, and that `FundingDefinition` exposes `priority`, and observe it fail.
+- [x] 2.2 Rename `BudgetRule.priority` to `rank` at every call site, fix the stale doc comments and the planning docs, and observe the tests pass.
 
 ## 3. F94 Liquid funding predicates
 

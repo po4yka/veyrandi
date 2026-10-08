@@ -11,6 +11,7 @@ public struct FundingDefinition: Hashable, Sendable {
     public let purpose: FundingPurpose
     public let target: Money?
     public let policy: ContributionPolicy
+    /// Higher priority is funded first. Classification and budget `rank` fields order the other way: lower wins.
     public let priority: Int
     public let minimumReserve: Money?
 

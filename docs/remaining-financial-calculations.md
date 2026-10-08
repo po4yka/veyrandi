@@ -172,7 +172,7 @@ A budget rule has an effect unless it is trashed: an archived rule still
 includes or excludes spending, like an archived budget, period or event.
 
 Budget rules resolve like classification rules: the matching rules with the
-lowest priority number decide. If they all include, the slice counts; if any
+lowest rank decide. If they all include, the slice counts; if any
 excludes, it does not. A tie between an include and an exclude rule excludes the
 slice and raises a "budget rule review" gap. When no rule matches, the slice
 counts unless the budget has an inclusion rule.
