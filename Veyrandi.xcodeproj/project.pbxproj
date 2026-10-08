@@ -384,6 +384,7 @@
 		1A6E0491A2634063E9F0787F /* CostAverageDisposalTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CostAverageDisposalTests.swift; sourceTree = "<group>"; };
 		1AA0290DD8F5CC4CEEF89E19 /* CoverageValidationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoverageValidationTests.swift; sourceTree = "<group>"; };
 		1B7ADAD3298A8EC8CFD45BD2 /* MoneyCalculationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MoneyCalculationTests.swift; sourceTree = "<group>"; };
+		1C901F66C67EA27EE5BBD4A3 /* veyrandi */ = {isa = PBXFileReference; lastKnownFileType = folder; name = veyrandi; path = .; sourceTree = SOURCE_ROOT; };
 		1D0424859D8DB3116E130711 /* LifeAuditRegressionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LifeAuditRegressionTests.swift; sourceTree = "<group>"; };
 		1DEDBB3F0F879A942E60F357 /* ProviderActionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderActionTests.swift; sourceTree = "<group>"; };
 		1E13482E12B03C975AE57641 /* ShoppingReviewTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoppingReviewTests.swift; sourceTree = "<group>"; };
@@ -490,7 +491,6 @@
 		62A923624AEF970B3D3FA8BD /* TransferRecordsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransferRecordsTests.swift; sourceTree = "<group>"; };
 		63D44E6DEFE3F26DD4311F02 /* DebtPayoffCalculationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebtPayoffCalculationTests.swift; sourceTree = "<group>"; };
 		640E8393906DF0E3C0C6CF4C /* DebtForeignPortionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebtForeignPortionTests.swift; sourceTree = "<group>"; };
-		6744EE8FDB85B543ACA9C2C3 /* review-integration */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "review-integration"; path = .; sourceTree = SOURCE_ROOT; };
 		67D6F741B18E3AECFAF65275 /* DebtFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DebtFixture.swift; sourceTree = "<group>"; };
 		687EBA538DA7E977A7EFADAD /* DepositCompoundingScaleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DepositCompoundingScaleTests.swift; sourceTree = "<group>"; };
 		69CF9C9841A6FC77F091DEB8 /* FinancialReportCutoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FinancialReportCutoffTests.swift; sourceTree = "<group>"; };
@@ -1073,7 +1073,7 @@
 		9EE1AC8C27387750215224AC /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				6744EE8FDB85B543ACA9C2C3 /* review-integration */,
+				1C901F66C67EA27EE5BBD4A3 /* veyrandi */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
