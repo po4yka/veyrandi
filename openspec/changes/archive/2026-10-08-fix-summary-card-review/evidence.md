@@ -76,3 +76,28 @@
 - Full semantic coverage remains unverified. Next check: `./tools/analyze.sh`
   from a checkout outside the `/tmp` path alias. Keep this change unarchived until
   that complete gate passes; the focused recovery is not a full-gate pass.
+
+## Completion checks after merge
+
+- Reduce Motion on iOS: a temporary harness in a scratch worktree of `9d60a14`
+  ran on a dedicated iPhone 17 Simulator with iOS 27.0 (24A434). Under a 0.8 s
+  owner animation it replaced the Uncategorized chip with a category named
+  Uncategorized (tag glyph, teal), then changed only the largest-share amount.
+  `xcrun simctl io recordVideo` frames at 30 fps: with Reduce Motion on
+  (`ReduceMotionEnabled`), each change appears in one frame; with it off, the
+  replacement crossfades the whole summary text and the amount-only update
+  rolls only the changed digits with the words in place. The harness, the
+  worktree, and the Simulator were removed, and the setting was restored.
+- `VEYRANDI_SIMULATOR_ID=3283F1A7-4352-4360-B1A9-81536F8B5084 ./tools/test-ios.sh`
+  at `b2ceec4`: all four layers passed, 2,044 tests, no failures or skips, on
+  iPhone 17 Pro with iOS 26.5 (23F77), profile xcode27-ios26.5, in comparison
+  mode.
+- Full semantic coverage: Apple CI run 37756938982 on the push of `fe4d344` to
+  `main` checked out to `<ci-workspace>/veyrandi/veyrandi`,
+  outside the `/tmp` alias. `./tools/check.sh` passed; `./tools/analyze.sh`
+  covered all 627 first-party Swift files with compiler evidence and reported 0
+  violations in 4 parallel groups (157, 157, 157, and 156 files);
+  `./tools/test-ios.sh` passed all four layers on iOS 27.0 (24A434). This is the
+  complete gate that the integration notes above required before archive.
+- Spoken VoiceOver was not run: no physical device is connected, and the
+  Simulator has no VoiceOver.
