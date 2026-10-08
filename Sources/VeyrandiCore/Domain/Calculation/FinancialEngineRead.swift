@@ -31,6 +31,7 @@ public struct FinancialEngineRead: Hashable, Sendable {
         records: ForecastRecords = ForecastRecords(), balanceFloor: Money? = nil
     ) throws -> ForecastRead {
         var captured = records
+        captured.accounts = ledger.accounts
         captured.units = ledger.units
         captured.events = ledger.events
         captured.startingBalances = try balances(asOf: cutoff)

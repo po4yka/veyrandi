@@ -65,6 +65,7 @@ struct FinancialEngineReadContractTests {
             pair: CurrencyPair(source: .usd, destination: .eur), rate: ExactDecimal("0.9"),
             provenance: RateProvenance(source: "ECB", date: fixture.day))
         var records = ForecastRecords()
+        records.accounts = [extra.account]
         records.units = [extra.unit]
         records.events = [extra.event]
         records.startingBalances[fixture.reference] = .anchored(try Money("999", currency: .usd))
@@ -74,6 +75,7 @@ struct FinancialEngineReadContractTests {
         let forecast = try read.forecastRead(
             cutoff: fixture.day, horizon: FinancialDateRange(start: tomorrow, end: tomorrow),
             reportingCurrency: .usd, records: records)
+        #expect(forecast.records.accounts == ledger.accounts)
         #expect(forecast.records.units == ledger.units)
         #expect(forecast.records.events == ledger.events)
         #expect(forecast.records.startingBalances[fixture.reference] == .anchored(try Money("1000", currency: .usd)))

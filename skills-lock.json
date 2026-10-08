@@ -112,7 +112,7 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "d5f272b627d32308cdd8a33b43e82d35f5bcaa2768d239fac13a08e02018731b",
+        "SKILL.md": "715c2ed717bedb5048dd928e2b2469fdecfc6948991ddb4dfb425696bf234a12",
         "references/native-ui-quality.md": "47b4e9c112fbf11713f3f70f7a960a163b35486ffc1e2027d311cfdd4007eda4",
         "references/swift-boundaries.md": "5f64f2443ccbbc9d57887d40399b4fa6dcc106b57edaab3b5e514ed2ff2837a2"
       },
@@ -121,7 +121,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "e6e172b9285d49ff932844ed7604bd699b65aad4e4cc87d3d90331974a788a7d"
+      "tree_sha256": "0489ab4fb1e1cae4b0bfd78e1f1814a16cb01a5896bf5a201d393cd8cd75951c"
     },
     "ios-html-mockup": {
       "files_sha256": {

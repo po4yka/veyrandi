@@ -98,8 +98,9 @@ separate payable and receivable denominations.
 
 The current balance is the starting basis. The basis is the net position: it
 sums the opening balance of every unit with financial effect per currency, so a
-credit unit lowers it and an investment unit raises it. A liquid-cash forecast
-would need account types in the forecast read and is not defined. A run merges
+credit unit lowers it and an investment unit raises it. The forecast read holds
+the account of every unit. It uses the account types only for the coverage
+direction rule. A liquid-cash forecast is not defined. A run merges
 accepted future actuals,
 remaining obligations and unmaterialized assumptions. Explicit source links replace
 an assumption by its obligation and covered obligation portions by actuals. A due
@@ -210,15 +211,17 @@ component, whose movements net to zero in every currency, is judged on its movem
 accounts, because the credit account is its counter side. A card repayment (cash out, card in) can
 cover a payable, and a receipt that reduces a credit-account position (cash in, card out) can cover a
 receivable. A component with movements of both signs and no credit account, such as an own-account
-transfer, cannot back paid coverage. The forecast run still requires one sign across all movements,
-because `ForecastRecords` carries no account types; it follows once the records carry them.
+transfer, cannot back paid coverage. A retained deposit moves zero, so it cannot back paid coverage.
+The forecast run gets its direction verdict from the same helper, so one coverage link has the same
+direction verdict in both. A direct `ForecastRead` rejects a unit whose account is not in the read
+and a component that is in two events.
 `validatePlanning` validates coverage once per read, not once per obligation.
 Legitimate negative balances expose shortage without prohibiting accounting edits.
 
 The ledger is the single authority for what it owns. `fundingRead` replaces the supplied
 accounts, units, events and balances with the ledger values and keeps the supplied targets,
-allocations, uses, rates and reassignments. `forecastRead` replaces the supplied units,
-events and starting balances and keeps the supplied obligations, coverage, settlements,
+allocations, uses, rates and reassignments. `forecastRead` replaces the supplied accounts,
+units, events and starting balances and keeps the supplied obligations, coverage, settlements,
 assumptions and rates. A supplied value for a replaced collection is ignored, not rejected.
 
 Store generation includes all relevant ledger and planning mutations. A trusted

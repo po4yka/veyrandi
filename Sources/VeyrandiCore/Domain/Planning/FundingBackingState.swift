@@ -10,6 +10,7 @@ struct FundingBackingState {
     var sources: [ScopedReference<AccountUnit>: ExactRational] = [:]
     var outstanding: [EntityID<FundingAllocation>: Money] = [:]
     var actualCoverage: [FundingActualCoverage] = []
+    private var factors: [Currency: ExactRational?] = [:]
 
     init(read: FundingRead) {
         self.read = read
@@ -72,38 +73,64 @@ struct FundingBackingState {
         let targets = Set(read.records.targets.map(\.id))
         let recorded = Dictionary(grouping: read.records.uses, by: \.allocation.id)
         let effective = Dictionary(grouping: resolution.uses, by: \.allocation.id)
+        var reserved: [ReserveGroup: ExactRational] = [:]
         for allocation in read.records.allocations where allocation.metadata.state.hasFinancialEffect {
             guard targets.contains(allocation.target.id) else {
                 throw DomainValidationError.missingReference("funding target")
             }
-            _ = try allocation.remaining(after: recorded[allocation.id] ?? [])
-            let remaining = try allocation.remaining(after: effective[allocation.id] ?? [])
+            let uses = recorded[allocation.id] ?? []
+            let applied = effective[allocation.id] ?? []
+            var remaining = try allocation.remaining(after: uses)
+            // `applied` keeps the order of the uses with financial effect and only drops consumptions after the cutoff,
+            // so equal counts mean the same list and the same remainder.
+            if applied.count != uses.count(where: \.metadata.state.hasFinancialEffect) {
+                remaining = try allocation.remaining(after: applied)
+            }
             outstanding[allocation.id] = remaining
             if remaining.isZero { continue }
-            try reserve(remaining, source: allocation.assignment.source)
+            guard let group = try reserveGroup(remaining, source: allocation.assignment.source) else { continue }
+            reserved[group] = try (reserved[group] ?? .zero).adding(ExactRational(remaining.amount))
+        }
+        // Exact sums give the same totals as converting and drawing each reserve, with one conversion per group.
+        for (group, amount) in reserved {
+            // A group exists only for a currency with a factor, so the cached factor is never nil here.
+            guard let factor = try reportingFactor(group.currency) else { continue }
+            assigned = try assigned.adding(amount.multiplied(by: factor))
+            if case .accountUnit(let reference) = group.source, let available = sources[reference] {
+                sources[reference] = try available.subtracting(amount)
+            }
         }
     }
 
-    private mutating func reserve(_ remaining: Money, source: FundingSource) throws {
-        guard
-            let converted = try FundingArithmetic.converted(
-                remaining, to: read.reportingCurrency, rates: read.records.rates,
-                asOf: read.cutoff)
-        else {
+    /// The group that totals a reserve, or nil when its currency has no reporting rate. Records the reserve gaps.
+    private mutating func reserveGroup(_ remaining: Money, source: FundingSource) throws -> ReserveGroup? {
+        guard try reportingFactor(remaining.currency) != nil else {
             gaps.insert(.conversion(CurrencyPair(source: remaining.currency, destination: read.reportingCurrency)))
-            return
+            return nil
         }
-        assigned = try assigned.adding(converted)
         if case .accountUnit(let reference) = source {
             guard let unit = units[reference.id] else {
                 throw DomainValidationError.missingReference("funding source")
             }
             try remaining.require(currency: unit.currency)
-            guard let available = sources[reference] else {
+            if sources[reference] == nil {
                 gaps.insert(excluded.contains(reference) ? .ineligibleSource(reference) : .balance(reference))
-                return
             }
-            sources[reference] = try available.subtracting(ExactRational(remaining.amount))
         }
+        return ReserveGroup(currency: remaining.currency, source: source)
     }
+
+    /// The reporting value of one unit of `currency`, or nil without a rate. Each currency is selected once.
+    private mutating func reportingFactor(_ currency: Currency) throws -> ExactRational? {
+        if let known = factors[currency] { return known }
+        let factor = try FundingArithmetic.converted(
+            Money(.one, currency: currency), to: read.reportingCurrency, rates: read.records.rates, asOf: read.cutoff)
+        factors.updateValue(factor, forKey: currency)
+        return factor
+    }
+}
+
+private struct ReserveGroup: Hashable {
+    let currency: Currency
+    let source: FundingSource
 }
