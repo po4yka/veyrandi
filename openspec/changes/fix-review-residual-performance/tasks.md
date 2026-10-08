@@ -2,9 +2,9 @@
 
 ## 1. CostBasisHistoryState evaluation cost
 
-- [ ] 1.1 Add `CostBasisHistoryScaleTests` with 800 alternating buys and sells for the first-in first-out and the average policy. The test pins retained cost, disposed basis, total gain, the number of open lots and three per-trade gains from the code before the change, and checks that retained cost plus disposed basis equals the acquisition cost. Record the time before the change.
-- [ ] 1.2 Change the two existing assertions that expect closed lots in the history inventory to the new rule, add the check that the history inventory has only open lots, and observe the red run on the unchanged source: 6 failures.
-- [ ] 1.3 Reuse untouched lots and skip the average cost outside the average policy in `CostDisposalState.reduce`. Settle the running inventory to open lots without inputs in `CostBasisHistoryState`. Observe green and record the time after the change.
+- [x] 1.1 Add `CostBasisHistoryScaleTests` with 800 alternating buys and sells for the first-in first-out and the average policy. The test pins retained cost, disposed basis, total gain, the number of open lots and three per-trade gains from the code before the change, and checks that retained cost plus disposed basis equals the acquisition cost. Record the time before the change.
+- [x] 1.2 Change the two existing assertions that expect closed lots in the history inventory to the new rule, add the check that the history inventory has only open lots, and observe the red run on the unchanged source: 6 failures.
+- [x] 1.3 Reuse untouched lots and skip the average cost outside the average policy in `CostDisposalState.reduce`. Settle the running inventory to open lots without inputs in `CostBasisHistoryState`. Observe green and record the time after the change.
 
 ## 2. Card funding validation cost
 
