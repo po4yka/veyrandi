@@ -1,0 +1,26 @@
+#!/bin/bash
+# Builds the unsigned Release app and checks that DEBUG development entry points are absent.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+if [ "$#" -ne 0 ]; then
+    echo 'Usage: ./tools/verify-release.sh' >&2
+    exit 2
+fi
+python3 tools/verify-project.py
+mkdir -p .local-output
+derived_data=.local-output/ReleaseDerivedData
+xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+    -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
+    -configuration Release -destination 'generic/platform=iOS Simulator' \
+    -derivedDataPath "$derived_data" CODE_SIGNING_ALLOWED=NO \
+    build > .local-output/release-build.log 2>&1 || { tail -80 .local-output/release-build.log; exit 1; }
+app="$derived_data/Build/Products/Release-iphonesimulator/Veyrandi.app"
+test -x "$app/Veyrandi" || { echo "The Release executable is missing: $app/Veyrandi" >&2; exit 1; }
+# The launch argument and the gallery type name appear in strings and mangled symbols when present.
+for marker in show-thinking-orbs ThinkingOrbGallery; do
+    if grep -rlq --binary-files=text -e "$marker" "$app"; then
+        echo "The Release app contains the development marker: $marker" >&2
+        exit 1
+    fi
+done
+echo 'Release excludes development galleries. Log: .local-output/release-build.log'

@@ -237,8 +237,9 @@ with `-show-thinking-orbs` and check status replacement and cancellation.
 `ThinkingOrbLifecycleTests` compares screenshots of a gallery row: an active orb
 draws new frames, a paused orb keeps its frame through the background, and motion
 resumes after play, foreground, and scrolling back. A pixel counts as changed only
-above 16 levels, which excludes rasterization noise. Normal launch retains Home;
-Release omits the gallery.
+above 16 levels, which excludes rasterization noise. Normal launch retains Home.
+`./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
+the gallery type or its launch argument; CI runs it for each change.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,
 and in light appearance with Increase Contrast.
