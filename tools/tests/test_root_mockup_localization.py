@@ -281,7 +281,7 @@ console.log(JSON.stringify(results));
 const results = [];
 for (const index of [0,1]) {
  page.run("UI.sheet=null; UI.page=null; S.screen='planning'; S.lang='en'; render()");
- const music = page.document.querySelectorAll('[data-title="Music streaming"]');
+ const music = page.document.querySelectorAll('[data-title="Internet"]');
  const selectedKey = music[index].dataset.detailKey; music[index].click();
  /* the occurrence opens a detail sheet; the subscription pushes its page, so the detail is read from the page body */
  const detail = () => (page.document.querySelector('[role="dialog"]') || page.document.getElementById('scroll')).textContent;
@@ -293,13 +293,13 @@ for (const index of [0,1]) {
 console.log(JSON.stringify(results));
 """)
         self.assertNotEqual(data[0]['selectedKey'], data[1]['selectedKey'])
-        self.assertIn('Mon 28 Sep', data[0]['before'])
-        self.assertIn('пн 28 сент.', data[0]['ru'])
-        self.assertIn('Monthly · renews 28 Sep', data[1]['before'])
-        self.assertIn('Ежемесячно · продление 28 сент.', data[1]['ru'])
+        self.assertIn('Fri 2 Oct', data[0]['before'])
+        self.assertIn('пт 2 окт.', data[0]['ru'])
+        self.assertIn('Monthly · renews 2 Oct', data[1]['before'])
+        self.assertIn('Ежемесячно · продление 2 окт.', data[1]['ru'])
         for result in data:
-            self.assertIn('Music streaming', result['ru'])
-            self.assertIn('9,99', result['ru'])
+            self.assertIn('Internet', result['ru'])
+            self.assertIn('24,90', result['ru'])
             self.assertEqual(result['before'], result['en'])
 
     def test_generic_financial_details_keep_stable_identity_during_locale_change(self):
