@@ -132,7 +132,9 @@ reached. A zero stated limit has no threshold state.
 Rollover is zero, positive-only or signed. A cap restricts only positive carry.
 An unknown prior carry makes dependent capacity unknown. Carry from a period
 that ends after the cutoff is provisional: later periods keep the value and list
-a "budget carry provisional" gap while that carry flows into them. Closed periods retain
+a "budget carry provisional from <source period id>" gap, followed by the usual period
+attribution, while that carry flows into them. The source is the period whose rollover produced
+the carry, so a chain of unfinished periods lists a different text for each receiving period. Closed periods retain
 their previous basis and expose divergence after an actual correction. Cash
 assignment budgets use current funding assignments and outstanding backing;
 they do not convert an expense limit into available cash. An allocation counts
@@ -204,10 +206,16 @@ unknown-cost gap. Included children and included taxes do not add cost twice. Ex
 cannot be selected together; hierarchy and tax cycles fail. Cash cost, consumed
 cost and refundable deposit exposure remain separate. Cancelled intent can stop
 future intent cost while surviving commitments remain payable.
-`PlanCostEngine` does not read `EstimateRevision` records or quote expiry
-(`EstimateBasis.expiresAt`) yet. It prices a component from its current
-definition, so an expired quote does not mark the result stale. Marking stale
-costs needs an effective-revision rule and an as-of instant, and is a later slice.
+`PlanCostInput.revisions` holds `EstimateRevision` quotes. The effective revision of a
+component is the one with financial effect that was observed before the end of the cutoff day
+(UTC), with the latest observation; equal observations go to the higher record revision, then
+the lower id. It replaces the estimate range of its component. A quote is expired when its
+`EstimateBasis.expiresAt` is earlier than the start of the cutoff day in UTC, so a quote that
+expires during the cutoff day is still valid. An expired effective revision keeps the values and
+adds the gap `expired estimate <component id>` with the cost kind. A revision must belong to the
+input space and name a component of the input, and an active revision for a component that has a
+unit price fails with `invalidValue("estimate revision unit price")`. Trashed revisions and
+revisions observed after the cutoff day change nothing. Each revision is a captured input.
 A plan with no selected variant has no value and a gap; a selected variant without
 components is a known zero. `required` governs completion only, so a selected optional
 component counts in every total. A tax base that is trashed, unselected or dropped
@@ -429,9 +437,8 @@ close fail, and so does an early-close fee above balance plus net accrued intere
 that term; a fee or replacement rate applies to a close only. Early-close terms can impose a fee or replace the scenario rate. A
 close request at or after maturity is not an early close: the scenario reports
 `earlyClose == false` and no fee.
-An estimate does not record received interest. `DepositAgreement.validateReceivedInterest`
-checks that each received-interest link names an active interest component of the supplied events.
-The deposit engines take no events, so the caller that holds both the agreement and its events must call this method. It does not check that a component falls inside the deposit date range.
+An estimate does not record received interest. `DepositCalculationInput.events` holds the ledger events of the received-interest links, and `DepositEngine.evaluate` calls `DepositAgreement.validateReceivedInterest` with the deposit dates before it returns any result, also for an inactive or not-yet-open deposit.
+Each link must name an interest component of a supplied event; the component and its event need financial effect and the agreement space. A link to a missing component fails with `missingReference("deposit received interest")`, a wrong purpose or a removed component fails with `invalidValue("deposit received interest")`, and an event dated before the opening date or after the maturity date fails with `outOfRange("deposit received interest date")`. The links never change the amounts. The captured inputs hold the events that carry a link, and the deposit dates, principal, close-early flag, cash flows and term values.
 
 ACT/365 Fixed uses actual days/365; ACT/360 uses actual days/360.
 Named 30/360 policies use adjusted endpoint days: ISDA bond basis, European 30E
@@ -746,7 +753,12 @@ when one evidence item is matched to two events, or when one pair is both
 separated and matched. Correction
 links silence the whole identity. Live evidence without a non-zero amount or a
 financial date is listed as not fingerprintable. Pending evidence and
-candidates do not become accepted actuals.
+candidates do not become accepted actuals. The records also hold the external
+account bindings of the read. The read fails with a duplicate identity when
+two active bindings claim one external account or share a record id, and with
+a scope mismatch for a binding of another space. Archived and trashed
+bindings do not count for uniqueness. Matching does not use the bindings; they
+are captured inputs.
 
 ## Resource limits and validation evidence
 

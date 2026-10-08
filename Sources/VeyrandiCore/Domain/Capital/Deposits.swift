@@ -67,17 +67,27 @@ public struct DepositAgreement: DomainEntity, Hashable, Sendable {
 }
 
 extension DepositAgreement {
-    /// Checks that each received-interest link names an active interest component of the supplied events.
-    public func validateReceivedInterest(_ events: [LedgerEvent]) throws {
-        let components = Dictionary(
-            events.flatMap(\.components).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    /// Checks that each received-interest link names an active interest component of the supplied events,
+    /// and that the event of that component is dated inside `range`, the dates of the deposit.
+    public func validateReceivedInterest(_ events: [LedgerEvent], within range: FinancialDateRange) throws {
+        let holders = Dictionary(
+            events.flatMap { event in event.components.map { ($0.id, event) } }, uniquingKeysWith: { first, _ in first }
+        )
         for reference in receivedInterest {
-            guard let component = components[reference.id] else {
+            guard let event = holders[reference.id],
+                let component = event.components.first(where: { $0.id == reference.id })
+            else {
                 throw DomainValidationError.missingReference("deposit received interest")
             }
+            try event.metadata.require(spaceID: metadata.spaceID)
             try component.metadata.require(spaceID: metadata.spaceID)
-            guard component.purpose == .interest, component.metadata.state.hasFinancialEffect else {
+            guard component.purpose == .interest, component.metadata.state.hasFinancialEffect,
+                event.metadata.state.hasFinancialEffect
+            else {
                 throw DomainValidationError.invalidValue("deposit received interest")
+            }
+            guard range.contains(event.dates.financialDate) else {
+                throw DomainValidationError.outOfRange("deposit received interest date")
             }
         }
     }

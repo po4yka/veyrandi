@@ -205,9 +205,14 @@ It returns calendar and funding evidence together. After correction, trash or
 restore, the adapter must validate its reviewed related-record replacements before
 committing the complete read. Active coverage cannot survive a trashed actual.
 Every movement of a covering component must have the direction of the obligation: an outflow
-covers a payable and an inflow covers a receivable. A component with movements of both signs, such
-as a balanced debt principal, cannot back paid coverage. Whether a debt-owned obligation may be
-covered by such a component is an open question for the Planning area. `validatePlanning` validates coverage once per read, not once per obligation.
+covers a payable and an inflow covers a receivable. A balanced `debtPrincipal` or `transferPrincipal`
+component, whose movements net to zero in every currency, is judged on its movements outside credit
+accounts, because the credit account is its counter side. A card repayment (cash out, card in) can
+cover a payable, and a receipt that reduces a credit-account position (cash in, card out) can cover a
+receivable. A component with movements of both signs and no credit account, such as an own-account
+transfer, cannot back paid coverage. The forecast run still requires one sign across all movements,
+because `ForecastRecords` carries no account types; it follows once the records carry them.
+`validatePlanning` validates coverage once per read, not once per obligation.
 Legitimate negative balances expose shortage without prohibiting accounting edits.
 
 The ledger is the single authority for what it owns. `fundingRead` replaces the supplied

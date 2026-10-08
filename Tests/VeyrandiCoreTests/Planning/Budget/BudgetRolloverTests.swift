@@ -57,9 +57,12 @@ struct BudgetRolloverTests {
         let periods = try #require(result.value)
         #expect(periods[1].capacity?.value == (try rational("170")))
         #expect(periods[2].capacity?.value == (try rational("270")))
-        #expect(result.gaps.contains("budget carry provisional period \(first.id.rawValue)") == false)
-        #expect(result.gaps.contains("budget carry provisional period \(second.id.rawValue)"))
-        #expect(result.gaps.contains("budget carry provisional period \(third.id.rawValue)"))
+        #expect(!result.gaps.contains { $0.hasSuffix("period \(first.id.rawValue)") && $0.hasPrefix("budget carry") })
+        let intoSecond = "budget carry provisional from \(first.id.rawValue) period \(second.id.rawValue)"
+        let intoThird = "budget carry provisional from \(second.id.rawValue) period \(third.id.rawValue)"
+        #expect(result.gaps.contains(intoSecond))
+        #expect(result.gaps.contains(intoThird))
+        #expect(intoSecond != intoThird)
         #expect(provisional(result.gaps) == 2)
     }
 
