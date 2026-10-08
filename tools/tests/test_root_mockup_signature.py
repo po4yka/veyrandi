@@ -1956,3 +1956,69 @@ setTimeout(() => {
         self.assertEqual(data['errors'], [])
         self.assertTrue(data['reduced'])
         self.assertEqual([a['cls'] for a in data['a']], ['tab-lens'] if data['a'] else [], 'only the 0.1 s lens crossfade remains')
+
+
+class InkLeadRowTests(unittest.TestCase):
+    """CA-20: a row, section header, tile, track, separator or chevron that renders inside the lead reads the lead ink tokens. With the Ink lead in light appearance the page label tokens are dark, so rows in the lead (the Analytics category values) were unreadable on the near-black sheet."""
+
+    LEAD_TEXT_CONTRAST = r"""
+const parse=(c)=>{let m=c.match(/color\(srgb ([\d.e-]+) ([\d.e-]+) ([\d.e-]+)(?: \/ ([\d.e-]+))?/);if(m)return [+m[1]*255,+m[2]*255,+m[3]*255,m[4]===undefined?1:+m[4]];m=c.match(/rgba?\(([^)]+)\)/);if(!m)return [0,0,0,0];const p=m[1].split(/[ ,\/]+/).map(Number);return [p[0],p[1],p[2],p.length>3?p[3]:1]};
+const lum=([r,g,b])=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(r)+.7152*f(g)+.0722*f(b)};
+const over=(top,base)=>[0,1,2].map(i=>top[i]*top[3]+base[i]*(1-top[3])).concat([1]);
+const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+function backdrop(el,lead){const layers=[];for(let n=el;n&&n!==lead.parentElement;n=n.parentElement){const c=parse(getComputedStyle(n).backgroundColor);if(c[3]>0)layers.push(c);if(c[3]===1)break}
+ let base=layers.length&&layers[layers.length-1][3]===1?layers.pop():parse(getComputedStyle(lead).backgroundColor);while(layers.length)base=over(layers.pop(),base);return base}
+const out={};
+for(const scr of ['overview','transactions','planning','capital','analytics'])for(const dark of [false,true])for(const hidden of [false,true])for(const page of [null,'category:housing','account:'+D.accounts[0].n,'trip','story:september','ai','menu']){
+ S.screen=scr;S.dark=dark;S.lead='ink';UI.page=page&&page!=='menu'?page:null;UI.sheet=null;UI.menu=page==='menu'?'space':null;hiddenAmounts=hidden;render();
+ const lead=document.querySelector('.lead'),bad=[];
+ for(const el of lead.querySelectorAll('*')){
+  if(el.closest('.vh,[aria-hidden=true]'))continue;
+  const text=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())||el.tagName==='text';
+  const cs=getComputedStyle(el);if(!text||cs.visibility==='hidden'||cs.display==='none')continue;
+  const bg=backdrop(el,lead),r=ratio(over(parse(el.tagName==='text'?cs.fill:cs.color),bg),bg);
+  if(r<4.5)bad.push([el.tagName.toLowerCase()+'.'+(el.className.baseVal??el.className),el.textContent.trim().slice(0,24),Math.round(r*10)/10]);
+ }
+ out[[scr,dark,hidden,page].join('/')]=bad;
+}
+hiddenAmounts=false;
+return out;"""
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
+    def test_every_text_in_an_ink_lead_holds_4_5_to_1_on_every_root_screen_and_lead_page(self):
+        data = chrome_probe('screen=overview', '', self.LEAD_TEXT_CONTRAST)
+        self.assertEqual(len(data), 140)
+        self.assertEqual({key: value for key, value in data.items() if value}, {})
+
+    @unittest.skipUnless(CHROME.exists(), 'needs Chrome for computed colors')
+    def test_the_analytics_category_rows_in_the_ink_lead_use_the_lead_ink_and_the_paper_lead_keeps_the_page_ink(self):
+        measure = """
+const rows=()=>{const r=document.querySelector('.lead .category-values .row');const lead=getComputedStyle(document.querySelector('.lead')).backgroundColor;
+ const li=document.querySelectorAll('.lead .category-values li')[1].querySelector('.row'),sep=getComputedStyle(li,'::before').backgroundColor;
+ return {count:document.querySelectorAll('.lead .category-values .row').length,name:getComputedStyle(r.querySelector('.t')).color,share:getComputedStyle(r.querySelector('.s')).color,
+  amount:getComputedStyle(r.querySelector('.amt .a')).color,chevron:getComputedStyle(r.querySelector('.chev')).color,sep,lead}};
+const out={};
+for(const [name,dark,lead] of [['paper-light',false,'paper'],['paper-dark',true,'paper'],['ink-light',false,'ink']]){S.screen='analytics';S.dark=dark;S.lead=lead;UI.page=null;render();out[name]=rows()}
+return out;"""
+        data = chrome_probe('screen=analytics', '', measure)
+        for name in data:
+            self.assertGreaterEqual(data[name]['count'], 5, name)
+        ink = data['ink-light']
+        self.assertEqual(ink['name'], 'rgb(255, 255, 255)')
+        for key in ('share', 'amount', 'chevron', 'sep'):
+            self.assertNotEqual(ink[key], data['paper-light'][key], key)
+        self.assertIn('235, 235, 245', ink['share'])
+        self.assertIn('235, 235, 245', ink['chevron'])
+        self.assertIn('235, 235, 245', ink['sep'])
+        self.assertEqual(data['paper-light']['name'], 'rgb(0, 0, 0)')
+        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.6)')
+        self.assertEqual(data['paper-dark']['name'], 'rgb(255, 255, 255)')
+        self.assertEqual(data['paper-dark']['share'], 'rgba(235, 235, 245, 0.6)')
+
+    def test_the_ink_lead_scopes_the_page_tokens_to_the_lead_tokens_in_one_rule(self):
+        rule = css_rule('.app.ink:not(.dark) .lead')
+        for token, source in (('--label', '--lead-ink'), ('--label2', '--lead-ink2'), ('--label3', '--lead-ink3'), ('--cap', '--lead-cap'), ('--sep', '--lead-sep'), ('--fill', '--lead-fill'),
+                              ('--track', '--lead-track'), ('--pos', '--lead-pos'), ('--warn', '--lead-warn'), ('--neg', '--lead-neg'), ('--bg', '--lead')):
+            self.assertRegex(rule, re.escape(token + ':var(' + source + ')') + r'(;|$)', token)
+        self.assertIn('--lead-sep:rgba(235,235,245', rule)
+        self.assertNotRegex(MOCKUP.read_text(), r'(?m)^\.app:not\(\.ink\) \.lead\{[^}]*--label')

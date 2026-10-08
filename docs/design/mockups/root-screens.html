@@ -55,6 +55,8 @@
   --lead-fill:rgba(255,255,255,.10);--lead-track:rgba(255,255,255,.16);--lead-pos:#30D158;--lead-warn:#FF9230;--lead-neg:#FF5B5D;--lead-mix:22%;
   --c-housing:#B78A66;--c-groceries:#00DAC3;--c-eating:#FFD600;--c-transport:#53D1FF;--c-subs:#E33EFA;--c-health:#FF5FAE;--c-fees:#02D2E1}
 .app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#02828F}
+/* Everything that renders inside the Ink lead (rows, section headers, tiles, tracks, separators, chevrons, values) reads the lead ink tokens instead of the light page tokens, so a block placed in the lead stays readable on the near-black sheet. The Paper lead keeps the page tokens, which equal its lead tokens. */
+.app.ink:not(.dark) .lead{--lead-sep:rgba(235,235,245,.22);--label:var(--lead-ink);--label2:var(--lead-ink2);--label3:var(--lead-ink3);--cap:var(--lead-cap);--sep:var(--lead-sep);--fill:var(--lead-fill);--fill2:var(--lead-fill);--track:var(--lead-track);--ink:var(--lead-ink);--bg:var(--lead);--pos:var(--lead-pos);--warn:var(--lead-warn);--neg:var(--lead-neg);--neutral:#98989D;--c-uncat:#8E8E93;--c-travel:#B082F7}
 /* --- palettes: the tint marks controls, the current period, and covers --- */
 .app[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
 .app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}

@@ -137,6 +137,7 @@ See the change evidence for exact commands and outcomes.
 The review notes use Shown for HTML content, Proposed for pending owner
 decisions, and Checked for these source and template checks. Harbor, restrained stickers, and the 48 pt hero are accepted design decisions;
 selecting Ink does not accept that proposal.
+On the Ink lead in light appearance, everything that renders inside the lead (the Analytics category rows, section headers, tiles, tracks, hairlines, and chevrons) reads the lead ink tokens, so the page label tokens never draw dark text on the near-black sheet. In native code the Ink lead is one surface with a dark `ColorScheme` environment for its subtree (`.environment(\.colorScheme, .dark)`), so rows keep semantic label colors and no row needs a custom ink. The Paper lead is unchanged. Ink remains a proposal.
 The first visible Overview block supplies the lead sheet in the temporary
 Customize arrangement; hidden mode removes financial values and marks while
 keeping neutral Over time tracks.
