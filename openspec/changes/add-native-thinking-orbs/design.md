@@ -29,8 +29,10 @@ public packages, persistence, gradients, or decorative idle loops.
 - Drawn opacity has a 0.2 floor so that 1-point inline marks remain visible. Increase Contrast
   maps opacity into 0.55...1 and keeps its order. The Canvas reads the environment contrast.
 - State changes are immediate. No cross-state interpolation or animated layout is added.
-- Status uses a required LocalizedStringResource and system body type. ViewThatFits selects a
-  horizontal or vertical native Cancel layout; accessibility text uses the vertical layout.
+- Status uses a required LocalizedStringResource and system body type. One custom Layout places
+  Cancel after the status when both fit on one line and below it otherwise; accessibility text
+  always uses the vertical arrangement. One layout keeps one orb identity, so a layout change
+  does not reset the phase.
   The icon is accessibility-hidden and never announces frames.
 - A DEBUG-only app gallery uses synthetic state, native controls, and explicit outcome buttons.
   The ordinary Home remains the default. Previews do not depend on services.

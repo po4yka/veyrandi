@@ -20,16 +20,10 @@ public struct ThinkingOrbStatusRow: View {
     }
 
     public var body: some View {
-        if dynamicTypeSize.isAccessibilitySize {
-            vertical
-        } else {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 12) {
-                    status.fixedSize(horizontal: true, vertical: false)
-                    cancel
-                }
-                vertical
-            }
+        // One layout keeps one orb identity, so a layout change does not reset its phase.
+        OrbStatusLayout(accessibilitySize: dynamicTypeSize.isAccessibilitySize) {
+            status
+            cancel
         }
     }
 
@@ -46,13 +40,6 @@ public struct ThinkingOrbStatusRow: View {
         }
     }
 
-    private var vertical: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            status
-            cancel
-        }
-    }
-
     @ViewBuilder
     private var cancel: some View {
         if let onCancel {
@@ -63,6 +50,68 @@ public struct ThinkingOrbStatusRow: View {
             .buttonStyle(.bordered)
             .accessibilityIdentifier("orb.cancel")
         }
+    }
+}
+
+/// Places Cancel after the status when both fit on one line, and below it otherwise.
+struct OrbStatusLayout: Layout {
+    static let horizontalSpacing: CGFloat = 12
+    static let verticalSpacing: CGFloat = 8
+
+    var accessibilitySize: Bool
+
+    static func isHorizontal(width: CGFloat?, status: CGFloat, cancel: CGFloat, accessibilitySize: Bool) -> Bool {
+        guard !accessibilitySize else { return false }
+        guard let width else { return true }
+        return status + horizontalSpacing + cancel <= width
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrangement(width: proposal.width, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let placements = arrangement(width: proposal.width ?? bounds.width, subviews: subviews).placements
+        for (subview, placement) in zip(subviews, placements) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + placement.origin.x, y: bounds.minY + placement.origin.y),
+                proposal: ProposedViewSize(placement.size))
+        }
+    }
+
+    private func arrangement(width: CGFloat?, subviews: Subviews) -> (size: CGSize, placements: [CGRect]) {
+        guard let status = subviews.first else { return (.zero, []) }
+        let wrapping = ProposedViewSize(width: width, height: nil)
+        guard subviews.count > 1 else {
+            let size = status.sizeThatFits(wrapping)
+            return (size, [CGRect(origin: .zero, size: size)])
+        }
+        let cancel = subviews[1]
+        let line = status.sizeThatFits(.unspecified)
+        let button = cancel.sizeThatFits(.unspecified)
+        let horizontal = Self.isHorizontal(
+            width: width, status: line.width, cancel: button.width, accessibilitySize: accessibilitySize)
+        if horizontal {
+            let height = max(line.height, button.height)
+            return (
+                CGSize(width: line.width + Self.horizontalSpacing + button.width, height: height),
+                [
+                    CGRect(origin: CGPoint(x: 0, y: (height - line.height) / 2), size: line),
+                    CGRect(
+                        origin: CGPoint(x: line.width + Self.horizontalSpacing, y: (height - button.height) / 2),
+                        size: button),
+                ]
+            )
+        }
+        let text = status.sizeThatFits(wrapping)
+        let below = cancel.sizeThatFits(wrapping)
+        return (
+            CGSize(width: max(text.width, below.width), height: text.height + Self.verticalSpacing + below.height),
+            [
+                CGRect(origin: .zero, size: text),
+                CGRect(origin: CGPoint(x: 0, y: text.height + Self.verticalSpacing), size: below),
+            ]
+        )
     }
 }
 

@@ -20,7 +20,7 @@ Every drawn mark SHALL keep an opacity of at least 0.2. Increase Contrast SHALL 
 - **THEN** all marks become stronger and the depth order remains visible
 
 ### Requirement: Processing lifetime
-Animation SHALL run at no more than 30 scheduled updates per second only while active, mounted, visible, and in an active scene. Pausing SHALL retain elapsed animation time. Resuming SHALL not catch up for time spent paused. Changing pattern SHALL reset its phase without changing layout.
+Animation SHALL run at no more than 30 scheduled updates per second only while active, mounted, visible, and in an active scene. Pausing SHALL retain elapsed animation time. Resuming SHALL not catch up for time spent paused. Changing pattern SHALL reset its phase without changing layout. A change between the horizontal and vertical status arrangement SHALL keep the phase.
 
 #### Scenario: Pause and background
 - **WHEN** playback is paused, scrolled out, removed, or the scene becomes inactive
