@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import Testing
+import VeyrandiCore
 import VeyrandiUI
 
 private func text(_ parts: AttributedString, _ role: HeroRole) -> String {
@@ -9,6 +10,30 @@ private func text(_ parts: AttributedString, _ role: HeroRole) -> String {
 
 @Suite("Hero figure parts")
 struct HeroFigurePartsTests {
+    @Test(
+        "Pinned currency precision retains valid amounts and their sign",
+        arguments: [
+            ("MGA", "123.45", "+MGA\u{00A0}123.45", "+123,45\u{00A0}MGA"),
+            ("MGA", "0.01", "+MGA\u{00A0}0.01", "+0,01\u{00A0}MGA"),
+            ("MGA", "-0.01", "−MGA\u{00A0}0.01", "−0,01\u{00A0}MGA"),
+            ("MGA", "0", "MGA\u{00A0}0.00", "0,00\u{00A0}MGA"),
+            ("JPY", "123", "+JP¥123", "+123\u{00A0}¥"),
+            ("EUR", "123.45", "+€123.45", "+123,45\u{00A0}€"),
+            ("KWD", "123.456", "+KWD\u{00A0}123.456", "+123,456\u{00A0}KWD"),
+        ]
+    )
+    func pinnedPrecision(code: String, amount: String, english: String, russian: String) throws {
+        let money = try Money(amount, currency: Currency(code: code))
+        try money.requireEntryPrecision()
+        #expect(String(HeroFigure.parts(for: .amount(money), locale: Fixture.english).characters) == english)
+        #expect(String(HeroFigure.parts(for: .amount(money), locale: Fixture.russian).characters) == russian)
+        for locale in [Fixture.english, Fixture.russian] {
+            let hidden = String(HeroFigure.parts(for: .hidden(money.currency), locale: locale).characters)
+            #expect(hidden.contains("••••"))
+            #expect(!hidden.contains { $0.isNumber || $0 == "+" || $0 == "−" })
+        }
+    }
+
     @Test("A positive Difference in English keeps the sign at the digit role")
     func positiveEnglish() throws {
         let parts = HeroFigure.parts(for: .amount(try Fixture.eur("2031.78")), locale: Fixture.english)

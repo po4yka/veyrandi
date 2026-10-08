@@ -41,12 +41,14 @@ public struct HeroFigure: View {
     /// unattributed space next to it are `.symbol`; digits, separators, and the sign are `.figure`. A hyphen-minus
     /// sign becomes U+2212. Hidden mode keeps the symbol in locale order and puts four dots in place of the number.
     public nonisolated static func parts(for value: Value, locale: Locale) -> AttributedString {
-        let (amount, code, hidden): (Decimal, String, Bool) =
+        let (amount, currency, hidden): (Decimal, Currency, Bool) =
             switch value {
-            case .amount(let money): (money.amount.decimalValue, money.currency.code, false)
-            case .hidden(let currency): (.zero, currency.code, true)
+            case .amount(let money): (money.amount.decimalValue, money.currency, false)
+            case .hidden(let currency): (.zero, currency, true)
             }
-        let style = Decimal.FormatStyle.Currency(code: code, locale: locale).sign(strategy: .always(showZero: false))
+        let style = Decimal.FormatStyle.Currency(code: currency.code, locale: locale)
+            .precision(.fractionLength(currency.minorUnits))
+            .sign(strategy: .always(showZero: false))
         let formatted = amount.formatted(style.attributed)
         var parts = AttributedString()
         var placedDots = false

@@ -115,6 +115,7 @@ struct DifferenceCardText: View {
             // crossfades the whole text.
             .contentTransition(.numericText())
             .id([content.motionIdentity] + content.sentences.map(\.form))
+            .id(content.chip)
             .transition(.opacity)
         }
     }

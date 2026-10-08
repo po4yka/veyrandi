@@ -28,6 +28,7 @@ struct Localizer {
     /// An exact amount in the system currency format; a sign appears only when `signed` is true.
     func money(_ money: Money, signed: Bool = false) -> String {
         var style = Decimal.FormatStyle.Currency(code: money.currency.code, locale: locale)
+            .precision(.fractionLength(money.currency.minorUnits))
         if signed { style = style.sign(strategy: .always(showZero: false)) }
         return money.amount.decimalValue.formatted(style).replacingOccurrences(of: "-", with: "\u{2212}")
     }

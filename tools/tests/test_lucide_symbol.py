@@ -1,6 +1,8 @@
 """The Lucide symbol generator scales outlines into the SF Symbols template."""
 import importlib.util
 import pathlib
+import subprocess
+import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -10,6 +12,18 @@ SPEC.loader.exec_module(lucide_symbol)
 
 
 class LucideSymbolTests(unittest.TestCase):
+    def test_documented_command_writes_a_symbol_template(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = pathlib.Path(directory) / "outlined.svg"
+            source.write_text('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0,0 L24,24 Z"/></svg>')
+            result = subprocess.run(
+                [str(ROOT / "tools/lucide_symbol.py"), str(source), "test"],
+                capture_output=True, text=True, check=True, timeout=10,
+            )
+        self.assertIn("Template v.4.0", result.stdout)
+        self.assertIn("Lucide test", result.stdout)
+        self.assertIn('id="Regular-S"', result.stdout)
+
     def test_box_maps_to_the_cap_height_middle(self):
         self.assertEqual(lucide_symbol.transform("M0,12 L24,0 Z"), "M 0.000 -35.230 L 86.400 -78.430 Z")
 

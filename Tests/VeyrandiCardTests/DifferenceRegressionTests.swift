@@ -6,9 +6,40 @@ import VeyrandiCore
 
 @testable import VeyrandiUI
 
-/// Defects found in the review of 2026-10-07.
+/// Defects found in the summary card reviews.
 @Suite("Difference card regressions")
 struct DifferenceRegressionTests {
+    @Test(
+        "Card amounts and the accessibility value retain pinned MGA precision",
+        arguments: [
+            (
+                Fixture.english,
+                "You earned MGA\u{00A0}123.45 and spent MGA\u{00A0}123.46. "
+                    + "The largest share went to Housing MGA\u{00A0}123.46.",
+                "−MGA\u{00A0}0.01"
+            ),
+            (
+                Fixture.russian,
+                "Вы получили 123,45\u{00A0}MGA и потратили 123,46\u{00A0}MGA. "
+                    + "Больше всего\u{00A0}— Housing: 123,46\u{00A0}MGA.",
+                "−0,01\u{00A0}MGA"
+            ),
+        ]
+    )
+    func pinnedContentPrecision(locale: Locale, expectedText: String, signedDifference: String) throws {
+        let currency = try Currency(code: "MGA")
+        let income = try Money("123.45", currency: currency)
+        let expense = try Money("123.46", currency: currency)
+        let totals = DifferenceTotals(
+            difference: try Money("-0.01", currency: currency), income: .init(amount: income),
+            expense: .init(amount: expense), largest: [.init(chip: Fixture.housing, amount: expense)])
+        let summary = DifferenceSummary(period: try Fixture.september(), currency: currency, phase: .loaded(totals))
+        let content = DifferenceCardContent(summary: summary, locale: locale)
+        #expect(content.text == expectedText)
+        #expect(content.accessibilityLabel.contains(signedDifference))
+        #expect(content.accessibilityLabel.hasSuffix(expectedText))
+    }
+
     private func content(chip: SummaryChip, locale: Locale) throws -> DifferenceCardContent {
         let totals = DifferenceTotals(
             difference: try Fixture.eur("2031.78"), income: try Fixture.side("3410.00"),
