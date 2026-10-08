@@ -16,3 +16,16 @@ Phase timing of the 800-link summary before the change: `FundingReassignmentVali
 | G-x-crash-surface-15 remainder (budget categories) | BudgetCategoryScaleTests.categoryRulesSelectTheirSubtreeAmongManyEvents (2000 events over 200 leaves under two roots; root rule 1000, child rule 100, descendants off 0) | swift test --jobs 4 -Xswiftc -warnings-as-errors --filter BudgetCategoryScaleTests | already green at the head, no source change: 0.51 to 0.54 s per evaluation at 3000 events, 1.0 to 1.07 s at 6000, 2.0 to 2.3 s at 12000 (linear) | green with the same pins; the budget builds `categoryRecords` once and walks only the ancestors of one category |
 | G-x-crash-surface-15 remainder (context shares) | ReportContextScaleTests.manyContextSharesValidateAndApportionExactly (2000 events, half full references and half shares of 4 out of 10; net spending 14000, unselected 20000) | swift test --jobs 4 -Xswiftc -warnings-as-errors --filter ReportContextScaleTests | already green at the head, no source change: 2.06 s at 5000 events, 3.89 s at 10000, 7.93 s at 20000 (linear) | green with the same pins; `ContextReportAllocation.validate` reads events from `ReportIndex.eventsByID` |
 | G-x-crash-surface-15 remainder (categoryMatches) | existing ReportScaleTests.descendantMatchingOverADeepCategoryChainIsLinear (20000 events, chain of 2000 categories) | swift test --jobs 4 -Xswiftc -warnings-as-errors --filter ReportScaleTests | already green at the head | `categoryMatches` tests membership in `ReportIndex.matchingCategories`, a set built once per read |
+
+## Final gate
+
+All commands ran in the residual-performance worktree on the final tree.
+
+| command | result |
+| --- | --- |
+| swift test --jobs 4 -Xswiftc -warnings-as-errors | pass: 1639 tests in 266 suites, plus 178, 84 and 9 tests in the other targets; no issues |
+| ./tools/lint.sh | pass, no output |
+| ./tools/openspec.sh validate fix-review-residual-performance --strict --no-interactive | valid |
+| ./tools/check-specs.sh | this change passes; the one failing item is the archived fix-review-reporting-ui-app (tasks 30.5 and 30.6 open by design) |
+
+Not run: `./tools/analyze.sh`, `./tools/build.sh` and the Simulator lanes. The change touches only Core sources and Core tests.

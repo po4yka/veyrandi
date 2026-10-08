@@ -18,6 +18,6 @@
 
 ## 4. Verification
 
-- [ ] 4.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes for the whole package.
-- [ ] 4.2 `./tools/lint.sh` passes.
-- [ ] 4.3 `./tools/openspec.sh validate fix-review-residual-performance --strict --no-interactive` and `./tools/check-specs.sh` pass.
+- [x] 4.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes for the whole package.
+- [x] 4.2 `./tools/lint.sh` passes.
+- [x] 4.3 `./tools/openspec.sh validate fix-review-residual-performance --strict --no-interactive` and `./tools/check-specs.sh` pass.
