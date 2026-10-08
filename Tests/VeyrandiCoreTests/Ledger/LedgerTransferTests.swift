@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 import VeyrandiCore
 
@@ -286,6 +287,45 @@ struct LedgerTransferTests {
         }
     }
 
+    @Test("A removed side event cannot back a transfer")
+    func removedSideEventFails() throws {
+        let outgoingSpace = try LedgerFixture()
+        let incomingSpace = try LedgerFixture()
+        let transferID = EntityID<CrossSpaceTransfer>()
+        let sourceEventID = EntityID<LedgerEvent>()
+        let destinationEventID = EntityID<LedgerEvent>()
+        let source = try TransferSide(
+            event: .init(spaceID: outgoingSpace.metadata.spaceID, id: sourceEventID),
+            command: .init(spaceID: outgoingSpace.metadata.spaceID, id: .init()),
+            amount: Money("-100", currency: .eur), accessRevision: .initial)
+        let destination = try TransferSide(
+            event: .init(spaceID: incomingSpace.metadata.spaceID, id: destinationEventID),
+            command: .init(spaceID: incomingSpace.metadata.spaceID, id: .init()),
+            amount: Money("100", currency: .eur), accessRevision: .initial)
+        let transfer = try CrossSpaceTransfer(
+            id: transferID, source: source, destination: destination,
+            terms: .init(
+                disclosure: .init(permittedReaderSpaces: [source.event.spaceID, destination.event.spaceID])))
+        let removed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 100))
+        let outgoing = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: transferID, direction: .outgoing, amount: "-100")
+        let incoming = try sideEvent(
+            incomingSpace, id: destinationEventID, correlation: transferID, direction: .incoming, amount: "100")
+        let removedOutgoing = try sideEvent(
+            outgoingSpace, id: sourceEventID, correlation: transferID, direction: .outgoing, amount: "-100",
+            state: removed)
+        let removedIncoming = try sideEvent(
+            incomingSpace, id: destinationEventID, correlation: transferID, direction: .incoming, amount: "100",
+            state: removed)
+        try transfer.requireSideEvents(source: outgoing, destination: incoming)
+        #expect(throws: DomainValidationError.invalidState("bilateral side event")) {
+            try transfer.requireSideEvents(source: removedOutgoing, destination: incoming)
+        }
+        #expect(throws: DomainValidationError.invalidState("bilateral side event")) {
+            try transfer.requireSideEvents(source: outgoing, destination: removedIncoming)
+        }
+    }
+
     @Test("Default local transfer cannot omit its credit side")
     func localSideRequired() throws {
         let fixture = try LedgerFixture()
@@ -331,17 +371,22 @@ struct LedgerTransferTests {
 
     private func sideEvent(
         _ fixture: LedgerFixture, id: EntityID<LedgerEvent>, correlation: EntityID<CrossSpaceTransfer>,
-        direction: TransferDirection, amount: String
+        direction: TransferDirection, amount: String, state: LifecycleState = .active
     ) throws -> LedgerEvent {
         let value = try Money(amount, currency: .eur)
+        let metadata = try RecordMetadata(
+            spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
+            updatedAt: { if case .trashed(let removedAt) = state { removedAt } else { nil } }(), state: state)
         let principal = try EventComponent(
-            id: fixture.componentReference.id, metadata: fixture.metadata, purpose: .transferPrincipal,
+            id: fixture.componentReference.id, metadata: metadata, purpose: .transferPrincipal,
             amount: value.isNegative ? value.negated() : value)
+        let movement = try AccountMovement(
+            metadata: metadata, component: fixture.componentReference, unit: fixture.unit, amount: value)
         return try LedgerEvent(
-            id: id, metadata: fixture.metadata,
+            id: id, metadata: metadata,
             dates: .init(financialDate: FinancialDate(year: 2026, month: 10, day: 3)),
             content: .init(
-                components: [principal], movements: [fixture.movement(amount)],
+                components: [principal], movements: [movement],
                 annotations: .init(transferTopology: .bilateralSide(correlation: correlation, direction: direction))))
     }
 

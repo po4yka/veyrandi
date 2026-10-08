@@ -239,15 +239,52 @@ struct FinancialEngineReadContractTests {
             reportingCurrency: .usd, currentReadBasis: read.basis)
     }
 
-    @Test func aBalancedMixedSignComponentCannotBackPaidCoverage() throws {
-        let fixture = try FinancialEngineFixture()
-        let cardAccount = try Account(metadata: fixture.metadata, name: "Card", type: .credit)
-        let card = try AccountUnit(
-            metadata: fixture.metadata, account: reference(fixture, cardAccount.id), currency: .usd)
+    /// A balanced component between the fixture cash unit and a second account of the given type.
+    private func balanced(
+        _ fixture: FinancialEngineFixture, purpose: ComponentPurpose, counter: AccountType, cash: String
+    ) throws -> (event: LedgerEvent, account: Account, unit: AccountUnit) {
+        let account = try Account(metadata: fixture.metadata, name: "Counter", type: counter)
+        let unit = try AccountUnit(
+            metadata: fixture.metadata, account: reference(fixture, account.id), currency: .usd)
+        let other = cash.hasPrefix("-") ? String(cash.dropFirst()) : "-" + cash
         let event = try event(
-            fixture, purpose: .debtPrincipal, amount: "40", movements: [(fixture.unit, "-40"), (card, "40")])
+            fixture, purpose: purpose, amount: "40", movements: [(fixture.unit, cash), (unit, other)])
+        return (event, account, unit)
+    }
+
+    private func covers(
+        _ direction: ObligationDirection, _ shape: (event: LedgerEvent, account: Account, unit: AccountUnit),
+        _ fixture: FinancialEngineFixture
+    ) throws -> FinancialPlanningEvaluation {
+        try validate(direction: direction, event: shape.event, fixture: fixture, extra: (shape.account, shape.unit))
+    }
+
+    @Test(arguments: [ComponentPurpose.debtPrincipal, .transferPrincipal])
+    func aCardRepaymentCoversAPayableAndNeverAReceivable(purpose: ComponentPurpose) throws {
+        let fixture = try FinancialEngineFixture()
+        let repayment = try balanced(fixture, purpose: purpose, counter: .credit, cash: "-40")
+        #expect(try covers(.payable, repayment, fixture).calendar.map(\.status) == [.paid])
         #expect(throws: DomainValidationError.invalidValue("coverage actual direction")) {
-            try validate(direction: .payable, event: event, fixture: fixture, extra: (cardAccount, card))
+            try covers(.receivable, repayment, fixture)
+        }
+    }
+
+    @Test func aBalancedReceiptWithACreditCounterSideCoversAReceivableAndNeverAPayable() throws {
+        let fixture = try FinancialEngineFixture()
+        let receipt = try balanced(fixture, purpose: .debtPrincipal, counter: .credit, cash: "40")
+        #expect(try covers(.receivable, receipt, fixture).calendar.map(\.status) == [.paid])
+        #expect(throws: DomainValidationError.invalidValue("coverage actual direction")) {
+            try covers(.payable, receipt, fixture)
+        }
+    }
+
+    @Test func aBalancedComponentWithoutACreditSideCannotBackPaidCoverage() throws {
+        let fixture = try FinancialEngineFixture()
+        let transfer = try balanced(fixture, purpose: .transferPrincipal, counter: .cash, cash: "-40")
+        for direction in [ObligationDirection.payable, .receivable] {
+            #expect(throws: DomainValidationError.invalidValue("coverage actual direction")) {
+                try covers(direction, transfer, fixture)
+            }
         }
     }
 

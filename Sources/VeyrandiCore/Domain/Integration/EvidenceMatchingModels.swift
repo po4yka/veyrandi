@@ -23,14 +23,18 @@ public struct EvidenceMatchingRecords: Hashable, Sendable {
     public let merchantLabels: [EntityID<SourceEvidence>: String]
     public let decisions: [MatchDecision]
     public let correctionLinks: [EvidenceLink]
+    /// Bindings of external accounts to accounts. At most one active binding may claim an external account.
+    public let accountBindings: [ExternalAccountBinding]
     public init(
         evidence: [SourceEvidence], merchantLabels: [EntityID<SourceEvidence>: String] = [:],
-        decisions: [MatchDecision] = [], correctionLinks: [EvidenceLink] = []
+        decisions: [MatchDecision] = [], correctionLinks: [EvidenceLink] = [],
+        accountBindings: [ExternalAccountBinding] = []
     ) {
         self.evidence = evidence
         self.merchantLabels = merchantLabels
         self.decisions = decisions
         self.correctionLinks = correctionLinks
+        self.accountBindings = accountBindings
     }
 }
 
