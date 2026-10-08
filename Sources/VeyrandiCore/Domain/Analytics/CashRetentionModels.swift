@@ -47,7 +47,7 @@ public struct CashRetentionRequest: Hashable, Sendable {
     public let transferWeights: [EntityID<AccountMovement>: ExactRational]
     public init(
         window: FinancialDateRange, receiptPurposes: Set<ComponentPurpose> = [.income, .refund, .interest],
-        spendingPurposes: Set<ComponentPurpose> = [.expense, .fee, .interest, .retainedDeposit],
+        spendingPurposes: Set<ComponentPurpose> = [.expense, .fee, .interest],
         maximumEvents: Int = 100000, transferWeights: [EntityID<AccountMovement>: ExactRational] = [:]
     ) throws {
         guard !receiptPurposes.isEmpty, !spendingPurposes.isEmpty,

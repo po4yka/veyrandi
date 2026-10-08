@@ -15,20 +15,20 @@
 
 ## 3. F50 Plan actuals and funding agree
 
-- [ ] 3.1 Write the plan actual test: deposit 500, return 300, retention 200 give gross 500, refunded 300, net cash 200, consumed 200, exposure 0, and the ledger cash balance fell by 200. It passes without a code change, and the evidence says so.
-- [ ] 3.2 Write the failing funding test: a consumed funding use that names a retained deposit fails with the missing consumption actual error, and one that names the exposure is effective. Observe red if the neutral movement is accepted as outgoing; then remove the retained deposit from the allowed purposes. Green.
+- [x] 3.1 Write the plan actual test: deposit 500, return 300, retention 200 give gross 500, refunded 300, net cash 200, consumed 200, exposure 0, and the ledger cash balance fell by 200. It passes without a code change, and the evidence says so.
+- [x] 3.2 Write the failing funding test: a consumed funding use that names a retained deposit fails with the missing consumption actual error, and one that names the exposure is effective. It passes on arrival because a zero movement is never outgoing; remove the retained deposit from the allowed purposes so that the set states the rule, and keep the test green.
 
 ## 4. F50 Cash retention
 
-- [ ] 4.1 Write the failing cash retention test: exposure then neutral retention consumes the exposure once, with no gap and no extra consumption; the default request has no retained deposit purpose. Observe red, then skip zero movements in `CashRetentionStep.ordered` and drop the purpose from the default spending set. Green.
+- [x] 4.1 Write the failing cash retention test: exposure then neutral retention consumes the exposure once, with no gap and no extra consumption; the default request has no retained deposit purpose. Observe red on the default spending set, then drop the purpose from it and skip zero movements in `CashRetentionStep.ordered`. Green.
 
 ## 5. Documentation
 
-- [ ] 5.1 Replace the retained deposit sentences and remove the `TODO(author)` paragraph in `docs/domain-model.md`. State the nonzero rule exception in `docs/data-model.md`. Check with `rg "TODO\(author\): Design a cash-neutral"`.
+- [x] 5.1 Replace the retained deposit sentences and remove the `TODO(author)` paragraph in `docs/domain-model.md`. State the nonzero rule exception in `docs/data-model.md`. Check with `rg "TODO\(author\): Design a cash-neutral"`.
 
 ## 6. Verification
 
-- [ ] 6.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes.
-- [ ] 6.2 `./tools/lint.sh` passes.
-- [ ] 6.3 `./tools/openspec.sh validate fix-review-residual-deposit-retention --strict --no-interactive` and `./tools/check-specs.sh` pass.
+- [x] 6.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes.
+- [x] 6.2 `./tools/lint.sh` passes.
+- [x] 6.3 `./tools/openspec.sh validate fix-review-residual-deposit-retention --strict --no-interactive` and `./tools/check-specs.sh` pass.
 - [ ] 6.4 The working tree is clean.

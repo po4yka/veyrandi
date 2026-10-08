@@ -36,7 +36,9 @@ struct CashRetentionStep {
             let principalIDs = Set(event.components.filter { $0.purpose == .transferPrincipal }.map(\.id))
             let principal = event.movements.filter { principalIDs.contains($0.component.id) }
             if !principal.isEmpty { steps.append(.init(event: event, kind: .transfer(principal), movementID: nil)) }
-            for movement in event.movements where !principalIDs.contains(movement.component.id) {
+            // A zero movement, such as the neutral movement of a retained deposit, moves no cash.
+            for movement in event.movements
+            where !principalIDs.contains(movement.component.id) && !movement.amount.isZero {
                 guard let component = event.components.first(where: { $0.id == movement.component.id }) else {
                     throw DomainValidationError.missingReference("cash movement component")
                 }

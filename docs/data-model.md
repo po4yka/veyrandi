@@ -37,7 +37,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |
 | `EventComponent` | event, purpose, original money, conversion basis, optional counterparty | Expense, income, transfer principal, fee, refund, asset/debt principal or adjustment basis. |
-| `AccountMovement` | event/component, account unit, signed money | Nonzero; currency equals account unit; one owner; component totals reconcile. |
+| `AccountMovement` | event/component, account unit, signed money | Nonzero, except the zero movement of a retained deposit that names its holding unit and moves no money; currency equals account unit; one owner; component totals reconcile. |
 | `ClassificationSplit` | component, exact eligible amount, optional category, exclusions | Sum equals classified eligible basis, including explicit uncategorized remainder; no money movement. |
 | `Category` | space, parent, name, applicability, archive state | Acyclic parent; stable historical identity. |
 | `Tag`, `Counterparty`, `CounterpartyAlias` | space, labels/roles, confirmed aliases | No silent identity merge; role does not create another person. |

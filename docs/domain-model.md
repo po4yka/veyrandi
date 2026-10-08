@@ -51,7 +51,7 @@ combined total incomplete. Never substitute a rate of one between currencies.
 
 ## Exact values
 
-Owner policy: fiat money first; a movement is nonzero; a zero opening is valid.
+Owner policy: fiat money first; a movement is nonzero, except the neutral movement of a retained deposit; a zero opening is valid.
 There is no product amount ceiling. The numeric representation is finite and
 checked: input, multiplication, aggregation, and conversion must detect overflow
 or loss of required precision and leave the accepted state unchanged.
@@ -286,9 +286,7 @@ cash exposure, not consumed expense; return reduces exposure, retention creates
 expense, and dispute retains exposure with uncertainty. Same deposit identity
 cannot also become a duplicate standalone net-worth asset.
 
-In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is a debit component on whatever unit the caller picks; it is not a cash-neutral reclassification, and nothing credits a holding unit. Booking retention on cash after a cash exposure outflow reduces cash twice, and booking it on a separate unit leaves that unit below zero. A cash-neutral deposit model is an open item.
-
-TODO(author): Design a cash-neutral deposit model in the planning area (`PlanActualState`, `FundingUseResolution`, `CashRetentionModels`). Until then the double-reduction problem is documented, not removed.
+In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is cash-neutral: the exposure already took the money, so retention moves none. A retained deposit names the unit that held the deposit with a zero movement, its component amount is the retained expense, and a retained deposit with a nonzero movement is rejected, so retention cannot reduce a balance a second time. It needs no conversion basis. Plan actuals count the deposit cash once, at the exposure, and count the retained part as consumed cost. A retained deposit does not consume funding again, because the exposure consumed it, and cash retention does not treat it as spending, because its cash left with the exposure.
 
 ## Debt, cards, installments, investments, and deposits
 
