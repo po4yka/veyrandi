@@ -3,7 +3,7 @@ struct ForecastRunState {
     var initial: [Currency: ExactRational] = [:]
     var flows: [ForecastFlow] = []
     var gaps: Set<ForecastGap> = []
-    var actuals: [ScopedReference<EventComponent>: (Money, FinancialDate, Bool?)] = [:]
+    var actuals: [ScopedReference<EventComponent>: (Money, FinancialDate, ObligationDirection?)] = [:]
 
     mutating func captureBalances() throws {
         let currencies =
@@ -25,14 +25,17 @@ struct ForecastRunState {
 
     mutating func captureActuals() throws {
         var movements: Set<EntityID<AccountMovement>> = []
-        let units = Set(read.records.units.map(\.id))
+        let units = Set(read.records.units.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
+        let sides = CoverageSides(
+            spaceID: read.basis.spaceID, accounts: read.records.accounts, units: read.records.units,
+            events: read.records.events)
         for event in read.records.events where event.metadata.state.hasFinancialEffect {
             for component in event.components {
                 let reference = ScopedReference(spaceID: read.basis.spaceID, id: component.id)
                 guard actuals[reference] == nil else { throw DomainValidationError.duplicateIdentity }
-                let signs = Set(event.movements.filter { $0.component == reference }.map { $0.amount.isNegative })
-                let outgoing = signs.count == 1 ? signs.first : nil
-                actuals[reference] = (component.amount, event.dates.financialDate, outgoing)
+                let direction = try sides.direction(
+                    of: event.movements.filter { $0.component == reference }, component: reference)
+                actuals[reference] = (component.amount, event.dates.financialDate, direction)
             }
             for movement in event.movements {
                 guard movements.insert(movement.id).inserted else { throw DomainValidationError.duplicateIdentity }
@@ -59,13 +62,7 @@ struct ForecastRunState {
             let settlement = read.records.settlements[reference] ?? ObligationSettlement()
             let remaining = try obligation.remaining(
                 after: coverage, waived: settlement.waived, cancelled: settlement.cancelled)
-            if let disputed = settlement.disputed {
-                try disputed.require(currency: remaining.currency)
-                try PlanningValidation.nonnegative(disputed)
-                guard disputed.amount <= remaining.amount else {
-                    throw DomainValidationError.outOfRange("disputed obligation")
-                }
-            }
+            try settlement.requireDisputeFits(due: obligation.terms.due)
             guard !remaining.isZero, obligation.terms.dueDate <= read.horizon.end else { continue }
             let money = try obligation.terms.direction == .payable ? remaining.negated() : remaining
             flows.append(
@@ -83,13 +80,13 @@ struct ForecastRunState {
                 throw DomainValidationError.missingReference("forecast coverage obligation")
             }
             guard item.metadata.state.hasFinancialEffect else { continue }
-            guard let (amount, date, outgoing) = actuals[item.actualComponent] else {
+            guard let (amount, date, direction) = actuals[item.actualComponent] else {
                 gaps.insert(.coverageActual(item.actualComponent)); continue
             }
             if date > read.horizon.end && obligation.terms.dueDate <= read.horizon.end {
                 gaps.insert(.coveredOutsideHorizon(item.obligation, item.actualComponent))
             }
-            guard let outgoing, outgoing == (obligation.terms.direction == .payable) else {
+            guard direction == obligation.terms.direction else {
                 throw DomainValidationError.invalidValue("coverage actual direction")
             }
             try item.amounts.actualMoney.require(currency: amount.currency)

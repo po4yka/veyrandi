@@ -51,7 +51,7 @@ combined total incomplete. Never substitute a rate of one between currencies.
 
 ## Exact values
 
-Owner policy: fiat money first; a movement is nonzero; a zero opening is valid.
+Owner policy: fiat money first; a movement is nonzero, except the neutral movement of a retained deposit; a zero opening is valid.
 There is no product amount ceiling. The numeric representation is finite and
 checked: input, multiplication, aggregation, and conversion must detect overflow
 or loss of required precision and leave the accepted state unchanged.
@@ -70,6 +70,8 @@ values use the same absolute allocation followed by the original sign. The
 allocated parts must equal the accepted whole. Store a manual adjustment as an
 explicit part, not a hidden rounding correction.
 
+`MoneyAllocator` is the rule for proportional shares of one accepted whole. It has no engine caller yet; a flow that splits one accepted amount by weight must use it, and a flow with its own rule must state that rule. Scheduled-slot suggestions in [financial engines](financial-engines.md) are a different case on purpose: they distribute residual minor units across the remaining contribution slots so that the suggestions equal the gap, and they do not rank slots by fractional remainder.
+
 Entry uses a positive magnitude and explicit event purpose. Movements use signed
 values: receipt is positive, payment is negative. Refund, opening, transfer,
 interest, fee, and reconciliation are distinct purposes. Zero-net transfers can
@@ -81,6 +83,14 @@ Store financial date, optional event instant and captured time-zone identifier,
 source local date/time, booking date, value date, and recording instant separately
 when supplied. The financial date is required for an actual event. Default the
 event time zone from the device at entry; later travel does not change old dates.
+A captured event with an instant must agree with it: the instant's local date in
+the captured zone equals the captured date, and its hour, minute and second equal
+the captured time when one is present (fractions of a second are not compared).
+A mismatch fails as `invalidValue("captured event time")`. Without an instant, the
+local date and time are kept as entered. The defaults for the current time, the
+device zone and a new identity (`RecordMetadata`, `DateRoles`, `EntityID`) capture
+entry-time facts only. Engines and application code pass an explicit instant and
+identity and must not rely on those defaults.
 Reports default to financial date and may select another named date basis.
 A missing bank date stays missing. Gregorian date-only values form the internal
 basis; locale/calendar choices affect input and display, not stored identity.
@@ -101,7 +111,7 @@ basis; they do not claim a reconciled historical balance. A backward estimate
 requires explicit complete-history coverage and an inferred label. Editing an
 opening amount or day is allowed, previews affected balances, and replaces the
 basis exactly once. A reconciliation adjustment is a new event, not an automatic
-opening edit. Future openings do not establish today's balance.
+opening edit. A reconciliation compares a statement with the financial-date balance and keeps the ledger generation it read; an adjustment proposal is refused as a conflict once the book generation has changed. Future openings do not establish today's balance.
 
 Negative balances are permitted for every account unit. Show the signed value,
 deficit, and funding shortage. Default funding eligibility includes active cash,
@@ -121,15 +131,26 @@ bases. A transfer groups both principal sides and any fees. Same-currency
 principal balances to zero; cross-currency principal retains both accepted
 amounts and conversion basis. Fees have separate expense components.
 
+Transfer and debt principal movements net per account unit before the amount check, so offsetting movements on one unit are not a second side. A cross-currency transfer principal has exactly two currencies: every unit of one nets negative, every unit of the other nets positive, and each side equals the component amount converted with the accepted basis; any other shape fails as `invalidValue("cross-currency transfer sides")`. Other purposes, such as asset principal and reconciliation, check only the net total of their movements.
+
 Category is optional. **Design default:** categories have an acyclic hierarchy
-with no product depth cap. Income/expense applicability is explicit. Renaming
+with no product depth cap. Income/expense applicability is explicit and the
+ledger enforces it: an expense category applies to expense, fee, refund, and
+outgoing interest components; an income category applies to income and incoming
+interest components; a both category applies to either side. Transfer principal
+and other principal purposes take no category. Renaming
 or moving retains identity; reports use current labels and saved snapshots
 retain their displayed basis. Archive used categories; deletion requires
 reclassification or retained historical identity. Tags are many-to-many.
 Counterparties use one identity with merchant, recipient, person, or client roles;
-confirmed aliases merge only after review. Ordered classification rules use explicit priority. Equal-priority contradictory
-actions require review; stable ID orders only compatible results. Suggestions remain
+confirmed aliases merge only after review. Ordered classification rules use an explicit rank where the lowest rank wins, and only active rules apply;
+an archived rule is disabled. Budget rules use a `rank` in the same direction. Only the funding `priority`
+orders the other way: the highest priority is served first. Equal-rank actions merge field by field: tags are united, exclusion is on when any action is on, and
+categories must agree or be absent. Contradictory categories require review, and the merge gives the same
+result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
+An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
+and reconciliation still include it. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
@@ -147,7 +168,7 @@ Do not report an unreviewed partial result as success.
 
 Trash removes effects immediately and keeps a recoverable aggregate for 30 days
 from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
-change this interval.
+change this interval. A trashed record has `createdAt <= removedAt <= updatedAt`, because removal is an update. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
 A transfer's principal and fees move together. Restoration checks references,
 versions, paid coverage, and funding and reinstates one effect or returns a
 reviewable conflict. Optional history does not retain deleted payload forever.
@@ -164,7 +185,7 @@ not change the old payment. Expected refunds remain obligations or candidates. A
 known purchase amount still records all received cash. Flag the excess as an
 over-refund or explicit credit for review; do not clamp the actual movement.
 Refund allocations may not exceed received refund money; discrepancies against
-original purchase cost remain visible.
+original purchase cost remain visible. The excess over a purchase is the sum of the covered amounts of all effective links to that purchase, in the purchase currency, less the purchase cost; trashed links and links to other purchases do not count.
 
 ## Bilateral transfers between spaces
 
@@ -177,7 +198,7 @@ A correlation reference does not grant access to the other book.
 
 When both books are present in one trusted local store, recheck both access
 revisions and commit both side events, correlation and results atomically. Edit,
-trash and restore use the same bilateral boundary. If this boundary cannot be
+trash and restore use the same bilateral boundary. Until a paired command exists, a single-book command fails with `invalidState` when it edits, trashes or restores a bilateral side event or turns a local event into one; creating a side event stays allowed, and a book accepts at most one effective side event for each correlation and direction. The pure check `CrossSpaceTransfer.requireSideEvents` reconciles a transfer with its two side events (identity, space, financial effect, correlation, direction and principal amount). No single-book path can call it, so the paired command must call it with both assembled events before it commits the two sides. If this boundary cannot be
 provided, do not claim a completed bilateral transfer. A later distributed
 adapter needs a reviewed pending/complete/conflict protocol and durable per-side
 acknowledgements. Unavailable or revoked authority preserves an explicit
@@ -191,7 +212,9 @@ and interval schedules with a date-only or captured local-time basis. Missing
 month days clamp to the last valid day; a rule may choose skip instead. For
 ambiguous local times choose the earlier occurrence; shift a nonexistent local
 time to the first valid time and disclose the adjustment. Each occurrence has
-one identity from rule, effective rule revision, and scheduled slot.
+one identity from rule, effective terms record, and scheduled slot. The terms
+record is provenance: an edit of it keeps its occurrences, and the economic
+identity is the rule and the slot.
 
 Due processing creates an obligation and review draft by default. An explicit
 automation profile may post fully determined inputs; no due date or model
@@ -234,7 +257,9 @@ FundingAllocation owns the assignment; each view refers to it. A goal may be
 account-linked or pooled. Pooled is the default; account-linked allocations
 retain account-unit backing. Protected reserves require a reviewed release.
 Cross-currency assignments retain original assigned money and a dated target
-estimate; FX changes alter estimated coverage, not received cash. If backing
+estimate; FX changes alter estimated coverage, not received cash. Goal progress
+converts coverage with the live rates of the calculation context; the retained
+estimate is dated evidence and does not set coverage. If backing
 falls, show a shortage rather than silently inventing funding.
 
 Funding targets support fixed contributions, top-up, amount by date, recurring
@@ -260,6 +285,8 @@ Allocations cannot exceed an eligible actual amount. Deposit payment creates
 cash exposure, not consumed expense; return reduces exposure, retention creates
 expense, and dispute retains exposure with uncertainty. Same deposit identity
 cannot also become a duplicate standalone net-worth asset.
+
+In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is cash-neutral: the exposure already took the money, so retention moves none. A retained deposit names the unit that held the deposit with a zero movement, its component amount is the retained expense, and a retained deposit with a nonzero movement is rejected, so retention cannot reduce a balance a second time. It needs no conversion basis. Plan actuals count the deposit cash once, at the exposure, and count the retained part as consumed cost. A retained deposit does not consume funding again, because the exposure consumed it, and cash retention does not treat it as spending, because its cash left with the exposure.
 
 ## Debt, cards, installments, investments, and deposits
 
@@ -305,7 +332,7 @@ calculations are outside the owner-approved scope.
 
 Contexts link operations, plans, obligations and places without copying actuals.
 Default context links reference full records; optional shares must reconcile
-when the view claims apportioned totals. Overlapping full-reference contexts
+when the view claims apportioned totals: each context holds one effective share of the target, and the shares sum to the available amount. A report view only caps the shares at the available amount, so partial shares are valid there. Overlapping full-reference contexts
 are not summed into a global total. Sharing a context cannot bypass space access.
 Locations are optional manually supplied values or permission-based captures;
 no background tracking is implied. Retain supplied accuracy and deletion scope.
@@ -317,11 +344,11 @@ roles, user labels and rates, explicit allocations, and record-linked exports;
 no country-specific tax filing is implied. Split bills separate cash paid,
 personal consumed share, participant receivables and settlements. Reimbursement
 reduces the receivable, not new income or a second reduction of personal expense.
-Disputed or forgiven shares need explicit settlement revisions.
+Disputed or forgiven shares need explicit settlement revisions. The disputed amounts of a share at the cutoff must not exceed the share amount. The disputed value in a summary is the lesser of the disputes and the outstanding amount, so a later payment or forgiveness supersedes a dispute.
 
 Shopping lists support quantity/unit/discount/tax estimates and link checkout
 to an actual; estimates do not move cash. Habit baselines and avoided-spending
-comparisons are estimates with dated rule versions. Warranty records link an
+comparisons are estimates. A rule version is a record revision, and a result captures the revision it used. A recalculation uses the current rule baseline. An occurrence that states its own estimate keeps that value after a baseline edit. Warranty records link an
 item, proof, terms, dates and reminders; a wishlist is a plan, not another asset
 or expense. A warranty reminder is not proof of legal cover.
 
@@ -329,7 +356,7 @@ Reports, forecasts, statistical facts, AI runs and charts read CalculationSnapsh
 inputs. A snapshot states access scope, cutoff, selected revisions, date/currency
 basis, rate/quote/source vintage, formula version, missing coverage and assumptions.
 Current reports recompute after edits; retained snapshots stay historical and
-show stale status. AI proposals reference expected revisions and require a separate
+show stale status. A snapshot is created with active metadata at the initial revision. An unavailable result states one reason, equal in the value and the coverage. AI proposals reference expected revisions and require a separate
 accepted command. Personal profile inputs are optional unless a chosen formula
 requires them. No profile value is inferred merely to fill a gap.
 

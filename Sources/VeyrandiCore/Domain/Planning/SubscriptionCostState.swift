@@ -12,7 +12,7 @@ struct SubscriptionCostState {
     mutating func schedule(_ slot: CalendarSlot, charge: EstimateRange) throws {
         let selected = try slot.amountOverride.map { try EstimateRange(low: $0, target: $0, high: $0) } ?? charge
         scheduled.append(try convert(selected))
-        dates.append(slot.dueDate)
+        dates.append(slot.key.slot)
     }
     mutating func convert(_ range: EstimateRange) throws -> ExactEstimateRange {
         let result = try ExactEstimateRange(
@@ -30,20 +30,29 @@ struct SubscriptionCostState {
         paid = try refund ? paid.subtracting(quantity) : paid.adding(quantity)
     }
     mutating func normalize(_ input: SubscriptionCostInput) throws {
+        let date = min(context.cutoff, input.period.end)
         if input.records.access.contains(where: {
-            $0.metadata.state.hasFinancialEffect && $0.kind == .trial && $0.dates.contains(context.cutoff)
+            $0.metadata.state.hasFinancialEffect && $0.kind == .trial && $0.dates.contains(date)
         }) {
             let zero = PlanningEngineArithmetic.zero(context.reportingCurrency)
             normalized.append(ExactEstimateRange(low: zero, target: zero, high: zero))
             return
         }
-        let terms = input.records.terms.filter { $0.metadata.state.isActive && $0.effective.contains(context.cutoff) }
-        guard let current = terms.first,
-            let recurrence = input.records.recurrenceTerms.first(where: {
-                $0.terms.metadata.state.isActive && $0.terms.effective.contains(context.cutoff)
-            })
+        let terms = input.records.terms.filter { $0.metadata.state.hasFinancialEffect }
+        let recurrences = input.records.recurrenceTerms.filter { $0.terms.metadata.state.hasFinancialEffect }
+        guard let current = terms.first(where: { $0.effective.contains(date) }),
+            let recurrence = recurrences.first(where: { $0.terms.effective.contains(date) })
         else {
-            gaps.append("subscription current normalization terms")
+            // Terms that all ended before the date mean the subscription costs nothing then; a hole or a start
+            // after the date stays unknown.
+            let termsEnded = !terms.isEmpty && terms.allSatisfy { $0.effective.end < date }
+            let recurrencesEnded = !recurrences.isEmpty && recurrences.allSatisfy { $0.terms.effective.end < date }
+            if termsEnded && recurrencesEnded {
+                let zero = PlanningEngineArithmetic.zero(context.reportingCurrency)
+                normalized.append(ExactEstimateRange(low: zero, target: zero, high: zero))
+            } else {
+                gaps.append("subscription current normalization terms")
+            }
             return
         }
         let amount = try convert(current.charge)

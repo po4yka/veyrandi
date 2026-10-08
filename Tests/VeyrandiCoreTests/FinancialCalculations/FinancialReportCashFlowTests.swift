@@ -42,6 +42,47 @@ import VeyrandiCore
         #expect(try cash.grouped(by: .account).first?.netCashFlow == cash.totals.netCashFlow)
         #expect(cash.read.query == selected.value?.query)
     }
+
+    // F50: a retained deposit is an expense of the account that held it, and it moves no cash.
+    @Test func retainedDepositIsAnExpenseWithoutCashFlow() throws {
+        let base = try FinancialEngineFixture()
+        let space = base.metadata.spaceID
+        func event(_ purpose: ComponentPurpose, _ amount: String, movement: String) throws -> LedgerEvent {
+            let part = try EventComponent(
+                metadata: base.metadata, purpose: purpose, amount: Money(amount, currency: .usd))
+            let move = try AccountMovement(
+                metadata: base.metadata, component: .init(spaceID: space, id: part.id), unit: base.unit,
+                amount: Money(movement, currency: .usd))
+            return try LedgerEvent(
+                metadata: base.metadata, dates: .init(financialDate: base.day),
+                content: .init(components: [part], movements: [move]))
+        }
+        let events = [
+            try event(.depositExposure, "500", movement: "-500"),
+            try event(.depositReturn, "300", movement: "300"),
+            try event(.retainedDeposit, "200", movement: "0"),
+        ]
+        let context = try FinancialCalculationContext(basis: base.basis, cutoff: base.day, reportingCurrency: .usd)
+        let source = try FinancialLedgerRead(
+            context: context,
+            ledger: .init(
+                spaceID: space, accounts: [base.account], units: [base.unit], openings: [base.opening],
+                events: events))
+        let period = try FinancialDateRange(start: base.day, end: base.day)
+        let result = try FinancialReportEngine.calculate(
+            .init(source: source, query: .init(period: period)), currentReadBasis: base.basis)
+        let report = try #require(result.value)
+        let retained = try #require(report.rows.first { $0.purpose == .retainedDeposit })
+        #expect(retained.expense)
+        #expect(retained.accounts == [base.referenceAccount])
+        #expect(retained.value?.value == (try ExactRational(ExactDecimal("200"))))
+        #expect(try retained.cashFlow?.value == ExactRational(ExactDecimal("0")))
+        // Cash left once, with the exposure, and 300 came back: the retention adds no cash flow.
+        #expect(report.totals.cashOutflow.value == (try ExactRational(ExactDecimal("500"))))
+        #expect(report.totals.cashInflow.value == (try ExactRational(ExactDecimal("300"))))
+        #expect(report.totals.netCashFlow.value == (try ExactRational(ExactDecimal("-200"))))
+        #expect(report.totals.netSpending.value == (try ExactRational(ExactDecimal("200"))))
+    }
 }
 
 private extension FinancialEngineFixture {

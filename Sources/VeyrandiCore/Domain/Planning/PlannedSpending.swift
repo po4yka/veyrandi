@@ -22,6 +22,7 @@ public struct PlanDefinition: Hashable, Sendable {
 }
 
 public struct PlannedSpending: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PlannedSpending"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: PlanDefinition
@@ -75,6 +76,7 @@ public struct EstimateRange: Hashable, Sendable {
 }
 
 public struct PlanVariant: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PlanVariant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let plan: ScopedReference<PlannedSpending>

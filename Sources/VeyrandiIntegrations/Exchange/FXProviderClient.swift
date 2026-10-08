@@ -20,7 +20,7 @@ public struct FXProviderOptions: Sendable {
     public let maximumRequests: Int
     public init(treasuryMappings: [String: String] = [:], tbcSandbox: Bool = false, maximumRequests: Int = 32) throws {
         guard (1...366).contains(maximumRequests) else { throw FXError.invalidRequest }
-        for code in treasuryMappings.values { _ = try Currency(code: code, minorUnits: 0) }
+        for code in treasuryMappings.values { _ = try Currency(code: code) }
         self.treasuryMappings = treasuryMappings; self.tbcSandbox = tbcSandbox; self.maximumRequests = maximumRequests
     }
 }

@@ -5,7 +5,9 @@ public struct StatisticalMetricScope: Hashable, Sendable {
     public let period: FinancialDateRange
     public let vintage: String
     public init(definition: ComparisonDefinition, period: FinancialDateRange, vintage: String) throws {
-        guard !vintage.isEmpty else { throw DomainValidationError.invalidValue("statistical vintage") }
+        guard let vintage = DomainText.label(vintage, maximumLength: 256) else {
+            throw DomainValidationError.invalidValue("statistical vintage")
+        }
         self.definition = definition
         self.period = period
         self.vintage = vintage
@@ -22,14 +24,17 @@ public struct StatisticalMetricMeaning: Hashable, Sendable {
         incomeBasis: StatisticalIncomeBasis, cohort: String, components: Set<String>,
         priceBasis: String, normalization: String
     ) throws {
-        guard !cohort.isEmpty, !components.isEmpty, components.allSatisfy({ !$0.isEmpty }),
-            !priceBasis.isEmpty, !normalization.isEmpty
+        let labels = components.map { DomainText.label($0, maximumLength: 256) }
+        guard let cohort = DomainText.label(cohort, maximumLength: 256), !labels.isEmpty,
+            labels.allSatisfy({ $0 != nil }),
+            let priceBasis = DomainText.label(priceBasis, maximumLength: 256),
+            let normalization = DomainText.label(normalization, maximumLength: 256)
         else {
             throw DomainValidationError.invalidValue("statistical meaning")
         }
         self.incomeBasis = incomeBasis
         self.cohort = cohort
-        self.components = components
+        self.components = Set(labels.compactMap { $0 })
         self.priceBasis = priceBasis
         self.normalization = normalization
     }
@@ -40,18 +45,36 @@ public struct StatisticalMetricContract: Hashable, Sendable {
     public let meaning: StatisticalMetricMeaning
     public let unit: NumericUnit
     public init(scope: StatisticalMetricScope, meaning: StatisticalMetricMeaning, unit: NumericUnit) throws {
-        if case .money(let currency) = unit {
-            guard currency == scope.definition.reportingCurrency else { throw DomainValidationError.currencyMismatch }
-        }
-        switch scope.definition.metric {
-        case .income, .consumption, .netWealth:
-            guard case .money = unit else { throw DomainValidationError.invalidValue("monetary statistical metric") }
-        case .workTime, .savingTime:
-            guard case .duration = unit else { throw DomainValidationError.invalidValue("time statistical metric") }
-        }
+        try StatisticalValueRules.require(unit: unit, definition: scope.definition)
+        let basisMatches =
+            scope.definition.metric == .income
+            ? meaning.incomeBasis != .notApplicable : meaning.incomeBasis == .notApplicable
+        guard basisMatches else { throw DomainValidationError.invalidValue("statistical income basis") }
         self.scope = scope
         self.meaning = meaning
         self.unit = unit
+    }
+
+    /// The first differing field in the order of the comparison contract, or nil when the contracts are equal.
+    func firstDifference(from other: StatisticalMetricContract) -> String? {
+        let mine = scope.definition
+        let theirs = other.scope.definition
+        let fields: [(String, Bool)] = [
+            ("metric", mine.metric == theirs.metric),
+            ("geography", mine.geography == theirs.geography),
+            ("population", mine.population == theirs.population),
+            ("reference year", mine.referenceYear == theirs.referenceYear),
+            ("currency", mine.reportingCurrency == theirs.reportingCurrency),
+            ("period", scope.period == other.scope.period),
+            ("vintage", scope.vintage == other.scope.vintage),
+            ("income basis", meaning.incomeBasis == other.meaning.incomeBasis),
+            ("cohort", meaning.cohort == other.meaning.cohort),
+            ("components", meaning.components == other.meaning.components),
+            ("price basis", meaning.priceBasis == other.meaning.priceBasis),
+            ("normalization", meaning.normalization == other.meaning.normalization),
+            ("unit", unit == other.unit),
+        ]
+        return fields.first { !$0.1 }?.0
     }
 }
 
@@ -74,7 +97,10 @@ public struct StatisticalApprovedTransform: Hashable, Sendable {
         source: StatisticalMetricContract, target: StatisticalMetricContract,
         factor: ExactRational, authorization: String
     ) throws {
-        guard factor.isPositive, !authorization.isEmpty else {
+        // A contract ties its unit kind to its metric, so equal metrics also give equal unit kinds.
+        guard factor.isPositive, !authorization.isEmpty,
+            source.scope.definition.metric == target.scope.definition.metric
+        else {
             throw DomainValidationError.invalidValue("statistical transform")
         }
         self.source = source

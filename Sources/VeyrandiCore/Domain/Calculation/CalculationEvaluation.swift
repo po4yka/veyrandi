@@ -12,6 +12,9 @@ public struct CalculationEvaluation: Hashable, Sendable {
     ) throws -> CalculationSnapshot {
         try basis.requireCurrent(currentReadBasis)
         try metadata.require(spaceID: basis.readBasis.spaceID)
+        guard metadata.state.isActive, metadata.revision == .initial else {
+            throw DomainValidationError.invalidState("snapshot metadata")
+        }
         return CalculationSnapshot(id: id, metadata: metadata, evaluation: self)
     }
 }
@@ -34,7 +37,12 @@ enum CalculationProjection {
         }
     }
 
+    /// The display bound for gap text. The structured gaps stay complete in the basis and the trace.
+    static let descriptionLimit = 10
+
     static func descriptions(_ gaps: Set<CalculationGap>) -> [String] {
-        gaps.map(\.stableDescription).sorted()
+        let sorted = gaps.map(\.stableDescription).sorted()
+        guard sorted.count > descriptionLimit else { return sorted }
+        return Array(sorted.prefix(descriptionLimit)) + ["and \(sorted.count - descriptionLimit) more gaps"]
     }
 }

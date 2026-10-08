@@ -5,24 +5,42 @@ extension BudgetEngine {
             input.ledger.generation == context.basis.storeGeneration
         else { throw DomainValidationError.conflict }
         try PlanningValidation.unique(input.periods.map(\.id))
-        let periods = input.periods.sorted { $0.definition.dates.start < $1.definition.dates.start }
-        for pair in zip(periods, periods.dropFirst()) {
+        let effective = input.periods.filter { $0.metadata.state.hasFinancialEffect }
+            .sorted { $0.definition.dates.start < $1.definition.dates.start }
+        for pair in zip(effective, effective.dropFirst()) {
             guard pair.0.definition.dates.end < pair.1.definition.dates.start else {
                 throw DomainValidationError.invalidValue("overlapping budget periods")
             }
         }
-        for period in periods {
+        for period in input.periods {
             try period.metadata.require(spaceID: context.basis.spaceID)
             guard period.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget") }
             for money in [period.definition.limit, period.definition.rollover.cap].compactMap({ $0 }) {
                 try money.require(currency: input.budget.definition.currency)
             }
         }
+        try validateMode(input)
         try validateAssociations(input, context: context)
         try PlanningValidation.unique(input.selection.rules.map(\.id))
         for rule in input.selection.rules {
             try rule.metadata.require(spaceID: context.basis.spaceID)
             guard rule.budget.id == input.budget.id else { throw DomainValidationError.missingReference("budget rule") }
+        }
+    }
+    /// Cash assignment takes its capacity only from funding; an expense limit takes none.
+    static func validateMode(_ input: BudgetCalculationInput) throws {
+        switch input.budget.definition.mode {
+        case .cashAssignment:
+            let ignored = input.periods.filter { $0.metadata.state.hasFinancialEffect }.contains {
+                $0.definition.limit != nil || $0.definition.rollover.mode != .none
+            }
+            guard !ignored else {
+                throw DomainValidationError.invalidValue("cash assignment period limit or rollover")
+            }
+        case .expenseLimit:
+            guard input.retained.cashFunding.isEmpty else {
+                throw DomainValidationError.invalidValue("cash funding for an expense limit budget")
+            }
         }
     }
     static func validateAssociations(_ input: BudgetCalculationInput, context: FinancialCalculationContext) throws {
@@ -32,47 +50,77 @@ extension BudgetEngine {
         else {
             throw DomainValidationError.missingReference("budget retained period")
         }
-        let splitIDs = Set(input.ledger.events.flatMap { $0.content.classifications }.map(\.id))
-        guard Set(input.selection.tags.keys).isSubset(of: splitIDs),
-            Set(input.selection.contexts.keys).isSubset(of: splitIDs)
-        else {
-            throw DomainValidationError.missingReference("budget classification association")
+        let closedIDs = Set(input.periods.filter { $0.definition.closedSnapshot != nil }.map(\.id))
+        guard Set(input.retained.closedBases.keys).isSubset(of: closedIDs) else {
+            throw DomainValidationError.invalidValue("budget closed basis without a closed snapshot")
         }
-        for tag in input.selection.tags.values.flatMap({ $0 }) { try tag.require(spaceID: context.basis.spaceID) }
-        for item in input.selection.contexts.values.flatMap({ $0 }) { try item.require(spaceID: context.basis.spaceID) }
+        try validateLinks(input, context: context)
         for source in input.retained.cashFunding.values { try source.funding.requireCurrent(context.basis) }
     }
+    /// Requires every tag and context link to stay in the Space and to point at an existing ledger record.
+    static func validateLinks(_ input: BudgetCalculationInput, context: FinancialCalculationContext) throws {
+        let space = context.basis.spaceID
+        let events = input.ledger.events
+        let eventIDs = Set(events.map(\.id))
+        let componentIDs = Set(events.flatMap(\.components).map(\.id))
+        let splitIDs = Set(events.flatMap { $0.content.classifications }.map(\.id))
+        for link in input.selection.tagLinks {
+            try link.tag.require(spaceID: space)
+            let exists: Bool
+            switch link.target {
+            case .event(let reference): exists = eventIDs.contains(reference.id)
+            case .component(let reference): exists = componentIDs.contains(reference.id)
+            case .split(let reference): exists = splitIDs.contains(reference.id)
+            }
+            guard link.target.spaceID == space, exists else {
+                throw DomainValidationError.missingReference("budget tag target")
+            }
+        }
+        try PlanningValidation.unique(input.selection.contextLinks.map(\.id))
+        for link in input.selection.contextLinks {
+            try link.metadata.require(spaceID: space)
+            if case .event(let reference) = link.target {
+                guard eventIDs.contains(reference.id) else {
+                    throw DomainValidationError.missingReference("budget context target")
+                }
+            }
+        }
+    }
     static func spend(
-        _ input: BudgetCalculationInput, period: BudgetPeriod,
+        _ input: BudgetCalculationInput, index: BudgetSpendingIndex, period: BudgetPeriod,
         context: FinancialCalculationContext, gaps: inout [String]
     ) throws -> ExactQuantity {
         var total = PlanningEngineArithmetic.zero(input.budget.definition.currency)
-        let accounts = Dictionary(uniqueKeysWithValues: input.ledger.units.map { ($0.id, $0.account) })
-        for event in input.ledger.events where event.metadata.state.hasFinancialEffect {
-            guard event.dates.financialDate <= context.cutoff else { continue }
-            guard let day = event.dates.day(for: input.selection.dateBasis) else {
+        for entry in index.entries(in: period.definition.dates) {
+            let event = entry.event
+            guard entry.day != nil else {
                 gaps.append("budget missing date \(event.id.rawValue)")
                 continue
             }
-            guard period.definition.dates.contains(day), day <= context.cutoff else { continue }
-            for part in event.components {
-                guard try consumption(part, event: event) else { continue }
+            for part in entry.consumed {
                 let splits = event.content.classifications.filter { $0.component.id == part.id }
                 let relatedAccounts = Set(
                     event.movements.filter { $0.component.id == part.id }
-                        .compactMap { accounts[$0.accountUnit.id] })
+                        .compactMap { index.accounts[$0.accountUnit.id] })
+                let eventTargets = index.links.targets(event: event, component: part)
+                let contexts = index.links.contexts(event: event)
                 if splits.isEmpty {
-                    let slice = BudgetSliceSelection(categories: [], accounts: relatedAccounts, tags: [], contexts: [])
+                    let slice = BudgetSliceSelection(
+                        categories: [], accounts: relatedAccounts, tags: index.links.tags(eventTargets),
+                        contexts: contexts.full, sharedContexts: contexts.shared)
                     if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                         try add(
                             part.amount, refund: part.purpose == .refund, context: context, total: &total, gaps: &gaps)
+                    } else if part.purpose == .refund, index.restrictsByCategory {
+                        gaps.append("budget unclassified refund \(part.id.rawValue)")
                     }
                 } else {
                     for split in splits where split.metadata.state.hasFinancialEffect {
+                        let target = ClassificationTarget.split(.init(spaceID: event.metadata.spaceID, id: split.id))
                         let slice = BudgetSliceSelection(
-                            categories: categories(split.category, input: input), accounts: relatedAccounts,
-                            tags: input.selection.tags[split.id] ?? [],
-                            contexts: input.selection.contexts[split.id] ?? [])
+                            categories: index.categories(split.category),
+                            accounts: relatedAccounts, tags: index.links.tags(eventTargets.union([target])),
+                            contexts: contexts.full, sharedContexts: contexts.shared)
                         if try selected(input.selection.rules, slice: slice, gaps: &gaps) {
                             try add(
                                 split.amount, refund: part.purpose == .refund,
@@ -83,19 +131,6 @@ extension BudgetEngine {
             }
         }
         return total
-    }
-    static func categories(_ category: ScopedReference<Category>?, input: BudgetCalculationInput) -> Set<
-        ScopedReference<Category>
-    > {
-        guard let category else { return [] }
-        var selected: Set<ScopedReference<Category>> = [category]
-        guard input.selection.includeCategoryDescendants else { return selected }
-        let records = Dictionary(uniqueKeysWithValues: input.ledger.catalog.categories.map { ($0.id, $0) })
-        var current = records[category.id]
-        while let parent = current?.parent, selected.insert(parent).inserted {
-            current = records[parent.id]
-        }
-        return selected
     }
     static func consumption(_ part: EventComponent, event: LedgerEvent) throws -> Bool {
         if [.expense, .fee, .retainedDeposit, .refund].contains(part.purpose) { return true }
@@ -123,21 +158,30 @@ extension BudgetEngine {
     static func selected(
         _ rules: [BudgetRule], slice: BudgetSliceSelection, gaps: inout [String]
     ) throws -> Bool {
-        let active = rules.filter { $0.metadata.state.isActive }
+        let active = rules.filter { $0.metadata.state.hasFinancialEffect }
         let matching = active.filter {
             let select = $0.selection
             return (select.categories.isEmpty || !select.categories.isDisjoint(with: slice.categories))
                 && (select.accounts.isEmpty || !select.accounts.isDisjoint(with: slice.accounts))
                 && (select.tags.isEmpty || !select.tags.isDisjoint(with: slice.tags))
-                && (select.contexts.isEmpty || !select.contexts.isDisjoint(with: slice.contexts))
+                && (select.contexts.isEmpty
+                    || !select.contexts.isDisjoint(with: slice.contexts.union(slice.sharedContexts)))
         }
-        if let priority = matching.map(\.priority).max() {
-            let top = matching.filter { $0.priority == priority }
-            if Set(top.map { $0.selection.excluded }).count > 1 { gaps.append("budget rule review") }
+        // A budget has no share rule, so a match through an apportioned link cannot be counted.
+        if matching.contains(where: {
+            !$0.selection.contexts.isEmpty && $0.selection.contexts.isDisjoint(with: slice.contexts)
+        }) {
+            gaps.append("budget context share")
+            return false
         }
-        if matching.contains(where: { $0.selection.excluded }) { return false }
-        return !active.contains(where: { !$0.selection.excluded })
-            || matching.contains(where: { !$0.selection.excluded })
+        // The lowest rank wins, as in classification rules.
+        guard let best = matching.map(\.rank).min() else {
+            return !active.contains(where: { !$0.selection.excluded })
+        }
+        let top = matching.filter { $0.rank == best }
+        let excludes = top.contains(where: { $0.selection.excluded })
+        if excludes && top.contains(where: { !$0.selection.excluded }) { gaps.append("budget rule review") }
+        return !excludes
     }
 }
 
@@ -146,4 +190,6 @@ struct BudgetSliceSelection {
     let accounts: Set<ScopedReference<Account>>
     let tags: Set<ScopedReference<Tag>>
     let contexts: Set<ScopedReference<Context>>
+    /// Contexts that reach the slice only through an apportioned link.
+    let sharedContexts: Set<ScopedReference<Context>>
 }

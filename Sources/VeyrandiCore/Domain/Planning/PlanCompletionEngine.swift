@@ -1,4 +1,5 @@
 public struct ComponentFulfilment: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ComponentFulfilment"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let component: ScopedReference<CostComponent>
@@ -17,10 +18,12 @@ public struct ComponentFulfilment: DomainEntity, Hashable, Sendable {
 public struct PlanCompletionRecords: Hashable, Sendable {
     public var descendants: [PlannedSpending] = []
     public var variants: [PlanVariant] = []
+    /// The variants that count for completion. The costs of other variants never block it.
+    public var selectedVariants: Set<EntityID<PlanVariant>> = []
     public var costs: [CostComponent] = []
     public var fulfilment: [ComponentFulfilment] = []
     public var stages: [PaymentStage] = []
-    public var obligations: [ObligationCalendarItem] = []
+    public var obligations: [PlanCommitment] = []
     public var optionalStages: Set<EntityID<PaymentStage>> = []
     public var milestones: [Milestone] = []
     public var requiredMilestones: Set<EntityID<Milestone>> = []
@@ -40,6 +43,8 @@ public struct PlanCompletionCalculation: Hashable, Sendable {
     public let unsettledStages: Set<EntityID<PaymentStage>>
     public let cancelled: Bool
     public let missingMilestones: Set<EntityID<Milestone>>
+    public let optionalStages: Set<EntityID<PaymentStage>>
+    public let requiredMilestones: Set<EntityID<Milestone>>
 }
 public enum PlanCompletionEngine {
     public static func evaluate(
@@ -48,9 +53,16 @@ public enum PlanCompletionEngine {
     ) throws -> FinancialCalculationResult<PlanCompletionCalculation> {
         try context.requireCurrent(current)
         try input.plan.metadata.require(spaceID: current.spaceID)
+        let records = input.records
+        guard
+            [
+                records.descendants.count, records.variants.count, records.costs.count, records.fulfilment.count,
+                records.stages.count, records.obligations.count, records.milestones.count,
+            ].allSatisfy({ $0 <= 10000 })
+        else { throw DomainValidationError.outOfRange("plan calculation size") }
         try PlanningValidation.unique(input.records.costs.map(\.id))
         try PlanningValidation.unique(input.records.stages.map(\.id))
-        try PlanningValidation.unique(input.records.obligations.map(\.obligation))
+        try PlanningValidation.unique(input.records.obligations.map(\.item.obligation))
         try validate(input, space: current.spaceID)
         guard input.plan.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
@@ -63,46 +75,68 @@ public enum PlanCompletionEngine {
                 + input.records.variants.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.stages.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.obligations.map {
+                    PlanningEngineCapture.record($0.obligation.id, $0.obligation.metadata)
+                }
                 + input.records.fulfilment.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.milestones.map { PlanningEngineCapture.record($0.id, $0.metadata) })
-        let missing = missingCosts(input)
-        let unsettled = unsettledStages(input)
+        let counted = countedCosts(input)
+        let missing = missingCosts(input, counted: counted)
+        let unsettled = unsettledStages(input, counted: counted)
         let cancelled = input.plan.definition.status == .cancelled
         let missingMilestones = Set(
             input.records.milestones.filter {
-                input.records.requiredMilestones.contains($0.id) && $0.status != .fulfilled && $0.status != .waived
+                $0.metadata.state.hasFinancialEffect && input.records.requiredMilestones.contains($0.id)
+                    && $0.status != .fulfilled && $0.status != .waived
             }.map(\.id))
         return try FinancialCalculationResult(
             context: context, formula: "plan-completion-v1",
             value: PlanCompletionCalculation(
                 canComplete: missing.isEmpty && unsettled.isEmpty && missingMilestones.isEmpty && !cancelled,
                 missingFulfilment: missing, unsettledStages: unsettled, cancelled: cancelled,
-                missingMilestones: missingMilestones))
+                missingMilestones: missingMilestones, optionalStages: input.records.optionalStages,
+                requiredMilestones: input.records.requiredMilestones))
     }
 }
 extension PlanCompletionEngine {
-    static func missingCosts(_ input: PlanCompletionInput) -> Set<EntityID<CostComponent>> {
+    /// The required costs that count for completion: active costs of active selected variants of an active,
+    /// not cancelled plan.
+    static func countedCosts(_ input: PlanCompletionInput) -> Set<EntityID<CostComponent>> {
         let plans = Dictionary(uniqueKeysWithValues: ([input.plan] + input.records.descendants).map { ($0.id, $0) })
-        let owners = Dictionary(uniqueKeysWithValues: input.records.variants.map { ($0.id, $0.plan.id) })
-        var missing: Set<EntityID<CostComponent>> = []
-        for cost in input.records.costs where cost.definition.required && cost.metadata.state.hasFinancialEffect {
-            guard let owner = owners[cost.variant.id], let plan = plans[owner],
-                plan.metadata.state.hasFinancialEffect, plan.definition.status != .cancelled
-            else { continue }
-            let state = input.records.fulfilment.first {
-                $0.component.id == cost.id && $0.metadata.state.hasFinancialEffect
-            }?.status
-            if state != .fulfilled && state != .waived { missing.insert(cost.id) }
-        }
-        return missing
+        let owners = Dictionary(
+            uniqueKeysWithValues: input.records.variants.filter {
+                input.records.selectedVariants.contains($0.id) && $0.metadata.state.hasFinancialEffect
+            }.map { ($0.id, $0.plan.id) })
+        return Set(
+            input.records.costs.filter { cost in
+                guard cost.definition.required, cost.metadata.state.hasFinancialEffect,
+                    let owner = owners[cost.variant.id], let plan = plans[owner]
+                else { return false }
+                return plan.metadata.state.hasFinancialEffect && plan.definition.status != .cancelled
+            }.map(\.id))
     }
-    static func unsettledStages(_ input: PlanCompletionInput) -> Set<EntityID<PaymentStage>> {
-        let costs = Dictionary(uniqueKeysWithValues: input.records.costs.map { ($0.id, $0) })
-        let statuses = Dictionary(uniqueKeysWithValues: input.records.obligations.map { ($0.obligation, $0) })
+    static func missingCosts(
+        _ input: PlanCompletionInput, counted: Set<EntityID<CostComponent>>
+    ) -> Set<EntityID<CostComponent>> {
+        let fulfilment = Dictionary(
+            uniqueKeysWithValues: input.records.fulfilment.filter { $0.metadata.state.hasFinancialEffect }.map {
+                ($0.component.id, $0.status)
+            })
+        return Set(
+            counted.filter { cost in
+                let state = fulfilment[cost]
+                return state != .fulfilled && state != .waived
+            })
+    }
+    static func unsettledStages(
+        _ input: PlanCompletionInput, counted: Set<EntityID<CostComponent>>
+    ) -> Set<EntityID<PaymentStage>> {
+        let statuses = Dictionary(
+            uniqueKeysWithValues: input.records.obligations.filter { $0.obligation.metadata.state.hasFinancialEffect }
+                .map { ($0.item.obligation, $0.item) })
         var unsettled: Set<EntityID<PaymentStage>> = []
         for stage in input.records.stages where stage.metadata.state.hasFinancialEffect {
-            guard costs[stage.component.id]?.definition.required == true,
-                !input.records.optionalStages.contains(stage.id)
+            guard counted.contains(stage.component.id), !input.records.optionalStages.contains(stage.id)
             else { continue }
             guard let item = statuses[stage.obligation], [.paid, .waived, .settled].contains(item.status),
                 item.cancelled.amount.isZero, item.remaining.amount.isZero
@@ -144,7 +178,8 @@ extension PlanCompletionEngine {
         let variants = Set(records.variants.map(\.id))
         let costs = Set(records.costs.map(\.id))
         guard records.optionalStages.isSubset(of: Set(records.stages.map(\.id))),
-            records.requiredMilestones.isSubset(of: Set(records.milestones.map(\.id)))
+            records.requiredMilestones.isSubset(of: Set(records.milestones.map(\.id))),
+            records.selectedVariants.isSubset(of: variants)
         else {
             throw DomainValidationError.missingReference("completion requirement")
         }
@@ -159,7 +194,7 @@ extension PlanCompletionEngine {
             }
         }
         try validateFulfilment(records, space: space, costs: costs)
-        for item in records.obligations { try item.obligation.require(spaceID: space) }
+        for commitment in records.obligations { try commitment.obligation.metadata.require(spaceID: space) }
         for milestone in records.milestones {
             try milestone.metadata.require(spaceID: space)
             guard plans.contains(milestone.plan.id) else { throw DomainValidationError.invalidValue("milestone plan") }
@@ -169,7 +204,8 @@ extension PlanCompletionEngine {
 public struct PlanComparisonBasis: Hashable, Sendable {
     public let horizon: FinancialDateRange
     public let includedCosts: Set<CostKind>
-    public init(horizon: FinancialDateRange, includedCosts: Set<CostKind>) {
+    public init(horizon: FinancialDateRange, includedCosts: Set<CostKind>) throws {
+        guard !includedCosts.isEmpty else { throw DomainValidationError.invalidValue("plan comparison scope") }
         self.horizon = horizon
         self.includedCosts = includedCosts
     }
@@ -177,29 +213,34 @@ public struct PlanComparisonBasis: Hashable, Sendable {
 public enum PlanComparisonEngine {
     public static func compare(
         _ left: FinancialCalculationResult<PlanCostCalculation>,
-        _ right: FinancialCalculationResult<PlanCostCalculation>, bases: [PlanComparisonBasis],
+        _ right: FinancialCalculationResult<PlanCostCalculation>, basis: PlanComparisonBasis,
         current: CalculationReadBasis
     ) throws -> FinancialCalculationResult<ExactEstimateRange> {
         try left.requireCurrent(current)
         try right.requireCurrent(current)
         let context = try PlanningEngineCapture.merge(left.context, right.context)
-        guard bases.count == 2, bases[0] == bases[1] else {
-            throw DomainValidationError.invalidValue("incompatible plan comparison")
-        }
         guard let first = left.value, let second = right.value else {
             return try FinancialCalculationResult(
                 context: context, formula: "plan-comparison-v1", value: nil,
                 gaps: left.gaps + right.gaps + ["missing comparison cost"])
         }
-        let firstRange = try selected(first, included: bases[0].includedCosts, context: context)
-        let secondRange = try selected(second, included: bases[1].includedCosts, context: context)
+        guard first.horizon == basis.horizon, second.horizon == basis.horizon else {
+            throw DomainValidationError.invalidValue("incompatible plan comparison")
+        }
+        let firstRange = try selected(first, included: basis.includedCosts, context: context)
+        let secondRange = try selected(second, included: basis.includedCosts, context: context)
         let result = try ExactEstimateRange(
             low: difference(firstRange.low, secondRange.high),
             target: difference(firstRange.target, secondRange.target),
             high: difference(firstRange.high, secondRange.low))
         return try FinancialCalculationResult(
             context: context, formula: "plan-comparison-v1", value: result,
-            gaps: left.gaps + right.gaps)
+            gaps: gaps(first, left.gaps, included: basis.includedCosts)
+                + gaps(second, right.gaps, included: basis.includedCosts))
+    }
+    /// The gaps of included cost kinds and the gaps that name no cost.
+    static func gaps(_ value: PlanCostCalculation, _ gaps: [String], included: Set<CostKind>) -> [String] {
+        gaps.filter { gap in value.gapKinds[gap].map { included.contains($0) } ?? true }
     }
     static func selected(
         _ value: PlanCostCalculation, included: Set<CostKind>,

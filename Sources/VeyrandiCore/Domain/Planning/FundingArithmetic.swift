@@ -16,11 +16,15 @@ enum FundingArithmetic {
         }
     }
 
-    static func converted(_ money: Money, to currency: Currency, rates: [ExchangeRateBasis]) throws -> ExactRational? {
+    static func converted(
+        _ money: Money, to currency: Currency, rates: [ExchangeRateBasis], asOf cutoff: FinancialDate
+    ) throws -> ExactRational? {
         if money.currency == currency { return ExactRational(money.amount) }
-        guard let rate = rates.first(where: { $0.pair.source == money.currency && $0.pair.destination == currency })
+        guard
+            let selected = try ExchangeSelection.select(
+                pair: CurrencyPair(source: money.currency, destination: currency), asOf: cutoff, rates: rates)
         else { return nil }
-        return try MoneyCalculations.convert(money, using: rate).value
+        return try ExactRational(money.amount).multiplied(by: selected.multiplier)
     }
 
     static func money(

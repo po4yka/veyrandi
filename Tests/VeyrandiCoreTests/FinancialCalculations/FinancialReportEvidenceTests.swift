@@ -33,11 +33,10 @@ import VeyrandiCore
 
     @Test func comparisonRetainsDifferentAsOfExchangeContexts() throws {
         let base = try FinancialEngineFixture()
-        let event = try base.expense("10")
+        let later = try base.day.adding(days: 1)
         let ledger = try LedgerBook(
             spaceID: base.metadata.spaceID, accounts: [base.account], units: [base.unit],
-            openings: [base.opening], events: [event])
-        let later = try base.day.adding(days: 1)
+            openings: [base.opening], events: [base.expense("10"), base.expense("10", on: later)])
         let first = try ExchangeRateBasis(
             pair: .init(source: .usd, destination: .eur), rate: ExactDecimal("0.5"),
             provenance: .init(source: "Synthetic first observation", date: base.day))
@@ -48,11 +47,14 @@ import VeyrandiCore
             basis: base.basis, cutoff: base.day, reportingCurrency: .eur, rates: [first])
         let newContext = try FinancialCalculationContext(
             basis: base.basis, cutoff: later, reportingCurrency: .eur, rates: [second])
-        let query = FinancialReportQuery(period: try .init(start: base.day, end: base.day))
+        let previousQuery = FinancialReportQuery(period: try .init(start: base.day, end: base.day))
+        let currentQuery = FinancialReportQuery(period: try .init(start: later, end: later))
         let previous = try FinancialReportEngine.calculate(
-            .init(source: .init(context: oldContext, ledger: ledger), query: query), currentReadBasis: base.basis)
+            .init(source: .init(context: oldContext, ledger: ledger), query: previousQuery),
+            currentReadBasis: base.basis)
         let current = try FinancialReportEngine.calculate(
-            .init(source: .init(context: newContext, ledger: ledger), query: query), currentReadBasis: base.basis)
+            .init(source: .init(context: newContext, ledger: ledger), query: currentQuery),
+            currentReadBasis: base.basis)
         let comparison = try FinancialReportEngine.compare(
             previous: previous, current: current, currentReadBasis: base.basis)
         #expect(comparison.value?.previousContext == previous.context)

@@ -18,6 +18,8 @@ Geist. All styles scale with native semantic styles. Keep native navigation and
 system-owned controls. Use `monospacedDigit()` on financial columns that need
 aligned figures. Keep system glyph fallback enabled.
 
+The typography code registers each face on first use. A face that is already registered counts as available, and one failing face does not stop the others. When the resource bundle or a face is missing, the style uses the system font; the app does not stop.
+
 ## File integrity
 
 | File | SHA-256 |

@@ -16,6 +16,6 @@ extension FXRead {
         return result
     }
     private func validate(_ result: FXConversion, allowsStale: Bool) throws {
-        if !allowsStale, result.date.days(to: cutoff) > maximumAgeDays { throw FXError.stale }
+        if !allowsStale, result.freshnessDate.days(to: cutoff) > maximumAgeDays { throw FXError.stale }
     }
 }

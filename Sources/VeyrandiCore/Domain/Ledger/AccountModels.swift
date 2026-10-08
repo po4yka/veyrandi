@@ -5,20 +5,20 @@ public enum AccountType: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct AccountInclusionPolicy: Hashable, Sendable {
-    public let netWorth: Bool
+    /// `Account.init` rejects true for credit and investment accounts, so readers need no account type check.
     public let liquidFunding: Bool
 
-    public init(netWorth: Bool = true, liquidFunding: Bool = false) {
-        self.netWorth = netWorth
+    public init(liquidFunding: Bool = false) {
         self.liquidFunding = liquidFunding
     }
 
     public static func standard(for type: AccountType) -> Self {
-        .init(netWorth: true, liquidFunding: [.bank, .cash, .savings].contains(type))
+        .init(liquidFunding: [.bank, .cash, .savings].contains(type))
     }
 }
 
 public struct Account: Hashable, DomainEntity {
+    public static let stableTag = "Account"
     public let id: EntityID<Account>
     public let metadata: RecordMetadata
     public let name: String
@@ -32,15 +32,20 @@ public struct Account: Hashable, DomainEntity {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("account name")
         }
+        let inclusion = inclusion ?? .standard(for: type)
+        guard !inclusion.liquidFunding || (type != .credit && type != .investment) else {
+            throw DomainValidationError.invalidValue("account liquid funding")
+        }
         self.id = id
         self.metadata = metadata
         self.name = name
         self.type = type
-        self.inclusion = inclusion ?? .standard(for: type)
+        self.inclusion = inclusion
     }
 }
 
 public struct AccountUnit: Hashable, DomainEntity {
+    public static let stableTag = "AccountUnit"
     public let id: EntityID<AccountUnit>
     public let metadata: RecordMetadata
     public let account: ScopedReference<Account>
@@ -69,6 +74,7 @@ public struct AccountUnit: Hashable, DomainEntity {
 }
 
 public struct AccountOpening: Hashable, DomainEntity {
+    public static let stableTag = "AccountOpening"
     public let id: EntityID<AccountOpening>
     public let metadata: RecordMetadata
     public let accountUnit: ScopedReference<AccountUnit>

@@ -2,43 +2,66 @@ import Foundation
 import VeyrandiCore
 
 struct FXCSV {
-    static func parse(_ data: Data) throws -> [[String]] {
-        guard data.count <= 4_000_000, let text = String(data: data, encoding: .utf8) else {
-            throw FXError.invalidResponse
-        }
-        let chars = Array(text)
-        var rows: [[String]] = [], row: [String] = [], field = ""
+    private static let maximumFieldBytes = 100_000
+    private static let maximumRows = 100_000
+    private static let quote = UInt8(ascii: "\""), comma = UInt8(ascii: ","), newline = UInt8(ascii: "\n")
+    private static let carriage = UInt8(ascii: "\r")
+
+    private var rows: [[String]] = []
+    private var row: [String] = []
+    private var field: [UInt8] = []
+
+    /// Scans UTF-8 bytes once. The delimiters are ASCII, so a byte scan is exact; each field is decoded as it closes.
+    static func parse(_ data: Data, source: FXSource) throws -> [[String]] {
+        guard data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
+        guard let text = String(data: data, encoding: .utf8) else { throw FXError.invalidResponse }
+        let bytes = Array(text.utf8)
+        var parser = FXCSV()
         var quoted = false, index = 0
-        while index < chars.count {
-            let char = chars[index]
-            if char == "\"" {
-                if quoted, index + 1 < chars.count, chars[index + 1] == "\"" {
-                    field.append(char); index += 1
-                } else {
-                    quoted.toggle()
-                }
-            } else if !quoted, char == "," {
-                row.append(field); field = ""
-            } else if !quoted, char == "\n" || char == "\r\n" {
-                row.append(field); rows.append(row); row = []; field = ""
-            } else if !quoted, char == "\r" {
+        while index < bytes.count {
+            let byte = bytes[index]
+            if byte == quote {
+                let escaped = quoted && index + 1 < bytes.count && bytes[index + 1] == quote
+                if escaped { parser.field.append(byte); index += 1 } else { quoted.toggle() }
+            } else if quoted {
+                parser.field.append(byte)
             } else {
-                field.append(char)
+                try parser.unquoted(byte)
             }
-            guard field.count <= 100_000, rows.count <= 100_000 else { throw FXError.resourceLimit }
+            guard parser.field.count <= maximumFieldBytes, parser.rows.count <= maximumRows else {
+                throw FXError.resourceLimit
+            }
             index += 1
         }
         guard !quoted else { throw FXError.invalidResponse }
-        if !field.isEmpty || !row.isEmpty { row.append(field); rows.append(row) }
-        return rows
+        if !parser.field.isEmpty || !parser.row.isEmpty { try parser.closeField(); parser.rows.append(parser.row) }
+        return parser.rows
+    }
+
+    private mutating func unquoted(_ byte: UInt8) throws {
+        switch byte {
+        case Self.comma: try closeField()
+        case Self.newline: try closeField(); rows.append(row); row = []
+        case Self.carriage: break
+        default: field.append(byte)
+        }
+    }
+
+    private mutating func closeField() throws {
+        guard let text = String(validating: field, as: UTF8.self) else { throw FXError.invalidResponse }
+        row.append(text); field.removeAll(keepingCapacity: true)
     }
 }
 
 extension FXNormalization {
     func federalReserve(_ data: Data) throws -> FXTable {
-        let csv = try FXCSV.parse(data)
-        guard let codes = csv.first(where: { $0.first == "Currency:" }),
-            let identities = csv.first(where: { $0.first == "Unique Identifier:" }), codes.count == identities.count
+        let csv = try FXCSV.parse(data, source: source)
+        // The live file writes the label as `Unique Identifier: ` with a trailing space.
+        func labelled(_ label: String) -> [String]? {
+            csv.first { $0.first?.trimmingCharacters(in: .whitespaces) == label }
+        }
+        guard let codes = labelled("Currency:"), let identities = labelled("Unique Identifier:"),
+            codes.count == identities.count
         else {
             throw FXError.invalidResponse
         }

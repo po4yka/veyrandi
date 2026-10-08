@@ -1,4 +1,5 @@
-/// Closed current-model mapping. Unknown target types have no archive coverage.
+/// Closed current-model mapping. Unknown target types have no archive coverage. Every `DomainEntity` type is in
+/// exactly one family list or in the non-restorable list; `RecordFamilyCoverageTests` enforces this.
 extension RecordFamily {
     internal func contains(_ reference: EntityPointer) -> Bool {
         switch self {
@@ -17,6 +18,22 @@ extension RecordFamily {
 }
 
 extension EntityPointer {
+    /// Records that belong to one device, to a credential or to sync state, and observations that come from a public
+    /// dataset. The restoring device rebuilds them (new authorization, new key grant, source reconnection, fresh
+    /// checkpoints, a new dataset read), so no archive family covers them.
+    internal var isNonRestorableTarget: Bool {
+        [
+            isTarget(DeviceAuthorization.self),
+            isTarget(EncryptedEnvelope.self),
+            isTarget(FeedCheckpoint.self),
+            isTarget(KeyGrant.self),
+            isTarget(ProviderProfile.self),
+            isTarget(ReplicaCheckpoint.self),
+            isTarget(StatisticalObservation.self),
+            isTarget(SyncConflict.self),
+        ].contains(true)
+    }
+
     fileprivate var isLedgerTarget: Bool {
         [
             isTarget(Account.self),
@@ -90,7 +107,6 @@ extension EntityPointer {
             isTarget(LotDisposal.self),
             isTarget(PriceObservation.self),
             isTarget(Trade.self),
-            isTarget(ValuationInput.self),
         ].contains(true)
     }
 
@@ -120,18 +136,13 @@ extension EntityPointer {
 
     fileprivate var isAccessTarget: Bool {
         [
-            isTarget(DeviceAuthorization.self),
-            isTarget(EncryptedEnvelope.self),
-            isTarget(KeyGrant.self),
             isTarget(LocalIdentity.self),
             isTarget(RecoveryDescriptor.self),
-            isTarget(ReplicaCheckpoint.self),
             isTarget(RoleGrant.self),
             isTarget(Space.self),
             isTarget(SpaceInvitation.self),
             isTarget(SpaceKeyEpoch.self),
             isTarget(SpaceMember.self),
-            isTarget(SyncConflict.self),
         ].contains(true)
     }
 
@@ -164,7 +175,6 @@ extension EntityPointer {
             isTarget(ContextManifest.self),
             isTarget(ModelCapability.self),
             isTarget(SavedFact.self),
-            isTarget(StatisticalObservation.self),
             isTarget(UsageRecord.self),
         ].contains(true)
     }
@@ -179,10 +189,8 @@ extension EntityPointer {
         [
             isTarget(Draft.self),
             isTarget(ExternalAccountBinding.self),
-            isTarget(FeedCheckpoint.self),
             isTarget(ImportBatch.self),
             isTarget(ImportRow.self),
-            isTarget(ProviderProfile.self),
             isTarget(SourceCapability.self),
             isTarget(SourceEvidence.self),
         ].contains(true)

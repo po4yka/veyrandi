@@ -1,14 +1,16 @@
 enum CostTradeActualValidation {
-    static func validate(_ records: CostBasisRecords) throws {
+    static func validate(
+        _ records: CostBasisRecords, index: CostBasisRecordIndex, cutoff: FinancialDate
+    ) throws {
         var used: Set<ScopedReference<EventComponent>> = []
-        for trade in records.trades where trade.metadata.state.hasFinancialEffect {
-            guard let event = records.events.first(where: { $0.id == trade.cashEvent.id }),
+        for trade in records.trades where trade.metadata.state.hasFinancialEffect && trade.terms.date <= cutoff {
+            guard let event = index.events[trade.cashEvent.id],
                 event.metadata.state.hasFinancialEffect, event.dates.financialDate == trade.terms.date
             else {
                 throw DomainValidationError.missingReference("trade actual event")
             }
             let selection =
-                records.cashSelections.first(where: { $0.trade.id == trade.id })?.components
+                index.selections[trade.id]?.components
                 ?? event.components.filter { [.assetPrincipal, .fee].contains($0.purpose) }
                 .map { ScopedReference(spaceID: event.metadata.spaceID, id: $0.id) }
             var gross = Money(.zero, currency: trade.terms.gross.currency)
@@ -32,6 +34,8 @@ enum CostTradeActualValidation {
                 case .fee: fees = try fees.adding(component.amount)
                 default: throw DomainValidationError.invalidValue("trade cash purpose")
                 }
+                try CapitalCashLink.requireAccount(
+                    movements, account: records.position.account, units: records.accountUnits)
             }
             guard gross == trade.terms.gross, fees == trade.terms.fees else {
                 throw DomainValidationError.invalidValue("trade cash total")

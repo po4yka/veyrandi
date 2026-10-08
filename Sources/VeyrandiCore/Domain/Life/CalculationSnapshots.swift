@@ -33,7 +33,11 @@ public struct CalculationQuery: Hashable, Sendable {
         self.kind = kind
         self.dates = dates
         self.reportingCurrency = reportingCurrency
-        self.selection = selection.sorted { $0.calculationOrder < $1.calculationOrder }
+        self.selection = selection.sorted {
+            ($0.spaceID.rawValue.uuidString, $0.calculationOrder) < (
+                $1.spaceID.rawValue.uuidString, $1.calculationOrder
+            )
+        }
     }
 }
 
@@ -56,7 +60,8 @@ public struct CalculationDefinition: Hashable, Sendable {
         self.formulaVersion = formulaVersion
         self.query = query
         self.calculatedAt = calculatedAt
-        self.sourceVintages = sourceVintages
+        for vintage in sourceVintages { try PlanningValidation.name(vintage) }
+        self.sourceVintages = Array(Set(sourceVintages)).sorted()
     }
 }
 
@@ -107,7 +112,11 @@ public struct CalculationResult: Hashable, Sendable {
         }
         if case .unavailable(let reason) = value {
             try PlanningValidation.name(reason)
-            guard case .unavailable = coverage else {
+            guard case .unavailable(let coverageReason) = coverage else {
+                throw DomainValidationError.invalidValue("unavailable calculation coverage")
+            }
+            try PlanningValidation.name(coverageReason)
+            guard coverageReason == reason else {
                 throw DomainValidationError.invalidValue("unavailable calculation coverage")
             }
         } else if case .unavailable = coverage {
@@ -119,6 +128,7 @@ public struct CalculationResult: Hashable, Sendable {
 }
 
 public struct CalculationSnapshot: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CalculationSnapshot"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: CalculationDefinition

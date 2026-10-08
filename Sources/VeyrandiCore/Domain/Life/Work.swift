@@ -15,6 +15,7 @@ public struct PayAdjustments: Hashable, Sendable {
 }
 
 public struct Job: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Job"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -35,6 +36,7 @@ public struct Job: DomainEntity, Hashable, Sendable {
 }
 
 public struct PayTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PayTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>
@@ -74,6 +76,8 @@ public struct ShiftTiming: Hashable, Sendable {
     public let startedAt: Date
     public let endedAt: Date
     public let unpaidBreakSeconds: TimeInterval
+    /// Paid time in whole milliseconds, rounded half-even, so exact pay never depends on binary noise.
+    public let paidMilliseconds: Int64
 
     public init(startedAt: Date, endedAt: Date, unpaidBreakSeconds: TimeInterval = 0) throws {
         guard startedAt.timeIntervalSinceReferenceDate.isFinite, endedAt.timeIntervalSinceReferenceDate.isFinite,
@@ -82,15 +86,20 @@ public struct ShiftTiming: Hashable, Sendable {
         else {
             throw DomainValidationError.outOfRange("shift timing")
         }
+        let milliseconds = ((endedAt.timeIntervalSince(startedAt) - unpaidBreakSeconds) * 1000)
+            .rounded(.toNearestOrEven)
+        guard let paid = Int64(exactly: milliseconds) else { throw DomainValidationError.outOfRange("shift timing") }
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.unpaidBreakSeconds = unpaidBreakSeconds
+        self.paidMilliseconds = paid
     }
 
     public var paidSeconds: TimeInterval { endedAt.timeIntervalSince(startedAt) - unpaidBreakSeconds }
 }
 
 public struct Shift: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Shift"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>
@@ -112,6 +121,7 @@ public struct Shift: DomainEntity, Hashable, Sendable {
 }
 
 public struct WorkEstimate: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "WorkEstimate"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let job: ScopedReference<Job>

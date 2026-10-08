@@ -1,10 +1,21 @@
+/// An obligation record together with its calendar item. The obligation owner names the plan of the commitment.
+public struct PlanCommitment: Hashable, Sendable {
+    public let obligation: Obligation
+    public let item: ObligationCalendarItem
+    public init(obligation: Obligation, item: ObligationCalendarItem) throws {
+        guard item.obligation == ScopedReference(spaceID: obligation.metadata.spaceID, id: obligation.id) else {
+            throw DomainValidationError.missingReference("commitment obligation")
+        }
+        self.obligation = obligation
+        self.item = item
+    }
+}
 public struct PlanActualRecords: Hashable, Sendable {
     public var costs: [CostComponent] = []
     public var links: [PlanActualLink] = []
     public var exposures: [DepositExposure] = []
     public var depositSettlements: [PlanDepositSettlement] = []
-    public var commitments: [ObligationCalendarItem] = []
-    public var commitmentPlans: [ScopedReference<Obligation>: ScopedReference<PlannedSpending>] = [:]
+    public var commitments: [PlanCommitment] = []
     public init() {}
 }
 public struct PlanActualInput: Hashable, Sendable {
@@ -29,6 +40,7 @@ public struct PlanActualCalculation: Hashable, Sendable {
     public let disputed: ExactQuantity
     public let variance: ExactQuantity?
     public let unpaidCash: ExactQuantity?
+    public let payableCommitments: ExactQuantity
     public let survivingCommitments: ExactQuantity
 }
 public enum PlanActualEngine {
@@ -41,53 +53,72 @@ public enum PlanActualEngine {
         guard input.ledger.spaceID == current.spaceID,
             input.ledger.generation == current.storeGeneration
         else { throw DomainValidationError.conflict }
+        try requireBounded(input.records)
         let relatedContext = try PlanningEngineCapture.merge(context, input.estimate.context)
         let context = try relatedContext.capturing(
             PlanningEngineCapture.ledger(input.ledger)
                 + input.records.costs.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.links.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.exposures.map { PlanningEngineCapture.record($0.id, $0.metadata) }
-                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) })
+                + input.records.depositSettlements.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.commitments.map {
+                    PlanningEngineCapture.record($0.obligation.id, $0.obligation.metadata)
+                })
         var state = PlanActualState(context: context)
         let actuals = try actualComponents(input.ledger, cutoff: nil)
         let currentActuals = try actualComponents(input.ledger, cutoff: context.cutoff)
         try validateLinks(input, actuals: actuals, space: context.basis.spaceID)
-        let selected = Set(input.estimate.value.map { Array($0.components.keys) } ?? [])
-        let links = input.records.links.filter { $0.metadata.state.hasFinancialEffect && selected.contains($0.cost.id) }
-        for link in links {
-            guard let part = currentActuals[link.actual.id] else { continue }
-            try state.include(
-                link, purpose: part.purpose,
-                intent: input.estimate.value?.intentComponents.contains(link.cost.id) == true)
+        guard let estimate = input.estimate.value else {
+            return try FinancialCalculationResult(
+                context: context, formula: "plan-actual-v1", value: nil, gaps: input.estimate.gaps)
+        }
+        let selected = Set(estimate.components.keys)
+        let active = input.records.links.filter { $0.metadata.state.hasFinancialEffect }
+        for link in active where !selected.contains(link.cost.id) {
+            state.gaps.append("plan link outside the selected estimate \(link.id.rawValue)")
         }
         var deposits = PlanDepositState(
             context: context, input: input, actuals: actuals, currentActuals: currentActuals)
         try deposits.validate()
+        for link in active where selected.contains(link.cost.id) {
+            guard let part = currentActuals[link.actual.id] else { continue }
+            // The returns and retentions of a cost with an exposure are valued from its accepted settlements.
+            if deposits.settles(link, purpose: part.purpose) { continue }
+            try state.include(
+                link, purpose: part.purpose,
+                intent: estimate.intentComponents.contains(link.cost.id))
+        }
+        try state.requireRefundsWithinPayments()
         try deposits.project(selected: selected)
         state.exposure = deposits.exposure
         state.disputed = deposits.disputed
+        state.refunds = try state.refunds.adding(deposits.refundedTotal)
+        state.consumed = try state.consumed.adding(deposits.retainedTotal)
         state.gaps += deposits.gaps
         try includeCommitments(input, state: &state)
         return try FinancialCalculationResult(
             context: context, formula: "plan-actual-v1",
             value: state.result(estimate: input.estimate.value), gaps: input.estimate.gaps + state.gaps)
     }
+    static func requireBounded(_ records: PlanActualRecords) throws {
+        let sizes = [
+            records.costs.count, records.links.count, records.exposures.count,
+            records.depositSettlements.count, records.commitments.count,
+        ]
+        guard sizes.allSatisfy({ $0 <= 10000 }) else { throw DomainValidationError.outOfRange("plan calculation size") }
+    }
     static func includeCommitments(_ input: PlanActualInput, state: inout PlanActualState) throws {
-        try PlanningValidation.unique(input.records.commitments.map(\.obligation))
-        let references = Set(input.records.commitments.map(\.obligation))
-        guard Set(input.records.commitmentPlans.keys).isSubset(of: references) else {
-            throw DomainValidationError.missingReference("plan commitment owner")
-        }
+        try PlanningValidation.unique(input.records.commitments.map(\.obligation.id))
         for commitment in input.records.commitments {
-            try commitment.obligation.require(spaceID: state.context.basis.spaceID)
-            let owner = input.records.commitmentPlans[commitment.obligation]
-            try owner?.require(spaceID: state.context.basis.spaceID)
-            let plan = owner?.id ?? input.estimate.value?.plan
-            guard let plan, let status = input.estimate.value?.plans[plan] else {
+            try commitment.obligation.metadata.require(spaceID: state.context.basis.spaceID)
+            guard commitment.obligation.metadata.state.hasFinancialEffect else { continue }
+            guard case .plan(let owner) = commitment.obligation.terms.owner,
+                let status = input.estimate.value?.plans[owner.id]
+            else {
                 throw DomainValidationError.missingReference("commitment plan")
             }
-            if commitment.direction == .payable {
-                try state.includeCommitment(commitment.remaining, cancelled: status == .cancelled)
+            if commitment.item.direction == .payable {
+                try state.includeCommitment(commitment.item.remaining, cancelled: status == .cancelled)
             }
         }
     }
@@ -108,15 +139,18 @@ public enum PlanActualEngine {
     ) throws {
         try PlanningValidation.unique(input.records.links.map(\.id))
         try PlanningValidation.unique(input.records.costs.map(\.id))
-        let costs = Set(input.records.costs.map(\.id))
+        let costs = Dictionary(uniqueKeysWithValues: input.records.costs.map { ($0.id, $0) })
         for cost in input.records.costs { try cost.metadata.require(spaceID: space) }
         for link in input.records.links {
             try link.metadata.require(spaceID: space)
-            guard costs.contains(link.cost.id) else { throw DomainValidationError.missingReference("plan cost") }
+            guard let cost = costs[link.cost.id] else { throw DomainValidationError.missingReference("plan cost") }
+            guard !link.metadata.state.hasFinancialEffect || cost.metadata.state.hasFinancialEffect else {
+                throw DomainValidationError.invalidState("plan link to trashed cost")
+            }
         }
         let grouped = Dictionary(
             grouping: input.records.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.actual)
-        for (reference, links) in grouped {
+        for (reference, links) in grouped.inIdentifierOrder() {
             guard let actual = actuals[reference.id] else {
                 throw DomainValidationError.missingReference("active plan actual")
             }
@@ -124,6 +158,13 @@ public enum PlanActualEngine {
                 [.expense, .fee, .refund, .depositExposure, .depositReturn, .retainedDeposit].contains(actual.purpose)
             else {
                 throw DomainValidationError.invalidValue("ineligible plan actual")
+            }
+            if PlanDepositState.purposes.contains(actual.purpose) {
+                for link in links {
+                    guard costs[link.cost.id]?.definition.kind == .deposit else {
+                        throw DomainValidationError.invalidValue("plan actual purpose")
+                    }
+                }
             }
             try PlanActualLink.validate(links, actual: reference, available: actual.amount)
         }

@@ -11,4 +11,5 @@ python3 tools/verify-project.py
 python3 tools/verify-skills.py
 plutil -lint App/PrivacyInfo.xcprivacy
 ./tools/lint.sh
-swift test -Xswiftc -warnings-as-errors
+swift test --enable-code-coverage -Xswiftc -warnings-as-errors
+python3 tools/verify-coverage.py "$(swift test --show-codecov-path)"

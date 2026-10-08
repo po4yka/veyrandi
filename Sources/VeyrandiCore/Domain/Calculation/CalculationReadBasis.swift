@@ -53,5 +53,5 @@ public struct CalculationDisclosure: Hashable, Sendable {
 }
 
 extension EntityPointer {
-    var calculationOrder: String { typeName + ":" + rawValue.uuidString }
+    var calculationOrder: String { stableTag + ":" + rawValue.uuidString }
 }

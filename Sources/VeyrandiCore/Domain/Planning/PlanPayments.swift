@@ -1,6 +1,7 @@
 public enum MilestoneStatus: String, Hashable, Sendable { case pending, fulfilled, waived, cancelled }
 
 public struct PaymentStage: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PaymentStage"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let component: ScopedReference<CostComponent>
@@ -22,6 +23,7 @@ public struct PaymentStage: DomainEntity, Hashable, Sendable {
 }
 
 public struct Milestone: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Milestone"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let plan: ScopedReference<PlannedSpending>
@@ -43,6 +45,7 @@ public struct Milestone: DomainEntity, Hashable, Sendable {
 }
 
 public struct PlanActualLink: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PlanActualLink"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let cost: ScopedReference<CostComponent>
@@ -82,11 +85,12 @@ public struct DepositExposureAmounts: Hashable, Sendable {
 
     public init(paid: Money, returned: Money, retained: Money, disputed: Money) throws {
         for money in [paid, returned, retained, disputed] { try PlanningValidation.nonnegative(money) }
+        guard disputed.currency == paid.currency else { throw DomainValidationError.currencyMismatch }
         let settled = try returned.adding(retained)
         let outstanding = try paid.subtracting(settled)
-        guard !outstanding.amount.isNegative, disputed.currency == paid.currency,
-            disputed.amount <= outstanding.amount
-        else { throw DomainValidationError.outOfRange("deposit exposure") }
+        guard !outstanding.amount.isNegative, disputed.amount <= outstanding.amount else {
+            throw DomainValidationError.outOfRange("deposit exposure")
+        }
         self.paid = paid
         self.returned = returned
         self.retained = retained
@@ -97,6 +101,7 @@ public struct DepositExposureAmounts: Hashable, Sendable {
 }
 
 public struct DepositExposure: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DepositExposure"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let cost: ScopedReference<CostComponent>
@@ -125,6 +130,7 @@ public enum ScenarioAssumption: Hashable, Sendable {
 }
 
 public struct Scenario: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Scenario"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String

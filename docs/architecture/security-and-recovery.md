@@ -44,10 +44,10 @@ wire formats. The [data model](../data-model.md) maps their ownership.
 
 | Record | Meaning and permitted contents |
 | --- | --- |
-| `EncryptedEnvelope` | Opaque object and scope identity, declared current format, key epoch, object revision, assembly dependencies, ciphertext and authentication material; no readable financial content |
-| `SpaceKeyEpoch` | Key generation identity and activation/retirement state for one space; no raw key in an ordinary database field |
+| `EncryptedEnvelope` | Opaque object and scope identity, declared current format, key epoch, object revision, assembly dependencies, ciphertext and authentication material; no readable financial content; `require(epoch:purpose:)` accepts only a current epoch for a write and also a retired epoch for a historical read, and rejects an inactive epoch record for both |
+| `SpaceKeyEpoch` | Key generation identity and current, pending or retired state for one space; a pending epoch is an interrupted rotation and backs no key grant; `SpaceKeyEpoch.validate(epochs:)` requires unique identifiers and generations, at most one current and one pending epoch, retired generations below the current one and a pending generation above it; no raw key in an ordinary database field |
 | `DeviceAuthorization` | Device identity, authorization evidence, status, capabilities and generation; a display name or iCloud login alone cannot grant a space key |
-| `KeyGrant` | Key material wrapped for a verified authorized device or participant, tied to space, recipient, epoch and current grant; never a plaintext shared key |
+| `KeyGrant` | Key material wrapped for a verified authorized device or participant, tied to space, recipient, epoch and current grant; never a plaintext shared key; `KeyGrant.validate` reports each failure as its own `KeyGrantValidationError` (recipient revoked, suspended or inactive, stale access revision, a member recipient bound to its active `RoleGrant` with the same access revision, epoch retired, pending or inactive, grant inactive, or issued more than 300 seconds before the epoch record was created); a grant needs a current epoch, while an envelope read may use a retired one |
 | `RecoveryDescriptor` | Recovery identity, public parameters, and protected recovery material needed by the selected protocol; the recovery secret remains user-held |
 
 All security-critical envelope headers must have integrity protection under the
@@ -91,7 +91,11 @@ states and purposes.
 
 Each shared space has its own key lifecycle. Verify participant identity and
 accepted scope before delivering a grant. Invitation acceptance does not grant
-keys for private spaces. Define how an authorized device verifies the current
+keys for private spaces. An invitation always has an expiry, and an expired
+invitation cannot be accepted. An invitation passes `SpaceInvitation.validate` only when
+the inviter holds the invite right at the current access revision, the invited
+permissions are a subset of the inviter grant, and the accepting identity is the named
+recipient when one is set. Define how an authorized device verifies the current
 membership and how membership revisions are protected against substitution.
 
 Remove a participant from CloudKit access and future key grants, and rotate the
@@ -115,6 +119,10 @@ They are not space encryption keys and are never shared in key grants, financial
 backups, exports, analysis context, or CloudKit payloads. A new device reconnects
 the selected sources. This separation also applies to app-funded short-lived
 provider tokens. [Keychain access](https://developer.apple.com/documentation/security/restricting-keychain-item-accessibility).
+
+An archive never restores device-local, credential-bound or sync-state records: device authorizations, replica checkpoints, sync conflicts, key grants, encrypted envelopes, feed checkpoints, provider profiles and statistical observations. A restoring device gets a new authorization and key grant, reconnects its sources and rebuilds its checkpoints. A restore review that selects one of these records fails with a scope mismatch, whatever families the archive lists. Space members, invitations, role grants, key epochs and recovery descriptors are user-held access records and stay in the access family.
+
+A restore review selects at least one record. A replace restore has one source space and a new-space restore never targets a space that the archive covers; a reviewed merge may combine several source spaces. Per-record revisions, an overwrite set, a preview and the authority check wait for the restore executor, which is not designed yet.
 
 Sync encryption does not extend to a selected AI provider, spreadsheet service,
 mail recipient, payment provider, or readable export after authorized disclosure.

@@ -31,6 +31,7 @@ public struct PriceBasis: Hashable, Sendable {
 }
 
 public struct PriceObservation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PriceObservation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let asset: ScopedReference<Asset>
@@ -44,26 +45,5 @@ public struct PriceObservation: DomainEntity, Hashable, Sendable {
         self.metadata = metadata
         self.asset = asset
         self.basis = basis
-    }
-}
-
-public struct ValuationInput: DomainEntity, Hashable, Sendable {
-    public let id: EntityID<Self>
-    public let metadata: RecordMetadata
-    public let position: ScopedReference<AssetPosition>
-    public let quote: ScopedReference<PriceObservation>?
-    public let reportingRate: ExchangeRateBasis?
-
-    public init(
-        id: EntityID<Self> = EntityID(), metadata: RecordMetadata, position: ScopedReference<AssetPosition>,
-        quote: ScopedReference<PriceObservation>? = nil, reportingRate: ExchangeRateBasis? = nil
-    ) throws {
-        try position.require(spaceID: metadata.spaceID)
-        try quote?.require(spaceID: metadata.spaceID)
-        self.id = id
-        self.metadata = metadata
-        self.position = position
-        self.quote = quote
-        self.reportingRate = reportingRate
     }
 }

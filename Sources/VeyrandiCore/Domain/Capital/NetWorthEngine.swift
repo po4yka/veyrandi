@@ -47,6 +47,7 @@ public enum NetWorthEngine {
             }
             resolved[position.identity] = signed
         }
+        missing.subtract(resolved.keys)
         let total = try resolved.values.reduce(ExactQuantity(value: .zero, unit: .money(context.reportingCurrency))) {
             try $0.adding($1)
         }

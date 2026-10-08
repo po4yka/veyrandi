@@ -1,5 +1,3 @@
-import Foundation
-
 public enum RecurrenceSchedule: Hashable, Sendable {
     case daily(every: Int)
     case weekly(every: Int, weekdays: Set<Int>)
@@ -7,25 +5,28 @@ public enum RecurrenceSchedule: Hashable, Sendable {
     case yearly(every: Int, month: Int, day: Int)
     case interval(days: Int)
 
+    /// The largest `every` per unit is the span of the representable years 1 to 9999. A larger value can never
+    /// produce a second slot, and it keeps the seek arithmetic of the calendar far from integer overflow.
     public func validate() throws {
         switch self {
         case .daily(let every), .interval(let every):
-            guard every > 0 else { throw DomainValidationError.outOfRange("schedule interval") }
+            guard (1...3_652_059).contains(every) else { throw DomainValidationError.outOfRange("schedule interval") }
         case .weekly(let every, let weekdays):
-            guard every > 0, !weekdays.isEmpty, weekdays.allSatisfy({ (1...7).contains($0) }) else {
+            guard (1...521_723).contains(every), !weekdays.isEmpty, weekdays.allSatisfy({ (1...7).contains($0) }) else {
                 throw DomainValidationError.outOfRange("weekdays")
             }
         case .monthly(let every, let day):
-            guard every > 0, (1...31).contains(day) else { throw DomainValidationError.outOfRange("monthly day") }
+            guard (1...119_988).contains(every), (1...31).contains(day) else {
+                throw DomainValidationError.outOfRange("monthly day")
+            }
         case .yearly(let every, let month, let day):
-            guard every > 0 else { throw DomainValidationError.outOfRange("annual interval") }
+            guard (1...9_999).contains(every) else { throw DomainValidationError.outOfRange("annual interval") }
             _ = try FinancialDate(year: 2000, month: month, day: day)
         }
     }
 }
 
 public enum MissingDayPolicy: String, Hashable, Sendable { case lastValidDay, skip }
-public enum DuePostingPolicy: String, Hashable, Sendable { case obligationAndDraft, authorizedDeterministicProfile }
 
 public struct ScheduleClock: Hashable, Sendable {
     public let hour: Int?
@@ -33,7 +34,7 @@ public struct ScheduleClock: Hashable, Sendable {
     public let timeZoneIdentifier: String
 
     public init(timeZoneIdentifier: String, hour: Int? = nil, minute: Int? = nil) throws {
-        guard TimeZone(identifier: timeZoneIdentifier) != nil else {
+        guard DomainTimeZone.zone(for: timeZoneIdentifier) != nil else {
             throw DomainValidationError.invalidValue("timezone")
         }
         guard (hour == nil) == (minute == nil), hour.map({ (0...23).contains($0) }) ?? true,
@@ -51,21 +52,20 @@ public struct RecurrenceSettings: Hashable, Sendable {
     public let schedule: RecurrenceSchedule
     public let clock: ScheduleClock
     public let missingDay: MissingDayPolicy
-    public let posting: DuePostingPolicy
 
     public init(
         schedule: RecurrenceSchedule, clock: ScheduleClock,
-        missingDay: MissingDayPolicy = .lastValidDay, posting: DuePostingPolicy = .obligationAndDraft
+        missingDay: MissingDayPolicy = .lastValidDay
     ) throws {
         try schedule.validate()
         self.schedule = schedule
         self.clock = clock
         self.missingDay = missingDay
-        self.posting = posting
     }
 }
 
 public struct RecurrenceTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "RecurrenceTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let effective: FinancialDateRange
@@ -90,6 +90,7 @@ public struct RecurrenceTerms: DomainEntity, Hashable, Sendable {
 }
 
 public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "RecurrenceRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -111,12 +112,13 @@ public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
 
 public struct OccurrenceKey: Hashable, Sendable {
     public let rule: ScopedReference<RecurrenceRule>
-    public let termsRevision: Revision
+    /// The terms record that generated the slot. It is provenance; the economic identity is the rule and slot.
+    public let terms: ScopedReference<RecurrenceTerms>
     public let slot: FinancialDate
 
-    public init(rule: ScopedReference<RecurrenceRule>, termsRevision: Revision, slot: FinancialDate) {
+    public init(rule: ScopedReference<RecurrenceRule>, terms: ScopedReference<RecurrenceTerms>, slot: FinancialDate) {
         self.rule = rule
-        self.termsRevision = termsRevision
+        self.terms = terms
         self.slot = slot
     }
 }
@@ -132,6 +134,7 @@ public enum OccurrenceOutcome: Hashable, Sendable {
 }
 
 public struct Occurrence: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Occurrence"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let key: OccurrenceKey
@@ -158,9 +161,19 @@ public struct Occurrence: DomainEntity, Hashable, Sendable {
         self.outcome = outcome
     }
 
-    public static func validateUniqueSlots(_ occurrences: [Self]) throws {
+    public static func validateUniqueKeys(_ occurrences: [Self]) throws {
         try PlanningValidation.unique(occurrences.map(\.id))
         try PlanningValidation.unique(occurrences.map(\.key))
+    }
+
+    /// The economic identity of an effective occurrence is its rule and slot. The terms reference is provenance only.
+    public static func validateUniqueSlots(_ occurrences: [Self]) throws {
+        struct Slot: Hashable {
+            let rule: ScopedReference<RecurrenceRule>
+            let slot: FinancialDate
+        }
+        let effective = occurrences.filter { $0.metadata.state.hasFinancialEffect }
+        try PlanningValidation.unique(effective.map { Slot(rule: $0.key.rule, slot: $0.key.slot) })
     }
 
 }

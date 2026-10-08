@@ -36,5 +36,7 @@ import VeyrandiCore
         let result = try LifeCalculationEngine.bill(read, currentReadBasis: base.basis)
         #expect(result.value?.personalCost.value == (try ExactRational(ExactDecimal("60"))))
         #expect(result.value?.receivable.value == (try ExactRational(ExactDecimal("30"))))
+        #expect(result.value?.receivedTotal.value == .zero)
+        #expect(result.value?.forgivenTotal.value == (try ExactRational(ExactDecimal("10"))))
     }
 }

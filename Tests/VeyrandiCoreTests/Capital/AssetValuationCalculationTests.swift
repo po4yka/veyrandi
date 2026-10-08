@@ -9,7 +9,9 @@ struct AssetValuationCalculationTests {
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let result = try AssetPositionRun.evaluate(
-            AssetPositionInput(position: position), context: context,
+            AssetPositionInput(
+                position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+            context: context,
             currentBasis: context.basis)
         #expect(!result.gaps.isEmpty)
     }
@@ -20,7 +22,9 @@ struct AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position), context: context,
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+                context: context,
                 currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
@@ -37,7 +41,7 @@ struct AssetValuationCalculationTests {
         #expect(throws: DomainValidationError.self) {
             try PortfolioAllocationEngine.evaluate(
                 valuations: [valuation, valuation],
-                targets: [PortfolioAllocationTarget(asset: position.asset, weight: .one)],
+                targets: [PortfolioAllocationTarget(asset: position.asset, weight: .one)], unpriced: [],
                 context: context, currentBasis: context.basis)
         }
     }
@@ -59,11 +63,13 @@ extension AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position, actions: [action]),
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id),
+                    actions: [action]),
                 context: context, currentBasis: context.basis
             ).value)
         #expect(holding.quantity == (try ExactDecimal("4")))
-        #expect(holding.openingBasis?.value == ExactRational(try ExactDecimal("100")))
+        #expect(holding.currentBasis?.value == ExactRational(try ExactDecimal("100")))
         let quote = try PriceObservation(
             metadata: metadata, asset: asset,
             basis: PriceBasis(
@@ -76,14 +82,15 @@ extension AssetValuationCalculationTests {
         #expect(value.value?.reportingValue?.value == ExactRational(try ExactDecimal("100")))
         #expect(value.value?.quote == quote)
     }
-    @Test func staleProviderPriceIsUnavailableAndFutureQuoteCannotWin() throws {
+    @Test func staleProviderPriceIsUnavailable() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
         let position = try CapitalCalculationFixture.position(metadata)
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position),
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
                 context: context, currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
@@ -112,11 +119,13 @@ extension AssetValuationCalculationTests {
                 kind: .acquisition, quantity: ExactDecimal("2"),
                 date: CapitalCalculationFixture.date(2)))
         let cost = MoneyCalculations.quantity(try Money("4", currency: .usd))
-        let input = AssetPositionInput(position: position, movements: [movement], movementCosts: [movement.id: cost])
+        let input = try AssetPositionInput(
+            position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id),
+            movements: [movement], movementCosts: [movement.id: cost])
         let context = try CapitalCalculationFixture.context(
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let result = try AssetPositionRun.evaluate(input, context: context, currentBasis: context.basis)
-        #expect(result.value?.openingBasis == cost)
+        #expect(result.value?.currentBasis == cost)
         #expect(result.gaps.isEmpty)
     }
 }
@@ -129,7 +138,9 @@ extension AssetValuationCalculationTests {
             metadata: metadata, cutoff: CapitalCalculationFixture.date(2))
         let holding = try #require(
             AssetPositionRun.evaluate(
-                AssetPositionInput(position: position), context: context, currentBasis: context.basis
+                AssetPositionInput(
+                    position: position, asset: CapitalCalculationFixture.assetRecord(metadata, id: position.asset.id)),
+                context: context, currentBasis: context.basis
             ).value)
         let quote = try PriceObservation(
             metadata: metadata, asset: position.asset,
@@ -144,9 +155,9 @@ extension AssetValuationCalculationTests {
             ).value)
         let targets = try [PortfolioAllocationTarget(asset: position.asset, weight: .one)]
         let result = try PortfolioAllocationEngine.evaluate(
-            valuations: [valuation], targets: targets, context: context, currentBasis: context.basis)
+            valuations: [valuation], targets: targets, unpriced: [], context: context, currentBasis: context.basis)
         #expect(result.context.inputs == valuation.context.inputs)
-        #expect(result.context.inputs.count == 2)
+        #expect(result.context.inputs.count == 3)
         let foreignQuote = try PriceObservation(
             metadata: metadata, asset: position.asset,
             basis: PriceBasis(
@@ -159,13 +170,14 @@ extension AssetValuationCalculationTests {
                 context: context, currentBasis: context.basis
             ).value)
         let unavailable = try PortfolioAllocationEngine.evaluate(
-            valuations: [missingFX], targets: targets, context: context, currentBasis: context.basis)
+            valuations: [missingFX], targets: targets, unpriced: [], context: context, currentBasis: context.basis)
         #expect(unavailable.value == nil)
         #expect(unavailable.context.inputs == missingFX.context.inputs)
         let changedPolicy = try context.applying(exchangePolicy: ExchangeSelectionPolicy(maximumAgeDays: 1))
         #expect(throws: DomainValidationError.self) {
             try PortfolioAllocationEngine.evaluate(
-                valuations: [valuation], targets: targets, context: changedPolicy, currentBasis: context.basis)
+                valuations: [valuation], targets: targets, unpriced: [], context: changedPolicy,
+                currentBasis: context.basis)
         }
     }
 }

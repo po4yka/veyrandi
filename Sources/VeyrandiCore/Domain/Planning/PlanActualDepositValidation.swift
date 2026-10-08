@@ -5,24 +5,21 @@ extension PlanDepositState {
         var assigned: [PlanDepositAllocation: [Money]] = [:]
         for settlement in input.records.depositSettlements {
             try settlement.metadata.require(spaceID: context.basis.spaceID)
+            guard settlement.metadata.state.hasFinancialEffect else { continue }
             guard let exposure = exposures[settlement.basis.exposure.id],
                 let actual = actuals[settlement.basis.actual.id]
             else {
                 throw DomainValidationError.missingReference("deposit settlement")
             }
             let expected: ComponentPurpose = settlement.basis.kind == .returned ? .depositReturn : .retainedDeposit
-            guard actual.purpose == expected,
-                !settlement.metadata.state.hasFinancialEffect || exposure.metadata.state.hasFinancialEffect
-            else {
+            guard actual.purpose == expected, exposure.metadata.state.hasFinancialEffect else {
                 throw DomainValidationError.invalidValue("deposit settlement classification")
             }
-            if settlement.metadata.state.hasFinancialEffect {
-                let key = PlanDepositAllocation(cost: exposure.cost, actual: settlement.basis.actual)
-                assigned[key, default: []].append(settlement.basis.share)
-            }
+            let key = PlanDepositAllocation(cost: exposure.cost, actual: settlement.basis.actual)
+            assigned[key, default: []].append(settlement.basis.share)
         }
         let actualGroups = Dictionary(grouping: active, by: \.basis.actual)
-        for (reference, settlements) in actualGroups {
+        for (reference, settlements) in actualGroups.inIdentifierOrder() {
             guard let actual = actuals[reference.id] else {
                 throw DomainValidationError.missingReference("deposit settlement actual")
             }
@@ -34,9 +31,8 @@ extension PlanDepositState {
         try validatePlanShares(assigned)
     }
     func validatePlanShares(_ assigned: [PlanDepositAllocation: [Money]]) throws {
-        let active = input.records.links.filter { $0.metadata.state.hasFinancialEffect }
-        let grouped = Dictionary(grouping: active, by: { PlanDepositAllocation(cost: $0.cost, actual: $0.actual) })
-        for (key, shares) in assigned {
+        let grouped = linksByAllocation
+        for (key, shares) in assigned.inIdentifierOrder() {
             guard let actual = actuals[key.actual.id] else {
                 throw DomainValidationError.missingReference("deposit source")
             }
@@ -46,7 +42,7 @@ extension PlanDepositState {
             guard settled == linked else { throw DomainValidationError.invalidValue("deposit settlement allocation") }
         }
         let costs = Set(input.records.exposures.filter { $0.metadata.state.hasFinancialEffect }.map(\.cost))
-        for (key, links) in grouped where costs.contains(key.cost) {
+        for (key, links) in grouped.inIdentifierOrder() where costs.contains(key.cost) {
             guard let part = actuals[key.actual.id], [.depositReturn, .retainedDeposit].contains(part.purpose) else {
                 continue
             }

@@ -16,22 +16,27 @@ enum CapitalArithmetic {
     static func monthEnd(_ date: FinancialDate) -> Bool {
         (try? FinancialDate(year: date.year, month: date.month, day: date.day + 1)) == nil
     }
-    static func inputs(_ events: [LedgerEvent]) -> [CalculationInputRevision] {
-        events.flatMap { event in
-            let record = FinancialInputCapture.record(
+    static func inputs(_ events: [LedgerEvent]) throws -> [CalculationInputRevision] {
+        try events.flatMap { event in
+            let record = try FinancialInputCapture.record(
                 ScopedReference(spaceID: event.metadata.spaceID, id: event.id),
                 metadata: event.metadata, values: [.date(name: "financialDate", value: event.dates.financialDate)])
-            return [record]
+            return try [record]
                 + event.components.map { component in
-                    FinancialInputCapture.record(
+                    try FinancialInputCapture.record(
                         ScopedReference(spaceID: component.metadata.spaceID, id: component.id),
                         metadata: component.metadata, values: [.money(name: "amount", value: component.amount)])
                 }
+                + event.movements.map { movement in
+                    try FinancialInputCapture.record(
+                        ScopedReference(spaceID: movement.metadata.spaceID, id: movement.id),
+                        metadata: movement.metadata, values: [.money(name: "amount", value: movement.amount)])
+                }
         }
     }
-    static func inputs<T: CapitalReadRecord>(_ values: [T]) -> [CalculationInputRevision] {
-        values.map { value in
-            FinancialInputCapture.record(
+    static func inputs<T: CapitalReadRecord>(_ values: [T]) throws -> [CalculationInputRevision] {
+        try values.map { value in
+            try FinancialInputCapture.record(
                 ScopedReference(spaceID: value.metadata.spaceID, id: value.id), metadata: value.metadata)
         }
     }
@@ -94,5 +99,7 @@ extension LotDisposal: CapitalReadRecord {}
 extension PriceObservation: CapitalReadRecord {}
 extension Debt: CapitalReadRecord {}
 extension AssetPosition: CapitalReadRecord {}
+extension AccountUnit: CapitalReadRecord {}
+extension Asset: CapitalReadRecord {}
 extension DepositAgreement: CapitalReadRecord {}
 extension Trade: CapitalReadRecord {}

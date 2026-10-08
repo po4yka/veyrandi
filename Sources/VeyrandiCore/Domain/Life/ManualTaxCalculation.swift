@@ -41,7 +41,7 @@ extension LifeCalculationEngine {
             value = try input.context.converted(amount)
             fields += [.label(name: "method", value: "fixed"), .money(name: "fixedAmount", value: amount)]
         }
-        let record = FinancialInputCapture.record(
+        let record = try FinancialInputCapture.record(
             ScopedReference(spaceID: input.rule.metadata.spaceID, id: input.rule.id), metadata: input.rule.metadata,
             values: fields)
         let captured = try input.context.capturing([record])

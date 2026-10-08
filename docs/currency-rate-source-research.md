@@ -69,6 +69,9 @@ The observed JSON contained date strings with a `Z` suffix. Their apparent
 publication time did not match the stated local publication hour. Preserve the
 raw fields and effective calendar date. Confirm the endpoint's timestamp
 semantics before using them as UTC publication instants.
+The integration takes the written calendar day of `validFromDate` (or the batch `date`) without a time zone shift
+and keeps the item `date` text as the raw date. A test pins this for a non-midnight value such as
+`2026-10-02T20:00:00.000Z`.
 
 ### Bank of Russia
 
@@ -118,7 +121,9 @@ Use the v2 API. A description of the older ECB-only API is not a current
 coverage statement. The service has no stated daily or monthly quota but has
 abuse limits. Provider routes avoid the default blend. `expand=providers`
 exposes the underlying rates and their dates. Do not use an aggregate's date
-as the publication date of every constituent. [API documentation](https://frankfurter.dev/),
+as the publication date of every constituent. The age of a blended rate is the
+oldest date of its non-excluded constituents, so a blend is no fresher than its
+stalest input. [API documentation](https://frankfurter.dev/),
 [NBG coverage](https://frankfurter.dev/providers/nbg/),
 [CBR coverage](https://frankfurter.dev/providers/cbr/).
 
@@ -152,6 +157,11 @@ were not called. Catalog coverage does not prove each historical pair/date.
 | [ExchangeRate-API](https://www.exchangerate-api.com/) | Pro: USD 10, hourly, 30,000; Business: USD 30, five minutes, 125,000 | [History contract](https://www.exchangerate-api.com/docs/historical-data-requests): full supported coverage from 2021; older subset excludes RUB/GEL. History is documented as paid |
 | [Open Exchange Rates](https://openexchangerates.org/signup) | Developer: USD 12, hourly, 10,000; Enterprise: USD 47, 30 minutes, 100,000; Unlimited: USD 97, five minutes, unlimited | [Plan guide](https://support.openexchangerates.org/article/69-plans-pricing-guide) states history from 1999; RUB/GEL start dates unverified |
 | [currencyapi.com](https://currencyapi.com/pricing/) | Small: USD 9.99, hourly, 15,000; Medium: USD 39.99, 60 seconds, 600,000; VAT excluded | [Homepage](https://currencyapi.com/) states history from 1999; RUB/GEL start dates unverified; Free is private-use only |
+
+The ExchangeRate-API historical response has no timestamp. It carries `year`,
+`month` and `day` next to `base_code` and `conversion_rates`, and the
+integration reads the date from those fields and rejects a response for another
+day. The test fixture follows that documented shape.
 
 Ordinary ExchangeRate-API and Open Exchange Rates data are representative
 midpoint rates, not executable bank prices. Open Exchange Rates separately
@@ -204,6 +214,8 @@ neither is a good default for current four-currency conversion.
 [H.10 methodology](https://www.federalreserve.gov/releases/h10/about.htm),
 [current table](https://www.federalreserve.gov/releases/h10/current/),
 [Treasury methodology](https://fiscal.treasury.gov/reports-statements/treasury-reporting-rates-exchange).
+
+A live check of the Data Download Program on 2026-10-07 (public GET requests, no credential) showed that it accepts both `from=2026-09-28` and `from=09/28/2026`, so the adapter sends ISO dates. The CSV writes every cell in quotes, and the identifier label is `Unique Identifier: ` with a trailing space, so the parser compares the trimmed label. A window that holds only a weekend returns the header rows and no data rows.
 
 For a bank-specific estimate, TBC documents commercial GEL rates and separate
 NBG official-rate endpoints. Requests need a registered developer API key.
@@ -265,8 +277,8 @@ must be checked for the exact feed before release.
 
 The existing Core types retain a positive decimal rate, currency pair, source,
 reference date, optional retrieval instant and manual override.
-`ExchangeSelection` handles direct and inverse rates, date cutoffs, source
-preference, maximum age and manual priority. It does not fetch network data
+`ExchangeSelection` handles direct and inverse rates, date cutoffs, a source
+restriction, maximum age and manual priority. It does not fetch network data
 or traverse a pivot graph. See
 [rate models](../Sources/VeyrandiCore/Domain/Ledger/ExchangeRateModels.swift) and
 [selection](../Sources/VeyrandiCore/Domain/Calculation/ExchangeSelection.swift).
@@ -279,7 +291,9 @@ For a later implementation slice:
   also contain historical codes, metals, crypto or statistical units.
 - Retain rate kind, original provider, feed, nominal units, effective date,
   publication time when defined, retrieval time, raw decimal precision and
-  derivation inputs. These details exceed the current provenance fields.
+  derivation inputs. An accepted basis records the source, rate kind, every leg
+  provider and the first leg's publication instant in its provenance; the other
+  details stay in the exact derivation.
 - Parse decimal tokens without binary floating-point conversion. Derive rates
   with exact rational arithmetic. If a saved decimal is required, define its
   precision and rounding explicitly; a reciprocal can be non-terminating.

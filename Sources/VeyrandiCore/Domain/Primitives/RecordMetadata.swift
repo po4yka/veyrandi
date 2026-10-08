@@ -5,6 +5,9 @@ public enum LifecycleState: Hashable, Sendable {
     case archived
     case trashed(removedAt: Date)
 
+    /// How long a trashed record stays recoverable before it may be purged.
+    public static let recoveryWindow: TimeInterval = 30 * 24 * 60 * 60
+
     public var hasFinancialEffect: Bool {
         if case .trashed = self { return false }
         return true
@@ -32,7 +35,7 @@ public struct RecordMetadata: Hashable, Sendable {
             update.timeIntervalSinceReferenceDate.isFinite, update >= createdAt
         else { throw DomainValidationError.invalidValue("record timestamps") }
         if case .trashed(let removal) = state {
-            guard removal.timeIntervalSinceReferenceDate.isFinite, removal >= createdAt else {
+            guard removal.timeIntervalSinceReferenceDate.isFinite, removal >= createdAt, update >= removal else {
                 throw DomainValidationError.invalidValue("removal timestamp")
             }
         }
@@ -54,6 +57,7 @@ public enum SpaceMode: Hashable, Sendable {
 }
 
 public struct Space: Hashable, Sendable, DomainEntity {
+    public static let stableTag = "Space"
     public let id: SpaceID
     public let name: String
     public let mode: SpaceMode
@@ -64,11 +68,11 @@ public struct Space: Hashable, Sendable, DomainEntity {
         id: SpaceID = .init(), name: String, mode: SpaceMode = .privateBook,
         ownerID: EntityID<LocalIdentity>, revision: Revision = .initial
     ) throws {
-        guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+        guard let label = DomainText.label(name, maximumLength: 100) else {
             throw DomainValidationError.invalidValue("space name")
         }
         self.id = id
-        self.name = name
+        self.name = label
         self.mode = mode
         self.ownerID = ownerID
         self.revision = revision

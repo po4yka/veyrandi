@@ -10,5 +10,5 @@ public enum FXRateKind: String, Codable, Sendable {
 public enum FXError: Error, Equatable, Sendable {
     case invalidRequest, invalidResponse, unsupported, missingCredential, unauthorized
     case quotaExceeded, transport, http(Int), responseTooLarge, resourceLimit
-    case unavailable, stale, conflict, sourceDisabled
+    case unavailable, stale, conflict, sourceDisabled, credentialStoreUnavailable
 }

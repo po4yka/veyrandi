@@ -48,6 +48,7 @@ struct RationalRepresentation: Hashable, Sendable {
     }
 
     init(numerator: SignedMagnitude, denominator: UnsignedMagnitude) {
+        assert(!denominator.isZero, "a rational denominator is never zero")
         self.numerator = numerator
         self.denominator = denominator
     }

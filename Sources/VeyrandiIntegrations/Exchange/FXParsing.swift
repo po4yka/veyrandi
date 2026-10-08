@@ -6,7 +6,9 @@ public enum FXDateText {
         String(format: "%04d-%02d-%02d", date.year, date.month, date.day)
     }
     public static func parse(_ text: String) throws -> FinancialDate {
-        guard text.range(of: #"^[0-9]{4}-[0-9]{2}-[0-9]{2}($|T)"#, options: .regularExpression) != nil else {
+        let date = "[0-9]{4}-[0-9]{2}-[0-9]{2}"
+        let time = #"T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?"#
+        guard text.range(of: "^\(date)(\(time))?\\z", options: .regularExpression) != nil else {
             throw FXError.invalidResponse
         }
         let parts = String(text.prefix(10)).split(separator: "-").compactMap { Int($0) }
@@ -29,10 +31,16 @@ public enum FXDateText {
 }
 
 enum FXNumeric {
-    static func decimal(_ text: String) throws -> ExactDecimal {
+    /// Reads a decimal token: plain digits with an optional fraction, optionally with an exponent. The decimal comma
+    /// (`80,5`) is read only when the source writes it, which is the Bank of Russia.
+    static func decimal(_ text: String, decimalComma: Bool = false) throws -> ExactDecimal {
+        if decimalComma, text.range(of: #"^[0-9]+,[0-9]+\z"#, options: .regularExpression) != nil {
+            return try ExactDecimal(text.replacingOccurrences(of: ",", with: "."))
+        }
+        guard text.range(of: #"^-?[0-9]+(\.[0-9]+)?[eE][+-]?[0-9]+\z"#, options: .regularExpression) != nil else {
+            return try ExactDecimal(text)
+        }
         let parts = text.lowercased().split(separator: "e", omittingEmptySubsequences: false)
-        guard parts.count <= 2 else { throw FXError.invalidResponse }
-        if parts.count == 1 { return try ExactDecimal(text.replacingOccurrences(of: ",", with: ".")) }
         guard let exponent = Int(parts[1]), (-128...128).contains(exponent) else { throw FXError.invalidResponse }
         let negative = parts[0].hasPrefix("-")
         let mantissa = String(parts[0]).replacingOccurrences(of: "-", with: "")

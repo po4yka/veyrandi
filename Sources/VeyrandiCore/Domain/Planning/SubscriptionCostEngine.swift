@@ -49,6 +49,7 @@ public enum SubscriptionCostEngine {
                 + input.records.access.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.subscriptions.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + input.records.actualLinks.map { PlanningEngineCapture.record($0.id, $0.metadata) }
+                + input.records.calendar.existing.map { PlanningEngineCapture.record($0.id, $0.metadata) }
                 + PlanningEngineCapture.ledger(input.ledger))
         guard input.subscription.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
@@ -56,22 +57,18 @@ public enum SubscriptionCostEngine {
                 gaps: ["inactive subscription"])
         }
         var state = SubscriptionCostState(context: context)
-        let slots = try ObligationCalendar.expand(
-            rule: input.rule, terms: input.records.recurrenceTerms,
-            within: input.period, context: input.records.calendar)
-        for slot in slots {
-            if slot.state == .paused || slot.state == .skipped { continue }
-            if case .existing(.skipped) = slot.state { continue }
-            guard
-                let term = input.records.terms.first(where: {
-                    $0.effective.contains(slot.dueDate) && $0.metadata.state.isActive
-                })
-            else {
-                state.scheduled.append(ExactEstimateRange())
-                state.gaps.append("subscription terms missing")
-                continue
-            }
-            try state.schedule(slot, charge: term.charge)
+        // The calendar expands only an active rule and active terms; anything else would read as a known zero.
+        if input.rule.metadata.state.isActive {
+            try scheduleSlots(input, state: &state)
+        } else {
+            state.scheduled.append(ExactEstimateRange())
+            state.gaps.append("subscription inactive recurrence rule")
+        }
+        if input.records.recurrenceTerms.contains(where: {
+            $0.terms.metadata.state.hasFinancialEffect && !$0.terms.metadata.state.isActive
+        }) {
+            state.scheduled.append(ExactEstimateRange())
+            state.gaps.append("subscription inactive recurrence terms")
         }
         try includeActuals(input, context: context, state: &state)
         let days = try accessDays(input.records.access, subscription: input.subscription, within: input.period)
@@ -79,6 +76,28 @@ public enum SubscriptionCostEngine {
         return try FinancialCalculationResult(
             context: context, formula: "subscription-cost-v1",
             value: state.result(days: days), gaps: state.gaps)
+    }
+    /// The nominal slot date selects the price term and is the reported date; a moved due date changes neither.
+    static func scheduleSlots(_ input: SubscriptionCostInput, state: inout SubscriptionCostState) throws {
+        let slots = try ObligationCalendar.expand(
+            rule: input.rule, terms: input.records.recurrenceTerms,
+            within: input.period, context: input.records.calendar)
+        for slot in slots {
+            if slot.state == .paused || slot.state == .skipped { continue }
+            if case .existing(.skipped) = slot.state { continue }
+            let nominal = slot.key.slot
+            guard
+                let term = input.records.terms.first(where: {
+                    $0.effective.contains(nominal) && $0.metadata.state.hasFinancialEffect
+                })
+            else {
+                state.scheduled.append(ExactEstimateRange())
+                state.dates.append(nominal)
+                state.gaps.append("subscription terms missing")
+                continue
+            }
+            try state.schedule(slot, charge: term.charge)
+        }
     }
     static func validate(_ input: SubscriptionCostInput, context: FinancialCalculationContext) throws {
         try input.subscription.metadata.require(spaceID: context.basis.spaceID)
@@ -95,7 +114,8 @@ public enum SubscriptionCostEngine {
                 throw DomainValidationError.missingReference("subscription terms")
             }
         }
-        for pair in zip(terms, terms.dropFirst()) where pair.0.effective.end >= pair.1.effective.start {
+        let effective = terms.filter { $0.metadata.state.hasFinancialEffect }
+        for pair in zip(effective, effective.dropFirst()) where pair.0.effective.end >= pair.1.effective.start {
             throw DomainValidationError.invalidValue("overlapping subscription terms")
         }
     }

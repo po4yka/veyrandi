@@ -51,4 +51,94 @@ struct ExactRationalTests {
         #expect(value.canonicalDenominator == "3")
         #expect(value == same)
     }
+
+    /// Reference fraction on `Int` with an independent Euclid reduction.
+    private struct Fraction: Equatable {
+        let numerator: Int
+        let denominator: Int
+
+        init(_ numerator: Int, _ denominator: Int) {
+            var divisor = abs(numerator), other = abs(denominator)
+            while other != 0 { (divisor, other) = (other, divisor % other) }
+            let common = max(divisor, 1)
+            let sign = denominator < 0 ? -1 : 1
+            self.numerator = sign * numerator / common
+            self.denominator = sign * denominator / common
+        }
+
+        func adding(_ rhs: Self) -> Self {
+            Self(numerator * rhs.denominator + rhs.numerator * denominator, denominator * rhs.denominator)
+        }
+
+        func multiplied(by rhs: Self) -> Self { Self(numerator * rhs.numerator, denominator * rhs.denominator) }
+
+        func divided(by rhs: Self) -> Self { Self(numerator * rhs.denominator, denominator * rhs.numerator) }
+    }
+
+    private func rational(_ value: Fraction) throws -> ExactRational {
+        try ExactRational(
+            numerator: ExactDecimal(String(value.numerator)), denominator: ExactDecimal(String(value.denominator)))
+    }
+
+    @Test("Seeded operation chains stay reduced with a positive denominator and hash by value")
+    func canonicalReduction() throws {
+        var generator = SplitMix64(seed: 0x5EED_0F34)
+        for _ in 0..<500 {
+            var expected = Fraction(
+                Int.random(in: -999...999, using: &generator), Int.random(in: 1...999, using: &generator))
+            var actual = try rational(expected)
+            #expect(actual.canonicalNumerator == String(expected.numerator))
+            #expect(actual.canonicalDenominator == String(expected.denominator))
+            for _ in 0..<3 {
+                let operand = Fraction(
+                    Int.random(in: 1...999, using: &generator) * (Bool.random(using: &generator) ? 1 : -1),
+                    Int.random(in: 1...999, using: &generator))
+                let other = try rational(operand)
+                switch Int.random(in: 0..<3, using: &generator) {
+                case 0:
+                    expected = expected.adding(operand)
+                    actual = try actual.adding(other)
+                case 1:
+                    expected = expected.multiplied(by: operand)
+                    actual = try actual.multiplied(by: other)
+                default:
+                    expected = expected.divided(by: operand)
+                    actual = try actual.divided(by: other)
+                }
+                #expect(actual.canonicalNumerator == String(expected.numerator))
+                #expect(actual.canonicalDenominator == String(expected.denominator))
+                let rebuilt = try rational(expected)
+                #expect(actual == rebuilt)
+                #expect(actual.hashValue == rebuilt.hashValue)
+                if abs(expected.numerator) > 1_000_000 || expected.denominator > 1_000_000 { break }
+            }
+        }
+    }
+
+    @Test(
+        "Multi-limb operands reduce to the lowest terms with a positive denominator",
+        arguments: [
+            (
+                "2436536037139274848426648041855199640", "222441237013097772832573818088631034",
+                "6686817703467044660", "610466653875831171"
+            ),
+            (
+                "-113687759736024268028651871389377035", "1269387586267799319268864282729712065",
+                "-651718759535842119", "7276805392361912821"
+            ),
+            (
+                "1811872463255073714315998746977138042", "35411247507059077834734272391005658",
+                "6502400916308486309", "127082966879392341"
+            ),
+            (
+                "-9303900201875727353807425934276206162", "6585461233840222488256295344200448346",
+                "-9763244160839084437", "6910592820499118921"
+            ),
+        ])
+    func multiLimbReduction(top: String, bottom: String, lowTop: String, lowBottom: String) throws {
+        let value = try ExactRational(numerator: ExactDecimal(top), denominator: ExactDecimal(bottom))
+        #expect(value.canonicalNumerator == lowTop)
+        #expect(value.canonicalDenominator == lowBottom)
+        #expect(try value.negated().canonicalDenominator == lowBottom)
+    }
 }

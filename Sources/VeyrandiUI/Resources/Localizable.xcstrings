@@ -517,6 +517,22 @@
         }
       }
     },
+    "Ready to build" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ready to build"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Готово к разработке"
+          }
+        }
+      }
+    },
     "Records for %@ could not be loaded. Your saved records are unchanged." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -581,6 +597,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Показать списком"
+          }
+        }
+      }
+    },
+    "The app is ready for its first feature." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The app is ready for its first feature."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение готово к первой функции."
           }
         }
       }

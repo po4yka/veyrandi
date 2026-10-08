@@ -15,14 +15,17 @@ extension LifeCalculationEngine {
         } else if context.cutoff < coverage.starts {
             status = .notStarted; days = nil
         } else if let expiry = coverage.expires {
-            status = context.cutoff <= expiry ? .inDateRange : .expired
-            days = max(0, context.cutoff.days(to: expiry))
+            let covered = context.cutoff <= expiry
+            status = covered ? .inDateRange : .expired
+            days = covered ? context.cutoff.days(to: expiry) : nil
         } else {
             status = .openEnded; days = nil
         }
         let records = [
-            FinancialInputCapture.record(.init(spaceID: context.basis.spaceID, id: item.id), metadata: item.metadata),
-            FinancialInputCapture.record(.init(spaceID: context.basis.spaceID, id: terms.id), metadata: terms.metadata),
+            try FinancialInputCapture.record(
+                .init(spaceID: context.basis.spaceID, id: item.id), metadata: item.metadata),
+            try FinancialInputCapture.record(
+                .init(spaceID: context.basis.spaceID, id: terms.id), metadata: terms.metadata),
         ]
         return try .init(
             context: context.capturing(records), formula: "warranty-dates",

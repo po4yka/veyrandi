@@ -60,4 +60,41 @@ struct DistributionTests {
         }
     }
 
+    func thresholds(
+        _ fixture: AnalyticsFixture, _ points: [(String, String)], policy: DistributionTailPolicy
+    ) throws -> ThresholdDistribution {
+        try ThresholdDistribution(
+            thresholds: points.map {
+                try DistributionThreshold(
+                    value: fixture.rational($0.0),
+                    below: RationalInterval(lower: fixture.rational($0.1), upper: fixture.rational($0.1)))
+            }, tailPolicy: policy)
+    }
+
+    @Test func oneSidedTailsAreBoundedOnlyWhenTheSourcePermitsThem() throws {
+        let fixture = try AnalyticsFixture()
+        let points = [("20000", "0.25"), ("100000", "0.5")]
+        let permitted = try thresholds(fixture, points, policy: .sourcePermitsOneSidedBounds)
+        let low = try #require(try permitted.position(of: fixture.rational("10000")))
+        #expect(try low.below.lower == fixture.rational("0"))
+        #expect(try low.below.upper == fixture.rational("0.25"))
+        let high = try #require(try permitted.position(of: fixture.rational("150000")))
+        #expect(try high.below.lower == fixture.rational("0.5"))
+        #expect(try high.below.upper == fixture.rational("1"))
+        let unavailable = try thresholds(fixture, points, policy: .unavailable)
+        #expect(try unavailable.position(of: fixture.rational("10000")) == nil)
+        #expect(try unavailable.position(of: fixture.rational("150000")) == nil)
+    }
+
+    @Test func aValueOnRepeatedThresholdsGetsTheWholeBand() throws {
+        let fixture = try AnalyticsFixture()
+        let distribution = try thresholds(
+            fixture, [("10", "0.2"), ("20", "0.4"), ("20", "0.5"), ("30", "0.7")], policy: .unavailable)
+        let position = try #require(try distribution.position(of: fixture.rational("20")))
+        #expect(try position.below.lower == fixture.rational("0.4"))
+        #expect(try position.below.upper == fixture.rational("0.5"))
+        let between = try #require(try distribution.position(of: fixture.rational("25")))
+        #expect(try between.below.lower == fixture.rational("0.5"))
+        #expect(try between.below.upper == fixture.rational("0.7"))
+    }
 }

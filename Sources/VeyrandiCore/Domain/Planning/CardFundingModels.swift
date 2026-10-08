@@ -1,4 +1,5 @@
 public struct CardReserveBinding: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardReserveBinding"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let card: ScopedReference<AccountUnit>
@@ -46,6 +47,7 @@ public struct CardFundingRequest: Hashable, Sendable {
     }
 }
 public struct CardReserveLink: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardReserveLink"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let request: CardFundingRequest
@@ -72,5 +74,7 @@ public struct CardReserveSummary: Hashable, Sendable {
     public let credit: Money?
     public let reserve: ExactQuantity
     public let unreservedDebt: ExactQuantity?
-    public let fundingShortage: ExactQuantity
+    /// The shortage of the whole funding read: all allocations against all liquid cash.
+    /// It is not the shortage of this card's reserve.
+    public let readFundingShortage: ExactQuantity
 }

@@ -29,14 +29,14 @@ enum DebtPortfolioValidation {
         var used: [ScopedReference<EventComponent>: Money] = [:]
         var linkedUses: [DebtActualSide: Money] = [:]
         for input in inputs where input.debt.metadata.state.hasFinancialEffect {
+            let index = DebtEventIndex(input.events)
             for dated in input.settlements where dated.settlement.metadata.state.hasFinancialEffect {
                 let parts = try DebtCalculationValidation.actualParts(dated)
                 for part in parts {
-                    guard
-                        let component = input.events.flatMap(\.components).first(where: { $0.id == part.component.id })
-                    else {
+                    guard let entry = index[part.component] else {
                         throw DomainValidationError.missingReference("debt portfolio actual")
                     }
+                    let component = entry.component
                     try part.actualMoney.require(currency: component.amount.currency)
                     let total = try (used[part.component] ?? Money(.zero, currency: part.actualMoney.currency)).adding(
                         part.actualMoney)
@@ -44,10 +44,9 @@ enum DebtPortfolioValidation {
                         throw DomainValidationError.outOfRange("global debt settlement cap")
                     }
                     used[part.component] = total
-                    let event = input.events.first { $0.components.contains(where: { $0.id == part.component.id }) }
-                    let movements = event?.movements.filter { $0.component.id == part.component.id } ?? []
+                    let movements = entry.movements
                     let limit = try DebtCalculationValidation.actualLimit(
-                        component: component, movements: movements, input: input)
+                        component: component, movements: movements, debt: input.debt)
                     let balanced =
                         movements.contains(where: { $0.amount.isPositive })
                         && movements.contains(where: { $0.amount.isNegative })

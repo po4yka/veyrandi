@@ -1,6 +1,7 @@
 import Foundation
 
 public struct LocalIdentity: Hashable, DomainEntity {
+    public static let stableTag = "LocalIdentity"
     public let id: EntityID<Self>
     public let displayName: String
 
@@ -22,6 +23,7 @@ public enum MembershipState: Hashable, Sendable {
 }
 
 public struct SpaceMember: Hashable, DomainEntity {
+    public static let stableTag = "SpaceMember"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let identityID: EntityID<LocalIdentity>
@@ -90,6 +92,7 @@ public struct AccessPolicy: Hashable, Sendable {
 
 /// Product rights only. This record does not prove enforcement by a remote service.
 public struct RoleGrant: Hashable, DomainEntity {
+    public static let stableTag = "RoleGrant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let policy: AccessPolicy
@@ -133,6 +136,7 @@ public struct InvitationTerms: Hashable, Sendable {
         permissions: Set<SpacePermission>, validity: GrantValidity
     ) throws {
         guard !permissions.isEmpty else { throw DomainValidationError.invalidValue("invitation permissions") }
+        guard validity.expiresAt != nil else { throw DomainValidationError.invalidValue("invitation expiry") }
         self.inviter = inviter
         self.recipientIdentity = recipientIdentity
         self.permissions = permissions
@@ -141,6 +145,7 @@ public struct InvitationTerms: Hashable, Sendable {
 }
 
 public struct SpaceInvitation: Hashable, DomainEntity {
+    public static let stableTag = "SpaceInvitation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: InvitationTerms
@@ -163,5 +168,26 @@ public struct SpaceInvitation: Hashable, DomainEntity {
             throw DomainValidationError.invalidState("invitation not pending")
         }
         try terms.validity.requireValid(at: instant)
+    }
+
+    /// Check that the inviter may still invite these permissions and that this identity may accept.
+    /// This method does not prove remote enforcement. It also does not change the invitation state.
+    public func validate(
+        inviter: SpaceMember, inviterGrant: RoleGrant, accepting identity: EntityID<LocalIdentity>,
+        accessRevision: AccessRevision, at instant: Date
+    ) throws {
+        guard inviter.id == terms.inviter.id else { throw DomainValidationError.missingReference("inviter") }
+        try inviter.metadata.require(spaceID: metadata.spaceID)
+        try inviterGrant.metadata.require(spaceID: metadata.spaceID)
+        guard inviterGrant.allows(.invite, member: inviter, at: instant, accessRevision: accessRevision) else {
+            throw DomainValidationError.invalidState("inviter lacks invite right")
+        }
+        guard terms.permissions.isSubset(of: inviterGrant.policy.permissions) else {
+            throw DomainValidationError.invalidValue("invitation permissions")
+        }
+        if let recipient = terms.recipientIdentity, recipient != identity {
+            throw DomainValidationError.scopeMismatch
+        }
+        try requireAcceptable(at: instant)
     }
 }

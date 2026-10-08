@@ -29,7 +29,7 @@ import VeyrandiCore
             storeID: base.basis.storeID, storeGeneration: base.basis.storeGeneration, accessRevision: access)
         #expect(throws: DomainValidationError.conflict) { try context.requireCurrent(changed) }
         let ref = ScopedReference(spaceID: base.metadata.spaceID, id: base.account.id)
-        let record = FinancialInputCapture.record(ref, metadata: base.metadata)
+        let record = try FinancialInputCapture.record(ref, metadata: base.metadata)
         let captured = try context.capturing([record])
         #expect(throws: DomainValidationError.conflict) {
             try captured.capturing([
@@ -52,15 +52,15 @@ extension CommonFinancialBoundaryTests {
     @Test func sameRevisionFieldsMergeWithoutDiscardingCapturedValues() throws {
         let base = try FinancialEngineFixture()
         let ref = ScopedReference(spaceID: base.metadata.spaceID, id: base.account.id)
-        let first = FinancialInputCapture.record(
+        let first = try FinancialInputCapture.record(
             ref, metadata: base.metadata, values: [.label(name: "name", value: base.account.name)])
-        let second = FinancialInputCapture.record(
+        let second = try FinancialInputCapture.record(
             ref, metadata: base.metadata, values: [.label(name: "type", value: base.account.type.rawValue)])
         let context = try FinancialCalculationContext(
             basis: base.basis, cutoff: base.day, reportingCurrency: .usd, inputs: [first])
         let captured = try context.capturing([second])
         #expect(captured.inputs.first?.values.count == 2)
-        let bad = FinancialInputCapture.record(
+        let bad = try FinancialInputCapture.record(
             ref, metadata: base.metadata, values: [.label(name: "name", value: "Different")])
         #expect(throws: DomainValidationError.conflict) { try captured.capturing([bad]) }
     }

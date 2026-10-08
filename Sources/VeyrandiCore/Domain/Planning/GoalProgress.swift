@@ -16,6 +16,7 @@ public enum GoalProgress {
         try goal.metadata.require(spaceID: current.spaceID)
         try target.metadata.require(spaceID: current.spaceID)
         guard goal.target.id == target.id, funding.read.cutoff == context.cutoff,
+            funding.read.reportingCurrency == context.reportingCurrency,
             funding.read.records.targets.first(where: { $0.id == target.id }) == target
         else {
             throw DomainValidationError.invalidValue("goal funding basis")
@@ -29,23 +30,16 @@ public enum GoalProgress {
                 + funding.read.records.uses.map { PlanningEngineCapture.record($0.id, $0.metadata) })
         guard goal.metadata.state.hasFinancialEffect, target.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
-                context: context, formula: "goal-progress-v1", value: nil,
+                context: context, formula: "goal-progress-v2", value: nil,
                 gaps: ["inactive goal or target"])
         }
-        var assignmentsKnown = true
-        var funded = PlanningEngineArithmetic.zero(context.reportingCurrency)
+        let desired = target.definition.target.map(MoneyCalculations.quantity)
+        let currency = target.definition.target?.currency ?? context.reportingCurrency
         var gaps: [String] = funding.gaps.isEmpty ? [] : ["incomplete funding backing"]
-        for allocation in funding.read.records.allocations where allocation.target == goal.target {
-            guard let remaining = funding.outstanding[allocation.id] else { continue }
-            guard let converted = try context.converted(remaining) else {
-                assignmentsKnown = false
-                gaps.append("goal assignment FX \(allocation.id.rawValue)")
-                continue
-            }
-            funded = try funded.adding(converted)
-        }
-        let desired = try target.definition.target.flatMap { try context.converted($0) }
-        if desired == nil { gaps.append("goal target unavailable") }
+        if funding.exactShortage.value.isPositive { gaps.append("funding shortage") }
+        let (funded, assignmentsKnown) = try fundedAmount(
+            for: goal.target, in: funding, currency: currency, context: context, gaps: &gaps)
+        if desired == nil { gaps.append("goal target missing") }
         let needed = try (assignmentsKnown ? desired : nil).map {
             PlanningEngineArithmetic.positive(try $0.subtracting(funded))
         }
@@ -56,9 +50,29 @@ public enum GoalProgress {
             $0.value.isPositive ? try funded.value.divided(by: $0.value) : nil
         }
         return try FinancialCalculationResult(
-            context: context, formula: "goal-progress-v1",
+            context: context, formula: "goal-progress-v2",
             value: GoalProgressCalculation(
                 target: goal.target, funded: funded, needed: needed,
                 overfunded: overfunded, ratio: ratio), gaps: gaps)
+    }
+
+    /// Sums the outstanding assignments of one target in `currency`. A missing rate adds a gap.
+    private static func fundedAmount(
+        for target: ScopedReference<FundingTarget>, in funding: FundingRun, currency: Currency,
+        context: FinancialCalculationContext, gaps: inout [String]
+    ) throws -> (funded: ExactQuantity, isKnown: Bool) {
+        var funded = PlanningEngineArithmetic.zero(currency)
+        var isKnown = true
+        for allocation in funding.read.records.allocations where allocation.target == target {
+            guard let remaining = funding.outstanding[allocation.id], !remaining.isZero else { continue }
+            guard let converted = try context.converted(remaining, to: currency) else {
+                isKnown = false
+                let gap = "goal assignment FX \(remaining.currency.code)/\(currency.code)"
+                if !gaps.contains(gap) { gaps.append(gap) }
+                continue
+            }
+            funded = try funded.adding(converted)
+        }
+        return (funded, isKnown)
     }
 }

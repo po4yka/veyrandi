@@ -21,9 +21,10 @@ import VeyrandiCore
             metadata: base.metadata, dates: .init(financialDate: base.day),
             content: .init(
                 components: [component], movements: [movement],
-                annotations: .init(conversionRates: [accepted, later])))
+                annotations: .init(conversionRates: [accepted])))
         var records = fixture.read.funding.records
         records.events = [event]
+        records.rates.append(later)
         records.balances[.init(spaceID: base.metadata.spaceID, id: fixture.cardUnit.id)] = .anchored(
             try Money("-20", currency: .usd))
         let read = CardFundingRead(

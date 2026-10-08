@@ -31,7 +31,11 @@ These intervals are not statistical confidence intervals.
 with at least one positive budget. Its finite threshold at `x` is
 `max(absolute, relative * abs(x))`, calculated in `Double`. An overflowing
 relative product fails explicitly. This policy controls location error; it does
-not use function residual as a substitute for location error.
+not use function residual as a substitute for location error. A relative-only budget
+shrinks with the root, so it cannot locate a root at zero: bisection toward zero stays
+unconverged until the interval reaches the smallest representable numbers, about 1,000
+halvings, and an evaluation with a positive error bound never proves it. `MoneyWeightedPolicy`
+therefore requires `absolute > 0` and throws `invalidTolerance` otherwise.
 
 ## Bounded root solving
 
@@ -95,7 +99,7 @@ counts, last attempted point and available last evaluation:
 | `uncertainEvaluation` | Evaluation bounds prevent the required sign decision |
 | `nonConverged` | The midpoint iteration budget ended |
 | `stagnation` | No distinct midpoint can be represented under the selected tolerance |
-| `evaluationFailed` | The caller's evaluator threw; failed attempts still count |
+| `evaluationFailed` | The caller's evaluator threw; failed attempts still count. `RootFailureEvidence.cause` names the thrown `AnalyticError` as `nonfiniteValue`, `unrepresentableBounds` or `invalidErrorBound`, and `other` for any other error |
 | `boundsOverflow` | A finite outward location bound cannot be represented |
 | `toleranceOverflow` | A finite threshold cannot be represented |
 
@@ -121,6 +125,10 @@ flows on each date before sign analysis. With `t_i = elapsed days / 365`, solve:
 Normalize by the largest absolute daily amount before binary evaluation. Exact
 ratios use half-even scale 15 at the coefficient conversion boundary. This
 normalization does not turn money into a numerical scalar that can be posted.
+If quantization removes every flow of one sign, such as a flow smaller than
+`5e-16` of the largest one that is the only flow of its sign, the outcome is the
+numerical failure `coefficientUnderflow`. A dropped flow that leaves both signs
+is inside the asserted evaluation error.
 The result retains original flows, policy, date basis and calculation context.
 
 The policy requires a positive absolute error for the normalized evaluator. The
@@ -129,25 +137,32 @@ power evaluation and accumulation. Core does not derive a certified libm bound.
 Supplying zero error is not allowed at this seam. The bound is conditional
 mathematical evidence, not a statistical confidence interval.
 
-An initial nonzero flow followed only by flows of the opposite sign has the
-stated conditional uniqueness property for `r > -1`. Other sign patterns return
-ambiguity and do not select a first root as a unique answer. An absent verified
+Net flows ordered by date with exactly one sign change, such as repeated
+contributions followed by withdrawals, have the stated conditional uniqueness
+property for `r > -1`: the generalized Descartes rule allows at most one positive
+root of the discount factor, and the opposite end signs guarantee one. Flows on
+one date are netted first. Patterns with more sign changes return ambiguity and do not select a first root as a unique answer. An absent verified
 sign bracket does not prove that no return exists. Numerical failure retains
 the root solver's bracket, residual, counts and reason.
 
-At an uncertain interior evaluation, an optional positive derivative lower bound
-can establish a location estimate:
+At an uncertain interior evaluation, an optional positive lower bound on the
+derivative magnitude `|NPV'(r)|` of the normalized evaluator can establish a
+location estimate. The sign of `NPV'` depends on the sign of the first flow, so
+only the magnitude is bounded. A bound of zero or below is rejected with
+`invalidDerivativeBound`:
 
-`radius <= (abs(estimated NPV) + absolute evaluation error) / derivative lower bound`.
+`radius <= (abs(estimated NPV) + absolute evaluation error) / derivative magnitude lower bound`.
 
-The caller asserts that the derivative bound holds throughout the verified
+The caller asserts that the derivative magnitude bound holds throughout the verified
 bracket. Core intersects this interval with that bracket, rounds endpoints
 outward and accepts it only when the location tolerance permits it. The residual
 remains tied to the evaluated point. Without that assertion, a small nominal
 residual does not establish a small rate error.
 
 The request allows at most 4096 flows and 4096 root iterations. TWR is a separate
-exact ratio calculation over valuations around external flows; it does not use
-the binary root solver. Capital growth uses explicit periodic returns and exact
-arithmetic. Statistical distribution bands and population resolution bounds are
+ratio calculation over valuations around external flows; it does not use the
+binary root solver. Its growth factors are exact, and its running product is
+quantized to 20 decimals, half-even, after each period and recorded. Capital growth uses explicit periodic returns and exact
+arithmetic with a recorded 20-decimal half-even quantization of the state after
+each period. Statistical distribution bands and population resolution bounds are
 also separate from numerical evaluation-error intervals.

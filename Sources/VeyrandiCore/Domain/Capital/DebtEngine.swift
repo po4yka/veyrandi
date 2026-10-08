@@ -27,14 +27,31 @@ public struct DatedDebtSettlement: Hashable, Sendable {
 
 public enum DebtAccrualPolicy: Hashable, Sendable { case datedTerms, interestFree }
 
+/// A fee charged to the debt after its opening. Fees earn no interest, so a charge never splits an accrual segment.
+public struct DatedDebtFee: Hashable, Sendable {
+    public let date: FinancialDate
+    public let amount: Money
+    public init(date: FinancialDate, amount: Money) throws {
+        try PlanningValidation.nonnegative(amount)
+        try amount.requireEntryPrecision()
+        self.date = date
+        self.amount = amount
+    }
+}
+
 public struct DebtCalculationRecords: Hashable, Sendable {
     public let terms: [DebtTerms]
     public let settlements: [DatedDebtSettlement]
     public let events: [LedgerEvent]
-    public init(terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = []) {
+    public let fees: [DatedDebtFee]
+    public init(
+        terms: [DebtTerms] = [], settlements: [DatedDebtSettlement] = [], events: [LedgerEvent] = [],
+        fees: [DatedDebtFee] = []
+    ) {
         self.terms = terms
         self.settlements = settlements
         self.events = events
+        self.fees = fees
     }
 }
 public struct DebtCalculationPolicy: Hashable, Sendable {
@@ -57,6 +74,7 @@ public struct DebtCalculationInput: Hashable, Sendable {
     public let terms: [DebtTerms]
     public let settlements: [DatedDebtSettlement]
     public let events: [LedgerEvent]
+    public let fees: [DatedDebtFee]
     public let accrualPolicy: DebtAccrualPolicy
     public let dayCount: DepositDayCount
     public let initialFees: Money
@@ -69,11 +87,13 @@ public struct DebtCalculationInput: Hashable, Sendable {
         terms = records.terms
         settlements = records.settlements
         events = records.events
+        fees = records.fees
         dayCount = policy.dayCount
         accrualPolicy = policy.accrual
         initialFees = policy.initialFees ?? Money(.zero, currency: debt.definition.principal.currency)
         try initialFees.require(currency: debt.definition.principal.currency)
         try PlanningValidation.nonnegative(initialFees)
+        try initialFees.requireEntryPrecision()
     }
 }
 
@@ -82,6 +102,7 @@ public struct DebtPosition: Hashable, Sendable {
     public let principal: ExactQuantity
     public let interest: ExactQuantity
     public let fees: ExactQuantity
+    /// Cash paid above the owed principal, interest or fees. Each of those portions is clamped at zero.
     public let overpayment: ExactQuantity
     public let paid: ExactQuantity
     public let waived: ExactQuantity
@@ -94,20 +115,22 @@ public enum DebtEngine {
         currentBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<DebtPosition> {
         try context.requireCurrent(currentBasis)
-        let captured = try context.capturing(
-            CapitalArithmetic.inputs([input.debt]) + CapitalArithmetic.inputs(input.terms)
-                + CapitalArithmetic.inputs(input.settlements.map(\.settlement)) + CapitalArithmetic.inputs(input.events)
-        )
+        let captured = try context.capturing(DebtInputCapture.inputs(input))
         try input.debt.metadata.require(spaceID: context.basis.spaceID)
-        guard input.opened <= context.cutoff, input.opened.days(to: context.cutoff) <= 36600 else {
-            throw DomainValidationError.outOfRange("debt horizon")
-        }
-        try DebtCalculationValidation.validate(input, space: context.basis.spaceID)
+        try DebtCalculationValidation.validateScope(input, space: context.basis.spaceID)
+        let identity = input.debt.id.rawValue.uuidString
         guard input.debt.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
-                context: captured, formula: "debt-position", value: nil,
-                gaps: ["inactive debt"])
+                context: captured, formula: "debt-position", value: nil, gaps: ["inactive debt: \(identity)"])
         }
+        guard input.opened <= context.cutoff else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "debt-position", value: nil, gaps: ["debt not yet open: \(identity)"])
+        }
+        guard input.opened.days(to: context.cutoff) <= 36600 else {
+            throw DomainValidationError.outOfRange("debt horizon")
+        }
+        try DebtCalculationValidation.validateRecords(input)
         let value = try DebtCalculationState(input: input).position(at: context.cutoff)
         return try FinancialCalculationResult(context: captured, formula: "debt-position", value: value)
     }

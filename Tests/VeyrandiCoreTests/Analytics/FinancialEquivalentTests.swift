@@ -54,10 +54,16 @@ struct FinancialEquivalentTests {
             EarningsBasis(period: fixture.range(0, 30), netIncome: fixture.money("100"), matchedHours: .one),
             EarningsBasis(period: fixture.range(31, 60), netIncome: fixture.money("100"), matchedHours: .one),
         ]
+        let mismatched = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis,
+            cost: fixture.money("100"), earnings: jobs)
+        #expect(mismatched.value == nil)
+        #expect(mismatched.gaps == ["unmatched earnings periods"])
+        let tooMany = try Array(repeating: #require(jobs.first), count: 4097)
         #expect(throws: DomainValidationError.self) {
             try FinancialEquivalentEngine.earning(
                 context: fixture.context, current: fixture.context.basis,
-                cost: fixture.money("100"), earnings: jobs)
+                cost: fixture.money("100"), earnings: tooMany)
         }
     }
 
@@ -76,4 +82,56 @@ struct FinancialEquivalentTests {
         #expect(try result.value?.periods == fixture.rational("2"))
     }
 
+    @Test func aLossMakingOrZeroIncomeJobMakesTheEquivalentUnavailable() throws {
+        let fixture = try AnalyticsFixture()
+        let period = try fixture.range(0, 30)
+        let profitable = try EarningsBasis(
+            period: period, netIncome: fixture.money("600"), matchedHours: fixture.rational("150"))
+        let loss = try EarningsBasis(
+            period: period, netIncome: fixture.money("-600"), matchedHours: fixture.rational("150"))
+        let zero = try EarningsBasis(
+            period: period, netIncome: fixture.money("0"), matchedHours: fixture.rational("10"))
+        let foreignLoss = try EarningsBasis(
+            period: period, netIncome: Money("-50", currency: .eur), matchedHours: fixture.rational("10"))
+        for jobs in [[profitable, loss], [profitable, zero], [profitable, foreignLoss]] {
+            let result = try FinancialEquivalentEngine.earning(
+                context: fixture.context, current: fixture.context.basis, cost: fixture.money("100"), earnings: jobs)
+            #expect(result.value == nil)
+            #expect(result.gaps == ["nonpositive job earnings"])
+        }
+    }
+
+    @Test func aNegativeSavingNeedIsACreditNotAMissingPace() throws {
+        let fixture = try AnalyticsFixture()
+        let noPace = try SavingPace(amount: fixture.money("0"), observedPeriod: fixture.range(0, 30))
+        let credit = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis, need: fixture.money("-50"), pace: noPace)
+        #expect(credit.value?.periods == .zero)
+        #expect(try credit.value?.credit == fixture.money("50"))
+        #expect(credit.gaps.isEmpty)
+        let need = try FinancialEquivalentEngine.saving(
+            context: fixture.context, current: fixture.context.basis, need: fixture.money("50"), pace: noPace)
+        #expect(need.value == nil)
+        #expect(need.gaps == ["positive saving pace"])
+    }
+
+    @Test func earningsInAnotherCurrencyNeedAnExplicitRate() throws {
+        let fixture = try AnalyticsFixture()
+        let job = try EarningsBasis(
+            period: fixture.range(0, 30), netIncome: Money("120", currency: .eur), matchedHours: fixture.rational("10"))
+        let rate = try ExchangeRateBasis(
+            pair: CurrencyPair(source: .eur, destination: .usd), rate: ExactDecimal("1.2"),
+            provenance: RateProvenance(source: "selected", date: fixture.day))
+        let withRate = try FinancialCalculationContext(
+            basis: fixture.context.basis, cutoff: fixture.day, reportingCurrency: .usd, rates: [rate])
+        // 120 EUR at 1.2 is 144 USD for 10 hours, so a cost of 72 USD is half a period and 5 hours.
+        let converted = try FinancialEquivalentEngine.earning(
+            context: withRate, current: withRate.basis, cost: fixture.money("72"), earnings: [job])
+        #expect(try converted.value?.incomePeriods == fixture.rational("0.5"))
+        #expect(try converted.value?.workHours == fixture.rational("5"))
+        let withoutRate = try FinancialEquivalentEngine.earning(
+            context: fixture.context, current: fixture.context.basis, cost: fixture.money("72"), earnings: [job])
+        #expect(withoutRate.value == nil)
+        #expect(!withoutRate.gaps.isEmpty)
+    }
 }

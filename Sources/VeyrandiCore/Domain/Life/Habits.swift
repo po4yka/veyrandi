@@ -1,4 +1,5 @@
 public struct HabitRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "HabitRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -27,6 +28,7 @@ public enum HabitOutcome: Hashable, Sendable {
 }
 
 public struct HabitOccurrence: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "HabitOccurrence"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let rule: ScopedReference<HabitRule>

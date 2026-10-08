@@ -14,10 +14,13 @@ public struct DepositCalculationInput: Hashable, Sendable {
     public let maturity: FinancialDate
     public let terms: [DepositTerms]
     public let cashFlows: [DepositCashFlow]
+    /// The ledger events that hold the received interest components that the agreement links.
+    public let events: [LedgerEvent]
     public init(
         agreement: DepositAgreement, opened: FinancialDate, maturity: FinancialDate,
-        terms: [DepositTerms], cashFlows: [DepositCashFlow] = []
+        terms: [DepositTerms], cashFlows: [DepositCashFlow] = [], events: [LedgerEvent] = []
     ) throws {
+        guard cashFlows.count <= 4096 else { throw DomainValidationError.outOfRange("deposit cash flows") }
         guard opened < maturity, cashFlows.allSatisfy({ $0.date >= opened && $0.date <= maturity }) else {
             throw DomainValidationError.outOfRange("deposit maturity")
         }
@@ -26,6 +29,7 @@ public struct DepositCalculationInput: Hashable, Sendable {
         self.maturity = maturity
         self.terms = terms
         self.cashFlows = cashFlows
+        self.events = events
     }
 }
 
@@ -48,18 +52,23 @@ public enum DepositEngine {
         try context.requireCurrent(currentBasis)
         try input.agreement.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.terms, space: context.basis.spaceID)
+        try input.agreement.validateReceivedInterest(
+            input.events, within: FinancialDateRange(start: input.opened, end: input.maturity))
         let end = min(context.cutoff, input.maturity)
-        guard input.opened <= end, input.opened.days(to: end) <= 36600 else {
-            throw DomainValidationError.outOfRange("deposit horizon")
-        }
-        let captured = try context.capturing(
-            CapitalArithmetic.inputs([input.agreement]) + CapitalArithmetic.inputs(input.terms))
-        let state = try DepositCalculationState(input: input, end: end, closeEarly: closeEarly)
+        let captured = try context.capturing(DepositInputCapture.inputs(input, closeEarly: closeEarly))
+        let identity = input.agreement.id.rawValue.uuidString
         guard input.agreement.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
-                context: captured, formula: "deposit-accrual", value: nil,
-                gaps: ["inactive deposit"])
+                context: captured, formula: "deposit-accrual", value: nil, gaps: ["inactive deposit: \(identity)"])
         }
+        guard input.opened <= end else {
+            return try FinancialCalculationResult(
+                context: captured, formula: "deposit-accrual", value: nil, gaps: ["deposit not yet open: \(identity)"])
+        }
+        guard input.opened.days(to: end) <= 36600 else {
+            throw DomainValidationError.outOfRange("deposit horizon")
+        }
+        let state = try DepositCalculationState(input: input, end: end, closeEarly: closeEarly)
         return try FinancialCalculationResult(context: captured, formula: "deposit-accrual", value: state.evaluate())
     }
 }

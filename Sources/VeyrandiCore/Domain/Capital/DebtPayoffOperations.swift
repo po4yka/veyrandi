@@ -1,15 +1,33 @@
 extension DebtPayoffState {
-    mutating func accrue(from start: FinancialDate, to end: FinancialDate) throws {
+    /// Interest accrues over the open segment of each loan, not date by date. A non-additive day count such as
+    /// 30/360 then gives the same interest whatever zero-effect dates lie inside the segment.
+    mutating func accrue(to date: FinancialDate) throws {
         for index in request.loans.indices {
             let input = request.loans[index].input
-            let accrued = try DebtAccrual.interest(principal: balances[index], input: input, from: start, to: end)
-            interests[index] = try interests[index].adding(accrued)
-            fees[index] = try fees[index].adding(ExactRational(request.loans[index].feesByDate[end]?.amount ?? .zero))
+            let accrued = try DebtAccrual.interest(
+                principal: balances[index], input: input, from: segmentStarts[index], to: date)
+            interests[index] = try interests[index].adding(accrued.subtracting(segmentInterest[index]))
+            segmentInterest[index] = accrued
+            fees[index] = try fees[index].adding(feeCharges[index][date] ?? .zero)
         }
+    }
+
+    /// A payment or an accepted settlement changes the principal, so it ends the segment of its loan.
+    mutating func closeSegment(_ index: Int, on date: FinancialDate) {
+        segmentStarts[index] = date
+        segmentInterest[index] = .zero
+    }
+
+    /// A payment posts the accrued interest in whole minor units (half-even), as a lender's ledger does. Dates without
+    /// a payment never round, so sub-minor interest still carries, and the exact denominators stop growing.
+    private mutating func postInterest(_ index: Int) throws {
+        let posted = try CapitalArithmetic.money(interests[index], currency: currency(index))
+        interests[index] = ExactRational(posted.amount)
     }
 
     mutating func pay(_ index: Int, date: FinancialDate, amount: ExactRational) throws -> ExactRational {
         var available = try amount.divided(by: reportingMultipliers[index])
+        if amount.isPositive { try postInterest(index) }
         let firstFees = request.order == .feesInterestPrincipal
         let first = try CapitalArithmetic.minimum(available, firstFees ? fees[index] : interests[index])
         available = try available.subtracting(first)
@@ -23,6 +41,7 @@ extension DebtPayoffState {
         interests[index] = try interests[index].subtracting(interest)
         let used = try principal.adding(fee).adding(interest)
         if used.isPositive {
+            closeSegment(index, on: date)
             payments.append(
                 try DebtPayoffPayment(
                     actualSettlement: nil,
@@ -60,7 +79,11 @@ extension DebtPayoffState {
     }
     private func stable(_ index: Int) -> String { request.loans[index].input.debt.id.rawValue.uuidString }
     private func rate(_ index: Int, date: FinancialDate) -> ExactDecimal {
-        request.loans[index].input.terms.first { $0.metadata.state.hasFinancialEffect && $0.effective.contains(date) }?
-            .annualRate ?? .zero
+        // An interest-free loan accrues nothing, whatever its terms say.
+        guard request.loans[index].input.accrualPolicy != .interestFree else { return .zero }
+        return request.loans[index].input.terms.first {
+            $0.metadata.state.hasFinancialEffect && $0.effective.contains(date)
+        }?
+        .annualRate ?? .zero
     }
 }

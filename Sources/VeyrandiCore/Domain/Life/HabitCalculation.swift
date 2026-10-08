@@ -25,6 +25,8 @@ public struct HabitSummary: Hashable, Sendable {
     public let avoided: Int
     public let consumed: Int
     public let unknown: Int
+    /// Slots after the cutoff. They are neither missing data nor part of the streaks.
+    public let upcoming: Int
     public let longestAvoidedStreak: Int
     public let currentAvoidedStreak: Int
     public let slots: [FinancialDate]

@@ -65,11 +65,24 @@ struct FXContractTests {
         #expect(await recorder.recorded().isEmpty)
     }
 
-    @Test(arguments: [401, 403, 429, 500]) func safeHTTPFailures(_ status: Int) async throws {
-        let expected: FXError = status == 429 ? .quotaExceeded : (status == 500 ? .http(500) : .unauthorized)
+    @Test(arguments: [401, 403, 429, 500]) func keylessHTTPFailures(_ status: Int) async throws {
+        let expected: FXError = status == 429 ? .quotaExceeded : .http(status)
         await #expect(throws: expected) {
             try await client(.nbg, transport: FXFixtureTransport("private response body", status: status))
                 .fetch(FXQuery(source: .nbg))
+        }
+    }
+
+    @Test(arguments: [401, 403, 429, 500]) func keyedHTTPFailures(_ status: Int) async throws {
+        let expected: FXError =
+            switch status {
+            case 429: .quotaExceeded
+            case 500: .http(500)
+            default: .unauthorized
+            }
+        await #expect(throws: expected) {
+            try await client(.currencyAPI, transport: FXFixtureTransport("private response body", status: status))
+                .fetch(FXQuery(source: .currencyAPI))
         }
     }
 
@@ -151,7 +164,8 @@ struct FXContractTests {
                   "exchange_rate": "123.456",
                   "record_date": "2026-09-30"
                 }
-              ]
+              ],
+              "meta": { "total-count": 1, "total-pages": 1 }
             }
             """#
         let table = try await client(.treasury, transport: FXFixtureTransport(payload)).fetch(
@@ -179,5 +193,142 @@ struct FXContractTests {
         }
         await #expect(throws: CancellationError.self) { try await operation.value }
         #expect(await recorder.recorded().isEmpty)
+    }
+}
+
+/// A dated read of a timestamp-based provider must not return a publication from after the requested day (F168).
+struct FXDatedTimestampTests {
+    /// 2026-09-30T00:00:00Z, 2026-10-01T23:59:59Z and 2026-10-02T00:00:00Z.
+    private static let september30 = (1_790_726_400, "2026-09-30T00:00:00Z")
+    private static let lateOctober1 = (1_790_899_199, "2026-10-01T23:59:59Z")
+    private static let october2 = (1_790_899_200, "2026-10-02T00:00:00Z")
+
+    private func payload(_ source: FXSource, _ stamp: (Int, String)) -> String {
+        switch source {
+        case .openExchangeRates: return #"{"timestamp":\#(stamp.0),"base":"USD","rates":{"EUR":0.9}}"#
+        case .exchangeRateHost:
+            return #"{"success":true,"timestamp":\#(stamp.0),"source":"USD","quotes":{"USDEUR":0.9}}"#
+        default:
+            return #"{"meta":{"last_updated_at":"\#(stamp.1)"},"data":{"EUR":{"code":"EUR","value":0.9}}}"#
+        }
+    }
+
+    private func read(_ source: FXSource, _ stamp: (Int, String)) async throws -> FXTable {
+        try await fxClient(source, transport: FXFixtureTransport(payload(source, stamp)))
+            .fetch(FXQuery(source: source, period: .date(fxDay(2026, 10, 1))))
+    }
+
+    private static let sources: [FXSource] = [.openExchangeRates, .exchangeRateHost, .currencyAPI]
+
+    @Test(arguments: sources) func publicationAfterTheRequestedDayFails(_ source: FXSource) async throws {
+        await #expect(throws: FXError.invalidResponse) { try await read(source, Self.october2) }
+    }
+
+    @Test(arguments: sources) func earlierPublicationKeepsItsOwnDate(_ source: FXSource) async throws {
+        let table = try await read(source, Self.september30)
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 9, 30)])
+    }
+
+    @Test(arguments: sources) func publicationLateOnTheRequestedDayIsAccepted(_ source: FXSource) async throws {
+        let table = try await read(source, Self.lateOctober1)
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(2026, 10, 1)])
+    }
+}
+
+/// A bad value for a code outside the registry is ignored; a bad value for a registered code fails the read (F185).
+struct FXRowValidationTests {
+    private func rates(_ rates: String, source: FXSource = .openExchangeRates) async throws -> FXTable {
+        let payload = #"{"timestamp":1790985600,"base":"USD","rates":\#(rates)}"#
+        return try await fxClient(source, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: source))
+    }
+
+    @Test(arguments: [
+        #"{"XYZ":null,"EUR":0.9}"#, #"{"XAU":{"a":1},"EUR":0.9}"#, #"{"XYZ":true,"EUR":0.9}"#,
+        #"{"XYZ":"n/a","EUR":0.9}"#, #"{"XYZ":0,"EUR":0.9}"#,
+    ])
+    func badValueForAnUnregisteredCodeKeepsTheOtherRows(_ rates: String) async throws {
+        let table = try await self.rates(rates)
+        #expect(table.observations.map(\.quote.quote) == ["EUR"])
+    }
+
+    @Test(arguments: [#"{"EUR":0}"#, #"{"EUR":-1}"#, #"{"EUR":1234567890123456789012345678901234567890}"#])
+    func badValueForARegisteredCodeFailsTheRead(_ rates: String) async throws {
+        await #expect(throws: FXError.invalidResponse) { try await self.rates(rates) }
+    }
+
+    @Test func nullNextUpdateIsAbsent() async throws {
+        let payload = """
+            {"result":"success","base_code":"USD","time_last_update_unix":1790985600,\
+            "time_next_update_unix":null,"rates":{"EUR":0.9}}
+            """
+        let table = try await fxClient(.exchangeRateOpen, transport: FXFixtureTransport(payload))
+            .fetch(FXQuery(source: .exchangeRateOpen))
+        #expect(table.nextUpdateAt == nil)
+        #expect(table.observations.count == 1)
+    }
+
+    @Test func nullItemDateKeepsTheBatchDate() async throws {
+        let payload = """
+            [{"date":"2026-10-03T00:00:00.000Z","currencies":[{"code":"USD","quantity":1,"rate":2.6,\
+            "validFromDate":"2026-10-03T00:00:00.000Z","date":null}]}]
+            """
+        let table = try await fxClient(.nbg, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: .nbg))
+        #expect(table.observations.count == 1)
+        #expect(table.observations.first?.evidence.publication?.rawDate == nil)
+    }
+}
+
+/// Table order is a total order, so the same data in any input order gives the same table (F737).
+struct FXTableOrderTests {
+    @Test func nbgItemsThatTieOnEveryKeyUseTheRawDateText() async throws {
+        let rawDates = (0..<8).map { "2026-10-03T00:00:00.00\($0)Z" }
+        func table(_ order: [String]) async throws -> FXTable {
+            let items = order.map {
+                #"{"code":"USD","quantity":1,"rate":2.6,"validFromDate":"2026-10-03T00:00:00.000Z","date":"\#($0)"}"#
+            }.joined(separator: ",")
+            let payload = #"[{"date":"2026-10-03T00:00:00.000Z","currencies":[\#(items)]}]"#
+            return try await fxClient(.nbg, transport: FXFixtureTransport(payload)).fetch(FXQuery(source: .nbg))
+        }
+        let forward = try await table(rawDates)
+        let backward = try await table(rawDates.reversed())
+        #expect(forward.observations.compactMap(\.evidence.publication?.rawDate) == rawDates)
+        #expect(forward == backward)
+    }
+
+    @Test func treasuryUnmappedEntriesWithEqualIdentifiersKeepValueOrder() async throws {
+        func table(_ values: [String]) async throws -> FXTable {
+            let items = values.map {
+                #"{"country_currency_desc":"Zimbabwe-Dollar","exchange_rate":"\#($0)","record_date":"2026-09-30"}"#
+            }.joined(separator: ",")
+            let body = #"{"data":[\#(items)],"meta":{"total-count":\#(values.count),"total-pages":1}}"#
+            let transport = FXScriptedTransport { _ in FXHTTPResponse(status: 200, data: Data(body.utf8)) }
+            let period = try fxRange(fxDay(2026, 8, 2), fxDay(2026, 9, 30))
+            return try await fxClient(.treasury, transport: transport)
+                .fetch(FXQuery(source: .treasury, period: period))
+        }
+        let ascending = ["0.4", "0.5", "7"]
+        let forward = try await table(ascending)
+        let backward = try await table(ascending.reversed())
+        #expect(forward.unmapped.compactMap(\.value?.canonicalString) == ascending)
+        #expect(forward == backward)
+    }
+}
+
+/// A provider instant before 1990-01-01 is a wrong answer, not a 1970 table (F209).
+struct FXTimestampBoundTests {
+    private func read(_ seconds: Int) async throws -> FXTable {
+        let payload = #"{"timestamp":\#(seconds),"base":"USD","rates":{"EUR":0.9}}"#
+        return try await fxClient(.openExchangeRates, transport: FXFixtureTransport(payload))
+            .fetch(FXQuery(source: .openExchangeRates))
+    }
+
+    @Test(arguments: [0, 1, 631_151_999])
+    func timestampBefore1990Fails(_ seconds: Int) async throws {
+        await #expect(throws: FXError.invalidResponse) { try await read(seconds) }
+    }
+
+    @Test func timestampOnTheFirstDayOf1990IsAccepted() async throws {
+        let table = try await read(631_152_000)
+        #expect(table.observations.map(\.evidence.referenceDate) == [try fxDay(1990, 1, 1)])
     }
 }

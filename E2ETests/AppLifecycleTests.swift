@@ -39,10 +39,8 @@ final class AppLifecycleTests: XCTestCase {
             "The app must be in the foreground at \(checkpoint)."
         )
         XCTAssertTrue(app.navigationBars["Veyrandi"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Ready to build"].waitForExistence(timeout: 10))
-        XCTAssertTrue(
-            app.staticTexts["The app is ready for its first feature."].waitForExistence(timeout: 10)
-        )
+        XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["home.description"].waitForExistence(timeout: 10))
 
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = checkpoint

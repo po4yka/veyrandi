@@ -30,7 +30,7 @@ execution. It does not create an unavailable snapshot.
 All retained input fields and dependencies remain in a saved basis, including
 fields that the expression does not read. Any disclosure or export adapter must
 check this full retained basis. Checking only the final value or used fields is
-insufficient.
+insufficient. `ResolvedContextInput` also requires every reference to lie in the snapshot space, and with a disclosed period it requires the selected-basis date and the financial date of every dated retained input to lie inside that period.
 
 ## Dates and selection
 
@@ -74,6 +74,19 @@ orders ready steps by stable step identifier. Query selection, captured inputs,
 instructions, and gap descriptions have stable order. Numeric contracts impose
 separate representation limits and return errors when arithmetic exceeds them.
 
+The order of captured inputs and the text of gap descriptions use the key "type
+tag, colon, identifier". The type tag is the `stableTag` that each `DomainEntity`
+type declares. It equals the type name as a literal, so a module move does not
+change the order, and a rename changes it only when the tag is edited. A scan
+test checks that each tag equals its type name and that no tag repeats. The key
+is an in-memory order, not a persistence format.
+
+The executor checks the kind of every present operand before it handles a missing
+operand. A label in an addition, a scalar as the money amount of a conversion, or
+a non-rate rate operand fails whether or not another operand is missing. A sum
+adds its present operands to the declared unit before a strict sum returns the
+missing result, so a unit mismatch fails with complete or incomplete data.
+
 ## Coverage and trace
 
 Strict operations propagate missing input. A `.partial` sum is the sole explicit
@@ -82,7 +95,13 @@ one value is available. If all supplied values are missing, the result is
 unavailable. An empty sum with no gaps returns exact zero in its declared unit.
 Missing sibling fields do not erase a known field in an explicit partial sum.
 
-A literal or a formula over only known fields cannot hide query gaps. Any basis
+The text of an unavailable reason or a partial coverage list shows at most ten
+sorted gap descriptions, then one entry "and N more gaps". This is a display
+bound. The basis, the trace omission sets, and a saved basis keep every gap.
+
+A literal or a formula over only known fields cannot hide query gaps. A literal
+missing datum may only repeat gaps that the basis records; any other gap fails
+with an invalid value after the scope check. Any basis
 gap that no partial sum explicitly accounts for makes the final result
 unavailable. Each instruction retains its operand values, output, omissions,
 and optional quantization. Every instruction must contribute to the output DAG;
@@ -127,7 +146,7 @@ They do not automatically compile each internal operation into the generic
 `CalculationProgram` instruction DAG.
 
 A complete exact kernel output can be projected with
-`FinancialCalculationResult.inputValue(name:)`. A trusted adapter can put that
+`FinancialCalculationResult.inputValue(name:currentReadBasis:)`, which fails with a conflict when the result's read is not the current read. A trusted adapter can put that
 field in a resolved input, execute a program and create a snapshot through
 `CalculationEvaluation.makeSnapshot`. That snapshot traces the projection program;
 it does not claim an instruction trace of the record kernel. Retain the original

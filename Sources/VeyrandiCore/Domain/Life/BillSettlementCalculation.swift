@@ -4,6 +4,7 @@ public enum BillSettlementKind: Hashable, Sendable {
     case disputed
 }
 public struct BillSettlement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BillSettlement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let share: ScopedReference<BillShare>
@@ -59,5 +60,10 @@ public struct BillSummary: Hashable, Sendable {
     public let read: BillCalculationRead
     public let personalCost: ExactQuantity
     public let receivable: ExactQuantity
+    /// Converted received amounts of non-personal shares.
+    /// personalCost + receivable + receivedTotal + forgivenTotal equals the converted shares.
+    public let receivedTotal: ExactQuantity
+    /// Sum of the converted forgiven amounts of non-personal shares.
+    public let forgivenTotal: ExactQuantity
     public let participants: [BillParticipantSummary]
 }

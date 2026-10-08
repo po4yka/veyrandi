@@ -24,15 +24,23 @@ extension LifeCalculationEngine {
         try read.context.requireCurrent(currentReadBasis)
         try read.list.metadata.require(spaceID: read.context.basis.spaceID)
         try PlanningValidation.unique(read.items.map(\.id))
-        guard Set(read.items.map(\.id)) == Set(read.list.items.map(\.id)), read.items.count <= 10000 else {
+        guard read.items.count <= 10000 else { throw DomainValidationError.outOfRange("shopping items") }
+        let linked = Set(read.list.items.map(\.id))
+        guard linked.isSubset(of: Set(read.items.map(\.id))) else {
             throw DomainValidationError.missingReference("shopping list items")
         }
         var total = MoneyCalculations.quantity(Money(.zero, currency: read.context.reportingCurrency))
         var checked = total
         var selected: [ScopedReference<ShoppingItem>] = []
         var gaps: [String] = []
-        for item in read.items {
+        for item in read.items.sorted(by: { $0.id.rawValue.uuidString < $1.id.rawValue.uuidString }) {
             try item.metadata.require(spaceID: read.context.basis.spaceID)
+            if !linked.contains(item.id) {
+                guard !item.metadata.state.hasFinancialEffect else {
+                    throw DomainValidationError.missingReference("shopping list items")
+                }
+                continue
+            }
             guard item.list.id == read.list.id else { throw DomainValidationError.missingReference("shopping list") }
             guard item.metadata.state.hasFinancialEffect else { continue }
             guard let amount = try shoppingAmount(item.definition.pricing, context: read.context) else {

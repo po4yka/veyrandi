@@ -36,30 +36,23 @@ struct LedgerCommandWorkingRead {
         }
     }
 
+    /// Pre-command history protects a unit currency whatever the order of the operations, so an earlier
+    /// operation that rewrites an opening or event cannot hide the cause behind a currency mismatch.
+    func requireStableHistoricalCurrencies(in operations: [LedgerCommandOperation]) throws {
+        for case .unit(let value) in operations {
+            guard let old = units.first(where: { $0.id == value.id }), old.currency != value.currency else { continue }
+            if historicalUnits.contains(old.id) { throw DomainValidationError.invalidState("historical unit currency") }
+        }
+    }
+
     mutating func apply(
         _ operation: LedgerCommandOperation, command: ScopedReference<CommandResult>, at instant: Date
     ) throws {
         switch operation {
         case .account(let value): try updateAccount(value, at: instant)
         case .unit(let value): try updateUnit(value, at: instant)
-        case .opening(let value):
-            let old = openings.first { $0.id == value.id }
-            let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
-            guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
-                throw DomainValidationError.missingReference("opening unit")
-            }
-            let updated = try AccountOpening(
-                id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
-            openings.removeAll { $0.id == value.id }
-            openings.append(updated)
-        case .event(let value):
-            let old = events.first { $0.id == value.id }
-            if let old, !old.metadata.state.hasFinancialEffect {
-                throw DomainValidationError.invalidState("correction of removed event")
-            }
-            let updated = try rebasedEvent(value, previous: old, at: instant)
-            events.removeAll { $0.id == value.id }
-            events.append(updated)
+        case .opening(let value): try updateOpening(value, at: instant)
+        case .event(let value): try updateEvent(value, at: instant)
         case .category(let value): try updateCategory(value, at: instant)
         case .counterparty(let value): try updateCounterparty(value, at: instant)
         case .trashEvents(let ids):
@@ -69,16 +62,44 @@ struct LedgerCommandWorkingRead {
         }
     }
 
+    mutating func updateOpening(_ value: AccountOpening, at instant: Date) throws {
+        let old = openings.first { $0.id == value.id }
+        if let old, old.accountUnit.id != value.accountUnit.id {
+            throw DomainValidationError.invalidState("historical opening unit")
+        }
+        let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
+        guard let unit = units.first(where: { $0.id == value.accountUnit.id }) else {
+            throw DomainValidationError.missingReference("opening unit")
+        }
+        let updated = try AccountOpening(
+            id: value.id, metadata: metadata, unit: unit, amount: value.amount, date: value.date)
+        openings.upsert(updated, id: \.id)
+    }
+
+    mutating func updateEvent(_ value: LedgerEvent, at instant: Date) throws {
+        let old = events.first { $0.id == value.id }
+        if let old, !old.metadata.state.hasFinancialEffect {
+            throw DomainValidationError.invalidState("correction of removed event")
+        }
+        if old?.isBilateralSide == true || (old != nil && value.isBilateralSide) {
+            throw DomainValidationError.bilateralSideRequiresPairedCommand
+        }
+        let updated = try rebasedEvent(value, previous: old, at: instant)
+        events.upsert(updated, id: \.id)
+    }
+
     mutating func updateUnit(_ value: AccountUnit, at instant: Date) throws {
         let old = units.first { $0.id == value.id }
         if let old, old.account != value.account, unitHasHistory(old.id) {
             throw DomainValidationError.invalidState("historical unit account")
         }
+        if let old, old.currency != value.currency, unitHasHistory(old.id) {
+            throw DomainValidationError.invalidState("historical unit currency")
+        }
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try AccountUnit(
             id: value.id, metadata: metadata, account: value.account, currency: value.currency)
-        units.removeAll { $0.id == value.id }
-        units.append(updated)
+        units.upsert(updated, id: \.id)
     }
 
     func unitHasHistory(_ id: EntityID<AccountUnit>) -> Bool {
@@ -95,8 +116,7 @@ struct LedgerCommandWorkingRead {
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Account(
             id: value.id, metadata: metadata, name: value.name, type: value.type, inclusion: value.inclusion)
-        accounts.removeAll { $0.id == value.id }
-        accounts.append(updated)
+        accounts.upsert(updated, id: \.id)
     }
 
     mutating func updateCategory(_ value: Category, at instant: Date) throws {
@@ -105,16 +125,14 @@ struct LedgerCommandWorkingRead {
         let updated = try Category(
             id: value.id, metadata: metadata, name: value.name, parent: value.parent,
             applicability: value.applicability)
-        categories.removeAll { $0.id == value.id }
-        categories.append(updated)
+        categories.upsert(updated, id: \.id)
     }
 
     mutating func updateCounterparty(_ value: Counterparty, at instant: Date) throws {
         let old = counterparties.first { $0.id == value.id }
         let metadata = try rebasedMetadata(value.metadata, previous: old?.metadata, at: instant)
         let updated = try Counterparty(id: value.id, metadata: metadata, name: value.name, roles: value.roles)
-        counterparties.removeAll { $0.id == value.id }
-        counterparties.append(updated)
+        counterparties.upsert(updated, id: \.id)
     }
 
     func rebasedMetadata(
@@ -126,7 +144,7 @@ struct LedgerCommandWorkingRead {
         let revision = try previous.map { try $0.revision.advanced() } ?? .initial
         let createdAt = previous?.createdAt ?? value.createdAt
         guard instant >= (previous?.updatedAt ?? value.updatedAt) else {
-            throw DomainValidationError.invalidValue("command timestamp")
+            throw DomainValidationError.invalidValue("command timestamp precedes record update")
         }
         return try RecordMetadata(
             spaceID: spaceID, revision: revision, createdAt: createdAt,
@@ -168,5 +186,16 @@ struct LedgerCommandWorkingRead {
             content: .init(
                 components: components, movements: movements, classifications: classifications,
                 annotations: value.content.annotations))
+    }
+}
+
+extension Array {
+    /// Replaces the element with the same ID in place, so list order does not depend on edit history, or appends it.
+    mutating func upsert<ID: Equatable>(_ value: Element, id: KeyPath<Element, ID>) {
+        if let index = firstIndex(where: { $0[keyPath: id] == value[keyPath: id] }) {
+            self[index] = value
+        } else {
+            append(value)
+        }
     }
 }

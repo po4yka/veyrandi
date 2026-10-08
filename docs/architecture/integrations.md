@@ -43,7 +43,9 @@ See [connector architecture](../connectors/architecture.md) and
 | App | Reviewed registry and concrete adapter composition | No duplicated normalization or ledger rules |
 
 The host owns credentials and authentication; the adapter describes the supported
-profile and request needs. Store secrets through the approved Keychain service.
+profile and request needs. A connector identifier is the service identifier of
+its connection profile, and a feed scope is valid only for a dataset and region
+that the source capability supports. Store secrets through the approved Keychain service.
 Do not put values in manifests, logs, Shortcuts, evidence exports, or ledger backup.
 Native OAuth needs the provider's approved callback and public-client flow.
 Restricted keys need declared permissions; disclose when those cannot be verified.
@@ -97,6 +99,9 @@ Track progress per connection, account and dataset. Durable staging checkpoints,
 the batch start cursor, and the final accepted source cursor are different state.
 A staged page can permit resumable reading without claiming financial completion.
 Persist its contents and accepted progress consistently before advancing.
+A staged progress record holds a batch start or staged page cursor. A complete
+record holds no staged page cursor; a source without cursors may complete with none.
+Only an active checkpoint is current.
 
 When a source requires a complete multi-page change batch, stage all pages and
 validate completeness before applying its financial replacement effects atomically.
@@ -110,7 +115,9 @@ linkage remains reviewable; amount-only matching cannot merge distinct purchases
 An expired cursor starts a bounded reviewed rescan, preserving accepted identity
 and unavailable-history gaps. Source edits cannot erase user corrections silently.
 
-Each run carries its connection and scope generation. Pause, unlink, access loss,
+Each run carries its connection and scope generation. One connection generation
+covers scope changes: adding or removing an account or dataset, a pause, or an
+unlink bumps it. Pause, unlink, access loss,
 or scope change invalidates pending work. Reject a late page before staging and
 again before commit. Cancellation cannot undo an already committed command.
 Disconnect clears local credentials and reports remote revocation accurately;
@@ -184,3 +191,12 @@ coverage and result identity without pretending an unavailable external action
 occurred. Revoking app access does not cancel a provider mandate or recall an
 exported copy. Provider-owned mandates execute under provider authority, not an
 always-running local scheduler.
+
+A provider action result in the `confirmed` or `pending` state must carry the
+provider reference. Handed-off, failed, cancelled and unknown results may have none,
+because the provider may not have answered. A result is never `draft`. Payment,
+transfer and exchange terms need an amount and a source account, and only an
+exchange carries a quote expiry.
+
+An outcome record that links an accepted ledger event must also reference its source
+evidence, and it validates only against an authorization result that is not trashed.

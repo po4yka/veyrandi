@@ -13,7 +13,7 @@ actor FXPagedTransport: FXHTTPTransport {
         index += 1
         let payload = """
             {"data":[{"country_currency_desc":"\(label)","exchange_rate":"0.9","record_date":"2026-09-30"}],
-             "meta":{"total-pages":2}}
+             "meta":{"total-count":2,"total-pages":2}}
             """
         return FXHTTPResponse(status: 200, data: Data(payload.utf8))
     }

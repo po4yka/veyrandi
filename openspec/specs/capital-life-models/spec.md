@@ -168,3 +168,1073 @@ Reports SHALL determine a component's account attribution with accepted conversi
 #### Scenario: Later inverse observation follows a transfer
 - **WHEN** a historical transfer sends USD 10 and receives EUR 8 at an accepted rate of EUR 0.8/USD and a later opposite-direction observation is parity
 - **THEN** each account retains half of the original component attribution in the later report.
+
+### Requirement: Bill settlement records
+A shared bill SHALL store its reimbursements, forgiveness and disputes as durable BillSettlement records. A received settlement MUST name a repayment actual component. A forgiven settlement MUST carry a reason. A disputed settlement MUST carry no actual. Every settlement amount MUST be positive.
+
+#### Scenario: Received settlement names its actual
+- **WHEN** a received settlement for 30 names a debt principal component
+- **THEN** the share's received total increases by 30
+- **AND** the settlement creates no income
+
+#### Scenario: Forgiven settlement without a reason
+- **WHEN** a forgiven settlement has an empty reason
+- **THEN** creation fails with an invalid-value error
+
+### Requirement: Future bill actual disclosure
+Bill calculation SHALL resolve the bill's actual expense even when its financial date is after the cutoff. A bill whose actual is dated after the cutoff MUST return a result with no value and the gap `bill-future-actual`. It MUST NOT throw. The other bill validations still apply.
+
+#### Scenario: Actual after the cutoff
+- **WHEN** a bill's expense actual has financial date 2024-03-10 and the cutoff is 2024-03-01
+- **THEN** the result has no value
+- **AND** its gaps contain `bill-future-actual`
+
+#### Scenario: Actual on the cutoff
+- **WHEN** a bill's expense actual has the cutoff as its financial date
+- **THEN** the result has a bill summary and no future-actual gap
+
+### Requirement: Bill portfolio coverage
+Core SHALL validate several bills together. For each receivable Debt the effective share amounts of all supplied bills MUST NOT exceed the Debt principal. For each repayment actual component the converted native claims of all supplied received settlements MUST NOT exceed the component's claim limit. A violation fails with an out-of-range error. Single-bill calculation keeps its per-bill checks.
+
+#### Scenario: Two bills over-claim one Debt
+- **WHEN** a receivable Debt has principal 100 and two bills each hold an 80 share linked to it
+- **THEN** each bill passes alone
+- **AND** portfolio validation fails with `outOfRange("bill receivable coverage")`
+
+#### Scenario: Two bills over-claim one repayment
+- **WHEN** a repayment component of 100 is claimed by received settlements of 60 in one bill and 60 in another
+- **THEN** portfolio validation fails with `outOfRange("bill actual coverage")`
+
+#### Scenario: Claims within the limits
+- **WHEN** two bills claim 40 and 60 of a repayment component of 100 and 30 and 50 of a Debt principal of 100
+- **THEN** portfolio validation succeeds
+
+### Requirement: Removed bill share scope
+Bill validation MUST check the bill identity of every supplied share, including removed shares. A removed share of another bill MUST fail with a missing-reference error. A financially effective settlement that names a removed share MUST fail with `invalidValue("bill settlement share")`. A removed settlement MUST be ignored.
+
+#### Scenario: Removed share of another bill
+- **WHEN** a trashed share that belongs to another bill is supplied
+- **THEN** bill calculation fails with `missingReference("split bill")`
+
+#### Scenario: Active settlement of a removed share
+- **WHEN** an effective settlement names a trashed share of the same bill
+- **THEN** bill calculation fails with `invalidValue("bill settlement share")`
+
+#### Scenario: Removed settlement of a removed share
+- **WHEN** a trashed settlement names a trashed share of the same bill
+- **THEN** bill calculation succeeds and the settlement has no effect
+
+### Requirement: Linked principal repayment actuals
+A bill received settlement and a business reimbursement allocation SHALL accept a repayment actual whose movements are all positive, or a debtPrincipal component whose movements net to zero and include a positive movement. For a share that links a receivable Debt with a linked position account, the claim limit of the balanced shape MUST be the amount on that linked side. Without a linked account the limit MUST be the sum of the positive movements. Other shapes MUST fail with an invalid-value error.
+
+#### Scenario: Balanced linked receipt
+- **WHEN** a bill share links a receivable whose linked position decreases by 40 while cash increases by 40, and a received settlement of 40 names that component
+- **THEN** the settlement is valid and the share's received total is 40
+
+#### Scenario: Balanced receipt over the linked side
+- **WHEN** the same component is claimed with a received settlement of 41
+- **THEN** calculation fails with `outOfRange("bill actual coverage")`
+
+#### Scenario: Unbalanced mixed movements
+- **WHEN** a debtPrincipal component has movements of -40 and +30
+- **THEN** a settlement or reimbursement that names it fails with an invalid-value error
+
+#### Scenario: Business reimbursement of a balanced principal
+- **WHEN** a reimbursement allocation names a balanced debtPrincipal component with movements -40 and +40
+- **THEN** the allocation is valid with a limit of 40
+
+### Requirement: Accepted conversion basis required
+When a bill settlement or business allocation needs the accepted conversion of its event and that event has no eligible rate for the currency pair at the event's financial date, calculation MUST fail with `missingReference("accepted conversion basis")`. It MUST NOT report a currency mismatch. A rate dated after the event's financial date is not eligible.
+
+#### Scenario: No accepted rate
+- **WHEN** a foreign-currency business allocation names an event with no conversion rate
+- **THEN** calculation fails with `missingReference("accepted conversion basis")`
+
+#### Scenario: Rate dated after the event
+- **WHEN** the only rate for the pair is dated one day after the event's financial date
+- **THEN** calculation fails with `missingReference("accepted conversion basis")`
+
+### Requirement: Native claim quantization
+Bill and business cap checks SHALL quantize the aggregate native claim for a component to the component currency's minor units with half-even rounding before they compare it with the component amount. Quantization MUST use the aggregate claim of the component, not each claim alone.
+
+#### Scenario: Rounded-up counterpart
+- **WHEN** a EUR component of 32.07 has accepted EUR to USD rate 1.25 and a USD claim of 40.09 is made
+- **THEN** the native claim is 32.07 and the claim is valid
+
+#### Scenario: One minor unit over
+- **WHEN** the USD claim is 40.10
+- **THEN** the native claim is 32.08 and calculation fails with an out-of-range error
+
+### Requirement: Bill summary order and totals
+A bill summary SHALL order participant rows by participant ID, then by share ID, whatever the input order. It MUST report `receivedTotal` and `forgivenTotal` for shares that are not personal. For every summary, `personalCost + receivable + receivedTotal + forgivenTotal` MUST equal the sum of the converted share amounts.
+
+#### Scenario: Reordered shares
+- **WHEN** the same shares are supplied in two different orders
+- **THEN** the participant rows are in the same order in both summaries
+
+#### Scenario: Forgiveness identity
+- **WHEN** a bill of 100 has a personal share 60, a share 40 with 10 received and 10 forgiven
+- **THEN** personal cost is 60, receivable is 20, received total is 10 and forgiven total is 10
+
+### Requirement: Bill dispute bounds
+A bill share's disputes dated on or before the cutoff MUST NOT total more than the share amount. A larger total fails with `outOfRange("bill share dispute")`. The reported disputed amount of a share SHALL be the smaller of the dispute total and its outstanding amount, so a later payment or forgiveness supersedes a dispute and never makes the calculation fail.
+
+#### Scenario: Payment after a dispute
+- **WHEN** a share of 100 has a dispute of 100 and a received settlement of 50
+- **THEN** outstanding is 50 and disputed is 50
+
+#### Scenario: Disputes over the share
+- **WHEN** a share of 100 has two disputes of 60
+- **THEN** calculation fails with `outOfRange("bill share dispute")`
+
+### Requirement: Business client eligibility
+A business allocation that names a client MUST name a counterparty that has financial effect and the client role. A missing or trashed counterparty fails with `missingReference("business client")`. A counterparty without the client role fails with `invalidValue("business client role")`. The counterparty record is a captured input.
+
+#### Scenario: Merchant as client
+- **WHEN** an allocation names a counterparty whose only role is merchant
+- **THEN** calculation fails with `invalidValue("business client role")`
+
+#### Scenario: Trashed client
+- **WHEN** an allocation names a trashed counterparty with the client role
+- **THEN** calculation fails with `missingReference("business client")`
+
+### Requirement: Business refunds and tax rule coverage
+A business summary SHALL report the gap `business-net-negative-expense` when refunds in the period make net expenses negative. A tax profit base MUST subtract only non-negative expenses. A tax choice whose rule is trashed MUST be skipped. A tax choice whose rule does not cover the period end MUST add the gap `business-tax-rule-not-effective` and contribute no tax. In both cases the summary keeps income, expenses and profit.
+
+#### Scenario: Refund above expenses
+- **WHEN** a period has income 100, expense 20 and a refund allocated as expense 50
+- **THEN** expenses are -30 and the result has `business-net-negative-expense`
+- **AND** a positive-profit tax base is 100
+
+#### Scenario: Rule not covering the period end
+- **WHEN** a tax rule ends before the period end
+- **THEN** the summary is returned with estimated tax zero and the gap `business-tax-rule-not-effective`
+
+#### Scenario: Trashed rule
+- **WHEN** a tax choice names a trashed rule
+- **THEN** the summary is returned and the rule adds no tax and no gap
+
+### Requirement: Life rate bounds
+A manual tax rate and a shopping user tax rate SHALL be fractions from 0 through 1 inclusive. A value outside that range fails with `outOfRange("fraction")`.
+
+#### Scenario: Unit typo
+- **WHEN** a manual tax rate of 10 is entered for 0.10
+- **THEN** creation fails with `outOfRange("fraction")`
+
+#### Scenario: Full rate
+- **WHEN** a shopping tax rate of 1 is entered
+- **THEN** creation succeeds
+
+### Requirement: Calculation snapshot and query invariants
+A calculation query SHALL order its selection by space, stable type tag and identity. A calculation definition SHALL store source vintages sorted and without duplicates, and each vintage MUST be a valid name. A calculation result with an unavailable value MUST carry an unavailable coverage with the same reason. Snapshot creation MUST require active record metadata at the initial revision.
+
+#### Scenario: Same identity in two spaces
+- **WHEN** a selection holds pointers with the same type and UUID in two spaces
+- **THEN** their order does not depend on the input order
+
+#### Scenario: Unsorted vintages
+- **WHEN** a definition is created with vintages b, a, b
+- **THEN** it stores a, b
+
+#### Scenario: Different coverage reason
+- **WHEN** a result has an unavailable value with reason "x" and unavailable coverage with reason "y"
+- **THEN** creation fails with an invalid-value error
+
+#### Scenario: Trashed snapshot metadata
+- **WHEN** a snapshot is made from trashed metadata
+- **THEN** creation fails with an invalid-state error
+
+### Requirement: Context link apportionment rules
+Effective context links for one target SHALL be unique by context. Two distinct apportioned links MAY share a target. Apportioned shares MUST NOT total more than the available amount. `validateFullyApportioned` additionally requires the total to equal the available amount, for views that claim a fully apportioned total. Partial apportionment is a valid stored state and is scaled by the report allocation.
+
+#### Scenario: Duplicate context
+- **WHEN** two effective apportioned links name the same context and target with 60 and 40 for 100
+- **THEN** fully apportioned validation fails with an invalid-value error
+
+#### Scenario: Partial shares
+- **WHEN** links of two contexts hold 30 and 20 for an available 100
+- **THEN** the cap rule holds and fully apportioned validation fails with `invalidValue("context shares total")`
+
+#### Scenario: Full shares
+- **WHEN** links of two contexts hold 60 and 40 for an available 100
+- **THEN** fully apportioned validation succeeds
+
+### Requirement: Habit occurrence validation
+Habit validation SHALL check the space of every occurrence. It MUST check rule identity and slot membership only for occurrences with financial effect. An effective occurrence whose slot is inside the history period and is not a nominal slot MUST fail with `missingReference("habit nominal slot")`. An effective occurrence whose slot is outside the history period MUST be ignored. A consumed outcome that links an actual MUST link an effective event dated on or before the cutoff with at least one effective expense or fee component, else the calculation fails with `invalidValue("habit actual coverage")`.
+
+#### Scenario: Trashed off-slot occurrence
+- **WHEN** a trashed occurrence names a date that a later pause removed from the slots
+- **THEN** the calculation succeeds and ignores the occurrence
+
+#### Scenario: Occurrence outside the period
+- **WHEN** an effective occurrence names a slot after the history period end
+- **THEN** the calculation succeeds and ignores it
+
+#### Scenario: Paused slot inside the period
+- **WHEN** an effective occurrence names a date inside the period that a pause removed
+- **THEN** the calculation fails with `missingReference("habit nominal slot")`
+
+#### Scenario: Income as consumption
+- **WHEN** a consumed outcome links an event that has only an income component
+- **THEN** the calculation fails with `invalidValue("habit actual coverage")`
+
+### Requirement: Habit future slots and estimate gaps
+Slots after the cutoff SHALL be counted as `upcoming`. They MUST NOT change the unknown count, the streaks or the gaps. A missing estimate on an avoided slot MUST add the gap `habit-unknown-estimate`. A missing exchange rate MUST add the gap `habit-rate:<currency code>`. The avoided cost stays an exact quantity, and a non-complete coverage marks it as incomplete. A baseline cost has no effective date. A recalculation SHALL use the current rule, the result captures the rule revision, and an avoided occurrence that states its estimate keeps that estimate.
+
+#### Scenario: Period past the cutoff
+- **WHEN** a daily habit has history over March, the cutoff is March 10, and slots 1 through 10 are avoided
+- **THEN** longest and current streaks are 10, unknown is 0 and upcoming is 21
+
+#### Scenario: Missing estimate
+- **WHEN** an avoided slot has no estimate and the rule has no baseline
+- **THEN** the gap is `habit-unknown-estimate`
+
+#### Scenario: Missing rate
+- **WHEN** an avoided estimate is in EUR and no rate to the reporting currency exists
+- **THEN** the gap is `habit-rate:EUR`
+
+#### Scenario: Stated estimate survives a baseline edit
+- **WHEN** a rule baseline changes after an avoided occurrence stated its own estimate
+- **THEN** that occurrence still contributes its stated estimate
+
+### Requirement: Shopping list items
+A shopping calculation SHALL require every item that the list links. An item that the list does not link MUST be ignored when it has no financial effect, and MUST fail with `missingReference("shopping list items")` when it has effect. More than 10000 items MUST fail with `outOfRange("shopping items")`. Estimated items and gaps SHALL be ordered by item ID.
+
+#### Scenario: Unlinked trashed item
+- **WHEN** the supplied items include a trashed item that the list no longer links
+- **THEN** the estimate ignores it
+
+#### Scenario: Unlinked effective item
+- **WHEN** the supplied items include an effective item that the list does not link
+- **THEN** the calculation fails with `missingReference("shopping list items")`
+
+#### Scenario: Item limit
+- **WHEN** 10001 items are supplied
+- **THEN** the calculation fails with `outOfRange("shopping items")`
+
+### Requirement: Warranty days remaining
+A warranty summary SHALL report `daysRemaining` of zero on the last covered day and a positive count before it. An expired warranty MUST report no days remaining. A warranty that has not started, is open ended or is inactive reports none.
+
+#### Scenario: Expiry boundary
+- **WHEN** coverage expires on 2024-06-30
+- **THEN** the cutoff 2024-06-29 gives status inDateRange with 1 day, 2024-06-30 gives inDateRange with 0 days, and 2024-07-01 gives expired with no days
+
+### Requirement: Work pay duration and quantities
+Work pay SHALL derive paid time from whole milliseconds, rounded half-even from the shift timing, and MUST NOT build exact values from `String(Double)`. A shift whose paid time is below half a millisecond pays zero hours. Per pay basis: hourly pay accepts no pieces and no fixed periods; fixed pay requires positive fixed periods and accepts no pieces and no overtime; piece pay requires positive pieces and accepts no fixed periods and no overtime. A violation fails with `invalidValue("fixed pay periods")`, `invalidValue("piece count")` or `invalidValue("unused work quantity")`. Effective shifts of one job MUST NOT overlap. Intervals are half open, so a shift that starts when another ends is valid. Overlapping shifts fail with `invalidValue("overlapping work shifts")`.
+
+#### Scenario: Fractional timestamps
+- **WHEN** a shift runs from 800000000.1 to 800028800.3 seconds with no break at 10 per hour
+- **THEN** paid time is exactly 28800.2 seconds, so paid hours are exactly 288002/36000
+- **AND** gross pay is that value times 10, with no digit from binary noise
+
+#### Scenario: Tiny shift
+- **WHEN** a shift lasts 0.00001 seconds
+- **THEN** the calculation succeeds with zero paid hours
+
+#### Scenario: Piece pay without pieces
+- **WHEN** piece pay has zero pieces
+- **THEN** the calculation fails with `invalidValue("piece count")`
+
+#### Scenario: Unused quantity
+- **WHEN** hourly pay has 3 pieces
+- **THEN** the calculation fails with `invalidValue("unused work quantity")`
+
+#### Scenario: Overlapping shifts
+- **WHEN** two effective shifts of one job run 08:00 to 12:00 and 11:00 to 15:00
+- **THEN** the calculation fails with `invalidValue("overlapping work shifts")`
+
+#### Scenario: Adjacent shifts
+- **WHEN** two effective shifts of one job run 08:00 to 12:00 and 12:00 to 15:00
+- **THEN** both are paid
+
+### Requirement: Unconsumed life links
+Ledger and plan links on Job income components, OwnedItem purchase and asset position, ShoppingList checkout and WorkEstimate SHALL be scope-checked at creation and SHALL NOT be resolved by any calculation. Existence, effectiveness and purpose of the target belong to the command layer. A calculation that starts to consume such a link MUST first add a validator and capture the linked record.
+
+#### Scenario: Foreign-space checkout
+- **WHEN** a shopping list names a checkout event of another space
+- **THEN** creation fails with a scope error
+
+### Requirement: Deterministic report order
+A report SHALL list rows in one defined order that does not depend on random identifiers or hash seeds. Events SHALL be ordered by the selected date, then financial date, then recording instant, then event id. Rows of one component SHALL follow the component and split order of the event, and the rows of a multi-account component SHALL follow account id. Grouped totals SHALL list groups in a defined key order: day groups by date, currency groups by currency code, purpose groups by the purpose declaration order, and category, counterparty and account groups by id, with the absent key first. Identical inputs SHALL give equal reports.
+
+#### Scenario: Rows follow dates, not identifiers
+- **WHEN** two events have the same selected date and different financial dates, and a third has an earlier selected date, and their ids sort in the reverse order
+- **THEN** the report rows list the earlier selected date first, then the earlier financial date
+
+#### Scenario: Multi-account rows are stable
+- **WHEN** one component has movements in three accounts and the report is calculated 50 times
+- **THEN** every report has the same row order, sorted by account id, and all reports are equal
+
+#### Scenario: Day groups sort as dates
+- **WHEN** rows exist on 9 October and 10 October, and on 9 September and 10 October
+- **THEN** day groups list 9 October before 10 October and 9 September before 10 October
+
+### Requirement: Report rate coverage and elapsed average
+Savings rate SHALL require positive income and no gap that changes an income, expense or refund value. Relative period change SHALL require a positive previous net spending, no such gap in either report, and no report whose period extends past the cutoff. A rate gap for a row that is not income, expense or refund, and a cash-rate gap, SHALL NOT block either percentage. Average daily spending SHALL divide net spending by the days from the period start through the earlier of the period end and the cutoff, and SHALL be absent when no day of the period has elapsed. `FinancialReport.flowTotalsComplete` SHALL state whether every income, expense and refund row has a known value and every selected undated event contributes no such row.
+
+#### Scenario: Unrelated gaps do not hide the savings rate
+- **WHEN** income is 1000, net spending is 400, and an unrated transfer principal row in another currency also exists
+- **THEN** savings rate is 0.60 and the report keeps its rate gap
+
+#### Scenario: Unknown expense value hides the savings rate
+- **WHEN** an expense row has no reporting rate
+- **THEN** savings rate is absent and `flowTotalsComplete` is false
+
+#### Scenario: Period in progress
+- **WHEN** the period is 1 to 31 October, the cutoff is 10 October and 100 was spent
+- **THEN** average daily spending is 10
+- **AND** the report keeps the future-period gap
+
+#### Scenario: No elapsed day
+- **WHEN** the cutoff is before the period start
+- **THEN** average daily spending is absent and no division by zero occurs
+
+#### Scenario: Growth with a complete report
+- **WHEN** aligned periods have spending 100 and 120 and no gap changes a flow value
+- **THEN** change is 20 and relative change is 0.20
+
+### Requirement: Aligned period comparison
+A comparison SHALL require the same selection, date basis and reporting currency, and SHALL require the previous period to end before the current period starts. Unequal period lengths SHALL be allowed and `sameDuration` SHALL state whether the lengths are equal. Comparison gap ids SHALL name their side with the prefix `previous:` or `current:`.
+
+#### Scenario: Swapped or overlapping periods
+- **WHEN** the previous report starts after the current report starts, or the periods share a day
+- **THEN** the comparison fails with an invalid value and returns no change
+
+#### Scenario: Gap side
+- **WHEN** only the previous report has a missing EUR rate
+- **THEN** the comparison gap is `previous:report-rate:EUR` and no `current:` gap exists
+
+### Requirement: Report group coverage
+A report group SHALL state how many of its rows have an unknown reporting value and how many have an unknown cash side. A group total SHALL NOT be shown as complete when either count is positive.
+
+#### Scenario: Group with an unrated currency
+- **WHEN** every row of a Groceries group is in a currency without a reporting rate
+- **THEN** the group expenses total is 0 and `unknownValueRows` equals the row count
+
+#### Scenario: Complete group
+- **WHEN** every row of a group has known values
+- **THEN** both counts are 0
+
+### Requirement: Report drill-down sources
+Drill-down SHALL list the selected source of each report row as component, optional split, original amount and the exact selected share. The sum of the selected amounts of the sources SHALL equal the report total in the original currency of the component. A split or a context share SHALL NOT expose the whole component amount.
+
+#### Scenario: Split selection
+- **WHEN** a component of 100 has a 40 and a 60 split and the report selects the 40 split category
+- **THEN** drill-down lists one source with the split and original amount 40
+- **AND** the selected amount equals the report expense in the same currency
+
+#### Scenario: Context share
+- **WHEN** a context links half of an event and the report selects that context
+- **THEN** each source of the event has share 1/2
+
+### Requirement: Query-scoped report associations
+Report validation SHALL check a tag link only when its tag is selected, and a context link only when its context is selected. It SHALL still require unique ids and the report space for all supplied links. A link that the query does not select SHALL NOT make a report fail. A selected link with a missing target event, component or split SHALL fail the report as a missing reference. When several selected links are invalid, the error SHALL come from the link with the lowest event id.
+
+#### Scenario: Unselected broken link
+- **WHEN** a context link refers to an event that is not in the ledger and the query selects no context
+- **THEN** the report is calculated
+
+#### Scenario: Selected broken link
+- **WHEN** the query selects a context whose link refers to a missing event
+- **THEN** the report fails with a missing reference
+
+#### Scenario: Deterministic error
+- **WHEN** a selected context has one link to a missing event and one apportioned link above its cap, on events with different ids
+- **THEN** the error is the same in every run and comes from the lower event id
+
+### Requirement: Trashed report selections
+A report SHALL reject a selected tag or context whose own record has no financial effect. It SHALL ignore a context link that has no financial effect.
+
+#### Scenario: Selecting a trashed context
+- **WHEN** the query selects a context in the trashed state
+- **THEN** the report fails with an invalid state and returns no rows
+
+#### Scenario: Selecting a trashed tag
+- **WHEN** the query selects a tag in the trashed state
+- **THEN** the report fails with an invalid state
+
+### Requirement: Per-currency context apportionment
+An apportioned context share SHALL be capped by the sum of the event components in the currency of the share, and SHALL scale only components in that currency. A component whose currency has no share from the selected contexts SHALL get factor zero unless a full reference selects the event. An event with components in several currencies SHALL NOT fail a report.
+
+#### Scenario: Mixed-currency event
+- **WHEN** an event has an EUR expense 100 and a USD fee 10, and a context links an EUR share of 30
+- **THEN** the report for that context shows 30 EUR of the expense, and the USD fee has factor zero
+- **AND** the report is calculated
+
+#### Scenario: Share above the currency cap
+- **WHEN** an EUR share of 120 is linked to that event
+- **THEN** the report fails with an out-of-range error for context shares
+
+### Requirement: Bounded report cost
+Report validation, row selection and ledger component lookup SHALL use indexes built once per read. Their cost SHALL grow linearly with events, links and rows, and report calculation SHALL stop when its task is cancelled.
+
+#### Scenario: Large report
+- **WHEN** a report reads 20000 events with a tag link on each and selects one tag
+- **THEN** the report completes within the test time limit
+
+#### Scenario: Cancelled report
+- **WHEN** the task is cancelled during a report calculation
+- **THEN** the calculation throws cancellation and returns no partial report
+
+### Requirement: Exact report totals fail closed
+Report totals SHALL stay exact rationals. When the exact sum of rows exceeds the 4096-digit rational bound, the report SHALL fail with `outOfRange("rational representation")` and SHALL NOT return a partial or rounded report.
+
+#### Scenario: Totals beyond the digit bound
+- **WHEN** a report sums rows with so many distinct rational denominators that the exact total exceeds 4096 digits
+- **THEN** the report fails with an out-of-range error for the rational representation and returns no value
+
+### Requirement: Same-day cash retention order
+Cash retention SHALL process the effective movements of one financial day in a fixed order that does not depend on data-entry time: first every receipt movement of all events of that day, then every principal transfer of that day, then every spending movement of that day. Within one class the order SHALL be the recorded time, then the stable identifier bytes. A same-day receipt is available to a same-day spend with age zero. The result MUST be equal for any entry order of the same financial facts.
+
+#### Scenario: Spend entered before income
+- **WHEN** income 100 and expense 60 have the same financial day, the expense has the earlier recorded time, and the unit has an opening of 0 on an earlier day
+- **THEN** the expense consumes the income lot with age 0 days
+- **AND** the known consumed amount is 60, the unknown consumed amount is 0, the retained amount is 40 and there is no gap
+
+#### Scenario: Entry order does not matter
+- **WHEN** the same two events are recorded in the opposite order, or with equal recorded times
+- **THEN** the summaries, consumed lots, deficits and gaps are equal to the first case
+
+#### Scenario: Transfer between receipt and spend
+- **WHEN** on one day unit A receives income 100, transfers 100 to unit B, and unit B spends 60
+- **THEN** the spend on unit B consumes the income lot with age 0 days, whatever the recorded times are
+
+### Requirement: Window-bound cash retention replay
+Cash retention SHALL replay events up to the end of the requested window. The cutoff only bounds the window and the read freshness. Remaining lots, retained amounts, deficits and gaps SHALL describe the balance at the end of the window, and the result MUST retain the window. An opening dated after the window end is not applied and gives the gap "opening after window end".
+
+#### Scenario: Window before the cutoff
+- **WHEN** the window is January, the cutoff is in December, and a 30-unit expense is dated in November
+- **THEN** the retained amount and the deficits are those at the end of January and do not include the November expense
+
+### Requirement: Participating cash units
+Cash retention SHALL replay a unit only when the unit and its account have financial effect and the account is a liquid funding account other than a credit account. A unit of a trashed record, or of an account that is not liquid funding such as a credit account, MUST add no queue, summary, deficit or gap. A movement of such a unit MUST NOT consume or receive a lot. A principal transfer to such a unit leaves the cash system, and a principal transfer from such a unit enters with unknown origin. An archived record keeps its financial effect.
+
+#### Scenario: Credit account spending
+- **WHEN** an expense of 40 is recorded on a credit account unit and the ledger has no other unit
+- **THEN** the result has no summary, no deficit and no unmatched spending gap
+
+#### Scenario: Trashed unit
+- **WHEN** a unit is trashed
+- **THEN** it adds no gap, queue or summary
+
+#### Scenario: Archived event
+- **WHEN** an archived income event and a trashed income event have the same amount
+- **THEN** only the archived event creates a lot
+
+### Requirement: Window-scoped cash retention gaps
+Gaps about unknown origin SHALL describe the measured result only. The gap "unknown consumption origin" MUST be added only for a consumption inside the window with a spending purpose. Origin information of an opening, a receipt or a transfer stays typed in the lots and does not add its own gap. The gap "missing opening" MUST be added for a unit that has an eligible consumption, and for a participating unit without an opening anchor that ends the replay with a positive lot or a deficit, because its retained balance lacks the unknown opening balance. Open deficits, opening deficits, openings after the window end and unavailable transfer allocations are balance facts and SHALL stay as gaps whatever the window and purposes are.
+
+#### Scenario: Known February window
+- **WHEN** an opening of 100 is followed by a January receipt and a February spend that matches the receipt
+- **THEN** the February window result has no gaps
+
+#### Scenario: Unknown consumption outside the window
+- **WHEN** an unknown-origin lot is consumed in January and the window is February
+- **THEN** there is no gap for that January consumption
+
+### Requirement: Unmatched spending amount
+Cash retention SHALL keep spending that finds no lot separate from consumption of lots with unknown origin. A consumption without a matching lot SHALL have the origin unmatched spending, and every currency summary MUST show its eligible amount in a separate unmatched consumed quantity. Unknown consumed SHALL contain only lots with an unknown opening or an unknown receipt origin. The gap "unmatched consumption" with the movement identifier MUST remain when a later receipt clears the deficit.
+
+#### Scenario: Deficit cleared by a later receipt
+- **WHEN** a unit has no opening, a spend of 50 on January 3 and a receipt of 200 on January 10
+- **THEN** the summary has unmatched consumed 50, unknown consumed 0, no deficit and retained 150
+- **AND** the gaps include "unmatched consumption" for the spend movement
+
+#### Scenario: Unknown opening
+- **WHEN** an opening of 100 has unknown origin and 60 is spent
+- **THEN** unknown consumed is 60 and unmatched consumed is 0
+
+### Requirement: Reviewed transfer allocation
+A principal transfer SHALL bridge lot ages automatically only when it has exactly one outgoing and one incoming movement in a currency group. A transfer with more than one outgoing or more than one incoming movement in a group MUST need a complete reviewed allocation, or its ages remain unknown with the gap "unavailable transfer origin allocation". With a complete reviewed allocation, each incoming movement SHALL receive its weight share of every lot taken from the outgoing movements, so the result MUST NOT depend on movement identifiers. A reviewed weight that no replayed transfer uses, because its event is trashed, after the window end or one-sided, MUST add the gap "unused transfer weight" with the movement identifier. A weight for a movement that is not a principal movement MUST still fail as invalid input.
+
+#### Scenario: Two destinations
+- **WHEN** one outgoing movement of 100 splits into two incoming movements of 50 and no weights are given
+- **THEN** the consumed amounts from the destinations have unknown age and the gap "unavailable transfer origin allocation" is present
+- **AND** the same transfer with a complete reviewed allocation has known ages and no such gap
+
+#### Scenario: Unused weight
+- **WHEN** a reviewed weight names a principal movement of a trashed transfer event
+- **THEN** the result has the gap "unused transfer weight" for that movement
+
+#### Scenario: Single leg
+- **WHEN** a transfer has one outgoing and one incoming movement
+- **THEN** ages bridge without a reviewed allocation
+
+### Requirement: Cash retention purposes
+A cash retention request SHALL contain at least one receipt purpose and at least one spending purpose, and MUST NOT contain transfer principal. A request with an empty purpose set MUST fail as an invalid value named "cash retention policy". A purpose MAY be in both sets, such as interest.
+
+#### Scenario: Empty spending purposes
+- **WHEN** a request is built with an empty spending purpose set
+- **THEN** it fails as an invalid value named "cash retention policy"
+
+#### Scenario: Empty receipt purposes
+- **WHEN** a request is built with an empty receipt purpose set
+- **THEN** it fails the same way
+
+### Requirement: Debt accrual across rate terms
+Debt accrual SHALL split at every effective rate-term boundary and charge interest on principal only. A missing rate interval MUST fail while interest is accruing on positive principal. A debt with zero principal, or no accrual after its last term, SHALL accrue zero without a rate interval. Overlapping effective terms MUST fail.
+
+#### Scenario: Rate changes in the middle of a period
+- **WHEN** principal 1000 has annual rate 0.10 for the first 100 days and 0.20 afterwards, and the cutoff is 200 ACT/365 days after opening
+- **THEN** interest is the sum of the two segments, each computed from its own rate and day count
+- **AND** interest on earlier interest is not added
+
+#### Scenario: Gap in rate terms
+- **WHEN** two terms leave days between them and principal is positive on those days
+- **THEN** evaluation fails with a missing rate interval
+- **AND** overlapping terms fail with an overlap error
+
+#### Scenario: Repaid debt after the last term
+- **WHEN** a debt is fully repaid and the cutoff is after its last term ended
+- **THEN** the position has principal zero and interest zero
+- **AND** evaluating a portfolio containing it does not fail
+
+### Requirement: Dated debt fee charges
+Debt records SHALL accept dated fee charges that are nonnegative, in the debt currency, in entry precision and not before the debt opening. A fee charge dated on or before the cutoff SHALL add to fees before settlements on the same financial day. A fee charge MUST NOT start or split an interest segment. A waiver or payment of a fee charged after opening SHALL be valid.
+
+#### Scenario: Waive a post-opening fee
+- **WHEN** a fee of 25 is charged on day 10 and a waiver of 25 fees is dated day 20
+- **THEN** fees at day 20 are zero and waived is 25
+
+#### Scenario: Pay a post-opening fee on its charge day
+- **WHEN** a fee of 25 and a payment of 25 fees share one financial day
+- **THEN** the fee is charged first and fees are zero
+- **AND** a fee dated before opening fails validation
+
+### Requirement: Overpayment credit for every portion
+A settlement payment that exceeds the owed principal, interest or fees SHALL clamp that portion at zero and add the excess to overpayment credit. A debt position MUST NOT expose negative interest or fees. Waiver and write-off caps SHALL compare with the nonnegative owed amount. Debt evaluation and payoff simulation SHALL report the same credit for the same records.
+
+#### Scenario: Excess interest is credit
+- **WHEN** interest owed is 10, a payment pays interest 15, and a later write-off covers principal only
+- **THEN** interest is zero, overpayment includes 5, and the write-off is accepted
+- **AND** later accrual starts from zero, not from minus 5
+
+#### Scenario: Payoff agrees with the position
+- **WHEN** a payoff simulation starts from a debt with overpaid interest
+- **THEN** its credit equals the position overpayment and later interest is charged in full
+
+### Requirement: Trashed records have no debt validation effect
+A trashed debt settlement SHALL NOT be validated for date, currency or actual links, but its scope and identity checks SHALL remain. A trashed or inactive debt or deposit SHALL return an inactive result before settlement, actual-link or term-detail validation, and its gap SHALL name the record identity. Several inactive records in one portfolio SHALL keep one gap each.
+
+#### Scenario: Trashed settlement before opening
+- **WHEN** a trashed settlement is dated before the debt opening
+- **THEN** evaluation ignores it and returns the position of the remaining records
+
+#### Scenario: Trashed debt with a broken actual link
+- **WHEN** a portfolio contains a trashed debt whose settlement links to a missing event, and an active debt
+- **THEN** the active debt is evaluated
+- **AND** the gaps contain one "inactive debt" entry that includes the trashed debt identity
+
+### Requirement: Not-yet-open debt and deposit
+A debt or deposit that opens after the cutoff SHALL return no value and a gap that names it, not an error. The elapsed-day horizon limit SHALL still fail. A portfolio SHALL keep the values of its other debts.
+
+#### Scenario: Historical cutoff before one debt opens
+- **WHEN** a portfolio cutoff is before one debt opening
+- **THEN** that debt has no position and a "not yet open" gap with its identity
+- **AND** the other debts are evaluated
+
+### Requirement: Foreign payment portion allocation
+A foreign-currency payment split into principal, interest and fee portions SHALL convert the actual total once to the debt currency at minor-unit precision. The rounded total SHALL be allocated across portions by largest remainder of the exact portion conversions; equal remainders go to principal, then interest, then fees. Evaluation MUST accept exactly that allocation.
+
+#### Scenario: Three equal portions at rate 0.333
+- **WHEN** a payment has USD 1.00 for each of three portions at rate 0.333 and the settlement total is EUR 1.00
+- **THEN** the portions are principal 0.34, interest 0.33 and fees 0.33
+- **AND** a different split of the same total fails with a converted coverage error
+
+#### Scenario: Individually rounded portions that already add up
+- **WHEN** portions convert to 0.333 and 0.667 and the total is 1.00
+- **THEN** the accepted allocation is 0.33 and 0.67
+
+### Requirement: Complete captured debt inputs
+A debt result SHALL capture the inputs that change its value: opening date, settlement dates, actual parts, accrual policy, day count, initial fees, fee charges and the event movements used for caps. Two evaluations with different values of these inputs MUST NOT capture identical inputs.
+
+#### Scenario: Different opening dates
+- **WHEN** two inputs differ only by opening date
+- **THEN** their captured inputs differ
+
+### Requirement: Payoff request validation
+A payoff request SHALL fail when a loan fee date is on or before the cutoff or after the last request date, when a budget key is not a request date, or when a loan is receivable, inactive or not open at the cutoff. The error for an inactive or unopened loan MUST name the debt. Recorded fee charges dated after the cutoff and scenario fees SHALL both join the timeline.
+
+#### Scenario: Fee outside the horizon
+- **WHEN** a loan fee is dated after the last request date
+- **THEN** the request fails with a fee date error and no partial outcome
+
+#### Scenario: Trashed loan
+- **WHEN** a request contains a trashed debt
+- **THEN** the request fails with an error that includes the debt identity
+
+### Requirement: Payoff interest posting quantization
+Payoff simulation SHALL keep accrued interest exact between payments. When a positive payment is applied to a loan, accrued interest SHALL first be rounded half-even to the loan currency minor unit, and the payment SHALL be allocated against that amount. A date without payment MUST NOT round. Simulation cost MUST stay practical for 360 monthly payments.
+
+#### Scenario: Long monthly plan completes
+- **WHEN** 200000 at annual rate 0.065 is paid monthly for 360 dates
+- **THEN** evaluation completes within the test time limit and every payment interest is a whole minor unit
+
+#### Scenario: Zero-effect date keeps exact interest
+- **WHEN** a request date has zero budget and no payment
+- **THEN** total interest equals the result without that date
+
+### Requirement: Payoff accrual boundaries for 30/360
+Payoff accrual SHALL start a new segment only after a payment, an accepted settlement or a rate change for that loan. A request, fee or other date without such an effect SHALL NOT change interest under thirty360ISDA or thirtyU360.
+
+#### Scenario: Zero-effect date under 30/360 ISDA
+- **WHEN** a loan accrues from Jan 15 to Feb 28 under thirty360ISDA with and without a zero-effect request date on Jan 31
+- **THEN** both results have the same interest
+
+### Requirement: Avalanche order uses effective rates
+Avalanche ordering SHALL rank an interest-free loan with rate zero, whatever rate its terms state. Ties SHALL keep stable debt-identity order.
+
+#### Scenario: Interest-free loan with nominal terms
+- **WHEN** an interest-free loan has terms at 0.30 and an interest-bearing loan has 0.10
+- **THEN** extra payments go to the interest-bearing loan first
+
+### Requirement: Accepted payments consume the payoff budget
+On a request date, accepted future cash payments dated that day SHALL reduce the budget for proposals, converted with the captured multiplier. Total accepted and proposed cash MUST NOT exceed the stated budget. Accepted payments above the budget SHALL report infeasible minimum payments.
+
+#### Scenario: Accepted payment shares the budget
+- **WHEN** the budget is 100, an accepted payment of 60 is due that day and the minimum is 30
+- **THEN** proposals may use at most 40 and total cash is at most 100
+
+### Requirement: Payoff negative amortization signal
+A loan SHALL be flagged for negative amortization when, from one request date to the next, its principal plus interest after proposed payments exceeds its value after the previous request date, after adding back accepted settlements. Fee postings and non-request dates MUST NOT hide or cause the flag.
+
+#### Scenario: Minimum below accrued interest
+- **WHEN** interest accrued in a cycle is 10 and proposed payment is 4 with a non-request fee date in the cycle
+- **THEN** the loan is flagged
+
+#### Scenario: Accepted waiver does not hide growth
+- **WHEN** an accepted waiver reduces the balance in a cycle while proposed payments are below accrued interest
+- **THEN** the loan is still flagged
+
+### Requirement: Early payoff stop reporting
+When simulation stops at a request date for a missing budget or infeasible minimum payments, the outcome SHALL report that specific gap, completed false and state as of that date. It MUST NOT add the horizon-exhausted gap. That gap SHALL appear only when all dates ran and a balance remains.
+
+#### Scenario: Infeasible minimum stop
+- **WHEN** minimum payments exceed the budget on the first request date
+- **THEN** gaps contain only "infeasible minimum payments"
+
+### Requirement: Statement basis integrity
+A statement basis SHALL check that money fields are in entry precision, that the minimum payment does not exceed the statement debt `max(-balance, 0)`, and that a positive balance has minimum zero. Due date, currency and nonnegative checks remain.
+
+#### Scenario: Minimum above debt
+- **WHEN** the balance is -50 and the minimum is 60
+- **THEN** statement creation fails
+
+### Requirement: Deposit scenario flags and limits
+A deposit scenario SHALL report early close only when early-close terms were applied. A deposit input SHALL accept at most 4096 cash flows. An early-close fee larger than balance plus net accrued interest MUST fail. Evaluation cost SHALL be linear in boundaries plus cash flows.
+
+#### Scenario: Close flag at or after maturity
+- **WHEN** early close is requested with a cutoff at or after maturity
+- **THEN** the scenario reports early close false and applies no fee
+
+#### Scenario: Fee larger than value
+- **WHEN** balance is 100 and the early fee is 150
+- **THEN** evaluation fails with an out-of-range error
+
+### Requirement: Early withdrawal prohibition covers partial withdrawals
+Where the term in force prohibits early withdrawal, a negative cash flow dated before maturity SHALL fail. Fee and replacement-rate terms apply to early close only. A withdrawal larger than the balance MUST fail.
+
+#### Scenario: Prohibited partial withdrawal
+- **WHEN** a prohibited term is in force and 100 is withdrawn before maturity
+- **THEN** evaluation fails with an invalid-state error
+
+### Requirement: Deposit capitalization quantization
+Interest that capitalizes SHALL be rounded half-even to the deposit currency minor unit at the capitalization boundary. The unrounded remainder SHALL carry forward exactly. Gross interest and user tax remain exact. A daily-capitalized deposit over 36600 days MUST complete without a representation failure.
+
+#### Scenario: Daily compounding over two years
+- **WHEN** 1000 at annual rate 0.0525 compounds daily for 730 ACT/365 days
+- **THEN** evaluation completes and each credited amount is a whole minor unit
+
+### Requirement: Capitalization policy and anchor
+A capitalization boundary SHALL use the policy in force over the accrued segment ending at that boundary, in both boundary detection and accrual. Capitalization dates SHALL be counted from the deposit opening date, also when a compound term starts later.
+
+#### Scenario: Term changes on a capitalization date
+- **WHEN** a simple term ends the day before a monthly compound term starts on the 15th
+- **THEN** the segment ending on the 15th follows the simple term and does not capitalize
+
+### Requirement: Sub-monthly 30U/360 capitalization is rejected
+A deposit policy SHALL reject US/SIA 30/360 with daily, weekly or day-interval capitalization. Monthly and yearly capitalization remain valid. Other day counts keep all schedules.
+
+#### Scenario: Daily with 30U/360
+- **WHEN** a policy combines daily capitalization with thirtyU360
+- **THEN** policy creation fails
+
+### Requirement: Received-interest links
+A deposit agreement SHALL validate, against supplied events, that every received-interest link names an active component with interest purpose. A link to another purpose or to a trashed component MUST fail. Links remain outside scenario accrual.
+
+#### Scenario: Link to a non-interest component
+- **WHEN** a received-interest link names a principal component
+- **THEN** validation fails
+
+### Requirement: Bounded annuity amortization
+Annuity amortization SHALL accept a period rate with at most 12 decimal places and compute the regular payment with fixed 60-digit decimal arithmetic whose relative error stays below 1e-40. Schedules of 360 periods at 6, 8 and 12 decimal rates SHALL complete. Principal and the final payment conserve the principal.
+
+#### Scenario: Thirty-year schedule
+- **WHEN** 250000 amortizes over 360 periods at period rate 0.004166666667
+- **THEN** a schedule is returned whose principal portions sum to 250000
+- **AND** a rate with 13 decimal places fails with an out-of-range error
+
+### Requirement: Installment schedule parts
+An installment schedule SHALL carry interest and fees as separate nonnegative entry-precision amounts per line. A purchase smaller than one minor unit per installment MUST fail. Principal remains conserved with the residual on the last line.
+
+#### Scenario: Purchase smaller than the count
+- **WHEN** 0.02 USD is scheduled over three dates
+- **THEN** scheduling fails
+
+#### Scenario: Interest and fees stay separate
+- **WHEN** a schedule has interest 1.00 and fees 0.50 on one line
+- **THEN** the line reports those two amounts and a total of principal plus 1.50
+
+### Requirement: Installment obligations belong to the agreement
+Principal validation SHALL require every selected obligation to be owned by the same installment agreement. Obligations that are independent or owned by a debt, plan, subscription or another agreement MUST fail even when payable, active and summing to the purchase cost.
+
+#### Scenario: Independent obligations
+- **WHEN** payable obligations without installment owner sum to the purchase cost
+- **THEN** validation fails with an installment principal obligation error
+
+### Requirement: Bounded-cost debt evaluation
+Debt portfolio actual-cap validation and payoff date handling SHALL not repeat scans over all events or settlements for each part or date. Results MUST equal those of an unoptimized evaluation.
+
+#### Scenario: Large settlement set
+- **WHEN** a loan has 3000 accepted settlements and a request has 4096 dates
+- **THEN** evaluation completes within the test time limit with the same outcome as a small equivalent
+
+### Requirement: Deterministic same-day order
+Financial dates have no time of day, so Core SHALL define one order for items on the same date. In a holding, corporate actions apply first to the quantity held at the start of the day, then movements apply with increases (acquisition, transfer in) before decreases (disposal, transfer out). In a cost history, buys apply before sells. Record ID MUST be only the last tiebreak inside one group. More than one quantity-changing corporate action (split, conversion or quantity adjustment) for one position on one date MUST fail, because their order changes the result.
+
+#### Scenario: Same-day buy and sell in either ID order
+- **WHEN** a position with quantity 0 has an acquisition of 5 and a disposal of 5 on one date
+- **THEN** the holding quantity is 0 for both ID orders of the two movements and no oversale fails
+
+#### Scenario: Same-day sell sorts before buy in cost history
+- **WHEN** a sell trade of 2 and a buy trade of 3 with lots are dated the same day and the sell ID sorts first
+- **THEN** the history succeeds and the sell draws from the lot of the same-day buy
+
+#### Scenario: Action before movement
+- **WHEN** a position holds 2 and a 2-for-1 split and an acquisition of 3 share one date
+- **THEN** the holding quantity is 7
+
+#### Scenario: Two quantity-changing actions on one date
+- **WHEN** a split and a quantity adjustment for one position share one date
+- **THEN** evaluation fails as an invalid value and returns no quantity
+
+### Requirement: Position-bound corporate actions and per-unit distributions
+A quantity adjustment SHALL name the one position it changes, and a holding or cost history MUST ignore a quantity adjustment for another position. Splits and conversions apply a ratio to every position of the asset. A distribution SHALL be an amount per unit. A holding SHALL report each distribution as a dated exact value equal to the quantity held at the start of that day times ownership times the per-unit amount, and MUST report none when that quantity is zero.
+
+#### Scenario: Two positions of one asset
+- **WHEN** positions A and B hold 5 units each and a quantity adjustment names A and decreases 1
+- **THEN** A holds 4 and B holds 5
+
+#### Scenario: Distribution scaled by quantity and ownership
+- **WHEN** a position with quantity 10 and ownership 0.5 meets a distribution of 0.40 per unit
+- **THEN** the holding reports one dated distribution of 2
+
+#### Scenario: Zero quantity and same-day acquisition
+- **WHEN** a distribution falls on a date when the position holds 0 at the start of the day and an acquisition of 5 happens that day
+- **THEN** the holding reports no distribution
+
+### Requirement: Holding basis through movements
+A holding SHALL accept a supplied movement cost only as a non-negative money amount in the single cost currency of the position, and MUST fail with a currency mismatch or invalid value otherwise. A disposal or transfer out that brings the quantity to zero SHALL remove the whole basis and MUST NOT report a missing-cost gap. A supplied cost that differs from the known basis at that point MUST fail. When a decrease has no supplied cost, a position with the average policy SHALL reduce its known basis pro rata. Under another policy the basis stays unknown with a gap, because lot data is not part of the holding. A holding SHALL report its basis at the evaluation date as the current basis.
+
+#### Scenario: Full disposal
+- **WHEN** a position with quantity 4 and basis 100 has a disposal of 4 and no supplied cost
+- **THEN** the quantity is 0, the current basis is 0 and there is no gap
+
+#### Scenario: Full disposal with a different cost
+- **WHEN** the same disposal supplies cost 60
+- **THEN** evaluation fails as an invalid value
+
+#### Scenario: Average policy without supplied cost
+- **WHEN** a position with the average policy, quantity 4 and basis 100 has a disposal of 1 and no supplied cost
+- **THEN** the current basis is 75
+
+#### Scenario: FIFO policy without supplied cost
+- **WHEN** a position with the FIFO policy, quantity 4 and basis 100 has a disposal of 1 and no supplied cost
+- **THEN** the current basis is unknown and the gap "movement cost not supplied" is reported
+
+#### Scenario: Cost of another currency or unit
+- **WHEN** a movement cost is in EUR for a position with USD basis, or has a scalar unit
+- **THEN** evaluation fails and returns no holding
+
+### Requirement: Quantity adjustment basis treatment
+A quantity adjustment decrease SHALL use an explicit basis treatment (preserve, fraction, replacement or unknown). A missing treatment MUST leave the basis unknown with the gap "unknown adjustment basis". A quantity adjustment increase SHALL add its supplied cost to the known basis, and on an empty position it SHALL adopt that cost as the basis. A movement MUST be an acquisition, disposal, transfer in or transfer out; a quantity change from a corporate event uses a quantity adjustment action.
+
+#### Scenario: Reverse split as adjustment
+- **WHEN** a position with quantity 9 and basis 90 has a quantity adjustment decrease of 6 with the preserve treatment
+- **THEN** the quantity is 3 and the current basis is 90
+
+#### Scenario: Decrease without treatment
+- **WHEN** the same adjustment has no basis treatment
+- **THEN** the quantity is 3, the current basis is unknown and the gap "unknown adjustment basis" is reported
+
+#### Scenario: Increase on an empty position
+- **WHEN** a position with quantity 0 and unknown basis has a quantity adjustment increase of 2 with cost 30
+- **THEN** the quantity is 2 and the current basis is 30
+
+### Requirement: Exact corporate action ratios
+A split or conversion ratio SHALL be an exact decimal, and the resulting quantity MUST be exactly representable or the evaluation fails with a precision loss. A reverse split whose ratio is not a finite decimal SHALL be recorded as a quantity adjustment with an explicit basis treatment.
+
+#### Scenario: Ratio that cannot be exact
+- **WHEN** a position with quantity 9 meets a split with ratio 0.33333333333333333333333333333333333333 (38 digits)
+- **THEN** evaluation fails with a precision loss and returns no rounded quantity
+
+#### Scenario: Terminating ratio
+- **WHEN** a position with quantity 3 meets a split with ratio 0.5
+- **THEN** the quantity is 1.5 and total basis is unchanged
+
+### Requirement: Validated holding side inputs
+Each supplied movement cost, adjustment cost and basis treatment of a holding input MUST match an effective record of the right kind in the same input: a movement for a movement cost, a quantity adjustment increase of the same position for an adjustment cost, and a conversion or a quantity adjustment decrease of the same position for a basis treatment. A key that matches none MUST fail as an invalid value. The supplied values SHALL be part of the captured input evidence. Owner and date checks of movements SHALL apply only to movements with financial effect, so a trashed stray movement does not fail an evaluation.
+
+#### Scenario: Mis-keyed movement cost
+- **WHEN** a movement cost is keyed by an ID that is not a movement of the input
+- **THEN** evaluation fails as an invalid value
+
+#### Scenario: Changed cost changes evidence
+- **WHEN** two evaluations differ only in a supplied movement cost
+- **THEN** their captured inputs differ
+
+#### Scenario: Trashed movement before the anchor
+- **WHEN** a trashed movement is dated before the position anchor
+- **THEN** the holding evaluation succeeds and ignores it
+
+### Requirement: Asset quantity precision
+An asset definition SHALL state a quantity precision from 0 through 38 decimal places. A holding input SHALL carry the definition of its position asset. The opening quantity, every movement quantity, every quantity adjustment amount and the final quantity MUST have no more decimal places than that precision, otherwise evaluation fails as out of range. The final quantity is checked only when no conversion changed the asset, because the target asset definition is not part of the input.
+
+#### Scenario: Whole-unit asset
+- **WHEN** an asset with precision 0 receives an acquisition of 0.5
+- **THEN** evaluation fails as out of range
+
+#### Scenario: Fractional asset
+- **WHEN** an asset with precision 2 receives an acquisition of 0.25
+- **THEN** the holding quantity includes 0.25
+
+#### Scenario: Split result below the precision
+- **WHEN** a position of 3 units with precision 0 meets a split with ratio 1.5
+- **THEN** evaluation fails as out of range because the result 4.5 has one decimal place
+
+#### Scenario: Precision above the limit
+- **WHEN** an asset definition states precision 39
+- **THEN** creation fails as out of range
+
+### Requirement: Validated cash links and reconciliation
+When a movement states a cash event, the holding input SHALL contain that event, the event MUST have financial effect and the date of the movement, and its cash movements MUST point outward for an acquisition and inward for a disposal. A transfer MUST NOT state a cash event. When a position states an account, the principal and fee cash movements of its trades and movements MUST belong to that account, found through supplied account units. A reconciliation check SHALL fail with a conflict when a holding and a cost history of the same position at the same date report different quantities.
+
+#### Scenario: Missing cash event
+- **WHEN** an acquisition states a cash event that is not in the input
+- **THEN** evaluation fails with a missing reference
+
+#### Scenario: Cash on another account
+- **WHEN** a position states account A and the principal cash movement of its buy trade belongs to account B
+- **THEN** the cost history fails as an invalid value
+
+#### Scenario: Holding and history disagree
+- **WHEN** the holding quantity is 3 and the cost history inventory quantity is 2 at the same date
+- **THEN** the reconciliation fails with a conflict
+
+### Requirement: Captured account movements
+The retained input evidence of an event calculation SHALL include each account movement of the event with its revision and amount, because those movements decide settlement and trade checks.
+
+#### Scenario: Movement revision changes evidence
+- **WHEN** an account movement of an event changes revision or amount
+- **THEN** the captured inputs of the calculation differ
+
+### Requirement: Cost history record validity
+A cost history SHALL use one inventory currency, taken from effective lots, effective trades and the position cost, independent of array order and ignoring trashed records. Records with more than one currency MUST fail with a currency mismatch. A cutoff before the position anchor MUST fail as out of range. Acquisition, trade cash and disposal checks SHALL apply only to records dated on or before the cutoff. An effective lot linked to a trashed buy trade MUST fail as an invalid value. When any lot of a buy trade has a known cost, the sum of known costs MUST NOT exceed gross plus fees, and it MUST equal that total when all lot costs are known. At the anchor, known opening lot costs MUST NOT exceed a known position cost and, when all are known, MUST equal it. Several actual disposal rows for one lot and trade SHALL be summed before they are compared with the policy allocation.
+
+#### Scenario: Trashed lot in another currency
+- **WHEN** a trashed EUR lot is listed before live USD lots
+- **THEN** the history succeeds in USD for any order of the lots
+
+#### Scenario: Live lots in two currencies
+- **WHEN** two effective lots have costs in USD and EUR
+- **THEN** the history fails with a currency mismatch
+
+#### Scenario: Future incomplete trade
+- **WHEN** a buy trade dated after the cutoff has no lots
+- **THEN** an evaluation at the earlier cutoff succeeds
+
+#### Scenario: Cutoff before the anchor
+- **WHEN** the cutoff precedes the position anchor
+- **THEN** the history fails as out of range, not as a conflict
+
+#### Scenario: Lot of a trashed trade
+- **WHEN** an active post-anchor lot is linked to a trashed buy trade
+- **THEN** the history fails as an invalid value and does not drop the lot
+
+#### Scenario: Known costs above trade cost
+- **WHEN** a buy trade has gross 100 and fee 1, and its two lots have costs 70 and 40 and an unknown cost
+- **THEN** the history fails as an invalid value
+- **AND** known costs 50 and 20 plus an unknown cost pass and report the gap "unknown retained cost basis"
+
+#### Scenario: Opening cost mismatch
+- **WHEN** a position with quantity 3 and cost 100 has an opening lot of quantity 3 with cost 250
+- **THEN** the history fails as an invalid value
+
+#### Scenario: Split actual disposal rows
+- **WHEN** two actual disposal rows of 2 and 3 name one lot for one FIFO sale of 5
+- **THEN** the history succeeds with one allocation of 5
+
+### Requirement: Cost history corporate action chain
+Every effective corporate action dated on or before the cutoff MUST lie on the conversion chain that starts at the initial asset of the cost history, otherwise the history fails as an invalid value. A conversion or quantity adjustment applied while the inventory holds no positive quantity SHALL be skipped, and a conversion SHALL still move the tracked asset. A quantity adjustment for another position MUST be ignored. Reviewed replacement lots MUST have an acquisition date on or before the action date, and a replacement lot with the ID of an original lot MUST keep its acquisition date. A reviewed lot adjustment for a split or distribution MUST fail, and so MUST an adjustment for a trashed action.
+
+#### Scenario: Action on an unrelated asset
+- **WHEN** an effective split names an asset that is not on the chain of the initial asset
+- **THEN** the history fails as an invalid value
+
+#### Scenario: Conversion before any lot
+- **WHEN** a conversion from asset A to asset B is dated before any lot exists and a split of B follows after the first lot
+- **THEN** the history succeeds, skips the conversion for quantity and applies the split
+
+#### Scenario: Replacement lot with a later acquisition date
+- **WHEN** a reviewed replacement lot is acquired after the action date
+- **THEN** the history fails as an invalid value
+
+#### Scenario: Reviewed lots for a split
+- **WHEN** a reviewed lot adjustment names a split action
+- **THEN** the history fails as an invalid value
+
+### Requirement: One disposal per trade
+A sell trade MUST NOT be disposed twice against one inventory. A disposal of a trade that the inventory evidence already contains MUST fail as an invalid value.
+
+#### Scenario: Replay of a disposed trade
+- **WHEN** the inventory returned by a disposal is used for the same sell trade again
+- **THEN** the second disposal fails as an invalid value and the quantity is not removed twice
+
+### Requirement: Average disposal with an unknown lot cost
+When an unknown lot cost makes the average cost undefined, a disposal SHALL report an unknown disposed basis and an unknown realized gain. Lots that the disposal did not touch MUST keep their known cost. Lots that the disposal touched have an unknown cost.
+
+#### Scenario: Untouched lot keeps its cost
+- **WHEN** lots A (10 units, cost 100), B (5 units, unknown cost) and C (4 units, cost 40) are acquired in that order and 4 units are sold with the average policy
+- **THEN** the disposed basis and realized gain are unknown
+- **AND** lot C keeps cost 40 and lots A and B have unknown cost
+
+### Requirement: Net worth identity coverage
+An economic identity that resolved to a value in any of its representations MUST be part of the known total and MUST NOT be reported as missing.
+
+#### Scenario: Resolved and unresolved representation
+- **WHEN** identity "card" has a signed cash position with unknown value and a liability position of 30
+- **THEN** the known total is -30
+- **AND** no gap names "card"
+
+### Requirement: Allocation coverage
+A portfolio allocation SHALL return no weights and a gap when a target asset has no supplied valuation, or when the caller lists a held asset that has no price. The engine MUST NOT report such an asset as a zero-value line.
+
+#### Scenario: Unpriced target asset
+- **WHEN** targets X 0.5 and Y 0.5 are set and only X has a valuation of 100
+- **THEN** the allocation has no value and a gap names the missing valuation of Y
+
+#### Scenario: Listed unpriced holding
+- **WHEN** a priced asset X has target 1 and the caller lists unpriced holding Z
+- **THEN** the allocation has no value and a gap names Z
+
+### Requirement: Zero-quantity valuation
+A holding whose quantity times ownership is zero SHALL value to exactly zero in the reporting currency without a quote and without a price gap. A zero valuation retains no quote.
+
+#### Scenario: Closed position without a quote
+- **WHEN** a holding has quantity 0 and no fresh quote exists
+- **THEN** the valuation is zero and complete with no gap
+
+#### Scenario: Zero ownership
+- **WHEN** a holding has quantity 5 and ownership 0
+- **THEN** the valuation is zero and complete with no gap
+
+#### Scenario: Orphan opening cost
+- **WHEN** a position has quantity 0 and cost 50 and a later acquisition supplies cost 30
+- **THEN** the current basis after the acquisition is 30
+
+### Requirement: Stable entity tags
+
+Every `DomainEntity` type SHALL declare an explicit static `stableTag`. The tag of a type SHALL equal the declared name of the type, and no two types SHALL share a tag. An entity pointer SHALL keep the tag of its target type, and every order over entity pointers SHALL use the tag, never a name that the runtime derives from the module or the type.
+
+#### Scenario: Order follows the tag
+
+- **WHEN** two entity types have tags that sort in the opposite order of their declared names
+- **THEN** pointers to them sort by the tag, in every input permutation, in a calculation basis and in the text of missing-record gaps
+
+#### Scenario: Tags are unique and match the type name
+
+- **WHEN** the tags of all domain entity types are listed
+- **THEN** each tag equals its type name and no tag appears twice
+
+### Requirement: Cash retention default spending and neutral movements
+The default spending purposes of a cash retention request SHALL be expense, fee and interest. The retained deposit purpose MUST NOT be a default spending purpose, because the cash of a retained deposit left the account with its deposit exposure. Cash retention replay SHALL ignore a movement with a zero amount: it consumes no lot, creates no receipt and creates no unmatched spending.
+
+#### Scenario: Retention after exposure
+- **WHEN** a deposit exposure of 500 leaves a unit that holds a dated receipt of 1000, and a later retained deposit of 200 has a zero movement on the same unit
+- **THEN** the replay consumes 500 once, at the exposure date
+- **AND** the retained deposit adds no consumption and no gap
+- **AND** the default request does not contain the retained deposit purpose
+
+### Requirement: Debt, bill and business money entry precision
+User-entered money in debt, split-bill and business records SHALL have no more fractional digits than its currency allows. This covers the debt principal, each debt settlement principal, interest, fee and actual amount, the debt payoff minimum and dated fees, the debt opening fees, the split-bill total, each bill share amount, each business allocation share and a fixed manual tax amount. A higher-precision amount SHALL fail with precision loss when the record is made. Calculated intermediate values keep exact rationals.
+
+#### Scenario: Sub-minor debt principal
+- **WHEN** a debt definition with a principal of 1000.005 USD is made
+- **THEN** construction fails with precision loss
+
+#### Scenario: Sub-minor bill amounts
+- **WHEN** a split bill total, a bill share amount, a business allocation share or a fixed manual tax amount has a third fraction digit in USD
+- **THEN** construction fails with precision loss
+
+#### Scenario: Sub-minor settlement and payoff amounts
+- **WHEN** a debt settlement principal, interest, fee or actual amount, a payoff minimum, a payoff dated fee or the debt opening fees has a third fraction digit in USD
+- **THEN** construction fails with precision loss
+
+#### Scenario: Minor-unit amounts
+- **WHEN** the same records are made with two fraction digits in USD
+- **THEN** all are accepted unchanged
+
+### Requirement: Deposit received interest validation
+A deposit calculation input SHALL carry the ledger events that hold the received interest of its agreement. `DepositEngine.evaluate` MUST validate each received interest link of the agreement against these events before it returns a result. A link MUST name a component of a supplied event that is in the agreement space, has the interest purpose and has financial effect. The financial date of the event that holds the component MUST lie inside the deposit dates, from the opening date to the maturity date, both included. A link to a missing component MUST fail with a missing reference. A link to a component of another purpose or without financial effect MUST fail with an invalid value. A link to a component dated outside the deposit dates MUST fail with an out-of-range error. Received interest links MUST NOT change the scenario amounts.
+
+#### Scenario: Interest inside the deposit dates
+- **WHEN** the agreement links an active interest component whose event is dated between opening and maturity
+- **THEN** the evaluation succeeds with the same amounts as without the link
+
+#### Scenario: Interest outside the deposit dates
+- **WHEN** the linked interest event is dated one day after maturity or one day before opening
+- **THEN** the evaluation fails with an out-of-range error
+
+#### Scenario: Link to the wrong component
+- **WHEN** a link names a principal component, a trashed interest component or a component that no supplied event holds
+- **THEN** the evaluation fails with an invalid value for the first two and a missing reference for the third
+
+### Requirement: Deposit input capture
+A deposit result SHALL capture every value that changes it: the opening and maturity dates, the principal, the close-early flag, each cash flow with its date and amount, the rate, interest kind, day count, user tax rate and early withdrawal terms of each term record, and each received interest event with its financial date and amounts. Two evaluations that differ in any of these values MUST NOT share captured inputs.
+
+#### Scenario: Different values give different inputs
+- **WHEN** two evaluations differ only in the opening date, the rate, the day count, a cash flow date, a cash flow amount, the close-early flag or the early withdrawal fee
+- **THEN** their captured inputs differ
+
+### Requirement: Bounded cost history evaluation
+
+A cost history SHALL keep only lots with remaining quantity in its running and final inventory. A disposal SHALL reuse the unchanged value of every lot that it does not draw from, and only the weighted average policy MAY revalue an untouched lot. The history inventory SHALL NOT carry input revisions, because the calculation context captures every input record of the history. The disposal result of a trade MUST still list each lot that the trade closed, with remaining quantity zero. The cost of an evaluation SHALL grow with the trades and the open lots, not with every lot ever acquired, and results MUST NOT change for a lot that stays open.
+
+#### Scenario: Closed lot leaves the history inventory
+
+- **WHEN** a sell trade disposes the whole quantity of the only lot of a position
+- **THEN** the history inventory has no lot
+- **AND** the disposal result of that trade lists the lot with remaining quantity zero
+
+#### Scenario: Large first-in first-out history
+
+- **WHEN** a history alternates 400 buys of 2 units and 400 sells of 1.5 units on 800 consecutive days and uses the first-in first-out policy
+- **THEN** the evaluation finishes within the test time limit
+- **AND** 100 lots with a total quantity of 200 stay in the history inventory
+- **AND** the retained cost and the disposed basis add up to the acquisition cost of all 400 buys
+
+#### Scenario: Large weighted average history
+
+- **WHEN** the same history uses the weighted average policy
+- **THEN** the evaluation finishes within the test time limit
+- **AND** every realized gain equals the value recorded before the change
+
+### Requirement: Bounded context report validation
+
+Validation of the context shares of a report SHALL look up each event of a context link in an index built once per read. Its cost SHALL grow linearly with the events and the links.
+
+#### Scenario: Large context report
+
+- **WHEN** a report reads 2000 events and each event has a link to the selected context, half of them full references and half of them shares of 4 out of 10
+- **THEN** the report completes within the test time limit
+- **AND** its net spending is exactly 14 for every pair of events

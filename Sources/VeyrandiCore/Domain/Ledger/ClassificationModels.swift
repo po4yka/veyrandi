@@ -1,8 +1,24 @@
 import Foundation
 
-public enum CategoryApplicability: String, Hashable, Sendable { case expense, income, both }
+public enum CategoryApplicability: String, Hashable, Sendable {
+    case expense, income, both
+
+    /// Expense, fee, refund and outgoing interest components take expense categories; income and incoming
+    /// interest components take income categories. `both` accepts either side. Every other purpose takes no category.
+    public func permits(_ purpose: ComponentPurpose, direction: TransferDirection) -> Bool {
+        let side: Self
+        switch purpose {
+        case .expense, .fee, .refund: side = .expense
+        case .income: side = .income
+        case .interest: side = direction == .incoming ? .income : .expense
+        default: return false
+        }
+        return self == .both || self == side
+    }
+}
 
 public struct Category: Hashable, DomainEntity {
+    public static let stableTag = "Category"
     public let id: EntityID<Category>
     public let metadata: RecordMetadata
     public let name: String
@@ -42,6 +58,9 @@ public struct Category: Hashable, DomainEntity {
                         throw DomainValidationError.missingReference("category parent")
                     }
                     try target.metadata.require(spaceID: node.metadata.spaceID)
+                    if node.metadata.state.hasFinancialEffect, !target.metadata.state.hasFinancialEffect {
+                        throw DomainValidationError.invalidState("removed category parent")
+                    }
                     current = target
                 } else {
                     current = nil
@@ -52,6 +71,7 @@ public struct Category: Hashable, DomainEntity {
 }
 
 public struct Tag: Hashable, DomainEntity {
+    public static let stableTag = "Tag"
     public let id: EntityID<Tag>
     public let metadata: RecordMetadata
     public let name: String
@@ -68,6 +88,7 @@ public struct Tag: Hashable, DomainEntity {
 public enum CounterpartyRole: String, Hashable, Sendable, CaseIterable { case merchant, recipient, person, client }
 
 public struct Counterparty: Hashable, DomainEntity {
+    public static let stableTag = "Counterparty"
     public let id: EntityID<Counterparty>
     public let metadata: RecordMetadata
     public let name: String
@@ -94,6 +115,9 @@ public struct CounterpartyAlias: Hashable, Sendable {
         guard !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             throw DomainValidationError.invalidValue("counterparty alias")
         }
+        guard reviewedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.invalidValue("review time")
+        }
         self.counterparty = counterparty
         self.name = name
         self.reviewedAt = reviewedAt
@@ -101,6 +125,7 @@ public struct CounterpartyAlias: Hashable, Sendable {
 }
 
 public struct ClassificationSplit: Hashable, DomainEntity {
+    public static let stableTag = "ClassificationSplit"
     public let id: EntityID<ClassificationSplit>
     public let metadata: RecordMetadata
     public let component: ScopedReference<EventComponent>
@@ -156,6 +181,49 @@ public struct TagLink: Hashable, Sendable {
         self.target = target
         self.tag = tag
     }
+
+    /// Checks that each tag is linked once per target and not again at a level below a target that already
+    /// carries it (event, then component, then split).
+    public static func validateUnique(_ links: [TagLink], events: [LedgerEvent]) throws {
+        guard Set(links).count == links.count else { throw DomainValidationError.invalidValue("duplicate tag link") }
+        var parentOfComponent: [EntityID<EventComponent>: ClassificationTarget] = [:]
+        var parentOfSplit: [EntityID<ClassificationSplit>: ClassificationTarget] = [:]
+        for event in events {
+            let space = event.metadata.spaceID
+            for component in event.components {
+                parentOfComponent[component.id] = .event(.init(spaceID: space, id: event.id))
+            }
+            for split in event.content.classifications {
+                parentOfSplit[split.id] = .component(split.component)
+            }
+        }
+        let linked = Set(links.map { LinkKey(target: $0.target, tag: $0.tag) })
+        for link in links {
+            var parent = Self.parent(of: link.target, components: parentOfComponent, splits: parentOfSplit)
+            while let ancestor = parent {
+                if linked.contains(LinkKey(target: ancestor, tag: link.tag)) {
+                    throw DomainValidationError.invalidValue("inherited tag link")
+                }
+                parent = Self.parent(of: ancestor, components: parentOfComponent, splits: parentOfSplit)
+            }
+        }
+    }
+
+    private struct LinkKey: Hashable {
+        let target: ClassificationTarget
+        let tag: ScopedReference<Tag>
+    }
+
+    private static func parent(
+        of target: ClassificationTarget, components: [EntityID<EventComponent>: ClassificationTarget],
+        splits: [EntityID<ClassificationSplit>: ClassificationTarget]
+    ) -> ClassificationTarget? {
+        switch target {
+        case .event: nil
+        case .component(let reference): components[reference.id]
+        case .split(let reference): splits[reference.id]
+        }
+    }
 }
 
 public enum RuleCondition: Hashable, Sendable {
@@ -186,48 +254,63 @@ public struct RuleAction: Hashable, Sendable {
 }
 
 public struct ClassificationRule: Hashable, DomainEntity {
+    public static let stableTag = "ClassificationRule"
     public let id: EntityID<ClassificationRule>
     public let metadata: RecordMetadata
-    public let priority: Int
+    /// Lower rank wins, as for a budget rule `rank`. The funding `priority` orders the other way: higher first.
+    public let rank: Int
     public let conditions: [RuleCondition]
     public let action: RuleAction
 
     public init(
         id: EntityID<ClassificationRule> = .init(), metadata: RecordMetadata,
-        priority: Int, conditions: [RuleCondition], action: RuleAction
+        rank: Int, conditions: [RuleCondition], action: RuleAction
     ) throws {
         try action.require(spaceID: metadata.spaceID)
         for condition in conditions {
             switch condition {
             case .account(let reference): try reference.require(spaceID: metadata.spaceID)
             case .counterparty(let reference): try reference.require(spaceID: metadata.spaceID)
+            case .textContains(let text):
+                guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+                    throw DomainValidationError.invalidValue("rule text condition")
+                }
             default: break
             }
         }
         self.id = id
         self.metadata = metadata
-        self.priority = priority
+        self.rank = rank
         self.conditions = conditions
         self.action = action
     }
 
-    /// Input contains rules already matched to the candidate. Lower priority wins.
+    /// Input contains rules already matched to the candidate. Archived and trashed rules are disabled.
+    /// Lower rank wins. Actions of equal rank merge: tags are united, exclusion is on when any action
+    /// is on, and categories must agree or be absent, otherwise the result is a conflict.
     public static func resolveMatched(_ rules: [Self]) throws -> RuleAction? {
         guard Set(rules.map(\.metadata.spaceID)).count <= 1 else {
             throw DomainValidationError.scopeMismatch
         }
-        let effective = rules.filter { $0.metadata.state.hasFinancialEffect }
-        guard let rank = effective.map(\.priority).min() else { return nil }
-        let candidates = effective.filter { $0.priority == rank }
-        guard let first = candidates.first else { return nil }
-        guard candidates.allSatisfy({ $0.action == first.action }) else {
-            throw DomainValidationError.conflict
+        let effective = rules.filter { $0.metadata.state.isActive }
+        guard let best = effective.map(\.rank).min() else { return nil }
+        var category: ScopedReference<Category>?
+        var tags = Set<ScopedReference<Tag>>()
+        var excluded = false
+        for rule in effective where rule.rank == best {
+            if let next = rule.action.category {
+                guard category == nil || category == next else { throw DomainValidationError.conflict }
+                category = next
+            }
+            tags.formUnion(rule.action.tags)
+            excluded = excluded || rule.action.excludedFromReports
         }
-        return first.action
+        return RuleAction(category: category, tags: tags, excludedFromReports: excluded)
     }
 }
 
 public struct EntryTemplate: Hashable, DomainEntity {
+    public static let stableTag = "EntryTemplate"
     public let id: EntityID<EntryTemplate>
     public let metadata: RecordMetadata
     public let name: String

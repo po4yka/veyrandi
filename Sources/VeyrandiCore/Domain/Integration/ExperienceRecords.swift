@@ -4,24 +4,27 @@ public enum AppLanguage: String, Hashable, Sendable, CaseIterable {
     case english = "en", russian = "ru"
 }
 
-public enum TargetMarket: Hashable, Sendable, CaseIterable {
-    case europeanUnion, unitedStates, russia, georgia
-}
-
 public struct CalendarPreferences: Hashable, Sendable {
+    /// ISO weekday of the first day of the week: Monday is 1 and Sunday is 7. This is the numbering that
+    /// recurrence rules use. Use `foundationFirstWeekday` for `Calendar.firstWeekday`.
     public let firstWeekday: Int
     public let timeZoneID: String
 
-    public init(firstWeekday: Int = 2, timeZoneID: String = TimeZone.current.identifier) throws {
-        guard (1...7).contains(firstWeekday), TimeZone(identifier: timeZoneID) != nil else {
+    /// The same weekday in the Foundation numbering: Sunday is 1 and Saturday is 7.
+    public var foundationFirstWeekday: Int { firstWeekday % 7 + 1 }
+
+    public init(firstWeekday: Int = 1, timeZoneID: String = TimeZone.current.identifier) throws {
+        guard (1...7).contains(firstWeekday) else {
             throw DomainValidationError.invalidValue("calendar preferences")
         }
+        try IntegrationValidation.requireTimeZone(timeZoneID, field: "calendar preferences")
         self.firstWeekday = firstWeekday
         self.timeZoneID = timeZoneID
     }
 }
 
 public struct AppSettings: Hashable, DomainEntity {
+    public static let stableTag = "AppSettings"
     public let id: EntityID<Self>
     public let language: AppLanguage
     public let reportingCurrency: Currency
@@ -76,6 +79,7 @@ public struct PresentationPreferences: Hashable, Sendable {
 }
 
 public struct PersonSettings: Hashable, DomainEntity {
+    public static let stableTag = "PersonSettings"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let privacy: PrivacyPreferences
@@ -92,23 +96,27 @@ public struct PersonSettings: Hashable, DomainEntity {
     }
 }
 
-public enum DashboardBlockKind: Hashable, Sendable {
-    case accounts, activity, budget, plans, subscriptions, goals, capital, debt, facts, analysis
+/// The first eight kinds are the DESIGN.md dashboard block table; the last four are the optional blocks that
+/// the design text names (budget, subscriptions, goals, debt).
+public enum DashboardBlockKind: Hashable, Sendable, CaseIterable {
+    case cashFlow, accounts, upcomingPayments, categories, context, insights, capital, plans
+    case budget, subscriptions, goals, debt
 }
 
 public struct DashboardBlock: Hashable, Sendable {
-    public let id: UUID
     public let kind: DashboardBlockKind
     public let hidden: Bool
 
-    public init(id: UUID = UUID(), kind: DashboardBlockKind, hidden: Bool = false) {
-        self.id = id
+    public init(kind: DashboardBlockKind, hidden: Bool = false) {
         self.kind = kind
         self.hidden = hidden
     }
 }
 
+/// The blocks in the person's order. A kind appears at most once, so the kind identifies the block. An empty or
+/// fully hidden layout is valid; the design gives that state its own screen.
 public struct DashboardLayout: Hashable, DomainEntity {
+    public static let stableTag = "DashboardLayout"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let owner: EntityID<LocalIdentity>
@@ -118,7 +126,7 @@ public struct DashboardLayout: Hashable, DomainEntity {
         id: EntityID<Self> = .init(), metadata: RecordMetadata, owner: EntityID<LocalIdentity>,
         blocks: [DashboardBlock]
     ) throws {
-        guard Set(blocks.map(\.id)).count == blocks.count else { throw DomainValidationError.duplicateIdentity }
+        guard Set(blocks.map(\.kind)).count == blocks.count else { throw DomainValidationError.duplicateIdentity }
         self.id = id
         self.metadata = metadata
         self.owner = owner
@@ -132,6 +140,7 @@ public enum EntitlementState: Hashable, Sendable {
 
 /// Evidence metadata only. Constructing it does not validate a StoreKit transaction.
 public struct EntitlementEvidence: Hashable, DomainEntity {
+    public static let stableTag = "EntitlementEvidence"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let productID: String

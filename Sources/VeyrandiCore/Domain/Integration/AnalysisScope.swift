@@ -22,6 +22,9 @@ public struct AnalysisScope: Hashable, Sendable {
         guard !spaces.isEmpty, !domains.isEmpty else {
             throw DomainValidationError.invalidValue("empty analysis scope")
         }
+        guard !includesPrivateDocuments || domains.contains(.attachments) else {
+            throw DomainValidationError.invalidValue("private documents without attachments")
+        }
         self.spaces = spaces
         self.domains = domains
         self.period = period
@@ -50,17 +53,16 @@ public struct ConsentTerms: Hashable, Sendable {
     public init(
         scope: AnalysisScope, recipients: Set<String>, funding: ServicePayer, validity: GrantValidity
     ) throws {
-        guard recipients.allSatisfy({ !$0.isEmpty }) else {
-            throw DomainValidationError.invalidValue("empty recipient identity")
-        }
         self.scope = scope
-        self.recipients = recipients
+        self.recipients = Set(
+            try recipients.map { try IntegrationValidation.requireNonblank($0, field: "consent recipient") })
         self.funding = funding
         self.validity = validity
     }
 }
 
 public struct ConsentScope: Hashable, DomainEntity {
+    public static let stableTag = "ConsentScope"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let terms: ConsentTerms
@@ -78,9 +80,11 @@ public struct ConsentScope: Hashable, DomainEntity {
     public func requireAuthorized(_ request: AnalysisRequest, at instant: Date) throws {
         guard !revoked else { throw DomainValidationError.invalidState("consent revoked") }
         try terms.validity.requireValid(at: instant)
-        guard request.scope.isContained(in: terms.scope), request.recipients.isSubset(of: terms.recipients),
-            request.funding == terms.funding
-        else { throw DomainValidationError.scopeMismatch }
+        guard request.scope.isContained(in: terms.scope) else { throw DomainValidationError.scopeMismatch }
+        guard request.recipients.isSubset(of: terms.recipients) else {
+            throw DomainValidationError.invalidValue("unconsented recipient")
+        }
+        guard request.funding == terms.funding else { throw DomainValidationError.invalidValue("unconsented funding") }
     }
 }
 
@@ -90,16 +94,15 @@ public struct AnalysisRequest: Hashable, Sendable {
     public let funding: ServicePayer
 
     public init(scope: AnalysisScope, recipients: Set<String>, funding: ServicePayer) throws {
-        guard recipients.allSatisfy({ !$0.isEmpty }) else {
-            throw DomainValidationError.invalidValue("request recipient")
-        }
         self.scope = scope
-        self.recipients = recipients
+        self.recipients = Set(
+            try recipients.map { try IntegrationValidation.requireNonblank($0, field: "request recipient") })
         self.funding = funding
     }
 }
 
 public struct AIProfile: Hashable, DomainEntity {
+    public static let stableTag = "AIProfile"
     public let id: EntityID<Self>
     public let provider: EntityID<ProviderProfile>
     public let modelID: String
@@ -109,15 +112,15 @@ public struct AIProfile: Hashable, DomainEntity {
         id: EntityID<Self> = .init(), provider: EntityID<ProviderProfile>, modelID: String,
         funding: ServicePayer
     ) throws {
-        guard !modelID.isEmpty else { throw DomainValidationError.invalidValue("model identity") }
         self.id = id
         self.provider = provider
-        self.modelID = modelID
+        self.modelID = try IntegrationValidation.requireNonblank(modelID, field: "model identity")
         self.funding = funding
     }
 }
 
 public struct ModelCapability: Hashable, DomainEntity {
+    public static let stableTag = "ModelCapability"
     public let profile: EntityID<AIProfile>
     public let supportedLanguages: Set<String>
     public let contextTokenLimit: Int
@@ -128,12 +131,13 @@ public struct ModelCapability: Hashable, DomainEntity {
         profile: EntityID<AIProfile>, supportedLanguages: Set<String>, contextTokenLimit: Int,
         observedAt: Date, supportsReadTools: Bool
     ) throws {
-        guard !supportedLanguages.isEmpty, supportedLanguages.allSatisfy({ !$0.isEmpty }), contextTokenLimit > 0 else {
+        guard !supportedLanguages.isEmpty, contextTokenLimit > 0 else {
             throw DomainValidationError.invalidValue("model capability")
         }
         try IntegrationValidation.requireFinite(observedAt, field: "model observation instant")
         self.profile = profile
-        self.supportedLanguages = supportedLanguages
+        self.supportedLanguages = Set(
+            try supportedLanguages.map { try IntegrationValidation.requireNonblank($0, field: "model language") })
         self.contextTokenLimit = contextTokenLimit
         self.observedAt = observedAt
         self.supportsReadTools = supportsReadTools

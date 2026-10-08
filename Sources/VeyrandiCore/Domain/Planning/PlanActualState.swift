@@ -8,6 +8,8 @@ struct PlanActualState {
     var exposure: ExactQuantity
     var disputed: ExactQuantity
     var commitments: ExactQuantity
+    var paidByCost: [EntityID<CostComponent>: ExactQuantity] = [:]
+    var refundedByCost: [EntityID<CostComponent>: ExactQuantity] = [:]
     var gaps: [String] = []
     init(context: FinancialCalculationContext) {
         self.context = context
@@ -35,13 +37,30 @@ struct PlanActualState {
         }
         if purpose == .refund || purpose == .depositReturn {
             refunds = try refunds.adding(amount)
-            if purpose == .refund { consumed = try consumed.subtracting(amount) }
+            if purpose == .refund {
+                consumed = try consumed.subtracting(amount)
+                refundedByCost[link.cost.id] = try (refundedByCost[link.cost.id] ?? zero).adding(amount)
+            }
         } else {
+            if purpose == .expense || purpose == .fee {
+                paidByCost[link.cost.id] = try (paidByCost[link.cost.id] ?? zero).adding(amount)
+            }
             if purpose != .retainedDeposit {
                 gross = try gross.adding(amount)
                 if intent { intentGross = try intentGross.adding(amount) }
             }
             if purpose != .depositExposure { consumed = try consumed.adding(amount) }
+        }
+    }
+    private var zero: ExactQuantity { PlanningEngineArithmetic.zero(context.reportingCurrency) }
+    /// A refund beyond the payments of its cost is data the totals cannot explain, so it is reported, not clamped.
+    mutating func requireRefundsWithinPayments() throws {
+        let costs = refundedByCost.keys.sorted { $0.rawValue.uuidString < $1.rawValue.uuidString }
+        for cost in costs {
+            let paid = paidByCost[cost] ?? zero
+            if let refunded = refundedByCost[cost], try refunded.value.compared(to: paid.value) == .orderedDescending {
+                gaps.append("plan refund exceeds paid \(cost.rawValue.uuidString)")
+            }
         }
     }
     func unpaid(_ estimate: PlanCostCalculation?) throws -> ExactQuantity? {
@@ -60,6 +79,6 @@ struct PlanActualState {
             refundableExposure: exposure, disputed: disputed,
             variance: gaps.isEmpty ? estimate?.consumed.target.map { try consumed.subtracting($0) } : nil,
             unpaidCash: try unpaid(estimate),
-            survivingCommitments: commitments)
+            payableCommitments: commitments, survivingCommitments: cancelledCommitments)
     }
 }

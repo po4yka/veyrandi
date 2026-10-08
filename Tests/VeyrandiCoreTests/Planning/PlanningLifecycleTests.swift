@@ -14,7 +14,7 @@ struct PlanningLifecycleTests {
                 direction: .payable, due: Money("900", currency: .eur),
                 dueDate: FinancialDate(year: 2026, month: 10, day: 3)))
         for state in states {
-            let child = try RecordMetadata(spaceID: space, createdAt: metadata.createdAt, state: state)
+            let child = try RecordMetadata.fixture(spaceID: space, createdAt: metadata.createdAt, state: state)
             let coverage = try PaidCoverage(
                 metadata: child, obligation: ScopedReference(spaceID: space, id: obligation.id),
                 actualComponent: ScopedReference(spaceID: space, id: EntityID()),
@@ -28,14 +28,16 @@ struct PlanningLifecycleTests {
     @Test func archivedAssignmentsAndUsesCountButTrashDoesNot() throws {
         let space = SpaceID()
         let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
-        let pool = try FundingAvailability(spaceID: space, netEligibleCash: Money("500", currency: .eur))
+        let basis = try executionBasis(spaceID: space)
         for state in states {
-            let child = try RecordMetadata(spaceID: space, createdAt: metadata.createdAt, state: state)
+            let child = try RecordMetadata.fixture(spaceID: space, createdAt: metadata.createdAt, state: state)
+            var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
+            let stored = try #require(records.allocations.first)
             let allocation = try FundingAllocation(
-                metadata: child, target: ScopedReference(spaceID: space, id: EntityID()),
-                assignment: FundingAssignment(money: Money("300", currency: .eur)))
+                metadata: child, target: stored.target, assignment: stored.assignment)
+            records.allocations = [allocation]
             let expected = try Money(state.hasFinancialEffect ? "200" : "500", currency: .eur)
-            #expect(try pool.unassigned(after: [allocation]) == expected)
+            #expect(try fundingRun(basis: basis, records: records).unassigned == expected)
             let activeAllocation = try FundingAllocation(
                 metadata: metadata, target: allocation.target, assignment: allocation.assignment)
             let use = try FundingUse(
@@ -49,7 +51,7 @@ struct PlanningLifecycleTests {
     @Test func trashedPlanLinksDoNotConsumeAnotherActualShare() throws {
         let space = SpaceID()
         let metadata = try RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0))
-        let trash = try RecordMetadata(
+        let trash = try RecordMetadata.fixture(
             spaceID: space, createdAt: metadata.createdAt, state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
         let actual = ScopedReference<EventComponent>(spaceID: space, id: EntityID())
         let first = try PlanActualLink(

@@ -82,6 +82,47 @@ struct FundingEngineTests {
     }
 }
 
+extension FundingEngineTests {
+    @Test func manyAccountsAllocationsAndUsesKeepExactTotalsAndGaps() throws {
+        let basis = try executionBasis()
+        let metadata = try RecordMetadata(spaceID: basis.spaceID)
+        var records = try fundedRecords(basis: basis, cash: "0", assigned: "1")
+        records.allocations = []
+        let target = ScopedReference(spaceID: basis.spaceID, id: try #require(records.targets.first).id)
+        var sources: [ScopedReference<AccountUnit>] = []
+        for index in 0...500 {
+            let account = try Account(metadata: metadata, name: "Account \(index)", type: .bank)
+            let unit = try AccountUnit(
+                metadata: metadata, account: ScopedReference(spaceID: basis.spaceID, id: account.id), currency: .eur)
+            let reference = ScopedReference(spaceID: basis.spaceID, id: unit.id)
+            records.accounts.append(account)
+            records.units.append(unit)
+            guard index < 500 else { sources.append(reference); continue }
+            records.balances[reference] = .anchored(try Money("10", currency: .eur))
+            let allocation = try FundingAllocation(
+                metadata: metadata, target: target,
+                assignment: FundingAssignment(money: Money("8", currency: .eur), source: .accountUnit(reference)))
+            records.allocations.append(allocation)
+            for _ in 0..<3 {
+                records.uses.append(
+                    try FundingUse(
+                        metadata: metadata, allocation: ScopedReference(spaceID: basis.spaceID, id: allocation.id),
+                        money: Money("1", currency: .eur), kind: .released(confirmedProtectedRelease: false)))
+            }
+        }
+        let run = try fundingRun(basis: basis, records: records)
+        #expect(run.backing.count == 501)
+        #expect(run.assigned == (try Money("2500", currency: .eur)))
+        #expect(run.available == (try Money("5000", currency: .eur)))
+        #expect(run.unassigned == (try Money("2500", currency: .eur)))
+        #expect(run.outstanding.count == 500)
+        let five = try Money("5", currency: .eur)
+        #expect(run.outstanding.values.allSatisfy { $0 == five })
+        #expect(run.shortage.isZero)
+        #expect(run.gaps == [.balance(try #require(sources.first))])
+    }
+}
+
 func executionBasis(spaceID: SpaceID = SpaceID()) throws -> CalculationReadBasis {
     try CalculationReadBasis(
         spaceID: spaceID, principal: EntityID(), storeID: UUID(), storeGeneration: .initial,

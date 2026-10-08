@@ -68,6 +68,11 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh
 ```
 
+`./tools/check.sh` runs the package tests with code coverage and compares the line
+coverage of the files under `Sources/` with the floor in `config/coverage-floor.json`.
+Raise the floor in the same change when new tests raise the coverage. Never lower it
+to make a change pass; add the missing tests instead.
+
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
 `snapshot`. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance

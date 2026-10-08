@@ -20,12 +20,14 @@ struct RemainingPlanFixture {
             definition: .init(
                 name: name, kind: kind,
                 pricing: .init(
-                    quantity: ExactDecimal(quantity),
+                    quantity: price == nil ? nil : ExactDecimal(quantity),
                     unitPrice: price.map { try Money($0, currency: .usd) }, estimate: EstimateRange())))
     }
-    func estimate(_ costs: [CostComponent]) throws -> FinancialCalculationResult<PlanCostCalculation> {
-        try PlanCostEngine.evaluate(
-            .init(plan: plan, variants: [variant], selected: [variant.id], components: costs),
-            context: context, current: finance.basis)
+    func estimate(
+        _ costs: [CostComponent], horizon: FinancialDateRange? = nil
+    ) throws -> FinancialCalculationResult<PlanCostCalculation> {
+        var input = PlanCostInput(plan: plan, variants: [variant], selected: [variant.id], components: costs)
+        input.horizon = horizon
+        return try PlanCostEngine.evaluate(input, context: context, current: finance.basis)
     }
 }

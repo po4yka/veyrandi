@@ -7,6 +7,11 @@ quotients until a caller selects a result policy. These types are immutable,
 `Hashable` and `Sendable`. They do not read stores, accept ledger commands or
 change balances.
 
+A decimal has at most 38 significant digits and a power-of-ten exponent from
+-128 through 127; a larger input or result fails and is never rounded. Equal
+decimals hash alike by their canonical string, so values that differ in any
+digit do not share a hash through a floating-point conversion.
+
 See [calculation execution](calculation-foundation.md) for resolved inputs, traces
 and snapshots, and [bounded analytics](numerical-analytics.md) for approximate
 values, error bounds and root searches.
@@ -32,22 +37,26 @@ sign. Addition uses the denominator GCD before scaling, then cancels the sum
 against the common factor. Multiplication and division cancel opposite factors
 before multiplication. Comparison uses successive integer quotients and
 remainders instead of a potentially oversized cross product. Integer division
-uses long division with a bounded search for each limb quotient. No new package
+uses Knuth Algorithm D in base 1,000,000,000. No new package
 dependency or `Double` financial intermediate is used.
 
 Each accepted integer magnitude and checked arithmetic intermediate has at most
 4,096 decimal digits. Growth beyond this limit returns
-`DomainValidationError.outOfRange("rational representation")`. Trial products in
-division can use one extra scratch limb for comparison; they do not become
-accepted magnitudes. This is a computation resource limit, not an application
+`DomainValidationError.outOfRange("rational representation")`. Division scratch
+values (normalized operands and trial products) can use one extra limb; they do
+not become accepted magnitudes. This is a computation resource limit, not an application
 amount ceiling. A reducible operation can still fail if its checked intermediate
-exceeds the limit. Inputs remain unchanged on failure. The finite decimal result
+exceeds the limit. A limb at or above the base returns
+`invalidValue("magnitude limb")`. Inputs remain unchanged on failure. The finite
+decimal result
 boundary can be smaller and independently reject a result.
 
 For limb lengths `n` and `m`, addition and subtraction use `O(max(n,m))` work;
-schoolbook multiplication uses `O(n*m)` work. Long division uses at most 30
-trial comparisons per dividend limb, each linear in divisor length. GCD and
-comparison repeat exact division. The fixed representation limit bounds memory;
+schoolbook multiplication uses `O(n*m)` work. Algorithm D estimates each
+quotient limb from the top two limbs and corrects it at most twice, so division
+uses `O((n-m+1)*m)` work. Digit counts come from the limb count and the top limb
+in `O(1)`. GCD and comparison repeat exact division. The fixed representation
+limit bounds memory;
 it does not promise constant running time for all supported inputs.
 
 ## One explicit quantization boundary
@@ -55,11 +64,13 @@ it does not promise constant running time for all supported inputs.
 `DecimalQuantization(scale:rounding:)` accepts scale 0 through 127. Its default
 mode is `.halfEven`. Other modes are `.floor`, `.ceiling`, `.towardZero` and
 `.awayFromZero`. Invalid scales return `outOfRange("decimal scale")`.
-`NumericResultPolicy.exact` retains a rational result;
-`.quantized(DecimalQuantization)` selects an explicit output boundary.
 
 For `x = sign * n/d`, quantization obtains the exact integer quotient and
-remainder of `n * 10^scale / d`. Half-even increments when the remainder exceeds
+remainder of `n * 10^scale / d` by long division: it divides `n` by `d`, then
+continues past the radix point in chunks of at most nine digits. The product
+`n * 10^scale` is never built, so only accepted magnitudes are bounded by the
+4,096-digit limit; each chunk step uses one extra scratch limb. Half-even
+increments when the remainder exceeds
 its complement, or when both are equal and the quotient is odd. Directed modes
 use the sign and a nonzero remainder. The result is assembled as decimal digits
 and validated by `ExactDecimal`. There is one rounding step. If that finite
@@ -88,8 +99,10 @@ to `1.005` would lose this distinction. The rational basis retains it.
 ## Units, ratios and intervals
 
 `NumericUnit` distinguishes a scalar, money with a `Currency`, duration with a
-`DurationUnit`, count with a nonblank `CountUnit.identifier`, and asset with a
-`ScopedReference<Asset>`. Unit identity includes the currency metadata and the
+`DurationUnit`, count with a `CountUnit.identifier`, and asset with a
+`ScopedReference<Asset>`. A count identifier is trimmed, has 1 through 256
+characters, and has no control or format character; a failure returns
+`invalidValue("count unit")`. Unit identity includes the currency metadata and the
 asset scope. Two equal asset IDs in different spaces are different units. These
 references identify quantities; they do not grant read or write authority.
 
@@ -108,7 +121,10 @@ divided by EUR 20 is `1/5 hours/EUR`. Applying that ratio to EUR 20 returns
 
 `RationalInterval(lower:upper:)` requires ordered exact bounds. `QuantityInterval`
 also requires matching units. Equal bounds are permitted. `quantizedOutward`
-rounds the lower bound with floor and the upper bound with ceiling.
+rounds the lower bound with floor and the upper bound with ceiling. For a money
+unit the scale must not exceed the currency `minorUnits`; a larger scale returns
+`outOfRange("interval scale")`. A smaller scale stays valid because the outward
+bounds still contain the exact interval.
 `QuantizedInterval` and `QuantizedQuantityInterval` retain the original basis
 and both quantization records. Thus `[1/3, 2/3]` at scale 2 becomes `[0.33, 0.67]`,
 and `[-2/3, -1/3]` becomes `[-0.67, -0.33]`. These intervals express mathematical
@@ -123,12 +139,12 @@ the money currency and returns an exact target money quantity. The bridge does
 not select or fetch a market rate.
 
 `quantize(_:using:)` accepts only a money quantity and returns `QuantizedMoney`
-with the finite money and its quantization evidence. `converted(_:using:policy:)`
-combines exact conversion with one final quantization. Its default policy is
+with the finite money and its quantization evidence. `converted(_:using:)`
+combines exact conversion with one final quantization. Its policy is always
 half-even at the target currency's `minorUnits`. The result retains the accepted
-exchange rate as well as the exact rational basis. An explicit policy overrides
-that default; accepting the output as a ledger entry still requires the entry
-precision rule.
+exchange rate as well as the exact rational basis. An explicit boundary uses
+`quantize(convert(...), using:)`; accepting the output as a ledger entry still
+requires the entry precision rule.
 
 For EUR 1 divided by 3, retain the exact `1/3 EUR` quantity. Apply a declared
 `3 USD/EUR` ratio and obtain exactly USD 1 before target rounding. Rounding the

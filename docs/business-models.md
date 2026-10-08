@@ -21,14 +21,21 @@ application commands must supply and validate all referenced records, current
 revisions and access state before an accepted write.
 
 `ExactDecimal` uses strict plain base-ten input, exact parse round trips and
-checked Foundation arithmetic. Repeating exact division fails with
-`precisionLoss`. Half-even rounding is explicit. `MoneyAllocator` uses the largest
-remainder method and stable recipient-ID ties to preserve minor units. There is
-no product amount ceiling; finite representation limits fail explicitly. Currency
-codes use the Foundation ISO inventory with non-fiat metal, fund and test units
-excluded. Historical fiat codes remain valid for dated records. The selected
-minor-unit metadata must be consistent in an accepted currency catalog; a currency
-code cannot create two units of the same account.
+exact integer arithmetic. A result with more than 38 significant digits fails
+with `precisionLoss`; an exponent outside -128 through 127 fails with
+`outOfRange`. Repeating exact division fails with `precisionLoss`, and division
+by zero fails as `invalidValue("division by zero")`. Half-even rounding is
+explicit. `MoneyAllocator` uses exact integer arithmetic and the largest
+remainder method, with ties resolved by ascending recipient-ID bytes, to preserve
+minor units; the weight digits do not limit it. There is no product amount
+ceiling; finite representation limits fail explicitly. Currency
+codes come from a fiat catalog pinned in the product (`CurrencyCatalog`), so
+acceptance does not depend on the operating system release. Metal, fund, unit of
+account, composite and test codes are excluded, including XFO, XFU, XRE and XEU.
+Historical fiat codes remain valid for dated records. `Currency(code:)` derives the
+minor units from the catalog, and `Currency(code:minorUnits:)` fails with
+`invalidValue("currency precision")` when the pair differs from it, so a code
+cannot carry two precisions.
 
 The [numerical contract](numerical-contracts.md) adds exact rational arithmetic,
 explicit decimal quantization, units and outward intervals. Intermediate money
@@ -55,7 +62,9 @@ device zone and remain in the record. Future financial dates remain valid.
 Archive retains financial effects. Trash excludes them. A balance before its
 opening is unknown, and a trashed opening is unavailable. Negative balances are
 valid; `FundingAvailability` separates available funding from deficit. The
-`TrashGroup` recovery window is exactly 30 UTC days. Detailed revision payloads
+`TrashGroup` recovery window is exactly 30 UTC days, from
+`LifecycleState.recoveryWindow`. A `Space` name is trimmed, has
+1 through 100 characters, and holds no control or format characters. Detailed revision payloads
 are optional; command identity, expected revisions and replay outcome remain
 explicit. Pure replay checks do not establish a durable transaction.
 
@@ -68,6 +77,8 @@ The caller must classify all disclosed fields; arbitrary text is not classified
 by inspecting its content. It does not establish remote enforcement or
 E2EE. Restore selections map source spaces to explicitly reviewed destinations and
 reject records outside archive coverage or explicitly excluded from the archive.
+
+`DashboardBlockKind` follows the DESIGN.md dashboard block table: `cashFlow`, `accounts`, `upcomingPayments`, `categories`, `context`, `insights`, `capital` and `plans`. The optional `budget`, `subscriptions`, `goals` and `debt` blocks are the ones the design text names for customization. A layout holds each kind at most once, in the person's order, with a hidden flag; an empty or fully hidden layout is valid.
 
 ## Model inventory
 
@@ -100,16 +111,16 @@ entry. Small embedded values do not require separate database tables.
 | [DebtSettlements.swift](../Sources/VeyrandiCore/Domain/Capital/DebtSettlements.swift) | `DebtSettlementKind`, `DebtSettlementAmounts`, `DebtSettlement`, `StatementBasis`, `CardStatement` |
 | [Deposits.swift](../Sources/VeyrandiCore/Domain/Capital/Deposits.swift) | `DepositDayCount`, `DepositInterest`, `EarlyWithdrawal`, `DepositPolicy`, `DepositAgreement`, `DepositTerms` |
 | [Installments.swift](../Sources/VeyrandiCore/Domain/Capital/Installments.swift) | `InstallmentAgreement` |
-| [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceOrigin`, `PriceBasis`, `PriceObservation`, `ValuationInput` |
+| [Valuations.swift](../Sources/VeyrandiCore/Domain/Capital/Valuations.swift) | `PriceOrigin`, `PriceBasis`, `PriceObservation` |
 | [AccountBinding.swift](../Sources/VeyrandiCore/Domain/Integration/AccountBinding.swift) | `ExternalAccountBinding` |
 | [AnalysisRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisRecords.swift) | `AIConversation`, `AnalysisRunState`, `AnalysisRun`, `SnapshotReference`, `ContextManifest`, `ProposalTarget`, `ProposedChange`, `AnalysisProposal`, `ProposalTerms`, `UsageAmounts`, `UsageRecord` |
 | [AnalysisScope.swift](../Sources/VeyrandiCore/Domain/Integration/AnalysisScope.swift) | `FinancialDomain`, `ServicePayer`, `AnalysisScope`, `ConsentTerms`, `ConsentScope`, `AnalysisRequest`, `AIProfile`, `ModelCapability` |
 | [AutomationRecords.swift](../Sources/VeyrandiCore/Domain/Integration/AutomationRecords.swift) | `LocalizedLabel`, `AutomationActionKind`, `ActionDefinition`, `AutomationPostingPolicy`, `AutomationProfile`, `ActionBinding`, `ActionInvocation`, `ReviewState`, `ReviewCheckpoint`, `AutomationOutcomeState`, `AutomationOutcome` |
 | [ConnectionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ConnectionRecords.swift) | `ServiceAuthentication`, `ServiceRoute`, `CredentialReference`, `ProviderProfile`, `SourceDataset`, `SourceAvailability`, `SourceEligibility`, `SourceCapability`, `ExternalAccountIdentity`, `FeedScope`, `FeedAcceptance`, `FeedProgress`, `FeedCheckpoint` |
-| [ExperienceRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ExperienceRecords.swift) | `AppLanguage`, `TargetMarket`, `CalendarPreferences`, `AppSettings`, `PrivacyPreferences`, `AppearancePreference`, `PresentationPreferences`, `PersonSettings`, `DashboardBlockKind`, `DashboardBlock`, `DashboardLayout`, `EntitlementState`, `EntitlementEvidence` |
+| [ExperienceRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ExperienceRecords.swift) | `AppLanguage`, `CalendarPreferences`, `AppSettings`, `PrivacyPreferences`, `AppearancePreference`, `PresentationPreferences`, `PersonSettings`, `DashboardBlockKind`, `DashboardBlock`, `DashboardLayout`, `EntitlementState`, `EntitlementEvidence` |
 | [IdentityAccess.swift](../Sources/VeyrandiCore/Domain/Integration/IdentityAccess.swift) | `LocalIdentity`, `SpacePermission`, `MembershipState`, `SpaceMember`, `GrantValidity`, `AccessRevision`, `AccessPolicy`, `RoleGrant`, `InvitationState`, `InvitationTerms`, `SpaceInvitation` |
 | [ProviderActionRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ProviderActionRecords.swift) | `ProviderActionKind`, `ExternalActionState`, `ProviderActionTerms`, `ActionIntent`, `AuthorizationResult`, `ActionOutcomeEvidence` |
-| [ReminderRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ReminderRecords.swift) | `ReminderSchedule`, `ReminderDefinition`, `ReminderDeliveryState`, `ReminderDelivery` |
+| [ReminderRecords.swift](../Sources/VeyrandiCore/Domain/Integration/ReminderRecords.swift) | `ReminderTimeOfDay`, `ReminderSchedule`, `ReminderTopic`, `ReminderDefinition`, `ReminderDeliveryState`, `ReminderOccurrence`, `ReminderOccurrenceKey`, `ReminderDelivery` |
 | [ResolvedContextInput.swift](../Sources/VeyrandiCore/Domain/Integration/ResolvedContextInput.swift) | `ResolvedContextInput` |
 | [SecurityRecords.swift](../Sources/VeyrandiCore/Domain/Integration/SecurityRecords.swift) | `ProtectedPayload`, `DeviceAccessState`, `DeviceAuthorization`, `KeyEpochState`, `SpaceKeyEpoch`, `KeyRecipient`, `KeyRecipientRecord`, `KeyGrantTerms`, `KeyGrant`, `EnvelopeDescriptor`, `EncryptedEnvelope`, `RecoveryDescriptor`, `ReplicaCheckpoint`, `SyncConflict` |
 | [StatisticsRecords.swift](../Sources/VeyrandiCore/Domain/Integration/StatisticsRecords.swift) | `ComparisonMetric`, `PopulationBasis`, `ComparisonDefinition`, `ComparisonProfile`, `StatisticalProvenance`, `FormulaValue`, `FormulaInput`, `StatisticalObservation`, `FactPrecision`, `FactResult`, `SavedFact` |
@@ -125,6 +136,7 @@ entry. Small embedded values do not require separate database tables.
 | [LedgerEvent.swift](../Sources/VeyrandiCore/Domain/Ledger/LedgerEvent.swift) | `ComponentPurpose`, `EventComponent`, `AccountMovement`, `TransferDirection`, `TransferTopology`, `LedgerEventAnnotations`, `LedgerEventContent`, `LedgerEvent` |
 | [ReconciliationModels.swift](../Sources/VeyrandiCore/Domain/Ledger/ReconciliationModels.swift) | `LedgerDateBasis`, `ReconciliationBasis`, `Reconciliation` |
 | [RefundModels.swift](../Sources/VeyrandiCore/Domain/Ledger/RefundModels.swift) | `RefundCoverageBasis`, `RefundAllocation`, `RefundLink` |
+| [BillSettlementCalculation.swift](../Sources/VeyrandiCore/Domain/Life/BillSettlementCalculation.swift) | `BillSettlementKind`, `BillSettlement`, `BillParties`, `BillCalculationRead`, `BillParticipantSummary`, `BillSummary` |
 | [Business.swift](../Sources/VeyrandiCore/Domain/Life/Business.swift) | `BusinessPurpose`, `BusinessAllocation`, `BusinessAllocationDefinition`, `ManualTaxMethod`, `ManualTaxRule` |
 | [CalculationSnapshots.swift](../Sources/VeyrandiCore/Domain/Life/CalculationSnapshots.swift) | `CalculationKind`, `CalculationDateBasis`, `CalculationDateScope`, `CalculationQuery`, `CalculationDefinition`, `CalculationInputValue`, `CalculationInputRevision`, `CalculationCoverage`, `CalculationValue`, `CalculationResult`, `CalculationSnapshot` |
 | [Contexts.swift](../Sources/VeyrandiCore/Domain/Life/Contexts.swift) | `ContextKind`, `ContextDefinition`, `Context`, `ContextTarget`, `ContextAttribution`, `ContextLink`, `GeoLocation`, `Place` |
@@ -139,11 +151,14 @@ entry. Small embedded values do not require separate database tables.
 | [Obligations.swift](../Sources/VeyrandiCore/Domain/Planning/Obligations.swift) | `ObligationDirection`, `ObligationOwner`, `ObligationTerms`, `Obligation`, `CoverageAmounts`, `PaidCoverage`, `CoverageValidation` |
 | [PlanPayments.swift](../Sources/VeyrandiCore/Domain/Planning/PlanPayments.swift) | `MilestoneStatus`, `PaymentStage`, `Milestone`, `PlanActualLink`, `DepositExposureAmounts`, `DepositExposure`, `ScenarioAssumption`, `Scenario` |
 | [PlannedSpending.swift](../Sources/VeyrandiCore/Domain/Planning/PlannedSpending.swift) | `PlanKind`, `PlanStatus`, `PlanDefinition`, `PlannedSpending`, `EstimateRange`, `PlanVariant`, `PlanVariantGroup` |
-| [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `DuePostingPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
+| [Recurrence.swift](../Sources/VeyrandiCore/Domain/Planning/Recurrence.swift) | `RecurrenceSchedule`, `MissingDayPolicy`, `ScheduleClock`, `RecurrenceSettings`, `RecurrenceTerms`, `RecurrenceRule`, `OccurrenceKey`, `OccurrenceOutcome`, `Occurrence` |
 | [Subscriptions.swift](../Sources/VeyrandiCore/Domain/Planning/Subscriptions.swift) | `Subscription`, `SubscriptionTerms`, `ServiceIntervalKind`, `ServiceInterval` |
 | [Currency.swift](../Sources/VeyrandiCore/Domain/Primitives/Currency.swift) | `Currency` |
+| [CurrencyCatalog.swift](../Sources/VeyrandiCore/Domain/Primitives/CurrencyCatalog.swift) | `CurrencyCatalog` (internal pinned fiat codes and minor units) |
 | [DateRoles.swift](../Sources/VeyrandiCore/Domain/Primitives/DateRoles.swift) | `LocalTime`, `CapturedLocalEvent`, `BankDateRoles`, `DateRoles` |
+| [DecimalCoefficient.swift](../Sources/VeyrandiCore/Domain/Primitives/DecimalCoefficient.swift) | `DecimalCoefficient` (internal exact decimal arithmetic) |
 | [DomainValidationError.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainValidationError.swift) | `DomainValidationError` |
+| [DomainText.swift](../Sources/VeyrandiCore/Domain/Primitives/DomainText.swift) | `DomainText` (internal label validation) |
 | [EntityPointer.swift](../Sources/VeyrandiCore/Domain/Primitives/EntityPointer.swift) | `DomainEntity`, `EntityPointer` |
 | [ExactDecimal.swift](../Sources/VeyrandiCore/Domain/Primitives/ExactDecimal.swift) | `ExactDecimal` |
 | [FinancialDate.swift](../Sources/VeyrandiCore/Domain/Primitives/FinancialDate.swift) | `FinancialDate`, `FinancialDateRange` |
@@ -151,7 +166,7 @@ entry. Small embedded values do not require separate database tables.
 | [MoneyAllocation.swift](../Sources/VeyrandiCore/Domain/Primitives/MoneyAllocation.swift) | `WeightedShare`, `AllocatedShare`, `MoneyAllocator` |
 | [RecordMetadata.swift](../Sources/VeyrandiCore/Domain/Primitives/RecordMetadata.swift) | `LifecycleState`, `RecordMetadata`, `SpaceMode`, `Space` |
 | [TypedIdentity.swift](../Sources/VeyrandiCore/Domain/Primitives/TypedIdentity.swift) | `EntityID`, `ScopedReference`, `Revision` |
-| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization`, `NumericResultPolicy` |
+| [DecimalQuantization.swift](../Sources/VeyrandiCore/Domain/Numerics/DecimalQuantization.swift) | `DecimalRounding`, `DecimalQuantization` |
 | [ExactQuantity.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactQuantity.swift) | `ExactQuantity`, `ExactRatio` |
 | [ExactRational.swift](../Sources/VeyrandiCore/Domain/Numerics/ExactRational.swift) | `ExactRational` |
 | [MoneyCalculations.swift](../Sources/VeyrandiCore/Domain/Numerics/MoneyCalculations.swift) | `MoneyCalculations` |
@@ -172,6 +187,14 @@ entry. Small embedded values do not require separate database tables.
 | [NumericalEstimate.swift](../Sources/VeyrandiCore/Domain/Analytics/NumericalEstimate.swift) | `NumericalInterval`, `NumericalEstimate` |
 | [NumericalTolerance.swift](../Sources/VeyrandiCore/Domain/Analytics/NumericalTolerance.swift) | `NumericalTolerance` |
 | [RootEstimate.swift](../Sources/VeyrandiCore/Domain/Analytics/RootEstimate.swift) | `RootConvergence`, `RootAssumption`, `RootFailureEvidence`, `RootEstimate` |
+
+## Life record rules
+
+Context shares follow two rules. A financial report accepts partial shares: `ContextReportAllocation` only requires that the shares of one event do not exceed its component total, so a context view can cover a part of an event. A caller that claims a fully apportioned event calls `ContextLink.validateFullyApportioned`: the effective shares must come from distinct contexts and sum to exactly the available amount.
+
+Some life records only link to other records by reference: `ShoppingList.checkout`, `Job.incomeComponents`, `OwnedItem` purchase and asset position, and the `Job` of a `WorkEstimate`. Their constructors check the space of each reference and nothing else. The existence, state and type of the target are checked by command validation and by the calculations that read the link.
+
+Three results carry fields that older inventories lack. `BillSummary.receivedTotal` and `forgivenTotal` report the settled non-personal shares, `HabitSummary.upcoming` counts slots after the cutoff, and `ShiftTiming.paidMilliseconds` stores paid time as whole milliseconds. [Remaining financial calculations](remaining-financial-calculations.md) states the rules.
 
 ## Runtime limits and verification
 

@@ -28,6 +28,7 @@ public struct BudgetDefinition: Hashable, Sendable {
 }
 
 public struct Budget: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Budget"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: BudgetDefinition
@@ -58,6 +59,7 @@ public struct BudgetPeriodDefinition: Hashable, Sendable {
 }
 
 public struct BudgetPeriod: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BudgetPeriod"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let budget: ScopedReference<Budget>
@@ -104,27 +106,30 @@ public struct BudgetSelection: Hashable, Sendable {
 }
 
 public struct BudgetRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BudgetRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let budget: ScopedReference<Budget>
-    public let priority: Int
+    /// Lower rank wins, as in classification rules. Funding priority ranks the other way: higher is served first.
+    public let rank: Int
     public let selection: BudgetSelection
 
     public init(
         id: EntityID<Self> = EntityID(), metadata: RecordMetadata, budget: ScopedReference<Budget>,
-        priority: Int, selection: BudgetSelection
+        rank: Int, selection: BudgetSelection
     ) throws {
         try budget.require(spaceID: metadata.spaceID)
         try selection.require(spaceID: metadata.spaceID)
         self.id = id
         self.metadata = metadata
         self.budget = budget
-        self.priority = priority
+        self.rank = rank
         self.selection = selection
     }
 }
 
 public struct SavingsGoal: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SavingsGoal"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let target: ScopedReference<FundingTarget>

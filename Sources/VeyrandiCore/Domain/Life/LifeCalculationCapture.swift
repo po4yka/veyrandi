@@ -5,10 +5,12 @@ enum WorkPayCapture {
             throw DomainValidationError.invalidState("inactive job")
         }
         let records =
-            [FinancialInputCapture.record(.init(spaceID: space, id: read.job.id), metadata: read.job.metadata)]
-            + read.terms.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+            try [FinancialInputCapture.record(.init(spaceID: space, id: read.job.id), metadata: read.job.metadata)]
+            + read.terms.map {
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
             + read.entries.map {
-                FinancialInputCapture.record(.init(spaceID: space, id: $0.shift.id), metadata: $0.shift.metadata)
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.shift.id), metadata: $0.shift.metadata)
             }
         return try read.context.capturing(records)
     }
@@ -20,8 +22,10 @@ enum ShoppingCapture {
             throw DomainValidationError.invalidState("inactive shopping list")
         }
         let records =
-            [FinancialInputCapture.record(.init(spaceID: space, id: read.list.id), metadata: read.list.metadata)]
-            + read.items.map { FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata) }
+            try [FinancialInputCapture.record(.init(spaceID: space, id: read.list.id), metadata: read.list.metadata)]
+            + read.items.map {
+                try FinancialInputCapture.record(.init(spaceID: space, id: $0.id), metadata: $0.metadata)
+            }
         return try read.context.capturing(records)
     }
 }

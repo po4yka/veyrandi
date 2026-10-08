@@ -35,7 +35,8 @@ struct RemainingBudgetRegressionTests {
             metadata: fixture.metadata, budget: reference,
             definition: .init(
                 dates: .init(start: fixture.day, end: fixture.day), limit: Money("100", currency: .usd),
-                rollover: BudgetRollover(mode: .signed, cap: Money("5", currency: .usd))))
+                rollover: BudgetRollover(mode: .signed, cap: Money("5", currency: .usd)),
+                closedSnapshot: .init(spaceID: fixture.metadata.spaceID, id: EntityID())))
         let second = try BudgetPeriod(
             metadata: fixture.metadata, budget: reference,
             definition: .init(
@@ -71,7 +72,7 @@ struct RemainingBudgetRegressionTests {
         selection.rules = try [false, true].map {
             try BudgetRule(
                 metadata: fixture.metadata, budget: reference,
-                priority: 1, selection: .init(excluded: $0))
+                rank: 1, selection: .init(excluded: $0))
         }
         let context = try FinancialCalculationContext(
             basis: fixture.basis, cutoff: fixture.day, reportingCurrency: .usd)
@@ -79,7 +80,7 @@ struct RemainingBudgetRegressionTests {
             .init(budget: budget, periods: [period], ledger: ledger, selection: selection),
             context: context, current: fixture.basis)
         #expect(result.value?.first?.spending.value == .zero)
-        #expect(result.gaps.contains("budget rule review"))
+        #expect(result.gaps.contains { $0.hasPrefix("budget rule review") })
     }
 }
 
@@ -112,7 +113,7 @@ extension RemainingBudgetRegressionTests {
         let period = try BudgetPeriod(
             metadata: fixture.metadata, budget: .init(spaceID: fixture.metadata.spaceID, id: budget.id),
             definition: .init(
-                dates: .init(start: fixture.day, end: fixture.day), rollover: BudgetRollover(mode: .signed)))
+                dates: .init(start: fixture.day, end: fixture.day), rollover: BudgetRollover()))
         var retained = BudgetRetainedBasis()
         retained.cashFunding[period.id] = try .init(target: targetRef, funding: funding)
         let context = try FinancialCalculationContext(

@@ -21,7 +21,10 @@ population, statistical source/vintage, conversion basis, formula, and uncertain
 `StatisticalMetricContract` requires financial period, gross/net basis, cohort,
 covered components, price basis, normalization and typed unit in addition to
 metric, geography, population, year, currency and vintage. The smaller
-`ComparisonDefinition` record alone does not prove comparability.
+`ComparisonDefinition` record alone does not prove comparability. Vintage, cohort,
+components, price basis and normalization are visible text without control
+characters; they are stored trimmed, and blank text is rejected. An income contract
+has a gross or net basis. A contract for any other metric has the basis not applicable.
 Income, consumption, and net wealth are different metrics. Salary is not automatically
 compatible with total household income. Individual, adult, household, family, and
 person-weighted observations are different populations.
@@ -32,8 +35,12 @@ composition, per-capita division, and equivalence scales follow the selected
 statistical definition; the app must not invent them from missing information.
 `StatisticalComparisonEngine.compare` requires complete contract equality or an
 explicit approved positive scalar transformation from the source contract to
-the target contract. It retains that transformation. A mismatch gives an
-unavailable comparison; language or target market does not repair it.
+the target contract of the same metric; a transform never converts one metric into
+another. It retains that transformation. A mismatch gives an
+unavailable comparison that names the first differing field ("incompatible metric
+contract: geography"), checked in this order: metric, geography, population,
+reference year, currency, period, vintage, income basis, cohort, components, price
+basis, normalization, unit. Language or target market does not repair it.
 
 ## Position and people counts
 
@@ -71,7 +78,8 @@ match the rank contract. With population interval `[N_low, N_high]` and rank
 interval `[p_low, p_high]`, exact count bounds are
 `[N_low * p_low, N_high * p_high]`. Display lower bounds round down and upper
 bounds round up to a positive stated source quantum. Resolution bands do not
-become statistical confidence intervals.
+become statistical confidence intervals. An unavailable comparison returns its own
+gaps; a context mismatch and a population mismatch have separate gaps.
 
 ## Purchase and earning equivalents
 
@@ -94,7 +102,9 @@ Keep gross/net basis, job mix, irregular pay, coverage, and earning period visib
 explicit financial period. It uses native currency when all inputs share it;
 mixed currency needs the retained common FX basis. Missing hours can leave a
 known income-period ratio and an unavailable work-hour ratio. The result retains
-original job inputs. There are at most 4096 earnings entries.
+original job inputs. Jobs with different financial periods give no value and the gap
+`unmatched earnings periods`. A job with zero or negative net income, checked on its native
+amount before conversion, gives no value and the gap `nonpositive job earnings`. There are at most 4096 earnings entries; more throw.
 
 Do not assume hours, tax rates, paid days, or a constant annual salary. A chosen
 work-plus-commute measure needs separate user inputs and a distinct label.
@@ -105,7 +115,7 @@ projection are separate cost bases. Match transfers, repayments, duplicates, fee
 and refunds before aggregation. A net credit is not negative work time.
 `FinancialEquivalentEngine.saving` retains the original need, saving amount and
 observed saving period. Its ratio does not predict a calendar completion date or
-assign money to a goal.
+assign money to a goal. A negative need is a credit: zero periods and the credit amount, with no gap.
 
 ## Context and projections
 
@@ -118,8 +128,9 @@ An index move from 100 to 110 makes 100 base-period units equal 110 target-perio
 units under that basket. The basket cannot prove the price change of a specific
 item. PPP comparison and market FX conversion serve different purposes; do not
 substitute one for the other. Source definitions decide the required basis.
-`PriceAlignmentEngine.cpi` checks series, base definition, geography and population
-before dividing positive indexes. `PriceAlignmentEngine.ppp` checks the stated
+`PriceAlignmentEngine.cpi` checks series, base definition, geography, population and
+observation frequency (monthly, quarterly or annual) before dividing positive indexes.
+A base period after the target period is valid and deflates to earlier prices. `PriceAlignmentEngine.ppp` checks the stated
 purpose and positive factor; its international unit retains purpose and benchmark
 year.
 Identified series, coverage and reference periods follow the requirements in

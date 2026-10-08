@@ -1,4 +1,5 @@
 public struct ShoppingList: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ShoppingList"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -41,7 +42,7 @@ public struct ShoppingPricing: Hashable, Sendable {
             let gross = try unitPrice.multiplied(by: quantity)
             guard discount.amount <= gross.amount else { throw DomainValidationError.outOfRange("shopping discount") }
         }
-        if let userTaxRate, userTaxRate.isNegative { throw DomainValidationError.outOfRange("shopping tax") }
+        if let userTaxRate { try PlanningValidation.fraction(userTaxRate) }
         self.quantity = quantity
         self.unitName = unitName
         self.unitPrice = unitPrice
@@ -64,6 +65,7 @@ public struct ShoppingItemDefinition: Hashable, Sendable {
 }
 
 public struct ShoppingItem: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ShoppingItem"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let list: ScopedReference<ShoppingList>

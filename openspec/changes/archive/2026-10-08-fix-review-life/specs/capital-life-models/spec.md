@@ -1,0 +1,286 @@
+## ADDED Requirements
+
+### Requirement: Bill settlement records
+A shared bill SHALL store its reimbursements, forgiveness and disputes as durable BillSettlement records. A received settlement MUST name a repayment actual component. A forgiven settlement MUST carry a reason. A disputed settlement MUST carry no actual. Every settlement amount MUST be positive.
+
+#### Scenario: Received settlement names its actual
+- **WHEN** a received settlement for 30 names a debt principal component
+- **THEN** the share's received total increases by 30
+- **AND** the settlement creates no income
+
+#### Scenario: Forgiven settlement without a reason
+- **WHEN** a forgiven settlement has an empty reason
+- **THEN** creation fails with an invalid-value error
+
+### Requirement: Future bill actual disclosure
+Bill calculation SHALL resolve the bill's actual expense even when its financial date is after the cutoff. A bill whose actual is dated after the cutoff MUST return a result with no value and the gap `bill-future-actual`. It MUST NOT throw. The other bill validations still apply.
+
+#### Scenario: Actual after the cutoff
+- **WHEN** a bill's expense actual has financial date 2024-03-10 and the cutoff is 2024-03-01
+- **THEN** the result has no value
+- **AND** its gaps contain `bill-future-actual`
+
+#### Scenario: Actual on the cutoff
+- **WHEN** a bill's expense actual has the cutoff as its financial date
+- **THEN** the result has a bill summary and no future-actual gap
+
+### Requirement: Bill portfolio coverage
+Core SHALL validate several bills together. For each receivable Debt the effective share amounts of all supplied bills MUST NOT exceed the Debt principal. For each repayment actual component the converted native claims of all supplied received settlements MUST NOT exceed the component's claim limit. A violation fails with an out-of-range error. Single-bill calculation keeps its per-bill checks.
+
+#### Scenario: Two bills over-claim one Debt
+- **WHEN** a receivable Debt has principal 100 and two bills each hold an 80 share linked to it
+- **THEN** each bill passes alone
+- **AND** portfolio validation fails with `outOfRange("bill receivable coverage")`
+
+#### Scenario: Two bills over-claim one repayment
+- **WHEN** a repayment component of 100 is claimed by received settlements of 60 in one bill and 60 in another
+- **THEN** portfolio validation fails with `outOfRange("bill actual coverage")`
+
+#### Scenario: Claims within the limits
+- **WHEN** two bills claim 40 and 60 of a repayment component of 100 and 30 and 50 of a Debt principal of 100
+- **THEN** portfolio validation succeeds
+
+### Requirement: Removed bill share scope
+Bill validation MUST check the bill identity of every supplied share, including removed shares. A removed share of another bill MUST fail with a missing-reference error. A financially effective settlement that names a removed share MUST fail with `invalidValue("bill settlement share")`. A removed settlement MUST be ignored.
+
+#### Scenario: Removed share of another bill
+- **WHEN** a trashed share that belongs to another bill is supplied
+- **THEN** bill calculation fails with `missingReference("split bill")`
+
+#### Scenario: Active settlement of a removed share
+- **WHEN** an effective settlement names a trashed share of the same bill
+- **THEN** bill calculation fails with `invalidValue("bill settlement share")`
+
+#### Scenario: Removed settlement of a removed share
+- **WHEN** a trashed settlement names a trashed share of the same bill
+- **THEN** bill calculation succeeds and the settlement has no effect
+
+### Requirement: Linked principal repayment actuals
+A bill received settlement and a business reimbursement allocation SHALL accept a repayment actual whose movements are all positive, or a debtPrincipal component whose movements net to zero and include a positive movement. For a share that links a receivable Debt with a linked position account, the claim limit of the balanced shape MUST be the amount on that linked side. Without a linked account the limit MUST be the sum of the positive movements. Other shapes MUST fail with an invalid-value error.
+
+#### Scenario: Balanced linked receipt
+- **WHEN** a bill share links a receivable whose linked position decreases by 40 while cash increases by 40, and a received settlement of 40 names that component
+- **THEN** the settlement is valid and the share's received total is 40
+
+#### Scenario: Balanced receipt over the linked side
+- **WHEN** the same component is claimed with a received settlement of 41
+- **THEN** calculation fails with `outOfRange("bill actual coverage")`
+
+#### Scenario: Unbalanced mixed movements
+- **WHEN** a debtPrincipal component has movements of -40 and +30
+- **THEN** a settlement or reimbursement that names it fails with an invalid-value error
+
+#### Scenario: Business reimbursement of a balanced principal
+- **WHEN** a reimbursement allocation names a balanced debtPrincipal component with movements -40 and +40
+- **THEN** the allocation is valid with a limit of 40
+
+### Requirement: Accepted conversion basis required
+When a bill settlement or business allocation needs the accepted conversion of its event and that event has no eligible rate for the currency pair at the event's financial date, calculation MUST fail with `missingReference("accepted conversion basis")`. It MUST NOT report a currency mismatch. A rate dated after the event's financial date is not eligible.
+
+#### Scenario: No accepted rate
+- **WHEN** a foreign-currency business allocation names an event with no conversion rate
+- **THEN** calculation fails with `missingReference("accepted conversion basis")`
+
+#### Scenario: Rate dated after the event
+- **WHEN** the only rate for the pair is dated one day after the event's financial date
+- **THEN** calculation fails with `missingReference("accepted conversion basis")`
+
+### Requirement: Native claim quantization
+Bill and business cap checks SHALL quantize the aggregate native claim for a component to the component currency's minor units with half-even rounding before they compare it with the component amount. Quantization MUST use the aggregate claim of the component, not each claim alone.
+
+#### Scenario: Rounded-up counterpart
+- **WHEN** a EUR component of 32.07 has accepted EUR to USD rate 1.25 and a USD claim of 40.09 is made
+- **THEN** the native claim is 32.07 and the claim is valid
+
+#### Scenario: One minor unit over
+- **WHEN** the USD claim is 40.10
+- **THEN** the native claim is 32.08 and calculation fails with an out-of-range error
+
+### Requirement: Bill summary order and totals
+A bill summary SHALL order participant rows by participant ID, then by share ID, whatever the input order. It MUST report `receivedTotal` and `forgivenTotal` for shares that are not personal. For every summary, `personalCost + receivable + receivedTotal + forgivenTotal` MUST equal the sum of the converted share amounts.
+
+#### Scenario: Reordered shares
+- **WHEN** the same shares are supplied in two different orders
+- **THEN** the participant rows are in the same order in both summaries
+
+#### Scenario: Forgiveness identity
+- **WHEN** a bill of 100 has a personal share 60, a share 40 with 10 received and 10 forgiven
+- **THEN** personal cost is 60, receivable is 20, received total is 10 and forgiven total is 10
+
+### Requirement: Bill dispute bounds
+A bill share's disputes dated on or before the cutoff MUST NOT total more than the share amount. A larger total fails with `outOfRange("bill share dispute")`. The reported disputed amount of a share SHALL be the smaller of the dispute total and its outstanding amount, so a later payment or forgiveness supersedes a dispute and never makes the calculation fail.
+
+#### Scenario: Payment after a dispute
+- **WHEN** a share of 100 has a dispute of 100 and a received settlement of 50
+- **THEN** outstanding is 50 and disputed is 50
+
+#### Scenario: Disputes over the share
+- **WHEN** a share of 100 has two disputes of 60
+- **THEN** calculation fails with `outOfRange("bill share dispute")`
+
+### Requirement: Business client eligibility
+A business allocation that names a client MUST name a counterparty that has financial effect and the client role. A missing or trashed counterparty fails with `missingReference("business client")`. A counterparty without the client role fails with `invalidValue("business client role")`. The counterparty record is a captured input.
+
+#### Scenario: Merchant as client
+- **WHEN** an allocation names a counterparty whose only role is merchant
+- **THEN** calculation fails with `invalidValue("business client role")`
+
+#### Scenario: Trashed client
+- **WHEN** an allocation names a trashed counterparty with the client role
+- **THEN** calculation fails with `missingReference("business client")`
+
+### Requirement: Business refunds and tax rule coverage
+A business summary SHALL report the gap `business-net-negative-expense` when refunds in the period make net expenses negative. A tax profit base MUST subtract only non-negative expenses. A tax choice whose rule is trashed MUST be skipped. A tax choice whose rule does not cover the period end MUST add the gap `business-tax-rule-not-effective` and contribute no tax. In both cases the summary keeps income, expenses and profit.
+
+#### Scenario: Refund above expenses
+- **WHEN** a period has income 100, expense 20 and a refund allocated as expense 50
+- **THEN** expenses are -30 and the result has `business-net-negative-expense`
+- **AND** a positive-profit tax base is 100
+
+#### Scenario: Rule not covering the period end
+- **WHEN** a tax rule ends before the period end
+- **THEN** the summary is returned with estimated tax zero and the gap `business-tax-rule-not-effective`
+
+#### Scenario: Trashed rule
+- **WHEN** a tax choice names a trashed rule
+- **THEN** the summary is returned and the rule adds no tax and no gap
+
+### Requirement: Life rate bounds
+A manual tax rate and a shopping user tax rate SHALL be fractions from 0 through 1 inclusive. A value outside that range fails with `outOfRange("fraction")`.
+
+#### Scenario: Unit typo
+- **WHEN** a manual tax rate of 10 is entered for 0.10
+- **THEN** creation fails with `outOfRange("fraction")`
+
+#### Scenario: Full rate
+- **WHEN** a shopping tax rate of 1 is entered
+- **THEN** creation succeeds
+
+### Requirement: Calculation snapshot and query invariants
+A calculation query SHALL order its selection by space, type name and identity. A calculation definition SHALL store source vintages sorted and without duplicates, and each vintage MUST be a valid name. A calculation result with an unavailable value MUST carry an unavailable coverage with the same reason. Snapshot creation MUST require active record metadata at the initial revision.
+
+#### Scenario: Same identity in two spaces
+- **WHEN** a selection holds pointers with the same type and UUID in two spaces
+- **THEN** their order does not depend on the input order
+
+#### Scenario: Unsorted vintages
+- **WHEN** a definition is created with vintages b, a, b
+- **THEN** it stores a, b
+
+#### Scenario: Different coverage reason
+- **WHEN** a result has an unavailable value with reason "x" and unavailable coverage with reason "y"
+- **THEN** creation fails with an invalid-value error
+
+#### Scenario: Trashed snapshot metadata
+- **WHEN** a snapshot is made from trashed metadata
+- **THEN** creation fails with an invalid-state error
+
+### Requirement: Context link apportionment rules
+Effective context links for one target SHALL be unique by context. Two distinct apportioned links MAY share a target. Apportioned shares MUST NOT total more than the available amount. `validateFullyApportioned` additionally requires the total to equal the available amount, for views that claim a fully apportioned total. Partial apportionment is a valid stored state and is scaled by the report allocation.
+
+#### Scenario: Duplicate context
+- **WHEN** two effective apportioned links name the same context and target with 60 and 40 for 100
+- **THEN** fully apportioned validation fails with an invalid-value error
+
+#### Scenario: Partial shares
+- **WHEN** links of two contexts hold 30 and 20 for an available 100
+- **THEN** the cap rule holds and fully apportioned validation fails with `invalidValue("context shares total")`
+
+#### Scenario: Full shares
+- **WHEN** links of two contexts hold 60 and 40 for an available 100
+- **THEN** fully apportioned validation succeeds
+
+### Requirement: Habit occurrence validation
+Habit validation SHALL check the space of every occurrence. It MUST check rule identity and slot membership only for occurrences with financial effect. An effective occurrence whose slot is inside the history period and is not a nominal slot MUST fail with `missingReference("habit nominal slot")`. An effective occurrence whose slot is outside the history period MUST be ignored. A consumed outcome that links an actual MUST link an effective event dated on or before the cutoff with at least one effective expense or fee component, else the calculation fails with `invalidValue("habit actual coverage")`.
+
+#### Scenario: Trashed off-slot occurrence
+- **WHEN** a trashed occurrence names a date that a later pause removed from the slots
+- **THEN** the calculation succeeds and ignores the occurrence
+
+#### Scenario: Occurrence outside the period
+- **WHEN** an effective occurrence names a slot after the history period end
+- **THEN** the calculation succeeds and ignores it
+
+#### Scenario: Paused slot inside the period
+- **WHEN** an effective occurrence names a date inside the period that a pause removed
+- **THEN** the calculation fails with `missingReference("habit nominal slot")`
+
+#### Scenario: Income as consumption
+- **WHEN** a consumed outcome links an event that has only an income component
+- **THEN** the calculation fails with `invalidValue("habit actual coverage")`
+
+### Requirement: Habit future slots and estimate gaps
+Slots after the cutoff SHALL be counted as `upcoming`. They MUST NOT change the unknown count, the streaks or the gaps. A missing estimate on an avoided slot MUST add the gap `habit-unknown-estimate`. A missing exchange rate MUST add the gap `habit-rate:<currency code>`. The avoided cost stays an exact quantity, and a non-complete coverage marks it as incomplete. A baseline cost has no effective date. A recalculation SHALL use the current rule, the result captures the rule revision, and an avoided occurrence that states its estimate keeps that estimate.
+
+#### Scenario: Period past the cutoff
+- **WHEN** a daily habit has history over March, the cutoff is March 10, and slots 1 through 10 are avoided
+- **THEN** longest and current streaks are 10, unknown is 0 and upcoming is 21
+
+#### Scenario: Missing estimate
+- **WHEN** an avoided slot has no estimate and the rule has no baseline
+- **THEN** the gap is `habit-unknown-estimate`
+
+#### Scenario: Missing rate
+- **WHEN** an avoided estimate is in EUR and no rate to the reporting currency exists
+- **THEN** the gap is `habit-rate:EUR`
+
+#### Scenario: Stated estimate survives a baseline edit
+- **WHEN** a rule baseline changes after an avoided occurrence stated its own estimate
+- **THEN** that occurrence still contributes its stated estimate
+
+### Requirement: Shopping list items
+A shopping calculation SHALL require every item that the list links. An item that the list does not link MUST be ignored when it has no financial effect, and MUST fail with `missingReference("shopping list items")` when it has effect. More than 10000 items MUST fail with `outOfRange("shopping items")`. Estimated items and gaps SHALL be ordered by item ID.
+
+#### Scenario: Unlinked trashed item
+- **WHEN** the supplied items include a trashed item that the list no longer links
+- **THEN** the estimate ignores it
+
+#### Scenario: Unlinked effective item
+- **WHEN** the supplied items include an effective item that the list does not link
+- **THEN** the calculation fails with `missingReference("shopping list items")`
+
+#### Scenario: Item limit
+- **WHEN** 10001 items are supplied
+- **THEN** the calculation fails with `outOfRange("shopping items")`
+
+### Requirement: Warranty days remaining
+A warranty summary SHALL report `daysRemaining` of zero on the last covered day and a positive count before it. An expired warranty MUST report no days remaining. A warranty that has not started, is open ended or is inactive reports none.
+
+#### Scenario: Expiry boundary
+- **WHEN** coverage expires on 2024-06-30
+- **THEN** the cutoff 2024-06-29 gives status inDateRange with 1 day, 2024-06-30 gives inDateRange with 0 days, and 2024-07-01 gives expired with no days
+
+### Requirement: Work pay duration and quantities
+Work pay SHALL derive paid time from whole milliseconds, rounded half-even from the shift timing, and MUST NOT build exact values from `String(Double)`. A shift whose paid time is below half a millisecond pays zero hours. Per pay basis: hourly pay accepts no pieces and no fixed periods; fixed pay requires positive fixed periods and accepts no pieces and no overtime; piece pay requires positive pieces and accepts no fixed periods and no overtime. A violation fails with `invalidValue("fixed pay periods")`, `invalidValue("piece count")` or `invalidValue("unused work quantity")`. Effective shifts of one job MUST NOT overlap. Intervals are half open, so a shift that starts when another ends is valid. Overlapping shifts fail with `invalidValue("overlapping work shifts")`.
+
+#### Scenario: Fractional timestamps
+- **WHEN** a shift runs from 800000000.1 to 800028800.3 seconds with no break at 10 per hour
+- **THEN** paid time is exactly 28800.2 seconds, so paid hours are exactly 288002/36000
+- **AND** gross pay is that value times 10, with no digit from binary noise
+
+#### Scenario: Tiny shift
+- **WHEN** a shift lasts 0.00001 seconds
+- **THEN** the calculation succeeds with zero paid hours
+
+#### Scenario: Piece pay without pieces
+- **WHEN** piece pay has zero pieces
+- **THEN** the calculation fails with `invalidValue("piece count")`
+
+#### Scenario: Unused quantity
+- **WHEN** hourly pay has 3 pieces
+- **THEN** the calculation fails with `invalidValue("unused work quantity")`
+
+#### Scenario: Overlapping shifts
+- **WHEN** two effective shifts of one job run 08:00 to 12:00 and 11:00 to 15:00
+- **THEN** the calculation fails with `invalidValue("overlapping work shifts")`
+
+#### Scenario: Adjacent shifts
+- **WHEN** two effective shifts of one job run 08:00 to 12:00 and 12:00 to 15:00
+- **THEN** both are paid
+
+### Requirement: Unconsumed life links
+Ledger and plan links on Job income components, OwnedItem purchase and asset position, ShoppingList checkout and WorkEstimate SHALL be scope-checked at creation and SHALL NOT be resolved by any calculation. Existence, effectiveness and purpose of the target belong to the command layer. A calculation that starts to consume such a link MUST first add a validator and capture the linked record.
+
+#### Scenario: Foreign-space checkout
+- **WHEN** a shopping list names a checkout event of another space
+- **THEN** creation fails with a scope error

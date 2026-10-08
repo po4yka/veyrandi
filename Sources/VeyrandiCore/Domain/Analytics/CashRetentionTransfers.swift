@@ -10,18 +10,25 @@ extension CashRetentionState {
             guard movements.allSatisfy({ request.transferWeights[$0.id] != nil }) else {
                 throw DomainValidationError.invalidValue("incomplete transfer weights")
             }
+            usedWeights.formUnion(movements.map(\.id))
             try bridge(movements, event: event, weights: request.transferWeights)
             return
         }
         let sourceCurrencies = Set(outgoing.map { $0.amount.currency })
         let destinationCurrencies = Set(incoming.map { $0.amount.currency })
+        // Without reviewed weights only a one-to-one leg pair has an order-free allocation. Pooling several
+        // legs by identifier would give the older lots to an arbitrary leg.
         if sourceCurrencies.count == 1 && destinationCurrencies.count == 1 {
+            guard outgoing.count == 1, incoming.count == 1 else {
+                try unknownTransfer(movements, event: event)
+                return
+            }
             let weights = try singleExchangeWeights(outgoing: outgoing, incoming: incoming)
             try bridge(movements, event: event, weights: weights)
             return
         }
         let groups = Dictionary(grouping: movements, by: { $0.amount.currency })
-        if try groups.values.allSatisfy({ try net($0).isZero }) {
+        if try groups.values.allSatisfy({ try $0.count == 2 && net($0).isZero }) {
             for currency in groups.keys.sorted(by: { $0.code < $1.code }) {
                 let group = groups[currency] ?? []
                 let weights = try Dictionary(
@@ -60,42 +67,34 @@ extension CashRetentionState {
         return weights
     }
 
+    /// Moves lots through a transfer with known leg weights. The lots taken from the source legs are pooled in a
+    /// canonical order, and each destination leg receives its share of every pooled lot. Weights fix the
+    /// amounts, so no leg identifier decides which lots go to which destination.
     private mutating func bridge(
         _ movements: [AccountMovement], event: LedgerEvent,
         weights: [EntityID<AccountMovement>: ExactRational]
     ) throws {
-        let outgoing = movements.filter { $0.amount.isNegative }.sorted {
-            $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
-        let incoming = movements.filter { $0.amount.isPositive }.sorted {
-            $0.id.rawValue.uuidString < $1.id.rawValue.uuidString
-        }
+        let outgoing = movements.filter { $0.amount.isNegative }.sorted(by: CashRetentionStep.precedes)
+        let incoming = movements.filter { $0.amount.isPositive }.sorted(by: CashRetentionStep.precedes)
         let sent = try outgoing.reduce(ExactRational.zero) { try $0.adding(weights[$1.id] ?? .zero) }
         let received = try incoming.reduce(ExactRational.zero) { try $0.adding(weights[$1.id] ?? .zero) }
         guard sent == received else { throw DomainValidationError.invalidValue("unbalanced cash transfer weights") }
-        var pool = CashRetentionQueue()
+        var pool: [CashRetentionFragment] = []
         for movement in outgoing {
             let fragments = try takeTransfer(movement, event: event)
             let amount = try ExactRational(movement.amount.amount).negated()
             let factor = try (weights[movement.id] ?? .zero).divided(by: amount)
             for fragment in fragments {
-                try pool.receive(
+                try pool.append(
                     CashRetentionFragment(origin: fragment.origin, amount: fragment.amount.multiplied(by: factor)))
             }
         }
-        for movement in incoming {
-            let weight = weights[movement.id] ?? .zero
-            let fragments = try pool.take(
-                weight, fallback: .unknownMovement(.init(spaceID: read.ledger.spaceID, id: movement.id)))
-            let factor = try ExactRational(movement.amount.amount).divided(by: weight)
-            if tracked(movement, date: event.dates.financialDate) {
-                for fragment in fragments {
-                    try queues[movement.accountUnit, default: .init()].receive(
-                        CashRetentionFragment(origin: fragment.origin, amount: fragment.amount.multiplied(by: factor)))
-                    if fragment.origin.date == nil {
-                        gaps.insert("unknown transfer origin: " + movement.id.rawValue.uuidString)
-                    }
-                }
+        pool.sort { $0.origin.precedes($1.origin) }
+        for movement in incoming where tracked(movement, date: event.dates.financialDate) {
+            let share = try ExactRational(movement.amount.amount).divided(by: sent)
+            for fragment in pool {
+                try queues[movement.accountUnit, default: .init()].receive(
+                    CashRetentionFragment(origin: fragment.origin, amount: fragment.amount.multiplied(by: share)))
             }
         }
     }
@@ -111,8 +110,8 @@ extension CashRetentionState {
         return try queues[movement.accountUnit, default: .init()].take(amount, fallback: origin)
     }
 
-    private func tracked(_ movement: AccountMovement, date: FinancialDate) -> Bool {
-        anchors[movement.accountUnit].map { date >= $0 } ?? true
+    func tracked(_ movement: AccountMovement, date: FinancialDate) -> Bool {
+        isParticipating(movement.accountUnit) && (anchors[movement.accountUnit].map { date >= $0 } ?? true)
     }
 
     private mutating func unknownTransfer(_ movements: [AccountMovement], event: LedgerEvent) throws {

@@ -1,44 +1,91 @@
 import Foundation
 import Testing
-import VeyrandiCore
+
+@testable import VeyrandiCore
 
 @Suite("Integration analysis records")
 struct AnalysisRecordsTests {
     @Test("A run cannot replace its approved conversation consent")
     func consentIdentity() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        let scope = try AnalysisScope(spaces: [spaceID], domains: [.activity])
-        let terms = try ConsentTerms(
-            scope: scope, recipients: ["provider"], funding: .application,
-            validity: .init(issuedAt: Date(timeIntervalSince1970: 100))
-        )
-        let consent = ConsentScope(owner: .init(), terms: terms)
-        let otherConsent = ConsentScope(owner: .init(), terms: terms)
-        let conversation = AIConversation(metadata: metadata, profile: .init(), consent: consent.id)
-        let run = try AnalysisRun(
-            metadata: metadata, conversation: .init(spaceID: spaceID, id: conversation.id),
-            request: .init(scope: scope, recipients: ["provider"], funding: .application)
-        )
+        let fixture = try AuthorizationFixture()
+        let otherConsent = ConsentScope(owner: fixture.principal, terms: fixture.consent.terms)
         #expect(throws: DomainValidationError.missingReference("conversation consent")) {
-            try run.validate(consent: otherConsent, conversation: conversation, at: Date(timeIntervalSince1970: 200))
+            try fixture.validate(consent: otherConsent)
         }
-        try run.validate(consent: consent, conversation: conversation, at: Date(timeIntervalSince1970: 200))
+        try fixture.validate()
     }
 
-    @Test("Proposal evidence cannot reference a different space")
-    func proposalEvidenceScope() throws {
-        let spaceID = SpaceID()
-        let metadata = try RecordMetadata(spaceID: spaceID)
-        #expect(throws: DomainValidationError.scopeMismatch) {
-            try AnalysisProposal(
-                metadata: metadata, run: .init(spaceID: spaceID, id: .init()),
-                target: .event(.init(spaceID: spaceID, id: .init())),
-                terms: .init(
-                    expectedRevision: .initial, change: .note("Reviewed change"),
-                    evidence: [.init(spaceID: SpaceID(), id: .init())]
-                )
-            )
+    @Test("The AI profile, provider and funding must match the conversation and the request")
+    func profileProviderFunding() throws {
+        let funded = try AuthorizationFixture(requestFunding: .application, profileFunding: .userAccount(.init()))
+        #expect(throws: DomainValidationError.invalidValue("profile funding")) { try funded.validate() }
+
+        let fixture = try AuthorizationFixture()
+        let otherProfile = try AIProfile(provider: fixture.provider.id, modelID: "model-1", funding: .application)
+        #expect(throws: DomainValidationError.missingReference("ai profile")) {
+            try fixture.validate(profile: otherProfile)
+        }
+        let otherProvider = try ProviderProfile(serviceID: "provider", label: "Other", route: .providerHosted)
+        #expect(throws: DomainValidationError.missingReference("provider profile")) {
+            try fixture.validate(provider: otherProvider)
+        }
+        try fixture.validate()
+    }
+
+    @Test("A remote provider must appear in the request recipients and a local one needs none")
+    func providerRecipients() throws {
+        for route in [ServiceRoute.providerHosted, .direct] {
+            let empty = try AuthorizationFixture(route: route, recipients: [])
+            #expect(throws: DomainValidationError.invalidValue("provider recipient")) { try empty.validate() }
+            let other = try AuthorizationFixture(route: route, recipients: ["other"])
+            #expect(throws: DomainValidationError.invalidValue("provider recipient")) { try other.validate() }
+            try AuthorizationFixture(route: route, recipients: ["provider"]).validate()
+        }
+        try AuthorizationFixture(route: .local, recipients: []).validate()
+    }
+
+    @Test("The acting principal must own the consent and any provider credential")
+    func actingPrincipal() throws {
+        let fixture = try AuthorizationFixture()
+        try fixture.validate(principal: fixture.principal)
+        #expect(throws: DomainValidationError.invalidValue("consent owner")) {
+            try fixture.validate(principal: .init())
+        }
+        let foreignConsent = try AuthorizationFixture(consentOwner: .init())
+        #expect(throws: DomainValidationError.invalidValue("consent owner")) { try foreignConsent.validate() }
+
+        let foreignCredential = try AuthorizationFixture(route: .direct, credentialOwner: .init())
+        #expect(throws: DomainValidationError.invalidValue("credential owner")) { try foreignCredential.validate() }
+        let owner = EntityID<LocalIdentity>()
+        try AuthorizationFixture(route: .direct, principal: owner, credentialOwner: owner).validate()
+    }
+
+    @Test("A user-account payer other than the consent owner stays authorized")
+    func payerIsIndependentOfAuthority() throws {
+        let payer = ServicePayer.userAccount(.init())
+        try AuthorizationFixture(requestFunding: payer).validate()
+    }
+
+    @Test("A run authorizes only while the run and its conversation are active and the run state is open")
+    func runLifecycleAndState() throws {
+        let removed = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 150))
+        let open: [AnalysisRunState] = [.preparing, .authorized, .generating, .provisional]
+        let closed: [AnalysisRunState] = [.cancelled, .failed, .refused, .validated, .unknown]
+        for state in open {
+            let fixture = try AuthorizationFixture(runState: state)
+            try fixture.validate()
+        }
+        for state in closed {
+            let fixture = try AuthorizationFixture(runState: state)
+            #expect(throws: DomainValidationError.self, "run state \(state)") { try fixture.validate() }
+        }
+        for lifecycle in [LifecycleState.archived, removed] {
+            let archivedRun = try AuthorizationFixture(runLifecycle: lifecycle)
+            #expect(throws: DomainValidationError.invalidState("inactive run")) { try archivedRun.validate() }
+            let archivedConversation = try AuthorizationFixture(conversationLifecycle: lifecycle)
+            #expect(throws: DomainValidationError.invalidState("inactive conversation")) {
+                try archivedConversation.validate()
+            }
         }
     }
 
@@ -54,11 +101,11 @@ struct AnalysisRecordsTests {
             conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
         let snapshot = try contextSnapshot(metadata: metadata, period: nil)
-        let input = SnapshotReference(
+        let input = try SnapshotReference(
             snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id),
-            revision: snapshot.metadata.revision, domain: .activity)
+            revision: snapshot.metadata.revision, domains: [.activity])
         let manifest = try ContextManifest(
-            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Date(), inputs: [input])
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         #expect(throws: DomainValidationError.scopeMismatch) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: scope)])
         }
@@ -75,36 +122,173 @@ struct AnalysisRecordsTests {
             metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
             request: .init(scope: scope, recipients: [], funding: .application))
         let snapshot = try contextSnapshot(metadata: metadata, period: period)
-        let input = SnapshotReference(
-            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domain: .activity)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
         let manifest = try ContextManifest(
-            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Date(), inputs: [input])
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [input])
         try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: scope)])
         let wrongID = try contextSnapshot(metadata: metadata, period: period)
         #expect(throws: DomainValidationError.self) {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: wrongID, disclosure: scope)])
         }
-        for changed in [
-            try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1)),
-            try RecordMetadata(
-                spaceID: metadata.spaceID, createdAt: metadata.createdAt,
-                state: .trashed(removedAt: metadata.createdAt)),
+        let revised = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1))
+        let trashed = try RecordMetadata.fixture(
+            spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
+        let evaluation = try CalculationEvaluator.execute(
+            program: snapshot.program, basis: snapshot.basis,
+            currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
+        // The public factory refuses a revised or trashed snapshot, so the manifest check is
+        // exercised on a snapshot that the module-internal initializer builds, as a stored one would be.
+        for (changed, expected) in [
+            (revised, DomainValidationError.conflict),
+            (trashed, DomainValidationError.invalidState("trashed context snapshot")),
         ] {
-            let evaluation = try CalculationEvaluator.execute(
-                program: snapshot.program, basis: snapshot.basis,
-                currentReadBasis: snapshot.basis.readBasis, calculatedAt: snapshot.definition.calculatedAt)
-            let invalid = try evaluation.makeSnapshot(
-                metadata: changed, id: snapshot.id,
-                currentReadBasis: snapshot.basis.readBasis)
-            #expect(throws: DomainValidationError.self) {
-                try manifest.validate(run: run, resolvedInputs: [.init(snapshot: invalid, disclosure: scope)])
+            #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
+                try evaluation.makeSnapshot(
+                    metadata: changed, id: snapshot.id, currentReadBasis: snapshot.basis.readBasis)
+            }
+            let stored = CalculationSnapshot(id: snapshot.id, metadata: changed, evaluation: evaluation)
+            #expect(throws: expected) {
+                try manifest.validate(run: run, resolvedInputs: [.init(snapshot: stored, disclosure: scope)])
             }
         }
+        let attachmentDomains: Set<FinancialDomain> = [.activity, .attachments]
+        let openScope = try AnalysisScope(spaces: [metadata.spaceID], domains: attachmentDomains, period: period)
+        let openRun = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: openScope, recipients: [], funding: .application))
+        let openInput = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: attachmentDomains)
+        let openManifest = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: openRun.id), cutoff: Self.cutoff, inputs: [openInput])
         let privateFields = try AnalysisScope(
-            spaces: [metadata.spaceID], domains: [.activity], period: period,
-            includesPrivateDocuments: true)
+            spaces: [metadata.spaceID], domains: attachmentDomains, period: period, includesPrivateDocuments: true)
+        try openManifest.validate(run: openRun, resolvedInputs: [.init(snapshot: snapshot, disclosure: openScope)])
         #expect(throws: DomainValidationError.scopeMismatch) {
-            try manifest.validate(run: run, resolvedInputs: [.init(snapshot: snapshot, disclosure: privateFields)])
+            try openManifest.validate(
+                run: openRun, resolvedInputs: [.init(snapshot: snapshot, disclosure: privateFields)])
+        }
+    }
+
+    @Test("A context cutoff cannot precede the snapshots it covers")
+    func manifestCutoff() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let early = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id),
+            cutoff: Self.calculatedAt.addingTimeInterval(-1), inputs: [input])
+        #expect(throws: DomainValidationError.invalidState("context cutoff")) {
+            try early.validate(run: run, resolvedInputs: resolved)
+        }
+        let exact = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.calculatedAt, inputs: [input])
+        try exact.validate(run: run, resolvedInputs: resolved)
+    }
+
+    @Test("A snapshot whose financial cutoff lies after the manifest cutoff is rejected")
+    func manifestFinancialCutoff() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        // 2026-09-30T12:00:00Z: calculated before the manifest cutoff, but for the financial cutoff 2026-10-31.
+        let earlier = Date(timeIntervalSince1970: 1_790_769_600)
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil, calculatedAt: earlier)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let future = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: earlier, inputs: [input])
+        #expect(throws: DomainValidationError.invalidState("context financial cutoff")) {
+            try future.validate(run: run, resolvedInputs: resolved)
+        }
+        // One day of slack covers every UTC offset, so the run needs no time zone: 2026-10-30T12:00Z allows 10-31.
+        let slack = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: earlier.addingTimeInterval(30 * 86_400),
+            inputs: [input])
+        try slack.validate(run: run, resolvedInputs: resolved)
+    }
+
+    @Test("A manifest cannot list a domain as both an input and an omission")
+    func manifestOverlapAtConstruction() throws {
+        let spaceID = SpaceID()
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: spaceID, id: .init()), revision: .initial, domains: [.activity])
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try ContextManifest(
+                run: .init(spaceID: spaceID, id: .init()), cutoff: Self.cutoff, inputs: [input],
+                omittedDomains: [.activity])
+        }
+    }
+
+    @Test("A manifest names every requested domain as an input or an omission")
+    func manifestDomainCoverage() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity, .budgets])
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let runReference = ScopedReference<AnalysisRun>(spaceID: metadata.spaceID, id: run.id)
+        let snapshot = try contextSnapshot(metadata: metadata, period: nil)
+        let input = try SnapshotReference(
+            snapshot: .init(spaceID: metadata.spaceID, id: snapshot.id), revision: .initial, domains: [.activity])
+        let disclosed = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: disclosed)]
+
+        let partial = try ContextManifest(run: runReference, cutoff: Self.cutoff, inputs: [input])
+        #expect(throws: DomainValidationError.missingReference("context domain")) {
+            try partial.validate(run: run, resolvedInputs: resolved)
+        }
+        let omitted = try ContextManifest(
+            run: runReference, cutoff: Self.cutoff, inputs: [input], omittedDomains: [.budgets])
+        try omitted.validate(run: run, resolvedInputs: resolved)
+
+        let empty = try ContextManifest(run: runReference, cutoff: Self.cutoff, inputs: [])
+        #expect(throws: DomainValidationError.missingReference("context domain")) {
+            try empty.validate(run: run, resolvedInputs: [])
+        }
+        let allOmitted = try ContextManifest(
+            run: runReference, cutoff: Self.cutoff, inputs: [], omittedDomains: [.activity, .budgets])
+        try allOmitted.validate(run: run, resolvedInputs: [])
+    }
+
+    @Test("An input names every domain that its resolved snapshot discloses")
+    func manifestInputDomains() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let pointer = EntityPointer(ScopedReference<VeyrandiCore.Attachment>(spaceID: metadata.spaceID, id: .init()))
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [.init(reference: pointer, revision: .initial, values: [])],
+            disclosure: CalculationDisclosure(domains: [.activity, .attachments], includesPrivateDocuments: true))
+        let scope = try AnalysisScope(
+            spaces: [metadata.spaceID], domains: [.activity, .attachments], includesPrivateDocuments: true)
+        let run = try AnalysisRun(
+            metadata: metadata, conversation: .init(spaceID: metadata.spaceID, id: .init()),
+            request: .init(scope: scope, recipients: [], funding: .application))
+        let resolved = [try ResolvedContextInput(snapshot: snapshot, disclosure: scope)]
+        let reference = ScopedReference<CalculationSnapshot>(spaceID: metadata.spaceID, id: snapshot.id)
+        let partial = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff,
+            inputs: [try SnapshotReference(snapshot: reference, revision: .initial, domains: [.activity])],
+            omittedDomains: [])
+        #expect(throws: DomainValidationError.scopeMismatch) {
+            try partial.validate(run: run, resolvedInputs: resolved)
+        }
+        let allDomains = try SnapshotReference(
+            snapshot: reference, revision: .initial, domains: [.activity, .attachments])
+        let full = try ContextManifest(
+            run: .init(spaceID: metadata.spaceID, id: run.id), cutoff: Self.cutoff, inputs: [allDomains])
+        try full.validate(run: run, resolvedInputs: resolved)
+        #expect(throws: DomainValidationError.invalidValue("snapshot domains")) {
+            try SnapshotReference(snapshot: reference, revision: .initial, domains: [])
         }
     }
 
@@ -164,9 +348,52 @@ struct AnalysisRecordsTests {
         _ = try ResolvedContextInput(snapshot: snapshot, disclosure: privateScope)
     }
 
+    @Test("A disclosure that lists more spaces still accepts a snapshot from one space")
+    func disclosureListingExtraSpaces() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let snapshot = try contextSnapshot(
+            metadata: metadata, period: nil,
+            records: [.init(reference: reference, revision: .initial, values: [])])
+        let both = try AnalysisScope(spaces: [metadata.spaceID, SpaceID()], domains: [.activity])
+        let input = try ResolvedContextInput(snapshot: snapshot, disclosure: both)
+        #expect(input.snapshot.inputs.map(\.reference) == [reference])
+    }
+
+    @Test("Retained inputs must lie inside the disclosed period")
+    func retainedInputDates() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let october = try FinancialDateRange(
+            start: .init(year: 2026, month: 10, day: 1), end: .init(year: 2026, month: 10, day: 31))
+        let scope = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity], period: october)
+        let reference = EntityPointer(ScopedReference<LedgerEvent>(spaceID: metadata.spaceID, id: .init()))
+        let record = CalculationInputRevision(reference: reference, revision: .initial, values: [])
+        func snapshot(inputDay: FinancialDate?, dated: Bool = true) throws -> CalculationSnapshot {
+            try contextSnapshot(
+                metadata: metadata, period: october, records: [record], inputDay: inputDay, dated: dated)
+        }
+        let september = try FinancialDate(year: 2026, month: 9, day: 30)
+        let november = try FinancialDate(year: 2026, month: 11, day: 1)
+        let middle = try FinancialDate(year: 2026, month: 10, day: 15)
+        for outside in [september, november] {
+            #expect(throws: DomainValidationError.scopeMismatch, "\(outside)") {
+                try ResolvedContextInput(snapshot: snapshot(inputDay: outside), disclosure: scope)
+            }
+        }
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: middle), disclosure: scope)
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: nil, dated: false), disclosure: scope)
+        let unbounded = try AnalysisScope(spaces: [metadata.spaceID], domains: [.activity])
+        _ = try ResolvedContextInput(snapshot: snapshot(inputDay: september), disclosure: unbounded)
+    }
+
+    /// 2026-11-01T00:00:00Z, one day after the financial cutoff 2026-10-31 that the fixture snapshots use.
+    private static let calculatedAt = Date(timeIntervalSince1970: 1_793_491_200)
+    private static let cutoff = calculatedAt.addingTimeInterval(1_000)
+
     private func contextSnapshot(
         metadata: RecordMetadata, period: FinancialDateRange?, records: [CalculationInputRevision] = [],
-        disclosure: CalculationDisclosure? = nil
+        disclosure: CalculationDisclosure? = nil, inputDay: FinancialDate? = nil, dated: Bool = true,
+        calculatedAt: Date = AnalysisRecordsTests.calculatedAt
     ) throws -> CalculationSnapshot {
         let read = try CalculationReadBasis(
             spaceID: metadata.spaceID, principal: .init(), storeID: UUID(),
@@ -177,7 +404,7 @@ struct AnalysisRecordsTests {
                 record: record,
                 metadata: RecordMetadata(spaceID: metadata.spaceID, revision: record.revision), readBasis: read,
                 details: CalculationInputDetails(
-                    dates: DateRoles(financialDate: day),
+                    dates: dated ? DateRoles(financialDate: inputDay ?? day) : nil,
                     disclosure: disclosure ?? CalculationDisclosure(domains: [.activity])))
         }
         let query = try CalculationQuery(
@@ -187,7 +414,9 @@ struct AnalysisRecordsTests {
         let program = try CalculationProgram(
             formula: "context-fixture", instructions: [],
             output: .literal(.quantity(MoneyCalculations.quantity(Money("1", currency: .eur)))))
-        return try CalculationEvaluator.execute(program: program, basis: basis, currentReadBasis: read)
-            .makeSnapshot(metadata: metadata, currentReadBasis: read)
+        return try CalculationEvaluator.execute(
+            program: program, basis: basis, currentReadBasis: read, calculatedAt: calculatedAt
+        )
+        .makeSnapshot(metadata: metadata, currentReadBasis: read)
     }
 }

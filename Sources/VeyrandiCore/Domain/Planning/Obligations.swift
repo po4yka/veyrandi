@@ -30,6 +30,7 @@ public struct ObligationTerms: Hashable, Sendable {
         direction: ObligationDirection, due: Money, dueDate: FinancialDate, owner: ObligationOwner = .independent
     ) throws {
         try due.requirePositive()
+        try due.requireEntryPrecision()
         self.direction = direction
         self.due = due
         self.dueDate = dueDate
@@ -38,6 +39,7 @@ public struct ObligationTerms: Hashable, Sendable {
 }
 
 public struct Obligation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Obligation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: ObligationTerms
@@ -78,6 +80,8 @@ public struct CoverageAmounts: Hashable, Sendable {
     public init(obligationMoney: Money, actualMoney: Money, exchangeRate: ExchangeRateBasis? = nil) throws {
         try obligationMoney.requirePositive()
         try actualMoney.requirePositive()
+        try obligationMoney.requireEntryPrecision()
+        try actualMoney.requireEntryPrecision()
         try PlanningValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
         self.obligationMoney = obligationMoney
         self.actualMoney = actualMoney
@@ -86,6 +90,7 @@ public struct CoverageAmounts: Hashable, Sendable {
 }
 
 public struct PaidCoverage: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PaidCoverage"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let obligation: ScopedReference<Obligation>
@@ -108,18 +113,20 @@ public struct PaidCoverage: DomainEntity, Hashable, Sendable {
 }
 
 public enum CoverageValidation {
+    /// Coverage without financial effect is ignored. Components are checked in identifier order for a stable error.
     public static func validateActualCoverage(
         _ coverage: [PaidCoverage], available: [ScopedReference<EventComponent>: Money]
     ) throws {
         try PlanningValidation.unique(coverage.map(\.id))
-        for (reference, money) in available {
-            let assigned = coverage.filter { $0.actualComponent == reference && $0.metadata.state.hasFinancialEffect }
-                .map(\.amounts.actualMoney)
-            let sum = try PlanningValidation.total(assigned, currency: money.currency)
-            guard sum.amount <= money.amount else { throw DomainValidationError.outOfRange("actual coverage") }
-        }
-        for item in coverage where available[item.actualComponent] == nil {
-            throw DomainValidationError.missingReference("actual coverage basis")
+        let byComponent = Dictionary(
+            grouping: coverage.filter { $0.metadata.state.hasFinancialEffect }, by: \.actualComponent)
+        for reference in byComponent.keys.sorted(by: PlanningValidation.identifierOrder) {
+            guard let limit = available[reference] else {
+                throw DomainValidationError.missingReference("actual coverage basis")
+            }
+            let sum = try PlanningValidation.total(
+                byComponent[reference, default: []].map(\.amounts.actualMoney), currency: limit.currency)
+            guard sum.amount <= limit.amount else { throw DomainValidationError.outOfRange("actual coverage") }
         }
     }
 }

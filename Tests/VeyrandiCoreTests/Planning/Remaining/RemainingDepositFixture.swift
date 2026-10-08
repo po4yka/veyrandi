@@ -9,10 +9,18 @@ struct RemainingDepositFixture {
         let movement = try AccountMovement(
             metadata: plan.finance.metadata,
             component: .init(spaceID: plan.finance.metadata.spaceID, id: part.id), unit: plan.finance.unit,
-            amount: purpose == .depositReturn ? money : money.negated())
+            amount: Self.movementAmount(purpose, money))
         return try LedgerEvent(
             metadata: plan.finance.metadata, dates: .init(financialDate: day ?? plan.finance.day),
             content: .init(components: [part], movements: [movement]))
+    }
+    /// A retained deposit is cash-neutral: the exposure already took the money, so its movement is zero.
+    private static func movementAmount(_ purpose: ComponentPurpose, _ money: Money) throws -> Money {
+        switch purpose {
+        case .depositReturn: money
+        case .retainedDeposit: try Money("0", currency: money.currency)
+        default: try money.negated()
+        }
     }
     func ledger(_ events: [LedgerEvent]) throws -> LedgerBook {
         try LedgerBook(

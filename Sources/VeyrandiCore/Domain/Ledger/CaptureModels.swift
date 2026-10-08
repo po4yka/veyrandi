@@ -35,6 +35,7 @@ public enum DraftState: Hashable, Sendable {
 }
 
 public struct Draft: Hashable, DomainEntity {
+    public static let stableTag = "Draft"
     public let id: EntityID<Draft>
     public let metadata: RecordMetadata
     public let candidate: DraftCandidate
@@ -54,33 +55,55 @@ public struct Draft: Hashable, DomainEntity {
         self.metadata = metadata
         self.candidate = candidate
         self.review = review
+        switch review.state {
+        case .readyForReview, .accepted: try requireComplete()
+        case .invalid(let issues) where issues.isEmpty: throw DomainValidationError.invalidValue("draft issues")
+        default: break
+        }
     }
 
+    /// Purposes whose money direction follows from the purpose alone. A draft has one account unit and one positive
+    /// amount, so any other purpose cannot state its movements until a draft can name sides or a sign.
+    private static let draftablePurposes: Set<ComponentPurpose> = [
+        .expense, .fee, .depositExposure, .retainedDeposit, .income, .refund, .depositReturn,
+    ]
+
     public func requireComplete() throws {
-        guard candidate.purpose != nil, candidate.accountUnit != nil, candidate.dates != nil,
+        guard let purpose = candidate.purpose, candidate.accountUnit != nil, candidate.dates != nil,
             let amount = candidate.amount
         else { throw DomainValidationError.invalidValue("incomplete draft") }
+        guard Self.draftablePurposes.contains(purpose) else {
+            throw DomainValidationError.invalidValue("draft purpose")
+        }
         try amount.requirePositive()
         try amount.requireEntryPrecision()
     }
+}
+
+public enum ImportField: String, Hashable, Sendable, CaseIterable {
+    case date, amount, currency, account, category, counterparty, note, tags
 }
 
 public struct ImportMapping: Hashable, Sendable {
     public let dateFormat: String
     public let decimalSeparator: String
     public let expenseSign: ImportExpenseSign
-    public let fieldColumns: [String: String]
+    public let fieldColumns: [ImportField: String]
+    /// Date patterns a file may use. F-023 asks for an explicit choice; add a pattern here when a file needs it.
+    public static let dateFormats: [String] = ["yyyy-MM-dd", "dd.MM.yyyy", "dd/MM/yyyy", "MM/dd/yyyy", "yyyy/MM/dd"]
     public init(
         dateFormat: String, decimalSeparator: String, expenseSign: ImportExpenseSign,
-        fieldColumns: [String: String]
+        fieldColumns: [ImportField: String]
     ) throws {
-        guard !dateFormat.isEmpty, [".", ","].contains(decimalSeparator) else {
-            throw DomainValidationError.invalidValue("import mapping")
-        }
+        let names = fieldColumns.mapValues { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+        guard Self.dateFormats.contains(dateFormat), [".", ","].contains(decimalSeparator),
+            names[.date] != nil, names[.amount] != nil,
+            names.values.allSatisfy({ !$0.isEmpty }), Set(names.values).count == names.count
+        else { throw DomainValidationError.invalidValue("import mapping") }
         self.dateFormat = dateFormat
         self.decimalSeparator = decimalSeparator
         self.expenseSign = expenseSign
-        self.fieldColumns = fieldColumns
+        self.fieldColumns = names
     }
 }
 
@@ -92,6 +115,7 @@ public enum ImportRowState: Hashable, Sendable {
 }
 
 public struct ImportRow: Hashable, DomainEntity {
+    public static let stableTag = "ImportRow"
     public let id: EntityID<ImportRow>
     public let metadata: RecordMetadata
     public let stableSourceRowID: String
@@ -131,6 +155,22 @@ public struct ImportSourceIdentity: Hashable, Sendable {
     }
 }
 
+/// An import row that an earlier batch accepted. The key is the source content digest plus the row identity inside
+/// that source, so equal row numbers in different files never match.
+public struct PriorImportAcceptance: Hashable, Sendable {
+    public let contentDigest: String
+    public let stableSourceRowID: String
+    public let result: ScopedReference<CommandResult>
+    public init(contentDigest: String, stableSourceRowID: String, result: ScopedReference<CommandResult>) throws {
+        guard !contentDigest.isEmpty, !stableSourceRowID.isEmpty else {
+            throw DomainValidationError.invalidValue("prior import acceptance")
+        }
+        self.contentDigest = contentDigest
+        self.stableSourceRowID = stableSourceRowID
+        self.result = result
+    }
+}
+
 public struct ImportBatchConfiguration: Hashable, Sendable {
     public let source: ImportSourceIdentity
     public let mapping: ImportMapping
@@ -143,6 +183,7 @@ public struct ImportBatchConfiguration: Hashable, Sendable {
 }
 
 public struct ImportBatch: Hashable, DomainEntity {
+    public static let stableTag = "ImportBatch"
     public let id: EntityID<ImportBatch>
     public let metadata: RecordMetadata
     public let configuration: ImportBatchConfiguration
@@ -167,11 +208,25 @@ public struct ImportBatch: Hashable, DomainEntity {
         self.rows = rows
     }
 
-    public func selectedRows(_ ids: Set<EntityID<ImportRow>>) throws -> [ImportRow] {
+    /// The earlier command result for each row of this batch that a prior batch with the same source digest accepted.
+    public func priorResults(in prior: [PriorImportAcceptance]) throws -> [String: ScopedReference<CommandResult>] {
+        let digest = configuration.source.contentDigest
+        var results: [String: ScopedReference<CommandResult>] = [:]
+        for acceptance in prior where acceptance.contentDigest == digest {
+            try acceptance.result.require(spaceID: metadata.spaceID)
+            results[acceptance.stableSourceRowID] = acceptance.result
+        }
+        return results.filter { key, _ in rows.contains { $0.stableSourceRowID == key } }
+    }
+
+    public func selectedRows(_ ids: Set<EntityID<ImportRow>>, prior: [PriorImportAcceptance]) throws -> [ImportRow] {
         let selected = rows.filter { ids.contains($0.id) }
         guard selected.count == ids.count else { throw DomainValidationError.missingReference("import row") }
+        let accepted = try priorResults(in: prior)
         for row in selected {
-            guard row.state == .ready else { throw DomainValidationError.invalidState("import selection") }
+            guard row.state == .ready, row.metadata.state.isActive, accepted[row.stableSourceRowID] == nil else {
+                throw DomainValidationError.invalidState("import selection")
+            }
             let draft = try Draft(metadata: row.metadata, candidate: row.candidate)
             try draft.requireComplete()
         }
@@ -191,6 +246,10 @@ public struct MatchDecision: Hashable, Sendable {
     ) throws {
         guard !evidence.isEmpty, let spaceID = evidence.first?.spaceID else {
             throw DomainValidationError.invalidValue("match evidence")
+        }
+        try PlanningValidation.name(basis)
+        guard reviewedAt.timeIntervalSinceReferenceDate.isFinite else {
+            throw DomainValidationError.invalidValue("review time")
         }
         for item in evidence { try item.require(spaceID: spaceID) }
         if case .matched(let event) = outcome { try event.require(spaceID: spaceID) }

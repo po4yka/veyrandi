@@ -31,6 +31,7 @@ public struct ComparisonDefinition: Hashable, Sendable {
 }
 
 public struct ComparisonProfile: Hashable, DomainEntity {
+    public static let stableTag = "ComparisonProfile"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let owner: EntityID<LocalIdentity>
@@ -99,6 +100,7 @@ public struct FormulaInput: Hashable, Sendable {
 }
 
 public struct StatisticalObservation: Hashable, DomainEntity {
+    public static let stableTag = "StatisticalObservation"
     public let id: EntityID<Self>
     public let definition: ComparisonDefinition
     public let value: FormulaValue
@@ -107,7 +109,8 @@ public struct StatisticalObservation: Hashable, DomainEntity {
     public init(
         id: EntityID<Self> = .init(), definition: ComparisonDefinition, value: FormulaValue,
         provenance: StatisticalProvenance
-    ) {
+    ) throws {
+        try StatisticalValueRules.require(value: value, definition: definition)
         self.id = id
         self.definition = definition
         self.value = value
@@ -142,15 +145,17 @@ public struct FactResult: Hashable, Sendable {
 }
 
 public struct SavedFact: Hashable, DomainEntity {
+    public static let stableTag = "SavedFact"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let profile: ScopedReference<ComparisonProfile>
     public let snapshot: ScopedReference<CalculationSnapshot>
+    public let snapshotRevision: Revision
     public let result: FactResult
 
     public init(
         id: EntityID<Self> = .init(), metadata: RecordMetadata, profile: ScopedReference<ComparisonProfile>,
-        snapshot: ScopedReference<CalculationSnapshot>, result: FactResult
+        snapshot: ScopedReference<CalculationSnapshot>, snapshotRevision: Revision, result: FactResult
     ) throws {
         try profile.require(spaceID: metadata.spaceID)
         try snapshot.require(spaceID: metadata.spaceID)
@@ -159,7 +164,23 @@ public struct SavedFact: Hashable, DomainEntity {
         self.metadata = metadata
         self.profile = profile
         self.snapshot = snapshot
+        self.snapshotRevision = snapshotRevision
         self.result = result
+    }
+
+    /// Checks the fact against the current local profile and snapshot records: same identifiers and space, the
+    /// pinned snapshot revision, and a result that agrees with the profile definition. An unavailable result holds
+    /// no value and passes the unit check.
+    public func validate(profile: ComparisonProfile, snapshot: CalculationSnapshot) throws {
+        guard profile.id == self.profile.id else { throw DomainValidationError.missingReference("saved fact profile") }
+        guard snapshot.id == self.snapshot.id else {
+            throw DomainValidationError.missingReference("saved fact snapshot")
+        }
+        try profile.metadata.require(spaceID: metadata.spaceID)
+        try snapshot.metadata.require(spaceID: metadata.spaceID)
+        guard snapshot.metadata.revision == snapshotRevision else { throw DomainValidationError.conflict }
+        if case .unknown = result.value { return }
+        try StatisticalValueRules.require(value: result.value, definition: profile.definition)
     }
 }
 
@@ -172,5 +193,31 @@ extension FormulaValue {
         case .money, .quantity, .date, .unknown: unit = nil
         }
         if case .asset(let reference) = unit { try reference.require(spaceID: spaceID) }
+    }
+}
+
+/// The unit rules that tie a statistical value to its comparison definition. Money metrics need money in the
+/// reporting currency, and time metrics need a duration. A date, a free-form quantity and an unknown value carry no
+/// comparable unit.
+enum StatisticalValueRules {
+    static func require(unit: NumericUnit, definition: ComparisonDefinition) throws {
+        if case .money(let currency) = unit {
+            guard currency == definition.reportingCurrency else { throw DomainValidationError.currencyMismatch }
+        }
+        switch definition.metric {
+        case .income, .consumption, .netWealth:
+            guard case .money = unit else { throw DomainValidationError.invalidValue("monetary statistical metric") }
+        case .workTime, .savingTime:
+            guard case .duration = unit else { throw DomainValidationError.invalidValue("time statistical metric") }
+        }
+    }
+
+    static func require(value: FormulaValue, definition: ComparisonDefinition) throws {
+        switch value {
+        case .money(let money): try require(unit: .money(money.currency), definition: definition)
+        case .exact(let quantity): try require(unit: quantity.unit, definition: definition)
+        case .interval(let interval): try require(unit: interval.unit, definition: definition)
+        case .quantity, .date, .unknown: throw DomainValidationError.invalidValue("statistical value")
+        }
     }
 }

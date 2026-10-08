@@ -15,11 +15,15 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
         principal: Money, interest: Money, fees: Money, actualMoney: Money? = nil,
         exchangeRate: ExchangeRateBasis? = nil
     ) throws {
-        for money in [principal, interest, fees] { try PlanningValidation.nonnegative(money) }
+        for money in [principal, interest, fees] {
+            try PlanningValidation.nonnegative(money)
+            try money.requireEntryPrecision()
+        }
         let total = try principal.adding(interest).adding(fees)
         try total.requirePositive()
         if let actualMoney {
             try actualMoney.requirePositive()
+            try actualMoney.requireEntryPrecision()
             try PlanningValidation.conversion(source: actualMoney, target: total, rate: exchangeRate)
         } else if exchangeRate != nil {
             throw DomainValidationError.invalidValue("noncash settlement exchange basis")
@@ -33,6 +37,7 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
 }
 
 public struct DebtSettlement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DebtSettlement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let debt: ScopedReference<Debt>
@@ -70,6 +75,13 @@ public struct StatementBasis: Hashable, Sendable {
         try PlanningValidation.nonnegative(minimumPayment)
         guard dueDate >= period.end else { throw DomainValidationError.outOfRange("statement due date") }
         guard balance.currency == minimumPayment.currency else { throw DomainValidationError.currencyMismatch }
+        try balance.requireEntryPrecision()
+        try minimumPayment.requireEntryPrecision()
+        // The balance is signed: `debt = max(-balance, 0)`, and the minimum payment cannot exceed what is owed.
+        let debt = try balance.isNegative ? balance.negated() : Money(.zero, currency: balance.currency)
+        guard minimumPayment.amount <= debt.amount else {
+            throw DomainValidationError.outOfRange("statement minimum payment")
+        }
         self.period = period
         self.dueDate = dueDate
         self.balance = balance
@@ -78,6 +90,7 @@ public struct StatementBasis: Hashable, Sendable {
 }
 
 public struct CardStatement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardStatement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let accountUnit: ScopedReference<AccountUnit>

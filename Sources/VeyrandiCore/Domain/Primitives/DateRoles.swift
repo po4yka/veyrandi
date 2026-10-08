@@ -29,13 +29,30 @@ public struct CapturedLocalEvent: Hashable, Sendable {
         date: FinancialDate, time: LocalTime? = nil, timeZoneIdentifier: String = TimeZone.current.identifier,
         instant: Date? = nil
     ) throws {
-        guard TimeZone(identifier: timeZoneIdentifier) != nil,
+        guard let zone = DomainTimeZone.zone(for: timeZoneIdentifier),
             instant?.timeIntervalSinceReferenceDate.isFinite ?? true
         else { throw DomainValidationError.invalidValue("captured event time") }
+        if let instant, !Self.matches(instant, in: zone, date: date, time: time) {
+            throw DomainValidationError.invalidValue("captured event time")
+        }
         self.date = date
         self.time = time
         self.timeZoneIdentifier = timeZoneIdentifier
         self.instant = instant
+    }
+}
+
+extension CapturedLocalEvent {
+    /// Compares the instant with the captured local date, and with hour, minute and second when a time is present.
+    /// The Gregorian `Calendar` uses Julian dates before 1582-10-15, so an earlier instant can differ from the
+    /// proleptic `FinancialDate`. Captured events are recent, so this is not reachable in practice.
+    fileprivate static func matches(_ instant: Date, in zone: TimeZone, date: FinancialDate, time: LocalTime?) -> Bool {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        let local = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second], from: instant)
+        guard local.year == date.year, local.month == date.month, local.day == date.day else { return false }
+        guard let time else { return true }
+        return local.hour == time.hour && local.minute == time.minute && local.second == time.second
     }
 }
 

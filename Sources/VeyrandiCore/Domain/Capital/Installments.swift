@@ -1,4 +1,5 @@
 public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "InstallmentAgreement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let purchase: ScopedReference<EventComponent>
@@ -32,6 +33,9 @@ public struct InstallmentAgreement: DomainEntity, Hashable, Sendable {
             try obligation.metadata.require(spaceID: metadata.spaceID)
             guard obligation.terms.direction == .payable, obligation.metadata.state.hasFinancialEffect else {
                 throw DomainValidationError.invalidValue("installment principal obligation")
+            }
+            guard obligation.terms.owner == .installment(ScopedReference(spaceID: metadata.spaceID, id: id)) else {
+                throw DomainValidationError.invalidValue("installment principal owner")
             }
         }
         let sum = try PlanningValidation.total(selected.map(\.terms.due), currency: purchaseCost.currency)

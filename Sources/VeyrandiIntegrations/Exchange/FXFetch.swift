@@ -18,38 +18,70 @@ extension FXProviderClient {
     private func validatedFetch(_ query: FXQuery) async throws -> FXTable {
         try FXCapabilities.describe(source).validate(query)
         try Task.checkCancellation()
-        let dates = try requestedDates(query)
-        guard dates.count <= options.maximumRequests else { throw FXError.resourceLimit }
+        let spans = try requestSpans(query)
+        guard spans.reduce(0, { $0 + minimumRequests($1) }) <= options.maximumRequests else {
+            throw FXError.resourceLimit
+        }
         var remaining = options.maximumRequests
         var tables: [FXTable] = []
-        for date in dates {
-            if source == .treasury {
-                tables.append(try await treasurySnapshot(query: query, date: date, remaining: &remaining))
-                continue
-            }
-            let response = try await limitedResponse(request(query, date: date), remaining: &remaining)
-            let context = FXNormalization(
-                source: source, query: query, retrievedAt: dependencies.now(), requestedDate: date)
-            do { tables.append(try decode(response.data, context: context)) } catch let error as FXError {
-                throw error
-            } catch { throw FXError.invalidResponse }
+        for span in spans {
+            tables.append(try await read(query, span: span, remaining: &remaining))
             try Task.checkCancellation()
         }
-        let rows = Array(Set(tables.flatMap(\.observations)))
+        if let followUp = try nextDayFollowUp(query, tables: tables) {
+            tables.append(try await read(query, span: followUp, remaining: &remaining))
+        }
+        let rows = Set(tables.flatMap(\.observations))
+        let unmapped = Set(tables.flatMap(\.unmapped))
+        let observed = Set(rows.map(\.evidence.referenceDate)).union(unmapped.compactMap(\.date))
+        let dates = selectedDates(observed, period: query.period)
         return try FXNormalization(source: source, query: query, retrievedAt: dependencies.now()).table(
-            filtered(rows, period: query.period), next: tables.compactMap(\.nextUpdateAt).min(),
-            unmapped: Array(Set(tables.flatMap(\.unmapped))).sorted { $0.identifier < $1.identifier })
+            rows.filter { dates.contains($0.evidence.referenceDate) }, next: tables.compactMap(\.nextUpdateAt).min(),
+            unmapped: unmapped.filter { $0.date.map(dates.contains) ?? true }.sorted { $0.identifier < $1.identifier })
     }
 
-    private func requestedDates(_ query: FXQuery) throws -> [FinancialDate?] {
+    private func read(_ query: FXQuery, span: FXRequestSpan, remaining: inout Int) async throws -> FXTable {
+        if source == .treasury { return try await treasuryRead(query: query, span: span, remaining: &remaining) }
+        let response = try await limitedResponse(request(query, span: span), remaining: &remaining)
+        let context = FXNormalization(
+            source: source, query: query, retrievedAt: dependencies.now(), requestedDate: span.day)
+        do { return try decode(response.data, context: context) } catch let error as FXError {
+            throw error
+        } catch { throw FXError.invalidResponse }
+    }
+
+    /// Splits a period into requests. Sources that serve a window in one request get one span; the others get one
+    /// request per day. A range never reaches past the retrieval day in UTC, except for NBG and CBR, which publish
+    /// the next day's table early and get one more day. A provider can reject a date that has not started.
+    private func requestSpans(_ query: FXQuery) throws -> [FXRequestSpan] {
         switch query.period {
-        case .latest: return [nil]
-        case .date(let date): return [date]
+        case .latest: return [.latest]
+        case .date(let date): return [.day(date)]
         case .range(let range):
-            if source == .ecb { return [range.end] }
-            return try (0...range.start.days(to: range.end)).map { try range.start.adding(days: $0) }
+            let today = try FXDateText.day(dependencies.now())
+            let end = min(range.end, source == .nbg || source == .cbr ? try today.adding(days: 1) : today)
+            guard range.start <= end else { return [] }
+            if [.ecb, .federalReserve, .treasury].contains(source) { return [.span(range.start, end)] }
+            return try (0...range.start.days(to: end)).map { .day(try range.start.adding(days: $0)) }
         }
     }
+
+    /// The fewest requests a span can cost: Treasury snapshots need a discovery request and a page request.
+    private func minimumRequests(_ span: FXRequestSpan) -> Int {
+        guard source == .treasury, span.isSnapshot else { return 1 }
+        return 2
+    }
+
+    /// NBG and CBR publish the next day's table early, so a latest read can hold only dates after the retrieval day.
+    /// The follow-up asks for the table that was in force on the retrieval day.
+    private func nextDayFollowUp(_ query: FXQuery, tables: [FXTable]) throws -> FXRequestSpan? {
+        guard case .latest = query.period, source == .nbg || source == .cbr,
+            let earliest = tables.flatMap(\.observations).map(\.evidence.referenceDate).min(),
+            earliest > (try FXDateText.day(dependencies.now()))
+        else { return nil }
+        return .day(try earliest.adding(days: -1))
+    }
+
     private func decode(_ data: Data, context: FXNormalization) throws -> FXTable {
         switch source {
         case .ecb, .cbr: return try FXXMLRates(context: context).decode(data)
@@ -59,29 +91,52 @@ extension FXProviderClient {
         }
     }
     func check(_ response: FXHTTPResponse) throws {
-        let limit = source == .ecb ? 32_000_000 : 4_000_000
-        guard response.data.count <= limit else { throw FXError.responseTooLarge }
+        guard response.data.count <= FXResponseLimit.bytes(for: source) else { throw FXError.responseTooLarge }
         switch response.status {
         case 200..<300: return
-        case 401, 403: throw FXError.unauthorized
+        case 401, 403:
+            let credentialed = FXCapabilities.describe(source).requiresCredential
+            throw credentialed ? FXError.unauthorized : FXError.http(response.status)
         case 429: throw FXError.quotaExceeded
         default: throw FXError.http(response.status)
         }
     }
-    private func filtered(_ rows: [FXObservation], period: FXPeriod) -> [FXObservation] {
+    /// Selects the dates that the period asks for from the observation and unmapped dates together, so both lists
+    /// describe the same days.
+    private func selectedDates(_ dates: Set<FinancialDate>, period: FXPeriod) -> Set<FinancialDate> {
         switch period {
         case .latest:
-            if source == .treasury, let last = rows.map(\.evidence.referenceDate).max() {
-                return rows.filter { $0.evidence.referenceDate == last }
-            }
-            return rows
+            guard source == .treasury, let last = dates.max() else { return dates }
+            return [last]
         case .date(let day):
-            let eligible = rows.filter { $0.evidence.referenceDate <= day }
-            if let last = eligible.map(\.evidence.referenceDate).max() {
-                return eligible.filter { $0.evidence.referenceDate == last }
-            }
-            return []
-        case .range(let range): return rows.filter { range.contains($0.evidence.referenceDate) }
+            guard let last = dates.filter({ $0 <= day }).max() else { return [] }
+            return [last]
+        case .range(let range): return dates.filter(range.contains)
         }
+    }
+}
+
+/// What one provider request asks for.
+enum FXRequestSpan {
+    case latest
+    case day(FinancialDate)
+    case span(FinancialDate, FinancialDate)
+
+    /// The single requested day, or nil for the latest and window requests.
+    var day: FinancialDate? {
+        if case .day(let date) = self { return date }
+        return nil
+    }
+    /// The date that selects a dated endpoint: the day itself or the end of a window.
+    var anchor: FinancialDate? {
+        switch self {
+        case .latest: return nil
+        case .day(let date): return date
+        case .span(_, let end): return end
+        }
+    }
+    var isSnapshot: Bool {
+        if case .span = self { return false }
+        return true
     }
 }

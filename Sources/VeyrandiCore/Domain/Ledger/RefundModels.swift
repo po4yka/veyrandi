@@ -20,6 +20,7 @@ public struct RefundAllocation: Hashable, Sendable {
         amount: Money, coverageBasis: RefundCoverageBasis? = nil
     ) throws {
         try purchase?.require(spaceID: refund.spaceID)
+        guard purchase != refund else { throw DomainValidationError.invalidValue("refund self coverage") }
         try amount.requirePositive()
         try amount.requireEntryPrecision()
         guard (purchase == nil) == (coverageBasis == nil) else {
@@ -34,6 +35,9 @@ public struct RefundAllocation: Hashable, Sendable {
 
     private static func validateConversion(_ basis: RefundCoverageBasis, amount: Money) throws {
         if basis.purchaseMoney.currency == amount.currency {
+            guard basis.conversionBasis == nil else {
+                throw DomainValidationError.invalidValue("refund conversion basis")
+            }
             guard basis.purchaseMoney == amount else {
                 throw DomainValidationError.invalidValue("refund coverage amount")
             }
@@ -41,14 +45,14 @@ public struct RefundAllocation: Hashable, Sendable {
             guard let rate = basis.conversionBasis,
                 rate.pair == CurrencyPair(source: basis.purchaseMoney.currency, destination: amount.currency)
             else { throw DomainValidationError.missingReference("refund conversion") }
-            let converted = try Money(basis.purchaseMoney.amount.multiplied(by: rate.rate), currency: amount.currency)
-                .rounded()
+            let converted = try MoneyCalculations.converted(basis.purchaseMoney, using: rate).money
             guard converted == amount else { throw DomainValidationError.invalidValue("refund converted coverage") }
         }
     }
 }
 
 public struct RefundLink: Hashable, DomainEntity {
+    public static let stableTag = "RefundLink"
     public let id: EntityID<RefundLink>
     public let metadata: RecordMetadata
     public let allocation: RefundAllocation
@@ -70,10 +74,15 @@ public struct RefundLink: Hashable, DomainEntity {
         self.allocation = allocation
     }
 
-    public func excess(over purchaseCost: Money) throws -> Money {
-        let covered = allocation.coverageBasis?.purchaseMoney ?? amount
-        let difference = try covered.subtracting(purchaseCost)
-        return difference.isPositive ? difference : Money(.zero, currency: covered.currency)
+    public static func excess(
+        of links: [Self], purchase: ScopedReference<EventComponent>, cost: Money
+    ) throws -> Money {
+        var covered = Money(.zero, currency: cost.currency)
+        for link in links where link.purchase == purchase && link.metadata.state.hasFinancialEffect {
+            covered = try covered.adding(link.allocation.coverageBasis?.purchaseMoney ?? link.amount)
+        }
+        let difference = try covered.subtracting(cost)
+        return difference.isPositive ? difference : Money(.zero, currency: cost.currency)
     }
 
     public static func validateAllocations(
@@ -83,11 +92,16 @@ public struct RefundLink: Hashable, DomainEntity {
         try received.requireEntryPrecision()
         guard Set(links.map(\.id)).count == links.count else { throw DomainValidationError.duplicateIdentity }
         var total = Money(.zero, currency: received.currency)
+        var coveredPurchases: Set<ScopedReference<EventComponent>> = []
         for link in links {
             try link.metadata.require(spaceID: refund.spaceID)
             guard link.refund == refund else { throw DomainValidationError.missingReference("refund allocation owner") }
             try link.amount.require(currency: received.currency)
-            if link.metadata.state.hasFinancialEffect { total = try total.adding(link.amount) }
+            guard link.metadata.state.hasFinancialEffect else { continue }
+            if let purchase = link.purchase, !coveredPurchases.insert(purchase).inserted {
+                throw DomainValidationError.invalidValue("duplicate refund coverage")
+            }
+            total = try total.adding(link.amount)
         }
         guard total.amount <= received.amount else { throw DomainValidationError.outOfRange("refund allocations") }
     }

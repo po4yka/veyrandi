@@ -146,3 +146,45 @@ for a supported input. Missing or unsupported input MUST still return an error.
 
 - **WHEN** the input is missing or declares no supported token palette
 - **THEN** the token reporter exits with code 2 and names the input problem
+
+### Requirement: Identifier-based bounded shell assertions
+UI and end-to-end tests SHALL find shell elements by accessibility identifier and SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch.
+
+#### Scenario: Launch assertion
+- **WHEN** the launch test checks the home title
+- **THEN** it waits up to the bounded timeout for the element with the home title identifier
+
+#### Scenario: Changed copy
+- **WHEN** the visible home copy changes and the identifiers do not
+- **THEN** the lifecycle and launch tests still find the elements
+
+### Requirement: Order-independent text recognition
+The maximum-text readability check SHALL sort recognized text observations by position, normalize whitespace and compare the title as a whole, so the result does not depend on the order or the line breaks that text recognition returns.
+
+#### Scenario: Reordered observations
+- **WHEN** text recognition returns the title lines in a different order
+- **THEN** the check sorts them by position and still finds the title
+
+### Requirement: Code coverage floor in the package test gate
+
+The local check command MUST run the package tests with code coverage collection. It MUST compute the line coverage of the production sources under `Sources/` and compare it with a tracked floor. The command MUST fail when the measured coverage is below the floor, and it MUST name both values. Test sources MUST NOT count toward the measured coverage. A missing, unreadable, or empty coverage report MUST fail the command and MUST NOT pass silently. The floor MUST NOT exceed the coverage measured on the tree that records it.
+
+#### Scenario: Coverage at or above the floor
+
+- **WHEN** the measured production line coverage is equal to or above the floor
+- **THEN** the coverage step succeeds and prints the measured value and the floor
+
+#### Scenario: Coverage drops below the floor
+
+- **WHEN** the measured production line coverage is below the floor
+- **THEN** the coverage step fails and prints the measured value and the floor
+
+#### Scenario: Test files are excluded
+
+- **WHEN** the coverage report contains files under `Tests/` with high coverage
+- **THEN** the measured value uses only files under `Sources/`
+
+#### Scenario: Unusable report
+
+- **WHEN** the coverage report is missing, is not valid JSON, or has no file under `Sources/`
+- **THEN** the coverage step fails with a message that names the problem

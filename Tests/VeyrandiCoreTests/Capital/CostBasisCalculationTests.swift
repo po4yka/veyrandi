@@ -99,3 +99,35 @@ extension CostBasisCalculationTests {
         #expect(unknown.realizedGain == nil)
     }
 }
+
+extension CostBasisCalculationTests {
+    @Test func theSameSellTradeCannotBeDisposedTwice() throws {
+        let metadata = try RecordMetadata(spaceID: SpaceID())
+        let position = try CapitalCalculationFixture.position(metadata)
+        let ref = ScopedReference(spaceID: metadata.spaceID, id: position.id)
+        let lot = try CostLot(
+            metadata: metadata, position: ref,
+            basis: LotBasis(
+                acquired: CapitalCalculationFixture.date(), quantity: ExactDecimal("10"),
+                cost: Money("100", currency: .usd)))
+        let inventory = try CostBasisEngine.inventory(position: ref, currency: .usd, lots: [lot])
+        let trade = try Trade(
+            metadata: metadata, position: ref,
+            cashEvent: ScopedReference(spaceID: metadata.spaceID, id: EntityID()),
+            terms: TradeTerms(
+                side: .sell, quantity: ExactDecimal("2"), gross: Money("30", currency: .usd),
+                fees: Money("0", currency: .usd), date: CapitalCalculationFixture.date(2)))
+        let first = try CostBasisEngine.dispose(trade, inventory: inventory, policy: .fifo)
+        #expect(first.inventory.lots[0].quantity == (try ExactDecimal("8")))
+        #expect(throws: DomainValidationError.invalidValue("trade already disposed")) {
+            try CostBasisEngine.dispose(trade, inventory: first.inventory, policy: .fifo)
+        }
+        let context = try CapitalCalculationFixture.context(
+            metadata: metadata, cutoff: CapitalCalculationFixture.date(3))
+        #expect(throws: DomainValidationError.invalidValue("trade already disposed")) {
+            try CostBasisEngine.evaluate(
+                CostBasisCalculationRequest(trade: trade, inventory: first.inventory, policy: .fifo),
+                context: context, currentBasis: context.basis)
+        }
+    }
+}
