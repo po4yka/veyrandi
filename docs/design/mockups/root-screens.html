@@ -281,9 +281,29 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .row+.row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
-.row .g.c{color:var(--cc)}
-.row .g.ring{width:40px;height:40px;display:flex}
-.row .g.ring .lc{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc);stroke-width:2}
+/* entity mark family (signature move 3): every list keeps one 40 pt mark column. A recorded category row is the tile (the identity color mixed into the actual surface, 14 % light and 22 % dark, behind the category-colored glyph); a planned occurrence is the solid 1.5 pt ring with no fill at the same footprint (DESIGN.md §5, §9). No gradient; text never sits on the tile. */
+.app{--tile-mix:14%}.app.dark{--tile-mix:22%}
+.preview-sheet{--tile-surface:var(--sheet)}.grp{--tile-surface:var(--sheet-cell)}.lead{--tile-surface:var(--lead);--tile-mix:var(--lead-mix)}
+.g.tile,.g.ring,.g.die{width:40px;height:40px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--cc)}
+.g.tile{border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)))}
+.g.ring{border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cc)}
+.g.tile .lc,.g.ring .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
+.g.pos{--cc:var(--pos)}.lead .g.pos{--cc:var(--lead-pos)}
+.g.tile.neutral{--cc:var(--label);background:var(--fill2)}.lead .g.tile.neutral{--cc:var(--lead-ink);background:var(--lead-fill)}
+.g.ring.neutral{--cc:var(--neutral)}
+/* die-cut sticker (proposal, sticker chip style only): a tilted solid tile in the identity color with the on-identity glyph, a 2.5 pt keyline in the surface color, and a soft shadow. Its tile is 34 pt in the 40 pt column, so the keyline fits and the footprint matches the flat tile. The keyline radius (34 % of 34 plus 2.5) is concentric with the tile. */
+.g.die{--on-identity:#FFF;--die-key:var(--bg);--die-sh:0 2px 5px rgba(0,0,0,.24)}
+.app.dark .g.die,.app.ink:not(.dark) .lead .g.die{--on-identity:#1C1C1E;--die-sh:0 0 #0000}
+.preview-sheet .g.die{--die-key:var(--sheet)}.grp .g.die{--die-key:var(--sheet-cell)}.lead .g.die{--die-key:var(--lead)}
+.app:not(.dark):not(.ink) .lead .g.die{--die-key:#FFF;--die-sh:0 3px 6px rgba(0,0,0,.28)}
+.app.ink:not(.dark) .lead .g.die.neutral{--c-uncat:#8E8E93}
+.g.die.neutral{--cc:var(--c-uncat)}
+.g.die b{width:34px;height:34px;border-radius:34%;background:var(--cc);display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:0 0 0 2.5px var(--die-key),var(--die-sh)}
+.g.die .lc,.row .g.die .lc{width:20px;height:20px;stroke-width:2.2;color:var(--on-identity)}
+.g.die.ctx{--cc:var(--deep)}.g.die.ctx .lc{color:#FFF}
+.g.tile.lg,.g.ring.lg,.g.die.lg{width:56px;height:56px}
+.g.tile.lg{border-radius:18px}.g.tile.lg .lc{width:28px;height:28px}
+.g.die.lg b{width:48px;height:48px}.g.die.lg .lc{width:26px;height:26px}
 .row .g .sf{font-size:18px}
 .row .tx{flex:1;min-width:0}
 .row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:normal;overflow-wrap:anywhere}
@@ -450,8 +470,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .preview-sheet .hero,.preview-sheet .hero .sign{color:var(--label)}.preview-sheet .hero .cur,.preview-sheet .hero .approx{color:var(--label2)}
 .preview-sheet .hero.pos,.preview-sheet .hero.pos .sign,.preview-sheet .hero.pos .cur{color:var(--pos)}
-.preview-sheet .payee{font:500 17px/1.3 var(--font-content);color:var(--label);margin-top:8px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
-.preview-sheet .payee .lc{width:20px;height:20px;flex:none;color:var(--cc)}.preview-sheet .payee .lc.pos{color:var(--pos)}
+.preview-sheet .rid-n{color:var(--label)}.preview-sheet .rid-c{color:var(--label2)}
 .preview-sheet .cap{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:4px 0 16px}
 .preview-sheet .body{flex:1;min-height:0;overflow:auto;padding:4px 20px 26px;scrollbar-width:none}
 .preview-sheet .body::-webkit-scrollbar{display:none}
@@ -491,9 +510,12 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .lead.detail .hero{margin-top:0}
 .hero.pos,.hero.pos .sign,.hero.pos .cur{color:var(--lead-pos)}
 .hero .approx{font:500 28px var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:4px}
-.lead .payee{font:500 17px/1.3 var(--font-content);color:var(--lead-ink);margin-top:10px;display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}
-.lead .payee .lc{width:20px;height:20px;flex:none;color:var(--cc)}
-.lead .payee .lc.pos{color:var(--lead-pos)}
+/* record identity (signature move 3): the 56 pt mark of the category, the payee at 22 pt semibold in the system font, and the category name at 13 pt secondary; the hero follows */
+.rid{display:flex;align-items:center;gap:14px;min-width:0;margin-bottom:14px}
+.rid-t{display:flex;flex-direction:column;min-width:0}
+.rid-n{font:600 22px/1.2 var(--font-content);color:var(--lead-ink);overflow-wrap:anywhere}
+.rid-c{font:400 13px/1.3 var(--font-content);color:var(--lead-ink2);margin-top:2px;overflow-wrap:anywhere}
+.app.xl .rid-n{font-size:26px}.app.xl .rid-c{font-size:16px}
 .page.detail{padding:18px 16px 0}
 .notice{display:flex;align-items:center;gap:10px;margin:12px 20px 0;padding:10px 12px 10px 16px;border-radius:16px;background:var(--fill2);font:400 15px/1.3 var(--font-content);color:var(--label)}
 .notice .sp{flex:1}
@@ -547,7 +569,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .tabbar .tab-item{line-height:1.2}.app.xl .tabbar .tab-item{font-size:12px}.app.xl .seg button,.app.xl .btnf,.app.xl .fchip,.app.xl .btn-mini{font-size:18px}
 .app.xl .lead{padding-top:140px}.app.xl .toolbar{min-height:70px}.app.xl .tb{font-size:21px}.app.xl .row .amt .b{font-size:16px}
 .app.xl .preview-sheet p,.app.xl .preview-sheet label,.app.xl .preview-sheet button,.app.xl .empty,.app.xl .private-note{font-size:18px}
-.app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .lead .payee,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
+.app.xl .preview-sheet .nav h2,.app.xl .preview-sheet h3,.app.xl .grp .cell,.app.xl .menu button,.app.xl .toolbar .tb.back,.app.xl .preview-sheet .nav .tb.txt{font-size:21px}
 .app.xl .banner,.app.xl .notice,.app.xl .grp .cell .k small,.app.xl .sh2,.app.xl .preview-sheet .help,.app.xl .tagline span{font-size:16px}
 .app.xl .hero .approx{font-size:32px}.app.xl .grp .cell{flex-wrap:wrap}.app.xl .grp .cell .v,.device[data-profile="compact"] .grp .cell .v{flex-basis:100%;max-width:none;text-align:left}.device[data-profile="compact"] .grp .cell{flex-wrap:wrap}.app.xl .grp .cell .v,.device[data-profile="compact"] .grp .cell .v{order:3}.app.xl .grp .cell .ic~.v,.device[data-profile="compact"] .grp .cell .ic~.v{flex-basis:calc(100% - 38px);margin-left:38px}.app.xl .ask .box .t{font-size:16px}.app.xl .ask .box .t b{font-size:18px}
 .app.xl .preview-sheet input,.app.xl .preview-sheet select,.app.xl .preview-sheet textarea{font-size:21px}
@@ -743,12 +765,6 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .lead .act{font-size:18px;min-height:48px}
 
 /* LANE:planning CSS (owned by the planning lane; keep this block in place) */
-/* the merchant row mark: a 28 pt disc in the brand color with the logo glyph in the on-identity color (white in light; near black in Dark and on the Ink lead) */
-.pl-lead{width:40px;flex:none;display:flex;align-items:center;justify-content:center}
-.pl-mk{--on-identity:#FFF;width:28px;height:28px;border-radius:50%;background:var(--mb,var(--c-subs));display:inline-flex;align-items:center;justify-content:center;flex:none}
-.pl-mk .lc{width:16px;height:16px;stroke-width:2.2;color:var(--on-identity)}
-.app.dark .pl-mk,.app.ink:not(.dark) .lead .pl-mk{--on-identity:#1C1C1E}
-.app.xl .pl-mk{width:32px;height:32px}.app.xl .pl-mk .lc{width:18px;height:18px}
 /* the title mark of the subscription page: the merchant chip at the Title 2 size, Medium; .sent gives it the chip fit rule */
 .lead .sent.pl-title{margin:0;font-size:25.6px;line-height:1.28;color:var(--lead-ink)}
 .lead .sent.pl-title .chip.plain{font-size:.86em;font-weight:500}
@@ -2005,12 +2021,23 @@ const CAT = {
   uncat: ['Uncategorized', 'circle-dashed'], income: ['Income', 'hand-coins'], transfer: ['Transfer', 'arrow-left-right'],
 };
 const cc = (id) => `--cc:var(--c-${CAT[id] ? id : 'uncat'})`;
-/* Category glyph. ring:true is the planned occurrence (owner decision 2026-10-05): the icon in a solid ring of the category color. */
+/* Entity mark family (signature move 3). A recorded category row is the flat tile: the identity color mixed into the surface behind the category-colored Lucide glyph (DESIGN.md §9). ring:true is the planned occurrence (owner decision 2026-10-05): the icon in a solid ring of the category color, no fill, at the same 40 pt footprint. Income takes the positive color; Transfer and Uncategorized take a neutral tile (a planned Uncategorized occurrence takes the neutral ring). o.lg is the 56 pt size of the record lead. Category rows stay flat in both chip styles. */
 function glyph(id, o = {}) {
   const c = CAT[id] || CAT.uncat;
-  if (id === 'income') return `<div class="g" style="color:var(--pos)">${lc(c[1])}</div>`;
-  if (id === 'transfer' || id === 'uncat') return `<div class="g">${lc(c[1])}</div>`;
-  return `<div class="g ${o.ring ? 'ring' : 'c'}" style="${cc(id)}">${lc(c[1])}</div>`;
+  const tone = id === 'income' ? ' pos' : (id === 'transfer' || !CAT[id] || id === 'uncat') ? ' neutral' : '';
+  const style = tone ? '' : ` style="${cc(id)}"`;
+  return `<div class="g ${o.ring ? 'ring' : 'tile'}${tone}${o.lg ? ' lg' : ''}"${style}>${lc(c[1])}</div>`;
+}
+/* Non-category entity mark (proposal): in the sticker chip style a die-cut tile (solid identity color, keyline in the surface color, soft shadow, -6 degree tilt); in the flat style the flat tile of a category row. o.icon is a Lucide name, o.color the identity color, o.neutral the neutral flat tile, o.ctx the context (trip) color, o.lg the 56 pt size. */
+function entityMark(o) {
+  const lg = o.lg ? ' lg' : '', tone = o.neutral ? ' neutral' : '', style = o.color && !o.neutral ? ` style="--cc:${o.color}"` : '';
+  if (S.chips === 'sticker') return `<div class="g die${tone}${o.ctx ? ' ctx' : ''}${o.pos ? ' pos' : ''}${lg}"${style}><b>${lc(o.icon)}</b></div>`;
+  return `<div class="g tile${tone}${o.pos ? ' pos' : ''}${lg}"${style}>${lc(o.icon)}</div>`;
+}
+/* The mark of a record or category identity at the lead size: the same recipe as the row tile at 56 pt, a die-cut sticker in the sticker chip style. */
+function categoryLeadMark(id) {
+  const c = CAT[id] || CAT.uncat, income = id === 'income', neutral = !income && (id === 'transfer' || !CAT[id] || id === 'uncat');
+  return entityMark({ icon: c[1], color: income || neutral ? '' : `var(--c-${id})`, pos: income, neutral, lg: true });
 }
 /* Inline chip of the summary sentence. Sticker: a die-cut tile in the category color with a white keyline and a soft shadow, tilted, overlapping the pill (owner proposal). */
 function chip(id, text) {
@@ -2485,7 +2512,7 @@ const categoryShareOf = (amount, total) => msg('categoryShare', { value: localiz
 /* A list that renders without the strip (the Categories sheets) prints the share basis itself; categoryBreakdown prints it once beside the strip. */
 const categoryBasis = () => `<p class="strip-cap">${tr('Share of recorded expense')}</p>`;
 function categoryValues(cats, total, scope, origin, id = '', group = { other: [], otherTotal: 0 }, basis = true) {
-  const otherRow = group.other.length ? `<li>${row({ lead: `<div class="g">${lc('ellipsis')}</div>`, t: tr('Other'), s: `${msg('otherCategoryCount', { count: group.other.length })} · ${categoryShareOf(group.otherTotal, total)}`, amt: m(group.otherTotal), route: 'flow-other' })}</li>` : '';
+  const otherRow = group.other.length ? `<li>${row({ lead: `<div class="g tile neutral">${lc('ellipsis')}</div>`, t: tr('Other'), s: `${msg('otherCategoryCount', { count: group.other.length })} · ${categoryShareOf(group.otherTotal, total)}`, amt: m(group.otherTotal), route: 'flow-other' })}</li>` : '';
   return `<div${id ? ` id="${id}"` : ''}><p class="private-note vh">${msg('categorySummary', {dates:esc(scope.caption),status:esc(tr(scope.status)),total:m(total)})}</p>${basis ? categoryBasis() : ''}<ul class="category-values">${cats.map(([category, amount]) => `<li>${row({ lead: glyph(category), t: esc(categoryName(category)), s: categoryShareOf(amount, total), amt: m(amount), route: `category-page:${category}` })}</li>`).join('')}${otherRow}</ul></div>`;
 }
 /* The 16 pt strip prints the leading segment's name and rounded share in 12 pt semibold (14 pt at the larger text size) when the segment is at least 90 pt wide and the text fits with its 8 pt insets; otherwise it prints nothing, because the rows name every segment. The on-identity color passes 4.5:1 on every category color in both appearances (white in light, #1C1C1E in dark). */
@@ -2514,7 +2541,7 @@ function overviewBlocks() {
   const insight = () => sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
     lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay"),
   })}</div>` });
-  const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
+  const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
   return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); } };
 }
 function screenOverview() {
@@ -2994,7 +3021,7 @@ function screenAnalytics() {
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, key: 'report:september-story', t: tr("September story"), s: tr("Available after the month ends") })}
-      ${row({ lead: `<div class="g">${lc('luggage')}</div>`, key: 'report:trips-events', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
+      ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'report:trips-events', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
     </div>` });
   return `${lead}<div class="page">${insights}${reports}</div>`;
 }
@@ -3785,9 +3812,9 @@ function recordHero(r) {
   return h;
 }
 function recordHead(r) {
-  const income = r.amountMinor > 0, c = CAT[r.category] || CAT.uncat;
   const orig = r.originalAmount && !hiddenAmounts ? `${esc(originalMoney(r.originalAmount))} · ` : '';
-  return `${recordHero(r)}<div class="payee" style="${cc(r.category)}">${lc(c[1], { cls: income ? 'pos' : '' })}<span>${esc(payeeOf(r))}</span></div><p class="cap">${orig}${esc(recordDate(r.date))} · ${esc(r.account)}</p>${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
+  const identity = `<div class="rid">${categoryLeadMark(r.category)}<div class="rid-t"><span class="rid-n">${esc(payeeOf(r))}</span><span class="rid-c">${esc(categoryName(r.category))}</span></div></div>`;
+  return `${identity}${recordHero(r)}<p class="cap">${orig}${esc(recordDate(r.date))} · ${esc(r.account)}</p>${isReadOnly() ? `<p class="cap">${tr('Read-only space')} · ${tr('Fields open for viewing. Ask the owner for edit access.')}</p>` : ''}`;
 }
 function cell(label, value, o = {}) {
   const v = `<span class="v${o.ph ? ' ph' : ''}">${value}</span>`;
@@ -4127,7 +4154,7 @@ function sectionDetail(title, el) {
     Accounts: () => D.accounts.map(accountRow).join(''),
     Upcoming: () => D.upcoming.map((u) => upRow(u)).join(''),
     Categories: () => categoryValues(D.cats, D.expense, categoryScope('overview'), 'overview'),
-    Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
+    Subscriptions: () => D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('monthlyRenews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join(''),
   };
   const body = () => fullLists[title] ? title === 'Categories' ? fullLists[title]() : `<div class="rows">${fullLists[title]()}</div>` : currentSectionRows(title) || `<p>${tr("No extra demo records are available for this block.")}</p>`;
   showSheet(title, body);
@@ -4597,6 +4624,7 @@ function renderNotes() {
     ['balance-sheet', 'Balance bar and balance sheet', !!document.querySelector('.bb'), 'An Assets versus Liabilities bar on the Capital lead, and the sections grouped under Assets and Liabilities with a 4 pt share-of-assets track each.'],
     ['over-gap', 'Over-limit envelope gap', !!document.querySelector('.mini i.over'), 'On an over envelope the category fill stops at the limit, a 2 pt gap of track marks the limit, and the negative overflow follows. DESIGN.md names the gap for a bar below its target; the over bar is not named.'],
     ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette middle color, pale Lucide artwork, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview and Planning, and the trip page leads with the cover. The catalog defines a 44 pt cover tile, and Harbor has no accepted middle and pale colors.'],
+    ['entity-stickers', 'Sticker entity marks', S.chips === 'sticker' && !!document.querySelector('.g.die'), 'In the sticker chip style the record detail lead, the subscription marks, and the trip mark in the Analytics report list use a die-cut tile: a solid identity color, a 2.5 pt keyline, a soft shadow, and a -6 degree tilt. Category rows stay flat tiles. DESIGN.md names the sticker only for the sentence chip and the trip cover. In the flat style the same marks are flat tiles.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
   ];
@@ -4610,7 +4638,7 @@ function renderNotes() {
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
     <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page in 320 ms, and Reduce Motion replaces the view at once.</p>
-    <p><b>Category icons.</b> Planned rows use a category-color ring; recorded rows use a bare glyph. Browser contrast and native icon output are unrun.</p>
+    <p><b>Entity marks.</b> One 40 pt mark column leads every list. A recorded category row shows the tile: the category color mixed into the surface (14 % in light, 22 % in dark) behind the category-colored Lucide glyph, with a 13 pt corner. A planned occurrence keeps the solid 1.5 pt ring with no fill at the same size. Income uses the positive color; Transfer and Uncategorized use a neutral tile. The record detail leads with the same tile at 56 pt, the payee at 22 pt in the system font, and the category name under it; the hero follows. A subscription shows its item glyph in the Subscriptions category color, so Upcoming (ring) and Subscriptions (tile) share one hue, and no brand color is invented. The glyph on the tile was checked by calculation, not in a browser; native icon output is unrun.</p>
     <h2>Design decisions and open proposals</h2>
     ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
     <h2>Checked · source and template only</h2>
@@ -4643,17 +4671,17 @@ Object.assign(MESSAGES, {
 const PL_OVER = ['Over', 'Перерасход'], PL_AHEAD = ['Ahead', 'Опережение'];
 /* a status symbol before a secondary line: the tone color on the symbol only (card catalog, rows) */
 const plStatusSymbol = (tone) => `<i class="pl-st ${tone}" aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle', { size: 11 })}</i> `;
-/* synthetic merchant marks of the subscription fixtures: a logo glyph on a brand disc and the paying account (DESIGN.md §5, owner decision 2026-10-07); never an initial */
+/* synthetic merchant marks of the subscription fixtures: a Lucide item glyph and the paying account (DESIGN.md §5, owner decision 2026-10-07). The fixtures name no known merchant, so no brand color is invented: the mark takes the Subscriptions category color, as every other item does. */
 const PL_MERCHANTS = {
-  'Music streaming': { icon: 'music', color: '#D63B4A', account: 'Everyday' },
-  'Video streaming': { icon: 'tv-minimal-play', color: '#6E2C70', account: 'Credit card' },
-  'Mobile plan': { icon: 'smartphone', color: '#1F6FD1', account: 'Everyday' },
-  'Internet': { icon: 'zap', color: '#1C8A5A', account: 'Everyday' },
-  'Cloud storage': { icon: 'cloud', color: '#2B7DD6', account: 'Everyday' },
+  'Music streaming': { icon: 'music', account: 'Everyday' },
+  'Video streaming': { icon: 'tv-minimal-play', account: 'Credit card' },
+  'Mobile plan': { icon: 'smartphone', account: 'Everyday' },
+  'Internet': { icon: 'zap', account: 'Everyday' },
+  'Cloud storage': { icon: 'cloud', account: 'Everyday' },
 };
-const plMerchant = (x) => { const fx = PL_MERCHANTS[x.n] || {}; return { kind: 'merchant', name: x.n, icon: fx.icon || x.ic || 'briefcase', color: fx.color || 'var(--c-subs)', account: fx.account || ACCOUNTS[0] }; };
-/* the row mark: the logo glyph in the on-identity color on a 28 pt disc in the brand color, in the 40 pt lead column of the row */
-const plMark = (spec) => `<i class="pl-lead" aria-hidden="true"><b class="pl-mk" style="--mb:${esc(spec.color)}">${lc(spec.icon)}</b></i>`;
+const plMerchant = (x) => { const fx = PL_MERCHANTS[x.n] || {}; return { kind: 'merchant', name: x.n, icon: fx.icon || x.ic || 'briefcase', color: 'var(--c-subs)', account: fx.account || ACCOUNTS[0] }; };
+/* the row mark of a subscription: the item glyph in the Subscriptions category color, a flat tile in the flat style and a die-cut sticker in the sticker style, in the 40 pt column; the Upcoming rows of the same items show the planned ring in the same color */
+const plMark = (spec) => entityMark({ icon: spec.icon, color: spec.color });
 const plSubsSorted = () => [...D.subs].sort((a, c) => subscriptionISO(a.next).localeCompare(subscriptionISO(c.next)));
 /* by monthly cost, largest first; hidden mode keeps the renewal order, because the cost order would disclose it */
 const plSubsByCost = () => (hiddenAmounts ? plSubsSorted() : [...D.subs].sort((a, c) => c.v - a.v));
@@ -5183,7 +5211,7 @@ function anInsight(key) {
       sentence: hid ? msg('anSubsHidden') : top ? msg('anSubsSentence', { count: vs(anSubsCount(subs.length)), chip: echip('subs') + (S.lang === 'ru' ? pn(':') : ''), month: vs(fmt(D.subsMonth)), name: vs(esc(tr(top.n))), max: vs(fmt(top.v)) }) : tr('No subscriptions in this scope.'),
       basis: msg('anSubsBasis', { count: anSubsCount(subs.length), month: fmt(D.subsMonth) }),
       action: { label: ['Categorize', 'Указать категорию'], icon: 'tag', limit: 'anLimitCategorize' },
-      sections: [{ title: 'Source records', rows: subs.map((s) => row({ lead: `<div class="g">${lc(s.ic)}</div>`, t: esc(tr(s.n)), s: esc(msg('anNextPayment', { date: fixtureDate(s.next) })), amt: m(s.v), chev: false })).join('') }],
+      sections: [{ title: 'Source records', rows: subs.map((s) => row({ lead: plMark(plMerchant(s)), t: esc(tr(s.n)), s: esc(msg('anNextPayment', { date: fixtureDate(s.next) })), amt: m(s.v), chev: false })).join('') }],
     };
   }
   if (key === 'coverage') {

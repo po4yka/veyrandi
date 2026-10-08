@@ -132,7 +132,7 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;pa
 .g .lc{width:16px;height:16px}
 .g.ring{background:none;box-shadow:inset 0 0 0 1.5px var(--cc)}
 .g.plain{background:var(--fill);color:var(--label)}
-.g.pos{background:none;color:var(--pos)}
+.g.pos{--cc:var(--pos)}
 .shape{display:flex;gap:18px;align-items:flex-end;flex-wrap:wrap}
 .shape .outer{width:160px;height:120px;border-radius:28px;background:var(--lead);padding:8px;box-sizing:border-box}
 .shape .mid{width:100%;height:100%;border-radius:20px;background:var(--fill);padding:8px;box-sizing:border-box}
@@ -259,7 +259,7 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   <ul>
     <li>SF Symbols for navigation and actions: tabs, sidebar, toolbars, menus, search, Add, Edit, Delete, and system states.</li>
     <li><span class="status decision">Decision 2026-10-05</span> Lucide for category and context identity: expense categories, trips, and other life contexts. No emoji categories. One icon family within a collection.</li>
-    <li>An icon supports a readable name; shape, color, or movement alone never carry meaning. A planned occurrence shows its icon in a solid ring of the category color; a recorded row shows the bare glyph.</li>
+    <li>An icon supports a readable name; shape, color, or movement alone never carry meaning. A planned occurrence shows its icon in a solid ring of the category color; a recorded row shows the icon on the category tile.</li>
   </ul>
   <div class="spec" data-spec="icons"></div>
 
@@ -493,6 +493,8 @@ const DECISIONS = [
   { area: 'Root screens', state: 'proposal', item: 'Context cover card (signature move 2): a solid 26 pt card with a 132 pt flat cover (18 pt corners) in the palette middle color, the Lucide artwork in the pale color cropped at the bottom corner, the name, the dates, and a days-to-start hero in Geist Bold on the cover, then one plan line (spent of planned) over a 4 pt neutral ink track. It replaces the compact row on Overview, shows the planned trip on Planning, and its cover leads the trip page. The cover catalog defines a 44 pt cover tile in the title row, §4 gives a block no hero figure, and §3 lists no context block for Planning. Harbor middle #26808F and pale #8FD3DD are proposals with the palette.', source: 'mockups/root-screens.html', note: 'DESIGN.md §2, §3, §4 (Context block), §9' },
   { area: 'Root screens', state: 'applied', item: 'Context covers by the 2026-10-08 audit (signature move 2): the cover takes the palette middle color and the artwork the pale color, the text on the cover is white or near black per palette to hold 4.5:1 on the middle color, no gradient and no photo, and the card, inset, and cover corners are concentric (26, 8, 18). The sticker tile sits on the cover corner only in the sticker chip style.', source: 'mockups/root-screens.html', note: 'DESIGN.md §9 (covers, concentric corners)' },
   { area: 'Root screens', state: 'applied', item: 'Context opening by the 2026-10-08 audit (signature move 2): the cover zooms between the card and the trip page lead in 320 ms with no overshoot and the rest of the view fades in; Reduce Motion replaces the view at once. A Customize menu move shifts the neighboring rows into the gap in 240 ms with no lift or jiggle.', source: 'mockups/root-screens.html', note: 'DESIGN.md §10 (Card to detail, Context opening, Dashboard reorder)' },
+  { area: 'Root screens', state: 'applied', item: 'Entity marks by the 2026-10-08 audit (signature move 3): a recorded category row shows the section 9 tile (the identity color mixed into the surface, 14 % in light and 22 % in dark, behind the category-colored Lucide glyph, a 40 pt column with a 13 pt corner), a planned occurrence keeps the solid 1.5 pt ring with no fill at the same footprint, income uses the positive color, Transfer and Uncategorized a neutral tile, and the record detail leads with the same tile at 56 pt beside the payee and the category name. A subscription item shows its glyph in the Subscriptions category color in both lists, so no brand color is invented for a generic item.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (planned ring, decision 2026-10-05; a future-dated actual keeps the filled icon), §9 (tile step), §2 (Lucide identity)' },
+  { area: 'Root screens', state: 'proposal', item: 'Sticker entity marks (signature move 3): in the sticker chip style the record detail lead, the subscription marks, and the trip mark in the Analytics report list use the die-cut tile (a solid identity color, a 2.5 pt keyline, a soft shadow, a -6 degree tilt) in the same 40 pt or 56 pt footprint as the flat tile. Category rows stay flat. The flat style draws the flat tile. §1 and §16 allow the sticker on the sentence chip and the trip cover only.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §16 (sticker proposal list)' },
   { area: 'Difference card', state: 'proposal', item: 'Several stickers in one sentence. §4 allows one chip; accepting two, three, or four changes that rule.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
   { area: 'Difference card', state: 'proposal', item: 'New sticker kinds (merchant, person, date, count, status, rate, app, space) and the date and app stickers that open a system app. DESIGN.md §4 names category, account, and trip chips.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
   { area: 'Difference card', state: 'proposal', item: 'Sticker styles Outline and Tile beside Sticker; the merchant mark as a rounded square in the tile and stack styles.', source: 'mockups/difference-card.html' },
@@ -548,7 +550,7 @@ const SPECIMENS = {
     const cmds = [['plus', 'Add'], ['ellipsis.circle', 'More'], ['chevron.forward', 'Detail'], ['eye.slash', 'Hidden'], ['info.circle', 'Info']];
     return `<p class="cap">SF Symbols: the tabs, with the selected one in the tint; the commands in the label color.</p>
       <div class="icons">${sfs.map(([n, l], i) => `<div class="ic">${sf(n, i ? 'plain' : '')}<span>${esc(l)}</span></div>`).join('')}${cmds.map(([n, l]) => `<div class="ic">${sf(n, 'plain')}<span>${esc(l)}</span></div>`).join('')}</div>
-      <p class="cap" style="margin-top:14px">Lucide: a category identity with its tile step; a recorded row shows the bare glyph; a planned occurrence shows the ring; income uses the positive color without a tile; a trip cover is solid in the tint.</p>
+      <p class="cap" style="margin-top:14px">Lucide: a category identity with its tile step; a recorded row shows the glyph on the tile (the specimen is 28 pt; the rows use 40 pt); a planned occurrence shows the ring with no fill; income uses the positive color on its own tile; a trip cover is solid in the tint.</p>
       <div class="icons">${CATS.slice(0, 4).map(([id, name, icon]) => `<div class="ic"><span class="g" style="--cc:var(--c-${id})">${lc(icon)}</span><span>${esc(name)}</span></div>`).join('')}
         <div class="ic"><span class="g ring" style="--cc:var(--c-subs)">${lc('calendar-sync')}</span><span>Planned</span></div>
         <div class="ic"><span class="g pos">${lc('banknote')}</span><span>Income</span></div>

@@ -1,4 +1,4 @@
-"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card."""
+"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family."""
 import decimal
 import json
 import os
@@ -453,3 +453,201 @@ console.log(JSON.stringify({order, moved, reduced: calls.length}));
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class EntityMarkFamilyTests(unittest.TestCase):
+    """Signature move 3: one entity-mark family. Recorded category rows are the section 9 tile, planned occurrences are the solid ring in the same 40 pt footprint, and non-category entities are a flat tile or, in the sticker chip style, the die-cut sticker."""
+
+    def test_tile_recipe_mixes_the_identity_color_into_the_actual_surface(self):
+        text = MOCKUP.read_text()
+        self.assertIn('.app{--tile-mix:14%}.app.dark{--tile-mix:22%}', text)
+        tile = css_rule('.g.tile')
+        self.assertIn('border-radius:13px', tile)
+        self.assertIn('color-mix(in srgb,var(--cc) var(--tile-mix),var(--tile-surface,var(--bg)))', tile)
+        for surface in ('.preview-sheet{--tile-surface:var(--sheet)}', '.grp{--tile-surface:var(--sheet-cell)}', '.lead{--tile-surface:var(--lead);--tile-mix:var(--lead-mix)}'):
+            self.assertIn(surface, text)
+        footprint = css_rule('.g.tile,.g.ring,.g.die')
+        self.assertIn('width:40px;height:40px', footprint)
+        self.assertIn('width:22px;height:22px;stroke-width:2;color:var(--cc)', css_rule('.g.tile .lc,.g.ring .lc'))
+        self.assertNotIn('c-uncat', css_rule('.g.tile'))  # no text sits on the tile and the neutral tile has its own rule
+
+    def test_planned_ring_has_the_footprint_of_the_tile_and_no_fill(self):
+        ring = css_rule('.g.ring')
+        self.assertIn('border-radius:50%', ring)
+        self.assertIn('inset 0 0 0 1.5px var(--cc)', ring)
+        self.assertNotIn('background', ring)
+        self.assertNotIn('dashed', ring)
+
+    def test_every_recorded_category_row_is_a_tile_and_every_planned_row_a_ring(self):
+        data = browser("""
+const classes = (selector) => page.document.querySelectorAll(selector).map(x => x.getAttribute('class'));
+const out = {};
+page.run("S.screen = 'transactions'; render()"); out.transactions = classes('.rows .row .g');
+page.run("S.screen = 'overview'; render()"); out.upcoming = classes('section[aria-label="Upcoming"] .row .g'); out.categories = classes('#category-values-overview .row .g');
+page.run("S.screen = 'planning'; render()"); out.envelopes = classes('section[aria-label="Envelopes"] .row .g'); out.planned = classes('section[aria-label="Upcoming"] .row .g');
+page.run("S.screen = 'analytics'; render()"); out.analytics = classes('.row .g');
+console.log(JSON.stringify(out));
+""")
+        self.assertGreater(len(data['transactions']), 10)
+        self.assertEqual(data['transactions'].count('g'), 1)  # the draft row keeps its SF Symbol; it is not a category
+        self.assertTrue(all(c.startswith('g tile') for c in data['transactions'] if c != 'g'), data['transactions'])
+        self.assertTrue(data['upcoming'] and all(c.startswith('g ring') for c in data['upcoming']), data['upcoming'])
+        self.assertTrue(data['planned'] and all(c.startswith('g ring') for c in data['planned']), data['planned'])
+        self.assertEqual(data['categories'][-1], 'g tile neutral')  # the Other group is a neutral tile
+        self.assertTrue(all(c.startswith('g tile') for c in data['categories']), data['categories'])
+        self.assertTrue(data['envelopes'] and all(c == 'g tile' for c in data['envelopes']), data['envelopes'])
+        self.assertTrue(data['analytics'])
+        self.assertFalse([c for c in data['transactions'] + data['categories'] + data['envelopes'] if c == 'g c'], 'no bare category glyph remains')
+
+    def test_income_and_neutral_categories_and_the_planned_variants(self):
+        data = browser("""
+const g = (code) => page.run(code);
+console.log(JSON.stringify({income: g("glyph('income')"), transfer: g("glyph('transfer')"), uncat: g("glyph('uncat')"), uncatRing: g("glyph('uncat', { ring: true })"),
+  groceries: g("glyph('groceries')"), groceriesRing: g("glyph('groceries', { ring: true })"), big: g("glyph('eating', { lg: true })")}));
+""")
+        self.assertIn('class="g tile pos"', data['income'])
+        self.assertNotIn('style=', data['income'])  # the positive color comes from the .pos class, so the lead sheet can use its own step
+        self.assertIn('class="g tile neutral"', data['transfer'])
+        self.assertIn('class="g tile neutral"', data['uncat'])
+        self.assertIn('class="g ring neutral"', data['uncatRing'])  # DESIGN.md section 5: an uncategorized planned occurrence uses a solid neutral ring
+        self.assertIn('class="g tile" style="--cc:var(--c-groceries)"', data['groceries'])
+        self.assertIn('class="g ring" style="--cc:var(--c-groceries)"', data['groceriesRing'])
+        self.assertIn('class="g tile lg"', data['big'])
+        for markup in data.values():
+            self.assertIn('aria-hidden="true"', markup)  # the row title and the secondary line carry the name
+        self.assertIn('--cc:var(--label)', css_rule('.g.tile.neutral'))
+        self.assertIn('.g.pos{--cc:var(--pos)}.lead .g.pos{--cc:var(--lead-pos)}', MOCKUP.read_text())
+
+    def test_category_rows_stay_flat_in_both_chip_styles(self):
+        for chips in ('sticker', 'flat'):
+            data = browser("""
+page.run("S.screen = 'transactions'; render()");
+const rows = page.document.querySelectorAll('.rows .row .g');
+console.log(JSON.stringify({dies: page.document.querySelectorAll('.g.die').length, tiles: rows.length}));
+""", f"S.chips = '{chips}'")
+            self.assertEqual(data['dies'], 0, chips)
+            self.assertGreater(data['tiles'], 10)
+
+    def test_record_lead_is_the_56_pt_mark_with_payee_and_category_above_the_hero(self):
+        sticker = browser("""
+page.run("openRecord('market')");
+const lead = page.document.querySelector('.lead.detail'); const html = lead.innerHTML;
+console.log(JSON.stringify({die: lead.querySelectorAll('.rid .g.die.lg').length, tile: lead.querySelectorAll('.rid .g.tile').length, name: lead.querySelector('.rid-n').textContent, category: lead.querySelector('.rid-c').textContent,
+  before: html.indexOf('class="rid"') >= 0 && html.indexOf('class="rid"') < html.indexOf('class="hero'), cc: lead.querySelector('.rid .g').getAttribute('style')}));
+""", "S.chips = 'sticker'")
+        self.assertEqual(sticker, {'die': 1, 'tile': 0, 'name': 'Market', 'category': 'Groceries', 'before': True, 'cc': '--cc:var(--c-groceries)'})
+        flat = browser("""
+page.run("openRecord('market')"); const lead = page.document.querySelector('.lead.detail');
+console.log(JSON.stringify({die: lead.querySelectorAll('.g.die').length, tile: lead.querySelectorAll('.rid .g.tile.lg').length}));
+""", "S.chips = 'flat'")
+        self.assertEqual(flat, {'die': 0, 'tile': 1})
+        income = browser("""
+page.run("openRecord('salary')"); const g = page.document.querySelector('.lead.detail .rid .g');
+console.log(JSON.stringify({cls: g.getAttribute('class'), style: g.getAttribute('style')}));
+""", "S.chips = 'flat'")
+        self.assertEqual(income, {'cls': 'g tile pos lg', 'style': None})
+        russian = browser("""
+page.run("openRecord('market')"); console.log(JSON.stringify(page.document.querySelector('.lead.detail .rid-c').textContent));
+""", "S.lang = 'ru'")
+        self.assertEqual(russian, 'Продукты')
+        name = css_rule('.rid-n')
+        self.assertIn('font:600 22px/1.2 var(--font-content)', name)  # the system font; Geist stays on the hero and the sentence
+        self.assertIn('font:400 13px/1.3 var(--font-content)', css_rule('.rid-c'))
+        self.assertIn('width:56px;height:56px', css_rule('.g.tile.lg,.g.ring.lg,.g.die.lg'))
+
+    def test_record_sheet_keeps_the_identity_row_on_the_sheet_surface(self):
+        data = browser("""
+page.run("S.screen = 'transactions'; render()");
+page.run("showSheet(() => 'Test', () => recordHead(recordView('market')), false, null, { raw: true })");
+const sheet = page.document.querySelector('[role="dialog"]');
+console.log(JSON.stringify({mark: sheet.querySelectorAll('.rid .g.tile.lg').length, name: sheet.querySelector('.rid-n').textContent}));
+""", "S.chips = 'flat'")
+        self.assertEqual(data, {'mark': 1, 'name': 'Market'})
+        self.assertIn('--die-key:var(--sheet)', MOCKUP.read_text())
+
+    def test_subscription_marks_follow_the_category_color_and_invent_no_brand_color(self):
+        data = browser("""
+const out = {};
+out.merchants = page.run('JSON.stringify(PL_MERCHANTS)');
+page.run("S.screen = 'planning'; render()");
+const subs = page.document.querySelector('section[aria-label="Subscriptions"]');
+out.marks = subs.querySelectorAll('.row .g').map(x => [x.getAttribute('class'), x.getAttribute('style')]);
+out.upcoming = page.document.querySelector('section[aria-label="Upcoming"]').querySelectorAll('.row .g').map(x => [x.getAttribute('class'), x.getAttribute('style')]).filter(x => x[1] === '--cc:var(--c-subs)').length;
+console.log(JSON.stringify(out));
+""", "S.chips = 'flat'")
+        self.assertNotIn('#', data['merchants'])
+        self.assertNotIn('color', data['merchants'])
+        self.assertEqual(len(data['marks']), 3)
+        self.assertTrue(all(m == ['g tile', '--cc:var(--c-subs)'] for m in data['marks']), data['marks'])
+        self.assertGreaterEqual(data['upcoming'], 1)  # Upcoming shows the ring of the same items in the same hue
+        text = MOCKUP.read_text()
+        for invented in ('#D63B4A', '#1C8A5A', '#1F6FD1', '#6E2C70', '#2B7DD6', '.pl-mk'):
+            self.assertNotIn(invented, text)
+
+    def test_sticker_is_for_non_category_entities_only_and_flat_draws_the_flat_tile(self):
+        sticker = browser("""
+const out = {};
+page.run("S.screen = 'planning'; render()");
+out.subs = page.document.querySelector('section[aria-label="Subscriptions"]').querySelectorAll('.row .g.die').length;
+out.keyline = page.document.querySelector('section[aria-label="Subscriptions"] .row .g.die b').getAttribute('class');
+page.run("S.screen = 'analytics'; render()");
+out.trip = page.document.querySelectorAll('.row .g.die.ctx').length;
+out.glyphs = page.document.querySelectorAll('.row .g.die b svg.lc').length;
+console.log(JSON.stringify(out));
+""", "S.chips = 'sticker'")
+        self.assertEqual(sticker['subs'], 3)
+        self.assertEqual(sticker['trip'], 1)
+        self.assertGreaterEqual(sticker['glyphs'], 1)
+        flat = browser("""
+page.run("S.screen = 'analytics'; render()");
+console.log(JSON.stringify({die: page.document.querySelectorAll('.g.die').length, trip: page.document.querySelectorAll('.row .g.tile.neutral').length}));
+""", "S.chips = 'flat'")
+        self.assertEqual(flat['die'], 0)
+        self.assertGreaterEqual(flat['trip'], 1)
+        die = css_rule('.g.die b')
+        self.assertIn('transform:rotate(-6deg)', die)
+        self.assertIn('0 0 0 2.5px var(--die-key)', die)
+        self.assertIn('border-radius:34%', die)
+
+    def test_footprints_and_corners_are_concentric(self):
+        die = css_rule('.g.die b')
+        side = int(re.search(r'width:(\d+)px', die).group(1))
+        self.assertLessEqual(side + 2 * 2.5, 40)  # the tile and its keyline fit the 40 pt column
+        lead = int(re.search(r'width:(\d+)px', css_rule('.g.die.lg b')).group(1))
+        self.assertLessEqual(lead + 2 * 2.5, 56)
+        tile, large = int(re.search(r'border-radius:(\d+)px', css_rule('.g.tile')).group(1)), int(re.search(r'border-radius:(\d+)px', css_rule('.g.tile.lg')).group(1))
+        self.assertLess(abs(tile / 40 - large / 56), 0.01)  # one corner ratio at both sizes
+        self.assertGreaterEqual(tile, 4)
+
+    def test_hidden_amounts_keep_the_marks_where_rows_show_them(self):
+        data = browser("""
+page.run("selectReviewScenario('hidden'); S.screen = 'planning'; render()");
+const subs = page.document.querySelector('section[aria-label="Subscriptions"]');
+console.log(JSON.stringify({marks: subs.querySelectorAll('.row .g').length, env: page.document.querySelector('section[aria-label="Envelopes"]').querySelectorAll('.row .g.tile').length}));
+""", "S.chips = 'flat'")
+        self.assertEqual(data['marks'], 3)
+        self.assertGreaterEqual(data['env'], 1)
+
+    def test_notes_name_the_marks_and_mark_the_sticker_as_a_proposal(self):
+        data = browser("""
+page.run("S.screen = 'planning'; render()");
+const notes = page.document.getElementById('notes');
+const p = notes.querySelector('[data-proposal="entity-stickers"]');
+console.log(JSON.stringify({text: notes.textContent.includes('Entity marks.'), bare: notes.textContent.includes('bare glyph'), status: p.getAttribute('data-status'), shown: p.getAttribute('data-shown')}));
+""", "S.chips = 'sticker'")
+        self.assertEqual(data, {'text': True, 'bare': False, 'status': 'proposed', 'shown': 'true'})
+        flat = browser("""
+page.run("S.screen = 'planning'; render()");
+console.log(JSON.stringify(page.document.querySelector('[data-proposal="entity-stickers"]').getAttribute('data-shown')));
+""", "S.chips = 'flat'")
+        self.assertEqual(flat, 'false')
+
+    def test_move_adds_no_gradient(self):
+        for selector in ('.g.tile', '.g.ring', '.g.die', '.g.die b', '.g.tile.neutral', '.rid', '.rid-n', '.rid-c'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+        source = browser("console.log(JSON.stringify(page.run('glyph.toString() + entityMark.toString() + categoryLeadMark.toString() + plMark.toString()')));")
+        self.assertNotIn('gradient', source)
+        text = MOCKUP.read_text()
+        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
+        self.assertTrue(gradient_props)
+        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
