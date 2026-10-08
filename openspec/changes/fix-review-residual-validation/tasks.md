@@ -4,8 +4,8 @@ Each fix has a failing-test task before the fix task. Record real red and green 
 
 ## 1. F642 Entry precision for obligation, debt, split-bill and business money
 
-- [ ] 1.1 Add tests: `ObligationTerms` due, `DebtDefinition` principal, `SplitBill` total, `BillShareDefinition` amount, `BusinessAllocationDefinition` share and fixed `ManualTaxRule` amount throw precision loss for 100.005 USD and accept 100.00 USD. Red: all are accepted. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'ResidualEntryPrecisionTests'`.
-- [ ] 1.2 Call `requireEntryPrecision` in `Obligations.swift`, `Debt.swift`, `SplitBills.swift` and `Business.swift`. Correct any fixture that used a sub-minor amount and note it in evidence.md. Check: the same filter passes.
+- [x] 1.1 Add tests: `ObligationTerms` due, `DebtDefinition` principal, `SplitBill` total, `BillShareDefinition` amount, `BusinessAllocationDefinition` share and fixed `ManualTaxRule` amount throw precision loss for 100.005 USD and accept 100.00 USD. Red: all are accepted. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter ResidualEntryPrecisionTests`.
+- [x] 1.2 Call `requireEntryPrecision` in `Obligations.swift`, `Debt.swift`, `SplitBills.swift` and `Business.swift`. Correct any fixture that used a sub-minor amount and note it in evidence.md. Check: the same filter passes.
 
 ## 2. F8 Trashed record update time
 

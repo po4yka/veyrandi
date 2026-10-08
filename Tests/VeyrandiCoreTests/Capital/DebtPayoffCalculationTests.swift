@@ -82,11 +82,19 @@ extension DebtPayoffCalculationTests {
             metadata: metadata,
             definition: DebtDefinition(
                 name: "Small", direction: .owed,
-                principal: Money("0.004", currency: .usd)))
+                principal: Money("0.01", currency: .usd)))
+        let date = try CapitalCalculationFixture.date(2)
+        // A principal is entered at the minor unit, so a waiver leaves the exact 0.004 balance.
+        let waiver = try DebtSettlement(
+            metadata: metadata, debt: ScopedReference(spaceID: metadata.spaceID, id: debt.id),
+            kind: .waiver,
+            amounts: DebtSettlementAmounts(
+                principal: Money("0.006", currency: .usd),
+                interest: Money("0", currency: .usd), fees: Money("0", currency: .usd)))
         let input = try DebtCalculationInput(
             debt: debt, opened: CapitalCalculationFixture.date(),
+            records: DebtCalculationRecords(settlements: [DatedDebtSettlement(waiver, date: date)]),
             policy: DebtCalculationPolicy(accrual: .interestFree))
-        let date = try CapitalCalculationFixture.date(2)
         let loan = try DebtPayoffLoan(input: input, minimum: Money("0", currency: .usd))
         let request = try DebtPayoffRequest(loans: [loan], dates: [date], budgets: [date: Money("0", currency: .usd)])
         let context = try CapitalCalculationFixture.context(

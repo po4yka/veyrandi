@@ -13,6 +13,7 @@ public struct DebtDefinition: Hashable, Sendable {
     ) throws {
         try PlanningValidation.name(name)
         try PlanningValidation.nonnegative(principal)
+        try principal.requireEntryPrecision()
         self.name = name
         self.direction = direction
         self.principal = principal

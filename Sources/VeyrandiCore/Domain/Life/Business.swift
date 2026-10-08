@@ -28,6 +28,7 @@ public struct BusinessAllocationDefinition: Hashable, Sendable {
 
     public init(purpose: BusinessPurpose, share: Money, label: String? = nil) throws {
         try share.requirePositive()
+        try share.requireEntryPrecision()
         self.purpose = purpose
         self.share = share
         self.label = label
@@ -50,7 +51,9 @@ public struct ManualTaxRule: DomainEntity, Hashable, Sendable {
         try PlanningValidation.name(name)
         switch method {
         case .rate(let value): try PlanningValidation.fraction(value)
-        case .fixed(let money): try PlanningValidation.nonnegative(money)
+        case .fixed(let money):
+            try PlanningValidation.nonnegative(money)
+            try money.requireEntryPrecision()
         }
         self.id = id
         self.metadata = metadata

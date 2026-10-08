@@ -30,6 +30,7 @@ public struct ObligationTerms: Hashable, Sendable {
         direction: ObligationDirection, due: Money, dueDate: FinancialDate, owner: ObligationOwner = .independent
     ) throws {
         try due.requirePositive()
+        try due.requireEntryPrecision()
         self.direction = direction
         self.due = due
         self.dueDate = dueDate
