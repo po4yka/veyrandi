@@ -1,4 +1,4 @@
-"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language."""
+"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card."""
 import decimal
 import json
 import os
@@ -242,6 +242,213 @@ console.log(JSON.stringify({bar: bar ? bar.innerHTML : null, fills: page.documen
         source = browser("console.log(JSON.stringify(page.run('BB_HATCH + balanceBar.toString() + categoryBreakdown.toString() + dayTrack.toString() + shareTrack.toString() + mini.toString()')));")
         self.assertNotIn('gradient', source)
         self.assertIn('pattern', source)
+
+
+def luminance(color):
+    channels = [int(color.lstrip('#')[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    linear = [c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4 for c in channels]
+    return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+
+
+def contrast(first, second):
+    high, low = sorted((luminance(first), luminance(second)), reverse=True)
+    return (high + 0.05) / (low + 0.05)
+
+
+def expanded(color):
+    return '#' + ''.join(c * 2 for c in color[1:]) if len(color) == 4 else color
+
+
+class ContextCoverCardTests(unittest.TestCase):
+    """Signature move 2: the Tbilisi trip is one solid cover card on Overview and Planning, and its cover leads the trip page."""
+
+    def test_overview_trip_is_a_cover_card_with_a_plan_track(self):
+        data = browser("""
+const section = page.document.querySelector('section[aria-label="Trips and events"]');
+const card = section.querySelector('.cvcard');
+const fill = card.querySelector('.cvtrack i');
+console.log(JSON.stringify({cards: section.querySelectorAll('.cvcard').length, rows: section.querySelectorAll('.row').length, action: card.getAttribute('data-action'), key: card.getAttribute('data-detail-key'),
+  name: card.querySelector('.cvname').textContent, dates: card.querySelector('.cvdates').textContent.replace(/\u00a0/g, ' '), art: card.querySelector('.cvart').getAttribute('aria-hidden'), artGlyph: card.querySelectorAll('.cvart svg.lc').length,
+  hero: card.querySelector('.hero-days').getAttribute('aria-label'), heroText: card.querySelector('.hero-days').textContent, plan: card.querySelector('.cvplan').textContent, sub: card.querySelector('.cvsub').textContent,
+  track: card.querySelector('.cvtrack').getAttribute('aria-hidden'), width: fill.getAttribute('style'), cover: card.querySelectorAll('.cvcover').length,
+  linked: page.run('tpSumMinor(tpLinked())'), planned: page.run("actualMinor(TP.planned)")}));
+""")
+        self.assertEqual((data['cards'], data['rows']), (1, 0), 'the compact row is replaced by the card')
+        self.assertEqual((data['action'], data['key']), ('detail', 'context:tbilisi-trip'))
+        self.assertEqual((data['name'], data['dates']), ('Tbilisi trip', '3\u20139 Oct'))
+        self.assertEqual((data['art'], data['artGlyph']), ('true', 1))
+        self.assertEqual(data['hero'], '9 days to start')
+        self.assertTrue(data['heroText'].startswith('9'))
+        self.assertEqual(data['plan'], '\u20ac48.03 spent of \u20ac900.00 planned')
+        self.assertEqual(data['sub'], '7 days \u00b7 2 linked records')
+        self.assertEqual(data['track'], 'true', 'the plan line is the text equivalent of the track')
+        self.assertEqual((data['linked'], data['planned']), (4803, 90000))
+        share = decimal.Decimal(data['linked']) / decimal.Decimal(data['planned']) * 100
+        self.assertAlmostEqual(float(re.search(r'width:([\d.]+)%', data['width']).group(1)), float(share), places=1)
+
+    def test_planning_shows_the_same_card_and_the_trip_page_leads_with_the_cover(self):
+        data = browser("""
+const out = {};
+page.run("S.screen = 'planning'; render()");
+const plan = page.document.querySelector('section[aria-label="Trips and events"]');
+out.planning = {cards: plan.querySelectorAll('.cvcard').length, html: plan.querySelector('.cvcard').innerHTML};
+page.run("S.screen = 'overview'; render()");
+out.overviewHtml = page.document.querySelector('section[aria-label="Trips and events"] .cvcard').innerHTML;
+page.run('tpOpen()');
+const lead = page.document.querySelector('.page-trip .lead, .lead');
+out.trip = {covers: lead.querySelectorAll('.cvcover').length, h1: lead.querySelectorAll('h1.cvname').map(x => x.textContent), heroes: lead.querySelectorAll('.hero-days').length, firstChild: lead.children[0].getAttribute('class'), old: lead.querySelectorAll('.cs-cv, .cs-trow').length, card: page.document.querySelectorAll('.cvcard').length};
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data['planning']['cards'], 1)
+        self.assertEqual(data['planning']['html'], data['overviewHtml'], 'Planning reuses the Overview card')
+        self.assertEqual(data['trip']['covers'], 1)
+        self.assertEqual(data['trip']['h1'], ['Tbilisi trip'])
+        self.assertEqual(data['trip']['heroes'], 1, 'the days hero is drawn once, on the cover')
+        self.assertEqual(data['trip']['firstChild'], 'cvcover')
+        self.assertEqual((data['trip']['old'], data['trip']['card']), (0, 0))
+
+    def test_the_card_is_the_lead_block_when_it_is_first(self):
+        data = browser("""
+page.run("UI.dashboard = ['context', 'cashflow', 'accounts', 'upcoming', 'categories', 'insight', 'subscriptions']; render()");
+const lead = page.document.querySelector('.lead');
+console.log(JSON.stringify({inLead: lead.querySelectorAll('.cvcard').length, below: page.document.querySelectorAll('.page .cvcard').length}));
+""")
+        self.assertEqual(data, {'inLead': 1, 'below': 0})
+
+    def test_sticker_tile_only_in_the_sticker_style_and_the_cover_stays_flat(self):
+        sticker = browser("page.run(\"S.chips = 'sticker'; render()\"); const c = page.document.querySelector('.cvcard'); console.log(JSON.stringify({stk: c.querySelectorAll('.cvstk').length, glyph: c.querySelectorAll('.cvstk svg.lc').length, hidden: c.querySelector('.cvstk').getAttribute('aria-hidden'), cover: c.querySelectorAll('.cvcover').length}));")
+        flat = browser("page.run(\"S.chips = 'flat'; render()\"); const c = page.document.querySelector('.cvcard'); console.log(JSON.stringify({stk: c.querySelectorAll('.cvstk').length, cover: c.querySelectorAll('.cvcover').length, art: c.querySelectorAll('.cvart').length}));")
+        self.assertEqual(sticker, {'stk': 1, 'glyph': 1, 'hidden': 'true', 'cover': 1})
+        self.assertEqual(flat, {'stk': 0, 'cover': 1, 'art': 1})
+        self.assertIn('rotate(-6deg)', css_rule('.cvstk'))
+        self.assertIn('0 0 0 2.5px #FFF', css_rule('.cvstk'))
+
+    def test_hidden_amounts_keep_the_cover_and_the_track_and_drop_amounts_and_fill(self):
+        data = browser("""
+page.run("selectReviewScenario('hidden'); S.screen = 'overview'; render()");
+const out = {};
+for (const screen of ['overview', 'planning']) {
+  page.run("S.screen = '" + screen + "'; render()");
+  const card = page.document.querySelector('.cvcard');
+  out[screen] = {text: card.textContent.replace(/\u00a0/g, ' '), fills: card.querySelectorAll('.cvtrack i').length, tracks: card.querySelectorAll('.cvtrack').length, hero: card.querySelector('.hero-days').getAttribute('aria-label')};
+}
+console.log(JSON.stringify(out));
+""")
+        for screen in ('overview', 'planning'):
+            card = data[screen]
+            for part in ('Tbilisi trip', '3\u20139 Oct', '7 days', 'Amounts are hidden', 'days to start'):
+                self.assertIn(part, card['text'], screen)
+            self.assertEqual((card['fills'], card['tracks']), (0, 1), screen)
+            self.assertNotRegex(card['text'], r'\d{2,}[.,]\d{2}|\u20ac\d|linked', screen)
+            self.assertEqual(card['hero'], '9 days to start')
+
+    def test_russian_strings_and_the_empty_period_fixture(self):
+        ru = browser("""
+page.run("S.lang = 'ru'; render()");
+const card = page.document.querySelector('.cvcard');
+console.log(JSON.stringify({text: card.textContent.replace(/\u00a0/g, ' '), hero: card.querySelector('.hero-days').getAttribute('aria-label')}));
+""")
+        for part in ('Поездка в Тбилиси', '3\u20139 окт', 'Потрачено', 'по плану', 'дней до начала', '7 дней', '2 связанные операции'):
+            self.assertIn(part, ru['text'])
+        self.assertEqual(ru['hero'], '9 дней до начала')
+        empty = browser("""
+page.run("selectReviewScenario('empty'); S.screen = 'overview'; render()");
+const card = page.document.querySelector('.cvcard');
+console.log(JSON.stringify({plan: card.querySelector('.cvplan').textContent, sub: card.querySelector('.cvsub').textContent, width: card.querySelector('.cvtrack i').getAttribute('style')}));
+""")
+        self.assertEqual(empty['sub'], '7 days \u00b7 0 linked records')
+        self.assertIn('width:0%', empty['width'])
+
+    def test_corners_are_concentric_and_the_cover_is_flat(self):
+        card, cover = css_rule('.cvcard'), css_rule('.cvcover')
+        outer, inset, inner = (int(re.search(pattern, text).group(1)) for pattern, text in ((r'border-radius:(\d+)px', card), (r'padding:(\d+)px', card), (r'border-radius:(\d+)px', cover)))
+        self.assertEqual((outer, inset, inner), (26, 8, 18))
+        self.assertGreaterEqual(inner, 4)
+        self.assertEqual(inner, outer - inset)
+        self.assertIn('min-height:132px', cover)
+        self.assertIn('background:var(--cv-mid)', cover)
+        self.assertIn('color:var(--cv-pale)', css_rule('.cvart'))
+        self.assertIn('height:4px', css_rule('.cvtrack'))
+
+    def test_cover_colors_follow_design_md_and_the_cover_ink_holds_4_5_to_1(self):
+        css = MOCKUP.read_text()
+        design = (ROOT / 'DESIGN.md').read_text()
+        table = {name.lower(): colors for name, *colors in re.findall(r'\|\s*(Lagoon|Verdant|Twilight|Copper)[^|]*\|\s*`(#\w+)`\s*\|\s*`(#\w+)`\s*\|\s*`(#\w+)`', design)}
+        self.assertEqual(sorted(table), ['copper', 'lagoon', 'twilight', 'verdant'])
+        found = {}
+        for pal, mid, pale, ink in re.findall(r'\.app\[data-pal=(\w+)\]\{--cv-mid:(#\w+);--cv-pale:(#\w+);--cv-ink:(#\w+)\}', css):
+            found[pal] = (mid.upper(), pale.upper(), expanded(ink).upper())
+        self.assertEqual(sorted(found), ['copper', 'harbor', 'lagoon', 'twilight', 'verdant'])
+        for pal, (_deep, mid, pale) in table.items():
+            self.assertEqual(found[pal][:2], (mid.upper(), pale.upper()), pal + ' takes the middle and pale colors of DESIGN.md section 9')
+        for pal, (mid, pale, ink) in found.items():
+            self.assertGreaterEqual(contrast(mid, ink), 4.5, pal + ' cover text')
+            self.assertNotEqual(mid, pale)
+
+    def test_zoom_between_card_and_trip_page_is_soft_and_reduced_motion_replaces_the_view(self):
+        data = browser("""
+const E = page.document.createElement('div').constructor;
+const calls = [];
+E.prototype.animate = function (frames, options) { calls.push({cls: this.getAttribute('class') || '', frames, options}); };
+E.prototype.getBoundingClientRect = function () { return this.classList.contains('cvcard') || (this.getAttribute('class') || '') === 'cvcover' && this.parentNode && this.parentNode.classList.contains('cvcard') ? {left: 20, top: 700, width: 384, height: 132} : {left: 20, top: 128, width: 400, height: 132}; };
+const out = {};
+page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
+calls.length = 0; page.run('tpOpen()');
+out.open = calls.filter(c => c.cls === 'cvcover').map(c => ({frames: c.frames, options: c.options}));
+out.fades = calls.filter(c => c.cls !== 'cvcover').map(c => c.options.duration);
+calls.length = 0; page.run("handleAction('page-close', {})");
+out.backCovers = calls.filter(c => c.cls === 'cvcover').length;
+out.backPage = page.document.querySelectorAll('.cvcard').length;
+page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
+calls.length = 0; page.run('tpOpen()'); out.reducedOpen = calls.length; out.reducedPage = page.document.querySelectorAll('.page-trip .cvcover, .lead .cvcover').length;
+calls.length = 0; page.run("handleAction('page-close', {})"); out.reducedBack = calls.length;
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(len(data['open']), 1)
+        zoom = data['open'][0]
+        self.assertEqual(zoom['options']['duration'], 320)
+        self.assertEqual(zoom['frames'][1], {'transform': 'none'})
+        self.assertEqual(zoom['frames'][0]['transform'], 'translate(0px, 572px) scale(0.96)')
+        easing = [float(x) for x in re.search(r'cubic-bezier\(([^)]*)\)', zoom['options']['easing']).group(1).split(',')]
+        self.assertTrue(all(0 <= easing[i] <= 1 for i in (1, 3)), 'an ease-out curve that never passes the end value')
+        self.assertTrue(data['fades'] and set(data['fades']) == {200})
+        self.assertEqual(data['backCovers'], 1)
+        self.assertEqual(data['backPage'], 1)
+        self.assertEqual((data['reducedOpen'], data['reducedBack']), (0, 0), 'Reduce Motion plays no animation')
+        self.assertEqual(data['reducedPage'], 1, 'the trip page still opens')
+
+    def test_customize_move_settles_neighbors_without_overshoot_or_lift(self):
+        data = browser("""
+const E = page.document.createElement('div').constructor;
+const calls = [];
+E.prototype.animate = function (frames, options) { calls.push({block: this.getAttribute('data-block'), frames, options}); };
+E.prototype.getBoundingClientRect = function () { const all = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]'); return {left: 0, width: 300, height: 50, top: all.indexOf(this) * 50}; };
+page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
+page.document.querySelector('[data-action="customize"]').click();
+const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
+page.document.querySelector('[data-action="dashboard:up:accounts"]').click();
+const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration}));
+page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
+calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
+console.log(JSON.stringify({order, moved, reduced: calls.length}));
+""")
+        self.assertEqual(data['order'][:2], ['cashflow', 'accounts'])
+        self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('accounts', 'translateY(50px)'), ('cashflow', 'translateY(-50px)')])
+        self.assertTrue(all(m['to'] == 'none' and m['duration'] == 240 for m in data['moved']))
+        self.assertEqual(data['reduced'], 0)
+
+    def test_move_adds_no_gradient_and_no_opacity_ramp_to_the_cover(self):
+        text = MOCKUP.read_text()
+        rules = [line for line in text.splitlines() if re.match(r'\.(cv\w*|lead>\.cvcover)[ .{:,>+]', line)]
+        self.assertGreaterEqual(len(rules), 15)
+        for line in rules:
+            self.assertNotRegex(line, r'gradient|mask|opacity|filter|blur', line[:60])
+        source = browser("console.log(JSON.stringify(page.run('tpCover.toString() + tpContextCard.toString() + playCoverZoom.toString() + settleBlocks.toString()')));")
+        self.assertNotIn('gradient', source)
+        self.assertNotIn('<img', source)
+        gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
+        self.assertTrue(gradient_props)
+        self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
 
 
 if __name__ == '__main__':

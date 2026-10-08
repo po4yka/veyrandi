@@ -66,6 +66,12 @@
 .app.ink:not(.dark)[data-pal=verdant]{--tint-lead:#8CC7A8}
 .app.ink:not(.dark)[data-pal=twilight]{--tint-lead:#B3A6FF}
 .app.ink:not(.dark)[data-pal=copper]{--tint-lead:#E09A7E}
+/* context cover colors (DESIGN.md §9): the middle color is the solid cover, the pale color is the artwork, and --cv-ink is the text color that holds 4.5:1 on the middle color (white on Lagoon, Twilight, and Harbor; near black on Verdant and Copper). Harbor is a proposal, so its middle and pale colors are too. The covers keep their colors in both appearances. */
+.app[data-pal=harbor]{--cv-mid:#26808F;--cv-pale:#8FD3DD;--cv-ink:#FFF}
+.app[data-pal=lagoon]{--cv-mid:#087F8C;--cv-pale:#78DEC7;--cv-ink:#FFF}
+.app[data-pal=verdant]{--cv-mid:#76B798;--cv-pale:#C1E3B8;--cv-ink:#1C1C1E}
+.app[data-pal=twilight]{--cv-mid:#526CCB;--cv-pale:#BDA9E8;--cv-ink:#FFF}
+.app[data-pal=copper]{--cv-mid:#BD7E60;--cv-pale:#E5BA96;--cv-ink:#1C1C1E}
 
 /* ===== review chrome (outside the app layer) ===== */
 html,body{margin:0;background:#E9E9EE;color:#111;font:14px/1.45 var(--font-content)}
@@ -279,10 +285,6 @@ svg.pace .lbl.delta{font-weight:600;font-size:13px}.app.xl svg.pace .lbl.delta{f
 .row .g.ring{width:40px;height:40px;display:flex}
 .row .g.ring .lc{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc);stroke-width:2}
 .row .g .sf{font-size:18px}
-.row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
-.row .cv .lc{width:20px;height:20px}
-.row .cv.sticker{border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28);width:36px;height:36px;margin:2px}
-.dark .row .cv.sticker,.ink:not(.dark) .lead .row .cv.sticker{box-shadow:0 0 0 2.5px var(--bg)}
 .row .tx{flex:1;min-width:0}
 .row .t{font:400 17px/1.25 var(--font-content);color:var(--label);white-space:normal;overflow-wrap:anywhere}
 .row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;white-space:normal;overflow-wrap:anywhere}
@@ -729,17 +731,6 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .nw{white-space:nowrap}
 .sent .chip:not(.plain)+.pn{margin-left:-.3em;position:relative;z-index:2}
 .sent .chip:not(.plain){line-height:1.15}
-/* cover title row (trip or event page) */
-.lead .cs-trow{align-items:center;flex-wrap:wrap;row-gap:4px}
-.lead .cs-cv-wrap{display:flex;align-items:center;gap:12px;min-width:0;flex:1 1 180px}
-.lead .cs-cv{width:44px;height:44px;border-radius:12px;background:var(--deep,var(--tint));color:#FFF;display:flex;align-items:center;justify-content:center;flex:none}
-.lead .cs-cv .lc{width:22px;height:22px;stroke-width:2}
-.lead .cs-cv.sticker{width:40px;height:40px;margin:2px;border-radius:34%;transform:rotate(-6deg);box-shadow:0 0 0 2.5px var(--lead),0 3px 6px rgba(0,0,0,.28)}
-.dark .lead .cs-cv.sticker,.ink .lead .cs-cv.sticker{box-shadow:0 0 0 2.5px var(--lead)}
-.lead .cs-cv-text{display:flex;flex-direction:column;min-width:0}
-.lead .cs-cv-kind{font:400 13px/1.3 var(--font-content);color:var(--lead-ink2)}
-.lead .cs-cv-text h1{font-size:28px}
-.lead .cs-dates{font:500 15px var(--font-content);color:var(--lead-ink2);align-self:center}
 /* one resolving action on a card: a capsule (DESIGN.md §4); darker tint text on the fill in light, a lighter tint step in dark, near-black text on a filled capsule in dark and Ink */
 .lead .act{display:inline-flex;align-items:center;gap:.4em;min-height:44px;padding:8px 16px;margin-top:16px;border:0;border-radius:999px;background:var(--lead-fill);color:var(--tint-lead,var(--tint));font:600 15px var(--font-content);cursor:pointer;max-width:100%;white-space:normal;text-align:left}
 .lead .act .sf{font-size:.85em}.lead .act .lc{width:1.1em;height:1.1em}
@@ -782,6 +773,34 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .sec .sh .cp-count{font-size:16px}
 /* /LANE:capital CSS */
 /* LANE:trips CSS (owned by the trips lane; keep this block in place) */
+/* Context cover card (signature move 2): a solid card (26 pt) holding a flat cover (18 pt = 26 minus the 8 pt inset) in the palette middle color. The Lucide artwork is cropped at the bottom trailing corner in the pale color, and the name, the dates, and the days hero stay in the cover ink on the left, clear of the artwork. Under the cover, one plan line over a 4 pt neutral track. No gradient, no photo. The same cover leads the trip page. */
+.cvcard{--cv-t1:var(--label);--cv-t2:var(--label2);--cv-fill:var(--ink);--cv-track:var(--track);display:block;width:100%;box-sizing:border-box;margin:6px 0 4px;padding:8px;border:0;border-radius:26px;background:var(--fill2);color:var(--cv-t1);text-align:left;font:inherit;cursor:pointer;appearance:none}
+.lead .cvcard{--cv-t1:var(--lead-ink);--cv-t2:var(--lead-ink2);--cv-fill:var(--lead-ink);--cv-track:var(--lead-track);background:var(--lead-fill)}
+.cvcard:focus-visible{outline:2px solid var(--tint-lead,var(--tint));outline-offset:2px}
+.cvcover{position:relative;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;gap:12px;min-height:132px;padding:14px 16px;border-radius:18px;background:var(--cv-mid);color:var(--cv-ink);overflow:hidden;transform-origin:0 0}
+.cvcover .cvtext,.cvcover .hero{position:relative;z-index:1;max-width:calc(100% - 88px)}
+.cvtext{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cvname{display:block;margin:0;font:600 20px/1.2 var(--font-content);letter-spacing:0;color:var(--cv-ink);overflow-wrap:anywhere}
+.cvdates{display:block;font:400 15px/1.3 var(--font-content);color:var(--cv-ink)}
+.cvcover .hero{flex-wrap:wrap;margin:0;font-size:34px;line-height:1.1;color:var(--cv-ink)}
+.cvcover .hero .unit{font-size:20px;color:var(--cv-ink)}
+.cvart{position:absolute;right:-20px;bottom:-24px;width:112px;height:112px;color:var(--cv-pale);pointer-events:none}
+.cvart .lc{width:100%;height:100%;stroke-width:1.5}
+/* the die-cut sticker tile of the sticker chip style sits on the trailing top corner of the cover; the flat style draws the cover alone */
+.cvstk{position:absolute;top:14px;right:16px;z-index:2;width:36px;height:36px;border-radius:34%;background:var(--deep);color:#FFF;display:flex;align-items:center;justify-content:center;transform:rotate(-6deg);box-shadow:0 0 0 2.5px #FFF,0 3px 6px rgba(0,0,0,.28)}
+.cvstk .lc{width:20px;height:20px;stroke-width:2}
+.lead>.cvcover{margin:12px 0 0}.lead>.cvcover+.cap{margin-top:12px}
+.cvinfo{display:flex;align-items:center;gap:8px;padding:12px 8px 6px}
+.cvlines{display:block;flex:1;min-width:0}
+.cvplan{display:block;font:400 15px/1.35 var(--font-content);color:var(--cv-t2)}
+.cvplan .cvv{font-weight:500;color:var(--cv-t1);font-variant-numeric:tabular-nums}
+.cvtrack{display:block;height:4px;margin-top:8px;border-radius:2px;background:var(--cv-track);overflow:hidden}
+.cvtrack i{display:block;height:100%;border-radius:2px;background:var(--cv-fill)}
+.cvsub{display:block;margin-top:6px;font:400 13px/1.3 var(--font-content);color:var(--cv-t2)}
+.cvinfo .sf{flex:none;font-size:12px;color:var(--label3)}
+.lead .cvinfo .sf{color:var(--lead-ink3)}
+.app.xl .cvname{font-size:24px}.app.xl .cvdates{font-size:18px}.app.xl .cvcover .hero{font-size:40px}.app.xl .cvcover .hero .unit{font-size:24px}
+.app.xl .cvplan{font-size:18px}.app.xl .cvsub{font-size:16px}.app.xl .cvart{width:128px;height:128px}
 /* Balance card in the page (g-settle): the card hero at 34, the caption in the page tokens, one capsule action */
 .tp-card{padding:2px 0 4px}
 .tp-card .hero{font-size:34px;line-height:1.1;margin-top:6px;color:var(--label)}
@@ -1999,7 +2018,6 @@ function chip(id, text) {
   return `<span class="chip" style="--chipc:var(--c-${id})">${lc(CAT[id][1])}${esc(tr(text))}</span>`;
 }
 const summarySentence = (content, action, category = '') => `<button type="button" class="sent" data-action="${action}" aria-haspopup="dialog"${category ? ` data-summary-category="${category}"` : ''}>${content}</button>`;
-const cover = (icon) => `<div class="cv${S.chips === 'sticker' ? ' sticker' : ''}">${lc(icon)}</div>`;
 /* ===== entity stickers, ported from card-use-cases.html (chip kinds: category, account, merchant, person, trip, date, count, status, rate, app, space) ===== */
 const STICKER_STYLES = [{ id: 'flat' }, { id: 'stk' }]; /* flat remains available; stk is the accepted sticker default (S.chips) */
 /* Tag and Mono remove the identity color, so they apply only to kinds without an identity color. */
@@ -2174,11 +2192,6 @@ function capLine(parts, o = {}) {
   };
   const html = parts.map((p) => [part(p), !!(p && p.su)]).filter(([h]) => h).map(([h, su], i) => (i === 0 ? h : su ? `<span class="nw"> ·\u00A0${h}</span>` : ` ·\u00A0${h}`)).join('');
   return `<div class="cap${o.cls ? ' ' + o.cls : ''}">${html}</div>`;
-}
-/* the context cover of a trip or event page: the 44 pt cover tile, the kind word, the name as the title, and the dates at the trailing edge */
-function coverRow(o) {
-  const tile = `<div class="cs-cv${S.chips === 'sticker' ? ' sticker' : ''}" aria-hidden="true">${lc(o.icon || 'luggage')}</div>`;
-  return `<div class="trow cs-trow"><div class="cs-cv-wrap">${tile}<div class="cs-cv-text"><span class="cs-cv-kind">${esc(tr(L2(o.kind || ['Trip', 'Поездка'])))}</span><h1>${esc(L2(o.name))}</h1></div></div>${o.right ? `<span class="per cs-dates nw">${esc(L2(o.right))}</span>` : ''}</div>`;
 }
 /* one resolving action on a card: a capsule; prominent = the tint fill with on-tint text */
 const actCapsule = (label, action, o = {}) => `<button type="button" class="act${o.prominent ? ' prominent' : ''}" data-action="${esc(action)}"${o.extra ? ' ' + o.extra : ''}>${o.icon ? (SF[o.icon] ? sf(o.icon) : lc(o.icon)) : ''}${esc(tr(L2(label)))}</button>`;
@@ -2497,9 +2510,7 @@ function overviewBlocks() {
 ` });
   const total = D.expense;
   const cats = () => sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
-  const ctx = () => sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({
-    key: 'context:tbilisi-trip', lead: cover('luggage'), t: 'Tbilisi trip', s: S.lang === 'ru' ? '3–9 октября · 7 дней · учтённых операций пока нет' : '3–9 Oct · 7 days · nothing recorded yet', amt: m(312.4), amt2: msg('plannedOf', {amount:fmt(900)}),
-  })}</div>` });
+  const ctx = () => tpContextBlock();
   const insight = () => sec({ title: 'Insight', chev: false, body: `<div class="rows">${row({
     lead: `<div class="g">${sf('lightbulb')}</div>`, key:'laptop-insight', t: tr("Laptop plan \u2248 80 work hours"), s: tr("About 0.5 of a monthly net pay"),
   })}</div>` });
@@ -2714,7 +2725,7 @@ function screenPlanning() {
     lead: `<div class="g ringrow" role="img" aria-label="${esc(msg('goalRing', { share: '60%' }))}"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--track)" stroke-width="3"/><circle cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(0.6 * 106.8).toFixed(1)} 106.8" transform="rotate(-90 20 20)"/></svg>${lc('piggy-bank', { size: 18 })}</div>`,
     key:'emergency-fund', t: esc(tr('Emergency fund')), s: msg('goalSummary', {next:m(250),date:fixtureDate('1 Oct')}), amt: m(3000), amt2: msg('goalOf', {share:'60%',target:fmt(5000)}),
   })}</div>` });
-  return `${lead}<div class="page">${env}${upcoming}${subs}${goal}</div>`;
+  return `${lead}<div class="page">${env}${upcoming}${tpContextBlock()}${subs}${goal}</div>`;
 }
 /* Hidden mode keeps the Planning structure: tracks stay, marks and words about pace hide (DESIGN.md §5). */
 function privatePlanning() {
@@ -2724,7 +2735,7 @@ function privatePlanning() {
   const env = sec({ title: 'Envelopes', chev: false, body: `<div class="rows">${D.envelopes.map((e) => row({ lead: glyph(e.c), t: esc(tr(e.n)), s: tr('Amounts are hidden'), extra: '<div class="mini" aria-hidden="true"></div>', chev: false, route: 'private-detail' })).join('')}</div>` });
   const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
   const subs = plSubsBlock({ chev: false });
-  return `${lead}<div class="page">${env}${upcoming}${subs}</div>`;
+  return `${lead}<div class="page">${env}${upcoming}${tpContextBlock()}${subs}</div>`;
 }
 
 /* ===== Capital ===== */
@@ -3400,10 +3411,6 @@ const MESSAGES = {
     "{value}%",
     "{value}%"
   ],
-  "plannedOf": [
-    "planned of {amount}",
-    "запланировано из {amount}"
-  ],
   "renews": [
     "Renews {date}",
     "Продление {date}"
@@ -4040,9 +4047,22 @@ function aiPage() {
 }
 
 const BLOCK_NAMES = { cashflow: 'Cash flow', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
+/* Motion helpers (DESIGN.md §10). Reduce Motion replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
+const prefersReducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+/* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them in 240 ms with an ease-out curve, no overshoot, no lift, no shadow, no jiggle. */
+const blockTops = () => new Map([...document.querySelectorAll('[role="dialog"] .preview-item[data-block]')].filter((el) => el.getBoundingClientRect).map((el) => [el.dataset.block, el.getBoundingClientRect().top]));
+function settleBlocks(before) {
+  if (prefersReducedMotion()) return;
+  document.querySelectorAll('[role="dialog"] .preview-item[data-block]').forEach((el) => {
+    const was = before.get(el.dataset.block);
+    if (was === undefined || typeof el.animate !== 'function' || !el.getBoundingClientRect) return;
+    const delta = was - el.getBoundingClientRect().top;
+    if (delta) el.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.22,.61,.36,1)' });
+  });
+}
 function customizeSheet(source = null) {
   const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
-  const rows = () => visible.map((id, index) => `<div class="preview-item"><b>${esc(tr(BLOCK_NAMES[id]))}</b><div class="preview-actions">${actionButton('Move up', 'dashboard:up:' + id, index ? '' : 'disabled')}${actionButton('Move down', 'dashboard:down:' + id, index < visible.length - 1 ? '' : 'disabled')}${actionButton('Hide', 'dashboard:hide:' + id)}</div></div>`).join('');
+  const rows = () => visible.map((id, index) => `<div class="preview-item" data-block="${esc(id)}"><b>${esc(tr(BLOCK_NAMES[id]))}</b><div class="preview-actions">${actionButton('Move up', 'dashboard:up:' + id, index ? '' : 'disabled')}${actionButton('Move down', 'dashboard:down:' + id, index < visible.length - 1 ? '' : 'disabled')}${actionButton('Hide', 'dashboard:hide:' + id)}</div></div>`).join('');
   const hidden = () => draft.hidden.map((id) => `<div class="preview-item"><b>${esc(tr(BLOCK_NAMES[id]))}</b>${actionButton('Show', 'dashboard:show:' + id)}</div>`).join('');
   const add = () => Object.keys(BLOCK_NAMES).filter((id) => !draft.order.includes(id)).map((id) => actionButton(BLOCK_NAMES[id], 'dashboard:add:' + id)).join('');
   showSheet(() => 'Customize Overview',() => `<p>${tr("Changes apply to this browser demo only. Hide retains source records in the related sections. Cancel discards the arrangement.")}</p><h3>${tr("On the dashboard")}</h3>${rows() || `<p>${tr("All blocks are hidden.")}</p>`}<h3>${tr("Hidden")}</h3>${hidden() || `<p>${tr("No hidden blocks.")}</p>`}<h3>${tr("Add blocks")}</h3><div class="preview-actions">${add() || `<p>${tr("All demo blocks are already added.")}</p>`}</div><div class="preview-actions">${actionButton('Done', 'dashboard-done')}${actionButton('Cancel', UI.sheet && UI.sheet.parent ? 'sheet-back' : 'close')}</div>`, true, source, { key: 'customize' });
@@ -4152,7 +4172,7 @@ function privateOverview() {
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const accounts = sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) });
   const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
-  const context = sec({ title: 'Trips and events', chev: false, body: `<div class="rows">${row({ lead: cover('luggage'), t: 'Tbilisi trip', s: `${S.lang === 'ru' ? '3–9 октября · 7 дней' : '3–9 Oct · 7 days'} · ${tr('Amounts are hidden')}`, chev: false, route: 'private-detail' })}</div>` });
+  const context = tpContextBlock();
   return arrangeOverview(lead, { accounts, upcoming, context }, ['accounts', 'upcoming', 'context']);
 }
 function privateScreen() {
@@ -4282,12 +4302,12 @@ function handleAction(action, el) {
   if (action === 'ai-submit') { UI.aiQuery = document.getElementById('ai-query').value.trim(); UI.aiState = 'unavailable'; render(); return; }
   if (action === 'customize') { UI.draftDashboard = { order: [...UI.dashboard], hidden: [...UI.hiddenBlocks] }; customizeSheet(); return; }
   if (action.startsWith('dashboard:')) {
-    const [, kind, id] = action.split(':'), draft = UI.draftDashboard;
+    const [, kind, id] = action.split(':'), draft = UI.draftDashboard, before = blockTops();
     if (kind === 'hide') draft.hidden.push(id);
     if (kind === 'show') draft.hidden = draft.hidden.filter((x) => x !== id);
     if (kind === 'add') draft.order.push(id);
     if (kind === 'up' || kind === 'down') { const visible = draft.order.filter((x) => !draft.hidden.includes(x)), current = visible.indexOf(id), peer = visible[current + (kind === 'up' ? -1 : 1)]; if (peer) { const a = draft.order.indexOf(id), b = draft.order.indexOf(peer); [draft.order[a], draft.order[b]] = [draft.order[b], draft.order[a]]; } }
-    customizeSheet(); return;
+    customizeSheet(); settleBlocks(before); return;
   }
   if (action === 'dashboard-done') { UI.dashboard = [...UI.draftDashboard.order]; UI.hiddenBlocks = [...UI.draftDashboard.hidden]; UI.draftDashboard = null; if (UI.sheet.parent) backToSourceRecords(); else { UI.sheet = null; render(); } return; }
   if (action.startsWith('cover:')) { UI.cover = null; coverForm(action.slice(6)); return; }
@@ -4557,9 +4577,9 @@ function renderPanel() {
   }));
 }
 const NOTES = {
-  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list.',
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
-  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Expand opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, and upcoming examples. Cover opens an exact before/after preview; it does not change a budget record.',
+  planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Expand opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
   analytics: 'The normal view contains the period stepper, Week / Month / Year control, Expense report, complete category values, and an explanation of changes between two covered equal-duration September weeks. Report and contribution routes retain their source scope. Period totals use covered September records; missing coverage is labeled. Ask AI opens a local example or an unavailable-provider state.',
 };
@@ -4576,6 +4596,7 @@ function renderNotes() {
     ['cost-list', 'Subscriptions as a cost list', !!document.querySelector('[data-action^="subscription:"] .shr'), 'The monthly and yearly cost in the header, rows by monthly cost with a 4 pt share bar, the yearly cost in the secondary line, and a count of the rows shown.'],
     ['balance-sheet', 'Balance bar and balance sheet', !!document.querySelector('.bb'), 'An Assets versus Liabilities bar on the Capital lead, and the sections grouped under Assets and Liabilities with a 4 pt share-of-assets track each.'],
     ['over-gap', 'Over-limit envelope gap', !!document.querySelector('.mini i.over'), 'On an over envelope the category fill stops at the limit, a 2 pt gap of track marks the limit, and the negative overflow follows. DESIGN.md names the gap for a bar below its target; the over bar is not named.'],
+    ['cover-card', 'Context cover card', !!document.querySelector('.cvcard'), 'A new catalog form for a context: a card with a 132 pt flat cover in the palette middle color, pale Lucide artwork, the name and dates, a days-to-start hero in Geist Bold on the cover, and a 4 pt plan track. It shows on Overview and Planning, and the trip page leads with the cover. The catalog defines a 44 pt cover tile, and Harbor has no accepted middle and pale colors.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
   ];
@@ -4588,6 +4609,7 @@ function renderNotes() {
     <p><b>Settings.</b> The avatar opens one sheet: the spaces with New space and Join, Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
+    <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page in 320 ms, and Reduce Motion replaces the view at once.</p>
     <p><b>Category icons.</b> Planned rows use a category-color ring; recorded rows use a bare glyph. Browser contrast and native icon output are unrun.</p>
     <h2>Design decisions and open proposals</h2>
     ${proposals.map(([id, label, shown, detail]) => `<p data-proposal="${id}" data-status="${['harbor', 'stickers'].includes(id) ? 'accepted' : 'proposed'}" data-shown="${shown}"><b>${label}.</b> ${esc(detail)} <small>${['harbor', 'stickers'].includes(id) ? 'Accepted 2026-10-08' : ((shown ? 'Selected for this review' : 'Not active in this review') + '; owner acceptance is pending.')}</small></p>`).join('')}
@@ -4840,6 +4862,7 @@ Object.assign(RU_COPY, {
   'Planned amounts by category. No actual records are counted before the trip starts.': 'Плановые суммы по категориям. До начала поездки фактические операции не учитываются.',
 });
 Object.assign(MESSAGES, {
+  tpCardPlan: ['{spent} spent of {planned} planned', 'Потрачено {spent} из {planned} по плану'],
   tpSentence: ['{total} is already linked: the first booked item is {chip} {amount} on {date}.', 'Уже связано {total}. Первая бронь — {chip} {amount}, {date}.'],
   tpSentenceHidden: ['The first booked item is {chip} on {date}. Amounts are hidden.', 'Первая бронь — {chip} {date}. Суммы скрыты.'],
   tpSentenceNone: ['No records are linked yet. Add the first one or link existing records.', 'Связанных операций пока нет. Добавьте первую или свяжите имеющиеся.'],
@@ -4899,6 +4922,34 @@ function tpBalanceCaption(sh) {
   if (hiddenAmounts) return chip;
   return msg(sh.net > 0 ? 'tpOwesYou' : sh.net < 0 ? 'tpYouOwe' : 'tpNothingToSettle', { chip });
 }
+/* The context cover (DESIGN.md §8, §9): a solid cover in the palette middle color, the Lucide artwork cropped at the bottom trailing corner in the pale color, then the name, the dates, and the days hero in the cover ink. The artwork is decorative. The sticker chip style adds the die-cut tile on the trailing top corner; the flat style draws the cover alone. The trip page leads with this cover (page: true gives it the h1), and the Overview and Planning cards reuse it. */
+function tpCover(o = {}) {
+  const name = esc(L2(TP.name));
+  const sticker = S.chips === 'sticker' ? `<span class="cvstk" aria-hidden="true">${lc(TP.icon)}</span>` : '';
+  return `<div class="cvcover" data-cover="trip"><span class="cvart" aria-hidden="true">${lc(TP.icon)}</span>${sticker}<div class="cvtext">${o.page ? `<h1 class="cvname">${name}</h1>` : `<span class="cvname">${name}</span>`}<span class="cvdates">${esc(L2(TP.dates))}</span></div>${heroUnit('days', TP.daysToStart, ['days to start', 'дней до начала'])}</div>`;
+}
+/* The context card (proposal, DESIGN.md §4 Context): one button that opens the trip page. Below the cover, one plan line (recorded spend of the planned total) over a 4 pt neutral track with an ink fill, then the trip length and the linked count. The track is aria-hidden; the plan line is its text equivalent. Hidden mode keeps the cover, the name, the dates, the days, and the track, and drops the amounts and the fill. */
+function tpContextCard() {
+  const linked = tpLinked(), spent = tpSumMinor(linked), planned = actualMinor(TP.planned);
+  const days = countText(TP.days, 'day', 'days', 'день', 'дня', 'дней');
+  const plan = hiddenAmounts ? esc(tr('Amounts are hidden')) : msg('tpCardPlan', { spent: `<b class="cvv">${tpAmount(spent)}</b>`, planned: `<b class="cvv">${tpAmount(planned)}</b>` });
+  const sub = hiddenAmounts ? esc(days) : `${esc(days)} · ${esc(countText(linked.length, 'linked record', 'linked records', 'связанная операция', 'связанные операции', 'связанных операций'))}`;
+  const fill = hiddenAmounts || planned <= 0 ? '' : `<i style="width:${Math.min(1, spent / planned) * 100}%"></i>`;
+  return `<button type="button" class="cvcard" data-action="detail" data-detail-key="context:tbilisi-trip">${tpCover()}<span class="cvinfo"><span class="cvlines"><span class="cvplan">${plan}</span><span class="cvtrack" aria-hidden="true">${fill}</span><span class="cvsub">${sub}</span></span>${sf('chevron.forward')}</span></button>`;
+}
+const tpContextBlock = () => sec({ title: 'Trips and events', chev: false, body: tpContextCard() });
+/* Card to detail continuity (DESIGN.md §10 Context opening): the cover zooms between the card and the trip page lead in 320 ms with an ease-out curve and no overshoot, and the rest of the new view fades in over 200 ms. The artwork and the days hero keep their place in the cover, because the whole cover scales as one. Reduce Motion replaces the view at once, like the native reduced transition. The harness and old browsers have no element animation, so the call then does nothing. */
+const coverZoomFrames = (from, to) => [{ transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` }, { transform: 'none' }];
+function playCoverZoom(from) {
+  const cover = document.querySelector('.cvcover');
+  if (!from || !cover || typeof cover.animate !== 'function' || !cover.getBoundingClientRect || prefersReducedMotion()) return;
+  const to = cover.getBoundingClientRect();
+  if (!(to.width > 0 && from.width > 0)) return;
+  cover.animate(coverZoomFrames(from, to), { duration: 320, easing: 'cubic-bezier(.22,.61,.36,1)' });
+  const fade = (el) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' });
+  [...document.getElementById('scroll').children].forEach((part) => (part.classList.contains('lead') ? [...part.children].filter((el) => el !== cover).forEach(fade) : fade(part)));
+}
+const coverRect = (selector) => document.querySelector(selector)?.getBoundingClientRect?.() || null;
 function tpLead() {
   const ro = isReadOnly(), linked = tpLinked(), first = linked[0];
   const cap = [{ b: ['Planned', 'План'] }, { v: tpAmount(actualMinor(TP.planned)) }, countText(TP.days, 'day', 'days', 'день', 'дня', 'дней')];
@@ -4907,7 +4958,7 @@ function tpLead() {
   const sentence = !first ? esc(msg('tpSentenceNone'))
     : hiddenAmounts ? msg('tpSentenceHidden', { chip, date: tpDate(first.date) })
     : msg('tpSentence', { total: vs(tpAmount(tpSumMinor(linked))), chip, amount: vs(tpAmount(Math.abs(first.amountMinor))), date: tpDate(first.date) });
-  return `<div class="lead">${coverRow({ name: TP.name, kind: ['Trip', 'Поездка'], icon: TP.icon, right: TP.dates })}${heroUnit('days', TP.daysToStart, ['days to start', 'дней до начала'])}${capLine(cap)}${summarySentence(sentence, 'trip-summary')}${ro ? '' : actCapsule('Link existing records', 'trip-link')}</div>`;
+  return `<div class="lead">${tpCover({ page: true })}${capLine(cap)}${summarySentence(sentence, 'trip-summary')}${ro ? '' : actCapsule('Link existing records', 'trip-link')}</div>`;
 }
 const tpLinkedRow = (r, route) => row({ lead: glyph(r.category), t: esc(payeeOf(r)), s: `${esc(tpDate(r.date))} · ${esc(categoryName(r.category))} · ${esc(r.account)}`, amt: m(r.amountMinor / 100), route: route || 'record:' + r.id });
 const tpLinkedRows = (linked) => linked.length ? `<div class="rows">${linked.map((r) => tpLinkedRow(r)).join('')}</div>` : `<p class="private-note">${esc(msg('tpSentenceNone'))}</p>`;
@@ -4945,7 +4996,9 @@ function tpToolbar() {
 }
 PAGES['trip'] = { body: () => tpPage(), toolbar: () => tpToolbar(), cls: 'page-trip' };
 function tpOpen() {
+  const from = coverRect('.cvcard .cvcover');
   UI.page = 'trip'; UI.sheet = null; UI.menu = null; render();
+  playCoverZoom(from);
   document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
 }
 /* the entry context row (g-entry-chip): the trip sticker with a 44 pt remove control outside the chip; after a remove the row keeps its label and shows Add with a chevron, so the form height does not change */
@@ -4984,6 +5037,14 @@ const tpPrevDetail = ACTION_HANDLERS['detail'];
 ACTION_HANDLERS['detail'] = (arg, el, action) => {
   if (el && el.dataset && el.dataset.detailKey === 'context:tbilisi-trip') { tpOpen(); return; }
   return tpPrevDetail ? tpPrevDetail(arg, el, action) : false;
+};
+/* Back from the trip page zooms the cover down into its card (the reverse of tpOpen). */
+const tpPrevClose = ACTION_HANDLERS['page-close'];
+ACTION_HANDLERS['page-close'] = (arg, el, action) => {
+  const from = pageDef()?.key === 'trip' ? coverRect('.page-trip .cvcover') : null;
+  const result = tpPrevClose ? tpPrevClose(arg, el, action) : false;
+  playCoverZoom(from);
+  return result;
 };
 const tpPrevSection = ACTION_HANDLERS['section'];
 ACTION_HANDLERS['section'] = (title, el, action) => {

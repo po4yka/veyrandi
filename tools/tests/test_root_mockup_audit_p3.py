@@ -36,7 +36,8 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.equal(scroll.querySelector('.sent'), null, 'no summary control in hidden mode');
             for (const title of ['Accounts', 'Upcoming', 'Trips and events']) assert.ok(scroll.querySelector(`section[aria-label="${title}"]`), title + ' keeps its header');
             assert.ok(text.includes('Sat 26 Sep · Groceries'), 'planned names and dates stay');
-            assert.ok(text.includes('3–9 Oct · 7 days · Amounts are hidden'), 'the trip keeps its dates');
+            const hiddenTrip = scroll.querySelector('section[aria-label="Trips and events"]').textContent.replaceAll('\\u00a0', ' ');
+            for (const part of ['Tbilisi trip', '3–9 Oct', '7 days', 'Amounts are hidden']) assert.ok(hiddenTrip.includes(part), 'the trip keeps ' + part);
             assert.ok(scroll.querySelectorAll('section[aria-label="Accounts"] .row .g .lc').length >= 4, 'account glyphs stay');
             assert.ok(!/€[\\d]|\\d+(?:[.,]\\d+)?%/.test(text), 'no amount or share leaks');
             assert.equal(scroll.querySelectorAll('section[aria-label="Categories"]').length, 0, 'the ranked categories stay hidden');
@@ -137,7 +138,6 @@ class RootMockupAuditP3Tests(unittest.TestCase):
         self.assertIn('--stk-key:var(--lead);--stk-sh:0 0 #0000', css)
         self.assertNotIn('--stk-sh:none', css, 'a none item makes the box-shadow list invalid')
         self.assertRegex(css, r'\.lead \.sh h2 \.hlink\{[^\n]*min-height:44px')
-        self.assertIn('.dark .row .cv.sticker,.ink:not(.dark) .lead .row .cv.sticker{box-shadow:0 0 0 2.5px var(--bg)}', css)
 
     def test_calendar_amount_locale_and_repayment_row(self):
         source = CALENDAR.read_text()
