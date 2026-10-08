@@ -82,6 +82,7 @@ enum FundingUseResolution {
 }
 
 /// The account of each unit, built once so that classifying a movement does not scan every unit and account.
+/// Unit and account IDs are unique in a validated record set, so the first record of an ID is the only one.
 struct CardRepaymentLookup {
     private let units: [EntityID<AccountUnit>: AccountUnit]
     private let accounts: [EntityID<Account>: Account]

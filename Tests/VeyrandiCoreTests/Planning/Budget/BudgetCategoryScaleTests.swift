@@ -1,9 +1,9 @@
 import Testing
 import VeyrandiCore
 
-/// A budget over many classified events keeps its exact spending per category rule, and its cost stays near linear in
-/// the events. The `.timeLimit` trait is the only timing guard: it is far above the linear cost and far below the
-/// quadratic cost, and no absolute wall-clock bound can fail on a slow machine.
+/// A budget over many classified events keeps its exact spending per category rule. The `.timeLimit` trait only
+/// catches a hang. The pinned results prove the spending, and the growth for doubled input is recorded in evidence.md
+/// and not asserted.
 @Suite struct BudgetCategoryScaleTests {
     private let eventCount = 2_000
 

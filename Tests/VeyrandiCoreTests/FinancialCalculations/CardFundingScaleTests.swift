@@ -2,8 +2,9 @@ import Testing
 import VeyrandiCore
 
 /// Card funding validation and the funding evaluation keep their exact results for a card with hundreds of purchases
-/// and repayments, and their cost stays near linear. The `.timeLimit` trait is the only timing guard: it is far above
-/// the linear cost and far below the quadratic cost, and no absolute wall-clock bound can fail on a slow machine.
+/// and repayments. The `.timeLimit` trait only catches a hang: the code before the change also finishes within it. The
+/// pinned results prove that the indexing keeps them, and the growth for doubled input is recorded in evidence.md and
+/// not asserted.
 @Suite struct CardFundingScaleTests {
     private let purchases = 300
     private let repayments = 100

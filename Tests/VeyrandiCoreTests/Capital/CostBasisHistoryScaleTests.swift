@@ -1,9 +1,10 @@
 import Testing
 import VeyrandiCore
 
-/// A history of 800 alternating buys and sells keeps its exact results while the evaluation cost stays near linear.
-/// The `.timeLimit` trait is the only timing guard: it is far above the linear cost and far below the quadratic
-/// cost, and no absolute wall-clock bound can fail on a slow machine.
+/// A history of 800 alternating buys and sells keeps its exact results, and its inventory holds only the open lots.
+/// The `.timeLimit` trait only catches a hang: the code before the change also finishes within it. The pinned results
+/// prove that the rewrite keeps them, the open-lot check guards the data shape that the cost depends on, and the growth
+/// for doubled input is recorded in evidence.md and not asserted.
 @Suite struct CostBasisHistoryScaleTests {
     private let tradeCount = 800
 

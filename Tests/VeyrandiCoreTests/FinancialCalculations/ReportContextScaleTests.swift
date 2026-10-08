@@ -1,9 +1,9 @@
 import Testing
 import VeyrandiCore
 
-/// A context report over many events keeps its exact totals, and its validation of context shares stays near linear in
-/// the events. The `.timeLimit` trait is the only timing guard: it is far above the linear cost and far below the
-/// quadratic cost, and no absolute wall-clock bound can fail on a slow machine.
+/// A context report over many events keeps its exact totals and context shares. The `.timeLimit` trait only catches a
+/// hang. The pinned results prove the totals, and the growth for doubled input is recorded in evidence.md and not
+/// asserted.
 @Suite struct ReportContextScaleTests {
     private let eventCount = 2_000
 

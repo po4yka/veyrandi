@@ -21,3 +21,9 @@
 - [x] 4.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes for the whole package.
 - [x] 4.2 `./tools/lint.sh` passes.
 - [x] 4.3 `./tools/openspec.sh validate fix-review-residual-performance --strict --no-interactive` and `./tools/check-specs.sh` pass.
+
+## 5. Review corrections
+
+- [x] 5.1 Reword the scale test comments, design.md and evidence.md: the time limit only catches a hang, the tests pin results, and the history cost is linear in the open lots per disposal.
+- [x] 5.2 Document the unique account and unit ID precondition of `CardRepaymentLookup`.
+- [ ] 5.3 Merge `origin/main` into the branch, resolve the conflicts in `FundingUseResolution.swift` and `CardPaymentEvidence.swift` so that the main-side removal of the liquid-funding type check stays with the new lookup, and rerun the full tests, lint and the scale tests.
