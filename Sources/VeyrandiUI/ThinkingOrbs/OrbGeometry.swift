@@ -36,6 +36,13 @@ enum OrbMark: Equatable, Sendable {
         case .line(let line): (line.start.depth + line.end.depth) / 2
         }
     }
+
+    var opacity: Double {
+        switch self {
+        case .dot(let dot): dot.opacity
+        case .line(let line): line.opacity
+        }
+    }
 }
 
 struct OrbFrame: Equatable, Sendable {

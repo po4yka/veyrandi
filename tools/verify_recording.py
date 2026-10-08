@@ -9,7 +9,7 @@ HOME_CASES = {"testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
-ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbStatusEnglish", "testOrbStatusRussian",
+ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark"}
 CASES = HOME_CASES | CARD_CASES | ORB_CASES
 

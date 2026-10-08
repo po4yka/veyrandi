@@ -59,10 +59,15 @@ public struct ThinkingOrb: View {
 private struct OrbDrawing: View {
     let frame: OrbFrame
     let size: ThinkingOrbSize
+    @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         Canvas { context, bounds in
             let scale = min(bounds.width, bounds.height) * 0.38
+            let increased = contrast == .increased
+            func shading(_ opacity: Double) -> GraphicsContext.Shading {
+                .color(.primary.opacity(OrbContrast.opacity(opacity, increased: increased)))
+            }
             func position(_ point: OrbPoint) -> CGPoint {
                 CGPoint(x: bounds.width / 2 + point.horizontal * scale, y: bounds.height / 2 + point.vertical * scale)
             }
@@ -73,13 +78,13 @@ private struct OrbDrawing: View {
                     path.move(to: position(line.start))
                     path.addLine(to: position(line.end))
                     context.stroke(
-                        path, with: .color(.primary.opacity(line.opacity)), lineWidth: size == .inline ? 0.5 : 0.75)
+                        path, with: shading(line.opacity), lineWidth: size == .inline ? 0.5 : 0.75)
                 case .dot(let dot):
                     let center = position(dot.point)
                     let rect = CGRect(
                         x: center.x - dot.radius, y: center.y - dot.radius, width: dot.radius * 2,
                         height: dot.radius * 2)
-                    context.fill(Path(ellipseIn: rect), with: .color(.primary.opacity(dot.opacity)))
+                    context.fill(Path(ellipseIn: rect), with: shading(dot.opacity))
                 }
             }
         }

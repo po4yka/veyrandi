@@ -12,6 +12,13 @@ The indicator SHALL provide Working, Searching, Solving, Listening, Connecting, 
 - **THEN** its geometry is finite and reproducible, and its motion is distinct from the other patterns
 - **AND** the inline size uses fewer particles rather than only scaling the regular drawing
 
+### Requirement: Visible marks and contrast
+Every drawn mark SHALL keep an opacity of at least 0.2. Increase Contrast SHALL raise every mark to at least 0.55 opacity and SHALL keep nearer marks stronger than farther marks.
+
+#### Scenario: Increase Contrast
+- **WHEN** the person turns on Increase Contrast
+- **THEN** all marks become stronger and the depth order remains visible
+
 ### Requirement: Processing lifetime
 Animation SHALL run at no more than 30 scheduled updates per second only while active, mounted, visible, and in an active scene. Pausing SHALL retain elapsed animation time. Resuming SHALL not catch up for time spent paused. Changing pattern SHALL reset its phase without changing layout.
 

@@ -12,6 +12,9 @@ final class ThinkingOrbSnapshotTests: XCTestCase {
     func testOrbsDark() { assertImage(sheet, dark: true) }
 
     @MainActor
+    func testOrbsIncreasedContrast() { assertImage(sheet, dark: false, increasedContrast: true) }
+
+    @MainActor
     func testOrbStatusEnglish() { assertStatus(locale: "en", dark: false) }
 
     @MainActor
@@ -50,7 +53,8 @@ final class ThinkingOrbSnapshotTests: XCTestCase {
 
     @MainActor
     private func assertImage(
-        _ view: some View, dark: Bool, testName: String = #function, line: UInt = #line
+        _ view: some View, dark: Bool, increasedContrast: Bool = false, testName: String = #function,
+        line: UInt = #line
     ) {
         let environment = ProcessInfo.processInfo.environment
         guard let profile = environment["VEYRANDI_SNAPSHOT_PROFILE"],
@@ -68,6 +72,7 @@ final class ThinkingOrbSnapshotTests: XCTestCase {
         let traits = UITraitCollection(mutations: { traits in
             traits.displayScale = 3
             traits.userInterfaceStyle = dark ? .dark : .light
+            traits.accessibilityContrast = increasedContrast ? .high : .normal
         })
         let directory = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .appendingPathComponent("Baselines/\(profile)").path

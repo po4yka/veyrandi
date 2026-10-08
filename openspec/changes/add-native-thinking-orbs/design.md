@@ -23,6 +23,8 @@ public packages, persistence, gradients, or decorative idle loops.
 - Views own main-actor lifecycle state. Scene phase, appearance, scroll visibility, and caller
   activity determine eligibility. Covered workflows must set isActive false. Scroll visibility
   threshold is 0.1. No unstructured tasks or callbacks advance frames.
+- Drawn opacity has a 0.2 floor so that 1-point inline marks remain visible. Increase Contrast
+  maps opacity into 0.55...1 and keeps its order. The Canvas reads the environment contrast.
 - State changes are immediate. No cross-state interpolation or animated layout is added.
 - Status uses a required LocalizedStringResource and system body type. ViewThatFits selects a
   horizontal or vertical native Cancel layout; accessibility text uses the vertical layout.
