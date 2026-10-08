@@ -14,6 +14,10 @@
   --font-content:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
   --font-display:"Geist",var(--font-content);
   --review:#C2185B; --link:#1F3A8A; --page:#E9E9EE; --paper:#FFF; --rule:#d9d9df; --text:#111; --text2:#555; --text3:#888;
+  /* One concentric chain for hub surfaces (DESIGN.md §9): inner radius = outer radius minus inset. Section 28, stage 28, specimen card 20, element 12. */
+  --inset:8px; --r1:28px; --r2:calc(var(--r1) - var(--inset)); --r3:calc(var(--r2) - var(--inset));
+  /* Height of the sticky header; the script keeps it exact so a heading lands below it. */
+  --head:118px;
 }
 /* ===== page chrome (the same family as the mockup review chrome) ===== */
 html,body{margin:0;background:var(--page);color:var(--text);font:14px/1.5 var(--font-content);-webkit-font-smoothing:antialiased}
@@ -33,7 +37,7 @@ header.top p{margin:0;color:var(--text2);font-size:13px;max-width:980px}
 .opt button[aria-pressed=true].prop::after{color:#bbb}
 .opt button:focus-visible{outline:2px solid var(--link);outline-offset:2px}
 .swatch{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
-nav.side{background:var(--paper);border-right:1px solid var(--rule);padding:14px 16px;font-size:13px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav.side{background:var(--paper);border-right:1px solid var(--rule);padding:14px 16px;font-size:13px;position:sticky;top:var(--head);align-self:start;max-height:calc(100vh - var(--head));overflow:auto}
 nav.side h2{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--text3);margin:14px 0 6px}
 nav.side h2:first-child{margin-top:0}
 nav.side a{display:block;padding:4px 8px;border-radius:8px;color:var(--text);text-decoration:none}
@@ -41,9 +45,10 @@ nav.side a.sub{padding-left:18px;color:var(--text2)}
 nav.side a[aria-current=true]{background:#EEF;color:var(--link);font-weight:600}
 nav.side a:hover{background:#F2F2F7}
 main{padding:22px 28px 60px;min-width:0}
-main>section{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:20px 24px;margin:0 0 18px;max-width:1080px;scroll-margin-top:118px}
+main>section{background:var(--paper);border:1px solid var(--rule);border-radius:var(--r1);padding:20px 24px;margin:0 0 18px;max-width:1080px;scroll-margin-top:calc(var(--head) + 12px)}
+main>section.plain{background:none;border:0;border-radius:0;padding:0}
 main h2{font-size:20px;margin:0 0 6px;letter-spacing:-.01em}
-main h3{font-size:15px;margin:22px 0 6px;scroll-margin-top:118px}
+main h3{font-size:15px;margin:22px 0 6px;scroll-margin-top:calc(var(--head) + 12px)}
 main h3 .ref{font-weight:400;color:var(--text3);font-size:12px;margin-left:8px}
 main p,main li{color:#333;max-width:78ch}
 main ul{padding-left:20px;margin:6px 0 10px}
@@ -63,8 +68,8 @@ main td.k{white-space:nowrap;color:var(--text)}
 .small{font-size:12px;color:var(--text2)}
 code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;padding:1px 5px;border-radius:5px}
 
-/* ===== specimens: the same tokens as mockups/root-screens.html ===== */
-.spec{
+/* ===== specimens: the same tokens as mockups/root-screens.html. The stage and the specimen card inside it share them, so both follow the review state. ===== */
+.spec,.stage{
   --bg:#FFFFFF; --label:#000; --label2:rgba(60,60,67,.60); --label3:rgba(60,60,67,.30); --cap:rgba(60,60,67,.80);
   --sep:rgba(60,60,67,.29); --fill:rgba(120,120,128,.16); --fill2:rgba(118,118,128,.12);
   --ink:#1D1D1F; --track:rgba(118,118,128,.16);
@@ -73,10 +78,9 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;pa
   --c-subs:#B02FC2; --c-health:#C4267A; --c-fees:#02828F; --c-uncat:#6C6C70;
   --lead:#F2F2F7; --lead-ink:#000; --lead-ink2:rgba(60,60,67,.60); --lead-ink3:rgba(60,60,67,.30);
   --lead-fill:rgba(120,120,128,.14); --lead-track:rgba(118,118,128,.18); --mix:14%;
-  color:var(--label); background:var(--bg); font-family:var(--font-content);
-  border:1px solid var(--rule); border-radius:14px; padding:16px 18px; margin:10px 0 14px;
 }
-.spec.dark{
+.spec{color:var(--label); background:var(--bg); font-family:var(--font-content); border-radius:var(--r2); padding:18px 20px; margin:0}
+.spec.dark,.stage.dark{
   --bg:#000; --label:#FFF; --label2:rgba(235,235,245,.60); --label3:rgba(235,235,245,.30); --cap:rgba(235,235,245,.60);
   --sep:rgba(84,84,88,.65); --fill:rgba(120,120,128,.32); --fill2:rgba(118,118,128,.22);
   --ink:#F2F2F7; --track:rgba(118,118,128,.28);
@@ -84,18 +88,18 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;pa
   --c-housing:#B78A66; --c-groceries:#00DAC3; --c-eating:#FFD600; --c-transport:#53D1FF; --c-travel:#B082F7;
   --c-subs:#E33EFA; --c-health:#FF5FAE; --c-fees:#02D2E1; --c-uncat:#8E8E93;
   --lead:#1C1C1E; --lead-ink:#FFF; --lead-ink2:rgba(235,235,245,.60); --lead-ink3:rgba(235,235,245,.30);
-  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --mix:22%; border-color:#333;
+  --lead-fill:rgba(255,255,255,.10); --lead-track:rgba(255,255,255,.16); --mix:22%;
 }
-.spec[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
-.spec.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
-.spec[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
-.spec.dark[data-pal=lagoon]{--tint:#637FFE}
-.spec[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
-.spec.dark[data-pal=verdant]{--tint:#639A80}
-.spec[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
-.spec.dark[data-pal=twilight]{--tint:#8779E9}
-.spec[data-pal=copper]{--tint:#A45C43;--deep:#A45C43;--on-tint:#FFF}
-.spec.dark[data-pal=copper]{--tint:#C1765C}
+.spec[data-pal=harbor],.stage[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
+.spec.dark[data-pal=harbor],.stage.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
+.spec[data-pal=lagoon],.stage[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
+.spec.dark[data-pal=lagoon],.stage.dark[data-pal=lagoon]{--tint:#637FFE}
+.spec[data-pal=verdant],.stage[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
+.spec.dark[data-pal=verdant],.stage.dark[data-pal=verdant]{--tint:#639A80}
+.spec[data-pal=twilight],.stage[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
+.spec.dark[data-pal=twilight],.stage.dark[data-pal=twilight]{--tint:#8779E9}
+.spec[data-pal=copper],.stage[data-pal=copper]{--tint:#A45C43;--deep:#A45C43;--on-tint:#FFF}
+.spec.dark[data-pal=copper],.stage.dark[data-pal=copper]{--tint:#C1765C}
 .spec.xl{font-size:17px}
 .spec .cap{font:400 13px var(--font-content);color:var(--label2);margin:0 0 8px}
 .spec .tokens{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
@@ -152,10 +156,43 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .strip{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 6px}
 .strip i{display:block;height:100%}
 
+/* ===== Foundations: each subsection is a pair, the rule beside the specimen that proves it ===== */
+/* .pair > .pair-grid > .rule + .stage, then an optional .extra for reference tables. A later board fills a stage with its own .spec; it does not change this structure. */
+.pair{margin:0 0 56px;scroll-margin-top:calc(var(--head) + 14px)}
+.pair:last-child{margin-bottom:32px}
+.pair-grid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:20px 32px;align-items:start}
+.pair h3{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.01em}
+.pair h3 .ref{display:block;margin:3px 0 0}
+.lines{list-style:none;padding:0;margin:14px 0 0}
+.lines li{max-width:none;margin:0;padding:10px 0;border-top:1px solid var(--rule)}
+.lines li .status{margin-right:4px}
+details.full{border-top:1px solid var(--rule)}
+details.full>summary{cursor:pointer;min-height:44px;box-sizing:border-box;padding:12px 0;font:600 13px/20px var(--font-content);color:var(--link)}
+details.full>.lines{margin-top:0}
+.stage{background:var(--lead);border-radius:var(--r1);padding:var(--inset);min-width:0;container-type:inline-size}
+.stage-state{margin:0;padding:8px 14px 4px;font:500 11px/1.3 var(--font-content);color:var(--cap)}
+@container (min-width:620px){
+  .stage .spec[data-spec=type]{display:grid;grid-template-columns:minmax(0,375px) minmax(0,1fr);gap:0 28px;align-items:start}
+  .stage .spec[data-spec=type] .roles{grid-column:2;grid-row:1/span 2;grid-template-columns:1fr}
+}
+.spec.proof{padding:var(--inset)}
+.proof-list{list-style:none;margin:0;padding:0;display:grid;gap:var(--inset)}
+.proof-list li{max-width:none;margin:0;color:var(--label)}
+.proof-list a{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;min-height:44px;box-sizing:border-box;padding:10px 14px;border-radius:var(--r3);background:var(--fill2);color:var(--label);text-decoration:none}
+.proof-list a b{font-weight:600}
+.proof-list a .go{margin-left:auto;color:var(--tint);font-weight:600}
+.proof-list a .hint{flex:1 1 100%;color:var(--cap);font-size:13px;line-height:1.35}
+.proof-lead{margin:0;padding:10px 14px 6px;font:400 13px/1.35 var(--font-content);color:var(--cap)}
+.extra{margin-top:24px;overflow-x:auto}
+.extra:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.extra td,.extra th{border-bottom-color:var(--rule)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px;border-radius:4px}
+.stage a:focus-visible{outline-color:var(--tint)}
+
 /* ===== artifacts ===== */
-.art{border:1px solid var(--rule);border-radius:12px;padding:14px 16px;margin:12px 0}
+.art{border:1px solid var(--rule);border-radius:var(--r3);padding:14px 16px;margin:12px 0}
 .art .ah{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline}
-.art .ah h3{margin:0;scroll-margin-top:118px}
+.art .ah h3{margin:0;scroll-margin-top:calc(var(--head) + 12px)}
 .art .ah .links{margin-left:auto;display:flex;gap:12px;font-size:13px;flex-wrap:wrap}
 .art p{margin:6px 0}
 .art .own{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-top:8px}
@@ -165,8 +202,19 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .art iframe{display:block;width:100%;height:920px;border:1px solid var(--rule);border-radius:10px;background:#E9E9EE;margin-top:8px}
 .art .addr{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text3);margin-top:6px;overflow-wrap:anywhere}
 .credits{font-size:11px;color:var(--text3);margin-top:16px;line-height:1.4}
+@media (min-width:901px) and (min-height:620px){
+  .stage{position:sticky;top:calc(var(--head) + 14px)}
+}
 @media (max-width:900px){
-  body{grid-template-columns:1fr}
+  body{grid-template-columns:minmax(0,1fr)}
+  .pair{margin-bottom:40px}
+  .pair-grid{grid-template-columns:minmax(0,1fr)}
+  .spec{padding:14px}
+  .spec.proof{padding:var(--inset)}
+  main table{display:block;max-width:100%;overflow-x:auto}
+  .extra table{display:table;min-width:620px}
+  code{overflow-wrap:anywhere}
+  .art .ah .links{margin-left:0}
   nav.side{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--rule)}
   main{padding:16px}
   main>section{padding:16px}
@@ -202,136 +250,244 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   <p>The root mockup derives its summaries, budget sources, and record lists from one synthetic ledger for September 2026 in EUR. The calendar, the widgets, and the card catalogs have separate synthetic fixtures. Do not combine their values as one reconciled book. Entry and budget moves stay unsaved previews; the calendar save is an in-memory simulation. Each handoff states its limits.</p>
 </section>
 
-<section id="foundations">
+<section id="foundations" class="plain">
   <h2>Foundations</h2>
-  <p class="lead-in">The visual system in one place. Each part names its DESIGN.md section; the section keeps the full rule. The specimens use the same CSS tokens as the root mockup and follow the shared review state.</p>
+  <p class="lead-in">The visual system in one place. Each part puts a rule beside the specimen that proves it and names its DESIGN.md section. Full rule opens the remaining lines; DESIGN.md keeps the complete text. A part with no separate specimen links to the mockups that prove it. The specimens use the same CSS tokens as the root mockup and follow the shared review state.</p>
 
-  <h3 id="identity">Identity and materials <span class="ref">DESIGN.md §2</span></h3>
-  <ul>
-    <li>Native navigation, toolbars, forms, lists, sheets, pickers, menus, search, keyboard behavior, and system feedback. Controls stay familiar across sections.</li>
-    <li>Liquid Glass serves navigation and controls: the tab bar, the sidebar, the toolbar, and suitable control groups. Financial content sits on stable, readable, solid surfaces. A chart, a ledger row, or an amount card is never glass.</li>
-    <li>The distinct identity lives in financial graphics, context artwork, readable comparisons, and meaningful transitions.</li>
-    <li>Copy: short and useful. A status banner has a title of two or three words and one action ("Moved to Trash · Undo") and no timer. An empty state puts its action in place. No exclamation marks and no emoji. Russian uses sentence case and a lowercase «вы». A name shows exactly as typed.</li>
-    <li>Technical identity: <code>Veyrandi</code>, bundle identifier <code>dev.po4yka.veyrandi</code>.</li>
-  </ul>
+  <article class="pair" id="identity" aria-labelledby="identity-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="identity-h">Identity and materials <span class="ref">DESIGN.md §2</span></h3>
+        <ul class="lines">
+          <li>Native navigation, toolbars, forms, lists, sheets, pickers, menus, search, keyboard behavior, and system feedback. Controls stay familiar across sections.</li>
+          <li>Liquid Glass serves navigation and controls: the tab bar, the sidebar, the toolbar, and suitable control groups. Financial content sits on stable, readable, solid surfaces. A chart, a ledger row, or an amount card is never glass.</li>
+          <li>The distinct identity lives in financial graphics, context artwork, readable comparisons, and meaningful transitions.</li>
+          <li>Copy: short and useful. A status banner has a title of two or three words and one action ("Moved to Trash · Undo") and no timer. An empty state puts its action in place. No exclamation marks and no emoji. Russian uses sentence case and a lowercase «вы». A name shows exactly as typed.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>Technical identity: <code>Veyrandi</code>, bundle identifier <code>dev.po4yka.veyrandi</code>.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="identity"><div class="spec proof" data-proof="identity"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="color">Color and appearance <span class="ref">DESIGN.md §9</span></h3>
-  <ul>
-    <li><span class="status decision">Decision 2026-10-05</span> Neutral first. Content color marks meaning only: category identity, income, errors, and warnings. Other content uses the system label, secondary label, fill, and separator colors and a neutral chart ink near the label color.</li>
-    <li>The palette tint marks interactive controls (the one prominent action, links, selection, toggles, focus), the current period of a trend line, and context covers and artwork. It never colors other chart marks, row icons, decorative tiles, or emphasis text.</li>
-    <li><span class="status decision">Decision 2026-10-06</span> The tint keeps the hue of the deep color in both appearances; the dark appearance uses a lighter step of the same hue. The middle and pale colors serve covers and artwork, not controls.</li>
-    <li><span class="status decision">Decision 2026-10-04</span> No gradients: no gradient element, zone, block, cover, fill, or animation. Hard-edged stripes for planned values are not a gradient. System materials stay native.</li>
-    <li>A category has two color steps: the identity color for its glyph, bar, ring, and strip segment, and a tile color mixed with the surface. Tracks stay neutral. A person selects a category color from the validated set only.</li>
-    <li>An information status and a reached goal are neutral and keep their symbol and word. Each colored element has a text or symbol equivalent.</li>
-  </ul>
-  <table id="palettes">
-    <tr><th>Palette</th><th>Status</th><th>Deep (tint)</th><th>Dark tint</th><th>Middle</th><th>Pale</th><th>Character</th></tr>
-    <tr><td class="k"><span class="swatch" style="background:#4358D8"></span>Lagoon</td><td><span class="status default">Alternative</span></td><td><code>#4358D8</code></td><td><span class="swatch" style="background:#637FFE"></span><code>#637FFE</code></td><td><span class="swatch" style="background:#087F8C"></span><code>#087F8C</code></td><td><span class="swatch" style="background:#78DEC7"></span><code>#78DEC7</code></td><td>Cobalt, deep turquoise, pale aquamarine</td></tr>
-    <tr><td class="k"><span class="swatch" style="background:#1F6F7F"></span>Harbor</td><td><span class="status default">Default</span></td><td><code>#1F6F7F</code></td><td><span class="swatch" style="background:#4FB0BF"></span><code>#4FB0BF</code></td><td colspan="2" class="small">Harbor defines the light and dark tints; use neutral faces.</td><td>Deep harbor teal</td></tr>
-    <tr><td class="k"><span class="swatch" style="background:#356B53"></span>Verdant</td><td><span class="status default">Default set</span></td><td><code>#356B53</code></td><td><span class="swatch" style="background:#639A80"></span><code>#639A80</code></td><td><span class="swatch" style="background:#76B798"></span><code>#76B798</code></td><td><span class="swatch" style="background:#C1E3B8"></span><code>#C1E3B8</code></td><td>Forest green, muted mint, pale leaf</td></tr>
-    <tr><td class="k"><span class="swatch" style="background:#6554C0"></span>Twilight</td><td><span class="status default">Default set</span></td><td><code>#6554C0</code></td><td><span class="swatch" style="background:#8779E9"></span><code>#8779E9</code></td><td><span class="swatch" style="background:#526CCB"></span><code>#526CCB</code></td><td><span class="swatch" style="background:#BDA9E8"></span><code>#BDA9E8</code></td><td>Violet, periwinkle, pale lilac</td></tr>
-    <tr><td class="k"><span class="swatch" style="background:#A45C43"></span>Copper</td><td><span class="status default">Default set</span></td><td><code>#A45C43</code></td><td><span class="swatch" style="background:#C1765C"></span><code>#C1765C</code></td><td><span class="swatch" style="background:#BD7E60"></span><code>#BD7E60</code></td><td><span class="swatch" style="background:#E5BA96"></span><code>#E5BA96</code></td><td>Copper, warm clay, pale apricot</td></tr>
-  </table>
-  <p class="small">The dark tints are the review values of the root mockup. DESIGN.md names the rule; the exact dark step is tuned during visual review.</p>
-  <div class="spec" data-spec="tokens"></div>
+  <article class="pair" id="color" aria-labelledby="color-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="color-h">Color and appearance <span class="ref">DESIGN.md §9</span></h3>
+        <ul class="lines">
+          <li><span class="status decision">Decision 2026-10-05</span> Neutral first. Content color marks meaning only: category identity, income, errors, and warnings. Other content uses the system label, secondary label, fill, and separator colors and a neutral chart ink near the label color.</li>
+          <li>The palette tint marks interactive controls (the one prominent action, links, selection, toggles, focus), the current period of a trend line, and context covers and artwork. It never colors other chart marks, row icons, decorative tiles, or emphasis text.</li>
+          <li><span class="status decision">Decision 2026-10-06</span> The tint keeps the hue of the deep color in both appearances; the dark appearance uses a lighter step of the same hue. The middle and pale colors serve covers and artwork, not controls.</li>
+          <li><span class="status decision">Decision 2026-10-04</span> No gradients: no gradient element, zone, block, cover, fill, or animation. Hard-edged stripes for planned values are not a gradient. System materials stay native.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>A category has two color steps: the identity color for its glyph, bar, ring, and strip segment, and a tile color mixed with the surface. Tracks stay neutral. A person selects a category color from the validated set only.</li>
+            <li>An information status and a reached goal are neutral and keep their symbol and word. Each colored element has a text or symbol equivalent.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="color"><div class="spec" data-spec="tokens"></div><p class="stage-state"></p></div>
+    </div>
+    <div class="extra" role="region" tabindex="0" aria-label="Palettes">
+      <table id="palettes">
+        <tr><th>Palette</th><th>Status</th><th>Deep (tint)</th><th>Dark tint</th><th>Middle</th><th>Pale</th><th>Character</th></tr>
+        <tr><td class="k"><span class="swatch" style="background:#4358D8"></span>Lagoon</td><td><span class="status default">Alternative</span></td><td><code>#4358D8</code></td><td><span class="swatch" style="background:#637FFE"></span><code>#637FFE</code></td><td><span class="swatch" style="background:#087F8C"></span><code>#087F8C</code></td><td><span class="swatch" style="background:#78DEC7"></span><code>#78DEC7</code></td><td>Cobalt, deep turquoise, pale aquamarine</td></tr>
+        <tr><td class="k"><span class="swatch" style="background:#1F6F7F"></span>Harbor</td><td><span class="status default">Default</span></td><td><code>#1F6F7F</code></td><td><span class="swatch" style="background:#4FB0BF"></span><code>#4FB0BF</code></td><td colspan="2" class="small">Harbor defines the light and dark tints; use neutral faces.</td><td>Deep harbor teal</td></tr>
+        <tr><td class="k"><span class="swatch" style="background:#356B53"></span>Verdant</td><td><span class="status default">Default set</span></td><td><code>#356B53</code></td><td><span class="swatch" style="background:#639A80"></span><code>#639A80</code></td><td><span class="swatch" style="background:#76B798"></span><code>#76B798</code></td><td><span class="swatch" style="background:#C1E3B8"></span><code>#C1E3B8</code></td><td>Forest green, muted mint, pale leaf</td></tr>
+        <tr><td class="k"><span class="swatch" style="background:#6554C0"></span>Twilight</td><td><span class="status default">Default set</span></td><td><code>#6554C0</code></td><td><span class="swatch" style="background:#8779E9"></span><code>#8779E9</code></td><td><span class="swatch" style="background:#526CCB"></span><code>#526CCB</code></td><td><span class="swatch" style="background:#BDA9E8"></span><code>#BDA9E8</code></td><td>Violet, periwinkle, pale lilac</td></tr>
+        <tr><td class="k"><span class="swatch" style="background:#A45C43"></span>Copper</td><td><span class="status default">Default set</span></td><td><code>#A45C43</code></td><td><span class="swatch" style="background:#C1765C"></span><code>#C1765C</code></td><td><span class="swatch" style="background:#BD7E60"></span><code>#BD7E60</code></td><td><span class="swatch" style="background:#E5BA96"></span><code>#E5BA96</code></td><td>Copper, warm clay, pale apricot</td></tr>
+      </table>
+      <p class="small">The dark tints are the review values of the root mockup. DESIGN.md names the rule; the exact dark step is tuned during visual review.</p>
+    </div>
+  </article>
 
-  <h3 id="type">Typography <span class="ref">DESIGN.md §2, §4 · <a href="../typography.md">font resources</a></span></h3>
-  <ul>
-    <li><span class="status decision">Decision 2026-10-06</span> Geist is the display typeface for hero figures and summary sentences only. Rows, forms, block titles, captions, chart labels, and system chrome use the system font with semantic text styles. Both scale with Dynamic Type.</li>
-    <li>A hero figure shows its digits in Geist Bold with tabular figures. The currency symbol or code is about 0.6 of the digit size, Medium, in the caption color, on the digit baseline. The sign stays with the digits. The figure shrinks as one unit, and a currency symbol never stands alone on a line. VoiceOver reads one value.</li>
-    <li><span class="status decision">Decision 2026-10-07</span> The sign uses the size, weight, and color of the digits; a negative sign is U+2212. A hero is 48 pt on a lead sheet and 34 pt on a card in the page.</li>
-    <li>A summary sentence is Geist SemiBold in the Title 2 style (22 pt at the default size). Data spans use the label color, connective words the secondary label color. At most three amounts or counts and one chip.</li>
-    <li>No global setting hides minor units. Lists and details show exact values; a compact surface such as a widget or an axis can show whole units with an exact accessible value.</li>
-  </ul>
-  <div class="spec" data-spec="type"></div>
-  <table>
-    <tr><th>Role</th><th>Face</th><th>Size at the default text size</th><th>Where</th></tr>
-    <tr><td class="k">Hero figure</td><td>Geist Bold, tabular digits; the sign at the digit size; the currency in Geist Medium at about 0.6</td><td>48 pt on the lead sheet and 34 pt on a card in the page (decision 2026-10-07), 34 or 36 pt on a widget</td><td>Overview difference, budget Remaining, account, trip, net worth, report total</td></tr>
-    <tr><td class="k">Summary sentence</td><td>Geist SemiBold</td><td>22 pt (Title 2), line height about 1.2</td><td>One sentence per screen on Overview, the main budget block, the net worth block, a trip page, an insight detail</td></tr>
-    <tr><td class="k">Chip</td><td>Geist Medium at 0.86 of the sentence</td><td>Height set by the line</td><td>One entity in a summary sentence</td></tr>
-    <tr><td class="k">Large title</td><td>System Bold</td><td>34 pt</td><td>Root screens, with the space as the subtitle</td></tr>
-    <tr><td class="k">Row title and amount</td><td>System Regular, tabular digits on amounts</td><td>17 pt (Body)</td><td>Ledger rows, accounts, planned items</td></tr>
-    <tr><td class="k">Secondary line and caption</td><td>System Regular</td><td>13 pt (Footnote) in rows, 15 pt (Subheadline) under a hero</td><td>Dates, accounts, scope, status words</td></tr>
-    <tr><td class="k">Chart labels</td><td>System Regular</td><td>11 to 12 pt</td><td>Axis dates, value labels, legends</td></tr>
-  </table>
+  <article class="pair" id="type" aria-labelledby="type-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="type-h">Typography <span class="ref">DESIGN.md §2, §4 · <a href="../typography.md">font resources</a></span></h3>
+        <ul class="lines">
+          <li><span class="status decision">Decision 2026-10-06</span> Geist is the display typeface for hero figures and summary sentences only. Rows, forms, block titles, captions, chart labels, and system chrome use the system font with semantic text styles. Both scale with Dynamic Type.</li>
+          <li>A hero figure shows its digits in Geist Bold with tabular figures. The currency symbol or code is about 0.6 of the digit size, Medium, in the caption color, on the digit baseline. The sign stays with the digits. The figure shrinks as one unit, and a currency symbol never stands alone on a line. VoiceOver reads one value.</li>
+          <li><span class="status decision">Decision 2026-10-07</span> The sign uses the size, weight, and color of the digits; a negative sign is U+2212. A hero is 48 pt on a lead sheet and 34 pt on a card in the page.</li>
+          <li>A summary sentence is Geist SemiBold in the Title 2 style (22 pt at the default size). Data spans use the label color, connective words the secondary label color. At most three amounts or counts and one chip.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>No global setting hides minor units. Lists and details show exact values; a compact surface such as a widget or an axis can show whole units with an exact accessible value.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="type"><div class="spec" data-spec="type"></div><p class="stage-state"></p></div>
+    </div>
+    <div class="extra" role="region" tabindex="0" aria-label="Type roles">
+      <table>
+        <tr><th>Role</th><th>Face</th><th>Size at the default text size</th><th>Where</th></tr>
+        <tr><td class="k">Hero figure</td><td>Geist Bold, tabular digits; the sign at the digit size; the currency in Geist Medium at about 0.6</td><td>48 pt on the lead sheet and 34 pt on a card in the page (decision 2026-10-07), 34 or 36 pt on a widget</td><td>Overview difference, budget Remaining, account, trip, net worth, report total</td></tr>
+        <tr><td class="k">Summary sentence</td><td>Geist SemiBold</td><td>22 pt (Title 2), line height about 1.2</td><td>One sentence per screen on Overview, the main budget block, the net worth block, a trip page, an insight detail</td></tr>
+        <tr><td class="k">Chip</td><td>Geist Medium at 0.86 of the sentence</td><td>Height set by the line</td><td>One entity in a summary sentence</td></tr>
+        <tr><td class="k">Large title</td><td>System Bold</td><td>34 pt</td><td>Root screens, with the space as the subtitle</td></tr>
+        <tr><td class="k">Row title and amount</td><td>System Regular, tabular digits on amounts</td><td>17 pt (Body)</td><td>Ledger rows, accounts, planned items</td></tr>
+        <tr><td class="k">Secondary line and caption</td><td>System Regular</td><td>13 pt (Footnote) in rows, 15 pt (Subheadline) under a hero</td><td>Dates, accounts, scope, status words</td></tr>
+        <tr><td class="k">Chart labels</td><td>System Regular</td><td>11 to 12 pt</td><td>Axis dates, value labels, legends</td></tr>
+      </table>
+    </div>
+  </article>
 
-  <h3 id="icons">Icons <span class="ref">DESIGN.md §2 · <a href="../iconography.md">iconography</a></span></h3>
-  <ul>
-    <li>SF Symbols for navigation and actions: tabs, sidebar, toolbars, menus, search, Add, Edit, Delete, and system states.</li>
-    <li><span class="status decision">Decision 2026-10-05</span> Lucide for category and context identity: expense categories, trips, and other life contexts. No emoji categories. One icon family within a collection.</li>
-    <li>An icon supports a readable name; shape, color, or movement alone never carry meaning. A planned occurrence shows its icon in a solid ring of the category color; a recorded row shows the icon on the category tile.</li>
-  </ul>
-  <div class="spec" data-spec="icons"></div>
+  <article class="pair" id="icons" aria-labelledby="icons-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="icons-h">Icons <span class="ref">DESIGN.md §2 · <a href="../iconography.md">iconography</a></span></h3>
+        <ul class="lines">
+          <li>SF Symbols for navigation and actions: tabs, sidebar, toolbars, menus, search, Add, Edit, Delete, and system states.</li>
+          <li><span class="status decision">Decision 2026-10-05</span> Lucide for category and context identity: expense categories, trips, and other life contexts. No emoji categories. One icon family within a collection.</li>
+          <li>An icon supports a readable name; shape, color, or movement alone never carry meaning. A planned occurrence shows its icon in a solid ring of the category color; a recorded row shows the icon on the category tile.</li>
+        </ul>
+      </div>
+      <div class="stage" data-stage="icons"><div class="spec" data-spec="icons"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="shape">Shape and spacing <span class="ref">DESIGN.md §9</span></h3>
-  <ul>
-    <li>Spacing scale of 4, 8, 12, 16, 24, and 32 points as layout inputs. Native controls set their own metrics. Continuous content corners.</li>
-    <li><span class="status decision">Decision 2026-10-05</span> Nested corners are concentric: inner radius = outer radius − inset, at least 4 pt. A capsule inside a capsule stays a capsule. Native controls keep their radii.</li>
-    <li>The main figure and the chart have the strongest hierarchy. Supporting values use aligned labels and figures. Wrapping and vertical growth are allowed.</li>
-  </ul>
-  <div class="spec" data-spec="shape"></div>
+  <article class="pair" id="shape" aria-labelledby="shape-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="shape-h">Shape and spacing <span class="ref">DESIGN.md §9</span></h3>
+        <ul class="lines">
+          <li>Spacing scale of 4, 8, 12, 16, 24, and 32 points as layout inputs. Native controls set their own metrics. Continuous content corners.</li>
+          <li><span class="status decision">Decision 2026-10-05</span> Nested corners are concentric: inner radius = outer radius − inset, at least 4 pt. A capsule inside a capsule stays a capsule. Native controls keep their radii.</li>
+          <li>The main figure and the chart have the strongest hierarchy. Supporting values use aligned labels and figures. Wrapping and vertical growth are allowed.</li>
+        </ul>
+      </div>
+      <div class="stage" data-stage="shape"><div class="spec" data-spec="shape"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="charts">Charts <span class="ref">DESIGN.md §5</span></h3>
-  <ul>
-    <li><span class="status decision">Decision 2026-10-05</span> Charts are neutral first. Columns and bars of a neutral measure use the chart ink on a neutral rounded track; each column has its own track from the baseline to the top of the plot. Income uses the positive color, a category its identity color.</li>
-    <li>A trend line draws the earlier periods in a neutral color and the current period in the palette tint: two solid lines that meet at the start of the current period. A line becomes dashed after a today divider.</li>
-    <li>A selection is a quiet neutral band behind the selected periods. The marks do not change color, size, or opacity. Over time shows the values in a fixed readout slot above the plot; other charts show them in their selected-value detail.</li>
-    <li>A category breakdown shows a share strip of solid category segments in rank order above its ranked rows. The rows are its legend and its accessible equivalent.</li>
-    <li>A budget bar can show an even-pace marker: a thin tick in the label color at the share of the period that has passed.</li>
-    <li>Planned and estimated parts use one striped pattern at 135 degrees in the series color. Each such value keeps the word Planned or Estimate in its text.</li>
-    <li>Every chart has a title, a period, units, a legend where needed, exact-value detail, a text summary, and a list or table equivalent. A valid zero differs from a missing value. In hidden mode, the tracks stay and the marks hide.</li>
-    <li>Net worth history: a two-point comparison below three snapshots, then a line chart with covered ranges and All, a Snapshots list as the equivalent, and a break at an incomplete snapshot.</li>
-  </ul>
-  <div class="spec" data-spec="charts"></div>
+  <article class="pair" id="charts" aria-labelledby="charts-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="charts-h">Charts <span class="ref">DESIGN.md §5</span></h3>
+        <ul class="lines">
+          <li><span class="status decision">Decision 2026-10-05</span> Charts are neutral first. Columns and bars of a neutral measure use the chart ink on a neutral rounded track; each column has its own track from the baseline to the top of the plot. Income uses the positive color, a category its identity color.</li>
+          <li>A trend line draws the earlier periods in a neutral color and the current period in the palette tint: two solid lines that meet at the start of the current period. A line becomes dashed after a today divider.</li>
+          <li>A selection is a quiet neutral band behind the selected periods. The marks do not change color, size, or opacity. Over time shows the values in a fixed readout slot above the plot; other charts show them in their selected-value detail.</li>
+          <li>A category breakdown shows a share strip of solid category segments in rank order above its ranked rows. The rows are its legend and its accessible equivalent.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>A budget bar can show an even-pace marker: a thin tick in the label color at the share of the period that has passed.</li>
+            <li>Planned and estimated parts use one striped pattern at 135 degrees in the series color. Each such value keeps the word Planned or Estimate in its text.</li>
+            <li>Every chart has a title, a period, units, a legend where needed, exact-value detail, a text summary, and a list or table equivalent. A valid zero differs from a missing value. In hidden mode, the tracks stay and the marks hide.</li>
+            <li>Net worth history: a two-point comparison below three snapshots, then a line chart with covered ranges and All, a Snapshots list as the equivalent, and a break at an incomplete snapshot.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="charts"><div class="spec" data-spec="charts"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="blocks">Blocks and the summary sentence <span class="ref">DESIGN.md §4</span></h3>
-  <ul>
-    <li><span class="status decision">Decision 2026-10-06</span> A block answers one question: its title, its main result, and the rows or the chart that explain the result. The scope shows once for the screen. Explanations move to the detail; a status word that changes the meaning (Incomplete, Estimate) stays, with an Info button where a rule changes how a figure reads.</li>
-    <li><span class="status decision">Decision 2026-10-07</span> On the Overview Difference card, the conversion basis of an Estimate is a menu item and a custom action, not an Info button. A caption uses the secondary color; only a status word that changes the meaning uses the label color.</li>
-    <li>The block header, with a chevron, opens the detail. Secondary routes move to the header menu, the context menu, and the detail. Show as list stays on the block. One action that resolves a state (Add rate, Categorize, Cover overspend) can stay as a button.</li>
-    <li>A row shows its name, one secondary line, and its amount. A converted amount goes to the secondary line.</li>
-    <li>The summary sentence: one per screen, a fact without judgement, exact tabular amounts, at most one chip. The chip shows its capsule only when the whole chip with its punctuation fits on one line. The whole card opens the detail; the chip is not a separate control.</li>
-    <li>Each sentence is one localized string with typed placeholders and plural forms. Empty, Incomplete, Estimate, error, and hidden states each have their own sentence; the hidden variant names the subject and shows no chip.</li>
-    <li><span class="status decision">Decision 2026-10-07</span> A tie for the largest share names both categories and shows no chip. The Incomplete sentence names the records with a count phrase that no verb depends on ("no current rate for 1 record in GEL"). A future month without records shows the state word No records, as an empty period does. On a card in the page the sentence uses Title 3 (20 pt). The chip glyph is the Lucide icon as a custom symbol.</li>
-    <li>Dashboard: a personal arrangement of blocks with a visible Customize action (Add, Hide, Reorder); the first visible block gets the lead sheet. Hiding a block changes presentation only.</li>
-  </ul>
+  <article class="pair" id="blocks" aria-labelledby="blocks-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="blocks-h">Blocks and the summary sentence <span class="ref">DESIGN.md §4</span></h3>
+        <ul class="lines">
+          <li><span class="status decision">Decision 2026-10-06</span> A block answers one question: its title, its main result, and the rows or the chart that explain the result. The scope shows once for the screen. Explanations move to the detail; a status word that changes the meaning (Incomplete, Estimate) stays, with an Info button where a rule changes how a figure reads.</li>
+          <li><span class="status decision">Decision 2026-10-07</span> On the Overview Difference card, the conversion basis of an Estimate is a menu item and a custom action, not an Info button. A caption uses the secondary color; only a status word that changes the meaning uses the label color.</li>
+          <li>The block header, with a chevron, opens the detail. Secondary routes move to the header menu, the context menu, and the detail. Show as list stays on the block. One action that resolves a state (Add rate, Categorize, Cover overspend) can stay as a button.</li>
+          <li>A row shows its name, one secondary line, and its amount. A converted amount goes to the secondary line.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>The summary sentence: one per screen, a fact without judgement, exact tabular amounts, at most one chip. The chip shows its capsule only when the whole chip with its punctuation fits on one line. The whole card opens the detail; the chip is not a separate control.</li>
+            <li>Each sentence is one localized string with typed placeholders and plural forms. Empty, Incomplete, Estimate, error, and hidden states each have their own sentence; the hidden variant names the subject and shows no chip.</li>
+            <li><span class="status decision">Decision 2026-10-07</span> A tie for the largest share names both categories and shows no chip. The Incomplete sentence names the records with a count phrase that no verb depends on ("no current rate for 1 record in GEL"). A future month without records shows the state word No records, as an empty period does. On a card in the page the sentence uses Title 3 (20 pt). The chip glyph is the Lucide icon as a custom symbol.</li>
+            <li>Dashboard: a personal arrangement of blocks with a visible Customize action (Add, Hide, Reorder); the first visible block gets the lead sheet. Hiding a block changes presentation only.</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="blocks"><div class="spec proof" data-proof="blocks"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="motion">Motion and feedback <span class="ref">DESIGN.md §10</span></h3>
-  <ul>
-    <li><span class="status decision">Decision 2026-10-04</span> Soft and spring-like means a soft spring with no overshoot for figures, chart marks, layout, and sheets. Only selection indicators and the goal-reached moment use a small bounce of about 0.1.</li>
-    <li>Conventional interactions use native motion. Custom motion is local, interruptible, and tied to a state transition. Every effect has a Reduce Motion equivalent: an immediate update or a short fade.</li>
-  </ul>
-  <table>
-    <tr><th>Interaction</th><th>Standard motion</th><th>Reduce Motion</th></tr>
-    <tr><td class="k">Cash flow mode</td><td>Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the frame; no grow from zero, no stagger</td><td>Immediate replacement or short fade</td></tr>
-    <tr><td class="k">Period or filter change</td><td>Title, scope, and marks change together; marks reshape from old to new values; the latest input wins</td><td>Immediate values</td></tr>
-    <tr><td class="k">Amount update</td><td>Only the changed digits of a headline figure roll; a sign, currency, unit, or state change crossfades the whole figure; no motion on first view, tab return, space change, or after hidden mode</td><td>Immediate final value</td></tr>
-    <tr><td class="k">Palette change</td><td>Local color transition and updated preview</td><td>Immediate palette change</td></tr>
-    <tr><td class="k">Card to detail</td><td>Source-linked expansion or native navigation</td><td>Native reduced transition or short fade</td></tr>
-  </table>
+  <article class="pair" id="motion" aria-labelledby="motion-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="motion-h">Motion and feedback <span class="ref">DESIGN.md §10</span></h3>
+        <ul class="lines">
+          <li><span class="status decision">Decision 2026-10-04</span> Soft and spring-like means a soft spring with no overshoot for figures, chart marks, layout, and sheets. Only selection indicators and the goal-reached moment use a small bounce of about 0.1.</li>
+          <li>Conventional interactions use native motion. Custom motion is local, interruptible, and tied to a state transition. Every effect has a Reduce Motion equivalent: an immediate update or a short fade.</li>
+        </ul>
+      </div>
+      <div class="stage" data-stage="motion"><div class="spec proof" data-proof="motion"></div><p class="stage-state"></p></div>
+    </div>
+    <div class="extra" role="region" tabindex="0" aria-label="Motion by interaction">
+      <table>
+        <tr><th>Interaction</th><th>Standard motion</th><th>Reduce Motion</th></tr>
+        <tr><td class="k">Cash flow mode</td><td>Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the frame; no grow from zero, no stagger</td><td>Immediate replacement or short fade</td></tr>
+        <tr><td class="k">Period or filter change</td><td>Title, scope, and marks change together; marks reshape from old to new values; the latest input wins</td><td>Immediate values</td></tr>
+        <tr><td class="k">Amount update</td><td>Only the changed digits of a headline figure roll; a sign, currency, unit, or state change crossfades the whole figure; no motion on first view, tab return, space change, or after hidden mode</td><td>Immediate final value</td></tr>
+        <tr><td class="k">Palette change</td><td>Local color transition and updated preview</td><td>Immediate palette change</td></tr>
+        <tr><td class="k">Card to detail</td><td>Source-linked expansion or native navigation</td><td>Native reduced transition or short fade</td></tr>
+      </table>
+    </div>
+  </article>
 
-  <h3 id="access">iPhone, iPad, accessibility, and localization <span class="ref">DESIGN.md §11</span></h3>
-  <ul>
-    <li>iPhone: the native five-tab shell. iPad: a sidebar that collapses with the width, adaptive dashboard columns, list and detail panes, keyboard and pointer operation. The iPad is an adaptive workspace, not an enlarged phone canvas.</li>
-    <li>Dynamic Type through the accessibility sizes: readable titles, wrapped labels, growing controls, reachable primary actions. Large text can reduce the dashboard columns; compact blocks become full-width rows.</li>
-    <li>VoiceOver order: title and scope, result, chart summary, detail, actions. Charts have accessible values, relationships, and a list equivalent. Drag, custom gestures, and color have alternatives.</li>
-    <li><span class="status decision">Decision 2026-10-06</span> Contrast has no numeric gate. Primary text, financial values, and required actions stay readable at their size; secondary labels, tracks, and rings may be softer. Reduce Motion, Reduce Transparency, Increase Contrast, and differentiation without color are respected.</li>
-    <li>Localized dates, separators, currency, plurals, and calendar conventions. ISO currency meaning stays behind the localized display. The week start follows the calendar preference (Monday or Sunday).</li>
-  </ul>
+  <article class="pair" id="access" aria-labelledby="access-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="access-h">iPhone, iPad, accessibility, and localization <span class="ref">DESIGN.md §11</span></h3>
+        <ul class="lines">
+          <li>iPhone: the native five-tab shell. iPad: a sidebar that collapses with the width, adaptive dashboard columns, list and detail panes, keyboard and pointer operation. The iPad is an adaptive workspace, not an enlarged phone canvas.</li>
+          <li>Dynamic Type through the accessibility sizes: readable titles, wrapped labels, growing controls, reachable primary actions. Large text can reduce the dashboard columns; compact blocks become full-width rows.</li>
+          <li>VoiceOver order: title and scope, result, chart summary, detail, actions. Charts have accessible values, relationships, and a list equivalent. Drag, custom gestures, and color have alternatives.</li>
+          <li><span class="status decision">Decision 2026-10-06</span> Contrast has no numeric gate. Primary text, financial values, and required actions stay readable at their size; secondary labels, tracks, and rings may be softer. Reduce Motion, Reduce Transparency, Increase Contrast, and differentiation without color are respected.</li>
+        </ul>
+        <details class="full">
+          <summary>Full rule</summary>
+          <ul class="lines">
+            <li>Localized dates, separators, currency, plurals, and calendar conventions. ISO currency meaning stays behind the localized display. The week start follows the calendar preference (Monday or Sunday).</li>
+          </ul>
+        </details>
+      </div>
+      <div class="stage" data-stage="access"><div class="spec proof" data-proof="access"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="privacy">Spaces, privacy, and hidden mode <span class="ref">DESIGN.md §12</span></h3>
-  <ul>
-    <li>Setup selects the primary currency, creates the first account, and records its opening balance before the dashboard. It is short, has no feature tour, and starts in a personal space. Shared spaces come after setup.</li>
-    <li>Settings groups rows by scope: the current space owns categories, tags, payees, templates, Trash, and export; the person owns appearance, palette, entry mode, reporting currency, and rate preferences across spaces.</li>
-    <li>Hidden mode hides amounts, signs, and direction words. The currency symbol stays next to the hidden value, a summary sentence shows its hidden variant without a chip, chart tracks stay and marks hide, the share strip and the pace tick hide, and a widget or a Lock Screen surface shows no amount without the amount permission.</li>
-  </ul>
+  <article class="pair" id="privacy" aria-labelledby="privacy-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="privacy-h">Spaces, privacy, and hidden mode <span class="ref">DESIGN.md §12</span></h3>
+        <ul class="lines">
+          <li>Setup selects the primary currency, creates the first account, and records its opening balance before the dashboard. It is short, has no feature tour, and starts in a personal space. Shared spaces come after setup.</li>
+          <li>Settings groups rows by scope: the current space owns categories, tags, payees, templates, Trash, and export; the person owns appearance, palette, entry mode, reporting currency, and rate preferences across spaces.</li>
+          <li>Hidden mode hides amounts, signs, and direction words. The currency symbol stays next to the hidden value, a summary sentence shows its hidden variant without a chip, chart tracks stay and marks hide, the share strip and the pace tick hide, and a widget or a Lock Screen surface shows no amount without the amount permission.</li>
+        </ul>
+      </div>
+      <div class="stage" data-stage="privacy"><div class="spec proof" data-proof="privacy"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 
-  <h3 id="widgets-rules">Widgets <span class="ref">DESIGN.md §16</span></h3>
-  <ul>
-    <li>A widget keeps one block visible on the Home Screen, the Lock Screen, in StandBy, and in Control Center: the block name, one figure, one caption, and one chart or list on the system background, neutral first. It repeats a block and opens it; it is not a second dashboard.</li>
-    <li>The figure uses the hero style at 34 pt (small) or 36 pt (medium, large). A small widget and a Lock Screen widget show whole units; the accessible value stays exact. The caption gives the period or the as-of date, then the space. No summary sentence.</li>
-    <li>The set: Cash flow, Budget, Accounts, Upcoming, Net worth, Trip, and Add entry. Privacy, context, freshness, and visible row counts are in the <a href="#art-widgets">widget mockup</a> and its handoff.</li>
-  </ul>
+  <article class="pair" id="widgets-rules" aria-labelledby="widgets-rules-h">
+    <div class="pair-grid">
+      <div class="rule">
+        <h3 id="widgets-rules-h">Widgets <span class="ref">DESIGN.md §16</span></h3>
+        <ul class="lines">
+          <li>A widget keeps one block visible on the Home Screen, the Lock Screen, in StandBy, and in Control Center: the block name, one figure, one caption, and one chart or list on the system background, neutral first. It repeats a block and opens it; it is not a second dashboard.</li>
+          <li>The figure uses the hero style at 34 pt (small) or 36 pt (medium, large). A small widget and a Lock Screen widget show whole units; the accessible value stays exact. The caption gives the period or the as-of date, then the space. No summary sentence.</li>
+          <li>The set: Cash flow, Budget, Accounts, Upcoming, Net worth, Trip, and Add entry. Privacy, context, freshness, and visible row counts are in the <a href="#art-widgets">widget mockup</a> and its handoff.</li>
+        </ul>
+      </div>
+      <div class="stage" data-stage="widgets-rules"><div class="spec proof" data-proof="widgets-rules"></div><p class="stage-state"></p></div>
+    </div>
+  </article>
 </section>
 
 <section id="screens">
@@ -351,6 +507,7 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   <p>The template tests load each mockup script in a plain Node VM without layout and inspect the generated content, accessible labels, routes, and dispatched events. They establish source selection, privacy projection, draft retention, state in the address, and the review-state contract that this page uses. They do not establish browser geometry, accessibility speech, native materials, or iPad adaptation. Run them with <code>python3 -m unittest discover -s tools/tests</code> or through <code>./tools/check.sh</code>.</p>
   <table>
     <tr><th>Check</th><th>Covers</th></tr>
+    <tr><td class="k"><code>tools/tests/test_design_index_foundations.py</code></td><td>The Foundations pairs: every subsection is a rule column and a stage, at most four visible rule lines, no rule text lost to the Full rule disclosure, the concentric radius tokens, and the stage following the shared review state.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index.py</code></td><td>This page: every mockup is registered and linked, the shared review state reaches every current mockup through its address, and the page loads no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_root_mockup_*.py</code></td><td>Root screens: actions, adaptive content width, annotations, audit repairs, budget, Capital, cash flow, categories, composition, data, localization, periods, scenarios, security of address inputs, semantics, and state.</td></tr>
     <tr><td class="k"><code>tools/tests/test_upcoming_mockup_audit_p2.py</code></td><td>Upcoming calendar: entry routes, draft retention, and week start.</td></tr>
@@ -525,6 +682,7 @@ const DECISIONS = [
   { area: 'Widgets', state: 'accepted', item: 'Restrained trip-cover stickers accepted on 2026-10-08; flat remains available.', source: 'mockups/widgets.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether the Recorded view belongs in Upcoming (one grid, two views) or in Transactions as a month filter.', source: 'mockups/upcoming-calendar.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether handled planned rows collapse into one group here as they do in the agenda.', source: 'mockups/upcoming-calendar.html' },
+  { area: 'Design hub', state: 'applied', item: 'Foundations as rule and stage pairs by the 2026-10-08 audit (finding IX-1): each subsection is a rule column of at most four rule lines, with the rest behind a Full rule disclosure, beside a specimen stage at product scale. The stage follows the shared review state and stays in view while the rule scrolls on wide screens; on narrow screens it stacks under the rule. The hub surfaces take one concentric chain of 28, 20, and 12 pt tokens with an 8 pt inset, as section 9 asks, and a part with no separate specimen links to the mockups that prove it.', source: 'index.html', note: 'DESIGN.md §9' },
 ];
 const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
@@ -616,6 +774,22 @@ const SPECIMENS = {
   },
 };
 
+/* Foundations pairs without a live specimen show where the rule is proven: the mockups that carry it, opened in the shared review state. */
+const PROOFS = {
+  identity: [['root', 'The five root screens on iPhone: native chrome, solid content surfaces, and the lead sheet.'], ['cards', 'The card system on its other surfaces: Planning, Capital, trips, insights, widgets, story pages.']],
+  blocks: [['root', 'Overview opens with the lead sheet and its one summary sentence; every block has a title, a result, and rows or a chart.'], ['difference', 'The Difference card catalog: hero, caption, sentence, chip, and states.']],
+  motion: [['root', 'The Motion review control switches the custom motion between Full and Reduced.']],
+  access: [['root', 'Text size xxL, Russian, and the 375 pt width are review controls here.'], ['calendar', 'Week start and the larger text size on the month sheet.']],
+  privacy: [['root', 'Hidden amounts and the difficult-data fixtures, with tracks kept and marks hidden.'], ['widgets', 'The Privacy control shows each widget with amounts shown and in Hidden mode.']],
+  'widgets-rules': [['widgets', 'Home Screen, Lock Screen, StandBy, and Control Center widgets.']],
+};
+function proofHtml(id) {
+  const rows = (PROOFS[id] || []).map(([art, hint]) => `<li><a href="${mockupURL(art)}" target="_blank" rel="noopener" data-open="${art}"><b>${esc(artifact(art).title)}</b><span class="go">Open ↗</span><span class="hint">${esc(hint)}</span></a></li>`).join('');
+  return `<p class="proof-lead">This rule has no separate specimen. It is proven in the mockups.</p><ul class="proof-list">${rows}</ul>`;
+}
+/* The words of the shared state that a stage shows under its specimen. */
+const stageState = (proof) => `${proof ? 'Mockups open in' : 'Live specimen'} · ${S.mode === 'dark' ? 'Dark' : 'Light'} · ${REVIEW.pal.find((p) => p[0] === S.pal)[1]} · ${S.size === 'xxL' ? 'xxL' : 'L'} text`;
+
 /* ----- rendering ----- */
 const b = (on, label, act, cls = '') => `<button type="button" class="${cls}" aria-pressed="${on}" data-act="${act}">${label}</button>`;
 function renderReview() {
@@ -628,11 +802,23 @@ function renderNav() {
   document.getElementById('nav').innerHTML = `<h2>Contents</h2>${items.map(([id, label, sub]) => `<a href="#${id}" class="${sub ? 'sub' : ''}" data-section="${id}">${esc(label)}</a>`).join('')}`;
 }
 function renderSpecimens() {
-  document.querySelectorAll('.spec').forEach((el) => {
-    el.className = `spec${S.mode === 'dark' ? ' dark' : ''}${S.size === 'xxL' ? ' xl' : ''}`;
+  const dark = S.mode === 'dark' ? ' dark' : '';
+  document.querySelectorAll('.stage').forEach((el) => {
+    el.className = `stage${dark}`;
     el.setAttribute('data-pal', S.pal);
-    el.innerHTML = SPECIMENS[el.dataset.spec]();
+    const state = el.querySelector('.stage-state');
+    if (state) state.textContent = stageState(!!el.querySelector('.proof'));
   });
+  document.querySelectorAll('.spec').forEach((el) => {
+    el.className = `spec${el.dataset.proof ? ' proof' : ''}${dark}${S.size === 'xxL' ? ' xl' : ''}`;
+    el.setAttribute('data-pal', S.pal);
+    el.innerHTML = el.dataset.proof ? proofHtml(el.dataset.proof) : SPECIMENS[el.dataset.spec]();
+  });
+}
+/* The sticky header sets how far a heading or a sticky stage sits from the top; its height changes with the width and the wrapped controls. */
+function measureHead() {
+  const head = document.querySelector('header.top');
+  if (head && head.offsetHeight) document.documentElement.style.setProperty('--head', `${head.offsetHeight}px`);
 }
 /* The control row of one artifact. It re-renders alone, so an open embed stays. */
 function ownControls(a) {
@@ -699,13 +885,19 @@ function bind() {
     const seen = new Map();
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => seen.set(en.target.id, en.isIntersecting));
-      const first = links.map((l) => l.dataset.section).find((id) => seen.get(id));
+      /* A subsection beats its parent (Foundations and Screens always intersect while one of their parts is in view), and the lower of two live subsections wins because its heading has just entered the band. */
+      const live = links.filter((l) => seen.get(l.dataset.section));
+      const first = ([...live].reverse().find((l) => l.classList.contains('sub')) || live[0] || { dataset: {} }).dataset.section;
       links.forEach((l) => l.setAttribute('aria-current', String(l.dataset.section === first)));
     }, { rootMargin: '-120px 0px -70% 0px' });
     links.forEach((l) => { const t = document.getElementById(l.dataset.section); if (t) io.observe(t); });
   }
 }
-function boot() { renderNav(); renderReview(); renderSpecimens(); renderArtifacts(); renderDecisions(); bind(); writeHash(); }
+function boot() {
+  renderNav(); renderReview(); renderSpecimens(); renderArtifacts(); renderDecisions(); bind(); writeHash(); measureHead();
+  if ('ResizeObserver' in window) new ResizeObserver(measureHead).observe(document.querySelector('header.top'));
+  else window.addEventListener('resize', measureHead);
+}
 readHash();
 boot();
 </script>
