@@ -5,24 +5,20 @@ public enum LedgerDateBasis: String, CaseIterable, Hashable, Sendable {
 public struct ReconciliationBasis: Hashable, Sendable {
     public let accountUnit: ScopedReference<AccountUnit>
     public let cutoff: FinancialDate
-    public let dateBasis: LedgerDateBasis
     public let statement: Money
     public let ledger: Money
     /// The book generation that produced `ledger`; a changed book makes the comparison stale.
     public let ledgerGeneration: Revision
 
     public init(
-        unit: AccountUnit, cutoff: FinancialDate, statement: Money, ledger: Money, ledgerGeneration: Revision,
-        dateBasis: LedgerDateBasis = .financial
+        unit: AccountUnit, cutoff: FinancialDate, statement: Money, ledger: Money, ledgerGeneration: Revision
     ) throws {
-        guard dateBasis == .financial else { throw DomainValidationError.invalidValue("reconciliation date basis") }
         try statement.require(currency: unit.currency)
         try ledger.require(currency: unit.currency)
         try statement.requireEntryPrecision()
         try ledger.requireEntryPrecision()
         accountUnit = .init(spaceID: unit.metadata.spaceID, id: unit.id)
         self.cutoff = cutoff
-        self.dateBasis = dateBasis
         self.statement = statement
         self.ledger = ledger
         self.ledgerGeneration = ledgerGeneration

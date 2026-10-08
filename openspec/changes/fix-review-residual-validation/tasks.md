@@ -14,12 +14,12 @@ Each fix has a failing-test task before the fix task. Record real red and green 
 
 ## 3. F101 Non-finite instants
 
-- [ ] 3.1 Confirm the existing tests `observationValidation`, `attachmentDescriptorValidation` and `reviewTimeMustBeFinite` cover the four fields and pass at HEAD. No code change. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'LedgerEvidenceTests|LedgerCaptureTests'`.
+- [x] 3.1 Confirm the existing tests `observationValidation`, `attachmentDescriptorValidation` and `reviewTimeMustBeFinite` cover the four fields and pass at HEAD. No code change. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter 'LedgerEvidenceTests|LedgerCaptureTests'`.
 
 ## 4. F97 Reconciliation basis
 
-- [ ] 4.1 Confirm the existing test `reconciliationIsConsistent` rejects an adjustment on a zero difference. Rewrite that test to build the basis without a date basis. TDD is not applicable to the removal itself: the parameter has one valid value, so no observable result changes. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter LedgerRetainedBasisTests`.
-- [ ] 4.2 Remove `dateBasis` from `ReconciliationBasis` and the guard in `LedgerBook.reconciliationAdjustment`. Check: the same filter passes and the build has no warning.
+- [x] 4.1 Confirm the existing test `reconciliationIsConsistent` rejects an adjustment on a zero difference. Rewrite that test to build the basis without a date basis. TDD is not applicable to the removal itself: the parameter has one valid value, so no observable result changes. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter LedgerRetainedBasisTests`.
+- [x] 4.2 Remove `dateBasis` from `ReconciliationBasis` and the guard in `LedgerBook.reconciliationAdjustment`. Check: the same filter passes and the build has no warning.
 
 ## 5. F612 Accepted event report exclusion
 

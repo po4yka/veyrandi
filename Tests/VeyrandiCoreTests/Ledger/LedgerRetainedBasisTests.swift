@@ -10,10 +10,8 @@ struct LedgerRetainedBasisTests {
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let basis = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(3), dateBasis: .financial
-        )
+            ledger: Money("95", currency: .eur), ledgerGeneration: Revision(3))
         let reconciliation = try Reconciliation(metadata: fixture.metadata, basis: basis)
-        #expect(reconciliation.basis.dateBasis == .financial)
         #expect(reconciliation.basis.ledgerGeneration == Revision(3))
         #expect(reconciliation.accountUnit.id == fixture.unit.id)
         #expect(try reconciliation.difference == Money("5", currency: .eur))
@@ -22,18 +20,10 @@ struct LedgerRetainedBasisTests {
         }
     }
 
-    @Test("Reconciliation accepts only the financial date basis and a matching adjustment")
+    @Test("Reconciliation accepts an adjustment only when statement and ledger differ")
     func reconciliationIsConsistent() throws {
         let fixture = try LedgerFixture()
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
-        for unsupported in [LedgerDateBasis.bankBooking, .bankValue, .eventLocal] {
-            #expect(throws: DomainValidationError.invalidValue("reconciliation date basis")) {
-                try ReconciliationBasis(
-                    unit: fixture.unit, cutoff: date, statement: Money("100", currency: .eur),
-                    ledger: Money("95", currency: .eur), ledgerGeneration: Revision(1),
-                    dateBasis: unsupported)
-            }
-        }
         let adjustment = ScopedReference<LedgerEvent>(spaceID: fixture.metadata.spaceID, id: .init())
         let equal = try ReconciliationBasis(
             unit: fixture.unit, cutoff: date, statement: Money("95", currency: .eur),
