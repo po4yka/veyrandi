@@ -9,8 +9,9 @@ struct OrbWorkingTests {
     func orbitalChoreography(size: ThinkingOrbSize) throws {
         let first = OrbGeometry.frame(state: .working, size: size, time: 0.6)
         let radii = first.dots.map { dot in
-            let p = dot.point
-            return (p.horizontal * p.horizontal + p.vertical * p.vertical + p.depth * p.depth).squareRoot()
+            let point = dot.point
+            return (point.horizontal * point.horizontal + point.vertical * point.vertical + point.depth * point.depth)
+                .squareRoot()
         }
         #expect(try #require(radii.min()) < 0.55)
         #expect(try #require(radii.max()) > 0.85)
@@ -24,17 +25,17 @@ struct OrbWorkingTests {
         let sampleInterval = size == .inline ? 0.5279987653092089 : 0.18479956785822313
         let next = OrbGeometry.frame(state: .working, size: size, time: 0.6 + sampleInterval)
         let movement =
-            first.dots.map { a in
-                next.dots.map { b in distance(a.point, b.point) }.min() ?? 0
+            first.dots.map { firstDot in
+                next.dots.map { nextDot in distance(firstDot.point, nextDot.point) }.min() ?? 0
             }.reduce(0, +) / Double(first.dots.count)
         #expect(movement > 0.002)
     }
 
     private func distance(_ first: OrbPoint, _ second: OrbPoint) -> Double {
-        let x = first.horizontal - second.horizontal
-        let y = first.vertical - second.vertical
-        let z = first.depth - second.depth
-        return (x * x + y * y + z * z).squareRoot()
+        let horizontal = first.horizontal - second.horizontal
+        let vertical = first.vertical - second.vertical
+        let depth = first.depth - second.depth
+        return (horizontal * horizontal + vertical * vertical + depth * depth).squareRoot()
     }
 
     @Test("Working changes with time and uses a smaller inline profile")

@@ -9,13 +9,11 @@ struct OrbRenderingTests {
     func transientDrawing() throws {
         for visibility in [0.0, 1.0] {
             let point = OrbPoint(horizontal: 0, vertical: 0, depth: 0)
+            let line = OrbLine(
+                start: point, end: OrbPoint(horizontal: 0.8, vertical: 0, depth: 0), opacity: 0.8,
+                visibility: visibility)
             let frame = OrbFrame(
-                dots: [OrbDot(point: point, radius: 1.2, opacity: 0.8, visibility: visibility)],
-                lines: [
-                    OrbLine(
-                        start: point, end: OrbPoint(horizontal: 0.8, vertical: 0, depth: 0), opacity: 0.8,
-                        visibility: visibility)
-                ])
+                dots: [OrbDot(point: point, radius: 1.2, opacity: 0.8, visibility: visibility)], lines: [line])
             let renderer = ImageRenderer(
                 content: OrbDrawing(frame: frame, size: .regular)
                     .frame(width: 64, height: 64))

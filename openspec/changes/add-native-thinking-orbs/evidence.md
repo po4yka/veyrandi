@@ -170,3 +170,17 @@ Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native c
 - Scoped strict lint, formatting, and diff checks passed. Logs:
   `.local-output/thinking-orbs-choreography/batching/{red,green,motion-green,lint}.log`.
   Native comparison remains pending because overlapping dots now composite separately.
+
+### Integration review
+
+- The first broad `check.sh` run passed specs, secret scanning, and 215 tooling tests,
+  then found six short test variable names and one collection-format conflict. Test
+  names and the line fixture were corrected. Scoped strict lint and formatting passed.
+- The first sequence-snapshot build found a required explicit `self` capture in the
+  test view's `ForEach` closure. It was corrected before recording candidates.
+- Independent source review found no missing choreography, clipping, phase-wrap,
+  fade, inverse-sequence, or occlusion defect. Native readability remains a separate check.
+- Structured source review against 4cca392 completed with no P0 findings. Its exact-change
+  TruffleHog scan passed. Command: the installed autoreview helper, `--mode branch
+  --base 4cca392`; output: `/tmp/veyrandi-orb-choreography-review.{md,json}`.
+  This review covers the committed choreography and renderer, not later native acceptance.
