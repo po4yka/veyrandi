@@ -29,7 +29,7 @@
 - [x] 5.1 Validate the expanded motion contract and preserve the existing PR fixes.
 - [x] 5.2 Implement independent Working orbits and role-specific depth with observed red/green sequence tests.
 - [x] 5.3 Implement Searching, Solving, Listening, and Connecting choreography with observed red/green tests.
-- [ ] 5.4 Implement Weaving, Composing, Breathing, and Shaping choreography with observed red/green tests.
+- [x] 5.4 Implement Weaving, Composing, Breathing, and Shaping choreography with observed red/green tests.
 - [ ] 5.5 Add timed render comparisons, review both-size and both-appearance candidates, and pass comparison mode.
 - [ ] 5.6 Inspect native iPhone/iPad motion and relevant lifecycle/Reduce Motion behavior; record actual checks and gaps.
 - [ ] 5.7 Run strict specs, check.sh, full analysis, and the full Simulator gate; commit and push verified slices to PR #7.

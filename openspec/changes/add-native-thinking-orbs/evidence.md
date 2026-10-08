@@ -129,3 +129,28 @@ Each command ran through the approved `OrbGeometry.frame(state:size:time:)` outp
 - All rates are native tuning, not a copied implementation. Parent must inspect native live motion and image comparisons before visual acceptance. No physical-device or frame-rate claim.
 
 Full logs are under `.local-output/thinking-orbs-choreography/sphere/`.
+
+### Curve choreography
+
+Every command uses `swift test --scratch-path .local-output/orb-curve-build`.
+
+1. `--filter OrbCurveChoreographyTests/poleBraid`: RED, 6 expected issues across both sizes. Missing faint sphere and spherical radial crossings. `01-weaving-red.log`. GREEN, 1 test with 2 cases; `01-weaving-green.log`.
+2. `--filter OrbCurveChoreographyTests/sphericalRibbon`: RED, 8 expected issues across both sizes. Missing ghost, normalized sphere surface, and soft edge lanes. `02-composing-red.log`. GREEN with `--filter OrbCurveChoreographyTests`, 2 tests; `02-composing-green.log`.
+3. `--filter OrbCurveChoreographyTests/breathingBand`: RED, 451 expected issues across both sizes. Non-planar ring, missing second spatial harmonic, overlapping dots. `03-breathing-red.log`. GREEN with `--filter OrbCurveChoreographyTests`, 3 tests; `03-breathing-green.log`.
+4. `--filter OrbCurveChoreographyTests/heldShapes`: RED, 6,662 expected issues across both sizes. No formed-shape hold, no aligned square, overlapping dots. `04-shaping-red.log`. GREEN with `--filter OrbCurveChoreographyTests`, 4 tests; `04-shaping-green.log`.
+
+Added regression coverage for arc spacing in each midpoint morph and continuity of visibility-weighted geometry through 240 phases per curve and size. Final `--filter OrbCurveChoreographyTests`: 6 tests passed, 0 failures; `05-curve-regression.log`.
+
+Scoped `swiftlint lint --strict --quiet --no-cache` and `xcrun swift-format lint --strict` passed for all five owned Swift files; `lint.log` empty. `git diff --check` passed for owned paths.
+
+## Profiles
+
+- Weaving: 14/40 points per strand plus 18/48 ghost points; inline/regular yaw 0.95/0.64 radians per second, pole travel 0.11/0.075 normalized cycles per second. Three spherical helices, continuous radial crossings, visibility fade at both ends.
+- Composing: 3x14/5x32 lane points plus 18/48 ghost points; two wave rates 3.9 and -2.7 radians per second, with inline multiplier 1.28. Fixed camera and fixed ghost. Samples normalized to radius one; lane edges fade.
+- Breathing: 2x14/3x32 points; two radial wave rates 3.7 and -2.1 radians per second, inline multiplier 1.16. No ghost, no depth, no yaw. Staggered lanes keep every pair's physical gap greater than 0.08 pt at the tested phases.
+- Shaping: 14/24 points; inline/regular stage 1.1/1.0 s, 60 percent hold then 40 percent eased morph. Cached 192-sample source paths and per-frame arc-length resampling. Axis-aligned square starts at top-center. Continuous 1.4 percent pulse.
+
+Snapshot times: Shaping regular `[0.2,0.8,1.2,1.8,2.2,2.8]`, inline `[0.22,0.88,1.32,1.98,2.42,3.08]`. Other curves `[0,0.3,0.6,0.9,1.2,1.5]`.
+
+
+Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native comparison remains pending.
