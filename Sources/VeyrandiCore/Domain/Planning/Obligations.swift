@@ -79,6 +79,8 @@ public struct CoverageAmounts: Hashable, Sendable {
     public init(obligationMoney: Money, actualMoney: Money, exchangeRate: ExchangeRateBasis? = nil) throws {
         try obligationMoney.requirePositive()
         try actualMoney.requirePositive()
+        try obligationMoney.requireEntryPrecision()
+        try actualMoney.requireEntryPrecision()
         try PlanningValidation.conversion(source: actualMoney, target: obligationMoney, rate: exchangeRate)
         self.obligationMoney = obligationMoney
         self.actualMoney = actualMoney

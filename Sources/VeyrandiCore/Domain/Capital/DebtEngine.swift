@@ -93,6 +93,7 @@ public struct DebtCalculationInput: Hashable, Sendable {
         initialFees = policy.initialFees ?? Money(.zero, currency: debt.definition.principal.currency)
         try initialFees.require(currency: debt.definition.principal.currency)
         try PlanningValidation.nonnegative(initialFees)
+        try initialFees.requireEntryPrecision()
     }
 }
 
