@@ -161,7 +161,7 @@ struct LedgerCaptureTests {
         let spaceID = fixture.metadata.spaceID
         func row(_ id: String, _ state: LifecycleState) throws -> ImportRow {
             try ImportRow(
-                metadata: RecordMetadata(spaceID: spaceID, createdAt: fixture.metadata.createdAt, state: state),
+                metadata: RecordMetadata.fixture(spaceID: spaceID, createdAt: fixture.metadata.createdAt, state: state),
                 stableSourceRowID: id, candidate: candidate(fixture))
         }
         let active = try row("active", .active)

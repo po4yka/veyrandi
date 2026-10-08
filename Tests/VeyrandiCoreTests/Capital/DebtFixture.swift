@@ -14,7 +14,7 @@ struct DebtFixture {
         // Records other than the debt stay active, so a trashed debt can own live settlements.
         metadata = try RecordMetadata(spaceID: space)
         debt = try Debt(
-            metadata: RecordMetadata(spaceID: space, state: state),
+            metadata: RecordMetadata.fixture(spaceID: space, state: state),
             definition: DebtDefinition(name: "Loan", direction: direction, principal: Money(principal, currency: .usd)))
         opened = try CapitalCalculationFixture.date()
     }
@@ -93,7 +93,7 @@ struct DebtFixture {
         _ kind: DebtSettlementKind = .waiver, principal: String = "0", interest: String = "0", fees: String = "0",
         on offset: Int, state: LifecycleState = .active
     ) throws -> DatedDebtSettlement {
-        let record = try RecordMetadata(spaceID: metadata.spaceID, state: state)
+        let record = try RecordMetadata.fixture(spaceID: metadata.spaceID, state: state)
         let settlement = try DebtSettlement(
             metadata: record, debt: reference, kind: kind,
             amounts: DebtSettlementAmounts(

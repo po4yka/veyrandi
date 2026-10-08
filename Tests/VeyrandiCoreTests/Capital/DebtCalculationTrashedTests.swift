@@ -7,7 +7,7 @@ extension DebtCalculationTests {
     @Test func trashedSettlementBeforeOpeningOrInAnotherCurrencyIsIgnored() throws {
         let fixture = try DebtFixture(principal: "100")
         let early = try fixture.noncash(.writeOff, principal: "10", on: -3, state: .trashedNow)
-        let record = try RecordMetadata(spaceID: fixture.metadata.spaceID, state: .trashedNow)
+        let record = try RecordMetadata.fixture(spaceID: fixture.metadata.spaceID, state: .trashedNow)
         let euro = try DebtSettlement(
             metadata: record, debt: fixture.reference, kind: .writeOff,
             amounts: DebtSettlementAmounts(
@@ -26,7 +26,7 @@ extension DebtCalculationTests {
     @Test func trashedSettlementKeepsItsIdentityAndScopeChecks() throws {
         let fixture = try DebtFixture(principal: "100")
         let otherSpace = SpaceID()
-        let foreignRecord = try RecordMetadata(spaceID: otherSpace, state: .trashedNow)
+        let foreignRecord = try RecordMetadata.fixture(spaceID: otherSpace, state: .trashedNow)
         let settlement = try DebtSettlement(
             metadata: foreignRecord, debt: ScopedReference(spaceID: otherSpace, id: fixture.debt.id), kind: .writeOff,
             amounts: DebtSettlementAmounts(

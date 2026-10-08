@@ -168,7 +168,7 @@ Do not report an unreviewed partial result as success.
 
 Trash removes effects immediately and keeps a recoverable aggregate for 30 days
 from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
-change this interval. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
+change this interval. A trashed record has `createdAt <= removedAt <= updatedAt`, because removal is an update. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
 A transfer's principal and fees move together. Restoration checks references,
 versions, paid coverage, and funding and reinstates one effect or returns a
 reviewable conflict. Optional history does not retain deleted payload forever.

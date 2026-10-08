@@ -11,6 +11,25 @@ struct RecordMetadataTests {
                 spaceID: .init(), createdAt: created, state: .trashed(removedAt: created.addingTimeInterval(-1)))
         }
     }
+    @Test("A trashed record is not updated before its removal")
+    func trashedUpdateCannotPrecedeRemoval() throws {
+        let created = Date(timeIntervalSinceReferenceDate: 100)
+        let removed = created.addingTimeInterval(50)
+        #expect(throws: DomainValidationError.invalidValue("removal timestamp")) {
+            try RecordMetadata(
+                spaceID: .init(), createdAt: created, updatedAt: removed.addingTimeInterval(-1),
+                state: .trashed(removedAt: removed))
+        }
+        #expect(throws: DomainValidationError.invalidValue("removal timestamp")) {
+            try RecordMetadata(spaceID: .init(), createdAt: created, state: .trashed(removedAt: removed))
+        }
+        let atRemoval = try RecordMetadata(
+            spaceID: .init(), createdAt: created, updatedAt: removed, state: .trashed(removedAt: removed))
+        #expect(atRemoval.updatedAt == removed)
+        _ = try RecordMetadata(
+            spaceID: .init(), createdAt: created, updatedAt: removed.addingTimeInterval(1),
+            state: .trashed(removedAt: removed))
+    }
     @Test("The trash recovery window is 30 days")
     func recoveryWindow() {
         #expect(LifecycleState.recoveryWindow == 2_592_000)

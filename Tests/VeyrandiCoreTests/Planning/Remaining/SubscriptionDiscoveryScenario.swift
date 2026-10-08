@@ -59,7 +59,7 @@ struct SubscriptionDiscoveryScenario {
         let metadata = finance.metadata
         return try SubscriptionActualLink(
             metadata: trashed
-                ? RecordMetadata(
+                ? RecordMetadata.fixture(
                     spaceID: metadata.spaceID, createdAt: metadata.createdAt,
                     state: .trashed(removedAt: metadata.createdAt))
                 : metadata,

@@ -50,7 +50,7 @@ struct SubscriptionActualAssociationTests {
             let metadata = fixture.finance.metadata
             return try SubscriptionActualLink(
                 metadata: trashed
-                    ? RecordMetadata(
+                    ? RecordMetadata.fixture(
                         spaceID: space, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
                     : metadata,
                 subscription: .init(spaceID: space, id: subscription.id), actual: .init(spaceID: space, id: part.id),

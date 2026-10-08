@@ -8,7 +8,7 @@ struct LedgerLifecycleTests {
     func refundTrashCoverage() throws {
         let fixture = try LedgerFixture()
         let received = try Money("100", currency: .eur)
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100))
         )
@@ -60,7 +60,7 @@ struct LedgerLifecycleTests {
     @Test("An operation and its children cannot have partial financial deletion", arguments: [0, 1, 2, 3])
     func partialTrashRejected(_ deletedPart: Int) throws {
         let fixture = try LedgerFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100))
         )

@@ -52,7 +52,7 @@ import VeyrandiCore
         }
 
         func removed() throws -> RecordMetadata {
-            try RecordMetadata(
+            try RecordMetadata.fixture(
                 spaceID: space, createdAt: base.metadata.createdAt, state: .trashed(removedAt: base.metadata.createdAt))
         }
     }

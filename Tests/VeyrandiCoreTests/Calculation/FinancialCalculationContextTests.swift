@@ -72,7 +72,7 @@ struct FinancialCalculationContextTests {
     @Test func aCaptureKeepsMatchingActiveAndTrashedRecords() throws {
         let reference = ScopedReference<LedgerEvent>(spaceID: fixture.space, id: EntityID())
         let active = try RecordMetadata(spaceID: fixture.space)
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: fixture.space, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
         for metadata in [active, trashed] {

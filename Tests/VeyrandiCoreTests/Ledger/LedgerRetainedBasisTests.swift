@@ -149,7 +149,8 @@ struct LedgerRetainedBasisTests {
             _ amount: String, purchase: ScopedReference<EventComponent>, state: LifecycleState = .active
         ) throws -> RefundLink {
             try RefundLink(
-                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+                metadata: RecordMetadata.fixture(
+                    spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
                 allocation: .init(
                     refund: fixture.componentReference, purchase: purchase, amount: Money(amount, currency: .eur),
                     coverageBasis: .init(purchaseMoney: Money(amount, currency: .eur))),
@@ -197,7 +198,8 @@ struct LedgerRetainedBasisTests {
         ) throws -> RefundLink {
             let money = try Money(amount, currency: .eur)
             return try RefundLink(
-                metadata: RecordMetadata(spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
+                metadata: RecordMetadata.fixture(
+                    spaceID: space, createdAt: Date(timeIntervalSince1970: 0), state: state),
                 allocation: .init(
                     refund: fixture.componentReference, purchase: purchase, amount: money,
                     coverageBasis: purchase == nil ? nil : .init(purchaseMoney: money)),

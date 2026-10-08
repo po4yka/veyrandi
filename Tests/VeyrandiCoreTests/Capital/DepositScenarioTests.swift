@@ -370,7 +370,7 @@ struct DepositScenarioTests {
         metadata: RecordMetadata, purpose: ComponentPurpose, trashed: Bool = false
     ) throws -> (event: LedgerEvent, reference: ScopedReference<EventComponent>) {
         let state: LifecycleState = trashed ? .trashed(removedAt: Date(timeIntervalSince1970: 100)) : .active
-        let record = try RecordMetadata(
+        let record = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
         let account = try Account(metadata: metadata, name: "Deposit", type: .bank)
         let unit = try AccountUnit(

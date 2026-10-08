@@ -39,7 +39,7 @@ struct PlanActualDepositEvidenceTests {
     @Test func trashedSettlementWithTrashedExposureAndUnknownReturnDoesNotThrow() throws {
         let fixture = try RemainingDepositFixture()
         let finance = fixture.plan.finance
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: finance.metadata.spaceID, createdAt: finance.metadata.createdAt,
             state: .trashed(removedAt: finance.metadata.createdAt))
         let cost = try fixture.plan.cost("Deposit", price: "100", kind: .deposit)

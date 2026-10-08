@@ -264,7 +264,7 @@ struct ReviewedReplacementLotTests {
 
     @Test func trashedActionIsRejected() throws {
         let scenario = try LotAdjustmentScenario()
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: scenario.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
         let split = try scenario.action(.split(ratio: ExactDecimal("2")), metadata: trashed)

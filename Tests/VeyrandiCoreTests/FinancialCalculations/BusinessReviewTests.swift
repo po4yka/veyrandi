@@ -122,7 +122,7 @@ import VeyrandiCore
 
     @Test func removedClientIsRejected() throws {
         let fixture = try LifeCalculationFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt,
             state: .trashed(removedAt: fixture.base.metadata.createdAt))
         let party = try Counterparty(metadata: removed, name: "Synthetic client", roles: [.client])
@@ -205,7 +205,7 @@ import VeyrandiCore
 
     @Test func removedRuleIsSkippedWithoutAGap() throws {
         let fixture = try LifeCalculationFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.base.metadata.spaceID, createdAt: fixture.base.metadata.createdAt,
             state: .trashed(removedAt: fixture.base.metadata.createdAt))
         let (read, rule) = try taxRead(fixture, metadata: removed)

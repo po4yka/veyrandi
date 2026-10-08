@@ -35,10 +35,10 @@ struct AuthorizationFixture {
             provider: provider.id, modelID: "model-1", funding: profileFunding ?? requestFunding)
         let created = Date(timeIntervalSince1970: 50)
         conversation = AIConversation(
-            metadata: try RecordMetadata(spaceID: spaceID, createdAt: created, state: conversationLifecycle),
+            metadata: try RecordMetadata.fixture(spaceID: spaceID, createdAt: created, state: conversationLifecycle),
             profile: profile.id, consent: consent.id)
         run = try AnalysisRun(
-            metadata: RecordMetadata(spaceID: spaceID, createdAt: created, state: runLifecycle),
+            metadata: RecordMetadata.fixture(spaceID: spaceID, createdAt: created, state: runLifecycle),
             conversation: .init(spaceID: spaceID, id: conversation.id),
             request: .init(scope: scope, recipients: recipients, funding: requestFunding), runState: runState)
     }

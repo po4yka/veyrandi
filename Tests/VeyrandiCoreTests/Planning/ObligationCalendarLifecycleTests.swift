@@ -17,7 +17,7 @@ struct ObligationCalendarLifecycleTests {
         let settings = try RecurrenceSettings(
             schedule: schedule, clock: clock ?? ScheduleClock(timeZoneIdentifier: "UTC"), missingDay: missingDay)
         let terms = try ranges.enumerated().map { offset, range in
-            let revisioned = try RecordMetadata(
+            let revisioned = try RecordMetadata.fixture(
                 spaceID: metadata.spaceID, revision: Revision(UInt64(offset)), state: metadata.state)
             return try RecurrenceTerms(metadata: revisioned, effective: range, settings: settings)
         }
@@ -46,7 +46,7 @@ struct ObligationCalendarLifecycleTests {
     let trashedState = LifecycleState.trashed(removedAt: Date(timeIntervalSince1970: 1))
 
     func metadata(_ spaceID: SpaceID, _ state: LifecycleState = .active) throws -> RecordMetadata {
-        try RecordMetadata(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+        try RecordMetadata.fixture(spaceID: spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
     }
 
     /// One daily terms record over January 2024 with the given lifecycle states for the rule and the terms.

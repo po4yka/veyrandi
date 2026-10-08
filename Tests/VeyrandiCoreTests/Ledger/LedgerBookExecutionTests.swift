@@ -143,7 +143,7 @@ extension LedgerBookExecutionTests {
         let day = try FinancialDate(year: 2026, month: 10, day: 3)
         let account = try Account(
             id: fixture.unit.account.id, metadata: fixture.metadata, name: "Synthetic", type: .bank)
-        let removedMetadata = try RecordMetadata(
+        let removedMetadata = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let removed = try AccountOpening(

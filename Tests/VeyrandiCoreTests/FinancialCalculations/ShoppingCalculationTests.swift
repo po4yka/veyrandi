@@ -58,7 +58,7 @@ import VeyrandiCore
                 checked: false)
             trashed = try item(
                 "Trashed",
-                metadata: RecordMetadata(
+                metadata: RecordMetadata.fixture(
                     spaceID: space, createdAt: base.metadata.createdAt,
                     state: .trashed(removedAt: Date(timeIntervalSince1970: 1))),
                 pricing: ShoppingPricing(

@@ -137,7 +137,8 @@ extension DepositCalculationTests {
     @Test func trashedDepositWithOverlappingTermsReturnsTheInactiveGap() throws {
         let space = SpaceID()
         let agreement = try DepositAgreement(
-            metadata: RecordMetadata(spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+            metadata: RecordMetadata.fixture(
+                spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
             accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
         let terms = try [(1, 20, 1), (10, 28, 2)].map { start, end, endMonth in
             try DepositTerms(
@@ -166,7 +167,8 @@ extension DepositCalculationTests {
         var ids: [EntityID<DepositAgreement>] = []
         for _ in 0..<2 {
             let agreement = try DepositAgreement(
-                metadata: RecordMetadata(spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+                metadata: RecordMetadata.fixture(
+                    spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
                 accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
             let input = try DepositCalculationInput(
                 agreement: agreement, opened: CapitalCalculationFixture.date(),
@@ -183,7 +185,8 @@ extension DepositCalculationTests {
         let space = SpaceID()
         let other = SpaceID()
         let agreement = try DepositAgreement(
-            metadata: RecordMetadata(spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+            metadata: RecordMetadata.fixture(
+                spaceID: space, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
             accountUnit: ScopedReference(spaceID: space, id: EntityID()), principal: Money("1000", currency: .usd))
         let foreign = try DepositTerms(
             metadata: RecordMetadata(spaceID: other), agreement: ScopedReference(spaceID: other, id: agreement.id),

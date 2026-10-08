@@ -13,7 +13,7 @@ struct LedgerReadIntegrityTests {
     var spaceID: SpaceID { fixture.book.spaceID }
     var trashedMetadata: RecordMetadata {
         get throws {
-            try RecordMetadata(
+            try RecordMetadata.fixture(
                 spaceID: spaceID, createdAt: fixture.ledger.metadata.createdAt, state: .trashed(removedAt: removedAt))
         }
     }

@@ -9,8 +9,8 @@ Each fix has a failing-test task before the fix task. Record real red and green 
 
 ## 2. F8 Trashed record update time
 
-- [ ] 2.1 Add a `RecordMetadataTests` case: a trashed state with `updatedAt` before `removedAt` throws `invalidValue("removal timestamp")`, and equal times are accepted. Red: no error is thrown. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter RecordMetadataTests`.
-- [ ] 2.2 Require `updatedAt >= removedAt` in `RecordMetadata.init`. Set `updatedAt` in each fixture the full suite then rejects. Check: the full suite passes.
+- [x] 2.1 Add a `RecordMetadataTests` case: a trashed state with `updatedAt` before `removedAt` throws `invalidValue("removal timestamp")`, and equal times are accepted. Red: no error is thrown. Check: `swift test --jobs 4 -Xswiftc -warnings-as-errors --filter RecordMetadataTests`.
+- [x] 2.2 Require `updatedAt >= removedAt` in `RecordMetadata.init`. Set `updatedAt` in each fixture the full suite then rejects. Check: the full suite passes.
 
 ## 3. F101 Non-finite instants
 

@@ -4,7 +4,7 @@ import VeyrandiCore
 
 struct HoldingTrashedMovementTests {
     private func trashedMetadata(_ scenario: HoldingScenario) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: scenario.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
     }

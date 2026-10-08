@@ -86,7 +86,7 @@ import VeyrandiCore
         _ = try evaluation.makeSnapshot(metadata: initial, currentReadBasis: fixture.readBasis)
         let changed =
             try change == "trashed"
-            ? RecordMetadata(
+            ? RecordMetadata.fixture(
                 spaceID: fixture.space, createdAt: initial.createdAt, state: .trashed(removedAt: initial.createdAt))
             : RecordMetadata(spaceID: fixture.space, revision: Revision(1))
         #expect(throws: DomainValidationError.invalidState("snapshot metadata")) {
@@ -116,7 +116,7 @@ import VeyrandiCore
 
     @Test func removedDuplicateContextShareIsIgnored() throws {
         let metadata = try RecordMetadata(spaceID: SpaceID())
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
         let target = ContextTarget.event(ScopedReference(spaceID: metadata.spaceID, id: EntityID()))
         let context = ScopedReference<Context>(spaceID: metadata.spaceID, id: EntityID())
