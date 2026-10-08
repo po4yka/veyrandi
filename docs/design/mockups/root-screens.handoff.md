@@ -410,3 +410,47 @@ F-024), connections, widgets, Shortcuts, Apple Pay, and share-sheet guides
 subscriptions, accounts, and valuations. Still open: the RU xxL compact tab bar
 labels collide, and one RU xxL compact Overview amount overflows; both are the
 same on the base commit and lie outside the settings lane.
+
+## Thinking Orbs processing example (2026-10-08)
+
+In Analytics, open **Ask AI → Try processing example**. The review panel's
+**Processing example → Start example** opens the same flow. Select any of nine
+states, Inline 20 or Regular 64, Pause motion, or Reduce Motion. Complete example
+replaces the row with the existing fixture answer; Fail example replaces it with
+an error and retry; Cancel shows “Canceled. Nothing changed.” No timer advances
+workflow stages. No microphone, provider, account, or financial write is used.
+The other mockups have no active processing workflow; their placeholders stay static.
+
+The HTML uses the actual MIT Libraries.dev `thinking-orbs` 0.3.2 engine. Its
+[provenance and license](../vendor/thinking-orbs/README.md) are pinned and embedded
+for offline use. A small browser adapter handles visibility, pause, saved elapsed
+time, system or review Reduce Motion, and a maximum of 30 scheduled updates per
+second. Marks are monochrome; Canvas is hidden from accessibility. Status text
+appears once and wraps, with a separate Cancel control. Review controls remain
+outside the app surface. Unknown state and size values are ignored.
+
+Native implementation must use the existing `ThinkingOrb(state:size:isActive:)`
+and `ThinkingOrbStatusRow(state:label:isActive:onCancel:)` in VeyrandiUI. Do not
+port or add the JavaScript library to the iOS app. The owner supplies truthful
+status, cancellation, completion, failure, and removal. `.inline` is the default
+status row; `.regular` is for a dedicated processing area. Pattern names do not
+measure progress or authorize a microphone, network request, or provider choice.
+
+Sources: DESIGN.md sections 7 and 10, the native processing-indicators change,
+and [mockup specification and evidence](../../../openspec/changes/add-mockup-thinking-orbs/evidence.md).
+The synthetic ledger and its exact expected totals remain unchanged. Hidden mode
+continues to use the existing masked fixture answer after completion.
+
+The first proposed native TDD slice is the workflow owner's cancellation boundary:
+start an authorized request, show the localized status, cancel, and assert that
+work is canceled once, the row is removed, and no financial change occurs. Then
+check immediate success/failure replacement, offscreen and scene deactivation,
+EN/RU accessibility text, VoiceOver, keyboard focus, and native snapshots where
+needed. These integration tests are proposed and unrun; HTML does not prove them.
+
+For this addition, browser review observed all nine patterns at both sizes,
+440 px EN/light/L and 375 px RU/dark/xxL, pause, review Reduce Motion, keyboard
+activation, and all three outcomes. Live frames changed only in the orb bounds;
+paused and reduced-motion image pairs were identical. The browser error log was
+empty. See the linked evidence for captures, actual commands, and limits. Earlier
+unrun statements above describe the older audits, not this bounded inspection.
