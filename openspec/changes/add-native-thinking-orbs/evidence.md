@@ -72,3 +72,14 @@ Logs for this section are under `.local-output/orb-review/`.
 - Unit test strength: the render test now counts covered pixels instead of the byte length; the distinct-pattern test compares occupied cells of a 16 by 16 grid, and needs at least 20% different cells (the closest pair, Searching and Solving, differs by 28% at 64 points); `motion()` no longer computes the same frames again. TDD red is not applicable to test-only changes. Mutation checks: an empty Canvas failed the render test for all 18 pattern and size cases (`tests-mutation-empty.log`); a Solving copy of Searching with another emphasis failed the grid comparison (`tests-mutation-same.log`). Sources were restored, and the 20 motion tests passed (`tests-green.log`).
 - Gallery UI test: `testOutcomesPlaybackAndStateSelection` now pauses the preview and compares screenshots of the `orb.status.example` container before and after it selects Searching; more than 20 pixels must change. It waits for each outcome, status, and Cancel element before it reads them. The pixel comparison is shared in `UITests/ScreenshotDifference.swift`. TDD red is not applicable to this test-only change. `VEYRANDI_SIMULATOR_ID=1B79FC9E-DA19-4874-A110-329EDFFAB942 ./tools/test-ios.sh ui` passed 9 tests, including the accessibility audit (`.local-output/tests-ui-20261008T135653Z-65483.xcresult`).
 - Release exclusion: `./tools/verify-release.sh` builds the unsigned Release Simulator app and searches its bundle for `show-thinking-orbs` and `ThinkingOrbGallery`. It passed in 1 minute 50 seconds. The same search found both markers in the Debug app, so the check detects them. CI runs the script before semantic analysis. The installed Release launch check from the earlier evidence was not repeated.
+
+## October 8 choreography follow-up
+
+The owner authorized all motion-audit improvements, sub-agent implementation, and incremental
+commits and pushes to PR #7. Start: 4cca392. Preserve the existing PR review fixes.
+The frame-output, playback, and view seams remain approved; no additional test seam needs a
+public API. Contract edits are documentation only; production TDD is not applicable to this slice.
+
+Strict validation: `./tools/openspec.sh validate add-native-thinking-orbs --strict --no-interactive`
+passed before implementation. Visibility envelopes preserve stable-mark contrast while allowing
+the newly required pole, packet, and edge fades.

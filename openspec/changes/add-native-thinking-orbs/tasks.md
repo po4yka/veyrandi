@@ -23,3 +23,13 @@
 - [x] 4.1 Add deterministic orb/status snapshots, record and inspect candidates, then pass comparison mode.
 - [ ] 4.2 Inspect iPhone/iPad motion, layout, lifecycle, accessibility, and rendering scope; record results and limits.
 - [x] 4.3 Run strict specs, check.sh, analyze.sh, and the full Simulator gate; review the final diff and evidence.
+
+## 5. Complete audited choreography
+
+- [x] 5.1 Validate the expanded motion contract and preserve the existing PR fixes.
+- [ ] 5.2 Implement independent Working orbits and role-specific depth with observed red/green sequence tests.
+- [ ] 5.3 Implement Searching, Solving, Listening, and Connecting choreography with observed red/green tests.
+- [ ] 5.4 Implement Weaving, Composing, Breathing, and Shaping choreography with observed red/green tests.
+- [ ] 5.5 Add timed render comparisons, review both-size and both-appearance candidates, and pass comparison mode.
+- [ ] 5.6 Inspect native iPhone/iPad motion and relevant lifecycle/Reduce Motion behavior; record actual checks and gaps.
+- [ ] 5.7 Run strict specs, check.sh, full analysis, and the full Simulator gate; commit and push verified slices to PR #7.
