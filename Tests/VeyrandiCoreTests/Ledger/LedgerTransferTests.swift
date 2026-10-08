@@ -375,7 +375,8 @@ struct LedgerTransferTests {
     ) throws -> LedgerEvent {
         let value = try Money(amount, currency: .eur)
         let metadata = try RecordMetadata(
-            spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)
+            spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
+            updatedAt: { if case .trashed(let removedAt) = state { removedAt } else { nil } }(), state: state)
         let principal = try EventComponent(
             id: fixture.componentReference.id, metadata: metadata, purpose: .transferPrincipal,
             amount: value.isNegative ? value.negated() : value)

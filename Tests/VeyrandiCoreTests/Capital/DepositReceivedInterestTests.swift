@@ -15,11 +15,18 @@ struct DepositReceivedInterestTests {
                 metadata: metadata, account: ScopedReference(spaceID: metadata.spaceID, id: account.id), currency: .usd)
         }
 
+        /// A trashed record needs an update time at or after its removal time.
+        static func removalTime(of state: LifecycleState) -> Date? {
+            if case .trashed(let removedAt) = state { return removedAt }
+            return nil
+        }
+
         func event(
             purpose: ComponentPurpose, on day: FinancialDate, state: LifecycleState = .active
         ) throws -> (event: LedgerEvent, reference: ScopedReference<EventComponent>) {
             let record = try RecordMetadata(
-                spaceID: metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state)
+                spaceID: metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
+                updatedAt: Self.removalTime(of: state), state: state)
             let component = try EventComponent(metadata: record, purpose: purpose, amount: Money("10", currency: .usd))
             let movement = try AccountMovement(
                 metadata: record, component: ScopedReference(spaceID: metadata.spaceID, id: component.id), unit: unit,

@@ -30,7 +30,8 @@ struct PlanCostRevisionTests {
         return try EstimateRevision(
             id: id,
             metadata: RecordMetadata(
-                spaceID: owner, revision: Revision(revision), createdAt: instant(days: -10), state: state),
+                spaceID: owner, revision: Revision(revision), createdAt: instant(days: -10),
+                updatedAt: { if case .trashed(let removedAt) = state { removedAt } else { nil } }(), state: state),
             component: .init(spaceID: owner, id: cost.id), range: EstimateRange(target: Money(target, currency: .usd)),
             basis: EstimateBasis(observedAt: observed, expiresAt: expires, source: "vendor"))
     }
