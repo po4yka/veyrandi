@@ -101,3 +101,31 @@ the newly required pole, packet, and edge fades.
 - Working now uses cached varied paths, independent signed particle speeds, role-specific radii
   and ink, and a slower assembly rotation. Inline has its own timing and density.
 - Logs: `.local-output/thinking-orbs-choreography/core/working-{red,green}.log`.
+
+### Sphere choreography
+
+Each command ran through the approved `OrbGeometry.frame(state:size:time:)` output boundary. Compilation failures from concurrent renderer test edits were retried before behavioral evidence; they are not counted as red tests.
+
+- Searching: `swift test --scratch-path .local-output/orb-sphere-build --filter OrbSphereChoreographyTests` failed with three issues: uniform latitude counts at both sizes and missing inline radius ridge. After pole-aware cached sampling and front-gated radius/ink ridge, the same command passed. Logs: `search-red.log`, `search-green.log`.
+- Solving: `swift test --scratch-path .local-output/orb-sphere-build --filter OrbSphereChoreographyTests/solveSequence` failed with six issues: no per-turn hold, no restoration, no solved rest. After XYZ quarter-turns and inverse ZYX, the whole sphere suite passed. Logs: `solve-red.log`, `solve-green.log`.
+- Listening: `swift test --scratch-path .local-output/orb-sphere-build --filter OrbSphereChoreographyTests/listeningRings` failed with four issues: radius varied around each latitude rather than by ring and relative motion was too small. Two radial waves and globe yaw passed the sphere suite. Logs: `listen-red.log`, `listen-green.log`.
+- Connecting: `swift test --scratch-path .local-output/orb-sphere-build --filter OrbSphereChoreographyTests/network` failed with eight issues: fixed edge count, packets inside the sphere, and no packet/edge envelopes. Independent surface drift, proximity edges, node pulses, spherical packet paths and faded endpoint handoffs passed. Logs: `network-red.log`, `network-green.log`.
+- Searching cadence: `swift test --scratch-path .local-output/orb-sphere-build --filter OrbSphereChoreographyTests/searchTempo` failed at both sizes (one front ridge arrival in 2.5 seconds). Separate fast scan rates passed without speeding up globe rotation. Logs: `search-tempo-red.log`, `search-tempo-green.log`.
+
+## Final checks
+
+- `swift test --scratch-path .local-output/orb-sphere-build --filter 'OrbSphereChoreographyTests|OrbGeometryTests'`: 12 tests passed in two suites. This includes eight new choreography tests with both size cases, existing all-state bounds/distinction/depth ordering, sampled bounds across 59.2 seconds per state, polar gap spacing, and weighted-ink continuity across packet endpoint switches. Log: `regression.log`.
+- `swiftlint lint --strict --quiet Sources/VeyrandiUI/ThinkingOrbs/OrbGeometry+Sphere.swift Sources/VeyrandiUI/ThinkingOrbs/OrbGeometry+Solving.swift Sources/VeyrandiUI/ThinkingOrbs/OrbGeometry+Connecting.swift Tests/VeyrandiMotionTests/OrbSphereChoreographyTests.swift`: passed; `lint.log` empty.
+- `swift-format lint --strict` on the same four files: passed.
+- `git diff --check`: passed.
+
+## Native tuning and review notes
+
+- Searching: yaw 0.72/1.0 rad/s inline/regular; scan 10.4/8.6 rad/s; oscillating tilt; two size-specific radius profiles.
+- Solving: inline 0.9-second slots and 1.2-second rest (6.6-second cycle); regular 0.72-second slots and 1.08-second rest (5.4-second cycle). Each slot spends 75% in an eased turn and 25% holding. Global yaw/tilt continues during geometric rest.
+- Listening: radial wave speeds 7.8/4.7 rad/s inline and 9.0/5.3 regular; independent frequencies across latitude; crest emphasis; yaw 0.62/0.8 rad/s.
+- Connecting: 10/20 nodes plus 2/5 packets; deterministic independent drift; smooth proximity visibility; yaw 0.30/0.38 rad/s; packet trip times 3.1/2.4 seconds and staggered endpoint changes. Packets fade out before switching pairs. Geodesic interpolation preserves unit-sphere distance.
+- Network edge cap remains 64; the temporal regression requires fewer than 64 and passed, so budget truncation did not activate across sampled sequences.
+- All rates are native tuning, not a copied implementation. Parent must inspect native live motion and image comparisons before visual acceptance. No physical-device or frame-rate claim.
+
+Full logs are under `.local-output/thinking-orbs-choreography/sphere/`.

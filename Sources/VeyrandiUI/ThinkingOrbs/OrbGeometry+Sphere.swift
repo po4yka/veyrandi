@@ -1,15 +1,16 @@
 import Darwin
 
 extension OrbGeometry {
-    // Fixed latitude samples are shared by the three sphere patterns.
+    // Equal angular spacing along each ring prevents a dense patch at either pole.
     static let inlineSphere = sphere(bands: 4, columns: 12)
     static let regularSphere = sphere(bands: 8, columns: 24)
 
     static func sphere(bands: Int, columns: Int) -> [OrbPoint] {
         (0..<bands).flatMap { band in
             let latitude = (Double(band) + 0.5) / Double(bands) * .pi
-            return (0..<columns).map { column in
-                let longitude = Double(column) / Double(columns) * 2 * .pi
+            let count = max(3, Int((Double(columns) * Darwin.sin(latitude)).rounded()))
+            return (0..<count).map { column in
+                let longitude = Double(column) / Double(count) * 2 * .pi
                 return OrbPoint(
                     horizontal: Darwin.sin(latitude) * Darwin.cos(longitude), vertical: Darwin.cos(latitude),
                     depth: Darwin.sin(latitude) * Darwin.sin(longitude))
@@ -22,40 +23,49 @@ extension OrbGeometry {
         let dots = samples.map { sample in
             switch state {
             case .searching:
-                let longitude = Darwin.atan2(sample.depth, sample.horizontal)
-                let scan = Darwin.pow(max(0, Darwin.cos(longitude - time * 1.6)), 12)
-                return dot(sample.rotated(yaw: time * 0.2), size: size, emphasis: 0.45 + scan * 0.55)
+                return searchingDot(sample, size: size, time: time)
             case .solving:
-                let band = Darwin.floor((sample.vertical + 1) * 4)
-                let offset = Darwin.sin(time * .pi / 4)
-                let turn = offset * offset * Darwin.sin(band * 2) * .pi
-                return dot(sample.rotated(yaw: turn + time * 0.15), size: size)
+                return solvingDot(sample, size: size, time: time)
             default:
-                var point = sample
-                point.vertical += Darwin.sin(Darwin.atan2(sample.depth, sample.horizontal) * 3 - time * 2) * 0.1
-                return dot(point.rotated(yaw: 0.2), size: size)
+                return listeningDot(sample, size: size, time: time)
             }
         }
         return sorted(dots)
     }
 
-    static let inlineNodes = sphere(bands: 2, columns: 4)
-    static let regularNodes = sphere(bands: 3, columns: 6)
+    private static func listeningDot(_ sample: OrbPoint, size: ThinkingOrbSize, time: Double) -> OrbDot {
+        let latitude = Darwin.acos(sample.vertical)
+        let firstSpeed = size == .inline ? 7.8 : 9.0
+        let secondSpeed = size == .inline ? 4.7 : 5.3
+        let wave =
+            0.12 * Darwin.sin(latitude * 5.2 - time * firstSpeed)
+            + 0.07 * Darwin.sin(latitude * 8.3 + time * secondSpeed)
+        let point = OrbPoint(
+            horizontal: sample.horizontal * (1 + wave), vertical: sample.vertical,
+            depth: sample.depth * (1 + wave))
+        let crest = (wave + 0.19) / 0.38
+        let yaw = time * (size == .inline ? 0.62 : 0.8)
+        return sphereDot(
+            point.rotated(yaw: yaw), size: size, emphasis: 0.78 + crest * 0.45, scale: 0.8 + crest * 0.55)
+    }
 
-    static func connecting(size: ThinkingOrbSize, time: Double) -> OrbFrame {
-        let samples = size == .inline ? inlineNodes : regularNodes
-        let nodes = samples.map { $0.rotated(yaw: time * 0.25) }
-        var dots = nodes.map { dot($0, size: size) }
-        var lines: [OrbLine] = []
-        for index in nodes.indices {
-            let start = nodes[index]
-            let end = nodes[(index + 3) % nodes.count]
-            let phase = time * 1.4 + Double(index)
-            let amount = (Darwin.sin(phase) + 1) / 2
-            lines.append(OrbLine(start: start, end: end, opacity: 0.15 + amount * 0.3))
-            dots.append(dot(interpolate(start, end, amount: amount), size: size))
-        }
-        return sorted(dots, lines: lines)
+    private static func searchingDot(_ sample: OrbPoint, size: ThinkingOrbSize, time: Double) -> OrbDot {
+        let speed = size == .inline ? 0.72 : 1.0
+        let tilt = 0.32 + 0.09 * Darwin.sin(time * 0.43)
+        let point = sample.rotated(yaw: time * speed, tilt: tilt)
+        let longitude = Darwin.atan2(sample.depth, sample.horizontal)
+        let scanSpeed = size == .inline ? 10.4 : 8.6
+        let ridge = Darwin.pow(max(0, Darwin.cos(longitude - time * scanSpeed)), 14) * max(0, point.depth)
+        return sphereDot(point, size: size, emphasis: 0.68 + ridge * 0.58, scale: 1 + ridge * 1.0)
+    }
+
+    static func sphereDot(
+        _ point: OrbPoint, size: ThinkingOrbSize, emphasis: Double = 1, scale: Double = 1
+    ) -> OrbDot {
+        let depth = min(1, max(0, (point.depth + 1) / 2))
+        return OrbDot(
+            point: point, radius: min(1.2, (size == .inline ? 0.48 : 0.66) * (0.82 + depth * 0.18) * scale),
+            opacity: min(1, (0.2 + depth * 0.62) * emphasis))
     }
 
     static func interpolate(_ first: OrbPoint, _ second: OrbPoint, amount: Double) -> OrbPoint {
