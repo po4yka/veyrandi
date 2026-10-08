@@ -2,7 +2,7 @@
 
 ## Why
 
-DESIGN.md §2 and §4 define the hero figure, the summary sentence with an inline chip, and the Overview Difference card. The [Difference card mockup](../../../docs/design/mockups/difference-card.html) and the [card use cases mockup](../../../docs/design/mockups/card-use-cases.html) show them in every state. `VeyrandiUI` has no native component for them yet, and every summary surface (Overview, Planning, Capital, trips, insights) needs these parts.
+DESIGN.md §2 and §4 define the hero figure, the summary sentence with an inline chip, and the Overview Difference card. The [Difference card mockup](../../../../docs/design/mockups/difference-card.html) and the [card use cases mockup](../../../../docs/design/mockups/card-use-cases.html) show them in every state. `VeyrandiUI` has no native component for them yet, and every summary surface (Overview, Planning, Capital, trips, insights) needs these parts.
 
 ## What Changes
 

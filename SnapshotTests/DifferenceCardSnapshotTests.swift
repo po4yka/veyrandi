@@ -5,7 +5,7 @@ import VeyrandiCore
 import VeyrandiUI
 import XCTest
 
-/// Reviewed renders of the Difference card (openspec/changes/add-summary-card). Synthetic data only.
+/// Reviewed renders of the Difference card (openspec/specs/summary-card). Synthetic data only.
 final class DifferenceCardSnapshotTests: XCTestCase {
     private static let english = Locale(identifier: "en_GB")
     private static let russian = Locale(identifier: "ru_RU")

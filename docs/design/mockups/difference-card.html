@@ -1198,7 +1198,7 @@ function renderNotes() {
       <li>The chip glyph is the Lucide icon as a custom symbol, so it scales with the text.</li>
     </ul>
     <h2>Native handoff</h2>
-    <p>The native contract is the OpenSpec change <code>openspec/changes/add-summary-card</code>. Native dates use the system interval format, so they read "1 – 24 Sep" and "1—24 сент." where this page writes "1–24 Sep" and "1–24 сен".</p>
+    <p>The native contract is the OpenSpec spec <code>openspec/specs/summary-card</code>. Native dates use the system interval format, so they read "1 – 24 Sep" and "1—24 сент." where this page writes "1–24 Sep" and "1–24 сен".</p>
     <table><tr><th>Surface</th><th>Native</th><th>First check</th></tr>
       <tr><td>Hero</td><td>Text with Geist Bold and Medium runs, tabular digits, minimumScaleFactor on one line</td><td>Snapshot at L, xxL, AX3 in both appearances; the sign stays with the digits in en and ru</td></tr>
       <tr><td>Sentence and chip</td><td>One Text with the chip interpolated and marked by a custom text attribute; a TextRenderer draws the capsule; ViewThatFits selects the capsule or the plain form; one localized string per sentence with typed placeholders</td><td>The fit rule: capsule only when the chip and its punctuation fit one line; a long name at 375 pt shows the plain form</td></tr>
