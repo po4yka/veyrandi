@@ -1,4 +1,4 @@
-"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation."""
+"""Signature moves of the root screens: structure that the template must keep. Move 1 is the track and strip language; move 2 is the context cover card; move 3 is the entity mark family; move 4 is the fact cards, the story page, and the Ask AI conversation; move 5 is the Flow diagram with flat bands."""
 import decimal
 import json
 import os
@@ -1126,3 +1126,148 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['storyParas'], ['This story shows amounts. Amounts are hidden.'])
         self.assertNotRegex(data['storyText'], r'€\d')
         self.assertNotRegex(data['subs'], r'€\d')
+
+
+SHORTFALL = "{const i = scenarioInput('normal'); i.ledger.forEach(x => { if (x.id === 'salary') x.amount = '900.00'; }); clearLedgerEdits(); D = deriveFixture(i);}"
+
+
+class FlowDiagramTests(unittest.TestCase):
+    """Signature move 5: Flow is a diagram with an Income node, category nodes, Other, a neutral Difference node, and flat bands."""
+
+    def test_flow_draws_the_nodes_and_flat_bands_and_the_list_moves_behind_show_as_list(self):
+        data = browser("""
+const doc = page.document, scroll = doc.getElementById('scroll');
+const nodes = scroll.querySelectorAll('.flow-n').map(n => n.getAttribute('style'));
+const labels = scroll.querySelectorAll('.flow-node').map(b => ({name: b.querySelector('.fn-name').textContent, amount: b.querySelector('.fn-amt').textContent, action: b.getAttribute('data-action')}));
+const out = {nodes, labels, bands: scroll.querySelectorAll('.flow-band').length, bandStyles: scroll.querySelectorAll('.flow-band').filter(b => b.getAttribute('style')).length,
+  inlineList: scroll.querySelectorAll('.preview-summary').length, head: scroll.querySelectorAll('.flow-src').map(x => x.textContent), cashColumns: scroll.querySelectorAll('.cash-columns').length};
+doc.querySelector('[data-action="flow-list"]').click();
+const dialog = doc.querySelector('[role="dialog"]').textContent;
+out.sheet = [dialog.includes('Pooled income'), dialog.includes('Records do not link an income source'), dialog.includes('€2,031.78')];
+console.log(JSON.stringify(out));
+""", "UI.flow = 'Flow'")
+        self.assertEqual(data['nodes'], ['fill:var(--cash-pos)'] + ['fill:var(--c-housing)', 'fill:var(--c-groceries)', 'fill:var(--c-eating)', 'fill:var(--c-transport)', 'fill:var(--neutral)', 'fill:var(--cash-ink)'])
+        self.assertEqual([(x['name'], x['amount'], x['action']) for x in data['labels']], [
+            ('Housing', '€752.50', 'category:housing'), ('Groceries', '€243.10', 'category:groceries'), ('Eating out', '€168.40', 'category:eating'),
+            ('Transport', '€96.22', 'category:transport'), ('Other', '€118.00', 'flow-other'), ('Difference', '+€2,031.78', 'detail')])
+        self.assertEqual((data['bands'], data['bandStyles'], data['inlineList'], data['cashColumns']), (6, 0, 0, 0))
+        self.assertEqual(data['head'], ['Income€3,410.00', 'Expense€1,378.22'])
+        self.assertEqual(data['sheet'], [True, True, True])
+
+    def test_node_heights_are_proportional_and_labels_are_44_pt_buttons_inside_the_plot(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+const rects = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), Number(n.getAttribute('height'))]);
+const slots = scroll.querySelectorAll('.flow-labels li').map(li => { const m = /top:([\\d.]+)px;height:([\\d.]+)px/.exec(li.getAttribute('style')); return [Number(m[1]), Number(m[2])]; });
+console.log(JSON.stringify({rects, slots, plot: Number(scroll.querySelector('.flow-plot').getAttribute('style').match(/height:([\\d.]+)px/)[1]), svg: scroll.querySelector('.flow-svg').getAttribute('viewBox')}));
+""", "UI.flow = 'Flow'")
+        income, right = data['rects'][0], data['rects'][1:]
+        self.assertEqual(income[0], 0)
+        self.assertAlmostEqual(income[1], sum(h for _, h in right), places=1)
+        self.assertAlmostEqual(sum(h for _, h in right) + 4 * (len(right) - 1), data['plot'], places=1)
+        self.assertTrue(all(h >= 8 for _, h in right))
+        scale = right[0][1] / 752.50
+        self.assertAlmostEqual(right[-1][1], 2031.78 * scale, delta=1.5)  # Difference is proportional; the small nodes sit near the minimum
+        self.assertEqual(len({x for x, _ in right}), 1)
+        for (top, height), (next_top, _) in zip(data['slots'], data['slots'][1:]):
+            self.assertGreaterEqual(height, 44)
+            self.assertLessEqual(top + height, next_top)
+        self.assertGreaterEqual(data['slots'][0][0], 0)
+        self.assertLessEqual(data['slots'][-1][0] + data['slots'][-1][1], data['plot'])
+        self.assertTrue(data['svg'].startswith('0 0 400 '))
+
+    def test_accessible_summary_and_node_order(self):
+        data = browser("""
+const scroll = page.document.getElementById('scroll');
+const group = scroll.querySelector('.flow-plot');
+console.log(JSON.stringify({role: group.getAttribute('role'), label: group.getAttribute('aria-label'), summary: scroll.querySelector('#' + group.getAttribute('aria-describedby')).textContent,
+  svg: scroll.querySelector('.flow-svg').getAttribute('aria-hidden'), order: scroll.querySelectorAll('.flow-labels li button').map(b => b.querySelector('.fn-name').textContent), list: scroll.querySelectorAll('.flow-labels').length}));
+""", "UI.flow = 'Flow'")
+        self.assertEqual((data['role'], data['svg'], data['list']), ('group', 'true', 1))
+        self.assertIn('Flow diagram', data['label'])
+        self.assertEqual(data['summary'], 'Income €3,410.00 is pooled and flows to Housing €752.50, Groceries €243.10, Eating out €168.40, Transport €96.22 and Other €118.00. The difference is +€2,031.78.')
+        self.assertEqual(data['order'], ['Housing', 'Groceries', 'Eating out', 'Transport', 'Other', 'Difference'])
+
+    def test_a_shortfall_is_a_neutral_source_node_and_the_difference_node_is_absent(self):
+        for setup, income in ((SHORTFALL, '€1,110.00'), ("selectReviewScenario('negative')", '€0.00')):
+            data = browser("""
+const scroll = page.document.getElementById('scroll');
+const nodes = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), n.getAttribute('style')]);
+console.log(JSON.stringify({nodes, names: scroll.querySelectorAll('.flow-labels li button').map(b => b.querySelector('.fn-name').textContent), head: scroll.querySelectorAll('.flow-left .flow-src').map(x => x.textContent),
+  summary: scroll.querySelector('#flow-summary').textContent}));
+""", "UI.flow = 'Flow'; " + setup)
+            self.assertNotIn('Difference', data['names'])
+            self.assertIn('fill:var(--cash-ink)', [style for x, style in data['nodes'] if x == 0][-1])
+            self.assertEqual(data['head'][0], 'Income' + income)
+            self.assertTrue(data['head'][1].startswith('Shortfall€'))
+            self.assertIn('is above income', data['summary'])
+
+    def test_hidden_mode_keeps_neutral_tracks_and_hides_marks_amounts_and_names(self):
+        outputs = []
+        for setup in ("selectReviewScenario('hidden')", "selectReviewScenario('negative'); hiddenAmounts = true"):
+            data = browser("""
+const scroll = page.document.getElementById('scroll');
+const chart = scroll.querySelector('.flow-chart');
+console.log(JSON.stringify({role: chart.getAttribute('role'), label: chart.getAttribute('aria-label'), tracks: scroll.querySelectorAll('.flow-track').length, marks: scroll.querySelectorAll('.flow-n, .flow-band, .flow-leader').length,
+  buttons: scroll.querySelectorAll('.flow-chart button').length, text: chart.textContent, html: chart.innerHTML.replace(/top:[\\d.]+px/, '')}));
+""", "UI.flow = 'Flow'; " + setup)
+            self.assertEqual(data['role'], 'img')
+            self.assertEqual(data['label'], 'Amounts are hidden; neutral chart tracks only')
+            self.assertEqual((data['tracks'], data['marks'], data['buttons']), (7, 0, 0))
+            self.assertEqual(data['text'], 'IncomeExpenseDifference')
+            self.assertNotRegex(data['text'], r'€|Housing|Shortfall')
+            outputs.append(data['html'])
+        self.assertEqual(outputs[0], outputs[1])  # the sign of the difference never changes the hidden diagram
+
+    def test_flow_holds_in_russian_and_in_every_text_size_and_width(self):
+        for variant in ("S.lang = 'ru'", "S.size = 'xxL'", "S.profile = 'compact'", "S.dark = true", "S.lead = 'ink'", "S.pal = 'copper'"):
+            data = browser("""
+const scroll = page.document.getElementById('scroll');
+console.log(JSON.stringify({nodes: scroll.querySelectorAll('.flow-n').length, bands: scroll.querySelectorAll('.flow-band').length, names: scroll.querySelectorAll('.flow-node .fn-name').map(x => x.textContent), head: scroll.querySelectorAll('.flow-src').map(x => x.textContent),
+  viewBox: scroll.querySelector('.flow-svg').getAttribute('viewBox'), summary: scroll.querySelector('#flow-summary').textContent}));
+""", variant + "; UI.flow = 'Flow'")
+            self.assertEqual((data['nodes'], data['bands'], len(data['names'])), (7, 6, 6), variant)
+            if variant == "S.lang = 'ru'":
+                self.assertEqual(data['names'], ['Жильё', 'Продукты', 'Кафе и рестораны', 'Транспорт', 'Остальные', 'Разница'])
+                self.assertEqual([x.replace('\u00a0', ' ') for x in data['head']], ['Доход3 410,00 €', 'Расход1 378,22 €'])
+                self.assertIn('Общий доход', data['summary'])
+            if variant == "S.profile = 'compact'":
+                self.assertTrue(data['viewBox'].startswith('0 0 335 '))
+
+    def test_notes_describe_the_diagram_and_mark_the_shortfall_and_hidden_layout_as_a_proposal(self):
+        data = browser("""
+const notes = page.document.getElementById('notes');
+const p = () => { const x = notes.querySelector('[data-proposal="flow-shortfall"]'); return [x.getAttribute('data-status'), x.getAttribute('data-shown')]; };
+const out = {over: p(), text: notes.textContent.includes('Flow diagram.')};
+page.run("UI.flow = 'Flow'; render()");
+out.flow = p();
+console.log(JSON.stringify(out));
+""")
+        self.assertEqual(data, {'over': ['proposed', 'false'], 'text': True, 'flow': ['proposed', 'true']})
+
+    def test_flow_adds_no_gradient(self):
+        for selector in ('.flow-chart', '.flow-head', '.flow-svg', '.flow-plot', '.flow-labels li', '.flow-node'):
+            self.assertNotIn('gradient', css_rule(selector), selector)
+        css = MOCKUP.read_text()
+        for rule in re.findall(r'(?m)^[^\n]*\.(?:flow-band|flow-track|flow-leader|fn-name|fn-amt)[^\n]*$', css):
+            self.assertNotRegex(rule, r'gradient|mask')
+        source = browser("console.log(JSON.stringify(page.run('flowChart.toString() + hiddenFlowChart.toString() + flowModel.toString()')));")
+        self.assertNotRegex(source, r'gradient|mask')
+        self.assertEqual(len(re.findall(r'<linearGradient|<radialGradient', css)), 0)
+
+    def test_flow_geometry_in_a_browser(self):
+        for fragment, setup in (('screen=overview', ''), ('screen=overview&size=xxL&lang=ru&profile=compact', ''), ('screen=overview&mode=dark', SHORTFALL)):
+            data = chrome_probe(fragment, setup + "UI.flow='Flow';render();", """
+const plot = document.querySelector('.flow-plot').getBoundingClientRect();
+const labels = [...document.querySelectorAll('.flow-node')].map(b => b.getBoundingClientRect());
+const svg = document.querySelector('.flow-svg').getBoundingClientRect();
+const style = getComputedStyle(document.querySelector('.flow-band'));
+return {plotW: plot.width, svgW: svg.width, heights: labels.map(r => r.height), inside: labels.every(r => r.left >= plot.left - 1 && r.right <= plot.right + 1 && r.top >= plot.top - 1 && r.bottom <= plot.bottom + 1),
+  overlap: labels.some((r, i) => i && r.top < labels[i - 1].bottom - 0.5), fill: style.fill, image: style.backgroundImage, scroll: document.documentElement.scrollWidth <= window.innerWidth};
+""")
+            self.assertAlmostEqual(data['plotW'], data['svgW'], delta=1, msg=fragment)
+            self.assertTrue(all(h >= 43.5 for h in data['heights']), (fragment, data['heights']))
+            self.assertTrue(data['inside'], fragment)
+            self.assertFalse(data['overlap'], fragment)
+            self.assertEqual(data['image'], 'none')
+            self.assertNotIn('gradient', data['fill'])

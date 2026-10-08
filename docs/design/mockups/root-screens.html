@@ -228,6 +228,23 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .cash-week-list button{display:block;width:100%;text-align:left;margin:8px 0}
 .cash-week-list button span{display:block;font:400 14px/1.5 var(--font-content)}
 .cash-week-list .cash-income{color:var(--lead-pos)}
+/* Flow diagram (signature move 5): flat neutral bands, 14 pt capsule nodes, 44 pt label buttons, one solid fill per shape, no gradient. */
+.flow-chart{--flow-rule:var(--lead-ink3)}.cashflow .flow-chart{--flow-rule:var(--label3)}
+.flow-head{position:relative;height:var(--fh);margin:14px 0 10px;font-size:13px;line-height:17px}
+.flow-left{position:absolute;left:0;top:0;width:calc(var(--lx) - 8px)}.flow-right{position:absolute;left:var(--lx);top:0;width:var(--lw)}
+.flow-src{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+.flow-src i{flex:none;width:8px;height:14px;border-radius:3px}
+.fn-name{color:var(--cash-ink);font-weight:500;overflow-wrap:anywhere}
+.fn-amt{color:var(--cash-secondary);font-variant-numeric:tabular-nums}.fn-amt.cash-income{color:var(--cash-pos)}
+.flow-plot{position:relative}
+.flow-svg{position:absolute;left:0;top:0;overflow:visible}
+.flow-band,.flow-track{fill:var(--cash-track)}
+.flow-leader{fill:none;stroke:var(--flow-rule);stroke-width:1}
+.flow-labels{list-style:none;margin:0;padding:0}
+.flow-labels li{position:absolute;left:var(--lx);width:var(--lw);display:flex}
+.flow-node{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:8px;border:0;background:none;padding:0;margin:0;text-align:left;font:400 13px/17px var(--font-content);color:var(--cash-ink)}
+button.flow-node{cursor:pointer}
+.app.xl .flow-head,.app.xl .flow-node{font-size:17px;line-height:22px}
 .app.xl .cash-readout{min-height:180px;font-size:18px}
 .app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
 .app.xl .cash-columns .wk{font-size:15px}
@@ -2570,6 +2587,98 @@ function hiddenCashChart() {
 function cashWeekList() {
   return `<p>${tr("September 2026 · EUR · all accounts · actual records through 24 Sep. Income minus Expense is Difference. Choose a covered week to select it in the chart.")}</p><div class="cash-week-list">${D.weeks.map((_, index) => { const r = cashWeek(index); return `<button type="button" data-action="cash-week:${index}" aria-pressed="${UI.cashSelection === index}" ${r.unavailable ? 'disabled' : ''}><b>${r.dates}${r.week.cur ? msg('cashReadoutCurrent') : ''}</b>${r.unavailable ? `<span>${tr("unavailable · future period; no recorded values; planned payments are outside this chart")}</span>` : `<span class="cash-income">${tr('Income')} ${m(r.incMinor / 100)}</span><span>${tr('Expense')} ${m(r.expMinor / 100)}</span><span>${tr('Difference')} ${m(r.diffMinor / 100, 'EUR', { sign: true })}</span>`}</button>`; }).join('')}</div>`;
 }
+/* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
+const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
+function flowGeometry() {
+  const xl = S.size === 'xxL', width = PROFILES[S.profile].width - 40, labelW = Math.round(width * (xl ? 0.52 : 0.46));
+  return { xl, width, labelW, labelX: width - labelW, nodeX: width - labelW - FLOW_LEAD - FLOW_NODE, plot: xl ? 360 : 284, slot: xl ? 56 : 44, line: xl ? 22 : 17, cw: xl ? 9.4 : 7 };
+}
+/* Heights proportional to the values; a node under the minimum takes the minimum and the others share the rest, so the column always fills `room`. */
+function flowHeights(values, room) {
+  const fixed = new Set();
+  for (;;) {
+    const free = values.map((_, i) => i).filter((i) => !fixed.has(i));
+    const k = (room - fixed.size * FLOW_MIN) / (free.reduce((sum, i) => sum + values[i], 0) || 1);
+    const small = free.filter((i) => values[i] * k < FLOW_MIN);
+    if (!small.length) return values.map((value, i) => (fixed.has(i) ? FLOW_MIN : value * k));
+    small.forEach((i) => fixed.add(i));
+  }
+}
+/* Label tops: centered on the node, pushed down then back up so no two label buttons overlap and all stay inside the plot. */
+function flowLabelTops(centers, slots, plot) {
+  const tops = centers.map((center, i) => center - slots[i] / 2);
+  for (let i = 0; i < tops.length; i++) tops[i] = Math.max(tops[i], i ? tops[i - 1] + slots[i - 1] + 2 : 0);
+  for (let i = tops.length - 1; i >= 0; i--) tops[i] = Math.min(tops[i], i === tops.length - 1 ? plot - slots[i] : tops[i + 1] - slots[i] - 2);
+  return tops;
+}
+function flowModel() {
+  const group = categoryGroups(D.cats, 'overview'), income = D.income, expense = D.expense, difference = r2(income - expense);
+  const right = group.shown.map(([id, value]) => ({ kind: 'category', id, name: categoryName(id), value, color: `var(--c-${CAT[id] ? id : 'uncat'})`, action: 'category:' + id }));
+  if (group.other.length) right.push({ kind: 'other', id: 'other', name: tr('Other'), value: group.otherTotal, color: 'var(--neutral)', action: 'flow-other' });
+  if (difference > 0) right.push({ kind: 'difference', id: 'difference', name: tr('Difference'), value: difference, color: 'var(--cash-ink)', action: 'detail' });
+  const left = [];
+  if (income > 0) left.push({ kind: 'income', name: tr('Income'), value: income, color: 'var(--cash-pos)' });
+  if (difference < 0) left.push({ kind: 'shortfall', name: tr('Shortfall'), value: -difference, color: 'var(--cash-ink)' });
+  return { group, income, expense, difference, right, left };
+}
+function flowChart() {
+  const g = flowGeometry(), model = flowModel(), { right, left } = model;
+  if (!right.length) return `<div class="cash-chart"><p class="private-note">${tr('No recorded expense in this scope.')}</p></div>`;
+  const slots = right.map((node) => {
+    const nameW = node.name.length * g.cw, amountW = fmt(node.value, 'EUR', { sign: node.kind === 'difference' }).length * g.cw, avail = g.labelW - 2;
+    const lines = nameW + 8 + amountW <= avail ? 1 : Math.ceil(nameW / avail) + 1;
+    return Math.max(g.slot, lines * g.line + 10);
+  });
+  const plot = Math.max(g.plot, slots.reduce((sum, h) => sum + h, 0) + 2 * (right.length - 1));
+  const heights = flowHeights(right.map((node) => node.value), plot - FLOW_GAP * (right.length - 1));
+  let y = 0;
+  const placed = right.map((node, i) => { const top = y; y += heights[i] + FLOW_GAP; return { ...node, top, h: heights[i] }; });
+  const column = heights.reduce((sum, h) => sum + h, 0), leftTop = (plot - column) / 2;
+  const leftHeights = flowHeights(left.map((node) => node.value), column);
+  let ly = leftTop;
+  const sources = left.map((node, i) => { const top = ly; ly += leftHeights[i]; return { ...node, top, h: leftHeights[i] }; });
+  const tops = flowLabelTops(placed.map((node) => node.top + node.h / 2), slots, plot);
+  const x0 = FLOW_NODE, x1 = g.nodeX, mid = (x0 + x1) / 2, f = (v) => +v.toFixed(2);
+  let used = leftTop;
+  const bands = placed.map((node) => {
+    const a = used, b = used + node.h; used = b;
+    return `<path class="flow-band" d="M${x0} ${f(a)}C${f(mid)} ${f(a)} ${f(mid)} ${f(node.top)} ${x1} ${f(node.top)}V${f(node.top + node.h)}C${f(mid)} ${f(node.top + node.h)} ${f(mid)} ${f(b)} ${x0} ${f(b)}Z"/>`;
+  }).join('');
+  const leaders = placed.map((node, i) => `<path class="flow-leader" d="M${x1 + FLOW_NODE} ${f(node.top + node.h / 2)}H${x1 + FLOW_NODE + 5}V${f(tops[i] + slots[i] / 2)}H${g.labelX - 3}"/>`).join('');
+  const rect = (node, x) => `<rect class="flow-n" x="${x}" y="${f(node.top)}" width="${FLOW_NODE}" height="${f(node.h)}" rx="${f(Math.min(FLOW_NODE / 2, node.h / 2))}" style="fill:${node.color}"/>`;
+  const nodes = sources.map((node) => rect(node, 0)).join('') + placed.map((node) => rect(node, x1)).join('');
+  const labels = placed.map((node, i) => {
+    const amount = fmt(node.value, 'EUR', { sign: node.kind === 'difference' });
+    const body = `<span class="fn-name">${esc(node.name)}</span><span class="fn-amt tab">${amount}</span>`;
+    const style = `top:${f(tops[i])}px;height:${slots[i]}px`;
+    if (node.kind === 'difference') {
+      const description = tr('Income minus actual expense');
+      ROW_DETAILS.set('flow:difference', { title: node.name, description, value: amount });
+      return `<li style="${style}"><button type="button" class="flow-node" data-action="detail" data-detail-key="flow:difference" data-title="${esc(node.name)}" data-description="${esc(description)}" data-value="${esc(amount)}">${body}</button></li>`;
+    }
+    return `<li style="${style}"><button type="button" class="flow-node" data-action="${esc(node.action)}" data-detail-key="${esc(node.action)}" data-title="${esc(node.name)}">${body}</button></li>`;
+  }).join('');
+  const source = (node) => `<div class="flow-src"><i style="background:${node.color}" aria-hidden="true"></i><span class="fn-name">${esc(node.name)}</span><span class="fn-amt tab${node.kind === 'income' ? ' cash-income' : ''}">${fmt(node.value)}</span></div>`;
+  const incomeLine = left.some((node) => node.kind === 'income') ? '' : source({ kind: 'income', name: tr('Income'), value: 0, color: 'var(--cash-track)' });
+  const parts = new Intl.ListFormat(appLocale(), { style: 'long', type: 'conjunction' }).format(placed.filter((node) => node.kind !== 'difference').map((node) => `${node.name} ${fmt(node.value)}`));
+  const summary = model.difference < 0
+    ? msg('flowSummaryShortfall', { expense: fmt(model.expense), income: fmt(model.income), shortfall: fmt(-model.difference), parts })
+    : msg('flowSummary', { income: fmt(model.income), parts, difference: fmt(model.difference, 'EUR', { sign: true }) });
+  const head = [...sources.filter((node) => node.kind === 'income').map(source), incomeLine, ...sources.filter((node) => node.kind === 'shortfall').map(source)].join('');
+  /* The header holds the source lines on the left and the Expense total on the right; its height follows the lines they need, so a long shortfall line never overlaps the plot. */
+  const sourceLines = [...(incomeLine ? [{ name: tr('Income'), value: 0 }] : []), ...sources].reduce((sum, node) => sum + Math.ceil((node.name.length + fmt(node.value).length + 1) * g.cw / (g.labelX - 24)), 0);
+  const headH = Math.max(sourceLines, Math.ceil((tr('Expense').length + fmt(model.expense).length + 1) * g.cw / g.labelW)) * g.line + 3;
+  return `<div class="cash-chart flow-chart" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${headH}px"><div class="flow-head"><div class="flow-left">${head}</div><div class="flow-right"><div class="flow-src"><span class="fn-name">${tr('Expense')}</span><span class="fn-amt tab">${fmt(model.expense)}</span></div></div></div><p class="vh" id="flow-summary">${summary}</p><div class="flow-plot" role="group" aria-label="${esc(tr('Flow diagram · pooled income to expenses · September · EUR'))}" aria-describedby="flow-summary" style="height:${f(plot)}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${f(plot)}" width="${g.width}" height="${f(plot)}" aria-hidden="true" focusable="false"><g>${bands}</g><g>${leaders}</g><g>${nodes}</g></svg><ol class="flow-labels">${labels}</ol></div><div class="cash-actions">${actionButton('Show as list', 'flow-list', 'aria-haspopup="dialog"')}</div></div>`;
+}
+/* Hidden mode keeps the tracks and hides the marks (DESIGN.md section 5): neutral equal tracks, no bands, no amounts, no category names or colors, and one neutral Difference node on the right whatever its sign. */
+function hiddenFlowChart() {
+  const g = flowGeometry(), group = categoryGroups(D.cats, 'overview'), n = Math.max(2, group.shown.length + (group.other.length ? 1 : 0) + 1);
+  const h = (g.plot - FLOW_GAP * (n - 1)) / n, f = (v) => +v.toFixed(2);
+  const track = (x, y, height) => `<rect class="flow-track" x="${x}" y="${f(y)}" width="${FLOW_NODE}" height="${f(height)}" rx="${FLOW_NODE / 2}"/>`;
+  const tracks = track(0, 0, g.plot) + Array.from({ length: n }, (_, i) => track(g.nodeX, i * (h + FLOW_GAP), h)).join('');
+  const top = (n - 1) * (h + FLOW_GAP) + h / 2 - g.slot / 2;
+  return `<div class="cash-chart flow-chart" role="img" aria-label="${esc(tr('Amounts are hidden; neutral chart tracks only'))}" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${g.line + 3}px"><div class="flow-head" aria-hidden="true"><div class="flow-left"><div class="flow-src"><span class="fn-name">${tr('Income')}</span></div></div><div class="flow-right"><div class="flow-src"><span class="fn-name">${tr('Expense')}</span></div></div></div><div class="flow-plot" aria-hidden="true" style="height:${g.plot}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${g.plot}" width="${g.width}" height="${g.plot}" focusable="false">${tracks}</svg><ol class="flow-labels"><li style="top:${f(top)}px;height:${g.slot}px"><span class="flow-node"><span class="fn-name">${tr('Difference')}</span></span></li></ol></div></div>`;
+}
 function leadOverview() {
   return `<div class="lead">
     ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
@@ -2577,7 +2686,7 @@ function leadOverview() {
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
     ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts')}</span></div>
-    ${UI.flow === 'Flow' ? flowList() : cashChart()}
+    ${UI.flow === 'Flow' ? flowChart() : cashChart()}
   </div>`;
 }
 /* Account row: native units stay the primary amount; a converted total goes to the secondary line (DESIGN.md §4). */
@@ -3376,6 +3485,9 @@ const RU_COPY = {
   "Return to current period": "К текущему периоду",
   "Return to September": "К сентябрю",
   "Cash flow · Weekly records": "Движение денег · операции по неделям",
+  "Cash flow · Pooled income": "Движение денег · общий доход",
+  "Shortfall": "Нехватка",
+  "Flow diagram · pooled income to expenses · September · EUR": "Схема потоков · общий доход и расходы · сентябрь · EUR",
   "All accounts · actual records · EUR": "Все счета · учтённые операции · EUR",
   "Source records": "Исходные операции",
   "Unavailable": "Недоступно",
@@ -3688,6 +3800,14 @@ const MESSAGES = {
   "otherCategoryCount": [
     "{count} smaller categories",
     "Остальные категории: {count}"
+  ],
+  "flowSummary": [
+    "Income {income} is pooled and flows to {parts}. The difference is {difference}.",
+    "Общий доход {income} распределяется по статьям: {parts}. Разница: {difference}."
+  ],
+  "flowSummaryShortfall": [
+    "Expense {expense} is above income {income}. Income and the shortfall {shortfall} flow to {parts}.",
+    "Расходы {expense} выше дохода {income}. Доход и нехватка {shortfall} распределяются по статьям: {parts}."
   ],
   "recordMatches": [
     "{count} matching records{private}",
@@ -4270,7 +4390,7 @@ function renderRecordList() {
 /* Hidden hero: the symbol keeps the locale position next to the hidden digits (DESIGN.md §2). */
 const hiddenHeroInner = () => (S.lang === 'ru' ? '<span>••••</span><span class="cur">€</span>' : '<span class="cur">€</span><span>••••</span>');
 function privateOverview() {
-  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>`;
+  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>`;
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   const accounts = sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) });
   const upcoming = sec({ title: 'Upcoming', chev: false, body: `<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: 'private-detail' })).join('')}</div>` });
@@ -4287,7 +4407,7 @@ function privateScreen() {
   if (S.screen === 'capital') return privateCapital();
   if (S.screen === 'overview') return privateOverview();
   const names = S.screen === 'capital' || S.screen === 'overview' ? D.accounts.map((x) => x.n) : S.screen === 'planning' ? D.upcoming.map((x) => x.n) : S.screen === 'transactions' ? filteredRecords().map((x) => x.title) : [];
-  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.flow === 'Over time' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? hiddenCashChart() : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
+  return `<div class="lead">${trow(T(S.screen), S.screen === 'capital' ? asof(fixtureDate('24 Sep')) : stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><p class="private-note">${tr("Amounts are hidden. Financial marks, comparisons, and sensitive facts are hidden too.")}</p>${S.screen === 'overview' && UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>${S.screen === 'transactions' ? recordFilters() : ''}<div class="page">${S.screen === 'analytics' ? privateAnalytics() : ''}${S.screen === 'transactions' && !names.length ? `<p class="private-note">${tr("No matching records. Amount matching is off while amounts are hidden.")}</p>` : ''}${names.map((name) => row({ t: esc(name), s: tr("Amounts are hidden"), route: 'private-detail' })).join('')}</div>`;
 }
 const sheetValue = (value) => typeof value === 'function' ? value() : value;
 const actionButton = (label, action, extra = '') => `<button type="button" data-action="${esc(action)}" ${extra}>${esc(tr(label))}</button>`;
@@ -4447,6 +4567,7 @@ function handleAction(action, el) {
   }
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; } render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
+  if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList()); return; }
   if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
   if (action.startsWith('category-records:')) {
     if (hiddenAmounts) { showSheet(() => 'Categories',() => ''); return; }
@@ -4686,7 +4807,7 @@ function renderPanel() {
   }));
 }
 const NOTES = {
-  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
   planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Expand opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
@@ -4709,6 +4830,7 @@ function renderNotes() {
     ['entity-stickers', 'Sticker entity marks', S.chips === 'sticker' && !!document.querySelector('.g.die'), 'In the sticker chip style the record detail lead, the subscription marks, and the trip mark in the Analytics report list use a die-cut tile: a solid identity color, a 2.5 pt keyline, a soft shadow, and a -6 degree tilt. Category rows stay flat tiles. DESIGN.md names the sticker only for the sentence chip and the trip cover. In the flat style the same marks are flat tiles.'],
     ['fact-card', 'Count-hero fact card', !!document.querySelector('.fcard'), 'The Insight block on Overview and the lead of the Analytics Insights list are a solid 26 pt card with a count hero (80 h in Geist Bold 34 pt, the unit at 0.6), a 10 pt capsule bar, the share line, and one action. DESIGN.md section 4 gives a block no hero figure and lists the Insights block as fact, visual explanation, and detail action. The three other insight rows carry an exact fact and a label-color dot until opened.'],
     ['story-proof', 'Story proof visuals', !!document.querySelector('.sproof'), 'Each story paragraph carries one neutral proof visual from the product chart language: two capsule tracks, the category share strip, week columns on tracks, and a coverage bar. DESIGN.md section 7 lists a cover, paragraphs, and then rows. Every visual has a text label and its exact values stay in the source rows.'],
+    ['flow-shortfall', 'Flow shortfall source and hidden tracks', !!document.querySelector('.flow-chart'), 'When the expense is above the income, the shortfall is a neutral source node under the Income node, the Difference node is absent, and the bands leave the pooled left column, so no band names which source paid which category. In hidden mode Flow keeps neutral equal tracks with one Difference track on the right whatever its sign, and drops the bands, the amounts, the category names, and the colors. DESIGN.md section 5 names a shortfall node and one neutral node in hidden mode but gives neither a place nor a track layout.'],
     ['hero-size', '48 pt lead hero', S.size === 'L' && !hiddenAmounts && !!document.querySelector('.scroll .hero:not(.hero-state)'), 'A nominal 48 pt hero in the normal-size CSS template; larger text changes its size. The card hero uses 34 pt.'],
     ['space-avatar', 'Space avatar', true, 'A glass avatar with the space monogram at the leading toolbar edge of every root screen opens Settings with the space switcher. The monogram is the first grapheme of the name (two or three letters when spaces would share it) on a neutral disc, and the tint appears only as the ring of the current space and the focus ring; this is also a proposal. The space subtitle keeps a quick switcher menu. DESIGN.md §3 asks for one consistent account or space menu and does not fix its control.'],
   ];
@@ -4720,6 +4842,7 @@ function renderNotes() {
     <p><b>Title row.</b> The CSS template places the large title, space menu, and period control together. Scroll classes switch to an inline title; native navigation behavior is unrun.</p>
     <p><b>Settings.</b> The avatar opens one sheet: the spaces with New space and Join, Hide amounts and the lock, the sync status, then rows grouped by the DESIGN.md §12 scopes (this space; you in this space; you on all spaces) and Help. Each row pushes a level with Back. The Flows panel starts first-launch setup, locks the app, and selects the setup save result and the sync state. Nothing is saved and no service is called.</p>
     <p><b>Tracks and strips.</b> Quantities use a neutral ink fill on a neutral rounded track: the Transactions day bar, the Subscriptions and Capital share tracks, and the Capital balance bar. Category and content colors stay on the category strip, the category rows, and the envelope bar. Hidden mode keeps the tracks and hides the fills, the labels, and the percent text. A fill never carries meaning alone: the amount, the share, or the key beside it says the same in words.</p>
+    <p><b>Flow diagram.</b> Flow draws a 14 pt Income capsule in the positive color on the left and, on the right, 14 pt capsules for the four largest categories in their category colors, Other in the neutral gray, and Difference in the ink, with heights proportional to the amounts (8 pt at least) and 4 pt gaps. Flat bands in the neutral track color join the pooled Income node to every right node: no gradient, no fade, and no band from an income source to a category. Each label is a 44 pt button in the system font with the name and the amount; a thin leader joins a label to its node. The header states the Income and Expense totals. The group reads as one summary sentence and the nodes follow in order (each category, Other, Difference). Show as list opens the exact list. Hidden mode keeps neutral tracks and hides the bands and the amounts.</p>
     <p><b>Envelope bars.</b> An envelope bar is 8 pt tall in the category color on the neutral track. An over envelope keeps the category fill up to the limit, shows a 2 pt gap at the limit, then the negative overflow, and no pace tick. Rows rank over, ahead, then on pace.</p>
     <p><b>Context cover card.</b> The Tbilisi trip is a solid card with an 18 pt cover in the palette middle color, the Lucide luggage drawn large in the pale color and cropped at the bottom corner, the name, the dates, and the days to start in Geist Bold. Under the cover, one line states the recorded spend of the planned total over a 4 pt neutral track with an ink fill. The text color of the cover is chosen per palette to hold 4.5:1. The trip page leads with the same cover. Hidden mode keeps the cover and the track and drops the amounts and the fill. The cover zooms into the trip page in 320 ms, and Reduce Motion replaces the view at once.</p>
     <p><b>Entity marks.</b> One 40 pt mark column leads every list. A recorded category row shows the tile: the category color mixed into the surface (14 % in light, 22 % in dark) behind the category-colored Lucide glyph, with a 13 pt corner. A planned occurrence keeps the solid 1.5 pt ring with no fill at the same size. Income uses the positive color; Transfer and Uncategorized use a neutral tile. The record detail leads with the same tile at 56 pt, the payee at 22 pt in the system font, and the category name under it; the hero follows. A subscription shows its item glyph in the Subscriptions category color, so Upcoming (ring) and Subscriptions (tile) share one hue, and no brand color is invented. The glyph on the tile was checked by calculation, not in a browser; native icon output is unrun.</p>

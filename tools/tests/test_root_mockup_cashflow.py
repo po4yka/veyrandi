@@ -159,7 +159,10 @@ console.log(JSON.stringify({tracks, hiddenBlockTracks, flowTracks:page.document.
 page.document.querySelector('[data-action="cash-week:0"]').click();
 const before = page.document.querySelector('.cash-readout').textContent;
 page.document.querySelector('[data-action="segment:Cash flow view:Flow"]').click();
-const flow = page.document.getElementById('scroll').textContent;
+const diagram = page.document.getElementById('scroll').textContent;
+page.document.querySelector('[data-action="flow-list"]').click();
+const flow = diagram + ' ' + page.document.querySelector('[role="dialog"]').textContent;
+page.document.querySelector('[data-action="close"]')?.click();
 page.document.querySelector('[data-action="segment:Cash flow view:Over time"]').click();
 const future = page.document.querySelector('.cash-columns [data-action="cash-week:4"]').innerHTML;
 console.log(JSON.stringify({before, after:page.document.querySelector('.cash-readout').textContent, flow, future, count:page.run('D.ledger.length'), income:page.run('D.income'), expense:page.run('D.expense')}));
