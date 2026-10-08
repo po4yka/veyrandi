@@ -129,7 +129,7 @@ class PaletteBoardTests(unittest.TestCase):
                 assert.ok(tile.getAttribute('style').includes(`--on-tint:${mode === 'dark' ? p.darkInk : '#FFFFFF'}`));
                 assert.equal(tile.querySelectorAll('.btn-prom').length, 1, 'Add capsule');
                 assert.ok(tile.querySelector('.btn-prom').textContent.includes('Add'));
-                assert.ok(tile.querySelector('.seg .on').textContent.includes('Flow'), 'selected segment');
+                assert.ok(tile.querySelector('.seg .on').textContent.includes('Over time'), 'selected segment');
                 assert.equal(tile.querySelectorAll('.lnk').length, 1, 'link');
                 const svg = tile.querySelector('svg.chart');
                 assert.ok(svg.getAttribute('aria-label').includes('trend line'), 'text equivalent for the chart');

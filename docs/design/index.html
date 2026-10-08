@@ -160,15 +160,12 @@ code{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;background:#F2F2F7;pa
 .scale span{font-size:11px;color:var(--label2);text-align:center;display:block;margin-top:4px}
 svg.chart{display:block;width:100%;max-width:420px;height:auto;overflow:visible}
 svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
-.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .ctl{display:inline-flex;align-items:center;gap:8px;margin-top:10px}
 .btn-prom{background:var(--tint);color:var(--on-tint);border:0;border-radius:999px;padding:7px 14px;font:600 15px var(--font-content)}
 .seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:2px}
 .seg span{padding:4px 10px;border-radius:7px;font:500 13px var(--font-content);color:var(--label)}
 .seg span.on{background:var(--bg);box-shadow:0 1px 2px rgba(0,0,0,.12);color:var(--tint);font-weight:600}
 .lnk{color:var(--tint);font:400 15px var(--font-content)}
-.strip{display:flex;gap:2px;height:10px;border-radius:5px;overflow:hidden;margin:8px 0 6px}
-.strip i{display:block;height:100%}
 
 /* ===== palette board: one tile per palette on the stage surface. A tile is neutral; only its bands, its tint roles, and its cover carry the palette colors. ===== */
 .stage[data-stage=palettes]{position:static}
@@ -201,6 +198,137 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .board>h4{margin:0 0 4px;font-size:15px}
 .board>p{margin:0 0 10px}
 .pnote{margin:var(--inset) 0 0;padding:0 14px;font:400 11px/1.3 var(--font-content);color:var(--cap)}
+
+/* ===== Chart gallery (DESIGN.md §5): one tile per chart rule. The markup and the sizes are those of mockups/root-screens.html (cashChart, flowChart, paceChart, mini, categoryBreakdown, netWorthChart, the goal ring); the class names differ only where the hub already owns a name. A tile sits on the lead surface, so it reads the lead tokens like a block in the lead sheet. test_design_index_charts.py compares the key facts with the root mockup. ===== */
+.pair.wide .pair-grid{grid-template-columns:minmax(0,1fr)}
+.pair.wide .stage{position:static}
+.spec[data-spec=charts]{padding:var(--inset)}
+.gal-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:6px 10px 10px;font:400 13px/1.3 var(--font-content);color:var(--label2)}
+.gal-bar b{font-weight:600;color:var(--label)}
+.gal{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--inset);align-items:start}
+@container (min-width:760px){.gal{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ctile{--lead-pos:var(--pos);--lead-warn:var(--warn);--lead-neg:var(--neg);--lead-cap:rgba(60,60,67,.80);--tint-lead:var(--tint);--tile-mix:14%;
+  --bg:var(--lead);--label:var(--lead-ink);--label2:var(--lead-ink2);--label3:var(--lead-ink3);--cap:var(--lead-cap);--fill:var(--lead-fill);--fill2:var(--lead-fill);--track:var(--lead-track);--ink:var(--lead-ink);
+  background:var(--lead);color:var(--lead-ink);border-radius:var(--r3);padding:16px;min-width:0;margin:0}
+.spec.dark .ctile{--lead-cap:rgba(235,235,245,.72);--tile-mix:22%}
+.ctile h4{margin:0;font:600 15px/1.3 var(--font-content);color:var(--lead-ink)}
+.ctile .rulet{margin:2px 0 0;max-width:none;font:400 13px/1.35 var(--font-content);color:var(--lead-cap)}
+.ctile .cbody{margin-top:12px;min-width:0}
+.ctile .ceq{margin:12px 0 0;max-width:none;font:400 13px/1.35 var(--font-content);color:var(--lead-cap)}
+.ctile button{font-family:var(--font-content)}
+.ctile button:focus-visible,.gal-bar button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.ctile .tab{font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.gseg{display:inline-flex;background:var(--lead-fill);border-radius:16px;padding:2px;height:32px;box-sizing:border-box}
+.gseg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--lead-ink);cursor:pointer}
+.gseg button[aria-pressed=true]{background:#FFF;color:#000;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
+.spec.dark .gseg button[aria-pressed=true]{background:rgba(255,255,255,.26);color:#FFF;box-shadow:none}
+.ctile .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}
+.ctile .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
+.ctile .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
+.ctile .legend .sw.lim{border-top:1px dashed var(--lead-ink2)}
+.ctile .legend svg{width:16px;height:8px;border-radius:2px;overflow:hidden;background:var(--lead-track);flex:none}
+/* Over time: paired columns on one zero-based scale, the readout slot above the plot */
+.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);color:var(--cash-ink);font-family:var(--font-content)}
+.cash-readout{min-height:132px;box-sizing:border-box;padding:14px 0 8px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.4}
+.cash-readout p{margin:0;max-width:none;color:var(--cash-secondary)}
+.cash-readout .cash-dates{margin-bottom:10px;color:var(--cash-ink);font-weight:600}
+.cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
+.cash-values span{display:block;color:var(--cash-secondary);font-size:13px}
+.cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.cash-values .cash-income{color:var(--cash-pos)}
+.cash-columns{display:flex;align-items:stretch;gap:4px;height:170px;position:relative}
+.cash-columns .wk{flex:1;min-width:0;border:0;background:none;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;font:400 12px var(--font-content);color:var(--cash-ink);cursor:pointer}
+.cash-columns .wk[aria-pressed=true]{background:var(--cash-band)}
+.cash-columns .wk[disabled]{cursor:default;color:var(--cash-secondary)}
+.cash-columns .duo{height:120px;display:flex;align-items:flex-end;gap:4px}
+.cash-columns .tr{width:16px;height:120px;border-radius:6px;background:var(--cash-track);position:relative;overflow:hidden}
+.cash-columns .tr i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--cash-ink)}
+.cash-columns .tr i[data-series=income]{background:var(--cash-pos)}
+.cash-columns .wk.cur .cash-axis{font-weight:600}
+.cash-key{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13px;color:var(--cash-secondary);margin:4px 0 0}
+.cash-key span{display:inline-flex;align-items:center;gap:5px}.cash-key i{display:inline-block;width:8px;height:14px;border-radius:3px;background:var(--cash-ink)}
+.cash-key .cash-income i{background:var(--cash-pos)}
+.cash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cash-chips button,.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint);font:500 14px var(--font-content);cursor:pointer}
+.cash-chips button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--cash-ink)}
+.cash-chips button[disabled]{color:var(--cash-secondary);cursor:default}
+.cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+/* Flow: flat neutral bands, 14 pt capsule nodes, 44 pt label buttons, one solid fill per shape */
+.flow-chart{--flow-rule:var(--lead-ink3)}
+.flow-head{position:relative;height:var(--fh);margin:14px 0 10px;font-size:13px;line-height:17px}
+.flow-left{position:absolute;left:0;top:0;width:calc(var(--lx) - 8px)}.flow-right{position:absolute;left:var(--lx);top:0;width:var(--lw)}
+.flow-src{display:flex;flex-wrap:wrap;align-items:center;column-gap:8px}
+.flow-src i{flex:none;width:8px;height:14px;border-radius:3px}
+.fn-name{color:var(--cash-ink);font-weight:500;overflow-wrap:anywhere}
+.fn-amt{color:var(--cash-secondary);font-variant-numeric:tabular-nums}.fn-amt.cash-income{color:var(--cash-pos)}
+.flow-plot{position:relative}
+.flow-svg{position:absolute;left:0;top:0;overflow:visible}
+.flow-band,.flow-track{fill:var(--cash-track)}
+.flow-leader{fill:none;stroke:var(--flow-rule);stroke-width:1}
+.flow-labels{list-style:none;margin:0;padding:0}
+.flow-labels li{position:absolute;left:var(--lx);width:var(--lw);display:flex;margin:0;max-width:none}
+.flow-node{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:8px;border:0;background:none;padding:0;margin:0;text-align:left;font:400 13px/17px var(--font-content);color:var(--cash-ink)}
+.spec.xl .flow-head,.spec.xl .flow-node{font-size:17px;line-height:22px}
+.spec.xl .cash-readout{min-height:180px;font-size:18px}
+.spec.xl .cash-values span{font-size:16px}.spec.xl .cash-values strong{font-size:20px}
+.spec.xl .cash-columns .wk{font-size:15px}
+.spec.xl .cash-chips button,.spec.xl .cash-actions button{font-size:18px}
+.spec.xl .cash-key{font-size:17px}
+/* Charts in SVG: pace, line, planned columns */
+.ctile svg.pace,.ctile svg.line,.ctile svg.plan{display:block;width:100%;max-width:var(--w,400px);overflow:visible}
+.ctile svg.pace{height:140px;margin-top:2px}
+.ctile svg.line{height:140px}
+.ctile svg.plan+svg.pace{margin-top:16px}
+.ctile svg.plan{height:auto}
+.ctile svg.pace .ann{fill:var(--lead-fill)}.ctile svg.pace .ann.neg{fill:color-mix(in srgb,var(--lead-neg) 12%,transparent)}
+.ctile svg .lbl{font:400 12px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums}
+.ctile svg .lbl.cur{fill:var(--lead-ink);font-weight:600}
+.ctile svg.pace .lbl.delta{fill:var(--lead-ink);font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.ctile svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
+.ctile svg .ln{fill:var(--lead-ink)}
+.ctile svg .trk{fill:var(--lead-track)}
+.spec.xl .ctile svg.pace .lbl,.spec.xl .ctile svg.line .lbl,.spec.xl .ctile svg.plan .lbl{font-size:15px}
+.spec.xl .ctile svg.pace .lbl.delta{font-size:16px}
+.spec.xl .ctile svg.pace,.spec.xl .ctile svg.line{height:170px}
+/* Rows, marks, share strip, envelope bar, ring */
+.ctile .rows{display:flex;flex-direction:column;margin:0;padding:0;list-style:none}
+.ctile .rows>li{margin:0;max-width:none;color:inherit}
+.ctile .row{display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;row-gap:6px;padding:11px 0;min-height:48px;position:relative}
+.ctile .rows>li+li .row::before,.ctile .row+.row::before{content:"";position:absolute;left:54px;right:0;top:0;height:.5px;background:var(--sep)}
+.ctile .row .tx{flex:1 1 120px;min-width:0}
+.ctile .row .t{font:400 17px/1.25 var(--font-content);color:var(--label);overflow-wrap:anywhere}
+.ctile .row .s{font:400 13px/1.3 var(--font-content);color:var(--label2);margin-top:2px;overflow-wrap:anywhere}
+.ctile .row .s .pl-st{display:inline-flex;vertical-align:-.08em;font-style:normal}
+.ctile .row .s .pl-st.neg{color:var(--neg)}.ctile .row .s .pl-st.warn{color:var(--warn)}
+.ctile .row .amt{text-align:right;flex:none;margin-left:auto}
+.ctile .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.ctile .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ctile .g.tile{width:40px;height:40px;flex:none;box-sizing:border-box;display:flex;align-items:center;justify-content:center;color:var(--cc);border-radius:13px;background:color-mix(in srgb,var(--cc) var(--tile-mix),var(--lead))}
+.ctile .g.tile .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
+.ctile .g.tile.neutral{--cc:var(--label);background:var(--fill2)}
+.ctile .sf{display:inline-block;fill:currentColor;vertical-align:middle}
+.mini{height:8px;border-radius:4px;background:var(--track);position:relative;margin-top:8px;flex:1 1 100%}
+.mini i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--cc,var(--ink))}
+.mini i.over{background:var(--neg);left:auto;right:0}
+.mini b{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:var(--label);box-shadow:0 0 0 1.5px var(--bg);border-radius:1px}
+.strip{--on-identity:#FFF;display:flex;gap:2px;height:16px;border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.spec.dark .strip{--on-identity:#1C1C1E}
+.strip i{display:flex;align-items:center;min-width:0;height:100%;background:var(--cc)}
+.strip.off{background:var(--track)}
+.strip .sl{font:600 12px/16px var(--font-content);color:var(--on-identity);padding:0 8px;white-space:nowrap;overflow:hidden;min-width:0}
+.strip-cap{font:400 13px/1.3 var(--font-content);color:var(--lead-cap);margin:0 0 4px;max-width:none}
+.ringrow{position:relative;width:40px;height:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
+.ringrow svg.rg{width:40px;height:40px;flex:none}
+.ringrow .lc{position:absolute;left:11px;top:11px;width:18px;height:18px;color:var(--ink);stroke-width:2}
+.spec.xl .ctile .row .t{font-size:21px}.spec.xl .ctile .row .s{font-size:16px}.spec.xl .ctile .row .amt .a{font-size:21px}.spec.xl .ctile .row .amt .b{font-size:16px}
+.spec.xl .strip .sl{font-size:14px}
+.spec.xl .ctile .legend,.spec.xl .ctile .rulet,.spec.xl .ctile .ceq,.spec.xl .ctile .strip-cap{font-size:15px}
+.spec.xl .gseg button{font-size:15px}
+.gseg button{position:relative}
+.gseg button::after{content:"";position:absolute;left:-1px;right:-1px;top:-6px;bottom:-6px}
+.ctile .pl-st .sf{font-size:11px}
+.ctile .row .s>.sf{font-size:12px}
 
 /* ===== Foundations: each subsection is a pair, the rule beside the specimen that proves it ===== */
 /* .pair > .pair-grid > .rule + .stage, then an optional .extra for reference tables. A later board fills a stage with its own .spec; it does not change this structure. */
@@ -409,7 +537,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     </div>
   </article>
 
-  <article class="pair" id="charts" aria-labelledby="charts-h">
+  <article class="pair wide" id="charts" aria-labelledby="charts-h">
     <div class="pair-grid">
       <div class="rule">
         <h3 id="charts-h">Charts <span class="ref">DESIGN.md §5</span></h3>
@@ -548,6 +676,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
   <table>
     <tr><th>Check</th><th>Covers</th></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_foundations.py</code></td><td>The Foundations pairs: every subsection is a rule column and a stage, at most four visible rule lines, no rule text lost to the Full rule disclosure, the concentric radius tokens, and the stage following the shared review state.</td></tr>
+    <tr><td class="k"><code>tools/tests/test_design_index_charts.py</code></td><td>The chart gallery: eight tiles, each with a title, a rule, a chart, and a text equivalent; the control order, the week labels, the column and track radius, the fixture values, the stripe pattern, and the ring gap compared with the root mockup; the amounts control and the hidden variant of every tile; no gradient, no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_palette.py</code></td><td>The palette board and the token board: each tile's bands, hex values, and tint roles; the Harbor proposal mark; the selected tile; token and category values compared with the stylesheet; the neutral spacing squares.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index.py</code></td><td>This page: every mockup is registered and linked, the shared review state reaches every current mockup through its address, and the page loads no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_root_mockup_*.py</code></td><td>Root screens: actions, adaptive content width, annotations, audit repairs, budget, Capital, cash flow, categories, composition, data, localization, periods, scenarios, security of address inputs, semantics, and state.</td></tr>
@@ -580,7 +709,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 </main>
 <script>
 /* ===== Veyrandi design documentation. The review state, the artifact registry, and the specimens. ===== */
-const ICONS = {"SF":{"square.grid.2x2":[0.8989,0.8989,0.0972,1841,1841,"M191 838H647C774 838 838 775 838 643V195C838 64 774 0 647 0H191C64 0 0 64 0 195V643C0 775 64 838 191 838ZM193 697C158 697 141 679 141 642V195C141 159 158 141 193 141H644C679 141 697 159 697 195V642C697 679 679 697 644 697ZM1195 838H1650C1777 838 1841 775 1841 643V195C1841 64 1777 0 1650 0H1195C1067 0 1003 64 1003 195V643C1003 775 1067 838 1195 838ZM1197 697C1161 697 1144 679 1144 642V195C1144 159 1161 141 1197 141H1648C1683 141 1700 159 1700 195V642C1700 679 1683 697 1648 697ZM191 1841H647C774 1841 838 1778 838 1646V1199C838 1067 774 1004 647 1004H191C64 1004 0 1067 0 1199V1646C0 1778 64 1841 191 1841ZM193 1700C158 1700 141 1682 141 1647V1199C141 1163 158 1145 193 1145H644C679 1145 697 1163 697 1199V1647C697 1682 679 1700 644 1700ZM1195 1841H1650C1777 1841 1841 1778 1841 1646V1199C1841 1067 1777 1004 1650 1004H1195C1067 1004 1003 1067 1003 1199V1646C1003 1778 1067 1841 1195 1841ZM1197 1700C1161 1700 1144 1682 1144 1647V1199C1144 1163 1161 1145 1197 1145H1648C1683 1145 1700 1163 1700 1199V1647C1700 1682 1683 1700 1648 1700Z"],"list.bullet.rectangle":[1.1514,0.8989,0.0972,2358,1841,"M474 547C526 547 567 505 567 454C567 402 526 361 474 361C424 361 381 403 381 454C381 504 424 547 474 547ZM474 853C526 853 567 811 567 760C567 708 526 667 474 667C424 667 381 709 381 760C381 810 424 853 474 853ZM474 1158C526 1158 567 1117 567 1065C567 1014 526 973 474 973C423 973 381 1015 381 1065C381 1117 423 1158 474 1158ZM474 1479C526 1479 567 1437 567 1386C567 1334 526 1292 474 1292C424 1292 381 1335 381 1386C381 1436 424 1479 474 1479ZM776 515H1920C1956 515 1983 488 1983 454C1983 419 1955 391 1920 391H776C741 391 713 419 713 454C713 488 740 515 776 515ZM776 822H1410C1444 822 1472 794 1472 760C1472 726 1444 697 1410 697H776C741 697 713 726 713 760C713 794 741 822 776 822ZM776 1128H1920C1956 1128 1983 1101 1983 1065C1983 1031 1956 1004 1920 1004H776C740 1004 713 1031 713 1065C713 1101 740 1128 776 1128ZM776 1448H1410C1444 1448 1472 1420 1472 1386C1472 1351 1445 1324 1410 1324H776C740 1324 713 1351 713 1386C713 1420 741 1448 776 1448ZM314 1841H2044C2254 1841 2358 1738 2358 1532V310C2358 104 2254 0 2044 0H314C105 0 0 104 0 310V1532C0 1738 105 1841 314 1841ZM316 1680C216 1680 161 1627 161 1523V319C161 215 216 161 316 161H2042C2141 161 2197 215 2197 319V1523C2197 1627 2141 1680 2042 1680Z"],"calendar.badge.clock":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1677 1599C1642 1599 1614 1571 1614 1537C1614 1504 1643 1476 1677 1476H1857V1225C1857 1192 1885 1165 1919 1165C1953 1165 1981 1192 1981 1225V1537C1981 1572 1954 1599 1919 1599Z"],"building.classical.columns":[1.0903,1.042,0.1685,2233,2134,"M173 686H2060C2115 686 2147 646 2147 605C2147 575 2130 549 2093 528L1239 35C1199 12 1157 0 1116 0C1075 0 1032 12 994 35L140 528C102 549 86 575 86 605C86 646 118 686 173 686ZM401 565 1077 185C1089 178 1104 174 1116 174C1129 174 1143 178 1156 185L1832 565L1842 535H391ZM228 893H495C532 893 554 872 554 835V821C554 784 532 762 495 762H228C191 762 169 784 169 821V835C169 872 191 893 228 893ZM286 1793H437V865H286ZM228 1896H495C532 1896 554 1875 554 1837V1823C554 1786 532 1765 495 1765H228C191 1765 169 1786 169 1823V1837C169 1875 191 1896 228 1896ZM732 893H998C1036 893 1057 872 1057 835V821C1057 784 1036 762 998 762H732C694 762 673 784 673 821V835C673 872 694 893 732 893ZM789 1793H940V865H789ZM732 1896H998C1036 1896 1057 1875 1057 1837V1823C1057 1786 1036 1765 998 1765H732C694 1765 673 1786 673 1823V1837C673 1875 694 1896 732 1896ZM1235 893H1501C1539 893 1561 872 1561 835V821C1561 784 1539 762 1501 762H1235C1197 762 1176 784 1176 821V835C1176 872 1197 893 1235 893ZM1293 1793H1444V865H1293ZM1235 1896H1501C1539 1896 1561 1875 1561 1837V1823C1561 1786 1539 1765 1501 1765H1235C1197 1765 1176 1786 1176 1823V1837C1176 1875 1197 1896 1235 1896ZM1738 893H2005C2042 893 2064 872 2064 835V821C2064 784 2042 762 2005 762H1738C1701 762 1679 784 1679 821V835C1679 872 1701 893 1738 893ZM1797 1793H1948V865H1797ZM1738 1896H2005C2042 1896 2064 1875 2064 1837V1823C2064 1786 2042 1765 2005 1765H1738C1701 1765 1679 1786 1679 1823V1837C1679 1875 1701 1896 1738 1896ZM80 2134H2152C2196 2134 2233 2097 2233 2053C2233 2009 2196 1973 2152 1973H80C36 1973 0 2009 0 2053C0 2097 36 2134 80 2134Z"],"chart.bar.xaxis":[1.0894,0.9019,0.0986,2231,1847,"M94 1433C94 1489 130 1522 187 1522H418C476 1522 512 1489 512 1433V548C512 493 476 459 418 459H187C130 459 94 493 94 548ZM636 1433C636 1489 671 1522 728 1522H960C1017 1522 1053 1489 1053 1433V89C1053 33 1017 0 960 0H728C671 0 636 33 636 89ZM1177 1433C1177 1489 1213 1522 1270 1522H1501C1559 1522 1595 1489 1595 1433V317C1595 261 1559 228 1501 228H1270C1213 228 1177 261 1177 317ZM1719 1433C1719 1489 1754 1522 1812 1522H2043C2100 1522 2136 1489 2136 1433V772C2136 716 2100 682 2043 682H1812C1754 682 1719 716 1719 772ZM0 1767C0 1812 37 1847 80 1847H2150C2194 1847 2231 1812 2231 1767C2231 1723 2194 1687 2150 1687H80C37 1687 0 1723 0 1767Z"],"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"ellipsis.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM553 1164C632 1164 697 1099 697 1019C697 939 631 874 553 874C473 874 408 939 408 1019C408 1099 473 1164 553 1164ZM1019 1164C1099 1164 1164 1099 1164 1019C1164 939 1099 874 1019 874C939 874 874 939 874 1019C874 1099 939 1164 1019 1164ZM1486 1164C1565 1164 1631 1099 1631 1019C1631 939 1565 874 1486 874C1406 874 1341 939 1341 1019C1341 1099 1406 1164 1486 1164Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"],"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"]},"LUCIDE":{"calendar-sync":"<path d=\"M11 10v4h4\" /> <path d=\"m11 14 1.535-1.605a5 5 0 018 1.5\" /> <path d=\"M16 2v3\" /> <path d=\"m21 18-1.535 1.605a5 5 0 01-8-1.5\" /> <path d=\"M21 22v-4h-4\" /> <path d=\"M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517\" /> <path d=\"M3 9h4\" /> <path d=\"M8 2v3\" />","receipt-text":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","tv-minimal-play":"<path d=\"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z\" /> <path d=\"M7 21h10\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","landmark":"<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","circle-dashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />"}};
+const ICONS = {"SF":{"square.grid.2x2":[0.8989,0.8989,0.0972,1841,1841,"M191 838H647C774 838 838 775 838 643V195C838 64 774 0 647 0H191C64 0 0 64 0 195V643C0 775 64 838 191 838ZM193 697C158 697 141 679 141 642V195C141 159 158 141 193 141H644C679 141 697 159 697 195V642C697 679 679 697 644 697ZM1195 838H1650C1777 838 1841 775 1841 643V195C1841 64 1777 0 1650 0H1195C1067 0 1003 64 1003 195V643C1003 775 1067 838 1195 838ZM1197 697C1161 697 1144 679 1144 642V195C1144 159 1161 141 1197 141H1648C1683 141 1700 159 1700 195V642C1700 679 1683 697 1648 697ZM191 1841H647C774 1841 838 1778 838 1646V1199C838 1067 774 1004 647 1004H191C64 1004 0 1067 0 1199V1646C0 1778 64 1841 191 1841ZM193 1700C158 1700 141 1682 141 1647V1199C141 1163 158 1145 193 1145H644C679 1145 697 1163 697 1199V1647C697 1682 679 1700 644 1700ZM1195 1841H1650C1777 1841 1841 1778 1841 1646V1199C1841 1067 1777 1004 1650 1004H1195C1067 1004 1003 1067 1003 1199V1646C1003 1778 1067 1841 1195 1841ZM1197 1700C1161 1700 1144 1682 1144 1647V1199C1144 1163 1161 1145 1197 1145H1648C1683 1145 1700 1163 1700 1199V1647C1700 1682 1683 1700 1648 1700Z"],"list.bullet.rectangle":[1.1514,0.8989,0.0972,2358,1841,"M474 547C526 547 567 505 567 454C567 402 526 361 474 361C424 361 381 403 381 454C381 504 424 547 474 547ZM474 853C526 853 567 811 567 760C567 708 526 667 474 667C424 667 381 709 381 760C381 810 424 853 474 853ZM474 1158C526 1158 567 1117 567 1065C567 1014 526 973 474 973C423 973 381 1015 381 1065C381 1117 423 1158 474 1158ZM474 1479C526 1479 567 1437 567 1386C567 1334 526 1292 474 1292C424 1292 381 1335 381 1386C381 1436 424 1479 474 1479ZM776 515H1920C1956 515 1983 488 1983 454C1983 419 1955 391 1920 391H776C741 391 713 419 713 454C713 488 740 515 776 515ZM776 822H1410C1444 822 1472 794 1472 760C1472 726 1444 697 1410 697H776C741 697 713 726 713 760C713 794 741 822 776 822ZM776 1128H1920C1956 1128 1983 1101 1983 1065C1983 1031 1956 1004 1920 1004H776C740 1004 713 1031 713 1065C713 1101 740 1128 776 1128ZM776 1448H1410C1444 1448 1472 1420 1472 1386C1472 1351 1445 1324 1410 1324H776C740 1324 713 1351 713 1386C713 1420 741 1448 776 1448ZM314 1841H2044C2254 1841 2358 1738 2358 1532V310C2358 104 2254 0 2044 0H314C105 0 0 104 0 310V1532C0 1738 105 1841 314 1841ZM316 1680C216 1680 161 1627 161 1523V319C161 215 216 161 316 161H2042C2141 161 2197 215 2197 319V1523C2197 1627 2141 1680 2042 1680Z"],"calendar.badge.clock":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1677 1599C1642 1599 1614 1571 1614 1537C1614 1504 1643 1476 1677 1476H1857V1225C1857 1192 1885 1165 1919 1165C1953 1165 1981 1192 1981 1225V1537C1981 1572 1954 1599 1919 1599Z"],"building.classical.columns":[1.0903,1.042,0.1685,2233,2134,"M173 686H2060C2115 686 2147 646 2147 605C2147 575 2130 549 2093 528L1239 35C1199 12 1157 0 1116 0C1075 0 1032 12 994 35L140 528C102 549 86 575 86 605C86 646 118 686 173 686ZM401 565 1077 185C1089 178 1104 174 1116 174C1129 174 1143 178 1156 185L1832 565L1842 535H391ZM228 893H495C532 893 554 872 554 835V821C554 784 532 762 495 762H228C191 762 169 784 169 821V835C169 872 191 893 228 893ZM286 1793H437V865H286ZM228 1896H495C532 1896 554 1875 554 1837V1823C554 1786 532 1765 495 1765H228C191 1765 169 1786 169 1823V1837C169 1875 191 1896 228 1896ZM732 893H998C1036 893 1057 872 1057 835V821C1057 784 1036 762 998 762H732C694 762 673 784 673 821V835C673 872 694 893 732 893ZM789 1793H940V865H789ZM732 1896H998C1036 1896 1057 1875 1057 1837V1823C1057 1786 1036 1765 998 1765H732C694 1765 673 1786 673 1823V1837C673 1875 694 1896 732 1896ZM1235 893H1501C1539 893 1561 872 1561 835V821C1561 784 1539 762 1501 762H1235C1197 762 1176 784 1176 821V835C1176 872 1197 893 1235 893ZM1293 1793H1444V865H1293ZM1235 1896H1501C1539 1896 1561 1875 1561 1837V1823C1561 1786 1539 1765 1501 1765H1235C1197 1765 1176 1786 1176 1823V1837C1176 1875 1197 1896 1235 1896ZM1738 893H2005C2042 893 2064 872 2064 835V821C2064 784 2042 762 2005 762H1738C1701 762 1679 784 1679 821V835C1679 872 1701 893 1738 893ZM1797 1793H1948V865H1797ZM1738 1896H2005C2042 1896 2064 1875 2064 1837V1823C2064 1786 2042 1765 2005 1765H1738C1701 1765 1679 1786 1679 1823V1837C1679 1875 1701 1896 1738 1896ZM80 2134H2152C2196 2134 2233 2097 2233 2053C2233 2009 2196 1973 2152 1973H80C36 1973 0 2009 0 2053C0 2097 36 2134 80 2134Z"],"chart.bar.xaxis":[1.0894,0.9019,0.0986,2231,1847,"M94 1433C94 1489 130 1522 187 1522H418C476 1522 512 1489 512 1433V548C512 493 476 459 418 459H187C130 459 94 493 94 548ZM636 1433C636 1489 671 1522 728 1522H960C1017 1522 1053 1489 1053 1433V89C1053 33 1017 0 960 0H728C671 0 636 33 636 89ZM1177 1433C1177 1489 1213 1522 1270 1522H1501C1559 1522 1595 1489 1595 1433V317C1595 261 1559 228 1501 228H1270C1213 228 1177 261 1177 317ZM1719 1433C1719 1489 1754 1522 1812 1522H2043C2100 1522 2136 1489 2136 1433V772C2136 716 2100 682 2043 682H1812C1754 682 1719 716 1719 772ZM0 1767C0 1812 37 1847 80 1847H2150C2194 1847 2231 1812 2231 1767C2231 1723 2194 1687 2150 1687H80C37 1687 0 1723 0 1767Z"],"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"ellipsis.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM553 1164C632 1164 697 1099 697 1019C697 939 631 874 553 874C473 874 408 939 408 1019C408 1099 473 1164 553 1164ZM1019 1164C1099 1164 1164 1099 1164 1019C1164 939 1099 874 1019 874C939 874 874 939 874 1019C874 1099 939 1164 1019 1164ZM1486 1164C1565 1164 1631 1099 1631 1019C1631 939 1565 874 1486 874C1406 874 1341 939 1341 1019C1341 1099 1406 1164 1486 1164Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"],"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"],"exclamationmark.triangle":[1.0234,0.9277,0.1089,2096,1900,"M273 1900H1823C1993 1900 2096 1782 2096 1629C2096 1582 2082 1533 2057 1489L1281 137C1229 46 1140 0 1048 0C956 0 866 46 815 137L39 1489C12 1534 0 1582 0 1629C0 1782 103 1900 273 1900ZM274 1743C204 1743 162 1689 162 1628C162 1609 166 1585 177 1564L952 213C973 176 1011 160 1048 160C1085 160 1122 176 1143 213L1918 1565C1929 1586 1934 1609 1934 1628C1934 1689 1890 1743 1821 1743ZM1048 1226C1096 1226 1124 1198 1125 1146L1139 619C1140 568 1100 530 1047 530C993 530 955 567 956 618L969 1146C970 1197 998 1226 1048 1226ZM1048 1551C1106 1551 1156 1505 1156 1447C1156 1388 1107 1343 1048 1343C989 1343 940 1389 940 1447C940 1504 990 1551 1048 1551Z"],"exclamationmark.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM1019 1200C1066 1200 1094 1173 1095 1121L1110 593C1111 542 1071 504 1018 504C964 504 926 541 927 592L940 1121C941 1172 969 1200 1019 1200ZM1019 1525C1076 1525 1126 1479 1126 1421C1126 1363 1077 1317 1019 1317C960 1317 911 1364 911 1421C911 1478 961 1525 1019 1525Z"],"checkmark":[0.8413,0.8345,0.0786,1723,1709,"M652 1709C695 1709 729 1690 753 1653L1698 165C1716 136 1723 114 1723 91C1723 36 1687 0 1632 0C1592 0 1570 13 1546 51L648 1482L182 872C157 837 132 823 96 823C39 823 0 862 0 917C0 940 10 966 29 990L548 1651C578 1690 609 1709 652 1709Z"]},"LUCIDE":{"calendar-sync":"<path d=\"M11 10v4h4\" /> <path d=\"m11 14 1.535-1.605a5 5 0 018 1.5\" /> <path d=\"M16 2v3\" /> <path d=\"m21 18-1.535 1.605a5 5 0 01-8-1.5\" /> <path d=\"M21 22v-4h-4\" /> <path d=\"M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517\" /> <path d=\"M3 9h4\" /> <path d=\"M8 2v3\" />","receipt-text":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","tv-minimal-play":"<path d=\"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z\" /> <path d=\"M7 21h10\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","landmark":"<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","circle-dashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />"}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function sf(name, cls = '') {
   const g = ICONS.SF[name];
@@ -733,6 +862,7 @@ const DECISIONS = [
   { area: 'Upcoming calendar', state: 'open', item: 'Whether handled planned rows collapse into one group here as they do in the agenda.', source: 'mockups/upcoming-calendar.html' },
   { area: 'Design hub', state: 'applied', item: 'Foundations as rule and stage pairs by the 2026-10-08 audit (finding IX-1): each subsection is a rule column of at most four rule lines, with the rest behind a Full rule disclosure, beside a specimen stage at product scale. The stage follows the shared review state and stays in view while the rule scrolls on wide screens; on narrow screens it stacks under the rule. The hub surfaces take one concentric chain of 28, 20, and 12 pt tokens with an 8 pt inset, as section 9 asks, and a part with no separate specimen links to the mockups that prove it.', source: 'index.html', note: 'DESIGN.md §9' },
   { area: 'Design hub', state: 'applied', item: 'Palette board and token board by the 2026-10-08 audit (findings IX-2 and IX-3): the palette table is a board with one tile per palette. Each tile shows hard-edged deep, middle, and pale bands with their hex values and, on a neutral surface below them, the roles that may carry the tint at product size: the prominent Add capsule, a selected segment, a link, a trend line that ends in a tint dot, and a trip cover in the solid middle color with pale artwork. The tile of the chosen palette has a ring and the word Selected. Harbor is the accepted default. Its middle #26808F and pale #8FD3DD stay proposals of the context cover card because DESIGN.md defines only its tint, and the tile says so. The token board shows each token at 64 pt with its hex and whether it may carry the tint (only the tint does), and all nine category identity colors, Uncategorized included, as the glyph on its tile step beside the bare color. The spacing scale squares use a neutral fill with an ink outline instead of the tint.', source: 'index.html', note: 'DESIGN.md §9' },
+  { area: 'Design hub', state: 'applied', item: 'Chart gallery by the 2026-10-08 audit (findings IX-4 and OV-18): the Charts specimen is a gallery of eight tiles on the lead surface, drawn from the root mockup markup and tokens: Over time with the reserved readout slot at rest and selected, Flow as flat bands, planned stripes with the dashed line after today, the share strip with its rows, budget bars with the even-pace tick and the Ahead and Over states, the pace chart, the progress ring with its gap and its reached state, and the trend line. The control order (Over time, then Flow), the dated week labels, the 16 pt columns on 6 pt tracks, and the fixture values come from the root mockup, and test_design_index_charts.py compares them with it so the two cannot drift. The Amounts Shown and Hidden control belongs to the gallery only: the review bar has no amounts key because the other specimens do not follow one (finding IX-15).', source: 'index.html', note: 'DESIGN.md \u00a75' },
 ];
 const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
@@ -751,6 +881,346 @@ const CAT_HEX = {
 };
 const TINT_YES = ['The one prominent action', 'Links', 'Selection, toggles, and focus', 'The current period of a trend line', 'Context covers and artwork'];
 const TINT_NO = ['Other chart marks: columns, bars, strips', 'Row icons', 'Category and decorative tiles', 'Emphasis text', 'Spacing and legend marks'];
+/* ----- chart gallery (DESIGN.md §5). The facts below are copied from mockups/root-screens.html; test_design_index_charts.py compares them with the root fixture so the two cannot drift. The gallery draws the same markup and sizes as cashChart, flowChart, paceChart, mini, categoryBreakdown, netWorthChart, and the goal ring, and it does not load the mockup script. ----- */
+const CASH_MODES = ['Over time', 'Flow'];
+const GAL_FIXTURE = {
+  today: 24, days: 30, income: 3410, expense: 1378.22,
+  weeks: [
+    { start: 1, end: 6, inc: 3200, exp: 826.65 }, { start: 7, end: 13, inc: 0, exp: 185.62 }, { start: 14, end: 20, inc: 210, exp: 227.98 },
+    { start: 21, end: 27, inc: 0, exp: 137.97, cur: true }, { start: 28, end: 30, inc: 0, exp: 0, future: true },
+  ],
+  cats: [['housing', 752.5], ['groceries', 243.1], ['eating', 168.4], ['transport', 96.22], ['health', 48.03], ['subs', 43.47], ['fees', 26.5]],
+  envelopes: [{ c: 'groceries', n: 'Groceries', limit: 250, spent: 243.1 }, { c: 'eating', n: 'Eating out', limit: 120, spent: 168.4 }, { c: 'transport', n: 'Transport', limit: 30, spent: 96.22 }],
+  /* The root fixture has no envelope below the even pace, so this row is a specimen of the tick-only state. */
+  specimenEnvelope: { c: 'health', n: 'Health', limit: 80, spent: 48.03 },
+  budget: { limit: 400, spent: 507.72 },
+  cum: [[2, 48.3], [3, 66.8], [5, 93.2], [6, 124.65], [7, 160.87], [9, 188.67], [13, 233.27], [14, 263.27], [17, 370.77], [19, 400.77], [22, 453.52], [23, 465.92], [24, 507.72]],
+  upcoming: [
+    { n: 'Weekly groceries', c: 'groceries', v: 45, d: 26, mo: 'Sep' }, { n: 'Music streaming', c: 'subs', v: 9.99, d: 28, mo: 'Sep' }, { n: 'Rent', c: 'housing', v: 702, d: 1, mo: 'Oct' },
+    { n: 'Internet', c: 'subs', v: 24.9, d: 2, mo: 'Oct' }, { n: 'Gym', c: 'health', v: 35, d: 5, mo: 'Oct' }, { n: 'Mobile plan', c: 'subs', v: 12, d: 7, mo: 'Oct' },
+  ],
+  trend: [['2026-03-31', '31 Mar', 6950], ['2026-04-30', '30 Apr', 7480], ['2026-05-31', '31 May', 7990], ['2026-06-30', '30 Jun', 8420], ['2026-07-31', '31 Jul', 8760], ['2026-08-31', '31 Aug', 8983.22], ['2026-09-24', '24 Sep', 11059]],
+  trendTicks: [6000, 8000, 10000, 12000, 14000],
+  goal: { n: 'Emergency fund', saved: 3000, target: 5000 },
+};
+/* Gallery-local state: the review bar has no hidden-amounts key, because the other specimens do not follow one. width is the content width of a tile; fitGallery measures it, 335 is the compact iPhone content width. */
+const GAL = { hidden: false, week: null, view: { over: 'Over time', flow: 'Flow' }, width: 335 };
+const galR2 = (v) => Math.round(v * 100) / 100;
+const galFmt = (v, o = {}) => (GAL.hidden ? '€••••' : `${v < 0 ? '−\u2060' : o.sign && v > 0 ? '+\u2060' : ''}€${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+const galM = (v, o) => `<span class="tab">${galFmt(v, o)}</span>`;
+const galXl = () => S.size === 'xxL';
+const galCat = (id) => CATS.find((c) => c[0] === id) || UNCAT;
+const galSymbol = (tone) => `<i class="pl-st ${tone}" aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i> `;
+const galSeg = (tile, active) => `<div class="gseg" role="group" aria-label="Cash flow view">${CASH_MODES.map((x) => `<button type="button" data-gal="view:${tile}:${x}" aria-pressed="${x === active}">${x}</button>`).join('')}</div>`;
+function galWeek(i) {
+  const F = GAL_FIXTURE, w = F.weeks[i], unavailable = w.start > F.today, end = unavailable ? w.end : Math.min(w.end, F.today);
+  return { i, w, unavailable, dates: `${w.start}–${end} Sep` };
+}
+function galWeekLabel(r) {
+  return r.unavailable ? `${r.dates}: unavailable · future period; no recorded values; planned payments are outside this chart`
+    : `${r.dates}: Income ${galFmt(r.w.inc)}, Expense ${galFmt(r.w.exp)}, Difference ${galFmt(galR2(r.w.inc - r.w.exp), { sign: true })}${r.w.cur ? ' · through 24 Sep, in progress' : ''}`;
+}
+const galReadout = (a) => (a
+  ? `<p class="cash-dates">${a.dates} 2026 · EUR${a.w.cur ? ' · in progress through 24 Sep' : ''}</p><div class="cash-values"><div><span>Income</span><strong class="cash-income">${galM(a.w.inc)}</strong></div><div><span>Expense</span><strong>${galM(a.w.exp)}</strong></div><div><span>Difference</span><strong>${galM(galR2(a.w.inc - a.w.exp), { sign: true })}</strong></div></div>`
+  : '<p>Recorded Income and Expense · September · EUR</p><p>Select a week for exact values. The current week is 21–24 Sep.</p>');
+
+/* Over time: the readout slot keeps its height at rest and with a selection; a selection is a quiet band behind the week and changes no mark. */
+function galOverTime() {
+  const F = GAL_FIXTURE;
+  if (GAL.hidden) return `<div class="cash-chart"><div class="cash-columns" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${F.weeks.map(() => '<div class="wk"><span class="duo" aria-hidden="true"><span class="tr"></span><span class="tr"></span></span></div>').join('')}</div></div>`;
+  const ranges = F.weeks.map((_, i) => galWeek(i));
+  const selected = GAL.week === null ? null : ranges[GAL.week], active = selected && !selected.unavailable ? selected : null;
+  const max = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.w.inc, r.w.exp]));
+  const state = (r) => `aria-pressed="${!!active && active.i === r.i}" ${r.unavailable ? 'disabled' : ''}`;
+  const columns = ranges.map((r) => `<button type="button" class="wk${r.w.cur ? ' cur' : ''}" data-gal="week:${r.i}" aria-label="${esc(galWeekLabel(r))}" ${state(r)}><span class="duo" aria-hidden="true">${[['income', r.w.inc], ['expense', r.w.exp]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.i}" style="height:${value / max * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' Sep', '')}</span></button>`).join('');
+  const chips = ranges.map((r) => `<button type="button" data-gal="week:${r.i}" aria-label="${esc(galWeekLabel(r))}" ${state(r)}>${r.dates}</button>`).join('');
+  return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${galReadout(active)}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>Income · left column</span><span><i aria-hidden="true"></i>Expense · right column</span></div><div class="cash-columns" role="group" aria-label="Weekly recorded Income and Expense, shared scale from zero">${columns}</div><div class="cash-chips" role="group" aria-label="Select a week">${chips}</div>${active ? '<div class="cash-actions"><button type="button" data-gal="clear">Clear selection</button></div>' : ''}</div>`;
+}
+
+/* Flow: the geometry of flowChart. Nodes are 14 pt capsules of at least 8 pt with 4 pt gaps; the flat bands leave the pooled left column in the order of the right nodes. */
+const GAL_FLOW = { node: 14, gap: 4, min: 8, lead: 12 };
+function galFlowGeometry() {
+  const xl = galXl(), width = GAL.width, labelW = Math.round(width * (xl ? 0.52 : 0.46));
+  return { xl, width, labelW, labelX: width - labelW, nodeX: width - labelW - GAL_FLOW.lead - GAL_FLOW.node, plot: xl ? 360 : 284, slot: xl ? 56 : 44, line: xl ? 22 : 17, cw: xl ? 9.4 : 7 };
+}
+function galFlowHeights(values, room) {
+  const fixed = new Set();
+  for (;;) {
+    const free = values.map((_, i) => i).filter((i) => !fixed.has(i));
+    const k = (room - fixed.size * GAL_FLOW.min) / (free.reduce((sum, i) => sum + values[i], 0) || 1);
+    const small = free.filter((i) => values[i] * k < GAL_FLOW.min);
+    if (!small.length) return values.map((value, i) => (fixed.has(i) ? GAL_FLOW.min : value * k));
+    small.forEach((i) => fixed.add(i));
+  }
+}
+function galFlowTops(centers, slots, plot) {
+  const tops = centers.map((center, i) => center - slots[i] / 2);
+  for (let i = 0; i < tops.length; i++) tops[i] = Math.max(tops[i], i ? tops[i - 1] + slots[i - 1] + 2 : 0);
+  for (let i = tops.length - 1; i >= 0; i--) tops[i] = Math.min(tops[i], i === tops.length - 1 ? plot - slots[i] : tops[i + 1] - slots[i] - 2);
+  return tops;
+}
+/* The four largest categories and one Other group; a single leftover category stays a row of its own (categoryGroups). */
+function galGroups() {
+  const cats = GAL_FIXTURE.cats;
+  if (cats.length <= 5) return { shown: cats, other: [], otherTotal: 0 };
+  const other = cats.slice(4);
+  return { shown: cats.slice(0, 4), other, otherTotal: galR2(other.reduce((sum, [, value]) => sum + value, 0)) };
+}
+function galFlowHidden(g) {
+  const group = galGroups(), n = Math.max(2, group.shown.length + (group.other.length ? 1 : 0) + 1);
+  const h = (g.plot - GAL_FLOW.gap * (n - 1)) / n, f = (v) => +v.toFixed(2);
+  const track = (x, y, height) => `<rect class="flow-track" x="${x}" y="${f(y)}" width="${GAL_FLOW.node}" height="${f(height)}" rx="${GAL_FLOW.node / 2}"/>`;
+  const tracks = track(0, 0, g.plot) + Array.from({ length: n }, (_, i) => track(g.nodeX, i * (h + GAL_FLOW.gap), h)).join('');
+  const top = (n - 1) * (h + GAL_FLOW.gap) + h / 2 - g.slot / 2;
+  return `<div class="cash-chart flow-chart" role="img" aria-label="Amounts are hidden; neutral chart tracks only" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${g.line + 3}px"><div class="flow-head" aria-hidden="true"><div class="flow-left"><div class="flow-src"><span class="fn-name">Income</span></div></div><div class="flow-right"><div class="flow-src"><span class="fn-name">Expense</span></div></div></div><div class="flow-plot" aria-hidden="true" style="height:${g.plot}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${g.plot}" width="${g.width}" height="${g.plot}" focusable="false">${tracks}</svg><ol class="flow-labels"><li style="top:${f(top)}px;height:${g.slot}px"><span class="flow-node"><span class="fn-name">Difference</span></span></li></ol></div></div>`;
+}
+function galFlow(tile) {
+  const F = GAL_FIXTURE, g = galFlowGeometry();
+  if (GAL.hidden) return galFlowHidden(g);
+  const group = galGroups(), difference = galR2(F.income - F.expense);
+  const right = group.shown.map(([id, value]) => ({ kind: 'category', name: galCat(id)[1], value, color: `var(--c-${id})` }));
+  if (group.other.length) right.push({ kind: 'other', name: 'Other', value: group.otherTotal, color: 'var(--neutral)' });
+  if (difference > 0) right.push({ kind: 'difference', name: 'Difference', value: difference, color: 'var(--cash-ink)' });
+  const left = [{ kind: 'income', name: 'Income', value: F.income, color: 'var(--cash-pos)' }];
+  const amountOf = (node) => galFmt(node.value, { sign: node.kind === 'difference' });
+  const slots = right.map((node) => {
+    const nameW = node.name.length * g.cw, amountW = amountOf(node).length * g.cw, avail = g.labelW - 2;
+    const lines = nameW + 8 + amountW <= avail ? 1 : Math.ceil(nameW / avail) + 1;
+    return Math.max(g.slot, lines * g.line + 10);
+  });
+  const plot = Math.max(g.plot, slots.reduce((sum, h) => sum + h, 0) + 2 * (right.length - 1));
+  const heights = galFlowHeights(right.map((node) => node.value), plot - GAL_FLOW.gap * (right.length - 1));
+  let y = 0;
+  const placed = right.map((node, i) => { const top = y; y += heights[i] + GAL_FLOW.gap; return { ...node, top, h: heights[i] }; });
+  const column = heights.reduce((sum, h) => sum + h, 0), leftTop = (plot - column) / 2;
+  const leftHeights = galFlowHeights(left.map((node) => node.value), column);
+  let ly = leftTop;
+  const sources = left.map((node, i) => { const top = ly; ly += leftHeights[i]; return { ...node, top, h: leftHeights[i] }; });
+  const tops = galFlowTops(placed.map((node) => node.top + node.h / 2), slots, plot);
+  const x0 = GAL_FLOW.node, x1 = g.nodeX, mid = (x0 + x1) / 2, f = (v) => +v.toFixed(2);
+  let used = leftTop;
+  const bands = placed.map((node) => {
+    const a = used, b2 = used + node.h; used = b2;
+    return `<path class="flow-band" d="M${x0} ${f(a)}C${f(mid)} ${f(a)} ${f(mid)} ${f(node.top)} ${x1} ${f(node.top)}V${f(node.top + node.h)}C${f(mid)} ${f(node.top + node.h)} ${f(mid)} ${f(b2)} ${x0} ${f(b2)}Z"/>`;
+  }).join('');
+  const leaders = placed.map((node, i) => `<path class="flow-leader" d="M${x1 + GAL_FLOW.node} ${f(node.top + node.h / 2)}H${x1 + GAL_FLOW.node + 5}V${f(tops[i] + slots[i] / 2)}H${g.labelX - 3}"/>`).join('');
+  const rect = (node, x) => `<rect class="flow-n" x="${x}" y="${f(node.top)}" width="${GAL_FLOW.node}" height="${f(node.h)}" rx="${f(Math.min(GAL_FLOW.node / 2, node.h / 2))}" style="fill:${node.color}"/>`;
+  const nodes = sources.map((node) => rect(node, 0)).join('') + placed.map((node) => rect(node, x1)).join('');
+  const labels = placed.map((node, i) => `<li style="top:${f(tops[i])}px;height:${slots[i]}px"><span class="flow-node"><span class="fn-name">${esc(node.name)}</span><span class="fn-amt tab">${amountOf(node)}</span></span></li>`).join('');
+  const source = (node) => `<div class="flow-src"><i style="background:${node.color}" aria-hidden="true"></i><span class="fn-name">${node.name}</span><span class="fn-amt tab cash-income">${galFmt(node.value)}</span></div>`;
+  const sourceLines = sources.reduce((sum, node) => sum + Math.ceil((node.name.length + galFmt(node.value).length + 1) * g.cw / (g.labelX - 24)), 0);
+  const headH = Math.max(sourceLines, Math.ceil(('Expense'.length + galFmt(F.expense).length + 1) * g.cw / g.labelW)) * g.line + 3;
+  return `<div class="cash-chart flow-chart" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${headH}px"><div class="flow-head"><div class="flow-left">${sources.map(source).join('')}</div><div class="flow-right"><div class="flow-src"><span class="fn-name">Expense</span><span class="fn-amt tab">${galFmt(F.expense)}</span></div></div></div><div class="flow-plot" role="group" aria-label="Flow diagram · pooled income to expenses · September · EUR" aria-describedby="gal-${tile}-eq" style="height:${f(plot)}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${f(plot)}" width="${g.width}" height="${f(plot)}" aria-hidden="true" focusable="false"><g>${bands}</g><g>${leaders}</g><g>${nodes}</g></svg><ol class="flow-labels">${labels}</ol></div></div>`;
+}
+function galFlowSummary() {
+  const F = GAL_FIXTURE, group = galGroups();
+  const parts = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' }).format([...group.shown.map(([id, v]) => `${galCat(id)[1]} ${galFmt(v)}`), ...(group.other.length ? [`Other ${galFmt(group.otherTotal)}`] : [])]);
+  return GAL.hidden ? 'Amounts are hidden. The tracks show the shape of the diagram only.' : `Income ${galFmt(F.income)} is pooled and flows to ${parts}. The difference is ${galFmt(galR2(F.income - F.expense), { sign: true })}.`;
+}
+function galCashBlock(tile) {
+  const view = GAL.view[tile], flow = view === 'Flow';
+  return `<div class="chead">${galSeg(tile, view)}<span class="legend">${flow ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts'}</span></div>${flow ? galFlow(tile) : galOverTime()}`;
+}
+
+/* Planned and estimated parts: one hard-edged stripe pattern (the pattern of the Capital balance bar) in the series color, and a dashed line after the today divider. Only known planned items show; nothing is extrapolated. */
+const GAL_HATCH = '<pattern id="gal-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="ln" width="3" height="6"/></pattern>';
+const galDay = (item) => (item.mo === 'Sep' ? item.d : 30 + item.d);
+function galPlannedWeeks() {
+  const F = GAL_FIXTURE, bounds = [[21, 27, '21–27 Sep'], [28, 34, '28 Sep–4 Oct'], [35, 41, '5–11 Oct']];
+  return bounds.map(([from, to, label], i) => {
+    const items = F.upcoming.filter((u) => galDay(u) >= from && galDay(u) <= to);
+    return { label, items, planned: galR2(items.reduce((sum, u) => sum + u.v, 0)), recorded: i === 0 ? F.weeks[3].exp : 0 };
+  });
+}
+function galPlannedColumns() {
+  const weeks = galPlannedWeeks(), W = GAL.width, top = 38, base = 164, H = 190, plotH = base - top, cw = 16;
+  const max = Math.max(...weeks.map((w) => w.recorded + w.planned));
+  const Y = (v) => (v / max) * plotH;
+  const cols = weeks.map((w, i) => {
+    const cx = (W / weeks.length) * (i + 0.5), x = cx - cw / 2, rec = Y(w.recorded), pl = Y(w.planned);
+    const clip = `<clipPath id="gal-col-${i}"><rect x="${x}" y="${top}" width="${cw}" height="${plotH}" rx="6"/></clipPath>`;
+    const marks = GAL.hidden ? '' : `<g clip-path="url(#gal-col-${i})">${w.recorded > 0 ? `<rect class="ln" x="${x}" y="${(base - rec).toFixed(1)}" width="${cw}" height="${rec.toFixed(1)}"/>` : ''}<rect class="trk" x="${x}" y="${(base - rec - pl).toFixed(1)}" width="${cw}" height="${pl.toFixed(1)}"/><rect x="${x}" y="${(base - rec - pl).toFixed(1)}" width="${cw}" height="${pl.toFixed(1)}" fill="url(#gal-hatch)"/></g>`;
+    const value = GAL.hidden ? '' : `<text class="lbl" x="${cx}" y="${top - 22}" text-anchor="middle">Planned</text><text class="lbl" x="${cx}" y="${top - 8}" text-anchor="middle">${galFmt(w.planned)}</text>`;
+    return `${clip}<rect class="trk" x="${x}" y="${top}" width="${cw}" height="${plotH}" rx="6"/>${marks}${value}<text class="lbl${i === 0 ? ' cur' : ''}" x="${cx}" y="${H - 6}" text-anchor="middle">${w.label}</text>`;
+  }).join('');
+  const label = GAL.hidden ? 'Amounts are hidden; neutral chart tracks only' : `Expense by week, recorded and planned: ${weeks.map((w) => `${w.label} ${w.recorded > 0 ? `${galFmt(w.recorded)} recorded, ` : ''}Planned ${galFmt(w.planned)}`).join('; ')}`;
+  return `<svg class="plan" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs>${GAL_HATCH}</defs>${cols}</svg>`;
+}
+function galPlannedLine() {
+  const F = GAL_FIXTURE, W = GAL.width, H = 120, top = 10, base = 96, days = F.days, t = F.today;
+  const next = F.upcoming.filter((u) => u.mo === 'Sep' && ['groceries', 'eating', 'transport'].includes(u.c));
+  const planned = galR2(next.reduce((sum, u) => sum + u.v, 0)), end = F.budget.spent + planned;
+  const X = (d) => (d / days) * W, Y = (v) => base - (v / (end * 1.1)) * (base - top);
+  let run = F.budget.spent;
+  const recorded = `M0 ${Y(0).toFixed(1)} ${F.cum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ')} H${X(t).toFixed(1)}`;
+  const dashed = `M${X(t).toFixed(1)} ${Y(F.budget.spent).toFixed(1)} ${next.map((u) => { run += u.v; return `H${X(u.d - 1).toFixed(1)} V${Y(run).toFixed(1)}`; }).join(' ')} H${W}`;
+  const baseline = `<line x1="0" y1="${base}" x2="${W}" y2="${base}" stroke="var(--lead-ink3)" stroke-width="1"/>`;
+  const todayRule = `<line x1="${X(t)}" y1="${top}" x2="${X(t)}" y2="${base}" stroke="var(--lead-ink3)" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round"/>`;
+  const fs = galXl() ? 15 : 12, est = (text) => text.length * fs * 0.58, fits = X(t) - est('Today') / 2 > est('1 Sep') + 8 && X(t) + est('Today') / 2 < W - est('30 Sep') - 8;
+  const axis = `<text x="0" y="${H - 4}" class="lbl">1 Sep</text>${fits ? `<text x="${X(t)}" y="${H - 4}" text-anchor="middle" class="lbl cur">Today</text>` : ''}<text x="${W}" y="${H - 4}" text-anchor="end" class="lbl">30 Sep</text>`;
+  if (GAL.hidden) return `<svg class="pace" style="height:120px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${baseline}${todayRule}${axis}</svg>`;
+  const label = `<text x="${W}" y="${(Y(end) - 6).toFixed(1)}" text-anchor="end" class="lbl">Planned +${galFmt(planned)}</text>`;
+  return `<svg class="pace" style="height:120px" viewBox="0 0 ${W} ${H}" role="img" aria-label="Budget spending through 24 Sep ${esc(galFmt(F.budget.spent))}, then Planned ${esc(galFmt(planned))} for ${esc(next.map((u) => u.n).join(', '))} on 26 Sep">${baseline}${todayRule}<path d="${recorded}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/><path d="${dashed}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-dasharray="5 4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${X(t)}" cy="${Y(F.budget.spent).toFixed(1)}" r="5" fill="var(--lead-ink)" stroke="var(--lead)" stroke-width="2"/>${label}${axis}</svg>`;
+}
+function galPlanned() {
+  const key = '<div class="chead"><span class="legend"><svg viewBox="0 0 16 8" focusable="false" aria-hidden="true"><rect width="16" height="8" class="ln"/></svg>Solid: recorded</span><span class="legend"><svg viewBox="0 0 16 8" focusable="false" aria-hidden="true"><defs>' + GAL_HATCH.replace('gal-hatch', 'gal-hatch-key') + '</defs><rect width="16" height="8" fill="url(#gal-hatch-key)"/></svg>Striped or dashed: planned or estimate</span></div>';
+  return `${key}${galPlannedColumns()}${galPlannedLine()}`;
+}
+function galPlannedText() {
+  if (GAL.hidden) return 'Amounts are hidden. The tracks stay and the marks and the words Planned and Estimate hide.';
+  const weeks = galPlannedWeeks();
+  return `${weeks.map((w) => `${w.label}: ${w.recorded > 0 ? `${galFmt(w.recorded)} recorded and ` : ''}Planned ${galFmt(w.planned)} (${w.items.map((u) => u.n).join(', ')})`).join('. ')}. The dashed line adds only the known planned budget item, Weekly groceries on 26 Sep.`;
+}
+
+/* Share strip with its rows. The 16 pt strip prints the leading segment's name and share when it is wide enough; the rows name every segment. Hidden mode shows the track and says only that amounts are hidden. */
+const galPct = (v, total) => `${(total > 0 ? (v / total) * 100 : 0).toFixed(2)}%`;
+function galMark(id, other) {
+  return other ? `<div class="g tile neutral">${lc('ellipsis')}</div>` : `<div class="g tile" style="--cc:var(--c-${id})">${lc(galCat(id)[2])}</div>`;
+}
+function galShare() {
+  const F = GAL_FIXTURE, total = F.expense, group = galGroups();
+  const segs = [...group.shown.map(([id, v]) => [id, v, `--cc:var(--c-${id})`]), ...(group.other.length ? [['other', group.otherTotal, '--cc:var(--neutral)']] : [])];
+  const rows = [...group.shown.map(([id, v]) => `<li><div class="row">${galMark(id)}<div class="tx"><div class="t">${esc(galCat(id)[1])}</div>${GAL.hidden ? '' : `<div class="s">${galPct(v, total)}</div>`}</div><div class="amt"><div class="a">${galM(v)}</div></div></div></li>`),
+    ...(group.other.length ? [`<li><div class="row">${galMark('other', true)}<div class="tx"><div class="t">Other</div>${GAL.hidden ? '' : `<div class="s">${group.other.length} smaller categories · ${galPct(group.otherTotal, total)}</div>`}</div><div class="amt"><div class="a">${galM(group.otherTotal)}</div></div></div></li>`] : [])].join('');
+  if (GAL.hidden) return `<div class="strip off" aria-hidden="true"></div><p class="strip-cap">Amounts are hidden.</p><ul class="rows" aria-label="Categories">${rows}</ul>`;
+  const text = `${galCat(segs[0][0])[1]} ${galPct(segs[0][1], total)}`, width = (GAL.width - 2 * (segs.length - 1)) * segs[0][1] / total;
+  const label = width >= Math.max(90, 16 + text.length * (galXl() ? 8 : 7)) ? `<span class="sl">${esc(text)}</span>` : '';
+  const strip = segs.map(([, v, c], i) => `<i style="flex:${v};${c}">${i === 0 ? label : ''}</i>`).join('');
+  return `<div role="group" aria-label="Recorded expense by category" aria-describedby="gal-share-rows"><div class="strip" aria-hidden="true">${strip}</div><p class="strip-cap">Share of recorded expense</p></div><ul class="rows" id="gal-share-rows" aria-label="Categories">${rows}</ul>`;
+}
+
+/* Budget bars (mini): 8 pt, the category color on a neutral track, a label-color tick at the share of the period that has passed. An over bar keeps the fill up to the limit, a 2 pt gap of track, then the negative overflow, and no tick. */
+function galMini(frac, o) {
+  if (GAL.hidden) return '<div class="mini" aria-hidden="true"></div>';
+  if (o.over) {
+    const overflow = 1 - o.limitShare, show = overflow >= 0.03, limitWidth = show ? `calc(${(o.limitShare * 100).toFixed(1)}% - 1px)` : '100%';
+    return `<div class="mini" aria-hidden="true" style="--cc:var(--c-${o.c})"><i style="width:${limitWidth}"></i>${show ? `<i class="over" style="left:auto;right:0;width:calc(${(overflow * 100).toFixed(1)}% - 1px)"></i>` : ''}</div>`;
+  }
+  return `<div class="mini" aria-hidden="true" style="--cc:var(--c-${o.c})"><i style="width:${Math.min(1, frac) * 100}%"></i><b style="left:${o.pace * 100}%"></b></div>`;
+}
+function galEnvelopes() {
+  const F = GAL_FIXTURE, pace = F.today / F.days;
+  const rank = (e) => (e.spent > e.limit ? 0 : e.limit > 0 && e.spent / e.limit > pace ? 1 : 2);
+  const list = [...F.envelopes, F.specimenEnvelope].sort((x, y) => rank(x) - rank(y) || (rank(x) === 0 ? (y.spent - y.limit) - (x.spent - x.limit) : 0));
+  return list.map((e) => {
+    const over = e.spent > e.limit, ahead = !over && e.limit > 0 && e.spent / e.limit > pace;
+    const s = GAL.hidden ? 'Amounts are hidden' : over ? `${galSymbol('neg')}Over · limit ${galM(e.limit)}` : ahead ? `${galSymbol('warn')}Ahead · ${galM(e.spent)} of ${galM(e.limit)}` : `Spent ${galM(e.spent)} of ${galM(e.limit)}`;
+    const amt = GAL.hidden ? '' : `<div class="amt"><div class="a">${galM(Math.abs(e.limit - e.spent))}</div><div class="b">${over ? 'over' : 'left'}</div></div>`;
+    return `<li><div class="row">${galMark(e.c)}<div class="tx"><div class="t">${esc(e.n)}</div><div class="s">${s}</div></div>${amt}${galMini(e.spent / e.limit, { over, limitShare: over ? e.limit / e.spent : undefined, pace, c: e.c })}</div></li>`;
+  }).join('');
+}
+
+/* Pace chart: the root paceChart at the fixture's state (over the limit). */
+function galPace() {
+  const F = GAL_FIXTURE, b = { limit: F.budget.limit, spent: F.budget.spent, days: F.days }, xl = galXl(), W = GAL.width, H = xl ? 170 : 140, top = 12, base = H - 20, fs = xl ? 15 : 12;
+  const over = b.spent > b.limit, domain = Math.max(b.limit, b.spent) * 1.46;
+  const X = (d) => (d / b.days) * W, Y = (v) => base - (v / domain) * (base - top);
+  const tx = X(F.today), yL = Y(b.limit), y0 = Y(0), est = (s) => s.length * fs * 0.58;
+  const todayFits = tx - est('Today') / 2 > est('1 Sep') + 8 && tx + est('Today') / 2 < W - est('30 Sep') - 8;
+  const axis = `<text x="0" y="${H - 3}" class="lbl">1 Sep</text>${todayFits ? `<text x="${tx}" y="${H - 3}" text-anchor="middle" class="lbl">Today</text>` : ''}<text x="${W}" y="${H - 3}" text-anchor="end" class="lbl">30 Sep</text>`;
+  const baseline = `<line x1="0" y1="${y0}" x2="${W}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>`;
+  const limitRule = `<line x1="0" y1="${yL}" x2="${W}" y2="${yL}" stroke="var(--lead-ink2)" stroke-width="1" stroke-dasharray="3 3" stroke-linecap="round"/>`;
+  if (GAL.hidden) return `<svg class="pace quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${baseline}${limitRule}<line x1="${tx}" y1="${top}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1"/>${axis}</svg>`;
+  const path = `M0 ${Y(0).toFixed(1)} ` + F.cum.map(([d, v]) => `H${X(d - 1).toFixed(1)} V${Y(v).toFixed(1)}`).join(' ') + ` H${X(F.today).toFixed(1)}`;
+  const area = `${path} V${y0.toFixed(1)} H0 Z`, yS = Y(b.spent), delta = b.spent - b.limit, label = `Over ${galFmt(delta)}`;
+  const cw = est(label) + 22, ch = fs + 12, cx = Math.min(W - cw / 2, Math.max(cw / 2, tx)), cy = top;
+  const capsule = `<rect x="${(cx - cw / 2).toFixed(1)}" y="${cy}" width="${cw.toFixed(1)}" height="${ch}" rx="${ch / 2}" class="ann neg"/><text x="${cx.toFixed(1)}" y="${(cy + ch / 2 + fs * 0.36).toFixed(1)}" text-anchor="middle" class="lbl delta neg">${esc(label)}</text>`;
+  return `<svg class="pace" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`Spent ${galFmt(b.spent)} of the ${galFmt(b.limit)} limit through 24 Sep, over the limit by ${galFmt(delta)}`)}"><defs><clipPath id="gal-pace-clip"><rect x="0" y="0" width="${W}" height="${yL}"/></clipPath></defs>${baseline}<line x1="0" y1="${y0}" x2="${W}" y2="${yL}" stroke="var(--lead-ink3)" stroke-width="1" stroke-linecap="round"/><path d="${area}" fill="var(--lead-ink)" fill-opacity=".07" stroke="none"/>${over ? `<path d="${area}" fill="var(--lead-neg)" fill-opacity=".14" stroke="none" clip-path="url(#gal-pace-clip)"/>` : ''}<line x1="${tx}" y1="${cy + ch + 4}" x2="${tx}" y2="${y0}" stroke="var(--lead-ink3)" stroke-width="1" stroke-dasharray="2 3" stroke-linecap="round"/><path d="${path}" fill="none" stroke="var(--lead-ink)" stroke-width="2" stroke-opacity=".85" stroke-linejoin="round" stroke-linecap="round"/>${over ? `<path d="${path}" fill="none" stroke="var(--lead-neg)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#gal-pace-clip)"/>` : ''}${limitRule}<circle cx="${tx}" cy="${yS.toFixed(1)}" r="5" fill="${over ? 'var(--lead-neg)' : 'var(--lead-ink)'}" stroke="var(--lead)" stroke-width="2"/>${capsule}${axis}</svg>`;
+}
+function galPaceText() {
+  const F = GAL_FIXTURE;
+  return GAL.hidden ? 'Amounts are hidden. The tracks stay and the series, the labels, and the words about pace hide.' : `Spent ${galFmt(F.budget.spent)} of the ${galFmt(F.budget.limit)} limit through 24 Sep, over the limit by ${galFmt(galR2(F.budget.spent - F.budget.limit))}. The even pace is ${galFmt(galR2(F.budget.limit * F.today / F.days))}.`;
+}
+
+/* Progress ring: 40 pt, stroke 3. Below its target the arc keeps a gap of two stroke widths, so one stroke width of track shows between the round caps; only a reached target closes the ring; a part smaller than its cap stays hidden. */
+const GAL_RING = { r: 17, stroke: 3 };
+function galArc(progress) {
+  const circ = 2 * Math.PI * GAL_RING.r, cap = GAL_RING.stroke;
+  if (progress >= 1) return { circ, arc: circ, closed: true };
+  const arc = Math.min(progress * circ, circ - 2 * cap);
+  return { circ, arc: arc < cap ? 0 : arc, closed: false };
+}
+function galRing(progress) {
+  const { circ, arc, closed } = galArc(progress), r = GAL_RING.r, s = GAL_RING.stroke;
+  const fill = GAL.hidden || arc === 0 ? '' : `<circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${s}"${closed ? '' : ` stroke-linecap="round" stroke-dasharray="${arc.toFixed(1)} ${circ.toFixed(1)}"`} transform="rotate(-90 20 20)" data-arc="${arc.toFixed(1)}"/>`;
+  return `<div class="ringrow"><svg class="rg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="${r}" fill="none" stroke="var(--track)" stroke-width="${s}"/>${fill}</svg>${lc('piggy-bank')}</div>`;
+}
+function galRings() {
+  const g = GAL_FIXTURE.goal, share = Math.round((g.saved / g.target) * 100);
+  const rows = [
+    { name: g.n, progress: g.saved / g.target, line: `Savings · next ${galFmt(250)} on 1 Oct`, amount: galM(g.saved), side: GAL.hidden ? '' : `${share}% of ${galFmt(g.target)}` },
+    { name: 'Holiday fund', progress: 0.96, line: 'Savings · 4% to go', amount: galM(960), side: GAL.hidden ? '' : `96% of ${galFmt(1000)}` },
+    { name: 'Laptop', progress: 1, line: `${sf('checkmark')} Reached`, amount: galM(1200), side: GAL.hidden ? '' : `100% of ${galFmt(1200)}` },
+  ];
+  return `<ul class="rows" aria-label="Goals">${rows.map((x) => `<li><div class="row" role="group" aria-label="${esc(`${x.name}: ${Math.round(x.progress * 100)}% of the goal${x.progress >= 1 ? ', reached' : ''}`)}">${galRing(x.progress)}<div class="tx"><div class="t">${esc(x.name)}</div><div class="s">${GAL.hidden ? 'Amounts are hidden' : x.line}</div></div><div class="amt"><div class="a">${GAL.hidden ? '' : x.amount}</div><div class="b">${x.side}</div></div></div></li>`).join('')}</ul>`;
+}
+
+/* Trend line: gridlines with trailing compact labels, a neutral line for the earlier periods meeting a tinted segment for the current period, haloed marks, a date-proportional axis (netWorthChart without its context layer). */
+const galCompact = (v) => { const k = Math.abs(v) / 1000; return `${v < 0 ? '−' : ''}€${k >= 1 ? (Number.isInteger(k) ? String(k) : k.toFixed(1)) : String(Math.abs(v))}${k >= 1 ? 'k' : ''}`; };
+const galDayNo = (iso) => Date.UTC(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, Number(iso.slice(8, 10))) / 86400000;
+function galTrend() {
+  const F = GAL_FIXTURE, xl = galXl(), W = GAL.width, H = xl ? 170 : 140, top = 14, base = H - 24, fs = xl ? 15 : 12, gutter = xl ? 60 : 46, px0 = 6, px1 = W - gutter;
+  const est = (s) => s.length * fs * 0.58, pts = F.trend.map(([date, label, value], i) => ({ date, label, value, current: i === F.trend.length - 1 })), n = pts.length;
+  const lo = F.trendTicks[0], hi = F.trendTicks[F.trendTicks.length - 1];
+  const t0 = galDayNo(pts[0].date), t1 = galDayNo('2026-09-30');
+  const X = (iso) => px0 + ((galDayNo(iso) - t0) / (t1 - t0)) * (px1 - px0);
+  const Y = GAL.hidden ? (f) => base - f * (base - top) : (v) => base - ((v - lo) / (hi - lo)) * (base - top);
+  const labels = pts.map((x) => { const w = est(x.label), cx = X(x.date), anchor = cx - w / 2 < 0 ? 'start' : cx + w / 2 > W ? 'end' : 'middle'; const left = anchor === 'start' ? cx : anchor === 'end' ? cx - w : cx - w / 2; return { x, cx, anchor, left, right: left + w }; });
+  const every = labels.some((l, i) => i && l.left < labels[i - 1].right + 6) ? 2 : 1;
+  const axis = labels.map((l, i) => ((n - 1 - i) % every ? '' : `<text x="${l.cx.toFixed(1)}" y="${H - 3}" text-anchor="${l.anchor}" class="lbl${l.x.current ? ' cur' : ''}">${l.x.label}</text>`)).join('');
+  const ticks = GAL.hidden ? [0, 0.5, 1] : F.trendTicks;
+  const grid = ticks.map((v) => `<line x1="${px0}" y1="${Y(v).toFixed(1)}" x2="${px1}" y2="${Y(v).toFixed(1)}" stroke="var(--lead-track)" stroke-width="1"/>${GAL.hidden ? '' : `<text x="${W}" y="${(Y(v) + fs * 0.36).toFixed(1)}" text-anchor="end" class="lbl">${galCompact(v)}</text>`}`).join('');
+  if (GAL.hidden) return `<svg class="line quiet" viewBox="0 0 ${W} ${H}" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${grid}${axis}</svg>`;
+  const P = (x) => `${X(x.date).toFixed(1)} ${Y(x.value).toFixed(1)}`, ends = pts.filter((x) => !x.current), cur = pts[n - 1], prev = ends[ends.length - 1];
+  const earlier = `<path d="M${ends.map(P).join(' L')}" fill="none" stroke="var(--lead-ink2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const current = `<path d="M${P(prev)} L${P(cur)}" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/>`;
+  const marks = pts.map((x) => (x.current ? `<circle cx="${X(x.date).toFixed(1)}" cy="${Y(x.value).toFixed(1)}" r="5" fill="var(--tint)" stroke="var(--lead)" stroke-width="2"/>` : `<circle cx="${X(x.date).toFixed(1)}" cy="${Y(x.value).toFixed(1)}" r="3" fill="var(--lead-ink2)" stroke="var(--lead)" stroke-width="1.5"/>`)).join('');
+  return `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(galTrendText())}">${grid}${earlier}${current}${marks}${axis}</svg>`;
+}
+function galTrendText() {
+  const t = GAL_FIXTURE.trend, a = t[0], z = t[t.length - 1];
+  return GAL.hidden ? 'Amounts are hidden. The gridlines and the dates stay.' : `Net worth from ${a[1]} 2026 ${galFmt(a[2])} to ${z[1]} 2026 ${galFmt(z[2])}, ${galFmt(galR2(z[2] - a[2]), { sign: true })}. The current period is the last segment.`;
+}
+
+/* One entry per tile: id, title, the rule in one sentence, the chart, and the text equivalent. */
+const GAL_TILES = [
+  ['over', 'Over time', 'Paired columns on one zero-based scale, each on its own track. A selection is a quiet band and changes no mark. The readout slot keeps its height.', () => galCashBlock('over'), () => (GAL.view.over === 'Flow' ? galFlowSummary() : GAL.hidden ? 'Amounts are hidden. Only the tracks show.' : `Weekly recorded Income and Expense for September on one scale from zero. Select a week to read its Income, Expense, and Difference in the slot above the plot. ${GAL_FIXTURE.weeks.map((_, i) => galWeek(i)).map((r) => (r.unavailable ? `${r.dates}: unavailable, future period.` : `${r.dates}: Income ${galFmt(r.w.inc)}, Expense ${galFmt(r.w.exp)}.`)).join(' ')}`)],
+  ['flow', 'Flow', 'One pooled Income node, the category nodes, Other, and a neutral Difference node, joined by flat bands. No band joins a source to a category.', () => galCashBlock('flow'), () => (GAL.view.flow === 'Flow' ? galFlowSummary() : GAL.hidden ? 'Amounts are hidden. Only the tracks show.' : 'Weekly recorded Income and Expense for September. Select a week for exact values.')],
+  ['planned', 'Planned and estimated parts', 'Planned and estimated parts use one stripe pattern in the series color. A line turns dashed after the today divider.', galPlanned, galPlannedText],
+  ['share', 'Share strip', 'Solid category segments in rank order above their rows. The rows are the legend and the text equivalent.', galShare, () => (GAL.hidden ? 'Amounts are hidden. The strip does not show in hidden mode.' : `Recorded expense ${galFmt(GAL_FIXTURE.expense)} by category, largest first. The four largest categories and one Other group show in the strip and in the rows.`)],
+  ['budget', 'Budget bars', 'The category color on a neutral track. The tick marks the even pace. An over bar ends its fill at the limit, shows a gap, and has no tick.', () => `<ul class="rows" aria-label="Envelopes">${galEnvelopes()}</ul>`, () => (GAL.hidden ? 'Amounts are hidden. The tracks stay and the tick and the words about pace hide.' : 'The tick sits at 80% of the bar, the share of September that has passed (24 of 30 days). Ahead of the even pace shows the warning symbol and the word Ahead. Over shows the negative symbol and the word Over. Health is a specimen row for the tick-only state; the root fixture has no envelope below the even pace.')],
+  ['pace', 'Pace chart', 'Cumulative spending as a daily step line, the limit as a dashed rule, and a today marker. Above the limit the series turns negative.', () => `${galPace()}<div class="chead"><span class="legend"><i class="sw lim" aria-hidden="true"></i>Limit</span></div>`, galPaceText],
+  ['ring', 'Progress ring', 'A ring below its target keeps a gap of at least two stroke widths. Only a reached target closes the ring, and it keeps the word Reached.', galRings, () => (GAL.hidden ? 'Amounts are hidden. The rings show their tracks only.' : 'Emergency fund 60% of the goal. Holiday fund 96%, with the gap held at two stroke widths. Laptop 100%, reached, closed ring. Holiday fund and Laptop are specimen rows; the root fixture has one goal.')],
+  ['trend', 'Trend line', 'Earlier periods in a neutral line, the current period in the palette tint. The two solid lines meet at the start of the current period.', galTrend, galTrendText],
+];
+function galleryHTML() {
+  const bar = `<div class="gal-bar"><b>Amounts</b><div class="gseg" role="group" aria-label="Amounts">${[['shown', 'Shown'], ['hidden', 'Hidden']].map(([v, l]) => `<button type="button" data-gal="amounts:${v}" aria-pressed="${GAL.hidden === (v === 'hidden')}">${l}</button>`).join('')}</div><span>Gallery only. The review bar has no amounts key because the other specimens do not follow one. Hidden keeps the tracks and hides the marks and the amounts.</span></div>`;
+  return `${bar}<div class="gal">${GAL_TILES.map(([id, title, rule, chart, text]) => `<section class="ctile" data-tile="${id}" aria-labelledby="gal-${id}-h"><h4 id="gal-${id}-h">${title}</h4><p class="rulet">${rule}</p><div class="cbody" style="--w:${GAL.width}px">${chart()}</div><p class="ceq" id="gal-${id}-eq">${esc(text())}</p></section>`).join('')}</div>`;
+}
+/* The tiles draw at the content width of a tile, as the root mockup draws at its profile width. The first render uses 335; this measures the real width and draws again when it differs. */
+function renderGallery(focus) {
+  const spec = document.querySelector('.spec[data-spec=charts]');
+  if (!spec) return;
+  spec.innerHTML = galleryHTML();
+  const target = focus ? spec.querySelector(`[data-gal="${focus}"]`) : null;
+  if (target) target.focus();
+}
+function fitGallery() {
+  const body = document.querySelector('.ctile .cbody');
+  const width = body && body.clientWidth ? Math.max(240, Math.min(400, Math.floor(body.clientWidth))) : 0;
+  if (width && width !== GAL.width) { GAL.width = width; renderGallery(); }
+}
+function galAct(spec) {
+  const [kind, a, b] = spec.split(':');
+  let focus = spec;
+  if (kind === 'amounts') GAL.hidden = a === 'hidden';
+  else if (kind === 'week') GAL.week = Number(a);
+  else if (kind === 'clear') { focus = `week:${GAL.week}`; GAL.week = null; }
+  else if (kind === 'view' && GAL.view[a] !== undefined && CASH_MODES.includes(b)) GAL.view[a] = b;
+  else return;
+  renderGallery(focus);
+}
+
 const SPECIMENS = {
   tokens() {
     const dark = S.mode === 'dark' ? 1 : 0, pal = PALETTES.find((p) => p.id === S.pal), step = dark ? 22 : 14;
@@ -787,7 +1257,7 @@ const SPECIMENS = {
         <div class="pdark">Dark tint <code>${p.dark}</code></div>
         <div class="proles">
           <div class="prole"><div class="k">Prominent action</div><span class="btn-prom">${sf('plus')}Add</span></div>
-          <div class="prole"><div class="k">Selected segment</div><span class="seg"><span class="on">Flow</span><span>Over time</span></span></div>
+          <div class="prole"><div class="k">Selected segment</div><span class="seg">${CASH_MODES.map((x, i) => `<span${i === 0 ? ' class="on"' : ''}>${x}</span>`).join('')}</span></div>
           <div class="prole"><div class="k">Link</div><span class="lnk">Show as list</span></div>
           <div class="prole"><div class="k">Current period of a trend line</div>
             <svg class="chart" viewBox="0 0 180 44" role="img" aria-label="${esc(p.name)} trend line: earlier periods neutral, the current period and its end dot in the tint"><path d="${earlier}" fill="none" stroke="var(--label2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M${px(4)} 14 L172 9" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/><circle cx="172" cy="9" r="4.5" fill="var(--tint)" stroke="var(--bg)" stroke-width="2"/></svg></div>
@@ -830,44 +1300,10 @@ const SPECIMENS = {
       <div class="shape">
         <div class="outer"><div class="mid"><div class="inner"></div></div></div>
         <div class="scale">${[4, 8, 12, 16, 24, 32].map((n) => `<div><i style="width:${n}px;height:${n}px"></i><span>${n}</span></div>`).join('')}</div>
-        <div class="ctl"><button type="button" class="btn-prom" tabindex="-1">Add</button><span class="seg"><span class="on">Flow</span><span>Over time</span></span><span class="lnk">Show as list</span></div>
+        <div class="ctl"><button type="button" class="btn-prom" tabindex="-1">Add</button><span class="seg">${CASH_MODES.map((x, i) => `<span${i === 0 ? ' class="on"' : ''}>${x}</span>`).join('')}</span><span class="lnk">Show as list</span></div>
       </div>`;
   },
-  charts() {
-    const W = 300, H = 120, base = 100, top = 14, n = 6, gap = 10, cw = (W - gap * (n + 1)) / n;
-    const income = [0, 0, 1600, 0, 0, 0], expense = [640, 580, 720, 674, 0, 0];
-    const max = 1600, Y = (v) => base - (v / max) * (base - top);
-    let cols = '';
-    for (let i = 0; i < n; i++) {
-      const x = gap + i * (cw + gap), w2 = cw / 2 - 2;
-      const future = i >= 4;
-      cols += `<rect x="${x}" y="${top}" width="${w2}" height="${base - top}" rx="3" fill="var(--track)"/><rect x="${x + cw / 2 + 2}" y="${top}" width="${w2}" height="${base - top}" rx="3" fill="var(--track)"/>`;
-      if (!future) {
-        if (income[i]) cols += `<rect x="${x}" y="${Y(income[i])}" width="${w2}" height="${base - Y(income[i])}" rx="3" fill="var(--pos)"/>`;
-        cols += `<rect x="${x + cw / 2 + 2}" y="${Y(expense[i])}" width="${w2}" height="${base - Y(expense[i])}" rx="3" fill="var(--ink)"/>`;
-      }
-      cols += `<text class="lbl" x="${x + cw / 2}" y="${H - 4}" text-anchor="middle">W${i + 1}</text>`;
-    }
-    const band = `<rect x="${gap + 2 * (cw + gap) - gap / 2}" y="${top - 4}" width="${cw + gap}" height="${base - top + 8}" rx="6" fill="var(--fill2)"/>`;
-    const pts = [6950, 7480, 7990, 8420, 8760, 8983, 9120], lo = 6500, hi = 9500;
-    const px = (i) => gap + (i / (pts.length - 1)) * (W - 2 * gap), py = (v) => base - ((v - lo) / (hi - lo)) * (base - top);
-    const earlier = pts.slice(0, 6).map((v, i) => `${i ? 'L' : 'M'}${px(i).toFixed(1)} ${py(v).toFixed(1)}`).join(' ');
-    const current = `M${px(5).toFixed(1)} ${py(pts[5]).toFixed(1)} L${px(6).toFixed(1)} ${py(pts[6]).toFixed(1)}`;
-    const shares = [['groceries', 34], ['housing', 28], ['eating', 14], ['transport', 11], ['uncat', 13]];
-    return `<div class="charts">
-        <div><p class="cap">Over time: income in the positive color, expense in the ink, every column on its own track, a quiet selection band on week 3, future weeks as tracks only.</p>
-          <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Over time specimen: paired weekly columns on tracks with a selection band">${band}${cols}</svg></div>
-        <div><p class="cap">Trend line: earlier periods neutral, the current period in the tint, two solid lines that meet at its start. Share strip: category segments in rank order, Other last.</p>
-          <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Trend line specimen: neutral earlier periods and a tinted current period">
-            <path d="${earlier}" fill="none" stroke="var(--label2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-            <path d="${current}" fill="none" stroke="var(--tint)" stroke-width="2.5" stroke-linecap="round"/>
-            <circle cx="${px(6).toFixed(1)}" cy="${py(pts[6]).toFixed(1)}" r="4.5" fill="var(--tint)" stroke="var(--bg)" stroke-width="2"/>
-            <text class="lbl" x="${gap}" y="${H - 4}">31 Mar</text><text class="lbl" x="${W - gap}" y="${H - 4}" text-anchor="end">24 Sep</text>
-          </svg>
-          <div class="strip" role="img" aria-label="Share strip specimen">${shares.map(([id, p]) => `<i style="width:${p}%;background:var(--c-${id})"></i>`).join('')}</div>
-          <p class="cap">${shares.map(([id, p]) => `${esc((CATS.find((c) => c[0] === id) || [0, 'Other'])[1])} ${p}%`).join(' · ')}</p></div>
-      </div>`;
-  },
+  charts() { return galleryHTML(); },
 };
 
 /* Foundations pairs without a live specimen show where the rule is proven: the mockups that carry it, opened in the shared review state. */
@@ -910,6 +1346,7 @@ function renderSpecimens() {
     el.setAttribute('data-pal', S.pal);
     el.innerHTML = el.dataset.proof ? proofHtml(el.dataset.proof) : SPECIMENS[el.dataset.spec]();
   });
+  fitGallery();
 }
 /* The sticky header sets how far a heading or a sticky stage sits from the top; its height changes with the width and the wrapped controls. */
 function measureHead() {
@@ -968,6 +1405,8 @@ function toggleEmbed(id, btn) {
 function update() { writeHash(); renderReview(); renderSpecimens(); syncFrames(); }
 function bind() {
   document.addEventListener('click', (e) => {
+    const gal = e.target.closest('[data-gal]');
+    if (gal) { galAct(gal.dataset.gal); return; }
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const parts = el.dataset.act.split(':');
@@ -991,8 +1430,10 @@ function bind() {
 }
 function boot() {
   renderNav(); renderReview(); renderSpecimens(); renderArtifacts(); renderDecisions(); bind(); writeHash(); measureHead();
-  if ('ResizeObserver' in window) new ResizeObserver(measureHead).observe(document.querySelector('header.top'));
-  else window.addEventListener('resize', measureHead);
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(measureHead).observe(document.querySelector('header.top'));
+    new ResizeObserver(fitGallery).observe(document.querySelector('.stage[data-stage=charts]'));
+  } else window.addEventListener('resize', () => { measureHead(); fitGallery(); });
 }
 readHash();
 boot();
