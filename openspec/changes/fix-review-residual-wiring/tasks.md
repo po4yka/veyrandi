@@ -39,7 +39,7 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 8. F826 debt payoff gap arrays
 
-- [ ] 8.1 Tighten the `contains` check in `DebtPayoffCalculationTests.swift` to an exact array. Check: focused suite. TDD note: tests only, no red expected.
+- [x] 8.1 Tighten the `contains` check in `DebtPayoffCalculationTests.swift` to an exact array. Check: focused suite. TDD note: tests only, no red expected.
 
 ## 9. F784 remaining tests
 

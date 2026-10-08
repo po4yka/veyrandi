@@ -182,7 +182,7 @@ extension DebtPayoffCalculationTests {
                 loans: loans, dates: [date],
                 budgets: [date: Money("19", currency: .usd)]), context: context, currentBasis: context.basis)
         #expect(infeasible.value?.payments.isEmpty == true)
-        #expect(infeasible.gaps.contains("infeasible minimum payments"))
+        #expect(infeasible.gaps == ["infeasible minimum payments"])
         let pause = try FinancialDateRange(start: date, end: date)
         let paused = try DebtPayoffLoan(input: firstInput, minimum: Money("10", currency: .usd), pauses: [pause])
         let run = try DebtPayoffEngine.evaluate(
