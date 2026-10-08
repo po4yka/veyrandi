@@ -10,7 +10,8 @@ CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNam
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
-             "testOrbStatusEnglishDark", "testOrbStatusRussianDark"}
+             "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
+             "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
 CASES = HOME_CASES | CARD_CASES | ORB_CASES
 
 

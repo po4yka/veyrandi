@@ -184,3 +184,56 @@ Full logs are under `.local-output/thinking-orbs-choreography/curves/`. Native c
   TruffleHog scan passed. Command: the installed autoreview helper, `--mode branch
   --base 4cca392`; output: `/tmp/veyrandi-orb-choreography-review.{md,json}`.
   This review covers the committed choreography and renderer, not later native acceptance.
+
+### Sequence snapshots and broad checks
+
+- Snapshot inventory TDD: `python3 -m unittest tools/tests/test_recording_result.py`
+  first failed with 2 expected issues for missing sequence cases; then all 6 tests
+  passed. Logs: `.local-output/thinking-orbs-choreography/sequence/inventory-{red,green}.log`.
+- Added four production-Canvas sequence sheets per profile: light, dark, and both
+  appearances with Increase Contrast. All nine patterns and both native sizes have
+  six labeled phases, including turn/reverse/rest and shape hold/morph samples.
+- Explicit recording produced 29 candidates per profile on iOS 27 and 26.5; the
+  three readability assertions passed. These recording runs are not regression passes.
+  Result bundles: `recording-20261008T143857Z-48980.xcresult` and
+  `recording-20261008T144304Z-55347.xcresult` under `.local-output/`.
+- Inspected all 11 orb/status candidates in each profile, including enlarged sequence
+  sheets and English/Russian accessibility-size rows. Marks remain in bounds; the
+  ghost and foreground roles retain different ink; native Cancel and wrapped text
+  are not clipped. Existing Home and Difference card references are byte-unchanged.
+- iOS 26.5 comparison mode passed all 32 snapshot tests, with no recording:
+  `.local-output/tests-snapshot-20261008T144823Z-60596.xcresult`.
+- `./tools/check.sh` passed after lint fixes: strict specs, 215 tooling tests, 2,068
+  package tests, and production line coverage 96.46% above the unchanged 96.45% floor.
+  Log: `.local-output/thinking-orbs-choreography/check-retry.log`.
+- `./tools/verify-release.sh` passed. The unsigned Release bundle contains neither
+  the development gallery nor its launch argument. Log:
+  `.local-output/thinking-orbs-choreography/release.log`.
+
+### Native Reduce Motion regression
+
+- Added `ThinkingOrbReduceMotionTests` to the source-generated test graph. The test
+  uses only the real Settings application and public XCUIAutomation controls.
+- First run failed because Settings exposes a wide label-plus-switch accessibility
+  frame, and its center tap did not change the value. The test now targets the
+  observed switch position within that element and keeps the value assertion.
+  This was a fixture failure, not a product TDD red result.
+- The dedicated iPad iOS 27 run passed in 48.099 seconds: moving frames, actual system
+  value 0 to 1, two fixed-frame comparisons, usable Cancel and immediate replacement,
+  system value 1 to 0, then moving frames. Cleanup restored the original Off setting.
+- Scoped strict lint and formatting passed. Exact command, first failure, screenshots,
+  final log and result bundle are under
+  `.local-output/thinking-orbs-choreography/reduce-motion/`; final bundle `second-run.xcresult`.
+
+### Fresh iPhone motion inspection
+
+- Installed the current Debug app on the dedicated iPhone 17, iOS 27. Inspected all
+  nine patterns at both sizes in fresh light and dark recordings, including the fast
+  scan, held turns, drifting connections, braid crossings, ribbon waves, and shape holds.
+- Native controls passed pause/play, scroll/return, state selection, restart, Cancel,
+  Complete and Fail. Paused screenshots are exactly equal after conversion to RGB;
+  resumed recording frames change. No clipping of fully visible marks or lost control
+  was observed. Small drawings remain visible beside their stable labels.
+- Reviewed fresh top/lower contact sheets and full native screenshots. Evidence and
+  recordings: `.local-output/thinking-orbs-choreography/iphone-native/evidence.md`.
+  Appearance was restored to light. These checks do not measure frame rate or energy.

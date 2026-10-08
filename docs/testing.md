@@ -14,7 +14,7 @@ the source-based selection.
 | `unit` | Core, Typography, Card, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, and summary card content through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's home screen and visible state |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `VeyrandiSnapshotTests` | Five HomeView, thirteen Difference card, and seven processing indicator image comparisons |
+| `snapshot` | `VeyrandiSnapshotTests` | Five HomeView, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All nine targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
@@ -238,11 +238,21 @@ with `-show-thinking-orbs` and check status replacement and cancellation.
 draws new frames, a paused orb keeps its frame through the background, and motion
 resumes after play, foreground, and scrolling back. A pixel counts as changed only
 above 16 levels, which excludes rasterization noise. Normal launch retains Home.
+`ThinkingOrbReduceMotionTests` changes the real Simulator setting through Settings,
+checks a fixed representative frame and usable Cancel, then checks resumed motion.
+It reads and restores the original setting through native XCUIAutomation controls.
 `./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
 the gallery type or its launch argument; CI runs it for each change.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,
-and in light appearance with Increase Contrast.
+and in light appearance with Increase Contrast. Four additional sequence sheets
+cover light and dark appearance with normal and increased contrast. Each sheet
+uses the production `OrbDrawing` renderer at the native 20 and 64 pt sizes. It
+samples six fixed elapsed times for each pattern. Solving samples show turns,
+reverse moves, and the solved rest. Shaping samples show each shape hold and each
+morph. The labels show the elapsed time for each size because the size profiles
+use different timing. These comparisons check rendering across selected phases;
+they do not establish continuous motion or frame delivery.
 Status snapshots cover English and Russian at accessibility text size. They use
 `isActive: false` to select the same initial frame without a test-only clock
 in the production view. Motion itself needs live Simulator inspection; still
