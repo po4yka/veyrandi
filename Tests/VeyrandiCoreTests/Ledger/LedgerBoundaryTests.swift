@@ -113,38 +113,58 @@ struct LedgerBoundaryTests {
         }
     }
 
-    @Test("A zero movement cannot enter the ledger")
-    func zeroMovementRejected() throws {
-        let fixture = try LedgerFixture()
-        #expect(throws: DomainValidationError.invalidValue("zero money movement")) { try fixture.movement("0") }
-    }
-
-    @Test("Deposit exposure, return and retention follow the debit and credit rules")
-    func depositMovements() throws {
+    @Test(
+        "A zero movement is rejected for every purpose except a retained deposit",
+        arguments: [ComponentPurpose.expense, .fee, .depositExposure, .depositReturn])
+    func zeroMovementRejected(_ purpose: ComponentPurpose) throws {
         let fixture = try LedgerFixture()
         let date = try FinancialDate(year: 2026, month: 10, day: 3)
-        let holdingAccount = try Account(metadata: fixture.metadata, name: "Synthetic deposit", type: .bank)
-        let holding = try AccountUnit(
-            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: holdingAccount.id),
-            currency: .eur)
+        #expect(throws: DomainValidationError.invalidValue("zero money movement")) {
+            try depositEvent(fixture, purpose, "0", component: "50", on: fixture.unit, date: date)
+        }
+    }
+
+    // F50: the deposit exposure already took the money, so the retention reclassifies it and moves none.
+    @Test("A retained deposit after an exposure and a partial return leaves the cash balance unchanged")
+    func retentionIsCashNeutral() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
         let exposure = try depositEvent(fixture, .depositExposure, "-500", on: fixture.unit, date: date)
         let returned = try depositEvent(fixture, .depositReturn, "300", on: fixture.unit, date: date)
-        let retained = try depositEvent(fixture, .retainedDeposit, "-200", on: holding, date: date)
+        let retained = try depositEvent(
+            fixture, .retainedDeposit, "0", component: "200", on: fixture.unit, date: date)
         let opening = try AccountOpening(
             metadata: fixture.metadata, unit: fixture.unit, amount: Money("1000", currency: .eur), date: date)
-        // Retention is a debit on the unit that held the money; cash moves only by the exposure and return.
+        let withoutRetention = try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned])
+        #expect(try withoutRetention == .anchored(Money("800", currency: .eur)))
         #expect(
             try LedgerBalance.asOf(date, opening: opening, events: [exposure, returned, retained])
-                == .anchored(Money("800", currency: .eur)))
-        // Nothing credits the holding unit, so its balance is the retained amount below zero.
-        let holdingOpening = try AccountOpening(
-            metadata: fixture.metadata, unit: holding, amount: Money("0", currency: .eur), date: date)
-        #expect(
-            try LedgerBalance.asOf(date, opening: holdingOpening, events: [exposure, returned, retained])
-                == .anchored(Money("-200", currency: .eur)))
-        #expect(throws: DomainValidationError.invalidValue("debit component direction")) {
-            try depositEvent(fixture, .retainedDeposit, "200", on: holding, date: date)
+                == withoutRetention)
+    }
+
+    @Test("A retained deposit with money in either direction is a second cash movement and is rejected")
+    func retentionWithCashMovementRejected() throws {
+        let fixture = try LedgerFixture()
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        for signed in ["-200", "200"] {
+            #expect(throws: DomainValidationError.invalidValue("retained deposit cash movement")) {
+                try depositEvent(fixture, .retainedDeposit, signed, on: fixture.unit, date: date)
+            }
         }
+    }
+
+    @Test("A retained deposit needs no conversion basis because it moves no money")
+    func retentionNeedsNoConversion() throws {
+        let fixture = try LedgerFixture()
+        let account = try Account(metadata: fixture.metadata, name: "Synthetic dollars", type: .bank)
+        let dollars = try AccountUnit(
+            metadata: fixture.metadata, account: .init(spaceID: fixture.metadata.spaceID, id: account.id),
+            currency: .usd)
+        let date = try FinancialDate(year: 2026, month: 10, day: 3)
+        let event = try depositEvent(
+            fixture, .retainedDeposit, "0", component: "200", on: dollars, date: date, currency: .usd)
+        let expected = try Money("200", currency: .eur)
+        #expect(event.components.map(\.amount) == [expected])
     }
 
     @Test(
@@ -206,15 +226,15 @@ struct LedgerBoundaryTests {
     }
 
     private func depositEvent(
-        _ fixture: LedgerFixture, _ purpose: ComponentPurpose, _ signed: String, on unit: AccountUnit,
-        date: FinancialDate
+        _ fixture: LedgerFixture, _ purpose: ComponentPurpose, _ signed: String, component amount: String? = nil,
+        on unit: AccountUnit, date: FinancialDate, currency: Currency = .eur
     ) throws -> LedgerEvent {
-        let magnitude = signed.hasPrefix("-") ? String(signed.dropFirst()) : signed
+        let magnitude = amount ?? (signed.hasPrefix("-") ? String(signed.dropFirst()) : signed)
         let component = try EventComponent(
             metadata: fixture.metadata, purpose: purpose, amount: Money(magnitude, currency: .eur))
         let movement = try AccountMovement(
             metadata: fixture.metadata, component: .init(spaceID: fixture.metadata.spaceID, id: component.id),
-            unit: unit, amount: Money(signed, currency: .eur))
+            unit: unit, amount: Money(signed, currency: currency))
         return try LedgerEvent(
             metadata: fixture.metadata, dates: .init(financialDate: date),
             content: .init(components: [component], movements: [movement]))
