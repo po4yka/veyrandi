@@ -127,14 +127,14 @@ class FoundationsPairTests(unittest.TestCase):
         section = foundations()
         self.assertEqual(len(section.find_all("span", "decision")), 13)
         extras = {a.attrs["id"]: a.direct("div", "extra") for a in section.direct("article", "pair")}
-        for ident, label in {"color": "Palettes", "type": "Type roles", "motion": "Motion by interaction"}.items():
+        for ident, label in {"type": "Type roles", "motion": "Motion by interaction"}.items():
             with self.subTest(table=ident):
                 extra = extras[ident][0]
                 self.assertEqual(extra.attrs["aria-label"], label)
                 self.assertEqual(extra.attrs["tabindex"], "0", "a scrollable region takes focus")
                 self.assertEqual(len(extra.find_all("table")), 1)
-        self.assertEqual(len(section.find_all("table")), 3)
-        self.assertTrue(section.find_all("table")[0].attrs["id"] == "palettes")
+        self.assertEqual(extras["color"], [], "the palette table became the palette board")
+        self.assertEqual(len(section.find_all("table")), 2)
 
     def test_hub_surfaces_share_one_concentric_chain(self):
         sheet = css(INDEX.read_text())
