@@ -104,7 +104,7 @@ struct PlanActualCommitmentTests {
         let fixture = try RemainingPlanFixture()
         let cost = try fixture.cost("Need", price: "100")
         let active = try commitment(fixture, owner: rootOwner(fixture), due: "40")
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.finance.metadata.spaceID, createdAt: fixture.finance.metadata.createdAt,
             state: .trashed(removedAt: fixture.finance.metadata.createdAt))
         let trashed = try Obligation(id: active.obligation.id, metadata: removed, terms: active.obligation.terms)
@@ -117,7 +117,7 @@ struct PlanActualCommitmentTests {
     // F449: a trashed plan has no estimate value; its payable commitments must not make evaluation throw.
     @Test func trashedPlanWithPayableCommitmentReturnsNoValue() throws {
         let fixture = try RemainingPlanFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: fixture.finance.metadata.spaceID, createdAt: fixture.finance.metadata.createdAt,
             state: .trashed(removedAt: fixture.finance.metadata.createdAt))
         let plan = try PlannedSpending(id: fixture.plan.id, metadata: removed, definition: fixture.plan.definition)

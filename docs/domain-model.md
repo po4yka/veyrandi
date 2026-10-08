@@ -150,7 +150,7 @@ categories must agree or be absent. Contradictory categories require review, and
 result for every input order. Suggestions remain
 separate from deterministic rules; no rule silently changes accepted history.
 An event flagged as excluded from reports adds no report row and no report gap; balances, deficits,
-and reconciliation still include it. Explicit exclusion wins over every other report selection.
+and reconciliation still include it. Explicit exclusion wins over every other report selection. An event accepted from a reviewed draft is excluded when the draft review or the matched rule action sets the exclusion (`DraftReviewDetails.annotations(applying:)`); neither source can switch the other off.
 
 All editable fields, date roles, components, evidence links, and classifications
 support reviewed correction. Expected versions prevent stale replacement.
@@ -168,7 +168,7 @@ Do not report an unreviewed partial result as success.
 
 Trash removes effects immediately and keeps a recoverable aggregate for 30 days
 from its removal instant: `removedAt UTC + 30 × 24 hours`. Travel or DST cannot
-change this interval. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
+change this interval. A trashed record has `createdAt <= removedAt <= updatedAt`, because removal is an update. A restore before `removedAt` is a clock error (`invalidValue`, not expiry), and a command whose instant is earlier than the last update of a record it changes fails with its own clock error. A later sync design owns clock skew between devices.
 A transfer's principal and fees move together. Restoration checks references,
 versions, paid coverage, and funding and reinstates one effect or returns a
 reviewable conflict. Optional history does not retain deleted payload forever.

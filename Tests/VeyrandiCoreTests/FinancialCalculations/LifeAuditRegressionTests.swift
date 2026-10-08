@@ -78,7 +78,7 @@ import VeyrandiCore
 
     @Test func habitRejectsRemovedRecurrence() throws {
         let base = try FinancialEngineFixture()
-        let removed = try RecordMetadata(
+        let removed = try RecordMetadata.fixture(
             spaceID: base.metadata.spaceID, createdAt: base.metadata.createdAt,
             state: .trashed(removedAt: base.metadata.createdAt))
         let terms = try RecurrenceTerms(
@@ -139,7 +139,7 @@ import VeyrandiCore
 
     @Test func workRejectsRemovedForeignShiftBeforeCapture() throws {
         let base = try FinancialEngineFixture()
-        let foreign = try RecordMetadata(
+        let foreign = try RecordMetadata.fixture(
             spaceID: SpaceID(), createdAt: base.metadata.createdAt,
             state: .trashed(removedAt: base.metadata.createdAt))
         let job = try Job(metadata: base.metadata, name: "Synthetic work")

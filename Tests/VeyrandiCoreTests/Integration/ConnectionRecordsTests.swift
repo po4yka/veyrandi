@@ -33,7 +33,7 @@ struct ConnectionRecordsTests {
         let other = try ExternalAccountIdentity(connectorID: "source-a", connection: connection, accountID: "ext-2")
         func bind(_ id: ExternalAccountIdentity, _ state: LifecycleState = .active) throws -> ExternalAccountBinding {
             try ExternalAccountBinding(
-                metadata: RecordMetadata(spaceID: spaceID, state: state), source: id,
+                metadata: RecordMetadata.fixture(spaceID: spaceID, state: state), source: id,
                 account: .init(spaceID: spaceID, id: .init()))
         }
         let first = try bind(identity)
@@ -204,7 +204,7 @@ struct ConnectionRecordsTests {
         let scope = FeedScope(source: identity, dataset: .accounts, connectionGeneration: Revision(1))
         for state in [LifecycleState.archived, .trashed(removedAt: Date().addingTimeInterval(3600))] {
             let checkpoint = try FeedCheckpoint(
-                metadata: RecordMetadata(spaceID: spaceID, state: state), scope: scope,
+                metadata: RecordMetadata.fixture(spaceID: spaceID, state: state), scope: scope,
                 progress: FeedProgress(acceptance: .complete))
             #expect(throws: DomainValidationError.invalidState("inactive feed checkpoint")) {
                 try checkpoint.requireCurrent(generation: Revision(1))

@@ -83,7 +83,7 @@ struct BudgetScenario {
 
     /// Returns fixture metadata in `state`.
     func metadata(_ state: LifecycleState) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)
     }
 

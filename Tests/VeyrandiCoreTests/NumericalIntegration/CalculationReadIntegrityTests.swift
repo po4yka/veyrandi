@@ -24,7 +24,7 @@ struct CalculationReadIntegrityTests {
             }
         }
         for metadata in [
-            try RecordMetadata(
+            try RecordMetadata.fixture(
                 spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt,
                 state: .trashed(removedAt: fixture.metadata.createdAt)),
             try RecordMetadata(spaceID: fixture.metadata.spaceID, revision: Revision(1)),

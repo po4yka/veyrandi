@@ -231,7 +231,7 @@ extension GoalProgressBoundaryTests {
         let read = try FundingRead(
             basis: basis, cutoff: executionDay(), reportingCurrency: fundingReporting, records: records)
         let funding = try FundingEngine.evaluate(read: read, currentReadBasis: basis)
-        let goalMetadata = try RecordMetadata(
+        let goalMetadata = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: goalState)
         let goal = try SavingsGoal(metadata: goalMetadata, target: reference)
         let context = try FinancialCalculationContext(

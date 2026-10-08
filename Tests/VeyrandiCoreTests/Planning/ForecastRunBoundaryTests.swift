@@ -180,7 +180,7 @@ struct ForecastRunBoundaryTests {
     @Test func movementOnUnitWithoutFinancialEffectIsRejected() throws {
         let basis = try executionBasis()
         let metadata = try RecordMetadata(spaceID: basis.spaceID)
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 50),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let unit = try AccountUnit(

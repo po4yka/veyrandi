@@ -163,7 +163,8 @@ struct ProviderActionTests {
             metadata: metadata, authorization: authorization, evidence: .init(spaceID: spaceID, id: .init()))
         let trashed = try AuthorizationResult(
             id: result.id,
-            metadata: RecordMetadata(spaceID: spaceID, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
+            metadata: RecordMetadata.fixture(
+                spaceID: spaceID, state: .trashed(removedAt: Date().addingTimeInterval(3600))),
             intent: result.intent, state: .confirmed, providerReference: "ref-1")
         #expect(throws: DomainValidationError.invalidState("trashed authorization result")) {
             try outcome.validate(authorization: trashed)

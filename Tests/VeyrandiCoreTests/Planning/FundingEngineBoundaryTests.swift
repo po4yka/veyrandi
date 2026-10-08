@@ -472,7 +472,7 @@ extension FundingEngineBoundaryTests {
 
     @Test func effectiveRecordsCannotHangUnderTrashedParents() throws {
         let basis = try executionBasis()
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 10)))
         var records = try fundedRecords(basis: basis)

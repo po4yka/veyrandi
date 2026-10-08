@@ -34,7 +34,7 @@ struct EvidenceMatchingTests {
         _ fixture: AnalyticsFixture, externalID: String,
         state: LifecycleState = .active, revision: Revision = .initial
     ) throws -> SourceEvidence {
-        let metadata = try RecordMetadata(
+        let metadata = try RecordMetadata.fixture(
             spaceID: fixture.context.basis.spaceID, revision: revision,
             createdAt: Date(timeIntervalSince1970: 0), state: state)
         return try SourceEvidence(

@@ -132,7 +132,7 @@ struct AnalysisRecordsTests {
             try manifest.validate(run: run, resolvedInputs: [.init(snapshot: wrongID, disclosure: scope)])
         }
         let revised = try RecordMetadata(spaceID: metadata.spaceID, revision: Revision(1))
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: metadata.spaceID, createdAt: metadata.createdAt, state: .trashed(removedAt: metadata.createdAt))
         let evaluation = try CalculationEvaluator.execute(
             program: snapshot.program, basis: snapshot.basis,

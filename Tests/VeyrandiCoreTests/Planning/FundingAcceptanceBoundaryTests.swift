@@ -135,7 +135,7 @@ extension FundingAcceptanceBoundaryTests {
         for state in [LifecycleState.archived, removed] {
             var records = try fundedRecords(basis: basis, cash: "500", assigned: "300")
             let inactive = try FundingTarget(
-                metadata: RecordMetadata(
+                metadata: RecordMetadata.fixture(
                     spaceID: basis.spaceID, createdAt: Date(timeIntervalSince1970: 0), state: state), name: "Closed",
                 definition: FundingDefinition(purpose: .goal))
             let reference = ScopedReference(spaceID: basis.spaceID, id: inactive.id)

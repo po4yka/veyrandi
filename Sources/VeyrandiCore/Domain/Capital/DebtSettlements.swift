@@ -15,11 +15,15 @@ public struct DebtSettlementAmounts: Hashable, Sendable {
         principal: Money, interest: Money, fees: Money, actualMoney: Money? = nil,
         exchangeRate: ExchangeRateBasis? = nil
     ) throws {
-        for money in [principal, interest, fees] { try PlanningValidation.nonnegative(money) }
+        for money in [principal, interest, fees] {
+            try PlanningValidation.nonnegative(money)
+            try money.requireEntryPrecision()
+        }
         let total = try principal.adding(interest).adding(fees)
         try total.requirePositive()
         if let actualMoney {
             try actualMoney.requirePositive()
+            try actualMoney.requireEntryPrecision()
             try PlanningValidation.conversion(source: actualMoney, target: total, rate: exchangeRate)
         } else if exchangeRate != nil {
             throw DomainValidationError.invalidValue("noncash settlement exchange basis")

@@ -202,7 +202,7 @@ struct ObligationCalendarTests {
         }
         #expect(occurrence.id == pending.id)
         #expect(occurrence.metadata.revision == Revision(1))
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: rule.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))
         let obligation = try Obligation(metadata: trashed, terms: terms)
@@ -278,7 +278,7 @@ struct ObligationCalendarTests {
             slot: slot, terms: terms, metadata: rule.metadata, candidate: candidate,
             identities: CalendarPreparationIDs(occurrence: EntityID(), obligation: EntityID(), draft: EntityID()))
         #expect(throws: DomainValidationError.self) { try ObligationCalendar.prepare(request, existing: []) }
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: rule.metadata.spaceID, createdAt: Date(timeIntervalSince1970: 0),
             state: .trashed(removedAt: Date(timeIntervalSince1970: 1)))
         let obligation = try Obligation(metadata: trashed, terms: terms)

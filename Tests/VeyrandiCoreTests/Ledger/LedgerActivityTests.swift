@@ -207,7 +207,7 @@ private struct ActivitySetup {
         _ purpose: ComponentPurpose, _ amount: String, legs: [(AccountUnit, String)], dates: DateRoles,
         currency: Currency = .eur, state: LifecycleState = .active
     ) throws -> LedgerEvent {
-        let metadata = try RecordMetadata(
+        let metadata = try RecordMetadata.fixture(
             spaceID: fixture.metadata.spaceID, createdAt: fixture.metadata.createdAt, state: state)
         let component = try EventComponent(
             metadata: metadata, purpose: purpose, amount: Money(amount, currency: currency))

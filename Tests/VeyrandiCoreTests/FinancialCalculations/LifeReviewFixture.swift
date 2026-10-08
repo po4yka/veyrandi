@@ -45,7 +45,7 @@ struct LifeReviewFixture {
 
     var removedMetadata: RecordMetadata {
         get throws {
-            try RecordMetadata(
+            try RecordMetadata.fixture(
                 spaceID: space, createdAt: base.metadata.createdAt, state: .trashed(removedAt: base.metadata.createdAt))
         }
     }

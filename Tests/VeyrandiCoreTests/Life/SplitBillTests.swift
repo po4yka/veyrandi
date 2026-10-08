@@ -31,7 +31,7 @@ struct SplitBillTests {
 extension SplitBillTests {
     @Test func trashedShareCannotCompleteAnIncompletePartition() throws {
         let (bill, shares) = try fixture(amounts: ["60", "40"])
-        let removedMetadata = try RecordMetadata(
+        let removedMetadata = try RecordMetadata.fixture(
             spaceID: bill.metadata.spaceID, createdAt: bill.metadata.createdAt,
             state: .trashed(removedAt: bill.metadata.updatedAt))
         let removed = try BillShare(metadata: removedMetadata, bill: shares[1].bill, definition: shares[1].definition)
@@ -62,7 +62,7 @@ extension SplitBillTests {
 
     @Test func removedShareOfTheSameParticipantDoesNotBlockAReplacement() throws {
         let (bill, shares) = try fixture(amounts: ["60", "40"])
-        let removedMetadata = try RecordMetadata(
+        let removedMetadata = try RecordMetadata.fixture(
             spaceID: bill.metadata.spaceID, createdAt: bill.metadata.createdAt,
             state: .trashed(removedAt: bill.metadata.updatedAt))
         let removed = try BillShare(

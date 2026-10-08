@@ -68,7 +68,7 @@ struct LedgerClassificationTests {
     func trashedParentNeedsTrashedChild() throws {
         let fixture = try LedgerFixture()
         let space = fixture.metadata.spaceID
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: space, createdAt: fixture.metadata.createdAt,
             state: .trashed(removedAt: Date(timeIntervalSince1970: 100)))
         let archived = try RecordMetadata(spaceID: space, createdAt: fixture.metadata.createdAt, state: .archived)

@@ -80,7 +80,7 @@ import VeyrandiCore
     @Test func inactiveBillIsRejected() throws {
         let fixture = try LifeReviewFixture()
         let parts = try fixture.parts()
-        let trashed = try RecordMetadata(
+        let trashed = try RecordMetadata.fixture(
             spaceID: fixture.space, createdAt: fixture.base.metadata.createdAt,
             state: .trashed(removedAt: fixture.base.metadata.createdAt))
         let bill = try SplitBill(

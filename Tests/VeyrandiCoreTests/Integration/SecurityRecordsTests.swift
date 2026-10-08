@@ -74,7 +74,7 @@ struct SecurityRecordsTests {
             _ state: KeyEpochState, record: LifecycleState = .active, in epochSpace: SpaceID? = nil
         ) throws -> SpaceKeyEpoch {
             SpaceKeyEpoch(
-                id: current.id, metadata: try RecordMetadata(spaceID: epochSpace ?? space, state: record),
+                id: current.id, metadata: try RecordMetadata.fixture(spaceID: epochSpace ?? space, state: record),
                 generation: .initial, epochState: state)
         }
         try envelope.require(epoch: current, purpose: .write)
@@ -227,7 +227,8 @@ struct SecurityRecordsTests {
             epoch = SpaceKeyEpoch(metadata: metadata, generation: .initial)
             device = try DeviceAuthorization(metadata: metadata, owner: .init(), accessRevision: access)
             grant = try KeyGrant(
-                metadata: RecordMetadata(spaceID: space, createdAt: SecurityRecordsTests.created, state: grantState),
+                metadata: RecordMetadata.fixture(
+                    spaceID: space, createdAt: SecurityRecordsTests.created, state: grantState),
                 terms: .init(
                     epoch: .init(spaceID: space, id: epoch.id),
                     recipient: .device(.init(spaceID: space, id: device.id)), accessRevision: access,
@@ -254,14 +255,14 @@ struct SecurityRecordsTests {
         ) throws -> DeviceAuthorization {
             try DeviceAuthorization(
                 id: fixture.device.id,
-                metadata: RecordMetadata(
+                metadata: RecordMetadata.fixture(
                     spaceID: fixture.space, createdAt: SecurityRecordsTests.created, state: record),
                 owner: fixture.device.owner, accessRevision: fixture.access, accessState: state)
         }
         func epoch(_ state: KeyEpochState, record: LifecycleState = .active) throws -> SpaceKeyEpoch {
             SpaceKeyEpoch(
                 id: fixture.epoch.id,
-                metadata: try RecordMetadata(
+                metadata: try RecordMetadata.fixture(
                     spaceID: fixture.space, createdAt: SecurityRecordsTests.created, state: record),
                 generation: .initial, epochState: state)
         }

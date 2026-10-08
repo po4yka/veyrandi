@@ -28,7 +28,7 @@ struct HabitReviewFixture {
     func day(_ offset: Int) throws -> FinancialDate { try base.day.adding(days: offset) }
 
     func removed(space: SpaceID? = nil) throws -> RecordMetadata {
-        try RecordMetadata(
+        try RecordMetadata.fixture(
             spaceID: space ?? self.space, createdAt: base.metadata.createdAt,
             state: .trashed(removedAt: base.metadata.createdAt))
     }
