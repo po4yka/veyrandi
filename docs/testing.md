@@ -233,8 +233,12 @@ that the generic executor replays all internal record-kernel operations.
 
 `VeyrandiMotionTests` checks deterministic frame output and playback through the
 renderer and lifecycle model boundaries. The app UI tests open the DEBUG gallery
-with `-show-thinking-orbs` and check status replacement and cancellation. Normal
-launch retains Home; Release omits the gallery.
+with `-show-thinking-orbs` and check status replacement and cancellation.
+`ThinkingOrbLifecycleTests` compares screenshots of a gallery row: an active orb
+draws new frames, a paused orb keeps its frame through the background, and motion
+resumes after play, foreground, and scrolling back. A pixel counts as changed only
+above 16 levels, which excludes rasterization noise. Normal launch retains Home;
+Release omits the gallery.
 
 Orb snapshots show all nine patterns at both sizes in light and dark appearance,
 and in light appearance with Increase Contrast.
