@@ -9,6 +9,8 @@
         @State private var selected = ThinkingOrbState.working
         @State private var playing = true
         @State private var outcome: String?
+        /// A new value gives every orb a new identity, so a restart begins at the initial phase.
+        @State private var run = 0
 
         public var body: some View {
             NavigationStack {
@@ -45,9 +47,7 @@
                         text(playing ? "Pause" : "Play")
                     }
                     .accessibilityIdentifier("orb.playback")
-                    Button {
-                        outcome = nil
-                    } label: {
+                    Button(action: restart) {
                         text("Restart preview")
                     }
                     .accessibilityIdentifier("orb.restart")
@@ -71,6 +71,12 @@
             }
         }
 
+        private func restart() {
+            outcome = nil
+            playing = true
+            run += 1
+        }
+
         @ViewBuilder
         private var statusExample: some View {
             if let outcome {
@@ -79,6 +85,7 @@
                 ThinkingOrbStatusRow(state: selected, label: statusLabel, isActive: playing) {
                     outcome = "Preview canceled"
                 }
+                .id(run)
             }
         }
 
@@ -96,6 +103,7 @@
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("orb.pattern.\(state.rawValue)")
+                .id("\(state.rawValue)-\(run)")
             }
         }
 

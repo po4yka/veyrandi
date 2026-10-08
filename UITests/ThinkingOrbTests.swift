@@ -40,6 +40,22 @@ final class ThinkingOrbTests: XCTestCase {
     }
 
     @MainActor
+    func testRestartResumesAPausedPreview() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
+        app.launch()
+        let playback = app.buttons["orb.playback"]
+        XCTAssertTrue(playback.waitForExistence(timeout: 5))
+        playback.tap()
+        XCTAssertEqual(playback.label, "Play")
+        app.buttons["orb.complete"].tap()
+        XCTAssertTrue(app.staticTexts["orb.outcome"].waitForExistence(timeout: 3))
+        app.buttons["orb.restart"].tap()
+        XCTAssertTrue(app.staticTexts["orb.status"].waitForExistence(timeout: 3))
+        XCTAssertEqual(playback.label, "Pause")
+    }
+
+    @MainActor
     func testCancelUsesANativeTouchTarget() {
         let app = XCUIApplication()
         app.launchArguments = ["-show-thinking-orbs", "-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
