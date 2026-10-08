@@ -1,0 +1,34 @@
+# Proposal
+
+## Why
+
+The Waterlemon archive contains useful style directions, but its repeated prompts
+and global latest-image exporter do not fit Veyrandi or safely identify outputs.
+The owner approved a repository-local adaptation and Harbor with sparse stickers.
+
+## What Changes
+
+- Add the discoverable `ios-app-icons` skill with all 24 adapted style references and two modes:
+  illustration and app icon.
+- Export explicit PNG inputs with validated dimensions, alpha, unique output
+  directories, small previews, and technical manifests.
+- Add an archive source to skill integrity validation.
+- Adopt Harbor and restrained sticker presentation in the design contract.
+- Document and exercise native Icon Composer 27, including iOS 26 previews.
+
+## Capabilities
+
+### New Capabilities
+
+None.
+
+### Modified Capabilities
+
+- `development-workflow`: project icon generation, export, and source integrity.
+
+## Impact
+
+Shared skills, Python development tooling and tests, skill lock, and design
+documentation. No production dependency, application source, deployment target,
+production artwork, or publication change. HTML mockup implementation stays in the
+existing checkout and is excluded from this skill pull request. Preserve current edits.

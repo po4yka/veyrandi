@@ -30,8 +30,8 @@ Report a conflict when a lower source would change a higher decision.
 - **Chrome.** Use the iOS 27 Liquid Glass components: floating tab bar, glass toolbar buttons
   and groups, large title with a scroll edge effect, edge-to-edge iPad sidebar or top tab bar,
   inset glass sheets, glass menus. Content stays on solid surfaces (DESIGN.md §2).
-- **Color.** Use iOS system colors for both appearances and the Veyrandi palettes. Lagoon is the
-  default; offer Verdant, Twilight, and Copper. Veyrandi is neutral first (DESIGN.md §9). Content
+- **Color.** Use iOS system colors for both appearances and the Veyrandi palettes. Harbor is the
+  default; offer Lagoon, Verdant, Twilight, and Copper. Veyrandi is neutral first (DESIGN.md §9). Content
   color marks a category, income, an error, or a warning. The palette tint marks controls
   (the prominent action, links, selection, toggles, focus), the current period of a trend
   line, and solid context covers and artwork. Every other element uses label, fill, and

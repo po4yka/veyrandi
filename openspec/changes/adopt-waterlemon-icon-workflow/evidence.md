@@ -1,0 +1,161 @@
+# Evidence
+
+## Scope and TDD
+
+Implemented the repository skill, export CLI, archive verifier, and design
+contract. No app source, production artwork, dependency, deployment target,
+commit, or push changed during initial implementation. Production TDD does not apply to instructional prose.
+Tool and review-default behavior was tested at its public CLI/template boundary.
+
+Observed red/green slices:
+
+- `python3 -m unittest tools.tests.test_skill_integrity.SkillIntegrityTests.test_archive_source_passes_without_license_field`
+  failed with `Unknown source: ios-build-test`; passed after archive support.
+  The isolated-copy fixture changes only its test source metadata.
+- `WATERLEMON_TEST_ORIGINAL=.local-output/waterlemon-red/original.sh python3 -m unittest tools.tests.test_icon_export.IconExportTests.test_source_is_required_even_with_newer_images`
+  failed because the unmodified archive exporter returned success without a
+  source. This temporary test adapter was removed after reproduction.
+  The same test against the new CLI passed with a required explicit source.
+- `python3 -m unittest tools.tests.test_design_index`
+  failed after the expected default changed to Harbor and before the index
+  changed; passed after implementation.
+- `python3 -m unittest tools.tests.test_design_index.DesignIndexTests.test_adopted_artwork_defaults_remain_distinct_from_proposals`
+  failed on `applied` versus `accepted`; passed after accepted statuses and
+  consistent widget defaults were added. Ink remains a proposal.
+- `python3 -m unittest tools.tests.test_icon_export`
+  exposed successful sips conversion of a PNG with valid container checksums but
+  invalid compressed pixel data. After compressed-stream and scanline validation,
+  all nine exporter tests passed, including real sips output and all 24 styles.
+
+Exporter tests cover explicit-source identity, dimensions, transparent versus
+opaque white pixels, Unicode names, shell-like text, simultaneous exports,
+preserved destinations, malformed containers, invalid compressed pixels, absent
+sources/decoder, failed conversion, invalid intent, and target defaults. Palette
+and subject tests check faithful manifest values; they do not prove generated
+pixel colors for every style.
+
+## Skill and design checks
+
+- The original ZIP SHA-256 matches the archive source in `skills-lock.json`.
+  Its 24 style names match the 24 reference files exactly.
+- `python3 tools/verify-skills.py`: passed for 24 repository skills.
+- Skill-creator `quick_validate.py .agents/skills/ios-app-icons`:
+  passed. No imported license/rights files or global script dependencies added.
+- `python3 -m unittest tools.tests.test_skill_integrity`: seven tests passed.
+- Final affected checks: `mise exec -- python3 -m unittest tools.tests.test_icon_export tools.tests.test_skill_integrity tools.tests.test_design_index tools.tests.test_root_mockup_annotations tools.tests.test_widget_mockup_context tools.tests.test_widget_mockup_privacy`:
+  33 tests passed. Log: `.local-output/waterlemon-targeted-final.log`.
+- `python3 -m unittest tools.tests.test_design_index tools.tests.test_root_mockup_annotations tools.tests.test_widget_mockup_context tools.tests.test_widget_mockup_privacy`:
+  17 tests passed after the final default/status changes.
+- `./tools/openspec.sh validate adopt-waterlemon-icon-workflow --strict --no-interactive`:
+  passed before implementation and again after implementation.
+- `git diff --check`: passed.
+
+Existing mockup and test edits were preserved. A starting copy under
+`.local-output/waterlemon-baseline` separates this task's narrow edits from prior
+work. Root-screen copy also changed externally during the task. The five existing
+modified action/adaptive/audit/localization test files were unchanged by this task.
+Mockup checks are source/template evidence; browser rendering remains unverified.
+
+## Illustration smoke
+
+The built-in image-generation tool created a transparent Linepop travel bag.
+Prompt: a small travel bag with handle and front pocket, no text/logo, precise
+Detail `#1C1C1E` contours, opaque `#F2F2F7` faces, solid Harbor `#1F6F7F` accents,
+balanced square composition and small-size recognition. Exclude gradient,
+texture, baked lighting, shadow, and sticker presentation.
+
+One targeted image-tool repair simplified the bag, removed the side straps and
+small seams, increased margins, and restated uniform solid colors. The exact
+returned PNG was exported; no latest-image search was used. The final source
+also passed the stronger compressed-pixel validator.
+
+Artifacts:
+
+- `.local-output/icon-art/linepop-travel-bag-final-validation-l58p35uq/artifacts`:
+  source, final PNG, three previews, and manifest.
+- `.local-output/icon-art/linepop-travel-bag-simplified-834gu0fb/artifacts/review-light-dark.png`:
+  inspected 180/60/32-pixel previews on both backings, from the same selected source.
+
+The bag remains recognizable and unclipped at small sizes; alpha and opaque white
+art survive. Slight tonal variation remains despite the flat-color prompt.
+This is observed workflow evidence, not approved production artwork or proof of
+an exact generated hex palette.
+
+## Native Composer smoke and remaining gap
+
+Used `/Applications/Icon Composer.app`, version 27.0, build 129. Created the real
+`.local-output/icon-art/composer-smoke/VeyrandiStudy.icon` document through its UI.
+Imported two original SVG layers, selected iOS Only, separately disabled watchOS,
+and verified two layers in one group. The background was changed from the default
+gradient to Solid, then to neutral System Light. Color-preset clicks did not apply
+reliably through accessibility; the documented Kind menu did.
+
+Observed Default, Dark, and Mono at 60 pt and effects generations 26 and 27.
+The silhouette and separate detail remain visible. Saved, closed, and reopened
+the document; both named layers and its group survived. Native group controls
+included Individual, Automatic specular, Blur, Refraction, Translucency, and Shadow.
+
+**Unverified:** separate clear/tinted Light/Dark combinations. Apple's current
+guide describes Mono > Options, but the installed UI exposed no Options control
+in the accessibility tree, screenshot, View menu, or selected Mono context.
+The skill states that a single Mono preview does not prove all four combinations.
+Task 3.2 stays open; the change is not archived. Next check: open this document in
+a Composer build exposing Mono > Options, inspect Light/Dark with Tinted off/on,
+and record the observed result. No software update or app integration was performed.
+
+## Repository gate
+
+The initial bare-shell command stopped at missing `actionlint` on PATH. The pinned
+tools were already installed. `mise exec -- build-gate -- ./tools/check.sh` then
+passed: 277 tooling tests, all Swift package suites, and 96.45% line coverage.
+
+After the pixel validator and documentation corrections, a rerun failed two
+settings tests in the existing untracked test file, which was extended
+concurrently during this task. Both tests then passed together in isolation.
+The final full rerun exited 1: 283 tooling tests ran with one failure:
+
+- `test_one_term_one_row_name_and_whole_phrases_in_en_and_ru`, line 1112:
+  no Russian root row started with `Приватность и блокировка` and ended with
+  `Без блокировки`.
+
+Final log: `.local-output/waterlemon-check-final.log`. The final run stopped before
+Swift package tests. This task did not edit the settings test file or routes.
+The cause of the isolated/full-suite discrepancy is not established. The earlier
+full pass does not establish a final full-gate pass for the changed checkout.
+The 33 affected tests passed separately, as listed above.
+
+Task 3.3 stays open. Next full check after the settings assertion is resolved:
+`mise exec -- build-gate -- ./tools/check.sh`. The final scoped diff, skill lock,
+strict OpenSpec validation, and whitespace checks passed; the remaining gate is
+the full-suite settings failure. No change was committed or pushed.
+
+## Skill pull request scope
+
+The owner requested the `ios-app-icons` name and a pull request on 2026-10-08.
+The directory, frontmatter, display name, invocation, export example, test path,
+registration, and content lock now use that name. No alias for the old name remains.
+
+The pull request uses an isolated worktree from `origin/main` at
+`4f6e929ada3c7d1be0106d6d3ba1dec576199120`. It includes the skill, exporter and
+verifier tests, skill registry, design contract, and related skill guidance.
+HTML mockup edits and their tests remain in the original checkout. The previous
+settings assertion failure describes that checkout, not this isolated branch.
+The illustration and Composer observations above remain the original smoke
+evidence; the missing clear/tinted controls remain unverified.
+
+Isolated branch validation:
+
+- Skill-creator validation and `python3 tools/verify-skills.py`: passed.
+- `mise exec -- python3 -m unittest tools.tests.test_icon_export tools.tests.test_skill_integrity`:
+  16 tests passed after the rename.
+- `mise exec -- build-gate -- ./tools/check.sh`: 225 tooling tests and all 2,027
+  Swift tests passed. The final coverage check failed: 18,394/19,073 production
+  lines (96.44%) against the unchanged 96.45% floor. Log:
+  `.local-output/ios-app-icons-check.log` in the isolated worktree.
+- The prior checkout coverage report had 18,396 covered lines. The differing
+  file totals were PortfolioReturnExchange.swift (10 to 7) and
+  RationalComparison.swift (39 to 40). This branch changes no Swift source,
+  Swift tests, coverage configuration, or build graph. This comparison does not
+  establish the cause of the coverage difference. Task 3.3 remains open for
+  the full gate; no assertion or threshold was weakened.
+- Strict OpenSpec validation and staged `git diff --check`: passed.

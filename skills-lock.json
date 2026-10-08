@@ -126,13 +126,13 @@
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "bed0995c63f13980e18e48d357e8f13c258dfda1427c1bd703002f7a62b5f0bb",
+        "SKILL.md": "213a6c0d71ed5fa84e22047761c6f1904c9d979fd058d7bd6314a2871fa76b11",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/visual-system.md": "2734bf02f1f30e02b413d95af02355b5fc12d47c80848b6c8d015c8c7d4eb7cf",
+        "references/visual-system.md": "fb8949b5ab3e392df6a64d3768a5ba6b8dc600936394fdd318e47a5e725b1528",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
         "scripts/token-matrix.py": "7ebf30e1b767f9349f08d2ebcf5e3652f9828f48eea57a6b2122d80980660689"
@@ -142,7 +142,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "cd121e279b002e60971f69ca845bd7ebf49819626ca0b4e1f1556dea24abf2a3"
+      "tree_sha256": "a721263744640c61df3aeaa65ddf1c57babe803e19f905f3a4d81846966e6a16"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -428,6 +428,47 @@
         "type": "github"
       },
       "tree_sha256": "5bd2859787e066821f7a54d94dfabfd5100c11f10cc8c6749030b555fe35e00d"
+    },
+    "ios-app-icons": {
+      "files_sha256": {
+        "SKILL.md": "e83b71894469cf0bbe40aa6e6e68c4f0a0c58c5d8f8362a68008446d831d6144",
+        "agents/openai.yaml": "871a6e80ce283b392114dc0d4b9490441586089b54c16c35996a4467295c57d7",
+        "references/generation.md": "0b0b4d1e6b8040958bc24a0b120c0be00ce9febbf8c0f2617b6e2e43d2a2215b",
+        "references/icon-composer.md": "fbddfef6e8416928251502d318fc1a6e2357bc780adc67f0bccff515b3d159f3",
+        "references/styles/candypop.md": "dec36bfdd66e6a08997fa702f25289321afb69465d912e0c16112f724696c5bf",
+        "references/styles/cardboard.md": "5f0bc83a14f4ce7626a913834af68ddff7b4c965acff194c7bb74694d58dc792",
+        "references/styles/ceramic.md": "427cd7c8555e2046612d0dc685140c14eb75146be9209c32344af6418344039f",
+        "references/styles/charcoal.md": "23cfcea2a0701f9e0bdf9bbba21f0d2ed81db521143eb1cff3b8543549084912",
+        "references/styles/clay.md": "9e91d1478f2e3cdf3db4b49b7e55aa220a74d715b9890f5727d462f7de44e26c",
+        "references/styles/drift.md": "7b9c511546848367ba546ce776a8ae01a0c3579f71b0cb791d5f4a17a2ec7333",
+        "references/styles/flare.md": "b5dc7501eca0a98a104c3272db9a29af8a97d8078c8dd0c67f0cc52ce20a57a9",
+        "references/styles/fuzzy.md": "c71c9993c81a56bf45bbc803b9c874d7b318609fd4cab2e60a74b0d212c3aec1",
+        "references/styles/glass.md": "cb3c819d05b8d9d6669026d5186c023ac8b5806bdba366c6076286207cf3309c",
+        "references/styles/glide.md": "90a393a89922938c3d2e58a8fdc32308301d2d03f60696d6163c3f8cfc0fc471",
+        "references/styles/gloss.md": "2570ca5bb71525879b7eff06b5390257605c15416144e628fb21bbb61adee296",
+        "references/styles/ink.md": "63de23b63b47ffa4c6af4781cb502ccdceeed25d26d11c5f643bd864913346d5",
+        "references/styles/jot.md": "586dad8c0a584c4a3e397a557c7d40ad8d74e2c22c0e6809c5c33f9914e1a07b",
+        "references/styles/linepop.md": "e77637bd57249ad023e1bb01b1825c7f13cdce4fbe464fed49ba9da8f7bccceb",
+        "references/styles/marker.md": "351c02eaba8aacc9e289cf09cf73aa88b85688664b1f4d4f998be0a373ee2c31",
+        "references/styles/mist.md": "de702c14ee869b2ad194f40db833fed9a0aedd7c8f2fc6da269b5f3d10bda021",
+        "references/styles/nimble.md": "591e549bd0e768b9e53a7fa9a8eb49650f70e8be08957e475c545f66e789a180",
+        "references/styles/pebble.md": "7a6603a53e55cd4c38d4fc4f1f89447f54f8b32ad565eb0ba390a4b2e9ba7177",
+        "references/styles/pulse.md": "3eecfb86ce6ba84d2bdad6bcb1f6c004cccaf7d410dfc5736a457de7bef3d946",
+        "references/styles/riso.md": "68b62c96a2272dd470604f99b71ac2e87f06b58524598134460205d6bea32014",
+        "references/styles/sketchy.md": "d60af126c83c7dd686b1ab1e37ce13bd691018ca6c71bac9337125e7c818f7b5",
+        "references/styles/watercolor.md": "9b076028598a4d6e0f104d96327b8354077d7c173d74018e18c469fb30c613eb",
+        "references/styles/yarn.md": "d06af0ea426e9ffac89c6fb6a6d77fe0c022f73c6a73cc651054f837e9383441",
+        "references/styles/zing.md": "c79fef3181bb8bb007daf9aab2c98913c4b6da959e12f1f348fe4f8e6a9ed036",
+        "references/styles.md": "5bc82782630189bd7789d26ebd020db99d76861afd79a228c495bf974c2ea397",
+        "scripts/export_icon.py": "3a07278003894f65cd6e046f552b5e711eb977b9eebd69e4794536e75fbf160e"
+      },
+      "source": {
+        "filename": "Waterlemon Icon Skills - 1.0.30.zip",
+        "sha256": "926502ee0204734945b1c7c4c3dc0a2be67b93632501093e132d6fdc7858e3b6",
+        "type": "archive",
+        "version": "1.0.30"
+      },
+      "tree_sha256": "c4df0e779c76a7f608d609bb7263bfbd635acfa6ed4dcb55a24ed8b3f9f7e438"
     }
   }
 }

@@ -1,5 +1,6 @@
 """Exercise the existing skill integrity CLI on copies of repository inputs."""
 import pathlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -57,6 +58,43 @@ class SkillIntegrityTests(unittest.TestCase):
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Generator dependency differs from provenance", result.stderr)
+
+    def archive_source(self, **overrides):
+        path = self.root / "skills-lock.json"
+        lock = json.loads(path.read_text())
+        entry = lock["skills"]["ios-build-test"]
+        entry.pop("license", None)
+        entry["source"] = {
+            "type": "archive", "filename": "Example Skills - 1.0.30.zip",
+            "version": "1.0.30", "sha256": "a" * 64, **overrides,
+        }
+        path.write_text(json.dumps(lock))
+
+    def test_archive_source_passes_without_license_field(self):
+        self.archive_source()
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_malformed_archive_sources_fail(self):
+        for override in (
+            {"filename": "../escape.zip"}, {"filename": "a\\b.zip"},
+            {"filename": "archive.png"}, {"filename": None},
+            {"version": "latest"}, {"version": None},
+            {"sha256": "abc"}, {"sha256": None},
+        ):
+            with self.subTest(override=override):
+                self.archive_source(**override)
+                result = self.run_cli()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Invalid archive source", result.stderr)
+
+    def test_archive_content_tamper_still_fails(self):
+        self.archive_source()
+        path = self.root / ".agents/skills/ios-build-test/SKILL.md"
+        path.write_text(path.read_text() + "\nChanged content\n")
+        result = self.run_cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Skill content differs from lock", result.stderr)
 
 
 if __name__ == "__main__":
