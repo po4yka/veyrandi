@@ -66,18 +66,21 @@ private struct OrbDrawing: View {
             func position(_ point: OrbPoint) -> CGPoint {
                 CGPoint(x: bounds.width / 2 + point.horizontal * scale, y: bounds.height / 2 + point.vertical * scale)
             }
-            for line in frame.lines {
-                var path = Path()
-                path.move(to: position(line.start))
-                path.addLine(to: position(line.end))
-                context.stroke(
-                    path, with: .color(.primary.opacity(line.opacity)), lineWidth: size == .inline ? 0.5 : 0.75)
-            }
-            for dot in frame.dots {
-                let center = position(dot.point)
-                let rect = CGRect(
-                    x: center.x - dot.radius, y: center.y - dot.radius, width: dot.radius * 2, height: dot.radius * 2)
-                context.fill(Path(ellipseIn: rect), with: .color(.primary.opacity(dot.opacity)))
+            for mark in frame.marks {
+                switch mark {
+                case .line(let line):
+                    var path = Path()
+                    path.move(to: position(line.start))
+                    path.addLine(to: position(line.end))
+                    context.stroke(
+                        path, with: .color(.primary.opacity(line.opacity)), lineWidth: size == .inline ? 0.5 : 0.75)
+                case .dot(let dot):
+                    let center = position(dot.point)
+                    let rect = CGRect(
+                        x: center.x - dot.radius, y: center.y - dot.radius, width: dot.radius * 2,
+                        height: dot.radius * 2)
+                    context.fill(Path(ellipseIn: rect), with: .color(.primary.opacity(dot.opacity)))
+                }
             }
         }
     }

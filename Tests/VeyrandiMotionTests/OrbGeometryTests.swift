@@ -37,6 +37,16 @@ struct OrbGeometryTests {
         }
     }
 
+    @Test("Lines and dots share one back-to-front drawing order", arguments: ThinkingOrbSize.allCases)
+    func markOrder(size: ThinkingOrbSize) {
+        for time in [0.0, 0.6, 1.7, 4.5] {
+            let frame = OrbGeometry.frame(state: .connecting, size: size, time: time)
+            let depths = frame.marks.map(\.depth)
+            #expect(depths == depths.sorted())
+            #expect(frame.marks.count == frame.dots.count + frame.lines.count)
+        }
+    }
+
     @Test("All modes move and use separate densities", arguments: ThinkingOrbState.allCases)
     func motion(state: ThinkingOrbState) {
         for size in ThinkingOrbSize.allCases {

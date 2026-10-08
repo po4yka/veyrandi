@@ -26,9 +26,41 @@ struct OrbLine: Equatable, Sendable {
     let opacity: Double
 }
 
+enum OrbMark: Equatable, Sendable {
+    case dot(OrbDot)
+    case line(OrbLine)
+
+    var depth: Double {
+        switch self {
+        case .dot(let dot): dot.point.depth
+        case .line(let line): (line.start.depth + line.end.depth) / 2
+        }
+    }
+}
+
 struct OrbFrame: Equatable, Sendable {
     var dots: [OrbDot]
     var lines: [OrbLine] = []
+
+    /// Merges the sorted dots and lines, so that a near line covers a far dot.
+    var marks: [OrbMark] {
+        var result: [OrbMark] = []
+        result.reserveCapacity(dots.count + lines.count)
+        var dotIndex = dots.startIndex
+        var lineIndex = lines.startIndex
+        while dotIndex < dots.endIndex || lineIndex < lines.endIndex {
+            let line = lineIndex < lines.endIndex ? OrbMark.line(lines[lineIndex]) : nil
+            let dot = dotIndex < dots.endIndex ? OrbMark.dot(dots[dotIndex]) : nil
+            if let line, dot.map({ line.depth < $0.depth }) ?? true {
+                result.append(line)
+                lineIndex += 1
+            } else if let dot {
+                result.append(dot)
+                dotIndex += 1
+            }
+        }
+        return result
+    }
 }
 
 /// The frame boundary is deterministic: normalized geometry, sorted back to front.
