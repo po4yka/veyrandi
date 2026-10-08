@@ -285,6 +285,10 @@ Core SHALL provide a pure check that a cross-space transfer matches its two side
 - **WHEN** an event has another correlation, the wrong direction, another identity or space, or a different principal amount
 - **THEN** the check fails with an invalid value or missing reference error
 
+#### Scenario: Removed side event
+- **WHEN** one of the two side events is trashed
+- **THEN** the check fails with an invalid state error
+
 ### Requirement: Evidence record validation
 External evidence identity strings SHALL be non-blank after trimming and stored trimmed; a blank revision SHALL be stored as no revision. An evidence observation SHALL have a non-blank provenance, a finite observation time and an amount at entry precision. Manual evidence SHALL NOT carry an external identity.
 
