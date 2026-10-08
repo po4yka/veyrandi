@@ -8,7 +8,7 @@ The first fix wave covered most of the five items. Each decision below starts fr
 
 ### Entry precision (F642)
 
-Decision: call `requireEntryPrecision` in `ObligationTerms.init` (due), `DebtDefinition.init` (principal), `SplitBill.init` (total), `BillShareDefinition.init` (amount), `BusinessAllocationDefinition.init` (share) and `ManualTaxRule.init` for a fixed method. `Sources` holds no caller that builds these records from a calculation, so no exact intermediate flows into them. Alternative: also check `CoverageAmounts`, `DebtSettlementAmounts` and `StatementBasis`. Not done here: the funding area and the debt area own those checks, and `StatementBasis` already checks its balance and minimum payment. The ordering inside each constructor keeps the existing error first (a negative or zero amount throws its own error before precision), so existing error expectations stay valid.
+Decision: call `requireEntryPrecision` in `ObligationTerms.init` (due), `DebtDefinition.init` (principal), `SplitBill.init` (total), `BillShareDefinition.init` (amount), `BusinessAllocationDefinition.init` (share) and `ManualTaxRule.init` for a fixed method. `Sources` holds no caller that builds these records from a calculation, so no exact intermediate flows into them. The review of this change found that the same rule applies to the other user-entered amounts, so `CoverageAmounts` (obligation and actual money), `DebtSettlementAmounts` (principal, interest, fees and actual money), `DebtPayoffLoan` (minimum and dated fees) and the debt opening fees in `DebtCalculationInput` check precision too. The opening fees are checked in `DebtCalculationInput.init`, next to their currency and sign checks, so `DebtCalculationPolicy.init` stays non-throwing. `StatementBasis` already checks its balance and minimum payment. No amount in these records is a calculated intermediate: the debt engine keeps interest and fee balances as exact rationals and never builds a settlement from them. A test that needs a sub-minor balance must derive it from a calculation, such as accrued interest, and not from an entered amount. The ordering inside each constructor keeps the existing error first (a negative or zero amount throws its own error before precision), so existing error expectations stay valid.
 
 ### Trash timestamps (F8)
 
@@ -25,6 +25,10 @@ Decision: remove `dateBasis` from `ReconciliationBasis` (parameter, property and
 ### Draft and rule report exclusion (F612)
 
 `LedgerEventAnnotations.excludedFromReports` exists and the report engine honors it, but no Core code builds the annotations of an accepted draft, and no code applies a resolved `RuleAction` to an event. The domain has no draft-to-event command yet, so the smallest wiring is one pure method that such a command will call: `DraftReviewDetails.annotations(applying rule: RuleAction?, conversionRates:, transferTopology:)`. It copies the note and sets exclusion to `details.excludedFromReports || rule?.excludedFromReports == true`. Explicit exclusion wins because a `Bool` choice has no value that overrides an exclusion; an OR is the only merge that keeps the rule that "explicit exclusion wins". `ClassificationRule.resolveMatched` already merges equal-rank rules with the same OR. Rule category and tags are not applied here: no consumer exists, and the finding names exclusion only.
+
+### Follow-up: draft acceptance wiring (F612)
+
+`DraftReviewDetails.annotations(applying:)` has no production caller because the domain has no draft acceptance command. When that command is added, it MUST build the accepted event annotations with this method and the matched rule action, and its tests MUST cover a review exclusion and a rule exclusion end to end. The lint rules forbid a TODO comment, so this design note and the task list carry the follow-up.
 
 ## Risks / Trade-offs
 
