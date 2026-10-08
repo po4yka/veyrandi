@@ -19,8 +19,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 4. F84 side events
 
-- [ ] 4.1 Add a test in `LedgerTransferTests.swift`: a trashed source or destination event fails `requireSideEvents` with `invalidState("bilateral side event")`. Observe red.
-- [ ] 4.2 Reject a side event without financial effect. Record in `docs/domain-model.md` that the paired command must call the check. Check: focused suite.
+- [x] 4.1 Add a test in `LedgerTransferTests.swift`: a trashed source or destination event fails `requireSideEvents` with `invalidState("bilateral side event")`. Observe red.
+- [x] 4.2 Reject a side event without financial effect. Record in `docs/domain-model.md` that the paired command must call the check. Check: focused suite.
 
 ## 5. F236 balanced coverage
 
