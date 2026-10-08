@@ -90,9 +90,23 @@ CI retains build/analyzer logs on failure without uploading DerivedData.
 Before `swiftlint analyze --strict`, `tools/verify-analysis.py` requires compiler
 inputs for every current first-party Swift file and rejects first-party package
 warnings. `Package.swift` is linted/formatted but is not an app compiler input.
-The final analyzed-file count must match the first-party inventory. Skipped files,
-analyzer diagnostics, failed builds or invalid arguments fail the
-lane. A previous successful incremental build is not valid semantic evidence.
+The analyzer checks one file at a time, so `tools/analysis_scope.py` splits the
+selected files into `VEYRANDI_ANALYSIS_JOBS` groups (default 4, at most 64).
+`tools/run-analysis-groups.sh` runs them in parallel and reports every failed
+group. Each group writes `analyze-<n>.log`. The analyzed-file counts of all
+groups together must match the selected files. Skipped files, analyzer
+diagnostics, failed builds or invalid arguments fail the lane. A previous
+successful incremental build is not valid semantic evidence.
+
+`./tools/analyze.sh --changed-since REVISION` still builds all files and requires
+complete compiler evidence. The analyzer then checks only first-party Swift
+files that changed after the merge base with `REVISION`, including uncommitted
+and untracked files. A change to a `.swiftlint.yml` file,
+`config/swiftlint-tests.yml`, `project.yml`, `Package.swift`, a
+`Package.resolved` file, an `.xcconfig` file, a file in `Veyrandi.xcodeproj/`,
+`.mise.toml`, `.github/workflows/ci.yml`, or an analysis tool selects all files.
+This scope cannot find an import that becomes unused in an unchanged file;
+the full analysis finds it. Use the full analysis for local acceptance.
 
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the
 setting globally on the xcodebuild command: Xcode's third-party SwiftPM targets

@@ -6,7 +6,7 @@ import re
 import shlex
 import sys
 
-SOURCE_DIRECTORIES = ("App", "Sources", "Tests", "UITests", "E2ETests", "SnapshotTests")
+from analysis_scope import inventory
 
 
 def compiler_inputs(log, root):
@@ -37,10 +37,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("compiler_log", type=pathlib.Path)
     parser.add_argument("--root", type=pathlib.Path, default=pathlib.Path(__file__).resolve().parents[1])
-    parser.add_argument("--analyzer-log", type=pathlib.Path)
+    parser.add_argument("--analyzer-log", type=pathlib.Path, action="append", default=[],
+                        help="One log for each analyzer group; their file counts are added.")
+    parser.add_argument("--expected-files", type=pathlib.Path,
+                        help="Files the analyzer must cover; the default is every first-party file.")
     arguments = parser.parse_args()
     root = arguments.root.resolve()
-    expected = {path.resolve() for name in SOURCE_DIRECTORIES for path in (root / name).rglob("*.swift")}
+    expected = inventory(root)
     try:
         log = arguments.compiler_log.read_text()
         compiled = compiler_inputs(log, root)
@@ -56,16 +59,29 @@ def main():
         diagnostic = re.match(r"^(.*\.swift)(?::\d+){0,2}: warning:", line)
         if diagnostic and pathlib.Path(diagnostic.group(1)).resolve() in expected:
             parser.exit(1, f"First-party compiler warning: {line.strip()}\n")
-    if arguments.analyzer_log:
+    analyzed = expected
+    if arguments.expected_files:
         try:
-            analysis = arguments.analyzer_log.read_text()
+            analyzed = {pathlib.Path(line).resolve()
+                        for line in arguments.expected_files.read_text().splitlines() if line}
+        except OSError as error:
+            parser.exit(1, f"Invalid analysis scope: {error}\n")
+        if analyzed - expected:
+            parser.exit(1, "Analysis scope names a file outside the first-party inventory.\n")
+    if arguments.analyzer_log or arguments.expected_files:
+        try:
+            analysis = "".join(path.read_text() for path in arguments.analyzer_log)
         except OSError as error:
             parser.exit(1, f"Invalid analyzer evidence: {error}\n")
-        summary = re.search(r"Done analyzing!.*? in (\d+) files\.", analysis)
-        if not summary or int(summary.group(1)) != len(expected):
-            parser.exit(1, "Semantic analyzer did not cover the complete first-party source inventory.\n")
+        # xargs can split one group into several analyzer runs, so add every summary.
+        covered = sum(int(count) for count in re.findall(r"Done analyzing!.*? in (\d+) files?\.", analysis))
+        if covered != len(analyzed) or (analyzed and not arguments.analyzer_log):
+            parser.exit(1, f"Semantic analyzer covered {covered} files; the scope has {len(analyzed)}. "
+                           "It did not cover the selected first-party source files.\n")
         if re.search(r"Skipping|error:|warning:", analysis):
             parser.exit(1, "Semantic analyzer evidence contains skipped files or diagnostics.\n")
+        if not analyzed:
+            print("No first-party Swift file needs semantic analysis in this scope.")
     print(f"Compiler evidence covers all {len(expected)} first-party Swift files.")
 
 
