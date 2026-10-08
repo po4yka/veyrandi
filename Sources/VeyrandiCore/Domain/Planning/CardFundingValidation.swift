@@ -2,6 +2,13 @@
 struct CardFundingIndex {
     let components: [EntityID<EventComponent>: ResolvedFinancialComponent]
     let uses: [EntityID<FundingUse>: FundingUse]
+    /// The effective bindings and allocations by ID. A duplicate ID keeps the first record, as a linear search would.
+    let bindings: [EntityID<CardReserveBinding>: CardReserveBinding]
+    let allocations: [EntityID<FundingAllocation>: FundingAllocation]
+    /// The debt repayment targets. A binding needs an effective one; the reserve rules of an allocation accept any.
+    let effectiveReserveTargets: Set<EntityID<FundingTarget>>
+    let reserveTargets: Set<EntityID<FundingTarget>>
+    let lookup: CardRepaymentLookup
     let linksByActual: [ScopedReference<EventComponent>: [CardReserveLink]]
     /// Native amount already consumed directly from funding, which shares the cap of a purchase with its reserve.
     /// A failure stays unthrown until a purchase-side check needs it, so link checks keep their earlier errors.
@@ -16,6 +23,16 @@ struct CardFundingIndex {
         }
         self.components = components
         uses = Dictionary(read.funding.records.uses.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        bindings = Dictionary(
+            read.bindings.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first })
+        allocations = Dictionary(
+            read.funding.records.allocations.filter { $0.metadata.state.hasFinancialEffect }.map { ($0.id, $0) },
+            uniquingKeysWith: { first, _ in first })
+        let repayments = read.funding.records.targets.filter { $0.definition.purpose == .debtRepayment }
+        reserveTargets = Set(repayments.map(\.id))
+        effectiveReserveTargets = Set(repayments.filter { $0.metadata.state.hasFinancialEffect }.map(\.id))
+        lookup = CardRepaymentLookup(read.funding.records)
         linksByActual = Dictionary(
             grouping: read.links.filter { $0.metadata.state.hasFinancialEffect }, by: \.request.actual)
         consumedByActual = Result {
@@ -39,19 +56,19 @@ enum CardFundingValidation {
         try PlanningValidation.unique(links.map(\.use))
         guard read.links.count <= 100000 else { throw DomainValidationError.outOfRange("card links") }
         for binding in bindings {
-            _ = try self.binding(.init(spaceID: read.funding.basis.spaceID, id: binding.id), read: read)
+            _ = try self.binding(.init(spaceID: read.funding.basis.spaceID, id: binding.id), read: read, index: index)
         }
         for link in read.links { try link.metadata.require(spaceID: read.funding.basis.spaceID) }
         var checked: [(CardReserveLink, ResolvedFinancialComponent)] = []
         for link in links {
-            let binding = try self.binding(link.request.binding, read: read)
+            let binding = try self.binding(link.request.binding, read: read, index: index)
             let actual = try actual(link.request, binding: binding, read: read, index: index, enforceCutoff: false)
             checked.append((link, actual))
             guard let use = index.uses[link.use],
                 use.metadata.state.hasFinancialEffect, use.allocation == link.request.allocation,
                 use.money == link.request.adjustment.amount
             else { throw DomainValidationError.conflict }
-            try existingUse(use, request: link.request, binding: binding, read: read)
+            try existingUse(use, request: link.request, binding: binding, index: index)
         }
         // Coverage runs after every link matches its use, so a wrong link reports a conflict before a cap error.
         for (link, actual) in checked {
@@ -60,18 +77,14 @@ enum CardFundingValidation {
     }
 
     private static func existingUse(
-        _ use: FundingUse, request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead
+        _ use: FundingUse, request: CardFundingRequest, binding: CardReserveBinding, index: CardFundingIndex
     ) throws {
-        guard
-            let allocation = read.funding.records.allocations.first(where: {
-                $0.id == request.allocation.id && $0.metadata.state.hasFinancialEffect
-            })
-        else { throw DomainValidationError.conflict }
+        guard let allocation = index.allocations[request.allocation.id] else { throw DomainValidationError.conflict }
         let confirmed = request.adjustment.confirmedProtectedRelease
         let expected: FundingUseKind
         switch request.adjustment.action {
         case .purchase:
-            guard allocation.target != binding.target, !isRepaymentReserve(allocation.target, read: read) else {
+            guard allocation.target != binding.target, !isRepaymentReserve(allocation.target, index: index) else {
                 throw DomainValidationError.conflict
             }
             expected = .reassigned(binding.target, confirmedProtectedRelease: confirmed)
@@ -91,24 +104,21 @@ enum CardFundingValidation {
         guard use.kind == expected else { throw DomainValidationError.conflict }
     }
 
-    static func isRepaymentReserve(_ target: ScopedReference<FundingTarget>, read: CardFundingRead) -> Bool {
-        read.funding.records.targets.contains { $0.id == target.id && $0.definition.purpose == .debtRepayment }
+    static func isRepaymentReserve(_ target: ScopedReference<FundingTarget>, index: CardFundingIndex) -> Bool {
+        index.reserveTargets.contains(target.id)
     }
 
     static func binding(
-        _ reference: ScopedReference<CardReserveBinding>, read: CardFundingRead
+        _ reference: ScopedReference<CardReserveBinding>, read: CardFundingRead, index: CardFundingIndex
     ) throws -> CardReserveBinding {
         try reference.require(spaceID: read.funding.basis.spaceID)
         guard
-            let binding = read.bindings.first(where: { $0.id == reference.id && $0.metadata.state.hasFinancialEffect }),
-            let unit = read.funding.records.units.first(where: { $0.id == binding.card.id }),
-            let account = read.funding.records.accounts.first(where: { $0.id == unit.account.id }),
+            let binding = index.bindings[reference.id],
+            let unit = index.lookup.unit(binding.card.id),
+            let account = index.lookup.account(unit.account.id),
             account.type == .credit, account.metadata.state.hasFinancialEffect,
             unit.metadata.state.hasFinancialEffect,
-            read.funding.records.targets.contains(where: {
-                $0.id == binding.target.id && $0.definition.purpose == .debtRepayment
-                    && $0.metadata.state.hasFinancialEffect
-            })
+            index.effectiveReserveTargets.contains(binding.target.id)
         else { throw DomainValidationError.missingReference("card reserve binding") }
         try binding.metadata.require(spaceID: read.funding.basis.spaceID)
         return binding
@@ -136,7 +146,7 @@ enum CardFundingValidation {
                 && cardMovements.allSatisfy { $0.amount.isNegative }
         case .repayment:
             try CardPaymentEvidence.validate(
-                actual: .init(event: event, component: component), binding: binding, read: read)
+                actual: .init(event: event, component: component), binding: binding, lookup: index.lookup)
             return .init(event: event, component: component)
         case .refund: valid = component.purpose == .refund && cardMovements.allSatisfy { $0.amount.isPositive }
         case .credit: valid = component.purpose == .reconciliation && cardMovements.allSatisfy { $0.amount.isPositive }
@@ -157,7 +167,7 @@ enum CardFundingValidation {
                 event: actual.event, cutoff: read.funding.cutoff, explicit: candidate.adjustment.conversion)
             total = try total.adding(amount.value)
         }
-        let binding = try self.binding(request.binding, read: read)
+        let binding = try self.binding(request.binding, read: read, index: index)
         let movements = actual.movements
         let nativeCurrency = movements.first.map { $0.amount.currency } ?? actual.component.amount.currency
         if case .repayment = request.adjustment.action {

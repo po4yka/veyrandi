@@ -2,6 +2,7 @@ enum FundingUseResolution {
     static func effective(in read: FundingRead) throws -> (uses: [FundingUse], coverage: [FundingActualCoverage]) {
         try FundingReassignmentValidation.validate(read.records)
         let allocations = Set(read.records.allocations.map(\.id))
+        let cardLookup = CardRepaymentLookup(read.records)
         var components: [ScopedReference<EventComponent>: (EventComponent, FinancialDate, Bool)] = [:]
         for event in read.records.events where event.metadata.state.hasFinancialEffect {
             for component in event.components {
@@ -15,7 +16,7 @@ enum FundingUseResolution {
                 let outgoing =
                     allowed.contains(component.purpose)
                     && (movements.allSatisfy { $0.amount.isNegative }
-                        || isCardRepayment(component: component, movements: movements, read: read))
+                        || isCardRepayment(component: component, movements: movements, lookup: cardLookup))
                     && !movements.isEmpty
                 components[reference] = (component, event.dates.financialDate, outgoing)
             }
@@ -47,21 +48,16 @@ enum FundingUseResolution {
         return date <= read.cutoff
     }
     private static func isCardRepayment(
-        component: EventComponent, movements: [AccountMovement], read: FundingRead
+        component: EventComponent, movements: [AccountMovement], lookup: CardRepaymentLookup
     ) -> Bool {
         guard component.purpose == .debtPrincipal else { return false }
         let incoming = movements.filter { $0.amount.isPositive }
         let outgoing = movements.filter { $0.amount.isNegative }
         guard !incoming.isEmpty, !outgoing.isEmpty else { return false }
-        let credits = incoming.allSatisfy { movement in
-            guard let unit = read.records.units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
-            return read.records.accounts.contains { $0.id == unit.account.id && $0.type == .credit }
-        }
+        let credits = incoming.allSatisfy { lookup.account(of: $0)?.type == .credit }
         let liquid = outgoing.allSatisfy { movement in
-            guard let unit = read.records.units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
-            return read.records.accounts.contains {
-                $0.id == unit.account.id && $0.inclusion.liquidFunding && $0.type != .credit
-            }
+            guard let account = lookup.account(of: movement) else { return false }
+            return account.inclusion.liquidFunding && account.type != .credit
         }
         return credits && liquid
     }
@@ -83,4 +79,21 @@ enum FundingUseResolution {
         return value
     }
 
+}
+
+/// The account of each unit, built once so that classifying a movement does not scan every unit and account.
+struct CardRepaymentLookup {
+    private let units: [EntityID<AccountUnit>: AccountUnit]
+    private let accounts: [EntityID<Account>: Account]
+
+    init(_ records: FundingRecords) {
+        units = Dictionary(records.units.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        accounts = Dictionary(records.accounts.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    func unit(_ id: EntityID<AccountUnit>) -> AccountUnit? { units[id] }
+    func account(_ id: EntityID<Account>) -> Account? { accounts[id] }
+    func account(of movement: AccountMovement) -> Account? {
+        units[movement.accountUnit.id].flatMap { accounts[$0.account.id] }
+    }
 }

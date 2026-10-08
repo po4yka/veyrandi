@@ -6,11 +6,11 @@ public enum CardFundingEngine {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
         let index = CardFundingIndex(read)
         try CardFundingValidation.validate(read, index: index)
-        let binding = try CardFundingValidation.binding(request.binding, read: read)
+        let binding = try CardFundingValidation.binding(request.binding, read: read, index: index)
         let actual = try CardFundingValidation.actual(request, binding: binding, read: read, index: index)
         try CardFundingValidation.coverage(request, actual: actual, read: read, index: index)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
-        let prepared = try CardFundingMutation.make(request, binding: binding, read: read)
+        let prepared = try CardFundingMutation.make(request, binding: binding, read: read, index: index)
         var mutation = prepared.0
         let use = prepared.1
         if let rate = try CardPaymentEvidence.reserveConversion(request, actual: actual, read: read) {
@@ -36,8 +36,9 @@ public enum CardFundingEngine {
         currentReadBasis: CalculationReadBasis
     ) throws -> FinancialCalculationResult<CardReserveSummary> {
         guard read.funding.basis == currentReadBasis else { throw DomainValidationError.conflict }
-        try CardFundingValidation.validate(read, index: CardFundingIndex(read))
-        let binding = try CardFundingValidation.binding(reference, read: read)
+        let index = CardFundingIndex(read)
+        try CardFundingValidation.validate(read, index: index)
+        let binding = try CardFundingValidation.binding(reference, read: read, index: index)
         let run = try FundingEngine.evaluate(read: read.funding, currentReadBasis: currentReadBasis)
         let context = try CardFundingValidation.context(read)
         var reserve: ExactRational = .zero
@@ -82,19 +83,17 @@ public enum CardFundingEngine {
 
 enum CardFundingMutation {
     static func make(
-        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead
+        _ request: CardFundingRequest, binding: CardReserveBinding, read: CardFundingRead, index: CardFundingIndex
     ) throws -> (FundingMutation, FundingUse) {
-        guard
-            let source = read.funding.records.allocations.first(where: {
-                $0.id == request.allocation.id && $0.metadata.state.hasFinancialEffect
-            })
-        else { throw DomainValidationError.missingReference("card source allocation") }
+        guard let source = index.allocations[request.allocation.id] else {
+            throw DomainValidationError.missingReference("card source allocation")
+        }
         let destination: ScopedReference<FundingTarget>?
         let consume: Bool
         switch request.adjustment.action {
         case .purchase:
             guard source.target != binding.target,
-                !CardFundingValidation.isRepaymentReserve(source.target, read: read)
+                !CardFundingValidation.isRepaymentReserve(source.target, index: index)
             else {
                 throw DomainValidationError.invalidValue("card purchase backing")
             }

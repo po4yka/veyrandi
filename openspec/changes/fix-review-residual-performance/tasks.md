@@ -8,8 +8,8 @@
 
 ## 2. Card funding validation cost
 
-- [ ] 2.1 Add `CardFundingScaleTests` with a card of 300 purchase links and 100 repayment links. The test pins the card summary, the funding run and the acceptance of one more purchase, all from the code before the change. Record the time before the change and the growth for 800 and 1600 links.
-- [ ] 2.2 Index allocations, uses, bindings, units, accounts, reserve targets and reassignments once per read in `FundingReassignmentValidation`, `FundingUseResolution`, `CardFundingIndex`, `CardFundingValidation`, `CardPaymentEvidence` and `CardFundingMutation`. Observe green and record the time after the change and the growth.
+- [x] 2.1 Add `CardFundingScaleTests` with a card of 300 purchase links and 100 repayment links. The test pins the card summary, the funding run and the acceptance of one more purchase, all from the code before the change. Record the time before the change and the growth for 800 and 1600 links.
+- [x] 2.2 Index allocations, uses, bindings, units, accounts, reserve targets and reassignments once per read in `FundingReassignmentValidation`, `FundingUseResolution`, `CardFundingIndex`, `CardFundingValidation`, `CardPaymentEvidence` and `CardFundingMutation`. Observe green and record the time after the change and the growth.
 
 ## 3. G-x-crash-surface-15 remainder
 
