@@ -25,6 +25,7 @@ state to all embeds:
 | `size` | `L`, `xxL` | root screens, calendar, widgets |
 | `lang` | `en`, `ru` | root screens, card catalogs |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
+| `motion` | `full`, `reduced` | root screens |
 
 Each mockup adds its own keys, for example `screen` on the root screens, `view`
 on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
@@ -44,6 +45,9 @@ disclosure, and that the stage follows the shared review state.
 `test_design_index_charts.py` checks the chart gallery of the Charts part and
 compares its control order, week labels, column radius, and fixture values with
 the root mockup.
+`test_design_index_motion.py` checks the motion board of the Motion part: the
+replayable specimens, their tokens compared with the root mockup, the Motion
+review key, and the DESIGN.md section 10 table kept as text.
 The tests do not render a browser; the OpenSpec evidence files named in the
 index record the observed browser checks. Research notes and captures stay in
 the ignored `.local-output/design-research/` directory.

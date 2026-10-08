@@ -102,7 +102,7 @@ class DesignIndexTests(unittest.TestCase):
             index.run("S.pal = 'harbor';");
             index.location.hash = '#mode=dark&pal=bogus&size=xxL&lang=fr&weekStart=sunday';
             index.run('readHash();');
-            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday' }));
+            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday', motion: 'full' }));
         """
         self.assert_node(script, str(INDEX))
 

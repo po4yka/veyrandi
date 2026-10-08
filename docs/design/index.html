@@ -330,6 +330,108 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .ctile .pl-st .sf{font-size:11px}
 .ctile .row .s>.sf{font-size:12px}
 
+/* ===== Motion board (DESIGN.md §10): replayable specimens at product size. The tokens are those of mockups/root-screens.html (the --mo-* properties on :root). A frame is a 240 by 160 pt crop on the page surface; the card around it is hub chrome on the lead surface. ===== */
+:root{
+  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s;
+  --mo-ease:cubic-bezier(.22,.61,.36,1);
+  --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
+}
+.spec[data-spec=motion]{padding:var(--inset)}
+.mo-bar{display:grid;gap:6px;padding:6px 10px 12px;font:400 13px/1.35 var(--font-content);color:var(--cap)}
+.mo-bar p{margin:0;max-width:none;color:var(--cap)}
+.mo-bar b{font-weight:600;color:var(--label)}
+.mo-bar a{color:var(--tint)}
+.mo-bar a:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:4px}
+.mo-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--inset);align-items:start}
+@container (min-width:760px){.mo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mcard{background:var(--lead);color:var(--label);border-radius:var(--r3);padding:16px;min-width:0;margin:0}
+.mcard h4{margin:0;font:600 15px/1.3 var(--font-content);color:var(--label)}
+.mcard .rulet{margin:2px 0 0;max-width:none;font:400 13px/1.35 var(--font-content);color:var(--cap)}
+.mo-frame{position:relative;box-sizing:border-box;width:240px;max-width:100%;height:160px;margin-top:12px;overflow:hidden;background:var(--bg);border-radius:4px;color:var(--label);font-family:var(--font-content)}
+.mo-ctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}
+.mo-replay{display:inline-flex;align-items:center;gap:6px;min-height:44px;box-sizing:border-box;padding:0 18px 0 14px;border:0;border-radius:22px;background:var(--tint);color:var(--on-tint);font:600 15px var(--font-content);cursor:pointer}
+.mo-replay .sf{font-size:16px}
+.mo-replay:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.mcard .mo-time,.mcard .mo-red,.mcard .mo-eq,.mcard .mo-state{margin:8px 0 0;max-width:none;font:400 13px/1.35 var(--font-content);color:var(--cap)}
+.mcard .mo-time{margin:0;flex:1 1 12em}
+.mcard .mo-red b,.mcard .mo-eq b{font-weight:600;color:var(--label)}
+.mcard .mo-state{color:var(--label2)}
+.spec.xl .mcard .rulet,.spec.xl .mcard .mo-time,.spec.xl .mcard .mo-red,.spec.xl .mcard .mo-eq,.spec.xl .mcard .mo-state,.spec.xl .mo-bar{font-size:15px}
+.mo-pad{position:absolute;inset:0;padding:12px;box-sizing:border-box}
+.mo-cap{font:400 13px/1.3 var(--font-content);color:var(--label2)}
+/* Amount update: the hero figure in Geist Bold with the Medium currency; only the changed digits roll */
+.mo-hero{display:flex;align-items:baseline;margin-top:8px;font:700 34px/1.1 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.mo-hero .cur{font:500 20px var(--font-display);color:var(--label2);letter-spacing:0;margin-right:2px}
+.mo-hero .dg.ch{position:relative;display:inline-block;clip-path:inset(0)}
+.mo-hero .dg-old{position:absolute;left:0;top:0}
+/* Cash flow mode: the header stays, the chart frame changes height, the two charts crossfade */
+.mo-cashhead{display:flex;align-items:center;justify-content:space-between;gap:8px;height:28px}
+.mo-cashhead .mo-cap{font-weight:600;color:var(--label)}
+.mo-chart{position:relative;box-sizing:border-box;margin-top:8px;border:1px solid var(--sep);border-radius:4px;overflow:hidden}
+.mo-layer{position:absolute;inset:0;padding:8px;box-sizing:border-box}
+.mo-over{display:flex;height:100%}
+.mo-wk{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;font:400 11px var(--font-content);color:var(--label2)}
+.mo-duo{display:flex;align-items:flex-end;gap:3px}
+.mo-tr{position:relative;width:8px;height:44px;border-radius:4px;background:var(--track);overflow:hidden}
+.mo-tr i{position:absolute;left:0;right:0;bottom:0;border-radius:4px;background:var(--ink)}
+.mo-tr i.inc{background:var(--pos)}
+.mo-flow{display:block;width:198px;height:90px;overflow:visible}
+.mo-flow .band{fill:var(--track)}
+.mo-flow .nd{fill:var(--ink)}
+/* Hide or show: the tracks stay, the marks and the amounts leave */
+.mo-head{display:flex;align-items:center;justify-content:space-between;height:28px;font:600 13px var(--font-content);color:var(--label)}
+.mo-head .mo-eye .sf{font-size:20px;color:var(--label)}
+.mo-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:center;margin-top:12px}
+.mo-row .g{grid-row:1/span 2}
+.mo-row .nm{font:400 13px var(--font-content);color:var(--label)}
+.mo-row .av{font:500 13px var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
+.mo-trk{grid-column:2/4;position:relative;height:4px;border-radius:2px;background:var(--track)}
+.mo-trk i{position:absolute;left:0;top:0;bottom:0;border-radius:2px;background:var(--ink)}
+/* Selection: a quiet band behind a column and the readout slot; the marks never change */
+.mo-read{height:44px;font:400 13px/1.35 var(--font-content);color:var(--label2)}
+.mo-read b{display:block;font-weight:600;color:var(--label)}
+.mo-cols{position:relative;display:flex;height:84px;margin-top:6px}
+.mo-band{position:absolute;left:0;top:0;bottom:0;width:25%;border-radius:10px;background:var(--fill)}
+.mo-col{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;padding:6px 0 4px;font:400 11px var(--font-content);color:var(--label2)}
+.mo-col[data-on=true]{color:var(--label);font-weight:600}
+.mo-col .mo-tr{width:16px;height:52px;border-radius:6px}
+.mo-col .mo-tr i{border-radius:6px}
+/* Tab lens: one selection object travels on the selection curve */
+.mo-ttl{position:absolute;left:12px;top:12px;font:700 22px/1.2 var(--font-content);letter-spacing:-.01em;color:var(--label)}
+.mo-tabs{position:absolute;left:11px;bottom:12px;width:218px;height:62px;box-sizing:border-box;padding:4px;border-radius:31px;background:var(--lead);display:flex}
+.mo-lens{position:absolute;left:4px;top:4px;width:70px;height:54px;border-radius:27px;background:var(--fill)}
+.mo-tab{position:relative;width:70px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 11px var(--font-content);color:var(--label2)}
+.mo-tab .sf{font-size:22px}
+.mo-tab.on{color:var(--tint)}
+/* Add sheet: the panel opens from the capsule */
+.mo-add{position:absolute;left:160px;top:8px;width:72px;height:44px;box-sizing:border-box;border-radius:22px;background:var(--tint);color:var(--on-tint);display:flex;align-items:center;justify-content:center;gap:6px;font:600 15px var(--font-content)}
+.mo-add .sf{font-size:15px}
+.mo-back{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.mo-panel{position:absolute;left:8px;top:60px;width:224px;height:92px;box-sizing:border-box;border-radius:4px;background:var(--lead);padding:12px 14px;overflow:hidden;color:var(--label)}
+.mo-panel .h{font:600 15px/1.3 var(--font-content)}
+.mo-panel .f{display:flex;justify-content:space-between;margin-top:8px;font:400 13px var(--font-content);color:var(--label2)}
+.mo-panel .f b{font-weight:500;color:var(--label)}
+/* Goal reached: the ring closes, the checkmark replaces the percentage, the icon scales once */
+.mo-goal{position:absolute;inset:0;padding:12px;display:flex;align-items:center;gap:14px}
+.mo-ring{position:relative;width:64px;height:64px;flex:none}
+.mo-ring svg.rg{display:block;width:64px;height:64px}
+.mo-ring .lc{position:absolute;left:18px;top:18px;width:28px;height:28px;color:var(--ink)}
+.mo-gt{min-width:0;font:400 13px/1.35 var(--font-content);color:var(--label2)}
+.mo-gt .t{font:600 15px/1.3 var(--font-content);color:var(--label)}
+.mo-gt .p{display:flex;align-items:center;gap:4px;margin-top:4px;font-weight:500;color:var(--label)}
+.mo-gt .p .sf{font-size:13px}
+/* Card to detail: the cover zooms as one block */
+.mo-trip{position:absolute;inset:0}
+.mo-trip .box{position:absolute;left:8px;top:8px;width:120px;height:96px;border-radius:4px;background:var(--lead)}
+.mo-trip .cv{position:absolute;left:8px;top:8px;overflow:hidden;transform-origin:0 0}
+.mo-trip[data-st=card] .cv{width:120px;height:40px;border-radius:2px}
+.mo-trip[data-st=detail] .cv{width:224px;height:74.667px;border-radius:4px}
+.mo-trip .cv .lc{position:absolute;right:4%;bottom:-12%;width:auto;height:90%;aspect-ratio:1/1;stroke-width:1.5}
+.mo-trip .tx{position:absolute;left:16px;top:56px;width:104px;font:400 11px/1.3 var(--font-content);color:var(--label2)}
+.mo-trip .tx b{display:block;font:600 13px/1.3 var(--font-content);color:var(--label)}
+.mo-trip .dt{position:absolute;left:12px;right:12px;top:92px;font:400 13px/1.35 var(--font-content);color:var(--label2)}
+.mo-trip .dt b{display:block;font:700 22px/1.2 var(--font-content);color:var(--label);letter-spacing:-.01em}
+
 /* ===== Foundations: each subsection is a pair, the rule beside the specimen that proves it ===== */
 /* .pair > .pair-grid > .rule + .stage, then an optional .extra for reference tables. A later board fills a stage with its own .spec; it does not change this structure. */
 .pair{margin:0 0 56px;scroll-margin-top:calc(var(--head) + 14px)}
@@ -585,25 +687,35 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     </div>
   </article>
 
-  <article class="pair" id="motion" aria-labelledby="motion-h">
+  <article class="pair wide" id="motion" aria-labelledby="motion-h">
     <div class="pair-grid">
       <div class="rule">
         <h3 id="motion-h">Motion and feedback <span class="ref">DESIGN.md §10</span></h3>
         <ul class="lines">
           <li><span class="status decision">Decision 2026-10-04</span> Soft and spring-like means a soft spring with no overshoot for figures, chart marks, layout, and sheets. Only selection indicators and the goal-reached moment use a small bounce of about 0.1.</li>
           <li>Conventional interactions use native motion. Custom motion is local, interruptible, and tied to a state transition. Every effect has a Reduce Motion equivalent: an immediate update or a short fade.</li>
+          <li>The board below plays eight specimens at product size with the motion tokens of the root mockup. Each specimen has a Replay button, its timing, its Reduce Motion behavior, and a text equivalent. The Motion control in the review bar and the system setting switch the board to the Reduce Motion column. The full table stays below the board as text.</li>
         </ul>
       </div>
-      <div class="stage" data-stage="motion"><div class="spec proof" data-proof="motion"></div><p class="stage-state"></p></div>
+      <div class="stage" data-stage="motion"><div class="spec" data-spec="motion"></div><p class="stage-state"></p></div>
     </div>
-    <div class="extra" role="region" tabindex="0" aria-label="Motion by interaction">
+    <div class="extra" id="motion-table" role="region" tabindex="0" aria-label="Motion by interaction">
       <table>
-        <tr><th>Interaction</th><th>Standard motion</th><th>Reduce Motion</th></tr>
-        <tr><td class="k">Cash flow mode</td><td>Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the frame; no grow from zero, no stagger</td><td>Immediate replacement or short fade</td></tr>
-        <tr><td class="k">Period or filter change</td><td>Title, scope, and marks change together; marks reshape from old to new values; the latest input wins</td><td>Immediate values</td></tr>
-        <tr><td class="k">Amount update</td><td>Only the changed digits of a headline figure roll; a sign, currency, unit, or state change crossfades the whole figure; no motion on first view, tab return, space change, or after hidden mode</td><td>Immediate final value</td></tr>
-        <tr><td class="k">Palette change</td><td>Local color transition and updated preview</td><td>Immediate palette change</td></tr>
-        <tr><td class="k">Card to detail</td><td>Source-linked expansion or native navigation</td><td>Native reduced transition or short fade</td></tr>
+        <tr><th>Interaction</th><th>Standard motion</th><th>Reduce Motion equivalent</th><th>Board</th></tr>
+        <tr><td class="k">Card to detail</td><td>Source-linked expansion or native navigation</td><td>Native reduced transition or short fade</td><td>Specimen: cover zoom</td></tr>
+        <tr><td class="k">Dashboard reorder</td><td>Native list reorder; menu moves settle without overshoot</td><td>Immediate position update with clear target</td><td>Text only</td></tr>
+        <tr><td class="k">Palette change</td><td>Local color transition and updated preview</td><td>Immediate palette change</td><td>Text only</td></tr>
+        <tr><td class="k">Cash flow mode</td><td>Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger</td><td>Immediate chart replacement or short fade</td><td>Specimen</td></tr>
+        <tr><td class="k">Period/filter change</td><td>Title, scope, and marks change together; marks reshape from old to new values without passing through zero; slow data shows a neutral loading state; the latest input wins</td><td>Immediate values and selection update</td><td>Text only</td></tr>
+        <tr><td class="k">Category selection</td><td>Emphasis of the selected part and linked records</td><td>Static selection and text explanation</td><td>Related: chart selection specimen</td></tr>
+        <tr><td class="k">Amount update</td><td>Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode</td><td>Immediate final value</td><td>Specimen</td></tr>
+        <tr><td class="k">Hide or show amounts</td><td>Hide replaces values and marks at once; show fades them in over about 0.2 s; a hide stops a running show</td><td>Immediate change in both directions</td><td>Specimen</td></tr>
+        <tr><td class="k">Space change</td><td>The old content leaves at once; the new content appears as one unit</td><td>Immediate replacement</td><td>Text only</td></tr>
+        <tr><td class="k">App lock</td><td>The opaque cover appears at once; after authentication it fades out over about 0.2 s</td><td>Immediate cover and removal</td><td>Text only</td></tr>
+        <tr><td class="k">Context opening</td><td>Continuity between cover/summary and detail</td><td>Static cover and native reduced transition</td><td>Specimen: cover zoom</td></tr>
+        <tr><td class="k">Confirmed save</td><td>The Saved state draws its checkmark once after success; optional semantic haptic; the new row enters the list after Done</td><td>Clear saved state; optional haptic remains</td><td>Text only</td></tr>
+        <tr><td class="k">Goal reached</td><td>Once, when the person's own confirmed funding reaches the target and the goal is on screen as the save surface closes: the ring fills, a checkmark replaces the percentage, the icon scales once; a rate change, sync, import, or later first view shows the static reached state</td><td>Static reached state with its date</td><td>Specimen</td></tr>
+        <tr><td class="k">AI package preview</td><td>Local highlighting of changed fields; per-change results after Apply</td><td>Before/after text and static emphasis</td><td>Text only</td></tr>
       </table>
     </div>
   </article>
@@ -677,6 +789,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
     <tr><th>Check</th><th>Covers</th></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_foundations.py</code></td><td>The Foundations pairs: every subsection is a rule column and a stage, at most four visible rule lines, no rule text lost to the Full rule disclosure, the concentric radius tokens, and the stage following the shared review state.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_charts.py</code></td><td>The chart gallery: eight tiles, each with a title, a rule, a chart, and a text equivalent; the control order, the week labels, the column and track radius, the fixture values, the stripe pattern, and the ring gap compared with the root mockup; the amounts control and the hidden variant of every tile; no gradient, no network resource.</td></tr>
+    <tr><td class="k"><code>tools/tests/test_design_index_motion.py</code></td><td>The motion board: eight cards, each with a Replay button, its timing, its Reduce Motion behavior, and a text equivalent; the tokens equal those of the root mockup; the animations a Replay starts, with their durations, curves, and targets (only the changed digits, the tracks kept when hidden, the marks never animated); nothing plays on load; Reduced from the review bar and from the system setting; the latest Replay wins; the Motion review key reaches the root mockup only; and all fourteen rows of the DESIGN.md section 10 table, word for word. Browser timing and feel are unrun.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_palette.py</code></td><td>The palette board and the token board: each tile's bands, hex values, and tint roles; the Harbor proposal mark; the selected tile; token and category values compared with the stylesheet; the neutral spacing squares.</td></tr>
     <tr><td class="k"><code>tools/tests/test_design_index.py</code></td><td>This page: every mockup is registered and linked, the shared review state reaches every current mockup through its address, and the page loads no network resource.</td></tr>
     <tr><td class="k"><code>tools/tests/test_root_mockup_*.py</code></td><td>Root screens: actions, adaptive content width, annotations, audit repairs, budget, Capital, cash flow, categories, composition, data, localization, periods, scenarios, security of address inputs, semantics, and state.</td></tr>
@@ -709,7 +822,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 </main>
 <script>
 /* ===== Veyrandi design documentation. The review state, the artifact registry, and the specimens. ===== */
-const ICONS = {"SF":{"square.grid.2x2":[0.8989,0.8989,0.0972,1841,1841,"M191 838H647C774 838 838 775 838 643V195C838 64 774 0 647 0H191C64 0 0 64 0 195V643C0 775 64 838 191 838ZM193 697C158 697 141 679 141 642V195C141 159 158 141 193 141H644C679 141 697 159 697 195V642C697 679 679 697 644 697ZM1195 838H1650C1777 838 1841 775 1841 643V195C1841 64 1777 0 1650 0H1195C1067 0 1003 64 1003 195V643C1003 775 1067 838 1195 838ZM1197 697C1161 697 1144 679 1144 642V195C1144 159 1161 141 1197 141H1648C1683 141 1700 159 1700 195V642C1700 679 1683 697 1648 697ZM191 1841H647C774 1841 838 1778 838 1646V1199C838 1067 774 1004 647 1004H191C64 1004 0 1067 0 1199V1646C0 1778 64 1841 191 1841ZM193 1700C158 1700 141 1682 141 1647V1199C141 1163 158 1145 193 1145H644C679 1145 697 1163 697 1199V1647C697 1682 679 1700 644 1700ZM1195 1841H1650C1777 1841 1841 1778 1841 1646V1199C1841 1067 1777 1004 1650 1004H1195C1067 1004 1003 1067 1003 1199V1646C1003 1778 1067 1841 1195 1841ZM1197 1700C1161 1700 1144 1682 1144 1647V1199C1144 1163 1161 1145 1197 1145H1648C1683 1145 1700 1163 1700 1199V1647C1700 1682 1683 1700 1648 1700Z"],"list.bullet.rectangle":[1.1514,0.8989,0.0972,2358,1841,"M474 547C526 547 567 505 567 454C567 402 526 361 474 361C424 361 381 403 381 454C381 504 424 547 474 547ZM474 853C526 853 567 811 567 760C567 708 526 667 474 667C424 667 381 709 381 760C381 810 424 853 474 853ZM474 1158C526 1158 567 1117 567 1065C567 1014 526 973 474 973C423 973 381 1015 381 1065C381 1117 423 1158 474 1158ZM474 1479C526 1479 567 1437 567 1386C567 1334 526 1292 474 1292C424 1292 381 1335 381 1386C381 1436 424 1479 474 1479ZM776 515H1920C1956 515 1983 488 1983 454C1983 419 1955 391 1920 391H776C741 391 713 419 713 454C713 488 740 515 776 515ZM776 822H1410C1444 822 1472 794 1472 760C1472 726 1444 697 1410 697H776C741 697 713 726 713 760C713 794 741 822 776 822ZM776 1128H1920C1956 1128 1983 1101 1983 1065C1983 1031 1956 1004 1920 1004H776C740 1004 713 1031 713 1065C713 1101 740 1128 776 1128ZM776 1448H1410C1444 1448 1472 1420 1472 1386C1472 1351 1445 1324 1410 1324H776C740 1324 713 1351 713 1386C713 1420 741 1448 776 1448ZM314 1841H2044C2254 1841 2358 1738 2358 1532V310C2358 104 2254 0 2044 0H314C105 0 0 104 0 310V1532C0 1738 105 1841 314 1841ZM316 1680C216 1680 161 1627 161 1523V319C161 215 216 161 316 161H2042C2141 161 2197 215 2197 319V1523C2197 1627 2141 1680 2042 1680Z"],"calendar.badge.clock":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1677 1599C1642 1599 1614 1571 1614 1537C1614 1504 1643 1476 1677 1476H1857V1225C1857 1192 1885 1165 1919 1165C1953 1165 1981 1192 1981 1225V1537C1981 1572 1954 1599 1919 1599Z"],"building.classical.columns":[1.0903,1.042,0.1685,2233,2134,"M173 686H2060C2115 686 2147 646 2147 605C2147 575 2130 549 2093 528L1239 35C1199 12 1157 0 1116 0C1075 0 1032 12 994 35L140 528C102 549 86 575 86 605C86 646 118 686 173 686ZM401 565 1077 185C1089 178 1104 174 1116 174C1129 174 1143 178 1156 185L1832 565L1842 535H391ZM228 893H495C532 893 554 872 554 835V821C554 784 532 762 495 762H228C191 762 169 784 169 821V835C169 872 191 893 228 893ZM286 1793H437V865H286ZM228 1896H495C532 1896 554 1875 554 1837V1823C554 1786 532 1765 495 1765H228C191 1765 169 1786 169 1823V1837C169 1875 191 1896 228 1896ZM732 893H998C1036 893 1057 872 1057 835V821C1057 784 1036 762 998 762H732C694 762 673 784 673 821V835C673 872 694 893 732 893ZM789 1793H940V865H789ZM732 1896H998C1036 1896 1057 1875 1057 1837V1823C1057 1786 1036 1765 998 1765H732C694 1765 673 1786 673 1823V1837C673 1875 694 1896 732 1896ZM1235 893H1501C1539 893 1561 872 1561 835V821C1561 784 1539 762 1501 762H1235C1197 762 1176 784 1176 821V835C1176 872 1197 893 1235 893ZM1293 1793H1444V865H1293ZM1235 1896H1501C1539 1896 1561 1875 1561 1837V1823C1561 1786 1539 1765 1501 1765H1235C1197 1765 1176 1786 1176 1823V1837C1176 1875 1197 1896 1235 1896ZM1738 893H2005C2042 893 2064 872 2064 835V821C2064 784 2042 762 2005 762H1738C1701 762 1679 784 1679 821V835C1679 872 1701 893 1738 893ZM1797 1793H1948V865H1797ZM1738 1896H2005C2042 1896 2064 1875 2064 1837V1823C2064 1786 2042 1765 2005 1765H1738C1701 1765 1679 1786 1679 1823V1837C1679 1875 1701 1896 1738 1896ZM80 2134H2152C2196 2134 2233 2097 2233 2053C2233 2009 2196 1973 2152 1973H80C36 1973 0 2009 0 2053C0 2097 36 2134 80 2134Z"],"chart.bar.xaxis":[1.0894,0.9019,0.0986,2231,1847,"M94 1433C94 1489 130 1522 187 1522H418C476 1522 512 1489 512 1433V548C512 493 476 459 418 459H187C130 459 94 493 94 548ZM636 1433C636 1489 671 1522 728 1522H960C1017 1522 1053 1489 1053 1433V89C1053 33 1017 0 960 0H728C671 0 636 33 636 89ZM1177 1433C1177 1489 1213 1522 1270 1522H1501C1559 1522 1595 1489 1595 1433V317C1595 261 1559 228 1501 228H1270C1213 228 1177 261 1177 317ZM1719 1433C1719 1489 1754 1522 1812 1522H2043C2100 1522 2136 1489 2136 1433V772C2136 716 2100 682 2043 682H1812C1754 682 1719 716 1719 772ZM0 1767C0 1812 37 1847 80 1847H2150C2194 1847 2231 1812 2231 1767C2231 1723 2194 1687 2150 1687H80C37 1687 0 1723 0 1767Z"],"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"ellipsis.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM553 1164C632 1164 697 1099 697 1019C697 939 631 874 553 874C473 874 408 939 408 1019C408 1099 473 1164 553 1164ZM1019 1164C1099 1164 1164 1099 1164 1019C1164 939 1099 874 1019 874C939 874 874 939 874 1019C874 1099 939 1164 1019 1164ZM1486 1164C1565 1164 1631 1099 1631 1019C1631 939 1565 874 1486 874C1406 874 1341 939 1341 1019C1341 1099 1406 1164 1486 1164Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"],"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"],"exclamationmark.triangle":[1.0234,0.9277,0.1089,2096,1900,"M273 1900H1823C1993 1900 2096 1782 2096 1629C2096 1582 2082 1533 2057 1489L1281 137C1229 46 1140 0 1048 0C956 0 866 46 815 137L39 1489C12 1534 0 1582 0 1629C0 1782 103 1900 273 1900ZM274 1743C204 1743 162 1689 162 1628C162 1609 166 1585 177 1564L952 213C973 176 1011 160 1048 160C1085 160 1122 176 1143 213L1918 1565C1929 1586 1934 1609 1934 1628C1934 1689 1890 1743 1821 1743ZM1048 1226C1096 1226 1124 1198 1125 1146L1139 619C1140 568 1100 530 1047 530C993 530 955 567 956 618L969 1146C970 1197 998 1226 1048 1226ZM1048 1551C1106 1551 1156 1505 1156 1447C1156 1388 1107 1343 1048 1343C989 1343 940 1389 940 1447C940 1504 990 1551 1048 1551Z"],"exclamationmark.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM1019 1200C1066 1200 1094 1173 1095 1121L1110 593C1111 542 1071 504 1018 504C964 504 926 541 927 592L940 1121C941 1172 969 1200 1019 1200ZM1019 1525C1076 1525 1126 1479 1126 1421C1126 1363 1077 1317 1019 1317C960 1317 911 1364 911 1421C911 1478 961 1525 1019 1525Z"],"checkmark":[0.8413,0.8345,0.0786,1723,1709,"M652 1709C695 1709 729 1690 753 1653L1698 165C1716 136 1723 114 1723 91C1723 36 1687 0 1632 0C1592 0 1570 13 1546 51L648 1482L182 872C157 837 132 823 96 823C39 823 0 862 0 917C0 940 10 966 29 990L548 1651C578 1690 609 1709 652 1709Z"]},"LUCIDE":{"calendar-sync":"<path d=\"M11 10v4h4\" /> <path d=\"m11 14 1.535-1.605a5 5 0 018 1.5\" /> <path d=\"M16 2v3\" /> <path d=\"m21 18-1.535 1.605a5 5 0 01-8-1.5\" /> <path d=\"M21 22v-4h-4\" /> <path d=\"M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517\" /> <path d=\"M3 9h4\" /> <path d=\"M8 2v3\" />","receipt-text":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","tv-minimal-play":"<path d=\"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z\" /> <path d=\"M7 21h10\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","landmark":"<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","circle-dashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />"}};
+const ICONS = {"SF":{"square.grid.2x2":[0.8989,0.8989,0.0972,1841,1841,"M191 838H647C774 838 838 775 838 643V195C838 64 774 0 647 0H191C64 0 0 64 0 195V643C0 775 64 838 191 838ZM193 697C158 697 141 679 141 642V195C141 159 158 141 193 141H644C679 141 697 159 697 195V642C697 679 679 697 644 697ZM1195 838H1650C1777 838 1841 775 1841 643V195C1841 64 1777 0 1650 0H1195C1067 0 1003 64 1003 195V643C1003 775 1067 838 1195 838ZM1197 697C1161 697 1144 679 1144 642V195C1144 159 1161 141 1197 141H1648C1683 141 1700 159 1700 195V642C1700 679 1683 697 1648 697ZM191 1841H647C774 1841 838 1778 838 1646V1199C838 1067 774 1004 647 1004H191C64 1004 0 1067 0 1199V1646C0 1778 64 1841 191 1841ZM193 1700C158 1700 141 1682 141 1647V1199C141 1163 158 1145 193 1145H644C679 1145 697 1163 697 1199V1647C697 1682 679 1700 644 1700ZM1195 1841H1650C1777 1841 1841 1778 1841 1646V1199C1841 1067 1777 1004 1650 1004H1195C1067 1004 1003 1067 1003 1199V1646C1003 1778 1067 1841 1195 1841ZM1197 1700C1161 1700 1144 1682 1144 1647V1199C1144 1163 1161 1145 1197 1145H1648C1683 1145 1700 1163 1700 1199V1647C1700 1682 1683 1700 1648 1700Z"],"list.bullet.rectangle":[1.1514,0.8989,0.0972,2358,1841,"M474 547C526 547 567 505 567 454C567 402 526 361 474 361C424 361 381 403 381 454C381 504 424 547 474 547ZM474 853C526 853 567 811 567 760C567 708 526 667 474 667C424 667 381 709 381 760C381 810 424 853 474 853ZM474 1158C526 1158 567 1117 567 1065C567 1014 526 973 474 973C423 973 381 1015 381 1065C381 1117 423 1158 474 1158ZM474 1479C526 1479 567 1437 567 1386C567 1334 526 1292 474 1292C424 1292 381 1335 381 1386C381 1436 424 1479 474 1479ZM776 515H1920C1956 515 1983 488 1983 454C1983 419 1955 391 1920 391H776C741 391 713 419 713 454C713 488 740 515 776 515ZM776 822H1410C1444 822 1472 794 1472 760C1472 726 1444 697 1410 697H776C741 697 713 726 713 760C713 794 741 822 776 822ZM776 1128H1920C1956 1128 1983 1101 1983 1065C1983 1031 1956 1004 1920 1004H776C740 1004 713 1031 713 1065C713 1101 740 1128 776 1128ZM776 1448H1410C1444 1448 1472 1420 1472 1386C1472 1351 1445 1324 1410 1324H776C740 1324 713 1351 713 1386C713 1420 741 1448 776 1448ZM314 1841H2044C2254 1841 2358 1738 2358 1532V310C2358 104 2254 0 2044 0H314C105 0 0 104 0 310V1532C0 1738 105 1841 314 1841ZM316 1680C216 1680 161 1627 161 1523V319C161 215 216 161 316 161H2042C2141 161 2197 215 2197 319V1523C2197 1627 2141 1680 2042 1680Z"],"calendar.badge.clock":[1.1826,0.9907,0.1895,2422,2029,"M314 1841H1355C1326 1791 1304 1737 1290 1680H299C210 1680 161 1633 161 1540V597C161 505 210 457 299 457H1693C1782 457 1832 505 1832 597V881C1861 878 1887 876 1914 876C1940 876 1967 878 1993 881V310C1993 104 1889 0 1680 0H314C105 0 0 103 0 310V1531C0 1738 105 1841 314 1841ZM801 816H860C895 816 907 806 907 771V712C907 677 895 666 860 666H801C766 666 754 677 754 712V771C754 806 766 816 801 816ZM1134 816H1192C1227 816 1239 806 1239 771V712C1239 677 1227 666 1192 666H1134C1098 666 1087 677 1087 712V771C1087 806 1098 816 1134 816ZM1466 816H1525C1560 816 1571 806 1571 771V712C1571 677 1560 666 1525 666H1466C1431 666 1419 677 1419 712V771C1419 806 1431 816 1466 816ZM469 1143H528C563 1143 574 1133 574 1098V1039C574 1004 563 994 528 994H469C434 994 422 1004 422 1039V1098C422 1133 434 1143 469 1143ZM801 1143H860C895 1143 907 1133 907 1098V1039C907 1004 895 994 860 994H801C766 994 754 1004 754 1039V1098C754 1133 766 1143 801 1143ZM1134 1143H1192C1227 1143 1239 1133 1239 1098V1039C1239 1004 1227 994 1192 994H1134C1098 994 1087 1004 1087 1039V1098C1087 1133 1098 1143 1134 1143ZM469 1471H528C563 1471 574 1460 574 1425V1366C574 1331 563 1321 528 1321H469C434 1321 422 1331 422 1366V1425C422 1460 434 1471 469 1471ZM801 1471H860C895 1471 907 1460 907 1425V1366C907 1331 895 1321 860 1321H801C766 1321 754 1331 754 1366V1425C754 1460 766 1471 801 1471ZM1134 1471H1192C1227 1471 1239 1460 1239 1425V1366C1239 1331 1227 1321 1192 1321H1134C1098 1321 1087 1331 1087 1366V1425C1087 1460 1098 1471 1134 1471ZM1914 2029C2189 2029 2422 1799 2422 1521C2422 1242 2192 1013 1914 1013C1635 1013 1406 1243 1406 1521C1406 1801 1635 2029 1914 2029ZM1677 1599C1642 1599 1614 1571 1614 1537C1614 1504 1643 1476 1677 1476H1857V1225C1857 1192 1885 1165 1919 1165C1953 1165 1981 1192 1981 1225V1537C1981 1572 1954 1599 1919 1599Z"],"building.classical.columns":[1.0903,1.042,0.1685,2233,2134,"M173 686H2060C2115 686 2147 646 2147 605C2147 575 2130 549 2093 528L1239 35C1199 12 1157 0 1116 0C1075 0 1032 12 994 35L140 528C102 549 86 575 86 605C86 646 118 686 173 686ZM401 565 1077 185C1089 178 1104 174 1116 174C1129 174 1143 178 1156 185L1832 565L1842 535H391ZM228 893H495C532 893 554 872 554 835V821C554 784 532 762 495 762H228C191 762 169 784 169 821V835C169 872 191 893 228 893ZM286 1793H437V865H286ZM228 1896H495C532 1896 554 1875 554 1837V1823C554 1786 532 1765 495 1765H228C191 1765 169 1786 169 1823V1837C169 1875 191 1896 228 1896ZM732 893H998C1036 893 1057 872 1057 835V821C1057 784 1036 762 998 762H732C694 762 673 784 673 821V835C673 872 694 893 732 893ZM789 1793H940V865H789ZM732 1896H998C1036 1896 1057 1875 1057 1837V1823C1057 1786 1036 1765 998 1765H732C694 1765 673 1786 673 1823V1837C673 1875 694 1896 732 1896ZM1235 893H1501C1539 893 1561 872 1561 835V821C1561 784 1539 762 1501 762H1235C1197 762 1176 784 1176 821V835C1176 872 1197 893 1235 893ZM1293 1793H1444V865H1293ZM1235 1896H1501C1539 1896 1561 1875 1561 1837V1823C1561 1786 1539 1765 1501 1765H1235C1197 1765 1176 1786 1176 1823V1837C1176 1875 1197 1896 1235 1896ZM1738 893H2005C2042 893 2064 872 2064 835V821C2064 784 2042 762 2005 762H1738C1701 762 1679 784 1679 821V835C1679 872 1701 893 1738 893ZM1797 1793H1948V865H1797ZM1738 1896H2005C2042 1896 2064 1875 2064 1837V1823C2064 1786 2042 1765 2005 1765H1738C1701 1765 1679 1786 1679 1823V1837C1679 1875 1701 1896 1738 1896ZM80 2134H2152C2196 2134 2233 2097 2233 2053C2233 2009 2196 1973 2152 1973H80C36 1973 0 2009 0 2053C0 2097 36 2134 80 2134Z"],"chart.bar.xaxis":[1.0894,0.9019,0.0986,2231,1847,"M94 1433C94 1489 130 1522 187 1522H418C476 1522 512 1489 512 1433V548C512 493 476 459 418 459H187C130 459 94 493 94 548ZM636 1433C636 1489 671 1522 728 1522H960C1017 1522 1053 1489 1053 1433V89C1053 33 1017 0 960 0H728C671 0 636 33 636 89ZM1177 1433C1177 1489 1213 1522 1270 1522H1501C1559 1522 1595 1489 1595 1433V317C1595 261 1559 228 1501 228H1270C1213 228 1177 261 1177 317ZM1719 1433C1719 1489 1754 1522 1812 1522H2043C2100 1522 2136 1489 2136 1433V772C2136 716 2100 682 2043 682H1812C1754 682 1719 716 1719 772ZM0 1767C0 1812 37 1847 80 1847H2150C2194 1847 2231 1812 2231 1767C2231 1723 2194 1687 2150 1687H80C37 1687 0 1723 0 1767Z"],"plus":[0.8057,0.8057,0.0503,1650,1650,"M915 1561V89C915 41 874 0 825 0C776 0 736 41 736 89V1561C736 1609 776 1650 825 1650C874 1650 915 1609 915 1561ZM89 914H1561C1609 914 1650 874 1650 825C1650 776 1609 735 1561 735H89C41 735 0 776 0 825C0 874 41 914 89 914Z"],"ellipsis.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM553 1164C632 1164 697 1099 697 1019C697 939 631 874 553 874C473 874 408 939 408 1019C408 1099 473 1164 553 1164ZM1019 1164C1099 1164 1164 1099 1164 1019C1164 939 1099 874 1019 874C939 874 874 939 874 1019C874 1099 939 1164 1019 1164ZM1486 1164C1565 1164 1631 1099 1631 1019C1631 939 1565 874 1486 874C1406 874 1341 939 1341 1019C1341 1099 1406 1164 1486 1164Z"],"chevron.forward":[0.4775,0.8477,0.0713,978,1736,"M978 868C978 843 968 820 949 802L157 26C139 9 117 0 91 0C40 0 0 39 0 91C0 116 10 139 26 156L754 868L26 1580C10 1597 0 1619 0 1645C0 1697 40 1736 91 1736C117 1736 139 1727 157 1709L949 934C968 915 978 893 978 868Z"],"eye.slash":[1.3345,0.8999,0.0869,2733,1843,"M1367 87C1203 87 1050 116 910 162L1043 295C1144 264 1253 245 1367 245C2023 245 2558 825 2558 944C2558 1022 2396 1226 2142 1394L2263 1514C2558 1313 2733 1059 2733 944C2733 739 2174 87 1367 87ZM1367 1801C1544 1801 1710 1769 1860 1717L1730 1586C1617 1621 1494 1643 1367 1643C708 1643 175 1085 175 944C175 877 350 655 624 481L500 357C188 562 0 827 0 944C0 1148 569 1801 1367 1801ZM1367 384C1297 384 1231 399 1171 423L1888 1140C1914 1079 1928 1013 1928 944C1928 631 1678 384 1367 384ZM1367 1504C1449 1504 1527 1486 1596 1452L856 713C823 782 804 862 804 944C804 1249 1054 1504 1367 1504ZM2148 1810C2178 1841 2226 1843 2257 1810C2290 1777 2287 1732 2257 1701L585 30C555 0 506 0 475 30C446 59 446 110 475 139Z"],"info.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM792 1567H1294C1334 1567 1367 1537 1367 1496C1367 1457 1334 1427 1294 1427H1127V930C1127 876 1100 840 1050 840H809C768 840 736 871 736 910C736 951 768 981 809 981H968V1427H792C751 1427 719 1457 719 1496C719 1537 751 1567 792 1567ZM1010 687C1087 687 1147 626 1147 550C1147 474 1087 413 1010 413C935 413 874 474 874 550C874 626 935 687 1010 687Z"],"exclamationmark.triangle":[1.0234,0.9277,0.1089,2096,1900,"M273 1900H1823C1993 1900 2096 1782 2096 1629C2096 1582 2082 1533 2057 1489L1281 137C1229 46 1140 0 1048 0C956 0 866 46 815 137L39 1489C12 1534 0 1582 0 1629C0 1782 103 1900 273 1900ZM274 1743C204 1743 162 1689 162 1628C162 1609 166 1585 177 1564L952 213C973 176 1011 160 1048 160C1085 160 1122 176 1143 213L1918 1565C1929 1586 1934 1609 1934 1628C1934 1689 1890 1743 1821 1743ZM1048 1226C1096 1226 1124 1198 1125 1146L1139 619C1140 568 1100 530 1047 530C993 530 955 567 956 618L969 1146C970 1197 998 1226 1048 1226ZM1048 1551C1106 1551 1156 1505 1156 1447C1156 1388 1107 1343 1048 1343C989 1343 940 1389 940 1447C940 1504 990 1551 1048 1551Z"],"exclamationmark.circle":[0.9961,0.9961,0.1455,2040,2040,"M1020 2040C1583 2040 2040 1583 2040 1020C2040 457 1583 0 1020 0C457 0 0 457 0 1020C0 1583 457 2040 1020 2040ZM1020 1870C550 1870 170 1490 170 1020C170 550 550 170 1020 170C1490 170 1870 550 1870 1020C1870 1490 1490 1870 1020 1870ZM1019 1200C1066 1200 1094 1173 1095 1121L1110 593C1111 542 1071 504 1018 504C964 504 926 541 927 592L940 1121C941 1172 969 1200 1019 1200ZM1019 1525C1076 1525 1126 1479 1126 1421C1126 1363 1077 1317 1019 1317C960 1317 911 1364 911 1421C911 1478 961 1525 1019 1525Z"],"checkmark":[0.8413,0.8345,0.0786,1723,1709,"M652 1709C695 1709 729 1690 753 1653L1698 165C1716 136 1723 114 1723 91C1723 36 1687 0 1632 0C1592 0 1570 13 1546 51L648 1482L182 872C157 837 132 823 96 823C39 823 0 862 0 917C0 940 10 966 29 990L548 1651C578 1690 609 1709 652 1709Z"],"eye":[1.3345,0.8369,0.0664,2733,1714,"M1367 1714C2175 1714 2733 1061 2733 857C2733 652 2174 0 1367 0C570 0 0 652 0 857C0 1061 569 1714 1367 1714ZM1367 1556C708 1556 175 998 175 857C175 738 708 158 1367 158C2023 158 2558 738 2558 857C2558 998 2023 1556 1367 1556ZM1367 1416C1677 1416 1928 1165 1928 855C1928 545 1677 294 1367 294C1057 294 805 545 805 855C805 1165 1057 1416 1367 1416ZM1367 1042C1264 1042 1181 959 1181 856C1181 753 1264 670 1367 670C1470 670 1553 753 1553 856C1553 959 1470 1042 1367 1042Z"],"arrow.counterclockwise":[0.8623,1.0488,0.1147,1766,2148,"M883 2148C1371 2148 1766 1753 1766 1265C1766 777 1371 382 883 382C777 382 674 401 582 436C555 446 517 465 518 516C519 578 580 607 631 587C710 558 795 542 883 542C1282 542 1605 865 1605 1264C1605 1663 1282 1986 883 1986C484 1986 161 1663 161 1264C161 1220 125 1184 80 1184C36 1184 0 1220 0 1264C0 1753 395 2148 883 2148ZM612 502 977 140C992 125 999 103 999 82C999 37 965 0 920 0C896 0 877 10 862 25L450 443C434 459 425 481 425 503C425 525 432 545 450 563L862 977C877 991 895 1000 920 1000C965 1000 999 965 999 919C999 898 992 878 976 863Z"]},"LUCIDE":{"calendar-sync":"<path d=\"M11 10v4h4\" /> <path d=\"m11 14 1.535-1.605a5 5 0 018 1.5\" /> <path d=\"M16 2v3\" /> <path d=\"m21 18-1.535 1.605a5 5 0 01-8-1.5\" /> <path d=\"M21 22v-4h-4\" /> <path d=\"M21 8.517V5a2 2 0 00-2-2H5a2 2 0 00-2 2v14a2 2 0 002 2h3.517\" /> <path d=\"M3 9h4\" /> <path d=\"M8 2v3\" />","receipt-text":"<path d=\"M13 16H8\" /> <path d=\"M14 8H8\" /> <path d=\"M16 12H8\" /> <path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /> <path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","shopping-basket":"<path d=\"m15 11-1 9\" /> <path d=\"m19 11-4-7\" /> <path d=\"M2 11h20\" /> <path d=\"m3.5 11 1.6 7.4a2 2 0 0 0 2 1.6h9.8a2 2 0 0 0 2-1.6l1.7-7.4\" /> <path d=\"M4.5 15.5h15\" /> <path d=\"m5 11 4-7\" /> <path d=\"m9 11 1 9\" />","utensils":"<path d=\"M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2\" /> <path d=\"M7 2v20\" /> <path d=\"M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7\" />","bus":"<path d=\"M8 6v6\" /> <path d=\"M15 6v6\" /> <path d=\"M2 12h19.6\" /> <path d=\"M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3\" /> <circle cx=\"7\" cy=\"18\" r=\"2\" /> <path d=\"M9 18h5\" /> <circle cx=\"16\" cy=\"18\" r=\"2\" />","plane":"<path d=\"M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z\" />","tv-minimal-play":"<path d=\"M15.033 9.44a.647.647 0 0 1 0 1.12l-4.065 2.352a.645.645 0 0 1-.968-.56V7.648a.645.645 0 0 1 .967-.56z\" /> <path d=\"M7 21h10\" /> <rect width=\"20\" height=\"14\" x=\"2\" y=\"3\" rx=\"2\" />","heart-pulse":"<path d=\"M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5\" /> <path d=\"M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27\" />","landmark":"<path d=\"M10 18v-7\" /> <path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /> <path d=\"M14 18v-7\" /> <path d=\"M18 18v-7\" /> <path d=\"M3 22h18\" /> <path d=\"M6 18v-7\" />","luggage":"<path d=\"M6 20a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2\" /> <path d=\"M8 18V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v14\" /> <path d=\"M10 20h4\" /> <circle cx=\"16\" cy=\"20\" r=\"2\" /> <circle cx=\"8\" cy=\"20\" r=\"2\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /> <circle cx=\"12\" cy=\"12\" r=\"2\" /> <path d=\"M6 12h.01M18 12h.01\" />","circle-dashed":"<path d=\"M10.1 2.182a10 10 0 0 1 3.8 0\" /> <path d=\"M13.9 21.818a10 10 0 0 1-3.8 0\" /> <path d=\"M17.609 3.721a10 10 0 0 1 2.69 2.7\" /> <path d=\"M2.182 13.9a10 10 0 0 1 0-3.8\" /> <path d=\"M20.279 17.609a10 10 0 0 1-2.7 2.69\" /> <path d=\"M21.818 10.1a10 10 0 0 1 0 3.8\" /> <path d=\"M3.721 6.391a10 10 0 0 1 2.7-2.69\" /> <path d=\"M6.391 20.279a10 10 0 0 1-2.69-2.7\" />","ellipsis":"<circle cx=\"12\" cy=\"12\" r=\"1\" /> <circle cx=\"19\" cy=\"12\" r=\"1\" /> <circle cx=\"5\" cy=\"12\" r=\"1\" />","piggy-bank":"<path d=\"M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z\" /> <path d=\"M16 10h.01\" /> <path d=\"M2 8v1a2 2 0 0 0 2 2h1\" />"}};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 function sf(name, cls = '') {
   const g = ICONS.SF[name];
@@ -722,7 +835,7 @@ function lc(name) {
   return inner ? `<svg class="lc" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${inner}</svg>` : '';
 }
 
-/* ----- shared review state: the keys that every current mockup reads from its address ----- */
+/* ----- shared review state: the keys that the current mockups read from their addresses (motion is read by the root mockup only) ----- */
 /* Palette values of DESIGN.md §9: deep is the light tint, dark is the review value of the dark tint with its ink, middle and pale serve covers and artwork. Harbor defines only a tint, so its middle and pale are the proposal of the root mockup. */
 const PALETTES = [
   { id: 'lagoon', name: 'Lagoon', status: 'Alternative', deep: '#4358D8', dark: '#637FFE', darkInk: '#FFFFFF', middle: '#087F8C', pale: '#78DEC7', note: 'Cobalt, deep turquoise, pale aquamarine', proposal: false },
@@ -737,9 +850,10 @@ const REVIEW = {
   size: [['L', 'L (default)'], ['xxL', 'xxL']],
   lang: [['en', 'EN'], ['ru', 'RU']],
   weekStart: [['monday', 'Monday'], ['sunday', 'Sunday']],
+  motion: [['full', 'Full'], ['reduced', 'Reduced']],
 };
-const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on' };
-const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday' };
+const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on', motion: 'Motion' };
+const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday', motion: 'full' };
 const OWN = {};
 const valid = (key, value) => REVIEW[key].some((o) => o[0] === value);
 function readHash() {
@@ -760,7 +874,7 @@ const ARTIFACTS = [
     limits: 'Summaries, budget sources, and record lists derive from one synthetic ledger. Entry and budget moves stay unsaved previews. Difficult-data fixtures (empty period, negative difference, missing rate, incomplete valuation, hidden amounts, long names) stay in memory.',
     own: { screen: 'overview' },
     controls: [['screen', 'Screen', [['overview', 'Overview'], ['transactions', 'Transactions'], ['planning', 'Planning'], ['capital', 'Capital'], ['analytics', 'Analytics']]]],
-    hash: (s, o) => ({ screen: o.screen, mode: s.mode, pal: s.pal, size: s.size, lang: s.lang, weekStart: s.weekStart }),
+    hash: (s, o) => ({ screen: o.screen, mode: s.mode, pal: s.pal, size: s.size, lang: s.lang, weekStart: s.weekStart, motion: s.motion }),
   },
   {
     id: 'calendar', title: 'Upcoming calendar', file: 'mockups/upcoming-calendar.html', handoff: 'mockups/upcoming-calendar.handoff.md', status: 'current',
@@ -863,6 +977,7 @@ const DECISIONS = [
   { area: 'Design hub', state: 'applied', item: 'Foundations as rule and stage pairs by the 2026-10-08 audit (finding IX-1): each subsection is a rule column of at most four rule lines, with the rest behind a Full rule disclosure, beside a specimen stage at product scale. The stage follows the shared review state and stays in view while the rule scrolls on wide screens; on narrow screens it stacks under the rule. The hub surfaces take one concentric chain of 28, 20, and 12 pt tokens with an 8 pt inset, as section 9 asks, and a part with no separate specimen links to the mockups that prove it.', source: 'index.html', note: 'DESIGN.md §9' },
   { area: 'Design hub', state: 'applied', item: 'Palette board and token board by the 2026-10-08 audit (findings IX-2 and IX-3): the palette table is a board with one tile per palette. Each tile shows hard-edged deep, middle, and pale bands with their hex values and, on a neutral surface below them, the roles that may carry the tint at product size: the prominent Add capsule, a selected segment, a link, a trend line that ends in a tint dot, and a trip cover in the solid middle color with pale artwork. The tile of the chosen palette has a ring and the word Selected. Harbor is the accepted default. Its middle #26808F and pale #8FD3DD stay proposals of the context cover card because DESIGN.md defines only its tint, and the tile says so. The token board shows each token at 64 pt with its hex and whether it may carry the tint (only the tint does), and all nine category identity colors, Uncategorized included, as the glyph on its tile step beside the bare color. The spacing scale squares use a neutral fill with an ink outline instead of the tint.', source: 'index.html', note: 'DESIGN.md §9' },
   { area: 'Design hub', state: 'applied', item: 'Chart gallery by the 2026-10-08 audit (findings IX-4 and OV-18): the Charts specimen is a gallery of eight tiles on the lead surface, drawn from the root mockup markup and tokens: Over time with the reserved readout slot at rest and selected, Flow as flat bands, planned stripes with the dashed line after today, the share strip with its rows, budget bars with the even-pace tick and the Ahead and Over states, the pace chart, the progress ring with its gap and its reached state, and the trend line. The control order (Over time, then Flow), the dated week labels, the 16 pt columns on 6 pt tracks, and the fixture values come from the root mockup, and test_design_index_charts.py compares them with it so the two cannot drift. The Amounts Shown and Hidden control belongs to the gallery only: the review bar has no amounts key because the other specimens do not follow one (finding IX-15).', source: 'index.html', note: 'DESIGN.md \u00a75' },
+  { area: 'Design hub', state: 'applied', item: 'Motion board and Motion control by the 2026-10-08 audit (findings IX-5 and OV-19): the Motion part is a board of eight replayable specimens at product size in 240 by 160 pt frames: amount update (only the changed digits roll), Cash flow mode change in a fixed frame, hide and show, selection (band and readout crossfade, marks unchanged), the tab lens, the sheet from the Add capsule, goal reached, and card to detail. Each has a Replay button, its timing, its Reduce Motion behavior, and a text equivalent. The specimens read the same --mo-* duration and curve tokens as the root mockup, and nothing plays on load. A Motion control in the review bar (Full and Reduced, address key motion, read by the root mockup only) and the system Reduce Motion setting both play the Reduce Motion column. The full DESIGN.md section 10 table stays below the board as text with all fourteen rows. The timing constants remain the review values of the root mockup (see its motion timing proposal), and the goal-reached specimen has no counterpart in the root mockup yet. test_design_index_motion.py keeps the board, the tokens, and the table in step with DESIGN.md and the root mockup.', source: 'index.html', note: 'DESIGN.md \u00a710' },
 ];
 const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
@@ -1221,6 +1336,247 @@ function galAct(spec) {
   renderGallery(focus);
 }
 
+/* ----- Motion board (DESIGN.md §10) -----
+   Replayable specimens in 240 by 160 pt frames. They read the --mo-* tokens of the root mockup from the stylesheet (durations and curves) and play with the Web Animations API, as the root motion module does: the end state is set in the markup first and an animation only plays the way to it, so a browser without animation shows the end state. Nothing plays on load. A Replay stops that card's running animations and timers, resets its frame, and plays again; the latest input wins. The review bar Motion key and the system Reduce Motion setting both play the Reduce Motion behavior. */
+const MB = { live: {} };
+const MB_HOLD = 1100; /* ms between the two halves of a demonstration that has a before and an after */
+const MB_FADE = [{ opacity: 0 }, { opacity: 1 }];
+const mbVar = (name) => {
+  try { return typeof window.getComputedStyle === 'function' && document.documentElement ? String(window.getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() : ''; } catch (e) { return ''; }
+};
+const mbMs = (name) => { const text = mbVar(name), n = parseFloat(text); return Number.isFinite(n) ? (/ms$/.test(text) ? n : n * 1000) : 0; };
+const mbSystem = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const mbReduced = () => S.motion === 'reduced' || mbSystem();
+const mbLive = (id) => (MB.live[id] ||= { runs: new Set(), timers: new Set() });
+function mbStop(id) {
+  const live = mbLive(id);
+  live.runs.forEach((run) => { try { run.cancel(); } catch (e) { /* already finished */ } });
+  live.timers.forEach((timer) => clearTimeout(timer));
+  live.runs.clear(); live.timers.clear();
+}
+const mbStopAll = () => Object.keys(MB.live).forEach(mbStop);
+/* Plays frames with a token duration and a token curve. It returns the animation, or null when the browser has none or the tokens are unreadable; then runs once the animation ends. */
+function mbRun(id, el, frames, o = {}) {
+  if (!el || typeof el.animate !== 'function') return null;
+  const duration = mbMs(o.dur || '--mo-dur-short'), easing = mbVar(o.ease || '--mo-ease');
+  if (!duration || !easing) return null;
+  try {
+    const live = mbLive(id), run = el.animate(frames, { duration, easing, delay: o.delay ? mbMs(o.delay) : 0, fill: o.fill || 'backwards' });
+    live.runs.add(run);
+    const end = () => { live.runs.delete(run); if (o.then) o.then(); };
+    if (run && run.finished && typeof run.finished.then === 'function') run.finished.then(end, () => live.runs.delete(run)); else end();
+    return run;
+  } catch (e) { return null; }
+}
+const mbEach = (root, selector) => Array.from(root.querySelectorAll(selector));
+
+/* Amount update: only the changed digits roll, on equal tabular widths; the currency and the unchanged digits stay. */
+const MB_AMOUNT = ['2,031.78', '2,046.10'];
+const mbAmountHTML = () => `<div class="mo-pad"><div class="mo-cap">Spent · 1–24 Sep</div><div class="mo-hero"><span class="cur">€</span><span class="num">${MB_AMOUNT[0]}</span></div></div>`;
+function mbAmountPlay({ f, reduced, run }) {
+  const num = f.querySelector('.num'), [was, now] = MB_AMOUNT;
+  if (reduced) { num.textContent = now; return; }
+  num.innerHTML = Array.from(now).map((c, k) => (c === was[k] ? `<span class="dg">${esc(c)}</span>` : `<span class="dg ch"><span class="dg-old" aria-hidden="true">${esc(was[k])}</span><span class="dg-new">${esc(c)}</span></span>`)).join('');
+  const settle = () => { num.textContent = now; };
+  const news = mbEach(num, '.dg-new');
+  const runs = [...mbEach(num, '.dg-old').map((old) => run(old, [{ transform: 'none', opacity: 1 }, { transform: 'translateY(-0.9em)', opacity: 0 }], { dur: '--mo-dur-medium', fill: 'both' })),
+    ...news.map((digit, k) => run(digit, [{ transform: 'translateY(0.9em)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: '--mo-dur-medium', fill: 'both', then: k === news.length - 1 ? settle : undefined }))];
+  if (runs.some((r) => !r)) settle();
+}
+
+/* Cash flow mode: the summary and the control stay; the old chart fades out and the new one fades in inside a frame whose height moves without overshoot. No growth from zero, no stagger. */
+const MB_OVER = [[84, 62], [90, 66], [56, 38], [30, 24]];
+const mbOverHTML = () => `<div class="mo-over">${MB_OVER.map(([inc, exp], k) => `<div class="mo-wk"><div class="mo-duo"><span class="mo-tr"><i class="inc" style="height:${inc}%"></i></span><span class="mo-tr"><i style="height:${exp}%"></i></span></div><span>W${k + 1}</span></div>`).join('')}</div>`;
+function mbFlowHTML() {
+  const band = (a, b, c, d) => `<path class="band" d="M0 ${a}C99 ${a} 99 ${c} 190 ${c}V${d}C99 ${d} 99 ${b} 0 ${b}Z"/>`;
+  return `<svg class="mo-flow" viewBox="0 0 198 90" focusable="false"><rect class="nd" x="0" y="0" width="8" height="80" rx="4"/><rect class="nd" x="190" y="0" width="8" height="36" rx="4"/><rect class="nd" x="190" y="40" width="8" height="26" rx="4"/><rect class="nd" x="190" y="70" width="8" height="12" rx="4"/>${band(0, 36, 0, 36)}${band(36, 62, 40, 66)}${band(62, 74, 70, 82)}</svg>`;
+}
+const mbSeg = (flow) => `<span class="seg"><span${flow ? '' : ' class="on"'}>Over time</span><span${flow ? ' class="on"' : ''}>Flow</span></span>`;
+const MB_CHART = { over: 80, flow: 108 };
+const mbCashHTML = (flow) => `<div class="mo-pad"><div class="mo-cashhead"><span class="mo-cap">Cash flow</span><span data-seg>${mbSeg(flow)}</span></div><div class="mo-chart" style="height:${flow ? MB_CHART.flow : MB_CHART.over}px"><div class="mo-layer">${flow ? mbFlowHTML() : mbOverHTML()}</div></div></div>`;
+function mbCashPlay({ f, reduced, run }) {
+  const chart = f.querySelector('.mo-chart'), flowLayer = `<div class="mo-layer">${mbFlowHTML()}</div>`;
+  f.querySelector('[data-seg]').innerHTML = mbSeg(true);
+  chart.setAttribute('style', `height:${MB_CHART.flow}px`);
+  if (reduced) { chart.innerHTML = flowLayer; run(chart.querySelector('.mo-layer'), MB_FADE, { dur: '--mo-dur-reduced' }); return; }
+  const settle = () => { chart.innerHTML = flowLayer; };
+  chart.innerHTML = `<div class="mo-layer" aria-hidden="true">${mbOverHTML()}</div>${flowLayer}`;
+  const [old, fresh] = mbEach(chart, '.mo-layer');
+  run(old, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-fast', fill: 'forwards' });
+  const fade = run(fresh, MB_FADE, { dur: '--mo-dur-short', delay: '--mo-dur-fast', then: settle });
+  run(chart, [{ height: `${MB_CHART.over}px` }, { height: `${MB_CHART.flow}px` }], { dur: '--mo-dur-medium' });
+  if (!fade) settle();
+}
+
+/* Hide or show amounts: a hide replaces the values and the marks at once and keeps the tracks; a show fades them in over the short duration. */
+const MB_SPEND = [['groceries', 'shopping-basket', 'Groceries', '−€42.10', 62], ['eating', 'utensils', 'Eating out', '−€28.50', 38]];
+const mbSpendHTML = (hidden) => `<div class="mo-pad"><div class="mo-head"><span>Spending · Sep</span><span class="mo-eye">${sf(hidden ? 'eye.slash' : 'eye')}</span></div>${MB_SPEND.map(([id, icon, name, amount, share]) => `<div class="mo-row"><span class="g" style="--cc:var(--c-${id})">${lc(icon)}</span><span class="nm">${name}</span><span class="av mv">${hidden ? '€••••' : amount}</span><span class="mo-trk">${hidden ? '' : `<i class="mv" style="width:${share}%"></i>`}</span></div>`).join('')}</div>`;
+function mbPrivacyPlay({ f, reduced, run, later }) {
+  const set = (hidden) => {
+    f.innerHTML = mbSpendHTML(hidden);
+    if (reduced) return;
+    if (!hidden) mbEach(f, '.mv').forEach((el) => run(el, MB_FADE, { dur: '--mo-dur-short' }));
+    run(f.querySelector('.mo-eye'), MB_FADE, { dur: '--mo-dur-short' });
+  };
+  set(true);
+  later(MB_HOLD, () => set(false));
+}
+
+/* Selection: a quiet band behind a column and the reserved readout; the marks keep their size and color. */
+const MB_WEEKS = [['W1', '1–7 Sep', 842.2], ['W2', '8–14 Sep', 905.1], ['W3', '15–21 Sep', 560.3], ['W4', '22–24 Sep', 307]];
+const mbMoney = (v) => `€${v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+const mbRead = (k) => (k < 0 ? `<b>1–24 Sep</b>Spent ${mbMoney(2614.6)}` : `<b>${MB_WEEKS[k][1]}</b>Spent ${mbMoney(MB_WEEKS[k][2])}`);
+const mbSelHTML = () => `<div class="mo-pad"><div class="mo-read">${mbRead(-1)}</div><div class="mo-cols"><span class="mo-band" hidden></span>${MB_WEEKS.map(([label, , value]) => `<div class="mo-col" data-on="false"><span class="mo-tr"><i style="height:${Math.round((value / 905.1) * 100)}%"></i></span><span>${label}</span></div>`).join('')}</div></div>`;
+function mbSelectionPlay({ f, reduced, run, later }) {
+  const read = f.querySelector('.mo-read'), band = f.querySelector('.mo-band'), cols = mbEach(f, '.mo-col');
+  let at = -1;
+  const pick = (k) => {
+    const from = at;
+    at = k;
+    cols.forEach((col, i) => col.setAttribute('data-on', String(i === k)));
+    read.innerHTML = mbRead(k);
+    band.removeAttribute('hidden');
+    band.setAttribute('style', `transform:translateX(${k * 100}%)`);
+    if (reduced) return;
+    run(read, MB_FADE, { dur: '--mo-dur-fast' });
+    run(band, from < 0 ? MB_FADE : [{ transform: `translateX(${from * 100}%)` }, { transform: `translateX(${k * 100}%)` }], { dur: '--mo-dur-short' });
+  };
+  pick(1);
+  later(MB_HOLD, () => pick(3));
+}
+
+/* Tab lens: the one selection object travels to the new tab on the selection curve and the new symbol bounces once; the screen body swaps at once. */
+const MB_TABS = [['square.grid.2x2', 'Overview'], ['calendar.badge.clock', 'Planning'], ['building.classical.columns', 'Capital']];
+const MB_TAB = 70; /* pt: the width of one tab */
+const mbTabsHTML = (at) => `<div class="mo-ttl">${MB_TABS[at][1]}</div><div class="mo-tabs"><span class="mo-lens" style="transform:translateX(${at * MB_TAB}px)"></span>${MB_TABS.map(([name, label], k) => `<span class="mo-tab${k === at ? ' on' : ''}">${sf(name)}${label}</span>`).join('')}</div>`;
+function mbTabsPlay({ f, reduced, run }) {
+  f.innerHTML = mbTabsHTML(2);
+  const lens = f.querySelector('.mo-lens'), symbol = mbEach(f, '.mo-tab')[2].querySelector('.sf');
+  if (reduced) { run(lens, MB_FADE, { dur: '--mo-dur-reduced' }); return; }
+  run(lens, [{ transform: 'translateX(0px)' }, { transform: `translateX(${2 * MB_TAB}px)` }], { dur: '--mo-dur-medium', ease: '--mo-ease-select' });
+  run(symbol, [{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.4 }, { transform: 'scale(1)' }], { dur: '--mo-dur-medium', ease: '--mo-ease-select' });
+}
+
+/* Add sheet: the backdrop fades and the panel opens from the Add capsule with no overshoot; it closes backward. */
+const MB_CAPSULE = { left: '160px', top: '8px', width: '72px', height: '44px', borderRadius: '22px', backgroundColor: 'var(--tint)' };
+const MB_PANEL = { left: '8px', top: '60px', width: '224px', height: '92px', borderRadius: '4px', backgroundColor: 'var(--lead)' };
+const mbSheetHTML = (open) => `<div class="mo-pad"><div class="mo-ttl">Overview</div></div><span class="mo-add">${sf('plus')}Add</span>${open ? '<div class="mo-back"></div><div class="mo-panel"><div class="h">New expense</div><div class="f"><span>Amount</span><b>€0.00</b></div><div class="f"><span>Category</span><b>Groceries</b></div></div>' : ''}`;
+function mbSheetPlay({ f, reduced, run, later }) {
+  f.innerHTML = mbSheetHTML(true);
+  const back = f.querySelector('.mo-back'), panel = f.querySelector('.mo-panel');
+  if (!reduced) {
+    run(back, MB_FADE, { dur: '--mo-dur-short' });
+    run(panel, [MB_CAPSULE, MB_PANEL], { dur: '--mo-dur-long' });
+    Array.from(panel.children).forEach((part) => run(part, MB_FADE, { dur: '--mo-dur-short', delay: '--mo-dur-fast' }));
+  }
+  later(MB_HOLD + 600, () => {
+    const done = () => { f.innerHTML = mbSheetHTML(false); };
+    if (reduced) { done(); return; }
+    run(back, [{ opacity: 1 }, { opacity: 0 }], { dur: '--mo-dur-medium', fill: 'forwards' });
+    if (!run(panel, [MB_PANEL, MB_CAPSULE], { dur: '--mo-dur-medium', fill: 'forwards', then: done })) done();
+  });
+}
+
+/* Goal reached: once, the ring closes, a checkmark replaces the percentage, and the icon scales once with the small bounce. The root mockup has no goal-reached motion yet. */
+const MB_CIRC = 2 * Math.PI * 17;
+const mbDash = (share) => `${(share * MB_CIRC).toFixed(1)} ${MB_CIRC.toFixed(1)}`;
+const MB_GOAL = { was: '92 % · €920.00', now: `${sf('checkmark')}Reached 24 Sep` };
+const mbGoalHTML = (done) => `<div class="mo-goal"><div class="mo-ring"><svg class="rg" viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="17" fill="none" stroke="var(--track)" stroke-width="3"/><circle class="arc" cx="20" cy="20" r="17" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-dasharray="${mbDash(done ? 1 : 0.92)}" transform="rotate(-90 20 20)"/></svg>${lc('plane')}</div><div class="mo-gt"><div class="t">Holiday fund</div><div>Target €1,000.00</div><div class="p">${done ? MB_GOAL.now : MB_GOAL.was}</div></div></div>`;
+function mbGoalPlay({ f, reduced, run, later }) {
+  if (reduced) { f.innerHTML = mbGoalHTML(true); return; }
+  f.innerHTML = mbGoalHTML(false);
+  const arc = f.querySelector('.arc'), icon = f.querySelector('.mo-ring .lc'), status = f.querySelector('.p');
+  arc.setAttribute('stroke-dasharray', mbDash(1));
+  run(arc, [{ strokeDasharray: mbDash(0.92) }, { strokeDasharray: mbDash(1) }], { dur: '--mo-dur-medium' });
+  later(mbMs('--mo-dur-medium'), () => {
+    status.innerHTML = MB_GOAL.now;
+    run(status, MB_FADE, { dur: '--mo-dur-short' });
+    run(icon, [{ transform: 'scale(1)' }, { transform: 'scale(1.1)', offset: 0.4 }, { transform: 'scale(1)' }], { dur: '--mo-dur-medium', ease: '--mo-ease-select' });
+  });
+}
+
+/* Card to detail: the cover zooms between the card and the page lead as one block over the medium duration; the rest of the view fades in over the short duration. */
+const MB_COVER = { card: 120, detail: 224 };
+function mbTripHTML(detail) {
+  const pal = PALETTES.find((p) => p.id === S.pal), cover = `<div class="cv" style="background:${pal.middle};color:${pal.pale}">${lc('luggage')}</div>`;
+  return detail ? `<div class="mo-trip" data-st="detail">${cover}<div class="dt"><b>Tbilisi trip</b>3–9 Oct · 7 days · Planned €900.00</div></div>`
+    : `<div class="mo-trip" data-st="card"><div class="box"></div>${cover}<div class="tx"><b>Tbilisi trip</b>3–9 Oct · 7 days</div></div>`;
+}
+function mbTripPlay({ f, reduced, run, later }) {
+  const swap = (detail) => {
+    f.innerHTML = mbTripHTML(detail);
+    if (reduced) return;
+    const ratio = detail ? MB_COVER.card / MB_COVER.detail : MB_COVER.detail / MB_COVER.card;
+    run(f.querySelector('.cv'), [{ transform: `scale(${ratio})` }, { transform: 'none' }], { dur: '--mo-dur-medium' });
+    mbEach(f, '.dt, .box, .tx').forEach((part) => run(part, MB_FADE, { dur: '--mo-dur-short' }));
+  };
+  swap(true);
+  later(MB_HOLD + 600, () => swap(false));
+}
+
+/* The cards: the rule in one line, the frame, the timing, the Reduce Motion behavior, and the text equivalent of what the frame shows. */
+const MB_CARDS = [
+  { id: 'amount', title: 'Amount update', rule: 'Only the changed digits of a headline figure roll to the new value. The currency, the sign, and the digits that did not change stay.',
+    time: 'Medium 0.35 s on the settle curve. The old digit leaves up and the new one enters from below by 0.9 em. No overshoot.',
+    reduced: 'Immediate final value.',
+    eq: 'Spent 1 to 24 Sep changes from €2,031.78 to €2,046.10. The last four digits roll: 3 to 4, 1 to 6, 7 to 1, and 8 to 0. The euro sign, the 2, the 0, the comma, and the point stay.',
+    rest: mbAmountHTML, play: mbAmountPlay },
+  { id: 'cashflow', title: 'Cash flow mode', rule: 'The summary, the scope, and the control stay. The old chart fades out and the new one fades in inside the chart frame. The frame height changes without overshoot.',
+    time: 'Old chart out in 0.12 s. New chart in over 0.2 s after a 0.12 s delay. Frame height 0.35 s. No growth from zero, no stagger.',
+    reduced: 'One 0.1 s crossfade, and the frame height changes at once.',
+    eq: 'Over time shows income and expense for four weeks. Flow shows how the income splits into three expense groups. The mode changes from Over time to Flow and the chart frame grows from 80 to 108 pt.',
+    rest: () => mbCashHTML(false), play: mbCashPlay },
+  { id: 'privacy', title: 'Hide or show amounts', rule: 'Hide replaces the values and the marks at once and keeps the tracks. Show fades them in over about 0.2 s.',
+    time: 'Hide: at once. Show: 0.2 s fade, 1.1 s after the hide in this demonstration. The eye symbol crossfades in 0.2 s.',
+    reduced: 'Immediate change in both directions.',
+    eq: 'Two spending rows, Groceries −€42.10 and Eating out −€28.50, each with a track. Hidden, the amounts read €•••• and the marks are gone, but the tracks stay. Shown again, the amounts and the marks return.',
+    rest: () => mbSpendHTML(false), play: mbPrivacyPlay },
+  { id: 'selection', title: 'Selection', rule: 'A quiet band appears behind a column and the readout slot changes. The marks keep their size and their color (DESIGN.md §5).',
+    time: 'Band: fade or move in 0.2 s on the settle curve. Readout crossfade 0.12 s. The marks do not animate.',
+    reduced: 'The band jumps and the readout changes without a crossfade.',
+    eq: 'Four weekly columns of 1 to 24 Sep. The readout shows the period, €2,614.60. Selecting W2 shows 8 to 14 Sep, €905.10. Then W4 shows 22 to 24 Sep, €307.00. The selected week label turns bold.',
+    rest: mbSelHTML, play: mbSelectionPlay },
+  { id: 'tabs', title: 'Tab lens', rule: 'One selection object slides to the new tab and the new symbol bounces once. The screen body swaps at once, as a native tab view does.',
+    time: 'Medium 0.35 s on the selection curve, a peak overshoot of about 1 % of the travel. The symbol scales to 1.18 and back.',
+    reduced: 'The lens appears with a 0.1 s crossfade. No bounce.',
+    eq: 'A tab bar with Overview, Planning, and Capital. The selection moves from Overview to Capital and the screen title changes from Overview to Capital at once.',
+    rest: () => mbTabsHTML(0), play: mbTabsPlay },
+  { id: 'sheet', title: 'Sheet from the Add capsule', rule: 'The sheet opens from the Add capsule and closes back into it. The backdrop fades. Other sheets slide up from the bottom edge.',
+    time: 'Backdrop 0.2 s. Panel 0.45 s on the settle curve, no overshoot. Content fades in after 0.12 s. Closing plays backward in 0.35 s.',
+    reduced: 'The sheet appears and leaves at once.',
+    eq: 'The Overview screen with an Add capsule. The New expense sheet, with Amount €0.00 and Category Groceries, opens from the capsule, stays for a moment, and closes back into it.',
+    rest: () => mbSheetHTML(false), play: mbSheetPlay },
+  { id: 'goal', title: 'Goal reached', rule: 'Once, when the person confirms the funding that reaches the target: the ring closes, a checkmark replaces the percentage, and the icon scales once with a small bounce.',
+    time: 'Ring 0.35 s on the settle curve. Then the status crossfades in 0.2 s and the icon scales to 1.1 and back on the selection curve. Hub only: the root mockup has no goal-reached motion yet.',
+    reduced: 'The static reached state with its date, at once.',
+    eq: 'Holiday fund, target €1,000.00. The status changes from 92 % · €920.00 to a checkmark and Reached 24 Sep, and the ring is closed.',
+    rest: () => mbGoalHTML(false), play: mbGoalPlay },
+  { id: 'trip', title: 'Card to detail', rule: 'The cover zooms between the card and the page lead as one block, and the rest of the view fades in (DESIGN.md Context opening).',
+    time: 'Cover zoom 0.35 s on the settle curve, no overshoot. The rest of the view fades in over 0.2 s. Closing zooms back.',
+    reduced: 'The view is replaced at once.',
+    eq: 'The Tbilisi trip card, 3 to 9 Oct, 7 days, with its solid cover in the palette middle color. It opens to the trip page, which leads with the same cover, then the name, the dates, and Planned €900.00.',
+    rest: () => mbTripHTML(false), play: mbTripPlay },
+];
+function mbReplay(id) {
+  const def = MB_CARDS.find((c) => c.id === id), card = document.querySelector(`[data-mocard="${id}"]`);
+  if (!def || !card) return;
+  mbStop(id);
+  const f = card.querySelector('.mo-frame'), reduced = mbReduced(), live = mbLive(id);
+  f.innerHTML = def.rest();
+  const later = (ms, fn) => { const timer = setTimeout(() => { live.timers.delete(timer); fn(); }, ms); live.timers.add(timer); };
+  def.play({ f, reduced, run: (el, frames, o) => mbRun(id, el, frames, o), later });
+  card.querySelector('.mo-state').textContent = reduced ? `Replayed with Reduced motion: ${def.reduced.charAt(0).toLowerCase()}${def.reduced.slice(1)}` : 'Replayed with Full motion.';
+}
+function motionHTML() {
+  const reduced = mbReduced(), system = mbSystem() && S.motion !== 'reduced';
+  const mode = S.motion === 'reduced' ? 'The review bar says Reduced. Every specimen plays its Reduce Motion behavior.'
+    : system ? 'The system Reduce Motion setting is on while the review bar says Full. Every specimen plays its Reduce Motion behavior.'
+      : 'Every specimen plays its standard motion.';
+  const bar = `<div class="mo-bar"><p><b>Motion · ${reduced ? 'Reduced' : 'Full'}.</b> ${mode}</p><p>Nothing plays on load. Press Replay on a card. Each frame is a 240 by 160 pt crop at product size. The root mockup reads the same Motion key from its address; the other mockups do not. Five specimens match rows of the table below. Selection shows the chart scrub of DESIGN.md §5, and the tab lens and the Add sheet show motion of the root mockup that the table does not list.</p><p>Durations: fast 0.12 s, short 0.2 s, medium 0.35 s, long 0.45 s, reduced 0.1 s. Settle curve cubic-bezier(.22, .61, .36, 1) with no overshoot. Selection curve cubic-bezier(.3, 1.2, .5, 1) with a peak overshoot of about 1 % of the travel. These are the review values of the root mockup, not approved native timing. <a href="#motion-table">The full DESIGN.md §10 table as text</a>.</p></div>`;
+  const card = (c) => `<section class="mcard" id="mo-${c.id}" data-mocard="${c.id}" aria-labelledby="mo-${c.id}-h"><h4 id="mo-${c.id}-h">${esc(c.title)}</h4><p class="rulet">${esc(c.rule)}</p><div class="mo-frame" aria-hidden="true">${c.rest()}</div><div class="mo-ctl"><button type="button" class="mo-replay" data-mo="${c.id}" aria-label="${esc(`Replay: ${c.title}`)}">${sf('arrow.counterclockwise')}Replay</button><p class="mo-time">${esc(c.time)}</p></div><p class="mo-red"><b>Reduce Motion.</b> ${esc(c.reduced)}</p><p class="mo-eq"><b>Text equivalent.</b> ${esc(c.eq)}</p><p class="mo-state" role="status">Not played. Press Replay.</p></section>`;
+  return `${bar}<div class="mo-grid">${MB_CARDS.map(card).join('')}</div>`;
+}
+
 const SPECIMENS = {
   tokens() {
     const dark = S.mode === 'dark' ? 1 : 0, pal = PALETTES.find((p) => p.id === S.pal), step = dark ? 22 : 14;
@@ -1304,13 +1660,13 @@ const SPECIMENS = {
       </div>`;
   },
   charts() { return galleryHTML(); },
+  motion() { return motionHTML(); },
 };
 
 /* Foundations pairs without a live specimen show where the rule is proven: the mockups that carry it, opened in the shared review state. */
 const PROOFS = {
   identity: [['root', 'The five root screens on iPhone: native chrome, solid content surfaces, and the lead sheet.'], ['cards', 'The card system on its other surfaces: Planning, Capital, trips, insights, widgets, story pages.']],
   blocks: [['root', 'Overview opens with the lead sheet and its one summary sentence; every block has a title, a result, and rows or a chart.'], ['difference', 'The Difference card catalog: hero, caption, sentence, chip, and states.']],
-  motion: [['root', 'The Motion review control switches the custom motion between Full and Reduced.']],
   access: [['root', 'Text size xxL, Russian, and the 375 pt width are review controls here.'], ['calendar', 'Week start and the larger text size on the month sheet.']],
   privacy: [['root', 'Hidden amounts and the difficult-data fixtures, with tracks kept and marks hidden.'], ['widgets', 'The Privacy control shows each widget with amounts shown and in Hidden mode.']],
   'widgets-rules': [['widgets', 'Home Screen, Lock Screen, StandBy, and Control Center widgets.']],
@@ -1334,6 +1690,7 @@ function renderNav() {
   document.getElementById('nav').innerHTML = `<h2>Contents</h2>${items.map(([id, label, sub]) => `<a href="#${id}" class="${sub ? 'sub' : ''}" data-section="${id}">${esc(label)}</a>`).join('')}`;
 }
 function renderSpecimens() {
+  mbStopAll();
   const dark = S.mode === 'dark' ? ' dark' : '';
   document.querySelectorAll('.stage').forEach((el) => {
     el.className = `stage${dark}`;
@@ -1407,6 +1764,8 @@ function bind() {
   document.addEventListener('click', (e) => {
     const gal = e.target.closest('[data-gal]');
     if (gal) { galAct(gal.dataset.gal); return; }
+    const mo = e.target.closest('[data-mo]');
+    if (mo) { mbReplay(mo.dataset.mo); return; }
     const el = e.target.closest('[data-act]');
     if (!el) return;
     const parts = el.dataset.act.split(':');

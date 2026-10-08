@@ -10,9 +10,9 @@ INDEX = ROOT / "docs/design/index.html"
 VOID = {"br", "hr", "img", "input", "link", "meta", "col", "area", "base", "source", "track", "wbr"}
 PAIRS = {
     "identity": 5, "color": 6, "type": 5, "icons": 3, "shape": 3, "charts": 8,
-    "blocks": 8, "motion": 2, "access": 5, "privacy": 3, "widgets-rules": 3,
+    "blocks": 8, "motion": 3, "access": 5, "privacy": 3, "widgets-rules": 3,
 }
-SPECIMEN_PAIRS = {"color": "tokens", "type": "type", "icons": "icons", "shape": "shape", "charts": "charts"}
+SPECIMEN_PAIRS = {"color": "tokens", "type": "type", "icons": "icons", "shape": "shape", "charts": "charts", "motion": "motion"}
 
 
 class Node:
