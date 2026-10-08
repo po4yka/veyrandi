@@ -19,7 +19,7 @@ None.
 
 ### Modified Capabilities
 
-- `planning-models`: MODIFIED budget rule precedence (rank, not priority); ADDED direction of the ordering fields.
+- `planning-models`: the budget rule requirement is replaced by "Budget rule rank and lifecycle" (rank, not priority; OpenSpec cannot rename a scenario inside MODIFIED); ADDED direction of the ordering fields.
 - `financial-values`: ADDED canonical time zone identifiers for every stored zone.
 - `capital-life-models`: MODIFIED calculation query invariant (order by stable type tag); ADDED stable entity tags.
 

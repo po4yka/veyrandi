@@ -20,7 +20,7 @@ struct ClockResolver {
         if clock.hour == nil {
             zone = nil
         } else {
-            guard let zone = TimeZone(identifier: clock.timeZoneIdentifier) else {
+            guard let zone = DomainTimeZone.zone(for: clock.timeZoneIdentifier) else {
                 throw DomainValidationError.invalidValue("calendar timezone")
             }
             self.zone = zone

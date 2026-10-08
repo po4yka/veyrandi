@@ -2,8 +2,8 @@
 
 ## 1. F590 Canonical time zone identifiers
 
-- [ ] 1.1 Add tests for the scenarios in the financial-values delta (schedule clock and captured event with EST, PST and IST rejected; America/New_York, America/Los_Angeles and UTC accepted) and observe them fail.
-- [ ] 1.2 Add `DomainTimeZone`, use it in `IntegrationValidation`, `ScheduleClock`, `ClockResolver` and `CapturedLocalEvent`, and observe the tests pass.
+- [x] 1.1 Add tests for the scenarios in the financial-values delta (schedule clock and captured event with EST, PST and IST rejected; America/New_York, America/Los_Angeles and UTC accepted) and observe them fail.
+- [x] 1.2 Add `DomainTimeZone`, use it in `IntegrationValidation`, `ScheduleClock`, `ClockResolver` and `CapturedLocalEvent`, and observe the tests pass.
 
 ## 2. F718 Priority direction
 

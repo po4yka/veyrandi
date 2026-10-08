@@ -36,7 +36,7 @@ public struct ScheduleClock: Hashable, Sendable {
     public let timeZoneIdentifier: String
 
     public init(timeZoneIdentifier: String, hour: Int? = nil, minute: Int? = nil) throws {
-        guard TimeZone(identifier: timeZoneIdentifier) != nil else {
+        guard DomainTimeZone.zone(for: timeZoneIdentifier) != nil else {
             throw DomainValidationError.invalidValue("timezone")
         }
         guard (hour == nil) == (minute == nil), hour.map({ (0...23).contains($0) }) ?? true,

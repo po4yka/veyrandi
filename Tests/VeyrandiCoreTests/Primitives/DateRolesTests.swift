@@ -22,6 +22,19 @@ struct DateRolesTests {
         #expect(throws: DomainValidationError.self) { try CapturedLocalEvent(date: day, timeZoneIdentifier: "invalid") }
     }
 
+    @Test("Captured event rejects legacy zone abbreviations and accepts canonical zones")
+    func capturedEventZoneIdentifiers() throws {
+        let day = try FinancialDate(year: 2026, month: 10, day: 3)
+        for zone in ["EST", "PST", "IST"] {
+            #expect(throws: DomainValidationError.invalidValue("captured event time"), "\(zone)") {
+                try CapturedLocalEvent(date: day, timeZoneIdentifier: zone)
+            }
+        }
+        for zone in ["America/Los_Angeles", "UTC"] {
+            #expect(try CapturedLocalEvent(date: day, timeZoneIdentifier: zone).timeZoneIdentifier == zone)
+        }
+    }
+
     private func instant(_ iso: String) throws -> Date { try Date(iso, strategy: .iso8601) }
 
     @Test("Captured event accepts an instant that matches the local date and time in its zone")
