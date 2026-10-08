@@ -9,8 +9,8 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 2. Deposit input capture
 
-- [ ] 2.1 Add tests in `Tests/VeyrandiCoreTests/Capital/DepositCaptureTests.swift`: captured inputs differ for opening date, rate, day count, cash flow date, cash flow amount, close-early flag and early fee. Observe red.
-- [ ] 2.2 Add `DepositInputCapture` and use it in `DepositEngine.evaluate`. Check: focused suite and `DepositCalculationTests`.
+- [x] 2.1 Add tests in `Tests/VeyrandiCoreTests/Capital/DepositCaptureTests.swift`: captured inputs differ for opening date, rate, day count, cash flow date, cash flow amount, close-early flag and early fee. Observe red.
+- [x] 2.2 Add `DepositInputCapture` and use it in `DepositEngine.evaluate`. Check: focused suite and `DepositCalculationTests`.
 
 ## 3. Deposit received interest
 

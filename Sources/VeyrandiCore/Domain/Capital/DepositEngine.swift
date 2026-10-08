@@ -50,8 +50,7 @@ public enum DepositEngine {
         try input.agreement.metadata.require(spaceID: context.basis.spaceID)
         try CapitalArithmetic.scoped(input.terms, space: context.basis.spaceID)
         let end = min(context.cutoff, input.maturity)
-        let captured = try context.capturing(
-            CapitalArithmetic.inputs([input.agreement]) + CapitalArithmetic.inputs(input.terms))
+        let captured = try context.capturing(DepositInputCapture.inputs(input, closeEarly: closeEarly))
         let identity = input.agreement.id.rawValue.uuidString
         guard input.agreement.metadata.state.hasFinancialEffect else {
             return try FinancialCalculationResult(
