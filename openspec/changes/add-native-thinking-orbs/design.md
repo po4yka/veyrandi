@@ -23,6 +23,9 @@ public packages, persistence, gradients, or decorative idle loops.
 - Views own main-actor lifecycle state. Scene phase, appearance, scroll visibility, and caller
   activity determine eligibility. Covered workflows must set isActive false. Scroll visibility
   threshold is 0.1. No unstructured tasks or callbacks advance frames.
+- The Canvas draws batches: consecutive marks of one kind whose opacity rounds to the same
+  1/32 step share one path. Dense 64-point frames use about 20 fills instead of 96 to 192
+  (Searching about 85). Overlapping marks inside one batch do not add their opacity.
 - Drawn opacity has a 0.2 floor so that 1-point inline marks remain visible. Increase Contrast
   maps opacity into 0.55...1 and keeps its order. The Canvas reads the environment contrast.
 - State changes are immediate. No cross-state interpolation or animated layout is added.
