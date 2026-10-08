@@ -16,8 +16,10 @@ concurrency diagnostics, task lifetime, or Swift API advice, read
 
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the
-Xcode graph; run `xcodegen generate` after graph changes and review the generated
-`Veyrandi.xcodeproj` diff.
+Xcode graph; run `python3 tools/verify-project.py --write` after graph changes
+and review the generated `Veyrandi.xcodeproj` diff. Plain `xcodegen generate`
+names a project folder after the checkout directory, so do not commit its output
+from a worktree.
 
 For all four iOS test layers, list available devices first with
 `xcrun simctl list devices available`. Use a dedicated Simulator and run:

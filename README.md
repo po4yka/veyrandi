@@ -49,7 +49,9 @@ open Veyrandi.xcodeproj
 ```
 
 `project.yml` owns the Xcode project. After a graph change, run
-`xcodegen generate` and commit the generated project with the specification.
+`python3 tools/verify-project.py --write` and commit the generated project with
+the specification. The tool generates under the CI checkout name `veyrandi`, so
+the project does not depend on the name of a clone or worktree directory.
 
 For all unit, UI, e2e, and screenshot tests, use a dedicated iPhone 17 Simulator
 with iOS 27.0 (24A434). A local iOS 26.5 profile also runs under Xcode 27.
