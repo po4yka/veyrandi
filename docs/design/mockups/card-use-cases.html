@@ -115,10 +115,10 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .lead .trow h1{font:700 22px/1.2 var(--font-content);letter-spacing:-.01em;margin:0;color:var(--lead-ink)}
 .lead .trow .per{font:600 var(--cap-s,15px) var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;gap:.4em;min-height:44px}
 .lead .trow .per .sf{font-size:.8em;color:var(--tint-lead)}
-/* hero: Geist Bold digits; the sign and the currency share one size (0.58 of the digits) and the Medium weight; the sign keeps the label color, the currency the caption color; the whole figure scales down as one unit */
+/* hero: Geist Bold digits; the sign uses the digit size, weight, and color (owner decision 2026-10-07); the currency is 0.58 of the digits in Medium and the caption color; the whole figure scales down as one unit */
 .hero{display:flex;align-items:baseline;font:700 var(--hero,48px)/1.05 var(--font-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--lead-ink);margin-top:10px;white-space:nowrap;width:max-content;max-width:100%;transform-origin:left bottom}
 .hero .cur{font:500 .58em var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-right:.07em}
-.hero .sign{font:500 .58em var(--font-display);color:var(--lead-ink);letter-spacing:0;margin-right:.02em}
+.hero .sign{font:inherit;letter-spacing:0;margin-right:.02em}
 .hero.code .cur{font-size:.5em;margin-right:.14em}
 /* hero units: a count, a day count, a percent, or a per-day pace keeps the digit style; the unit uses the currency style */
 .hero .unit{font:500 .58em var(--font-display);color:var(--lead-ink2);letter-spacing:0;margin-left:.2em}
@@ -127,8 +127,9 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .hero.hero-state{font:600 var(--state,28px)/1.3 var(--font-content);letter-spacing:0;white-space:normal;overflow-wrap:anywhere;width:auto}
 .lead .cap{font:400 var(--cap-s,15px)/1.35 var(--font-content);color:var(--lead-ink2);margin-top:4px;display:block}
 /* a financial value in the caption keeps the label color (§11) */
-.lead .cap .cv{color:var(--lead-ink)}
+.lead .cap .cv{color:inherit}
 .lead .cap b{color:var(--lead-ink);font-weight:500}
+.lead .cap>b:first-child{color:inherit;font-weight:inherit}
 .sent{font:600 var(--sent,22px)/1.28 var(--font-display);color:var(--lead-ink2);margin:16px 0 0;letter-spacing:-.012em;position:relative}
 .sent .v{color:var(--lead-ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 .sent .n{color:var(--lead-ink)}
@@ -847,17 +848,17 @@ const v = (s) => `<span class="v">${s}</span>`;
 const pn = (p) => (p ? `<span class="pn">${p}</span>` : '');
 const MSG = {
   both: ['You earned {income} and spent {expense}.', 'Вы получили {income} и потратили {expense}.'],
-  largest: ['The largest share went to {chip} {amount}.', 'Больше всего — {chip}: {amount}.'],
+  largest: ['The largest share went to {chip} {amount}.', 'Больше всего — {chip}: {amount}.'],
   incomeOnly: ['You earned {income} and recorded no expense.', 'Вы получили {income}; расходов не учтено.'],
   expenseOnly: ['You recorded no income and spent {expense}.', 'Доходов не учтено; вы потратили {expense}.'],
   tie: ['{a} and {b} share the largest amount, {amount} each.', '{a} и {b} делят наибольшую сумму: по {amount}.'],
   estimate: ['You earned {income} and spent an estimated {expense}.', 'Вы получили {income} и потратили примерно {expense}.'],
   empty: ['No records for {period}. Add a transaction or import a statement.', 'За {period} операций нет. Добавьте операцию или импортируйте выписку.'],
-  future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планы».'],
-  incomplete: ['You earned {income}. The expense is incomplete: {count} has no current rate.', 'Вы получили {income}. Расход неполный: {count} без текущего курса.'],
-  error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'Не удалось загрузить операции за {period}. Сохранённые операции не изменились.'],
-  hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}. Суммы скрыты.'],
-  recordGel: ['1 record in GEL', '1 операция в GEL'],
+  future: ['{month} has no records yet. Planned payments are on Planning.', '{month}: операций пока нет. Плановые платежи находятся в разделе «Планирование».'],
+  incomplete: ['You earned {income}. The expense is incomplete: no current rate for {count}.', 'Вы получили {income}. Расход неполный: нет текущего курса для {count}.'],
+  error: ['Records for {period} could not be loaded. Your saved records are unchanged.', 'За {period} не удалось загрузить операции. Сохранённые операции не изменились.'],
+  hidden: ['Cash flow for {period}. Amounts are hidden.', 'Движение денег за {period}: суммы скрыты.'],
+  recordGel: ['1 record in GEL', '1 операции в GEL'],
 };
 function msg(key, lang, vars) { return MSG[key][lang === 'ru' ? 1 : 0].replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ''); }
 
@@ -878,7 +879,7 @@ function card(c, o = {}) {
   const captionParts = [T('Difference', lang), period];
   if (c.status === 'progress') captionParts.push(T('in progress', lang));
   if (c.status === 'estimate') captionParts.push(`<b>${T('Estimate', lang)}</b>`);
-  let caption = captionParts.join(' · ');
+  let caption = captionParts.join('\u00A0· ');
   const f = (x, s) => v(fmt(x, cur, lang, s ? { sign: true } : {}));
   let figure, sentence, action = '', read = '';
   const state = c.state || 'ok';
@@ -908,7 +909,7 @@ function card(c, o = {}) {
     figure = hero(c.diff, cur, lang, { sign: true });
     const hasIncome = c.income > 0, hasExpense = c.expense > 0;
     let first;
-    if (state === 'estimate') first = msg('estimate', lang, { income: f(c.income), expense: f(c.expense) });
+    if (state === 'estimate' || c.status === 'estimate') first = msg('estimate', lang, { income: f(c.income), expense: f(c.expense) });
     else if (hasIncome && hasExpense) first = msg('both', lang, { income: f(c.income), expense: f(c.expense) });
     else if (hasIncome) first = msg('incomeOnly', lang, { income: f(c.income) });
     else first = msg('expenseOnly', lang, { expense: f(c.expense) });
@@ -952,15 +953,16 @@ function card(c, o = {}) {
 function readout(c, lang, cur) {
   const strip = (h) => h.replace(/\s+/g, ' ').trim();
   const state = c.state || 'ok';
-  if (state === 'loading') return lang === 'ru' ? 'Загрузка' : 'Loading';
+  if (state === 'loading') return `${T('Difference', lang)}, ${lang === 'ru' ? 'загрузка' : 'Loading'}, ${T(c.period, lang)}.`;
   const period = T(c.period, lang);
   const f = (x, s) => fmt(x, cur, lang, s ? { sign: true } : {});
+  const status = c.status === 'progress' ? ', ' + T('in progress', lang) : c.status === 'estimate' ? ', ' + T('Estimate', lang) : '';
   let head;
-  if (state === 'hidden') head = `${T('Difference', lang)}, ${period}`;
+  if (state === 'hidden') head = `${T('Difference', lang)}, ${period}${status}`;
   else if (state === 'empty' || state === 'future') head = `${T('Difference', lang)}, ${T('No records', lang)}, ${period}`;
-  else if (state === 'incomplete') head = `${T('Difference', lang)}, ${T('Incomplete', lang)}, ${period}`;
+  else if (state === 'incomplete') head = `${T('Difference', lang)}, ${T('Incomplete', lang)}, ${period}${status}`;
   else if (state === 'error') head = `${T('Difference', lang)}, ${T('Unavailable', lang)}, ${period}`;
-  else head = `${T('Difference', lang)}, ${f(c.diff, true)}, ${period}${c.status === 'progress' ? ', ' + T('in progress', lang) : ''}${c.status === 'estimate' ? ', ' + T('Estimate', lang) : ''}`;
+  else head = `${T('Difference', lang)}, ${f(c.diff, true)}, ${period}${status}`;
   const probe = document.createElement('div');
   const keep = S.sticker; S.sticker = 'flat';
   probe.innerHTML = card({ ...c, lang, sticker: 'flat' }, { noLabel: true });
@@ -982,9 +984,10 @@ function cardActions(c, lang) {
     else if (sp.kind === 'count' || sp.kind === 'status' || sp.kind === 'rate') return;
     else items.push({ t: `${T('Open', lang)} ${chipName(sp, lang)}`, icon: sp.icon && LUCIDE[sp.icon] ? lc(sp.icon) : sf('chevron.forward') });
   });
-  if (c.status === 'estimate') items.push({ t: T('Conversion basis', lang), icon: sf('info.circle') });
-  items.push({ t: T('Show as list', lang), icon: sf('list.bullet') });
-  items.push(c.state === 'hidden' ? { t: T('Show amounts', lang), icon: sf('eye') } : { t: T('Hide amounts', lang), icon: sf('eye.slash') });
+  const hiddenMode = c.state === 'hidden' || c.hidden;
+  if (c.status === 'estimate' && !hiddenMode) items.push({ t: T('Conversion basis', lang), icon: sf('info.circle') });
+  if (!hiddenMode) items.push({ t: T('Show as list', lang), icon: sf('list.bullet') });
+  items.push(hiddenMode ? { t: T('Show amounts', lang), icon: sf('eye') } : { t: T('Hide amounts', lang), icon: sf('eye.slash') });
   return items;
 }
 
@@ -1056,7 +1059,7 @@ function ucCard(c, o = {}) {
   const period = c.period ? `<span class="nw">${esc(T(L(c.period, lang), lang))}</span>` : '';
   /* parts: text (secondary), { b } (label color, medium), { v } (a value in the label color), '{period}'; the separator sticks to the next part */
   const capPart = (p) => (p === '{period}' ? period : p && p.b !== undefined ? `<b>${esc(nb(T(L(p.b, lang), lang)))}</b>` : p && p.v !== undefined ? `<span class="cv nw">${esc(nb(T(L(p.v, lang), lang)))}</span>` : `<span class="nw">${esc(nb(T(L(p, lang), lang)))}</span>`);
-  let caption = (c.caption || []).map(capPart).filter(Boolean).join(' ·\u00A0');
+  let caption = (c.caption || []).map(capPart).filter(Boolean).join('\u00A0· ');
   let figure, sentence, action = '';
   if (state === 'loading') {
     figure = `<span class="ph hero"></span><span class="ph cap"></span>`;
@@ -1286,7 +1289,7 @@ function renderChip(spec, lang, style) {
 /* ===== review boards: every case spreads BASE from the template =====
    Russian copy puts every chip after a dash or a colon, so a name keeps its typed form.
    Dates use U+00A0 between the day and the month. */
-const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
+const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
 const STK_REF_VARS = { income: { amount: 3410.00 }, expense: { amount: 1378.22 }, chip: { chip: 'housing' }, amount: { amount: 752.50 } };
 const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, ...BASE, sentence: STK_REF, vars: STK_REF_VARS, sticker: id, proposal: id !== 'flat', why, ...more });
 
@@ -1320,49 +1323,49 @@ const STICKER_GROUPS = [
     stkRef('mono', 'Mono', 'Label-color marks on the sheet fill, for the same kinds as Tag. A category, merchant, or trip keeps its identity color, so this board shows the category as Flat. See Chip kinds for Mono on the other kinds.'),
   ] },
   { id: 'sticker-kinds', title: 'Chip kinds', why: 'One board for each entity kind that a chip can name. The panel chip style applies to all boards here. DESIGN.md §4 names category, account, and trip; the other kinds are proposals. The chip text is always the label color, and the chip is never a separate control. A route, such as Open in Calendar, is in the context menu and the custom actions of the card, not on the chip.', cases: [
-    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
+    { id: 'stk-kind-category', title: 'Category', ...BASE, sentence: ['Groceries took {amount} through 24 Sep, the second largest share after {chip}.', 'Продукты: {amount} до 24 сен, второе место. На первом — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'housing' } },
       why: 'The identity color marks the glyph and the tile. The name uses the label color. The plain name "Groceries" in the sentence is not a chip, because one chip is the rule.' },
-    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
+    { id: 'stk-kind-account', title: 'Account', ...BASE, sentence: ['You paid {amount} of the expense from {chip}.', 'Счёт — {chip}: оплачено {amount} расходов.'], vars: { amount: { amount: 1102.58 }, chip: { chip: STK_FIX.card } },
       why: 'An account is a neutral entity: the glyph uses the label color and the capsule uses the sheet fill. The Lucide glyph shows the account type.' },
-    { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: 15.99 }, chip: { chip: STK_FIX.streamly } },
+    { id: 'stk-kind-merchant', title: 'Merchant', ...BASE, proposal: true, sentence: ['Your largest subscription is {chip}, {amount} a month.', 'Самая крупная подписка — {chip}: {amount} в месяц.'], vars: { amount: { amount: 15.99 }, chip: { chip: STK_FIX.streamly } },
       why: 'A synthetic merchant mark: a letter on a solid disc in a brand-like color (DESIGN.md §5). No real logo. The letter is white in light appearance and near black in Dark and Ink. The capsule stays neutral; only the disc has color.' },
-    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.anna } },
+    { id: 'stk-kind-person', title: 'Person', ...BASE, proposal: true, sentence: ['Records by {chip} come to {amount} of {expense}.', 'Участник — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 412.30 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.anna } },
       why: 'A member of a shared space. The avatar is a circle with the initial on a solid neutral color: white in light appearance, near black in Dark and Ink. The initial is a decorative copy of the name.' },
-    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка — {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
+    { id: 'stk-kind-trip', title: 'Trip', ...BASE, sentence: ['The trip {chip} has {amount} of the September expense.', 'Поездка — {chip}: {amount} из расходов сентября.'], vars: { amount: { amount: 212.60 }, chip: { chip: STK_FIX.lisbon } },
       why: 'A trip is a context, so its mark is neutral: a label-color glyph, or a tile in the sheet fill in the tile styles. The capsule and the name stay neutral, so the chip does not look like a control. A trip cover belongs to the card styles, not to the chip.' },
-    { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
+    { id: 'stk-kind-date', title: 'Date', ...BASE, proposal: true, sentence: ['Rent of {amount} is due on {chip}.', 'Аренда: {amount}, срок оплаты — {chip}.'], vars: { amount: { amount: 620.00 }, chip: { chip: STK_FIX.oct1 } },
       why: 'The SF calendar glyph in the label color, or a label-color tile in the tile styles. No month band and no app-icon shape, so the chip does not look like the Calendar app. The glyph is hidden from VoiceOver. Open in Calendar is a context menu item and a custom action of the card.' },
-    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.records } },
+    { id: 'stk-kind-count', title: 'Count', ...BASE, proposal: true, sentence: ['You have {chip} through 24 Sep, with {amount} of expense.', 'До 24 сен учтено: {chip}, расход — {amount}.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.records } },
       why: 'A count is neutral: a label-color glyph and the sheet fill in every appearance. The count text carries the plural form of the locale.' },
-    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.three } },
+    { id: 'stk-kind-count-group', title: 'Count of a group', ...BASE, proposal: true, sentence: ['Most of the expense, {amount} of {expense}, is in {chip}.', 'Большая часть расхода — {chip}: {amount} из {expense}.'], vars: { amount: { amount: 1164.00 }, expense: { amount: 1378.22 }, chip: { chip: STK_FIX.three } },
       why: 'One chip names a group: Housing, Groceries, and Eating out. Stack fans three discs; inline styles show three glyphs in a row. The count text names the group, so the marks are decorative.' },
     { id: 'stk-kind-status', title: 'Status', ...BASE, proposal: true, sentence: ['{label} is {chip}: {amount} of {limit}.', '{label}: {chip}, {amount} из {limit}.'], vars: { label: { text: ['Eating out', 'Кафе и рестораны'] }, chip: { chip: STK_FIX.near }, amount: { amount: 168.40 }, limit: { amount: 200.00 } },
       why: 'A status word with its SF glyph. The glyph can use the warning color; a warning tile carries a near-black mark in Dark and Ink. The words stay in the label color, so the status does not depend on color.' },
-    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана в {amount}, курс — {chip}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: 52.75 } },
+    { id: 'stk-kind-rate', title: 'Conversion rate', ...BASE, proposal: true, sentence: ['The record of {gel} converts at {chip} to {amount}.', 'Операция на {gel} пересчитана в {amount}, курс — {chip}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, chip: { chip: STK_FIX.rate }, amount: { amount: 52.75 } },
       why: 'A rate is neutral, with the Lucide two-arrow glyph. 150.71 GEL at 0.35 EUR per GEL gives 52.75 EUR. The rate digits are text in the chip, not an amount span. VoiceOver reads "0.35 euros per lari", not the symbols.' },
-    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
+    { id: 'stk-kind-app', title: 'System app', ...BASE, proposal: true, sentence: ['The rent payment of {amount} on {date} is also in {chip}.', 'Платёж за аренду {date}, {amount}, также есть в приложении — {chip}.'], vars: { amount: { amount: 620.00 }, date: { text: ['1 Oct', '1 окт'] }, chip: { chip: STK_FIX.calendar } },
       why: 'A system app: an SF glyph on a solid tile in the label color. No real app icon and no external mark. The route is a context menu item and a custom VoiceOver action of the card.' },
-    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
+    { id: 'stk-kind-space', title: 'Shared space', ...BASE, proposal: true, sentence: ['The shared space {chip} has {amount} of expense through 24 Sep.', 'Общее пространство — {chip}: {amount} расходов до 24 сен.'], vars: { amount: { amount: 1378.22 }, chip: { chip: STK_FIX.home } },
       why: 'A shared space is neutral, with the Lucide handshake glyph. The space name is the name that the members gave it.' },
   ] },
   { id: 'sticker-several', title: 'Several chips', why: 'Proposal. DESIGN.md §4 allows one chip in a sentence, so every board here needs an owner decision. The boards test the fit rule, the comma after a chip, a chip at the start of a sentence, Russian order, AX3, hidden mode, and 440 pt.', cases: [
-    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats', title: 'Two categories', ...BASE, proposal: true, sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Two chips and two amounts. Each chip is one unit with its punctuation. The second color competes with the first, which is the main risk of this proposal.' },
-    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-cat-account', title: 'Category and account', ...BASE, proposal: true, sentence: ['The largest share went to {chip} {amount}, paid from {acct}.', 'Больше всего — {chip}: {amount}; счёт оплаты — {acct}.'], vars: { chip: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'A colored category chip and a neutral account chip. The neutral chip keeps the category as the main mark.' },
-    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+    { id: 'stk-many-three', title: 'Category, merchant, and date', ...BASE, proposal: true, sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
       why: 'Three chips of three kinds in one sentence. The line breaks between chips, never inside one.' },
-    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22 }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-four', title: 'Four chips at 440 pt', ...BASE, proposal: true, width: 440, sentence: ['{space} spent {amount}: the largest share went to {cat}, mostly by {person} from {acct}.', 'Пространство — {space}: {amount}; больше всего — {cat}; платил в основном участник — {person}, счёт — {acct}.'], vars: { space: { chip: STK_FIX.home }, amount: { amount: 1378.22 }, cat: { chip: 'housing' }, person: { chip: STK_FIX.anna }, acct: { chip: STK_FIX.card } },
       why: 'Four chips on 440 pt content. The sentence becomes a row of marks and is harder to read than the one-chip form. This board shows the limit, not a recommendation.' },
-    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22 } },
+    { id: 'stk-many-start', title: 'Chip first, comma between chips', ...BASE, proposal: true, sentence: ['{a}, {b}, and {c} make up {amount} of {expense}.', 'Три категории: {a}, {b} и {c} — {amount} из {expense}.'], vars: { a: { chip: 'housing' }, b: { chip: 'groceries' }, c: { chip: 'eating' }, amount: { amount: 1164.00 }, expense: { amount: 1378.22 } },
       why: 'A chip starts the English sentence, and two chips have only a comma between them. The comma stays with the chip before it, so a line never starts with a comma. Russian puts the list after a colon, so each name keeps its typed form.' },
-    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
+    { id: 'stk-many-two-cats-ru', title: 'Two categories, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The largest shares went to {a} {x} and {b} {y}.', 'Больше всего — {a}: {x}; на втором месте — {b}: {y}.'], vars: { a: { chip: 'housing' }, x: { amount: 752.50 }, b: { chip: 'groceries' }, y: { amount: 243.10 } },
       why: 'Russian puts each chip after a dash and its amount after a colon, so a name keeps its typed form.' },
-    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
+    { id: 'stk-many-three-ru', title: 'Category, merchant, and date, Russian', ...BASE, proposal: true, lang: 'ru', sentence: ['The next payment in {cat} is {merchant} {amount} on {date}.', 'Категория — {cat}: следующий платёж — {merchant}, {amount}, дата — {date}.'], vars: { cat: { chip: 'subs' }, merchant: { chip: STK_FIX.streamly }, amount: { amount: 15.99 }, date: { chip: STK_FIX.oct3 } },
       why: 'Each chip follows a dash, so the category, the merchant, and the date keep their typed forms. The date keeps the day and the month together.' },
-    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat} {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
+    { id: 'stk-many-ax3', title: 'Three chips at AX3', ...BASE, proposal: true, size: 'ax3', sentence: ['The largest share went to {cat} {amount}, paid from {acct} on {date}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}, дата — {date}.'], vars: { cat: { chip: STK_FIX.longCat }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card }, date: { chip: STK_FIX.sep1 } },
       why: 'At AX3 the long category chip does not fit on one line, so it shows the plain form and its name wraps. The glyph stays with the first word. The short chips still fit and keep their capsules.' },
-    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat} {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
+    { id: 'stk-many-hidden', title: 'Hidden mode with chips', ...BASE, proposal: true, state: 'hidden', sentence: ['The largest share went to {cat} {amount}, paid from {acct}.', 'Больше всего — {cat}: {amount}; счёт оплаты — {acct}.'], vars: { cat: { chip: 'housing' }, amount: { amount: 752.50 }, acct: { chip: STK_FIX.card } },
       why: 'The case has chips in its sentence, but hidden mode ignores that sentence. The hidden sentence names the subject and shows no chip, no amount, and no sign.' },
   ] },
 ];
@@ -1554,7 +1557,7 @@ const UCS_BUDGET_CASES = [
     why: 'Spending is €42.00 above the even-pace amount at today. The status unit "Ahead €42.00" follows the even-pace amount in the caption, with the warning symbol, the word, and the amount as one unit. The symbol never leaves the word; at AX3 on a narrow sheet the amount may wrap under the word. The words keep the label color; only the symbol uses the warning color (§5, §9). The sentence keeps the same three values.' },
   { id: 'ucs-budget-envelope', title: 'One envelope over', ...UCS_BUDGET,
     hero: { kind: 'amount', value: 281.40 }, caption: UCS_BUDGET_CAP,
-    sentence: ['You spent {spent} of your {limit} limit. {chip} is {over} over.', 'Вы потратили {spent} из лимита {limit}. Перерасход — {chip}: {over}.'],
+    sentence: ['You spent {spent} of your {limit} limit. {chip} is {over} over.', 'Вы потратили {spent} из лимита {limit}. Перерасход — {chip}: {over}.'],
     vars: { spent: { amount: 1118.60 }, limit: { amount: 1400.00 }, chip: { chip: 'groceries' }, over: { amount: 18.00 } },
     action: { label: ['Cover overspend', 'Покрыть перерасход'], icon: 'arrow.left.arrow.right' },
     why: 'Groceries is €18.00 over its envelope, so Remaining is already after the overspend. The caption keeps the shared shape. The sentence names the envelope with one chip and the over amount. Cover overspend is the one resolving action (§5); it opens the reallocation preview.' },
@@ -1568,7 +1571,7 @@ const UCS_BUDGET_CASES = [
     why: 'A budget period that starts on the 15th keeps its period phrase in the caption (§4 Block content), while the screen control still names the budget month. Today is day 10 of 30: the even-pace amount is €466.67, and the sentence states the 20 days left once.' },
   { id: 'ucs-budget-figs', title: 'With figures row', ...UCS_BUDGET, card: 'figures', proposal: true,
     hero: { kind: 'amount', value: 281.40 }, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}'],
-    sentence: ['With {days} left, the largest remainder is in {chip}, {left}.', 'Осталось {days}. Наибольший остаток — {chip}: {left}.'],
+    sentence: ['With {days} left, the largest remainder is in {chip}, {left}.', 'Осталось {days}. Наибольший остаток — {chip}: {left}.'],
     vars: { days: { count: ['6 days', '6 дней'] }, chip: { chip: 'eating' }, left: { amount: 96.00 } },
     figs: [{ k: ['Spent', 'Потрачено'], v: 1118.60 }, { k: ['Limit', 'Лимит'], v: 1400.00 }, { k: ['Even pace', 'Равномерный темп'], v: 1120.00 }],
     why: 'The figures row (card style Lead with figures) holds Spent, Limit, and Even pace, so the caption and the sentence do not repeat them: the even-pace amount is stated once, in the row. The sentence names the envelope with the largest remainder with one chip and the days left.' },
@@ -1594,7 +1597,7 @@ const UCS_NW = {
   hiddenSentence: ['Net worth as of 24 Sep. Amounts are hidden.', 'Капитал на 24 сен. Суммы скрыты.'],
 };
 const UCS_NW_CAP = [{ b: ['Net worth', 'Капитал'] }, { v: ['as of 24 Sep', 'на 24 сен'] }];
-const UCS_NW_SENT = ['Assets {assets} and liabilities {liab}. {chip} grew the most, {delta}.', 'Активы {assets}, обязательства {liab}. Больше всего вырос счёт — {chip}: {delta}.'];
+const UCS_NW_SENT = ['Assets {assets} and liabilities {liab}. {chip} grew the most, {delta}.', 'Активы {assets}, обязательства {liab}. Больше всего вырос счёт — {chip}: {delta}.'];
 const ucsNwVars = (assets, liab, delta = 412.00) => ({ assets: { amount: assets }, liab: { amount: liab }, chip: { chip: UCS_FIX.savings }, delta: { amount: delta, sign: true } });
 const UCS_NW_CASES = [
   { id: 'ucs-nw-ref', title: 'Net worth', sub: 'reference', ...UCS_NW,
@@ -1605,7 +1608,7 @@ const UCS_NW_CASES = [
     why: 'Liabilities exceed assets. The hero keeps the label color and shows the sign with the digits (§2, §9). The sentence states the same facts; no judging word.' },
   { id: 'ucs-nw-change', title: 'Change since last month end', ...UCS_NW,
     hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP,
-    sentence: ['Since {since}, net worth changed by {delta}. {chip} grew the most, {acc}.', 'С {since} капитал изменился на {delta}. Больше всего вырос счёт — {chip}: {acc}.'],
+    sentence: ['Since {since}, net worth changed by {delta}. {chip} grew the most, {acc}.', 'С {since} капитал изменился на {delta}. Больше всего вырос счёт — {chip}: {acc}.'],
     vars: { since: { text: ['31 Aug', '31 авг'] }, delta: { amount: 612.40, sign: true }, chip: { chip: UCS_FIX.savings }, acc: { amount: 412.00, sign: true } },
     why: 'The sentence compares with the snapshot of 31 Aug. The signed amount keeps its sign with the digits in the label color. Assets and liabilities move to the detail, so the sentence stays at two amounts and one chip.' },
   { id: 'ucs-nw-incomplete', title: 'Unreviewed assets', ...UCS_NW,
@@ -1616,7 +1619,7 @@ const UCS_NW_CASES = [
     why: 'Capital shows reviewed assets only (§4). The hero is the reviewed total, a real figure, and the caption carries the status word Incomplete once. The sentence names the count of unreviewed accounts. Review is the one resolving action.' },
   { id: 'ucs-nw-figs', title: 'With figures row', ...UCS_NW, card: 'figures', proposal: true,
     hero: { kind: 'amount', value: 24318.50 }, caption: UCS_NW_CAP,
-    sentence: ['{chip} grew the most since {since}, {delta}.', 'С {since} больше всего вырос счёт — {chip}: {delta}.'],
+    sentence: ['{chip} grew the most since {since}, {delta}.', 'С {since} больше всего вырос счёт — {chip}: {delta}.'],
     vars: { chip: { chip: UCS_FIX.savings }, since: { text: ['31 Aug', '31 авг'] }, delta: { amount: 412.00, sign: true } },
     figs: [{ k: ['Assets', 'Активы'], v: 31118.50 }, { k: ['Liabilities', 'Обязательства'], v: 6800.00 }],
     why: 'Assets and Liabilities in the figures row; the sentence keeps only the account that grew the most. This is the Lead with figures card style on Capital.' },
@@ -1638,35 +1641,35 @@ const UCS_TRIP_DAY = (d = 3) => ({ v: [`day ${d} of 7`, `день ${d} из 7`] 
 const UCS_TRIP_CAP = [{ b: ['Spent', 'Потрачено'] }, { v: ucsPair('of {} planned', 'из {} по плану', 900) }, UCS_TRIP_DAY()];
 const UCS_TRIP_LINK = { label: ['Link existing records', 'Связать имеющиеся операции'], icon: 'link' };
 /* the sentence gives the facts the hero does not: your share and the other members */
-const UCS_TRIP_SHARE = { sentence: ['Your share is {share}, split with {chip}.', 'Ваша доля — {share}. Кроме вас — {chip}.'], vars: { share: { amount: 137.43 }, chip: { chip: UCS_FIX.two } } };
+const UCS_TRIP_SHARE = { sentence: ['Your share is {share}, split with {chip}.', 'Ваша доля — {share}. Кроме вас — {chip}.'], vars: { share: { amount: 137.43 }, chip: { count: ['2 people', '2 человека'] } } };
 const UCS_TRIP_CASES = [
-  { id: 'ucs-trip-during', title: 'During the trip', sub: 'one chip, default', ...UCS_TRIP,
+  { id: 'ucs-trip-during', title: 'During the trip', sub: 'default', ...UCS_TRIP,
     hero: { kind: 'amount', value: 412.30 }, caption: UCS_TRIP_CAP, ...UCS_TRIP_SHARE, action: UCS_TRIP_LINK,
-    why: 'Reference: Splitwise Winter Trip (Mobbin). The cover tile and the trip name form the title row; the hero is the spent amount, and the caption states the plan and the day as values. The sentence does not repeat the hero: it gives your share with one count chip for the other members (§4). Link existing records stays as a content button (§8).' },
+    why: 'Reference: Splitwise Winter Trip (Mobbin). The cover tile and the trip name form the title row; the hero is the spent amount, and the caption states the plan and the day as values. The sentence does not repeat the hero: it gives your share and the count of the other members as a data span, with no chip (§4). Link existing records stays as a content button (§8).' },
   { id: 'ucs-trip-during-two', title: 'During the trip, two person chips', open: true, proposal: true, ...UCS_TRIP,
     hero: { kind: 'amount', value: 412.30 }, caption: UCS_TRIP_CAP,
-    sentence: ['Your share is {share}, split with {a} and {b}.', 'Ваша доля — {share}. Кроме вас — {a} и {b}.'],
+    sentence: ['Your share is {share}, split with {a} and {b}.', 'Ваша доля — {share}. Кроме вас — {a} и {b}.'],
     vars: { share: { amount: 137.43 }, a: { chip: UCS_FIX.anna }, b: { chip: UCS_FIX.max } }, action: UCS_TRIP_LINK,
     why: 'The same sentence with the two members as person chips: neutral circles with a monochrome initial. Two chips need an owner decision (§4 allows one). Each chip adds a route: Open Anna and Open Max.' },
   { id: 'ucs-trip-before', title: 'Before the trip', open: true, ...UCS_TRIP, cover: { ...UCS_FIX.lisbon, dates: ['6–12 Oct', '6–12 окт'] },
     hero: { kind: 'days', value: 12, unit: ['days to start', 'дней до начала'] }, caption: [{ b: ['Planned', 'План'] }, { v: ucsPair('{}', '{}', 900) }, { v: ['7 days', '7 дней'] }],
-    sentence: ['The first booked item is {chip}, {amount} on {date}.', 'Первая бронь — {chip}: {amount}, {date}.'],
+    sentence: ['The first booked item is {chip}, {amount} on {date}.', 'Первая бронь — {chip}: {amount}, {date}.'],
     vars: { chip: { chip: UCS_FIX.airline }, amount: { amount: 218.00 }, date: { text: ['6 Oct', '6 окт'] } },
     why: 'Before the start the hero counts the days to the trip (a day-count hero kind). The caption gives the planned amount and the length with the word Planned (§8: planned costs stay separate from actual costs). The sentence gives the first booked item with a merchant chip, its amount, and its date; no spent amount exists yet. No action: Add sits in the toolbar.' },
   { id: 'ucs-trip-last', title: 'Last day', ...UCS_TRIP,
     hero: { kind: 'amount', value: 842.70 }, caption: [{ b: ['Spent', 'Потрачено'] }, { v: ucsPair('of {} planned', 'из {} по плану', 900) }, UCS_TRIP_DAY(7)],
-    sentence: ['You have {left} of the plan left. The largest share went to {chip} {amount}.', 'От плана осталось {left}. Больше всего — {chip}: {amount}.'],
+    sentence: ['You have {left} of the plan left. The largest share went to {chip} {amount}.', 'От плана осталось {left}. Больше всего — {chip}: {amount}.'],
     vars: { left: { amount: 57.30 }, chip: { chip: 'eating' }, amount: { amount: 312.40 } }, action: UCS_TRIP_LINK,
     why: 'Day 7 of 7. The sentence states the remainder of the plan and the largest category with one chip. The hero stays the spent amount, so the trip page reads the same on every day.' },
   { id: 'ucs-trip-closed', title: 'Closed trip', ...UCS_TRIP, actions: [{ label: ['Trip summary', 'Итоги поездки'], icon: 'doc.text' }, { label: ['Reopen trip', 'Открыть поездку снова'], icon: 'arrow.uturn.backward' }],
     hero: { kind: 'amount', value: 868.20 }, caption: [{ b: ['Spent', 'Потрачено'] }, { v: ['22–28 Sep', '22–28 сен'] }],
-    sentence: ['The largest share went to {chip} {amount}. The trip stayed {under} under the plan.', 'Больше всего — {chip}: {amount}. Поездка обошлась на {under} дешевле плана.'],
+    sentence: ['The largest share went to {chip} {amount}. The trip stayed {under} under the plan.', 'Больше всего — {chip}: {amount}. Поездка обошлась на {under} дешевле плана.'],
     vars: { chip: { chip: 'eating' }, amount: { amount: 312.40 }, under: { amount: 31.80 } },
     why: 'A complete trip. No status word: the caption gives the dates as a value, and the sentence gives the largest category and the amount under the plan without repeating the total. No button; Trip summary opens the story page (§7) from the menu.' },
   { id: 'ucs-trip-estimate', title: 'Multi-currency, Estimate', ...UCS_TRIP, screen: ['Tbilisi', 'Тбилиси'], cover: UCS_FIX.tbilisi,
     hiddenSentence: ['Tbilisi, day 3 of 7. Amounts are hidden.', 'Тбилиси, день 3 из 7. Суммы скрыты.'],
     hero: { kind: 'amount', value: 412.30 }, caption: [...UCS_TRIP_CAP, { b: ['Estimate', 'Оценка'] }],
-    sentence: ['Records of {gel} convert at {chip}, {eur} of the total.', 'Операции на {gel} пересчитаны по курсу — {chip}: {eur} от итога.'],
+    sentence: ['Records of {gel} convert at {chip}, {eur} of the total.', 'Операции на {gel} пересчитаны по курсу — {chip}: {eur} от итога.'],
     vars: { gel: { amount: 480.00, cur: 'GEL' }, chip: { chip: UCS_FIX.rate }, eur: { amount: 168.00 } }, action: UCS_TRIP_LINK,
     actions: [{ label: ['Conversion basis', 'Основа пересчёта'], icon: 'info.circle' }, { label: ['Trip summary', 'Итоги поездки'], icon: 'doc.text' }],
     why: 'A trip with records in GEL at an accepted rate. The caption carries Estimate once, in the label color. The sentence names the GEL amount, the rate with one rate chip (§8: expose the conversion basis), and the converted part of the total: ₾480.00 at 0.35 gives €168.00.' },
@@ -1702,14 +1705,14 @@ const ucsRecurVars = (date) => ({ chip: { chip: UCS_FIX.cloudbox }, d1: { text: 
 const UCS_INS_CASES = [
   { id: 'ucs-ins-average', title: 'Average monthly spending', sub: 'reference', ...UCS_INS,
     hero: { kind: 'amount', value: 1296.40 }, caption: UCS_INS_CAP,
-    sentence: ['{chip} is the largest part, {part} a month. {month} was the highest month, {max}.', 'Крупнейшая часть — {chip}: {part} в месяц. Самый дорогой месяц — {month}: {max}.'],
+    sentence: ['{chip} is the largest part, {part} a month. {month} was the highest month, {max}.', 'Крупнейшая часть — {chip}: {part} в месяц. Самый дорогой месяц — {month}: {max}.'],
     vars: { chip: { chip: 'housing' }, part: { amount: 620.00 }, month: { text: ['Dec 2025', 'декабрь 2025'] }, max: { amount: 1742.10 } },
     action: { label: ['Exclude a record', 'Исключить операцию'], icon: 'minus.circle' },
     why: 'Reference: Monzo "Your average monthly spending" (Mobbin). The hero is the fact figure, and the caption states the basis once. The sentence does not repeat the average: it gives the largest part with one category chip and the highest month. The one action corrects the input: Exclude a record removes a one-off from the average. No "Doesn\'t look right?" copy.' },
   { id: 'ucs-ins-share', title: 'Category above its usual share', open: true, proposal: true, ...UCS_INS, block: ['Share of expense', 'Доля расходов'],
     hiddenSentence: ['Share of Eating out in September. Amounts are hidden.', 'Доля категории «Кафе и рестораны» за сентябрь. Суммы скрыты.'],
     hero: { kind: 'percent', value: 31 }, caption: [{ b: ['Eating out', 'Кафе и рестораны'] }, { v: ['September', 'сентябрь'] }],
-    sentence: ['{chip} took {amount} of {expense} in September, more than its usual share of {pct}.', 'Категория — {chip}: {amount} из {expense} за сентябрь, больше обычной доли {pct}.'],
+    sentence: ['{chip} took {amount} of {expense} in September, more than its usual share of {pct}.', 'Категория — {chip}: {amount} из {expense} за сентябрь, больше обычной доли {pct}.'],
     vars: { chip: { chip: 'eating' }, amount: { amount: 427.25 }, expense: { amount: 1378.22 }, pct: { text: ucsPct(18) } },
     action: { label: ['Categorize', 'Указать категорию'], icon: 'tag' },
     why: 'The hero is a percent (a proposed hero kind): "31%" in English, "31 %" with a narrow space in Russian. The caption names the category and the month. The sentence states the amounts and the usual share as a percent, once. §4 limits a sentence to amounts and counts, so the percent in the sentence needs an owner decision. Categorize corrects a record in the wrong category.' },
@@ -1721,22 +1724,22 @@ const UCS_INS_CASES = [
     action: { label: ['Categorize', 'Указать категорию'], icon: 'tag' },
     why: 'The hero is a count (a proposed hero kind). The sentence does not repeat the count: it names the merchant with one chip (a placeholder logo glyph on a brand disc), the monthly amount, the total, and the next expected date. The records have no category, so the caption carries the status word Uncategorized once and Categorize is the one action.' },
   { id: 'ucs-ins-recurring-two', title: 'New recurring payment, two chips', open: true, proposal: true, ...UCS_INS, ...UCS_INS_RECUR,
-    sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается — {date}.'],
+    sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается — {date}.'],
     vars: ucsRecurVars({ chip: UCS_FIX.oct20 }),
     why: 'The hero is the amount a month (the pace hero kind). The sentence does not repeat it: it gives the two dates, the total, and the next date. A merchant chip and a date chip in one sentence: the second chip needs an owner decision. The date chip adds Open in Calendar as a route. Categorize puts the records in Subscriptions; the app does not create a subscription by itself.' },
   { id: 'ucs-ins-recurring', title: 'New recurring payment, one chip', sub: 'default', open: true, ...UCS_INS, ...UCS_INS_RECUR,
-    sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается {date}.'],
+    sentence: ['Two payments to {chip}, on {d1} and {d2}, {total} in total. The next is expected on {date}.', 'Два платежа — {chip}: {d1} и {d2}, всего {total}. Следующий ожидается {date}.'],
     vars: ucsRecurVars({ text: ['20 Oct', '20 окт'] }),
     why: 'The §4-conforming form: the merchant is the one chip, and the next date is a date span in the label color. The pace hero kind still needs an owner decision. Open in Calendar stays a menu item of the card.' },
   { id: 'ucs-ins-incomplete', title: 'Incomplete basis', ...UCS_INS,
     hero: { kind: 'state', text: 'Incomplete' }, caption: UCS_INS_CAP,
-    sentence: ['The average needs a rate: {n} in GEL have no current rate.', 'Для среднего нужен курс: {n} в GEL без текущего курса.'],
-    vars: { n: { count: ['3 records', '3 операции'] } },
+    sentence: ['The average needs a rate: no current rate for {n} in GEL.', 'Для среднего нужен курс: нет текущего курса для {n} в GEL.'],
+    vars: { n: { count: ['3 records', '3 операций'] } },
     action: { label: ['Add rate', 'Добавить курс'], icon: 'plus' },
     why: 'A partial basis gives no fabricated average (§13). The hero is the state word, the sentence names the count of records without a rate, and Add rate is the one action.' },
   { id: 'ucs-ins-hidden', title: 'Hidden mode', ...UCS_INS, state: 'hidden',
     hero: { kind: 'amount', value: 1296.40 }, caption: UCS_INS_CAP,
-    sentence: ['Your spending averaged {avg} a month.', 'Средний расход — {avg} в месяц.'], vars: { avg: { amount: 1296.40 } },
+    sentence: ['Your spending averaged {avg} a month.', 'Средний расход — {avg} в месяц.'], vars: { avg: { amount: 1296.40 } },
     why: 'The hidden sentence names the insight and its basis. No amount and no category by rank.' },
 ];
 
@@ -1750,11 +1753,11 @@ const UCS_CMP_PREV = { text: ['1–⁠24 Aug', '1–⁠24 авг'] };
 const UCS_CMP_CAP = [{ b: ['Difference', 'Разница'] }, '{period}', { v: ['against 1–⁠24 Aug', 'к 1–⁠24 авг'] }];
 /* "less than" and "more than" forms: the difference is an unsigned amount next to the word that gives its direction */
 const UCS_CMP_LESS = {
-  sentence: ['You spent {spent} through 24 Sep, {delta} less than in {prev}. The largest drop is in {chip}, {cd}.', 'Вы потратили {spent} до 24 сен — на {delta} меньше, чем за {prev}. Наибольшее снижение — {chip}: {cd}.'],
+  sentence: ['You spent {spent} through 24 Sep, {delta} less than in {prev}. The largest drop is in {chip}, {cd}.', 'Вы потратили {spent} до 24 сен — на {delta} меньше, чем за {prev}. Наибольшее снижение — {chip}: {cd}.'],
   vars: { spent: { amount: 1378.22 }, delta: { amount: 212.40 }, prev: UCS_CMP_PREV, chip: { chip: 'eating' }, cd: { amount: 96.20 } },
 };
 const UCS_CMP_MORE = {
-  sentence: ['You spent {spent} through 24 Sep, {delta} more than in {prev}. The largest rise is in {chip}, {cd}.', 'Вы потратили {spent} до 24 сен — на {delta} больше, чем за {prev}. Наибольший рост — {chip}: {cd}.'],
+  sentence: ['You spent {spent} through 24 Sep, {delta} more than in {prev}. The largest rise is in {chip}, {cd}.', 'Вы потратили {spent} до 24 сен — на {delta} больше, чем за {prev}. Наибольший рост — {chip}: {cd}.'],
   vars: { spent: { amount: 1590.62 }, delta: { amount: 212.40 }, prev: UCS_CMP_PREV, chip: { chip: 'eating' }, cd: { amount: 96.20 } },
 };
 const UCS_CMP_CASES = [
@@ -1767,11 +1770,11 @@ const UCS_CMP_CASES = [
     vars: { spent: { amount: 1378.22 }, prevAmt: { amount: 1381.10 }, prev: UCS_CMP_PREV, delta: { amount: -2.88, sign: true } },
     why: 'A small difference shows exact amounts, never "about the same". Three amounts, no chip: the largest change is too small to name.' },
   { id: 'ucs-cmp-none', title: 'No previous period', ...UCS_CMP, caption: [{ b: ['Difference', 'Разница'] }, '{period}', ['in progress', 'период продолжается']],
-    sentence: ['You earned {income} and spent {expense}. Records start on {date}, with no earlier period to compare.', 'Вы получили {income} и потратили {expense}. Операции начинаются с {date} — более раннего периода нет.'],
+    sentence: ['You earned {income} and spent {expense}. Records start on {date}, with no earlier period to compare.', 'Вы получили {income} и потратили {expense}. Операции начинаются с {date} — более раннего периода нет.'],
     vars: { income: { amount: 3410.00 }, expense: { amount: 1378.22 }, date: { text: ['1 Sep', '1 сен'] } },
     why: 'The first month of records. Two sentences: the first states the amounts, the second states the start date and that no comparison exists; the caption drops the compared span.' },
   { id: 'ucs-cmp-percent', title: 'Compared as a percent', open: true, proposal: true, ...UCS_CMP, caption: UCS_CMP_CAP,
-    sentence: ['You spent {spent} through 24 Sep, {pct} less than in {prev}.', 'Вы потратили {spent} до 24 сен — на {pct} меньше, чем за {prev}.'],
+    sentence: ['You spent {spent} through 24 Sep, {pct} less than in {prev}.', 'Вы потратили {spent} до 24 сен — на {pct} меньше, чем за {prev}.'],
     vars: { spent: { amount: 1378.22 }, pct: { text: ucsPct(13) }, prev: UCS_CMP_PREV },
     why: 'The difference as a percent in text: "13%" in English, "13 %" with a narrow space in Russian. §4 limits the sentence to amounts and counts, so this form needs an owner decision. 1,378.22 against 1,590.62 is 13% less.' },
   { id: 'ucs-cmp-ru', title: 'Comparison, Russian', lang: 'ru', ...UCS_CMP, caption: UCS_CMP_CAP, ...UCS_CMP_LESS,
@@ -1787,7 +1790,7 @@ const UCS_GOAL = {
 /* the target in the caption; the date is the chip of the sentence, so the caption does not repeat it */
 const UCS_GOAL_CAP = [{ b: ['Saved', 'Отложено'] }, { v: ucsPair('of {}', 'из {}', 50) }];
 const UCS_GOAL_DUE = { v: ['by 6 Nov', 'к 6 ноя'] };
-const UCS_GOAL_SENT = ['{perday} a day reaches {target} by {chip}.', 'По {perday} в день — {target} к {chip}.'];
+const UCS_GOAL_SENT = ['{perday} a day reaches {target} by {chip}.', 'По {perday} в день — {target} к {chip}.'];
 const ucsGoalVars = (perday) => ({ perday: { amount: perday }, target: { amount: 50.00 }, chip: { chip: UCS_FIX.nov6 } });
 const UCS_GOAL_ADD = { label: ['Add money', 'Добавить деньги'], icon: 'plus' };
 const UCS_GOAL_CASES = [
@@ -1800,13 +1803,13 @@ const UCS_GOAL_CASES = [
     why: 'The same goal with a percent hero (a proposed hero kind). The caption then carries the saved and target amounts as one value, so the exact values stay on the card. The date stays in the sentence as the chip.' },
   { id: 'ucs-goal-behind', title: 'Behind schedule', ...UCS_GOAL, cls: 'ucs-warn',
     hero: { kind: 'amount', value: 14.00 }, caption: [...UCS_GOAL_CAP, { b: ['Behind', 'Отставание'] }],
-    sentence: ['The even pace by today is {pace}. {perday} a day reaches {target} by {chip}.', 'Равномерный темп к сегодняшнему дню — {pace}. По {perday} в день — {target} к {chip}.'],
+    sentence: ['The even pace by today is {pace}. {perday} a day reaches {target} by {chip}.', 'Равномерный темп к сегодняшнему дню — {pace}. По {perday} в день — {target} к {chip}.'],
     vars: { pace: { amount: 18.18 }, perday: { amount: 0.84 }, target: { amount: 50.00 }, chip: { chip: UCS_FIX.nov6 } },
     action: UCS_GOAL_ADD,
     why: 'The status word Behind in the caption with the warning symbol, as for a budget ahead of even pace (§5), stated once. The sentence gives the even-pace amount by today, the per-day amount, and the target: three amounts and one date chip.' },
   { id: 'ucs-goal-reached', title: 'Reached', ...UCS_GOAL, menu: true, actions: [{ label: ['Close goal', 'Закрыть цель'], icon: 'checkmark.circle.fill' }, { label: ['Edit goal', 'Изменить цель'], icon: 'pencil' }],
     hero: { kind: 'amount', value: 50.00 }, caption: UCS_GOAL_CAP,
-    sentence: ['You reached the target on {date}, {days} before {due}.', 'Цель достигнута {date}, за {days} до срока — {due}.'],
+    sentence: ['You reached the target on {date}, {days} before {due}.', 'Цель достигнута {date}, за {days} до срока — {due}.'],
     vars: { date: { text: ['20 Sep', '20 сен'] }, days: { count: ['47 days', '47 дней'] }, due: { chip: UCS_FIX.nov6 } },
     why: 'A complete goal. No status word and no button: Close goal is a menu item, shown here with the context menu open. The sentence does not repeat the hero: it states the date reached, the days before the due date, and the due date as the chip.' },
   { id: 'ucs-goal-none', title: 'Not started', ...UCS_GOAL,
@@ -1848,7 +1851,7 @@ const UC_SCREENS_NOTES = [
     ['Insight, share', '<b>Eating out</b> took <b>€427.25</b> of <b>€1,378.22</b> in September, more than its usual share of <b>18%</b>.'],
     ['Insight, repeats', '<b>Streamly</b> charges <b>€15.99</b> a month, <b>€95.94</b> in total. The next payment is expected on <b>1 Oct</b>.'],
     ['Insight, recurring', 'Two payments to <b>Cloudbox</b>, on <b>20 Aug</b> and <b>20 Sep</b>, <b>€24.00</b> in total. The next is expected on <b>20 Oct</b>.'],
-    ['Insight, Incomplete', 'The average needs a rate: <b>3 records</b> in GEL have no current rate.'],
+    ['Insight, Incomplete', 'The average needs a rate: no current rate for <b>3 records</b> in GEL.'],
     ['Overview, comparison', 'You spent <b>€1,378.22</b> through 24 Sep, <b>€212.40</b> less than in <b>1–24 Aug</b>. The largest drop is in <b>Eating out</b>, <b>€96.20</b>.'],
     ['Overview, no previous period', 'You earned <b>€3,410.00</b> and spent <b>€1,378.22</b>. Records start on <b>1 Sep</b>, with no earlier period to compare.'],
     ['Goal', '<b>€0.42</b> a day reaches <b>€50.00</b> by <b>6 Nov</b>.'],
@@ -1953,7 +1956,7 @@ function ucePart(p, lang, html) {
   if (p.tpl) { const s = (html ? uceE(p.tpl, lang) : uceL(p.tpl, lang)).replace(/\{(\w+)\}/g, (_, k) => uceVar(p.vars[k], lang, html)); return html ? `<span class="uce-tp">${s}</span>` : s; }
   return '';
 }
-const uceCap = (parts, lang) => `<div class="cap">${parts.filter(Boolean).map((p) => ucePart(p, lang, true)).join(' · ')}</div>`;
+const uceCap = (parts, lang) => `<div class="cap">${parts.filter(Boolean).map((p) => ucePart(p, lang, true)).join('\u00A0· ')}</div>`;
 const uceCapText = (parts, lang) => uceSpace(parts.filter(Boolean).map((p) => ucePart(p, lang, false)).join(', '));
 /* a row mark: the face of the sticker registry on a 28 pt circle. A neutral circle in the sheet fill holds a category glyph
    in the category color, a person initial or any other glyph in the label color. Only a merchant keeps a disc in its brand
@@ -2108,7 +2111,7 @@ const UC_ELEMENTS_GROUPS = [
       why: 'The hero is unsigned, because the caption words carry the direction. The person chip names Anna; "you" is plain text, an open decision. Russian puts the chip after a colon, so the name keeps its typed form and no verb needs a gender.' },
     { id: 'settle-owe', title: 'You owe Anna', render: (lang, S) => uceBlock(lang, S, uceSettle({ hero: { kind: 'amount', value: 42 }, cap: [{ tpl: ['You owe {p}', 'Вы должны: {p}'], vars: { p: { chip: STK_FIX.anna } } }] })),
       why: 'The same card with the other direction. The amount keeps the label color: a debt is a fact, not a warning. Settle up stays as the one action.' },
-    { id: 'settle-zero', title: 'Settled', render: (lang, S) => uceBlock(lang, S, uceSettle({ zero: true, hero: { kind: 'amount', value: 0 }, cap: [{ tpl: ['Nothing to settle with {p}', 'Долгов нет — {p}'], vars: { p: { chip: STK_FIX.anna } } }] })),
+    { id: 'settle-zero', title: 'Settled', render: (lang, S) => uceBlock(lang, S, uceSettle({ zero: true, hero: { kind: 'amount', value: 0 }, cap: [{ tpl: ['Nothing to settle with {p}', 'Долгов нет — {p}'], vars: { p: { chip: STK_FIX.anna } } }] })),
       why: 'A zero hero with the caption "Nothing to settle". No action, because there is nothing to resolve. The person route stays in the menu.' },
     { id: 'settle-three', title: 'Three people', render: (lang, S) => uceBlock(lang, S, uceSettle({ hero: { kind: 'amount', value: 116 }, cap: [['you are owed', 'вам должны'], { tpl: ['net of {n} people', 'итог по {n} участникам'], vars: { n: { v: '2' } } }], rows: [
       { mark: STK_FIX.anna, name: STK_FIX.anna.name, sub: ['owes you', 'вам должны'], amount: 158 },
@@ -2236,7 +2239,7 @@ const ucyHid = (cur, lang) => (lang === 'ru' ? `•••• ${SYM[cur] || cur}`
 /* a caption from parts: a plain part is secondary, { b } is the label color at Medium, { v } a value in the label color; the separator sticks to the next part */
 function ucyCaption(parts, lang) {
   const part = (p) => (p && p.b !== undefined ? `<b>${ucyT(p.b, lang)}</b>` : p && p.v !== undefined ? `<span class="cv nw">${ucyT(p.v, lang)}</span>` : `<span class="nw">${ucyT(p, lang)}</span>`);
-  return (parts || []).map(part).join(' · ');
+  return (parts || []).map(part).join('\u00A0· ');
 }
 
 /* ===== 1. Agenda day header (DESIGN.md §5: Upcoming is one agenda, grouped by day) ===== */
@@ -2328,34 +2331,34 @@ const UCY_LISBOA = { name: ['Café Lisboa · 22 Sep · €24.00', 'Café Lisboa 
   result: [{ k: ['Groceries', 'Продукты'], v: 348.00 }, { k: ['Eating out', 'Кафе и рестораны'], v: 180.00 }] };
 const UCY_LISBOA_HID = { ...UCY_LISBOA, name: ['Café Lisboa · 22 Sep · €••••', 'Café Lisboa · 22 сен · •••• €'] };
 const UCY_AI = {
-  recat: { sentence: ['Move {amount} from {a} to {b}.', 'Перенести {amount}. Откуда — {a}, куда — {b}.'], vars: { amount: { amount: 24.00 }, a: { chip: 'groceries' }, b: { chip: 'eating' } },
+  recat: { sentence: ['Move {amount} from {a} to {b}.', 'Перенести {amount}. Откуда — {a}, куда — {b}.'], vars: { amount: { amount: 24.00 }, a: { chip: 'groceries' }, b: { chip: 'eating' } },
     scope: ['1 record', '1 операция'], changes: [UCY_LISBOA] },
-  recatOne: { sentence: ['Move {amount} from {src} to {b}.', 'Перенести {amount} из категории «{src}». Куда — {b}.'], vars: { amount: { amount: 24.00 }, src: { text: ['Groceries', 'Продукты'] }, b: { chip: 'eating' } },
+  recatOne: { sentence: ['Move {amount} from {src} to {b}.', 'Перенести {amount} из категории «{src}». Куда — {b}.'], vars: { amount: { amount: 24.00 }, src: { text: ['Groceries', 'Продукты'] }, b: { chip: 'eating' } },
     scope: ['1 record', '1 операция'], changes: [UCY_LISBOA] },
-  split: { sentence: ['Split {total} into {x} in {a} and {y} in {tgt}.', 'Разделить {total}: {x} — {a}, {y} — {tgt}.'], vars: { total: { amount: 64.20 }, x: { amount: 40.00 }, a: { chip: 'groceries' }, y: { amount: 24.20 }, tgt: { text: ['Eating out', 'Кафе и рестораны'] } },
+  split: { sentence: ['Split {total} into {x} in {a} and {y} in {tgt}.', 'Разделить {total}: {x} — {a}, {y} — {tgt}.'], vars: { total: { amount: 64.20 }, x: { amount: 40.00 }, a: { chip: 'groceries' }, y: { amount: 24.20 }, tgt: { text: ['Eating out', 'Кафе и рестораны'] } },
     scope: ['1 record becomes 2', '1 операция станет 2'],
     changes: [{ name: ['Mercado · 19 Sep', 'Mercado · 19 сен'], before: [{ k: ['Groceries', 'Продукты'], v: 64.20 }], after: [{ k: ['Groceries', 'Продукты'], v: 40.00 }, { k: ['Eating out', 'Кафе и рестораны'], v: 24.20 }] }] },
   limit: { sentence: ['Change the {cat} limit from {before} to {after}.', 'Изменить лимит категории «{cat}» с {before} на {after}.'], vars: { cat: { text: ['Groceries', 'Продукты'] }, before: { amount: 400.00 }, after: { amount: 450.00 } },
     scope: ['1 envelope', '1 конверт'],
     changes: [{ name: ['Groceries · Sep 2026', 'Продукты · Сен 2026'], before: [{ k: ['Limit', 'Лимит'], v: 400.00 }], after: [{ k: ['Limit', 'Лимит'], v: 450.00 }] }] },
-  exclude: { sentence: ['Exclude the transfer of {amount} to {acct} from the cash flow.', 'Исключить перевод {amount} из движения денег. Счёт — {acct}.'], vars: { amount: { amount: 500.00 }, acct: { chip: UCY_SAVINGS } },
+  exclude: { sentence: ['Exclude the transfer of {amount} to {acct} from the cash flow.', 'Исключить перевод {amount} из движения денег. Счёт — {acct}.'], vars: { amount: { amount: 500.00 }, acct: { chip: UCY_SAVINGS } },
     scope: ['1 transfer', '1 перевод'],
     changes: [{ name: ['Transfer · 15 Sep · €500.00', 'Перевод · 15 сен · 500,00 €'], before: [{ status: ['Counted', 'Учитывается'] }], after: [{ status: ['Not counted', 'Не учитывается'] }], result: [{ k: ['Difference', 'Разница'], v: 2531.78 }] }] },
-  package: { sentence: ['Move {amount} from {src} to {b} on 2 records.', 'Перенести {amount} из категории «{src}» для 2 операций. Куда — {b}.'], vars: { amount: { amount: 41.50 }, src: { text: ['Groceries', 'Продукты'] }, b: { chip: 'eating' } },
+  package: { sentence: ['Move {amount} from {src} to {b} on 2 records.', 'Перенести {amount} из категории «{src}» для 2 операций. Куда — {b}.'], vars: { amount: { amount: 41.50 }, src: { text: ['Groceries', 'Продукты'] }, b: { chip: 'eating' } },
     scope: ['2 records', '2 операции'],
     changes: [
       { name: ['Café Lisboa · 22 Sep · €24.00', 'Café Lisboa · 22 сен · 24,00 €'], before: [{ ...UCY_CAT, v: ['Groceries', 'Продукты'] }], after: [{ ...UCY_CAT, v: ['Eating out', 'Кафе и рестораны'] }] },
       { name: ['Mercado · 19 Sep · €17.50', 'Mercado · 19 сен · 17,50 €'], before: [{ ...UCY_CAT, v: ['Groceries', 'Продукты'] }], after: [{ ...UCY_CAT, v: ['Eating out', 'Кафе и рестораны'] }] },
     ],
     conflict: ['Mercado, 19 Sep changed during review. The preview was refreshed.', 'Mercado, 19 сен изменилась во время проверки. Предпросмотр обновлён.'] },
-  incomplete: { sentence: ['Add the record of {gel} to {cat}.', 'Добавить операцию на {gel}. Категория — {cat}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, cat: { chip: 'groceries' } },
+  incomplete: { sentence: ['Add the record of {gel} to {cat}.', 'Добавить операцию на {gel}. Категория — {cat}.'], vars: { gel: { amount: 150.71, cur: 'GEL' }, cat: { chip: 'groceries' } },
     scope: ['1 record', '1 операция'],
     changes: [{ name: ['Tbilisi market · 23 Sep', 'Tbilisi market · 23 сен'], before: [{ k: ['Groceries', 'Продукты'], v: 372.00 }], after: [{ status: ['Incomplete', 'Неполные данные'] }] }],
     reason: ['No current rate for GEL. Add a rate to apply.', 'Нет текущего курса для GEL. Добавьте курс, чтобы применить.'], resolve: { label: ['Add rate', 'Добавить курс'] } },
 };
 UCY_AI.excluded = { ...UCY_AI.package, conflict: undefined, changes: [UCY_AI.package.changes[0], { ...UCY_AI.package.changes[1], excluded: true }] };
 UCY_AI.hidden = { ...UCY_AI.recatOne, hidden: true, changes: [UCY_LISBOA_HID],
-  hiddenSentence: ['Move the record of 22 Sep from {src} to {b}. Amounts are hidden.', 'Перенести операцию от 22 сен из категории «{src}». Куда — {b}. Суммы скрыты.'] };
+  hiddenSentence: ['Move the record of 22 Sep from {src} to {b}. Amounts are hidden.', 'Перенести операцию от 22 сен из категории «{src}». Куда — {b}. Суммы скрыты.'] };
 
 /* ===== 3. Siri and App Intents snippet ===== */
 function ucySiri(lang, S, c) {
@@ -2375,9 +2378,9 @@ function ucySiri(lang, S, c) {
   return { html, reads, actions: [{ t: T('Open Veyrandi', lang), icon: sf('arrow.up.right') }] };
 }
 const UCY_SIRI = {
-  groceries: { sentence: ['You spent {amount} on {chip} this month.', 'В этом месяце вы потратили {amount}. Категория — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'groceries' } } },
+  groceries: { sentence: ['You spent {amount} on {chip} this month.', 'В этом месяце вы потратили {amount}. Категория — {chip}.'], vars: { amount: { amount: 243.10 }, chip: { chip: 'groceries' } } },
   remaining: { hero: { kind: 'amount', value: 612.40 }, caption: [{ b: ['Remaining', 'Остаток'] }, { v: ['1–24 Sep', '1–24 сен'] }, { v: ['6 days left', 'осталось 6 дней'] }] },
-  rent: { sentence: ['Rent of {amount} is due on {chip} from Main card.', 'Аренда: срок оплаты — {chip}, {amount} со счёта «Основная карта».'], vars: { amount: { amount: 752.50 }, chip: { chip: STK_FIX.oct1 } } },
+  rent: { sentence: ['Rent of {amount} is due on {chip} from Main card.', 'Аренда: срок оплаты — {chip}, {amount} со счёта «Основная карта».'], vars: { amount: { amount: 752.50 }, chip: { chip: STK_FIX.oct1 } } },
   count: { hero: { kind: 'count', value: 4, unit: ['subscriptions', 'подписки'] }, caption: [{ v: ['€47.96 a month', '47,96 € в месяц'] }, { v: ['Sep 2026', 'Сен 2026'] }] },
   hidden: { lock: true, hidden: true },
 };
@@ -2445,10 +2448,10 @@ const UCY_MSG = {
   rent: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['€752.50 from Main card.', '752,50 € со счёта «Основная карта».'] },
   rentHidden: { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], body: ['From Main card. Amounts are hidden.', 'Со счёта «Основная карта». Суммы скрыты.'] },
   budget: { title: ['Groceries envelope', 'Конверт «Продукты»'], body: ['Over by €18.00 this week.', 'Перерасход 18,00 € на этой неделе.'] },
-  space: { title: ['Lisbon', 'Лиссабон'], body: ['Anna added €42.00 to Lisbon.', 'В «Лиссабон» добавлено 42,00 €. Участник — Анна.'] },
+  space: { title: ['Lisbon', 'Лиссабон'], body: ['Anna added €42.00 to Lisbon.', 'В «Лиссабон» добавлено 42,00 €. Участник — Анна.'] },
 };
 const UCY_INBOX = [
-  { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], time: ['08:12', '08:12'], icon: 'calendar.badge.clock', sent: ['{amount} from {chip}.', '{amount} со счёта — {chip}.'], vars: { amount: { amount: 752.50 }, chip: { chip: STK_FIX.card } } },
+  { title: ['Rent is due tomorrow', 'Завтра срок оплаты аренды'], time: ['08:12', '08:12'], icon: 'calendar.badge.clock', sent: ['{amount} from {chip}.', '{amount} со счёта — {chip}.'], vars: { amount: { amount: 752.50 }, chip: { chip: STK_FIX.card } } },
   { title: ['Groceries envelope', 'Конверт «Продукты»'], time: ['Yesterday', 'Вчера'], icon: 'exclamationmark.circle', sent: ['{chip} is {amount} over this week.', '{chip}: перерасход {amount} на этой неделе.'], vars: { chip: { chip: 'groceries' }, amount: { amount: 18.00 } } },
 ];
 
@@ -2524,13 +2527,13 @@ const UC_SYSTEM_NOTES = [
   ] },
   { h: 'Sentence forms on system surfaces', table: [
     ['Surface', 'English', 'Russian'],
-    ['Siri, amount', 'You spent {amount} on {chip} this month.', 'В этом месяце вы потратили {amount}. Категория — {chip}.'],
-    ['Siri, date', 'Rent of {amount} is due on {chip} from Main card.', 'Аренда: срок оплаты — {chip}, {amount} со счёта «Основная карта».'],
-    ['AI, move', 'Move {amount} from {src} to {chip}.', 'Перенести {amount} из категории «{src}». Куда — {chip}.'],
-    ['AI, split', 'Split {total} into {x} in {chip} and {y} in {target}.', 'Разделить {total}: {x} — {chip}, {y} — {target}.'],
-    ['AI, hidden', 'Move the record of {date} from {src} to {chip}. Amounts are hidden.', 'Перенести операцию от {date} из категории «{src}». Куда — {chip}. Суммы скрыты.'],
+    ['Siri, amount', 'You spent {amount} on {chip} this month.', 'В этом месяце вы потратили {amount}. Категория — {chip}.'],
+    ['Siri, date', 'Rent of {amount} is due on {chip} from Main card.', 'Аренда: срок оплаты — {chip}, {amount} со счёта «Основная карта».'],
+    ['AI, move', 'Move {amount} from {src} to {chip}.', 'Перенести {amount} из категории «{src}». Куда — {chip}.'],
+    ['AI, split', 'Split {total} into {x} in {chip} and {y} in {target}.', 'Разделить {total}: {x} — {chip}, {y} — {target}.'],
+    ['AI, hidden', 'Move the record of {date} from {src} to {chip}. Amounts are hidden.', 'Перенести операцию от {date} из категории «{src}». Куда — {chip}. Суммы скрыты.'],
     ['AI, footer', 'Apply {n} change / changes', 'Применить {n} изменение / изменения / изменений'],
-    ['Inbox row', '{amount} from {chip}.', '{amount} со счёта — {chip}.'],
+    ['Inbox row', '{amount} from {chip}.', '{amount} со счёта — {chip}.'],
     ['Over envelope', '{chip} is {amount} over this week.', '{chip}: перерасход {amount} на этой неделе.'],
   ] },
   { h: 'Mockup notes', items: [
@@ -2566,7 +2569,7 @@ Object.assign(STR, {
   'Kudos!': 'Молодец!', 'Show amounts': 'Показать суммы', 'Review changes': 'Проверить изменения', 'Set a budget': 'Задать бюджет',
   'Add account': 'Добавить счёт', 'Review assets': 'Оценить активы', 'Mark a subscription': 'Отметить подписку',
   'Link existing records': 'Привязать операции', 'Update values': 'Обновить значения', 'Edit budget': 'Изменить бюджет',
-  'Open Planning': 'Открыть «Планы»', 'Open Capital': 'Открыть «Капитал»', 'Open Subscriptions': 'Открыть «Подписки»',
+  'Open Planning': 'Открыть «Планирование»', 'Open Capital': 'Открыть «Капитал»', 'Open Subscriptions': 'Открыть «Подписки»',
   'Lisbon': 'Лиссабон', 'Tbilisi': 'Тбилиси', 'Main card': 'Основная карта', 'Cash flow': 'Движение денег',
   '6 Oct': '6 окт', '25 Sep': '25 сен', '26 Sep': '26 сен', '27 Sep': '27 сен', '29 Sep': '29 сен', 'as of 24 Sep': 'на 24 сен', 'as of 21 Sep': 'на 21 сен',
 });
@@ -2606,13 +2609,13 @@ const UCC_BUDGET = {
   caption: [{ b: ['Remaining', 'Остаток'] }, '{period}', { v: ['6 days left', 'осталось 6 дней'] }],
   sentence: ['You spent {spent} of your {limit} limit, with {days} left.', 'Вы потратили {spent} из лимита {limit}; впереди ещё {days}.'],
   vars: { spent: { amount: 504.60 }, limit: { amount: 1200 }, days: { count: ['6 days', '6 дней'] } },
-  route: ['Open Planning', 'Открыть «Планы»'], openIcon: 'chart.bar', actions: [{ label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
+  route: ['Open Planning', 'Открыть «Планирование»'], openIcon: 'chart.bar', actions: [{ label: ['Edit budget', 'Изменить бюджет'], icon: 'pencil' }],
 };
 const UCC_NET = {
   screen: ['Capital', 'Капитал'], block: ['Net worth', 'Чистые активы'], month: ['Sep 2026', 'Сен 2026'],
   hero: { kind: 'amount', value: 48210.55 },
   caption: [{ b: ['Reviewed', 'По оценке'] }, { v: ['as of 24 Sep', 'на 24 сен'] }],
-  sentence: ['Assets come to {assets} and debts to {debts}.', 'Активы — {assets}, долги — {debts}.'],
+  sentence: ['Assets come to {assets} and debts to {debts}.', 'Активы — {assets}, долги — {debts}.'],
   vars: { assets: { amount: 61400.00 }, debts: { amount: 13189.45 } },
   route: ['Open Capital', 'Открыть «Капитал»'], openIcon: 'building.classical.columns',
 };
@@ -2620,7 +2623,7 @@ const UCC_SUBS = {
   screen: ['Planning', 'Планы'], block: ['Subscriptions', 'Подписки'], month: ['Sep 2026', 'Сен 2026'],
   hero: { kind: 'count', value: 3, unit: ['subscriptions', 'подписки'] },
   caption: [{ b: ['Active', 'Активные'] }, uccAmt(240, ['', ' a year'], ['', ' в год'])],
-  sentence: ['{name} renews on {date} for {amount}.', 'Следующее продление — {date}: {name}, {amount}.'],
+  sentence: ['{name} renews on {date} for {amount}.', 'Следующее продление — {date}: {name}, {amount}.'],
   vars: { name: { text: 'Streamly' }, date: { chip: STK_FIX.oct1 }, amount: { amount: 15.99 } },
   route: ['Open Subscriptions', 'Открыть «Подписки»'], openIcon: 'calendar-sync',
 };
@@ -2628,14 +2631,14 @@ const UCC_SHARE = {
   screen: ['Lisbon', 'Лиссабон'], control: false, period: ['7–20 Sep', '7–20 сен'],
   hero: { kind: 'percent', value: 56 },
   caption: [{ b: ['Your share', 'Ваша доля'] }, '{period}'],
-  sentence: ['You paid {yours} of the {total} trip total, split with {person}.', 'Вы оплатили {yours} из {total} за поездку; второй участник — {person}.'],
+  sentence: ['You paid {yours} of the {total} trip total, split with {person}.', 'Вы оплатили {yours} из {total} за поездку; второй участник — {person}.'],
   vars: { yours: { amount: 692.38 }, total: { amount: 1236.40 }, person: { chip: STK_FIX.anna } },
 };
 const uccDays = (n, unit, starts) => ({
   screen: ['Tbilisi', 'Тбилиси'], control: false, period: ['6–12 Oct', '6–12 окт'],
   hero: { kind: 'days', value: n, unit },
   caption: [{ b: ['Starts', 'Начало'] }, { v: starts }],
-  sentence: ['You planned {budget} for {n}; {paid} is already paid.', 'План на {n} — {budget}; уже оплачено {paid}.'],
+  sentence: ['You planned {budget} for {n}; {paid} is already paid.', 'План на {n} — {budget}; уже оплачено {paid}.'],
   vars: { budget: { amount: 900 }, n: { count: ['7 days', '7 дней'] }, paid: { amount: 318.40 } },
 });
 const UCC_PACE = {
@@ -2648,7 +2651,7 @@ const UCC_OVERVIEW = {
   screen: ['Overview', 'Обзор'], block: ['Cash flow', 'Движение денег'], month: ['Sep 2026', 'Сен 2026'], period: ['1–24 Sep', '1–24 сен'],
   hero: { kind: 'amount', value: 2031.78, sign: true },
   caption: [{ b: ['Difference', 'Разница'] }, '{period}', ['in progress', 'период продолжается']],
-  sentence: ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'],
+  sentence: ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'],
   vars: { income: { amount: 3410 }, expense: { amount: 1378.22 }, chip: { chip: 'housing' }, amount: { amount: 752.50 } },
   route: ['Open Cash flow', 'Открыть движение денег'], openIcon: 'chart.bar',
 };
@@ -2656,7 +2659,7 @@ const UCC_TRIP2 = {
   screen: ['Tbilisi', 'Тбилиси'], control: false, period: ['7–20 Sep', '7–20 сен'],
   hero: { kind: 'amount', value: 412.30 },
   caption: [{ b: ['Spent', 'Потрачено'] }, '{period}', { v: ['at 0.35 €/₾ of 24 Sep', 'по 0,35 €/₾ на 24 сен'] }],
-  sentence: ['You spent {gel} in lari and {eur} in euros; the lari part converts to {conv}.', 'Вы потратили {gel} в лари и {eur} в евро; часть в лари — это {conv}.'],
+  sentence: ['You spent {gel} in lari and {eur} in euros; the lari part converts to {conv}.', 'Вы потратили {gel} в лари и {eur} в евро; часть в лари — это {conv}.'],
   vars: { gel: { amount: 846, cur: 'GEL' }, eur: { amount: 116.20 }, conv: { amount: 296.10 } },
   actions: [{ label: ['Conversion basis', 'Основа пересчёта'], icon: 'info.circle' }],
 };
@@ -2668,10 +2671,10 @@ const UCC_EMPTY_BUDGET = {
   hero: { kind: 'state', text: 'No budget' }, caption: [['September', 'Сентябрь']],
   sentence: ['Set a monthly limit to see what remains and the daily pace.', 'Задайте месячный лимит, чтобы видеть, сколько осталось, и дневной темп.'],
   action: { label: ['Set a budget', 'Задать бюджет'], icon: 'plus' },
-  route: ['Open Planning', 'Открыть «Планы»'], openIcon: 'chart.bar', list: false, hide: false,
+  route: ['Open Planning', 'Открыть «Планирование»'], openIcon: 'chart.bar', list: false, hide: false,
 };
 const UCC_IPAD_SENTENCE = {
-  sentence: ['You spent {spent} of your {limit} limit through 24 Sep, with {days} left, and the largest share went to {chip}.', 'Вы потратили {spent} из лимита {limit} к 24 сен; впереди ещё {days}, а больше всего ушло на категорию — {chip}.'],
+  sentence: ['You spent {spent} of your {limit} limit through 24 Sep, with {days} left, and the largest share went to {chip}.', 'Вы потратили {spent} из лимита {limit} к 24 сен; впереди ещё {days}, а больше всего ушло на категорию — {chip}.'],
   vars: { spent: { amount: 504.60 }, limit: { amount: 1200 }, days: { count: ['6 days', '6 дней'] }, chip: { chip: 'groceries' } },
 };
 
@@ -2694,7 +2697,7 @@ const UC_CASES_GROUPS = [
       { ...UCC_PACE, id: 'hk-pace-ax3', title: 'Pace, AX3', size: 'ax3', why: 'The pace hero at AX3 is 337 px wide on 335 px of content, so the whole figure shrinks as one unit to 0.994, as §2 asks. The digits, the currency, and the unit keep their proportions, and the unit never stands alone on a line.' },
       { ...UCC_SUBS, id: 'hk-count-hidden', title: 'Count, hidden mode', open: true,
         caption: [{ b: ['Active', 'Активные'] }],
-        sentence: ['The next renewal is on {date}. Amounts are hidden.', 'Следующее продление — {date}. Суммы скрыты.'], vars: { date: { chip: STK_FIX.oct1 } },
+        sentence: ['The next renewal is on {date}. Amounts are hidden.', 'Следующее продление — {date}. Суммы скрыты.'], vars: { date: { chip: STK_FIX.oct1 } },
         list: false, hide: false, actions: [{ label: ['Show amounts', 'Показать суммы'], icon: 'eye' }],
         why: 'Proposal for hidden mode with a count hero: the count stays visible and every amount hides. The caption drops the yearly amount, and the sentence states once that amounts are hidden. The date chip stays because the next renewal date is not an amount and does not depend on one: hidden mode hides values, not the calendar. Its Calendar route stays with it. The alternative hides the count too and shows the hidden hero.' },
     ] },
@@ -2702,36 +2705,36 @@ const UC_CASES_GROUPS = [
     why: 'A person chip and a date chip inside the sentence. A date chip has no visible control; Open in Calendar is a context menu item and a custom action of the card. Dates keep the day and the month together with a no-break space. A relative date always shows its absolute date, so the sentence stays true when it is read later. The sentence never repeats the hero: it gives the share, the due date, the members, or the source.',
     cases: [
       { ...UCC_SHARE, id: 'pd-you-chip', title: 'The current person as a chip', open: true, hero: { kind: 'amount', value: 692.38 },
-        sentence: ['{you} paid {share} of the {total} trip total, split with {name}.', '{you}: {share} из {total} за поездку; второй участник — {name}.'],
+        sentence: ['{you} paid {share} of the {total} trip total, split with {name}.', '{you}: {share} из {total} за поездку; второй участник — {name}.'],
         vars: { you: { chip: UCC_YOU }, share: { count: ['56%', '56 %'] }, total: { amount: 1236.40 }, name: { text: ['Anna', 'Анна'] } },
         why: 'The account owner as a person chip with the person glyph on the neutral circle; the owner has no initial, because the owner needs no identity mark. The hero is the amount you paid, so the sentence gives the share, the trip total, and the other member as plain text. The chip route reads "Open You", and Russian has no natural place for a chip named Вы, so this form competes with the next board.' },
       { ...UCC_SHARE, id: 'pd-you-plain', title: 'The current person as plain text', open: true, hero: { kind: 'amount', value: 692.38 },
-        sentence: ['You paid {share} of the {total} trip total, split with {name}.', 'Вы оплатили {share} из {total} за поездку; второй участник — {name}.'],
+        sentence: ['You paid {share} of the {total} trip total, split with {name}.', 'Вы оплатили {share} из {total} за поездку; второй участник — {name}.'],
         vars: { share: { count: ['56%', '56 %'] }, total: { amount: 1236.40 }, name: { text: ['Anna', 'Анна'] } },
         why: 'The same statement with "you" as a plain word. The sentence then has no chip and no route to the owner. This is the recommended form: the owner needs no mark to identify themselves.' },
       { ...UCC_UPCOMING, id: 'pd-date-relative', title: 'Relative and absolute date', hero: { kind: 'amount', value: 620 },
         caption: [{ b: ['Next payment', 'Следующий платёж'] }, ['rent', 'аренда']],
-        sentence: ['Rent is due {date}; {n} follow this month, {rest} in all.', 'Срок оплаты аренды — {date}; до конца месяца ещё {n} на {rest}.'],
+        sentence: ['Rent is due {date}; {n} follow this month, {rest} in all.', 'Срок оплаты аренды — {date}; до конца месяца ещё {n} на {rest}.'],
         vars: { date: { chip: { kind: 'date', text: ['in 4 days · 28 Sep', 'через 4 дня · 28 сен'], spoken: ['in 4 days, 28 September', 'через 4 дня, 28 сентября'] } }, n: { count: ['2 more planned payments', '2 плановых платежа'] }, rest: { amount: 348.30 } },
         why: 'One date chip carries both forms: the relative words first, then the absolute date after a middle dot. The spoken form gives both without the dot. The day and the month share a no-break space. The hero is the rent, so the sentence gives the due date, the count of the other planned payments, and their sum.' },
       { ...UCC_UPCOMING, id: 'pd-date-calendar', title: 'Date with a Calendar route', hero: { kind: 'amount', value: 184.30 },
         caption: [{ b: ['Next payment', 'Следующий платёж'] }, ['car insurance', 'страховка авто']],
-        sentence: ['Car insurance renews on {date}, paid yearly from {account}.', 'Страховка авто: продление — {date}, списание раз в год со счёта {account}.'],
+        sentence: ['Car insurance renews on {date}, paid yearly from {account}.', 'Страховка авто: продление — {date}, списание раз в год со счёта {account}.'],
         vars: { date: { chip: { kind: 'date', text: ['12 Oct', '12 окт'], link: 'calendar' } }, account: { text: ['Main card', '«Основная карта»'] } },
         menu: true, why: 'The date chip has a Calendar link. The chip itself is not a control; the Actions line and the context menu show Open in Calendar. The sentence gives the renewal date, the interval, and the account as plain text, not the hero amount.' },
       { ...UCC_SHARE, id: 'pd-date-range', title: 'Date range', hero: { kind: 'amount', value: 1236.40 }, caption: [{ b: ['Spent', 'Потрачено'] }, '{period}'],
-        sentence: ['Your share over {range} is {share}; {name} paid the rest.', 'Период — {range}: ваша доля {share}, остальное — {name}.'],
+        sentence: ['Your share over {range} is {share}; {name} paid the rest.', 'Период — {range}: ваша доля {share}, остальное — {name}.'],
         vars: { range: { chip: { kind: 'date', text: ['7–20 Sep', '7–20 сен'], spoken: ['7 to 20 September', 'с 7 по 20 сентября'] } }, share: { amount: 692.38 }, name: { text: ['Anna', 'Анна'] } },
         why: 'A date range in one chip with an en dash. The spoken form reads the range as words. The range is one unit with its no-break space. The hero is the trip total, so the sentence gives your share and the other member.' },
       { id: 'pd-date-past', title: 'Date in the past', screen: ['Main card', 'Основная карта'], control: false, hero: { kind: 'amount', value: 1840.22 },
         caption: [{ b: ['Balance', 'Баланс'] }, { v: ['as of 21 Sep', 'на 21 сен'] }],
-        sentence: ['{count} came from the last import, {date}.', '{count} из последнего импорта — {date}.'],
+        sentence: ['{count} came from the last import, {date}.', '{count} из последнего импорта — {date}.'],
         vars: { date: { chip: { kind: 'date', text: ['3 days ago · 21 Sep', '3 дня назад · 21 сен'], spoken: ['3 days ago, 21 September', '3 дня назад, 21 сентября'] } }, count: { count: ['14 records', '14 операций'] } },
         route: ['Open Main card', 'Открыть «Основная карта»'], openIcon: 'credit-card',
         why: 'A past date uses the same chip and the same two forms. The caption states the balance date, so the sentence and the figure agree.' },
       { ...UCC_UPCOMING, id: 'pd-date-relative-ru', title: 'Relative and absolute date, Russian', lang: 'ru', hero: { kind: 'amount', value: 620 },
         caption: [{ b: ['Next payment', 'Следующий платёж'] }, ['rent', 'аренда']],
-        sentence: ['Rent is due {date}; {n} follow this month, {rest} in all.', 'Срок оплаты аренды — {date}; до конца месяца ещё {n} на {rest}.'],
+        sentence: ['Rent is due {date}; {n} follow this month, {rest} in all.', 'Срок оплаты аренды — {date}; до конца месяца ещё {n} на {rest}.'],
         vars: { date: { chip: { kind: 'date', text: ['in 4 days · 28 Sep', 'через 4 дня · 28 сен'], spoken: ['in 4 days, 28 September', 'через 4 дня, 28 сентября'] } }, n: { count: ['2 more planned payments', '2 плановых платежа'] }, rest: { amount: 348.30 } },
         why: 'The Russian form puts the chip after a dash, so "через 4 дня" keeps its case and the sentence does not need a preposition before the chip. The count takes the Russian few form, "2 плановых платежа".' },
     ] },
@@ -2771,7 +2774,7 @@ const UC_CASES_GROUPS = [
         why: 'Local data stays usable, so the figure and the sentence stay. The caption states the status word, then the date and time of the last sync as a value; the words and the value are two parts, so the line can break between them at large sizes. No action: the app retries by itself.' },
       { ...UCC_BUDGET, id: 'cond-loading', title: 'Loading', state: 'loading', why: 'Static placeholders in the sheet fill, no shimmer. VoiceOver reads Loading. No actions while the card loads.' },
       { ...UCC_BUDGET, id: 'cond-conflict', title: 'Sync conflict', open: true, caption: [{ b: ['Remaining', 'Остаток'] }, '{period}', { b: ['Conflict', 'Конфликт'] }],
-        sentence: ['{person} set the limit to {theirs}; you set {yours} on this device.', 'Участник — {person}: лимит {theirs}; вы задали {yours} на этом устройстве.'],
+        sentence: ['{person} set the limit to {theirs}; you set {yours} on this device.', 'Участник — {person}: лимит {theirs}; вы задали {yours} на этом устройстве.'],
         vars: { person: { chip: STK_FIX.anna }, theirs: { amount: 1000 }, yours: { amount: 1200 } },
         action: { label: ['Review changes', 'Проверить изменения'], icon: 'arrow.left.arrow.right' }, actions: [],
         why: 'The status word Conflict in the label color, like Estimate, once. The hero keeps the value of this device until the person resolves the conflict. The sentence states both limits and names the other person with one chip. Review changes is the one resolving action.' },
@@ -2878,7 +2881,7 @@ const UC_CASES_OPEN = [
   'Two cards in one grouped page at 744: two columns on the dashboard, one column at AX sizes.',
 ];
 const UC_CASES_HANDOFF = [
-  ['Hero kinds', 'One <code>Text</code> built from runs: the digits in <code>.custom("Geist-Bold")</code> with <code>.monospacedDigit()</code>; the sign, currency, unit, or percent at 0.58 of the digit size in Geist Medium and <code>.secondary</code>; <code>.lineLimit(1)</code> and <code>.minimumScaleFactor(0.5)</code> on the whole text. The Russian percent inserts U+202F before the sign.', 'The unit sits on the digit baseline at AX3, and the whole figure shrinks as one unit at 744 and at 320 pt.'],
+  ['Hero kinds', 'One <code>Text</code> built from runs: the digits in <code>.custom("Geist-Bold")</code> with <code>.monospacedDigit()</code>; the sign in the digit font; the currency, unit, or percent at 0.58 of the digit size in Geist Medium and <code>.secondary</code>; <code>.lineLimit(1)</code> and <code>.minimumScaleFactor(0.5)</code> on the whole text. The Russian percent inserts U+202F before the sign.', 'The unit sits on the digit baseline at AX3, and the whole figure shrinks as one unit at 744 and at 320 pt.'],
   ['Plural rules', '<code>String(localized:)</code> with plural variations in the String Catalog (one, few, many, other for ru; one, other for en) for the day and count units. The count is a <code>%lld</code> argument, never a concatenated word.', '1, 2, 5, 11, 21, and 22 render день, дня, дней, дней, день, дня in ru; 1 and 2 render day and days in en.'],
   ['Conditions', 'One <code>enum CardCondition { case normal, readOnly(sharedBy: Member), stale(asOf: Date), offline(lastSync: Date), loading, conflict(theirs: Decimal, mine: Decimal) }</code> on the card model. The condition selects the caption line and the one action; the hero kind and the sentence come from the data.', 'Each condition sets exactly one caption line and at most one action; the figure style does not change with the condition.'],
   ['Caption glyph and chip', 'The clock as <code>Text(Image(systemName: "clock"))</code> joined to the caption text, with <code>.accessibilityLabel</code> that omits the icon; the rate chip as the same chip view as in a sentence, with <code>.accessibilityLabel</code> of the spoken form.', 'VoiceOver reads no icon name and reads the rate as words.'],
@@ -2906,7 +2909,7 @@ function renderPanel() {
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
     <h2>Width</h2><div class="opt">${b(S.width === 375, '375', 'width:375')}${b(S.width === 440, '440', 'width:440')}${b(S.width === 600, '600', 'width:600')}${b(S.width === 744, '744', 'width:744')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
-    <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; sign and currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence, never taller than the line. Surface: the lead sheet or a card, solid, no gradient, no glass. Structure: the title row and period control, then the tappable region (hero, caption, sentence), then one optional action as a separate control.</p>
+    <h2>Anatomy</h2><p style="margin:0;color:#555">Hero: Geist Bold 48, tabular digits; the sign at the digit size; currency Geist Medium 28 on the digit baseline. Caption: system 15, secondary. Sentence: Geist SemiBold 22, line height 1.28; data spans in the label color; one chip, Geist Medium at 0.86 of the sentence, never taller than the line. Surface: the lead sheet or a card, solid, no gradient, no glass. Structure: the title row and period control, then the tappable region (hero, caption, sentence), then one optional action as a separate control.</p>
     <h2>Review tags</h2><p style="margin:0;color:#555"><span class="tag" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:var(--review);padding:2px 6px;border-radius:999px">Open</span> marks a board that needs an owner decision. <span class="tag ok" style="font:600 10px var(--font-content);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#6C6C70;padding:2px 6px;border-radius:999px">Proposal</span> marks a form that DESIGN.md does not define yet and that needs no decision to stay in the catalog. Every board with an entry under "Open for the owner" carries the Open tag. A board with neither tag follows DESIGN.md.</p>`;
 }
 function menuHTML(items, lang, c) {
@@ -2958,6 +2961,7 @@ function renderNotes() {
       <li>Block content (§4): the block header opens the detail; secondary routes are menu items and custom actions; one resolving action can stay as a button; a status word that changes the meaning stays.</li>
       <li>Widgets (§16) keep a figure and a caption, no sentence. A Live Activity and a notification follow the same rule: one short statement, one entity.</li>
       <li>Story pages and the AI change preview (§7): the sentence style with data spans in the label color; no judging; Planned, Estimate, and Incomplete stay where they apply.</li>
+      <li>Owner decisions of 2026-10-07: a hero sign uses the digit size; a caption uses the secondary color and only a later status word uses the label color; the Incomplete sentence names the records with a count phrase that no verb depends on ("no current rate for 3 records in GEL"), and the insight uses the same form. The native contract is <code>openspec/specs/summary-card</code>.</li>
       <li>Neutral first (§9): the hero keeps the label color; the positive, warning, and negative colors mark meaning with their symbols only.</li>
     </ul>
     ${sections.map((s) => `<h2>${esc(s.h)}</h2>${s.p ? `<p>${s.p}</p>` : ''}${s.items ? li(s.items) : ''}${s.table ? `<table><tr>${s.table[0].map((h) => `<th>${esc(h)}</th>`).join('')}</tr>${s.table.slice(1).map((r) => `<tr>${r.map((d) => `<td>${d}</td>`).join('')}</tr>`).join('')}</table>` : ''}`).join('')}

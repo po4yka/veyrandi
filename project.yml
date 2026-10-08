@@ -83,6 +83,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.typographytests
         GENERATE_INFOPLIST_FILE: "YES"
+  VeyrandiCardTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiCardTests
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiCore
+      - package: Veyrandi
+        product: VeyrandiUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.cardtests
+        GENERATE_INFOPLIST_FILE: "YES"
   VeyrandiApplicationTests:
     type: bundle.unit-test
     platform: iOS
@@ -156,6 +170,7 @@ schemes:
       targets:
         - VeyrandiCoreTests
         - VeyrandiTypographyTests
+        - VeyrandiCardTests
         - VeyrandiApplicationTests
         - VeyrandiIntegrationsTests
         - VeyrandiUITests

@@ -32,6 +32,10 @@ the SF Symbols inspector. [Apple SF Symbols](https://developer.apple.com/sf-symb
 Select only the Lucide icons required by an implemented feature. Bundle the
 selected SVG files in Image Sets in `.xcassets` and load them with `Image` by
 asset name. Use template rendering for monochrome category and context images.
+**Owner decision (2026-10-07):** the glyph of a summary sentence chip (DESIGN.md
+section 4) is the Lucide icon as a custom symbol in a Symbol Image Set. Only a symbol
+image scales with Dynamic Type and aligns with the text baseline inside a SwiftUI
+`Text`; an ordinary Image Set keeps its own size.
 Validate each exported SVG through the actual Xcode asset build and rendered
 screen. Asset-catalog support does not establish support for arbitrary SVG
 markup at runtime. No Lucide JavaScript package, runtime SVG parser, network
@@ -55,6 +59,20 @@ copyright, permission notices, and disclaimers, with the distributed resources.
 Record each imported filename, source revision, and any local modification in
 the resource notice. The research report does not replace these notices.
 [Pinned license](https://github.com/lucide-icons/lucide/blob/500620a2e8123f8d1db191538886dc0c223f69a9/LICENSE).
+
+### Imported assets
+
+The summary sentence chip glyphs (DESIGN.md section 4) are in
+`Sources/VeyrandiUI/Resources/Symbols.xcassets`, with the complete upstream license in
+`Sources/VeyrandiUI/Resources/Lucide-LICENSE.txt`.
+
+| Files | Source revision | Local changes |
+| --- | --- | --- |
+| `house`, `shopping-basket`, `utensils`, `bus`, `calendar-sync`, `heart-pulse`, `receipt-text`, `plane`, `circle-dashed`, `wallet`, `tag` (`icons/<name>.svg`) | `500620a2e8123f8d1db191538886dc0c223f69a9` | Strokes converted to filled outlines with picosvg 0.23.0 (arcs to cubic curves for `tag`); written as SF Symbols template v4.0 by `tools/lucide_symbol.py` at scale 3.6, centered on the cap height, with one outline for the Ultralight, Regular, and Black variants |
+
+To add a glyph, fetch the SVG at the recorded revision, run `picosvg icon.svg > outlined.svg`, convert any arc
+with picosvg `SVGPath.arcs_to_cubics`, run `tools/lucide_symbol.py outlined.svg name`, put the result and a
+`Contents.json` in `name.symbolset`, and check it with `xcrun actool`.
 
 ## Native animation and interactive response
 
@@ -87,7 +105,7 @@ An ordinary Lucide SVG Image Set is not a symbol image. Do not apply
 `.symbolEffect` and assume that its internal paths will animate. An optional
 custom-symbol route requires a valid SF Symbols template, layer annotations,
 export, and validation as a Symbol Image Set. Use that route only for a selected
-icon whose effect needs symbol behavior.
+icon whose effect needs symbol behavior, or for a summary sentence chip glyph.
 [Symbol effects](https://developer.apple.com/documentation/swiftui/view/symboleffect(_:options:isactive:)),
 [Custom symbols](https://developer.apple.com/documentation/uikit/creating-custom-symbol-images-for-your-app),
 [Layer annotations](https://developer.apple.com/documentation/technologyoverviews/annotating-sf-symbols).

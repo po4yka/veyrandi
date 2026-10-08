@@ -22,6 +22,7 @@ let package = Package(
         ),
         .testTarget(name: "VeyrandiCoreTests", dependencies: ["VeyrandiCore"]),
         .testTarget(name: "VeyrandiTypographyTests", dependencies: ["VeyrandiUI"]),
+        .testTarget(name: "VeyrandiCardTests", dependencies: ["VeyrandiCore", "VeyrandiUI"]),
         .testTarget(name: "VeyrandiApplicationTests", dependencies: ["VeyrandiApplication"]),
         .testTarget(name: "VeyrandiIntegrationsTests", dependencies: ["VeyrandiIntegrations"]),
     ],

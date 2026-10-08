@@ -111,7 +111,7 @@ for tool discovery, index refresh, and limitations.
 | Unit | Bundled Swift Testing | App identity, all Core model families, exact values and local invariant checks |
 | UI | XCTest + XCUIAutomation | Installed app home screen |
 | E2E | XCTest + XCUIAutomation | Launch, background, resume, terminate, relaunch |
-| Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Five phone/tablet home renders |
+| Screenshot | Point-Free SnapshotTesting 1.19.6, test-only | Five phone/tablet home renders and thirteen Difference card renders |
 
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
 `e2e`, or `snapshot` for focused validation of bounded changes. Normal screenshot

@@ -43,6 +43,9 @@ public struct ExactDecimal: Hashable, Comparable, Sendable {
         DecimalText.string(value)
     }
 
+    /// The exact value, for locale formatting at the presentation boundary.
+    public var decimalValue: Decimal { value }
+
     public var isZero: Bool { self == .zero }
     public var isPositive: Bool { self > .zero }
     public var isNegative: Bool { self < .zero }

@@ -5,18 +5,17 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from verify_recording import verify_summary
+from verify_recording import CASES, CARD_CASES, verify_summary
 
 
 def recording_summary():
     return {
-        "totalTestCount": 6, "failedTests": 5, "passedTests": 1,
+        "totalTestCount": len(CASES) + 1, "failedTests": len(CASES), "passedTests": 1,
         "skippedTests": 0, "expectedFailures": 0, "result": "Failed",
         "testFailures": [
             {"testName": name + "()", "targetName": "VeyrandiSnapshotTests",
              "failureText": "failed - Record mode is on. Automatically recorded snapshot"}
-            for name in ("testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
-                         "testIPadPortrait", "testIPadLandscape")
+            for name in sorted(CASES)
         ],
     }
 
@@ -25,9 +24,13 @@ class RecordingResultTests(unittest.TestCase):
     def test_expected_recording_failures_are_candidates_only(self):
         verify_summary(recording_summary())
 
+    def test_card_cases_are_part_of_the_inventory(self):
+        self.assertEqual(len(CARD_CASES), 13)
+        self.assertTrue(CARD_CASES <= CASES)
+
     def test_recording_cannot_hide_an_extra_failure(self):
         summary = recording_summary()
-        summary.update(failedTests=6, passedTests=0)
+        summary.update(failedTests=len(CASES) + 1, passedTests=0)
         summary["testFailures"].append({"testName": "testLargestTextTitleIsReadable()",
                                         "failureText": "XCTAssertTrue failed"})
         with self.assertRaises(ValueError):
