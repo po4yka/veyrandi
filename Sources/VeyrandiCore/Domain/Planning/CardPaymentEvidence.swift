@@ -12,7 +12,7 @@ enum CardPaymentEvidence {
                     return false
                 }
                 return read.funding.records.accounts.contains {
-                    $0.id == unit.account.id && $0.inclusion.liquidFunding && $0.type != .credit
+                    $0.id == unit.account.id && $0.inclusion.liquidFunding
                 }
             })
         else { throw DomainValidationError.invalidValue("card payment liquid source") }

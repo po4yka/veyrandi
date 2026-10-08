@@ -12,8 +12,8 @@
 
 ## 3. F94 Liquid funding predicates
 
-- [ ] 3.1 TDD is not applicable to a behavior-preserving removal: `Account.init` already rejects the cases. Run the existing account invariant, card payment, funding use, funding backing and cash retention tests first and record that they pass.
-- [ ] 3.2 Remove the redundant type predicates from `CardPaymentEvidence`, `FundingUseResolution`, `FundingBackingState` and `CashRetentionEngine`, and run the same tests again.
+- [x] 3.1 TDD is not applicable to a behavior-preserving removal: `Account.init` already rejects the cases. Run the existing account invariant, card payment, funding use, funding backing and cash retention tests first and record that they pass.
+- [x] 3.2 Remove the redundant type predicates from `CardPaymentEvidence`, `FundingUseResolution`, `FundingBackingState` and `CashRetentionEngine`, and run the same tests again.
 
 ## 4. F23 Stable entity tags
 

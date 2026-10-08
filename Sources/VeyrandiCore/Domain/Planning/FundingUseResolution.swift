@@ -60,7 +60,7 @@ enum FundingUseResolution {
         let liquid = outgoing.allSatisfy { movement in
             guard let unit = read.records.units.first(where: { $0.id == movement.accountUnit.id }) else { return false }
             return read.records.accounts.contains {
-                $0.id == unit.account.id && $0.inclusion.liquidFunding && $0.type != .credit
+                $0.id == unit.account.id && $0.inclusion.liquidFunding
             }
         }
         return credits && liquid

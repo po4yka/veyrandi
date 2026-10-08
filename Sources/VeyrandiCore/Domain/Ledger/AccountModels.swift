@@ -5,6 +5,7 @@ public enum AccountType: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct AccountInclusionPolicy: Hashable, Sendable {
+    /// `Account.init` rejects true for credit and investment accounts, so readers need no account type check.
     public let liquidFunding: Bool
 
     public init(liquidFunding: Bool = false) {
