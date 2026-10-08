@@ -13,8 +13,8 @@
 
 ## 3. G-x-crash-surface-15 remainder
 
-- [ ] 3.1 Read `categoryMatches`, the budget category lookup and `ContextReportAllocation.validate` at the head. They use indexes already.
-- [ ] 3.2 Add `BudgetCategoryScaleTests` and `ReportContextScaleTests` with exact pinned results, and record the growth for doubled input. No source change is needed.
+- [x] 3.1 Read `categoryMatches`, the budget category lookup and `ContextReportAllocation.validate` at the head. They use indexes already.
+- [x] 3.2 Add `BudgetCategoryScaleTests` and `ReportContextScaleTests` with exact pinned results, and record the growth for doubled input. No source change is needed.
 
 ## 4. Verification
 
