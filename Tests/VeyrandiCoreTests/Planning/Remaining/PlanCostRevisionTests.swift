@@ -8,12 +8,9 @@ struct PlanCostRevisionTests {
 
     init() throws { fixture = try RemainingPlanFixture() }
 
-    /// An instant relative to the start of the cutoff day in UTC.
+    /// An instant relative to the start of the cutoff day in UTC (2026-10-01T00:00:00Z).
     private func instant(days: Int = 0, hours: Int = 0) -> Date {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        let start = calendar.date(from: DateComponents(year: 2026, month: 10, day: 1))!
-        return start.addingTimeInterval(TimeInterval(days * 86_400 + hours * 3_600))
+        Date(timeIntervalSince1970: 1_790_812_800 + TimeInterval(days * 86_400 + hours * 3_600))
     }
 
     private func estimated(_ target: String) throws -> CostComponent {

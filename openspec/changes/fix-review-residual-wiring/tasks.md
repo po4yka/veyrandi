@@ -43,10 +43,10 @@ Each behavior item has a failing-test task, then a fix task. Record real red and
 
 ## 9. F784 remaining tests
 
-- [x] 9.1 Add a same-revision `RecurrenceTerms` calendar test in `ObligationCalendarLifecycleTests.swift`. Check: focused suite.
+- [x] 9.1 Add a same-revision `RecurrenceTerms` calendar test in the new `ObligationCalendarSameRevisionTests.swift`. Check: focused suite.
 - [x] 9.2 Add a bounded two-year daily-compounding deposit test in `DepositScenarioTests.swift` or a new file. Check: focused suite.
 - [x] 9.3 Confirm that the multi-trash command is covered by `multipleRemovalOperations`; record in evidence.md.
 
 ## 10. Finish
 
-- [ ] 10.1 Run the full `swift test`, `./tools/lint.sh`, `./tools/check-specs.sh` and strict OpenSpec validation. Leave a clean tree.
+- [x] 10.1 Run the full `swift test`, `./tools/lint.sh`, `./tools/check-specs.sh` and strict OpenSpec validation. Leave a clean tree.
