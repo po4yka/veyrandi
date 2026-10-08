@@ -30,5 +30,7 @@ None.
 
 Shared skills, Python development tooling and tests, skill lock, and design
 documentation. No production dependency, application source, deployment target,
-production artwork, or publication change. HTML mockup implementation stays in the
-existing checkout and is excluded from this skill pull request. Preserve current edits.
+production artwork, or publication change. The design index and mockups receive
+only the Harbor and sticker status text and defaults, so they agree with DESIGN.md.
+Other HTML mockup implementation stays in the existing checkout and is excluded
+from this skill pull request. Preserve current edits.

@@ -54,6 +54,7 @@ main th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(-
 main td.k{white-space:nowrap;color:var(--text)}
 .status{display:inline-block;font:600 11px var(--font-content);padding:2px 8px;border-radius:999px;background:#F2F2F7;color:#444;vertical-align:1px;white-space:nowrap}
 .status.decision{background:#E6F4EA;color:#1E6B34}
+.status.accepted{background:#E4F2EE;color:#1F6F7F}
 .status.proposal{background:#FDECEF;color:#A3123F}
 .status.default{background:#EEF;color:var(--link)}
 .status.reference{background:#F2F2F7;color:#666}
@@ -189,13 +190,14 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
     <tr><td class="k"><span class="status decision">Decision</span></td><td>An owner decision with its date in DESIGN.md. It changes only through a new decision.</td></tr>
     <tr><td class="k"><span class="status default">Default</span></td><td>A design default in DESIGN.md. It applies until a decision replaces it.</td></tr>
     <tr><td class="k"><span class="status proposal">Proposal</span></td><td>An alternative that a mockup shows. The owner has not accepted it. A proposal is marked in the mockup panel and in the <a href="#open">open decisions</a>.</td></tr>
+    <tr><td class="k"><span class="status accepted">Accepted</span></td><td>An owner-approved design decision recorded in DESIGN.md.</td></tr>
     <tr><td class="k"><span class="status applied">Applied</span></td><td>A repair or refinement that an audit applied to a mockup by the recommended option. The owner can still reverse it.</td></tr>
     <tr><td class="k"><span class="status">Checked</span></td><td>Evidence from the template tests: generated content, accessible labels, routes, and dispatched events.</td></tr>
     <tr><td class="k"><span class="status reference">Unrun</span></td><td>A browser or native check that was not run: rendering, clipping, VoiceOver, Dynamic Type on device, native materials, iPad adaptation.</td></tr>
   </table>
   <h3>Shared review state</h3>
   <p>The bar at the top sets the appearance, the palette, the text size, the application language, and the week start for every specimen on this page and for every embedded mockup that reads the key (the calendar takes no language, the widgets take neither language nor week start). The address of this page keeps the state, so a link opens the same view. Each mockup keeps its own panel for the controls that only it has, such as the screen, the view, the fixture scenario, or the widget look. A mockup opened from here receives the shared state in its address.</p>
-  <p>Lagoon is the accepted default tint; Harbor is a proposal. The root mockup, the calendar, and the widgets open with Harbor when opened directly, because their review was made with it. This page applies the shared palette to all of them.</p>
+  <p>Harbor is the accepted default tint. Lagoon, Verdant, Twilight, and Copper remain alternatives. This page applies the shared palette to all mockups.</p>
   <h3>Fixtures</h3>
   <p>The root mockup derives its summaries, budget sources, and record lists from one synthetic ledger for September 2026 in EUR. The calendar, the widgets, and the card catalogs have separate synthetic fixtures. Do not combine their values as one reconciled book. Entry and budget moves stay unsaved previews; the calendar save is an in-memory simulation. Each handoff states its limits.</p>
 </section>
@@ -224,8 +226,8 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
   </ul>
   <table id="palettes">
     <tr><th>Palette</th><th>Status</th><th>Deep (tint)</th><th>Dark tint</th><th>Middle</th><th>Pale</th><th>Character</th></tr>
-    <tr><td class="k"><span class="swatch" style="background:#4358D8"></span>Lagoon</td><td><span class="status default">Default</span></td><td><code>#4358D8</code></td><td><span class="swatch" style="background:#637FFE"></span><code>#637FFE</code></td><td><span class="swatch" style="background:#087F8C"></span><code>#087F8C</code></td><td><span class="swatch" style="background:#78DEC7"></span><code>#78DEC7</code></td><td>Cobalt, deep turquoise, pale aquamarine</td></tr>
-    <tr><td class="k"><span class="swatch" style="background:#1F6F7F"></span>Harbor</td><td><span class="status proposal">Proposal</span></td><td><code>#1F6F7F</code></td><td><span class="swatch" style="background:#4FB0BF"></span><code>#4FB0BF</code></td><td colspan="2" class="small">The proposal defines the tint only.</td><td>Deep harbor teal, in place of the cobalt default</td></tr>
+    <tr><td class="k"><span class="swatch" style="background:#4358D8"></span>Lagoon</td><td><span class="status default">Alternative</span></td><td><code>#4358D8</code></td><td><span class="swatch" style="background:#637FFE"></span><code>#637FFE</code></td><td><span class="swatch" style="background:#087F8C"></span><code>#087F8C</code></td><td><span class="swatch" style="background:#78DEC7"></span><code>#78DEC7</code></td><td>Cobalt, deep turquoise, pale aquamarine</td></tr>
+    <tr><td class="k"><span class="swatch" style="background:#1F6F7F"></span>Harbor</td><td><span class="status default">Default</span></td><td><code>#1F6F7F</code></td><td><span class="swatch" style="background:#4FB0BF"></span><code>#4FB0BF</code></td><td colspan="2" class="small">Harbor defines the light and dark tints; use neutral faces.</td><td>Deep harbor teal</td></tr>
     <tr><td class="k"><span class="swatch" style="background:#356B53"></span>Verdant</td><td><span class="status default">Default set</span></td><td><code>#356B53</code></td><td><span class="swatch" style="background:#639A80"></span><code>#639A80</code></td><td><span class="swatch" style="background:#76B798"></span><code>#76B798</code></td><td><span class="swatch" style="background:#C1E3B8"></span><code>#C1E3B8</code></td><td>Forest green, muted mint, pale leaf</td></tr>
     <tr><td class="k"><span class="swatch" style="background:#6554C0"></span>Twilight</td><td><span class="status default">Default set</span></td><td><code>#6554C0</code></td><td><span class="swatch" style="background:#8779E9"></span><code>#8779E9</code></td><td><span class="swatch" style="background:#526CCB"></span><code>#526CCB</code></td><td><span class="swatch" style="background:#BDA9E8"></span><code>#BDA9E8</code></td><td>Violet, periwinkle, pale lilac</td></tr>
     <tr><td class="k"><span class="swatch" style="background:#A45C43"></span>Copper</td><td><span class="status default">Default set</span></td><td><code>#A45C43</code></td><td><span class="swatch" style="background:#C1765C"></span><code>#C1765C</code></td><td><span class="swatch" style="background:#BD7E60"></span><code>#BD7E60</code></td><td><span class="swatch" style="background:#E5BA96"></span><code>#E5BA96</code></td><td>Copper, warm clay, pale apricot</td></tr>
@@ -396,13 +398,13 @@ function lc(name) {
 /* ----- shared review state: the keys that every current mockup reads from its address ----- */
 const REVIEW = {
   mode: [['light', 'Light'], ['dark', 'Dark']],
-  pal: [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F', true], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']],
+  pal: [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']],
   size: [['L', 'L (default)'], ['xxL', 'xxL']],
   lang: [['en', 'EN'], ['ru', 'RU']],
   weekStart: [['monday', 'Monday'], ['sunday', 'Sunday']],
 };
 const REVIEW_LABELS = { mode: 'Appearance', pal: 'Palette', size: 'Text size', lang: 'Application language', weekStart: 'Week starts on' };
-const S = { mode: 'light', pal: 'lagoon', size: 'L', lang: 'en', weekStart: 'monday' };
+const S = { mode: 'light', pal: 'harbor', size: 'L', lang: 'en', weekStart: 'monday' };
 const OWN = {};
 const valid = (key, value) => REVIEW[key].some((o) => o[0] === value);
 function readHash() {
@@ -475,9 +477,9 @@ const mockupURL = (id) => `${artifact(id).file}#${mockupHash(id)}`;
 
 /* ----- open decisions, with their sources ----- */
 const DECISIONS = [
-  { area: 'Root screens', state: 'proposal', item: 'Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
+  { area: 'Root screens', state: 'accepted', item: 'Accepted 2026-10-08. Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
   { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1' },
-  { area: 'Root screens', state: 'proposal', item: 'Harbor palette as the default tint in place of Lagoon.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9' },
+  { area: 'Root screens', state: 'accepted', item: 'Harbor palette accepted as the default tint on 2026-10-08; Lagoon remains selectable.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9' },
   { area: 'Root screens', state: 'proposal', item: 'Income as a marker on Over time, so the expense columns stay readable through a salary month. §5 fixes Over time as columns.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §5' },
   { area: 'Capital', state: 'applied', item: 'Net worth history by the 2026-10-07 audit: a data-fit domain with compact value labels, the range change under the chart title, 3M and All range labels, no mark for an incomplete current snapshot, marks that open the snapshot sheet, a liabilities band between a dotted assets line and the net worth line, and a change label per month.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5 (Capital)' },
   { area: 'Difference card', state: 'proposal', item: 'Several stickers in one sentence. §4 allows one chip; accepting two, three, or four changes that rule.', source: 'mockups/difference-card.html', note: 'DESIGN.md §4' },
@@ -493,11 +495,11 @@ const DECISIONS = [
   { area: 'Card use cases', state: 'proposal', item: 'A Savings goals group with its own card.', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, product decisions' },
   { area: 'Card use cases', state: 'proposal', item: 'Layout: a wrapping filter bar, the agenda Today pill, the compact Dynamic Island, the iPad sentence measure, and two cards side by side at 744 pt (two sentences on one screen).', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, §11' },
   { area: 'Card use cases', state: 'open', item: 'Russian percent spacing and the AI change preview with two chips.', source: 'mockups/card-use-cases.html', note: 'DESIGN.md §4, §7' },
-  { area: 'Widgets', state: 'proposal', item: 'The trip cover as a sticker; flat is the default.', source: 'mockups/widgets.html' },
+  { area: 'Widgets', state: 'accepted', item: 'Restrained trip-cover stickers accepted on 2026-10-08; flat remains available.', source: 'mockups/widgets.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether the Recorded view belongs in Upcoming (one grid, two views) or in Transactions as a month filter.', source: 'mockups/upcoming-calendar.html' },
   { area: 'Upcoming calendar', state: 'open', item: 'Whether handled planned rows collapse into one group here as they do in the agenda.', source: 'mockups/upcoming-calendar.html' },
 ];
-const STATE_WORD = { proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
+const STATE_WORD = { accepted: 'Accepted', proposal: 'Proposal', open: 'Open', applied: 'Applied', reference: 'Comparison only' };
 
 /* ----- specimens ----- */
 const CATS = [['housing', 'Housing', 'house'], ['groceries', 'Groceries', 'shopping-basket'], ['eating', 'Eating out', 'utensils'], ['transport', 'Transport', 'bus'], ['travel', 'Travel', 'plane'], ['subs', 'Subscriptions', 'calendar-sync'], ['health', 'Health', 'heart-pulse'], ['fees', 'Fees', 'receipt-text']];

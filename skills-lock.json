@@ -132,7 +132,7 @@
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/visual-system.md": "fb8949b5ab3e392df6a64d3768a5ba6b8dc600936394fdd318e47a5e725b1528",
+        "references/visual-system.md": "0714300f9a9fae57f6c8ce2316a2b4aeaa9d0c55807317fd02f854168994e526",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
         "scripts/token-matrix.py": "7ebf30e1b767f9349f08d2ebcf5e3652f9828f48eea57a6b2122d80980660689"
@@ -142,7 +142,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a721263744640c61df3aeaa65ddf1c57babe803e19f905f3a4d81846966e6a16"
+      "tree_sha256": "6dcb45056bc9fdfc7b9aa4f891b9b9ffd57ec64437e1efff6a2245c85d1a43ec"
     },
     "ios-motion-design": {
       "files_sha256": {
@@ -433,7 +433,7 @@
       "files_sha256": {
         "SKILL.md": "e83b71894469cf0bbe40aa6e6e68c4f0a0c58c5d8f8362a68008446d831d6144",
         "agents/openai.yaml": "871a6e80ce283b392114dc0d4b9490441586089b54c16c35996a4467295c57d7",
-        "references/generation.md": "0b0b4d1e6b8040958bc24a0b120c0be00ce9febbf8c0f2617b6e2e43d2a2215b",
+        "references/generation.md": "f1e5ce0164c22ef7d22fb18f79a02a4994e0a1b80960037ec1b67392e30f7e7f",
         "references/icon-composer.md": "fbddfef6e8416928251502d318fc1a6e2357bc780adc67f0bccff515b3d159f3",
         "references/styles/candypop.md": "dec36bfdd66e6a08997fa702f25289321afb69465d912e0c16112f724696c5bf",
         "references/styles/cardboard.md": "5f0bc83a14f4ce7626a913834af68ddff7b4c965acff194c7bb74694d58dc792",
@@ -460,15 +460,16 @@
         "references/styles/yarn.md": "d06af0ea426e9ffac89c6fb6a6d77fe0c022f73c6a73cc651054f837e9383441",
         "references/styles/zing.md": "c79fef3181bb8bb007daf9aab2c98913c4b6da959e12f1f348fe4f8e6a9ed036",
         "references/styles.md": "5bc82782630189bd7789d26ebd020db99d76861afd79a228c495bf974c2ea397",
-        "scripts/export_icon.py": "3a07278003894f65cd6e046f552b5e711eb977b9eebd69e4794536e75fbf160e"
+        "scripts/export_icon.py": "62e8e11dbbabe5fbfb75542628f1dfa27e9b89353d18edfb193052e2c8893c6c"
       },
+      "license": "NOASSERTION",
       "source": {
         "filename": "Waterlemon Icon Skills - 1.0.30.zip",
         "sha256": "926502ee0204734945b1c7c4c3dc0a2be67b93632501093e132d6fdc7858e3b6",
         "type": "archive",
         "version": "1.0.30"
       },
-      "tree_sha256": "c4df0e779c76a7f608d609bb7263bfbd635acfa6ed4dcb55a24ed8b3f9f7e438"
+      "tree_sha256": "720d23762007cd7c1b98b2fe356fc45a7429249544d4aef40284dadde4e73e2c"
     }
   }
 }

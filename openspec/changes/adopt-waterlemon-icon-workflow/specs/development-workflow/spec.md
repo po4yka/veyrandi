@@ -16,7 +16,7 @@ colors; Harbor and sparse sticker presentation SHALL be design defaults.
 ### Requirement: Icon exports identify and validate their source
 
 The exporter MUST require an explicit PNG source and SHALL never discover a
-global latest image. It MUST decode and validate a square image, preserve alpha,
+global latest image. It MUST decode and validate a square image of at least 1024 pixels, preserve alpha,
 and produce a 1024-pixel PNG, small previews, and a technical manifest in a unique
 directory. Names SHALL preserve Unicode safely and input text SHALL remain data.
 
@@ -26,20 +26,22 @@ directory. Names SHALL preserve Unicode safely and input text SHALL remain data.
 - **AND** existing files remain unchanged, including under concurrent exports
 
 #### Scenario: Reject invalid input or failed conversion
-- **WHEN** a source is missing, corrupt, not PNG, nonsquare, or conversion fails
+- **WHEN** a source is missing, corrupt, not PNG, nonsquare, smaller than 1024 pixels, or conversion fails
 - **THEN** the command fails without publishing a completed artifact
 - **AND** missing conversion tools fail explicitly
 
 ### Requirement: Archived skill sources remain verifiable
 
 Skill validation SHALL accept archive sources with a filename, version, and
-SHA-256 plus the existing per-file and tree hashes. Existing source-type checks
+SHA-256 plus the existing per-file and tree hashes. Each archive entry SHALL
+record a license value; SPDX `NOASSERTION` records an archive that states none. Existing source-type checks
 SHALL remain active.
 
 #### Scenario: Validate an archive source
 - **WHEN** a locked archive skill has valid source metadata and matching content
-- **THEN** validation passes without requiring a license file for that source type
-- **AND** malformed metadata or modified content fails validation
+- **THEN** validation passes without requiring a LICENSE file for that source type,
+  but it requires the recorded license value
+- **AND** malformed metadata, a missing license value, or modified content fails validation
 
 ### Requirement: Icon quality needs observed visual evidence
 

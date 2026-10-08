@@ -46,7 +46,7 @@ console.log(JSON.stringify(states));
         for state, active in zip(result, expected):
             for proposal, shown in active.items():
                 self.assertEqual(state[proposal]["shown"], str(shown).lower())
-                self.assertEqual(state[proposal]["status"], "proposed")
+                self.assertEqual(state[proposal]["status"], "proposed" if proposal == "ink" else "accepted")
 
     def test_overview_notes_follow_customization_and_hidden_state(self):
         result = evaluate("""

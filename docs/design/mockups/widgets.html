@@ -641,8 +641,8 @@ function fitRows() {
 }
 
 /* ===== review shell ===== */
-const PALS = [['harbor', 'Harbor', '#1F6F7F', true], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
-const S = { dark: false, look: 'color', hidden: false, lockAmounts: false, stale: false, pal: 'harbor', size: 'L', stickers: false };
+const PALS = [['harbor', 'Harbor', '#1F6F7F'], ['lagoon', 'Lagoon', '#4358D8'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#A45C43']];
+const S = { dark: false, look: 'color', hidden: false, lockAmounts: false, stale: false, pal: 'harbor', size: 'L', stickers: true };
 function readHash() {
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('mode')) S.dark = h.get('mode') === 'dark';
@@ -680,7 +680,7 @@ function renderPanel() {
     <h2>Data</h2><div class="opt">${b(!S.stale, 'Fresh', 'stale:0')}${b(S.stale, 'Stale snapshot', 'stale:1')}</div>
     <h2>Palette</h2><div class="opt">${PALS.map((p) => b(S.pal === p[0], `<span class="swatch" style="background:${p[2]}"></span>${p[1]}`, 'pal:' + p[0], p[3] ? 'prop' : '')).join('')}</div>
     <h2>Text size</h2><div class="opt">${b(S.size === 'L', 'L (default)', 'size:L')}${b(S.size === 'xxL', 'xxL', 'size:xxL')}</div>
-    <h2>Trip cover</h2><div class="opt">${b(!S.stickers, 'Flat (default)', 'stickers:0')}${b(S.stickers, 'Sticker', 'stickers:1', 'prop')}</div>
+    <h2>Trip cover</h2><div class="opt">${b(!S.stickers, 'Flat', 'stickers:0')}${b(S.stickers, 'Sticker (default)', 'stickers:1')}</div>
     <h2>Direction</h2><p style="margin:0;color:#555">Each widget is one block of the app: the block name with its symbol and the space, one figure in Geist that scales as one unit to fit, one caption with the period, and one chart or list. The surface is the system widget background. Color marks meaning only; the tinted and clear looks reduce the content to white levels and keep the hero accentable.</p>
     <div class="credits">Geist © Vercel, OFL 1.1. Lucide icons, ISC. SF Symbols are Apple artwork used for a mock-up of an app for Apple platforms; they are not covered by the repository license.</div>`;
   document.querySelectorAll('#panel [data-act]').forEach((el) => el.addEventListener('click', () => {
@@ -702,8 +702,8 @@ function renderNotes() {
     <p><b>Content count.</b> Net worth keeps the hero and the change; Budget large drops the limit from the caption; the share strip shows the three largest categories plus Other, and its four rows are the legend. A strip with its rows counts as one list.</p>
     <p><b>StandBy</b> shows the small layouts without the background, red at night. Both use Lock Screen permission: dates and counts by default, financial content only when permitted and visible. <b>Stale</b> adds the update time; space, period, and totals stay. <b>Lock Screen Budget</b> carries the pace status only when amounts are permitted and visible; the tick has a clear gap. Generic and hidden output keeps dates and counts without spending status.</p>
     <p><b>Trip</b> leads with the day count as the figure; medium shows spent of planned as a bar. <b>Rows</b> are 34 pt; a list shows the rows that fit at any text size. <b>States</b> board added.</p>
-    <h2>Open for the owner</h2>
-    <p>The trip cover sticker (flat is the default here). The Harbor palette.</p>
+    <h2>Accepted design direction</h2>
+    <p>Harbor and restrained trip-cover stickers were accepted on 2026-10-08. Flat remains available for comparison.</p>
     ${syNotes()}`;
 }
 function update() { writeHash(); render(); renderPanel(); }

@@ -64,6 +64,9 @@ def verify(root):
                 or not re.fullmatch(r"[0-9a-f]{64}", archive_hash)
             ):
                 raise ValueError(f"Invalid archive source: {name}")
+            # Archives carry no LICENSE file; record terms, or SPDX NOASSERTION when none are stated.
+            if not isinstance(entry.get("license"), str) or not entry["license"].strip():
+                raise ValueError(f"Missing archive license: {name}")
         elif source["type"] == "local":
             if source.get("author") != "po4yka" or entry["license"] != "PolyForm-Noncommercial-1.0.0":
                 raise ValueError(f"Invalid local provenance: {name}")

@@ -159,3 +159,41 @@ Isolated branch validation:
   establish the cause of the coverage difference. Task 3.3 remains open for
   the full gate; no assertion or threshold was weakened.
 - Strict OpenSpec validation and staged `git diff --check`: passed.
+
+## Review fixes
+
+A pull request review on 2026-10-08 found five defects. Each fix is on this branch.
+
+- Design status: DESIGN.md accepted Harbor while the index and mockups called it a
+  proposal. The Harbor and sticker status text, defaults, and the matching
+  `test_design_index` and `test_root_mockup_annotations` assertions moved from the
+  original checkout. The two settings-lane decision rows did not move.
+  `python3 -m unittest discover -s tools/tests -p 'test_design_index.py'`: 8 passed;
+  `-p 'test_root_mockup_*.py'`: 112 passed; `-p 'test_*widget*.py'`: 7 passed.
+  `root-screens.handoff.md` and one `root-screens.html` comment had the same
+  stale status, which a separate review pass found.
+- Harbor dark ink: white on `#4FB0BF` is 2.53:1. DESIGN.md and the visual system
+  now name the `#062A30` ink that the mockups use (6.00:1).
+- Upscaling: a 1023-pixel source exported successfully to a 1024-pixel artwork.
+  `test_undersized_source_fails_instead_of_upscaling` failed for both targets,
+  then passed after the exporter required at least 1024 pixels. The shared
+  fixture is now 1024 pixels. The manifest is written as UTF-8, and cleanup
+  errors no longer hide the original failure.
+- ASCII locale: `test_unicode_subject_exports_under_an_ascii_locale` failed with
+  `'ascii' codec can't decode` from the `sips` output under `LC_ALL=C` and
+  `PYTHONUTF8=0`. It passed after both `sips` calls decoded UTF-8. All 11 exporter
+  tests pass.
+- Archive license: `test_archive_source_without_license_fails` failed for a
+  missing, empty, blank, and non-string value, then passed after the verifier required a
+  recorded license. The archive states no license, so the lock records SPDX
+  `NOASSERTION`. Redistribution terms remain an owner decision.
+- Coverage: the same commit measured 96.44% in the first gate run and 96.46%
+  (`swift test --enable-code-coverage` plus `tools/verify-coverage.py`) in a
+  rerun. Coverage of the unchanged Swift sources is nondeterministic; this
+  branch does not change it. A stable measurement needs a separate change.
+
+After the review fixes, `mise exec -- build-gate -- ./tools/check.sh` exited 0:
+229 tooling tests and all 2,027 Swift tests passed, with 96.46% production line
+coverage against the 96.45% floor. Skill validation, strict OpenSpec validation,
+and `git diff --check` passed. Task 3.2 (clear/tinted Composer variants) and
+task 3.4 (archive redistribution terms) remain open, so the change is not archived.

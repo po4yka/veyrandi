@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / ".agents/skills/ios-app-icons/scripts/export_icon.py"
 
 
-def png(width=16, height=16):
+def png(width=1024, height=1024):
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     # Opaque white art beside fully transparent pixels: never chroma-key white.
@@ -49,7 +49,7 @@ class IconExportTests(unittest.TestCase):
     def artifact(self, result):
         self.assertEqual(result.returncode, 0, result.stderr)
         folder = Path(result.stdout.strip())
-        return folder, json.loads((folder / "manifest.json").read_text())
+        return folder, json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
 
     def test_explicit_source_unicode_palette_dimensions_and_alpha(self):
         (self.root / "newer.png").write_bytes(png(32, 32))
@@ -77,6 +77,12 @@ class IconExportTests(unittest.TestCase):
         self.assertEqual(struct.unpack_from("<H", bitmap, 28)[0], 32)
         self.assertEqual(bitmap[pixels:pixels + 4], b"\xff\xff\xff\xff")
         self.assertEqual(bitmap[pixels + 31 * 4 + 3], 0)
+
+    def test_unicode_subject_exports_under_an_ascii_locale(self):
+        env = dict(os.environ, LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0")
+        folder, manifest = self.artifact(self.run_cli(env=env))
+        self.assertIn("кошka-猫", str(folder))
+        self.assertEqual(manifest["subject"], "кошka 猫")
 
     def test_concurrent_exports_preserve_existing_files_and_treat_text_as_data(self):
         self.output.mkdir()
@@ -115,6 +121,15 @@ class IconExportTests(unittest.TestCase):
         result = self.run_cli(env=env)
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(list(self.output.iterdir()))
+
+    def test_undersized_source_fails_instead_of_upscaling(self):
+        self.source.write_bytes(png(1023, 1023))
+        for target in ("illustration", "app-icon"):
+            with self.subTest(target=target):
+                result = self.run_cli("--target", target)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("at least 1024", result.stderr)
+                self.assertFalse(self.output.exists() and list(self.output.iterdir()))
 
     def test_app_icon_default_and_symbol_only_subject(self):
         _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--subject", "✨"))
