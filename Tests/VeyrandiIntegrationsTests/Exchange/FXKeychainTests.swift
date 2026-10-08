@@ -5,17 +5,79 @@ import VeyrandiCore
 
 @testable import VeyrandiIntegrations
 
-/// Round trips run only on macOS, in a temporary file Keychain per test, so they never touch the login Keychain of
-/// the host user. The unsigned iOS Simulator test host has no Keychain entitlement, so only the tests that do not
-/// call the Keychain run there.
-struct FXKeychainTests {
-    private static func service() -> String { "dev.po4yka.veyrandi.tests.\(UUID().uuidString.lowercased())" }
+private func testService() -> String { "dev.po4yka.veyrandi.tests.\(UUID().uuidString.lowercased())" }
 
-    #if os(macOS)
+/// Tests that do not call the Keychain. They run on macOS and on the unsigned iOS Simulator test host, which has no
+/// Keychain entitlement. `FXKeychainRoundTripTests` covers the Keychain on macOS.
+struct FXKeychainTests {
+    @Test(arguments: ["", "has space", "line\nbreak", "naïve", String(repeating: "a", count: 513)])
+    func invalidCredentialsAreRejected(_ credential: String) async throws {
+        let store = try FXKeychainCredentials(service: testService())
+        await #expect(throws: FXError.invalidRequest) { try await store.save(credential, for: .currencyAPI) }
+    }
+
+    @Test(arguments: ["", String(repeating: "s", count: 201)])
+    func invalidServiceNamesAreRejected(_ service: String) {
+        #expect(throws: FXError.invalidRequest) { try FXKeychainCredentials(service: service) }
+    }
+
+    // MARK: Credential-store errors (F169)
+
+    @Test(arguments: [errSecInteractionNotAllowed, errSecAuthFailed, errSecDecode, errSecParam, errSecNotAvailable])
+    func storeFailuresAreCredentialStoreErrors(_ status: OSStatus) {
+        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.found(status) }
+    }
+
+    @Test func successAndMissingItemAreNotErrors() throws {
+        #expect(try FXKeychainCredentials.found(errSecSuccess))
+        #expect(try !FXKeychainCredentials.found(errSecItemNotFound))
+    }
+
+    @Test(arguments: [nil, Data([0xFF, 0xFE, 0xFD])])
+    func damagedPayloadIsACredentialStoreError(_ data: Data?) {
+        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.token(data) }
+    }
+
+    @Test func utf8PayloadIsReturned() throws {
+        #expect(try FXKeychainCredentials.token(Data("synthetic-token".utf8)) == "synthetic-token")
+    }
+
+    // MARK: Data protection Keychain (F182)
+
+    @Test func productionQueryUsesTheDataProtectionKeychainOnThisDeviceOnly() async throws {
+        let store = try FXKeychainCredentials(service: testService())
+        let (keys, dataProtection, synchronizable) = await inspectIdentity(of: store) {
+            (
+                Set($0.keys.map { $0 as String }), $0[kSecUseDataProtectionKeychain] as? Bool,
+                $0[kSecAttrSynchronizable] as? Bool
+            )
+        }
+        let expected: [CFString] = [
+            kSecClass, kSecAttrService, kSecAttrAccount, kSecAttrSynchronizable, kSecUseDataProtectionKeychain,
+        ]
+        #expect(keys == Set(expected.map { $0 as String }))
+        #expect(dataProtection == true)
+        #expect(synchronizable == false)
+        let attributes = FXKeychainCredentials.attributes(for: "synthetic-token")
+        #expect(attributes[kSecAttrAccessible] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
+    }
+}
+
+/// Reads the query of a store on its actor, because the query holds Keychain values that are not `Sendable`.
+private func inspectIdentity<Result: Sendable>(
+    of store: isolated FXKeychainCredentials, _ read: @Sendable ([CFString: Any]) -> Result
+) -> Result {
+    read(store.identity(.currencyAPI))
+}
+
+#if os(macOS)
+    /// Round trips in a temporary file Keychain per test, so they never touch the login Keychain of the host user.
+    /// They are inside a top-level `#if`, so the iOS semantic analysis does not look up their macOS-only helpers.
+    struct FXKeychainRoundTripTests {
         private func withStore(_ body: (FXKeychainCredentials) async throws -> Void) async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
-            try await body(keychain.store(service: Self.service()))
+            try await body(keychain.store(service: testService()))
         }
 
         @Test func saveReadReplaceAndRemoveRoundTrip() async throws {
@@ -52,8 +114,8 @@ struct FXKeychainTests {
         @Test func twoServicesDoNotCollide() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
-            let first = try keychain.store(service: Self.service())
-            let second = try keychain.store(service: Self.service())
+            let first = try keychain.store(service: testService())
+            let second = try keychain.store(service: testService())
             try await first.save("token-first", for: .currencyAPI)
             let own = try await first.credential(for: .currencyAPI)
             let other = try await second.credential(for: .currencyAPI)
@@ -64,7 +126,7 @@ struct FXKeychainTests {
         @Test func storedItemIsNotSynchronized() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
-            let service = Self.service()
+            let service = testService()
             try await keychain.store(service: service).save("synthetic-token", for: .currencyAPI)
             let query: [CFString: Any] = [
                 kSecClass: kSecClassGenericPassword, kSecAttrService: service,
@@ -83,7 +145,7 @@ struct FXKeychainTests {
         @Test func roundTripItemsStayOutOfTheDefaultKeychain() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
-            let service = Self.service()
+            let service = testService()
             let store = try keychain.store(service: service)
             try await store.save("synthetic-token", for: .currencyAPI)
             let read = try await store.credential(for: .currencyAPI)
@@ -109,80 +171,20 @@ struct FXKeychainTests {
         @Test func aFileKeychainStoreNamesItsKeychainInEveryQuery() async throws {
             let keychain = try TemporaryKeychain()
             defer { keychain.remove() }
-            let store = try keychain.store(service: Self.service())
-            let (useKeychain, searchList, dataProtection) = await inspectIdentity(of: store) {
-                (
-                    $0[kSecUseKeychain] != nil, ($0[kSecMatchSearchList] as? [Any])?.count,
-                    $0[kSecUseDataProtectionKeychain] != nil
-                )
+            let store = try keychain.store(service: testService())
+            // The closure names no macOS-only symbol: the iOS semantic analysis type-checks it.
+            let (keys, searchList) = await inspectIdentity(of: store) {
+                (Set($0.keys.map { $0 as String }), ($0[kSecMatchSearchList] as? [Any])?.count)
             }
-            #expect(useKeychain)
+            let expected: [CFString] = [
+                kSecClass, kSecAttrService, kSecAttrAccount, kSecAttrSynchronizable, kSecUseKeychain,
+                kSecMatchSearchList,
+            ]
+            #expect(keys == Set(expected.map { $0 as String }))
             #expect(searchList == 1)
-            #expect(!dataProtection)
         }
-    #endif
-
-    @Test(arguments: ["", "has space", "line\nbreak", "naïve", String(repeating: "a", count: 513)])
-    func invalidCredentialsAreRejected(_ credential: String) async throws {
-        let store = try FXKeychainCredentials(service: Self.service())
-        await #expect(throws: FXError.invalidRequest) { try await store.save(credential, for: .currencyAPI) }
     }
 
-    @Test(arguments: ["", String(repeating: "s", count: 201)])
-    func invalidServiceNamesAreRejected(_ service: String) {
-        #expect(throws: FXError.invalidRequest) { try FXKeychainCredentials(service: service) }
-    }
-
-    // MARK: Credential-store errors (F169)
-
-    @Test(arguments: [errSecInteractionNotAllowed, errSecAuthFailed, errSecDecode, errSecParam, errSecNotAvailable])
-    func storeFailuresAreCredentialStoreErrors(_ status: OSStatus) {
-        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.found(status) }
-    }
-
-    @Test func successAndMissingItemAreNotErrors() throws {
-        #expect(try FXKeychainCredentials.found(errSecSuccess))
-        #expect(try !FXKeychainCredentials.found(errSecItemNotFound))
-    }
-
-    @Test(arguments: [nil, Data([0xFF, 0xFE, 0xFD])])
-    func damagedPayloadIsACredentialStoreError(_ data: Data?) {
-        #expect(throws: FXError.credentialStoreUnavailable) { try FXKeychainCredentials.token(data) }
-    }
-
-    @Test func utf8PayloadIsReturned() throws {
-        #expect(try FXKeychainCredentials.token(Data("synthetic-token".utf8)) == "synthetic-token")
-    }
-
-    // MARK: Data protection Keychain (F182)
-
-    @Test func productionQueryUsesTheDataProtectionKeychainOnThisDeviceOnly() async throws {
-        let store = try FXKeychainCredentials(service: Self.service())
-        let (keys, dataProtection, synchronizable) = await inspectIdentity(of: store) {
-            (
-                Set($0.keys.map { $0 as String }), $0[kSecUseDataProtectionKeychain] as? Bool,
-                $0[kSecAttrSynchronizable] as? Bool
-            )
-        }
-        let expected: [CFString] = [
-            kSecClass, kSecAttrService, kSecAttrAccount, kSecAttrSynchronizable, kSecUseDataProtectionKeychain,
-        ]
-        #expect(keys == Set(expected.map { $0 as String }))
-        #expect(dataProtection == true)
-        #expect(synchronizable == false)
-        let attributes = FXKeychainCredentials.attributes(for: "synthetic-token")
-        #expect(attributes[kSecAttrAccessible] as? String == kSecAttrAccessibleWhenUnlockedThisDeviceOnly as String)
-    }
-}
-
-/// Reads the query of a store on its actor, because the query holds Keychain values that are not `Sendable`.
-private func inspectIdentity<Result: Sendable>(
-    of store: isolated FXKeychainCredentials, _ read: @Sendable ([CFString: Any]) -> Result
-) -> Result {
-    read(store.identity(.currencyAPI))
-}
-
-#if os(macOS)
     /// A file Keychain in a new temporary folder, created unlocked with a random password. It is not in the search
     /// list of the host user, and `remove()` deletes the Keychain with its items and then the folder.
     private struct TemporaryKeychain {
