@@ -31,4 +31,4 @@
 - [x] 6.1 `swift test --jobs 4 -Xswiftc -warnings-as-errors` passes.
 - [x] 6.2 `./tools/lint.sh` passes.
 - [x] 6.3 `./tools/openspec.sh validate fix-review-residual-deposit-retention --strict --no-interactive` and `./tools/check-specs.sh` pass.
-- [ ] 6.4 The working tree is clean.
+- [x] 6.4 The working tree is clean.

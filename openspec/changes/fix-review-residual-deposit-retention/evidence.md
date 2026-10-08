@@ -14,3 +14,10 @@ TDD applies to every behavior row. A compile error is not red evidence.
 | F50 | DepositRetentionTests.exposureThenPartialReturnThenRetentionCountsTheCashOnce | swift test --filter DepositRetentionTests | n/a, passes without a planning code change (PlanActualState already counted gross once and consumed at retention); it could not be written consistently before, because the ledger forced a second outflow | gross 500, refunded 300, net cash 200, consumed 200, refundable exposure 0, no gap, ledger balance 800 from 1000 |
 | F50 | FundingConsumptionTests: FundingDepositRetentionTests.aDepositExposureConsumesTheFundingThatPaidIt and aRetainedDepositCannotConsumeFundingAgain | swift test --filter FundingDepositRetentionTests | n/a, pass on arrival: a zero movement is never outgoing; the allowed-purpose set cleanup is behavior-neutral | exposure of 200 leaves 100 outstanding; consuming a retained deposit throws missingReference funding consumption actual |
 | F50 | CashRetentionTests.retainedDepositAfterAnExposureConsumesNoCashAgain | swift test --filter CashRetentionTests | Expectation failed: default spending purposes still contained retainedDeposit | request lacks retainedDeposit; only the exposure consumed 500; no gap, no deficit |
+
+## Final gate
+
+- `swift test --jobs 4 -Xswiftc -warnings-as-errors`: 1642 tests in 265 suites passed.
+- `./tools/lint.sh`: no violation.
+- `./tools/openspec.sh validate fix-review-residual-deposit-retention --strict --no-interactive`: valid.
+- `./tools/check-specs.sh`: this change passes. The one failing item is the archived `fix-review-reporting-ui-app` change, which has two open tasks (30.5 Simulator run and 30.6 merge of `feat/summary-card`) that predate this change, so `./tools/check.sh` stops at that step on `origin/main` as well.
