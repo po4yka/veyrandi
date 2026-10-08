@@ -1,6 +1,7 @@
 import Foundation
 
 public struct ExchangeRateBasis: Hashable, DomainEntity {
+    public static let stableTag = "ExchangeRateBasis"
     public let id: EntityID<ExchangeRateBasis>
     public let pair: CurrencyPair
     public let rate: ExactDecimal

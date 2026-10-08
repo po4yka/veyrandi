@@ -46,6 +46,7 @@ public struct FundingDefinition: Hashable, Sendable {
 }
 
 public struct FundingTarget: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "FundingTarget"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -96,6 +97,7 @@ public struct FundingAssignment: Hashable, Sendable {
 }
 
 public struct FundingAllocation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "FundingAllocation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let target: ScopedReference<FundingTarget>
@@ -145,6 +147,7 @@ public enum FundingUseKind: Hashable, Sendable {
 }
 
 public struct FundingUse: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "FundingUse"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let allocation: ScopedReference<FundingAllocation>

@@ -59,6 +59,7 @@ public enum SpaceMode: Hashable, Sendable {
 }
 
 public struct Space: Hashable, Sendable, DomainEntity {
+    public static let stableTag = "Space"
     public let id: SpaceID
     public let name: String
     public let mode: SpaceMode

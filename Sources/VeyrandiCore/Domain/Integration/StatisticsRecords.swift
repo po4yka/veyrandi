@@ -31,6 +31,7 @@ public struct ComparisonDefinition: Hashable, Sendable {
 }
 
 public struct ComparisonProfile: Hashable, DomainEntity {
+    public static let stableTag = "ComparisonProfile"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let owner: EntityID<LocalIdentity>
@@ -99,6 +100,7 @@ public struct FormulaInput: Hashable, Sendable {
 }
 
 public struct StatisticalObservation: Hashable, DomainEntity {
+    public static let stableTag = "StatisticalObservation"
     public let id: EntityID<Self>
     public let definition: ComparisonDefinition
     public let value: FormulaValue
@@ -143,6 +145,7 @@ public struct FactResult: Hashable, Sendable {
 }
 
 public struct SavedFact: Hashable, DomainEntity {
+    public static let stableTag = "SavedFact"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let profile: ScopedReference<ComparisonProfile>

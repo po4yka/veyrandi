@@ -62,6 +62,7 @@ public struct ConsentTerms: Hashable, Sendable {
 }
 
 public struct ConsentScope: Hashable, DomainEntity {
+    public static let stableTag = "ConsentScope"
     public let id: EntityID<Self>
     public let owner: EntityID<LocalIdentity>
     public let terms: ConsentTerms
@@ -101,6 +102,7 @@ public struct AnalysisRequest: Hashable, Sendable {
 }
 
 public struct AIProfile: Hashable, DomainEntity {
+    public static let stableTag = "AIProfile"
     public let id: EntityID<Self>
     public let provider: EntityID<ProviderProfile>
     public let modelID: String
@@ -118,6 +120,7 @@ public struct AIProfile: Hashable, DomainEntity {
 }
 
 public struct ModelCapability: Hashable, DomainEntity {
+    public static let stableTag = "ModelCapability"
     public let profile: EntityID<AIProfile>
     public let supportedLanguages: Set<String>
     public let contextTokenLimit: Int

@@ -47,6 +47,7 @@ public struct ProviderActionTerms: Hashable, Sendable {
 
 /// An inspectable external request. Creating it performs no provider operation.
 public struct ActionIntent: Hashable, DomainEntity {
+    public static let stableTag = "ActionIntent"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let requestID: UUID
@@ -77,6 +78,7 @@ public struct ActionIntent: Hashable, DomainEntity {
 }
 
 public struct AuthorizationResult: Hashable, DomainEntity {
+    public static let stableTag = "AuthorizationResult"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let intent: ScopedReference<ActionIntent>
@@ -108,6 +110,7 @@ public struct AuthorizationResult: Hashable, DomainEntity {
 }
 
 public struct ActionOutcomeEvidence: Hashable, DomainEntity {
+    public static let stableTag = "ActionOutcomeEvidence"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let authorization: ScopedReference<AuthorizationResult>

@@ -31,6 +31,7 @@ public struct PriceBasis: Hashable, Sendable {
 }
 
 public struct PriceObservation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PriceObservation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let asset: ScopedReference<Asset>

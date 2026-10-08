@@ -38,6 +38,7 @@ public struct ObligationTerms: Hashable, Sendable {
 }
 
 public struct Obligation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Obligation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: ObligationTerms
@@ -86,6 +87,7 @@ public struct CoverageAmounts: Hashable, Sendable {
 }
 
 public struct PaidCoverage: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "PaidCoverage"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let obligation: ScopedReference<Obligation>

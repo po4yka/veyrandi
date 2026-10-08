@@ -22,6 +22,7 @@ public struct DebtDefinition: Hashable, Sendable {
 }
 
 public struct Debt: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Debt"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: DebtDefinition
@@ -36,6 +37,7 @@ public struct Debt: DomainEntity, Hashable, Sendable {
 }
 
 public struct DebtTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DebtTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let debt: ScopedReference<Debt>

@@ -67,6 +67,7 @@ public struct RecurrenceSettings: Hashable, Sendable {
 }
 
 public struct RecurrenceTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "RecurrenceTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let effective: FinancialDateRange
@@ -91,6 +92,7 @@ public struct RecurrenceTerms: DomainEntity, Hashable, Sendable {
 }
 
 public struct RecurrenceRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "RecurrenceRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -134,6 +136,7 @@ public enum OccurrenceOutcome: Hashable, Sendable {
 }
 
 public struct Occurrence: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Occurrence"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let key: OccurrenceKey

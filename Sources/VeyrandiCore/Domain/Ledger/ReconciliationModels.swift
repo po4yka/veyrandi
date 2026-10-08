@@ -30,6 +30,7 @@ public struct ReconciliationBasis: Hashable, Sendable {
 }
 
 public struct Reconciliation: Hashable, DomainEntity {
+    public static let stableTag = "Reconciliation"
     public let id: EntityID<Reconciliation>
     public let metadata: RecordMetadata
     public let basis: ReconciliationBasis

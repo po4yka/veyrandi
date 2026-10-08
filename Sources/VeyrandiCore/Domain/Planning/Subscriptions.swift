@@ -1,4 +1,5 @@
 public struct Subscription: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Subscription"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String
@@ -21,6 +22,7 @@ public struct Subscription: DomainEntity, Hashable, Sendable {
 }
 
 public struct SubscriptionTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SubscriptionTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let subscription: ScopedReference<Subscription>
@@ -43,6 +45,7 @@ public struct SubscriptionTerms: DomainEntity, Hashable, Sendable {
 public enum ServiceIntervalKind: String, Hashable, Sendable { case trial, prepaid, active, grace }
 
 public struct ServiceInterval: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ServiceInterval"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let subscription: ScopedReference<Subscription>

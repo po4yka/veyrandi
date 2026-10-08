@@ -43,6 +43,7 @@ public struct DepositPolicy: Hashable, Sendable {
 }
 
 public struct DepositAgreement: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DepositAgreement"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let accountUnit: ScopedReference<AccountUnit>
@@ -83,6 +84,7 @@ extension DepositAgreement {
 }
 
 public struct DepositTerms: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "DepositTerms"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let agreement: ScopedReference<DepositAgreement>

@@ -13,6 +13,7 @@ public struct LotBasis: Hashable, Sendable {
 }
 
 public struct CostLot: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CostLot"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let position: ScopedReference<AssetPosition>
@@ -44,6 +45,7 @@ public struct CostLot: DomainEntity, Hashable, Sendable {
 }
 
 public struct LotDisposal: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "LotDisposal"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let lot: ScopedReference<CostLot>
@@ -81,6 +83,7 @@ extension CorporateActionKind {
 }
 
 public struct CorporateAction: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CorporateAction"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let asset: ScopedReference<Asset>

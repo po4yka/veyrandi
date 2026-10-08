@@ -1,6 +1,7 @@
 import Foundation
 
 public struct LocalIdentity: Hashable, DomainEntity {
+    public static let stableTag = "LocalIdentity"
     public let id: EntityID<Self>
     public let displayName: String
 
@@ -22,6 +23,7 @@ public enum MembershipState: Hashable, Sendable {
 }
 
 public struct SpaceMember: Hashable, DomainEntity {
+    public static let stableTag = "SpaceMember"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let identityID: EntityID<LocalIdentity>
@@ -90,6 +92,7 @@ public struct AccessPolicy: Hashable, Sendable {
 
 /// Product rights only. This record does not prove enforcement by a remote service.
 public struct RoleGrant: Hashable, DomainEntity {
+    public static let stableTag = "RoleGrant"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let policy: AccessPolicy
@@ -142,6 +145,7 @@ public struct InvitationTerms: Hashable, Sendable {
 }
 
 public struct SpaceInvitation: Hashable, DomainEntity {
+    public static let stableTag = "SpaceInvitation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let terms: InvitationTerms

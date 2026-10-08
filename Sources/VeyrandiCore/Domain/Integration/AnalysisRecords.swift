@@ -1,6 +1,7 @@
 import Foundation
 
 public struct AIConversation: Hashable, DomainEntity {
+    public static let stableTag = "AIConversation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let profile: EntityID<AIProfile>
@@ -22,6 +23,7 @@ public enum AnalysisRunState: Hashable, Sendable {
 }
 
 public struct AnalysisRun: Hashable, DomainEntity {
+    public static let stableTag = "AnalysisRun"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let conversation: ScopedReference<AIConversation>
@@ -118,6 +120,7 @@ public struct SnapshotReference: Hashable, Sendable {
 }
 
 public struct ContextManifest: Hashable, DomainEntity {
+    public static let stableTag = "ContextManifest"
     public let id: EntityID<Self>
     public let run: ScopedReference<AnalysisRun>
     public let cutoff: Date
@@ -248,6 +251,7 @@ public enum ProposedChange: Hashable, Sendable {
 
 /// A versioned draft only. There is no execution or confirmation method.
 public struct AnalysisProposal: Hashable, DomainEntity {
+    public static let stableTag = "AnalysisProposal"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let run: ScopedReference<AnalysisRun>
@@ -323,6 +327,7 @@ public struct UsageAmounts: Hashable, Sendable {
 }
 
 public struct UsageRecord: Hashable, DomainEntity {
+    public static let stableTag = "UsageRecord"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let run: ScopedReference<AnalysisRun>

@@ -1,4 +1,5 @@
 public struct ForecastAssumption: Hashable, DomainEntity {
+    public static let stableTag = "ForecastAssumption"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let money: Money?

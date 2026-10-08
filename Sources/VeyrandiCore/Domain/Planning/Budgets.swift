@@ -28,6 +28,7 @@ public struct BudgetDefinition: Hashable, Sendable {
 }
 
 public struct Budget: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Budget"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: BudgetDefinition
@@ -58,6 +59,7 @@ public struct BudgetPeriodDefinition: Hashable, Sendable {
 }
 
 public struct BudgetPeriod: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BudgetPeriod"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let budget: ScopedReference<Budget>
@@ -104,6 +106,7 @@ public struct BudgetSelection: Hashable, Sendable {
 }
 
 public struct BudgetRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BudgetRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let budget: ScopedReference<Budget>
@@ -126,6 +129,7 @@ public struct BudgetRule: DomainEntity, Hashable, Sendable {
 }
 
 public struct SavingsGoal: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "SavingsGoal"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let target: ScopedReference<FundingTarget>

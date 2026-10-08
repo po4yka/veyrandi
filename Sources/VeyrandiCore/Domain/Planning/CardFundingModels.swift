@@ -1,4 +1,5 @@
 public struct CardReserveBinding: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardReserveBinding"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let card: ScopedReference<AccountUnit>
@@ -46,6 +47,7 @@ public struct CardFundingRequest: Hashable, Sendable {
     }
 }
 public struct CardReserveLink: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "CardReserveLink"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let request: CardFundingRequest

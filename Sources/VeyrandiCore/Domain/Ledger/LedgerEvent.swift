@@ -4,6 +4,7 @@ public enum ComponentPurpose: String, Hashable, Sendable, CaseIterable {
 }
 
 public struct EventComponent: Hashable, DomainEntity {
+    public static let stableTag = "EventComponent"
     public let id: EntityID<EventComponent>
     public let metadata: RecordMetadata
     public let purpose: ComponentPurpose
@@ -26,6 +27,7 @@ public struct EventComponent: Hashable, DomainEntity {
 }
 
 public struct AccountMovement: Hashable, DomainEntity {
+    public static let stableTag = "AccountMovement"
     public let id: EntityID<AccountMovement>
     public let metadata: RecordMetadata
     public let component: ScopedReference<EventComponent>
@@ -91,6 +93,7 @@ public struct LedgerEventContent: Hashable, Sendable {
 }
 
 public struct LedgerEvent: Hashable, DomainEntity {
+    public static let stableTag = "LedgerEvent"
     public let id: EntityID<LedgerEvent>
     public let metadata: RecordMetadata
     public let dates: DateRoles

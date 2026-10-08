@@ -1,6 +1,7 @@
 public enum BusinessPurpose: String, Hashable, Sendable { case income, expense, assetPurchase, reimbursement }
 
 public struct BusinessAllocation: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "BusinessAllocation"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let component: ScopedReference<EventComponent>
@@ -37,6 +38,7 @@ public struct BusinessAllocationDefinition: Hashable, Sendable {
 public enum ManualTaxMethod: Hashable, Sendable { case rate(ExactDecimal), fixed(Money) }
 
 public struct ManualTaxRule: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ManualTaxRule"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String

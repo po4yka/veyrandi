@@ -21,6 +21,7 @@ public struct ContextDefinition: Hashable, Sendable {
 }
 
 public struct Context: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Context"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let definition: ContextDefinition
@@ -52,6 +53,7 @@ public enum ContextTarget: Hashable, Sendable {
 public enum ContextAttribution: Hashable, Sendable { case fullReference, apportioned(Money) }
 
 public struct ContextLink: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "ContextLink"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let context: ScopedReference<Context>
@@ -111,6 +113,7 @@ public struct GeoLocation: Hashable, Sendable {
 }
 
 public struct Place: DomainEntity, Hashable, Sendable {
+    public static let stableTag = "Place"
     public let id: EntityID<Self>
     public let metadata: RecordMetadata
     public let name: String

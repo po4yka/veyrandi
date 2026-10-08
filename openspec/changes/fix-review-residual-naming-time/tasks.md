@@ -17,9 +17,9 @@
 
 ## 4. F23 Stable entity tags
 
-- [ ] 4.1 Add `stableTag` to `DomainEntity` with a temporary reflecting default, add the order test with two entity types whose tags sort opposite to their names, and observe it fail.
-- [ ] 4.2 Make `EntityPointer` keep `stableTag` instead of `typeName`, order by it, and observe the test pass.
-- [ ] 4.3 Add the scan test for tag equals type name and unique tags, remove the default, add `stableTag` to every conforming type, and observe the build and all tests pass. (The scan test passes only after the mechanical edit, so it is red before it.)
+- [x] 4.1 Add `stableTag` to `DomainEntity` with a temporary reflecting default, add the order test with two entity types whose tags sort opposite to their names, and observe it fail.
+- [x] 4.2 Make `EntityPointer` keep `stableTag` instead of `typeName`, order by it, and observe the test pass.
+- [x] 4.3 Add the scan test for tag equals type name and unique tags, remove the default, add `stableTag` to every conforming type, and observe the build and all tests pass. (The scan test passes only after the mechanical edit, so it is red before it.)
 
 ## 5. Verification
 

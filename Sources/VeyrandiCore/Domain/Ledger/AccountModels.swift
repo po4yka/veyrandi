@@ -18,6 +18,7 @@ public struct AccountInclusionPolicy: Hashable, Sendable {
 }
 
 public struct Account: Hashable, DomainEntity {
+    public static let stableTag = "Account"
     public let id: EntityID<Account>
     public let metadata: RecordMetadata
     public let name: String
@@ -44,6 +45,7 @@ public struct Account: Hashable, DomainEntity {
 }
 
 public struct AccountUnit: Hashable, DomainEntity {
+    public static let stableTag = "AccountUnit"
     public let id: EntityID<AccountUnit>
     public let metadata: RecordMetadata
     public let account: ScopedReference<Account>
@@ -72,6 +74,7 @@ public struct AccountUnit: Hashable, DomainEntity {
 }
 
 public struct AccountOpening: Hashable, DomainEntity {
+    public static let stableTag = "AccountOpening"
     public let id: EntityID<AccountOpening>
     public let metadata: RecordMetadata
     public let accountUnit: ScopedReference<AccountUnit>
