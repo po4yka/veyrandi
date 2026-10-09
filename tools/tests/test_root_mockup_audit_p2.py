@@ -27,7 +27,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             const variants = ['mode:dark', 'pal:lagoon', 'size:xxL', 'lead:ink',
                               'chips:flat', 'profile:compact', 'lang:ru', 'hash'];
             const fields = {
-              entry: {'entry-title':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'},
+              entry: {'entry-payee':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'},
               cover: {'cover-source':'groceries', 'cover-amount':'5.00'},
               search: {'search-query':'Market'},
               ai: {'ai-query':'What changed this month?'},
@@ -37,7 +37,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               if (task === 'entry') { click('add'); click('entry:Expense'); }
               if (task === 'cover') { page.document.querySelector('[data-go="planning"]').click(); click('cover:eating'); }
               if (task === 'search') { page.document.querySelector('[data-go="transactions"]').click(); click('search'); }
-              if (task === 'ai') { page.document.querySelector('[data-go="analytics"]').click(); click('ai'); }
+              if (task === 'ai') { page.run("ST.ai.route = 'device'"); page.document.querySelector('[data-go="analytics"]').click(); click('ai'); }
               for (const variant of variants) {
                 for (const [id, value] of Object.entries(values)) page.nodes[id].value = value;
                 if (variant === 'hash') {
@@ -57,9 +57,9 @@ class RootMockupAuditP2Tests(unittest.TestCase):
 
     def test_dirty_entry_dismissal_keeps_or_explicitly_discards_fields(self):
         self.run_script("""
-            for (const dismissal of ['Close', 'Cancel', 'Escape']) {
+            for (const dismissal of ['Close', 'Back', 'Escape']) {
               click('add'); click('entry:Expense');
-              const values = {'entry-title':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'};
+              const values = {'entry-payee':'Draft lunch', 'entry-amount':'12.34', 'entry-date':'2026-09-19'};
               for (const [id, value] of Object.entries(values)) page.nodes[id].value = value;
               const dismiss = () => {
                 const dialog = page.document.querySelector('[role="dialog"]');
@@ -74,7 +74,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               dismiss(); click('discard-entry');
               assert.equal(page.document.querySelector('[role="dialog"]'), null);
               click('add'); click('entry:Expense');
-              assert.equal(page.nodes['entry-title'].value, '');
+              assert.equal(page.nodes['entry-payee'].value, '');
               assert.equal(page.nodes['entry-amount'].value, '');
               assert.equal(page.nodes['entry-date'].value, '2026-09-24');
               click('close');
@@ -86,17 +86,17 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             assert.ok(page.document.querySelector('[data-action="keep-entry"]'), 'date-only change is dirty');
             click('keep-entry');
             assert.equal(page.nodes['entry-date'].value, '2026-09-20');
-            page.nodes['entry-title'].value = 'Reviewed lunch';
+            page.nodes['entry-payee'].value = 'Reviewed lunch';
             page.nodes['entry-amount'].value = '7.80';
-            click('review-entry'); click('close'); click('keep-entry');
-            assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Reviewed lunch'));
-            click('entry:Expense');
+            click('close'); click('keep-entry');
+            assert.equal(page.nodes['entry-payee'].value, 'Reviewed lunch');
+            click('entry-type:Expense');
             assert.equal(page.nodes['entry-amount'].value, '7.80');
             click('close');
             page.document.querySelector('[data-act="lang:ru"]').click();
             assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Продолжить ввод'));
             page.document.querySelector('[role="dialog"]').dispatchEvent({type:'keydown',key:'Escape'});
-            assert.equal(page.nodes['entry-title'].value, 'Reviewed lunch');
+            assert.equal(page.nodes['entry-payee'].value, 'Reviewed lunch');
             assert.equal(page.nodes['entry-amount'].value, '7.80');
             click('close');
             page.document.querySelector('[data-act="scenario:normal"]').click();
@@ -120,7 +120,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               const sourceText = parent.textContent;
               const scope = page.document.querySelector('.stepper')?.textContent || '';
               const space = page.document.querySelector('.spacebtn')?.textContent || '';
-              parent.scrollTop = 217;
+              parent.querySelector('.body').scrollTop = 217; /* the sheet body is the scroller */
               const recordAction = parent.querySelector('[data-action^="record:"]').dataset.action;
               click(recordAction);
               const back = page.document.querySelector('[data-action="sheet-back"]');
@@ -128,7 +128,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
               back.click();
               const restored = page.document.querySelector('[role="dialog"]');
               assert.equal(restored.textContent, sourceText);
-              assert.equal(restored.scrollTop, 217);
+              assert.equal(restored.querySelector('.body').scrollTop, 217);
               assert.equal(page.document.activeElement.dataset.action, recordAction);
               assert.equal(page.document.querySelector('.stepper')?.textContent || '', scope);
               assert.equal(page.document.querySelector('.spacebtn')?.textContent || '', space);
@@ -166,9 +166,9 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             click('agenda-expand');
             const sheet = () => page.document.querySelector('[role="dialog"]');
             assert.ok(sheet(), 'Expand opens the month sheet');
-            assert.ok(sheet().querySelector('[data-action="agenda-day:2026-09-01"]'));
+            assert.ok(sheet().querySelector('[data-day="2026-09-01"]'), 'the month grid keeps every day of the month, a day before today as an inactive tile');
             assert.equal(sheet().querySelector('[data-weekday]').getAttribute('data-weekday'), '1');
-            const firstDayIndex = () => [...sheet().querySelector('#month-grid').children].findIndex(x => x.dataset.action === 'agenda-day:2026-09-01');
+            const firstDayIndex = () => [...sheet().querySelector('#month-grid').children].findIndex(x => x.dataset.day === '2026-09-01');
             assert.equal(firstDayIndex(), 1, 'Tuesday 1 Sep follows one Monday-first gap');
             const selectedDate = '2026-09-30';
             click('agenda-day:' + selectedDate);

@@ -25,6 +25,12 @@ state to all embeds:
 | `size` | `L`, `xxL` | root screens, calendar, widgets |
 | `lang` | `en`, `ru` | root screens, card catalogs |
 | `weekStart` | `monday`, `sunday` | root screens, calendar |
+| `motion` | `full`, `reduced` | root screens |
+
+Every current mockup also reads `frame=1`, a frame mode for the index: the review
+header, panels, and notes are hidden and the page shows the device or the boards
+alone. The Screens wall of the index loads each mockup this way, scaled, and
+mounts a frame only when it scrolls into view.
 
 Each mockup adds its own keys, for example `screen` on the root screens, `view`
 on the calendar, `look` and `hidden` on the widgets, and `sticker`, `card`, and
@@ -38,6 +44,23 @@ it owns.
 `test_design_index.py`, which checks that every mockup is registered in the
 index and the catalog, links back to the index, accepts the shared keys, and
 listens for address changes, and that the index loads no network resource.
+`test_design_index_foundations.py` checks that each Foundations part is a rule
+column beside a specimen stage, that no rule line is lost behind the Full rule
+disclosure, and that the stage follows the shared review state.
+`test_design_index_charts.py` checks the chart gallery of the Charts part and
+compares its control order, week labels, column radius, and fixture values with
+the root mockup.
+`test_design_index_motion.py` checks the motion board of the Motion part: the
+replayable specimens, their tokens compared with the root mockup, the Motion
+review key, and the DESIGN.md section 10 table kept as text.
+`test_design_index_screens.py` checks the Screens wall: five root frames and one
+frame per other mockup, the links that carry the shared state, the frames mounted
+only when visible, the frame key in every mockup, and the artifact cards kept to a
+summary with the details in a disclosure.
+`test_design_index_decisions.py` checks the Open decisions cards: one card for
+each decision with its full text, the header counts derived from the list, the
+grouping and order, the state and area filters, and the A/B frames whose option
+keys each mockup reads.
 The tests do not render a browser; the OpenSpec evidence files named in the
 index record the observed browser checks. Research notes and captures stay in
 the ignored `.local-output/design-research/` directory.

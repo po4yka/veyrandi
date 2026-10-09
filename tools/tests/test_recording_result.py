@@ -5,7 +5,7 @@ import sys
 import unittest
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from verify_recording import CASES, CARD_CASES, verify_summary
+from verify_recording import CASES, CARD_CASES, ORB_CASES, verify_summary
 
 SHELL_NAMES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
                "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover", "testPrivacyCoverSheet"}
@@ -35,8 +35,23 @@ class RecordingResultTests(unittest.TestCase):
         self.assertTrue(CARD_CASES <= CASES)
 
     def test_shell_cases_complete_the_inventory(self):
-        self.assertEqual(CASES - CARD_CASES, SHELL_NAMES)
-        self.assertEqual(len(CASES), 21)
+        self.assertEqual(CASES - CARD_CASES - ORB_CASES, SHELL_NAMES)
+        self.assertEqual(len(CASES), 32)
+
+    def test_orb_sequences_require_both_appearances_and_contrasts(self):
+        self.assertTrue({"testOrbSequencesLight", "testOrbSequencesDark",
+                         "testOrbSequencesIncreasedContrastLight",
+                         "testOrbSequencesIncreasedContrastDark"} <= ORB_CASES)
+        self.assertEqual(len(ORB_CASES), 11)
+
+    def test_recording_without_a_sequence_is_rejected(self):
+        summary = recording_summary()
+        summary["testFailures"] = [
+            failure for failure in summary["testFailures"]
+            if failure["testName"] != "testOrbSequencesDark()"
+        ]
+        with self.assertRaises(ValueError):
+            verify_summary(summary)
 
     def test_recording_cannot_hide_an_extra_failure(self):
         for name in sorted(PASSING_NAMES):

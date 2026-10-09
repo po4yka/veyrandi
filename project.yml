@@ -73,6 +73,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.coretests
         GENERATE_INFOPLIST_FILE: "YES"
+  VeyrandiMotionTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiMotionTests
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.motiontests
+        GENERATE_INFOPLIST_FILE: "YES"
   VeyrandiTypographyTests:
     type: bundle.unit-test
     platform: iOS
@@ -185,6 +197,7 @@ schemes:
       gatherCoverageData: true
       targets:
         - VeyrandiCoreTests
+        - VeyrandiMotionTests
         - VeyrandiTypographyTests
         - VeyrandiCardTests
         - VeyrandiShellTests

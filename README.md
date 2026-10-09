@@ -161,3 +161,16 @@ only, and each copy must keep the license terms and the `Required Notice` line.
 The license gives no right to use the Veyrandi name or the app icon as a brand.
 Vendored skills
 retain their own licenses.
+
+## Native processing indicators
+
+`VeyrandiUI` provides `ThinkingOrb` and `ThinkingOrbStatusRow`. The caller supplies
+a pattern, a localized status, active state, and an optional cancellation action.
+The component performs no work and reports no progress percentage. Existing
+Home and Difference card loading behavior is unchanged.
+
+In a Debug build, launch with `-show-thinking-orbs` to inspect the native gallery.
+It contains synthetic examples only and is absent from Release. The public
+indicator supports separately tuned 20-point inline and 64-point regular sizes,
+Reduce Motion, and scene/scroll lifecycle suspension. Covered workflows must
+set `isActive` to false.

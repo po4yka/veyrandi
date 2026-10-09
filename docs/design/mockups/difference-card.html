@@ -162,7 +162,7 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .card .hero{margin-top:8px}
 .card .sent{font-size:calc(var(--sent,22px)*.91);margin-top:12px}
 /* ===== chips (stickers fragment). Solid colors only: no gradient and no glass material. ===== */
-/* --- flat (default): the original rules, unchanged --- */
+/* --- flat (alternative): the original rules, unchanged --- */
 .chip{display:inline-flex;align-items:center;gap:5px;padding:.1em .5em .1em .38em;border-radius:999px;background:color-mix(in srgb,var(--chipc) var(--lead-mix),var(--lead));color:var(--lead-ink);font:500 .86em var(--font-display);white-space:nowrap;vertical-align:-.06em}
 .chip .lc{width:1em;height:1em;color:var(--chipc);flex:none}
 .chip.neutral{background:var(--lead-fill)}
@@ -461,6 +461,11 @@ main.stage{padding:22px 24px 60px;overflow:auto}
 .menu .lc{width:20px;height:20px}
 .menu div.destructive{color:var(--neg)}
 header.top .family{margin-left:auto;align-self:center;white-space:nowrap;font-size:13px;color:#1F3A8A}
+/* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
+body.frame{display:block;min-height:0;background:transparent}
+html:has(body.frame){background:transparent}
+body.frame header.top,body.frame aside,body.frame .stage .meta,body.frame .stage .foot{display:none}
+body.frame .stage,body.frame main.stage{padding:12px;overflow:visible}
 </style>
 </head>
 <body>
@@ -487,12 +492,13 @@ function lc(name, o = {}) {
 }
 
 /* ===== review state ===== */
-const S = { dark: false, ink: false, pal: 'lagoon', sticker: 'flat', card: 'lead', width: 375, lang: 'en' };
-const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F', true], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
+const S = { dark: false, ink: false, pal: 'harbor', sticker: 'sticker', card: 'lead', width: 375, lang: 'en' };
+const PALS = [['lagoon', 'Lagoon', '#4358D8'], ['harbor', 'Harbor', '#1F6F7F'], ['verdant', 'Verdant', '#356B53'], ['twilight', 'Twilight', '#6554C0'], ['copper', 'Copper', '#97553E']];
 /* The address mirrors the review state, so a link and the design documentation index open the same view. */
 function readHash() {
   let h;
   try { h = new URLSearchParams(location.hash.slice(1)); } catch (e) { return; }
+  if (h.get('frame') === '1') document.body?.classList.add('frame');
   if (['light', 'dark', 'ink'].includes(h.get('mode'))) { S.dark = h.get('mode') === 'dark'; S.ink = h.get('mode') === 'ink'; }
   if (STICKER_STYLES.some((st) => st.id === h.get('sticker'))) S.sticker = h.get('sticker');
   if (CARD_STYLES.some((st) => st.id === h.get('card'))) S.card = h.get('card');
@@ -711,8 +717,8 @@ const BASE = { diff: 2031.78, income: 3410.00, expense: 1378.22, cat: ['housing'
 /* ===== stickers fragment: chip styles, chip kinds, and their review boards =====
    The template inserts this script after BASE and before GROUPS. */
 const STICKER_STYLES = [
-  { id: 'flat', label: 'Flat (default)', proposal: false, note: 'Capsule in the category tile color or the sheet fill. The glyph uses the identity color. DESIGN.md §4.' },
-  { id: 'sticker', label: 'Sticker', proposal: true, note: 'A tilted solid tile overlaps the leading edge of a neutral pill. Light appearance: a white keyline and a shadow. Dark and Ink: a keyline in the sheet color and no shadow.' },
+  { id: 'flat', label: 'Flat', proposal: false, note: 'Capsule in the category tile color or the sheet fill. The glyph uses the identity color. DESIGN.md §4.' },
+  { id: 'sticker', label: 'Sticker (default)', proposal: false, note: 'A tilted solid tile overlaps the leading edge of a neutral pill. Light appearance: a white keyline and a shadow. Dark and Ink: a keyline in the sheet color and no shadow.' },
   { id: 'outline', label: 'Outline', proposal: true, note: 'No fill. A 1 pt keyline in the identity color at reduced opacity. The glyph uses the identity color.' },
   { id: 'tile', label: 'Tile', proposal: true, note: 'An upright rounded-square tile, like an app icon, with a keyline. It overlaps the leading edge of a neutral pill.' },
   { id: 'stack', label: 'Stack', proposal: true, note: 'Round marks, because the pill is round. A group fans two or three discs over the leading edge. One entity shows one small disc inside the pill.' },
@@ -860,7 +866,7 @@ function renderChip(spec, lang, style) {
    Dates use U+00A0 between the day and the month. */
 const STK_REF = ['You earned {income} and spent {expense}. The largest share went to {chip} {amount}.', 'Вы получили {income} и потратили {expense}. Больше всего — {chip}: {amount}.'];
 const STK_REF_VARS = { income: { amount: 3410.00 }, expense: { amount: 1378.22 }, chip: { chip: 'housing' }, amount: { amount: 752.50 } };
-const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, ...BASE, sentence: STK_REF, vars: STK_REF_VARS, sticker: id, proposal: id !== 'flat', why, ...more });
+const stkRef = (id, title, why, more = {}) => ({ id: 'stk-style-' + id, title, ...BASE, sentence: STK_REF, vars: STK_REF_VARS, sticker: id, proposal: !['flat', 'sticker'].includes(id), why, ...more });
 
 /* chip fixtures, synthetic and consistent with the catalog (September 2026, EUR) */
 const STK_FIX = {
@@ -881,8 +887,8 @@ const STK_FIX = {
 };
 
 const STICKER_GROUPS = [
-  { id: 'sticker-styles', title: 'Chip styles', why: 'The reference card once for each chip style. Each board keeps its style when the panel changes. Flat is the default (DESIGN.md §4); every other style is a proposal. In every style a chip is not taller than the sentence line. The fit rule applies to every style: a chip that does not fit on one line shows its glyph and words without a capsule, and the glyph stays with the first word.', cases: [
-    stkRef('flat', 'Flat', 'A capsule in the category tile color, the category glyph in the category color, and the name in the label color. This is the default.', { sub: 'default' }),
+  { id: 'sticker-styles', title: 'Chip styles', why: 'The reference card once for each chip style. Each board keeps its style when the panel changes. Sticker is the default (DESIGN.md §9); Flat is an alternative; other styles remain proposals. In every style a chip is not taller than the sentence line. The fit rule applies to every style: a chip that does not fit on one line shows its glyph and words without a capsule, and the glyph stays with the first word.', cases: [
+    stkRef('flat', 'Flat', 'A capsule in the category tile color, the category glyph in the category color, and the name in the label color. This is the flat alternative.', { sub: 'alternative' }),
     stkRef('sticker', 'Sticker', 'A solid tile in the category color, tilted by 8 degrees. It overlaps the leading edge of a neutral pill and is not taller than the text line. Light appearance: a white mark, a white keyline, and a shadow; the pill is white on Paper. Dark and Ink: a near-black mark, a keyline in the sheet color, and no shadow.'),
     stkRef('outline', 'Outline', 'No fill. A 1 pt keyline in the category color at 45 % opacity. The glyph uses the category color and the name uses the label color.'),
     stkRef('tile', 'Tile', 'An upright rounded-square tile with a 26 % corner radius, like an app icon. It overlaps the leading edge of a neutral pill. The keyline is white in light appearance and the sheet color in Dark and Ink. The tile is solid; no gradient.'),
@@ -1180,7 +1186,7 @@ function renderNotes() {
       <li>Dynamic Type: the period control, glyphs, cover band, and figures scale with the size tokens; the state word is larger than the sentence.</li>
       <li>Russian: a chip follows a dash or a colon, never a preposition; a day never separates from its month; "неполный" and "Неполные данные".</li>
       <li>Hidden mode speaks the hidden statement once; the rate chip has a spoken form.</li>
-      <li>Spacing on the 4/8/12/16/24/32 scale; action buttons are capsules; Lagoon is the default palette; the trip tile is neutral; Tag and Mono keep category identity by falling back to the flat chip.</li>
+      <li>Spacing on the 4/8/12/16/24/32 scale; action buttons are capsules; Harbor is the default palette; the trip tile is neutral; Tag and Mono keep category identity by falling back to the flat chip.</li>
     </ul>
     <h2>Open for the owner</h2>
     <ul>

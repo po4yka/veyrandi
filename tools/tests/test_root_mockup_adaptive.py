@@ -61,7 +61,7 @@ console.log(JSON.stringify(p.run('[chipFitsLine(200, 196, 4), chipFitsLine(200, 
     def test_adaptive_rules_do_not_truncate_names_and_grow_controls(self):
         source = MOCKUP.read_text()
         css = source.split('<style>')[1].split('</style>')[0]
-        self.assertFalse('text-overflow:ellipsis' in css, 'critical text must wrap')
+        self.assertEqual([line[:20] for line in css.splitlines() if 'text-overflow:ellipsis' in line], ['.toolbar .ttl b{font', '.toolbar .ttl small{'], 'critical text must wrap; only the inline toolbar title and its one-line space subtitle may end in an ellipsis, as a native inline title does')
         self.assertIn('width:var(--screen-w)', css)
         self.assertIn('grid-template-columns:260px minmax(0,1fr) 330px', css)
         self.assertIn('@media(max-width:1100px)', css)
@@ -70,7 +70,7 @@ console.log(JSON.stringify(p.run('[chipFitsLine(200, 196, 4), chipFitsLine(200, 
         self.assertIn('document.fonts.ready', source)
         self.assertIn('.app.xl .trow .tt{flex-basis:100%}', css)
         self.assertIn('.seg{height:auto;min-height:44px', css)
-        self.assertIn('.fchip{height:auto;min-height:44px', css)
+        self.assertIn('.app.xl .ftoken,.app.xl .ftoken button{min-height:44px', css)
 
 
 if __name__ == '__main__':

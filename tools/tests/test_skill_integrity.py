@@ -1,5 +1,6 @@
 """Exercise the existing skill integrity CLI on copies of repository inputs."""
 import pathlib
+import json
 import shutil
 import subprocess
 import tempfile
@@ -20,7 +21,7 @@ class SkillIntegrityTests(unittest.TestCase):
         shutil.copy2(ROOT / "tools/verify-skills.py", self.root / "tools/verify-skills.py")
         for name in (
             "skills-lock.json", "package.json", "package-lock.json", "LICENSE",
-            "DESIGN.md", "project.yml", "Package.swift",
+            "README.md", "DESIGN.md", "project.yml", "Package.swift",
             "docs/development-workflow.md", "docs/product-decisions.md",
             "docs/domain-model.md", "docs/data-model.md", "docs/testing.md",
         ):
@@ -57,6 +58,54 @@ class SkillIntegrityTests(unittest.TestCase):
         result = self.run_cli()
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Generator dependency differs from provenance", result.stderr)
+
+    def archive_source(self, license="NOASSERTION", **overrides):
+        path = self.root / "skills-lock.json"
+        lock = json.loads(path.read_text())
+        entry = lock["skills"]["ios-build-test"]
+        entry.pop("license", None)
+        if license is not None:
+            entry["license"] = license
+        entry["source"] = {
+            "type": "archive", "filename": "Example Skills - 1.0.30.zip",
+            "version": "1.0.30", "sha256": "a" * 64, **overrides,
+        }
+        path.write_text(json.dumps(lock))
+
+    def test_archive_source_passes_with_license_status_without_license_file(self):
+        self.archive_source()
+        self.assertFalse((self.root / ".agents/skills/ios-build-test/LICENSE").exists())
+        result = self.run_cli()
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_archive_source_without_license_status_fails(self):
+        for license in (None, "", "  ", 7):
+            with self.subTest(license=license):
+                self.archive_source(license=license)
+                result = self.run_cli()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Missing archive license", result.stderr)
+
+    def test_malformed_archive_sources_fail(self):
+        for override in (
+            {"filename": "../escape.zip"}, {"filename": "a\\b.zip"},
+            {"filename": "archive.png"}, {"filename": None},
+            {"version": "latest"}, {"version": None},
+            {"sha256": "abc"}, {"sha256": None},
+        ):
+            with self.subTest(override=override):
+                self.archive_source(**override)
+                result = self.run_cli()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn("Invalid archive source", result.stderr)
+
+    def test_archive_content_tamper_still_fails(self):
+        self.archive_source()
+        path = self.root / ".agents/skills/ios-build-test/SKILL.md"
+        path.write_text(path.read_text() + "\nChanged content\n")
+        result = self.run_cli()
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Skill content differs from lock", result.stderr)
 
 
 if __name__ == "__main__":

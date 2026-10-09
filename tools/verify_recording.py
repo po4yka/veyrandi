@@ -9,7 +9,10 @@ SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAcces
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
-CASES = SHELL_CASES | CARD_CASES
+ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
+             "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
+             "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
+CASES = SHELL_CASES | CARD_CASES | ORB_CASES
 # Tests of the bundle that compare no image. They pass in record mode.
 PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
                  "testRecognizedTextReadsOneVisualLineLeftToRight"}
@@ -50,4 +53,4 @@ if __name__ == "__main__":
                 raise ValueError(f"Candidate was not produced by this recording run: {name}")
     except (ValueError, KeyError, OSError) as error:
         raise SystemExit(str(error)) from error
-    print(f"{len(CASES)} recording candidates verified; the readability test passed. Image review is required.")
+    print(f"{len(CASES)} recording candidates verified; the three readability tests passed. Image review is required.")

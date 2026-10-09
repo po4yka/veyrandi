@@ -97,6 +97,7 @@ for (const dark of [false, true]) for (const lead of ['paper', 'ink']) {
     if (view.startsWith('flow')) app.run("UI.flow='Flow';");
     if (view === 'flow-page') app.run("UI.dashboard=['accounts', 'cashflow'];");
     app.run('render();');
+    if (view.startsWith('flow')) app.document.querySelector('[data-action="flow-list"]').click();
     const rows = app.document.querySelectorAll('.row').map(row => {
       const amount = row.querySelector('.a');
       const path = []; let node = amount;

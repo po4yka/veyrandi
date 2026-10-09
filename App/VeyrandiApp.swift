@@ -8,7 +8,15 @@ struct VeyrandiApp: App {
 
     var body: some Scene {
         WindowGroup {
-            AppShell(state: state)
+            #if DEBUG
+                if ProcessInfo.processInfo.arguments.contains("-show-thinking-orbs") {
+                    ThinkingOrbGallery()
+                } else {
+                    AppShell(state: state)
+                }
+            #else
+                AppShell(state: state)
+            #endif
         }
     }
 }

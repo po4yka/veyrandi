@@ -38,7 +38,7 @@ graphics, and responsive motion work together.
 | Summary sentence | At most one summary sentence card per screen, with optional inline chips (2026-10-06) |
 | Block content | One question per block; scope once per screen; explanations in detail (2026-10-06) |
 | Story pages | Month review, debt payoff, and trip summary as story pages (2026-10-06) |
-| Gradients | None: no gradient elements, gradient zones, or gradient blocks (2026-10-04) |
+| Gradients | None in app surfaces or illustrations; launcher material studies have a separate scope in section 9 (2026-10-08) |
 | Theme | Follow the system; allow manual light or dark appearance |
 | Transaction entry | Input-method chooser by default; amount-first and full-form alternatives |
 | Analysis | Insight cards and detailed reports with varied charts and animations |
@@ -53,7 +53,7 @@ graphics, and responsive motion work together.
 | Cash flow block | Income, expense, and difference summary with Flow / Over time views; Over time first on Overview (2026-10-06) |
 
 On 2026-10-04 the owner accepted refinements from the design reference research.
-The owner also removed gradients from the product (the Gradients row above); this
+The owner also removed gradients from in-app surfaces (the Gradients row above); this
 removal replaces the gradient refinement. The sections below mark these decisions
 **Owner decision (2026-10-04)**.
 
@@ -91,11 +91,10 @@ The [root-screen mockup](docs/design/mockups/root-screens.html) of 2026-10-07 sh
 the five root screens on iPhone: one grouped-background lead sheet with the large title,
 the period control, the hero figure, the summary sentence where section 4 allows one,
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
-first block in the Customize order. Its ink variant in the light appearance, the Harbor
-palette, the income marker on Over time, and the sticker chips (a die-cut tile in
-the category color with a white keyline on the sentence chip and the trip cover) are
-proposals until the owner accepts them. The owner accepted the 48 pt hero of the lead
-sheet on 2026-10-07 (section 2). The mockup is a review aid;
+first block in the Customize order. The owner accepted Harbor as the default palette
+and restrained sticker accents on 2026-10-08. Paper remains the default lead surface;
+the Ink variant and income marker on Over time remain proposals. The owner accepted
+the 48 pt hero of the lead sheet on 2026-10-07 (section 2). The mockup is a review aid;
 this document and the linked contracts keep ownership of the decisions.
 The [design documentation index](docs/design/index.html) collects the rules of this
 document with specimens, every mockup under one shared review state, the open
@@ -805,7 +804,8 @@ gradient blends them.
 
 | Palette | Deep color | Middle color | Pale color | Character |
 | --- | --- | --- | --- | --- |
-| Lagoon, default | `#4358D8` | `#087F8C` | `#78DEC7` | Cobalt, deep turquoise, pale aquamarine |
+| Harbor, default | `#1F6F7F` | — | — | Deep harbor teal; dark tint `#4FB0BF` |
+| Lagoon | `#4358D8` | `#087F8C` | `#78DEC7` | Cobalt, deep turquoise, pale aquamarine |
 | Verdant | `#356B53` | `#76B798` | `#C1E3B8` | Forest green, muted mint, pale leaf |
 | Twilight | `#6554C0` | `#526CCB` | `#BDA9E8` | Violet, periwinkle, pale lilac |
 | Copper | `#A45C43` | `#BD7E60` | `#E5BA96` | Copper, warm clay, pale apricot |
@@ -831,7 +831,8 @@ icons, decorative tiles, or emphasis text. An information status and a reached g
 are neutral and keep their symbol and word. Each colored element also has a text or
 symbol equivalent.
 
-**Owner decision (2026-10-05):** the four palettes stay as defined. A palette tint
+**Owner decision (2026-10-08):** the four original palettes remain selectable
+alongside Harbor. A palette tint
 can be near a status hue, so a status always shows its symbol and word. The optional
 token report (section 11) can help assess these hue distances. Retune a category
 color when the rendered screen makes it look like a control or selected element.
@@ -840,7 +841,7 @@ Financial text sits on a surface with reliable contrast. A cover or an
 illustration uses solid palette colors, a context icon, artwork, or a photo. Where
 text shares that region, provide a stable, validated backing.
 
-**Owner decision (2026-10-04):** Veyrandi uses no gradients. Veyrandi has no gradient
+**Owner decision (2026-10-04):** Veyrandi's in-app surfaces use no gradients. They have no gradient
 element, gradient zone, gradient block, gradient cover, or animated gradient, and
 no chart, ring, or control uses a gradient fill. An expressive block gets its
 character from the main figure and its chart. Since 2026-10-05, solid palette
@@ -850,6 +851,34 @@ System materials such as Liquid Glass remain native. This decision replaces the
 earlier animated-gradient decision.
 
 ### Hierarchy, shape, and artwork
+
+**Owner decision (2026-10-08):** Harbor is the default palette. Its tint is
+`#1F6F7F` in light appearance and `#4FB0BF` in dark appearance. Harbor adds no
+new middle or pale tokens; use neutral faces and the existing semantic colors.
+Paper remains the default lead surface (`#F2F2F7` light, `#1C1C1E` dark).
+
+Restrained stickers are the default decorative treatment for an existing sentence
+chip or trip cover. Use a small solid tile, a keyline, slight tilt, and restrained
+shadow in the UI; keep the flat treatment available. Adapt the keyline to dark
+surfaces. Keep the one-chip sentence limit and current category/account/trip
+meanings. This does not accept new chip kinds, multiple chips, or Ink surfaces.
+Sticker presentation must not become chart ink, text decoration, or repeated
+ornament. SF Symbols still own controls; Lucide still owns category/context glyphs.
+
+Custom artwork follows the repository's `ios-app-icons` skill. In-app illustrations
+use solid flat shapes, readable silhouettes, and sparse color. Their source art
+contains no sticker border, tilt, shadow, gradient, texture, or baked lighting.
+
+**Owner direction (2026-10-08):** app-icon exploration starts with application
+identity and compares distinct concepts before refinement. Launcher artwork is
+a separate scope from the flat in-app surface rules above: concept renders can
+use purposeful material, depth, lighting, and texture. Production layers separate
+intrinsic artwork detail from native Icon Composer effects and the system mask;
+avoid applying the same lighting or shadow twice. Preserve monochrome-first
+recognition and inspect the supported appearances. A concept palette is an
+exploration, not a change to application color tokens. Linepop for illustrations
+and Nimble for app icons are fallback directions when the identity brief does not
+suggest a better profile. This does not authorize production artwork integration.
 
 **Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
 points as layout inputs. Let native controls determine their metrics. Use continuous
@@ -962,7 +991,13 @@ depends on a haptic.
 controls all haptics that Veyrandi adds and plays a sample when the person turns it on.
 Native control feedback follows the system setting.
 
-Use no decorative loops; financial text and chart marks remain stable. Respect
+Use no decorative loops; financial text and chart marks remain stable.
+A processing indicator may loop only while its owning workflow is active. Use
+monochrome particle marks with a readable, localized status and an optional native
+Cancel action. Stop scheduled drawing when inactive, offscreen, or backgrounded;
+Reduce Motion uses a static representative frame. The indicator does not measure
+progress, own work, or delay outcomes. Difference card loading retains its static
+placeholders. Development galleries are available only in DEBUG builds. Respect
 Reduce Transparency and Increase Contrast with readable surfaces. Exact spring
 tuning and timing require real-screen inspection; this baseline does not claim
 measured frame rates or approved timing constants.
@@ -1266,7 +1301,6 @@ owns the scope and the platform gates.
   no digit roll.
 - Not in the first release: an insight widget, an interactive budget or account
   widget, and widget suggestions from Smart Stack. Each needs its own specification.
-- Proposals until the owner accepts them: the sticker treatment of the trip cover,
-  as on the sentence chips (the flat cover is the default), the Harbor palette, and
-  the sign of a difference at the currency size (section 2 says the sign stays with
-  the digits).
+- Harbor and restrained trip-cover stickers follow section 9. The sign of a
+  difference at the currency size remains a proposal; section 2 keeps the sign
+  with the digits.

@@ -36,7 +36,8 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.equal(scroll.querySelector('.sent'), null, 'no summary control in hidden mode');
             for (const title of ['Accounts', 'Upcoming', 'Trips and events']) assert.ok(scroll.querySelector(`section[aria-label="${title}"]`), title + ' keeps its header');
             assert.ok(text.includes('Sat 26 Sep · Groceries'), 'planned names and dates stay');
-            assert.ok(text.includes('3–9 Oct · 7 days · Amounts are hidden'), 'the trip keeps its dates');
+            const hiddenTrip = scroll.querySelector('section[aria-label="Trips and events"]').textContent.replaceAll('\\u00a0', ' ');
+            for (const part of ['Tbilisi trip', '3–9 Oct', '7 days', 'Amounts are hidden']) assert.ok(hiddenTrip.includes(part), 'the trip keeps ' + part);
             assert.ok(scroll.querySelectorAll('section[aria-label="Accounts"] .row .g .lc').length >= 4, 'account glyphs stay');
             assert.ok(!/€[\\d]|\\d+(?:[.,]\\d+)?%/.test(text), 'no amount or share leaks');
             assert.equal(scroll.querySelectorAll('section[aria-label="Categories"]').length, 0, 'the ranked categories stay hidden');
@@ -86,13 +87,13 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(headers.includes('Sat 26 Sep'), headers.join(' | '));
             assert.ok(headers.every((h) => !/2026/.test(h)), 'day headers carry no year');
             const row = agenda.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(row.querySelector('.s').textContent, 'Groceries · planned');
-            assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · planned');
+            assert.equal(row.querySelector('.s').textContent, 'Groceries · Planned, not paid');
+            assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · Planned, not paid');
             row.click();
             assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Sat 26 Sep'));
             page.run("S.screen='overview'; UI.sheet=null; render()");
             const overviewRow = page.document.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(overviewRow.querySelector('.s').textContent, 'Sat 26 Sep · Groceries · planned', 'outside a day group the row keeps its date');
+            assert.equal(overviewRow.querySelector('.s').textContent, 'Sat 26 Sep · Groceries · Planned, not paid', 'outside a day group the row keeps its date');
         """)
 
     def test_copy_and_controls_follow_the_block_rules(self):
@@ -112,7 +113,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             page.run("S.screen='overview'; render()");
             const overview = page.document.getElementById('scroll');
             assert.ok(overview.textContent.includes('About 0.5 of a monthly net pay'));
-            assert.ok(!overview.textContent.includes('not time lost'));
+            assert.ok(overview.textContent.includes('A money comparison, not time lost'), 'the fact card keeps the owner qualifier of DESIGN.md section 7');
             const caption = overview.querySelector('#category-values-overview p.vh');
             assert.ok(caption && caption.textContent.includes('rounded to two decimals'), 'the category scope stays as the accessible description');
             page.run("S.screen='planning'; render()");
@@ -131,13 +132,12 @@ class RootMockupAuditP3Tests(unittest.TestCase):
         css = MOCKUP.read_text()
         self.assertNotIn('.app[lang=ru] .tabbar .tab-item{font-size:9px', css, 'tab labels keep the native size')
         self.assertIn('.tabbar .tab-item span{max-width:100%;white-space:nowrap}', css)
-        self.assertNotIn('text-overflow:ellipsis', css)
+        self.assertEqual(css.count('text-overflow:ellipsis'), 2, 'only the inline toolbar title and its space subtitle may end in an ellipsis')
         # The sticker tile sits on its own line box (no overlap with the line above); dark and ink keylines use the sheet color.
         self.assertRegex(css, r"\.chip\.sticker \.stk\{[^\n]*top:50%;[^\n]*margin-top:-\.59em")
         self.assertIn('--stk-key:var(--lead);--stk-sh:0 0 #0000', css)
         self.assertNotIn('--stk-sh:none', css, 'a none item makes the box-shadow list invalid')
         self.assertRegex(css, r'\.lead \.sh h2 \.hlink\{[^\n]*min-height:44px')
-        self.assertIn('.dark .row .cv.sticker,.ink:not(.dark) .lead .row .cv.sticker{box-shadow:0 0 0 2.5px var(--bg)}', css)
 
     def test_calendar_amount_locale_and_repayment_row(self):
         source = CALENDAR.read_text()

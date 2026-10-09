@@ -77,7 +77,7 @@ class RootMockupDataTests(unittest.TestCase):
         self.assertIn("23 transactions", html)
         for entry in ledger:
             self.assertIn(entry["title"], html)
-        self.assertEqual(html.count('class="gh"'), len({x["date"] for x in ledger}))
+        self.assertEqual(html.count('class="gh gh-bar"'), len({x["date"] for x in ledger}))
 
 
 if __name__ == "__main__":

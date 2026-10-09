@@ -92,8 +92,8 @@ class DesignIndexTests(unittest.TestCase):
         script = """
             const index = loadMockup(process.argv[1]);
             index.run("OWN.root = { screen: 'capital' }; OWN.widgets = { hidden: '1', look: 'clear' };");
-            assert.ok(index.run("mockupHash('root')").startsWith('screen=capital&mode=light&pal=lagoon'));
-            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=lagoon&size=L');
+            assert.ok(index.run("mockupHash('root')").startsWith('screen=capital&mode=light&pal=harbor'));
+            assert.equal(index.run("mockupHash('widgets')"), 'mode=light&look=clear&hidden=1&pal=harbor&size=L');
             // Keys the index does not own survive a merge with the embed's current address.
             const merged = new URLSearchParams(index.run("mockupHash('root', S, OWN.root, 'screen=planning&chips=flat&lead=ink&mode=dark')"));
             assert.equal(merged.get('chips'), 'flat'); assert.equal(merged.get('lead'), 'ink');
@@ -102,7 +102,7 @@ class DesignIndexTests(unittest.TestCase):
             index.run("S.pal = 'harbor';");
             index.location.hash = '#mode=dark&pal=bogus&size=xxL&lang=fr&weekStart=sunday';
             index.run('readHash();');
-            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday' }));
+            assert.deepEqual(index.run('JSON.stringify(S)'), JSON.stringify({ mode: 'dark', pal: 'harbor', size: 'xxL', lang: 'en', weekStart: 'sunday', motion: 'full' }));
         """
         self.assert_node(script, str(INDEX))
 
@@ -127,7 +127,7 @@ class DesignIndexTests(unittest.TestCase):
             const rows = index.document.querySelectorAll('[data-decision-state]');
             assert.equal(rows.length, index.run('DECISIONS.length'));
             assert.ok(rows.length >= 15);
-            for (const row of rows) assert.ok(['proposal', 'open', 'applied', 'reference'].includes(row.getAttribute('data-decision-state')));
+            for (const row of rows) assert.ok(['accepted', 'proposal', 'open', 'applied', 'reference'].includes(row.getAttribute('data-decision-state')));
             assert.ok(index.nodes.decisions.textContent.includes('Harbor palette'));
         """
         self.assert_node(script, str(INDEX))
@@ -139,6 +139,26 @@ class DesignIndexTests(unittest.TestCase):
                 self.assertIn("addEventListener('hashchange'", source)
                 self.assertTrue(re.search(r"^function readHash\(", source, re.MULTILINE))
                 self.assertTrue(re.search(r"^function writeHash\(", source, re.MULTILINE))
+
+    def test_adopted_artwork_defaults_remain_distinct_from_proposals(self):
+        script = """
+            const index = loadMockup(process.argv[1]);
+            for (const term of ['Harbor palette', 'Sticker chips', 'trip-cover stickers']) {
+              const decision = index.run(`DECISIONS.find(d => d.item.includes(${JSON.stringify(term)}))`);
+              assert.equal(decision.state, 'accepted', term);
+            }
+            assert.equal(index.run("DECISIONS.find(d => d.item.startsWith('Ink lead')).state"), 'proposal');
+            const widgets = loadMockup(process.argv[2]);
+            assert.equal(widgets.run('S.stickers'), true);
+            for (const file of process.argv.slice(3)) {
+              const app = loadMockup(file);
+              assert.equal(app.run('S.pal'), 'harbor');
+              assert.equal(app.run('S.sticker'), 'sticker');
+            }
+        """
+        self.assert_node(script, str(INDEX), str(DESIGN / "mockups/widgets.html"),
+                         str(DESIGN / "mockups/difference-card.html"),
+                         str(DESIGN / "mockups/card-use-cases.html"))
 
     def test_card_catalogs_mirror_their_review_state_in_the_address(self):
         script = """

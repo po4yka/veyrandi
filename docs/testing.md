@@ -11,11 +11,11 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Shell, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, and the shell model and catalog through Swift Testing |
-| `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types |
+| `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
+| `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
-| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, and thirteen Difference card image comparisons |
-| `all` | All nine targets | Complete four-layer Simulator gate; the default |
+| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
+| `all` | All ten targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
 
@@ -261,3 +261,32 @@ calculation tests check full read freshness, retained inputs, exact values,
 missing coverage, native actual caps, lifecycle and explicit quantization.
 Executed snapshot tests cover the exact projection boundary. They do not claim
 that the generic executor replays all internal record-kernel operations.
+
+## Processing indicator coverage
+
+`VeyrandiMotionTests` checks deterministic frame output and playback through the
+renderer and lifecycle model boundaries. The app UI tests open the DEBUG gallery
+with `-show-thinking-orbs` and check status replacement and cancellation.
+`ThinkingOrbLifecycleTests` compares screenshots of a gallery row: an active orb
+draws new frames, a paused orb keeps its frame through the background, and motion
+resumes after play, foreground, and scrolling back. A pixel counts as changed only
+above 16 levels, which excludes rasterization noise. Normal launch retains Home.
+`ThinkingOrbReduceMotionTests` changes the real Simulator setting through Settings,
+checks a fixed representative frame and usable Cancel, then checks resumed motion.
+It reads and restores the original setting through native XCUIAutomation controls.
+`./tools/verify-release.sh` builds the unsigned Release app and fails if it contains
+the gallery type or its launch argument; CI runs it for each change.
+
+Orb snapshots show all nine patterns at both sizes in light and dark appearance,
+and in light appearance with Increase Contrast. Four additional sequence sheets
+cover light and dark appearance with normal and increased contrast. Each sheet
+uses the production `OrbDrawing` renderer at the native 20 and 64 pt sizes. It
+samples six fixed elapsed times for each pattern. Solving samples show turns,
+reverse moves, and the solved rest. Shaping samples show each shape hold and each
+morph. The labels show the elapsed time for each size because the size profiles
+use different timing. These comparisons check rendering across selected phases;
+they do not establish continuous motion or frame delivery.
+Status snapshots cover English and Russian at accessibility text size. They use
+`isActive: false` to select the same initial frame without a test-only clock
+in the production view. Motion itself needs live Simulator inspection; still
+images do not establish pause/resume, VoiceOver speech, or device energy use.

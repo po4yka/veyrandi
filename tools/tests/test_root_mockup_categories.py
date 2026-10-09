@@ -20,17 +20,16 @@ def browser(script):
 
 
 class RootMockupCategoryTests(unittest.TestCase):
-    def test_overview_exposes_every_segment_amount_and_share(self):
+    def test_overview_strip_and_rows_share_one_grouping_and_amounts_stay_exact(self):
         data = browser("""
 const chart = page.document.querySelector('#category-chart-overview');
 const list = page.document.querySelector('#category-values-overview');
+const other = list ? [...list.querySelectorAll('[data-action="flow-other"]')].map(x => x.textContent) : [];
 console.log(JSON.stringify({ledger:page.run('D.ledger'), chart:chart?.getAttribute('aria-describedby'), list:list?.textContent,
-  rows:list ? list.querySelectorAll('[data-action^="category-page:"]').map(x => ({action:x.dataset.action,text:x.textContent})) : [],
+  rows:list ? list.querySelectorAll('[data-action^="category-page:"]').map(x => ({action:x.dataset.action,text:x.textContent})) : [], other,
   segments:chart?.querySelectorAll('.strip i').length}));
 """)
         self.assertEqual(data['chart'], 'category-values-overview')
-        self.assertEqual(data['segments'], 7)
-        self.assertEqual(len(data['rows']), 7)
         money = decimal.Decimal
         amounts = {}
         for record in data['ledger']:
@@ -39,10 +38,21 @@ console.log(JSON.stringify({ledger:page.run('D.ledger'), chart:chart?.getAttribu
                 amounts[record['category']] = amounts.get(record['category'], money(0)) - value
         total = sum(amounts.values())
         self.assertEqual(total, money('1378.22'))
+        ranked = sorted(amounts, key=lambda c: -amounts[c])
+        # the four largest categories and one Other group; the strip groups the same way
+        self.assertEqual(data['segments'], 5)
+        self.assertEqual([row['action'].rsplit(':', 1)[1] for row in data['rows']], ranked[:4])
         for row in data['rows']:
             category = row['action'].rsplit(':', 1)[1]
             self.assertIn(f"€{amounts[category]:,.2f}", row['text'])
             self.assertIn(f"{amounts[category] / total * 100:.2f}%", row['text'])
+            self.assertNotIn('of recorded expense', row['text'])
+        rest = sum(amounts[c] for c in ranked[4:])
+        self.assertEqual(len(data['other']), 1)
+        self.assertIn('Other', data['other'][0])
+        self.assertIn('3 smaller categories', data['other'][0])
+        self.assertIn(f"€{rest:,.2f}", data['other'][0])
+        self.assertIn(f"{rest / total * 100:.2f}%", data['other'][0])
         self.assertIn('1–24 Sep 2026', data['list'])
         self.assertIn('All accounts', data['list'])
         self.assertIn('€1,378.22', data['list'])
