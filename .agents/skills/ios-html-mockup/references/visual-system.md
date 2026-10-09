@@ -62,7 +62,7 @@ secondaryLabel is only 3.44:1 on white.
 
 | Palette | Colors (deep, middle, pale) | Light tint | Dark tint (ink on it) |
 | --- | --- | --- | --- |
-| Harbor (default) | #1F6F7F; neutral faces | #1F6F7F | #4FB0BF (#062A30) |
+| Harbor (default) | #1F6F7F; neutral faces | #1F6F7F | #4FB0BF (validate foreground in context) |
 | Lagoon | #4358D8, #087F8C, #78DEC7 | #4358D8 | #637FFE (#FFF) |
 | Verdant | #356B53, #76B798, #C1E3B8 | #356B53 | #639A80 (#FFF) |
 | Twilight | #6554C0, #526CCB, #BDA9E8 | #6554C0 | #8779E9 (#FFF) |
@@ -70,8 +70,7 @@ secondaryLabel is only 3.44:1 on white.
 
 The tint keeps the hue of the deep color in both appearances (owner decision of 2026-10-06,
 DESIGN.md §9). The four original palette dark tints use the deep hue at OKLCH lightness 0.64; white text on them is
-about 3.25 to 3.5:1, near the dark system blue. Harbor's lighter dark tint takes a dark
-ink: #062A30 is 6.0:1, white only 2.5:1. Increase Contrast dark tints use lightness 0.72 with a
+about 3.25 to 3.5:1, near the dark system blue. Increase Contrast dark tints use lightness 0.72 with a
 dark ink: Lagoon #839EFF (#0E153F), Verdant #7BB398 (#002213), Twilight #9E94FF (#19113D),
 Copper #DB8E74 (#360800). The middle and pale colors serve covers and artwork only.
 

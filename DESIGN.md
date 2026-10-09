@@ -798,7 +798,7 @@ gradient blends them.
 
 | Palette | Deep color | Middle color | Pale color | Character |
 | --- | --- | --- | --- | --- |
-| Harbor, default | `#1F6F7F` | — | — | Deep harbor teal; dark tint `#4FB0BF` with `#062A30` ink |
+| Harbor, default | `#1F6F7F` | — | — | Deep harbor teal; dark tint `#4FB0BF` |
 | Lagoon | `#4358D8` | `#087F8C` | `#78DEC7` | Cobalt, deep turquoise, pale aquamarine |
 | Verdant | `#356B53` | `#76B798` | `#C1E3B8` | Forest green, muted mint, pale leaf |
 | Twilight | `#6554C0` | `#526CCB` | `#BDA9E8` | Violet, periwinkle, pale lilac |
@@ -847,10 +847,8 @@ earlier animated-gradient decision.
 ### Hierarchy, shape, and artwork
 
 **Owner decision (2026-10-08):** Harbor is the default palette. Its tint is
-`#1F6F7F` in light appearance with white ink (5.8:1) and `#4FB0BF` in dark
-appearance with `#062A30` ink (6.0:1); white on the dark tint is only 2.5:1.
-Harbor adds no new middle or pale tokens; use neutral faces and the existing
-semantic colors.
+`#1F6F7F` in light appearance and `#4FB0BF` in dark appearance. Harbor adds no
+new middle or pale tokens; use neutral faces and the existing semantic colors.
 Paper remains the default lead surface (`#F2F2F7` light, `#1C1C1E` dark).
 
 Restrained stickers are the default decorative treatment for an existing sentence
@@ -872,11 +870,9 @@ use purposeful material, depth, lighting, and texture. Production layers separat
 intrinsic artwork detail from native Icon Composer effects and the system mask;
 avoid applying the same lighting or shadow twice. Preserve monochrome-first
 recognition and inspect the supported appearances. A concept palette is an
-exploration, not a change to application color tokens. Linepop is the illustration
-fallback. Choose app-icon profiles from the identity brief and supplied references;
-no automatic material or palette fixes the launcher direction. Inspect graphic
-studies before material refinement, and reject a batch when no candidate meets
-the brief. This does not authorize production artwork integration.
+exploration, not a change to application color tokens. Linepop for illustrations
+and Nimble for app icons are fallback directions when the identity brief does not
+suggest a better profile. This does not authorize production artwork integration.
 
 **Design defaults:** use a restrained spacing scale of 4, 8, 12, 16, 24, and 32
 points as layout inputs. Let native controls determine their metrics. Use continuous

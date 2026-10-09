@@ -72,12 +72,13 @@ class SkillIntegrityTests(unittest.TestCase):
         }
         path.write_text(json.dumps(lock))
 
-    def test_archive_source_passes_with_recorded_license(self):
+    def test_archive_source_passes_with_license_status_without_license_file(self):
         self.archive_source()
+        self.assertFalse((self.root / ".agents/skills/ios-build-test/LICENSE").exists())
         result = self.run_cli()
         self.assertEqual(result.returncode, 0, result.stderr)
 
-    def test_archive_source_without_license_fails(self):
+    def test_archive_source_without_license_status_fails(self):
         for license in (None, "", "  ", 7):
             with self.subTest(license=license):
                 self.archive_source(license=license)

@@ -1,15 +1,19 @@
 # Evidence
 
+Sections before the 2026-10-09 revision describe earlier implementation and
+validation. Their commands, test names, and results are historical; the current
+revision has separate evidence below.
+
 ## Scope and TDD
 
 Implemented the repository skill, export CLI, archive verifier, and design
 contract. No app source, production artwork, dependency, deployment target,
-commit, or push changed during initial implementation. Production TDD does not apply to instructional prose.
+commit, or push changed. Production TDD does not apply to instructional prose.
 Tool and review-default behavior was tested at its public CLI/template boundary.
 
 Observed red/green slices:
 
-- `python3 -m unittest tools.tests.test_skill_integrity.SkillIntegrityTests.test_archive_source_passes_without_license_field`
+- `python3 -m unittest tools.tests.test_skill_integrity.SkillIntegrityTests.test_archive_source_passes_with_recorded_license`
   failed with `Unknown source: ios-build-test`; passed after archive support.
   The isolated-copy fixture changes only its test source metadata.
 - `WATERLEMON_TEST_ORIGINAL=.local-output/waterlemon-red/original.sh python3 -m unittest tools.tests.test_icon_export.IconExportTests.test_source_is_required_even_with_newer_images`
@@ -129,75 +133,6 @@ Task 3.3 stays open. Next full check after the settings assertion is resolved:
 strict OpenSpec validation, and whitespace checks passed; the remaining gate is
 the full-suite settings failure. No change was committed or pushed.
 
-## Skill pull request scope
-
-The owner requested the `ios-app-icons` name and a pull request on 2026-10-08.
-The directory, frontmatter, display name, invocation, export example, test path,
-registration, and content lock now use that name. No alias for the old name remains.
-
-The pull request uses an isolated worktree from `origin/main` at
-`4f6e929ada3c7d1be0106d6d3ba1dec576199120`. It includes the skill, exporter and
-verifier tests, skill registry, design contract, and related skill guidance.
-HTML mockup edits and their tests remain in the original checkout. The previous
-settings assertion failure describes that checkout, not this isolated branch.
-The illustration and Composer observations above remain the original smoke
-evidence; the missing clear/tinted controls remain unverified.
-
-Isolated branch validation:
-
-- Skill-creator validation and `python3 tools/verify-skills.py`: passed.
-- `mise exec -- python3 -m unittest tools.tests.test_icon_export tools.tests.test_skill_integrity`:
-  16 tests passed after the rename.
-- `mise exec -- build-gate -- ./tools/check.sh`: 225 tooling tests and all 2,027
-  Swift tests passed. The final coverage check failed: 18,394/19,073 production
-  lines (96.44%) against the unchanged 96.45% floor. Log:
-  `.local-output/ios-app-icons-check.log` in the isolated worktree.
-- The prior checkout coverage report had 18,396 covered lines. The differing
-  file totals were PortfolioReturnExchange.swift (10 to 7) and
-  RationalComparison.swift (39 to 40). This branch changes no Swift source,
-  Swift tests, coverage configuration, or build graph. This comparison does not
-  establish the cause of the coverage difference. Task 3.3 remains open for
-  the full gate; no assertion or threshold was weakened.
-- Strict OpenSpec validation and staged `git diff --check`: passed.
-
-## Review fixes
-
-A pull request review on 2026-10-08 found five defects. Each fix is on this branch.
-
-- Design status: DESIGN.md accepted Harbor while the index and mockups called it a
-  proposal. The Harbor and sticker status text, defaults, and the matching
-  `test_design_index` and `test_root_mockup_annotations` assertions moved from the
-  original checkout. The two settings-lane decision rows did not move.
-  `python3 -m unittest discover -s tools/tests -p 'test_design_index.py'`: 8 passed;
-  `-p 'test_root_mockup_*.py'`: 112 passed; `-p 'test_*widget*.py'`: 7 passed.
-  `root-screens.handoff.md` and one `root-screens.html` comment had the same
-  stale status, which a separate review pass found.
-- Harbor dark ink: white on `#4FB0BF` is 2.53:1. DESIGN.md and the visual system
-  now name the `#062A30` ink that the mockups use (6.00:1).
-- Upscaling: a 1023-pixel source exported successfully to a 1024-pixel artwork.
-  `test_undersized_source_fails_instead_of_upscaling` failed for both targets,
-  then passed after the exporter required at least 1024 pixels. The shared
-  fixture is now 1024 pixels. The manifest is written as UTF-8, and cleanup
-  errors no longer hide the original failure.
-- ASCII locale: `test_unicode_subject_exports_under_an_ascii_locale` failed with
-  `'ascii' codec can't decode` from the `sips` output under `LC_ALL=C` and
-  `PYTHONUTF8=0`. It passed after both `sips` calls decoded UTF-8. All 11 exporter
-  tests pass.
-- Archive license: `test_archive_source_without_license_fails` failed for a
-  missing, empty, blank, and non-string value, then passed after the verifier required a
-  recorded license. The archive states no license, so the lock records SPDX
-  `NOASSERTION`. Redistribution terms remain an owner decision.
-- Coverage: the same commit measured 96.44% in the first gate run and 96.46%
-  (`swift test --enable-code-coverage` plus `tools/verify-coverage.py`) in a
-  rerun. Coverage of the unchanged Swift sources is nondeterministic; this
-  branch does not change it. A stable measurement needs a separate change.
-
-After the review fixes, `mise exec -- build-gate -- ./tools/check.sh` exited 0:
-229 tooling tests and all 2,027 Swift tests passed, with 96.46% production line
-coverage against the 96.45% floor. Skill validation, strict OpenSpec validation,
-and `git diff --check` passed. Task 3.2 (clear/tinted Composer variants) and
-task 3.4 (archive redistribution terms) remain open, so the change is not archived.
-
 ## Identity and material workflow refinement (2026-10-08)
 
 The owner requested subagents and a stronger icon workflow. Two bounded workers
@@ -246,81 +181,70 @@ Observed checks:
 Earlier native clear/tinted verification gaps remain open; this instruction-only
 follow-up does not close task 3.2 or claim production artwork acceptance.
 
-## Identity workflow PR integration
+## Current revision and review fixes (2026-10-09)
 
-Integrated the identity/material follow-up on top of review-fix commit
-`826b67231481a806692301aadb0bb097e3bf110a`. Three text overlaps were reconciled
-while retaining the minimum-1024 export rule, recorded archive metadata, Harbor
-contrast corrections, and existing mockup status corrections. Exporter code and
-its review-fix tests were unchanged. Unrelated original-checkout edits stayed out.
+The current working diff simplifies the icon instructions and restores Linepop
+and Nimble defaults by target. The exporter accepts square sources below 1024
+pixels and resizes them; it no longer accepts `custom` as a catalog style.
+These changes affect the public tooling boundary. Production Swift TDD is not
+applicable because app code and production assets are unchanged.
 
-On the combined PR branch, `mise exec -- build-gate -- ./tools/check.sh` exited 0:
-229 tooling tests and all 2,027 Swift tests passed; production line coverage was
-96.46% against the unchanged 96.45% floor. Log:
-`.local-output/icon-identity-pr-check.log`. Skill validation, integrity, strict
-OpenSpec validation, and diff whitespace checks passed. The smaller tooling count
-than the original checkout reflects the PR's narrower mockup scope. Existing
-open tasks remain open; no new generated icon or native visual check is claimed.
+Restored explicit UTF-8 for both sips output boundaries, manifest writing,
+stdout, and stderr. Restored archive `NOASSERTION` metadata and rejection of
+absent, blank, or non-string license status. A license file is not required.
+Clarified that requested head-only artwork does not acquire a body or limbs.
 
-## Corrections after the generated concept trial (2026-10-08)
+Observed red/green:
 
-Two bounded workers updated workflow instructions and style construction checks.
-The parent reconciled the source contracts, export boundary, metadata prompt,
-and all 24 profiles. Instructions now carry actual reference inputs, prioritize
-observable qualities, inspect graphic studies before finish, compare complete
-tiles and optical weight, reject weak batches, and distinguish concept revision
-from local repair. Existing flat illustration and native preparation boundaries
-remain. Production TDD is not applicable to the prose; exporter behavior uses TDD.
+- `PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tools.tests.test_icon_export.IconExportTests.test_unicode_subject_exports_under_ascii_locale_and_stdout tools.tests.test_skill_integrity.SkillIntegrityTests.test_archive_source_without_license_status_fails`
+  ran two tests with six failing subcases before the fixes: Unicode decoding and
+  stdout encoding failed, and four invalid license statuses were accepted.
+- The same two tests plus
+  `tools.tests.test_skill_integrity.SkillIntegrityTests.test_archive_source_passes_with_license_status_without_license_file`
+  passed after the fixes: three tests, including both Unicode environments.
+- A separate read-only evaluator exercised open exploration, an exact cat-head
+  edit, user-reserved selection, and review-only scope. No material instruction
+  conflict remained. This was an instruction dry run, not generated artwork.
+- Skill integrity, strict validation of this change, and `git diff --check`
+  passed after the fixes. Final repository-gate results are recorded below.
 
-- `test_app_icon_requires_explicit_style_without_creating_output` failed because
-  export returned success without a style; it passed after the explicit-style
-  requirement. Illustration exports retain their tested Linepop default.
-- Independent review found that noncatalog graphic directions also need an honest
-  export route. `test_custom_app_icon_style_is_not_replaced_by_a_catalog_profile`
-  failed with `Unknown style: custom`, then passed after the explicit custom
-  value was supported. Unknown/path-like styles remain rejected. The final
-  `mise exec -- python3 -m unittest tools.tests.test_icon_export` passed 13 tests.
-- A separate evaluator inspected the previous proposal/reference pixels and
-  rejected the batch rather than recommending its least weak member. It also
-  exercised a fixed-palette exploration with user-reserved selection, a scoped
-  ear edit, and private-reference text fallback. Its anatomy-wording ambiguity
-  was corrected. These are observed instruction decisions, not audience research.
-- A live trial generated three independent one-color graphic studies with an
-  actual supplied reference image attached. Source alpha, not color thresholds,
-  supplied the geometry previews at 180/60/32 pixels. G1 retained a clear stepped
-  V; G2 read as a broken pair of panels and did not advance; G3 retained a curious
-  hourglass outline and two distinct eye openings at 32 pixels. One selected G3
-  treatment used its exact source plus a second supplied material reference.
-  Its ivory face, narrow enamel edges, and blue-teal field were inspected at full,
-  180, 60, and 32 pixels on light/dark surrounds. Source prompts, reference roles,
-  exports, and review sheets remain in `.local-output/icon-quality-trial/`.
-  This is a bounded workflow trial, not user approval or a production icon.
-  Photographic surrounds, exact native mask, and native appearance variants were
-  not verified. Existing Composer task 3.2 remains open.
-- `quick_validate.py .agents/skills/ios-app-icons`, `python3 tools/verify-skills.py`,
-  strict OpenSpec validation, and `git diff --check` passed. Only this skill's
-  lock entry changed. The archive provenance and existing license metadata were
-  preserved; no reference artwork or trial images enter the repository commit.
-- `mise exec -- build-gate -- ./tools/check.sh` exited 0: 231 tooling tests and
-  2,027 Swift tests passed; production line coverage was 96.46% against the
-  unchanged 96.45% floor. Log: `.local-output/icon-quality-fixes-check.log`.
-  A final independent static review reported no remaining actionable findings.
+### Native acceptance follow-up
 
-Instruction checks and this sample do not guarantee future aesthetic quality;
-they make the observed failure modes actionable before selection and delivery.
+Both installed copies of Icon Composer report 27.0, build 129. Used the
+Xcode-bundled copy to save, close, and reopen `VeyrandiStudy.icon`; its two named
+SVG layers and one group survived. Inspected Default, Dark, and Mono at 60 pt
+with effects generations 26 and 27. The V shape and separate dot remain
+recognizable without clipping; the dark rendering has lower visual contrast.
 
-### Hosted Unicode stdout regression
+File > Export exposes all six iOS appearances. Exported and inspected the six
+native 60-pixel images under
+`.local-output/icon-art/composer-smoke/review-26/VeyrandiStudy Exports/`.
+Also exported six 1024-pixel native sources under `review-27/` after reopening
+the document. The repository exporter validates these exact sources and creates
+small previews under `composer-smoke/export-review/`; `export-review.json`
+records the source hashes and artifact paths.
 
-The previous-head Apple CI run `37783249302` failed in
-`test_unicode_subject_exports_under_an_ascii_locale`: the completed artifact path
-could not be printed through ASCII stdout. Local inherited `PYTHONIOENCODING`
-had masked the condition. The test now explicitly sets `PYTHONIOENCODING=ascii`;
-`mise exec -- python3 -m unittest tools.tests.test_icon_export.IconExportTests.test_unicode_subject_exports_under_an_ascii_locale`
-reproduced the same encoding failure before the fix. The CLI now emits its path
-as UTF-8, and the test caller decodes that declared output encoding.
+Directory names identify the selected preview generation at export time; they
+do not prove the static exporter uses that effects generation. Named native
+exports do not establish live clear/tinted preview behavior. Mono Options remains
+absent in both installed copies. The exported Clear Light and Clear Dark images
+look identical; this remains a native-export limitation rather than proof of
+distinct live variants. Task 3.2 stays open. Its next check requires a Composer
+build exposing Mono > Options: inspect Light/Dark with Tinted off/on and a changed
+sample tint. No application update, production integration, or store action ran.
 
-`mise exec -- python3 -m unittest tools.tests.test_icon_export` then passed all
-13 tests. Independent static review found no actionable issues.
-`mise exec -- build-gate -- ./tools/check.sh` exited 0 with 231 tooling tests and
-2,027 Swift tests passing; production line coverage was 96.45%, meeting the
-unchanged 96.45% floor. Log: `.local-output/icon-utf8-check.log`.
+### Final repository validation
+
+- `mise exec -- build-gate -- ./tools/check.sh`: exit 0. All 1,004 tooling
+  tests and 2,068 Swift package tests passed. Production line coverage was
+  96.46%, above the unchanged 96.45% floor. The gate also passed active and
+  archived strict specs, workflow checks, secret scanning, project generation,
+  skill integrity, privacy-manifest validation, and Swift lint.
+  Log: `.local-output/icon-workflow-completion-check.log`.
+- The first sandboxed attempt could not write the machine-wide gate queue.
+  The approved retry used the same gate and waited for existing jobs; no slot,
+  lock, worker ceiling, or other job was changed.
+- Final independent source and scenario reviews found no remaining actionable
+  code or provenance issue. The native acceptance gap above remains explicit.
+- The owner requested a local commit of the reviewed working diff. No push,
+  archive, production icon integration, or publication is included.

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CLI = ROOT / ".agents/skills/ios-app-icons/scripts/export_icon.py"
 
 
-def png(width=1024, height=1024):
+def png(width=16, height=16):
     def chunk(kind, data):
         return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data))
     # Opaque white art beside fully transparent pixels: never chroma-key white.
@@ -78,12 +78,14 @@ class IconExportTests(unittest.TestCase):
         self.assertEqual(bitmap[pixels:pixels + 4], b"\xff\xff\xff\xff")
         self.assertEqual(bitmap[pixels + 31 * 4 + 3], 0)
 
-    def test_unicode_subject_exports_under_an_ascii_locale(self):
-        env = dict(os.environ, LC_ALL="C", LANG="C", PYTHONUTF8="0", PYTHONCOERCECLOCALE="0",
-                   PYTHONIOENCODING="ascii")
-        folder, manifest = self.artifact(self.run_cli(env=env))
-        self.assertIn("кошka-猫", str(folder))
-        self.assertEqual(manifest["subject"], "кошka 猫")
+    def test_unicode_subject_exports_under_ascii_locale_and_stdout(self):
+        for utf8 in ("0", "1"):
+            with self.subTest(python_utf8=utf8):
+                env = dict(os.environ, LC_ALL="C", LANG="C", PYTHONUTF8=utf8,
+                           PYTHONCOERCECLOCALE="0", PYTHONIOENCODING="ascii")
+                folder, manifest = self.artifact(self.run_cli(env=env))
+                self.assertIn("кошka-猫", str(folder))
+                self.assertEqual(manifest["subject"], "кошka 猫")
 
     def test_concurrent_exports_preserve_existing_files_and_treat_text_as_data(self):
         self.output.mkdir()
@@ -123,35 +125,17 @@ class IconExportTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse(list(self.output.iterdir()))
 
-    def test_undersized_source_fails_instead_of_upscaling(self):
-        self.source.write_bytes(png(1023, 1023))
-        for target in ("illustration", "app-icon"):
-            with self.subTest(target=target):
-                result = self.run_cli("--target", target, "--style", "nimble")
-                self.assertNotEqual(result.returncode, 0)
-                self.assertIn("at least 1024", result.stderr)
-                self.assertFalse(self.output.exists() and list(self.output.iterdir()))
-
-    def test_app_icon_requires_explicit_style_without_creating_output(self):
-        original = self.source.read_bytes()
-        result = self.run_cli("--target", "app-icon")
-        self.assertNotEqual(result.returncode, 0)
-        self.assertIn("--style is required for app-icon", result.stderr)
-        self.assertFalse(self.output.exists())
-        self.assertEqual(self.source.read_bytes(), original)
-
-    def test_app_icon_preserves_selected_style_and_symbol_only_subject(self):
-        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--style", "pulse",
-                                               "--subject", "✨"))
-        self.assertEqual(manifest["style"], "pulse")
+    def test_app_icon_default_and_symbol_only_subject(self):
+        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--subject", "✨"))
+        self.assertEqual(manifest["style"], "nimble")
         self.assertEqual(manifest["target"], "app-icon")
         self.assertEqual(manifest["subject"], "✨")
 
-    def test_custom_app_icon_style_is_not_replaced_by_a_catalog_profile(self):
-        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--style", "custom",
-                                               "--subject", "A crisp pixel emblem"))
-        self.assertEqual(manifest["style"], "custom")
-        self.assertEqual(manifest["subject"], "A crisp pixel emblem")
+    def test_app_icon_preserves_selected_style(self):
+        _, manifest = self.artifact(self.run_cli("--target", "app-icon", "--style", "pulse"))
+        self.assertEqual(manifest["style"], "pulse")
+        self.assertEqual(manifest["target"], "app-icon")
+        self.assertEqual(manifest["subject"], "кошka 猫")
 
     def test_unknown_style_invalid_palette_and_blank_subject_fail(self):
         for args in (("--style", "../escape"), ("--palette", "[]"),

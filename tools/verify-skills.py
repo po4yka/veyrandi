@@ -64,7 +64,7 @@ def verify(root):
                 or not re.fullmatch(r"[0-9a-f]{64}", archive_hash)
             ):
                 raise ValueError(f"Invalid archive source: {name}")
-            # Archives carry no LICENSE file; record terms, or SPDX NOASSERTION when none are stated.
+            # Record unstated terms as NOASSERTION; a separate license file is not required.
             if not isinstance(entry.get("license"), str) or not entry["license"].strip():
                 raise ValueError(f"Missing archive license: {name}")
         elif source["type"] == "local":
