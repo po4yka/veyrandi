@@ -10,17 +10,36 @@ and [journey registry](../journeys/README.md) own functional scope. The
 
 ## Current structure and platform scope
 
-The current application opens `HomeView` through `App/VeyrandiApp.swift`.
-Core contains product identity. UI contains the setup shell and typography.
-Five product destinations, financial storage, and their navigation state are
-not present in this shell. [Package.swift](../../Package.swift) and
-[project.yml](../../project.yml) define the actual module and app graph.
+The current application opens `AppShell` through `App/VeyrandiApp.swift`.
+Core contains product identity. UI contains the app shell, the summary card,
+and typography. The shell is one native `TabView` with the five destinations
+below: a tab bar on iPhone and a sidebar on iPad. Each destination has its own
+navigation stack, and each root states that its section is not available yet.
+A root shows no figure, chart, or sample record.
+
+The shell keeps the selected destination, every stack, the open sheet, and the
+Hide amounts flag in memory only. A relaunch starts on Overview with amounts
+shown. The app declares one scene (`UIApplicationSupportsMultipleScenes` is
+`false` in `App/Info.plist`), so an iPad offers one window and all state belongs to it. A later change
+that enables several windows creates the shell state for each scene. The space avatar opens the Settings sheet, whose only row is the Hide
+amounts switch. The space menu under the large title lists the one in-memory
+space and a Settings command. Add, Search on Transactions, and the Ask AI page
+are refusal-only hosts: each states that its feature is not available yet and
+creates or finds nothing. Spaces cannot be switched. Financial storage and
+financial screens are not present. No automated lane drives an iPad, and
+tablet-sized renders do not prove iPad interaction.
+[Package.swift](../../Package.swift) and [project.yml](../../project.yml)
+define the actual module and app graph.
 
 The existing iOS target is universal, with iPhone and iPad device families and
 an iOS 26 deployment floor. The iOS 27 visual reference in the design baseline
 does not change that floor. Newer controls require availability checks.
 
 The confirmed first release includes iPhone and iPad with EN and RU interfaces.
+The application bundle declares both languages through `App/InfoPlist.xcstrings`:
+the system takes the language of the process, and of its own controls, from the
+languages that the bundle declares, so strings in a package catalog alone leave
+a Russian launch in English.
 Keep the universal graph and validate adaptive interactions on both. macOS and
 watchOS remain future stages. The [product decisions](../product-decisions.md)
 record markets, complete target scope and conditional routes.

@@ -11,11 +11,11 @@ the source-based selection.
 
 | Lane | Target | Current boundary |
 | --- | --- | --- |
-| `unit` | Core, Typography, Card, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, and summary card content through Swift Testing |
-| `ui` | `VeyrandiUITests` | Installed app's home screen and visible state |
-| `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch |
-| `snapshot` | `VeyrandiSnapshotTests` | Five fixed HomeView and thirteen Difference card image comparisons |
-| `all` | All eight targets | Complete four-layer Simulator gate; the default |
+| `unit` | Core, Typography, Card, Shell, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, and the shell model and catalog through Swift Testing |
+| `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types |
+| `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
+| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, and thirteen Difference card image comparisons |
+| `all` | All nine targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
 
@@ -43,14 +43,22 @@ palettes, and assistive settings. Expand coverage when a defect or broad change
 justifies it. Keep privacy and financial failure checks at the affected boundary.
 
 UI tests check screen contracts. E2e tests check the real application shell
-across lifecycle transitions, with bounded state waits and a home assertion
-after each foreground transition. Neither layer covers a future financial
-journey, data persistence, banking connection, or AI provider yet.
+across lifecycle transitions, with bounded state waits and a shell assertion
+after each foreground transition: the open page and the Hide amounts state stay
+after a resume, and a relaunch starts on Overview with amounts shown. Neither
+layer covers a future financial journey, data persistence, banking connection,
+or AI provider yet. No automated lane drives an iPad.
 
-Screenshot tests render the real shared HomeView in a SwiftUI hosting controller.
-They check appearance independently of app process tests. The tablet sizes are
-render configurations on the fixed phone Simulator, not installed iPad app
-interaction. Mac and Watch runtime acceptance remain future work.
+Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
+empty-state root content, the privacy cover, and the sheet scaffold. They check
+appearance independently of app process tests. The software renderer of a hosted
+render draws no `AppShell` content, tab bar, sidebar, toolbar items, or glass. So
+these images prove content, text wrapping, the tint, and the cover, and they do not
+prove the system chrome. The chrome evidence comes from screenshots of the running
+app in the e2e lane and from manual checks. The tablet sizes are render
+configurations on the fixed phone Simulator. They do not prove the sidebar or
+installed iPad app interaction, and no automated lane drives an iPad. Mac and Watch
+runtime acceptance remain future work.
 
 ## Run tests
 
@@ -95,6 +103,28 @@ unit tests and XCTest assertions for app and screenshot tests. Keep test APIs
 out of production sources. Use accessibility identifiers and bounded condition
 waits for UI actions; do not use fixed sleeps to hide a timing problem.
 
+Shell identifiers have the form `shell.<area>.<element>` and do not depend on the
+language. The system exposes the tab identifiers to XCUITest late or not at all,
+so a UI test finds a tab by its position and label and does not assert the tab
+identifier. The e2e bundle compiles `UITests/ShellUITestSupport.swift`, so both
+bundles launch the app, find a tab, and wait for an element in the same way. It finds a system-owned control, such as the sheet Close control or
+the search Cancel control, by its label without regard to case, because the
+label differs between iOS runtimes. A Russian UI test launches with
+`-AppleLanguages (ru) -AppleLocale ru_RU` and needs the Russian declaration of
+the app bundle in `App/InfoPlist.xcstrings`.
+
+The accessibility audit test (`ShellAccessibilityTests`) runs `performAccessibilityAudit`
+with the element detection, hit region, element description, and trait types on the roots,
+the sheets, and the menus. It runs the sheets and menus at the default text size, at the
+largest accessibility size, and in Russian at the largest size. It does not enforce the
+contrast, Dynamic Type, and clipped-text types on every screen: on the shell they report
+only text that the system draws (toolbar items, the Settings form, and the empty-state
+view). The Add sheet has a frame check at the largest size (`ShellSheetTests`), because it
+once opened with its message cut off. The clipped-text audit is not used for it: it reports
+the English message while the whole text is visible.
+The audit does not replace VoiceOver speech, the reading order by ear, or the focus return
+after a sheet, which need a person with VoiceOver.
+
 Keychain round trips run only in `swift test` on macOS. Each round-trip test
 creates a temporary file Keychain with a random password and deletes it. The
 internal macOS `FXKeychainCredentials` initializer that takes this Keychain is
@@ -126,16 +156,19 @@ Use `SnapshotTests/Baselines/<profile>/` for each profile. An unsupported toolch
 SDK, runtime build, device type, or architecture fails before comparison.
 Do not choose a newer runtime or another device as a fallback.
 
-Five render contracts cover phone light, phone dark, phone at the largest
-accessibility text category (`.accessibility5`), tablet portrait, and tablet
-landscape. Phone renders use the iPhone 13 Pro view configuration at 3x; tablet
-renders use the iPad Pro 11-inch view configuration at 2x. These dimensions do
-not change the required host Simulator for the selected profile. Each render fixes view
-dimensions, theme, and content size category. Locale is `en_US_POSIX`;
-time zone is UTC. These images establish the shell's visual references, not
-acceptance of future screens.
-An additional rendered-image test uses Apple Vision to check that the full
-empty-state title remains readable at the maximum text size.
+Six render contracts cover phone light, phone dark, phone at the largest
+accessibility text category (`.accessibility5`, with a wrapping space name), phone in
+Russian, tablet portrait, and tablet landscape. Two more render contracts show the
+privacy cover with amounts hidden and an inactive scene: over the root content, and
+over the sheet scaffold with the Settings sheet. Phone renders use the iPhone 13 Pro
+view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
+at 2x. These dimensions do not change the required host Simulator for the selected
+profile. Each render fixes view dimensions, theme, and content size category. Locale
+is `en_US_POSIX`, except the Russian render (`ru_RU`); time zone is UTC. These images
+establish the references of the shell content, not of the tab bar, the toolbar, or
+glass, and not acceptance of future screens. An additional rendered-image test uses
+Apple Vision to check that the full Overview empty-state title remains readable at
+the maximum text size.
 
 Thirteen Difference card contracts render the card, the summary sentence, and the
 hero figure at their content size with synthetic data, at 3x on the profile device,

@@ -1,0 +1,39 @@
+#if os(iOS)
+    import SwiftUI
+
+    /// The Transactions root. It shows the empty state until the Transactions feature exists. Its Search item
+    /// presents the native search field, and Cancel on the field dismisses it.
+    ///
+    /// While the search is presented, the root states that there are no transactions to search yet. So the system
+    /// search placeholder, which is not in the package catalog, never shows. This state is `refusal-only`: it
+    /// provides no result.
+    ///
+    /// The field is not minimized into the toolbar (`searchToolbarBehavior(.minimize)`). The close control of the
+    /// minimized field leaves `isSearching`, the `isPresented` binding, and the focus state true. Then the root
+    /// cannot return to its empty state.
+    struct TransactionsRoot: View {
+        @State private var query = ""
+        @State private var isSearchPresented = false
+
+        var body: some View {
+            content
+                .rootChrome(for: .transactions, search: $isSearchPresented)
+                .searchable(text: $query, isPresented: $isSearchPresented, prompt: Text.shell("Search"))
+        }
+
+        @ViewBuilder private var content: some View {
+            if isSearchPresented {
+                ContentUnavailableView {
+                    Label {
+                        Text.shell("No transactions to search yet")
+                    } icon: {
+                        Image(systemName: "magnifyingglass")
+                    }
+                }
+                .accessibilityIdentifier("shell.search.empty")
+            } else {
+                RootEmptyState(destination: .transactions)
+            }
+        }
+    }
+#endif

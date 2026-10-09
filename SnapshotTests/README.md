@@ -1,20 +1,23 @@
-# Home snapshot tests
+# Shell snapshot tests
 
-These five XCTest cases compare `HomeView` renders with reviewed PNG baselines:
+These eight XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the root content: the large title, the space name in the tint, and the real `RootEmptyState`. It has no toolbar and no avatar.
 
-| Case | Fixed layout | Scale | Appearance | Dynamic Type |
-| --- | --- | --- | --- | --- |
-| iPhone light | iPhone 13 Pro portrait | 3 | Light | Large |
-| iPhone dark | iPhone 13 Pro portrait | 3 | Dark | Large |
-| iPhone large text | iPhone 13 Pro portrait | 3 | Light | Accessibility 5 (maximum) |
-| iPad portrait | iPad Pro 11 portrait | 2 | Light | Large |
-| iPad landscape | iPad Pro 11 landscape | 2 | Light | Large |
+| Case | Hosted content | Fixed layout | Scale | Appearance | Dynamic Type | Locale |
+| --- | --- | --- | --- | --- | --- | --- |
+| `testShellPhoneLight` | Overview root, space "Personal" | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
+| `testShellPhoneDark` | Overview root, space "Personal" | iPhone 13 Pro portrait | 3 | Dark | Large | `en_US_POSIX` |
+| `testShellPhoneAccessibility5` | Overview root, space "Household budget" | iPhone 13 Pro portrait | 3 | Light | Accessibility 5 (maximum) | `en_US_POSIX` |
+| `testShellPhoneRussian` | Planning root, space "Личное" | iPhone 13 Pro portrait | 3 | Light | Large | `ru_RU` |
+| `testShellPadPortrait` | Overview root, space "Personal" | iPad Pro 11 portrait | 2 | Light | Large | `en_US_POSIX` |
+| `testShellPadLandscape` | Overview root, space "Personal" | iPad Pro 11 landscape | 2 | Light | Large | `en_US_POSIX` |
+| `testPrivacyCover` | Overview root under `privacyCover()` with amounts hidden and an inactive scene | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
+| `testPrivacyCoverSheet` | `SheetScaffold` with `SettingsSheet`, same environment | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
 
-A sixth test uses Apple's Vision text recognition on the maximum-text render.
-It checks that the full empty-state title is readable instead of truncated.
+Each case builds a fixed `ShellState` and hosts the content with the environment that `AppShell` gives (the shared `shellEnvironment(_:)` modifier: the state, the Hide amounts value, and the tint), UTC, no animation, and an explicit scene phase. `SnapshotVerification.swift` holds the profile guard, the baseline directory, the recording flag, and the comparison for this file and for `DifferenceCardSnapshotTests`. The two cover cases show only the app name on an opaque background, so they look the same. They differ in what they host. `testPrivacyCoverSheet` fails when the sheet scaffold loses its own cover, because the Settings sheet would then show.
 
-`DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the
-`add-summary-card` change. Each renders at its content size at 3x with synthetic
+A ninth test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the full empty-state title "Overview is not available yet" is readable instead of truncated. Two more tests check the reading order of the recognized text.
+
+`DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
 
 The test target uses Point-Free SnapshotTesting **1.19.6**, exact and test-only.
@@ -44,9 +47,9 @@ that reference and comparison need the same Simulator environment. See the
 [snapshot guide](https://github.com/pointfreeco/swift-snapshot-testing#snapshot-anything).
 
 Each case fixes the device layout, safe area, display scale, appearance, content
-size, left-to-right layout, `en_US_POSIX` locale, and UTC time zone. The SwiftUI
-transaction disables animation. Images use exact pixel comparison. The view is
-the real app view and has no invented product data.
+size, left-to-right layout, locale, and UTC time zone. The SwiftUI
+transaction disables animation. Images use exact pixel comparison. The hosted views are
+real app views (the empty state, the privacy cover, and the sheet scaffold) and have no invented product data.
 
 ## Baseline review
 
@@ -72,10 +75,10 @@ reference images in Git and failure artifacts outside Git.
 
 ## Evidence limits
 
-These are hosted-view renders, not screenshots of a running app. The iPad cases
-render tablet layouts on the profile's Simulator; they do not establish iPad
-interaction, rotation, or multitasking behavior. UI and end-to-end tests cover
-those flows separately.
+These are hosted-view renders, not screenshots of a running app. A hosted `AppShell` shows no tab content, a hosted `NavigationStack` shows no glass, no subtitle, and no menu items, and a prominent toolbar button makes the whole image transparent. So no baseline shows the tab bar, the sidebar, the toolbar, the avatar capsule, or glass. The evidence for that chrome comes from screenshots of the running app (task 13.1 of `add-app-navigation-shell`) and from manual checks. The iPad cases
+render the root content at tablet sizes on the profile's Simulator; they do not establish the sidebar, iPad
+interaction, rotation, or multitasking behavior. No automated lane drives an iPad. UI and end-to-end tests cover
+the phone flows separately.
 
 The default image strategy uses the software layer renderer. It does not prove
 Metal shaders or all material and visual effects. The alternative

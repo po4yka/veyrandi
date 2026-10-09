@@ -21,7 +21,7 @@ Reduce casual exposure of financial information on the device and system surface
 
 ## Dependencies, defaults and gates
 
-Default to normal opening with optional device-authentication lock, protected snapshots and quick value hiding. Lock policy covers accessibility, widgets and cached outputs. Key access/recovery follows the security contract; a custom numeric passcode requires its own verified implementation.
+Default to normal opening with optional device-authentication lock, protected snapshots and quick value hiding. The first stage covers the app snapshot only while amounts are hidden, and the lock stage widens the trigger. Lock policy covers accessibility, widgets and cached outputs. Key access/recovery follows the security contract; a custom numeric passcode requires its own verified implementation.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

@@ -12,7 +12,7 @@ checks for the current Veyrandi shell. This research supports the
 | Unit | Bundled Swift Testing | Native Swift assertions, parameterized cases, async tests, and isolated rule checks |
 | UI | XCTest and XCUIAutomation | Control the installed app and check visible elements and interactions |
 | E2e | XCTest and XCUIAutomation | Exercise the complete app shell across process and lifecycle transitions |
-| Screenshot | Point-Free SnapshotTesting 1.19.6 with XCTest | Compare fixed HomeView renders with reviewed images and save differences |
+| Screenshot | Point-Free SnapshotTesting 1.19.6 with XCTest | Compare fixed hosted renders of the shell content with reviewed images and save differences |
 
 Apple recommends Swift Testing for tests that call Swift code directly, including
 unit and integration tests. UI automation and performance APIs still require

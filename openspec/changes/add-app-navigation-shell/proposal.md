@@ -1,0 +1,48 @@
+# Proposal
+
+## Why
+
+The installed app opens a placeholder screen. DESIGN.md fixes five root destinations, a native tab bar on iPhone, a native sidebar on iPad, a shared toolbar, and a visible privacy action. No feature screen can be reached, tested, or reviewed in the installed app until a shell hosts it. The newest root-screens mockup and its handoff define the chrome. This change turns that chrome into native structure before any financial screen exists. Each later feature then adds one route or one root and does not change the shell core.
+
+## What Changes
+
+Owner decisions of 2026-10-08 (binding for this change):
+
+- D1 Scope: the shell, the chrome, and display privacy are one change. The change has five destinations, one container for the iPhone tab bar and the iPad sidebar, and one typed navigation stack for each destination. It has a root toolbar with a leading space avatar, a context item, a More menu, and a labeled Add button. It has a Settings sheet host, an Add sheet host, Search on Transactions, and an Ask AI page that is pushed in the Analytics stack. It has an app-wide Hide amounts setting and a cover for the app switcher.
+- D1 refusal-only surfaces: the Add sheet content, the Ask AI page, and the Search results show an honest "not available yet" state. These three surfaces are `refusal-only`. They do not close F-001, J-001, F-162, or F-013.
+- D2 Settings and spaces: the leading avatar (the space monogram) opens the Settings sheet on every root. A space menu at the title and subtitle position lists the active space with a checkmark and a Settings command. Space switching, New space, and Join are not shown, because spaces do not persist yet. No disabled placeholder replaces them. One in-memory space exists. The App composition supplies it.
+- D3 Hide amounts: one app-wide flag lives in memory and resets on relaunch. The SwiftUI environment carries it. When amounts are hidden and the scene is not active, an opaque cover shows the app name only. The flag uses no `UserDefaults` and no `AppStorage`, so `PrivacyInfo.xcprivacy` does not change.
+- D4 Not in this change: a controls kit (lead sheet, section header, row shell, chips), persistence, first-launch setup, and space create, switch, or join. Also out of scope are app lock and Face ID, entry forms, Customize Overview, and appearance pickers. Widgets, intents, keyboard shortcuts, detail pages other than Ask AI, and financial values or fixtures on any root are out of scope too.
+
+Changes:
+
+- Add the `app-shell` contract. It covers the `RootDestination` identities with English and Russian titles, the container for iPhone and iPad, and independent navigation state for each destination. It covers the shared toolbar and menus, the Add, Settings, and Ask AI hosts, Search on Transactions, and honest empty roots. It covers the app-wide Hide amounts setting, the privacy cover, accessibility labels and identifiers, and the tint and glass rules.
+- Add shell code to `Sources/VeyrandiUI` in the folders `Shell`, `Chrome`, `Destinations`, `Sheets`, and `Privacy`. Add a tint color set in `Resources/Colors.xcassets`. `App/VeyrandiApp.swift` becomes a thin composition root. It creates the shell state with the in-memory space and shows `AppShell`.
+- **BREAKING** Delete `HomeView`, its two catalog strings, its tests, and its ten image baselines. The pre-release policy forbids a compatibility copy.
+- Add the Swift Testing target `VeyrandiShellTests`. Rewrite `UITests/LaunchTests.swift` and `E2ETests/AppLifecycleTests.swift` for the shell. Replace `SnapshotTests/HomeSnapshotTests.swift` with shell snapshot tests. Update the recording case set and its counts in `tools/verify_recording.py` and its test.
+- Write a Russian launch test first. If system-owned strings stay English, declare Russian for the application bundle.
+- Modify the requirements of `test-validation`, `development-workflow`, and `typography` that name the home screen.
+- Record owner decisions D2 and D3 in DESIGN.md, and the D3 cover scope in the F-077 document.
+
+## Capabilities
+
+### New Capabilities
+
+- `app-shell`: the native app shell. It covers the root destinations, the adaptive container, and per-destination navigation state. It covers the root toolbar and menus, the Add, Settings, and Ask AI hosts, and Search on Transactions. It also covers honest empty roots, the Hide amounts setting, the privacy cover, shell strings, accessibility, tint, and glass.
+
+### Modified Capabilities
+
+- `test-validation`: "Real shell lifecycle coverage", "Reviewed image comparisons", "Readable empty state at maximum text size", and "Identifier-based bounded shell assertions" name the home screen. They now name the app shell. "Evidence and coverage limits" keeps its text, because its word "shell" now means the app shell.
+- `development-workflow`: "Shell strings use the package catalog" now names the shell destinations and chrome instead of the home screen.
+- `typography`: "Local Geist content" and "Semantic text scaling" name the home screen. They now name the shell titles and empty states.
+
+## Impact
+
+- New code in `Sources/VeyrandiUI` (pure model and iOS-only views), one color set, and 24 new catalog entries with English and Russian values. No new production module and no new dependency.
+- New test target `VeyrandiShellTests` in `Package.swift`, `project.yml`, the scheme, `tools/test-ios.sh`, and `docs/testing.md`. Changed UI, E2E, and snapshot tests. Deleted `HomeView` baselines. New shell baselines for the profiles `xcode27-ios26.5` and `xcode27-ios27`. The tracked Xcode project is regenerated.
+- Changed tooling: `tools/verify_recording.py`, `tools/tests/test_recording_result.py`, `tools/test-swift-lsp.mjs`, and `config/coverage-floor.json` (only if the measured coverage rises).
+- Updated documents: `DESIGN.md`, `docs/features/experience/f-077-private-display-lock.md`, `docs/testing.md`, `docs/testing-research.md`, `README.md`, `SnapshotTests/README.md`, `docs/architecture.md`, `docs/architecture/application-structure.md`, and `docs/architecture/module-contracts.md`.
+- No new dependency, data, permission, or entitlement. The privacy manifest and the Info.plist usage keys do not change. The application bundle may declare Russian as a localization if the first Russian launch test needs it.
+- `refusal-only`: the Add sheet content, the Ask AI page, and the Search results only refuse. They are labeled `refusal-only`. They never close F-001, J-001, F-162, F-013, or any other feature item. The follow-up work for each stays open.
+- Out of scope: everything in D4, the lock cover with authentication, any persistence of shell state, space switching, multiple windows, and the macOS and watchOS chrome. The privacy cover and the Hide amounts state do not claim to complete F-077.
+- Known gaps, stated in the evidence: no automated lane drives an iPad Simulator. A hosted snapshot may not show the tab bar or glass. The real app-switcher image and VoiceOver speech need manual checks.

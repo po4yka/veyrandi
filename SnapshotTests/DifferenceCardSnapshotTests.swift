@@ -119,13 +119,6 @@ final class DifferenceCardSnapshotTests: XCTestCase {
         dynamicTypeSize: DynamicTypeSize = .large, file: StaticString = #filePath, testName: String = #function,
         line: UInt = #line
     ) {
-        let environment = ProcessInfo.processInfo.environment
-        guard let profile = environment["VEYRANDI_SNAPSHOT_PROFILE"],
-            profile.range(of: #"^[A-Za-z0-9][A-Za-z0-9._-]*$"#, options: .regularExpression) != nil
-        else {
-            XCTFail("Set VEYRANDI_SNAPSHOT_PROFILE to a validated snapshot profile.", file: file, line: line)
-            return
-        }
         let style: UIUserInterfaceStyle = colorScheme == .dark ? .dark : .light
         let category: UIContentSizeCategory = dynamicTypeSize == .large ? .large : .accessibilityExtraLarge
         let traits = UITraitCollection { traits in
@@ -149,22 +142,9 @@ final class DifferenceCardSnapshotTests: XCTestCase {
                 transaction.animation = nil
                 transaction.disablesAnimations = true
             }
-        let baselineDirectory = URL(fileURLWithPath: String(describing: file))
-            .deletingLastPathComponent()
-            .appendingPathComponent("Baselines", isDirectory: true)
-            .appendingPathComponent(profile, isDirectory: true)
-        let record: SnapshotTestingConfiguration.Record =
-            environment["VEYRANDI_RECORD_SNAPSHOTS"] == "1" ? .all : .never
-        let failure = verifySnapshot(
+        verifyReviewedSnapshot(
             of: content,
             as: .image(precision: 1, perceptualPrecision: 1, layout: .sizeThatFits, traits: traits),
-            record: record,
-            snapshotDirectory: baselineDirectory.path,
-            file: file,
-            testName: testName
-        )
-        if let failure {
-            XCTFail(failure, file: file, line: line)
-        }
+            file: file, testName: testName, line: line)
     }
 }
