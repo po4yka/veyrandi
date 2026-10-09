@@ -1627,9 +1627,10 @@ console.log(JSON.stringify(out));
 const out = {}, rolls = () => calls.filter(c => c.cls === 'dg-old' || c.cls === 'dg-new').length;
 page.run("handleAction('record:rent', {})"); calls.length = 0;
 page.run("handleAction('record-edit', {})");
-page.document.getElementById('edit-amount').value = '700.00'; page.document.getElementById('edit-currency').value = 'EUR'; page.document.getElementById('edit-account').value = 'Everyday';
+const amount = page.document.getElementById('entry-amount'); amount.value = '650'; amount.dispatchEvent({type: 'input'});  /* the records lane's edit form: Save opens a preview, Save changes writes */
+page.run("handleAction('entry-save', {})");
 calls.length = 0; out.beforeSave = rolls();
-page.run("handleAction('edit-save', {})");
+page.run("handleAction('rec-edit-save', {})");
 out.afterSave = rolls(); out.open = !!page.document.querySelector('[role="dialog"]');
 calls.length = 0; page.run('render()'); out.rerender = rolls();
 page.run("S.screen = 'overview'; UI.page = null; render()"); calls.length = 0;
@@ -2069,7 +2070,7 @@ console.log(JSON.stringify({before, after, none}));
         self.assertEqual(data['after']['focus'], 'filters', 'focus returns to the filter control after a removal')
         self.assertEqual(data['none'], {'tokens': 0, 'control': 'Filters', 'records': 23, 'note': 0})
 
-    def test_the_filter_control_opens_one_sheet_with_the_four_existing_choices_and_an_empty_state(self):
+    def test_the_filter_control_opens_one_sheet_with_the_record_filter_choices_and_an_empty_state(self):
         data = browser("""
 const open = () => page.document.querySelector('.lead .rs-filter').click();
 open();
@@ -2083,14 +2084,14 @@ open();
 const again = {text: dialog().querySelector('.body').textContent, values: dialog().querySelectorAll('.row-main .s').map((r) => r.textContent)};
 console.log(JSON.stringify({empty, choices, applied, again}));
 """, "S.screen = 'transactions'")
-        self.assertEqual(data['empty']['routes'], ['filter:Account', 'filter:Type', 'filter:Category', 'filter:Currency'])
+        self.assertEqual(data['empty']['routes'], ['filter:' + f for f in ('Account', 'Type', 'Category', 'Currency', 'Tag', 'Payee', 'Date', 'Amount', 'State')])  # the records lane adds Tag, Payee, Date, Amount, and State (F-013, F-010)
         self.assertIn('No filters are applied', data['empty']['text'])
-        self.assertEqual(data['empty']['values'], ['Any value'] * 4)
+        self.assertEqual(data['empty']['values'], ['Any value'] * 9)
         self.assertIn('set-filter:Category:', data['choices'])
         self.assertIn('set-filter:Category:Groceries', data['choices'])
         self.assertEqual(data['applied'], {'dialog': 0, 'tokens': ['Groceries']})
         self.assertIn('Applied: 1', data['again']['text'])
-        self.assertEqual(data['again']['values'], ['Any value', 'Any value', 'Groceries', 'Any value'])
+        self.assertEqual(data['again']['values'], ['Any value', 'Any value', 'Groceries', 'Any value'] + ['Any value'] * 5)
 
     def test_russian_names_the_tokens_the_remove_action_and_the_empty_state(self):
         data = browser("""

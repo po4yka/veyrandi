@@ -64,32 +64,32 @@ console.log(JSON.stringify({filter, selected, search, detail:page.document.getEl
         self.assertIn('Продукты', data['detail'])
         self.assertNotIn('Read-only', data['detail'])
 
-    def test_entry_review_supports_locale_grouping_and_preserves_user_name(self):
+    def test_saved_entry_supports_locale_grouping_and_preserves_user_name(self):
         data = browser("""
 page.document.querySelector('[data-action="add"]').click();
 const chooser = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="entry:Expense"]').click();
 const form = page.document.querySelector('[role="dialog"]').textContent;
-page.document.querySelector('[data-action="review-entry"]').click();
-const error = page.document.querySelector('[role="alert"]').textContent;
-page.document.getElementById('entry-title').value = 'Мой кофе <b>';
+page.document.querySelector('[data-action="entry-save"]').click();
+const error = page.document.getElementById('rec-why').textContent;
+page.document.getElementById('entry-payee').value = 'Мой кофе <b>';
 page.document.getElementById('entry-amount').value = '1\u00a0234,56';
 page.document.getElementById('entry-date').value = '2026-09-24';
-page.document.querySelector('[data-action="review-entry"]').click();
+page.document.querySelector('[data-action="entry-save"]').click();
 const dialog = page.document.querySelector('[role="dialog"]');
 console.log(JSON.stringify({chooser, form, error, review:dialog.textContent, injected:dialog.querySelector('b') !== null, invalid:page.run("amountMinor('1 2 34,56')"), ledgerCount:page.run('D.ledger.length')}));
 """)
         for key in ('chooser', 'form', 'error', 'review'):
             self.assertNotIn('Expense', data[key])
             self.assertNotIn('Enter a', data[key])
-        self.assertIn('Название', data['form'])
+        self.assertIn('Получатель', data['form'])
         self.assertIn('Мой кофе <b>', data['review'])
         self.assertIn('1\xa0234,56', data['review'])
         self.assertIn('24 сент', data['review'])
-        self.assertIn('Ничего не сохранено', data['review'])
+        self.assertIn('Сохранено', data['review'])
         self.assertFalse(data['injected'])
         self.assertIsNone(data['invalid'])
-        self.assertEqual(data['ledgerCount'], 23)
+        self.assertEqual(data['ledgerCount'], 24, 'the saved record joins the ledger')
 
     def test_details_customization_privacy_and_ai_are_localized(self):
         data = browser("""
@@ -167,13 +167,13 @@ console.log(JSON.stringify({before,after,enFilter,ruNumeric,enNumeric:page.run('
 page.run("S.lang = 'en'; render()");
 page.document.querySelector('[data-action="add"]').click();
 page.document.querySelector('[data-action="entry:Expense"]').click();
-page.document.getElementById('entry-title').value = 'My coffee <tag>';
+page.document.getElementById('entry-payee').value = 'My coffee <tag>';
 page.document.getElementById('entry-amount').value = '1 234,56';
 page.document.getElementById('entry-date').value = '2026-09-19';
 page.document.querySelector('[data-act="lang:ru"]').click();
-const ru = {text:page.document.querySelector('[role="dialog"]').textContent,title:page.document.getElementById('entry-title').value,amount:page.document.getElementById('entry-amount').value,date:page.document.getElementById('entry-date').value};
+const ru = {text:page.document.querySelector('[role="dialog"]').textContent,title:page.document.getElementById('entry-payee').value,amount:page.document.getElementById('entry-amount').value,date:page.document.getElementById('entry-date').value};
 page.document.querySelector('[data-act="lang:en"]').click();
-const en = {text:page.document.querySelector('[role="dialog"]').textContent,title:page.document.getElementById('entry-title').value,amount:page.document.getElementById('entry-amount').value,date:page.document.getElementById('entry-date').value};
+const en = {text:page.document.querySelector('[role="dialog"]').textContent,title:page.document.getElementById('entry-payee').value,amount:page.document.getElementById('entry-amount').value,date:page.document.getElementById('entry-date').value};
 page.document.querySelector('[data-action="close"]').click();
 page.run("S.screen = 'transactions'; render()");
 page.document.querySelector('[data-action="search"]').click(); page.document.getElementById('search-query').value = 'Supermarket';
@@ -182,8 +182,8 @@ const search = {text:page.document.querySelector('[role="dialog"]').textContent,
 page.document.querySelector('[data-act="lang:en"]').click();
 console.log(JSON.stringify({ru,en,search,searchEn:page.document.querySelector('[role="dialog"]').textContent,valueEn:page.document.getElementById('search-query').value}));
 """)
-        self.assertIn('Название', data['ru']['text'])
-        self.assertIn('Name', data['en']['text'])
+        self.assertIn('Получатель', data['ru']['text'])
+        self.assertIn('Payee', data['en']['text'])
         for language in ('ru', 'en'):
             self.assertEqual(data[language]['title'], 'My coffee <tag>')
             self.assertEqual(data[language]['amount'], '1 234,56')

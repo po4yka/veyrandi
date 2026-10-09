@@ -117,7 +117,8 @@ console.log(JSON.stringify({roots,add:page.document.querySelector('[role="dialog
             self.assertIn('Add a record', data['roots'][screen])
             self.assertNotRegex(data['roots'][screen], 'NaN|undefined')
         self.assertIn('Weekly groceries', data['roots']['planning'])
-        self.assertIn('Choose an entry type', data['add'])
+        self.assertIn('Add', data['add'])
+        self.assertIn('Form', data['add'])  # the chooser offers the Form tile
 
     def test_zero_category_change_keeps_a_valid_zero_comparison(self):
         data = browser("""

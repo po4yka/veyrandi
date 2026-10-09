@@ -41,7 +41,7 @@ hero was accepted on 2026-10-07. Ink remains a proposal in DESIGN.md.
 | HTML surface | Native candidate | Native question |
 | --- | --- | --- |
 | Five root destinations and detail routes | TabView and NavigationStack | Preserve selection and return focus |
-| Review overlays and entry chooser | Native sheet, Form, Picker, and TextField | Keyboard, validation, dismissal, and draft ownership |
+| Review overlays and the Add chooser | Native sheet, Form, Picker, and TextField | Keyboard, validation, dismissal, and draft ownership; the Records and entry section lists the entry surfaces |
 | Space and More commands | Menu | Reachability and permitted commands |
 | Budget reallocation | Review sheet | Exact before/after assignments and failed-save recovery |
 | Charts and source rows | Swift Charts and List | Accessible exact values and selected records |
@@ -88,9 +88,11 @@ currency. The original account and conversion example remains an illustration:
 GEL 150.71 corresponds to EUR 52.75 at the stated rate of 0.35 EUR per GEL.
 Opening balances and historical balance reconciliation are outside this fixture.
 
-Review actions use temporary in-memory state. Entry and reallocation expose a
-preview; they do not save an app record. Provider-dependent routes name their
-unavailable behavior. AI content is a labeled local example, not a provider answer.
+Review actions use temporary in-memory state. Budget reallocation exposes a
+preview and saves nothing. Entry, edit, trash, transfers, planned payments,
+accounts, and imports write to a session ledger in memory; the Records and
+entry section states its limits, and a reload restores the fixture.
+Provider-dependent routes name their unavailable behavior. AI content is a labeled local example, not a provider answer.
 Search, filters, period controls, chart modes, and customization change the review
 surface. Each root and the AI page keep separate temporary scroll positions
 across navigation and review settings. Overlays preserve the underlying position.
@@ -159,7 +161,7 @@ automation was used to bypass that restriction.
 | Budget source selection reconciles with reports and excluded categories | Swift Testing at the budget query boundary with exact source IDs and EUR 507.72 / -107.72 expectations | Proposed, unrun |
 | Root command opens its task and dismissal returns | XCTest UI action and focus checks | Proposed, unrun |
 | Hidden mode covers values, charts, details, and spoken text | UI checks plus VoiceOver inspection | Proposed, unrun |
-| Entry validates and preserves an unsaved draft | UI failure-path checks; e2e only when persistence is implemented | Proposed, unrun |
+| Entry validates, saves once, and keeps a draft after a failed save | UI failure-path checks; e2e only when persistence is implemented | Proposed, unrun |
 | Approved appearance in light, dark, and larger text | Simulator inspection and reviewed SnapshotTesting comparison | Proposed, unrun |
 
 Production TDD is not applicable to this artifact-only repair. The first proposed
@@ -221,10 +223,11 @@ Selecting a difficult-data scenario still resets the temporary task explicitly.
 The audit regression dispatches actual control and hash events and checks generated
 fields. It does not establish browser input, focus, keyboard, or native behavior.
 
-Closing a changed Add form or its review asks Keep editing or Discard entry.
-Cancel and Escape use the same decision; Escape from the question keeps the task.
-Keep editing restores the entered fields and the prior form or review. Discard
-clears only the unsaved entry. An unchanged form or chooser closes directly.
+Closing a changed Add form asks Keep editing, Save as draft, or Discard entry
+(the Records and entry section lists the other discard questions). Back, Close,
+and Escape use the same decision; Escape from the question keeps the task.
+Keep editing restores the entered fields and the prior form. Discard clears only
+the unsaved entry. An unchanged form or chooser closes directly.
 The event regression covers these paths, date-only edits, and localized copy.
 
 A record opened from an Overview category, Cash flow source list, or Analytics
@@ -281,19 +284,19 @@ left the app and lives in the review panel.
 | --- | --- | --- |
 | Root More, every screen | Hide amounts or Show amounts first (DESIGN.md §12 keeps a visible privacy action where the eye button gives way to Search or Ask AI). Outside Personal the eye button stays and More holds Members and Space settings, which work without records | The privacy state changes before the screen re-renders |
 | Overview | Customize Overview | The same editable list as the visible Customize button |
-| Transactions | Select, Import statement, Export records; Trash | Trash lists the records moved there in the session with Restore; a restore re-derives the totals; names and dates only, so hidden mode keeps the sheet |
+| Transactions | Select, Import statement, Export records, Calendar; Trash | Select starts Select mode, Import statement and Export records open their flows, Calendar opens the month sheet in the Recorded view; Trash lists the records moved there in the session (a transfer or a split as one row) with Restore; a restore re-derives the totals; names and dates only, so hidden mode keeps the sheet |
 | Planning | Month calendar, Edit budget | Month calendar is the agenda month sheet |
-| Capital | Snapshots, Valuation basis; Add account | The same routes as Show as list and the Info button |
-| Analytics | Compare periods, Categories report, Export report | The comparison and the categories report of the Analytics lane |
-| Record page | Change category, Duplicate; Move to Trash (destructive) | Move to Trash keeps its confirmation |
+| Capital | Snapshots, Valuation basis; Add account, Reorder accounts | The same routes as Show as list and the Info button; Add account opens the account level of the Records and entry section |
+| Analytics | Compare periods, Categories report, Export report | The comparison and the categories report of the Analytics lane; Export report opens the export level with the scope This report |
+| Record page | Change category, Duplicate, Record a refund, Save as template, Split (or Undo split), Create PDF; Move to Trash (destructive) | Move to Trash keeps its confirmation; Record a refund and Split need an expense, and a read-only space keeps none of the changing commands |
 | Subscription page | Open merchant; Pause, Cancel subscription (destructive) | A read-only space keeps Open merchant only |
 | Trip page | Hide amounts; Link existing records, Close trip | A read-only space keeps the privacy action only |
 
 A read-only space removes Select, Import statement, Trash, Edit budget, and Add
-account from the root menu. A product command outside this preview (Select,
-Import statement, Export records, Export report, Edit budget, Add account) stays
-reachable and opens a one-line "Not available in this preview" sheet, so the
-menu shows the complete command set of the screen. Settings, appearance, and
+account from the root menu. Edit budget is the only root menu command that is
+still a product command outside this preview: it stays reachable and opens a
+one-line "Not available in this preview" sheet. Select, Import statement,
+Export records, Export report, and Add account work (see Records and entry). Settings, appearance, and
 membership stay with the space menu (DESIGN.md §3), not with More.
 `tools/tests/test_root_mockup_more_menu.py` checks the items per screen and
 locale, the keyboard, focus return, the Trash route, and the read-only set.
@@ -331,7 +334,7 @@ destination. Research media and product names stay out of the repository.
 | App lock cover | A full-screen cover above the app chrome with the Face ID button and the passcode fallback | The cover names the destination screen and no space; unlock returns to the same screen; the chrome behind is inert and no alert stays above it |
 | Members and sharing, invitation | List of members with roles; a role Picker; an invitation preview sheet | The preview names the exact space, role, rights, and expiry before a link exists; Remove and Revoke ask first |
 | New space, Join with an invitation | Sheet with Cancel and Create; a link field with a preview | Create turns off at the first tap; an empty name shows an error; a link that is empty, not a Veyrandi link, expired, revoked, or already joined shows an alert above the field and changes nothing; only `veyrandi://join/studio` opens the preview |
-| A space without records | Root lead with the space name, an empty state, and Add, Import, and Members capsules | No value of the previous space stays on screen; Search, Ask AI, and the More commands read the Personal demo ledger, so another space keeps the privacy action only; Settings shows only that space's own data: counts are zero, Categories lists the default set with zero counts and no tags, Customize Overview is hidden, and the offline queue lists only its own changes plus a count of changes in other spaces; the entry form says "No account in this space yet", disables Review with the reason "Add an account first", and offers Add account; no Personal account, tag, or record name appears |
+| A space without records | Root lead with the space name, an empty state, and Add, Import, and Members capsules | No value of the previous space stays on screen; Search, Ask AI, and the More commands read the Personal demo ledger, so another space keeps the privacy action only; Settings shows only that space's own data: counts are zero, Categories lists the default set with zero counts and no tags, Customize Overview is hidden, and the offline queue lists only its own changes plus a count of changes in other spaces; the Add form says "No account in this space yet", blocks Save with the reason "Add an account first", and offers Add account; no Personal account, tag, or record name appears |
 | First-launch setup | Three full-screen steps with a docked Button and its reason | Common currencies EUR, GEL, RUB, USD with nothing selected; Create turns off at the first tap; a failed save keeps the entries |
 | Sync and backup | Sync status, devices, recovery kit, encrypted backup, scoped restore | Offline lists queued changes; a conflict offers Keep mine or Keep the other change; the recovery kit flow is a warning with an acknowledgement, the fixture words once (masked in hidden mode), Save to Files and Print, a two-word confirmation with an error, and a result; iCloud sync turns off only after an ask that states there is no bypass; Remove device asks first and states the revocation; restore creates a new space from a copy after a preview (Replace is owner-only behind an ask), a damaged copy is refused, and Automatic backup is off by default |
 | AI analysis | Inline Picker of routes with a review sheet for a cloud route | A cloud route changes only after the review names the recipient, the data, and the payer; there is no automatic fallback |
@@ -340,8 +343,11 @@ The review panel has a Flows group: First-launch setup, Lock the app, Leave the 
 save result (Succeeds or Fails), and the sync state (Synced, Offline queue,
 Conflict). These are review inputs, not app settings.
 
-Product commands outside this preview (import, a manual rate, connections, the
-share sheet, a new reporting currency) stay reachable and open a "Not available in this preview" level with Back.
+Product commands outside this preview (connections, Apple Pay, bank notifications,
+Shortcuts and Siri, the Personal data API, the guides, the privacy policy) stay
+reachable and open a "Not available in this preview" level with Back. Import
+(a statement or a bank file), the manual rate, and export work in the prototype
+(Records and entry); the share sheet is simulated and the sheet says so.
 Space deletion and leaving work in memory. Delete asks first and lists the
 records, members, and devices; it is offered only to the owner and never for
 Personal ("Personal cannot be deleted."). Leave asks first; an owner names a new
@@ -349,8 +355,8 @@ owner first, or deletes the space when no other member exists. Both end in the
 Personal space with a status line. Turning off the AI data review on a cloud
 route asks first and names the recipient; the route review also says that the
 route can change at any time and, in a shared space, that records of other
-members can be sent. The Entry setting drives Add: Input chooser keeps the type chooser, Amount first opens an Expense with the amount field focused, and Full form opens the Expense form; Income, Transfer, and Planned payment need the chooser. The default account
-of a person in one space is named in the entry form and its review, and the Transfer demo destination changes when the default is Savings; it is still undefined in the product decisions
+members can be sent. The Entry setting drives Add: Input chooser keeps the method chooser, Amount first opens an Expense with the amount field focused and the other fields under More details, and Full form opens the Expense form; Income, Transfer, Planned payment, and Refund are reached from the type control of the form. The default account
+of a person in one space is the Saves to account of the Add form, and a Transfer starts with it as the From account; it is still undefined in the product decisions
 and the data model (§12); it is an open decision in the design index.
 
 Copy terms are fixed across the Settings lane. The currency that totals use is the reporting currency in setup and in Settings (one term in the prototype). The Russian prototype term for the offline demo is "в этом примере". The recovery kit is only the kit; a restore keeps records added after the backup in a separate copy of those records. The row for sync and backup is "Sync and backup", and its first group is "Status". The row that arranges Overview is "Customize Overview", as in the sheet. The role page title names the member ("Role of Anna") and has no repeated group header. A value in a row has a unit ("3 members", "5 on", "Lock off"). A cloud route review ends in one whole phrase per route: "Use your OpenAI key", "Use your Anthropic key", "Use your OpenRouter key", "Use your ChatGPT plan". "Use on this device" is the phrase for the device route; that route changes without a review.
@@ -399,10 +405,10 @@ restore, reporting currency, notification permission states, lock failure with
 the passcode, setup completion, What's new, country comparisons, and the AI key
 route. Administrators can invite and revoke; only the Owner changes roles.
 
-Deferred, outside this request: statement import mapping and review (F-023,
-F-024), connections, widgets, Shortcuts, Apple Pay, and share-sheet guides
-(F-084, F-090, F-094, F-224 to F-226), and per-tab entry forms for budgets,
-subscriptions, accounts, and valuations. Still open: the RU xxL compact tab bar
+Deferred, outside this request: connections, widgets, Shortcuts, Apple Pay, and
+share-sheet guides (F-084, F-090, F-094, F-224 to F-226), and per-tab entry forms
+for budgets, subscriptions, and valuations. Statement import, account entry, and
+Select were deferred then and are now in the Records and entry section. Still open: the RU xxL compact tab bar
 labels collide, and one RU xxL compact Overview amount overflows; both are the
 same on the base commit and lie outside the settings lane.
 
@@ -587,3 +593,339 @@ The Planning lead has two rows under the hero. Row 1 is the 15 pt secondary capt
 ## Frame mode for the design hub wall (audit finding IX-7, 2026-10-08)
 
 The address key `frame=1` puts the mockup in a frame mode for the Screens wall of the [design documentation index](../index.html): the review header, both side panels, the meta line, and the footnote are hidden and the page background is transparent, so the page shows the device alone. The index loads the root mockup five times, once per screen key, at 471 by 987 CSS pixels (the device with its bezel) and scales each frame to 220 pt wide. The frame mode is review chrome only: it changes no app layer, token, string, or state, and it is never written back by `writeHash`. The other four mockups read the same key and show their boards alone. Nothing here describes native behavior, and the frame mode has no native counterpart.
+
+## Records and entry (2026-10-08)
+
+The Records and entry lane covers every entry path of DESIGN.md section 6 and
+the screens around it. All code is in the `LANE:records` CSS and JS blocks of
+`root-screens.html`, one sub-block per slice (S1 to S8). Tests are in
+`tools/tests/test_root_mockup_records.py` (455 tests); the full root suite is
+`python3 -m unittest discover -s tools/tests -p 'test_root_mockup_*.py'`.
+This section replaces the earlier statements that root entry saves nothing, that
+statement import is deferred, and that Select is not available.
+
+### Entry methods
+
+The Add capsule opens the chooser (level `rec:add`). A method is one entry of
+`REC_METHODS`; a later slice adds a method by pushing one entry. Text card and
+Voice are entry methods equal to the Form; every method ends in a Save step:
+
+| Method | What the person does | Result |
+| --- | --- | --- |
+| Form | Fills the Expense, Income, Transfer, Planned payment, or Refund form | Save writes one record, one transfer group, or one plan |
+| Text card | Types or pastes up to 600 characters (an example is offered) and taps Analyze | AI draft review: one card per item found, then Save selected |
+| Voice | Starts a recording, sees the live transcript, edits it, and taps Analyze | The same AI draft review as the Text card |
+| Receipt or photo | Takes or chooses a photo (samples), crops it, and reviews one card with the image next to the extracted values | Save record, with the image kept only when its switch is on |
+| File import | Picks an invoice, a statement, or a text bill (samples) and reviews the cards | Planned or Recorded for an invoice, Save selected for statement rows |
+| Import a bank file | Picks a CSV or OFX sample, maps columns, and reviews rows | Import {k} records, then Undo import |
+
+Rules that hold for every method:
+
+- Nothing is saved before a Save step. The AI methods never post a record from
+  the analysis alone; the person ticks cards and taps Save selected. A card that
+  needs a decision (unclear repeat, several totals, missing amount, unreadable
+  date) starts unchecked and says why.
+- The data path is stated before analysis: On this iPhone sends nothing; a cloud
+  route names the recipient and, when Settings > AI analysis asks for it, opens
+  Review the data to send first. A hidden-amounts session masks digits in the
+  text field and in the transcript.
+- Availability is one function (`recMethodState`): off, device not ready, cloud
+  offline, microphone denied, speech unavailable. An unavailable tile opens an
+  explanation with the cause, the fix, Open the form, and the other method.
+  The form is always available.
+- Settings > Entry still picks the mode: Input chooser, Amount first (an Expense
+  with the amount focused and the other fields under More details), or Full
+  form. The same page holds the entry defaults: default account and category,
+  date (Today or Last used), optional fields, keypad (Decimal pad or
+  Calculator), and amount arithmetic.
+- Drafts keep the method that made them (Text, Voice, Receipt, Document) and show
+  it as a badge. A draft resumes in the form or the review; Save as draft is the
+  middle answer of every discard question.
+
+### Session ledger and its limits
+
+Everything a person saves goes through one write gate (`recWrite`) into the
+session ledger `REC`. Balances follow one formula: opening balance plus the
+effects from its date up to today (24 Sep 2026 for the fixture, 23 Sep 2026 as
+the opening date of an account added in the prototype). Totals, budgets, charts,
+rows, and search all read the same ledger, so a saved record changes them at
+once, and Reset or a scenario change restores the fixture.
+
+Limits, stated and not hidden:
+
+- Memory only. A reload restores the fixture; Save and Done say nothing about
+  durable storage.
+- The reporting currency is EUR. A record in another currency keeps its own
+  amount, accepted rate, and source; a reporting currency other than EUR is not
+  modelled. Per-currency precision is real (JPY 0, KWD 3, others 2) with
+  half-even rounding.
+- Rates come from a fixed table with sources, age words (fresh, older, stale
+  with a symbol, missing), and the cached caption offline. The converter and the
+  manual rate use the same table.
+- The record page, Edit, swipe, the row menu, Select, Split, attachments, and
+  provenance rows exist for the Personal demo ledger and the records saved into
+  it. Records of another space are listed, counted in its balances, and trashed
+  with it, but have no record page.
+- A typed top-level category saved into the Personal demo ledger is filed as
+  Uncategorized with its typed label; a subcategory of a built-in category counts
+  in its parent. Charts know only built-in categories.
+- Voice, camera, photo library, file picker, location, the rate provider, AI
+  analysis (a deterministic parser), the share sheet, and the PDF writer are
+  simulated by samples; each sheet says so.
+- A plan changes no balance and no actual total. There is no clock: Create a
+  draft and Post automatically act only for a plan due today (24 Sep).
+
+### Components
+
+| HTML surface | Native candidate | Native question |
+| --- | --- | --- |
+| Add chooser, method tiles, Drafts, Templates, Repeat recent | Sheet with a grid and Lists | Detent (the prototype fills the large one and scrolls); a design decision may move Templates and Repeat recent behind More |
+| Entry form shell: type control, Amount block, Where group, optional fields, docked Save with reason line | Form, TextField, Picker, safeAreaInset button | Keyboard insets, grouping on blur, a blocked Save that focuses the field |
+| Currency, Rate, Account, Category, Tags, Type, Unit levels | NavigationStack pushes inside the sheet | Back and focus return in a pushed level |
+| Saved level, failure alertdialog, discard questions | Result sheet, alert, confirmationDialog | Stacked answer order; live-region announcement |
+| AI draft review: summary, cards with checkbox, marks, duplicate block, From: source span, evidence block, dock | List with selection | Accessible card actions, masked digits in hidden mode |
+| Record page additions: Source and dates, Location, Evidence, Refunds, Split group | List sections | Read-only state in a read-only space |
+| Edit record shell and Review changes preview | Form and a review sheet | Trial run of the edit for the Effect block |
+| Row swipe, row menu, Select mode, batch bar | swipeActions, contextMenu, EditMode | The prototype anchors the row menu to a per-row anchor button |
+| Account page More, Rename, Opening balance, Reconcile, Reorder, Add account | Menu, Form | Balance preview from the real formula |
+| Categories, Payees, Rules, Templates, Entry pages | Settings Lists and editors | Conflict and merge rules of equal-rank rules |
+| Attachment viewer, Location level | Quick Look, PhotosPicker, CoreLocation | Permission states and failed save |
+| Split editor | Form with live remainder | Exact share rounding |
+| Import, Export, PDF, Converter, Calendar day | Sheets and Lists | Real adapters, file coverage per format, share sheet |
+
+### Flows and entry points
+
+| Flow | Entry point |
+| --- | --- |
+| Add (chooser) | Add capsule or toolbar button on a root, the space screen, a trip page (starts linked to the trip) |
+| Expense, Income | Chooser Form; Add in Amount first or Full form; `entry:<Kind>`; Calendar day Add a record (dated that day) |
+| Transfer, Planned payment, Refund | Type control of the form; Record payment on a plan; Cover with a transfer on an account in deficit |
+| Refund (linked) | Record page More > Record a refund |
+| Text card, Voice | Chooser tiles; Choose a route returns from Settings > AI analysis |
+| Receipt or photo, File import | Chooser source rows; File import also on the AI-off explanation |
+| Drafts | Chooser Drafts group and All drafts; Transactions draft rows (resume, delete with ask) |
+| Repeat recent, Template, Duplicate | Chooser groups; Settings > Templates > Use now; record menu, row menu, and swipe Duplicate |
+| Save as template | Form (draft stays); record page More |
+| Edit record | Pencil on the record page, row menu Edit, a fee record (opens the whole transfer) |
+| In-place edits | Record page fields (Category, Trip, Payee, Note, Tags, Attachment, Leave out of reports); a failed save shows Could not save with Retry |
+| Row swipe and menu | Transactions rows: swipe, long press, context menu, Shift+F10 |
+| Select and batch | Transactions More > Select; row menu Select |
+| Trash, Undo, Restore | Record page, swipe, row menu, batch; the Trash sheet lists a transfer or split as one row |
+| Account page and management | Capital rows (including Credit card debt); More: Rename, Opening balance, Reconcile, Include in totals, Add currency unit, Archive, Statement PDF |
+| Add account, Reorder accounts | Capital More; Capital capsule; Settings |
+| Categories, Payees and rules, Templates, Entry defaults | Settings > Categories and tags, Payees and rules, Templates, Entry |
+| Attachment, Location | Form rows and record page fields |
+| Split, Undo split | Record page More (expense purchases) |
+| Import (bank file) | Transactions More > Import statement; Settings > Import and export; space screen Import capsule; chooser Import a bank file |
+| Export | Transactions More > Export records; Analytics More > Export report; Settings export |
+| Record PDF, Account statement PDF | Record page More > Create PDF; account page More > Statement PDF |
+| Search, filters, recent searches | Search sheet, Filters sheet, and filter tokens of Transactions |
+| Calendar day | Transactions More > Calendar |
+| Converter, Travel currency | Settings > Currency and rates; Trip page More; Open converter in the entry Currency level |
+| Pending-sync marker, stale shared edit | Automatic when the Connection is Offline; Save changes of an Edit record with a sync conflict |
+
+A read-only space shows none of the changing entry points; hidden-amounts mode
+shows no amount, rate, balance, or digit anywhere in these flows; another space
+never shows Personal values.
+
+### Review-panel toggles
+
+Each toggle is a failure or environment input of the review panel (section
+Records and entry), not an app setting.
+
+| Row | Options | Effect |
+| --- | --- | --- |
+| Save | Succeeds, Save fails | Every write is refused once and shows Could not save with Retry; the draft or the old value stays |
+| Connection | Online, Offline | Cached rate caption; cloud routes cannot finish; saved records wait to sync |
+| Microphone | Not asked, Allowed, Denied | System question, recording, or the explanation |
+| Speech recognition | Available, Unavailable | Unavailable turns Voice off for the language |
+| Camera | Not asked, Allowed, Denied | Receipt capture and Take photo |
+| Location | Not asked, Allowed, Denied | Purchase location |
+| Attachment storage | Normal, Unavailable | Every attachment is not on this iPhone |
+| Import commit | Succeeds, Fails midway | The second set of ten rows fails once |
+| Export | Succeeds, Fails | Could not create the file |
+| PDF | Succeeds, Fails | Could not create the PDF |
+
+The AI route (off, on this iPhone and not ready, cloud) and the sync state are set
+in Settings > AI analysis and the Flows group of the panel.
+
+### Hooks outside the lane
+
+Outside the two lane blocks every edit is a one-line call with a
+`LANE:records` comment, so a rebase onto the branch that rewrites `render()`,
+`row()`, the sheet and menu presentation, and `readHash` stays small. The
+hooks: `clearLedgerEdits`, `applyLedgerEdits`, `editRecord`, `actualSum`,
+`deriveFixture` (account total, liabilities, budget records), `parseMoneyText`,
+`originalMoney`, `recordField`, `recordType`, `closeSheet`, `retainReviewDraft`,
+`resetTransient`, `render` (escaped `data-view`), `renderPanel`, `sheetMarkup`,
+`screenTransactions`, `renderRecordList`, `recordFilters`, `filteredRecords`,
+the search sheet, `recordView`, `recordHero`, `recordHead`, `recordBody`,
+`recordToolbar`, `recordActions`, `trashAsk`, `trashSheet`, `upRow`,
+`cpAccountRecords`, `cpRecordRow`, `accountRow`, `accountsSection`,
+`plMerchant`, `stSpaceScreen`, `stCapitalScreen`, `stAcctRow`, `stNames`,
+`stCatRows`, `stAccountPage`, `privateScreen`, `rootMenuGroups`,
+`isMenuOpener`, and the category page. Menus, pages, and handlers that a slice
+takes over are reassigned by registry (`ACTION_HANDLERS`, `MENUS`, `ST_PAGES`,
+`REC_METHODS`, `REC_TYPES`, `REC_MORE`, `REC_ACCOUNT_MENU`,
+`REC_RECORD_SECTIONS`, `REC_PANEL_ROWS`, `REC_OPT_FIELDS`, `REC_FILE_SAMPLES`).
+The old entry code (`entryForm`, the review step, `editSheet`) is deleted. Dead
+code that stays in the settings lane because it sits outside the lane: the
+`st-export-*` handlers, the Settings category, payee, template, and entry
+editors, and the `acct` branch of the entry form (all reassigned by the lane).
+
+### Deferred and open
+
+Gap rows still deferred, with the reason:
+
+- Chooser length (row 10): the chooser keeps Drafts, Repeat recent, and
+  Templates because DESIGN.md section 6 requires them, so it fills the large
+  detent. Moving two groups behind More needs a design decision.
+- Typed categories (row 14): a top-level typed category is filed as
+  Uncategorized in the Personal demo ledger, because charts know only built-in
+  categories; lifting it changes the fixture category table.
+- Search (row 27): numeric search does not match transfer amounts and the text
+  search does not read notes or tags; the search token for a filter still reads
+  like Search: 38.20. Other spaces keep their own list without chips.
+- Planned payment date limits (row 8): the seeded fixture plans bypass the date
+  limits of the planned-payment form.
+- Import (rows 16 and 17): a mapped Account column that matches no account falls
+  back to the target account and creates none; XLS, XLSX, TSV, QFX, and QIF are
+  listed but have no sample; adapters and field coverage need evidence (F-023,
+  F-024).
+- Other spaces (rows 15, 30, 31, 32): the record page, Edit, swipe, row menu,
+  Select, attachments, location, and Split do not exist for records of another
+  space or a fresh Personal space.
+- Hidden-amounts mode offers no swipe or row menu on name-only rows, and no
+  transfer edit (a transfer edit needs its amounts on screen).
+- Pending marker and stale edit (row 39): the stale warning is raised only from
+  Save changes of Edit record, with two synthetic other-device values.
+- Calendar (row 33): focus returns to the More button, not to the Calendar item,
+  because the item disappears when the menu closes.
+- Export, PDF, and attachments in export: simulated; a PDF of a plan or a
+  transfer is not offered.
+- Receipt and file extraction, voice, and camera are samples; a real provider,
+  retained audio, and supported languages are open (F-014).
+- Investment accounts are entered like any account; valuation stays in Capital.
+
+Open owner decisions, also in the design index: the category order (the
+prototype uses the Settings order; the data model defines none); the import
+stage (S1 as product-decisions says, or slice 4 as the delivery plan lists);
+the AI route for text parsing; location precision, attachment limits, and shared
+deletion (F-017; the prototype uses a place name, 10 MB, and PDF, JPEG, PNG,
+HEIC); and the default account per person per space (DESIGN.md section 12).
+
+Not run: the browser smoke covered Chrome with Playwright over the main flows
+in light, dark, compact, xxL, and Russian; VoiceOver speech, native
+materials, keyboard insets on a device, and iPad adaptation remain unrun.
+
+## Records and entry, review pass (2026-10-09)
+
+The review of the Records and entry lane found one dead control, one injection
+hole, one consent hole, and a set of layout and copy defects. Every P1 and P2 finding
+is fixed, and so are the P3 findings that were cheap and safe. The decisions and
+the open items follow.
+
+Behaviour fixes:
+
+- The per-card checkbox of every AI review (Text card, Voice, Receipt, Invoice,
+  Statement) works again. Two handlers shared the key `rec-pick`; the card
+  toggle is now `rec-card-pick`, and the option picker keeps `rec-pick`. A test
+  fails on any new duplicate non-wrapping `ACTION_HANDLERS` key.
+- A typed account name no longer injects attributes: the view key in `render()`
+  is escaped (one-line hook). A native app should key an account page by account
+  id, so a typed name never reaches the route, the hash, or a detail key; the
+  prototype still keys it by name, and this is a recommended refactor that was
+  not done.
+- Try again after a failed cloud run goes through the same Review the data to
+  send level as Analyze, so edited text is never sent without the review that
+  Settings asks for.
+- The receipt and file consent says Not sent: account numbers, other spaces, and
+  your records. The image and the file text are what is sent, so attachments are
+  no longer named as an exclusion.
+- A finished Voice transcript does not take focus in hidden-amounts mode, so its
+  digits stay masked until the person taps the field.
+- Settings > Currency and rates shows the Travel group (and the Trip name) only
+  in the Personal space with write access.
+- Moving a purchase to Trash moves its linked refunds with it, the ask names
+  them, and Undo or Restore brings both back. The rule: a refund never stays
+  without its purchase.
+- A draft whose account is archived resumes with a banner (Reserve is archived.
+  Choose another account.) and a Choose account action, instead of switching
+  silently.
+- Repeat recent raises no Possible duplicate hint for the untouched copy; the
+  hint starts when the amount, payee, or date changes.
+- The Transactions header counts a saved transfer group once.
+- Parser (contract 5.10 amended): a second number or a minus sign in a segment
+  marks Check amount with a reason, tomorrow and завтра are read, and a yearly
+  repeat with no date is assumed on 31 Dec 2026 and marked. An amount with a
+  space accepts groups of exactly three digits only.
+- Seeded fixture plans now read Planned, not paid, like created plans. This
+  changes the agenda text that `test_root_mockup_audit_p3.py` and the state
+  filter test assert; those assertions were updated on purpose.
+- The pending-sync marker also shows on account-page rows.
+
+Layout and control decisions:
+
+- The category chips fit in two lines: the chips that do not fit move into All
+  (`recFitChips`, a layout pass after render). At the larger text size the form
+  keeps the Category cell.
+- The type control is one segmented control of Expense, Income, and Transfer
+  with a More button; Planned payment and Refund are picked in a Type level, and
+  a Planned payment or Refund form shows a Type cell. At the larger text size
+  the form shows the Type cell for every type.
+- Transactions has one Filters control beside the search capsule (TX-1). The
+  Filters sheet lists Account, Type, Category, Currency, Tag, Payee, Date, Amount,
+  and State; Amount is absent while amounts are hidden. Each row opens its own
+  level with a Back that returns to the Filters sheet, and an applied filter
+  (including a calendar Day) shows as a removable token whose label reopens its
+  choices.
+- The Date filter is one radio group with native date fields, a Today shortcut,
+  and an error tied to the fields (first date after the last, or a missing
+  date).
+- Discard, Discard changes, and Switch method use stacked buttons: Keep editing
+  first and bold, Save as draft in the middle, Discard in red.
+- The plan row has a labelled Record button; the check mark is kept for what is
+  paid.
+- Voice: a tinted mic disc, Start and Stop in the dock with the reason line, and
+  the Sample picker after the control.
+- Import fix rows have a placeholder and the Fix button at the end of the field;
+  Exclude stays apart.
+- Saved shows the payee once, in the body, with the sign and amount as one unit
+  on their own line; the sheet title is the type. The result is announced
+  through a live region that is filled after the render.
+- Select mode has a two-button bottom toolbar: Edit (Category, Tags, Trip or
+  event, Account, in one short level) and Move to Trash. The toolbar uses a
+  level, not the pull-down menu, because the menu code places a menu under its
+  opener and the bar is at the bottom.
+- Smaller: 44 pt wide All chip and Fix button, amount placeholders in the local
+  format, the rate label 1 USD in EUR, a Search currencies placeholder, a
+  grouped Reconcile list with a symbol on Difference, no stale preview under an
+  invalid opening date, a tinted capsule instead of dashed buttons, symbols on
+  Deficit and Fully split, an opaque ask panel, a styled Clear search and
+  filters button, a Drafts header with a count, untitled drafts named by source
+  and day, and one focus ring colour (tint, replaced by red when invalid) on
+  every field.
+- Accessibility: review cards and split parts name their buttons (Edit coffee,
+  Remove coffee, Use remainder, part 2), the plan Name field and the filter
+  fields point to their error text, the export run keeps focus in the sheet, and
+  a one-period rule keeps abbreviated Russian months from ending in two periods.
+- Copy: no em dash, no reference product names in the parser keywords, Russian
+  Voice samples, and distinct message keys for the consent title and Choose a
+  route so older Russian strings no longer shadow them.
+
+Open items, stated and not decided silently:
+
+- The Add chooser keeps Drafts, Repeat recent (up to three rows), and Templates,
+  because DESIGN.md section 6 requires them; so it fills the large detent and
+  scrolls. Moving Repeat recent and Templates behind a More group needs a design
+  decision.
+- Left as they are: one mark line per AI review card, one notice at a time in
+  the entry form, the second chip row in the Conflict and no-rule states, the
+  repeated selected mark in the currency level (three labelled groups each need
+  their own selected state), the redundant Back and Cancel buttons under some
+  previews, and the text Back pill of the import steps (the sheet toolbar is
+  being rewritten on another branch).
+- Other Russian strings that an older entry shadows (for example Statement as По
+  выписке, Original as Оригинал) read acceptably in their context and were kept.
+- The review harness script for the Conflict state (`s6-shots`) drifted from the
+  page; it is not a product defect.

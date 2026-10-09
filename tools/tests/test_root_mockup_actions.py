@@ -19,23 +19,23 @@ def browser(script):
 
 
 class RootMockupActionsTests(unittest.TestCase):
-    def test_add_opens_entry_chooser_and_reviews_without_saving(self):
+    def test_add_opens_entry_chooser_and_saves_the_record(self):
         result = browser("""
 page.document.querySelector('.tb.add').click();
 require('node:assert').ok(page.document.querySelector('[role="dialog"]'), 'Add must open its entry chooser');
 const chooser = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="entry:Expense"]').click();
-page.document.getElementById('entry-title').value = 'Museum';
+page.document.getElementById('entry-payee').value = 'Museum';
 page.document.getElementById('entry-amount').value = '12.50';
-page.document.querySelector('[data-action="review-entry"]').click();
+page.document.querySelector('[data-action="entry-save"]').click();
 const review = page.document.querySelector('[role="dialog"]').textContent;
 console.log(JSON.stringify({chooser, review}));
 """)
         self.assertIn('Add', result['chooser'])
-        self.assertIn('Expense', result['chooser'])
+        self.assertIn('Form', result['chooser'])
         self.assertIn('Museum', result['review'])
         self.assertIn('€12.50', result['review'])
-        self.assertIn('Nothing was saved', result['review'])
+        self.assertIn('Saved', result['review'])  # the review step is replaced by Save and the Saved state
 
     def test_hide_amounts_masks_all_destinations_and_spoken_values(self):
         result = browser("""
@@ -172,8 +172,8 @@ console.log(JSON.stringify({week, ai, answer, unavailable, back:page.document.ge
         result = browser("""
 page.document.querySelector('.tb.add').click();
 page.document.querySelector('[data-action="entry:Expense"]').click();
-page.document.querySelector('[data-action="review-entry"]').click();
-const invalidEntry = page.document.querySelector('[role="alert"]').textContent;
+page.document.querySelector('[data-action="entry-save"]').click();
+const invalidEntry = page.document.getElementById('rec-why').textContent + '|' + page.document.querySelector('[role="dialog"]').textContent.includes('Saved');
 page.document.querySelector('[data-action="close"]').click();
 page.document.querySelector('[data-go="planning"]').click();
 page.document.querySelector('[data-action="cover:eating"]').click();
@@ -183,7 +183,7 @@ page.document.querySelector('[data-action="review-cover"]').click();
 const invalidCover = page.document.querySelector('[role="alert"]').textContent;
 console.log(JSON.stringify({invalidEntry,invalidCover}));
 """)
-        self.assertIn('Enter a name', result['invalidEntry'])
+        self.assertEqual(result['invalidEntry'], 'Enter an amount above zero.|false')  # the reason line replaces the alert, and nothing is saved
         self.assertIn('within the source envelope', result['invalidCover'])
 
     def test_rendered_controls_have_routes_and_no_nested_interactive_elements(self):
@@ -270,15 +270,15 @@ console.log(JSON.stringify({matching, all:page.document.querySelector('.lead').t
         result = browser("""
 page.document.querySelector('.tb.add').click();
 page.document.querySelector('[data-action="entry:Expense"]').click();
-page.document.getElementById('entry-title').value = 'Museum';
+page.document.getElementById('entry-payee').value = 'Museum';
 page.document.getElementById('entry-amount').value = '0';
 page.document.getElementById('entry-date').value = '2026-09-30';
-page.document.querySelector('[data-action="review-entry"]').click();
+page.document.querySelector('[data-action="entry-save"]').click();
 const invalidDate = page.document.getElementById('entry-date').value;
 page.document.getElementById('entry-amount').value = '12,50';
-page.document.querySelector('[data-action="review-entry"]').click();
+page.document.querySelector('[data-action="entry-save"]').click();
 const review = page.document.querySelector('[role="dialog"]').textContent;
-page.document.querySelector('[data-action="entry:Expense"]').click();
+page.document.querySelector('[data-action="rec-add-another"]').click();
 console.log(JSON.stringify({invalidDate, review, editedDate:page.document.getElementById('entry-date').value}));
 """)
         self.assertEqual(result['invalidDate'], '2026-09-30')

@@ -44,9 +44,9 @@ for (const id of ['overview', 'transactions', 'planning', 'capital', 'analytics'
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview']['items'], ['Hide amounts', 'Customize Overview'])
-        self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Trash'])
+        self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
         self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget'])
-        self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account'])
+        self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts'])
         self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
         for screen, view in data.items():
             self.assertFalse(view['dialog'], screen)
@@ -115,7 +115,7 @@ out.restored = [q('[role="dialog"]').textContent, page.run('[...TRASHED]'), page
 q('[data-action="close"]').click(); out.focus = page.document.activeElement.getAttribute('aria-label');
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['recordMenu'], [['Change category', ''], ['Duplicate', ''], ['Move to Trash', 'danger']])
+        self.assertEqual(data['recordMenu'], [['Change category', ''], ['Duplicate', ''], ['Record a refund', ''], ['Save as template', ''], ['Split', ''], ['Create PDF', ''], ['Move to Trash', 'danger']])
         self.assertEqual(data['trashed'][0], ['supermarket'])
         self.assertIn('Supermarket', data['sheet'])
         self.assertIn('Thu 24 Sep · Groceries · Everyday', data['sheet'])
@@ -133,7 +133,7 @@ for (const id of ['overview', 'transactions', 'planning', 'capital', 'analytics'
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview'], ['Hide amounts', 'Customize Overview'])
-        self.assertEqual(data['transactions'], ['Hide amounts', 'Export records'])
+        self.assertEqual(data['transactions'], ['Hide amounts', 'Export records', 'Calendar'])
         self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar'])
         self.assertEqual(data['capital'], ['Hide amounts', 'Snapshots', 'Valuation basis'])
         self.assertEqual(data['analytics'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
@@ -150,7 +150,7 @@ page.run("handleAction('page-close')"); q('[data-go="overview"]').click(); page.
 const trip = q('[data-action="trip-more"]'); out.tripButton = trip && trip.getAttribute('aria-haspopup'); if (trip) { trip.click(); out.trip = items(); }
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импорт выписки', 'Экспорт операций', 'Корзина']])
+        self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импорт выписки', 'Экспорт операций', 'Календарь', 'Корзина']])
         self.assertEqual(data['analytics'][2], ['Скрыть суммы', 'Сравнить периоды', 'Отчёт по категориям', 'Экспорт отчёта'])
         self.assertEqual(data['subButton'], ['menu', 'false'])
         self.assertEqual(data['sub'], [['Open merchant', ''], ['Pause', ''], ['Cancel subscription', 'danger']])

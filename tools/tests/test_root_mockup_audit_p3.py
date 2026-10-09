@@ -87,13 +87,13 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(headers.includes('Sat 26 Sep'), headers.join(' | '));
             assert.ok(headers.every((h) => !/2026/.test(h)), 'day headers carry no year');
             const row = agenda.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(row.querySelector('.s').textContent, 'Groceries · planned');
-            assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · planned');
+            assert.equal(row.querySelector('.s').textContent, 'Groceries · Planned, not paid');
+            assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · Planned, not paid');
             row.click();
             assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Sat 26 Sep'));
             page.run("S.screen='overview'; UI.sheet=null; render()");
             const overviewRow = page.document.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(overviewRow.querySelector('.s').textContent, 'Sat 26 Sep · Groceries · planned', 'outside a day group the row keeps its date');
+            assert.equal(overviewRow.querySelector('.s').textContent, 'Sat 26 Sep · Groceries · Planned, not paid', 'outside a day group the row keeps its date');
         """)
 
     def test_copy_and_controls_follow_the_block_rules(self):

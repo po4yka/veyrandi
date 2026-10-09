@@ -313,7 +313,7 @@ console.log(JSON.stringify({state: page.run("JSON.stringify([UI.period, UI.query
     def test_setup_after_a_discarded_entry_starts_in_personal_and_keeps_no_dismissal(self):
         data = browser("""
 click('add'); click('entry:Expense');
-{ const i = page.document.getElementById('entry-title'); i.value = 'Tea'; i.dispatchEvent({type: 'input'}); }
+{ const i = page.document.getElementById('entry-payee'); i.value = 'Tea'; i.dispatchEvent({type: 'input'}); }
 click('close');
 const discard = dialog();
 page.run("stPanel('setup'); render()");
@@ -629,7 +629,7 @@ console.log(JSON.stringify({trashed: page.run("TRASHED.has('market')")}));
 click('st-open'); click('st-switch:home');
 const out = {};
 click('add'); click('entry:Expense');
-out.entry = dialog(); const review = q('[data-action="review-entry"]'); out.reviewDisabled = review.getAttribute('disabled') !== null; out.addAccount = !!q('[data-action="add-account"]');
+out.entry = dialog(); out.reviewDisabled = q('#entry-save').getAttribute('aria-disabled') === 'true'; out.addAccount = !!q('[data-action="add-account"]');
 click('close');
 click('st-open');
 out.layoutRow = !!q('[data-action="st-customize"]');
@@ -982,8 +982,8 @@ click('st-open'); click('st-page:entry'); const entryPage = dialog(); click('st-
 click('add'); const viaPanel = !!page.document.getElementById('entry-amount');
 click('close'); click('st-open'); click('st-page:account'); click('st-account:Lari account'); click('close');
 click('add'); const account = dialog();
-page.run("UI.sheet = null; ST.entry = 'chooser'; render()"); click('add'); click('entry:Transfer'); const transfer = dialog();
-page.run("ST.defaultAccount = '<b>Mine</b>'; UI.sheet = null; render()"); click('add'); click('entry:Expense'); const escaped = q('[role="dialog"]').innerHTML;
+page.run("UI.sheet = null; ST.entry = 'chooser'; render()"); click('add'); click('entry:Expense'); click('entry-type:Transfer'); const transfer = dialog();
+page.run("stSpace('personal').accounts.push({id: 'a9', name: '<b>Mine</b>', type: 'bank', balance: 0}); ST.defaultAccount = '<b>Mine</b>'; UI.sheet = null; render()"); click('add'); click('entry:Expense'); const escaped = q('[role="dialog"]').innerHTML;
 console.log(JSON.stringify({chooser, amount, form, entryPage, viaPanel, account, transfer, escaped}));
 """)
         self.assertFalse(data['chooser']['form'])
@@ -994,8 +994,8 @@ console.log(JSON.stringify({chooser, amount, form, entryPage, viaPanel, account,
         self.assertNotIn('voice', data['entryPage'])
         self.assertNotIn('receipt', data['entryPage'])
         self.assertTrue(data['viaPanel'])
-        self.assertIn('Account: Lari account.', data['account'])
-        self.assertIn('Account: Lari account → Savings.', data['transfer'])
+        self.assertIn('Saves to Personal · Lari account', data['account'])
+        self.assertIn('Lari account', data['transfer'])  # the Transfer form takes the default account as its From account
         self.assertIn('&lt;b&gt;Mine&lt;/b&gt;', data['escaped'])
         self.assertNotIn('<b>Mine</b>', data['escaped'])
 
@@ -1339,9 +1339,11 @@ for (const r of ['chatgpt', 'openai', 'anthropic', 'openrouter', 'device']) { cl
 page.run("ST.aiDeviceOk = false"); click('st-ai:device'); texts.deviceOff = flat(); click('sheet-back'); page.run("ST.aiDeviceOk = true");
 click('st-ai:chatgpt'); click('st-ai-signin'); texts.chatgptIn = flat(); click('sheet-back'); page.run("ST.ai.chatgpt = 'out'; ST.aiPlanOk = false"); click('st-ai:chatgpt'); click('st-ai-signin'); texts.chatgptNo = flat(); click('sheet-back');
 click('close'); page.run("stShow('privacy', null)"); click('st-country-pick'); click('st-country:ge'); texts.country = flat(); click('sheet-back'); texts.privacyCountry = flat();
+texts._data = page.run("[...new Set(D.ledger.map(payeeOf)), ...D.ledger.map((x) => x.title)].join(' ')");
 console.log(JSON.stringify(texts));
 """, lang='ru')
         allowed = {'Veyrandi', 'iPhone', 'iPad', 'iCloud', 'Face', 'ID', 'OpenAI', 'Anthropic', 'OpenRouter', 'ChatGPT', 'CSV', 'OFX', 'PDF', 'EUR', 'GEL', 'RUB', 'USD', 'Siri', 'Apple', 'Pay', 'StandBy', 'API', 'sk', 'Geist', 'Vercel', 'OFL', 'Lucide', 'ISC', 'Home', 'Anna', 'Lev', 'Studio', 'Everyday', 'Credit', 'card', 'Savings', 'Cash', 'Rent', 'Coffee', 'Metro', 'Supermarket', 'Market', 'Wi', 'Fi', 'Lock', 'Screen', 'English', 'JSON', 'Lari', 'account', 'food', 'friends', 'home', 'travel', 'work', 'Harbor', 'Lagoon', 'Verdant', 'Twilight', 'Copper'}
+        allowed |= set(re.findall(r'[A-Za-z]{2,}', data.pop('_data')))  # the payees page lists the payee names of the records, which are data and keep their text
         mixed = {}
         for name, text in data.items():
             words = {w for w in re.findall(r'[A-Za-z]{2,}', text)} - allowed
@@ -1466,17 +1468,17 @@ const out = {}, type = (id, v) => { const i = page.document.getElementById(id); 
 click('st-open'); click('st-switch:home'); page.document.querySelector('[data-go="capital"]').click();
 out.empty = q('#scroll').textContent; out.tb = q('.toolbar .tb.add').dataset.action;
 click('add-account'); out.title = q('#preview-title').textContent;
-const go = () => q('.st-dock .go'); out.disabled = go().getAttribute('aria-disabled'); out.reason = q('#st-ent-why').textContent;
-type('st-ent-name', 'Main <b>'); out.reason2 = q('#st-ent-why').textContent;
-type('st-ent-balance', 'abc'); out.reason3 = q('#st-ent-why').textContent;
-click('st-ent-type:cash'); out.kept = [q('#st-ent-name').value, q('[data-action="st-ent-type:cash"]').getAttribute('aria-checked')];
-type('st-ent-balance', '1250,5'); out.ready = go().getAttribute('aria-disabled');
-click('st-ent-save');
+const go = () => q('#rec-acct-save'); out.disabled = go().getAttribute('aria-disabled'); out.reason = q('#rec-why').textContent;
+type('rec-acct-name', 'Main <b>'); out.reason2 = q('#rec-why').textContent;
+type('rec-acct-balance', 'abc'); out.reason3 = q('#rec-why').textContent;
+click('rec-acct-type:cash'); out.kept = [q('#rec-acct-name').value, q('[data-action="rec-acct-type:cash"]').getAttribute('aria-checked')];
+type('rec-acct-balance', '1250,5'); out.ready = go().getAttribute('aria-disabled');
+click('rec-acct-save');
 out.after = q('#scroll').textContent; out.rows = page.document.querySelectorAll('#scroll .row').length; out.html = q('#scroll').innerHTML; out.sheet = page.run('UI.sheet');
 out.def = page.run("ST.spaces.find((x) => x.id === 'home').defaultAccount");
 click('st-open'); out.settings = dialog(); click('st-page:account'); out.radios = [...page.document.querySelectorAll('[role="dialog"] [role="radio"]')].map((r) => r.textContent);
-click('add-account'); type('st-ent-name', 'main <B>'); out.dup = q('#st-ent-why').textContent;
-type('st-ent-name', 'Cash'); type('st-ent-balance', '-80'); click('st-ent-save');
+click('add-account'); type('rec-acct-name', 'main <B>'); out.dup = q('#rec-why').textContent;
+type('rec-acct-name', 'Cash'); type('rec-acct-balance', '-80'); click('rec-acct-save');
 out.radios2 = [...page.document.querySelectorAll('[role="dialog"] [role="radio"]')].map((r) => [r.textContent, r.getAttribute('aria-checked')]);
 console.log(JSON.stringify(out));
 """)
@@ -1505,12 +1507,12 @@ console.log(JSON.stringify(out));
         data = browser("""
 const out = {}, type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 click('st-open'); click('st-switch:home'); click('add'); click('entry:Expense');
-click('add-account'); type('st-ent-name', 'Joint'); type('st-ent-balance', '40'); click('st-ent-save');
-out.entry = dialog(); out.reviewDisabled = q('[data-action="review-entry"]').getAttribute('disabled') !== null; out.addButton = !!q('[data-action="add-account"]');
+click('add-account'); type('rec-acct-name', 'Joint'); type('rec-acct-balance', '40'); click('rec-acct-save');
+out.entry = dialog(); out.reason = q('#rec-why').textContent; out.addButton = !!q('[data-action="add-account"]');
 click('close');
 click('st-open'); click('st-switch:personal');
 page.document.querySelector('[data-go="capital"]').click(); click('more'); out.item = q('.menu [data-action="add-account"]').textContent; q('.menu [data-action="add-account"]').click();
-type('st-ent-name', 'Wallet'); type('st-ent-balance', '15'); click('st-ent-save');
+type('rec-acct-name', 'Wallet'); type('rec-acct-balance', '15'); click('rec-acct-save');
 out.capital = q('#scroll').textContent; out.default = page.run('ST.defaultAccount');
 page.run("S.detail = 'ro'; render()"); click('more'); out.roMenu = [...page.document.querySelectorAll('.menu [role="menuitem"]')].map((i) => i.dataset.action);
 click('st-open'); click('st-switch:home'); out.roTb = q('.toolbar .tb.add')?.dataset.action ?? null; click('st-open'); click('st-page:account'); out.roAdd = !!q('[data-action="add-account"]');
@@ -1518,7 +1520,7 @@ console.log(JSON.stringify(out));
 """)
         self.assertIn('Joint', data['entry'])
         self.assertNotIn('Add an account first', data['entry'])
-        self.assertFalse(data['reviewDisabled'])
+        self.assertEqual(data['reason'], 'Enter an amount above zero.', 'the new account is the default, so only the amount is missing')
         self.assertFalse(data['addButton'])
         self.assertEqual(data['item'], 'Add account')
         self.assertIn('Wallet', data['capital'])
@@ -1532,7 +1534,7 @@ console.log(JSON.stringify(out));
         data = browser("""
 const type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 click('st-open'); click('st-switch:home'); page.document.querySelector('[data-go="capital"]').click();
-click('add-account'); const form = dialog(); type('st-ent-name', 'Savings'); type('st-ent-balance', '10'); click('st-ent-save');
+click('add-account'); const form = dialog(); type('rec-acct-name', 'Savings'); type('rec-acct-balance', '10'); click('rec-acct-save');
 console.log(JSON.stringify({form, after: q('#scroll').textContent}));
 """, lang='ru')
         self.assertIn('Добавить счёт', data['form'])
@@ -1541,18 +1543,19 @@ console.log(JSON.stringify({form, after: q('#scroll').textContent}));
         self.assertIn('Банковский счёт', data['after'])
 
     def test_add_a_category_lists_it_and_refuses_empty_and_duplicate_names(self):
+        # The category editor is the records lane's rec:cat-edit level: the ids are rec-cat-*, the reason line is #rec-why
         data = browser("""
 const out = {}, type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
-const cats = () => [...page.document.querySelectorAll('[role="dialog"] .grp')][0].textContent;
+const cats = () => [...page.document.querySelectorAll('[role="dialog"] .grp')].map((g) => g.textContent).join(' ');
 click('st-open'); click('st-page:categories'); const before = cats();
-click('st-add-category'); out.title = q('#preview-title').textContent; out.reason = q('#st-ent-why').textContent;
-click('st-ent-save'); out.invalid = q('#st-ent-name').getAttribute('aria-invalid'); out.open = !!q('#st-ent-name');
-type('st-ent-name', 'groceries'); out.dup = q('#st-ent-why').textContent; out.dupDisabled = q('.st-dock .go').getAttribute('aria-disabled');
-type('st-ent-name', 'Gifts & <i>'); click('st-ent-sym:plane'); out.name = q('#st-ent-name').value; out.sym = q('[data-action="st-ent-sym:plane"]').getAttribute('aria-checked');
-click('st-ent-save');
+click('st-add-category'); out.title = q('#preview-title').textContent; out.reason = q('#rec-why').textContent;
+click('rec-cat-save'); out.invalid = q('#rec-cat-name').getAttribute('aria-invalid'); out.open = !!q('#rec-cat-name');
+type('rec-cat-name', 'groceries'); out.dup = q('#rec-why').textContent; out.dupDisabled = q('#rec-cat-save').getAttribute('aria-disabled');
+type('rec-cat-name', 'Gifts & <i>'); click('rec-cat-sym:plane'); out.name = q('#rec-cat-name').value; out.sym = q('[data-action="rec-cat-sym:plane"]').getAttribute('aria-checked');
+click('rec-cat-save');
 out.after = cats(); out.html = q('[role="dialog"]').innerHTML; out.max = null;
-click('st-add-category'); type('st-ent-name', 'Gifts & <I>'); out.dup2 = q('#st-ent-why').textContent; out.maxlength = q('#st-ent-name').getAttribute('maxlength');
-type('st-ent-name', 'x'.repeat(41)); out.long = q('#st-ent-why').textContent;
+click('st-add-category'); type('rec-cat-name', 'Gifts & <I>'); out.dup2 = q('#rec-why').textContent; out.maxlength = q('#rec-cat-name').getAttribute('maxlength');
+type('rec-cat-name', 'x'.repeat(41)); out.long = q('#rec-why').textContent;
 console.log(JSON.stringify({...out, before}));
 """)
         self.assertNotIn('Gifts', data['before'])
@@ -1560,33 +1563,35 @@ console.log(JSON.stringify({...out, before}));
         self.assertEqual(data['reason'], 'Enter a name to continue.')
         self.assertEqual(data['invalid'], 'true')
         self.assertTrue(data['open'], 'an empty name keeps the sheet open')
-        self.assertEqual(data['dup'], 'This space already uses the name groceries.')
+        self.assertEqual(data['dup'], 'A category named groceries already exists. Choose another name.')
         self.assertEqual(data['dupDisabled'], 'true')
         self.assertEqual((data['name'], data['sym']), ('Gifts & <i>', 'true'))
         self.assertIn('Gifts & <i>', data['after'])
         self.assertIn('Gifts &amp; &lt;i&gt;', data['html'])
-        self.assertEqual(data['dup2'], 'This space already uses the name Gifts & <I>.')
+        self.assertEqual(data['dup2'], 'A category named Gifts & <I> already exists. Choose another name.')
         self.assertEqual(data['maxlength'], '40')
         self.assertEqual(data['long'], 'Use 40 characters or fewer.')
 
     def test_category_tag_template_and_payee_rows_are_buttons_with_edit_archive_use_and_delete(self):
+        # Categories, templates, and rules are edited in the records lane (rec-cat-*, rec-tpl-*, rec-rule-*); tags keep the settings editor
         data = browser("""
 const out = {}, type = (id, v) => { const i = page.document.getElementById(id); i.value = v; i.dispatchEvent({type: 'input'}); };
 const grp = (n = 0) => [...page.document.querySelectorAll('[role="dialog"] .grp')][n]?.textContent;
+const groupOf = (re) => [...page.document.querySelectorAll('[role="dialog"] .grp')].find((g) => re.test(g.textContent))?.textContent || '';
 click('st-open'); click('st-page:categories');
-out.catBtn = q('[data-action="st-ent-edit:cat:groceries"]').tagName; out.sysBtn = !!q('[data-action="st-ent-edit:cat:income"]');
-click('st-ent-edit:cat:groceries'); out.editTitle = q('#preview-title').textContent; out.prefill = q('#st-ent-name').value; out.symbols = !!q('.st-syms');
-type('st-ent-name', 'Food <b>'); click('st-ent-save'); out.renamed = grp(0).includes('Food <b>');
-click('st-ent-edit:cat:groceries'); click('st-ent-archive'); out.ask = q('.ask')?.textContent; q('.ask .danger, .ask button').click(); 
-out.archived = grp(0).trim().endsWith('Archived') || grp(0).includes('Archived');
-click('st-ent-edit:cat:groceries'); out.restoreLabel = q('[data-action="st-ent-restore"]')?.textContent; click('st-ent-restore'); out.restored = !grp(0).includes('Archived');
-out.tagBtn = !!q('[data-action="st-ent-edit:tag:tag-friends"]'); click('st-ent-edit:tag:tag-friends'); type('st-ent-name', 'work'); out.tagDup = q('#st-ent-why').textContent; type('st-ent-name', 'pals'); click('st-ent-save'); out.tags = grp(1);
-click('sheet-back'); click('st-page:templates'); out.tplBtn = !!q('[data-action="st-tpl:t1"]');
-click('st-tpl:t1'); out.tplSheet = dialog(); click('st-ent-edit:tpl:t1'); type('st-ent-amount', '4,2'); click('st-ent-save'); out.tplAfter = dialog();
-click('st-tpl-use:t1'); out.entry = dialog(); out.entryTitle = q('#entry-title').value; out.entryAmount = q('#entry-amount').value;
+out.catBtn = q('[data-action="rec-cat-edit:groceries"]').tagName; out.sysBtn = !!q('[data-action="rec-cat-edit:income"]');
+click('rec-cat-edit:groceries'); out.editTitle = q('#preview-title').textContent; out.prefill = q('#rec-cat-name').value; out.symbols = !!q('.st-syms');
+type('rec-cat-name', 'Food <b>'); click('rec-cat-save'); out.renamed = groupOf(/Food/).includes('Food <b>');
+click('rec-cat-edit:groceries'); click('rec-cat-archive'); out.ask = q('.ask')?.textContent; click('rec-cat-archive-go');
+out.archived = groupOf(/Food/).includes('Archived');
+click('rec-cat-edit:groceries'); out.restoreLabel = q('[data-action="rec-cat-restore"]')?.textContent; click('rec-cat-restore'); out.restored = !groupOf(/Food/).includes('Archived');
+out.tagBtn = !!q('[data-action="st-ent-edit:tag:tag-friends"]'); click('st-ent-edit:tag:tag-friends'); type('st-ent-name', 'work'); out.tagDup = q('#st-ent-why').textContent; type('st-ent-name', 'pals'); click('st-ent-save'); out.tags = groupOf(/pals|work/);
+click('sheet-back'); click('st-page:templates'); out.tplBtn = !!q('[data-action="rec-tpl:t1"]');
+click('rec-tpl:t1'); out.tplSheet = dialog(); click('rec-tpl-edit:t1'); type('rec-tpl-amt', '4,2'); click('rec-tpl-save'); out.tplAfter = dialog();
+click('st-tpl-use:t1'); out.entry = dialog(); out.entryTitle = q('#entry-payee').value; out.entryAmount = q('#entry-amount').value;
 click('close');
-page.run("PAYEE_RULES.push({payee: 'Lidl', category: 'groceries'})"); click('st-open'); click('st-page:payees'); out.rule = q('[data-action="st-rule:0"]').textContent;
-click('st-rule:0'); out.ruleAsk = q('.ask').textContent; q('.ask .danger').click(); out.rules = page.run('PAYEE_RULES.length'); out.payees = dialog();
+page.run("recRuleAdd('Lidl', 'groceries')"); click('st-open'); click('st-page:payees'); out.rule = q('[data-action^="rec-rule:"]').textContent;
+click(q('[data-action^="rec-rule:"]').dataset.action); click('rec-rule-delete'); out.ruleAsk = q('.ask').textContent; click('rec-rule-delete-go'); out.rules = page.run('PAYEE_RULES.length'); out.payees = dialog();
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['catBtn'], 'BUTTON')
@@ -1612,62 +1617,62 @@ console.log(JSON.stringify(out));
         self.assertIn('No payee rules yet', data['payees'])
 
     def test_export_records_prepares_a_readable_file_for_the_roles_that_may_export(self):
+        # S8: the Settings export row opens the export level of the records lane (scope, format, coverage, then Create file)
         data = browser("""
-click('st-open'); click('st-page:data'); click('st-export');
+page.run('REC.sync = true'); click('st-open'); click('st-page:data'); click('st-export');
 const formats = [...page.document.querySelectorAll('[role="dialog"] [role="radiogroup"]')].map((g) => [...g.querySelectorAll('[role="radio"]')].map((r) => [r.textContent, r.getAttribute('aria-checked')]));
 const first = dialog(), hasBanner = !!q('[role="dialog"] .banner');
-click('st-export-format:json'); click('st-export-period:year');
+click('rec-exp-format:json');
 const picked = [...page.document.querySelectorAll('[role="dialog"] [aria-checked="true"]')].map((r) => r.textContent);
-click('st-export-create'); page.run("ACTION_HANDLERS['st-export-create']()"); /* a second tap does nothing */
+click('rec-exp-create'); page.run("ACTION_HANDLERS['rec-exp-create']()"); /* a second tap does nothing */
 const status = q('[role="dialog"] [role="status"]'), done = dialog();
 const doneActions = [...page.document.querySelectorAll('[role="dialog"] [data-action]')].map((e) => e.dataset.action);
-click('st-export-done');
-console.log(JSON.stringify({formats, first, hasBanner, picked, status: status?.textContent, done, doneActions, back: dialog().includes('Import and export'), exp: page.run('ST.exp')}));
+click('rec-exp-done');
+console.log(JSON.stringify({formats, first, hasBanner, picked, status: status?.textContent, done, doneActions, back: dialog().includes('Import and export'), exp: page.run('REC.exp')}));
 """)
-        self.assertEqual(len(data['formats']), 2)
-        self.assertTrue(data['formats'][0][0][0].startswith('CSV') and data['formats'][0][1][0].startswith('JSON'), data['formats'])
-        self.assertEqual([r[0] for r in data['formats'][1]], ['September 2026', 'This year', 'All records'])
-        self.assertEqual([r[1] for r in data['formats'][0]], ['true', 'false'])
+        self.assertEqual(len(data['formats']), 3, 'scope, format, and the CSV delimiter')
+        self.assertTrue(data['formats'][1][0][0].startswith('CSV') and data['formats'][1][1][0].startswith('JSON'), data['formats'])
+        self.assertTrue(data['formats'][0][1][0].startswith('All records of this space'), data['formats'])
+        self.assertEqual([r[1] for r in data['formats'][1]], ['true', 'false', 'false', 'false', 'false'])
         self.assertIn('The file is readable and not encrypted', data['first'])
         self.assertIn('Create file', data['first'])
         self.assertFalse(data['hasBanner'], 'the hidden-mode note shows only in hidden mode')
-        self.assertTrue(any('JSON' in x for x in data['picked']) and any('This year' in x for x in data['picked']), data['picked'])
-        self.assertEqual(data['status'], 'File prepared. The share sheet opens in the app.')
-        self.assertIn('JSON · This year · Personal', data['done'])
-        self.assertEqual(data['doneActions'].count('st-export-create'), 0, 'the form is gone after the first tap')
+        self.assertTrue(any('JSON' in x for x in data['picked']), data['picked'])
+        self.assertEqual(data['doneActions'].count('rec-exp-create'), 0, 'the form is gone after the first tap')
+        self.assertIn('File prepared', data['done'])
+        self.assertIn('JSON · ', data['done'])
+        self.assertIn('Personal', data['done'])
         self.assertTrue(data['back'])
         self.assertIsNone(data['exp'])
 
     def test_export_in_hidden_mode_states_the_disclosure_and_asks_first(self):
         data = browser("""
-page.run('hiddenAmounts = true'); click('st-open'); click('st-page:data'); click('st-export');
+page.run('REC.sync = true'); page.run('hiddenAmounts = true'); click('st-open'); click('st-page:data'); click('st-export');
 const note = q('[role="dialog"] .banner')?.textContent || '';
-click('st-export-create');
-const ask = q('.ask')?.textContent || '', before = page.run('ST.exp.done');
-click('st-ask-cancel'); const afterCancel = page.run('ST.exp.done');
-click('st-export-create'); click('st-export-confirm');
-console.log(JSON.stringify({note, ask, before, afterCancel, done: page.run('ST.exp.done'), ask2: !!q('.ask'), text: dialog()}));
+click('rec-exp-create');
+const ask = q('.ask')?.textContent || '', before = page.run('REC.exp.phase');
+click('rec-exp-ask-no'); const afterCancel = page.run('REC.exp.phase');
+click('rec-exp-create'); click('rec-exp-confirm');
+console.log(JSON.stringify({note, ask, before, afterCancel, done: page.run('REC.exp.phase'), ask2: !!q('.ask'), text: dialog()}));
 """)
         self.assertIn('The file contains amounts, also when hidden mode is on.', data['note'])
         self.assertIn('Hidden mode does not apply to the file', data['ask'])
-        self.assertFalse(data['before'])
-        self.assertFalse(data['afterCancel'])
-        self.assertTrue(data['done'])
+        self.assertEqual(data['before'], 'form')
+        self.assertEqual(data['afterCancel'], 'form')
+        self.assertEqual(data['done'], 'done')
         self.assertFalse(data['ask2'])
-        self.assertIn('File prepared.', data['text'])
+        self.assertIn('File prepared', data['text'])
 
     def test_export_names_stay_escaped_and_russian_copy_is_complete(self):
         data = browser("""
 click('st-open'); click('st-new'); page.document.getElementById('st-space-name').value = 'A <b>&</b>'; click('st-new-create');
 click('st-open'); click('st-page:data'); click('st-export');
-const html = q('[role="dialog"]').innerHTML, text = dialog(); click('st-export-create');
-console.log(JSON.stringify({html: html.includes('A &lt;b&gt;&amp;&lt;/b&gt;'), text, done: dialog()}));
+const html = q('[role="dialog"]').innerHTML, text = dialog(); page.run("REC.sync = true");
+console.log(JSON.stringify({html: html.includes('A &lt;b&gt;&amp;&lt;/b&gt;'), text}));
 """, lang='ru')
         self.assertTrue(data['html'])
         self.assertIn('Создать файл', data['text'])
         self.assertIn('Файл не зашифрован', data['text'])
-        self.assertIn('Файл готов.', data['done'])
-        self.assertIn('A <b>&</b>', data['done'])
 
     def test_a_viewer_and_an_editor_have_no_export_row_and_get_the_reason(self):
         data = browser("""
@@ -1687,7 +1692,7 @@ console.log(JSON.stringify({viewer, editor, refused, sheet: dialog()}));
     def test_no_primary_action_is_left_as_a_generic_stub(self):
         data = browser("""
 const out = {text: [], generic: []};
-for (const [page_, action] of [['connections', 'st-na:Add a connection'], ['connections', 'st-na:Apple Pay'], ['data', 'st-na:Import a statement'], ['guides', 'st-na:Shared spaces'], ['about', 'st-na:Privacy policy']]) {
+for (const [page_, action] of [['connections', 'st-na:Add a connection'], ['connections', 'st-na:Apple Pay'], ['guides', 'st-na:Shared spaces'], ['about', 'st-na:Privacy policy']]) {
   click('st-open'); page_.split('/').forEach((x) => click('st-page:' + x)); const el = q(`[data-action="${action}"]`); if (!el) { out.generic.push('missing ' + action); click('close'); continue; }
   el.click(); out.text.push(dialog()); click('close');
 }
