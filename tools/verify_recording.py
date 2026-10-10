@@ -5,7 +5,7 @@ import pathlib
 import sys
 
 SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
-               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover", "testPrivacyCoverSheet"}
+               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover"}
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}

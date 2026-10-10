@@ -15,7 +15,7 @@ the source-based selection.
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
 | `ipad` | `VeyrandiUITests/ShellIPadTests` | Three adaptive installed-app scenarios on a dedicated iPad: root chrome, navigation retention, rotation, and sheets at the largest Russian text size |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
-| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All ten targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
@@ -51,8 +51,9 @@ layer covers a future financial journey, data persistence, banking connection,
 or AI provider yet. The `ipad` lane drives a dedicated iPad. Its three adaptive scenarios also run in the normal phone `ui` and `all` gates without skips.
 
 Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
-empty-state root content, the privacy cover, and the sheet scaffold. They check
-appearance independently of app process tests. The software renderer of a hosted
+empty-state root content and the PrivacyCover visual. They check
+appearance independently of app process tests. Scene/window integration over roots
+and native sheets is proved by installed-app app-switcher tests. The software renderer of a hosted
 render draws no `AppShell` content, tab bar, sidebar, toolbar items, or glass. So
 these images prove content, text wrapping, the tint, and the cover, and they do not
 prove the system chrome. The chrome evidence comes from screenshots of the running
@@ -163,9 +164,10 @@ Do not choose a newer runtime or another device as a fallback.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in
-Russian, tablet portrait, and tablet landscape. Two more render contracts show the
-privacy cover with amounts hidden and an inactive scene: over the root content, and
-over the sheet scaffold with the Settings sheet. Phone renders use the iPhone 13 Pro
+Russian, tablet portrait, and tablet landscape. One more render contract shows the
+PrivacyCover view directly. It checks its visual surface only. The installed-app
+root and Settings app-switcher tests prove the scene cover above native presentation
+boundaries; a hosted view does not prove that integration. Phone renders use the iPhone 13 Pro
 view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
 at 2x. These dimensions do not change the required host Simulator for the selected
 profile. Each render fixes view dimensions, theme, and content size category. Locale

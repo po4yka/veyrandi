@@ -6,9 +6,9 @@ import UIKit
 import Vision
 import XCTest
 
-/// Reviewed renders of the shell (openspec/specs/app-shell). Every case hosts toolbar-free root content, the privacy
-/// cover, or the sheet scaffold, because a hosted render draws no tab bar, sidebar, toolbar items, or glass. The images
-/// prove the content, the text wrapping, the tint, and the cover. They do not prove the system chrome.
+/// Reviewed renders of the shell (openspec/specs/app-shell). Every case hosts toolbar-free root content or the privacy
+/// cover, because a hosted render draws no tab bar, sidebar, toolbar items, or glass. The images prove the content,
+/// the text wrapping, the tint, and the cover surface. They do not prove native window privacy or system chrome.
 final class ShellSnapshotTests: XCTestCase {
     private static let personal = ShellSpace(name: "Personal")
     private static let wrappingName = ShellSpace(name: "Household budget")
@@ -25,14 +25,13 @@ final class ShellSnapshotTests: XCTestCase {
         }
     }
 
-    /// The device, the appearance, the text size, and the scene phase of one render.
+    /// The device, appearance, text size, and locale of one visual render.
     struct Render {
         var configuration: ViewImageConfig = .iPhone13Pro
         var scale: CGFloat = 3
         var colorScheme: ColorScheme = .light
         var textSize: TextSize = .large
         var locale = Locale(identifier: "en_US_POSIX")
-        var scenePhase: ScenePhase = .active
 
         var userInterfaceStyle: UIUserInterfaceStyle { colorScheme == .dark ? .dark : .light }
         var dynamicTypeSize: DynamicTypeSize { textSize.dynamicTypeSize }
@@ -131,21 +130,12 @@ final class ShellSnapshotTests: XCTestCase {
 
     @MainActor
     func testPrivacyCover() {
-        assertShellSnapshot(
-            overview.privacyCover(), state: shellState(hidden: true), render: Render(scenePhase: .inactive))
+        assertShellSnapshot(PrivacyCover(), state: shellState())
     }
 
     @MainActor
-    func testPrivacyCoverSheet() {
-        let sheet = SheetScaffold { SettingsSheet() }
-        assertShellSnapshot(sheet, state: shellState(hidden: true), render: Render(scenePhase: .inactive))
-    }
-
-    @MainActor
-    private func shellState(_ space: ShellSpace = ShellSnapshotTests.personal, hidden: Bool = false) -> ShellState {
-        let state = ShellState(space: space)
-        state.setAmountsHidden(hidden)
-        return state
+    private func shellState(_ space: ShellSpace = ShellSnapshotTests.personal) -> ShellState {
+        ShellState(space: space)
     }
 
     /// Hosts the content with the environment that `AppShell` gives: the state, the Hide amounts flag, and the tint.
@@ -156,7 +146,6 @@ final class ShellSnapshotTests: XCTestCase {
         let view =
             content
             .shellEnvironment(state)
-            .environment(\.scenePhase, render.scenePhase)
             .environment(\.locale, render.locale)
             .environment(\.timeZone, .gmt)
             .environment(\.dynamicTypeSize, render.dynamicTypeSize)
