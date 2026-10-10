@@ -44,7 +44,7 @@ The empty-state title of the Overview root MUST remain fully readable at the lar
 - **THEN** the full title "Overview is not available yet" is readable without an ellipsis
 
 ### Requirement: Identifier-based bounded shell assertions
-UI and end-to-end tests SHALL find every shell element except a tab by its accessibility identifier. They SHALL find a tab by its position in the tab bar and read its label and selection, because the system exposes the `shell.tab.<destination>` identifier to XCUITest late or not at all. They SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch. The tab identifier that the app sets is proved by a model test of its value, and no running-app test proves it until a runtime exposes it reliably.
+UI and end-to-end tests SHALL find every shell element except a tab by its accessibility identifier. On a phone, they SHALL find a tab by its position in the tab bar and read its label and selection, because the system exposes the `shell.tab.<destination>` identifier to XCUITest late or not at all. On an iPad, they SHALL prefer the visible sidebar cell or top-tab button with that identifier. If the identifier is absent, they SHALL use the complete localized tab label and exclude the system back control. They SHALL re-query selection after a native container change. They SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch. The tab identifier that the app sets is proved by a model test of its value, and no running-app test proves it until a runtime exposes it reliably.
 
 #### Scenario: Launch assertion
 - **WHEN** the launch test checks the tab bar
@@ -60,3 +60,52 @@ UI and end-to-end tests SHALL find every shell element except a tab by its acces
 - **WHEN** the tab identifiers are read
 - **THEN** a model test asserts the value `shell.tab.<destination>` of each destination
 - **AND** no UI or end-to-end test asserts the identifier, and the evidence names this gap
+
+## ADDED Requirements
+
+### Requirement: Installed privacy cover regression
+
+E2e tests SHALL inspect the system app-switcher card of the installed application with amounts hidden, first on a root and then with Settings open. They SHALL assert that the card shows the app name only and opaque content. A visible-content control SHALL prove that the capture reads the application card rather than the SpringBoard label. Removing the root or sheet cover SHALL fail the affected regression test. Foreground return SHALL restore the prior screen and hidden state.
+
+#### Scenario: Root cover wiring
+
+- **WHEN** amounts are hidden and the app switcher opens over Overview
+- **THEN** the application card shows only Veyrandi
+- **AND** removing the cover from AppShell fails this check
+
+#### Scenario: Sheet cover wiring
+
+- **WHEN** Settings is open with amounts hidden and the app switcher opens
+- **THEN** the application card shows only Veyrandi
+- **AND** removing the cover from SheetScaffold fails this check
+
+### Requirement: Installed iPad UI lane
+
+The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance.
+
+#### Scenario: iPad validation
+
+- **WHEN** the ipad lane runs on a dedicated supported iPad Simulator
+- **THEN** its installed-app navigation, toolbar, sheet, and orientation scenarios pass
+- **AND** screenshot evidence includes the native sidebar or top tab bar
+
+#### Scenario: Wrong device
+
+- **WHEN** the ipad lane receives an iPhone Simulator identifier
+- **THEN** it fails before any build or test starts
+
+### Requirement: Sheet focus request boundary
+
+The shell SHALL request accessibility focus only after the sheet dismissal callback. Add SHALL request its Add control and Settings SHALL request its avatar, including Settings opened from the space menu. The target SHALL include the presenting root so hidden stacks cannot compete for focus. A new presentation SHALL clear the old request. Model tests SHALL prove these requests and navigation preservation; Simulator tests SHALL prove dismissal and reachable target controls. Neither SHALL claim observed VoiceOver focus or speech.
+
+#### Scenario: Dismissal timing and target
+
+- **WHEN** Add or Settings is dismissed on Planning while Analytics holds a page
+- **THEN** only the callback requests the matching Planning control
+- **AND** Analytics retains its page
+
+#### Scenario: Repeated sheet presentation
+
+- **WHEN** the same sheet is opened and closed again
+- **THEN** a fresh focus request follows dismissal
+- **AND** the earlier request does not focus a hidden root
