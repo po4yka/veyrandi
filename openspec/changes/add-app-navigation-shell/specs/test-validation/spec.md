@@ -44,13 +44,13 @@ The empty-state title of the Overview root MUST remain fully readable at the lar
 - **THEN** the full title "Overview is not available yet" is readable without an ellipsis
 
 ### Requirement: Identifier-based bounded shell assertions
-UI and end-to-end tests SHALL find every shell element except a tab by its accessibility identifier. On a phone, they SHALL find a tab by its position in the tab bar and read its label and selection, because the system exposes the `shell.tab.<destination>` identifier to XCUITest late or not at all. On an iPad, they SHALL prefer the visible sidebar cell or top-tab button with that identifier. If the identifier is absent, they SHALL use the complete localized tab label and exclude the system back control. They SHALL re-query selection after a native container change. They SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch. The tab identifier that the app sets is proved by a model test of its value, and no running-app test proves it until a runtime exposes it reliably.
+UI and end-to-end tests SHALL find every app-owned shell element except a tab by its accessibility identifier. The native system Search cancellation button SHALL be found by its Button role and localized label, with exactly one matching control. The app-owned cancellation action in observed regular-width iPad chrome SHALL retain its shell.search.close identifier. On a phone, they SHALL find a tab by its position in the tab bar and read its label and selection, because the system exposes the `shell.tab.<destination>` identifier to XCUITest late or not at all. On an iPad, they SHALL prefer the visible sidebar cell or top-tab button with that identifier. If the identifier is absent, they SHALL use the complete localized tab label and exclude the system back control. They SHALL re-query selection after a native container change. Unavailable-message identifiers SHALL belong to the semantic title Text, not the adaptive ContentUnavailableView container, which can become a ScrollView at accessibility sizes. They SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch. The tab identifier that the app sets is proved by a model test of its value, and no running-app test proves it until a runtime exposes it reliably.
 
 #### Scenario: Launch assertion
 - **WHEN** the launch test checks the tab bar
 - **THEN** it waits up to the bounded timeout for each tab button, found by position
 - **AND** it asserts the label and the selection of each button
-- **AND** it waits for every other shell element by its identifier of the form `shell.<area>.<element>`
+- **AND** it waits for every other app-owned shell element by its identifier of the form `shell.<area>.<element>`
 
 #### Scenario: Changed copy
 - **WHEN** the visible shell copy or the device language changes and the identifiers do not
@@ -65,29 +65,51 @@ UI and end-to-end tests SHALL find every shell element except a tab by its acces
 
 ### Requirement: Installed privacy cover regression
 
-E2e tests SHALL inspect the system app-switcher card of the installed application with amounts hidden, first on a root and then with Settings open. They SHALL assert that the card shows the app name only and opaque content. A visible-content control SHALL prove that the capture reads the application card rather than the SpringBoard label. Removing the root or sheet cover SHALL fail the affected regression test. Foreground return SHALL restore the prior screen and hidden state.
+E2e tests SHALL inspect the system app-switcher card of the installed application with amounts hidden, first on a root and then with Settings open. They SHALL assert that the whole application card interior is opaque and uniform outside the app name, without sheet contours or dimmed presenting content. The capture SHALL center the exact Veyrandi card with bounded native paging if another application card is selected. It SHALL require the whole card to fit the native screen before cropping, without intersecting away missing content. A visible-content control SHALL prove that the capture reads the application card rather than the SpringBoard label. Removing the sole AppShell scene/window cover integration SHALL fail both root and Settings regressions; restoring it SHALL make both pass. No redundant sheet cover SHALL be retained for a separate mutation test. Foreground return SHALL restore the prior screen, sheet, and hidden state.
 
 #### Scenario: Root cover wiring
 
 - **WHEN** amounts are hidden and the app switcher opens over Overview
 - **THEN** the application card shows only Veyrandi
-- **AND** removing the cover from AppShell fails this check
+- **AND** removing the sole scene/window cover integration from AppShell fails both privacy regressions
 
 #### Scenario: Sheet cover wiring
 
 - **WHEN** Settings is open with amounts hidden and the app switcher opens
 - **THEN** the application card shows only Veyrandi
-- **AND** removing the cover from SheetScaffold fails this check
+- **AND** removing the same sole AppShell integration fails both privacy regressions
+- **AND** restoring it makes both pass with Settings still presented after foreground return
+
+#### Scenario: Hosted privacy visual boundary
+
+- **WHEN** the snapshot bundle compares the privacy surface
+- **THEN** it renders the production PrivacyCover view directly with its reviewed baseline
+- **AND** it does not inject a synthetic inactive scene or claim native root/sheet cover wiring
+- **AND** the duplicate hosted sheet-cover case is absent and the recording inventory matches the actual cases
+
+#### Scenario: Native card boundary calibration
+
+- **WHEN** the checker excludes SpringBoard pixels outside the native card contour and its measured antialiasing boundary
+- **THEN** the curved boundary excludes no more than the supported three-pixel antialiasing region
+- **AND** the four-pixel flat boundary and detection of all sixteen pixels in the valid corner marker remain unchanged
+- **AND** internal sheet chrome, nonuniform interior pixels, unexpected text, or nonopaque content still fail
 
 ### Requirement: Installed iPad UI lane
 
-The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance.
+The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, native Search activation and Cancel in both orientations and at largest Russian text, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance. Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in Dark appearance with the fixed iOS 27 rendering runtime after the full phone gate. It SHALL retain both result bundles and clean up only the exact device identifiers created by that job. Snapshot recording SHALL not run the iPad acceptance lane.
 
 #### Scenario: iPad validation
 
 - **WHEN** the ipad lane runs on a dedicated supported iPad Simulator
 - **THEN** its installed-app navigation, toolbar, sheet, and orientation scenarios pass
 - **AND** screenshot evidence includes the native sidebar or top tab bar
+
+#### Scenario: CI protects regular-width toolbar behavior
+
+- **WHEN** normal Apple CI validates the app shell
+- **THEN** it runs the full phone gate and the installed ipad lane on an 11-inch iPad
+- **AND** a missing root action or duplicate Search trigger fails validation
+- **AND** an interrupted creation or test still cleans up each exact job-owned device
 
 #### Scenario: Wrong device
 
