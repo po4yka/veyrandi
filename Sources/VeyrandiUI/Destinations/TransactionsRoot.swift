@@ -2,7 +2,7 @@
     import SwiftUI
 
     /// The Transactions root. It shows the empty state until the Transactions feature exists. Its Search item
-    /// presents the native search field, and Cancel on the field dismisses it.
+    /// presents the native search field. RootChrome provides a native Close control during active Search.
     ///
     /// While the search is presented, the root states that there are no transactions to search yet. So the system
     /// search placeholder, which is not in the package catalog, never shows. This state is `refusal-only`: it
@@ -18,7 +18,13 @@
         var body: some View {
             content
                 .rootChrome(for: .transactions, search: $isSearchPresented)
-                .searchable(text: $query, isPresented: $isSearchPresented, prompt: Text.shell("Search"))
+                .searchable(
+                    text: $query,
+                    isPresented: $isSearchPresented,
+                    placement: .navigationBarDrawer(displayMode: .always),
+                    prompt: Text.shell("Search")
+                )
+                .searchPresentationToolbarBehavior(.avoidHidingContent)
         }
 
         @ViewBuilder private var content: some View {

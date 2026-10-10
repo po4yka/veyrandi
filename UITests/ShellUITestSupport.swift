@@ -125,8 +125,8 @@ extension XCTestCase {
     /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
         var tab = shellTabButton(root, in: app)
-        if !tab.isHittable {
-            let sidebar = app.buttons.matching(identifier: "ToggleSidebar").firstMatch
+        if !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
+            let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
             if sidebar.exists && sidebar.isHittable {
                 sidebar.tap()
                 tab = shellTabButton(root, in: app)
@@ -141,6 +141,19 @@ extension XCTestCase {
         XCTAssertTrue(
             selectedControl.waitForExistence(timeout: shellTimeout),
             "The tab of \(root) must be selected after the tap.")
+    }
+
+    /// A native top-tab page can expose the frame of a clipped tab as hittable. The visible paging button
+    /// covers that frame, so selection must use the sidebar instead of tapping the clipped tab centre.
+    private func shellTabOverlapsPaging(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard !app.tabBars.firstMatch.exists, control.exists, control.elementType != .cell else { return false }
+        let pagingLabels = ["Next Page", "Previous Page", "Следующая страница", "Предыдущая страница"]
+        let paging = app.buttons.matching(NSPredicate(format: "label IN[c] %@", pagingLabels as NSArray))
+        for button in paging.allElementsBoundByIndex where button.isHittable {
+            let overlap = control.frame.intersection(button.frame)
+            if overlap.width > 0 && overlap.height > 0 { return true }
+        }
+        return false
     }
 
     /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
@@ -220,6 +233,20 @@ extension XCTestCase {
     /// Asserts native navigation order and selection. A sidebar runs top to bottom;
     /// phone and top tabs run left to right.
     func assertShellTabs(_ titles: [String], selected: ShellRoot, in app: XCUIApplication) {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            for root in ShellRoot.allCases {
+                let control = shellTabButton(root, in: app)
+                if !control.exists || !control.isHittable || shellTabOverlapsPaging(control, in: app) {
+                    let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
+                        .firstMatch
+                    XCTAssertTrue(
+                        sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar must be available.")
+                    XCTAssertTrue(sidebar.isHittable)
+                    sidebar.tap()
+                    break
+                }
+            }
+        }
         let first = shellTabButton(.overview, in: app)
         XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "Overview navigation must exist.")
         let vertical = first.elementType == .cell

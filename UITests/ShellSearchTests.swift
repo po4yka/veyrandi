@@ -45,6 +45,13 @@ final class ShellSearchTests: XCTestCase {
         let root = app.shellText(ShellRoot.transactions.emptyIdentifier)
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
         XCTAssertTrue(message.waitForNonExistence(timeout: shellTimeout), "The search message must go with the search.")
+
+        app.shellElement("shell.toolbar.search").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.typeText("xyz")
+        XCTAssertEqual(field.value as? String, "xyz", "A new search must start with an empty query.")
+        cancelSearch(label: "close", in: app)
+        XCTAssertTrue(root.waitForExistence(timeout: shellTimeout))
     }
 
     func testRussianSearchMessageAndCancelLabel() {
@@ -65,11 +72,14 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
     }
 
-    /// Taps the cancel control of the search field. The label differs in case between the runtimes (design decision
-    /// 20), so it is matched without regard to case.
+    /// Taps the app-owned native Close control. Its system label is localized and can differ in case between
+    /// runtimes; the stable identifier must select the single accessible control.
     private func cancelSearch(label: String, in app: XCUIApplication) {
-        let cancel = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The search cancel control must read \(label).")
+        let cancel = app.buttons.matching(identifier: "shell.search.close").firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The native Search Close control must exist.")
+        XCTAssertEqual(cancel.label.caseInsensitiveCompare(label), .orderedSame)
+        XCTAssertEqual(app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).count, 1)
+        XCTAssertTrue(cancel.isHittable)
         cancel.tap()
     }
 }

@@ -7,13 +7,31 @@
         let destination: RootDestination
         let isSearchPresented: Binding<Bool>
         @Environment(ShellState.self) private var state
+        @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+        @Environment(\.dismissSearch) private var dismissSearch
 
         func body(content: Content) -> some View {
             content
                 .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
                 .navigationSubtitle(Text(verbatim: state.space.name))
                 .toolbarTitleDisplayMode(.large)
-                .toolbar { RootToolbar(destination: destination, isSearchPresented: isSearchPresented) }
+                .toolbar {
+                    if destination == .transactions && isSearchPresented.wrappedValue {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) {
+                                dismissSearch()
+                                isSearchPresented.wrappedValue = false
+                            }
+                            .accessibilityIdentifier("shell.search.close")
+                        }
+                    } else {
+                        RootToolbar(
+                            destination: destination,
+                            isSearchPresented: isSearchPresented,
+                            isRegularWidth: horizontalSizeClass == .regular
+                        )
+                    }
+                }
         }
     }
 

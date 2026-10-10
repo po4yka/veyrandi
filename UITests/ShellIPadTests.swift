@@ -13,8 +13,8 @@ final class ShellIPadTests: XCTestCase {
             for root in ShellRoot.allCases {
                 selectShellRoot(root, in: app)
                 XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                attach(name: "Native \(root) \(landscape ? "landscape" : "portrait")")
                 assertNativeChrome(root, addLabel: "Add", in: app)
-                attach(app, name: "Native \(root) \(landscape ? "landscape" : "portrait")")
             }
             assertShellTabs(ShellRoot.allCases.map { $0.titles[0] }, selected: .analytics, in: app)
         }
@@ -43,7 +43,7 @@ final class ShellIPadTests: XCTestCase {
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout), "The independent Analytics stack must remain.")
         rotate(app, landscape: false)
         XCTAssertTrue(page.waitForExistence(timeout: shellTimeout))
-        attach(app, name: "Analytics page retained across native container changes")
+        attach(name: "Analytics page retained across native container changes")
         app.navigationBars.buttons.matching(identifier: "BackButton").firstMatch.tap()
         XCTAssertTrue(app.shellText(ShellRoot.analytics.emptyIdentifier).waitForExistence(timeout: shellTimeout))
     }
@@ -57,8 +57,8 @@ final class ShellIPadTests: XCTestCase {
             for root in ShellRoot.allCases {
                 selectShellRoot(root, in: app)
                 XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                attach(name: "Largest Russian \(root) \(landscape ? "landscape" : "portrait")")
                 assertNativeChrome(root, addLabel: "Добавить", in: app)
-                attach(app, name: "Largest Russian \(root) \(landscape ? "landscape" : "portrait")")
             }
         }
         selectShellRoot(.planning, in: app)
@@ -67,14 +67,14 @@ final class ShellIPadTests: XCTestCase {
         XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
         XCTAssertEqual(message.label, "Добавление операций пока недоступно")
         XCTAssertTrue(app.windows.firstMatch.frame.contains(message.frame), "The complete Add title must fit.")
-        attach(app, name: "Largest Russian Add sheet")
+        attach(name: "Largest Russian Add sheet")
         closeShellSheet(in: app)
         openShellSheet(from: "shell.toolbar.avatar", in: app)
         let toggle = app.shellElement("shell.settings.amounts")
         XCTAssertTrue(toggle.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(toggle.isHittable)
         setShellSwitch(toggle, to: "1")
-        attach(app, name: "Largest Russian Settings sheet")
+        attach(name: "Largest Russian Settings sheet")
         closeShellSheet(in: app)
         XCTAssertTrue(shellTabButton(.planning, in: app).isSelected)
         XCTAssertEqual(shellContextItem(.planning, in: app).label, "Показать суммы")
@@ -92,13 +92,36 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(control.isHittable, "\(identifier) must be reachable without system overflow on \(root).")
             XCTAssertTrue(app.windows.firstMatch.frame.contains(control.frame), "\(identifier) must fit the window.")
         }
+        XCTAssertEqual(app.navigationBars.buttons.matching(identifier: "shell.toolbar.add").count, 1)
         XCTAssertEqual(app.shellElement("shell.toolbar.add").label, addLabel)
+        XCTAssertFalse(
+            app.navigationBars.buttons.matching(identifier: "OverflowBarButtonItem").firstMatch.exists,
+            "Every root action must fit without a native toolbar overflow button."
+        )
+        if root == .transactions {
+            let searchLabel = addLabel == "Add" ? "Search" : "Поиск"
+            let triggers = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", searchLabel))
+            XCTAssertEqual(triggers.count, 1, "Transactions must have one native toolbar Search trigger.")
+            app.shellElement("shell.toolbar.search").tap()
+            XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: shellTimeout))
+            XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
+            XCTAssertTrue(app.shellText("shell.search.empty").waitForExistence(timeout: shellTimeout))
+            let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
+            let cancel = app.buttons.matching(identifier: "shell.search.close").firstMatch
+            XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
+            XCTAssertEqual(cancel.label.caseInsensitiveCompare(closeLabel), .orderedSame)
+            XCTAssertEqual(
+                app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel)).count, 1)
+            XCTAssertTrue(cancel.isHittable)
+            cancel.tap()
+            XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+        }
     }
 
     /// Attach actual app pixels, including the native bars and buttons. These are evidence candidates for review;
     /// they are separate from the hosted image comparisons that omit the system chrome.
-    private func attach(_ app: XCUIApplication, name: String) {
-        let attachment = XCTAttachment(screenshot: app.screenshot())
+    private func attach(name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)

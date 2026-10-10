@@ -7,7 +7,7 @@
     /// text. At regular width (an iPad) the button shows the symbol only and keeps "Add" as its accessibility label.
     /// With the top tab bar of an iPad, the labeled button (74 points) does not fit beside the centered tab bar, and
     /// the system moves it into an overflow menu that is named "More", like the More menu of the shell. The symbol
-    /// alone (36 points) fits (design decision 20).
+    /// uses less space. RootToolbar also distributes controls between both edges at regular width.
     struct AddButton: View {
         let destination: RootDestination
         @Environment(ShellState.self) private var state
