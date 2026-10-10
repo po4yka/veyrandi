@@ -75,30 +75,81 @@ final class ShellSheetTests: XCTestCase {
     }
 
     func testAddMessageStaysInsideTheSheetAtTheLargestTextSize() throws {
-        try assertAddMessageFits(
+        try assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
-            title: "Adding records is not available yet", description: "Nothing is stored or shown here yet.")
+            title: "Adding records is not available yet", description: "Nothing is stored or shown here yet.",
+            language: "en-US")
     }
 
     func testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize() throws {
-        try assertAddMessageFits(
+        try assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
             title: "Добавление операций пока недоступно",
-            description: "Здесь пока ничего не хранится и не показывается.")
+            description: "Здесь пока ничего не хранится и не показывается.", language: "ru-RU")
     }
 
-    /// Opens Add at the largest text size and asserts that the title and the message lie inside the window. A message
-    /// that the bottom edge of the sheet cuts off lies partly outside the window.
-    private func assertAddMessageFits(_ arguments: [String], title: String, description: String) throws {
-        let app = launchShell(arguments)
-
-        openShellSheet(from: "shell.toolbar.add", in: app)
-        let window = app.windows.firstMatch.frame
-        let frames = try sheetTextFrames([title, description], in: app)
-        for text in [title, description] {
-            let frame = try XCTUnwrap(frames[text], "\"\(text)\" must show in the Add sheet.")
-            XCTAssertTrue(window.contains(frame), "\"\(text)\" must lie inside the window: \(frame) in \(window).")
+    /// Checks bounds and actual title pixels. Accessibility exposes the complete label even when the rendered
+    /// ContentUnavailableView title ends with an ellipsis.
+    private func assertAddFits(_ arguments: [String], title: String, description: String, language: String) throws {
+        let originalOrientation = XCUIDevice.shared.orientation
+        let originalAppearance = XCUIDevice.shared.appearance
+        addTeardownBlock {
+            XCUIDevice.shared.orientation = originalOrientation
+            XCUIDevice.shared.appearance = originalAppearance
+            XCTAssertEqual(
+                XCUIDevice.shared.orientation, originalOrientation, "Restore the original device orientation.")
+            XCTAssertEqual(XCUIDevice.shared.appearance, originalAppearance, "Restore the original device appearance.")
         }
+        for appearance in [XCUIDevice.Appearance.light, .dark] {
+            XCUIDevice.shared.orientation = .portrait
+            XCUIDevice.shared.appearance = appearance
+            XCTAssertEqual(
+                XCUIDevice.shared.appearance, appearance, "Use the requested device appearance before launch.")
+            let app = launchShell(arguments)
+            selectShellRoot(.planning, in: app)
+            XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+            for landscape in [false, true] {
+                XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+                XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape), "The native window must rotate.")
+                XCTAssertTrue(
+                    shellTabButton(.planning, in: app).isSelected,
+                    "Appearance and rotation must keep Planning selected.")
+                XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+                attachScreen(named: "Largest Add root \(appearance) \(landscape ? "landscape" : "portrait")")
+                openShellSheet(from: "shell.toolbar.add", in: app)
+                let window = app.windows.firstMatch.frame
+                let frames = try sheetTextFrames([title, description], in: app)
+                for text in [title, description] {
+                    let frame = try XCTUnwrap(frames[text], "\"\(text)\" must show in the Add sheet.")
+                    XCTAssertTrue(
+                        window.contains(frame), "\"\(text)\" must lie inside the window: \(frame) in \(window).")
+                }
+                let renderedTitle = app.shellText("shell.add.unavailable")
+                XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
+                attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
+                let icon = app.images.matching(identifier: "plus.circle").firstMatch
+                XCTAssertTrue(icon.exists, "The Add label must have its native decorative icon.")
+                try assertRenderedShellText(
+                    renderedTitle, iconFrame: icon.frame, equals: title, language: language, appearance: appearance)
+                let renderedDescription = try XCTUnwrap(
+                    app.staticTexts.matching(NSPredicate(format: "label == %@", description))
+                        .allElementsBoundByIndex.first { $0.frame == frames[description] },
+                    "The description must be the actual open sheet's text.")
+                try assertRenderedShellText(
+                    renderedDescription, iconFrame: nil, equals: description, language: language, appearance: appearance
+                )
+                closeShellSheet(in: app)
+                XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Closing Add must keep Planning selected.")
+            }
+            app.terminate()
+        }
+    }
+
+    private func attachScreen(named name: String) {
+        let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        attachment.name = name
+        attachment.lifetime = .keepAlways
+        add(attachment)
     }
 
     /// The frames of the static texts with the labels, read from the open sheet. The root behind the sheet repeats the

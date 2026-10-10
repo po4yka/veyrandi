@@ -15,6 +15,8 @@
             ContentUnavailableView {
                 Label {
                     Text.shell("Adding records is not available yet")
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("shell.add.unavailable")
                 } icon: {
                     Image(systemName: "plus.circle")
