@@ -70,8 +70,11 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 
 `./tools/check.sh` runs the package tests with code coverage and compares the line
 coverage of the files under `Sources/` with the floor in `config/coverage-floor.json`.
-Raise the floor in the same change when new tests raise the coverage. Never lower it
-to make a change pass; add the missing tests instead.
+The report merges the profiles of every test bundle. The check fails when a module
+directory under `Sources/` has no file in the report. Raise the floor in the same
+change when new tests raise the coverage. Never lower it to make a change pass; add
+the missing tests instead. A fix to the measurement scope, such as a module that the
+report did not measure, records the new measured value with per-module evidence.
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
 `snapshot`. With no argument it runs `all`. Unknown lanes fail before a build

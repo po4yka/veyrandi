@@ -2,6 +2,7 @@
 """Fail when production line coverage falls below the tracked floor."""
 import argparse
 import json
+import os
 import pathlib
 import sys
 
@@ -13,22 +14,27 @@ def fail(message):
     return 1
 
 
-def production_lines(report):
+def production_lines(report, sources):
     count = covered = 0
+    modules = set()
+    prefix = f"{sources}/"
     for export in report["data"]:
         for file in export["files"]:
-            if "/Sources/" not in file["filename"]:
+            name = os.path.realpath(file["filename"])
+            if not name.startswith(prefix):
                 continue
+            modules.add(name[len(prefix):].split("/", 1)[0])
             lines = file["summary"]["lines"]
             count += lines["count"]
             covered += lines["covered"]
-    return count, covered
+    return count, covered, modules
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("report", type=pathlib.Path, help="SwiftPM code coverage JSON file")
     parser.add_argument("--floor-file", type=pathlib.Path, default=ROOT / "config/coverage-floor.json")
+    parser.add_argument("--sources", type=pathlib.Path, default=ROOT / "Sources", help="each subdirectory with Swift files is a module")
     arguments = parser.parse_args()
     try:
         report = json.loads(arguments.report.read_text())
@@ -38,11 +44,16 @@ def main():
         return fail(f"the coverage report is not valid JSON: {error}")
     try:
         floor = float(json.loads(arguments.floor_file.read_text())["lines"])
-        count, covered = production_lines(report)
+        sources = arguments.sources.resolve()
+        count, covered, measured_modules = production_lines(report, sources)
+        modules = {path.relative_to(sources).parts[0] for path in sources.rglob("*.swift")}
+        missing = sorted(modules - measured_modules)
     except (OSError, KeyError, TypeError, ValueError) as error:
-        return fail(f"unusable floor file or report structure: {error!r}")
+        return fail(f"unusable floor file, sources directory, or report structure: {error!r}")
     if count == 0:
         return fail("the report has no executable lines under Sources")
+    if missing:
+        return fail(f"the report has no file from these modules under Sources: {', '.join(missing)}")
     measured = 100 * covered / count
     if measured < floor:
         return fail(f"production line coverage {measured:.2f}% is below the floor {floor:.2f}%")
