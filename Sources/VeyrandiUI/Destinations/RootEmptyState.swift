@@ -9,6 +9,8 @@
             ContentUnavailableView {
                 Label {
                     Text.shell(LocalizedStringKey(destination.emptyTitleKey))
+                        .lineLimit(nil)
+                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("shell.empty." + destination.rawValue)
                 } icon: {
                     Image(systemName: destination.symbolName)
