@@ -109,3 +109,13 @@ The shell SHALL request accessibility focus only after the sheet dismissal callb
 - **WHEN** the same sheet is opened and closed again
 - **THEN** a fresh focus request follows dismissal
 - **AND** the earlier request does not focus a hidden root
+
+### Requirement: CI analysis capacity
+
+CI SHALL retain full compiler evidence and semantic analysis, with at most four analysis groups. The semantic-analysis step SHALL allow 50 minutes. The job SHALL preserve the 120-minute host-lock wait and allow 120 minutes for the validation run, with a 240-minute total limit. No test or analysis input SHALL be removed to meet these limits.
+
+#### Scenario: Full source analysis
+
+- **WHEN** the current 713-file inventory needs more than 40 minutes
+- **THEN** the CI analysis step retains all source checks within its 50-minute budget
+- **AND** the complete job retains its Simulator and integrity checks

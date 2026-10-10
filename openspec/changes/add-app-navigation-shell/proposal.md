@@ -46,3 +46,5 @@ Changes:
 - `refusal-only`: the Add sheet content, the Ask AI page, and the Search results only refuse. They are labeled `refusal-only`. They never close F-001, J-001, F-162, F-013, or any other feature item. The follow-up work for each stays open.
 - Out of scope: everything in D4, the lock cover with authentication, any persistence of shell state, space switching, multiple windows, and the macOS and watchOS chrome. The privacy cover and the Hide amounts state do not claim to complete F-077.
 - Review follow-up: add installed-app regression checks for the root and sheet privacy covers, an explicit iPad UI lane, and deterministic accessibility focus requests after sheet dismissal. Inspect native toolbar ink after the Harbor change. Hosted image tests still do not prove system chrome; running-app checks provide that evidence. VoiceOver speech and observed VoiceOver focus require a physical device and remain unverified when only Simulator is available.
+
+The follow-up also sizes the CI semantic-analysis and job time limits from the observed full 713-file run. It keeps all checks and the four analysis groups.

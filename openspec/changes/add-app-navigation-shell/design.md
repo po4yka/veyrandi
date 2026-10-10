@@ -489,3 +489,7 @@ The user authorized correction of all reported review gaps, one commit per corre
 - Harbor: the tinted Add label uses ShellTintInk explicitly, as the avatar does. Inspect the actual toolbar in both appearances; hosted root images do not prove this control. No new palette or custom chrome is introduced.
 
 Only Simulator is available. Physical-device VoiceOver speech and observed VoiceOver focus stay open; no task is marked complete from model or screenshot evidence alone.
+
+### CI capacity after the review
+
+The final full 713-file run took 43 min 54 s after acquiring the build slot; analyzer processing alone took 42 min 20 s. The earlier full run took 39 min 44 s. Set the analyzer step limit to 50 minutes. Preserve the 120-minute CI lock wait and reserve 120 minutes for the complete run, with a 240-minute job limit. This is a capacity calculation, not an observed hosted pass. The checks, source inventory, and four analysis groups stay the same.

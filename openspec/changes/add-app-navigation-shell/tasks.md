@@ -201,3 +201,5 @@ Conventions for every group:
 - [ ] 18.3 Add the ipad runner lane and adaptive installed-app scenarios. Observe the CLI red/green cycle, test on a dedicated iPad, and inspect native chrome and actual width changes. Commit this correction separately.
 - [ ] 18.4 Apply Harbor ink to the Add label and inspect its native toolbar in light, dark, and larger text. Compare existing snapshots on both supported phones. Commit this correction separately.
 - [ ] 18.5 Run check.sh, analyze.sh, and full Simulator validation after integration. Review the final diff, push the individual commits to the PR branch, and inspect terminal hosted checks for the exact final head.
+
+- [x] 18.6 Align the CI analyzer and job time limits with the measured 713-file run. Keep all checks and four workers. Validate workflow syntax and security, then commit the correction separately.
