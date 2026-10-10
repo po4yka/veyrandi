@@ -77,8 +77,9 @@ reference images in Git and failure artifacts outside Git.
 
 These are hosted-view renders, not screenshots of a running app. A hosted `AppShell` shows no tab content, a hosted `NavigationStack` shows no glass, no subtitle, and no menu items, and a prominent toolbar button makes the whole image transparent. So no baseline shows the tab bar, the sidebar, the toolbar, the avatar capsule, or glass. The evidence for that chrome comes from screenshots of the running app (task 13.1 of `add-app-navigation-shell`) and from manual checks. The iPad cases
 render the root content at tablet sizes on the profile's Simulator; they do not establish the sidebar, iPad
-interaction, rotation, or multitasking behavior. No automated lane drives an iPad. UI and end-to-end tests cover
-the phone flows separately.
+interaction, rotation, or multitasking behavior. The separate `ipad` lane drives the installed app's
+native navigation, rotation, and sheets. Actual window resizing and keyboard input need manual checks.
+See the change's `evidence.md` for observed results and pending acceptance.
 
 The default image strategy uses the software layer renderer. It does not prove
 Metal shaders or all material and visual effects. The alternative

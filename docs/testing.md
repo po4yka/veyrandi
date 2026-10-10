@@ -13,6 +13,7 @@ the source-based selection.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
+| `ipad` | `VeyrandiUITests/ShellIPadTests` | Three adaptive installed-app scenarios on a dedicated iPad: root chrome, navigation retention, rotation, and sheets at the largest Russian text size |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
 | `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All ten targets | Complete four-layer Simulator gate; the default |
@@ -47,7 +48,7 @@ across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. Neither
 layer covers a future financial journey, data persistence, banking connection,
-or AI provider yet. No automated lane drives an iPad.
+or AI provider yet. The `ipad` lane drives a dedicated iPad. Its three adaptive scenarios also run in the normal phone `ui` and `all` gates without skips.
 
 Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
 empty-state root content, the privacy cover, and the sheet scaffold. They check
@@ -57,7 +58,7 @@ these images prove content, text wrapping, the tint, and the cover, and they do 
 prove the system chrome. The chrome evidence comes from screenshots of the running
 app in the e2e lane and from manual checks. The tablet sizes are render
 configurations on the fixed phone Simulator. They do not prove the sidebar or
-installed iPad app interaction, and no automated lane drives an iPad. Mac and Watch
+installed iPad app interaction, and are separate from the installed-app `ipad` lane. Mac and Watch
 runtime acceptance remain future work.
 
 ## Run tests
@@ -81,14 +82,15 @@ coverage of the files under `Sources/` with the floor in `config/coverage-floor.
 Raise the floor in the same change when new tests raise the coverage. Never lower it
 to make a change pass; add the missing tests instead.
 
-`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
-`snapshot`. With no argument it runs `all`. Unknown lanes fail before a build
+`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
+`snapshot`. The `ipad` lane rejects a phone before building and runs only the three adaptive scenarios in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
 and normal CI still require the complete gate.
 
 ```sh
 ./tools/test-ios.sh unit
 ./tools/test-ios.sh ui
+./tools/test-ios.sh ipad
 ./tools/test-ios.sh e2e
 ./tools/test-ios.sh snapshot
 ./tools/test-ios.sh all

@@ -3,20 +3,38 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lane="${1:-all}"
 case "$lane" in
-    all|unit|ui|e2e|snapshot) ;;
-    *) echo "Unknown test lane: $lane. Use all, unit, ui, e2e, or snapshot." >&2; exit 2 ;;
+    all|unit|ui|ipad|e2e|snapshot) ;;
+    *) echo "Unknown test lane: $lane. Use all, unit, ui, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
 if [ "$#" -gt 1 ]; then
-    echo "Usage: tools/test-ios.sh [all|unit|ui|e2e|snapshot]" >&2
+    echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot]" >&2
     exit 2
 fi
 : "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
+if [ "$lane" = ipad ]; then
+    python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'
+import json
+import subprocess
+import sys
+
+inventory = json.loads(subprocess.check_output(
+    ["xcrun", "simctl", "list", "devices", "available", "--json"], text=True,
+))
+device = next((
+    device for devices in inventory["devices"].values() for device in devices
+    if device["udid"] == sys.argv[1]
+), None)
+if device is None or not device.get("isAvailable") or ".iPad-" not in device.get("deviceTypeIdentifier", ""):
+    raise SystemExit("The ipad lane requires a dedicated iPad Simulator.")
+PY
+fi
 python3 tools/verify-project.py
 mkdir -p .local-output
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
+    ipad) selection+=(-only-testing:VeyrandiUITests/ShellIPadTests) ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac

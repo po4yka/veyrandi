@@ -20,6 +20,13 @@ enum ShellRoot: Int, CaseIterable {
     case capital
     case analytics
 
+    /// Complete labels for the native tab and sidebar controls in the supported languages.
+    var titles: [String] {
+        let english = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
+        let russian = ["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"]
+        return [english[rawValue], russian[rawValue]]
+    }
+
     /// The identifier of the context item of the root.
     var contextIdentifier: String {
         switch self {
@@ -48,6 +55,24 @@ extension XCUIApplication {
     /// `ContentUnavailableView` is its image, so a test reads the text of an empty state from here.
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
+    }
+
+    /// The native root control. iPad identifiers take precedence over copy,
+    /// and a back button cannot substitute for a destination.
+    func shellRootControl(_ root: ShellRoot) -> XCUIElement {
+        if tabBars.firstMatch.exists {
+            return tabBars.buttons.element(boundBy: root.rawValue)
+        }
+        let identifier = "shell.tab.\(root)"
+        let identified = [
+            cells.matching(identifier: identifier).firstMatch,
+            buttons.matching(identifier: identifier).firstMatch,
+        ]
+        if let control = identified.first(where: { $0.exists && $0.isHittable }) { return control }
+        let title = NSPredicate(format: "label IN %@ AND identifier != %@", root.titles as NSArray, "BackButton")
+        let cell = cells.matching(title).firstMatch
+        if cell.exists && cell.isHittable { return cell }
+        return buttons.matching(title).firstMatch
     }
 }
 
@@ -84,11 +109,12 @@ extension XCTestCase {
         return app
     }
 
-    /// The tab bar button of the root. Tests find a tab by position and label, because the system exposes the
+    /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
     /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
-    /// launches not on the iOS 27.0 runtime either (design decision 20). No UI test asserts that identifier.
+    /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top
+    /// tab bar exposes a navigation-bar button. Both accept the identifier or the complete localized label.
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        app.tabBars.buttons.element(boundBy: root.rawValue)
+        app.shellRootControl(root)
     }
 
     /// The context item of the root.
@@ -98,10 +124,23 @@ extension XCTestCase {
 
     /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
-        let tab = shellTabButton(root, in: app)
+        var tab = shellTabButton(root, in: app)
+        if !tab.isHittable {
+            let sidebar = app.buttons.matching(identifier: "ToggleSidebar").firstMatch
+            if sidebar.exists && sidebar.isHittable {
+                sidebar.tap()
+                tab = shellTabButton(root, in: app)
+            }
+        }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
         tab.tap()
-        XCTAssertTrue(tab.isSelected, "The tab of \(root) must be selected after the tap.")
+        let selected = NSPredicate(
+            format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
+            "BackButton", "shell.tab.\(root)", root.titles as NSArray)
+        let selectedControl = app.descendants(matching: .any).matching(selected).firstMatch
+        XCTAssertTrue(
+            selectedControl.waitForExistence(timeout: shellTimeout),
+            "The tab of \(root) must be selected after the tap.")
     }
 
     /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
@@ -178,16 +217,21 @@ extension XCTestCase {
         }
     }
 
-    /// Asserts that the tab bar shows the titles in the order of the roots and that the tab of `selected` is selected.
+    /// Asserts native navigation order and selection. A sidebar runs top to bottom;
+    /// phone and top tabs run left to right.
     func assertShellTabs(_ titles: [String], selected: ShellRoot, in app: XCUIApplication) {
+        let first = shellTabButton(.overview, in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "Overview navigation must exist.")
+        let vertical = first.elementType == .cell
         var previousEdge = -CGFloat.infinity
         for (root, title) in zip(ShellRoot.allCases, titles) {
             let button = shellTabButton(root, in: app)
             XCTAssertTrue(button.waitForExistence(timeout: shellTimeout), "Tab \(root) (\(title)) must exist.")
             XCTAssertEqual(button.label, title, "Tab \(root) must read \(title).")
             XCTAssertEqual(button.isSelected, root == selected, "Tab \(title) must have the expected selection.")
-            XCTAssertGreaterThan(button.frame.minX, previousEdge, "Tab \(title) must follow the earlier tab.")
-            previousEdge = button.frame.minX
+            let edge = vertical ? button.frame.minY : button.frame.minX
+            XCTAssertGreaterThan(edge, previousEdge, "Tab \(title) must follow the earlier tab.")
+            previousEdge = edge
         }
     }
 }
