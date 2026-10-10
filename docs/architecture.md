@@ -38,7 +38,7 @@ replace individual acceptance requirements.
 
 | Area | Observed state or controlling source |
 | --- | --- |
-| Entry point | `App/VeyrandiApp.swift` creates the SwiftUI home scene |
+| Entry point | `App/VeyrandiApp.swift` owns the in-memory shell state and shows `AppShell`, the native container of the five destinations |
 | Shared packages | `Package.swift` declares Core, Application, Integrations and UI; Application and Integrations implement currency rate acquisition |
 | App graph | `project.yml` owns the universal iOS target and four test layers |
 | OS and language | iOS 26 deployment floor, Swift 6 language mode, strict concurrency |

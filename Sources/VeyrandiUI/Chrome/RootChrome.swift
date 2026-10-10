@@ -1,0 +1,27 @@
+#if os(iOS)
+    import SwiftUI
+
+    /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
+    /// root toolbar.
+    struct RootChrome: ViewModifier {
+        let destination: RootDestination
+        let isSearchPresented: Binding<Bool>
+        @Environment(ShellState.self) private var state
+
+        func body(content: Content) -> some View {
+            content
+                .navigationTitle(Text.shell(LocalizedStringKey(destination.titleKey)))
+                .navigationSubtitle(Text(verbatim: state.space.name))
+                .toolbarTitleDisplayMode(.large)
+                .toolbar { RootToolbar(destination: destination, isSearchPresented: isSearchPresented) }
+        }
+    }
+
+    extension View {
+        /// Gives a root the shared chrome of its destination. A root with a search field passes the presentation
+        /// state of the field, so that the Search item can present it.
+        func rootChrome(for destination: RootDestination, search: Binding<Bool> = .constant(false)) -> some View {
+            modifier(RootChrome(destination: destination, isSearchPresented: search))
+        }
+    }
+#endif

@@ -2,13 +2,37 @@ import XCTest
 
 @MainActor
 final class LaunchTests: XCTestCase {
-    func testAppLaunchShowsHome() {
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US_POSIX"]
-        defer { app.terminate() }
-        app.launch()
-        XCTAssertTrue(app.navigationBars["Veyrandi"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["home.description"].waitForExistence(timeout: 10))
+    func testEnglishLaunchShowsFiveTabsInOrder() {
+        let app = launchShell(ShellLaunch.english)
+
+        assertShellTabs(["Overview", "Transactions", "Planning", "Capital", "Analytics"], selected: .overview, in: app)
+        XCTAssertTrue(app.navigationBars["Overview"].waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.navigationBars["Overview"].staticTexts["Overview"].exists,
+            "The large title must read Overview."
+        )
+    }
+
+    func testRussianLaunchShowsRussianShell() {
+        let app = launchShell(ShellLaunch.russian)
+
+        assertShellTabs(["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"], selected: .overview, in: app)
+
+        let add = app.shellElement("shell.toolbar.add")
+        XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(add.label, "Добавить")
+
+        let avatar = app.shellElement("shell.toolbar.avatar")
+        XCTAssertTrue(avatar.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(avatar.label, "Настройки · Личное")
+
+        let spaceMenu = app.shellElement("shell.space.menu")
+        XCTAssertTrue(spaceMenu.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(spaceMenu.label, "Пространство: Личное")
+
+        add.tap()
+        let close = app.shellElement("shell.sheet.close")
+        XCTAssertTrue(close.waitForExistence(timeout: shellTimeout))
+        XCTAssertEqual(close.label, "Закрыть", "The system Close control must have its Russian label, not Close.")
     }
 }

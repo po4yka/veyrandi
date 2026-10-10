@@ -202,6 +202,12 @@ visible near the navigation title or sidebar header. Settings, appearance,
 privacy, and membership controls remain accessible from a consistent account or
 space menu.
 
+**Owner decision (2026-10-08):** the leading space avatar opens Settings on every
+root. The space name is the subtitle of the large title, and the subtitle opens a
+space menu. While spaces do not persist, the menu lists the active space with a
+checkmark and a Settings command. The app shows no space switching, New space,
+Join, or disabled placeholder until a later change makes spaces persist.
+
 **Design default:** expose a labeled Add action in the native toolbar. Contextual
 Add actions prefill the current account, event, or space visibly. A shortcut
 gesture can supplement the visible action. Reports keep their selected scope
@@ -1090,6 +1096,12 @@ the saved result follows hiding.
 Over, the Deficits line, Cover overspend, and Cover with a transfer, show as a
 neutral status or stay hidden in hidden mode. Hide changes the hidden state in the model, the
 app snapshot, widgets, and previews before the screen changes.
+
+**Owner decision (2026-10-08):** while amounts are hidden and the scene is not
+active, an opaque cover shows the app name only. The hidden flag lives in memory
+and resets at relaunch. The cover uses the timing of the App lock row in
+section 10: it appears at once and fades out over about 0.2 s. The first stage
+covers only while amounts are hidden. The lock stage widens the trigger.
 
 Follow [display privacy](docs/features/experience/f-077-private-display-lock.md)
 and [fact privacy](docs/features/insights/f-149-fact-privacy-controls.md).

@@ -1,15 +1,24 @@
 import XCTest
 
+/// Drives the installed app through a background, a resume, a process stop, and a relaunch. It uses the helpers of
+/// the UI tests (`UITests/ShellUITestSupport.swift`, compiled into this bundle too), so both bundles find a tab and
+/// wait for an element in the same way.
 @MainActor
 final class AppLifecycleTests: XCTestCase {
-    func testHomeSurvivesBackgroundResumeAndProcessRelaunch() {
-        continueAfterFailure = false
-        let app = XCUIApplication()
-        app.launchArguments = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US_POSIX"]
-        defer { app.terminate() }
+    private static let titles = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
 
-        app.launch()
-        assertHome(in: app, checkpoint: "Cold launch")
+    func testShellSurvivesBackgroundResumeAndProcessRelaunch() {
+        let app = launchShell(ShellLaunch.english)
+
+        assertShell(in: app, checkpoint: "Cold launch")
+
+        selectShellRoot(.analytics, in: app)
+        let hide = openShellMoreMenu(root: .analytics, in: app)
+        XCTAssertEqual(hide.label, "Hide amounts")
+        chooseShellMenuItem(hide, root: .analytics)
+        shellContextItem(.analytics, in: app).tap()
+        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        attach(app, checkpoint: "Ask AI open with amounts hidden")
 
         XCUIDevice.shared.press(.home)
         let background = NSPredicate(
@@ -19,29 +28,50 @@ final class AppLifecycleTests: XCTestCase {
         )
         let backgroundExpectation = XCTNSPredicateExpectation(predicate: background, object: app)
         XCTAssertEqual(
-            XCTWaiter.wait(for: [backgroundExpectation], timeout: 10),
+            XCTWaiter.wait(for: [backgroundExpectation], timeout: shellTimeout),
             .completed,
             "The app must enter a background state after pressing Home."
         )
 
         app.activate()
-        assertHome(in: app, checkpoint: "Resume")
+        XCTAssertTrue(
+            app.wait(for: .runningForeground, timeout: shellTimeout), "The app must be in the foreground at Resume.")
+        XCTAssertTrue(app.shellElement("shell.askAI.unavailable").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(
+            app.shellElement("shell.privacy.cover").waitForNonExistence(timeout: shellTimeout),
+            "The privacy cover must fade out after the resume."
+        )
+        assertShellTabs(Self.titles, selected: .analytics, in: app)
+        attach(app, checkpoint: "Resume")
+
+        app.navigationBars.buttons["BackButton"].tap()
+        let amounts = openShellMoreMenu(root: .analytics, in: app)
+        XCTAssertEqual(amounts.label, "Show amounts", "Amounts must stay hidden across the resume.")
+        attach(app, checkpoint: "Back on Analytics with amounts hidden")
 
         app.terminate()
-        XCTAssertTrue(app.wait(for: .notRunning, timeout: 10), "The app process must stop.")
+        XCTAssertTrue(app.wait(for: .notRunning, timeout: shellTimeout), "The app process must stop.")
         app.launch()
-        assertHome(in: app, checkpoint: "Process relaunch")
+        assertShell(in: app, checkpoint: "Process relaunch")
+        XCTAssertFalse(
+            app.shellElement("shell.askAI.unavailable").exists, "No page may be open after a relaunch.")
+        let relaunched = openShellMoreMenu(root: .overview, in: app)
+        XCTAssertEqual(relaunched.label, "Hide amounts", "Amounts must be shown after a relaunch.")
     }
 
-    private func assertHome(in app: XCUIApplication, checkpoint: String) {
+    /// Asserts the shell after a launch: the five tabs with Overview selected, the avatar, and Add.
+    private func assertShell(in app: XCUIApplication, checkpoint: String) {
         XCTAssertTrue(
-            app.wait(for: .runningForeground, timeout: 10),
+            app.wait(for: .runningForeground, timeout: shellTimeout),
             "The app must be in the foreground at \(checkpoint)."
         )
-        XCTAssertTrue(app.navigationBars["Veyrandi"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["home.title"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["home.description"].waitForExistence(timeout: 10))
+        assertShellTabs(Self.titles, selected: .overview, in: app)
+        XCTAssertTrue(app.shellElement("shell.toolbar.avatar").waitForExistence(timeout: shellTimeout))
+        XCTAssertTrue(app.shellElement("shell.toolbar.add").waitForExistence(timeout: shellTimeout))
+        attach(app, checkpoint: checkpoint)
+    }
 
+    private func attach(_ app: XCUIApplication, checkpoint: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = checkpoint
         attachment.lifetime = .keepAlways

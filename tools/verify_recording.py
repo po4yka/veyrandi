@@ -4,21 +4,25 @@ import json
 import pathlib
 import sys
 
-HOME_CASES = {"testIPhoneLight", "testIPhoneDark", "testIPhoneAccessibility5",
-              "testIPadPortrait", "testIPadLandscape"}
+SHELL_CASES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
+               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover", "testPrivacyCoverSheet"}
 CARD_CASES = {"testCardValuesEnglish", "testCardValuesRussian", "testCardLongNameNarrow", "testCardLongNameWide",
               "testCardAccessibility3", "testCardEstimate", "testCardIncomplete", "testCardError", "testCardHidden",
               "testCardPageDark", "testCardUncategorized", "testSentenceAccountChip", "testHeroOverflowAccessibility3"}
 ORB_CASES = {"testOrbsLight", "testOrbsDark", "testOrbsIncreasedContrast", "testOrbStatusEnglish", "testOrbStatusRussian",
              "testOrbStatusEnglishDark", "testOrbStatusRussianDark", "testOrbSequencesLight", "testOrbSequencesDark",
              "testOrbSequencesIncreasedContrastLight", "testOrbSequencesIncreasedContrastDark"}
-CASES = HOME_CASES | CARD_CASES | ORB_CASES
+CASES = SHELL_CASES | CARD_CASES | ORB_CASES
+# Tests of the bundle that compare no image. They pass in record mode.
+PASSING_TESTS = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
+                 "testRecognizedTextReadsOneVisualLineLeftToRight"}
 
 
 def verify_summary(summary):
-    # Image cases fail in record mode; the three OCR/readability tests must pass.
-    expected_counts = {"totalTestCount": len(CASES) + 3, "failedTests": len(CASES), "passedTests": 3,
-                       "skippedTests": 0, "expectedFailures": 0, "result": "Failed"}
+    # Every image case fails in record mode; the readability test and the two text-reading tests must pass.
+    expected_counts = {"totalTestCount": len(CASES) + len(PASSING_TESTS), "failedTests": len(CASES),
+                       "passedTests": len(PASSING_TESTS), "skippedTests": 0, "expectedFailures": 0,
+                       "result": "Failed"}
     if any(summary.get(key) != value for key, value in expected_counts.items()):
         raise ValueError("Unexpected recording result counts; inspect the result bundle.")
     failures = summary.get("testFailures", [])

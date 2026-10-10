@@ -1,0 +1,30 @@
+#if os(iOS)
+    import SwiftUI
+
+    /// The toolbar of every root: the space avatar, the context item, the More menu, and Add. The space menu sits
+    /// under the large title.
+    struct RootToolbar: ToolbarContent {
+        let destination: RootDestination
+        /// The presentation state of the search field of the root. Only Transactions has a field.
+        let isSearchPresented: Binding<Bool>
+
+        var body: some ToolbarContent {
+            ToolbarItem(placement: .topBarLeading) {
+                SpaceAvatarButton()
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                MoreMenu()
+            }
+            ToolbarSpacer(.fixed, placement: .topBarTrailing)
+            ToolbarItem(placement: .topBarTrailing) {
+                AddButton()
+            }
+            ToolbarItem(placement: .largeSubtitle) {
+                SpaceMenu()
+            }
+        }
+    }
+#endif

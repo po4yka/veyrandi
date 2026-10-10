@@ -55,7 +55,9 @@ targets:
         GENERATE_INFOPLIST_FILE: "YES"
         INFOPLIST_KEY_CFBundleDisplayName: Veyrandi
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.finance
-        INFOPLIST_KEY_UIApplicationSceneManifest_Generation: "YES"
+        # The scene manifest comes from App/Info.plist: the generated manifest always allows several scenes, and
+        # INFOPLIST_KEY_UIApplicationSupportsMultipleScenes is not read, so one window needs the file.
+        INFOPLIST_FILE: App/Info.plist
         INFOPLIST_KEY_UILaunchScreen_Generation: "YES"
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad: UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight
@@ -109,6 +111,18 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.cardtests
         GENERATE_INFOPLIST_FILE: "YES"
+  VeyrandiShellTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - Tests/VeyrandiShellTests
+    dependencies:
+      - package: Veyrandi
+        product: VeyrandiUI
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.po4yka.veyrandi.shelltests
+        GENERATE_INFOPLIST_FILE: "YES"
   VeyrandiApplicationTests:
     type: bundle.unit-test
     platform: iOS
@@ -151,6 +165,8 @@ targets:
     sources:
       - path: E2ETests
         excludes: [.swiftlint.yml]
+      # The shell helpers (launch, tab lookup, bounded waits) are shared with the UI tests.
+      - path: UITests/ShellUITestSupport.swift
     dependencies:
       - target: Veyrandi
     settings:
@@ -184,6 +200,7 @@ schemes:
         - VeyrandiMotionTests
         - VeyrandiTypographyTests
         - VeyrandiCardTests
+        - VeyrandiShellTests
         - VeyrandiApplicationTests
         - VeyrandiIntegrationsTests
         - VeyrandiUITests

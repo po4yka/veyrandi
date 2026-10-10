@@ -42,18 +42,18 @@ try {
   for (const name of ["lsp_goto_definition", "lsp_hover", "lsp_find_references", "lsp_diagnostics"]) {
     assert.ok(tools.some(tool => tool.name === name), `Missing MCP tool: ${name}`);
   }
-  const home = await position("App/VeyrandiApp.swift", "HomeView()");
-  const definition = await call("lsp_goto_definition", home);
-  assert.ok(definition.definitions.some(item => item.path === path.join(root, "Sources/VeyrandiUI/HomeView.swift")),
+  const shell = await position("App/VeyrandiApp.swift", "AppShell(");
+  const definition = await call("lsp_goto_definition", shell);
+  assert.ok(definition.definitions.some(item => item.path === path.join(root, "Sources/VeyrandiUI/Shell/AppShell.swift")),
     `App-to-package definition failed: ${JSON.stringify(definition)}`);
-  const identity = await position("Sources/VeyrandiUI/HomeView.swift", "AppIdentity.name");
+  const identity = await position("Sources/VeyrandiUI/Privacy/PrivacyCover.swift", "AppIdentity.name");
   const hover = await call("lsp_hover", identity);
   assert.ok(JSON.stringify(hover).includes("AppIdentity"), `Missing Swift hover: ${JSON.stringify(hover)}`);
   const core = await position("Sources/VeyrandiCore/AppIdentity.swift", "AppIdentity");
   const references = await call("lsp_find_references", { ...core, include_declaration: false });
   assert.ok(references.references.some(item => item.path === identity.file_path),
     `Core-to-UI references failed: ${JSON.stringify(references)}`);
-  const diagnostics = await call("lsp_diagnostics", { file_path: home.file_path });
+  const diagnostics = await call("lsp_diagnostics", { file_path: shell.file_path });
   assert.ok(Array.isArray(diagnostics.diagnostics), "Missing diagnostics result");
   assert.ok(!diagnostics.diagnostics.some(item => item.severity === "error" || item.severity === 1),
     `App diagnostics contain errors: ${JSON.stringify(diagnostics)}`);

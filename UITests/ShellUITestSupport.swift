@@ -1,0 +1,193 @@
+import XCTest
+
+/// Launch arguments of the shell UI tests.
+enum ShellLaunch {
+    /// English with the POSIX locale, as the earlier launch tests used.
+    static let english = ["-AppleLanguages", "(en)", "-AppleLocale", "en_US_POSIX"]
+
+    /// Russian for the language and the region.
+    static let russian = ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
+
+    /// The largest accessibility text size.
+    static let largestText = ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryAccessibilityXXXL"]
+}
+
+/// The five roots in the order of the tab bar. The raw value is the position of the tab.
+enum ShellRoot: Int, CaseIterable {
+    case overview
+    case transactions
+    case planning
+    case capital
+    case analytics
+
+    /// The identifier of the context item of the root.
+    var contextIdentifier: String {
+        switch self {
+        case .transactions: "shell.toolbar.search"
+        case .analytics: "shell.toolbar.askAI"
+        case .overview, .planning, .capital: "shell.toolbar.amounts"
+        }
+    }
+
+    /// The identifier of the empty state of the root.
+    var emptyIdentifier: String { "shell.empty.\(self)" }
+}
+
+/// The bounded wait of the shell UI tests, in seconds.
+let shellTimeout: TimeInterval = 10
+
+@MainActor
+extension XCUIApplication {
+    /// The first element with the identifier, whatever its type. An identifier sits on buttons, menus,
+    /// `ContentUnavailableView`, and the privacy cover, so a query for one element type would miss some.
+    func shellElement(_ identifier: String) -> XCUIElement {
+        descendants(matching: .any).matching(identifier: identifier).firstMatch
+    }
+
+    /// The first static text with the identifier. On iOS 26.5 the first element with the identifier of a
+    /// `ContentUnavailableView` is its image, so a test reads the text of an empty state from here.
+    func shellText(_ identifier: String) -> XCUIElement {
+        staticTexts.matching(identifier: identifier).firstMatch
+    }
+}
+
+extension XCUIElementSnapshot {
+    /// Every descendant of the snapshot, depth first. One snapshot resolves the tree once, so a test that reads many
+    /// elements does not query the app for each of them.
+    var allDescendants: [any XCUIElementSnapshot] {
+        children.flatMap { [$0] + $0.allDescendants }
+    }
+
+    /// The chain of snapshots from this one down to the first descendant that matches, depth first. The chain is
+    /// empty when nothing matches.
+    func chain(toFirst matches: (any XCUIElementSnapshot) -> Bool) -> [any XCUIElementSnapshot] {
+        let node: any XCUIElementSnapshot = self
+        if matches(node) { return [node] }
+        for child in children {
+            let rest = child.chain(toFirst: matches)
+            if !rest.isEmpty { return [node] + rest }
+        }
+        return []
+    }
+}
+
+@MainActor
+extension XCTestCase {
+    /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
+    /// bounded wait, because the test stops at its first failure.
+    func launchShell(_ arguments: [String]) -> XCUIApplication {
+        continueAfterFailure = false
+        let app = XCUIApplication()
+        app.launchArguments = arguments
+        app.launch()
+        addTeardownBlock { app.terminate() }
+        return app
+    }
+
+    /// The tab bar button of the root. Tests find a tab by position and label, because the system exposes the
+    /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
+    /// launches not on the iOS 27.0 runtime either (design decision 20). No UI test asserts that identifier.
+    func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        app.tabBars.buttons.element(boundBy: root.rawValue)
+    }
+
+    /// The context item of the root.
+    func shellContextItem(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        app.shellElement(root.contextIdentifier)
+    }
+
+    /// Selects the tab of the root and asserts that it is selected.
+    func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
+        let tab = shellTabButton(root, in: app)
+        XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
+        tab.tap()
+        XCTAssertTrue(tab.isSelected, "The tab of \(root) must be selected after the tap.")
+    }
+
+    /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
+    func openShellSheet(from identifier: String, in app: XCUIApplication) {
+        let control = app.shellElement(identifier)
+        XCTAssertTrue(control.waitForExistence(timeout: shellTimeout), "\(identifier) must exist.")
+        control.tap()
+        let close = app.shellElement("shell.sheet.close")
+        XCTAssertTrue(close.waitForExistence(timeout: shellTimeout), "\(identifier) must open a sheet.")
+    }
+
+    /// Closes the open sheet with its Close control and waits until the control is gone.
+    func closeShellSheet(in app: XCUIApplication) {
+        let close = app.shellElement("shell.sheet.close")
+        close.tap()
+        XCTAssertTrue(close.waitForNonExistence(timeout: shellTimeout), "The sheet must close.")
+    }
+
+    /// Opens the More menu of the selected root and returns its Hide amounts item.
+    func openShellMoreMenu(root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
+        let more = app.shellElement("shell.toolbar.more")
+        XCTAssertTrue(more.waitForExistence(timeout: shellTimeout), "More must exist on \(root).")
+        more.tap()
+        let item = app.shellElement("shell.more.amounts")
+        XCTAssertTrue(item.waitForExistence(timeout: shellTimeout), "The More menu must open on \(root).")
+        return item
+    }
+
+    /// Closes the open menu with a tap outside it, without a choice.
+    func dismissShellMenu(_ item: XCUIElement, root: ShellRoot, in app: XCUIApplication) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)).tap()
+        XCTAssertTrue(item.waitForNonExistence(timeout: shellTimeout), "The menu must close on \(root).")
+    }
+
+    /// Chooses the item of the open menu and waits until the menu closes.
+    func chooseShellMenuItem(_ item: XCUIElement, root: ShellRoot) {
+        item.tap()
+        XCTAssertTrue(
+            item.waitForNonExistence(timeout: shellTimeout), "Choosing the item must close the menu on \(root).")
+    }
+
+    /// Waits until the property of the element (for example `label`, or `value` of a switch: "0" or "1") equals the
+    /// text. The label of a control follows a state change after the tap that caused it, so a test reads it through
+    /// this bounded wait.
+    func waitForShell(_ element: XCUIElement, property: String, equals text: String) -> Bool {
+        let predicate = NSPredicate(format: "%K == %@", property, text)
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: element)
+        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+    }
+
+    /// Waits until the window of the app is wider than high (`landscape`) or higher than wide, so a test knows that a
+    /// rotation took effect.
+    func waitForShellWindow(in app: XCUIApplication, landscape: Bool) -> Bool {
+        let window = app.windows.firstMatch
+        let predicate = NSPredicate { _, _ in (window.frame.width > window.frame.height) == landscape }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        return XCTWaiter.wait(for: [expectation], timeout: shellTimeout) == .completed
+    }
+
+    /// Sets the Settings switch to the value ("0" or "1") and waits for the value. A centre tap on a `Form` `Toggle`
+    /// can miss the switch, so the tap lands near the trailing edge.
+    func setShellSwitch(_ toggle: XCUIElement, to value: String) {
+        toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
+        XCTAssertTrue(
+            waitForShell(toggle, property: "value", equals: value), "The switch must read \(value) after the tap.")
+    }
+
+    /// Dismisses the "Speed up your typing" card that the first keyboard of a new Simulator shows (button Continue).
+    /// The wait is short, because the card shows once and a later keyboard has none.
+    func dismissKeyboardTip(in app: XCUIApplication) {
+        let next = app.buttons["Continue"]
+        if next.waitForExistence(timeout: 2) {
+            next.tap()
+        }
+    }
+
+    /// Asserts that the tab bar shows the titles in the order of the roots and that the tab of `selected` is selected.
+    func assertShellTabs(_ titles: [String], selected: ShellRoot, in app: XCUIApplication) {
+        var previousEdge = -CGFloat.infinity
+        for (root, title) in zip(ShellRoot.allCases, titles) {
+            let button = shellTabButton(root, in: app)
+            XCTAssertTrue(button.waitForExistence(timeout: shellTimeout), "Tab \(root) (\(title)) must exist.")
+            XCTAssertEqual(button.label, title, "Tab \(root) must read \(title).")
+            XCTAssertEqual(button.isSelected, root == selected, "Tab \(title) must have the expected selection.")
+            XCTAssertGreaterThan(button.frame.minX, previousEdge, "Tab \(title) must follow the earlier tab.")
+            previousEdge = button.frame.minX
+        }
+    }
+}

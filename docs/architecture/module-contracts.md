@@ -13,8 +13,8 @@ set scope. A catalog item does not authorize every module at once.
 
 [Package.swift](../../Package.swift) currently declares `VeyrandiCore`,
 `VeyrandiApplication`, `VeyrandiIntegrations` and `VeyrandiUI`. Core contains
-identity, all business model families and pure local checks. See the [code inventory](../business-models.md). UI contains the setup shell
-and typography.
+identity, all business model families and pure local checks. See the [code inventory](../business-models.md). UI contains the app shell,
+the summary card, and typography.
 Application depends on Core. Integrations depends on Application and Core.
 UI depends on Core. The app composes the UI product; rate services are available
 for future app composition. Financial screens, persistent records and AI execution
@@ -56,7 +56,7 @@ Xcode graph; platform declarations alone do not prove another app exists.
 | Application | Use cases, scope/authority checks, orchestration, command/query results, adapter interfaces | Concrete database/network clients, views, duplicated finance formulas |
 | Persistence | Local store adapter, record loading/commit, attachments and approved durable queues | Financial policy, remote provider SDKs, navigation, UI state |
 | Integrations | Platform and remote adapters, authorization, source capture, normalized external evidence | Direct ledger mutation, domain totals, presentation state, authorization bypass |
-| UI | Native presentation, scoped observable state, navigation, drafts and review controls | Authoritative balances, database writes, secret storage, raw provider calls |
+| UI | Native presentation, scoped observable state, navigation, drafts and review controls; today the app shell (destinations, stacks, sheets, Hide amounts) and the summary card | Authoritative balances, database writes, secret storage, raw provider calls |
 | App | Concrete construction, dependency injection, scene and lifecycle wiring, capability composition | Finance calculations and duplicated use-case orchestration |
 
 A module can contain several cohesive implementations behind a small interface.

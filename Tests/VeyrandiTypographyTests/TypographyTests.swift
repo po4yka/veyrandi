@@ -74,35 +74,6 @@ func displayTextRegistersGeist() {
     }
 }
 
-private func localizedBundle(_ language: String, in resources: Bundle) throws -> Bundle {
-    let table = try #require(
-        resources.url(forResource: "Localizable", withExtension: "strings", subdirectory: nil, localization: language))
-    return try #require(Bundle(url: table.deletingLastPathComponent()))
-}
-
-@Test(
-    "The home strings have English and Russian entries in the module catalog",
-    arguments: ["en", "ru"],
-    ["Ready to build", "The app is ready for its first feature."]
-)
-@MainActor
-func homeStringsAreLocalized(language: String, key: String) throws {
-    let resources = try #require(VeyrandiTypography.resourceBundle())
-    let localized = try localizedBundle(language, in: resources)
-    let missing = "\u{0}missing"
-    #expect(localized.localizedString(forKey: key, value: missing, table: nil) != missing)
-}
-
-@Test("The Russian home strings differ from the English keys")
-@MainActor
-func russianHomeStringsAreTranslated() throws {
-    let resources = try #require(VeyrandiTypography.resourceBundle())
-    let russian = try localizedBundle("ru", in: resources)
-    for key in ["Ready to build", "The app is ready for its first feature."] {
-        #expect(russian.localizedString(forKey: key, value: nil, table: nil) != key)
-    }
-}
-
 @Test("Localization uses the resource bundle, and the main bundle when the resources are absent")
 @MainActor
 func localizationBundleFallsBackToTheMainBundle() throws {

@@ -7,8 +7,14 @@ import unittest
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from verify_recording import CASES, CARD_CASES, ORB_CASES, verify_summary
 
+SHELL_NAMES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
+               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover", "testPrivacyCoverSheet"}
+PASSING_NAMES = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
+                 "testRecognizedTextReadsOneVisualLineLeftToRight"}
+
 
 def recording_summary():
+    """The real shape of a recording: every image case fails by design and three other tests pass."""
     return {
         "totalTestCount": len(CASES) + 3, "failedTests": len(CASES), "passedTests": 3,
         "skippedTests": 0, "expectedFailures": 0, "result": "Failed",
@@ -28,6 +34,10 @@ class RecordingResultTests(unittest.TestCase):
         self.assertEqual(len(CARD_CASES), 13)
         self.assertTrue(CARD_CASES <= CASES)
 
+    def test_shell_cases_complete_the_inventory(self):
+        self.assertEqual(CASES - CARD_CASES - ORB_CASES, SHELL_NAMES)
+        self.assertEqual(len(CASES), 32)
+
     def test_orb_sequences_require_both_appearances_and_contrasts(self):
         self.assertTrue({"testOrbSequencesLight", "testOrbSequencesDark",
                          "testOrbSequencesIncreasedContrastLight",
@@ -44,17 +54,26 @@ class RecordingResultTests(unittest.TestCase):
             verify_summary(summary)
 
     def test_recording_cannot_hide_an_extra_failure(self):
-        summary = recording_summary()
-        summary.update(failedTests=len(CASES) + 1, passedTests=2)
-        summary["testFailures"].append({"testName": "testLargestTextTitleIsReadable()",
-                                        "failureText": "XCTAssertTrue failed"})
-        with self.assertRaises(ValueError):
-            verify_summary(summary)
+        for name in sorted(PASSING_NAMES):
+            with self.subTest(test=name):
+                summary = recording_summary()
+                summary.update(failedTests=len(CASES) + 1, passedTests=2)
+                summary["testFailures"].append({"testName": name + "()", "failureText": "XCTAssertTrue failed"})
+                with self.assertRaisesRegex(ValueError, "counts"):
+                    verify_summary(summary)
+
+    def test_a_passing_test_cannot_replace_an_image_failure(self):
+        for name in sorted(PASSING_NAMES):
+            with self.subTest(test=name):
+                summary = recording_summary()
+                summary["testFailures"][0]["testName"] = name + "()"
+                with self.assertRaisesRegex(ValueError, "failures"):
+                    verify_summary(summary)
 
     def test_an_unexpected_failure_in_an_image_case_is_rejected(self):
         summary = copy.deepcopy(recording_summary())
         summary["testFailures"][0]["failureText"] = "Rendering timed out"
-        with self.assertRaises(ValueError):
+        with self.assertRaisesRegex(ValueError, "failures"):
             verify_summary(summary)
 
 
