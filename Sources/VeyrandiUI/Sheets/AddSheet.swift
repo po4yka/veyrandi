@@ -15,13 +15,13 @@
             ContentUnavailableView {
                 Label {
                     Text.shell("Adding records is not available yet")
+                        .accessibilityIdentifier("shell.add.unavailable")
                 } icon: {
                     Image(systemName: "plus.circle")
                 }
             } description: {
                 Text.shell("Nothing is stored or shown here yet.")
             }
-            .accessibilityIdentifier("shell.add.unavailable")
             .navigationTitle(Text.shell("Add"))
             .presentationDetents(dynamicTypeSize.isAccessibilitySize ? [.large] : [.medium, .large])
         }

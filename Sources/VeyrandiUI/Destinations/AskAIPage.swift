@@ -10,11 +10,11 @@
             ContentUnavailableView {
                 Label {
                     Text.shell("Analysis is not available yet")
+                        .accessibilityIdentifier("shell.askAI.unavailable")
                 } icon: {
                     Image(systemName: "sparkles")
                 }
             }
-            .accessibilityIdentifier("shell.askAI.unavailable")
             .navigationTitle(Text.shell("Ask AI"))
             .toolbarTitleDisplayMode(.inline)
         }

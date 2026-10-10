@@ -26,11 +26,11 @@
                 ContentUnavailableView {
                     Label {
                         Text.shell("No transactions to search yet")
+                            .accessibilityIdentifier("shell.search.empty")
                     } icon: {
                         Image(systemName: "magnifyingglass")
                     }
                 }
-                .accessibilityIdentifier("shell.search.empty")
             } else {
                 RootEmptyState(destination: .transactions)
             }

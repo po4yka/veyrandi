@@ -9,13 +9,13 @@
             ContentUnavailableView {
                 Label {
                     Text.shell(LocalizedStringKey(destination.emptyTitleKey))
+                        .accessibilityIdentifier("shell.empty." + destination.rawValue)
                 } icon: {
                     Image(systemName: destination.symbolName)
                 }
             } description: {
                 Text.shell("Nothing is stored or shown here yet.")
             }
-            .accessibilityIdentifier("shell.empty." + destination.rawValue)
         }
     }
 #endif
