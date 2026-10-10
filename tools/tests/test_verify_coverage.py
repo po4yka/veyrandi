@@ -14,37 +14,48 @@ def entry(path, count, covered):
 
 
 class CoverageFloorTests(unittest.TestCase):
-    def run_check(self, report, floor):
-        with tempfile.TemporaryDirectory(prefix="coverage-") as temporary:
-            directory = pathlib.Path(temporary)
-            report_path = directory / "report.json"
-            floor_path = directory / "floor.json"
-            report_path.write_text(report if isinstance(report, str) else json.dumps(report))
-            floor_path.write_text(json.dumps({"lines": floor}))
-            return subprocess.run(
-                ["python3", str(SCRIPT), str(report_path), "--floor-file", str(floor_path)],
-                capture_output=True, text=True, check=False,
-            )
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix="coverage-")
+        self.addCleanup(temporary.cleanup)
+        self.directory = pathlib.Path(temporary.name).resolve()
+        self.sources = self.directory / "Sources"
+        (self.sources / "Core").mkdir(parents=True)
+        (self.sources / "Core" / "A.swift").write_text("")
+
+    def path(self, relative):
+        return str(self.directory / relative)
+
+    def run_check(self, report, floor, options=None):
+        report_path = self.directory / "report.json"
+        floor_path = self.directory / "floor.json"
+        report_path.write_text(report if isinstance(report, str) else json.dumps(report))
+        floor_path.write_text(json.dumps({"lines": floor}))
+        options = ["--sources", str(self.sources)] if options is None else options
+        return subprocess.run(
+            ["python3", str(SCRIPT), str(report_path), "--floor-file", str(floor_path), *options],
+            capture_output=True, text=True, check=False,
+        )
 
     def report(self, *files):
         return {"data": [{"files": list(files)}]}
 
     def test_coverage_at_the_floor_passes_and_prints_both_values(self):
-        result = self.run_check(self.report(entry("/r/Sources/Core/A.swift", 100, 80)), 80.0)
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 80)), 80.0)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("80.00", result.stdout)
 
     def test_coverage_below_the_floor_fails_and_names_both_values(self):
-        result = self.run_check(self.report(entry("/r/Sources/Core/A.swift", 100, 79)), 80.0)
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 79)), 80.0)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("79.00", result.stderr)
         self.assertIn("80.00", result.stderr)
 
-    def test_test_files_do_not_count(self):
+    def test_files_outside_the_sources_directory_do_not_count(self):
         result = self.run_check(
             self.report(
-                entry("/r/Sources/Core/A.swift", 100, 70),
-                entry("/r/Tests/CoreTests/ATests.swift", 1000, 1000),
+                entry(self.path("Sources/Core/A.swift"), 100, 70),
+                entry(self.path("Tests/CoreTests/ATests.swift"), 1000, 1000),
+                entry(self.path(".build/checkouts/Dependency/Sources/Dependency/B.swift"), 1000, 1000),
             ),
             80.0,
         )
@@ -52,7 +63,7 @@ class CoverageFloorTests(unittest.TestCase):
         self.assertIn("70.00", result.stderr)
 
     def test_a_report_without_sources_fails(self):
-        result = self.run_check(self.report(entry("/r/Tests/ATests.swift", 10, 10)), 1.0)
+        result = self.run_check(self.report(entry(self.path("Tests/ATests.swift"), 10, 10)), 1.0)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("Sources", result.stderr)
 
@@ -68,6 +79,28 @@ class CoverageFloorTests(unittest.TestCase):
         )
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("report", result.stderr)
+
+    def test_a_report_without_a_module_of_the_repository_fails_and_names_it(self):
+        modules = sorted({path.relative_to(ROOT / "Sources").parts[0] for path in (ROOT / "Sources").rglob("*.swift")})
+        self.assertGreater(len(modules), 1)
+        report = self.report(entry(str(ROOT / "Sources" / modules[0] / "A.swift"), 100, 100))
+        result = self.run_check(report, 80.0, options=[])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn(modules[0], result.stderr)
+        for module in modules[1:]:
+            self.assertIn(module, result.stderr)
+
+    def test_a_directory_without_swift_files_is_not_a_module(self):
+        (self.sources / "Leftover").mkdir()
+        (self.sources / "Leftover" / "notes.txt").write_text("")
+        result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 90)), 80.0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_report_paths_through_a_symbolic_link_count(self):
+        (self.directory / "link").symlink_to(self.directory)
+        result = self.run_check(self.report(entry(self.path("link/Sources/Core/A.swift"), 100, 90)), 80.0)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("90.00", result.stdout)
 
     def test_the_tracked_floor_is_a_valid_percentage(self):
         floor = json.loads((ROOT / "config/coverage-floor.json").read_text())["lines"]

@@ -12,4 +12,13 @@ python3 tools/verify-skills.py
 plutil -lint App/PrivacyInfo.xcprivacy
 ./tools/lint.sh
 swift test --enable-code-coverage -Xswiftc -warnings-as-errors
-python3 tools/verify-coverage.py "$(swift test --show-codecov-path)"
+# SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
+# survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
+report="$(swift test --show-codecov-path)"
+codecov="$(dirname "$report")"
+objects=()
+for bundle in "$(dirname "$codecov")"/*.xctest; do
+  objects+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
+done
+xcrun llvm-cov export -summary-only -instr-profile="$codecov/default.profdata" "${objects[@]}" > "$codecov/all-tests.json"
+python3 tools/verify-coverage.py "$codecov/all-tests.json"
