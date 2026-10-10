@@ -42,7 +42,7 @@ struct SwitcherImageInspection {
     }
 
     /// Uses the native continuous corner shape calibrated to the captured 826-pixel card contour. Its curved
-    /// boundary excludes two pixels for antialiasing, without removing broad areas of white corner content.
+    /// boundary excludes three pixels for antialiasing, without removing broad areas of white corner content.
     static func pixelResult(in image: CGImage, excluding textBounds: CGRect) throws -> PixelResult {
         let width = image.width
         let height = image.height
@@ -61,7 +61,7 @@ struct SwitcherImageInspection {
         let bounds = CGRect(x: 0, y: 0, width: width, height: height)
         let radius = min(bounds.width, bounds.height) * normalizedCornerRadius
         let mask = Path(roundedRect: bounds, cornerRadius: radius, style: .continuous).cgPath
-        let boundary = mask.copy(strokingWithWidth: 4, lineCap: .butt, lineJoin: .round, miterLimit: 10)
+        let boundary = mask.copy(strokingWithWidth: 6, lineCap: .butt, lineJoin: .round, miterLimit: 10)
         let sample = (Int(interior.minY) * width + width / 2) * 4
         let background = Array(pixels[sample..<(sample + 4)])
         let deviations = countDeviations(
@@ -119,6 +119,21 @@ final class SwitcherImageInspectionTests: XCTestCase {
         }
     }
 
+    func testObservedNativeCornerAntialiasingIsOutsideTheCoverInterior() throws {
+        let points = [
+            CGPoint(x: 53, y: 24), CGPoint(x: 49, y: 27), CGPoint(x: 44, y: 31),
+            CGPoint(x: 31, y: 44), CGPoint(x: 27, y: 49), CGPoint(x: 24, y: 53),
+            CGPoint(x: 31, y: 1751),
+        ]
+        for point in points {
+            let image = try fixture(
+                marker: CGRect(origin: point, size: CGSize(width: 1, height: 1)),
+                width: 826, height: 1796, markerGray: 0.97)
+            let result = try SwitcherImageInspection.pixelResult(in: image, excluding: .zero)
+            XCTAssertEqual(result.deviations, 0, "The measured native curved-edge pixel is outside the cover interior.")
+        }
+    }
+
     func testEveryPixelOfAValidCornerMarkIsRejected() throws {
         let image = try fixture(marker: CGRect(x: 50, y: 45, width: 4, height: 4), width: 826, height: 1796)
         let result = try SwitcherImageInspection.pixelResult(in: image, excluding: .zero)
@@ -126,7 +141,8 @@ final class SwitcherImageInspectionTests: XCTestCase {
     }
 
     private func fixture(
-        marker: CGRect? = nil, transparent: Bool = false, width: Int = 100, height: Int = 160
+        marker: CGRect? = nil, transparent: Bool = false, width: Int = 100, height: Int = 160,
+        markerGray: CGFloat = 0
     ) throws -> CGImage {
         let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         let context = CGContext(
@@ -139,7 +155,7 @@ final class SwitcherImageInspectionTests: XCTestCase {
             if transparent {
                 canvas.clear(marker)
             } else {
-                canvas.setFillColor(CGColor(gray: 0, alpha: 1))
+                canvas.setFillColor(CGColor(gray: markerGray, alpha: 1))
                 canvas.fill(marker)
             }
         }
