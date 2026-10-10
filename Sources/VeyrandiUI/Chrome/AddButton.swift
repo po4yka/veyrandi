@@ -9,6 +9,7 @@
     /// the system moves it into an overflow menu that is named "More", like the More menu of the shell. The symbol
     /// alone (36 points) fits (design decision 20).
     struct AddButton: View {
+        let destination: RootDestination
         @Environment(ShellState.self) private var state
         @Environment(\.horizontalSizeClass) private var horizontalSizeClass
 
@@ -32,6 +33,7 @@
             }
             .buttonStyle(.borderedProminent)
             .accessibilityIdentifier("shell.toolbar.add")
+            .returnSheetFocus(destination: destination, sheet: .add)
         }
     }
 #endif

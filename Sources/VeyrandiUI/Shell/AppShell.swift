@@ -39,7 +39,7 @@
                 }
             }
             .privacyCover()
-            .sheet(item: $state.sheet) { sheet in
+            .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
                 SheetScaffold {
                     switch sheet {
                     case .add: AddSheet()

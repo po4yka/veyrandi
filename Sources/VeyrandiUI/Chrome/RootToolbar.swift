@@ -10,7 +10,7 @@
 
         var body: some ToolbarContent {
             ToolbarItem(placement: .topBarLeading) {
-                SpaceAvatarButton()
+                SpaceAvatarButton(destination: destination)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
@@ -20,7 +20,7 @@
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton()
+                AddButton(destination: destination)
             }
             ToolbarItem(placement: .largeSubtitle) {
                 SpaceMenu()

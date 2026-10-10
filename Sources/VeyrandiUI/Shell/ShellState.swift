@@ -14,9 +14,26 @@ public enum ShellSheet: String, Identifiable, Hashable, Sendable {
 public final class ShellState {
     public var selection: RootDestination
     public private(set) var paths: [RootDestination: [ShellRoute]]
-    public var sheet: ShellSheet?
+    public var sheet: ShellSheet? {
+        didSet {
+            if let sheet {
+                pendingSheetFocusReturn = ShellSheetFocusReturn(destination: selection, sheet: sheet)
+                sheetFocusReturn = nil
+            }
+        }
+    }
     public private(set) var amountsHidden: Bool
     public let space: ShellSpace
+    private(set) var sheetFocusReturn: ShellSheetFocusReturn?
+    private var pendingSheetFocusReturn: ShellSheetFocusReturn?
+
+    /// Requests the presenting control only after the native sheet finishes dismissing.
+    func sheetDidDismiss() {
+        guard sheet == nil, let target = pendingSheetFocusReturn else { return }
+        pendingSheetFocusReturn = nil
+        guard selection == target.destination, path(for: target.destination).isEmpty else { return }
+        sheetFocusReturn = target
+    }
 
     /// Starts on Overview with no stack, no sheet, and amounts shown.
     public init(space: ShellSpace) {
