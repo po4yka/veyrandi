@@ -32,6 +32,7 @@
                 }
             }
             .buttonStyle(.borderedProminent)
+            .foregroundStyle(Color(ShellTint.inkAssetName, bundle: VeyrandiTypography.localizationBundle))
             .accessibilityIdentifier("shell.toolbar.add")
             .returnSheetFocus(destination: destination, sheet: .add)
         }
