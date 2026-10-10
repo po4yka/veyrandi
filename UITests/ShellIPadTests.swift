@@ -107,11 +107,14 @@ final class ShellIPadTests: XCTestCase {
             XCTAssertTrue(app.keyboards.firstMatch.waitForExistence(timeout: shellTimeout), "Search must be active.")
             XCTAssertTrue(app.shellText("shell.search.empty").waitForExistence(timeout: shellTimeout))
             let closeLabel = addLabel == "Add" ? "close" : "Закрыть"
-            let cancel = app.buttons.matching(identifier: "shell.search.close").firstMatch
+            let closeButtons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel))
+            let cancel = closeButtons.firstMatch
             XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout))
             XCTAssertEqual(cancel.label.caseInsensitiveCompare(closeLabel), .orderedSame)
-            XCTAssertEqual(
-                app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", closeLabel)).count, 1)
+            XCTAssertEqual(closeButtons.count, 1)
+            if UIDevice.current.userInterfaceIdiom == .pad && !app.tabBars.firstMatch.exists {
+                XCTAssertEqual(cancel.identifier, "shell.search.close")
+            }
             XCTAssertTrue(cancel.isHittable)
             cancel.tap()
             XCTAssertTrue(app.shellText(root.emptyIdentifier).waitForExistence(timeout: shellTimeout))

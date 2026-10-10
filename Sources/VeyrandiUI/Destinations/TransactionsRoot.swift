@@ -2,7 +2,8 @@
     import SwiftUI
 
     /// The Transactions root. It shows the empty state until the Transactions feature exists. Its Search item
-    /// presents the native search field. RootChrome provides a native Close control during active Search.
+    /// presents the native search field. The system supplies Close in compact chrome and on iPhone;
+    /// RootChrome supplies it in regular iPad chrome.
     ///
     /// While the search is presented, the root states that there are no transactions to search yet. So the system
     /// search placeholder, which is not in the package catalog, never shows. This state is `refusal-only`: it

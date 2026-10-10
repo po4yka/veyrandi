@@ -72,13 +72,17 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
     }
 
-    /// Taps the app-owned native Close control. Its system label is localized and can differ in case between
-    /// runtimes; the stable identifier must select the single accessible control.
+    /// Taps the single native Close control. The system owns the compact cancellation control; regular iPad
+    /// chrome uses the app cancellation action. Both labels are localized and can differ in case.
     private func cancelSearch(label: String, in app: XCUIApplication) {
-        let cancel = app.buttons.matching(identifier: "shell.search.close").firstMatch
+        let buttons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label))
+        let cancel = buttons.firstMatch
         XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The native Search Close control must exist.")
         XCTAssertEqual(cancel.label.caseInsensitiveCompare(label), .orderedSame)
-        XCTAssertEqual(app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).count, 1)
+        XCTAssertEqual(buttons.count, 1)
+        if UIDevice.current.userInterfaceIdiom == .pad && !app.tabBars.firstMatch.exists {
+            XCTAssertEqual(cancel.identifier, "shell.search.close")
+        }
         XCTAssertTrue(cancel.isHittable)
         cancel.tap()
     }

@@ -1,5 +1,6 @@
 #if os(iOS)
     import SwiftUI
+    import UIKit
 
     /// The chrome that every root shares: the large title of the destination, the space name as subtitle, and the
     /// root toolbar.
@@ -17,12 +18,14 @@
                 .toolbarTitleDisplayMode(.large)
                 .toolbar {
                     if destination == .transactions && isSearchPresented.wrappedValue {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) {
-                                dismissSearch()
-                                isSearchPresented.wrappedValue = false
+                        if horizontalSizeClass == .regular && UIDevice.current.userInterfaceIdiom == .pad {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close) {
+                                    dismissSearch()
+                                    isSearchPresented.wrappedValue = false
+                                }
+                                .accessibilityIdentifier("shell.search.close")
                             }
-                            .accessibilityIdentifier("shell.search.close")
                         }
                     } else {
                         RootToolbar(
