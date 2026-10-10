@@ -4,8 +4,8 @@
     /// The native app shell. One `TabView` hosts the five root destinations: a tab bar on iPhone and a sidebar on
     /// iPad. The shell never swaps the container when the size class changes. The shell state also holds the one open
     /// sheet. The environment values and the tint (`shellEnvironment(_:)`) sit above the sheet, so the sheet shares
-    /// them. The Hide amounts flag reaches every destination and every sheet as `\.amountsHidden`. The privacy cover
-    /// sits on the container, and the sheet scaffold adds its own, because a sheet sits above the container.
+    /// them. The Hide amounts flag reaches every destination and every sheet as `\.amountsHidden`. One scene-local
+    /// privacy window covers the container and native presentations, including the sheet and its dimming view.
     @MainActor
     public struct AppShell: View {
         private let state: ShellState
@@ -38,7 +38,6 @@
                     Text(verbatim: state.space.name)
                 }
             }
-            .privacyCover()
             .sheet(item: $state.sheet, onDismiss: state.sheetDidDismiss) { sheet in
                 SheetScaffold {
                     switch sheet {
@@ -47,6 +46,7 @@
                     }
                 }
             }
+            .privacyCover(state: state)
             .shellEnvironment(state)
         }
     }

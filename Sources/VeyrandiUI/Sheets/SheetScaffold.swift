@@ -4,7 +4,7 @@
     /// The frame of every sheet: a navigation stack with an inline title and the system Close control.
     ///
     /// The close role gives the system glyph, the system accessibility label, and its localization. The body sets
-    /// its own title. The sheet has its own privacy cover, because a cover on the container sits below a sheet.
+    /// its own title. The scene-local privacy window of AppShell covers this native presentation.
     struct SheetScaffold<Content: View>: View {
         @Environment(\.dismiss) private var dismiss
         private let content: Content
@@ -26,7 +26,6 @@
                         }
                     }
             }
-            .privacyCover()
         }
     }
 #endif
