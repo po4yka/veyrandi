@@ -13,7 +13,7 @@ the source-based selection.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
-| `ipad` | `VeyrandiUITests/ShellIPadTests` | Three adaptive installed-app scenarios on a dedicated iPad: root chrome, navigation retention, rotation, and sheets at the largest Russian text size |
+| `ipad` | Selected `VeyrandiUITests` cases | Nine installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, and four complete rendered-title checks for Add and empty roots at the largest text size |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All ten targets | Complete four-layer Simulator gate; the default |
@@ -48,7 +48,7 @@ across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. Neither
 layer covers a future financial journey, data persistence, banking connection,
-or AI provider yet. The `ipad` lane drives a dedicated iPad. Its three adaptive scenarios also run in the normal phone `ui` and `all` gates without skips.
+or AI provider yet. The `ipad` lane drives a dedicated iPad. Its nine cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each title case checks portrait and landscape.
 
 Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
 empty-state root content and the PrivacyCover visual. They check
@@ -87,7 +87,7 @@ the missing tests instead. A fix to the measurement scope, such as a module that
 report did not measure, records the new measured value with per-module evidence.
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. The `ipad` lane rejects a phone before building and runs only the three adaptive scenarios in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+`snapshot`. The `ipad` lane rejects a phone before building and runs the nine adaptive and rendered-text/ink cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
 and normal CI still require the complete gate.
 
@@ -125,8 +125,11 @@ the sheets, and the menus. It runs the sheets and menus at the default text size
 largest accessibility size, and in Russian at the largest size. It does not enforce the
 contrast, Dynamic Type, and clipped-text types on every screen: on the shell they report
 only text that the system draws (toolbar items, the Settings form, and the empty-state
-view). The Add sheet has a frame check at the largest size (`ShellSheetTests`), because it
-once opened with its message cut off. The clipped-text audit is not used for it: it reports
+view). The Add sheet and the longest empty roots check title and message bounds at the largest size (`ShellSheetTests` and `ShellEmptyStateTests`).
+Vision also checks the complete rendered titles and descriptions in English and Russian, in both device
+appearances and orientations. AX exposes complete labels even when the pixels have an
+ellipsis. `ShellAddInkTests` checks the actual button ink in both appearances.
+The clipped-text audit is not used for the sheet: it reports
 the English message while the whole text is visible.
 The audit does not replace VoiceOver speech, the reading order by ear, or the focus return
 after a sheet, which need a person with VoiceOver.

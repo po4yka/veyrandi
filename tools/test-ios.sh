@@ -34,7 +34,13 @@ selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
-    ipad) selection+=(-only-testing:VeyrandiUITests/ShellIPadTests) ;;
+    ipad) selection+=(
+        -only-testing:VeyrandiUITests/ShellIPadTests
+        -only-testing:VeyrandiUITests/ShellAddInkTests
+        -only-testing:VeyrandiUITests/ShellEmptyStateTests
+        -only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize
+        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize
+    ) ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac

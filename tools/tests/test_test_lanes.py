@@ -64,11 +64,18 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
             env=self.environment, capture_output=True, text=True, check=False,
         )
 
-    def test_ipad_lane_selects_the_adaptive_class(self):
+    def test_ipad_lane_selects_adaptive_and_rendered_add_regressions(self):
         result = self.run_lane("ipad")
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text(encoding="utf-8").splitlines()
-        self.assertIn("-only-testing:VeyrandiUITests/ShellIPadTests", arguments)
+        selections = [argument for argument in arguments if argument.startswith("-only-testing:")]
+        self.assertEqual(selections, [
+            "-only-testing:VeyrandiUITests/ShellIPadTests",
+            "-only-testing:VeyrandiUITests/ShellAddInkTests",
+            "-only-testing:VeyrandiUITests/ShellEmptyStateTests",
+            "-only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize",
+            "-only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize",
+        ])
         self.assertIn("platform=iOS Simulator,id=dedicated-device", arguments)
 
     def test_ipad_lane_rejects_a_phone_before_verification_or_build(self):
