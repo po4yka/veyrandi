@@ -20,10 +20,15 @@
         var body: some View {
             Text(verbatim: space.monogram)
                 .font(.subheadline.weight(.semibold))
-                .foregroundStyle(fill == .tint ? Color.white : Color.primary)
+                .foregroundStyle(fill == .tint ? ink : Color.primary)
                 .frame(width: diameter, height: diameter)
                 .background(discStyle, in: Circle())
                 .accessibilityHidden(true)
+        }
+
+        /// White on the light tint; the dark tint is light, so it needs the dark Harbor ink.
+        private var ink: Color {
+            Color(ShellTint.inkAssetName, bundle: VeyrandiTypography.localizationBundle)
         }
 
         private var discStyle: AnyShapeStyle {

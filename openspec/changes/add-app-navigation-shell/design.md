@@ -15,7 +15,7 @@ Facts checked locally on 2026-10-08. A "probe" is a compile probe from the resea
 - The host app declares only `en` (`knownRegions = (Base, en)`). No launched-app test uses Russian. `VeyrandiTypography.localizationBundle` is used only by `HomeView` and its tests. `Localizer` (internal, in `SummaryCard/`) resolves a `String` for a locale from the package catalog.
 - The privacy manifest declares no tracking, no collected data, and no accessed API types. The Info.plist has no usage description.
 - Symbol availability, read from `name_availability.plist` of CoreGlyphs: the mockup symbol for Capital, `building.classical.columns`, needs iOS 27.0. The app floor is iOS 26.0, and the owner keeps an iOS 26.5 snapshot profile. The other four tab symbols need iOS 13 or 14. `building.columns` needs iOS 14.0.
-- Hue arithmetic, HSB from the sRGB components: Lagoon deep #4358D8 has hue 231.54 degrees. The mockup dark tint #637FFE has hue 229.16 degrees. The gap is 2.38 degrees, which is more than the two degrees that the spec allows.
+- Tint: DESIGN.md section 9 records the owner decision of 2026-10-08 that Harbor is the default palette, with the tint #1F6F7F in the light appearance and #4FB0BF in the dark appearance. The design index lists the dark ink #062A30 on the dark tint. The branch started with Lagoon deep #4358D8 and a provisional dark #667CFF, and moved to Harbor when main (eb6a1874) was merged (decision 14).
 - `tools/verify_recording.py` expects `len(CASES) + 1` tests and one passed test. The snapshot bundle at the start of this change has 21 tests: 13 card images, 5 Home images, and 3 tests that pass in record mode (`testLargestTextTitleIsReadable` and two `testRecognizedText...` helper tests). The script already rejects a recording at the start of this change.
 - The mockup (`docs/design/mockups/root-screens.html` and its handoff; both are committed at the base commit, and main has changed them since) has five tabs with the symbols used below. It has a global pushed-page slot that a tab change drops. Its eye glyph never changes with the state. Its Ask AI page has an in-content back button. The shell does not copy these three defects. The mockup shows no iPad layout.
 
@@ -310,13 +310,13 @@ Labels are localized and state the action: "Settings · Personal", "Space: Perso
 
 ### 14. Tint and glass
 
-`Colors.xcassets/ShellTint.colorset` holds the light value #4358D8 (Lagoon deep) and the dark value #667CFF. The color set stores the sRGB components as hex strings (`0x43`, `0x58`, `0xD8`), so tests compare exact values and not rounded floats. `ShellTint.assetName` is the one source of the color set name for `AppShell` and for the tests.
+`Colors.xcassets/ShellTint.colorset` holds the Harbor tint of DESIGN.md section 9: #1F6F7F in the light appearance and #4FB0BF in the dark appearance. `Colors.xcassets/ShellTintInk.colorset` holds the ink for text and glyphs on a tint fill: white in the light appearance and the Harbor dark ink #062A30 of the design index in the dark appearance. The color sets store the sRGB components as hex strings, so tests compare exact values and not rounded floats. `ShellTint.assetName` and `ShellTint.inkAssetName` are the one source of the color set names for the views and the tests.
 
-The dark value is provisional. DESIGN.md says a lighter step of the same hue, chosen in visual review. The mockup value #637FFE has an HSB hue 2.38 degrees away from the light hue. It fails the two-degree gate of the spec. #667CFF has hue 231.37 degrees, which is 0.17 degrees away. Its brightness is 1.0 against 0.85. Its OKLCH hue also stays within two degrees of the light tint. The test computes the hue in HSB from the sRGB components, and the tolerance stays at two degrees. The visual review also checks the contrast of the Add label on the dark tint. Result of the visual review (task 16.10): #667CFF stays. The system draws a black Add label on it, with a contrast of 5.8 to 1 measured from the screenshot, and the light tint #4358D8 carries a white Add label at 5.81 to 1.
+The dark tint is light, so white on it has a contrast of only 2.53 to 1. The avatar monogram therefore uses the ink, which gives 5.77 to 1 on the light tint and 6.0 to 1 on the dark tint. `ShellTintTests` checks the exact values and a WCAG contrast of at least 4.5 to 1 in both appearances. The labeled Add button uses the system prominent style, and the system selects its label color. The branch started with Lagoon #4358D8 and a provisional dark #667CFF; the merge of main moved it to Harbor (task group 17).
 
 `AppShell` applies `.tint` with this color outside `.sheet`, so the sheets share it. The tint marks only controls and selection. The shell sets no glass modifier: the tab bar, the sidebar, the toolbar, and the sheets get glass from the system. It uses no gradient, no custom haptic, and no animation other than the cover fade. No custom material exists, so Reduce Transparency, Increase Contrast, and Differentiate Without Color apply through the system. Task 16.10 checks them in the Simulator settings.
 
-Alternatives: a `#if` or a trait check in code for the dark value (the color set needs neither). The Harbor palette of the mockup (at the base commit `4f6e929a`, DESIGN.md names Lagoon as the default and Harbor as a proposal). Main has since recorded the owner decision of 2026-10-08 that Harbor is the default palette (commit `b9802390`: tint #1F6F7F in light and #4FB0BF in dark, with #062A30 ink). So the shell tint is open at merge, and no rebase settles it. The owner either records Lagoon as an exception for the shell, or the color set, `ShellTintTests`, the requirement "Tint and glass", the snapshot baselines, and the monogram and Add ink move to Harbor. Harbor passes the two-degree hue gate (190.00 and 188.04 degrees, a gap of 1.96). White on #4FB0BF has a contrast of 2.53 to 1 and the #062A30 ink has 6.0 to 1, so the dark appearance needs the dark ink. An `AccentColor` asset in the app target (the shell sets the tint once, and the package keeps its own resources).
+Alternatives: a `#if` or a trait check in code for the dark value (the color set needs neither). An `AccentColor` asset in the app target (the shell sets the tint once, and the package keeps its own resources).
 
 ### 15. Platform gating and coverage
 
@@ -401,7 +401,7 @@ This change removes `HomeView.swift` and its two catalog keys. It removes the tw
 The review of this design found these points. Each is recorded here with its reason.
 
 - Capital uses `building.columns` and not the mockup name `building.classical.columns`. The mockup name needs iOS 27.0 (decision 2).
-- The provisional dark tint is #667CFF and not the mockup value #637FFE. The mockup value fails the two-degree hue gate (decision 14).
+- The tint has no deviation any more. DESIGN.md section 9 fixes the Harbor values, and the color set holds exactly those values. The earlier provisional dark value #667CFF, the mockup value #637FFE, and the two-degree hue gate were removed with the move to Harbor (decision 14).
 - `RootDestination` has `titleKey` and no `title(locale:)` function. `titleKey` resolves in the package catalog, which keeps the localized title of the contract (decision 2).
 - `ShellState` has `setAmountsHidden(_:)` as the one writer, and `setPath` keeps only routes of the given destination. Both keep the state valid when SwiftUI writes it back (decision 3).
 - `ShellTint.assetName` is an internal constant that names the color set once (decision 14).
@@ -462,7 +462,7 @@ Some assertions have no red phase. The `Codable` round trips, the `CaseIterable`
 
 ## Open questions
 
-These do not change the specs, the approach, or the task list. They are the dark tint step after visual review, tab re-tap and restoration behavior, and the width at which a list and detail pane appear on iPad. The keyboard shortcut set is also open.
+These do not change the specs, the approach, or the task list. They are tab re-tap and restoration behavior and the width at which a list and detail pane appear on iPad. The keyboard shortcut set is also open.
 
 Three questions need the owner:
 
@@ -472,7 +472,7 @@ Three questions need the owner:
 
 ## Sources
 
-- DESIGN.md sections on navigation (the five destinations, the space menu, Add, Search, Ask AI), hidden mode, motion, and accessibility. Also `docs/architecture/application-structure.md`, `docs/architecture/execution-and-privacy.md`, `docs/testing.md`, `docs/code-quality.md`, and AGENTS.md.
+- DESIGN.md sections on navigation (the five destinations, the space menu, Add, Search, Ask AI), hidden mode, motion, and accessibility, and section 9 for the Harbor tint (owner decision of 2026-10-08). Also `docs/architecture/application-structure.md`, `docs/architecture/execution-and-privacy.md`, `docs/testing.md`, `docs/code-quality.md`, and AGENTS.md.
 - The root-screens mockup and handoff in `docs/design/mockups/` (read only; committed at the base commit, changed on main since). The research reports in `.local-output/research/app-shell/` (local, not tracked). CoreGlyphs `name_availability.plist` for symbol availability.
 - The archived `add-summary-card` change, for the structure of the artifacts and the pure model and view split.
 - [TabView](https://developer.apple.com/documentation/swiftui/tabview), [NavigationStack](https://developer.apple.com/documentation/swiftui/navigationstack), [ToolbarItemPlacement](https://developer.apple.com/documentation/swiftui/toolbaritemplacement), [ScenePhase](https://developer.apple.com/documentation/swiftui/scenephase), [ContentUnavailableView](https://developer.apple.com/documentation/swiftui/contentunavailableview), [Entry()](https://developer.apple.com/documentation/swiftui/entry()), [Observation](https://developer.apple.com/documentation/observation)

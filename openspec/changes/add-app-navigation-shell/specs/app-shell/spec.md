@@ -458,18 +458,23 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 ### Requirement: Tint and glass
 
-The app tint SHALL be Lagoon deep, #4358D8, in the light appearance. In the dark appearance it SHALL be a lighter step of the same hue. Only controls and selection SHALL use the tint. Glass SHALL appear only on system navigation and controls. The shell SHALL NOT use a gradient. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
+The app tint SHALL be Harbor, the default palette that DESIGN.md section 9 records (owner decision of 2026-10-08): #1F6F7F in the light appearance and #4FB0BF in the dark appearance. Only controls and selection SHALL use the tint. Glass SHALL appear only on system navigation and controls. The shell SHALL NOT use a gradient. It SHALL NOT add a haptic or custom motion to tabs, Add, or menus. System materials and the tinted Add button SHALL follow Reduce Transparency, Increase Contrast, and Differentiate Without Color.
 
 #### Scenario: Light tint
 
 - **WHEN** the tint is read for the light appearance
-- **THEN** it is #4358D8
+- **THEN** it is #1F6F7F, the Harbor tint of DESIGN.md section 9
 
 #### Scenario: Dark tint
 
 - **WHEN** the tint is read for the dark appearance
-- **THEN** its hue, computed in HSB from the sRGB components, differs from the hue of the light tint by at most two degrees
-- **AND** its brightness is higher than the brightness of the light tint
+- **THEN** it is #4FB0BF, the Harbor dark tint of DESIGN.md section 9
+
+#### Scenario: Ink on the tint
+
+- **WHEN** the shell draws text or a glyph on a tint fill, such as the avatar monogram
+- **THEN** it uses white in the light appearance and the Harbor dark ink #062A30 in the dark appearance
+- **AND** the contrast of the ink on the tint is at least 4.5 to 1 in both appearances
 
 #### Scenario: Native feedback only
 

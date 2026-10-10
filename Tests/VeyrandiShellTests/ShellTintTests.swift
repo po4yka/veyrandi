@@ -9,29 +9,28 @@ private struct RGB: Equatable {
     let green: Double
     let blue: Double
 
-    /// The HSB hue in degrees. A gray has no hue and reads 0.
-    var hue: Double {
-        let high = max(red, green, blue)
-        let delta = high - min(red, green, blue)
-        guard delta > 0 else { return 0 }
-        let sextant =
-            switch high {
-            case red: (green - blue) / delta
-            case green: (blue - red) / delta + 2
-            default: (red - green) / delta + 4
-            }
-        return (sextant * 60 + 360).truncatingRemainder(dividingBy: 360)
+    /// The WCAG 2 relative luminance.
+    var luminance: Double {
+        func linear(_ channel: Double) -> Double {
+            let value = channel / 255
+            return value <= 0.039_28 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+        }
+        return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue)
     }
 
-    /// The HSB brightness in 0...1.
-    var brightness: Double { max(red, green, blue) / 255 }
+    /// The WCAG 2 contrast ratio against another color.
+    func contrast(with other: RGB) -> Double {
+        let lighter = max(luminance, other.luminance)
+        let darker = min(luminance, other.luminance)
+        return (lighter + 0.05) / (darker + 0.05)
+    }
 }
 
 /// The color set is read as JSON because the compiled asset does not exist on the host.
-private func tint(dark: Bool) throws -> RGB {
+private func color(_ assetName: String, dark: Bool) throws -> RGB {
     let url = URL(filePath: #filePath).deletingLastPathComponent()
         .appending(path: "../../Sources/VeyrandiUI/Resources/Colors.xcassets")
-        .appending(path: "\(ShellTint.assetName).colorset/Contents.json").standardized
+        .appending(path: "\(assetName).colorset/Contents.json").standardized
     let set = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
     let entries = try #require(set["colors"] as? [[String: Any]])
     #expect(entries.count == 2)
@@ -54,17 +53,27 @@ private func tint(dark: Bool) throws -> RGB {
 
 @Suite("Shell tint")
 struct ShellTintTests {
-    @Test("The light tint is Lagoon deep, #4358D8")
+    @Test("The light tint is Harbor, #1F6F7F")
     func lightTint() throws {
-        #expect(try tint(dark: false) == RGB(red: 0x43, green: 0x58, blue: 0xD8))
+        #expect(try color(ShellTint.assetName, dark: false) == RGB(red: 0x1F, green: 0x6F, blue: 0x7F))
     }
 
-    @Test("The dark tint keeps the hue of the light tint within two degrees and is brighter")
+    @Test("The dark tint is Harbor dark, #4FB0BF")
     func darkTint() throws {
-        let light = try tint(dark: false)
-        let dark = try tint(dark: true)
-        #expect(abs(dark.hue - light.hue) <= 2)
-        #expect(dark.brightness > light.brightness)
+        #expect(try color(ShellTint.assetName, dark: true) == RGB(red: 0x4F, green: 0xB0, blue: 0xBF))
+    }
+
+    @Test("The ink on the tint is white in light and Harbor ink #062A30 in dark")
+    func ink() throws {
+        #expect(try color(ShellTint.inkAssetName, dark: false) == RGB(red: 0xFF, green: 0xFF, blue: 0xFF))
+        #expect(try color(ShellTint.inkAssetName, dark: true) == RGB(red: 0x06, green: 0x2A, blue: 0x30))
+    }
+
+    @Test("The ink on the tint has a contrast of at least 4.5 to 1", arguments: [false, true])
+    func inkContrast(dark: Bool) throws {
+        let tint = try color(ShellTint.assetName, dark: dark)
+        let ink = try color(ShellTint.inkAssetName, dark: dark)
+        #expect(ink.contrast(with: tint) >= 4.5)
     }
 }
 
@@ -72,20 +81,22 @@ struct ShellTintTests {
     import UIKit
 
     extension ShellTintTests {
-        /// Runs in the iOS unit lane. The compiled color must equal the color set for both appearances.
+        /// Runs in the iOS unit lane. The compiled colors must equal the color sets for both appearances.
         @MainActor
-        @Test("The compiled color matches the color set", arguments: [false, true])
-        func compiledColor(dark: Bool) throws {
+        @Test(
+            "The compiled colors match the color sets",
+            arguments: [ShellTint.assetName, ShellTint.inkAssetName], [false, true])
+        func compiledColor(assetName: String, dark: Bool) throws {
             let traits = UITraitCollection(userInterfaceStyle: dark ? .dark : .light)
             let named = try #require(
-                UIColor(named: ShellTint.assetName, in: VeyrandiTypography.localizationBundle, compatibleWith: traits))
+                UIColor(named: assetName, in: VeyrandiTypography.localizationBundle, compatibleWith: traits))
             var red: CGFloat = 0
             var green: CGFloat = 0
             var blue: CGFloat = 0
             var alpha: CGFloat = 0
             #expect(named.resolvedColor(with: traits).getRed(&red, green: &green, blue: &blue, alpha: &alpha))
 
-            let expected = try tint(dark: dark)
+            let expected = try color(assetName, dark: dark)
             #expect(abs(red * 255 - expected.red) < 1)
             #expect(abs(green * 255 - expected.green) < 1)
             #expect(abs(blue * 255 - expected.blue) < 1)

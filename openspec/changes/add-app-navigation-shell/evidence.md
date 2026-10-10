@@ -538,6 +538,16 @@ Method. The dedicated iPad Simulator (iPad Pro 13-inch M5, iOS 27.0) ran a probe
 
 Ad hoc UI lane. `VEYRANDI_SIMULATOR_ID=BD0227E2-E684-4EC9-B39E-44985B5BD1C9 ./tools/test-ios.sh ui` ran 28 tests in 489.9 s of test time (about 9 min for the run) and failed 26. The log is `.local-output/test-ios.log` of that run, copied to the scratchpad. The two passes are `ShellPrivacyTests.testRussianHideAndShowAmountsLabels` and `ShellSheetTests.testRussianSheetsAndSpaceMenu`. Twenty-four failures stop at "Tab N must exist": the helpers find a tab by `app.tabBars.buttons`, and an iPad has no tab bar at launch (the sidebar is a list of cells, or an overlay in portrait, and the top tab bar holds navigation bar buttons). These are test assumptions of the phone lane and not product defects, so the helpers were not changed: an iPad-aware lookup is a follow-up that has to handle the overlay sidebar. One failure is a report of the audit: `testSheetsAndMenusPassTheAudit` stopped at the audit of the Add sheet with "Potentially inaccessible text". The iPad shows the sheet as a translucent glass card, and the screenshot shows the blurred root behind the message, which is probably the text that the audit found (the sheet content is accessible, and the iPhone audit of the same sheet passes). It was not investigated further, because Reduce Transparency on iPad was not run. State: no automated lane drives an iPad. This ad hoc run does not change that, and `docs/testing.md` still says so.
 
+GUI pass (2026-10-10). Touch input through the Claude Code iOS Simulator panel on the same iPad Simulator, app built from the merge commit `a19bd3fa` (Lagoon tint; the tint does not change these results). Screenshots and notes are in `.local-output/manual-16/ipad-gui/`.
+
+| Step | Observed |
+| --- | --- |
+| Width change (Windowed Apps, drag of the window corner) with Ask AI open in Analytics | Compact width: the bottom tab bar replaces the top tab bar, Analytics stays selected, and Ask AI stays on top (`04-ask-ai-compact-window.png`). Back to full width: the top tab bar returns with the same selection and page (`05-ask-ai-regular-again.png`) |
+| Hide amounts, then another app takes focus | The context item changed to the Show amounts eye (`06-amounts-hidden-eye.png`). When Calendar opened from the Dock, the Veyrandi window showed the opaque cover with the app name only (`07-cover-when-calendar-takes-focus.png`) |
+| Simulator stability | The Simulator render server `backboardd` aborted twice while windows were composited in Windowed Apps mode (SIGABRT in `MTLSimDevice newTextureWithDescriptor` under QuartzCore, reports `backboardd-2026-10-10-101518.ips` and `-101704.ips`). No Veyrandi crash report exists. The device was rebooted |
+
+Still not run: Full Keyboard Access traversal, Escape on the Add and Settings sheets with a hardware key, and focus return after a sheet closes. Simulator input timed out under machine load before these steps.
+
 ### 16.12 Final review
 
 The final diff was read for scope, privacy, and the pre-release policy (`git status`, `git diff --stat`, and the new files).
@@ -727,3 +737,17 @@ The CI step limit of 30 minutes stays: the full gate took 20.4 minutes on the sl
 - Finding 23: the root wiring of the privacy cover (`.privacyCover()` on the container) has no automated proof. A mutation that removes it from `AppShell` fails no lane. Task 16.8 is the proof.
 - Finding 22: a smaller iPad can still use the overflow button, and an iPad-aware tab lookup for the UI helpers does not exist, so no automated lane drives an iPad. Tasks 16.7 and 16.9 stay open as before (Split View, Slide Over, Stage Manager, Full Keyboard Access, hardware Escape, Accessibility Inspector, VoiceOver).
 - The English clipped-text audit of the Add sheet reports text that is fully visible. The cause is not known. No test depends on it.
+
+## Sync with main
+
+The Harbor values below supersede the earlier tint entries of this file (tasks 6.5, 6.6, 14.4, and 16.10 recorded Lagoon #4358D8 and the provisional dark #667CFF).
+
+| Task | Command or method | Result |
+| --- | --- | --- |
+| 17.1 Merge | `git merge --no-edit main` (base `4f6e929` to main `eb6a1874`, 52 commits) | Six conflicts. `App/VeyrandiApp.swift`: the DEBUG `-show-thinking-orbs` gallery switch now falls back to `AppShell`. `tools/test-ios.sh`: the unit lane runs `VeyrandiMotionTests` and `VeyrandiShellTests`. `tools/verify_recording.py`: `CASES = SHELL_CASES | CARD_CASES | ORB_CASES` with `PASSING_TESTS` kept (main had made the same three-passing-test fix). `tools/tests/test_recording_result.py`: both sides kept, the shell inventory test excludes the orb cases and expects 32 cases. `docs/testing.md`: one lane table with the Shell and Motion targets and ten targets. Xcode project: regenerated |
+| 17.1 Checks | `python3 tools/verify-project.py --write`, `python3 tools/verify-project.py`, `python3 -m unittest tools/tests/test_recording_result.py`, `swift build --build-tests -Xswiftc -warnings-as-errors` | "Xcode project matches project.yml."; 8 tests OK; "build complete" |
+| 17.1 Contracts | `git diff --stat 4f6e929 main -- openspec/specs`; requirements of `openspec/changes/add-native-thinking-orbs/specs` | No canonical spec changed on main. The thinking-orbs change adds only `processing-indicators` requirements and touches no requirement of this change |
+| 17.2 Red | Harbor assertions against the Lagoon color set | Not observed (see task 17.2) |
+| 17.3 Ink | `ShellTintInk.colorset` (#FFFFFF light, #062A30 dark); the avatar monogram uses it | White on the dark Harbor tint has 2.53 to 1, so the monogram needed the ink. Computed contrast of the ink: 5.77 to 1 (light) and 6.0 to 1 (dark). `swift-format` and `./tools/lint.sh` pass; test runs pending |
+| 17.4 Recording | Both profiles were recorded by the interrupted stage; its log is not kept | `git status` shows exactly the twelve shell phone and pad images changed; no card, orb, or cover image changed |
+| 17.4 Inspection | Read of `testShellPhoneLight` and `testShellPhoneDark` (xcode27-ios27); a Pillow count of the most common saturated pixel in all twelve images | Layout unchanged, no clipping. Phone images: #1F6F7F (light, Russian, AX5) and #4FB0BF (dark) on both profiles. Pad images (scale 2, thin subtitle): #207080, the anti-aliased Harbor tint |
