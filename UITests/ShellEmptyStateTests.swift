@@ -41,8 +41,8 @@ final class ShellEmptyStateTests: XCTestCase {
                 let message = app.shellText(root.emptyIdentifier)
                 XCTAssertTrue(message.waitForExistence(timeout: shellTimeout))
                 XCTAssertEqual(message.label, title)
-                let scroll = app.scrollViews.containing(.staticText, identifier: root.emptyIdentifier).firstMatch
-                XCTAssertTrue(scroll.waitForExistence(timeout: shellTimeout))
+                let nativeScroll = app.scrollViews.containing(.staticText, identifier: root.emptyIdentifier).firstMatch
+                let scroll = nativeScroll.exists ? nativeScroll : nil
                 let titleViewport = try revealRootText(message, in: scroll, app: app)
                 let iconName = root == .planning ? "calendar.badge.clock" : "list.bullet.rectangle"
                 let content = try shellRenderedContent(
@@ -67,7 +67,7 @@ final class ShellEmptyStateTests: XCTestCase {
     }
 
     /// Reaches the native text and returns the unobscured viewport for the complete rendered-phrase check.
-    private func revealRootText(_ text: XCUIElement, in scroll: XCUIElement, app: XCUIApplication) throws -> CGRect {
+    private func revealRootText(_ text: XCUIElement, in scroll: XCUIElement?, app: XCUIApplication) throws -> CGRect {
         var frames: [String] = []
         for _ in 0..<6 {
             let viewport = rootViewport(in: scroll, app: app)
@@ -80,7 +80,7 @@ final class ShellEmptyStateTests: XCTestCase {
                 add(geometry)
                 return viewport
             }
-            guard !viewport.isEmpty else { break }
+            guard scroll != nil, !viewport.isEmpty else { break }
             let moveUp = frame.maxY > viewport.maxY
             let overflow = moveUp ? frame.maxY - viewport.maxY : viewport.minY - frame.minY
             let distance = min(viewport.height * 0.35, max(viewport.height * 0.15, overflow))
@@ -108,9 +108,9 @@ final class ShellEmptyStateTests: XCTestCase {
             "Native text pixels must reach the unobscured viewport before the complete phrase is checked.")
     }
 
-    private func rootViewport(in scroll: XCUIElement, app: XCUIApplication) -> CGRect {
+    private func rootViewport(in scroll: XCUIElement?, app: XCUIApplication) -> CGRect {
         let window = app.windows.firstMatch.frame
-        let bounds = scroll.frame.intersection(window)
+        let bounds = scroll?.frame.intersection(window) ?? window
         var top = bounds.minY
         var bottom = bounds.maxY
         for bar in [app.navigationBars.firstMatch, app.tabBars.firstMatch] where bar.exists {

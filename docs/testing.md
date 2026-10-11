@@ -129,7 +129,9 @@ contrast, Dynamic Type, and clipped-text types on every screen: on the shell the
 only text that the system draws (toolbar items, the Settings form, and the empty-state
 view). The Add sheet checks complete title and message bounds at the largest size
 (`ShellSheetTests`). The longest empty roots reach each complete phrase separately
-by native scrolling inside the unobscured content viewport (`ShellEmptyStateTests`).
+inside the unobscured content viewport (`ShellEmptyStateTests`), using native scrolling
+only when that scroll surface exists. Fitting native content without a ScrollView uses
+window/chrome viewport geometry and no drag gestures; the same complete-phrase OCR applies.
 Vision checks semantic completeness of the actual titles and descriptions in English
 and Russian, in both device appearances and orientations. Exact canonical AX labels,
 full element-capture geometry, opaque appearance checks and native crops remain required.
