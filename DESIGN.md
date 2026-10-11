@@ -796,6 +796,10 @@ Trips can have a cover and map. They enhance place and memory while text carries
 the financial meaning. A missing cover or denied location permission leaves the
 page usable. Multiple currencies retain original values and expose conversion
 basis when showing a total. Maps have a location/list equivalent.
+**Owner decision (2026-10-11):** a place keeps its map position. The location
+consent says that the place and its position are saved with the record and stay
+on the person's devices. The Analytics Places report shows the scoped expense on
+a map with a list equivalent.
 
 A context is not a second ledger copy. Access, linking, and moving records across
 spaces follow the book and record contracts. A shared trip does not expose a

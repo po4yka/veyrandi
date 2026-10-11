@@ -5923,10 +5923,10 @@ console.log(JSON.stringify({folded, open, first, first2}));
     # ----- location -----
     def test_a_typed_place_saves_on_the_record_shows_on_the_page_and_changes_no_amount(self):
         data = browser(S7_PRELUDE + """
-rec('groceries-2'); const before = st(), start = scroll();
+rec('fees'); const before = st(), start = scroll();
 click('rec-loc-open'); const lvl = {head: head(), text: dialog(), field: !!page.document.getElementById('rec-place')};
 type('rec-place', 'Corner <b>market</b>'); click('rec-loc-done');
-console.log(JSON.stringify({before, after: st(), start, page: scroll(), place: view('groceries-2').location, lvl, sheet: run('UI.sheet'), focus: page.document.activeElement.dataset.action, html: q('#scroll').innerHTML.includes('<b>market</b>')}));
+console.log(JSON.stringify({before, after: st(), start, page: scroll(), place: view('fees').location, lvl, sheet: run('UI.sheet'), focus: page.document.activeElement.dataset.action, html: q('#scroll').innerHTML.includes('<b>market</b>')}));
 """)
         self.assertIn('Add location', data['start'])
         self.assertEqual(data['lvl']['head'], 'Location')
@@ -7471,7 +7471,7 @@ panel('rec:pdf-fail'); click('record-menu'); click('rec-pdf-record'); click('rec
 run("UI.page = null; UI.sheet = null; S.screen = 'capital'; render()"); click('account-page:Everyday'); click('rec-account-menu'); click('rec-pdf-account'); seen.stmt = dialog(); click('rec-pdf-period:last'); seen.empty = dialog(); click('rec-pdf-period:custom'); type('rec-pdf-from', '2026-09-30'); seen.custom = dialog();
 console.log(JSON.stringify(seen));
 """, lang='ru')
-        strip = ('Market', 'Lari account', 'Everyday', 'Savings', 'Cash', 'Supermarket', 'Dinner', 'Salary', 'Rent', 'Utilities', 'Bank fees', 'Train ticket', 'Mobile and cloud services', 'Clinic', 'Dinner with friends', 'Freelance', 'Bus pass', 'Pharmacy', 'Lunch', 'Taxi and train', 'Coffee', 'Video streaming', 'Credit card')
+        strip = ('Central Market', 'Market', 'Lari account', 'Everyday', 'Savings', 'Cash', 'Supermarket', 'Dinner', 'Salary', 'Rent', 'Utilities', 'Bank fees', 'Train ticket', 'Mobile and cloud services', 'Clinic', 'Dinner with friends', 'Freelance', 'Bus pass', 'Pharmacy', 'Lunch', 'Taxi and train', 'Coffee', 'Video streaming', 'Credit card')
         for name, text in data.items():
             for w in sorted(strip, key=len, reverse=True):
                 text = text.replace(w, '')

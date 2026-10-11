@@ -47,7 +47,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
         self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget', 'Add subscription', 'Plans', 'New purchase', 'New expense or event'])
         self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts'])
-        self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
+        self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Places report', 'Export report'])
         for screen, view in data.items():
             self.assertFalse(view['dialog'], screen)
             self.assertGreaterEqual(view['separators'], 1, screen)
@@ -136,7 +136,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['transactions'], ['Hide amounts', 'Export records', 'Calendar'])
         self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar', 'Plans'])
         self.assertEqual(data['capital'], ['Hide amounts', 'Snapshots', 'Valuation basis'])
-        self.assertEqual(data['analytics'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
+        self.assertEqual(data['analytics'], ['Hide amounts', 'Compare periods', 'Categories report', 'Places report', 'Export report'])
 
     def test_russian_menu_labels_and_other_more_controls(self):
         data = browser("""
@@ -151,7 +151,7 @@ const trip = q('[data-action="trip-more"]'); out.tripButton = trip && trip.getAt
 console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импорт выписки', 'Экспорт операций', 'Календарь', 'Корзина']])
-        self.assertEqual(data['analytics'][2], ['Скрыть суммы', 'Сравнить периоды', 'Отчёт по категориям', 'Экспорт отчёта'])
+        self.assertEqual(data['analytics'][2], ['Скрыть суммы', 'Сравнить периоды', 'Отчёт по категориям', 'Отчёт по местам', 'Экспорт отчёта'])
         self.assertEqual(data['subButton'], ['menu', 'false'])
         self.assertEqual(data['sub'], [['Open merchant', ''], ['Edit subscription', ''], ['Pause', ''], ['Cancel subscription', 'danger']])
         if data['tripButton'] is not None:
