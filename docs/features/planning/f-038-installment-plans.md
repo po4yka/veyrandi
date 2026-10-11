@@ -20,4 +20,4 @@ Spread a planned purchase into dated obligations while keeping its full cost and
 
 ## Dependencies and decisions
 
-Purchase cost is recognized once; principal installments sum exactly to it with explicit residual distribution. Repayment principal is not another expense; interest and fees are separate user inputs. Partial/early settlement retains exact coverage. Cancelling the schedule does not waive surviving debt. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).
+Purchase cost is recognized once; principal installments sum exactly to it with explicit residual distribution. Repayment principal is not another expense; interest and fees are separate user inputs. Partial/early settlement retains exact coverage. Cancelling the schedule does not waive surviving debt. The financing cost check ([F-269](../purchase-decisions/f-269-financing-cost-check.md)) uses this payment schedule before a plan is created. See [domain rules](../../domain-model.md) and [logical data](../../data-model.md).

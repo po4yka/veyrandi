@@ -13,6 +13,7 @@ Keep intended purchases and product cover information separate from completed sp
 - Record purchase links, warranty start and end dates, supporting documents, and reminders.
 - Preserve bought, postponed, removed, and expired states without initiating a purchase or claim.
 - Reuse F-200–F-208 for the dedicated purchase/expense planning screen, estimates, funding, scenarios, and actual-payment reconciliation. This feature retains wishlist and warranty evidence; see [planned spending](../../planned-spending/README.md).
+- Reuse [F-261](../purchase-decisions/f-261-waiting-period-reflection.md) for a wait on a wishlist item and [F-262](../purchase-decisions/f-262-decision-outcomes.md) for its decision outcome; this feature keeps the wishlist record.
 
 ## Acceptance
 

@@ -23,6 +23,8 @@ Give the user timely notice of service events and optional daily logging tasks.
 
 Schedule on device with explicit timezone/DST semantics and local notification limits. Default missed reminders become an in-app overdue summary rather than a flood. Generic lock-safe text is default. Calendar exports require permission. There is no application-server scheduler.
 
+Purchase decision topics use the same controls: wait ended ([F-261](../purchase-decisions/f-261-waiting-period-reflection.md)), purchase review, and return window ([F-263](../purchase-decisions/f-263-purchase-review-return-windows.md)).
+
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and
 [security and recovery](../../architecture/security-and-recovery.md) as applicable.
