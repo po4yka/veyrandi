@@ -23,6 +23,14 @@ import VeyrandiCore
         #expect(!DraftReviewDetails().annotations(applying: nil).excludedFromReports)
     }
 
+    @Test func theReviewedPlaceReachesTheAcceptedEvent() throws {
+        let fixture = try LedgerFixture()
+        let place = ScopedReference<Place>(spaceID: fixture.metadata.spaceID, id: .init())
+        let details = DraftReviewDetails(associations: .init(place: place))
+        #expect(details.annotations().place == place)
+        #expect(DraftReviewDetails().annotations().place == nil)
+    }
+
     @Test func aRuleExcludesAnEventThatTheReviewLeftIncluded() throws {
         let fixture = try LedgerFixture()
         let rules = [

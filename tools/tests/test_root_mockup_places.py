@@ -2,6 +2,7 @@
 import decimal
 import json
 import os
+import re
 import pathlib
 import subprocess
 import unittest
@@ -14,8 +15,13 @@ RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
 def browser(script):
     source = f"""const {{loadMockup}} = require({json.dumps(str(RUNTIME))}); const page = loadMockup({json.dumps(str(MOCKUP))}); page.run('render()');
 const q = (s) => page.document.querySelector(s), qa = (s) => page.document.querySelectorAll(s);
-const open = () => {{ page.run("S.screen = 'analytics'; render()"); q('[data-action="places-page"]').click(); }};
+const open = () => {{ page.run("UI.page = null; UI.sheet = null; UI.menu = null; S.screen = 'analytics'; render()"); q('[data-action="places-page"]').click(); }};
 const pin = (key) => q(`.spm-pin[data-key="${{key}}"]`);
+const click = (action) => {{ const el = q(`[data-action="${{action}}"]`); if (!el) throw new Error('missing ' + action); el.click(); }};
+const type = (id, v) => {{ const i = page.document.getElementById(id); if (!i) throw new Error('missing field ' + id); i.value = v; i.dispatchEvent({{type: 'input'}}); }};
+const record = (id) => {{ page.run("UI.page = null; UI.sheet = null; UI.menu = null; S.screen = 'transactions'; render()"); click('record:' + id); }};
+const label = (key) => pin(key)?.getAttribute('aria-label') ?? null;
+const panel = (act) => {{ const el = q(`#panel [data-act="${{act}}"]`); if (!el) throw new Error('missing panel ' + act); el.click(); }};
 {script}"""
     result = subprocess.run(['node', '-e', source], capture_output=True, text=True, timeout=20)
     if result.returncode:
@@ -53,7 +59,7 @@ console.log(JSON.stringify({reportRow, pins, summary, subtitle, rows, lead, ledg
                 for r in rs:
                     by_cat[r['category']] = by_cat.get(r['category'], 0) - decimal.Decimal(r['amount'])
                 category = data['cats'][max(by_cat, key=by_cat.get)][0]
-                expected.append((key, place['name'], category, -sum(decimal.Decimal(r['amount']) for r in rs), len(rs)))
+                expected.append((key, f"{place['name']}, {place['address']}" if place['address'] else place['name'], category, -sum(decimal.Decimal(r['amount']) for r in rs), len(rs)))
         expected.sort(key=lambda x: -x[3])
         placed = {i for p in data['places'] for i in p['ids']}
         off = [r for r in data['ledger'] if decimal.Decimal(r['amount']) < 0 and r['id'] not in placed]
@@ -70,12 +76,13 @@ console.log(JSON.stringify({reportRow, pins, summary, subtitle, rows, lead, ledg
         self.assertEqual(data['subtitle'], '1–24 Sep')
         self.assertIn('1–24 Sep · spent at 7 places', data['lead'])
         self.assertIn('Includes amounts converted at the rate of each record.', data['lead'])
-        # one pin per place, largest total first, keyed by the place, with the name, the category, the total, and the records in the label
+        # one pin per place, largest total first, keyed by the place, with the name, the address, the category, the total, and the records in the label
         self.assertEqual(data['pins'], [[str(key), f"{name}, {category}, {money(total)}, {records(n)}"] for key, name, category, total, n in expected])
         # the list is the same places with the same totals, then the records that are not on the map
         self.assertEqual([r['action'] for r in data['rows']], [f"spm-records:{key}" for key, *_ in expected] + ['spm-off'])
-        for row, (_key, name, _category, total, n) in zip(data['rows'], expected):
-            self.assertIn(name, row['text'])
+        for row, (key, name, _category, total, n) in zip(data['rows'], expected):
+            self.assertIn(data['places'][key]['name'], row['text'])
+            self.assertIn(data['places'][key]['address'], row['text'], 'the address tells two places with one name apart')
             self.assertIn(money(total), row['text'])
             self.assertIn(records(n), row['text'])
         self.assertIn(money(off_total), data['rows'][-1]['text'])
@@ -112,7 +119,7 @@ console.log(JSON.stringify({card, focus, pressed, sheet, rows, after: q('.spm-ca
 open();
 pin(5).click();
 const before = qa('.spm-pin').map((x) => x.dataset.key);
-page.run("recInPlace('coffee', { location: 'City Pharmacy' }, true); render()");
+page.run("recInPlace('coffee', { location: 'City Pharmacy', placeKey: 5 }, true); render()");
 console.log(JSON.stringify({before, after: qa('.spm-pin').map((x) => x.dataset.key), name: q('#spm-name').textContent, card: q('.spm-card').textContent}));
 """)
         self.assertNotEqual(data['before'], data['after'], 'the edit re-sorts the places')
@@ -122,16 +129,82 @@ console.log(JSON.stringify({before, after: qa('.spm-pin').map((x) => x.dataset.k
 
     def test_a_location_edit_moves_the_record_to_the_new_place(self):
         data = browser("""
-page.run("S.screen = 'analytics'; UI.page = 'record:coffee'; render()");
-q('[data-action="rec-loc-open"]').click();
-page.run("REC.loc.place = 'Tbilisi, city centre'");
-q('[data-action="rec-loc-done"]').click();
-page.run('UI.page = null; UI.sheet = null; render()');
+page.run("REC.panel.location = 'allowed'"); record('coffee');
+click('rec-loc-open'); click('rec-loc-here'); click('rec-loc-done');
 open();
 console.log(JSON.stringify(qa('.spm-pin').map((x) => x.getAttribute('aria-label'))));
 """)
         self.assertIn('Tbilisi, city centre, Eating out, €3.60, 1 record', data)
         self.assertFalse(any(label.startswith('Morning Coffee') for label in data))
+
+    def test_a_refund_lowers_the_total_of_its_place_and_the_parts_still_add_up_to_the_expense(self):
+        data = browser("""
+open(); const before = {pin: label(0), card: q('.spm-card').textContent};
+record('supermarket'); click('record-menu'); click('rec-refund'); type('entry-amount', '10'); click('entry-save'); click('rec-done');
+open();
+console.log(JSON.stringify({before, pin: label(0), card: q('.spm-card').textContent, expense: page.run('D.expense'), on: page.run('anPlaces().minor'), off: page.run('actualSum(anPlaces().off, -1)'), refund: page.run('REC.ledger[0]')}));
+""")
+        self.assertEqual(data['refund']['kind'], 'refund')
+        self.assertEqual(data['refund']['placeKey'], 0, 'a linked refund keeps the place of the purchase')
+        self.assertIn('€158.90, 4 records', data['before']['pin'])
+        self.assertEqual(data['pin'], 'Corner Supermarket, 14 Chavchavadze Ave, Tbilisi, Groceries, €148.90, 5 records')
+        self.assertIn('€449.53 spent at 7 places', data['card'])
+        self.assertEqual(data['expense'], 1368.22)
+        self.assertEqual(data['on'] + data['off'], 136822, 'the places and the records not on the map add up to the expense')
+
+    def test_an_excluded_record_counts_nowhere_on_the_map(self):
+        data = browser("""
+const amount = page.run("-D.monthActual.find((r) => r.id === 'groceries-6').amountMinor");
+record('groceries-6'); click('rec-excl');
+open(); pin(4).click();
+console.log(JSON.stringify({amount, pin: label(4), card: q('.spm-card').textContent, expense: page.run('D.expense'), on: page.run('anPlaces().minor'), off: page.run('actualSum(anPlaces().off, -1)')}));
+""")
+        rest = decimal.Decimal(8420 - data['amount']) / 100
+        self.assertEqual(data['pin'], f"Central Market, 2 Tsinamdzghvrishvili St, Tbilisi, Groceries, {money(rest)}, 1 record")
+        self.assertIn('Records1', data['card'])
+        self.assertIn(f"Total spent{money(rest)}", data['card'])
+        self.assertEqual(data['on'] + data['off'], round(decimal.Decimal(str(data['expense'])) * 100))
+
+    def test_search_keeps_the_position_of_a_chosen_place_and_two_places_with_one_name_stay_apart(self):
+        data = browser("""
+record('lunch'); click('rec-loc-open'); type('rec-place', 'corner');
+const sug = q('#rec-loc-sug').textContent;
+click('rec-loc-result:0'); const chosen = q('[data-action="rec-loc-result:0"]')?.getAttribute('aria-checked'); click('rec-loc-done');
+const view = page.run("recordView('lunch')");
+open(); const labels = qa('.spm-pin').map((x) => x.getAttribute('aria-label'));
+click('spm-view'); const rows = qa('#scroll .row-main').map((x) => x.textContent);
+console.log(JSON.stringify({sug, chosen, view, labels, rows, place: page.run(`AN_PLACES[${view.placeKey}]`)}));
+""")
+        self.assertIn('Saved places', data['sug'])
+        self.assertIn('14 Chavchavadze Ave, Tbilisi', data['sug'])
+        self.assertIn('Apple Maps', data['sug'])
+        self.assertIn('5 Pekini Ave, Tbilisi', data['sug'])
+        self.assertEqual(data['chosen'], 'true')
+        self.assertEqual(data['view']['location'], 'Corner Supermarket')
+        self.assertEqual((data['place']['address'], data['place']['x'], data['place']['y']), ('5 Pekini Ave, Tbilisi', 88, 36), 'the chosen result keeps its address and position')
+        corners = [x for x in data['labels'] if x.startswith('Corner Supermarket')]
+        self.assertEqual(len(corners), 2, 'two places with one name are two pins')
+        self.assertIn('Corner Supermarket, 5 Pekini Ave, Tbilisi, Eating out, €12.40, 1 record', corners)
+        self.assertFalse(any(x.startswith('Old Town Bistro') for x in data['labels']))
+        self.assertEqual(sum('Corner Supermarket' in r for r in data['rows']), 2)
+        self.assertTrue(any('5 Pekini Ave, Tbilisi' in r for r in data['rows']))
+
+    def test_a_typed_name_without_a_result_is_a_place_without_a_map_position(self):
+        data = browser("""
+open(); const before = q('.spm-card').textContent;
+record('coffee'); click('rec-loc-open'); type('rec-place', 'Grandma'); const none = q('#rec-loc-sug').textContent; click('rec-loc-done');
+record('lunch'); click('rec-loc-open'); type('rec-place', 'Grand'); const saved = q('#rec-loc-sug').textContent; click('rec-loc-cancel');
+open(); click('spm-off');
+console.log(JSON.stringify({before, none, saved, card: q('.spm-card').textContent, view: page.run("recordView('coffee')"), sheet: q('[role="dialog"]').querySelectorAll('[data-action^="record:"]').map((x) => x.dataset.action)}));
+""")
+        self.assertIn('No results. Done saves the name without a map position.', data['none'])
+        self.assertIn('Grandma', data['saved'])
+        self.assertIn('No map position', data['saved'])
+        self.assertEqual(data['view']['location'], 'Grandma')
+        self.assertIn('Not on the map: 8 records', data['before'])
+        self.assertIn('€455.93 spent at 6 places', data['card'])
+        self.assertIn('Not on the map: 9 records', data['card'])
+        self.assertIn('record:coffee', data['sheet'])
 
     def test_escape_a_map_tap_and_back_close_with_focus_where_the_person_was(self):
         data = browser("""
@@ -185,12 +258,14 @@ console.log(JSON.stringify({hidden, state, emptyCard: q('.spm-card').textContent
         self.assertIn('Add a place in the Location field of a record.', data['emptyCard'])
         self.assertEqual(data['pins'], 0)
 
-    def test_russian_copy_and_the_location_consent_names_the_kept_position(self):
+    def test_russian_copy_and_no_device_only_privacy_claim(self):
         data = browser("""
 page.run("S.lang = 'ru'"); open();
 const card = q('.spm-card').textContent, toolbar = q('.toolbar').textContent, view = q('[data-action="spm-view"]').getAttribute('aria-label');
-pin(0).click();
-console.log(JSON.stringify({card, toolbar, view, place: q('.spm-card').textContent}));
+pin(0).click(); const place = q('.spm-card').textContent;
+record('lunch'); click('rec-loc-open'); type('rec-place', 'corner'); const sug = q('#rec-loc-sug').textContent, foot = q('#rec-loc-foot').textContent;
+type('rec-place', 'zzz'); const none = q('#rec-loc-sug').textContent; click('rec-loc-here'); const ask = q('[role="alertdialog"]')?.textContent || '';
+console.log(JSON.stringify({card, toolbar, view, place, sug, foot, none, ask}));
 """)
         self.assertIn('потрачено в 7 местах', data['card'])
         self.assertIn('Не на карте: 8 операций', data['card'])
@@ -198,9 +273,94 @@ console.log(JSON.stringify({card, toolbar, view, place: q('.spm-card').textConte
         self.assertEqual(data['view'], 'Показать списком')
         self.assertIn('Потрачено', data['place'])
         self.assertIn('Последняя операция24\xa0сен', data['place'])
+        self.assertIn('Сохранённые места', data['sug'])
+        self.assertIn('Карты Apple', data['sug'])
+        self.assertIn('Выберите результат, чтобы сохранить его положение на карте.', data['sug'])
+        self.assertIn('Ничего не найдено.', data['none'])
+        self.assertEqual(data['foot'], 'Поиск места и карта работают через Карты Apple: они получают текст поиска или область карты. Место не отправляется на разбор.')
+        self.assertIn('Чтобы назвать место, Карты Apple получают ваше местоположение.', data['ask'])
+        for text in (data['sug'], data['foot'], data['none'], data['ask']):
+            # place names and addresses stay as typed; everything else is Russian
+            rest = re.sub(r'Corner Supermarket|Chavchavadze Ave|Pekini Ave|Tbilisi|Apple|Veyrandi', '', text)
+            self.assertEqual(re.findall(r'[A-Za-z]{3,}', rest), [], text)
         source = MOCKUP.read_text()
         self.assertNotIn('Coordinates are not kept', source)
-        self.assertIn('Veyrandi saves the place and its map position with the record. Both stay on your devices.', source)
+        self.assertNotIn('Both stay on your devices', source)
+        self.assertNotIn('Location stays on your devices', source)
+
+    def test_a_saved_place_a_retyped_name_and_an_exact_name_keep_the_place_and_a_failed_save_adds_none(self):
+        data = browser("""
+const count = () => page.run('AN_PLACES.length'), key = (id) => page.run(`recordView('${id}').placeKey`);
+const start = count();
+record('lunch'); click('rec-loc-open'); type('rec-place', 'market'); click('rec-loc-pick:4'); const picked = q('[data-action="rec-loc-pick:4"]').getAttribute('aria-checked'); click('rec-loc-done');
+const pick = key('lunch');
+record('supermarket'); click('rec-loc-open'); type('rec-place', 'pekini'); click('rec-loc-result:0'); click('rec-loc-done');
+const pekini = key('supermarket'); /* now two saved places are named Corner Supermarket */
+record('supermarket'); click('rec-loc-open'); type('rec-place', 'Corner Supermarke'); type('rec-place', 'Corner Supermarket'); click('rec-loc-done');
+const retyped = key('supermarket') === pekini;
+record('coffee'); click('rec-loc-open'); type('rec-place', 'vake clinic'); click('rec-loc-done');
+const exact = key('coffee');
+record('fees'); click('rec-loc-open'); type('rec-place', 'Kiosk'); panel('rec:save-fail'); click('rec-loc-done');
+const failed = {count: count(), alert: q('[role="dialog"] [role="alert"]')?.textContent || ''}; click('rec-loc-cancel'); panel('rec:save-ok');
+const afterCancel = count();
+record('fees'); click('rec-loc-open'); type('rec-place', 'Kiosk'); panel('rec:save-fail'); click('rec-loc-done'); click('rec-loc-retry'); panel('rec:save-ok'); click('rec-loc-retry');
+console.log(JSON.stringify({start, picked, pick, retyped, exact, failed, afterCancel, retried: count(), fees: page.run("recordView('fees')")}));
+""")
+        self.assertEqual(data['picked'], 'true')
+        self.assertEqual(data['pick'], 4, 'a chosen saved place is the place of the record')
+        self.assertTrue(data['retyped'], 'retyping the name of the current place keeps the place, even when another place has that name')
+        self.assertEqual(data['exact'], 6, 'the full name of one saved place picks it')
+        self.assertIn('Could not save', data['failed']['alert'])
+        self.assertEqual(data['failed']['count'], data['start'] + 1, 'a failed save adds no place')
+        self.assertEqual(data['afterCancel'], data['start'] + 1)
+        self.assertEqual(data['retried'], data['start'] + 2, 'the Pekini result and Kiosk; Retry adds Kiosk once')
+        self.assertEqual((data['fees']['location'], data['fees']['placeKey']), ('Kiosk', data['start'] + 1))
+
+    def test_a_draft_adds_its_new_place_on_save_and_a_linked_refund_keeps_the_purchase_place(self):
+        data = browser("""
+const start = page.run('AN_PLACES.length');
+page.run("UI.page = null; S.screen = 'transactions'; render()"); click('add'); click('entry:Expense'); click('rec-loc-open:draft'); type('rec-place', 'dry bridge'); click('rec-loc-result:3'); click('rec-loc-done');
+const pending = page.run('AN_PLACES.length');
+type('entry-amount', '9.00'); click('entry-save'); click('rec-done');
+const saved = page.run('REC.ledger[0]'), place = page.run('AN_PLACES[AN_PLACES.length - 1]');
+page.run("UI.page = null; UI.entry = null; S.screen = 'transactions'; render()"); click('add'); click('entry:Expense'); click('rec-loc-open:draft'); type('rec-place', 'Airport'); click('rec-loc-done'); click('close'); click('discard-entry');
+const discarded = page.run('AN_PLACES.length');
+page.run("UI.page = null; UI.sheet = null; UI.entry = null; S.screen = 'transactions'; render()"); click('add'); page.run("recOpenEntry({ kind: 'Refund' }); handleAction('entry-link-pick:supermarket')");
+console.log(JSON.stringify({start, pending, saved, place, discarded, link: page.run('({ location: UI.entry.location, placeKey: UI.entry.placeKey })')}));
+""")
+        self.assertEqual(data['pending'], data['start'], 'Done on a draft adds no place yet')
+        self.assertEqual(data['saved']['location'], 'Dry Bridge Market')
+        self.assertEqual(data['saved']['placeKey'], data['start'])
+        self.assertEqual((data['place']['address'], data['place']['x'], data['place']['y']), ('Dry Bridge, Tbilisi', 64, 70))
+        self.assertEqual(data['discarded'], data['start'] + 1, 'a discarded draft adds no place')
+        self.assertEqual(data['link'], {'location': 'Corner Supermarket', 'placeKey': 0})
+
+    def test_suggestions_match_the_address_escape_a_typed_name_and_typing_adds_no_listeners(self):
+        data = browser("""
+record('lunch'); click('rec-loc-open');
+const dialog = q('[role="dialog"]'), before = (dialog.listeners.keydown || []).length;
+type('rec-place', 'Pekini'); const address = q('#rec-loc-sug').textContent;
+type('rec-place', 'P'); type('rec-place', 'Pe'); type('rec-place', 'Pek');
+const after = (dialog.listeners.keydown || []).length;
+type('rec-place', '<b>x</b>'); const html = q('#rec-loc-sug').innerHTML;
+console.log(JSON.stringify({address, before, after, html}));
+""")
+        self.assertIn('Corner Supermarket', data['address'])
+        self.assertIn('5 Pekini Ave, Tbilisi', data['address'])
+        self.assertEqual(data['after'], data['before'], 'a redraw of the suggestions binds clicks only')
+        self.assertNotIn('<b>', data['html'])
+
+    def test_the_privacy_text_names_apple_maps_and_the_members_of_a_shared_space(self):
+        data = browser("""
+record('groceries-2'); click('rec-loc-open'); click('rec-loc-here'); const ask = q('[role="alertdialog"]')?.textContent || ''; click('rec-loc-cancel');
+record('groceries-2'); click('rec-loc-open'); const own = q('#rec-loc-foot').textContent; click('rec-loc-cancel');
+page.run("ST.spaces.find((s) => s.id === 'personal').shared = true"); record('groceries-2'); click('rec-loc-open'); const shared = q('#rec-loc-foot').textContent;
+console.log(JSON.stringify({ask, own, shared}));
+""")
+        self.assertIn('Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.', data['ask'])
+        self.assertNotIn('devices', data['ask'])
+        self.assertEqual(data['own'], 'Place search and the map use Apple Maps, which receives the search text or the map area. Location is not sent for analysis.')
+        self.assertEqual(data['shared'], 'Place search and the map use Apple Maps, which receives the search text or the map area. Members of this space see the place. Location is not sent for analysis.')
 
 
 if __name__ == '__main__':

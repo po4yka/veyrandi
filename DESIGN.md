@@ -797,9 +797,14 @@ the financial meaning. A missing cover or denied location permission leaves the
 page usable. Multiple currencies retain original values and expose conversion
 basis when showing a total. Maps have a location/list equivalent.
 **Owner decision (2026-10-11):** a place keeps its map position. The location
-consent says that the place and its position are saved with the record and stay
-on the person's devices. The Analytics Places report shows the scoped expense on
-a map with a list equivalent.
+consent says that the place and its position are saved with the record. Place
+search, the current place, and the map use Apple Maps. The Location level says
+that Apple Maps receives the search text or the map area. In a shared space, it
+also says that members see the place. A record refers to its place, not to a
+name, so two places with one name stay apart. A name saved without a search
+result is a place without a map position. The Analytics Places report shows the
+scoped expense on a map with a list equivalent. A refund lowers the total of its
+place, and a record left out of reports counts nowhere.
 
 A context is not a second ledger copy. Access, linking, and moving records across
 spaces follow the book and record contracts. A shared trip does not expose a

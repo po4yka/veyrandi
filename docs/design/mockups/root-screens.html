@@ -5539,8 +5539,8 @@ function handleAction(action, el) {
   if (action === 'keep-entry') { keepEntry(); return; }
   if (action === 'discard-entry') { closeSheet(true); return; }
 }
-function bindActions() {
-  document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
+function bindClicks(els) { /* also for a part that is redrawn without render(), such as the place suggestions */
+  els.forEach((el) => el.addEventListener('click', (event) => {
     if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
     MO.origin = { action: el.dataset.action, rect: moRect(el) };
@@ -5550,6 +5550,9 @@ function bindActions() {
     handleAction(el.dataset.action, el);
     if (opener && !UI.sheet && !UI.trashAsk && !UI.menu) focusAction(opener); /* DESIGN.md §11: focus returns to the initiating control */
   }));
+}
+function bindActions() {
+  bindClicks(document.querySelectorAll('.app [data-action]'));
   document.querySelectorAll('.app [role="button"][data-action]').forEach((el) => el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!el.closest('.ask') && !el.classList.contains('ask-dim')) UI.askFrom = el.dataset.action; handleAction(el.dataset.action, el); } }));
   document.getElementById('ai-query')?.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAction('ai-submit', event.target); } });
   document.querySelectorAll('.sent[data-summary-category]').forEach((sentence) => {
@@ -6649,31 +6652,33 @@ ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
     + `<h3>${tr('Category')}</h3><div class="rows">${cats.map((id) => row({ lead: glyph(id), t: esc(categoryName(id)), s: AN.report.category === id ? tr('Selected') : '', route: 'an-filter-set:category:' + id, chev: false })).join('')}</div>`, false, el);
 };
 /* ===== 4. Places report: the spending map. MapKit Map in the muted standard style with one Annotation per place, a place card, and the list as its equivalent (DESIGN.md §8). The SVG streets are a stand-in for MapKit. A place keeps its name, address, and map position (owner decision 2026-10-11). Prefix spm. ===== */
-/* x and y put the pin in the visible map region, in percent of its size; native work reads Place.location. A record names its place in its Location field, so a Location edit moves the record. The index in AN_PLACES is the stable place key. */
+/* The place store. x and y put the pin in the visible map region, in percent of its size, and are null for a place without a map position; native work reads Place.location. A record refers to its place by placeKey, the index in AN_PLACES (append only), and shows the place name in location (native: LedgerEventAnnotations.place). Two places with one name stay separate. ref names the Apple Maps result that a place came from (native: the map item identifier). ids seeds the fixture records. */
 const AN_PLACES = [
   { name: 'Corner Supermarket', address: '14 Chavchavadze Ave, Tbilisi', x: 22, y: 8, ids: ['groceries-2', 'groceries-9', 'groceries-13', 'supermarket'] },
   { name: 'Riverside Kitchen', address: '7 Erekle II St, Tbilisi', x: 52, y: 30, ids: ['dinner-3', 'dinner-5', 'dinner-17'] },
   { name: 'Old Town Bistro', address: '21 Leselidze St, Tbilisi', x: 80, y: 14, ids: ['lunch'] },
   { name: 'Morning Coffee', address: '3 Abashidze St, Tbilisi', x: 12, y: 46, ids: ['coffee'] },
-  { name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56, ids: ['groceries-6', 'market'] },
+  { name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56, ids: ['groceries-6', 'market'], ref: 'mk-central-market' },
   { name: 'City Pharmacy', address: '40 Rustaveli Ave, Tbilisi', x: 48, y: 78, ids: ['pharmacy'] },
   { name: 'Vake Clinic', address: '9 Paliashvili St, Tbilisi', x: 16, y: 94, ids: ['health-16'] },
-  { name: 'Tbilisi, city centre', address: '', x: 38, y: 54, ids: [] }, /* REC_PLACE_HERE: Use current place on the Location level; the person's position when location is allowed */
+  { name: 'Tbilisi, city centre', address: '', x: 38, y: 54, ids: [], here: true }, /* Use current place on the Location level; the person's position when location is allowed */
 ];
-AN_PLACES.forEach((p) => p.ids.forEach((id) => { RECORD_EXTRAS[id] = { ...(RECORD_EXTRAS[id] || {}), location: p.name }; }));
+AN_PLACES.forEach((p, key) => p.ids.forEach((id) => { RECORD_EXTRAS[id] = { ...(RECORD_EXTRAS[id] || {}), location: p.name, placeKey: key }; }));
 const SPM = { view: 'map', sel: -1, pan: 0, inset: null }; /* sel is a place key, so a re-sort after an edit keeps the selected place */
-const spmAt = (r) => (recordView(r.id) || r).location || '';
+const spmAt = (r) => (recordView(r.id) || r).placeKey ?? null;
+const spmOnMap = (key) => Number.isInteger(key) && AN_PLACES[key] != null && AN_PLACES[key].x != null;
 const spmAtText = (n) => (S.lang === 'ru' ? `потрачено в ${n} ${new Intl.PluralRules('ru-RU').select(n) === 'one' ? 'месте' : 'местах'}` : `spent at ${n} ${n === 1 ? 'place' : 'places'}`);
-/* the expense of the scope by place: the places with records, largest total first, and the records with no place on the map */
+/* the expense of the scope by place with the ledger rules (recIsSpend, actualSum): a refund lowers the total of its place, an excluded record counts nowhere; the places with a map position, largest total first, and the records with no place or a place without a position */
 function anPlaces() {
-  const spend = analyticsScope().records.filter((r) => r.amountMinor < 0);
+  const spend = analyticsScope().records.filter(recIsSpend);
   const on = AN_PLACES.map((p, key) => {
-    const records = spend.filter((r) => spmAt(r) === p.name).sort((a, b) => b.date.localeCompare(a.date));
+    if (!spmOnMap(key)) return null;
+    const records = spend.filter((r) => spmAt(r) === key).sort((a, b) => b.date.localeCompare(a.date));
     if (!records.length) return null;
     const cat = [...new Set(records.map((r) => r.category))].map((c) => [c, actualSum(records.filter((r) => r.category === c), -1)]).sort((a, b) => b[1] - a[1])[0][0];
     return { ...p, key, records, cat, minor: actualSum(records, -1), last: records[0].date };
   }).filter(Boolean).sort((a, b) => b.minor - a.minor);
-  const off = spend.filter((r) => !AN_PLACES.some((p) => p.name === spmAt(r)));
+  const off = spend.filter((r) => !spmOnMap(spmAt(r)));
   return { on, off, minor: actualSum(on.flatMap((p) => p.records), -1) };
 }
 const spmSpent = (d) => `${m(d.minor / 100)} ${esc(spmAtText(d.on.length))}`;
@@ -6687,7 +6692,7 @@ const spmMap = () => `<svg class="spm-streets" viewBox="0 0 100 160" preserveAsp
   <path class="road" d="M-60 14L160 8M-60 50L160 42M-60 92L160 100M-60 116L160 126M-60 140L160 150M12 -40L16 200M46 -40L42 200M82 -40L88 200M24 70L70 20M30 160L92 92"/>
   <path class="road major" d="M-60 30L160 22M-60 72L160 82M28 -40L34 200M62 -40L58 200"/></svg>`;
 function spmPin(p) {
-  const sel = SPM.sel === p.key, label = [p.name, categoryName(p.cat), hiddenAmounts ? '' : fmt(p.minor / 100), anRecords(p.records.length)].filter(Boolean).join(', ');
+  const sel = SPM.sel === p.key, label = [p.name, p.address, categoryName(p.cat), hiddenAmounts ? '' : fmt(p.minor / 100), anRecords(p.records.length)].filter(Boolean).join(', ');
   return `<button type="button" class="spm-pin${sel ? ' sel' : ''}" style="left:${p.x}%;top:${p.y}%;${cc(p.cat)}" data-action="spm-pin:${sel ? -1 : p.key}" data-key="${p.key}" aria-pressed="${sel}" aria-label="${esc(label)}"><span class="spm-dot">${lc(CAT[p.cat][1], { size: 18 })}</span>${hiddenAmounts ? '' : `<span class="spm-amt">${fmt(p.minor / 100)}</span>`}</button>`;
 }
 /* the card: the scope summary until a pin is selected, then the place with its total, records, and latest record for the scope (the native sheet at a small detent with background interaction) */
@@ -6707,7 +6712,7 @@ function spmCard(d) {
 /* the list equivalent: the same places and totals as rows, and the records with no place on the map */
 function spmList(d) {
   const scope = analyticsScope();
-  const rows = d.on.map((p) => row({ lead: glyph(p.cat), t: esc(p.name), s: `${esc(anRecords(p.records.length))} · ${esc(anDate(p.last))}`, amt: m(p.minor / 100), route: `spm-records:${p.key}` }));
+  const rows = d.on.map((p) => row({ lead: glyph(p.cat), t: esc(p.name), s: esc([p.address, anRecords(p.records.length), anDate(p.last)].filter(Boolean).join(' · ')), amt: m(p.minor / 100), route: `spm-records:${p.key}` }));
   if (d.off.length) rows.push(row({ lead: `<div class="g">${sf('location.slash')}</div>`, t: esc(tr('Not on the map')), s: esc(anRecords(d.off.length)), amt: m(actualSum(d.off, -1) / 100), route: 'spm-off' }));
   const conv = d.on.concat({ records: d.off }).some((p) => p.records.some((r) => r.originalAmount)) ? `<div class="cap">${esc(tr('Includes amounts converted at the rate of each record.'))}</div>` : '';
   const body = d.on.length ? sec({ title: 'All places', chev: false, body: `<div class="rows">${rows.join('')}</div>` }) : `<p class="private-note">${esc(tr('No expense in this period has a place.'))} ${esc(tr('Add a place in the Location field of a record.'))}</p>${d.off.length ? `<div class="rows">${rows.join('')}</div>` : ''}`;
@@ -6761,7 +6766,7 @@ const spmPrevClose = ACTION_HANDLERS['page-close'];
 ACTION_HANDLERS['page-close'] = (...a) => { const from = pageDef()?.key === 'places', r = spmPrevClose(...a); if (from) document.querySelector('[data-action="places-page"]')?.focus({ preventScroll: true }); return r; }; /* Back returns focus to the Places row */
 ACTION_HANDLERS['spm-view'] = () => { SPM.view = SPM.view === 'map' ? 'list' : 'map'; SPM.sel = -1; render(); document.querySelector('[data-action="spm-view"]')?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['spm-pin'] = (arg) => { spmSelect(Number(arg)); };
-ACTION_HANDLERS['spm-records'] = (arg) => { const p = anPlaces().on.find((x) => x.key === Number(arg)); if (!p) return; showSheet(() => p.name, () => `<p>${spmCount(p.records)}</p><div class="rows">${p.records.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
+ACTION_HANDLERS['spm-records'] = (arg) => { const p = anPlaces().on.find((x) => x.key === Number(arg)); if (!p) return; showSheet(() => p.name, () => `${p.address ? `<p>${esc(p.address)}</p>` : ''}<p>${spmCount(p.records)}</p><div class="rows">${p.records.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
 ACTION_HANDLERS['spm-off'] = () => { const d = anPlaces(); showSheet(() => 'Not on the map', () => `<p>${esc(tr('These expense records have no place or no map position.'))}</p><p>${spmCount(d.off)}</p><div class="rows">${d.off.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageDef()?.key === 'places' && SPM.sel >= 0 && !UI.sheet && !UI.menu) { e.preventDefault(); spmSelect(-1); } }); /* iPad keyboard: Escape closes the place card */
 Object.assign(RU_COPY, {
@@ -8217,7 +8222,7 @@ const recSnap = (d) => JSON.stringify([d.kind, d.amount, d.cur, d.account, d.pay
 function recNewDraft(o = {}) {
   const kind = o.kind || 'Expense', account = o.account || recDefaultAccount(), a = recAcctByName(account);
   const d = { kind, mode: ST.entry === 'amount' && kind === 'Expense' && !o.edit ? 'amount' : 'full', method: 'form', amount: '', cur: a ? a.units[0] : 'EUR', curChosen: false, account, payee: '', cat: '', catFromRule: '', catManual: false, note: '', tags: [], date: REC_TODAY,
-    context: undefined, excluded: false, location: null, attachment: null, rate: null, moreOpen: REC.moreOpen, dupDismissed: '', draftId: null, reviewIndex: null, source: null, dirty: false, saveToken: '', invalid: '', origin: null, ...o };
+    context: undefined, excluded: false, location: null, placeKey: null, placeNew: null, attachment: null, rate: null, moreOpen: REC.moreOpen, dupDismissed: '', draftId: null, reviewIndex: null, source: null, dirty: false, saveToken: '', invalid: '', origin: null, ...o };
   if (hiddenAmounts) d.amount = ''; /* only the digits that are typed now may show */
   d.acctManual = !!o.account; d.tagsManual = !!o.tags; /* S6: an account or tags that the caller gave are the person's choice */
   REC_TYPES[kind]?.init?.(d);
@@ -8291,7 +8296,7 @@ function recSave(d) {
     const title = payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
     const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: refund ? 'refund' : income ? 'income' : 'expense', cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
-    if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) rec.location = d.location; if (d.evidence) rec.evidence = d.evidence; /* S7 */
+    if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
     if (payee) rec.payee = payee; if (d.note.trim()) rec.note = d.note.trim(); if (d.tags.length) rec.tags = [...d.tags]; if (d.context) rec.trip = d.context; if (d.excluded) rec.excluded = true;
     if (refund && d.refundOf) rec.refundOf = d.refundOf; if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
     if (cs.catId) { rec.catName = cs.catName; rec.catSym = cs.catSym; rec.catId = cs.catId; }
@@ -9282,7 +9287,7 @@ function recOpenRefund(id, el) {
   const r = recOrigOf(id); if (!r || isReadOnly() || r.amountMinor >= 0 || r.kind === 'refund') return;
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor);
   UI.entry = null;
-  recOpenEntry({ kind: 'Refund', method: 'refund', mode: 'full', refundOf: r.id, refundFixed: true, payee: payeeOf(r), cat: r.category in CAT && r.category !== 'uncat' && recCats('Refund').some((c) => c.id === r.category) ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), fresh: true }, el);
+  recOpenEntry({ kind: 'Refund', method: 'refund', mode: 'full', refundOf: r.id, refundFixed: true, payee: payeeOf(r), cat: r.category in CAT && r.category !== 'uncat' && recCats('Refund').some((c) => c.id === r.category) ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), location: (recordView(r.id) || r).location || null, placeKey: (recordView(r.id) || r).placeKey ?? null, fresh: true }, el); /* the refund keeps the place of the purchase, so it lowers that place in the Places report */
 }
 function recLinkBody() {
   const sp = stSpace(), list = (stOwn() ? D.ledger : recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }))).filter((x) => x.amountMinor < 0 && x.kind !== 'refund' && !x.groupId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
@@ -9292,7 +9297,7 @@ function recLinkBody() {
 Object.assign(ACTION_HANDLERS, {
   'rec-refund': (_a, el) => { const id = UI.page && UI.page.startsWith('record:') ? UI.page.slice(7) : currentRecordId(); if (id) recOpenRefund(id, el); },
   'entry-link': (_a, el) => { recRetain(); recOpen('link', () => 'Link purchase', recLinkBody, el); },
-  'entry-link-pick': (id) => { const d = UI.entry, r = recOrigOf(id); if (!d || !r) return; d.refundOf = id; if (!d.payee.trim()) d.payee = payeeOf(r); if (!d.cat && r.category in CAT && recCats('Refund').some((c) => c.id === r.category)) { d.cat = r.category; d.catManual = true; } backToSourceRecords(); },
+  'entry-link-pick': (id) => { const d = UI.entry, r = recOrigOf(id); if (!d || !r) return; d.refundOf = id; if (!d.location) { const v = recordView(r.id) || r; d.location = v.location || null; d.placeKey = v.placeKey ?? null; d.placeNew = null; } /* the refund keeps the place of the purchase */ if (!d.payee.trim()) d.payee = payeeOf(r); if (!d.cat && r.category in CAT && recCats('Refund').some((c) => c.id === r.category)) { d.cat = r.category; d.catManual = true; } backToSourceRecords(); },
   'entry-unlink': () => { const d = UI.entry; if (!d) return; recRetain(); d.refundOf = ''; recRedraw('entry-amount'); },
   'entry-refund-view': (_a, el) => { const d = UI.entry, r = d && recOrigOf(d.refundOf); if (!r) return; recRetain(); REC.dupView = r; recOpen('dup', () => 'Original', recDupViewBody, el); },
 });
@@ -11956,31 +11961,69 @@ Object.assign(ACTION_HANDLERS, {
   'rec-att-view': (_a, el) => { if (!UI.sheet || !UI.sheet.key || !UI.sheet.key.startsWith('rec:attach')) { const id = currentRecordId(); if (!id) return; REC.att = { target: { kind: 'record', id }, err: null }; } if (!REC.att) return; recOpen('attach-view', () => 'Attachment', recAttViewBody, el); },
 });
 
-/* ----- location: a place name with its map position (owner decision 2026-10-11: the Places map reads the position) ----- */
-const REC_PLACE_HERE = 'Tbilisi, city centre';
+/* ----- location: a place with its map position (owner decision 2026-10-11: the Places map reads the position). The record keeps placeKey, the key of its place in AN_PLACES, and the place name in location. Search lists saved places and Apple Maps results, so a chosen place keeps its address and position; a name saved without a choice is a new place without a map position. ----- */
+/* synthetic Apple Maps results for the typed text (native: MKLocalSearchCompleter, then MKLocalSearch for the chosen completion); ref stands in for the map item identifier */
+const REC_PLACE_SEARCH = [
+  { ref: 'mk-corner-pekini', name: 'Corner Supermarket', address: '5 Pekini Ave, Tbilisi', x: 88, y: 36 },
+  { ref: 'mk-central-market', name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56 },
+  { ref: 'mk-fabrika', name: 'Fabrika Café', address: '8 Egnate Ninoshvili St, Tbilisi', x: 30, y: 26 },
+  { ref: 'mk-dry-bridge', name: 'Dry Bridge Market', address: 'Dry Bridge, Tbilisi', x: 64, y: 70 },
+];
+const recPlaceHere = () => AN_PLACES.findIndex((p) => p.here); /* Use current place: the reverse-geocoded current position */
 const recLocNow = (t) => t.kind === 'draft' ? (UI.entry && UI.entry.location) || '' : ((recordView(t.id) || {}).location || '');
+const recLocKeyNow = (t) => (t.kind === 'draft' ? UI.entry && UI.entry.placeKey : (recordView(t.id) || {}).placeKey) ?? null;
+/* the suggestions for the typed text: saved places first, then the Apple Maps results that are not saved yet; one choice is checked */
+function recLocSuggest() {
+  const l = REC.loc, query = String(l.place).trim().toLowerCase(); if (!l.typed || !query) return '';
+  const hit = (x) => `${x.name} ${x.address}`.toLowerCase().includes(query); /* the name or the address, as the completer matches */
+  const saved = AN_PLACES.map((p, key) => ({ p, key })).filter(({ p }) => hit(p));
+  const found = REC_PLACE_SEARCH.map((r, i) => ({ r, i })).filter(({ r }) => hit(r) && !AN_PLACES.some((p) => p.ref === r.ref));
+  const cell = (name, sub, check, action) => stCell(esc(name), { raw: true, sub: esc(sub), check, action });
+  const groups = [];
+  if (saved.length) groups.push(recGroup(esc(tr('Saved places')), saved.map(({ p, key }) => cell(p.name, p.address || (p.x == null ? tr('No map position') : ''), l.key === key, 'rec-loc-pick:' + key)), { role: 'radiogroup' }));
+  if (found.length) groups.push(recGroup(esc(tr('Apple Maps')), found.map(({ r, i }) => cell(r.name, r.address, l.result === i, 'rec-loc-result:' + i)), { role: 'radiogroup' }));
+  const help = groups.length ? 'Choose a result to keep its map position. Done without a choice saves the name without a map position.' : 'No results. Done saves the name without a map position.';
+  return `${groups.join('')}<p class="help st-foot">${esc(tr(help))}</p>`;
+}
 function recLocBody() {
   const l = REC.loc; if (!l) return '';
   const denied = REC.panel.location === 'denied', cur = recLocNow(l.target);
   const err = l.err ? `<div class="rec-note" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Could not save'))}</b><div>${esc(tr('The old place is kept.'))}</div><div class="acts"><button type="button" id="rec-loc-retry" data-action="rec-loc-retry">${esc(tr('Retry'))}</button></div></div></div>` : '';
-  const ban = denied ? recBanner(tr('Location is off'), tr('Location access is off for Veyrandi. You can still type a place.'), [{ label: tr('Open Settings'), action: 'st-na:Open Settings' }], 'location.slash') : '';
-  const foot = ST.ai.route === 'device' ? 'Location stays on your devices and is not sent for analysis.' : 'Location is not sent for analysis.';
-  return `${ban}${err}${recGroup('', [recCell('Use current place', '', { icon: 'mappin.and.ellipse', action: 'rec-loc-here' })])}${recField('rec-place', tr('Place'), l.place, { max: 80 })}${cur ? recGroup('', [stCell('Remove location', { icon: 'trash', cls: 'danger', action: 'rec-loc-remove' })]) : ''}<p class="help st-foot">${esc(tr(foot))}</p>`;
+  const ban = denied ? recBanner(tr('Location is off'), tr('Location access is off for Veyrandi. You can still search for a place.'), [{ label: tr('Open Settings'), action: 'st-na:Open Settings' }], 'location.slash') : '';
+  /* what leaves the device: search and map tiles go to Apple Maps; a shared space syncs the place to its members; analysis never gets it */
+  const foot = [tr('Place search and the map use Apple Maps, which receives the search text or the map area.'), stSpace().shared ? tr('Members of this space see the place.') : '', tr('Location is not sent for analysis.')].filter(Boolean).join(' ');
+  return `${ban}${err}${recGroup('', [recCell('Use current place', '', { icon: 'mappin.and.ellipse', action: 'rec-loc-here' })])}${recField('rec-place', tr('Place'), l.place, { max: 80 })}<div id="rec-loc-sug">${recLocSuggest()}</div>${cur ? recGroup('', [stCell('Remove location', { icon: 'trash', cls: 'danger', action: 'rec-loc-remove' })]) : ''}<p class="help st-foot" id="rec-loc-foot">${esc(foot)}</p>`;
 }
+/* the place that Done saves, without a write: { key } of a saved place, or { place } that is added only when the record or the entry is saved. In order: the chosen saved place; the chosen result; the current place of the record when its name was retyped; the one saved place with exactly this name; else a new place without a map position. Two saved places with one name need a choice. */
+function recLocResolve(l) {
+  const name = String(l.place).trim(); if (!name) return { key: null };
+  if (l.key != null && AN_PLACES[l.key]?.name === name) return { key: l.key };
+  const res = l.result != null ? REC_PLACE_SEARCH[l.result] : null;
+  if (res && res.name === name) {
+    const at = AN_PLACES.findIndex((p) => p.ref === res.ref);
+    return at >= 0 ? { key: at } : { place: { name: res.name, address: res.address, x: res.x, y: res.y, ids: [], ref: res.ref } };
+  }
+  const was = recLocKeyNow(l.target); if (was != null && AN_PLACES[was]?.name === name) return { key: was };
+  const same = AN_PLACES.map((p, key) => key).filter((key) => AN_PLACES[key].name.toLowerCase() === name.toLowerCase());
+  return same.length === 1 ? { key: same[0] } : { place: { name, address: '', x: null, y: null, ids: [] } };
+}
+const recPlaceCommit = (res) => { if (!res.place) return res.key; AN_PLACES.push(res.place); return AN_PLACES.length - 1; }; /* in the same write as the record (native: one transaction) */
 function recLocOpen(target, el) {
   if (isReadOnly()) return; if (target.kind === 'draft') recRetain();
-  REC.loc = { target, place: recLocNow(target), err: false };
+  REC.loc = { target, place: recLocNow(target), key: recLocKeyNow(target), result: null, typed: false, err: false };
   recOpen('location', () => 'Location', recLocBody, el, { nav: { left: { label: 'Cancel', action: 'rec-loc-cancel' }, right: { label: 'Done', action: 'rec-loc-done', primary: true } } });
 }
 function recLocFinish() {
   const t = REC.loc.target; REC.loc = null; recPopOut('rec:location');
   document.querySelector(t.kind === 'draft' ? '[data-action="rec-loc-open:draft"]' : '[data-action="rec-loc-open"]')?.focus({ preventScroll: true });
 }
-function recLocSave(place) {
+function recLocSave() {
   const l = REC.loc; if (!l || isReadOnly()) return;
-  if (l.target.kind === 'draft') { UI.entry.location = place || null; recLocFinish(); return; }
-  if (place === recLocNow(l.target)) { recLocFinish(); return; }
-  if (!recInPlace(l.target.id, { location: place || null }, true)) { l.err = true; recAttRedraw('#rec-loc-retry'); return; }
+  const place = String(l.place).trim(), res = recLocResolve(l);
+  if (l.target.kind === 'draft') { UI.entry.location = place || null; UI.entry.placeKey = res.place ? null : res.key; UI.entry.placeNew = res.place || null; recLocFinish(); return; } /* a new place is added when the entry is saved */
+  if (!res.place && place === recLocNow(l.target) && res.key === recLocKeyNow(l.target)) { recLocFinish(); return; }
+  const key = recPlaceCommit(res);
+  if (!recInPlace(l.target.id, { location: place || null, placeKey: key }, true)) { if (res.place) AN_PLACES.pop(); l.err = true; recAttRedraw('#rec-loc-retry'); return; } /* a failed save adds no place */
   recLocFinish();
 }
 REC_RECORD_SECTIONS.push((r) => {
@@ -11988,21 +12031,29 @@ REC_RECORD_SECTIONS.push((r) => {
   if (isReadOnly()) return r.location ? recGroup('', [recCell('Location', esc(r.location), { chev: false })]) : '';
   return recGroup('', [recCell('Location', r.location ? esc(r.location) : `<span class="rec-ph">${esc(tr('Add location'))}</span>`, { action: 'rec-loc-open' })]);
 });
-document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'rec-place' && REC.loc) { REC.loc.place = t.value; REC.loc.err = false; } });
+document.addEventListener('input', (e) => { /* a typed change drops a choice with another name and refreshes the suggestions in place, so the field keeps focus */
+  const t = e.target, l = REC.loc; if (!t || t.id !== 'rec-place' || !l) return;
+  l.place = t.value; l.err = false; l.typed = true;
+  if (l.key != null && AN_PLACES[l.key]?.name !== t.value.trim()) l.key = null;
+  if (l.result != null && REC_PLACE_SEARCH[l.result].name !== t.value.trim()) l.result = null;
+  const box = document.getElementById('rec-loc-sug'); if (box) { box.innerHTML = recLocSuggest(); bindClicks(box.querySelectorAll('[data-action]')); }
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'rec-place' && REC.loc) { e.preventDefault(); ACTION_HANDLERS['rec-loc-done'](); } }); /* Enter saves the place */
 Object.assign(ACTION_HANDLERS, {
   'rec-loc-open': (arg, el) => { if (isReadOnly()) return; const draft = arg === 'draft'; if (!draft && !currentRecordId()) return; recLocOpen(draft ? { kind: 'draft' } : { kind: 'record', id: currentRecordId() }, el); },
   'rec-loc-here': () => {
     const l = REC.loc; if (!l || isReadOnly()) return;
-    if (REC.panel.location === 'ask') { recAsk('Allow Veyrandi to use your location while you use the app?', 'Veyrandi saves the place and its map position with the record. Both stay on your devices.', `<button type="button" class="primary" data-action="rec-loc-allow">${esc(tr('Allow'))}</button><button type="button" data-action="rec-loc-deny">${esc(tr("Don't allow"))}</button>`); return; }
-    if (REC.panel.location === 'allowed') { l.place = REC_PLACE_HERE; recAttRedraw('#rec-place'); return; }
+    if (REC.panel.location === 'ask') { recAsk('Allow Veyrandi to use your location while you use the app?', 'Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.', `<button type="button" class="primary" data-action="rec-loc-allow">${esc(tr('Allow'))}</button><button type="button" data-action="rec-loc-deny">${esc(tr("Don't allow"))}</button>`); return; }
+    if (REC.panel.location === 'allowed') { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; recAttRedraw('#rec-place'); return; }
     document.getElementById('rec-place')?.focus();
   },
-  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) l.place = REC_PLACE_HERE; recAttRedraw('#rec-place'); },
+  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; } recAttRedraw('#rec-place'); },
+  'rec-loc-pick': (arg) => { const l = REC.loc, key = Number(arg); if (!l || !AN_PLACES[key]) return; l.key = key; l.result = null; l.place = AN_PLACES[key].name; recAttRedraw(`[data-action="rec-loc-pick:${key}"]`); },
+  'rec-loc-result': (arg) => { const l = REC.loc, i = Number(arg); if (!l || !REC_PLACE_SEARCH[i]) return; l.result = i; l.key = null; l.place = REC_PLACE_SEARCH[i].name; recAttRedraw(`[data-action="rec-loc-result:${i}"]`); },
   'rec-loc-deny': () => { REC.panel.location = 'denied'; if (UI.sheet) UI.sheet.ask = null; recAttRedraw('#rec-place'); },
-  'rec-loc-done': () => { const l = REC.loc; if (l) recLocSave(String(l.place).trim()); },
-  'rec-loc-retry': () => { const l = REC.loc; if (l) { l.err = false; recLocSave(String(l.place).trim()); } },
-  'rec-loc-remove': () => recLocSave(''),
+  'rec-loc-done': () => { if (REC.loc) recLocSave(); },
+  'rec-loc-retry': () => { const l = REC.loc; if (l) { l.err = false; recLocSave(); } },
+  'rec-loc-remove': () => { const l = REC.loc; if (l) { l.place = ''; l.key = null; l.result = null; recLocSave(); } },
   'rec-loc-cancel': () => { const l = REC.loc; if (l) recLocFinish(); },
 });
 REC_OPT_FIELDS.push(
@@ -12543,10 +12594,13 @@ Object.entries({
   'Remove this attachment?': 'Удалить это вложение?', 'The record keeps its amount and payment state.': 'Сумма и состояние оплаты операции не изменятся.',
   'The record keeps its amount and payment state. Shared members lose the file.': 'Сумма и состояние оплаты операции не изменятся. Участники пространства потеряют файл.',
   'Location': 'Место', 'Add location': 'Добавить место', 'Use current place': 'Взять текущее место', 'Place': 'Место', 'Remove location': 'Убрать место', 'Location is off': 'Место выключено', 'Open Settings': 'Открыть настройки',
-  'Location access is off for Veyrandi. You can still type a place.': 'Доступ к местоположению для Veyrandi выключен. Место можно ввести вручную.',
+  'Location access is off for Veyrandi. You can still search for a place.': 'Доступ к местоположению для Veyrandi выключен. Место можно найти поиском.',
   'Allow Veyrandi to use your location while you use the app?': 'Разрешить Veyrandi использовать ваше местоположение, пока вы пользуетесь приложением?',
-  'Veyrandi saves the place and its map position with the record. Both stay on your devices.': 'Veyrandi сохраняет место и его положение на карте вместе с операцией. Они остаются на ваших устройствах.',
-  'Tbilisi, city centre': 'Тбилиси, центр', 'Location stays on your devices and is not sent for analysis.': 'Место остаётся на ваших устройствах и не отправляется на разбор.', 'Location is not sent for analysis.': 'Место не отправляется на разбор.',
+  'Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.': 'Veyrandi сохраняет место и его положение на карте вместе с операцией. Чтобы назвать место, Карты Apple получают ваше местоположение.',
+  'Tbilisi, city centre': 'Тбилиси, центр', 'Location is not sent for analysis.': 'Место не отправляется на разбор.',
+  'Place search and the map use Apple Maps, which receives the search text or the map area.': 'Поиск места и карта работают через Карты Apple: они получают текст поиска или область карты.', 'Members of this space see the place.': 'Участники этого пространства видят место.',
+  'Saved places': 'Сохранённые места', 'Apple Maps': 'Карты Apple', 'No map position': 'Нет положения на карте',
+  'Choose a result to keep its map position. Done without a choice saves the name without a map position.': 'Выберите результат, чтобы сохранить его положение на карте. «Готово» без выбора сохранит только название.', 'No results. Done saves the name without a map position.': 'Ничего не найдено. «Готово» сохранит только название, без положения на карте.',
   'Receipt or photo': 'Чек или фото', 'File import': 'Импорт файла', 'Manual only': 'Только вручную', 'Invoice or statement': 'Счёт или выписка', 'Off': 'Выкл.', 'Not ready': 'Не готово', 'Offline': 'Нет сети',
   'Use a sample receipt': 'Взять примерный чек', 'Clear receipt': 'Чёткий чек', 'Poor image': 'Плохой снимок', 'Unreadable photo': 'Нечитаемое фото', 'All values are readable.': 'Все значения читаются.', 'Some values are unclear.': 'Часть значений неясна.', 'The image cannot be read.': 'Изображение не читается.',
   'This preview offers sample receipts. No camera or photo library is read.': 'В этом макете показаны примерные чеки. Камера и фото не читаются.',

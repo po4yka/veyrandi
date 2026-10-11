@@ -1,6 +1,8 @@
 import Foundation
 
-public enum FinancialReportGrouping: Hashable, Sendable { case day, category, counterparty, purpose, currency, account }
+public enum FinancialReportGrouping: Hashable, Sendable {
+    case day, category, counterparty, purpose, currency, account, place
+}
 public enum FinancialReportGroupKey: Hashable, Sendable {
     case day(FinancialDate)
     case category(ScopedReference<Category>?)
@@ -8,6 +10,7 @@ public enum FinancialReportGroupKey: Hashable, Sendable {
     case purpose(ComponentPurpose)
     case currency(Currency)
     case account(ScopedReference<Account>?)
+    case place(ScopedReference<Place>?)
 }
 public struct FinancialReportGroup: Hashable, Sendable {
     public let key: FinancialReportGroupKey
@@ -63,6 +66,7 @@ extension FinancialReport {
         case .purpose: .purpose(row.purpose)
         case .currency: .currency(row.original.currency)
         case .account: .account(row.accounts.first)
+        case .place: .place(row.place)
         }
     }
 }
@@ -79,6 +83,7 @@ extension FinancialReportGroupKey {
         case (.counterparty(let first), .counterparty(let second)):
             Self.precedes(first?.id.rawValue, second?.id.rawValue)
         case (.account(let first), .account(let second)): Self.precedes(first?.id.rawValue, second?.id.rawValue)
+        case (.place(let first), .place(let second)): Self.precedes(first?.id.rawValue, second?.id.rawValue)
         default: false
         }
     }

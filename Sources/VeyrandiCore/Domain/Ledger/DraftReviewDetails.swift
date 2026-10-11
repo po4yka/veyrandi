@@ -38,15 +38,16 @@ public struct DraftReviewDetails: Hashable, Sendable {
         self.associations = associations
     }
 
-    /// The annotations of the event accepted from this review. The note is copied. Report exclusion is on when this
-    /// review or the matched rule action sets it, so an explicit exclusion wins and nothing can switch it off.
+    /// The annotations of the event accepted from this review. The note and the place are copied. Report exclusion is
+    /// on when this review or the matched rule action sets it, so an explicit exclusion wins and nothing can switch it
+    /// off.
     public func annotations(
         applying rule: RuleAction? = nil, conversionRates: [ExchangeRateBasis] = [],
         transferTopology: TransferTopology = .local
     ) -> LedgerEventAnnotations {
         LedgerEventAnnotations(
             note: note, conversionRates: conversionRates, transferTopology: transferTopology,
-            excludedFromReports: excludedFromReports || rule?.excludedFromReports == true)
+            excludedFromReports: excludedFromReports || rule?.excludedFromReports == true, place: associations.place)
     }
 }
 
