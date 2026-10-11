@@ -1,9 +1,9 @@
 # Architecture delivery plan
 
 Status: approved target scope and staged implementation order. This is not a
-release commitment or completed implementation. The [feature registry](../features/README.md) has 190 planned
-features; the [journey registry](../journeys/README.md) has 141 planned paths as of
-2026-10-03. Stable IDs connect slices to scope; ID gaps are reserved.
+release commitment or completed implementation. The [feature registry](../features/README.md) has 200 planned
+features; the [journey registry](../journeys/README.md) has 150 planned paths as of
+2026-10-11. Stable IDs connect slices to scope; ID gaps are reserved.
 
 ## Delivery method
 
@@ -23,8 +23,8 @@ Follow [development workflow](../development-workflow.md) and [testing](../testi
 | --- | --- | --- | --- |
 | 1. Complete first local stage | Account/opening record; add, inspect, edit, relaunch; transfers, optional categories, fiat balance units, attachments and reviewed file import | F-001–F-007, F-009–F-014, F-017, F-020, F-024, F-067, F-072, F-074–F-075, F-083 | Exact/as-of effects; negative balances; no zero movements; failed save preserves durable draft; import replay and selected subset; grouped trash restore; offline relaunch |
 | 2. Reliable overview | Transfer, classify, inspect cash flow, open source records | F-002, F-009–F-013, F-047–F-049, F-079, F-093 | Transfer principal excluded from expense/income; splits agree; period/rate basis visible |
-| 3. Plans/commitments | Create budget/service/purchase; fund a stage; link payment/refund | F-030–F-040, F-060–F-066, F-100–F-105, F-200–F-208 | One allocation/payment effect; paid stages excluded from future need; surviving obligations remain visible |
-| 4. Capture/integrations | Extend file import and capture; add first and independent second direct source | F-014–F-026, F-090–F-092, F-220–F-237, F-240–F-252 | Replay/overlap recovery; durable pages/batches; origin/access checks; late response rejection; second adapter conformance |
+| 3. Plans/commitments | Create budget/service/purchase; fund a stage; link payment/refund | F-030–F-040, F-060–F-066, F-100–F-105, F-200–F-208, F-260–F-266, F-269 | One allocation/payment effect; paid stages excluded from future need; surviving obligations remain visible |
+| 4. Capture/integrations | Extend file import and capture; add first and independent second direct source | F-014–F-026, F-090–F-092, F-220–F-237, F-240–F-252, F-267–F-268 | Replay/overlap recovery; durable pages/batches; origin/access checks; late response rejection; second adapter conformance |
 | 5. Capital/contexts | Record asset/debt activity, inspect dated values and event costs | F-041–F-046, F-052–F-059, F-106 | Movement differs from valuation; missing prices stay partial; deposits/refunds keep their meaning |
 | 6. Facts/analysis | Inspect comparison, explain spending, review model proposal | F-050–F-051, F-140–F-153, F-160–F-195 | Exact calculations; provenance/coverage; readiness/consent; numeric validation; confirmation of selected changes |
 | 7. Personal encrypted sync | Enroll iCloud; authorize a second device; recover keys; reconcile offline revisions | F-067, F-069, F-072–F-075, F-115 | E2EE without assuming ADP; protected attachment sync; wrong/lost key behavior; interrupted commits; no duplication or silent conflict |

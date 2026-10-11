@@ -52,7 +52,7 @@ a different service changes its identity; unrelated amount, cycle, trial, and
 note stay. A candidate supplies amount and category only for the first selection
 of a new draft. An explicit review preset or a new draft loads its example.
 The drawn decimal pad is a visual reference; direct text input is functional.
-The search, date, account, currency, and reminder pickers remain visual examples.
+The date, account, currency, and reminder pickers remain visual examples; the search works since 2026-10-11 (see below).
 The Saved subscription state shows the retained draft but does not create durable
 subscriptions. This bounded repair does not implement subscription scheduling.
 
@@ -100,3 +100,58 @@ candidate amount `50.50`. Picker presets now start without a selected service.
 The first candidate applies its amount and category; a later candidate keeps the
 edited amount, category, note, cycle, and trial. Review-panel and hash entry are
 covered. The current focused suite has 9 passing tests.
+
+## Subscription setup and costs (2026-10-11)
+
+### Sources
+
+The owner request asked for subscription setup screens and a subscription cost visualization from reference screenshots of a subscription tracker: an add sheet with import tiles and a popular-services grid, a found-subscriptions review sheet with a check per row, a subscription detail card, a searchable list with status chips, and a yearly cost chart. The mockup adapts their structure to [DESIGN.md](../../../DESIGN.md) §5 (neutral-first charts, ink on neutral tracks, planned stripes, a neutral selection band) and §6 (one sheet with a navigation stack, a count on the confirm button, nothing preselected). It keeps none of their gradient glows, tinted cards, or brand-colored charts. Import tiles and the status list are not drawn; the picker search and the found review cover discovery.
+
+### States
+
+- **Subscription detail.** A `renews` row in Planned, a `subs` record in Recorded that matches a subscription, or a cost-card row opens one sheet: the mark disc, the name, Monthly, a neutral Active status chip; Amount, Next charge (for example "Thu 22 Oct · in 28 days", counted from Thursday 24 September), Paid this year, Remind me; then Category, Saves to, Pays from. Saves to comes before Pays from, as in the form, because the accounts depend on the space. Edit and each editable row open the existing form prefilled with that subscription; the title and the dialog name change to Edit subscription, and Saved offers Done only. Paid this year is a figure, not an action. Close and the backdrop close the sheet. Day tiles still only select the day. The review panel opens Netflix (merchant) and Internet (no merchant); the detail has no address key, as pushed sheets have none.
+- **Found review (`add=found`).** The picker's Found in your records group ends with Review all (N). The review lists each candidate with a `role="checkbox"` row (nothing preselected), the mark, the name, the amount or the range of a variable price, "N similar charges · last D Sep", and a Monthly chip. The dock names the count: "Add 1 subscription", "Add 2 subscriptions", and a disabled "Add subscriptions" at 0. Not a subscription hides a series for the session (also in the picker); "1 dismissed · Show" restores all hidden series. Add shows the plural Saved ("2 subscriptions saved") with each October next charge. Added series leave the candidate lists for the session.
+- **Picker search.** The Service or merchant field filters the popular services and the candidates by case-insensitive substring. Input patches only `#pick-results`, so the field keeps focus and caret. With a query, Review all hides. No match shows "No match." and "Add “query” as a custom subscription", which opens the custom form with the typed name.
+- **Cost card (Planned only).** "Subscriptions in September" after the lead sheet and before the day list: the month total, the yearly rate, a share strip of one ink segment per subscription (alternate opacities, 2 pt gaps, on the neutral track), ranked rows (mark, name, "Monthly · on the Nth", an ink share track with the percent, the amount), and a 12-month forecast, October 2026 to September 2027. Each column is a button labeled like "October 2026, planned 82.85 euros" and draws hard-edged 135 degree stripes on its track because the values are planned. A selection shows a neutral band and the readout (month, amount, charge count); a second tap clears it. The readout at rest shows the 12-month sum and 84 charges. Selection patches only the chart, so the list keeps its scroll position.
+
+### Expected data (independently checked)
+
+- Month total of the September renewals: 24.90 + 12.00 + 12.99 + 6.99 + 2.99 + 12.99 + 9.99 = **82.85**. Yearly rate: 82.85 × 12 = **994.20**. All fixture subscriptions are monthly, so each forecast month is 82.85; equal columns are the honest result. The scale is zero-based with €100 at the top of the track.
+- Rank and shares (of 82.85, rounded): Internet 30%, YouTube Premium 16%, Netflix 16% (ties by charge day), Mobile plan 14%, Spotify 12%, Duolingo 8%, iCloud+ 4%.
+- Paid this year = charges × amount, one monthly charge from the start month through September when the charge day is on or before 24 September, else through August: Internet 9 × 24.90 = 224.10, Mobile plan 9 × 12.00 = 108.00, YouTube Premium 7 × 12.99 = 90.93 (from March), Duolingo 4 × 6.99 = 27.96 (from June), iCloud+ 9 × 2.99 = 26.91, Netflix 9 × 12.99 = 116.91, Spotify 7 × 9.99 = 69.93 (from February, the 28th). The fixture stores them as exact decimal strings; the cost card sums integer cents.
+- Candidates: the last charge of each series is the September record (Internet 24.90 on 2 Sep, Mobile plan 12.00 on 7 Sep, Electricity 50.50 on 14 Sep). The earlier charges (2, 3, and 4) are synthetic history before September and are not in the fixture. Electricity keeps the €38–55 range.
+
+### Simulated outcomes and known limits
+
+- The found save and the edit save are simulated. `PLANNED` is the September fixture and does not change; the October renewals appear only in the Saved copy. Dismissed and added series, and the forecast selection, reset on reload.
+- Fixture conflict, not resolved here: Internet and Mobile plan are both planned renewals in `PLANNED` and found candidates in `CANDIDATES`. A native discovery must exclude series that are already subscriptions; the mockup keeps both to show three candidates.
+- The share strip uses ink at alternate opacities, not the category share strip of DESIGN.md §5, because all seven series are in one category (Subscriptions) and brand colors would break the neutral-first chart rule.
+- The Active status is a static chip; pause and cancel are not designed. The forecast does not model yearly or quarterly cycles, price changes, trials, or cancellations.
+
+### Evidence
+
+- TDD: `python3 -m unittest tools.tests.test_upcoming_mockup_subscriptions` first observed 6 expected failures of 7 (no detail, no cost card, no `SUBS`, no found step, no search region); the exact-total check passed. After the implementation, `python3 -m unittest tools.tests.test_upcoming_mockup_subscriptions tools.tests.test_upcoming_mockup_audit_p2 -v` passes 16 of 16.
+- Browser (desktop pane, `file:` URL, light and dark, L and xxL): the cost card, the forecast selection with the striped columns, the detail sheet, the found review, and the no-match search render with no console errors, no missing symbols, and no horizontal overflow in the 440 pt screen; the search field kept focus and caret after input.
+
+### Unrun checks
+
+VoiceOver speech and focus order, keyboard-only use, iPad layout, Reduce Motion, and any native SwiftUI or persistence check were not run. The template tests check generated markup and events, not layout. A native build needs its own Swift Testing slice for the cents totals and the next-charge phrase, and XCTest for the review selection and the edit flow.
+
+## Cost card chart audit (2026-10-11)
+
+Owner request: audit the share strip and the 12-month forecast and improve their colors and look. Findings and changes:
+
+- Share strip: the segments alternated ink and grey with no legend, which read as two groups that do not exist. Each segment now takes the color of its row mark (the merchant disc of the owner decision 2026-10-07, else the category color), in rank order with 2 pt gaps and rounded ends, so the rows are its legend (DESIGN.md §5). The per-row share tracks repeated the strip; the rows now carry the share as text (`Monthly · on the 2nd · 30%`). Extending the merchant color from the disc to the strip needs owner acceptance.
+- Forecast: the 12-month total showed twice, `Striped: planned` was jargon, the 3-of-6 black stripes vibrated, single-letter months repeated (J J, M M, A A), and the plot had no scale. The header now holds the title and the total once; the caption says `Oct 2026 to Sep 2027 · planned · 84 charges`; the readout says `The same every month: €82.85` at rest and the month, amount, and planned charge count on selection. Columns are 16 pt on full-height neutral tracks with a faint ink base, thin 135 degree ink stripes, and a 2 pt solid ink cap at the value. Dashed gridlines with €100, €50, and €0 labels give the scale. Month labels have three letters, and January shows 2027. The selection stays a neutral band.
+- Checked: `python3 -m unittest tools.tests.test_upcoming_mockup_subscriptions tools.tests.test_upcoming_mockup_audit_p2`; browser renders in light and dark at L with a selected month. Unrun: xxL render of the new gridline labels, VoiceOver.
+
+## Radial subscription plan (2026-10-11)
+
+Owner request: replace the plan chart with radial charts like the reference (a radar of months with a glass card that names the month, the total, and a merchant), and show the spending by month and by type of subscription. DESIGN.md §5 records the owner decision.
+
+- Fixture: two yearly renewals outside September (Antivirus €39.99 on 3 Dec 2026, Domain name €14.00 on 18 Feb 2027) are in `YEARLY`. They have no September occurrence, so the rows, the strip, and the September total do not change. The plan is €1,048.19 (€994.20 + €39.99 + €14.00), 86 charges, 9 subscriptions; the average month is €87.35 (rounded from €87.349...).
+- By month: 12 spokes from October at 12 o'clock, a smooth closed Catmull-Rom curve, rings at €50, €100, and €150. December (€122.84) and February (€96.85) push out of the €82.85 run rate. The readout says `Average a month`, €87.35, `Next 12 months`, and `Largest in December: €122.84`.
+- By subscription: one spoke per subscription with a neutral mark as the label (the merchant logo in the label color, else the first letter), largest first, straight edges, rings at €100, €200, and €300. The readout names the largest (`Largest`, €298.80, `Internet · Monthly · 12 charges`, `29% of the 12-month total`). All fixture subscriptions share one category, so "type" here is the subscription itself; a category spoke set would have one spoke.
+- Selection: a spoke label is a button with `aria-pressed` and a full label (`December 2026, planned 122.84 euros, 8 charges`). It draws a thin ink guide, enlarges its point, and dims the other points. The readout above the plot (`aria-live="polite"`) switches to `Planned amount`, €122.84, `December 2026 · 8 charges`, and `Largest charge: Antivirus, €39.99`. A second tap or a view change clears it. The view control and the selection patch only the chart.
+- Native mapping: Swift Charts has no polar mark; draw the plot with `Canvas` or `Path` in a square frame, with the spoke labels as `Button`s in an overlay and `.accessibilityChartDescriptor` for the series. The readout reuses the Over time header view.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_upcoming*.py'`; browser renders in light and dark at L with December, February, and YouTube Premium selected. Owner feedback: the purple discs and the floating glass card stood out from the other mockups, so the plot now uses neutral marks, ink selection, and the Over time readout; rechecked in light at L with Netflix selected. Unrun: xxL render of the labels and the card, VoiceOver order around the ring, touch hit areas on a device.

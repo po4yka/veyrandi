@@ -288,6 +288,12 @@ cannot also become a duplicate standalone net-worth asset.
 
 In the ledger, deposit exposure is a debit and deposit return is a credit on the account unit that moved the cash. Retained deposit is cash-neutral: the exposure already took the money, so retention moves none. A retained deposit names the unit that held the deposit with a zero movement, its component amount is the retained expense, and a retained deposit with a nonzero movement is rejected, so retention cannot reduce a balance a second time. It needs no conversion basis. Plan actuals count the deposit cash once, at the exposure, and count the retained part as consumed cost. A retained deposit does not consume funding again, because the exposure consumed it, and cash retention does not treat it as spending, because its cash left with the exposure.
 
+A purchase plan may carry a wait period and a decision outcome. The wait fixes
+its tier and end date when it starts; a later price edit does not shorten it.
+The outcome is bought, skipped, or removed and links to no money by itself. A
+purchase check is derived from the ledger, budgets, goals, and pay basis and is
+not stored. See [purchase decision rules](purchase-decisions/calculation-rules.md).
+
 ## Debt, cards, installments, investments, and deposits
 
 Debt supports owed and receivable direction, principal, terms revisions, interest,
@@ -351,6 +357,17 @@ to an actual; estimates do not move cash. Habit baselines and avoided-spending
 comparisons are estimates. A rule version is a record revision, and a result captures the revision it used. A recalculation uses the current rule baseline. An occurrence that states its own estimate keeps that value after a baseline edit. Warranty records link an
 item, proof, terms, dates and reminders; a wishlist is a plan, not another asset
 or expense. A warranty reminder is not proof of legal cover.
+
+A not-spent amount from a skipped purchase is an estimate. It is not income or
+funding, and only a confirmed transfer or funding allocation counts toward a
+goal; this also settles the habit and weekend savings rule. A purchase review
+keeps its answer after an edit or a refund and leaves all rates when its actual
+is deleted. A return window is a reminder date, not a refund. A spending
+commitment becomes stricter at once and less strict only after a fixed delay.
+It cannot block a payment or an entry, and it differs from a classification
+rule and a protected reserve. A spending challenge is evaluated from actuals,
+not from check-ins, and is Unknown while a draft or unreviewed capture is in
+scope. See [purchase decision rules](purchase-decisions/calculation-rules.md).
 
 Reports, forecasts, statistical facts, AI runs and charts read CalculationSnapshot
 inputs. A snapshot states access scope, cutoff, selected revisions, date/currency

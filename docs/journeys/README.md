@@ -7,7 +7,7 @@ multiple fiat currencies, attachments and file import. Later sync/shared work
 requires E2EE. All external routes remain conditional on a supported backend-free
 mechanism. These planned paths are acceptance inputs, not execution evidence.
 
-Veyrandi planned user journeys: 141 paths. Updated 2026-10-03.
+Veyrandi planned user journeys: 150 paths. Updated 2026-10-11.
 
 All entries have status **Planned**. These paths join the scope in the
 [feature registry](../features/README.md); they do not describe implemented app
@@ -230,3 +230,20 @@ shared ingestion, and the contributor path. All entries remain Planned.
 | J-159 | [Add a new connector in the repository](connectors/j-159-contribute-adapter.md) | A second independent financial source uses the same host without changing core ledger rules. |
 | J-160 | [Handle a disabled or changed source adapter](connectors/j-160-adapter-retirement.md) | A broken source stops without deleting accepted finance records or hiding the gap. |
 | J-161 | [Inspect connector data rights and privacy](connectors/j-161-connector-privacy.md) | Finance access has explicit bounded recipients and controls. |
+
+## Purchase decisions
+
+The [purchase decisions overview](../purchase-decisions/README.md) defines the
+check, wait, decision, review, and commitment rules. All entries remain Planned.
+
+| ID | Journey | Outcome |
+| --- | --- | --- |
+| J-170 | [Share a product link, run the check, and start a 7-day wait](purchase-decisions/j-170-check-and-wait.md) | The check shows facts with their basis; the wait starts only after the user confirms and moves no money. |
+| J-171 | [Finish a wait, rate desire again, skip, and move the amount to a goal](purchase-decisions/j-171-skip-and-move-to-goal.md) | A skip shows a not-spent estimate; only a confirmed transfer or funding changes goal progress. |
+| J-172 | [Finish a wait, buy, and confirm the matched actual with variance](purchase-decisions/j-172-buy-and-match.md) | A match candidate is not proof; the user confirms the actual and the variance to the last price. |
+| J-173 | [Answer a purchase review and record a refund inside the return window](purchase-decisions/j-173-review-and-refund.md) | The review answer survives a refund, and the return reminder arrives before the window closes. |
+| J-174 | [Inspect purchase patterns and add a commitment; cancel a pending loosening](purchase-decisions/j-174-patterns-and-commitment.md) | Patterns need enough answers, and a less strict commitment change waits for its delay and can be cancelled. |
+| J-175 | [Run a no-spend month; a correction changes the status](purchase-decisions/j-175-no-spend-month.md) | Challenge status comes from actuals and shows Unknown while a draft is in scope. |
+| J-176 | [Check a purchase from an "App is opened" automation](purchase-decisions/j-176-check-from-automation.md) | The automation starts a read-only check, not proof of a purchase or a block. |
+| J-177 | [Get tap feedback for a payment that is later declined](purchase-decisions/j-177-declined-tap-feedback.md) | Feedback says "Not confirmed" and a declined payment leaves no effect on totals. |
+| J-178 | [Compare paying now with four installments](purchase-decisions/j-178-pay-now-or-installments.md) | Total paid, extra cost, and future payments use user inputs and count the purchase cost once. |

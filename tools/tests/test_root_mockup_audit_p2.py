@@ -108,7 +108,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
         self.run_script("""
             const routes = [
               ['overview', ['category-page:groceries', 'category-records:overview:groceries']], /* the category row pushes its page; the page sentence opens the records */
-              ['overview', ['cash-week:3', 'cash-operations']],
+              ['overview', ['cash-list', 'cash-day:24', 'cash-operations']],
               ['analytics', ['segment:Period:Week', 'period:previous', 'analytics-flow']],
               ['analytics', ['segment:Period:Month', 'category-page:eating', 'category-records:analytics:eating']],
             ];
@@ -208,7 +208,7 @@ class RootMockupAuditP2Tests(unittest.TestCase):
             };
             for (const [root, facts] of Object.entries(expected)) {
               page.document.querySelector('[data-go="' + root + '"]').click();
-              if (root === 'overview') click('cash-week:3');
+              if (root === 'overview') { click('cash-list'); click('cash-day:24'); }
               const sentence = page.document.querySelector('.sent');
               assert.equal(sentence.tagName, 'BUTTON', root + ' summary needs native keyboard activation');
               assert.equal(sentence.getAttribute('type'), 'button');

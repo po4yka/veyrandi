@@ -45,6 +45,20 @@ The guide does not specify a complete amount/currency/merchant/status schema or
 universal online, in-app, or Watch coverage. Treat each route separately; it
 does not fetch bank history. [Transaction guide](https://support.apple.com/guide/shortcuts/transaction-triggers-apd65c67538a/10.0/ios/27).
 
+The Transaction trigger can time out, and it can run for a payment that the
+issuer declines, so a run is not proof of a completed payment. An app that
+reacts to it shows a draft marked "Not confirmed" and leaves totals unchanged
+until the user accepts an actual. Both limits need device evidence.
+
+The "App is opened" personal automation trigger runs a selected shortcut when a
+chosen app opens. A shortcut can open a review in this app or run an App Intent
+such as a purchase check. The trigger does not prove a purchase, and the app
+cannot create or enable it: the user sets it up in Shortcuts. Availability, the
+choice of apps, and whether the system asks before running vary by iOS version
+and setting, so the user may need to confirm each run. It cannot stop the opened
+app. This note comes from product planning, not from the guides cited above, and
+needs device evidence before activation.
+
 Email and Message triggers support source/content filters. Separately selected
 message searches can retrieve matching content; neither trigger proves complete
 history or gives the app a general inbox API. [Communication guide](https://support.apple.com/guide/shortcuts/communication-triggers-apdd711f9dff/10.0/ios/27).

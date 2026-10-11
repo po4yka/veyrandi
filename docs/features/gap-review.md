@@ -1,14 +1,14 @@
 # Feature and journey gap review
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Updated 2026-10-03. The prior catalog had 86 planned features. The review added
+Updated 2026-10-11. The prior catalog had 86 planned features. The review added
 27 owning features and 63 user journeys, bringing that catalog stage to 113
 features. The later [personal fact family](../insights/README.md) extends it;
 the [registry](README.md) gives the current total.
@@ -82,5 +82,11 @@ goal, and travel scope through a dedicated purchase/expense screen and complete
 funding, scenario, milestone, and actual-payment paths.
 
 The [Shortcuts automation family](../automation/README.md) adds typed composition,
-current27 source routes, system context/storage, protected execution, and finance
+current iOS 27 source routes, system context/storage, protected execution, and finance
 workflow paths. Existing capture owners retain their source limitations.
+
+The [purchase decisions family](../purchase-decisions/README.md) adds the
+check, wait, decision, review, commitment, and challenge scope before and after
+a payment. It reuses budgets, goals, plans, reminders, and Shortcuts routes, so
+it adds no money concept: a wait or a commitment cannot block a payment, and a
+not-spent amount is an estimate.

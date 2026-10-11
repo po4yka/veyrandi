@@ -23,4 +23,4 @@ Assist entry from eligible Wallet events with clear limits. Setup names supporte
 
 ## Dependencies and decisions
 
-Depends on Shortcuts, capture review, accounts, and OS eligibility. Decide supported triggers and whether any route permits explicit automatic acceptance. No direct bank connection or universal payment coverage is promised.
+Depends on Shortcuts, capture review, accounts, and OS eligibility. Decide supported triggers and whether any route permits explicit automatic acceptance. No direct bank connection or universal payment coverage is promised. Feedback after a tap, marked "Not confirmed", belongs to [F-268](../purchase-decisions/f-268-payment-tap-feedback.md).

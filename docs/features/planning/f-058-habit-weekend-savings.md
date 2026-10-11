@@ -20,4 +20,4 @@ Help the user compare an intentional spending habit with recorded behavior while
 
 ## Dependencies and decisions
 
-Needs budgets, event dates, and system surfaces. Decide weekend definition, streak rules, pause behavior, comparison baseline, and whether a confirmed transfer is required to count estimated savings toward a goal.
+Needs budgets, event dates, and system surfaces. Decide weekend definition, streak rules, pause behavior, and comparison baseline. A confirmed transfer or funding allocation is required to count estimated savings toward a goal; an avoided-cost estimate alone never does. Not-spent estimates for a single purchase belong to [F-262](../purchase-decisions/f-262-decision-outcomes.md), and no-spend or capped periods belong to [F-266](../purchase-decisions/f-266-no-spend-challenges.md).

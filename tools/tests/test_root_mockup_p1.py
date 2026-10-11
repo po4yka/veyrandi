@@ -1582,7 +1582,7 @@ const go = (action) => run('handleAction(' + JSON.stringify(action) + ', null)')
 const sub = (name, key) => JSON.parse(run('JSON.stringify(subByName(' + JSON.stringify(name) + (key ? ', ' + JSON.stringify(key) : '') + '))'));
 const upc = (name) => JSON.parse(run("JSON.stringify(D.upcoming.filter((u) => u.n === " + JSON.stringify(name) + ").map((u) => [u.v, u.d, u.mo, u.planDate, u.est || false, u.kind, u.evt || '']))"));
 const money = () => JSON.parse(run('JSON.stringify({m: D.subsMonth, y: D.subsYear, n: D.subs.length, up: D.upTotal})'));
-const openAdd = () => { planning(); click('more'); click('sub-add'); };
+const openAdd = () => { planning(); click('more'); click('sub-add'); click('sub-custom'); };
 const fillSub = (o) => { for (const [k, v] of Object.entries(o)) type(k, v); };
 const addSub = (o) => { openAdd(); fillSub({'sub-name': o.name, 'sub-amount': o.amount, ...(o.next === undefined ? {} : {'sub-next': o.next})}); if (o.extra) o.extra(); click('sub-save'); };
 const pageText = () => screenText();
@@ -1628,13 +1628,13 @@ console.log(JSON.stringify(JSON.parse(run("JSON.stringify(D.upcoming.filter((u) 
     def test_every_entry_point_opens_the_same_form_and_the_cancel_returns_focus(self):
         data = sb("""
 const out = {};
-planning(); click('more'); out.menu = menuItems(); click('sub-add');
+planning(); click('more'); out.menu = menuItems(); click('sub-add'); click('sub-custom');
 out.title = q('[role="dialog"] h2').textContent; out.focusIn = !!q('[role="dialog"]');
 click('sub-form-cancel'); out.closed = !q('[role="dialog"]');
-planning(); click('add'); out.chooser = dialog(); click('sub-add'); out.title2 = q('[role="dialog"] h2').textContent; out.back = !!q('[data-action="sub-form-cancel"]');
+planning(); click('add'); out.chooser = dialog(); click('sub-add'); click('sub-custom'); out.title2 = q('[role="dialog"] h2').textContent; out.back = !!q('[data-action="sub-form-cancel"]');
 click('sub-form-cancel'); out.backTitle = q('[role="dialog"] h2').textContent;
 click('close');
-planning(); click('section:Subscriptions'); out.list = dialog(); out.listActs = acts(); click('sub-add'); out.title3 = q('[role="dialog"] h2').textContent;
+planning(); click('section:Subscriptions'); out.list = dialog(); out.listActs = acts(); click('sub-add'); click('sub-custom'); out.title3 = q('[role="dialog"] h2').textContent;
 click('sub-form-cancel');
 console.log(JSON.stringify(out));
 """)
@@ -2467,7 +2467,7 @@ console.log(JSON.stringify({menu, page: pg, plan, planMenu, noForm, noPause, noC
 run("stSpace('home').accounts.push({id: 'a1', name: 'Joint', type: 'bank', balance: 100}); stSpace('home').defaultAccount = 'Joint'");
 click('st-open'); click('st-switch:home'); planning();
 const empty = screenText(); const emptyAdd = !!q('[data-action="sub-add"]');
-click('more'); const menu = menuItems(); click('sub-add');
+click('more'); const menu = menuItems(); click('sub-add'); click('sub-custom');
 const title = q('[role="dialog"] h2').textContent; const acct = q('[data-action="sub-acct"]').textContent;
 fillSub({'sub-name': 'Team chat', 'sub-amount': '8', 'sub-next': '2026-10-03'}); click('sub-save');
 go('page-close');
@@ -2510,7 +2510,7 @@ console.log(JSON.stringify({cellText, list, rows}));
     def test_russian_copy_covers_every_surface_the_slice_added(self):
         data = sb("""
 const texts = {};
-planning(); click('more'); texts.menu = q('.menu').textContent; click('sub-add'); texts.form = dialog();
+planning(); click('more'); texts.menu = q('.menu').textContent; click('sub-add'); click('sub-custom'); texts.form = dialog();
 click('sub-trial-toggle'); texts.trial = dialog(); click('sub-trial-toggle'); click('sub-prepaid-toggle'); texts.prepaid = dialog(); click('sub-prepaid-toggle');
 click('sub-term-toggle'); texts.term = dialog(); click('sub-term-toggle'); click('sub-varies-toggle'); texts.varies = dialog(); click('sub-varies-toggle');
 click('sub-repeat'); texts.repeat = dialog(); click('sub-repeat-set:custom'); texts.custom = dialog(); click('sheet-back');
@@ -2575,7 +2575,7 @@ console.log(JSON.stringify(out));
     def test_a_currency_without_a_rate_is_allowed_stays_out_of_the_total_and_says_so(self):
         data = sb("""
 run("selectReviewScenario('missing-rate'); S.screen = 'planning'; render()");
-click('more'); click('sub-add'); fillSub({'sub-name': 'Lari plan', 'sub-amount': '30', 'sub-next': '2026-10-02'}); click('sub-cur'); const level = dialog(); click('sub-cur-set:GEL');
+click('more'); click('sub-add'); click('sub-custom'); fillSub({'sub-name': 'Lari plan', 'sub-amount': '30', 'sub-next': '2026-10-02'}); click('sub-cur'); const level = dialog(); click('sub-cur-set:GEL');
 const help = q('#sub-help').textContent, off = q('#sub-save').getAttribute('aria-disabled');
 click('sub-save');
 const s = {page: pageText(), money: money(), entry: JSON.parse(run("JSON.stringify(D.subs.find((x) => x.n === 'Lari plan'))")), rows: upc('Lari plan')};
@@ -2700,7 +2700,7 @@ console.log(JSON.stringify({cancel, cancelling, kept, asked, ended, archived, re
 
     def test_a_space_without_an_account_asks_for_one_and_keeps_save_grey(self):
         data = sb("""
-click('st-open'); click('st-switch:home'); planning(); click('more'); click('sub-add');
+click('st-open'); click('st-switch:home'); planning(); click('more'); click('sub-add'); click('sub-custom');
 fillSub({'sub-name': 'Team chat', 'sub-amount': '8', 'sub-next': '2026-10-03'});
 const text = dialog(), why = q('#rec-why').textContent, off = q('#sub-save').getAttribute('aria-disabled'), add = !!q('[data-action="add-account"]');
 click('sub-save'); const stays = !!q('[role="dialog"]'), store = sub('Team chat', 'home');
@@ -7443,7 +7443,7 @@ const labels = () => qa('#scroll .sec').map((x) => x.getAttribute('aria-label'))
 prof('large'); const phone = labels();
 prof('ipad13l'); const wide = labels();
 prof('ipad11p'); const portrait = labels();
-click('more'); mclick('customize'); click('dashboard:up:accounts'); click('dashboard:hide:upcoming'); click('dashboard-done');
+click('more'); mclick('customize'); click('dashboard:up:week'); click('dashboard:hide:upcoming'); click('dashboard-done');
 const order = run('UI.dashboard.join()'), after = labels(), lead = q('#scroll .lead').textContent.slice(0, 40), cols = q('.app').dataset.cols;
 prof('large'); const phoneAfter = labels();
 console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lead, cols}));
@@ -7452,7 +7452,7 @@ console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lea
         self.assertEqual(data['wide'], data['phone'])
         self.assertEqual(data['portrait'], data['phone'])
         self.assertEqual(len(set(data['wide'])), len(data['wide']))
-        self.assertTrue(data['order'].startswith('accounts'))
+        self.assertTrue(data['order'].startswith('week'))
         self.assertNotIn('Upcoming', data['after'])
         self.assertEqual(data['after'], data['phoneAfter'])
         self.assertEqual(data['cols'], '2')
@@ -7821,8 +7821,8 @@ console.log(JSON.stringify({sb: sb().getAttribute('inert'), detail: q('.ipd-deta
 
 class P1HygieneTests(unittest.TestCase):
     SOURCE = MOCKUP.read_text()
-    LANES = ('budget', 'occurrences', 'subscriptions', 'plans', 'plan-estimates', 'ai-trust', 'ai-evidence', 'import', 'ipad')
-    PREFIX = {'budget': r'^(bud-|p1-)', 'occurrences': r'^(occ-|rec-plan$)', 'subscriptions': r'^(sub-|subscription$)', 'plans': r'^(pln-|plan$)', 'plan-estimates': r'^pev-', 'ai-trust': r'^(ait-|ai-submit$|ai-example$|ai-example-move$)', 'ai-evidence': r'^(aie-|ai-scope$)', 'import': r'^impf-', 'ipad': r'^ipd-'}  # rec-plan moved into the occurrences lane with its key
+    LANES = ('budget', 'occurrences', 'subscriptions', 'sub-setup', 'plans', 'plan-estimates', 'ai-trust', 'ai-evidence', 'import', 'ipad')
+    PREFIX = {'budget': r'^(bud-|p1-)', 'occurrences': r'^(occ-|rec-plan$)', 'subscriptions': r'^(sub-|subscription$)', 'sub-setup': r'^(ss-|sc-|sub-custom$|sub-costs$)', 'plans': r'^(pln-|plan$)', 'plan-estimates': r'^pev-', 'ai-trust': r'^(ait-|ai-submit$|ai-example$|ai-example-move$)', 'ai-evidence': r'^(aie-|ai-scope$)', 'import': r'^impf-', 'ipad': r'^ipd-'}  # rec-plan moved into the occurrences lane with its key
 
     def test_each_lane_marker_pair_exists_once_in_build_order_before_the_start_up_line(self):
         source = self.SOURCE

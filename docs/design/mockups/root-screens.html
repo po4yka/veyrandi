@@ -16,7 +16,7 @@
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
   /* Motion tokens (signature move 7, DESIGN.md section 10). Every custom transition reads these and nothing else. Durations: fast is a readout or a content crossfade, short is a fade or a menu, medium is a travel or a frame, long is a sheet. Reduced is the one crossfade left when Motion is Reduced. --mo-ease settles with no overshoot. --mo-ease-select is for selection indicators only: a peak overshoot of about 1 % of the travel, the small bounce of DESIGN.md section 10 (SwiftUI bounce 0.1 is 0.15 %, bounce 0.3 is 4.6 %). Tune on the device. */
-  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s;
+  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
   --mo-menu-from:.92;
@@ -198,43 +198,46 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .dark .lead .seg button[aria-pressed=true],.ink:not(.dark) .lead .seg button[aria-pressed=true]{background:rgba(255,255,255,.26);color:#FFF;box-shadow:none}
 .lead .status-chip{background:var(--lead-fill);color:var(--lead-ink)}
 .lead .status-chip.warn .sf{color:var(--lead-warn)}
-/* Cash flow: paired columns on one zero-based scale; selection values stay above the plot. */
+/* Cash flow Over time: daily expense columns on one zero-based scale with an average rule and income dots; the readout above the plot shows the selected day. */
 .lead .chead{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:16px}
 .lead .legend{font:400 13px var(--font-content);color:var(--lead-cap);display:inline-flex;align-items:center;gap:5px}
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
-.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);color:var(--cash-ink);font-family:var(--font-content)}
-.cashflow .cash-chart{--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill)}
-.cash-readout{min-height:132px;box-sizing:border-box;padding:14px 0 8px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.4}
+.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);--cash-rule:var(--lead-ink3);color:var(--cash-ink);font-family:var(--font-content)}
+.cashflow .cash-chart{--cash-surface:var(--bg);--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill);--cash-rule:var(--label3)}
+.cash-readout{box-sizing:border-box;padding:12px 0 8px;font-size:15px;line-height:1.35}
 .cash-readout p{margin:0;color:var(--cash-secondary)}
-.cash-readout .cash-dates{margin-bottom:10px;color:var(--cash-ink);font-weight:600}
+.cash-readout .cash-k{font-size:13px;font-weight:600;color:var(--cash-secondary)}
+.cash-readout .cash-big{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.cash-readout .cash-dates{font-size:13px}
+.cash-readout .cash-sub{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;margin-top:6px;font-size:14px;color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.cash-readout .cash-sub span{display:inline-flex;align-items:center;gap:5px}.cash-readout .cash-sub .cash-income{color:var(--cash-pos)}
+.cash-readout .cash-key{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
 .cash-values span{display:block;color:var(--cash-secondary,var(--lead-ink2));font-size:13px}
 .cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .cash-values .cash-income{color:var(--cash-pos,var(--lead-pos))}
-.cash-columns{display:flex;align-items:stretch;gap:4px;height:170px;position:relative}
-.cash-columns .wk{flex:1;min-width:0;border:0;background:none;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;font:400 12px var(--font-content);color:var(--cash-ink);cursor:pointer}
-.cash-columns .wk[aria-pressed=true]{background:var(--cash-band)}
-.cash-columns .wk[disabled]{cursor:default;color:var(--cash-secondary)}
-.cash-columns .pair{height:120px;display:flex;align-items:flex-end;gap:4px}
-.cash-columns .tr{width:16px;height:120px;border-radius:6px;background:var(--cash-track);position:relative;overflow:hidden}
-.cash-columns .tr i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--cash-ink)}
-.cash-columns .tr i[data-series=income]{background:var(--cash-pos)}
-.cash-columns .wk.cur .cash-axis{font-weight:600}
-.cash-key{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13px;color:var(--cash-secondary);margin:4px 0 0}
-.cash-key span{display:inline-flex;align-items:center;gap:5px}.cash-key i{display:inline-block;width:8px;height:14px;border-radius:3px;background:var(--cash-ink)}
-.cash-key .cash-income i{background:var(--cash-pos)}
-.cash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.cash-plot{position:relative;margin-top:2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
+.cash-svg .lbl{font:400 12px var(--font-content);fill:var(--cash-secondary);font-variant-numeric:tabular-nums}.cash-svg .lbl.cur{fill:var(--cash-ink);font-weight:600}
+.cash-svg .grid{stroke:var(--cash-track);stroke-width:1}.cash-svg .grid.zero{stroke:var(--cash-rule)}
+.cash-svg .future{fill:var(--cash-track)}
+.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over,.cash-svg.picking .cash-break{opacity:.28}.cash-svg.picking .cash-break{opacity:1}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
+.cash-svg .cash-avg{stroke:var(--cash-secondary);stroke-width:1;stroke-dasharray:3 3}
+.cash-svg .cash-guide{stroke:var(--cash-secondary);stroke-width:1}.cash-svg .cash-ring{fill:none;stroke:var(--cash-pos);stroke-width:1.5}
+.cash-svg .cash-pill{fill:var(--cash-band)}.cash-svg .lbl.pill{font-size:11px;font-weight:600;fill:var(--cash-secondary)}
+/* the native slider is the scrub, keyboard, and VoiceOver control; it lies invisible over the covered days, so its value maps to the day under the pointer */
+.cash-scrub{position:absolute;top:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:pan-y;-webkit-appearance:none;appearance:none;background:none}
+.cash-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:176px}.cash-scrub::-moz-range-thumb{width:12px;height:176px;border:0}
+.cash-plot:has(.cash-scrub:focus-visible) .cash-svg{outline:2px solid var(--tint-lead);outline-offset:4px;border-radius:8px}
 .cash-chart button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
-.cash-chips button,.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint-lead);font:500 14px var(--font-content);cursor:pointer}
-.cash-chips button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--cash-ink)}
-.cash-chips button[disabled]{color:var(--cash-secondary);cursor:default}
+.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint-lead);font:500 14px var(--font-content);cursor:pointer}
 .cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .cash-selected{margin-top:12px;font-size:14px;color:var(--cash-secondary)}
 .cash-selected h3{font:600 15px var(--font-content);color:var(--cash-ink);margin:0 0 4px}
 .cash-selected p{margin:0}
-.cash-week-list button{display:block;width:100%;text-align:left;margin:8px 0}
-.cash-week-list button span{display:block;font:400 14px/1.5 var(--font-content)}
-.cash-week-list .cash-income{color:var(--lead-pos)}
+.cash-day-list button{display:block;width:100%;text-align:left;margin:8px 0}
+.cash-day-list button span{display:block;font:400 14px/1.5 var(--font-content)}.cash-day-list p{font-size:14px}
+.cash-day-list .cash-income{color:var(--lead-pos)}
 /* Flow diagram (signature move 5): flat neutral bands, 14 pt capsule nodes, 44 pt label buttons, one solid fill per shape, no gradient. */
 .flow-chart{--flow-rule:var(--lead-ink3)}.cashflow .flow-chart{--flow-rule:var(--label3)}
 .flow-head{position:relative;height:var(--fh);margin:14px 0 10px;font-size:13px;line-height:17px}
@@ -252,11 +255,10 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .flow-node{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:8px;border:0;background:none;padding:0;margin:0;text-align:left;font:400 13px/17px var(--font-content);color:var(--cash-ink)}
 button.flow-node{cursor:pointer}
 .app.xl .flow-head,.app.xl .flow-node{font-size:17px;line-height:22px}
-.app.xl .cash-readout{min-height:180px;font-size:18px}
+.app.xl .cash-readout{font-size:18px}.app.xl .cash-readout .cash-big{font-size:38px}.app.xl .cash-readout .cash-k,.app.xl .cash-readout .cash-dates{font-size:16px}.app.xl .cash-readout .cash-sub{font-size:17px}
 .app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
-.app.xl .cash-columns .wk{font-size:15px}
-.app.xl .cash-chips button,.app.xl .cash-actions button{font-size:18px}
-.app.xl .cash-selected,.app.xl .cash-key{font-size:17px}
+.app.xl .cash-actions button{font-size:18px}
+.app.xl .cash-selected{font-size:17px}
 .ax{display:flex;margin-top:8px}
 .ax span{flex:1;text-align:center;font:400 12px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums}
 .ax span.cur{color:var(--lead-ink);font-weight:600}
@@ -491,6 +493,57 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 /* Offline interaction previews stay inside the app frame. */
 .ai-page{font-size:15px;line-height:1.45}
 .lead>button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;background:var(--fill);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
+
+/* ===== Overview tiles (owner request, 2026-10-11): compact two-up blocks under Cash flow on the grouped surface; one column at the larger text sizes (DESIGN.md §4). The header button covers the tile, so the whole tile opens the detail. */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0 6px}
+.app.xl .tiles{grid-template-columns:1fr}
+.lead .tile{background:var(--lead-fill)} /* a tile that leads the screen sits on the lead sheet */
+.tile{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sheet);border-radius:22px;padding:10px 14px 14px}
+.tile-h{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;border:0;background:none;padding:0;margin:0;font:600 15px/1.2 var(--font-content);color:var(--label);text-align:left;cursor:pointer}
+.tile-h::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}
+.tile-h b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
+.tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
+.tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
+.app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--label2)}.app .tile .hero .sign{color:var(--label)}
+.app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
+.tile-c{margin-top:auto;padding-top:12px}
+.tile-note{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
+/* ink columns on neutral capsule tracks (DESIGN.md §5); a period after today shows its track only */
+.tcols{display:flex;align-items:flex-end}
+.tcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tcol .trk{position:relative;display:block;width:6px;height:64px;border-radius:3px;background:var(--track);overflow:hidden}
+.tcol .trk i{position:absolute;left:0;right:0;bottom:0;min-height:6px;border-radius:3px;background:var(--ink)}
+.tcol .tl{font:500 11px/1 var(--font-content);color:var(--label2)}
+.tcol.cur .tl{font-weight:700;color:var(--label)}.tcol.future .tl{color:var(--label3)}
+.app.xl .tcol .trk{height:84px}.app.xl .tcol .tl{font-size:15px}
+/* a neutral share strip: assets are not categories, so the parts use ink strengths */
+.app .tile .strip{height:10px;border-radius:5px;margin:0}
+.tile-legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.tile-legend li{display:flex;align-items:flex-start;gap:6px;font:400 13px/1.25 var(--font-content);color:var(--label)}
+.tile-legend li span{flex:1;min-width:0;overflow-wrap:anywhere}
+.tile-legend li b{font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
+.tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc);margin-top:.35em}
+.app.xl .tile-legend li,.app.xl .tile-foot{font-size:17px}
+/* an ink progress ring with its exact figures */
+.tile-ring{display:flex;align-items:center;gap:10px}
+.tile-ring .ring{position:relative;width:70px;height:70px;flex:none}
+.tile-ring .ring svg{display:block;width:100%;height:100%}
+.tile-ring .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}
+.tile-ring dl{margin:0;display:grid;gap:6px;min-width:0}
+.tile-ring dt{font:400 12px/1.2 var(--font-content);color:var(--label2)}
+.tile-ring dd{margin:0;font:600 14px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.app.xl .tile-ring .ring{width:88px;height:88px}.app.xl .tile-ring .ring b{font-size:22px}.app.xl .tile-ring dt{font-size:16px}.app.xl .tile-ring dd{font-size:19px}
+/* a trend line: the earlier periods neutral, the current period in the tint (DESIGN.md §5) */
+.tline{position:relative;height:56px;margin:0 5px}
+.tline svg{display:block;width:100%;height:100%;overflow:visible}
+.tline path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.tline .early{stroke:var(--neutral)}.tline .now{stroke:var(--tint)}
+.tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}
+.tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
+.tile-foot .sf{font-size:15px;color:var(--label2)}
+.tile-donut{display:block;width:92px;height:92px;margin:0 auto}
+.app.xl .tile-donut{width:112px;height:112px}
 
 /* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 12 = 50, DESIGN.md §9) ===== */
 .app{--sheet:#F2F2F7;--sheet-cell:#FFF}
@@ -1158,10 +1211,6 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .mo-out,.mo-out *{pointer-events:none}
 .dg.ch{position:relative;display:inline-block;clip-path:inset(0)}
 .dg-old{position:absolute;left:0;top:0}
-.cash-columns{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.cash-columns .wk{position:relative;z-index:1}
-.cash-band{position:absolute;top:0;bottom:0;left:0;z-index:0;border-radius:10px;background:var(--cash-band);pointer-events:none;transition:transform var(--mo-dur-short) var(--mo-ease)}
-.cash-columns.scrubbing .wk[aria-pressed=true]{background:none}
 .app[data-motion=reduced] *,.app[data-motion=reduced] *::before,.app[data-motion=reduced] *::after{transition-duration:0s!important}
 @media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
 /* frame mode (address key frame=1): the device alone, for the design hub screens wall */
@@ -1587,6 +1636,46 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .pl-page-sub .page .sec .rows{background:var(--sheet-cell);border-radius:20px;padding:0 12px;overflow:hidden}
 .pl-page-sub .page{padding-bottom:120px}
 /* /LANE:subscriptions CSS */
+/* LANE:sub-setup CSS (owned by the sub-setup lane: the service tiles of the picker, the rows of found subscriptions, and the cost chart; keep this block in place) */
+.preview-sheet .ss-tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.preview-sheet .ss-tile{gap:6px;font-weight:500}
+.preview-sheet .ss-tile .g{margin-bottom:2px}
+.grp .cell.ss-cand{gap:0;padding:0 4px 0 12px}
+.ss-cand .ss-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ss-cand .ss-main .k{flex:1 1 auto;min-width:0}
+.ss-cand .ss-main .v{flex:none;color:var(--label)}
+.ss-cand .ss-box{flex:none;font-size:22px;color:var(--label3)}
+.ss-cand .ss-main[aria-checked="true"] .ss-box{color:var(--tint)}
+.ss-cand .ss-dis{flex:none;width:44px;height:44px;border:0;background:none;color:var(--label2);font-size:18px;cursor:pointer}
+.ss-cand button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px;border-radius:12px}
+.sc-chart{margin-top:16px}
+.sc-defs{position:absolute}
+.sc-seg{margin-bottom:10px}
+.sc-readout{min-height:108px;padding:2px 0 4px;font-size:15px;line-height:1.35}
+.sc-readout p{margin:0;color:var(--lead-ink2)}
+.sc-readout .sc-k{font-size:13px;font-weight:600}
+.sc-readout .sc-big{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--lead-ink);font-variant-numeric:tabular-nums}
+.sc-readout .sc-dates{font-size:13px}
+.sc-readout .sc-sub{display:flex;flex-wrap:wrap;column-gap:14px;margin-top:6px;font-size:14px;color:var(--lead-ink);font-variant-numeric:tabular-nums}
+.sc-readout .sc-sub span{display:inline-flex;align-items:center;gap:6px}
+.sc-chart .rd{position:relative;width:100%;max-width:372px;aspect-ratio:1;margin:0 auto}
+.sc-chart .rd svg{display:block;width:100%;height:100%;overflow:visible}
+.sc-chart .rd-ring,.sc-chart .rd-spoke{fill:none;stroke:var(--lead-ink3);stroke-width:.75}
+.sc-chart .rd-spoke.on{stroke:var(--lead-ink);stroke-width:1;opacity:.55}
+.sc-chart .rd-tick{font:400 10px var(--font-content);fill:var(--lead-ink2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--lead);stroke-width:3px;stroke-linejoin:round}
+.sc-chart .rd-base{fill:var(--lead-ink);opacity:.08}.sc-chart .rd-edge{fill:none;stroke:var(--lead-ink);stroke-width:1.5;stroke-linejoin:round;opacity:.8}
+.sc-chart .rd-dot{fill:var(--lead-ink);stroke:var(--lead);stroke-width:1.5}.sc-chart .rd-dot.on{stroke-width:2.5}.sc-chart .rd.has-sel .rd-dot:not(.on){opacity:.35}
+.sc-chart .rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--lead-ink2);font:400 11px var(--font-content);cursor:pointer}
+.sc-chart .rd-lbl[aria-pressed="true"]{background:var(--lead-fill);color:var(--lead-ink);font-weight:600}
+.sc-chart .rd-lbl:focus-visible{outline:2px solid var(--tint-lead);outline-offset:1px}
+.sc-chart .rd-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--lead-fill);color:var(--lead-ink2)}
+.sc-chart .rd-mk svg{width:14px;height:14px}
+.sc-chart .rd-lbl[aria-pressed="true"] .rd-mk{background:var(--lead-ink);color:var(--lead)}
+.sc-readout .rd-mk{width:20px;height:20px}.sc-readout .rd-mk svg{width:12px;height:12px}
+.sc-chart .bs{fill:var(--lead-ink);opacity:.08}.sc-chart .hs{fill:var(--lead-ink);opacity:.32}
+.app.xl .sc-chart .rd-lbl{font-size:15px}.app.xl .sc-readout{font-size:18px;min-height:130px}.app.xl .sc-readout .sc-big{font-size:38px}.app.xl .sc-readout .sc-k,.app.xl .sc-readout .sc-dates{font-size:16px}.app.xl .sc-readout .sc-sub{font-size:17px}
+.sc-page .page .strip{margin:2px 4px 12px}
+/* /LANE:sub-setup CSS */
 /* LANE:plans CSS (owned by the plans lane: the next-action line of a plan row and the status row of the plan page; keep this block in place) */
 .row .s.pln-next{margin-top:4px;color:var(--label)}
 .pl-head .pln-state{margin:10px 0 0}.pl-head .pln-state + .sent,.pl-head .pln-state + .cap{margin-top:10px}
@@ -3173,27 +3262,148 @@ function cashWeek(index) {
   return { index, week, records, incMinor, expMinor, diffMinor: incMinor - expMinor, unavailable: week.start > TODAY.d,
     get dates() { return dateRange(week.start, week.start > TODAY.d ? week.end : coveredEnd); } };
 }
-function cashWeekLabel(range) {
-  return range.unavailable ? msg('cashUnavailable', {dates:range.dates}) : msg('cashAvailable', {dates:range.dates, income:fmt(range.incMinor / 100), expense:fmt(range.expMinor / 100), difference:fmt(range.diffMinor / 100, 'EUR', {sign:true}), current:range.week.cur ? msg('cashCurrent') : ''});
-}
 function cashValues(range) {
   return `<div class="cash-values"><div><span>${tr("Income")}</span><strong class="cash-income">${m(range.incMinor / 100)}</strong></div><div><span>${tr("Expense")}</span><strong>${m(range.expMinor / 100)}</strong></div><div><span>${tr("Difference")}</span><strong>${m(range.diffMinor / 100, 'EUR', { sign: true })}</strong></div></div>`;
 }
-/* The reserved readout above the plot: the dates and the three figures of the selected week, or the prompt. Scrubbing swaps this markup in place (signature move 7). */
-const cashReadout = (active) => active ? `<p class="cash-dates">${active.dates} 2026 · EUR${active.week.cur ? msg('cashReadoutCurrent') : ''}</p>${cashValues(active)}` : `<p>${tr("Recorded Income and Expense · September · EUR")}</p><p>${tr("Select a week for exact values. The current week is 21–24 Sep.")}</p>`;
+/* Over time (owner decision 2026-10-11, DESIGN.md section 5): one ink column for the recorded expense of each day of the month on one zero-based scale, a dashed rule at the average expense per covered day, and a dot in the positive color under each day with recorded income. The days after today show a track stub only. A selected day shows its values in the readout above the plot; at rest the readout shows the month to date. */
+function cashDay(day) {
+  if (!Number.isInteger(day) || day < 1 || day > TODAY.d) return null;
+  const iso = `2026-09-${String(day).padStart(2, '0')}`, records = D.monthActual.filter((x) => x.date === iso);
+  const incMinor = actualSum(records, 1), expMinor = actualSum(records, -1);
+  return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
+}
+const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
+const cashDayLabel = (t) => msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), income:fmt(t.incMinor / 100), count:t.records.length});
+/* The expense of a day by category, largest first: [category, minor]. */
+function cashParts(t) {
+  const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
+  return ids.map((id) => [id, actualSum(spend.filter((x) => x.category === id), -1)]).sort((a, b) => b[1] - a[1]);
+}
+/* The readout above the plot, in the Health idiom: a small label, the large value, the dates, then a line of parts. At rest it reads the daily average of the month to date; on a day it reads that day's spending and its categories, so the readout also names the colors of the unfolded column. Scrubbing and hover swap this markup in place (signature move 7). */
+function cashReadout(t) {
+  const dot = (color) => `<i class="cash-key" style="background:${color}" aria-hidden="true"></i>`;
+  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big">${m(cashAverageMinor() / 100)}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${m(D.expense)}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
+  const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${m(v / 100)}</span>`);
+  if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
+  return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${m(t.expMinor / 100)}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
+}
+const cashAxisDays = () => [...new Set([...D.weeks.map((w) => w.start), TODAY.d])].sort((a, b) => a - b);
+/* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
+function cashGeometry(W, len, covered, days, values, xl) {
+  const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
+  const sorted = [...values].sort((a, b) => b - a), clip = sorted[1] > 0 && sorted[0] > 2 * sorted[1];
+  const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
+  /* at least 1.00 in the scale, and the average rule always on the scale */
+  const max = Math.max(100, clip ? sorted[1] : sorted[0] || 0, average), rough = max / 3, mag = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= rough), hi = Math.ceil(max / step) * step;
+  const ticks = []; for (let k = 0; k * step <= hi; k++) ticks.push(k * step);
+  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
+}
+function cashModel() {
+  const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
+  return { len, days, g: cashGeometry(ipdChartW(400), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
+}
+/* One capsule column: the bar width is two thirds of a day slot; a short column keeps a round end. */
+function cashColumn(g, t) {
+  if (!t || t.expMinor <= 0) return null;
+  const w = Math.max(4, g.slot * 0.62), h = Math.max(3, g.base - g.Y(t.expMinor));
+  return { x: g.X(t.day - 1) + (g.slot - w) / 2, y: g.base - h, w, h, r: Math.min(w / 2, h / 2) };
+}
+/* The selection (owner decision 2026-10-11, the Health idiom): a guide line drops from the top of the plot to the day, the other days dim (CSS on .picking), and the selected column unfolds into its categories, largest at the bottom, with 1.5 pt surface gaps inside the capsule. An income day also rings its dot. */
+function cashMarker(g, t, uid = 'root') {
+  if (!t) return '';
+  const f = (n) => n.toFixed(1), cx = f(g.X(t.day - 0.5)), col = cashColumn(g, t);
+  const guide = `<line class="cash-guide" x1="${cx}" y1="0" x2="${cx}" y2="${f(col ? col.y - 3 : g.base)}"/>`;
+  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.base + 8}" r="5.5"/>` : '';
+  if (!col) return guide + ring;
+  const parts = cashParts(t), total = parts.reduce((a, [, v]) => a + v, 0);
+  let y = col.y + col.h;
+  const segs = parts.map(([id, v], i) => { const h = col.h * v / total; y -= h; return `<rect class="cash-seg" data-category="${id}" x="${f(col.x)}" y="${f(y)}" width="${f(col.w)}" height="${f(Math.max(0, h - (i < parts.length - 1 ? 1.5 : 0)))}" style="fill:var(--c-${id})"/>`; }).join('');
+  return `${guide}${ring}<clipPath id="cash-clip-${uid}"><rect x="${f(col.x)}" y="${f(col.y)}" width="${f(col.w)}" height="${f(col.h)}" rx="${f(col.r)}"/></clipPath><g class="cash-stack" clip-path="url(#cash-clip-${uid})">${segs}</g>`;
+}
+/* Without days (hidden mode) only the gridlines, the future stubs, and the dates draw. The average sits in a capsule in the label gutter, and a tick label that would touch it gives way. */
+function cashPlot(g, days, t) {
+  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * 0.62);
+  const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown && Math.abs(g.Y(v) - ay) > g.fs + 2 ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
+  const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
+  const columns = days.map((d) => {
+    const c = cashColumn(g, d);
+    if (!c) return '';
+    const col = `<rect class="cash-col" data-day="${d.day}" x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" rx="${f(c.r)}"/>`;
+    if (d.expMinor <= g.hi) return col;
+    return `${col}<rect class="cash-break" x="${f(c.x - 1)}" y="${g.top + 7}" width="${f(c.w + 2)}" height="2.5"/><text x="${f(c.x)}" y="${g.top - 5}" class="lbl over">${esc(compactDelta(d.expMinor / 100))}</text>`;
+  }).join('');
+  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.base + 8}" r="3"/>`).join('');
+  const pw = g.W - g.px1 - 6, avg = shown ? `<line class="cash-avg" x1="0" y1="${f(ay)}" x2="${f(g.px1)}" y2="${f(ay)}"/><rect class="cash-pill" x="${f(g.px1 + 6)}" y="${f(ay - g.fs * 0.75)}" width="${f(pw)}" height="${f(g.fs * 1.5)}" rx="${f(g.fs * 0.75)}"/><text x="${f(g.px1 + 6 + pw / 2)}" y="${f(ay + g.fs * 0.34)}" text-anchor="middle" class="lbl pill">${esc(tr('avg'))}</text>` : '';
+  const axis = g.days.map((d) => `<text x="${f(g.X(d - 0.5))}" y="${g.H - 3}" text-anchor="middle" class="lbl${d === g.covered ? ' cur' : ''}">${d}</text>`).join('');
+  return `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${cashMarker(g, t)}</g>${dots}${axis}</svg>`;
+}
 function cashChart() {
-  const ranges = D.weeks.map((_, index) => cashWeek(index));
-  const selected = cashWeek(UI.cashSelection), active = selected && !selected.unavailable ? selected : null;
-  const maxMinor = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.incMinor, r.expMinor]));
-  const readout = cashReadout(active);
-  const columns = ranges.map((r) => `<button type="button" class="wk${r.week.cur ? ' cur' : ''}" data-action="cash-week:${r.index}" aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}><span class="pair" aria-hidden="true">${[['income', r.incMinor], ['expense', r.expMinor]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.index}" style="height:${value / maxMinor * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' ' + tr('Sep'), '')}</span></button>`).join('');
-  return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${readout}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>${tr("Income · left column")}</span><span><i aria-hidden="true"></i>${tr("Expense · right column")}</span></div><div class="cash-columns" role="group" aria-label="${esc(tr("Weekly recorded Income and Expense, shared scale from zero"))}">${columns}</div><div class="cash-chips" role="group" aria-label="${esc(tr("Select a week"))}">${ranges.map((r) => actionButton(r.dates, 'cash-week:' + r.index, `aria-label="${esc(cashWeekLabel(r))}" aria-pressed="${active?.index === r.index}" ${r.unavailable ? 'disabled' : ''}`)).join('')}</div>${active ? `<section class="cash-selected" aria-label="${esc(tr("Selected week"))}"><h3>${msg('cashSelected', {dates:active.dates})}</h3><p>${msg('cashSources', {count:active.records.length})}</p><div class="cash-actions">${actionButton('Show operations', 'cash-operations')}${actionButton('Clear selection', 'cash-clear')}</div></section>` : ''}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
+  const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
+  const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
+  const card = selected ? `<section class="cash-selected" aria-label="${esc(tr("Selected day"))}"><h3>${msg('cashSelected', {dates:selected.dates})}</h3><p>${msg('cashSources', {count:selected.records.length})}</p><div class="cash-actions">${selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Clear selection', 'cash-clear')}</div></section>` : '';
+  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
 }
 function hiddenCashChart() {
-  return `<div class="cash-chart"><div class="cash-columns" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${D.weeks.map(() => `<div class="wk"><span class="pair" aria-hidden="true"><span class="tr"></span><span class="tr"></span></span></div>`).join('')}</div></div>`;
+  const g = cashGeometry(ipdChartW(400), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
+  return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${cashPlot(g, [], null)}</div></div>`;
 }
-function cashWeekList() {
-  return `<p>${tr("September 2026 · EUR · all accounts · actual records through 24 Sep. Income minus Expense is Difference. Choose a covered week to select it in the chart.")}</p><div class="cash-week-list">${D.weeks.map((_, index) => { const r = cashWeek(index); return `<button type="button" data-action="cash-week:${index}" aria-pressed="${UI.cashSelection === index}" ${r.unavailable ? 'disabled' : ''}><b>${r.dates}${r.week.cur ? msg('cashReadoutCurrent') : ''}</b>${r.unavailable ? `<span>${tr("unavailable · future period; no recorded values; planned payments are outside this chart")}</span>` : `<span class="cash-income">${tr('Income')} ${m(r.incMinor / 100)}</span><span>${tr('Expense')} ${m(r.expMinor / 100)}</span><span>${tr('Difference')} ${m(r.diffMinor / 100, 'EUR', { sign: true })}</span>`}</button>`; }).join('')}</div>`;
+/* In place: the readout, the guide and the unfolded column, the dimming, and the slider value text, without a render, so a drag or a hover keeps its control. The readout crossfades on the fast duration. */
+function cashPreview(t) {
+  const svg = document.querySelector('.cash-svg'), readout = document.querySelector('.cash-readout'), input = document.querySelector('.cash-scrub');
+  if (!svg || !readout || hiddenAmounts) return;
+  svg.classList.toggle('picking', !!t);
+  svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
+  readout.innerHTML = cashReadout(t);
+  if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0.35 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
+  input?.setAttribute('aria-valuetext', cashDayLabel(t || cashDay(TODAY.d)));
+}
+/* Scrub (DESIGN.md section 5): the slider moves the selection one day at a time. While it moves, the preview changes in place; a release or a key press then renders the Selected card. The native build adds the Selection haptic on each day. */
+function cashScrub(input, settle) {
+  const t = cashDay(Number(input.value));
+  if (!t || hiddenAmounts) return;
+  UI.cashSelection = t.day;
+  if (settle) { render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
+  document.querySelector('.cash-selected')?.setAttribute('hidden', ''); /* the card of the previous day returns with the release */
+  cashPreview(t);
+}
+document.addEventListener('input', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, false); });
+document.addEventListener('change', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
+/* At rest the slider already holds today, so a tap on today or Enter changes no value: select it here. */
+document.addEventListener('click', (e) => { if (e.target?.classList?.contains('cash-scrub') && UI.cashSelection === null) cashScrub(e.target, true); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
+/* Hover (a pointer that is not pressed, as on iPad with a trackpad or in the browser): the day under the pointer previews without a selection; leaving the plot restores the selection or the rest state. */
+const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(); return Math.min(TODAY.d, Math.max(1, Math.ceil((x - r.left) / r.width * TODAY.d))); };
+document.addEventListener('pointermove', (e) => {
+  const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
+  if (!input || e.pointerType === 'touch' || e.buttons) return;
+  const day = cashHoverDay(input, e.clientX);
+  if (Number(input.getAttribute('data-hover')) === day) return;
+  input.setAttribute('data-hover', String(day));
+  cashPreview(cashDay(day));
+});
+document.addEventListener('pointerout', (e) => {
+  const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
+  if (!input || !input.getAttribute('data-hover')) return;
+  input.removeAttribute('data-hover');
+  cashPreview(cashDay(UI.cashSelection));
+});
+/* Rise (owner decision 2026-10-11): when the person switches to Over time or steps the period, the columns rise from the baseline one after another on the stagger token, then the average, the dots, and the clip label fade in. A first view, a screen visit, shown amounts, a selection, a scrub, or a hover replays nothing (DESIGN.md section 10: a first view plays nothing and a screen swaps at once). Reduced motion: no rise. */
+const CASH_SHOWN = { key: null };
+function cashIntro() {
+  if (S.screen !== 'overview' || hiddenAmounts) return;
+  const svg = document.querySelector('.cash-svg'), key = `${UI.flow}:${UI.period.overview || 0}`, first = CASH_SHOWN.key === null;
+  if (key === CASH_SHOWN.key) return;
+  CASH_SHOWN.key = key;
+  if (first || UI.flow !== 'Over time' || !svg?.querySelector('.cash-col') || prefersReducedMotion()) return;
+  moList(svg, '.cash-col').forEach((col, i) => moAnimate(col, [{ transform: 'scaleY(0)' }, { transform: 'none' }], { dur: '--mo-dur-medium', delay: '--mo-stagger', step: i }));
+  moList(svg, '.cash-avg, .cash-pill, .lbl.pill, .cash-inc, .cash-break, .lbl.over').forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-medium' }));
+}
+function cashDayList() {
+  const { days, len } = cashModel();
+  const moves = (t) => [['Expense', t.expMinor], ['Income', t.incMinor]].filter(([, v]) => v > 0).map(([name, v]) => `<span${name === 'Income' ? ' class="cash-income"' : ''}>${tr(name)} ${m(v / 100)}</span>`).join('');
+  const rows = days.filter((t) => t.records.length).map((t) => `<button type="button" data-action="cash-day:${t.day}" aria-pressed="${UI.cashSelection === t.day}"><b>${t.dates}</b>${moves(t)}</button>`).join('');
+  return `<p>${msg('cashDayListIntro', {average:m(cashAverageMinor() / 100)})}</p><div class="cash-day-list">${rows}<p>${msg('cashUnavailable', {dates:dateRange(TODAY.d + 1, len)})}</p></div>`;
 }
 /* Flow diagram (signature move 5, DESIGN.md section 5). One pooled Income node on the left, the category nodes, Other, and a neutral Difference node on the right, joined by flat neutral bands: no gradient, and no band from an income source to a category. A shortfall (expense above income) is its own neutral source node beside Income, and the Difference node is then absent. Nodes are 14 pt capsules, at least 8 pt high, with 4 pt gaps. The bands leave the pooled left column in the order of the right nodes. Labels are 44 pt buttons in the system font; a thin leader joins a label to its node when the labels had to spread. The list stays the accessible equivalent behind Show as list. */
 const FLOW_NODE = 14, FLOW_GAP = 4, FLOW_MIN = 8, FLOW_LEAD = 12;
@@ -3293,7 +3503,7 @@ function leadOverview() {
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
     ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
-    <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts')}</span></div>
+    <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
     ${UI.flow === 'Flow' ? flowChart() : cashChart()}
   </div>`;
 }
@@ -3344,7 +3554,7 @@ function overviewBlocks() {
   const ctx = () => tpContextBlock();
   const insight = () => sec({ title: 'Insight', chev: false, body: anFactCard() });
   const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
-  return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); } };
+  return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); }, get week() { return ovWeekTile(); }, get growth() { return ovGrowthTile(); }, get assets() { return ovAssetsTile(); }, get goal() { return ovGoalTile(); }, get debts() { return ovDebtsTile(); }, get spending() { return ovSpendingTile(); } };
 }
 function screenOverview() {
   const cash = leadOverview();
@@ -3352,8 +3562,8 @@ function screenOverview() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const first = visible[0];
   const plainCash = () => cash.replace(`<div class="lead">`, `<div class="cashflow">`).replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
-  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
-  return `${lead}<div class="page">${visible.slice(1).map((id) => id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]).join('')}
+  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? ovGroupTiles([[first, blocks[first]]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
+  return `${lead}<div class="page">${ovGroupTiles(visible.slice(1).map((id) => [id, id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]]))}
     <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
 }
 
@@ -3945,21 +4155,19 @@ const RU_COPY = {
   "All covered snapshots · EUR. Synthetic illustration fixtures.": "Все доступные снимки · EUR. Искусственные данные для примера.",
   "Month-end snapshots (circles); current snapshot as of 24 Sep 2026 (square) · estimate.": "Снимки на конец месяца — круги; текущий снимок на 24 сентября 2026 года — квадрат · оценка.",
   "Synthetic read-only illustration. Historical assets and liabilities are not supplied by this fixture.": "Искусственный пример только для просмотра. История активов и обязательств в примере отсутствует.",
-  "Recorded Income and Expense · September · EUR": "Учтённые доходы и расходы · сентябрь · EUR",
-  "Select a week for exact values. The current week is 21–24 Sep.": "Выберите неделю для точных значений. Текущая неделя — 21–24 сентября.",
-  "Income · left column": "Доход · левый столбец",
-  "Expense · right column": "Расход · правый столбец",
-  "Weekly recorded Income and Expense, shared scale from zero": "Учтённые доходы и расходы по неделям, общая шкала от нуля",
-  "Select a week": "Выбрать неделю",
-  "Selected week": "Выбранная неделя",
   "Show operations": "Показать операции",
   "Clear selection": "Снять выделение",
   "Show as list": "Показать списком",
-  "Weekly actual records · all accounts": "Учтённые операции по неделям · все счета",
+  "Selected day": "Выбранный день",
+  "Daily expense · all accounts": "Расходы по дням · все счета",
+  "Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income": "Учтённые расходы по дням, сентябрь, общая шкала от нуля; точки отмечают дни с учтённым доходом",
+  "Day": "День",
+  "avg": "сред.",
+  "Daily average": "В среднем за день",
+  "Spent": "Потрачено",
+  "Cash flow · Daily records": "Движение денег · операции по дням",
   "Pooled income · expenses and difference": "Общий доход · расходы и разница",
   "Amounts are hidden; neutral chart tracks only": "Суммы скрыты; видны только нейтральные дорожки графика",
-  "September 2026 · EUR · all accounts · actual records through 24 Sep. Income minus Expense is Difference. Choose a covered week to select it in the chart.": "Сентябрь 2026 · EUR · все счета · учтённые операции по 24 сентября. Доход минус расход равен разнице. Выберите доступную неделю для выделения на графике.",
-  "unavailable · future period; no recorded values; planned payments are outside this chart": "недоступно · будущий период; учтённых значений нет; плановые платежи не входят в этот график",
   "Recorded expense by category": "Учтённые расходы по категориям",
   "Share of recorded expense": "Доля учтённых расходов",
   "spent": "потрачено",
@@ -4125,7 +4333,6 @@ const RU_COPY = {
   "renews": "продление",
   "Return to current period": "К текущему периоду",
   "Return to September": "К сентябрю",
-  "Cash flow · Weekly records": "Движение денег · операции по неделям",
   "Cash flow · Pooled income": "Движение денег · общий доход",
   "Shortfall": "Нехватка",
   "Flow diagram · pooled income to expenses · September · EUR": "Схема потоков · общий доход и расходы · сентябрь · EUR",
@@ -4242,28 +4449,24 @@ const MESSAGES = {
     "Difference · 1–{date} · in progress",
     "Разница · 1–{date} · период продолжается"
   ],
-  "cashAvailable": [
-    "{dates}: Income {income}, Expense {expense}, Difference {difference}{current}",
-    "{dates}: Доход {income}, расход {expense}, разница {difference}{current}"
-  ],
   "cashUnavailable": [
     "{dates}: unavailable · future period; no recorded values; planned payments are outside this chart",
     "{dates}: недоступно · будущий период; учтённых значений нет; плановые платежи не входят в этот график"
   ],
-  "cashCurrent": [
-    " · through 24 Sep, in progress",
-    " · по 24 сентября, период продолжается"
+  "cashDayValue": [
+    "{date}: Expense {expense}, Income {income}, records: {count}",
+    "{date}: расход {expense}, доход {income}, операций: {count}"
   ],
-  "cashReadoutCurrent": [
-    " · in progress through 24 Sep",
-    " · период продолжается, по 24 сентября"
+  "cashDayListIntro": [
+    "September 2026 · EUR · all accounts · actual records through 24 Sep. Each row is a day with records. The average expense per day is {average}. Choose a day to select it in the chart.",
+    "Сентябрь 2026 · EUR · все счета · учтённые операции по 24 сентября. Каждая строка — день с операциями. Средний расход за день — {average}. Выберите день, чтобы выделить его на графике."
   ],
   "cashSelected": [
     "Selected · {dates}",
     "Выбрано · {dates}"
   ],
   "cashSources": [
-    "{count} source records · all accounts · actual entries only.",
+    "Source records: {count} · all accounts · actual entries only.",
     "Исходные операции: {count} · все счета · только учтённые операции."
   ],
   "categorySummary": [
@@ -4829,7 +5032,7 @@ function askMarkup(title, body, buttons, dim = '') {
   return `<div class="ask-dim"${dim ? ` data-action="${dim}"` : ''}></div><div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-body"><div class="box"><div class="t"><b id="ask-title">${title}</b><span id="ask-body">${body}</span></div>${buttons}</div></div>`;
 }
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','growth','assets','goal','debts','spending','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 const ORB_STATES = {
   working: ['Processing example…', 'Пример обработки…'],
@@ -4869,7 +5072,7 @@ function orbPanel(b) {
   return `<h2>Processing example</h2><p class="credits">Offline animation review. No microphone, source, or provider is used. Choose an outcome; no progress is timed. Native iOS uses VeyrandiUI ThinkingOrb.</p><div class="opt">${b(false, 'Start example', 'orb:start')}</div><div class="opt">${Object.keys(ORB_STATES).map((state) => b(ORB_REVIEW.state === state, state[0].toUpperCase() + state.slice(1), 'orb:' + state)).join('')}</div><div class="opt">${b(ORB_REVIEW.size === 20, 'Inline · 20', 'orb:20')}${b(ORB_REVIEW.size === 64, 'Regular · 64', 'orb:64')}</div><div class="opt">${b(ORB_REVIEW.paused, 'Pause motion', 'orb:pause')}${b(ORB_REVIEW.reduced, 'Reduce Motion', 'orb:reduce')}</div><div class="opt">${b(false, 'Complete example', 'orb:complete')}${b(false, 'Fail example', 'orb:fail')}</div>`;
 }
 
-const BLOCK_NAMES = { cashflow: 'Cash flow', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
+const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', growth: 'Net worth', assets: 'Assets', goal: 'Emergency fund', debts: 'Debts', spending: 'Top spending', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
 /* Motion helpers (DESIGN.md §10). Reduce Motion, the Motion review control set to Reduced or the system setting, replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
 const prefersReducedMotion = () => S.motion === 'reduced' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them over the medium motion duration on the settle curve (the --mo-* tokens), no overshoot, no lift, no shadow, no jiggle. */
@@ -4885,11 +5088,10 @@ function settleBlocks(before) {
 }
 /* ===== Soft continuity motion (signature move 7, DESIGN.md section 10) =====
    One set of tokens, the --mo-* custom properties on :root, drives every custom motion below: the durations, the no-overshoot curve, and the selection curve with the small bounce. render() rebuilds the stage, so no node survives a change; the module takes a snapshot of the old stage before the rebuild and plays the change on the new stage after it (the tab lens, the segment thumb, the digits, the column heights, the chart frame, the sheet, and the menu). Only a cause set by the action that changed the state starts a figure motion, so a first view, a tab return, and a show after hidden mode stay still. Motion Reduced, or the system Reduce Motion setting, replaces each change at once, with one short crossfade where DESIGN.md allows it. A browser without element animation, and the Node harness, play nothing. */
-const MO = { cause: new Set(), pending: false, seen: null, running: new Set(), origin: null, source: null, scrubbed: false };
+const MO = { cause: new Set(), pending: false, seen: null, running: new Set(), origin: null, source: null };
 const MO_FRAMES = ['.lead .cash-chart', '#category-chart-analytics', '.capital-history .line'];
-const MO_MONEY = '.tab, .hero, .sent .v, .cash-columns .tr i, .cash-values strong, .strip i, .mini i, .shr .trk i, .day-track i, .bb .sol, .flow-node .fn-amt, .flow-svg .flow-n';
+const MO_MONEY = '.tab, .hero, .sent .v, .cash-col, .cash-avg, .cash-inc, .cash-values strong, .strip i, .mini i, .shr .trk i, .day-track i, .bb .sol, .flow-node .fn-amt, .flow-svg .flow-n';
 const MO_SHADOW_REACH = 60; /* pt: the clip of the sheet morph reaches past the panel so its shadow stays */
-const SCRUB_HOLD = 250; /* ms: touch and hold before a drag scrubs the chart (DESIGN.md section 5) */
 const moCause = (name) => { MO.cause.add(name); };
 const moVar = (name) => {
   try { return typeof window.getComputedStyle === 'function' && document.documentElement ? String(window.getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim() : ''; } catch (e) { return ''; }
@@ -4904,7 +5106,7 @@ function moAnimate(el, frames, o = {}) {
   const duration = moMs(o.dur || '--mo-dur-short'), easing = moVar(o.ease || '--mo-ease');
   if (!duration || !easing) return null;
   try {
-    const run = el.animate(frames, { duration, easing, delay: o.delay ? moMs(o.delay) : 0, fill: o.fill || 'backwards' });
+    const run = el.animate(frames, { duration, easing, delay: o.delay ? moMs(o.delay) * (o.step ?? 1) : 0, fill: o.fill || 'backwards' }); /* step: a stagger index times the delay token */
     if (run) MO.running.add(run);
     const end = () => { if (run) MO.running.delete(run); if (o.then) o.then(); };
     if (run && run.finished && typeof run.finished.then === 'function') run.finished.then(end, () => MO.running.delete(run)); else end();
@@ -5054,7 +5256,7 @@ function moPrivacy(cause, reduced) {
   }
   if (cause.has('privacy')) moAnimate(document.querySelector('.toolbar [data-action="privacy"] svg'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' });
 }
-/* The figures that can roll: each hero with its number split from its currency, sign, and unit, each Over time mark by series and week, and the summary sentence values. */
+/* The figures that can roll: each hero with its number split from its currency, sign, and unit, and the summary sentence values. */
 const MO_FIXED = /\b(cur|sign|approx|unit)\b/;
 function moHeroInfo(hero) {
   const number = moList(hero, 'span').find((el) => !MO_FIXED.test(el.getAttribute('class') || '') && /\d/.test(el.textContent));
@@ -5062,11 +5264,10 @@ function moHeroInfo(hero) {
   return { text, number: digits, rest: digits ? text.replace(digits, '') : text };
 }
 function moFigureState() {
-  const scroll = document.getElementById('scroll'), cols = {};
-  moList(scroll, '.cash-columns .tr i').forEach((bar) => { const r = moRect(bar); if (r) cols[`${bar.dataset.series}:${bar.dataset.week}`] = r.height; });
-  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent), cols };
+  const scroll = document.getElementById('scroll');
+  return { view: scroll.dataset.view, heroes: moList(scroll, '.hero').map(moHeroInfo), values: moList(scroll, '.sent .v').map((el) => el.textContent) };
 }
-/* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; each Over time mark changes height from its old to its new height and never passes through zero. */
+/* Amount update (DESIGN.md section 10): only the changed digits of a headline figure roll up to the new value on the same tabular widths; a sign, currency, unit, or length change crossfades the whole figure; the sentence values crossfade; the Over time columns change with the chart frame crossfade. */
 function moRoll(before, now) {
   const scroll = document.getElementById('scroll');
   moList(scroll, '.hero').forEach((hero, i) => {
@@ -5083,10 +5284,6 @@ function moRoll(before, now) {
     if ([...out, ...runs].some((run) => !run)) settle();
   });
   moList(scroll, '.sent .v').forEach((el, i) => { if (before.values[i] !== undefined && before.values[i] !== el.textContent) moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }); });
-  moList(scroll, '.cash-columns .tr i').forEach((bar) => {
-    const was = before.cols[`${bar.dataset.series}:${bar.dataset.week}`], r = moRect(bar);
-    if (was > 0 && r && r.height > 0 && Math.abs(was - r.height) > 1) moAnimate(bar, [{ height: `${was}px` }, { height: `${r.height}px` }], { dur: '--mo-dur-medium' });
-  });
 }
 function moFigures(cause, animate) {
   if (hiddenAmounts) { MO.seen = null; MO.pending = false; return; }
@@ -5107,67 +5304,6 @@ function moPlay(snap) {
   if (ready) attempt(() => moPrivacy(cause, reduced));
   attempt(() => moFigures(cause, ready && !reduced));
   MO.origin = null;
-}
-/* Chart scrub (DESIGN.md section 5): touch and hold, then drag. The quiet band follows the pointer and snaps to a week, the reserved readout crossfades, the marks keep their color, and a column with no covered records is never selected. Release keeps the selection. The native build adds the Selection haptic on each snap. */
-function scrubTarget(spans, x, current) {
-  const hit = spans.findIndex((span) => x >= span.left && x < span.right);
-  if (hit >= 0) return spans[hit].enabled ? hit : current;
-  const near = spans.map((span, i) => [x < span.left ? span.left - x : x - span.right, i]).filter(([, i]) => spans[i].enabled).sort((a, b) => a[0] - b[0]);
-  return near.length ? near[0][1] : current;
-}
-function bindScrub() {
-  const columns = document.querySelector('.cash-columns'), buttons = moList(columns, 'button.wk');
-  if (!buttons.length || typeof columns.setPointerCapture !== 'function') return;
-  let hold = null, down = null, scrub = null;
-  const weekOf = (button) => Number(button.dataset.action.slice(10));
-  const spans = () => buttons.map((button) => { const r = button.getBoundingClientRect(); return { left: r.left, right: r.right, enabled: !button.disabled }; });
-  const select = (position) => {
-    const week = weekOf(buttons[position]);
-    scrub.position = position;
-    scrub.band.style.transform = `translateX(${buttons[position].offsetLeft}px)`;
-    if (week === UI.cashSelection) return;
-    UI.cashSelection = week;
-    buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === position)));
-    moList(document, '.cash-chips [data-action^="cash-week:"]').forEach((chip) => chip.setAttribute('aria-pressed', String(weekOf(chip) === week)));
-    const readout = document.querySelector('.cash-readout');
-    readout.innerHTML = cashReadout(cashWeek(week));
-    if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
-  };
-  const begin = () => {
-    hold = null;
-    const current = buttons.findIndex(moPressed), position = scrubTarget(spans(), down.x, current);
-    if (position < 0) return;
-    const band = document.createElement('span'), start = buttons[current < 0 ? position : current];
-    band.className = 'cash-band'; band.setAttribute('aria-hidden', 'true');
-    band.style.cssText = `width:${start.offsetWidth}px;transform:translateX(${start.offsetLeft}px)`;
-    columns.insertBefore(band, columns.firstChild); columns.classList.add('scrubbing');
-    try { columns.setPointerCapture(down.id); } catch (e) { /* a released pointer cannot be captured; the drag then follows the columns only */ }
-    document.querySelector('.cash-readout').setAttribute('aria-live', 'off');
-    scrub = { band, position: current };
-    select(position);
-  };
-  const end = () => {
-    clearTimeout(hold); hold = null;
-    if (!scrub) return;
-    const week = UI.cashSelection;
-    scrub = null; MO.scrubbed = true;
-    setTimeout(() => { MO.scrubbed = false; }, 100);
-    render();
-    document.querySelector(`.cash-columns [data-action="cash-week:${week}"]`)?.focus({ preventScroll: true });
-  };
-  columns.addEventListener('pointerdown', (event) => {
-    if (event.pointerType === 'mouse' && event.button) return;
-    down = { x: event.clientX, y: event.clientY, id: event.pointerId };
-    hold = setTimeout(begin, SCRUB_HOLD);
-  });
-  columns.addEventListener('pointermove', (event) => {
-    if (!scrub) { if (hold !== null && Math.hypot(event.clientX - down.x, event.clientY - down.y) > 8) { clearTimeout(hold); hold = null; } return; }
-    event.preventDefault();
-    const next = scrubTarget(spans(), event.clientX, scrub.position);
-    if (next !== scrub.position) select(next);
-  });
-  ['pointerup', 'pointercancel'].forEach((type) => columns.addEventListener(type, end));
-  columns.addEventListener('click', (event) => { if (MO.scrubbed) { event.preventDefault(); event.stopPropagation(); } }, true);
 }
 function customizeSheet(source = null) {
   const draft = UI.draftDashboard, visible = draft.order.filter((id) => !draft.hidden.includes(id));
@@ -5443,18 +5579,17 @@ function handleAction(action, el) {
   if (action.startsWith('period:')) { const kind = action.slice(7); UI.period[S.screen] = kind === 'current' ? 0 : (UI.period[S.screen] || 0) + (kind === 'previous' ? -1 : 1); UI.sheet = null; moCause('period'); render(); return; }
   if (action.startsWith('cash-')) {
     if (hiddenAmounts) { showSheet(() => 'Cash flow',() => ''); return; }
-    if (action.startsWith('cash-week:')) {
-      const range = cashWeek(Number(action.slice(10)));
-      if (!range || range.unavailable) return;
-      const selector = el.closest?.('.cash-chips') ? '.cash-chips' : '.cash-columns';
-      UI.cashSelection = range.index; UI.sheet = null; render();
-      document.querySelector(`${selector} [data-action="cash-week:${range.index}"]`)?.focus({ preventScroll: true }); return;
+    if (action.startsWith('cash-day:')) {
+      const t = cashDay(Number(action.slice(9)));
+      if (!t) return;
+      UI.cashSelection = t.day; UI.sheet = null; render();
+      document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return;
     }
-    if (action === 'cash-clear') { const previous = UI.cashSelection; UI.cashSelection = null; render(); document.querySelector(`.cash-columns [data-action="cash-week:${previous}"]`)?.focus({ preventScroll: true }); return; }
-    if (action === 'cash-list') { showSheet(() => 'Cash flow · Weekly records',() => cashWeekList()); return; }
+    if (action === 'cash-clear') { UI.cashSelection = null; render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
+    if (action === 'cash-list') { showSheet(() => 'Cash flow · Daily records',() => cashDayList()); return; }
     if (action === 'cash-operations') {
-      const range = cashWeek(UI.cashSelection);
-      if (!range || range.unavailable) return;
+      const range = cashDay(UI.cashSelection);
+      if (!range || !range.records.length) return;
       showSheet(() => msg('cashSourceTitle', {dates:range.dates}),() => `<p>${tr('All accounts · actual records · EUR')}</p>${cashValues(range)}<div class="rows">${range.records.map((x) => row({ lead: glyph(x.category), t: esc(x.title), s: `${esc(recordDate(x.date))} · ${esc(x.account)} · ${esc(categoryName(x.category))}`, amt: m(x.amountMinor / 100, 'EUR', { sign: x.amountMinor > 0 }), amtCls: x.amountMinor > 0 ? 'pos' : '', route: 'record:' + x.id })).join('')}</div>`); return;
     }
   }
@@ -5524,7 +5659,7 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
-  bindScrub();
+  cashIntro();
   const menu = document.querySelector('.menu');
   if (menu) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar')?.setAttribute('inert', ''); /* LANE:ipad: a regular width has no tab bar */
@@ -5693,7 +5828,7 @@ function renderPanel() {
   }));
 }
 const NOTES = {
-  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and paired weekly Income and Expense columns on a shared scale, a reserved selection readout above the plot, and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Upcoming draws a 14-day runway of calendar tiles above its rows. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
+  overview: 'In the default arrangement, Cash flow leads with the Difference, a summary sentence, and a column for the recorded expense of each day on one zero-based scale, a dashed daily-average rule, income dots under the income days, a readout above the plot that shows the selected day (the month to date at rest), and exact source and list routes. Flow mode draws a diagram in the same lead: one pooled Income node, the four largest categories and Other as nodes, and a neutral Difference node, joined by flat neutral bands; each node label opens its records and Show as list opens the exact list. The Customize preview can add, hide, and reorder blocks; the first visible block gets the lead sheet. Categories shows a 16 pt share strip with the leading segment named, the four largest categories, and one Other group; its header opens the complete list. Upcoming draws a 14-day runway of calendar tiles above its rows. Trips and events shows the Tbilisi trip as a cover card that opens the trip page. In the Customize preview a menu move shifts the neighboring rows into the gap. Insight is a fact card: the count of work hours, a capsule bar against the paid hours, the share line, the qualifier, and one action that opens the insight page.',
   transactions: 'A row tap pushes the record detail page: the hero amount, the payee under it, in-place fields (Category, Trip or event, Payee, Note, Tags, Attachment), Edit for Amount, Currency, Account, Type, and Date, a conversion group for a foreign-currency record, a toolbar menu with Change category, Duplicate, and Move to Trash, and the payee-rule offer with a batch preview after a category change. Record detail in the panel switches to the read-only space without inline controls. Sheets use one shell with a grabber and a navigation bar; a record opened from a list sheet is a level above it with Back. The normal view contains a visible search route, compact Income / Expense / Difference summary, record count, period stepper, search, filters, day totals with a day-total bar under each header, and source rows. Search and filters change the displayed fixture records; details are read-only previews.',
   planning: 'Lead: Remaining with an Info button for the budget scope, the summary sentence, the pace chart (step series, even-pace line, dashed limit rule, today marker, one readout: the overshoot from the limit in the negative color when over, the distance from the even pace otherwise), and a legend row with the chip and the line values. Envelopes show the remaining amount, a spent or pace-status secondary line, the limit share and the overshoot in the bar, and one labelled Cover per over row. Upcoming is a week strip of the same calendar tiles as the month grid, with the shown week and a text Expand button that opens the month sheet with Planned and Recorded views. Envelopes rank over, ahead, then on pace, with an 8 pt bar and a gap at the limit on an over row. Subscriptions are a cost list: the monthly and yearly cost, the largest three by monthly cost with a share bar each, and how many show. Hidden mode keeps the structure with tracks only. Earlier text: The normal view states an all-account September expense limit for Groceries, Eating out, and Transport. The common ledger supplies Remaining, cumulative daily spending, and envelopes. Budget scope lists included source records and other-category exclusions. The normal view contains a summary sentence, a pace chart, envelope bars, upcoming examples, and the planned Tbilisi trip as the same cover card. Cover opens an exact before/after preview; it does not change a budget record.',
   capital: 'The lead holds the as-of date, the net worth estimate with an Info button to the valuation basis, the estimate sentence (grew, fell, or unchanged, with the cash flow and valuation parts), Assets and Liabilities, and the net worth history: a data-fit line on a date-proportional axis with trailing value labels, the earlier months in the neutral color and the current period in the tint, a tap on a mark that opens the snapshot, 3M and All ranges, and Show as list. An incomplete current snapshot draws no mark. Hidden mode keeps the tracks, the dates, and the three sections with names under their two groups. A balance bar under the sentence shows the net worth, the estimated GEL conversion as stripes, and the liabilities as an outlined end, with a key under it. The sections sit under Assets and Liabilities, and each block carries its share of the assets as a track. Account rows keep native units as the amount and the converted total on the secondary line. Six month-end snapshots carry their composition for the snapshot detail.',
@@ -5746,6 +5881,109 @@ function renderNotes() {
     <p>Node VM tests cover URL validation, generated templates, and dispatched control events. Independent decimal calculations check the actual ledger. The test harness has no layout or accessibility engine. See <a href="../../../openspec/changes/fix-root-mockup-p1/evidence.md">P1 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-p2/evidence.md">P2 evidence</a>, <a href="../../../openspec/changes/fix-root-mockup-design-p1/evidence.md">design P1 evidence</a>, and <a href="../../../openspec/changes/fix-root-mockup-design-p2/evidence.md">design P2 evidence</a>, and <a href="root-screens.handoff.md">native handoff</a> for exact checks and limits.</p>
     <p><b>Unrun.</b> Browser rendering, clipping, contrast, touch targets, real-browser focus, responsive layout, VoiceOver, native Liquid Glass, and native actions. Content-width profiles, wrapping CSS, and a text-size selector do not establish browser layout or native Dynamic Type.</p>`;
 }
+/* ===== Overview tiles (owner request, 2026-10-11) ===== */
+/* Compact two-up blocks under Cash flow: a header with a symbol, the title, and a chevron that opens the detail; an optional scope line; one figure; one small chart at the foot. The chart language stays DESIGN.md §5: ink columns on neutral tracks, a share strip, an ink progress ring, a trend line with a neutral past and a tinted current period, and category colors only for categories. The fixture has ledger records for September only, so the month charts read the net worth snapshots, not an invented spending history. Hidden and empty Overview leave the tiles out, like the other value blocks. */
+const OV_TILES = ['week', 'growth', 'assets', 'goal', 'debts', 'spending'];
+const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return `${o.sign && n ? (share < 0 ? '−' : '+') : ''}${n}${S.lang === 'ru' ? ' %' : '%'}`; };
+/* whole percents that add up to 100 (largest remainder), for parts that make up the total */
+function ovShares(values, total) {
+  const raw = values.map((v) => v / total * 100), out = raw.map(Math.floor), left = 100 - out.reduce((s, x) => s + x, 0);
+  raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => { out[i] += 1; });
+  return out;
+}
+function ovTile(o) {
+  return `<section class="tile" aria-label="${esc(tr(o.title))}"><button type="button" class="tile-h" data-action="${esc(o.go ? 'ov-go:' + o.go : o.action)}">${sf(o.icon)}<b>${esc(tr(o.title))}</b>${sf('chevron.forward')}</button>${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
+}
+/* one capsule track per period on a zero-based scale; the column fills it from the bottom. ponytail: a negative period draws as an empty track; add a split baseline when a fixture has one. */
+function ovColumns(items, label) {
+  const top = Math.max(0, ...items.map((x) => x.v || 0));
+  return `<div class="tcols" role="img" aria-label="${esc(label)}">${items.map((x) => `<span class="tcol${x.cur ? ' cur' : ''}${x.future ? ' future' : ''}"><span class="trk">${x.v > 0 ? `<i style="height:${(x.v / top * 100).toFixed(1)}%"></i>` : ''}</span><span class="tl" aria-hidden="true">${esc(x.l)}</span></span>`).join('')}</div>`;
+}
+/* the week that contains today, from the week-start setting; the days after today show their tracks only */
+function ovWeekTile() {
+  const first = S.weekStart === 'sunday' ? 0 : 1, back = (new Date(TODAY_ISO + 'T00:00:00Z').getUTCDay() - first + 7) % 7;
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const date = new Date(Date.UTC(2026, 8, TODAY.d - back + i)), iso = agendaISO(date), t = iso <= TODAY_ISO ? cashDay(date.getUTCDate()) : null;
+    return { iso, l: date.toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }), minor: t ? t.expMinor : 0, v: t ? t.expMinor / 100 : 0, cur: iso === TODAY_ISO, future: iso > TODAY_ISO };
+  });
+  const past = days.filter((x) => !x.future), total = past.reduce((s, x) => s + x.minor, 0) / 100;
+  const label = msg('ovWeekLabel', { days: past.map((x) => `${agendaDate(x.iso, { weekday: 'short', year: false })} ${fmt(x.v)}`).join('; ') });
+  return ovTile({ title: 'Week', icon: 'chart.bar', action: 'cash-list', scope: tr('Spent this week'), figure: hero(total), chart: ovColumns(days, label) });
+}
+/* the net worth change of each month from the month-end snapshots; the current month runs to today */
+function ovGrowthTile() {
+  const ends = [...D.trend.map(([iso, v]) => [iso, v]), [TODAY_ISO, D.netWorth]];
+  const months = ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+  const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
+  return ovTile({ title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital', scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) });
+}
+/* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend */
+function ovAssetsTile() {
+  const tile = (chart, scope) => ovTile({ title: 'Assets', icon: 'building.classical.columns', go: 'capital', scope, chart });
+  if (D.assets === null) return tile(`<p class="tile-note">${tr('Current value is incomplete')}</p>`, tr('Incomplete'));
+  /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
+  const parts = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
+  const tone = [1, 0.6, 0.38, 0.2], pct = ovShares(shown.map((x) => x[1]), D.assets);
+  const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
+  const rows = shown.map(([n, v], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pct[i]}${S.lang === 'ru' ? ' %' : '%'}</b></li>`).join('');
+  const label = shown.map(([n, v]) => `${n} ${fmt(v)} (${ovPct(v / D.assets)})`).join('; ');
+  return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`, msg('ovAssetsScope', { total: fmt(D.assets) }));
+}
+/* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden */
+function ovGoalTile() {
+  const g = FUND.goals[0], share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
+  const dash = share >= 1 ? c : Math.min(share * c - sw, c - 2 * sw);
+  const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
+  const pct = ovPct(Math.min(share, 1));
+  const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
+  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div><dt>${tr('Remaining')}</dt><dd>${m(Math.max(0, g.target - g.balance) / 100)}</dd></div></dl>`;
+  return ovTile({ title: g.name, icon: 'flag', go: 'planning', scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
+}
+/* what is owed, from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words */
+function ovDebtsTile() {
+  const pts = [...D.trend.map(([iso, , p]) => [iso, p.liabilities]), [TODAY_ISO, D.liabilities]];
+  const t0 = Date.parse(pts[0][0]), span = Date.parse(TODAY_ISO) - t0, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+  const xy = pts.map(([iso, v]) => [(Date.parse(iso) - t0) / span * 100, 8 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * 84]);
+  const d = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
+  const [x1, y1] = xy[xy.length - 1], change = (pts[pts.length - 1][1] - pts[0][1]) / pts[0][1];
+  const pct = ovPct(change, { sign: true }), digits = pct.replace(/\s?%$/, '');
+  const figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits.replace(/^[−+]/, '')}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
+  const [word, icon] = change < 0 ? ['Decreasing', 'arrow.down.circle'] : change > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
+  const label = msg('ovDebtsLabel', { from: fmt(pts[0][1]), first: fixtureDate('31 Mar'), to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
+  const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
+  return ovTile({ title: 'Debts', icon: 'creditcard', go: 'capital', scope: msg('ovSince', { date: fixtureDate('31 Mar') }), figure, chart });
+}
+/* the month's spending by category as a ring of category segments with surface gaps; a part whose arc is shorter than its gap and one and a half stroke widths groups into Other, so no segment hides under its round caps */
+function ovSpendingTile() {
+  const tile = (o) => ovTile({ title: 'Top spending', icon: 'chart.pie', action: 'section:Categories', ...o });
+  if (!D.cats.length || D.expense <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending yet')}</p>` });
+  const r = 34, sw = 12, gap = 3, c = 2 * Math.PI * r;
+  const big = D.cats.filter(([, v]) => v / D.expense * c >= gap + 1.5 * sw), rest = r2(D.expense - big.reduce((s, x) => s + x[1], 0));
+  const segs = [...big.map(([id, v]) => [`var(--c-${id})`, v]), ...(rest > 0 ? [['var(--neutral)', rest]] : [])];
+  let at = 0;
+  const arcs = segs.map(([color, v]) => { const len = v / D.expense * c, dash = len - gap - sw, start = at; at += len; return dash > 0 ? `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + sw / 2)).toFixed(2)}" transform="rotate(-90 42 42)"/>` : ''; }).join('');
+  const [topId, topV] = D.cats[0];
+  const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v]) => `${categoryName(id)} ${fmt(v)} (${ovPct(v / D.expense)})`).join('; ') });
+  return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${ovPct(topV / D.expense)}</p>` });
+}
+/* a tile that opens a tab does what the tab bar does */
+ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
+/* wrap each run of adjacent tiles in one two-up grid */
+const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
+Object.assign(RU_COPY, {
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'Debts': 'Долги',
+  'Top spending': 'Главные траты', 'Target': 'Цель', 'Decreasing': 'Снижается', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
+});
+Object.assign(MESSAGES, {
+  ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],
+  ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
+  ovAssetsScope: ['{total} in total', 'Всего {total}'],
+  ovGoalScope: ['{saved} saved', 'Накоплено {saved}'],
+  ovSince: ['Since {date}', 'С {date}'],
+  ovDebtsLabel: ['Debts went from {from} on {first} to {to} on {date}.', 'Долги: {from} на {first}, {to} на {date}.'],
+  ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
+});
 /* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
 /* ===== Planning lane: the budget board, the subscriptions block, and the subscription page (card catalog: Planning · Budget, Subscriptions) ===== */
 Object.assign(RU_COPY, {
@@ -14726,7 +14964,7 @@ function subApplyDraft(d, sub) {
   const low = full && d.varies ? recParseAmount(d.low, d.cur).minor : null, high = full && d.varies ? recParseAmount(d.high, d.cur).minor : null;
   if (d.mode === 'add') {
     const started = d.start.trim();
-    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
+    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
       trial: d.trialOn ? { ends: d.trialEnds, first: d.first } : null, prepaid: d.prepaidOn ? { through: d.through, renews: d.renews } : null, term: d.termOn ? { end: d.termEnd } : null,
       terms: [{ from: started && started < anchor ? started : anchor, cur: d.cur, minor: a.minor, interval: iv, anchor }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false };
     subMark(s); (SUB.items[d.key] ||= []).push(s);
@@ -14816,7 +15054,7 @@ Object.assign(ACTION_HANDLERS, {
     UI.page = 'subscription:' + name; UI.sheet = null; UI.menu = null; render();
     document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
   },
-  'sub-add': (_a, el) => { subOpenForm(null, 'add', el); },
+  'sub-add': (_a, el) => { ssOpenPicker(el); }, /* LANE:sub-setup: the service picker comes first */
   'sub-edit': (id, el) => { const hit = subFind(id); if (hit && !isReadOnly()) subOpenForm(hit.s, 'edit', el); },
   'sub-reactivate': (id, el) => { const hit = subLive(id, ['ended', 'archived']); if (hit) subOpenForm(hit.s, 'react', el); },
   'sub-form-cancel': () => {
@@ -14983,7 +15221,12 @@ function subPageBody(name) {
   const acts = rw ? subActionCells(s).map((g) => stGroup('', g)).join('') : '';
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : '';
   return `${lead}<div class="page">${notice}${UI.sheet ? '' : subBanner()}${coming.length ? plSec('Coming up', stGroup('', coming)) : ''}${plSec('Payments', `<div class="rows">${rows}</div>`, pays.length && !hiddenAmounts ? m(pays.reduce((sum, r) => sum + r.amountMinor, 0) / 100) : '')}`
-    + `${plSec('Terms', stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
+    + `${plSec('Details', stGroup('', subDetailCells(s)))}${plSec('Terms', stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
+}
+function subDetailCells(s) { /* LANE:sub-setup: what the subscription is filed under and what it costs a year; the form changes them */
+  const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null;
+  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }),
+    stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts ? [stCell('Cost a year', { value: m(yearly / 100) })] : [])];
 }
 PAGES['subscription'] = { cls: 'pl-page-sub', body: subPageBody, toolbar: (name) => { const s = subByName(name); return backToolbar(name, 'page-close', s ? `<div class="tb glass group">${menuButton('pl-sub-menu:' + s.id)}</div>` : ''); } };
 const subCloseBase = ACTION_HANDLERS['page-close'];
@@ -15002,11 +15245,17 @@ MENUS['pl-sub-menu'] = () => { /* the opener carries the id of the subscription 
   return st === 'archived' ? groups : [[open], ...groups];
 };
 function subOpenList(el) { showSheet(() => 'Subscriptions', subListBody, true, el, { key: 'sub:list' }); }
-function subListBody() {
-  const list = subList().filter((s) => true), by = (states) => list.filter((s) => states.includes(subState(s))), rw = !isReadOnly();
+function subListBody() { /* LANE:sub-setup: the cost page and the search come before the groups; typing patches only the groups, so the caret stays */
+  const all = subList(), rw = !isReadOnly();
+  const tools = all.length ? recGroup('', [stCell('Subscription costs', { icon: 'chart.bar', sub: esc(tr('Next 12 months')), action: 'sub-costs' })])
+    + `<label class="rec-field rec-cur-q">${esc(tr('Search subscriptions'))}<input id="sub-list-q" type="search" autocomplete="off" value="${esc(SS.listQ)}"></label>` : '';
+  return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${tools}<div id="sub-list-res">${subListGroups()}</div>`;
+}
+function subListGroups() {
+  const q = SS.listQ.trim().toLocaleLowerCase(appLocale()), list = subList().filter((s) => !q || s.name.toLocaleLowerCase(appLocale()).includes(q)), by = (states) => list.filter((s) => states.includes(subState(s)));
   const group = (title, items) => items.length ? `<div class="gh">${esc(title)}</div><div class="rows">${items.map((s) => subRowOf(s, { list: true })).join('')}</div>` : '';
   const body = group(msg('subGroupActive'), by(['active', 'trial', 'prepaid', 'fixed'])) + group(tr('Paused and ending'), by(['paused', 'cancelling'])) + group(msg('subGroupEnded'), by(['ended'])) + group(tr('Archived'), by(['archived']));
-  return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${body || `<p>${esc(tr('No subscriptions yet'))}</p>`}`;
+  return body || `<p>${esc(tr(q ? 'No subscription matches.' : 'No subscriptions yet'))}</p>`;
 }
 const subSectionPrev = sectionDetail;
 sectionDetail = (title, el) => { if (title === 'Subscriptions') { subOpenList(el); return; } return subSectionPrev(title, el); }; /* the block header opens the list of this lane */
@@ -15103,6 +15352,251 @@ Object.entries({
 subReset();
 D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); /* the first screen already shows the renewals of the store */
 /* /LANE:subscriptions JS */
+/* LANE:sub-setup JS (owned by the sub-setup lane: the service picker before the subscription form, the review of subscriptions found in records, and the subscription cost page; keep this block in place) */
+/* ===== State: the search of the picker, the chosen and dismissed candidates (keyed to the source pattern), the selected month of the cost chart ===== */
+const SS = { q: '', listQ: '', pick: {}, dismissed: {}, sel: '', view: 'month', subSel: '' };
+P1_RESET.push(() => { SS.q = ''; SS.listQ = ''; SS.pick = {}; SS.dismissed = {}; SS.sel = ''; });
+P1_RESET_TRANSIENT.push(() => { SS.q = ''; SS.listQ = ''; SS.pick = {}; SS.sel = ''; });
+REC_FIELD['sub-list-q'] = (t, type) => { if (type !== 'input') return; SS.listQ = t.value; recPatch('sub-list-res', subListGroups()); };
+
+/* ===== Common services: synthetic names with a page glyph, the usual category, and the usual repeat. No brand is named, so no brand color is used (DESIGN.md §5). The person enters the amount; no price is guessed. ===== */
+const SUB_SERVICES = [
+  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', rep: 'monthly' },
+  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', rep: 'monthly' },
+  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', rep: 'monthly' },
+  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', rep: 'monthly' },
+  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', rep: 'monthly' },
+  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', rep: 'yearly' },
+  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', rep: 'yearly' },
+  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', rep: 'monthly' },
+  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', rep: 'weekly' },
+  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', rep: 'monthly' },
+  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', rep: 'monthly' },
+  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', rep: 'yearly' },
+  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', rep: 'yearly' },
+];
+const ssName = (x) => (S.lang === 'ru' ? x.ru : x.name); /* the service names are copy of this list, not user names, so they follow the language */
+const SS_REP = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every 3 months', yearly: 'Yearly' };
+const ssLow = (t) => String(t).toLocaleLowerCase(appLocale());
+const ssTaken = (name) => subList().find((s) => !s.archived && ssLow(s.name) === ssLow(name)) || null;
+const ssServiceTaken = (x) => ssTaken(x.name) || ssTaken(x.ru);
+
+/* ===== Subscriptions found in records (product decisions: local discovery on accepted observations, at least three similar charges with the same merchant and currency and a recognizable interval). The September charge of each pattern is a record of the demo ledger (Utilities 10 Sep, Bank fees 12 Sep, Bus pass 19 Sep); the July and August charges are synthetic history before the open month. Money is EUR minor units. ===== */
+const SS_CANDIDATES = [
+  { id: 'utilities', name: 'Utilities', icon: 'house', cat: 'housing', account: 'Everyday', seen: [['2026-07-10', 4620], ['2026-08-10', 4890], ['2026-09-10', 5050]], next: '2026-10-10' },
+  { id: 'bank-fees', name: 'Bank fees', icon: 'landmark', cat: 'fees', account: 'Everyday', seen: [['2026-07-12', 2650], ['2026-08-12', 2650], ['2026-09-12', 2650]], next: '2026-10-12' },
+  { id: 'bus-pass', name: 'Bus pass', icon: 'bus', cat: 'transport', account: 'Everyday', seen: [['2026-07-19', 3000], ['2026-08-19', 3000], ['2026-09-19', 3000]], next: '2026-10-19' },
+];
+const ssOwnLedger = () => subKey() === 'personal'; /* only the Personal demo ledger has the observations; another space has none yet */
+const ssPattern = (c) => c.id; /* ponytail: the fixture id stands for the merchant, currency and interval key of the source pattern */
+const ssCandidates = () => ssOwnLedger() ? SS_CANDIDATES.filter((c) => !SS.dismissed[ssPattern(c)] && !ssTaken(c.name)) : [];
+const ssDismissedCount = () => ssOwnLedger() ? SS_CANDIDATES.filter((c) => SS.dismissed[ssPattern(c)] && !ssTaken(c.name)).length : 0;
+const ssRange = (c) => { const v = c.seen.map((x) => x[1]); return [Math.min(...v), Math.max(...v)]; };
+
+/* ----- the picker: the first level of Add subscription ----- */
+function ssTile(x) {
+  const have = ssServiceTaken(x), mark = entityMark({ icon: x.icon, color: `var(--c-${x.cat})` });
+  const action = have ? 'subscription:' + have.name : 'ss-pick:' + x.id;
+  return `<button type="button" class="rec-tile ss-tile" data-action="${esc(action)}"${have ? ` aria-label="${esc(msg('ssOpenAdded', { name: have.name }))}"` : ''}>${mark}<span>${esc(ssName(x))}</span><small>${esc(tr(have ? 'Added' : SS_REP[x.rep]))}</small></button>`;
+}
+function ssPickResults() {
+  const q = ssLow(SS.q.trim()), hits = SUB_SERVICES.filter((x) => !q || ssLow(x.name).includes(q) || ssLow(x.ru).includes(q)), n = ssCandidates().length;
+  const sources = q ? '' : recGroup('', [
+    stCell('Found in your records', { icon: 'clock.arrow.circlepath', sub: esc(n ? msg('ssFoundCount', { count: countText(n, 'repeating charge', 'repeating charges', 'повторяющийся платёж', 'повторяющихся платежа', 'повторяющихся платежей') }) : tr('Nothing new found')), value: n ? String(n) : '', action: 'ss-found' }),
+    stCell('Custom subscription', { icon: 'plus', sub: esc(tr('Any name, amount, and repeat')), action: 'sub-custom' }),
+  ]);
+  const tiles = hits.length ? `<p class="sh2" role="heading" aria-level="3">${esc(tr('Common services'))}</p><div class="rec-tiles ss-tiles">${hits.map(ssTile).join('')}</div>` : '';
+  const none = q && !hits.length ? `<p class="private-note">${esc(tr('No service matches.'))}</p>` + recGroup('', [stCell(msg('ssCustomQ', { name: esc(SS.q.trim()) }), { raw: true, icon: 'plus', action: 'ss-custom-q' })]) : '';
+  return `${sources}${tiles}${none}<p class="help st-foot">${esc(tr('A service fills the name, the category, and the usual repeat. You enter the amount.'))}</p>`;
+}
+const ssPickBody = () => `<label class="rec-field rec-cur-q">${esc(tr('Search services'))}<input id="ss-q" type="search" autocomplete="off" value="${esc(SS.q)}"></label><div id="ss-res">${ssPickResults()}</div>`;
+REC_FIELD['ss-q'] = (t, type) => { if (type !== 'input') return; SS.q = t.value; recPatch('ss-res', ssPickResults()); };
+function ssOpenPicker(el) { /* the first level of Add subscription; Custom subscription opens the empty form */
+  if (isReadOnly()) return;
+  SS.q = ''; SUB.fail = '';
+  subSheet('Add subscription', ssPickBody, el, { key: 'sub:pick', nav: { left: { label: 'Cancel', action: 'ss-cancel' } } }, true);
+}
+function ssOpenFormWith(el, preset) { /* the form of Add subscription with the chosen service; the preset is not a change, so Cancel does not ask */
+  subOpenForm(null, 'add', el);
+  const d = SUB.draft; if (!d || !preset) return;
+  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}) });
+  if (preset.rep) d.rep.type = preset.rep;
+  d.orig.iv = subIvKey(subIvOf(d)); d.base = subSnap(d);
+  recRedraw(preset.rep ? 'sub-amount' : 'sub-name');
+}
+
+/* ----- the review of found subscriptions: nothing is chosen at first; one write adds the chosen ones ----- */
+function ssCandLine(c) {
+  const [lo, hi] = ssRange(c), seen = c.seen.map((x) => recDay(x[0])).join(', ');
+  return [tr('Monthly'), msg('ssNext', { date: recDay(c.next) }), lo === hi ? '' : msg('ssVaries', { low: recFmt(lo, 'EUR'), high: recFmt(hi, 'EUR') }), msg('ssSeen', { dates: seen })].filter(Boolean).join(' · ');
+}
+function ssCandRow(c) {
+  const on = !!SS.pick[c.id], mark = entityMark({ icon: c.icon, color: `var(--c-${c.cat})` }), amt = c.seen.at(-1)[1];
+  return `<div class="cell ss-cand"><button type="button" class="ss-main" role="checkbox" aria-checked="${on}" data-action="ss-toggle:${esc(c.id)}"><span class="ss-box" aria-hidden="true">${sf(on ? 'checkmark.circle.fill' : 'circle')}</span>${mark}<span class="k">${esc(c.name)}<small>${esc(ssCandLine(c))}</small></span><span class="v">${m(amt / 100)}</span></button>`
+    + `<button type="button" class="ss-dis" data-action="ss-dismiss:${esc(c.id)}" aria-label="${esc(msg('ssNotSub', { name: c.name }))}">${sf('xmark.circle')}</button></div>`;
+}
+const ssChosen = () => ssCandidates().filter((c) => SS.pick[c.id]);
+const ssAddLabel = (n) => n ? msg('ssAddN', { count: countText(n, 'subscription', 'subscriptions', 'подписку', 'подписки', 'подписок') }) : tr('Add subscriptions');
+function ssFoundBody() {
+  const list = ssCandidates(), n = ssChosen().length, gone = ssDismissedCount();
+  const back = gone ? recGroup('', [stCell('Review dismissed charges', { value: String(gone), action: 'ss-restore' })]) : '';
+  if (!list.length) return `${subBanner()}<p class="private-note">${esc(tr('No repeating charges found. A subscription needs at least three similar charges in one currency.'))}</p>${back}`;
+  return `${subBanner()}<p class="rec-ctx">${esc(tr('These charges repeat in this space. Each has at least three similar charges. Nothing is added until you choose it.'))}</p>`
+    + `<div class="grp" role="group" aria-label="${esc(tr('Found in your records'))}">${list.map(ssCandRow).join('')}</div>${back}`
+    + recDock(n ? '' : tr('Choose at least one subscription.'), ssAddLabel(n), 'ss-add-go', !n, 'ss-add-go');
+}
+function ssAddOne(c, key) { /* the same record shape as the form: the latest charge is the amount; a price that varied keeps its observed range */
+  const [lo, hi] = ssRange(c), varies = lo !== hi;
+  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
+    trial: null, prepaid: null, term: null, terms: [{ from: c.seen[0][0], cur: 'EUR', minor: c.seen.at(-1)[1], interval: SUB_IV(), anchor: c.next }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false, found: ssPattern(c) };
+  subMark(s); (SUB.items[key] ||= []).push(s);
+}
+
+/* ===== The cost page: the planned charges of the next 12 full months, from the projections that Upcoming uses ===== */
+const SC_MONTHS = Array.from({ length: 12 }, (_, i) => { const y = 2026 + Math.floor((9 + i) / 12), mo = ((9 + i) % 12) + 1; return `${y}-${String(mo).padStart(2, '0')}`; }); /* October 2026 to September 2027, the full months after the fixture today */
+const scLast = (ym) => { const d = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0)); return d.toISOString().slice(0, 10); };
+const scMonth = (ym, o = { month: 'long', year: 'numeric' }) => new Date(`${ym}-15T00:00:00Z`).toLocaleDateString(appLocale(), { ...o, timeZone: 'UTC' });
+const scShort = (ym) => S.lang === 'ru' ? scMonth(ym, { month: 'short' }).replace('.', '').slice(0, 3) : MONTHS_EN[Number(ym.slice(5)) - 1]; /* three letters fit a column at the largest text size */
+function scData(key = subKey()) { /* {months: [{ym, eur, charges: [{s, iso, eur}]}], total, subs: [{s, eur, n}]} in EUR minor units; a skipped occurrence costs nothing */
+  const months = SC_MONTHS.map((ym) => ({ ym, eur: 0, charges: [] })), per = new Map();
+  subList(key).filter((s) => !s.archived).forEach((s) => subProjections(s).forEach((p) => months.forEach((mo) => {
+    recPlanDates(p, `${mo.ym}-01`, scLast(mo.ym)).forEach((iso) => {
+      if (occStatus(p, iso) === 'skipped') return; /* ponytail: a postponed charge stays in its original month; move it when the cost page needs exact postponements */
+      const eur = occAmount(p, iso).eur; mo.eur += eur; mo.charges.push({ s, iso, eur });
+      const x = per.get(s.id) || { s, eur: 0, n: 0 }; x.eur += eur; x.n += 1; per.set(s.id, x);
+    });
+  })));
+  months.forEach((mo) => mo.charges.sort((a, b) => a.iso.localeCompare(b.iso)));
+  return { months, total: months.reduce((sum, mo) => sum + mo.eur, 0), subs: [...per.values()] };
+}
+const SC_HATCH = '<pattern id="sc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="hs" width="1.5" height="5"/></pattern>'; /* thin 135 degree stripes over a faint ink base, the same planned mark as the calendar forecast */
+/* Radial plot (owner decision 2026-10-11): one spoke per item, clockwise from 12 o'clock, on a zero-based scale with three neutral rings.
+   The values are planned, so the area is the 135 degree ink stripes over a faint ink base with an ink outline (DESIGN.md §5).
+   The months draw a smooth closed curve because the year wraps; the subscriptions are separate items, so they draw straight edges.
+   Each spoke label is a button. A selection draws a thin ink guide and a larger ink point and dims the other points, as in Over time; the readout above the plot names the values. */
+const SC_RD = { c: 160, r: 112, lr: 140 };
+const scTop = (max) => { const u = 10 ** Math.floor(Math.log10(Math.max(1, max / 3))); return Math.ceil(max / (3 * u)) * 3 * u; }; /* three round rings: 6287 -> 9000 */
+const scPt = (i, n, f) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return [SC_RD.c + Math.cos(a) * SC_RD.r * f, SC_RD.c + Math.sin(a) * SC_RD.r * f]; };
+function scPath(p, smooth) {
+  const n = p.length, f = (q) => q.map((v) => v.toFixed(1)).join(' ');
+  if (!smooth) return `M${p.map(f).join('L')}Z`;
+  return `M${f(p[0])}${p.map((q, i) => { const a = p[(i - 1 + n) % n], b = p[(i + 1) % n], d = p[(i + 2) % n]; /* closed Catmull-Rom; the dots carry the exact values */
+    return `C${f([q[0] + (b[0] - a[0]) / 6, q[1] + (b[1] - a[1]) / 6])} ${f([b[0] - (d[0] - q[0]) / 6, b[1] - (d[1] - q[1]) / 6])} ${f(b)}`; }).join('')}Z`;
+}
+function scRadar(items, o) { /* items: [{eur, key, action, label (HTML), aria}]; o: {sel (key), smooth, name} */
+  const { c, r, lr } = SC_RD, n = items.length, top = scTop(Math.max(...items.map((x) => x.eur))), p = items.map((x, i) => scPt(i, n, x.eur / top)), at = items.findIndex((x) => x.key === o.sel);
+  const pc = (v) => `${((v / (2 * c)) * 100).toFixed(2)}%`, d = scPath(p, o.smooth);
+  const rings = [1, 2, 3].map((k) => `<circle class="rd-ring" cx="${c}" cy="${c}" r="${(r * k) / 3}"/>`).join('');
+  const ticks = [1, 2, 3].map((k) => `<text class="rd-tick" x="${c + 4}" y="${c - (r * k) / 3 + 11}">${esc(recFmt((top * k) / 3, 'EUR').replace(/[.,]00(?=\D*$)/, ''))}</text>`).join(''); /* over the area, with a halo */
+  const spokes = items.map((_, i) => { const [x, y] = scPt(i, n, 1); return `<line class="rd-spoke${i === at ? ' on' : ''}" x1="${c}" y1="${c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+  const dots = p.map(([x, y], i) => `<circle class="rd-dot${i === at ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === at ? 6.5 : 3.5}"/>`).join('');
+  const labels = items.map((x, i) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return `<button type="button" class="rd-lbl" data-action="${x.action}" aria-pressed="${i === at}" aria-label="${esc(x.aria)}" style="left:${pc(c + Math.cos(a) * lr)};top:${pc(c + Math.sin(a) * lr)}">${x.label}</button>`; }).join('');
+  return `<div class="rd${at >= 0 ? ' has-sel' : ''}" role="group" aria-label="${esc(o.name)}"><svg viewBox="0 0 ${2 * c} ${2 * c}" aria-hidden="true" focusable="false">${rings}${spokes}<path class="rd-base" d="${d}"/><path fill="url(#sc-hatch)" d="${d}"/><path class="rd-edge" d="${d}"/>${ticks}${dots}</svg>${labels}</div>`;
+}
+const scMk = (s) => `<span class="rd-mk">${lc(s.icon || 'calendar-sync')}</span>`; /* a neutral disc: the plot is a neutral measure */
+/* The readout above the plot in the Health idiom of Over time: a small label, the large value, a dates line, and a line of parts */
+const scRead = (k, v, dates, parts) => `<p class="sc-k">${esc(k)}</p><p class="sc-big">${esc(v)}</p><p class="sc-dates">${esc(dates)}</p><p class="sc-sub">${parts}</p>`;
+function scChart(data) { /* the 12-month plan as a radial plot, by month or by subscription; each label is one button */
+  const charges = (k) => countText(k, 'charge', 'charges', 'списание', 'списания', 'списаний'), byMonth = SS.view !== 'sub';
+  const tabs = `<div class="seg sc-seg" role="group" aria-label="${esc(tr('Show the plan'))}">${[['month', 'By month'], ['sub', 'By subscription']].map(([k, t]) => `<button type="button" data-action="sc-view:${k}" aria-pressed="${(k === 'sub') !== byMonth}">${esc(tr(t))}</button>`).join('')}</div>`;
+  let read, chart;
+  if (byMonth) {
+    const big = data.months.reduce((a, b) => (b.eur > a.eur ? b : a)), flat = data.months.every((mo) => mo.eur === big.eur), mo = data.months.find((x) => x.ym === SS.sel);
+    if (mo) {
+      const topc = mo.charges.reduce((a, b) => (!a || b.eur > a.eur ? b : a), null);
+      read = scRead(tr('Planned amount'), recFmt(mo.eur, 'EUR'), `${scMonth(mo.ym)} · ${charges(mo.charges.length)}`, topc ? `<span>${scMk(topc.s)}${esc(msg('scTopCharge', { name: topc.s.name, amount: recFmt(topc.eur, 'EUR') }))}</span>` : '');
+    } else read = scRead(tr('Average a month'), recFmt(subDiv(data.total, 12), 'EUR'), tr('Next 12 months'), `<span>${esc(flat ? tr('Same each month') : msg('scLargestIn', { month: scMonth(big.ym, { month: 'long' }), amount: recFmt(big.eur, 'EUR') }))}</span>`);
+    chart = scRadar(data.months.map((x) => ({ eur: x.eur, key: x.ym, action: 'sc-pick:' + x.ym, label: esc(scShort(x.ym)), aria: msg('scColLabel', { month: scMonth(x.ym), amount: recFmt(x.eur, 'EUR'), count: charges(x.charges.length) }) })),
+      { sel: SS.sel, smooth: true, name: tr('Planned cost by month') });
+  } else {
+    const subs = [...data.subs].sort((a, b) => b.eur - a.eur || a.s.name.localeCompare(b.s.name)), x = subs.find((y) => y.s.id === SS.subSel) || subs[0];
+    read = scRead(SS.subSel ? tr('Planned amount') : tr('Largest'), recFmt(x.eur, 'EUR'), `${x.s.name} · ${charges(x.n)}`, `<span>${msg('scShare', { value: Math.round((x.eur / data.total) * 100) })}</span>`);
+    chart = subs.length < 3 ? `<p class="help">${esc(tr('A radial plot needs at least three subscriptions. The rows below show each cost.'))}</p>` : scRadar(subs.map((y) => ({
+      eur: y.eur, key: y.s.id, action: 'sc-sub:' + y.s.id, label: scMk(y.s), aria: msg('scSubLabel', { name: y.s.name, amount: recFmt(y.eur, 'EUR'), count: charges(y.n) }),
+    })), { sel: SS.subSel, smooth: false, name: tr('Planned 12-month cost of each subscription') });
+  }
+  return `<div class="sc-chart">${tabs}<svg class="sc-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${SC_HATCH}</defs></svg><div class="sc-readout" id="sc-readout" aria-live="polite">${read}</div>${chart}</div>`;
+}
+function scPageBody() {
+  const data = scData(), hid = hiddenAmounts, range = S.lang === 'ru' /* Russian needs the genitive month, which only a full date gives */
+    ? msg('scRange', { from: scMonth(SC_MONTHS[0], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '1'), to: scMonth(SC_MONTHS[11], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '30') })
+    : msg('scRange', { from: scMonth(SC_MONTHS[0]), to: scMonth(SC_MONTHS[11]) });
+  if (!data.total) return `<div class="lead">${trow(tr('Subscription costs'))}<div class="st-empty"><span class="ei">${sf('chart.bar')}</span><h2>${esc(tr('No planned charges'))}</h2><p>${esc(range)}</p></div></div><div class="page"></div>`;
+  const lead = `<div class="lead">${trow(tr('Subscription costs'))}${hid ? plHiddenHero() : hero(data.total / 100)}${capLine([{ b: 'Next 12 months' }, { html: `<span class="nw">${esc(range)}</span>` }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : scChart(data)}</div>`;
+  const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
+  const charges = sel ? plSec(msg('scChargesIn', { month: scMonth(sel.ym, { month: 'long' }) }), `<div class="rows">${sel.charges.map((c) => row({ key: 'sc:' + c.s.id + ':' + c.iso, lead: plMark(subMerchant(c.s)), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: m(c.eur / 100), route: 'subscription:' + c.s.name })).join('')}</div>`, m(sel.eur / 100)) : '';
+  const subs = hid ? [...data.subs].sort((a, b) => a.s.name.localeCompare(b.s.name)) : [...data.subs].sort((a, b) => b.eur - a.eur);
+  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
+    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : m(x.eur / 100), route: 'subscription:' + x.s.name }));
+  const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
+  const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })).join('')}</div>`) : '';
+  return `${lead}<div class="page">${charges}${plSec('By subscription', `<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
+}
+PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
+const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
+  const total = scData(key).total;
+  return total ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', value: hiddenAmounts ? '' : m(total / 100), action: 'sub-costs' })])}</section>` : '';
+};
+P1_PLANNING.push({ after: 'subs', html: () => D.subs.length ? scCell('personal') : '' });
+
+/* ===== The handlers ===== */
+Object.assign(ACTION_HANDLERS, {
+  'ss-cancel': (_a, el) => { SS.q = ''; subLeave(subOrigin(el)); },
+  'sub-custom': (_a, el) => { ssOpenFormWith(el, null); },
+  'ss-custom-q': (_a, el) => { const name = SS.q.trim(); if (name) ssOpenFormWith(el, { name }); },
+  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep }); },
+  'ss-found': (_a, el) => { if (isReadOnly()) return; SUB.fail = ''; subSheet('Found in your records', ssFoundBody, el, { key: 'sub:found' }); },
+  'ss-toggle': (id, _el, action) => { if (!ssCandidates().some((c) => c.id === id)) return; SS.pick[id] = !SS.pick[id]; recRedrawKeep(`[role="dialog"] [data-action="${cssq(action)}"]`); },
+  'ss-dismiss': (id) => { const c = ssCandidates().find((x) => x.id === id); if (!c) return; SS.dismissed[ssPattern(c)] = true; delete SS.pick[id]; recRedrawKeep('[role="dialog"] .ss-main'); },
+  'ss-restore': () => { SS.dismissed = {}; recRedrawKeep('[role="dialog"] .ss-main'); },
+  'ss-add-go': () => {
+    const chosen = ssChosen();
+    if (!chosen.length || isReadOnly()) { document.querySelector('[role="dialog"] .ss-main')?.focus({ preventScroll: true }); return; }
+    const key = subKey(), n = chosen.length;
+    subCommit({ key, form: true }, () => chosen.forEach((c) => ssAddOne(c, key)), () => { SS.pick = {}; UI.sheet = null; UI.menu = null; render(); focusAction('section:Subscriptions'); },
+      msg('ssAdded', { count: countText(n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') }));
+  },
+  'sub-costs': () => { SS.sel = ''; SS.subSel = ''; SS.view = 'month'; UI.page = 'sub-costs'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); },
+  'sc-pick': (ym) => { if (!SC_MONTHS.includes(ym)) return; SS.sel = SS.sel === ym ? '' : ym; render(); focusAction('sc-pick:' + ym); },
+  'sc-sub': (id) => { if (!scData().subs.some((x) => x.s.id === id)) return; SS.subSel = SS.subSel === id ? '' : id; render(); focusAction('sc-sub:' + id); },
+  'sc-view': (v) => { if (!['month', 'sub'].includes(v)) return; if (SS.view !== v) { SS.view = v; SS.sel = ''; SS.subSel = ''; } render(); focusAction('sc-view:' + v); },
+});
+
+/* ===== copy ===== */
+Object.assign(MESSAGES, {
+  ssOpenAdded: ['{name}, added. Open the subscription.', '{name}: уже добавлена. Открыть подписку.'],
+  ssFoundCount: ['{count} to review', 'Проверить: {count}'],
+  ssCustomQ: ['Add “{name}” as a custom subscription', 'Добавить «{name}» как свою подписку'],
+  ssNext: ['next {date}', 'далее {date}'],
+  ssVaries: ['{low} to {high}', 'от {low} до {high}'],
+  ssSeen: ['seen {dates}', 'было {dates}'],
+  ssNotSub: ['{name} is not a subscription', '«{name}» не подписка'],
+  ssAddN: ['Add {count}', 'Добавить {count}'],
+  ssAdded: ['Added {count}', 'Добавлено: {count}'],
+  scColLabel: ['{month}, planned {amount}, {count}', '{month}, план {amount}, {count}'],
+  scSubLabel: ['{name}, planned {amount} in 12 months, {count}', '{name}, план {amount} за 12 месяцев, {count}'],
+  scTopCharge: ['Largest charge: {name}, {amount}', 'Крупнейшее списание: {name}, {amount}'],
+  scLargestIn: ['Largest in {month}: {amount}', 'Больше всего: {month}, {amount}'],
+  scRange: ['{from} to {to}', 'с {from} по {to}'],
+  scChargesIn: ['Charges in {month}', 'Списания: {month}'],
+  scShare: ['{value}%<span class="vh"> of the 12-month total</span>', '{value}%<span class="vh"> от суммы за 12 месяцев</span>'],
+});
+Object.entries({
+  'Found in your records': 'Найдено в операциях', 'Custom subscription': 'Своя подписка', 'Any name, amount, and repeat': 'Любое название, сумма и повтор', 'Common services': 'Частые сервисы',
+  'Nothing new found': 'Ничего нового не найдено', 'No service matches.': 'Сервис не найден.', 'Search services': 'Поиск сервисов', 'Added': 'Добавлена',
+  'A service fills the name, the category, and the usual repeat. You enter the amount.': 'Сервис заполняет название, категорию и обычный повтор. Сумму вводите вы.',
+  'Weekly': 'Каждую неделю', 'Monthly': 'Каждый месяц', 'Every 3 months': 'Каждые 3 месяца', 'Yearly': 'Каждый год',
+  'Review dismissed charges': 'Проверить отклонённые платежи', 'Add subscriptions': 'Добавить подписки', 'Choose at least one subscription.': 'Выберите хотя бы одну подписку.',
+  'No repeating charges found. A subscription needs at least three similar charges in one currency.': 'Повторяющихся платежей не найдено. Для подписки нужно не меньше трёх похожих платежей в одной валюте.',
+  'These charges repeat in this space. Each has at least three similar charges. Nothing is added until you choose it.': 'Эти платежи повторяются в этом пространстве. У каждого не меньше трёх похожих платежей. Ничего не добавится, пока вы не выберете.',
+  'Search subscriptions': 'Поиск подписок', 'No subscription matches.': 'Подписка не найдена.', 'Details': 'Сведения', 'Cost a year': 'Стоимость в год',
+  'Same each month': 'Одинаково каждый месяц', 'Subscription costs': 'Расходы на подписки', 'Next 12 months': 'Следующие 12 месяцев', 'Average a month': 'В среднем за месяц', 'No planned charges': 'Плановых списаний нет',
+  'Planned cost by month': 'Плановые расходы по месяцам',
+  'By subscription': 'По подпискам', 'By category': 'По категориям', 'By month': 'По месяцам', 'Planned amount': 'Плановая сумма', 'Show the plan': 'Показать план', 'Largest': 'Больше всего',
+  'Planned 12-month cost of each subscription': 'Плановая стоимость каждой подписки за 12 месяцев', 'A radial plot needs at least three subscriptions. The rows below show each cost.': 'Для круговой диаграммы нужно не меньше трёх подписок. Стоимость каждой показана в строках ниже.',
+  'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.': 'По условиям каждой подписки. Учтены пробный период, пауза, дата окончания и пропущенные списания. Записанные платежи этот план не меняют.',
+}).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* /LANE:sub-setup JS */
 /* LANE:plans JS (owned by the plans lane: the Plans page with its summary, the Plan detail page, the New purchase form with duplicate and templates, and the Plans block of Planning; plans are intentions with money expectations, and their stages are plan-like payments that the occurrence sheet pays; keep this block in place) */
 /* ===== Model (P1 contract 3 and 7.1): a plan has components, an estimate and stages; a stage is one payment obligation ===== */
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };

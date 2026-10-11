@@ -1,7 +1,7 @@
 # Functional coverage map
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The
@@ -10,7 +10,7 @@ shared business and persistence contracts.
 
 This map groups the planned catalog by user workflow. Feature descriptions own
 the detailed scope; this page provides a concise completeness check and links.
-All 190 features are planned. The check covers the locally studied functionality
+All 200 features are planned. The check covers the locally studied functionality
 and design options, including future companion ideas. It is not runtime evidence.
 The domain/data contracts resolve delegated financial defaults; provider access
 and source-specific evidence remain explicit activation gates.
@@ -76,6 +76,10 @@ The [gap review](gap-review.md) records additions to the prior catalog.
 | Extensible source access | Bundled registration, eligibility, read rights, selected accounts and trusted transport. | [F-240](connectors/f-240-catalog-capabilities.md), [F-241](connectors/f-241-contract-registry.md), [F-242](connectors/f-242-authorization.md), [F-243](connectors/f-243-account-binding.md), [F-250](connectors/f-250-transport-privacy.md) |
 | Financial feed ingestion | Bank balance semantics, exact exchange activity, paged backfill, correction review and truthful health. | [F-244](connectors/f-244-bank-evidence.md), [F-245](connectors/f-245-exchange-datasets.md), [F-246](connectors/f-246-sync-backfill.md), [F-247](connectors/f-247-correction-review.md), [F-248](connectors/f-248-health-recovery.md) |
 | Connector lifecycle and contribution | Pause/revocation, retention, tested repository adapters, availability and retirement. | [F-249](connectors/f-249-revocation-retention.md), [F-251](connectors/f-251-contributor-kit.md), [F-252](connectors/f-252-availability-retirement.md) |
+| Purchase check and wait | Budget, allowance, goal, work-hour, and recent-spending facts before payment; price-based waits with reasons and desire ratings; bought, skipped, and waiting outcomes; not-spent estimates. | [F-260](purchase-decisions/f-260-purchase-check.md), [F-261](purchase-decisions/f-261-waiting-period-reflection.md), [F-262](purchase-decisions/f-262-decision-outcomes.md) |
+| Purchase review and patterns | "Worth it?" reviews, return windows and reminders, personal patterns with a minimum sample. | [F-263](purchase-decisions/f-263-purchase-review-return-windows.md), [F-264](purchase-decisions/f-264-purchase-patterns.md) |
+| Spending commitments and challenges | User rules that become stricter at once and less strict after a delay; no-spend and capped periods evaluated from actuals. | [F-265](purchase-decisions/f-265-spending-commitments.md), [F-266](purchase-decisions/f-266-no-spend-challenges.md) |
+| Purchase decision routes and financing | Check action in Shortcuts and Siri, "App is opened" automation, payment tap feedback, installment and pay-later cost check. | [F-267](purchase-decisions/f-267-purchase-check-shortcuts.md), [F-268](purchase-decisions/f-268-payment-tap-feedback.md), [F-269](purchase-decisions/f-269-financing-cost-check.md) |
 
 ## Ownership boundaries
 
@@ -115,6 +119,12 @@ The [gap review](gap-review.md) records additions to the prior catalog.
 - F-240–F-252 own the extensible connector host, source contracts and contributor
   path. F-090–F-092 retain connection experience and settlement; existing import,
   account, trade and privacy owners remain authoritative. See [connectors](../connectors/README.md).
+
+- F-260–F-269 own waits, purchase checks, decisions, not-spent estimates, reviews,
+  return windows, patterns, commitments, challenges, the check action, tap feedback,
+  and the financing check. F-059 retains the wishlist record, F-058 habit targets
+  and the weekend window, and F-207 plan-to-actual links. See
+  [purchase decisions](../purchase-decisions/README.md).
 
 ## Contracts and gates before a feature change
 
