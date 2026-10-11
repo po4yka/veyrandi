@@ -257,14 +257,33 @@ must not become a fabricated financial result.
 | Plans | Budget or goal position | Optional progress and next action |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
-arrangement, two in a row: Week (the expense of the week with today), Net worth
-(the change by month), Assets (a neutral share strip with its largest parts), the
-first goal (a progress ring), Debts (a trend line with its direction in words),
-and Top spending (a ring of category segments). A tile header with a symbol, the
-title, and a chevron opens the detail. At larger text sizes the tiles use one
-column. Customize treats each tile as a block. The Top spending ring is an
-exception to the chart defaults of section 5. A part too small to show beside its
-round caps joins Other, and the accessible label lists every category.
+arrangement, two in a row, and each answers its own question (audit 2026-10-11).
+Week shows the expense of the week with today and compares it with the same days
+of last week. Top spending shows this week's spending as a ring of category
+segments; the month's categories stay in the summary sentence and the Categories
+block. Net worth shows the change by month and splits this month's change into
+cash flow and valuation. Liabilities shows what is owed as a trend line with its
+direction in words, under the name that Capital uses. Assets shows a neutral share
+strip with its largest parts, and the first goal shows a progress ring. A tile
+header with a symbol, the title, and a chevron opens the detail. At larger text
+sizes the tiles use one column. Customize treats each tile as a block. The Top
+spending ring is an exception to the chart defaults of section 5, and the
+accessible label lists every category.
+
+**Design default:** a tile title is a heading, like a section title, and its one
+button opens the detail: Week the daily records, Top spending the week's
+categories, Net worth the snapshots, Liabilities and Assets their rows as on
+Capital, and the goal its figures with a route to Planning. The figure is the main
+result; the scope line says only when or over what period. A reached goal shows
+Reached with a check, and its percent stays exact.
+
+**Design default:** the normal, hidden, and empty Overview use one arrangement.
+Each block has a version for each mode, or none when the mode has nothing true to
+show. Cash flow leads when it is first in the order and is a section otherwise, in
+every mode. In hidden mode the tiles keep their column and ring tracks and show no
+figure, share, direction, or category name. An empty period keeps the blocks whose
+values do not come from its records: Accounts, Upcoming, the context, Net worth,
+Assets, the goal, and Debts. Week and Top spending show their empty states.
 
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
@@ -429,6 +448,12 @@ neutral and keep their words. The Cash flow report uses the same Flow and Over t
 control and component as the block, and it opens in the mode last used on the block.
 In hidden mode, the Difference node and the shortfall node show as one neutral node.
 
+**Design default:** each Flow label sits beside its node. A node owns a row as
+tall as its label or its node, and both are centered in that row; the plot can
+grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
+and the Top spending ring use one grouping: the four largest categories and Other,
+and a single leftover category stays its own part.
+
 **Owner decision (2026-10-11):** Over time shows the recorded expense of each day
 of the period as one ink column on a shared zero-based scale, in the idiom of a
 Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of
@@ -470,6 +495,25 @@ selection draws a thin ink guide on its spoke, enlarges its point, dims the othe
 points, and shows the amount, the charge count, and the largest charge in the readout.
 A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
 plot.
+
+**Owner decision (2026-10-11, subscription review and cost views):** a Subscription
+review page lists, in order, the decisions of the next 60 days with a decide-by date,
+the check of this month's charges against records, the usage questions, Could save,
+overlaps, the charges of the next 60 days, and the paying accounts. Its states are
+words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
+tiles with a dot per charge; a larger dot for a large charge; a bold month above the
+average), a charge stream (one row per subscription with a striped span, charge dots,
+and a tint mark at a price change), months by type (stacked planned columns in ink
+strengths by rank, because types have no identity colors; the rows are the legend), a
+period comparison of the next 12 months with the last 12, the share of the month, a
+month or 12-month switch for the rows, and a what-if whose result bar is outlined
+because it is not a plan. A price history is a step line, dashed after the today rule.
+Hidden mode hides these views and keeps the names.
+
+**Design default (audit 2026-10-11):** the day slider says the day's categories
+with their amounts, the split that a selection shows. The axis labels the first
+day, each week start of the person's setting, and today. A percent sign follows
+its number after a narrow no-break space in Russian, everywhere in the app.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
@@ -541,6 +585,11 @@ records and indicate missing or stale valuation/rate inputs.
   own accessible node order and relationships.
 - Use empty, insufficient-data, partial, and unavailable states with correct
   meanings. A valid zero differs from a missing value.
+- A column chart with a negative period draws one zero line across the plot:
+  gains rise from it and losses hang below it. A valid zero draws the track
+  only; a missing value draws a dashed empty track. Shown and spoken percents of
+  one total come from the same whole numbers that add up to 100%. A part with a
+  negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
   recorded and planned values show together, the legend reads "Solid: recorded.

@@ -87,11 +87,21 @@ directory under `Sources/` has no file in the report. Raise the floor in the sam
 change when new tests raise the coverage. Never lower it to make a change pass; add
 the missing tests instead. A fix to the measurement scope, such as a module that the
 report did not measure, records the new measured value with per-module evidence.
+The Simulator test action collects no code coverage; the package floor is the
+coverage gate.
+
+`./tools/check.sh` runs the Python tool tests with `tools/run-python-tests.py`.
+It runs batches of test IDs in parallel worker processes. A failed test, an
+import error, or a worker without a result fails the command and names the test
+or module. For one module, run
+`python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
 `snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
-and normal CI still require the complete gate.
+and normal CI still require the complete gate. `VEYRANDI_DERIVED_DATA` selects
+the build directory; the default is `.local-output/DerivedData`. CI sets it to
+the fresh analysis build, so the gate builds only out-of-date tasks.
 
 ```sh
 ./tools/test-ios.sh unit

@@ -1,0 +1,104 @@
+# Purchase decisions screen contract
+
+Status: Planned. F-260–F-269 own these surfaces. This contract states content, states, and actions. [DESIGN.md](../../DESIGN.md) decides presentation. The HTML mockups in `docs/design/mockups/` are references, not acceptance. The family has no separate tab; its surfaces attach to Add, Plans, Planning, Analytics, Settings, and system surfaces.
+
+## Entry points
+
+- Add chooser, group "Plan ahead": "Check a purchase".
+- Plans: the empty state and the menu offer "Check a purchase".
+- Share sheet: a shared product link opens the check with the name and link filled. It fetches no price ([F-018](../features/records/f-018-share-sheet-capture.md)).
+- Shortcuts and Siri: the "Check a purchase" App Intent snippet (F-267).
+- Notifications: wait ended, purchase review, and return window open the matching sheet.
+
+## Check sheet (F-260, F-269)
+
+- **Form:** Name, Price, Currency, Category, Link or note, "Repeats" (period), and "Pay in parts" (number of payments, fee, interest).
+- **Effect section:** one row for each line, each with its basis caption:
+  - Budget: "{amount} left in {category}" or "Over by {amount}".
+  - Daily allowance: before → after.
+  - Goal: "{goal}: {n} days later".
+  - Work hours: the hours bar and the qualifier "An earnings comparison, not time lost".
+  - Similar purchases: "{n} in {category} in 90 days · {total}". It opens Transactions with that filter.
+  - Annual cost: only when "Repeats" is set.
+  - Commitment: "Your rule: wait {n} days at or above {amount}" when a commitment applies.
+  - Pay in parts: Total paid, Extra cost, "{amount} a month for {n} months" with the split of each payment (principal + fee or interest), and "Pay now {price} · In parts {total}". A note says the app does not estimate fees or interest.
+- **Unavailable line:** "Not available", the reason, and a fix action: "Set a budget", "Set a pay basis", or "Add a rate". A line whose owner feature is not delivered shows "Not available". A missing value never shows as 0.
+- **Actions:** Buy now, "Wait {tier}", and Skip, with equal visual weight. No action is the default and none uses the one prominent style. Below the lowest tier, Wait is not offered. Buy now first shows the existing match candidates; it opens the filled Expense form only on "Add new", so it creates no duplicate actual. Skip or Buy now from a check that has no wait creates a purchase plan with a `PurchaseDecision` (origin: check).
+- **States:** complete, partial (no budget, no pay basis, missing rate), over budget, hidden amounts, long name, Russian copy, and the largest text size.
+
+## Waiting list and plan detail (F-261)
+
+- **Plans view "Waiting":** each row shows name, price, and a chip: "{n} days left" or "Ready to decide".
+- **Planning block "Waiting":** up to 3 rows. Empty copy: "Nothing is waiting. Check a purchase before you buy."
+- **Plan detail, Wait section:** start and end dates, tier, reasons, and the desire rating at start and now, as two marks on a 1–5 scale with text values. Actions: Extend and Decide now.
+- **Next action:** "Wait until {date}" before the end; "Decide now" after the end.
+- **Statuses:** Waiting, Ready to decide, Bought, Skipped, and Removed. Each status has a word and a symbol, not only a color.
+
+## Decide sheet (F-261, F-262)
+
+- Desire rating (1–5), optional "Reasons" chips, then Buy now, Wait longer, and Skip with equal weight.
+- Before the end, one line says "The wait ends {date}." There is no extra confirmation.
+- **Skip result:** "Not spent {amount} (estimate)" and "Move to goal". Move to goal opens the existing funding or transfer review. The goal row changes only after Save.
+- **Buy now result:** the existing match candidates first, then "Add new" for the filled Expense form. After save, a match card links the record to the plan.
+
+## Outcomes and the Not spent figure (F-262)
+
+- **Match card** on record detail and draft review: "Matches waiting item {name}" with Confirm and Not this. Variance shows after Confirm. Two candidates show as two cards; none is selected.
+- **Planning lead:** "Not spent {amount} · Moved to goals {amount}" as two labeled figures with the estimate qualifier. They are never added to each other or to Remaining.
+
+## Review sheet and return window (F-263)
+
+- **Insights:** "Reviews to answer ({n})" opens the list of purchases.
+- **Review sheet:** "Worth it?" with Worth it, Not sure, and Not worth it; optional reason chips; "Record a refund" while the return window is open. It opens the existing refund form.
+- **Record detail:** a "Return by" field and its reminder line, such as "Reminder on 22 Oct".
+
+## Patterns (F-264)
+
+- **Insight card:** "{n} of {m} purchases after 22:00 marked not worth it".
+- **Insight page:** a table by time band, weekday, category, and payee. Each row links to its records.
+- **Not enough data:** "{n} of 5 answers", with no rate.
+
+## Commitments settings (F-265)
+
+- **Location:** Settings → This space → "Spending commitments", next to Payees and rules.
+- **List rows:** kind, scope, value, and a pending change line, such as "Changes to 150.00 on Thu 14:00 · Cancel change".
+- **Form:** kind (Wait at or above an amount, Cap per week or month), scope, and value. The form shows the delay of 48 hours; it is the same for every commitment and offers no choice. A no-spend period is a challenge with allowance 0, not a commitment.
+- **Save:** a stricter edit saves at once. A less strict edit shows "Schedule change", and the result shows the effective time.
+- **Wait tiers editor:** on the same page.
+
+## Challenge page (F-266)
+
+- A Planning block card and a challenge page show period, scope, allowance, status (On track, Over, Unknown), the records that changed the status, and "{n} drafts to review" for Unknown.
+- No badges, streak flames, or celebration motion. Motion marks a state change only and uses DESIGN.md motion tokens.
+
+## System surfaces (F-267, F-268)
+
+- **App Intent snippet:** "Check a purchase" takes item, price, currency, and category, and asks for a missing price or category. It shows budget left and allowance after as a check preview, and Buy now, Wait, and Skip with equal weight. Without a category, the envelope line is unavailable. Wait starts a wait only after the user confirms; Cancel writes nothing. Rendering the snippet again writes nothing.
+- **Automation recipe:** a setup guide page for an "App is opened" automation. The user builds and turns it on in Shortcuts.
+- **Wallet tap feedback:** a notification and snippet "{amount} at {merchant} · {left} left in {envelope}" with a "Not confirmed" caption. Declined and timed-out variants say nothing that claims a payment.
+- **Notifications:** wait ended, purchase review, and return window. Notification settings add the topics "Waits", "Purchase reviews", and "Return windows".
+
+## Recovery
+
+- A missing budget, pay basis, saving rate, or rate shows an unavailable line with its fix action. The other lines stay usable.
+- A failed save keeps the prior state and the entered values. It does not claim success.
+- A failed transfer or funding command leaves the goal and "Moved to goals" unchanged.
+- A deleted actual removes its review answer and match. A rejected match card is not offered again for the same pair.
+- A cancelled snippet, dismissed automation, or timed-out trigger writes nothing.
+- Denied notification permission keeps waits, reviews, and return dates in the app, with an actionable status ([F-066](../features/experience/f-066-reminder-controls.md)).
+
+## Privacy
+
+- Lock-screen and notification text is generic by default, such as "A purchase decision is ready". Amounts, items, and merchants show only with permission and never when amount hiding is on.
+- Amount hiding covers the check, the waiting list, Not spent figures, patterns, challenges, and snippets.
+- A shared link stays in the plan. Product pages are not fetched. AI explanations follow existing consent ([F-163](../features/ai/f-163-analysis-insights-suggestions.md)).
+- Space roles apply to waits, reviews, commitments, and challenges. Removing access clears inaccessible details and derived figures.
+
+## Accessibility
+
+- Use native controls and navigation. Support Dynamic Type up to the largest sizes; long names and amounts wrap, not truncate.
+- VoiceOver reads each check line with its value, basis, and unavailable reason. The three actions have equal labels and order: Buy now, Wait, Skip.
+- The desire rating is a segmented control with text values 1 to 5. The rating marks have text equivalents.
+- Status, over-budget, and estimate qualifiers use words and symbols, not color alone.
+- Support keyboard focus and Reduce Motion. Row gestures have visible equivalents.
+- UI, e2e, and screenshot checks are required when these surfaces are implemented.

@@ -74,7 +74,7 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             assert.ok(ru.includes('За сентябрь пока нет операций'), ru.slice(0, 200));
             assert.ok(!/September/.test(ru), 'no English month in Russian');
             page.run("S.lang='en'; UI.dashboard=['context','upcoming','cashflow','accounts']; render()");
-            assert.deepEqual(page.document.getElementById('scroll').querySelectorAll('.page section').map((s) => s.getAttribute('aria-label')), ['Upcoming', 'Accounts'], 'the empty state follows the Customize order');
+            assert.deepEqual(page.document.getElementById('scroll').querySelectorAll('.page section').map((s) => s.getAttribute('aria-label')), ['Upcoming', 'Cash flow', 'Accounts'], 'the empty state follows the Customize order and keeps Cash flow as a section');
             assert.ok(page.document.querySelector('[data-action="customize"]'));
             page.run("UI.dashboard=['cashflow','accounts','upcoming','categories','context','insight','subscriptions'];");
         """)

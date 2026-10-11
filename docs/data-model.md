@@ -32,7 +32,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | Entity | Main fields and relations | Required integrity |
 | --- | --- | --- |
 | `Space` | ID, name, private/shared mode, owner reference, revision | Financial ownership boundary; local private identity needs no registration. |
-| `Account` | space, name, type, order, archive state, liquid-funding setting | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
+| `Account` | space, name, type, order, archive state, liquid-funding setting, optional expiry date | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
 | `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account and a change of currency. History is measured on the records before the command and on the records the command has built so far, so the order of operations can add protection but never remove it. An existing opening cannot move to another unit. |
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |
@@ -112,7 +112,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | `Occurrence` | rule/terms record/slot, status, obligation, accepted actual or draft | Processing and retry have one durable occurrence outcome. |
 | `Obligation` | direction, exact due money, due date, terms/plan/subscription/debt owner | Amount, paid coverage, waived/cancelled portions reconcile. |
 | `PaidCoverage` | obligation, actual component, exact obligation money, actual money/rate | Many-to-many; caps apply to both sides; no duplicate forecast deduction. |
-| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
+| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, type, last usage answer and date, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
 | `Budget`, `BudgetPeriod`, `BudgetRule` | mode, date range, inclusion order, rollover policy, optional closed snapshot | An actual split counts once within a budget; overlapping budgets are separate views. |
 | `FundingTarget` | purpose, target money, deadline, priority, policy, links to envelope/goal/plan | One funding identity; shared view references do not copy assignment. |
 | `FundingAllocation` | target, source pool/account unit, exact assigned money, backing basis, period, state | Eligible backing checked; protected release is explicit. |
@@ -121,7 +121,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | `PlannedSpending` | type, parent context/plan, lifecycle, funding target | Nesting acyclic; archived/cancelled intention does not erase actuals. |
 | `PlanWait` | purchase plan, start, tier basis and end date, extension, ended-early flag | One wait per plan at a time; the end date is fixed at start; a price edit does not shorten it. Moves no money. |
 | `DesireRating` | wait, moment (start or decision), rating 1 to 5, optional reasons and note | One rating per wait and moment; optional; never blocks a decision. |
-| `PurchaseDecision` | purchase plan, outcome (bought, skipped, removed), decided date, last price, optional actual link | Not-spent amount is the last price of a skip and is an estimate; a later bought link cancels it; only a confirmed transfer or funding allocation changes goal progress. |
+| `PurchaseDecision` | purchase plan, origin (wait or check), outcome (bought, skipped, removed), decided date, last price, optional actual link | Skip or Buy now from a check that has no wait creates a purchase-kind `PlannedSpending` with a decision of origin check. Not-spent amount is the last price of a skip and is an estimate; a later bought link cancels it; only a confirmed transfer or funding allocation changes goal progress. |
 | `PlanVariant`, `EstimateRevision`, `CostComponent` | variant set, low/target/high, quantity/unit price, included extras, quote dates, expiry | Mutually exclusive variants not summed; unknown component remains missing. |
 | `PaymentStage`, `Milestone`, `PlanActualLink` | component, obligation, fulfillment/date status, actual share | Many-to-many payments; exact accepted coverage cap. |
 | `DepositExposure` | plan/component, paid event, returned/retained/disputed links | Paid = returned + retained + outstanding exposure; no duplicated asset. |
@@ -143,8 +143,8 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | Groceries | `ShoppingList`, `ShoppingItem`, checkout actual link | Quantity/unit/discount/tax estimates separate from purchase amount. |
 | Habits | `HabitRule`, `HabitOccurrence`, comparison snapshot | Avoided cost is estimate, not income or funding. |
 | Purchase review | `PurchaseReview`, `ReturnWindow` | Review answer (worth it, not sure, not worth it) and optional reason link to one actual; an edit keeps the answer, a delete removes it from all rates, a refund keeps it and marks it refunded. Return-by date is a reminder date, not a refund. |
-| Commitments | `SpendingCommitment`, `PendingCommitmentChange` | Kind, scope, and delay are fixed at creation; a stricter change applies at once, a less strict change is pending until its delay ends and can be cancelled. Cannot block a payment or an entry. |
-| Challenges | `SpendingChallenge`, `HabitSummary` slot states | Period, scope, and allowance; status is derived from actuals and is Unknown while a draft or unreviewed capture is in scope. No badges. |
+| Commitments | `SpendingCommitment`, `PendingCommitmentChange` | Kinds: a wait at or above an amount, and a weekly or monthly cap for a category. Kind and delay are fixed at creation; the delay is 48 hours for every commitment. Scope can change: a narrower scope is less strict and is delayed, and a wider scope is stricter and applies at once. A stricter change applies at once, a less strict change is pending until its delay ends and can be cancelled. Cannot block a payment or an entry. |
+| Challenges | `SpendingChallenge`, derived day states (avoided, consumed, unknown, upcoming) | Period, scope, and allowance; a no-spend period is a challenge with allowance 0. Status and day states are derived from actuals, not from check-ins, and reuse only the F-058 state names. Status is Unknown while a draft or unreviewed capture is in scope. No badges. |
 | Warranty | `OwnedItem`, `WarrantyTerms`, attachment/actual/plan links | No duplicated purchase expense/asset; reminders use stated terms. |
 
 An asset states a quantity precision from 0 through 38 decimal places. A

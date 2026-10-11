@@ -12,11 +12,14 @@ Track a service commitment without treating an expected charge as a confirmed pa
 - Support subscriptions, memberships, recurring bills, and manually entered services.
 - Keep provider access and payment credentials outside the tracking record.
 - Expose the current tracking state and next expected event in the detail screen.
+- Store a type from a fixed list; a service template sets it, and the user can change it.
+- Ask whether the service is still used, keep the answer with its date, and ask again after 90 days; a no shows the yearly cost under Could save without changing the subscription.
 
 ## Acceptance
 
 - A valid record shows its original currency and next expected event without adding a ledger payment.
 - An invalid amount or schedule identifies the field to correct and preserves the unfinished entry.
+- Answering that a service is not used never pauses or cancels it.
 
 ## Dependencies, defaults and gates
 

@@ -52,6 +52,8 @@ fi
 # Normal validation always compares; recording has a separate explicit command.
 export VEYRANDI_RECORD_SNAPSHOTS=0
 export TZ=UTC
+# CI passes the fresh analysis build directory, so the test action builds only out-of-date tasks.
+derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"
 # Xcode requires a new result path for each run. Preserve previous results.
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 result_path=".local-output/tests-$lane-$run_id.xcresult"
@@ -60,7 +62,7 @@ test_status=0
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
-    -derivedDataPath .local-output/DerivedData \
+    -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
     "${selection[@]}" \
     test > .local-output/test-ios.log 2>&1 || test_status=$?

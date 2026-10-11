@@ -504,19 +504,23 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}
 .tile-h b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
+.tile-t{margin:0;font:inherit}
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--label2)}.app .tile .hero .sign{color:var(--label)}
 .app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
 .tile-c{margin-top:auto;padding-top:12px}
 .tile-note{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 /* ink columns on neutral capsule tracks (DESIGN.md §5); a period after today shows its track only */
-.tcols{display:flex;align-items:flex-end}
+.tcols{position:relative;display:flex;align-items:flex-end;--trk:64px;--tlb:17px} /* --tlb: the label line and its gap under the tracks */
+.tcols .tz{position:absolute;left:0;right:0;height:1px;bottom:calc(var(--tlb) + var(--trk) * var(--z));background:var(--label3)}
 .tcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px}
-.tcol .trk{position:relative;display:block;width:6px;height:64px;border-radius:3px;background:var(--track);overflow:hidden}
+.tcol .trk{position:relative;display:block;width:6px;height:var(--trk);border-radius:3px;background:var(--track);overflow:hidden}
 .tcol .trk i{position:absolute;left:0;right:0;bottom:0;min-height:6px;border-radius:3px;background:var(--ink)}
+.tcol .trk i.neg{bottom:auto}
+.tcol .trk.na{background:none;border:1px dashed var(--label3);box-sizing:border-box} /* a missing value, distinct from a valid zero */
 .tcol .tl{font:500 11px/1 var(--font-content);color:var(--label2)}
 .tcol.cur .tl{font-weight:700;color:var(--label)}.tcol.future .tl{color:var(--label3)}
-.app.xl .tcol .trk{height:84px}.app.xl .tcol .tl{font-size:15px}
+.app.xl .tcols{--trk:84px;--tlb:21px}.app.xl .tcol .tl{font-size:15px}
 /* a neutral share strip: assets are not categories, so the parts use ink strengths */
 .app .tile .strip{height:10px;border-radius:5px;margin:0}
 .tile-legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
@@ -542,6 +546,8 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
+.tile-parts{font-weight:400;color:var(--label2)}.tile-top{margin:2px 0 0}
+.tile-ring dd .sf{font-size:13px;vertical-align:-.1em}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
 
@@ -1676,6 +1682,62 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .app.xl .sc-chart .rd-lbl{font-size:15px}.app.xl .sc-readout{font-size:18px;min-height:130px}.app.xl .sc-readout .sc-big{font-size:38px}.app.xl .sc-readout .sc-k,.app.xl .sc-readout .sc-dates{font-size:16px}.app.xl .sc-readout .sc-sub{font-size:17px}
 .sc-page .page .strip{margin:2px 4px 12px}
 /* /LANE:sub-setup CSS */
+/* LANE:sub-track CSS (owned by the sub-track lane: the usage question buttons and the price history of a subscription; keep this block in place) */
+.sw-ask{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.sw-ask button{min-height:44px;border:0;border-radius:14px;padding:10px 14px;font:600 15px var(--font-content);color:var(--tint);background:var(--fill2);cursor:pointer}
+.sw-ask button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.sw-ask-row{margin-bottom:10px}.sw-ask-row .sw-ask{padding:0 4px}
+.sw-none,.sw-q{margin:4px 4px 8px}
+.sw-price{margin:4px 4px 10px}
+.sw-price svg{display:block;width:100%;height:auto;overflow:visible}
+.sw-line{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}.sw-line.plan{stroke-dasharray:5 4}
+.sw-today{stroke:var(--sep);stroke-width:1}
+.sw-pl,.sw-tl{font:400 11px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums}
+.app.xl .sw-ask button{font-size:18px}.app.xl .sw-pl,.app.xl .sw-tl{font-size:14px}
+/* /LANE:sub-track CSS */
+/* LANE:sub-viz CSS (owned by the sub-viz lane: the views of the subscription cost page; keep this block in place) */
+.sv-card{background:var(--sheet-cell);border-radius:20px;padding:14px 16px 12px;margin:0 0 18px}
+.sv-key{margin:8px 0 0}
+.sv-defs{position:absolute}
+.sv-cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sv-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;padding:8px 9px;border:0;border-radius:14px;background:var(--fill2);color:var(--label);font:400 13px var(--font-content);text-align:left;cursor:pointer}
+.sv-tile .m{color:var(--label2);font-size:12px}.sv-tile .v{font-weight:500;font-variant-numeric:tabular-nums}.sv-tile.high .v{font-weight:700}
+.sv-tile .d{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}.sv-tile .d i{width:5px;height:5px;border-radius:50%;background:var(--ink)}.sv-tile .d i.lg{width:9px;height:9px}
+.sv-tile[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.sv-tile:focus-visible,.sv-per button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.sv-stream{display:flex;flex-direction:column;gap:6px}
+.sv-row{display:grid;grid-template-columns:96px 1fr;align-items:center;column-gap:8px;position:relative}
+.sv-row .n{font:400 13px/1.25 var(--font-content);color:var(--label);overflow-wrap:anywhere}
+.sv-row svg{grid-column:2;grid-row:1;width:100%;height:16px;display:block}
+.sv-gl{stroke:var(--sep);stroke-width:.3;vector-effect:non-scaling-stroke}
+.sv-span{fill:var(--ink);opacity:.12}.sv-hs{fill:var(--ink);opacity:.4}
+.sv-tick{fill:var(--ink)}.sv-chg{fill:var(--tint)}
+.sv-dots{overflow:visible}
+.sv-axis{display:grid;grid-template-columns:96px 1fr;column-gap:8px;margin-top:4px}.sv-axis div{position:relative;height:14px}
+.sv-axis div span{position:absolute;font:400 11px var(--font-content);color:var(--label2)}
+.sv-stack{display:block;width:100%;height:120px}
+.sv-seg{fill:var(--ink)}
+.sv-ml{display:grid;grid-template-columns:repeat(12,1fr);margin-top:4px;text-align:center;font:400 11px var(--font-content);color:var(--label2)}
+.sv-sw{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ink);margin-right:12px;flex:none}
+.sv-diff{margin:0 0 6px;font:600 15px var(--font-content);color:var(--label)}
+.sv-cmp{display:block;width:100%;height:auto}
+.sv-base{stroke:var(--sep);stroke-width:1}
+.sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}
+.sv-next{fill:none;stroke:var(--tint);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
+.sv-end{fill:var(--tint)}
+.sv-t{font:400 11px var(--font-content);fill:var(--label2)}
+.sv-legend{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font:400 13px var(--font-content);color:var(--label)}
+.sv-legend span{display:inline-flex;align-items:center;gap:8px}
+.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--tint)}
+.sv-share{padding:0 16px 10px}
+.sv-bars{display:flex;flex-direction:column;gap:8px}
+.sv-bar{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;font:400 13px var(--font-content);color:var(--label2)}
+.sv-bar .trk{height:12px;border-radius:6px;background:var(--track);overflow:hidden}.sv-bar .trk i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.sv-bar.what .trk i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink);border:0}
+.sv-bar .v{color:var(--label);font-variant-numeric:tabular-nums}
+.sv-per{margin:0 0 10px}
+.app.xl .sv-cal{grid-template-columns:repeat(3,1fr)}.app.xl .sv-tile,.app.xl .sv-row .n,.app.xl .sv-legend,.app.xl .sv-bar{font-size:16px}.app.xl .sv-row{grid-template-columns:120px 1fr}.app.xl .sv-axis{grid-template-columns:120px 1fr}
+/* /LANE:sub-viz CSS */
 /* LANE:plans CSS (owned by the plans lane: the next-action line of a plan row and the status row of the plan page; keep this block in place) */
 .row .s.pln-next{margin-top:4px;color:var(--label)}
 .pl-head .pln-state{margin:10px 0 0}.pl-head .pln-state + .sent,.pl-head .pln-state + .cap{margin-top:10px}
@@ -3046,8 +3108,10 @@ const backToolbar = (title, back = 'page-close', right = '') => `<div class="too
     <div class="ttl"><b>${esc(tr(L2(title)))}</b></div>${right}
   </div>`;
 
+/* One header for a block and a tile (DESIGN.md §4): a heading that holds one button with the title and a chevron, and the button opens the detail. A section uses level 2; a tile uses level 3 and adds its symbol. */
+const blockHead = (level, title, action, o = {}) => `<h${level}${o.cls ? ` class="${o.cls}"` : ''}><button type="button"${o.btn ? ` class="${o.btn}"` : ''} data-action="${esc(action)}">${o.icon ? `${sf(o.icon)}<b>${esc(tr(title))}</b>` : esc(tr(title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h${level}>`;
 function sec(o) {
-  const h = `<div class="sh"><h2><button type="button" data-action="section:${esc(o.title)}">${esc(tr(o.title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
+  const h = `<div class="sh">${blockHead(2, o.title, 'section:' + o.title, { chev: o.chev })}<span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
   return `<section class="sec" aria-label="${esc(tr(o.title))}">${h}${o.body}</section>`;
 }
 const ROW_DETAILS = new Map();
@@ -3231,18 +3295,17 @@ function selectReviewScenario(name) {
 }
 function emptyActualPeriod() {
   if (D.monthActual.length || (S.screen === 'transactions' && recXferDates().length)) return SCREENS[S.screen][3](); /* LANE:records */
-  const lead = `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
-  if (S.screen !== 'overview') return lead;
-  return arrangeOverview(lead, overviewBlocks(), ['accounts', 'upcoming', 'context']);
+  if (S.screen === 'overview') return overviewScreen('empty');
+  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
 }
-/* The empty and hidden Overview follow the Customize arrangement like the normal screen: the cash flow lead only when that block is first, else the first visible block in the lead, the rest below, and the Customize action (DESIGN.md §4). */
-function arrangeOverview(cashLead, blocks, allowed) {
-  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || allowed.includes(id)));
-  const customize = `<div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div>`;
-  if (visible[0] === 'cashflow') return `${cashLead}<div class="page">${visible.slice(1).map((id) => blocks[id] || '').join('')}${customize}</div>`;
-  const first = visible[0];
-  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
-  return `${lead}<div class="page">${visible.slice(1).map((id) => (id === 'cashflow' ? '' : blocks[id] || '')).join('')}${customize}</div>`;
+/* One Overview arrangement for the normal, hidden, and empty screen (DESIGN.md §4). Each block has a version for each mode, or none when the mode has nothing true to show. The Customize order decides the lead in every mode: Cash flow leads when it is first and is a section further down otherwise, so no mode drops it. */
+function overviewScreen(mode) {
+  const blocks = overviewBlocks(mode), head = trow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
+  const [first, ...rest] = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || blocks[id]));
+  const html = (id) => (id === 'cashflow' ? sec({ title: 'Cash flow', body: `<div class="cashflow">${overviewCash(mode)}</div>` }) : blocks[id]());
+  const lead = first === 'cashflow' ? overviewCash(mode) : first ? ovGroupTiles([[first, html(first)]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`;
+  return `<div class="lead">${head}${lead}</div><div class="page">${ovGroupTiles(rest.map((id) => [id, html(id)]))}
+    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
 }
 function valuationBasis() {
   if (hiddenAmounts) { showSheet(() => 'Valuation basis',() => ''); return; }
@@ -3422,12 +3485,16 @@ function flowHeights(values, room) {
     small.forEach((i) => fixed.add(i));
   }
 }
-/* Label tops: centered on the node, pushed down then back up so no two label buttons overlap and all stay inside the plot. */
-function flowLabelTops(centers, slots, plot) {
-  const tops = centers.map((center, i) => center - slots[i] / 2);
-  for (let i = 0; i < tops.length; i++) tops[i] = Math.max(tops[i], i ? tops[i - 1] + slots[i - 1] + 2 : 0);
-  for (let i = tops.length - 1; i >= 0; i--) tops[i] = Math.min(tops[i], i === tops.length - 1 ? plot - slots[i] : tops[i + 1] - slots[i] - 2);
-  return tops;
+/* Rows (audit 2026-10-11): each right node owns a row as tall as its label slot or its node, whichever is larger, and the node and its label are centered in the row, so every label sits beside its node. The node heights stay proportional. The column may grow by FLOW_GROW over the base plot before the nodes shrink, and a row never gets shorter than its label. */
+const FLOW_GROW = 1.25;
+function flowRows(values, slots, g) {
+  const gaps = FLOW_GAP * (values.length - 1), cap = Math.max(g.plot * FLOW_GROW, slots.reduce((sum, h) => sum + h, 0) + gaps);
+  const fit = (room) => { const heights = flowHeights(values, room); return { heights, total: heights.reduce((sum, h, i) => sum + Math.max(h, slots[i]), 0) + gaps }; };
+  let lo = values.length * FLOW_MIN, hi = g.plot - gaps, best = fit(hi);
+  if (best.total > cap) { best = fit(lo); for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2, t = fit(mid); if (t.total <= cap) { best = t; lo = mid; } else hi = mid; } }
+  let y = 0;
+  const rows = best.heights.map((h, i) => { const row = Math.max(h, slots[i]), top = y; y += row + FLOW_GAP; return { top: top + (row - h) / 2, h, label: top + (row - slots[i]) / 2 }; });
+  return { rows, plot: best.total };
 }
 function flowModel() {
   const group = categoryGroups(D.cats, 'overview'), income = D.income, expense = D.expense, difference = r2(income - expense);
@@ -3447,22 +3514,19 @@ function flowChart() {
     const lines = nameW + 8 + amountW <= avail ? 1 : Math.ceil(nameW / avail) + 1;
     return Math.max(g.slot, lines * g.line + 10);
   });
-  const plot = Math.max(g.plot, slots.reduce((sum, h) => sum + h, 0) + 2 * (right.length - 1));
-  const heights = flowHeights(right.map((node) => node.value), plot - FLOW_GAP * (right.length - 1));
-  let y = 0;
-  const placed = right.map((node, i) => { const top = y; y += heights[i] + FLOW_GAP; return { ...node, top, h: heights[i] }; });
-  const column = heights.reduce((sum, h) => sum + h, 0), leftTop = (plot - column) / 2;
+  const { rows, plot } = flowRows(right.map((node) => node.value), slots, g);
+  const placed = right.map((node, i) => ({ ...node, top: rows[i].top, h: rows[i].h })), tops = rows.map((r) => r.label);
+  const column = rows.reduce((sum, r) => sum + r.h, 0), leftTop = (plot - column) / 2;
   const leftHeights = flowHeights(left.map((node) => node.value), column);
   let ly = leftTop;
   const sources = left.map((node, i) => { const top = ly; ly += leftHeights[i]; return { ...node, top, h: leftHeights[i] }; });
-  const tops = flowLabelTops(placed.map((node) => node.top + node.h / 2), slots, plot);
   const x0 = FLOW_NODE, x1 = g.nodeX, mid = (x0 + x1) / 2, f = (v) => +v.toFixed(2);
   let used = leftTop;
   const bands = placed.map((node) => {
     const a = used, b = used + node.h; used = b;
     return `<path class="flow-band" d="M${x0} ${f(a)}C${f(mid)} ${f(a)} ${f(mid)} ${f(node.top)} ${x1} ${f(node.top)}V${f(node.top + node.h)}C${f(mid)} ${f(node.top + node.h)} ${f(mid)} ${f(b)} ${x0} ${f(b)}Z"/>`;
   }).join('');
-  const leaders = placed.map((node, i) => `<path class="flow-leader" d="M${x1 + FLOW_NODE} ${f(node.top + node.h / 2)}H${x1 + FLOW_NODE + 5}V${f(tops[i] + slots[i] / 2)}H${g.labelX - 3}"/>`).join('');
+  const leaders = placed.map((node) => `<path class="flow-leader" d="M${x1 + FLOW_NODE} ${f(node.top + node.h / 2)}H${g.labelX - 3}"/>`).join('');
   const rect = (node, x) => `<rect class="flow-n" x="${x}" y="${f(node.top)}" width="${FLOW_NODE}" height="${f(node.h)}" rx="${f(Math.min(FLOW_NODE / 2, node.h / 2))}" style="fill:${node.color}"/>`;
   const nodes = sources.map((node) => rect(node, 0)).join('') + placed.map((node) => rect(node, x1)).join('');
   const labels = placed.map((node, i) => {
@@ -3497,15 +3561,16 @@ function hiddenFlowChart() {
   const top = (n - 1) * (h + FLOW_GAP) + h / 2 - g.slot / 2;
   return `<div class="cash-chart flow-chart" role="img" aria-label="${esc(tr('Amounts are hidden; neutral chart tracks only'))}" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${g.line + 3}px"><div class="flow-head" aria-hidden="true"><div class="flow-left"><div class="flow-src"><span class="fn-name">${tr('Income')}</span></div></div><div class="flow-right"><div class="flow-src"><span class="fn-name">${tr('Expense')}</span></div></div></div><div class="flow-plot" aria-hidden="true" style="height:${g.plot}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${g.plot}" width="${g.width}" height="${g.plot}" focusable="false">${tracks}</svg><ol class="flow-labels"><li style="top:${f(top)}px;height:${g.slot}px"><span class="flow-node"><span class="fn-name">${tr('Difference')}</span></span></li></ol></div></div>`;
 }
-function leadOverview() {
-  return `<div class="lead">
-    ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
+/* The Cash flow block without the screen header, in the lead or as a section: the result, the caption, the summary sentence, the mode control, and the chart. Hidden mode keeps the tracks; an empty period says there are no records. */
+function overviewCash(mode = 'normal') {
+  if (mode === 'hidden') return `<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()}`;
+  if (mode === 'empty') return `<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}`;
+  return `
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
     ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
-    ${UI.flow === 'Flow' ? flowChart() : cashChart()}
-  </div>`;
+    ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
 /* Account row: native units stay the primary amount; a converted total goes to the secondary line (DESIGN.md §4). */
 const accountDeficit = (a) => (a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0);
@@ -3540,32 +3605,36 @@ function categoryStripLabel(id, value, total, count) {
 function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const valuesId = 'category-values-' + origin;
   const group = categoryGroups(cats, origin);
+  /* the strip shows only for a complete positive total with no negative category, and a caption gives the reason otherwise (DESIGN.md §5) */
+  const why = !(total > 0) ? 'The share strip is hidden: the total is incomplete.' : cats.some(([, value]) => value < 0) ? 'The share strip is hidden: a category has a negative net amount.' : '';
+  if (why) return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><p class="strip-cap">${tr(why)}</p></div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
   const segments = [...group.shown.map(([id, value]) => [id, value, cc(id)]), ...(group.other.length ? [['other', group.otherTotal, '--cc:var(--neutral)']] : [])];
   const strip = segments.map(([id, value, color], i) => `<i style="flex:${value};${color}">${i === 0 ? categoryStripLabel(id, value, total, segments.length) : ''}</i>`).join('');
   return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${strip}</div>${categoryBasis()}</div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
 }
-/* Lazy getters: an empty or hidden Overview builds only the blocks it shows. */
-function overviewBlocks() {
-  const accounts = () => accountsSection();
-  const upcoming = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
-` });
-  const total = D.expense;
-  const cats = () => sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
-  const ctx = () => tpContextBlock();
-  const insight = () => sec({ title: 'Insight', chev: false, body: anFactCard() });
-  const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
-  return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); }, get week() { return ovWeekTile(); }, get growth() { return ovGrowthTile(); }, get assets() { return ovAssetsTile(); }, get goal() { return ovGoalTile(); }, get debts() { return ovDebtsTile(); }, get spending() { return ovSpendingTile(); } };
+/* The blocks of each mode, as builders; a block a mode cannot show truthfully is absent. Hidden mode has its own rows and the tile tracks. An empty period keeps the blocks whose values do not come from the period's records: accounts, upcoming, the context, and the net worth, liabilities, assets, and goal tiles; Week and Top spending show their empty states. */
+function overviewBlocks(mode = 'normal') {
+  const normal = {
+    accounts: () => accountsSection(),
+    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
+` }),
+    categories: () => sec({ title: 'Categories', right: `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
+    context: () => tpContextBlock(),
+    insight: () => sec({ title: 'Insight', chev: false, body: anFactCard() }),
+    subscriptions: () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` }),
+    week: () => ovWeekTile(), spending: () => ovSpendingTile(), growth: () => ovGrowthTile(), liabilities: () => ovLiabilitiesTile(), assets: () => ovAssetsTile(), goal: () => ovGoalTile(),
+  };
+  if (mode === 'empty') return { accounts: normal.accounts, upcoming: normal.upcoming, context: normal.context, week: () => ovWeekTile('empty'), spending: normal.spending, growth: normal.growth, liabilities: normal.liabilities, assets: normal.assets, goal: normal.goal };
+  if (mode !== 'hidden') return normal;
+  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  return {
+    accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
+    upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
+    context: normal.context,
+    ...Object.fromEntries(OV_TILES.map((id) => [id, () => ovHiddenTile(id)])),
+  };
 }
-function screenOverview() {
-  const cash = leadOverview();
-  const blocks = overviewBlocks();
-  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
-  const first = visible[0];
-  const plainCash = () => cash.replace(`<div class="lead">`, `<div class="cashflow">`).replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
-  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? ovGroupTiles([[first, blocks[first]]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
-  return `${lead}<div class="page">${ovGroupTiles(visible.slice(1).map((id) => [id, id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]]))}
-    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
-}
+function screenOverview() { return overviewScreen('normal'); }
 
 /* ===== Transactions ===== */
 /* The day-total bar of a day header (signature move 1): a 3 pt neutral ink fill on a neutral track, the day's expense over the month's largest day expense. It is aria-hidden; the total beside the date stays the value. */
@@ -3988,6 +4057,9 @@ function balanceBar() {
   const key = `<div class="bb-key" aria-hidden="true"><span><i class="k-nw"></i>${tr('Net worth')}</span>${estimateFrac > 0 ? `<span><svg viewBox="0 0 14 8" focusable="false"><rect width="14" height="8" fill="url(#bb-hatch)"/></svg>${tr('Estimate')}</span>` : ''}<span><i class="k-li"></i>${tr('Liabilities')}</span></div>`;
   return `<div class="bb" aria-hidden="true">${net}${liability}</div>${key}`;
 }
+/* a debt and an investment row of Capital; the Overview tile details use the same rows */
+const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) });
+const capInvestmentRow = (x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' });
 function screenCapital() {
   const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
   const incomplete = D.netWorth === null;
@@ -4007,10 +4079,10 @@ function screenCapital() {
   </div>`;
   const accounts = accountsSection({ share: true });
   const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `${capShareTrack(D.invTotal)}<div class="rows">
-      ${D.investments.map((x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' })).join('')}
+      ${D.investments.map(capInvestmentRow).join('')}
     </div>` });
   const debts = sec({ title: 'Debts', right: m(D.liabilities), body: `${capShareTrack(D.liabilities)}<div class="rows">
-      ${D.debts.map((x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) })).join('')}
+      ${D.debts.map(capDebtRow).join('')}
     </div>` });
   return `${lead}<div class="page">${capGroup('Assets', approxTotal(D.assets, approx), accounts + inv)}${capGroup('Liabilities', m(D.liabilities), debts)}</div>`;
 }
@@ -5032,7 +5104,7 @@ function askMarkup(title, body, buttons, dim = '') {
   return `<div class="ask-dim"${dim ? ` data-action="${dim}"` : ''}></div><div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-body"><div class="box"><div class="t"><b id="ask-title">${title}</b><span id="ask-body">${body}</span></div>${buttons}</div></div>`;
 }
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','growth','assets','goal','debts','spending','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 const ORB_STATES = {
   working: ['Processing example…', 'Пример обработки…'],
@@ -5072,7 +5144,7 @@ function orbPanel(b) {
   return `<h2>Processing example</h2><p class="credits">Offline animation review. No microphone, source, or provider is used. Choose an outcome; no progress is timed. Native iOS uses VeyrandiUI ThinkingOrb.</p><div class="opt">${b(false, 'Start example', 'orb:start')}</div><div class="opt">${Object.keys(ORB_STATES).map((state) => b(ORB_REVIEW.state === state, state[0].toUpperCase() + state.slice(1), 'orb:' + state)).join('')}</div><div class="opt">${b(ORB_REVIEW.size === 20, 'Inline · 20', 'orb:20')}${b(ORB_REVIEW.size === 64, 'Regular · 64', 'orb:64')}</div><div class="opt">${b(ORB_REVIEW.paused, 'Pause motion', 'orb:pause')}${b(ORB_REVIEW.reduced, 'Reduce Motion', 'orb:reduce')}</div><div class="opt">${b(false, 'Complete example', 'orb:complete')}${b(false, 'Fail example', 'orb:fail')}</div>`;
 }
 
-const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', growth: 'Net worth', assets: 'Assets', goal: 'Emergency fund', debts: 'Debts', spending: 'Top spending', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
+const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', spending: 'Top spending', growth: 'Net worth', liabilities: 'Liabilities', assets: 'Assets', goal: 'Emergency fund', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
 /* Motion helpers (DESIGN.md §10). Reduce Motion, the Motion review control set to Reduced or the system setting, replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
 const prefersReducedMotion = () => S.motion === 'reduced' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them over the medium motion duration on the settle curve (the --mo-* tokens), no overshoot, no lift, no shadow, no jiggle. */
@@ -5360,8 +5432,8 @@ function periodLabel() {
 }
 function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
-  const other = D.cats.slice(4), otherTotal = r2(other.reduce((sum, [, value]) => sum + value, 0));
-  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(D.expense)}</h3><div class="rows">${D.cats.slice(0, 4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
+  const { shown, other, otherTotal } = categoryGroups(D.cats, 'overview');
+  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(D.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
 }
 
 function currentSectionRows(title) {
@@ -5429,14 +5501,7 @@ function renderRecordList() { return recResultList(filteredRecords()); /* LANE:r
 
 /* Hidden hero: the symbol keeps the locale position next to the hidden digits (DESIGN.md §2). */
 const hiddenHeroInner = () => (S.lang === 'ru' ? '<span>••••</span><span class="cur">€</span>' : '<span class="cur">€</span><span>••••</span>');
-function privateOverview() {
-  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>`;
-  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
-  const accounts = sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) });
-  const upcoming = sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` });
-  const context = tpContextBlock();
-  return arrangeOverview(lead, { accounts, upcoming, context }, ['accounts', 'upcoming', 'context']);
-}
+function privateOverview() { return overviewScreen('hidden'); }
 /* hidden Analytics keeps the routes whose pages have a hidden variant: the Insights without the fact chosen by rank, and the story row */
 function privateAnalytics() {
   const story = row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr('September story'), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' });
@@ -5596,7 +5661,7 @@ function handleAction(action, el) {
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; moCause('period'); } moCause('mode'); render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
   if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList()); return; }
-  if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
+  if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${categoryGroups(D.cats, 'overview').other.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
   if (action.startsWith('category-records:')) {
     if (hiddenAmounts) { showSheet(() => 'Categories',() => ''); return; }
     const [, origin, category] = action.split(':');
@@ -5883,105 +5948,173 @@ function renderNotes() {
 }
 /* ===== Overview tiles (owner request, 2026-10-11) ===== */
 /* Compact two-up blocks under Cash flow: a header with a symbol, the title, and a chevron that opens the detail; an optional scope line; one figure; one small chart at the foot. The chart language stays DESIGN.md §5: ink columns on neutral tracks, a share strip, an ink progress ring, a trend line with a neutral past and a tinted current period, and category colors only for categories. The fixture has ledger records for September only, so the month charts read the net worth snapshots, not an invented spending history. Hidden and empty Overview leave the tiles out, like the other value blocks. */
-const OV_TILES = ['week', 'growth', 'assets', 'goal', 'debts', 'spending'];
-const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return `${o.sign && n ? (share < 0 ? '−' : '+') : ''}${n}${S.lang === 'ru' ? ' %' : '%'}`; };
-/* whole percents that add up to 100 (largest remainder), for parts that make up the total */
+/* Each tile answers its own question (audit 2026-10-11): Week, how this week compares with the same days of last week; Top spending, where this week's money went; Net worth, the month's change split into cash flow and valuation; Liabilities, how what is owed moves; Assets, the mix; the goal, its progress. Week and Top spending share a row, then Net worth and Liabilities, then Assets and the goal. */
+const OV_TILES = ['week', 'spending', 'growth', 'liabilities', 'assets', 'goal'];
+const OV_META = {
+  week: { title: 'Week', icon: 'chart.bar', action: 'cash-list' }, spending: { title: 'Top spending', icon: 'chart.pie', action: 'ov-week-cats' },
+  growth: { title: 'Net worth', icon: 'chart.bar.xaxis', action: 'capital-snapshots' }, liabilities: { title: 'Liabilities', icon: 'creditcard', action: 'ov-liabilities' },
+  assets: { title: 'Assets', icon: 'building.classical.columns', action: 'ov-assets' }, goal: { title: 'Goals', icon: 'flag', action: 'ov-goal' },
+};
+const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
+const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
+/* Whole percents of the parts of a total that add up to 100 (largest remainder). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
 function ovShares(values, total) {
+  const sum = values.reduce((s, v) => s + v, 0);
+  if (!(total > 0) || values.some((v) => v < 0) || Math.abs(sum - total) > 0.005) return null;
   const raw = values.map((v) => v / total * 100), out = raw.map(Math.floor), left = 100 - out.reduce((s, x) => s + x, 0);
   raw.map((r, i) => [r - out[i], i]).sort((a, b) => b[0] - a[0]).slice(0, left).forEach(([, i]) => { out[i] += 1; });
   return out;
 }
 function ovTile(o) {
-  return `<section class="tile" aria-label="${esc(tr(o.title))}"><button type="button" class="tile-h" data-action="${esc(o.go ? 'ov-go:' + o.go : o.action)}">${sf(o.icon)}<b>${esc(tr(o.title))}</b>${sf('chevron.forward')}</button>${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
+  return `<section class="tile" aria-label="${esc(tr(o.title))}">${blockHead(3, o.title, o.action, { cls: 'tile-t', btn: 'tile-h', icon: o.icon })}${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
 }
-/* one capsule track per period on a zero-based scale; the column fills it from the bottom. ponytail: a negative period draws as an empty track; add a split baseline when a fixture has one. */
+/* One capsule track per period on a shared scale that includes zero. A positive column rises from the zero line and a negative one hangs below it; with a negative period one zero line crosses the row. A valid zero draws the track only, and a missing value (null) draws a dashed empty track, so the two stay distinct (DESIGN.md §5). */
 function ovColumns(items, label) {
-  const top = Math.max(0, ...items.map((x) => x.v || 0));
-  return `<div class="tcols" role="img" aria-label="${esc(label)}">${items.map((x) => `<span class="tcol${x.cur ? ' cur' : ''}${x.future ? ' future' : ''}"><span class="trk">${x.v > 0 ? `<i style="height:${(x.v / top * 100).toFixed(1)}%"></i>` : ''}</span><span class="tl" aria-hidden="true">${esc(x.l)}</span></span>`).join('')}</div>`;
+  const vals = items.map((x) => x.v).filter((v) => v !== null), hi = Math.max(0, ...vals), lo = Math.min(0, ...vals), span = hi - lo || 1, zero = (-lo / span * 100).toFixed(1);
+  const mark = (v) => (v > 0 ? `<i style="bottom:${zero}%;height:${(v / span * 100).toFixed(1)}%"></i>` : v < 0 ? `<i class="neg" style="top:${(hi / span * 100).toFixed(1)}%;height:${(-v / span * 100).toFixed(1)}%"></i>` : '');
+  return `<div class="tcols" role="img" aria-label="${esc(label)}">${lo < 0 ? `<b class="tz" style="--z:${(-lo / span).toFixed(3)}" aria-hidden="true"></b>` : ''}${items.map((x) => `<span class="tcol${x.cur ? ' cur' : ''}${x.future ? ' future' : ''}"><span class="trk${x.v === null ? ' na' : ''}">${x.v === null ? '' : mark(x.v)}</span><span class="tl" aria-hidden="true">${esc(x.l)}</span></span>`).join('')}</div>`;
 }
-/* the week that contains today, from the week-start setting; the days after today show their tracks only */
-function ovWeekTile() {
+/* the week that contains today, from the week-start setting; the days after today show their tracks only. An empty period says there are no records instead of a zero. */
+function ovWeekDays() {
   const first = S.weekStart === 'sunday' ? 0 : 1, back = (new Date(TODAY_ISO + 'T00:00:00Z').getUTCDay() - first + 7) % 7;
-  const days = Array.from({ length: 7 }, (_, i) => {
+  return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(Date.UTC(2026, 8, TODAY.d - back + i)), iso = agendaISO(date), t = iso <= TODAY_ISO ? cashDay(date.getUTCDate()) : null;
     return { iso, l: date.toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }), minor: t ? t.expMinor : 0, v: t ? t.expMinor / 100 : 0, cur: iso === TODAY_ISO, future: iso > TODAY_ISO };
   });
-  const past = days.filter((x) => !x.future), total = past.reduce((s, x) => s + x.minor, 0) / 100;
+}
+function ovWeekTile(mode = 'normal') {
+  const days = ovWeekDays();
+  if (mode === 'empty') return ovTile({ ...OV_META.week, scope: tr('No records this week'), chart: ovColumns(days, tr('No records this week')) });
+  const past = days.filter((x) => !x.future), spent = past.reduce((s, x) => s + x.minor, 0);
   const label = msg('ovWeekLabel', { days: past.map((x) => `${agendaDate(x.iso, { weekday: 'short', year: false })} ${fmt(x.v)}`).join('; ') });
-  return ovTile({ title: 'Week', icon: 'chart.bar', action: 'cash-list', scope: tr('Spent this week'), figure: hero(total), chart: ovColumns(days, label) });
+  /* the same weekdays of last week up to today's weekday; a day before the first ledger day leaves the comparison out */
+  const before = past.map((x) => cashDay(Number(x.iso.slice(8)) - 7));
+  let foot = '';
+  if (before.every(Boolean)) {
+    const diff = spent - before.reduce((s, t) => s + t.expMinor, 0);
+    const [key, icon] = diff < 0 ? ['ovWeekLess', 'arrow.down.circle'] : diff > 0 ? ['ovWeekMore', 'arrow.up.circle'] : ['ovWeekSame', 'equal.circle'];
+    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: fmt(Math.abs(diff) / 100) })}</p>`;
+  }
+  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(spent / 100), chart: ovColumns(days, label) + foot });
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
-function ovGrowthTile() {
+function ovGrowthMonths() {
   const ends = [...D.trend.map(([iso, v]) => [iso, v]), [TODAY_ISO, D.netWorth]];
-  const months = ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+  return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+}
+function ovGrowthTile() {
+  const months = ovGrowthMonths();
   const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
-  return ovTile({ title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital', scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) });
+  /* the change holds two bases (DESIGN.md §5: keep calculation bases distinct): the recorded cash flow and the valuation change; they show only when they add up to the change */
+  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
+  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) + parts });
 }
-/* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend */
+/* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
 function ovAssetsTile() {
-  const tile = (chart, scope) => ovTile({ title: 'Assets', icon: 'building.classical.columns', go: 'capital', scope, chart });
-  if (D.assets === null) return tile(`<p class="tile-note">${tr('Current value is incomplete')}</p>`, tr('Incomplete'));
+  /* the total is the figure; the scope line says when it is valued, because balances are not a period result */
+  const tile = (chart) => ovTile({ ...OV_META.assets, scope: `${tr('As of')} ${fixtureDate(TODAY.label)}`, figure: hero(D.assets), chart });
+  if (D.assets === null) return tile('');
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
-  const parts = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]).slice(0, 3);
-  const rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
-  const tone = [1, 0.6, 0.38, 0.2], pct = ovShares(shown.map((x) => x[1]), D.assets);
+  const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]);
+  const parts = all.slice(0, 3), rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
+  const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1]), D.assets);
+  if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
+  const tone = [1, 0.6, 0.38, 0.2];
   const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
-  const rows = shown.map(([n, v], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pct[i]}${S.lang === 'ru' ? ' %' : '%'}</b></li>`).join('');
-  const label = shown.map(([n, v]) => `${n} ${fmt(v)} (${ovPct(v / D.assets)})`).join('; ');
-  return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`, msg('ovAssetsScope', { total: fmt(D.assets) }));
+  const rows = shown.map(([n], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pctText(pct[i])}</b></li>`).join('');
+  const label = shown.map(([n, v], i) => `${n} ${fmt(v)} (${pctText(pct[i])})`).join('; ');
+  return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`);
 }
-/* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden */
+/* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden. The percent stays exact above 100%; only the arc stops at a full ring. */
 function ovGoalTile() {
-  const g = FUND.goals[0], share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
+  const g = FUND.goals[0];
+  if (!g || !(g.target > 0)) return ovTile({ ...OV_META.goal, ...(g ? { title: g.name } : {}), chart: `<p class="tile-note">${tr(g ? 'This goal has no target.' : 'No goals yet')}</p>` });
+  const share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
   const dash = share >= 1 ? c : Math.min(share * c - sw, c - 2 * sw);
   const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
-  const pct = ovPct(Math.min(share, 1));
+  const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
-  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div><dt>${tr('Remaining')}</dt><dd>${m(Math.max(0, g.target - g.balance) / 100)}</dd></div></dl>`;
-  return ovTile({ title: g.name, icon: 'flag', go: 'planning', scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
+  const left = share >= 1 ? `<dt>${tr('Status')}</dt><dd>${sf('checkmark.circle.fill')} ${tr('Reached')}</dd>` : `<dt>${tr('Remaining')}</dt><dd>${m((g.target - g.balance) / 100)}</dd>`;
+  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div>${left}</div></dl>`;
+  return ovTile({ ...OV_META.goal, title: g.name, figure: hero(g.balance / 100), chart: `<div class="tile-ring${share >= 1 ? ' reached' : ''}">${ring}${figs}</div>` });
 }
-/* what is owed, from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words */
-function ovDebtsTile() {
+/* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
+function ovLiabilitiesTile() {
   const pts = [...D.trend.map(([iso, , p]) => [iso, p.liabilities]), [TODAY_ISO, D.liabilities]];
   const t0 = Date.parse(pts[0][0]), span = Date.parse(TODAY_ISO) - t0, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
   const xy = pts.map(([iso, v]) => [(Date.parse(iso) - t0) / span * 100, 8 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * 84]);
   const d = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
-  const [x1, y1] = xy[xy.length - 1], change = (pts[pts.length - 1][1] - pts[0][1]) / pts[0][1];
-  const pct = ovPct(change, { sign: true }), digits = pct.replace(/\s?%$/, '');
-  const figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits.replace(/^[−+]/, '')}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
-  const [word, icon] = change < 0 ? ['Decreasing', 'arrow.down.circle'] : change > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
-  const label = msg('ovDebtsLabel', { from: fmt(pts[0][1]), first: fixtureDate('31 Mar'), to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
+  const [x1, y1] = xy[xy.length - 1], first = pts[0][1], moved = r2(D.liabilities - first), change = first > 0 ? moved / first : null;
+  const since = fixtureDate(`${Number(pts[0][0].slice(8))} ${MONTHS_EN[Number(pts[0][0].slice(5, 7)) - 1]}`);
+  let figure = hero(D.liabilities);
+  if (change !== null) {
+    const pct = ovPct(change, { sign: true }), digits = String(Math.round(Math.abs(change) * 100));
+    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
+  }
+  const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
+  const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
   const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
-  return ovTile({ title: 'Debts', icon: 'creditcard', go: 'capital', scope: msg('ovSince', { date: fixtureDate('31 Mar') }), figure, chart });
+  return ovTile({ ...OV_META.liabilities, scope: msg('ovSince', { date: since }), figure, chart });
 }
-/* the month's spending by category as a ring of category segments with surface gaps; a part whose arc is shorter than its gap and one and a half stroke widths groups into Other, so no segment hides under its round caps */
+/* this week's spending by category, from the week start to today, as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. The month's categories stay in the summary sentence and the Categories block. A segment too short for its round caps draws flat ends, so no part hides. */
+function ovWeekCats() {
+  const from = ovWeekDays()[0].iso, records = D.monthActual.filter((x) => x.date >= from && x.date <= TODAY_ISO);
+  const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((x) => x.category === id), -1) / 100]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  return { cats, total: actualSum(records, -1) / 100, scope: { caption: dateRange(Math.max(1, Number(from.slice(8))), TODAY.d), status: 'in progress' } };
+}
 function ovSpendingTile() {
-  const tile = (o) => ovTile({ title: 'Top spending', icon: 'chart.pie', action: 'section:Categories', ...o });
-  if (!D.cats.length || D.expense <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending yet')}</p>` });
-  const r = 34, sw = 12, gap = 3, c = 2 * Math.PI * r;
-  const big = D.cats.filter(([, v]) => v / D.expense * c >= gap + 1.5 * sw), rest = r2(D.expense - big.reduce((s, x) => s + x[1], 0));
-  const segs = [...big.map(([id, v]) => [`var(--c-${id})`, v]), ...(rest > 0 ? [['var(--neutral)', rest]] : [])];
+  const tile = (o) => ovTile({ ...OV_META.spending, scope: tr('This week'), ...o }), { cats, total } = ovWeekCats();
+  if (!cats.length || total <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending this week')}</p>` });
+  const r = 34, sw = 10, gap = 2, c = 2 * Math.PI * r, group = categoryGroups(cats, 'overview');
+  const segs = [...group.shown.map(([id, v]) => [`var(--c-${id})`, v]), ...(group.other.length ? [['var(--neutral)', group.otherTotal]] : [])];
   let at = 0;
-  const arcs = segs.map(([color, v]) => { const len = v / D.expense * c, dash = len - gap - sw, start = at; at += len; return dash > 0 ? `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + sw / 2)).toFixed(2)}" transform="rotate(-90 42 42)"/>` : ''; }).join('');
-  const [topId, topV] = D.cats[0];
-  const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v]) => `${categoryName(id)} ${fmt(v)} (${ovPct(v / D.expense)})`).join('; ') });
-  return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${ovPct(topV / D.expense)}</p>` });
+  const arcs = segs.map(([color, v]) => { const len = v / total * c, round = len - gap - sw > 0, dash = Math.max(round ? len - gap - sw : len - gap, 0.5), start = at; at += len; return `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="${round ? 'round' : 'butt'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + (round ? sw / 2 : 0))).toFixed(2)}" transform="rotate(-90 42 42)"/>`; }).join('');
+  const [topId, topV] = cats[0];
+  const pct = ovShares(cats.map(([, v]) => v), total), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / total));
+  const label = msg('ovSpendingLabel', { list: cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
+  return tile({ figure: `${hero(topV)}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg>` });
 }
+/* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
+function ovHiddenTile(id) {
+  const label = tr('Amounts are hidden; neutral chart tracks only'), figure = `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}">${hiddenHeroInner()}</div>`, note = `<p class="tile-note">${tr('Amounts are hidden')}</p>`;
+  const flat = (items) => ovColumns(items.map((x) => ({ ...x, v: 0 })), label);
+  const ring = (cls, size, r, sw) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label)}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/></svg>`;
+  const parts = {
+    week: { scope: tr('Spent this week'), figure, chart: flat(ovWeekDays()) }, growth: { scope: tr('Change this month'), figure, chart: flat(ovGrowthMonths()) },
+    assets: { chart: note }, goal: { title: FUND.goals[0]?.name || OV_META.goal.title, chart: `<div class="tile-ring"><div class="ring">${ring('', 64, 26, 7)}</div></div>` },
+    liabilities: { figure, chart: note }, spending: { scope: tr('This week'), figure, chart: ring('tile-donut', 84, 34, 10) },
+  };
+  return ovTile({ ...OV_META[id], ...parts[id] });
+}
+/* The details behind the tiles (DESIGN.md §4: the header opens the detail): the rows behind each figure, with exact values, built by the same rows as Capital and Planning */
+ACTION_HANDLERS['ov-assets'] = () => showSheet(() => 'Assets', () => `${hero(D.assets)}<p class="cap">${tr('As of')} ${fixtureDate(TODAY.label)} · EUR</p><div class="rows">${D.accounts.filter(recInTotals).map(accountRow).join('')}${D.investments.map(capInvestmentRow).join('')}</div>`);
+ACTION_HANDLERS['ov-liabilities'] = () => showSheet(() => 'Liabilities', () => `${hero(D.liabilities)}<p class="cap">${tr('As of')} ${fixtureDate(TODAY.label)} · EUR</p><div class="rows">${D.debts.filter(recInTotals).map(capDebtRow).join('')}</div>`);
+ACTION_HANDLERS['ov-goal'] = () => {
+  const g = FUND.goals[0];
+  const body = () => (!g ? `<p>${tr('No goals yet')}</p>` : `${hero(g.balance / 100)}<p class="cap">${msg('ovGoalSaved', { target: fmt(g.target / 100) })}</p><div class="rows">${row({ t: tr('Target'), amt: m(g.target / 100), chev: false })}${row({ t: tr(g.balance >= g.target ? 'Reached' : 'Remaining'), amt: m(Math.max(0, g.target - g.balance) / 100), chev: false })}</div>${actionButton('Open Planning', 'ov-go:planning')}`);
+  showSheet(() => (g ? g.name : 'Goals'), body);
+};
+/* Top spending opens this week's categories with exact values and shares */
+ACTION_HANDLERS['ov-week-cats'] = () => { const w = ovWeekCats(); showSheet(() => 'Top spending · This week', () => (w.cats.length ? categoryValues(w.cats, w.total, w.scope, 'week') : `<p>${tr('No spending this week')}</p>`)); };
 /* a tile that opens a tab does what the tab bar does */
 ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
-  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'Debts': 'Долги',
-  'Top spending': 'Главные траты', 'Target': 'Цель', 'Decreasing': 'Снижается', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'Open Planning': 'Открыть планирование',
+  'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
+  'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
 Object.assign(MESSAGES, {
   ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],
   ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
-  ovAssetsScope: ['{total} in total', 'Всего {total}'],
-  ovGoalScope: ['{saved} saved', 'Накоплено {saved}'],
+  ovGoalSaved: ['Saved of {target}', 'Накоплено из {target}'],
   ovSince: ['Since {date}', 'С {date}'],
-  ovDebtsLabel: ['Debts went from {from} on {first} to {to} on {date}.', 'Долги: {from} на {first}, {to} на {date}.'],
+  ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],
+  ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
+  ovWeekMore: ['{amount} more than at this point last week', 'На {amount} больше, чем к этому дню прошлой недели'],
+  ovWeekSame: ['The same as at this point last week', 'Столько же, сколько к этому дню прошлой недели'],
+  ovGrowthParts: ['Cash flow {flow} · valuation {valuation}', 'Движение денег {flow} · переоценка {valuation}'],
   ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
 });
 /* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
@@ -14593,7 +14726,8 @@ function subSeedList() { /* the five fixture subscriptions of the Personal demo 
   return FIXTURE_INPUT.subs.map((x) => {
     const fx = PL_MERCHANTS[x.n] || {}, iso = subscriptionISO(x.next), minor = Math.round(x.v * 100);
     return { id: x.n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), key: 'personal', name: x.n, icon: fx.icon || x.ic || 'calendar-sync', cat: 'subs', account: fx.account || ACCOUNTS[0], site: '', note: '', varies: false, low: null, high: null, started: '',
-      trial: null, prepaid: null, term: null, terms: [{ from: iso, cur: 'EUR', minor, interval: SUB_IV(), anchor: iso }], pause: null, cancel: null, endedOn: null, archived: false, history: [], pending: false, seed: true };
+      trial: null, prepaid: null, term: null, terms: [{ from: iso, cur: 'EUR', minor, interval: SUB_IV(), anchor: iso }, ...(x.n === 'Video streaming' ? [{ from: '2026-11-22', cur: 'EUR', minor: 1599, interval: SUB_IV(), anchor: '2026-11-22' }] : [])], pause: null, /* LANE:sub-track: the video service announced a price rise */
+      kind: { 'Music streaming': 'music', 'Video streaming': 'video', 'Mobile plan': 'mobile', Internet: 'internet', 'Cloud storage': 'cloud' }[x.n] || 'other', /* LANE:sub-track: the stored type */ cancel: null, endedOn: null, archived: false, history: [], pending: false, seed: true };
   });
 }
 function subResetTransient() { SUB.draft = null; SUB.form = null; SUB.fail = ''; SUB.retry = null; }
@@ -14964,7 +15098,7 @@ function subApplyDraft(d, sub) {
   const low = full && d.varies ? recParseAmount(d.low, d.cur).minor : null, high = full && d.varies ? recParseAmount(d.high, d.cur).minor : null;
   if (d.mode === 'add') {
     const started = d.start.trim();
-    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
+    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', kind: d.kind || 'other', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
       trial: d.trialOn ? { ends: d.trialEnds, first: d.first } : null, prepaid: d.prepaidOn ? { through: d.through, renews: d.renews } : null, term: d.termOn ? { end: d.termEnd } : null,
       terms: [{ from: started && started < anchor ? started : anchor, cur: d.cur, minor: a.minor, interval: iv, anchor }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false };
     subMark(s); (SUB.items[d.key] ||= []).push(s);
@@ -15183,7 +15317,8 @@ function subRowOf(s, o = {}) { /* a row of the Planning block, the list sheet an
   else if (st === 'active' && next) line = msg('plSubYearRenews', { year: m(yearly / 100), date: subDate(next) });
   else if (['active', 'trial', 'prepaid', 'fixed', 'cancelling'].includes(st)) line = `${msg('plSubsYear', { total: m(yearly / 100) })}${text ? ' · ' + text : ''}`;
   else line = text;
-  return row({ key: 'subscription:' + s.name, lead: plMark(spec), t: esc(s.name), s: line + tail, extra: o.list ? '' : shareTrack(share, share > 0 ? msg('plSubShare', { value: Math.round(share * 100) }) : ''),
+  const note = swRowNote(s); /* LANE:sub-track */
+  return row({ key: 'subscription:' + s.name, lead: plMark(spec), t: esc(s.name), s: line + tail + (note ? ' · ' + esc(note) : ''), extra: o.list ? '' : shareTrack(share, share > 0 ? msg('plSubShare', { value: Math.round(share * 100) }) : ''),
     amt: hiddenAmounts || eur === null || ['paused', 'ended', 'archived'].includes(st) ? undefined : m(eur / 100), amt2: st === 'trial' && !hiddenAmounts ? esc(tr('Free trial')) : '', route: 'subscription:' + s.name });
 }
 plSubRow = (x) => { const hit = subFind(x.id); return hit ? subRowOf(hit.s, { total: Math.round(D.subsMonth * 100) }) : ''; }; /* the Planning block lists the subscriptions of the store */
@@ -15212,6 +15347,7 @@ function subPageBody(name) {
   if (hit) coming.push(recCell(first ? 'First charge' : 'Renews', esc(recordDate(hit.iso)), { action: `rec-plan:${hit.p.id}:${hit.iso}`, sub: hiddenAmounts ? '' : esc(recFmt(occAmount(hit.p, hit.iso).curMinor, hit.p.cur)) }));
   if (s.trial && s.trial.ends >= REC_TODAY) coming.push(recCell('Trial ends', esc(recordDate(s.trial.ends))));
   if (s.term && s.term.end >= REC_TODAY) coming.push(recCell('Access ends', esc(recordDate(s.term.end))));
+  coming.push(swComing(s)); /* LANE:sub-track */
   const pays = subPayments(s), rows = pays.length ? pays.map((r) => row({ lead: glyph(r.category), t: esc(r.title), s: `${esc(recordDate(r.date))} · ${esc(r.account)}`, amt: hiddenAmounts ? undefined : m(r.amountMinor / 100), route: 'record:' + r.id })).join('') : `<div class="row pl-row-static"><div class="tx"><div class="t">${esc(tr('No payment yet this month'))}</div></div></div>`;
   const terms = s.terms.map((x, k) => { /* the first term starts when the subscription started; without a start date it shows no date, never the next charge */
     const key = k === 0 && !s.started && x.from > REC_TODAY ? (hiddenAmounts ? 'subTermNowHidden' : 'subTermNow') : hiddenAmounts ? 'subTermLineHidden' : 'subTermLine';
@@ -15220,12 +15356,12 @@ function subPageBody(name) {
   const hist = s.history.slice().reverse().map((h) => stCell(esc(tr(SUB_HIST[h.kind])), { raw: true, value: esc(subDate(h.at)) }));
   const acts = rw ? subActionCells(s).map((g) => stGroup('', g)).join('') : '';
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : '';
-  return `${lead}<div class="page">${notice}${UI.sheet ? '' : subBanner()}${coming.length ? plSec('Coming up', stGroup('', coming)) : ''}${plSec('Payments', `<div class="rows">${rows}</div>`, pays.length && !hiddenAmounts ? m(pays.reduce((sum, r) => sum + r.amountMinor, 0) / 100) : '')}`
-    + `${plSec('Details', stGroup('', subDetailCells(s)))}${plSec('Terms', stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
+  return `${lead}<div class="page">${notice}${UI.sheet ? '' : subBanner()}${coming.some(Boolean) ? plSec('Coming up', stGroup('', coming)) : ''}${swPagePrompt(s)}${plSec('Payments', `<div class="rows">${rows}</div>`, pays.length && !hiddenAmounts ? m(pays.reduce((sum, r) => sum + r.amountMinor, 0) / 100) : '')}`
+    + `${plSec('Details', stGroup('', subDetailCells(s)))}${plSec('Terms', swPriceChart(s) + stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
 }
 function subDetailCells(s) { /* LANE:sub-setup: what the subscription is filed under and what it costs a year; the form changes them */
   const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null;
-  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }),
+  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }), swTypeCell(s),
     stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts ? [stCell('Cost a year', { value: m(yearly / 100) })] : [])];
 }
 PAGES['subscription'] = { cls: 'pl-page-sub', body: subPageBody, toolbar: (name) => { const s = subByName(name); return backToolbar(name, 'page-close', s ? `<div class="tb glass group">${menuButton('pl-sub-menu:' + s.id)}</div>` : ''); } };
@@ -15247,7 +15383,7 @@ MENUS['pl-sub-menu'] = () => { /* the opener carries the id of the subscription 
 function subOpenList(el) { showSheet(() => 'Subscriptions', subListBody, true, el, { key: 'sub:list' }); }
 function subListBody() { /* LANE:sub-setup: the cost page and the search come before the groups; typing patches only the groups, so the caret stays */
   const all = subList(), rw = !isReadOnly();
-  const tools = all.length ? recGroup('', [stCell('Subscription costs', { icon: 'chart.bar', sub: esc(tr('Next 12 months')), action: 'sub-costs' })])
+  const tools = all.length ? recGroup('', [stCell('Subscription costs', { icon: 'chart.bar', sub: esc(tr('Next 12 months')), action: 'sub-costs' }), stCell('Subscription review', { icon: 'calendar.badge.clock', sub: esc(tr('Next 60 days')), action: 'sub-review' }) /* LANE:sub-track */])
     + `<label class="rec-field rec-cur-q">${esc(tr('Search subscriptions'))}<input id="sub-list-q" type="search" autocomplete="off" value="${esc(SS.listQ)}"></label>` : '';
   return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${tools}<div id="sub-list-res">${subListGroups()}</div>`;
 }
@@ -15361,19 +15497,19 @@ REC_FIELD['sub-list-q'] = (t, type) => { if (type !== 'input') return; SS.listQ 
 
 /* ===== Common services: synthetic names with a page glyph, the usual category, and the usual repeat. No brand is named, so no brand color is used (DESIGN.md §5). The person enters the amount; no price is guessed. ===== */
 const SUB_SERVICES = [
-  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', rep: 'monthly' },
-  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', rep: 'monthly' },
-  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', rep: 'monthly' },
-  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', rep: 'monthly' },
-  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', rep: 'monthly' },
-  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', rep: 'yearly' },
-  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', rep: 'yearly' },
-  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', rep: 'monthly' },
-  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', rep: 'weekly' },
-  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', rep: 'monthly' },
-  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', rep: 'monthly' },
-  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', rep: 'yearly' },
-  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', rep: 'yearly' },
+  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', kind: 'video', rep: 'monthly' },
+  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', kind: 'music', rep: 'monthly' },
+  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', kind: 'cloud', rep: 'monthly' },
+  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', kind: 'mobile', rep: 'monthly' },
+  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', kind: 'internet', rep: 'monthly' },
+  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', kind: 'learning', rep: 'yearly' },
+  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', kind: 'software', rep: 'yearly' },
+  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', kind: 'fitness', rep: 'monthly' },
+  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', kind: 'food', rep: 'weekly' },
+  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', kind: 'food', rep: 'monthly' },
+  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', kind: 'transport', rep: 'monthly' },
+  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', kind: 'insurance', rep: 'yearly' },
+  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', kind: 'insurance', rep: 'yearly' },
 ];
 const ssName = (x) => (S.lang === 'ru' ? x.ru : x.name); /* the service names are copy of this list, not user names, so they follow the language */
 const SS_REP = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every 3 months', yearly: 'Yearly' };
@@ -15419,7 +15555,7 @@ function ssOpenPicker(el) { /* the first level of Add subscription; Custom subsc
 function ssOpenFormWith(el, preset) { /* the form of Add subscription with the chosen service; the preset is not a change, so Cancel does not ask */
   subOpenForm(null, 'add', el);
   const d = SUB.draft; if (!d || !preset) return;
-  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}) });
+  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}), ...(preset.kind ? { kind: preset.kind } : {}) });
   if (preset.rep) d.rep.type = preset.rep;
   d.orig.iv = subIvKey(subIvOf(d)); d.base = subSnap(d);
   recRedraw(preset.rep ? 'sub-amount' : 'sub-name');
@@ -15447,7 +15583,7 @@ function ssFoundBody() {
 }
 function ssAddOne(c, key) { /* the same record shape as the form: the latest charge is the amount; a price that varied keeps its observed range */
   const [lo, hi] = ssRange(c), varies = lo !== hi;
-  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
+  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, kind: c.cat === 'transport' ? 'transport' : 'other', cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
     trial: null, prepaid: null, term: null, terms: [{ from: c.seen[0][0], cur: 'EUR', minor: c.seen.at(-1)[1], interval: SUB_IV(), anchor: c.next }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false, found: ssPattern(c) };
   subMark(s); (SUB.items[key] ||= []).push(s);
 }
@@ -15526,11 +15662,11 @@ function scPageBody() {
   const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
   const charges = sel ? plSec(msg('scChargesIn', { month: scMonth(sel.ym, { month: 'long' }) }), `<div class="rows">${sel.charges.map((c) => row({ key: 'sc:' + c.s.id + ':' + c.iso, lead: plMark(subMerchant(c.s)), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: m(c.eur / 100), route: 'subscription:' + c.s.name })).join('')}</div>`, m(sel.eur / 100)) : '';
   const subs = hid ? [...data.subs].sort((a, b) => a.s.name.localeCompare(b.s.name)) : [...data.subs].sort((a, b) => b.eur - a.eur);
-  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
-    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : m(x.eur / 100), route: 'subscription:' + x.s.name }));
+  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(SV.per === 'month' && !hid ? tr('Average a month') : countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
+    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : svRowAmt(x.eur), route: 'subscription:' + x.s.name }));
   const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
   const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })).join('')}</div>`) : '';
-  return `${lead}<div class="page">${charges}${plSec('By subscription', `<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
+  return `${lead}<div class="page">${charges}${svSections(data) /* LANE:sub-viz */}${plSec('By subscription', `${svPerSeg()}<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
 }
 PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
 const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
@@ -15544,7 +15680,7 @@ Object.assign(ACTION_HANDLERS, {
   'ss-cancel': (_a, el) => { SS.q = ''; subLeave(subOrigin(el)); },
   'sub-custom': (_a, el) => { ssOpenFormWith(el, null); },
   'ss-custom-q': (_a, el) => { const name = SS.q.trim(); if (name) ssOpenFormWith(el, { name }); },
-  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep }); },
+  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep, kind: x.kind }); },
   'ss-found': (_a, el) => { if (isReadOnly()) return; SUB.fail = ''; subSheet('Found in your records', ssFoundBody, el, { key: 'sub:found' }); },
   'ss-toggle': (id, _el, action) => { if (!ssCandidates().some((c) => c.id === id)) return; SS.pick[id] = !SS.pick[id]; recRedrawKeep(`[role="dialog"] [data-action="${cssq(action)}"]`); },
   'ss-dismiss': (id) => { const c = ssCandidates().find((x) => x.id === id); if (!c) return; SS.dismissed[ssPattern(c)] = true; delete SS.pick[id]; recRedrawKeep('[role="dialog"] .ss-main'); },
@@ -15597,6 +15733,386 @@ Object.entries({
   'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.': 'По условиям каждой подписки. Учтены пробный период, пауза, дата окончания и пропущенные списания. Записанные платежи этот план не меняют.',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:sub-setup JS */
+/* LANE:sub-track JS (owned by the sub-track lane: the subscription review page with the decisions and charges of the next 60 days, the check against records, the usage check, overlaps, and the paying accounts and currencies; the price history and the type of a subscription; keep this block in place) */
+const SW_DAYS = 60;
+const SW_TYPES = [['video', 'Video'], ['music', 'Music'], ['cloud', 'Cloud storage'], ['mobile', 'Mobile'], ['internet', 'Internet'], ['software', 'Software'], ['learning', 'Learning'], ['fitness', 'Fitness'], ['food', 'Food'], ['transport', 'Transport'], ['insurance', 'Insurance'], ['other', 'Other']];
+const swType = (s) => (SW_TYPES.some(([k]) => k === s.kind) ? s.kind : 'other'); /* the stored type: a service template sets it, the Type row changes it, and a custom subscription starts as Other */
+const swTypeName = (k) => tr((SW_TYPES.find(([x]) => x === k) || SW_TYPES[SW_TYPES.length - 1])[1]);
+const swEnd = () => recAddDays(REC_TODAY, SW_DAYS - 1);
+const swOpen = (s) => !['ended', 'archived'].includes(subState(s));
+const SW_EXPIRES = { 'Credit card': '2026-10-31' }; /* fixture: the expiry of the demo credit card, an optional account field of the subscription tracking contract */
+const swExpires = (account) => SW_EXPIRES[recNowName(account)] || SW_EXPIRES[account] || '';
+const swPct = (a, b) => Math.round(((b - a) * 100) / a);
+
+/* ----- 1. the next 60 days: every charge, and the moments that need a decision ----- */
+function swCharges(key = subKey()) { /* [{s, p, iso, eur, minor, cur}]: charges that can still happen, in date order */
+  const out = [];
+  subList(key).filter(swOpen).forEach((s) => subProjections(s).forEach((p) => recPlanDates(p, REC_TODAY, swEnd()).forEach((iso) => {
+    if (!occLive(occStatus(p, iso))) return;
+    const a = occAmount(p, iso); out.push({ s, p, iso, eur: a.eur, minor: a.curMinor, cur: p.cur });
+  })));
+  return out.sort((a, b) => a.iso.localeCompare(b.iso) || a.s.name.localeCompare(b.s.name));
+}
+const swRare = (iv) => { const [num, den] = subPer(iv); return num / den <= 4; }; /* a yearly or quarterly charge is large enough to decide on before it lands */
+function swDecisions(key = subKey()) { /* [{s, iso, by, kind, text}]: a trial that converts, a price change, a rare renewal, and a fixed term that ends */
+  const end = swEnd(), out = [];
+  subList(key).filter(swOpen).forEach((s) => {
+    const st = subState(s), t0 = subTerm(s);
+    if (st === 'trial' && s.trial.ends <= end) out.push({ s, iso: s.trial.ends, by: s.trial.ends, kind: 'trial', text: msg('swTrial', { amount: recFmt(t0.minor, t0.cur), date: subDate(s.trial.first) }) });
+    s.terms.forEach((t, k) => {
+      const prev = s.terms[k - 1];
+      if (!k || t.from <= REC_TODAY || t.from > end || (prev.minor === t.minor && prev.cur === t.cur)) return;
+      const same = prev.cur === t.cur, up = same && t.minor > prev.minor;
+      out.push({ s, iso: t.from, by: recAddDays(t.from, -1), kind: 'price', text: msg(up ? 'swPriceUp' : 'swPriceNew', { from: recFmt(prev.minor, prev.cur), to: recFmt(t.minor, t.cur), pct: same ? Math.abs(swPct(prev.minor, t.minor)) : 0 }) });
+    });
+    if (s.term && s.term.end >= REC_TODAY && s.term.end <= end) out.push({ s, iso: s.term.end, by: s.term.end, kind: 'term', text: tr('The fixed term ends. Renew it or let it end.') });
+    const exp = swExpires(s.account);
+    if (exp && exp >= REC_TODAY && exp <= end && SUB_COSTED.includes(st)) out.push({ s, iso: exp, by: exp, kind: 'card', text: msg('swCard', { account: recNowName(s.account), date: subDate(exp) }) });
+  });
+  swCharges(key).filter((c) => swRare(c.p.repeat) && subState(c.s) !== 'cancelling').forEach((c) => out.push({ s: c.s, iso: c.iso, by: recAddDays(c.iso, -1), kind: 'renew', text: msg('swRenew', { amount: recFmt(c.minor, c.cur) }) }));
+  return out.sort((a, b) => a.by.localeCompare(b.by) || a.s.name.localeCompare(b.s.name));
+}
+
+/* ----- 2. the price history of one subscription ----- */
+function swNextPrice(s) { /* the first price change after today within 60 days, or null */
+  const k = s.terms.findIndex((t, i) => i > 0 && t.from > REC_TODAY && t.from <= swEnd() && (t.minor !== s.terms[i - 1].minor || t.cur !== s.terms[i - 1].cur));
+  return k > 0 ? { prev: s.terms[k - 1], t: s.terms[k] } : null;
+}
+function swRowNote(s) { /* LANE:sub-track: the row of a subscription names an announced price change */
+  const x = swNextPrice(s); if (!x) return '';
+  return x.prev.cur === x.t.cur && !hiddenAmounts ? msg('swRowPrice', { date: subDate(x.t.from), pct: `${x.t.minor > x.prev.minor ? '+' : '−'}${Math.abs(swPct(x.prev.minor, x.t.minor))}%` }) : msg('swRowPriceHidden', { date: subDate(x.t.from) });
+}
+function swPriceChart(s) { /* a step line of the price in the currency of the subscription; after the today rule the line is dashed, because those prices are planned (DESIGN.md §5) */
+  if (hiddenAmounts || s.terms.length < 2 || s.terms.some((t) => t.cur !== s.terms[0].cur)) return '';
+  const W = 320, H = 84, x0 = 8, x1 = W - 8, y0 = 20, y1 = H - 20, last = s.terms[s.terms.length - 1].from;
+  const a = [s.started || s.terms[0].from, REC_TODAY].sort()[0], b = recAddDays([last, REC_TODAY].sort()[1], 90), span = (Date.parse(b) - Date.parse(a)) || 1;
+  const X = (iso) => x0 + ((Date.parse(iso) - Date.parse(a)) / span) * (x1 - x0), lo = Math.min(...s.terms.map((t) => t.minor)) * 0.8, hi = Math.max(...s.terms.map((t) => t.minor)), Y = (v) => y1 - ((v - lo) / ((hi - lo) || 1)) * (y1 - y0);
+  const pts = s.terms.map((t, k) => ({ x: k ? X(t.from) : x0, y: Y(t.minor), t })), f = (v) => v.toFixed(1);
+  const d = pts.map((p, k) => `${k ? `L${f(p.x)} ${f(pts[k - 1].y)}` : `M${f(p.x)} ${f(p.y)}`}L${f(p.x)} ${f(p.y)}`).join('') + `L${x1} ${f(pts[pts.length - 1].y)}`, tx = X(REC_TODAY);
+  const labels = pts.map((p) => `<text class="sw-pl" x="${f(Math.min(p.x + 2, x1 - 2))}" y="${f(p.y - 6)}" text-anchor="${p.x > W * 0.7 ? 'end' : 'start'}">${esc(recFmt(p.t.minor, p.t.cur))}</text>`).join('');
+  return `<div class="sw-price" role="img" aria-label="${esc(s.terms.map((t, k) => msg('subTermLine', { date: subDate(k === 0 && s.started ? s.started : t.from), amount: recFmt(t.minor, t.cur), interval: recRepeatText(t.interval, t.anchor).toLocaleLowerCase(appLocale()) })).join('; '))}"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">`
+    + `<defs><clipPath id="sw-past"><rect width="${f(tx)}" height="${H}"/></clipPath><clipPath id="sw-next"><rect x="${f(tx)}" width="${f(W - tx)}" height="${H}"/></clipPath></defs>`
+    + `<line class="sw-today" x1="${f(tx)}" x2="${f(tx)}" y1="6" y2="${H - 14}"/><text class="sw-tl" x="${f(tx)}" y="${H - 2}" text-anchor="middle">${esc(tr('Today'))}</text>`
+    + `<path class="sw-line" d="${d}" clip-path="url(#sw-past)"/><path class="sw-line plan" d="${d}" clip-path="url(#sw-next)"/>${labels}</svg></div>`;
+}
+
+/* ----- 3. the plan against the records of this month ----- */
+function swPastDates(s) { /* the charges the first term expects from the 1st of the month to today; a start date or a trial limits them, and a subscription added without a start date has none */
+  if (s.trial || (!s.seed && !s.started)) return [];
+  const t = s.terms[0], p = subProject(s, 0); if (!p) return [];
+  const iv = t.interval, months = ['monthly', 'quarterly', 'yearly'].includes(iv.type) || iv.unit === 'months';
+  const step = iv.type === 'weekly' ? 7 : iv.unit === 'weeks' ? 7 * (iv.n || 1) : iv.n || 1;
+  const back = months ? `${Number(t.anchor.slice(0, 4)) - 2}${t.anchor.slice(4)}` : recAddDays(t.anchor, -step * Math.ceil(800 / step));
+  const paused = (iso) => s.pause && s.pause.from <= iso && (!s.pause.to || s.pause.to > iso);
+  return subDatesPrev({ ...p, date: back, since: '', until: '' }, REC_OPEN_DATE, REC_TODAY).filter((iso) => iso < t.from && (!s.started || iso >= s.started) && !paused(iso));
+}
+const SW_NEAR = 3; /* days a recorded payment may sit from its planned date */
+function swCheck(key = subKey()) { /* [{s, iso, eur, state, paid: [records]}]: state ok, diff, twice, missing or waiting */
+  const recs = budMonth().filter((r) => r.amountMinor < 0), used = new Set(), out = [];
+  subList(key).filter(swOpen).forEach((s) => swPastDates(s).forEach((iso) => {
+    const eur = recToEur(s.terms[0].minor, s.terms[0].cur); if (eur === null) return;
+    const near = (r) => Math.abs(Date.parse(r.date) - Date.parse(iso)) <= SW_NEAR * 864e5;
+    const paid = recs.filter((r) => !used.has(r.id) && payeeOf(r).toLocaleLowerCase('en') === s.name.toLocaleLowerCase('en') && near(r));
+    paid.forEach((r) => used.add(r.id));
+    const state = paid.length > 1 ? 'twice' : paid.length ? (-paid[0].amountMinor === eur ? 'ok' : 'diff') : iso > recAddDays(REC_TODAY, -SW_NEAR) ? 'waiting' : 'missing';
+    out.push({ s, iso, eur, state, paid });
+  }));
+  return out.sort((a, b) => a.iso.localeCompare(b.iso));
+}
+function swCheckText(c) {
+  if (c.state === 'ok') return tr('Paid as planned');
+  if (c.state === 'diff') { const v = -c.paid[0].amountMinor; return msg(v > c.eur ? 'swDiffMore' : 'swDiffLess', { paid: recFmt(v, 'EUR'), diff: recFmt(Math.abs(v - c.eur), 'EUR') }); }
+  if (c.state === 'twice') return msg('swTwice', { count: c.paid.length, dates: c.paid.map((r) => recDay(r.date)).join(', ') });
+  return tr(c.state === 'waiting' ? 'Not in your records yet' : 'No payment found');
+}
+
+/* ----- 4. still in use: a person answers; the answer stays with the subscription ----- */
+const SW_SEEN = { internet: '2026-07-14', 'mobile-plan': '2026-07-14', 'cloud-storage': '2026-08-30' }; /* fixture answers: these three were confirmed in use this summer */
+const swUse = (s) => s.usage || (s.seed && SW_SEEN[s.id] ? { answer: 'yes', at: SW_SEEN[s.id] } : null);
+const swAsk = (s) => ['active', 'trial', 'prepaid', 'fixed'].includes(subState(s)) && (!swUse(s) || (swUse(s).answer === 'yes' && swUse(s).at < recAddDays(REC_TODAY, -90)));
+const swUnused = (s) => swUse(s)?.answer === 'no' && ['active', 'trial', 'prepaid', 'fixed'].includes(subState(s));
+const swSave = (key = subKey()) => subList(key).filter(swUnused).reduce((sum, s) => sum + (subYearlyEur(s) ?? 0), 0);
+const swAskButtons = (s) => `<div class="sw-ask" role="group" aria-label="${esc(msg('swAskLabel', { name: s.name }))}">${actionButton('Yes, I use it', 'sw-use-yes:' + s.id)}${actionButton('Not really', 'sw-use-no:' + s.id)}</div>`;
+
+/* ----- 5. overlaps: two or more live subscriptions of one type ----- */
+function swOverlaps(key = subKey()) {
+  const by = new Map();
+  subList(key).filter((s) => ['active', 'trial', 'prepaid', 'fixed'].includes(subState(s))).forEach((s) => { const k = swType(s); if (k !== 'other' && k !== 'insurance') by.set(k, [...(by.get(k) || []), s]); });
+  return [...by].filter(([, xs]) => xs.length > 1);
+}
+
+/* ----- 6. what pays: accounts and currencies ----- */
+function swAccounts(key = subKey()) { /* [{name, n, eur, norate}] of the charging subscriptions, largest first */
+  const by = new Map();
+  subList(key).filter((s) => SUB_COSTED.includes(subState(s))).forEach((s) => { const a = recNowName(s.account), x = by.get(a) || { name: a, n: 0, eur: 0, norate: 0 }, eur = subMonthlyEur(s); x.n += 1; if (eur === null) x.norate += 1; else x.eur += eur; by.set(a, x); });
+  return [...by.values()].sort((a, b) => b.eur - a.eur || a.name.localeCompare(b.name));
+}
+
+/* ----- the review page ----- */
+const swCount = (key = subKey()) => swDecisions(key).length + swCheck(key).filter((c) => !['ok', 'waiting'].includes(c.state)).length + subList(key).filter(swAsk).length + swOverlaps(key).length;
+function swPageBody() {
+  const key = subKey(), hid = hiddenAmounts, charges = swCharges(key), dec = swDecisions(key), check = swCheck(key), ask = subList(key).filter(swAsk), unused = subList(key).filter(swUnused), over = swOverlaps(key), accts = swAccounts(key);
+  const foreign = subList(key).filter((s) => SUB_COSTED.includes(subState(s)) && subTerm(s).cur !== 'EUR');
+  const mk = (s) => plMark(subMerchant(s)), money = (v) => (hid ? undefined : m(v / 100)), total = charges.reduce((sum, c) => sum + c.eur, 0);
+  const range = msg('scRange', { from: recDay(REC_TODAY), to: recDay(swEnd()) });
+  const top = `<div class="lead">${trow(tr('Subscription review'))}${hid ? plHiddenHero() : hero(total / 100)}${capLine([{ b: 'Next 60 days' }, { html: `<span class="nw">${esc(range)}</span>` }, { html: esc(countText(charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний')) }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : ''}</div>`;
+  const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), s: hid && !['term', 'card'].includes(d.kind) ? esc(tr(SW_DEC_HIDDEN[d.kind])) : esc(d.text), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
+    : plSec('Needs a decision', `<p class="help sw-none">${esc(tr('Nothing needs a decision in the next 60 days.'))}</p>`);
+  const coming = charges.length ? plSec('Charges in the next 60 days', `<div class="rows">${charges.map((c) => row({ key: `sw-ch:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), route: 'subscription:' + c.s.name })).join('')}</div>`, hid ? '' : m(total / 100)) : '';
+  const issues = check.filter((c) => !['ok', 'waiting'].includes(c.state)).length;
+  const checked = check.length ? plSec('Checked against records', `<div class="rows">${check.map((c) => row({ key: `sw-ck:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: `${esc(msg('swPlannedOn', { date: recDay(c.iso) }))} · ${esc(hid && c.state === 'diff' ? tr('Paid a different amount') : swCheckText(c))}`, amt: money(c.eur), amt2: c.state === 'ok' ? '' : esc(tr(SW_CHECK_WORD[c.state])), route: 'subscription:' + c.s.name })).join('')}</div>`
+    + `<p class="help st-foot">${esc(tr('A payment matches when its payee has the name of the subscription and its date is within 3 days of the plan. A missing payment can come from an account outside this space or a different payee name.'))}</p>`, issues ? esc(countText(issues, 'to check', 'to check', 'на проверку', 'на проверку', 'на проверку')) : '') : '';
+  const asks = ask.length ? plSec('Still using these?', ask.map((s) => `<div class="sw-ask-row">${row({ key: 'sw-ask:' + s.id, lead: mk(s), t: esc(s.name), s: esc(swUse(s) ? msg('swAskedOn', { date: subDate(swUse(s).at) }) : tr('Not checked yet')), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })}${swAskButtons(s)}</div>`).join('')) : '';
+  const save = unused.length ? plSec('Could save', `<div class="rows">${unused.map((s) => row({ key: 'sw-save:' + s.id, lead: mk(s), t: esc(s.name), s: esc(msg('swNotUsedOn', { date: subDate(swUse(s).at) })), amt: hid || subYearlyEur(s) === null ? undefined : esc(msg('swPerYear', { amount: recFmt(subYearlyEur(s), 'EUR') })), route: 'subscription:' + s.name })).join('')}</div>`
+    + (isReadOnly() ? '' : stGroup('', unused.flatMap((s) => [stCell(msg('swPauseName', { name: s.name }), { raw: true, icon: 'clock', action: 'sub-pause:' + s.id, cls: 'action' }), stCell(msg('swCancelName', { name: s.name }), { raw: true, icon: 'xmark.circle', action: 'sub-cancel:' + s.id, cls: 'danger' })])))
+    + `<p class="help st-foot">${esc(hid ? tr('Cancel what you do not use to save its yearly cost.') : msg('swSaveFoot', { amount: recFmt(swSave(key), 'EUR') }))}</p>`, hid ? '' : esc(msg('swPerYear', { amount: recFmt(swSave(key), 'EUR') }))) : '';
+  const overlaps = over.length ? plSec('Overlaps', over.map(([k, xs]) => stGroup(esc(msg('swOverlap', { count: xs.length, type: swTypeName(k).toLocaleLowerCase(appLocale()) })), xs.map((s) => stCell(esc(s.name), { raw: true, lead: mk(s), value: hid || subMonthlyEur(s) === null ? '' : esc(msg('swPerMonth', { amount: recFmt(subMonthlyEur(s), 'EUR') })), action: 'subscription:' + s.name }))) ).join('')
+    + `<p class="help st-foot">${esc(tr('Subscriptions of one type can do the same job. Check that you need each one.'))}</p>`) : '';
+  const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, icon: 'tag', sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') + (swExpires(a.name) ? ' · ' + msg('swExpiresOn', { date: subDate(swExpires(a.name)) }) : '')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
+    + (foreign.length ? stGroup(esc(tr('In another currency')), foreign.map((s) => { const t = subTerm(s), eur = subMonthlyEur(s); return stCell(esc(s.name), { raw: true, lead: mk(s), sub: hid ? '' : esc(recFmt(t.minor, t.cur)), value: hid ? '' : esc(eur === null ? tr('No current rate') : msg('swAbout', { amount: recFmt(eur, 'EUR') })) }); })) : '')
+    + `<p class="help st-foot">${esc(tr('If a card or an account changes, these subscriptions need the new details.'))}</p>`) : '';
+  const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : ''; /* the Undo of an answer */
+  return `${top}<div class="page">${notice}${decisions}${checked}${asks}${save}${overlaps}${coming}${paidFrom}</div>`;
+}
+const SW_DEC_HIDDEN = { trial: 'The free trial ends.', price: 'The price changes.', renew: 'A large renewal.', term: 'The fixed term ends.', card: 'The paying card expires.' };
+const SW_CHECK_WORD = { diff: 'Check', twice: 'Check', missing: 'Not found', waiting: 'Waiting' };
+PAGES['sub-review'] = { cls: 'pl-page-sub sw-page', body: swPageBody, toolbar: () => backToolbar('Subscription review', 'page-close') };
+const swCell = (key = subKey()) => { /* the entry under the Subscriptions block: what needs attention */
+  if (!subList(key).some(swOpen)) return '';
+  const n = swCount(key);
+  return `<section class="sec" aria-label="${esc(tr('Subscription review'))}">${stGroup('', [stCell('Subscription review', { icon: 'calendar.badge.clock', value: esc(n ? msg('swToReview', { count: n }) : tr('All clear')), action: 'sub-review' })])}</section>`;
+};
+P1_PLANNING.push({ after: 'subs', html: () => D.subs.length ? swCell('personal') : '' });
+
+/* ----- the subscription page: price change, usage, and type ----- */
+function swComing(s) { /* LANE:sub-track: the cell for an announced price change under Coming up */
+  const x = swNextPrice(s); if (!x) return '';
+  return recCell('Price changes', esc(recordDate(x.t.from)), { sub: hiddenAmounts ? '' : esc(`${recFmt(x.prev.minor, x.prev.cur)} → ${recFmt(x.t.minor, x.t.cur)}`) });
+}
+function swPagePrompt(s) { /* LANE:sub-track: the usage question on the page of a subscription */
+  if (isReadOnly()) return '';
+  if (swAsk(s)) return plSec('Still using this?', `<p class="help sw-q">${esc(tr('Tell Veyrandi if you still use it. A subscription you do not use shows under Could save.'))}</p>${swAskButtons(s)}`);
+  if (swUnused(s)) return plSec('Still using this?', `<p class="help sw-q">${esc(msg('swNotUsedOn', { date: subDate(swUse(s).at) }))}</p><div class="sw-ask">${actionButton('I use it again', 'sw-use-yes:' + s.id)}</div>`);
+  return '';
+}
+const swTypeCell = (s) => stCell('Type', { value: esc(swTypeName(swType(s))), action: isReadOnly() ? '' : 'sw-type:' + s.id }); /* LANE:sub-track */
+const swTypeBody = (id) => () => { const hit = subFind(id); return hit ? stGroup('', SW_TYPES.map(([k, label]) => stCell(label, { check: swType(hit.s) === k, action: `sw-type-set:${id}:${k}` })), { role: 'radiogroup', label: tr('Type') }) : ''; };
+
+/* ----- the review fixture: the Subscription charge problems scenario adds three payments to the ledger ----- */
+REVIEW_SCENARIOS.push(['sub-issues', 'Subscription charge problems']);
+const swScenarioPrev = scenarioInput;
+scenarioInput = (name) => {
+  const input = swScenarioPrev(name);
+  if (name === 'sub-issues') input.ledger.push( /* Internet charged €3.00 more, Video streaming charged twice, and Mobile plan paid as planned */
+    { id: 'sw-internet', date: '2026-09-02', category: 'subs', title: 'Internet', account: 'Everyday', amount: '-27.90' },
+    { id: 'sw-video-2', date: '2026-09-23', category: 'subs', title: 'Video streaming', account: 'Credit card', amount: '-12.99' },
+    { id: 'sw-mobile', date: '2026-09-07', category: 'subs', title: 'Mobile plan', account: 'Everyday', amount: '-12.00' });
+  return input;
+};
+
+/* ===== The handlers ===== */
+function swAnswer(id, answer) { /* the answer is one write with Undo; focus moves to the next open question, else to Back */
+  const hit = subFind(id); if (!hit || isReadOnly() || !swOpen(hit.s)) return;
+  subCommit({ key: hit.key }, () => { hit.s.usage = { answer, at: REC_TODAY }; }, () => { render(); (document.querySelector('.page .sw-ask button') || document.querySelector('[data-action="page-close"]'))?.focus({ preventScroll: true }); },
+    msg(answer === 'yes' ? 'swKept' : 'swMarked', { name: hit.s.name }));
+}
+Object.assign(ACTION_HANDLERS, {
+  'sub-review': () => { UI.page = 'sub-review'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); },
+  'sw-use-yes': (id) => swAnswer(id, 'yes'),
+  'sw-use-no': (id) => swAnswer(id, 'no'),
+  'sw-type': (id, el) => { const hit = subFind(id); if (!hit || isReadOnly()) return; subSheet('Type', swTypeBody(id), el, { key: 'sub:type' }); },
+  'sw-type-set': (arg) => {
+    const i = arg.lastIndexOf(':'), id = arg.slice(0, i), k = arg.slice(i + 1), hit = subFind(id);
+    if (!hit || isReadOnly() || !SW_TYPES.some(([x]) => x === k)) return;
+    subCommit({ key: hit.key }, () => { hit.s.kind = k; }, () => { UI.sheet = null; render(); focusAction('sw-type:' + id); }, msg('swTypeSet', { type: swTypeName(k) }));
+  },
+});
+
+/* ===== copy ===== */
+Object.assign(MESSAGES, {
+  swTrial: ['The free trial ends. The first charge is {amount} on {date}.', 'Пробный период заканчивается. Первое списание {amount}, {date}.'],
+  swPriceUp: ['The price rises from {from} to {to}, {pct}% more.', 'Цена растёт с {from} до {to}, на {pct}% больше.'],
+  swPriceNew: ['The price changes from {from} to {to}.', 'Цена меняется с {from} на {to}.'],
+  swRenew: ['Renews for {amount}. Cancel before then to stop it.', 'Продление за {amount}. Чтобы остановить, отмените раньше.'],
+  swBy: ['Decide by {date}', 'Решить до {date}'],
+  swRowPrice: ['price changes {date} ({pct})', 'цена меняется {date} ({pct})'],
+  swRowPriceHidden: ['price changes {date}', 'цена меняется {date}'],
+  swPlannedOn: ['Planned {date}', 'План: {date}'],
+  swDiffMore: ['Paid {paid}, {diff} more than planned', 'Оплачено {paid}, на {diff} больше плана'],
+  swDiffLess: ['Paid {paid}, {diff} less than planned', 'Оплачено {paid}, на {diff} меньше плана'],
+  swTwice: ['Charged {count} times: {dates}', 'Списано {count} раза: {dates}'],
+  swAskLabel: ['Do you still use {name}?', 'Вы ещё пользуетесь «{name}»?'],
+  swAskedOn: ['Last confirmed {date}', 'Последнее подтверждение: {date}'],
+  swNotUsedOn: ['Marked as not used on {date}', 'Отмечено как неиспользуемое: {date}'],
+  swPerYear: ['{amount} a year', '{amount} в год'],
+  swPerMonth: ['{amount} a month', '{amount} в месяц'],
+  swSaveFoot: ['Cancel what you do not use to save {amount} a year. Nothing changes until you pause or cancel.', 'Отмените ненужное, чтобы экономить {amount} в год. Ничего не изменится, пока вы не приостановите или не отмените подписку.'],
+  swPauseName: ['Pause {name}', 'Приостановить «{name}»'],
+  swCancelName: ['Cancel {name}', 'Отменить «{name}»'],
+  swOverlap: ['{count} subscriptions of type {type}', 'Подписок типа «{type}»: {count}'],
+  swNoRateN: ['{count} without a current rate', 'Без текущего курса: {count}'],
+  swAbout: ['about {amount} a month', 'около {amount} в месяц'],
+  swToReview: ['{count} to review', 'Проверить: {count}'],
+  swKept: ['{name}: marked as used', '«{name}»: отмечено как используемое'],
+  swMarked: ['{name}: added to Could save', '«{name}»: добавлено в «Можно сэкономить»'],
+  swTypeSet: ['Type: {type}', 'Тип: {type}'],
+  swCard: ['{account} expires on {date}. Give the service the new card details.', 'Срок действия «{account}» заканчивается {date}. Передайте сервису данные новой карты.'],
+  swExpiresOn: ['expires {date}', 'действует до {date}'],
+});
+Object.entries({
+  'Subscription review': 'Проверка подписок', 'Next 60 days': 'Следующие 60 дней', 'Needs a decision': 'Нужно решение', 'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решать ничего не нужно.',
+  'The fixed term ends. Renew it or let it end.': 'Фиксированный срок заканчивается. Продлите его или дайте ему закончиться.',
+  'The free trial ends.': 'Пробный период заканчивается.', 'The price changes.': 'Цена меняется.', 'A large renewal.': 'Крупное продление.', 'The fixed term ends.': 'Фиксированный срок заканчивается.', 'The paying card expires.': 'Срок действия карты для оплаты заканчивается.',
+  'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Checked against records': 'Сверка с операциями', 'Paid as planned': 'Оплачено по плану', 'Paid a different amount': 'Оплачена другая сумма',
+  'Not in your records yet': 'В операциях пока нет', 'No payment found': 'Платёж не найден', 'Check': 'Проверить', 'Not found': 'Не найден', 'Waiting': 'Ожидается',
+  'A payment matches when its payee has the name of the subscription and its date is within 3 days of the plan. A missing payment can come from an account outside this space or a different payee name.': 'Платёж совпадает, если получатель назван как подписка и дата отличается от плана не больше чем на 3 дня. Платёж может не найтись, если он со счёта вне этого пространства или с другим названием получателя.',
+  'Still using these?': 'Ещё пользуетесь?', 'Still using this?': 'Ещё пользуетесь?', 'Not checked yet': 'Ещё не проверено', 'Yes, I use it': 'Да, пользуюсь', 'Not really': 'Не особо', 'I use it again': 'Снова пользуюсь',
+  'Tell Veyrandi if you still use it. A subscription you do not use shows under Could save.': 'Отметьте, пользуетесь ли вы ещё подпиской. Неиспользуемая подписка появится в разделе «Можно сэкономить».',
+  'Could save': 'Можно сэкономить', 'Cancel what you do not use to save its yearly cost.': 'Отмените ненужное, чтобы сэкономить годовую стоимость.',
+  'Overlaps': 'Похожие подписки', 'Subscriptions of one type can do the same job. Check that you need each one.': 'Подписки одного типа могут делать одно и то же. Проверьте, нужна ли каждая.',
+  'Paid from': 'Откуда оплачиваются', 'In another currency': 'В другой валюте', 'No current rate': 'Нет текущего курса',
+  'If a card or an account changes, these subscriptions need the new details.': 'Если карта или счёт изменятся, этим подпискам понадобятся новые данные.',
+  'All clear': 'Всё в порядке', 'Price changes': 'Цена меняется', 'Type': 'Тип',
+  'Video': 'Видео', 'Music': 'Музыка', 'Cloud storage': 'Облачное хранилище', 'Mobile': 'Мобильная связь', 'Internet': 'Интернет', 'Software': 'Программы', 'Learning': 'Обучение', 'Fitness': 'Спорт', 'Food': 'Еда', 'Transport': 'Транспорт', 'Insurance': 'Страховка', 'Other': 'Другое',
+}).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* /LANE:sub-track JS */
+/* LANE:sub-viz JS (owned by the sub-viz lane: the views of the subscription cost page: the renewal calendar, the charge stream, the months by type, the comparison with the last 12 months, the share of spending and income, the month or year amounts, and the what-if savings; keep this block in place) */
+const SV = { per: 'year', off: [] }; /* per: the amounts of By subscription; off: the subscriptions left out of the what-if; both are session view state and write nothing */
+P1_RESET.push(() => { SV.per = 'year'; SV.off = []; });
+P1_RESET_TRANSIENT.push(() => { SV.off = []; });
+const svCard = (body, cls = '') => `<div class="sv-card${cls ? ' ' + cls : ''}">${body}</div>`;
+const svEur = (v) => recFmt(v, 'EUR');
+const svHatch = (id, cls) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="${cls}" width="1.5" height="5"/></pattern>`; /* the planned stripes (DESIGN.md §5) */
+
+/* ----- 1. the renewal calendar: 12 month tiles with a dot for each charge; a large charge has a larger dot ----- */
+function svCalendar(data) {
+  const big = Math.max(1, ...data.months.flatMap((mo) => mo.charges.map((c) => c.eur))), avg = subDiv(data.total, 12);
+  const tiles = data.months.map((mo) => {
+    const dots = mo.charges.map((c) => `<i class="${c.eur >= big * 0.6 && c.eur > 2000 ? 'lg' : ''}" aria-hidden="true"></i>`).join(''), high = mo.eur > avg * 1.15;
+    return `<button type="button" class="sv-tile${high ? ' high' : ''}" data-action="sv-month:${mo.ym}" aria-pressed="${mo.ym === SS.sel}" aria-label="${esc(msg('scColLabel', { month: scMonth(mo.ym), amount: svEur(mo.eur), count: countText(mo.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний') }))}">`
+      + `<span class="m" aria-hidden="true">${esc(scShort(mo.ym))}</span><span class="v" aria-hidden="true">${esc(svEur(mo.eur).replace(/[.,]\d\d(?=\D*$)/, ''))}</span><span class="d">${dots}</span></button>`;
+  }).join('');
+  return plSec('Renewal calendar', svCard(`<div class="sv-cal" role="group" aria-label="${esc(tr('Renewal calendar'))}">${tiles}</div><p class="help sv-key">${esc(tr('A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.'))}</p>`));
+}
+
+/* ----- 2. the charge stream: one row per subscription over the 12 months ----- */
+function svStream(data) {
+  const a = Date.parse(`${SC_MONTHS[0]}-01`), b = Date.parse(scLast(SC_MONTHS[11])) + 864e5, X = (iso) => ((Date.parse(iso) - a) / (b - a)) * 100, f = (v) => v.toFixed(2);
+  const subs = [...data.subs].sort((p, q) => q.eur - p.eur || p.s.name.localeCompare(q.s.name));
+  const grid = SC_MONTHS.map((ym) => `<line class="sv-gl" x1="${f(X(`${ym}-01`))}" x2="${f(X(`${ym}-01`))}" y1="0" y2="16"/>`).join('');
+  const rows = subs.map((x) => {
+    const mine = data.months.flatMap((mo) => mo.charges.filter((c) => c.s.id === x.s.id)), first = mine[0], last = mine[mine.length - 1];
+    const sx = first ? f(X(first.iso)) : 0, sw = first ? f(Math.max(0.8, X(recAddDays(last.iso, 1)) - X(first.iso))) : 0;
+    const span = first ? `<rect class="sv-span" x="${sx}" y="5" width="${sw}" height="6"/><rect fill="url(#sv-hatch-s)" x="${sx}" y="5" width="${sw}" height="6"/>` : ''; /* planned, so striped */
+    const ticks = mine.map((c) => `<circle class="sv-tick" cx="${f(X(c.iso))}" cy="8" r="${c.eur >= 2000 ? 3.4 : 2.4}"/>`).join('');
+    const change = x.s.terms.slice(1).filter((t) => t.from >= `${SC_MONTHS[0]}-01` && t.from <= scLast(SC_MONTHS[11])).map((t) => `<path class="sv-chg" d="M${f(X(t.from))} 0l2.2 3.4h-4.4z"/>`).join('');
+    const label = msg('svStreamLabel', { name: x.s.name, count: countText(x.n, 'charge', 'charges', 'списание', 'списания', 'списаний'), first: first ? recDay(first.iso) : '', last: last ? recDay(last.iso) : '' });
+    return `<div class="sv-row" role="listitem" aria-label="${esc(label)}"><span class="n" aria-hidden="true">${esc(x.s.name)}</span><svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${grid}${span}${change}</svg><svg class="sv-dots" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${ticks}</svg></div>`;
+  }).join(' '); /* a space keeps the names apart in the page text */
+  const axis = SC_MONTHS.map((ym, i) => (i % 3 === 0 ? `<span style="left:${f(X(`${ym}-01`))}%">${esc(scShort(ym))}</span>` : '')).join('');
+  return plSec('Charge stream', svCard(`<svg class="sv-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${svHatch('sv-hatch-s', 'sv-hs')}</defs></svg><div class="sv-stream" role="list" aria-label="${esc(tr('Charges of each subscription over the next 12 months'))}">${rows}</div><div class="sv-axis" aria-hidden="true"><span class="sp"></span><div>${axis}</div></div><p class="help sv-key">${esc(tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.'))}</p>`));
+}
+
+/* ----- 3. the months by type: stacked planned columns in ink strengths; the rows are the legend ----- */
+const SV_INK = [1, 0.7, 0.5, 0.34, 0.22, 0.14];
+function svByType(data) {
+  const types = [...data.subs.reduce((map, x) => map.set(swType(x.s), (map.get(swType(x.s)) || 0) + x.eur), new Map())].sort((p, q) => q[1] - p[1]);
+  if (types.length < 2) return '';
+  const rank = new Map(types.map(([k], i) => [k, Math.min(i, SV_INK.length - 1)])), H = 120, max = Math.max(1, ...data.months.map((mo) => mo.eur)) * 1.1, W = 100 / 12;
+  const cols = data.months.map((mo, i) => {
+    let y = H;
+    const parts = types.map(([k]) => [k, mo.charges.filter((c) => swType(c.s) === k).reduce((s, c) => s + c.eur, 0)]).filter(([, v]) => v > 0).map(([k, v]) => {
+      const h = (v / max) * H; y -= h;
+      return `<rect class="sv-seg" x="${f2(i * W + W * 0.18)}" y="${f2(y + 0.6)}" width="${f2(W * 0.64)}" height="${f2(Math.max(0.5, h - 1.2))}" style="opacity:${SV_INK[rank.get(k)]}"/>`;
+    }).join('');
+    return `${parts}<rect fill="url(#sv-hatch)" x="${f2(i * W + W * 0.18)}" y="${f2(y)}" width="${f2(W * 0.64)}" height="${f2(H - y)}"/>`;
+  }).join('');
+  const labels = data.months.map((mo) => `<span>${esc(scShort(mo.ym).slice(0, 1))}</span>`).join('');
+  const legend = stGroup('', types.map(([k, v]) => stCell(esc(swTypeName(k)), { raw: true, lead: `<span class="sv-sw" style="opacity:${SV_INK[rank.get(k)]}" aria-hidden="true"></span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })));
+  return plSec('By type', svCard(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(msg('svTypeLabel', { types: types.map(([k, v]) => `${swTypeName(k)} ${svEur(v)}`).join(', ') }))}"><defs>${svHatch('sv-hatch', 'sv-hs')}</defs>${cols}</svg><div class="sv-ml" aria-hidden="true">${labels}</div>`) + legend);
+}
+const f2 = (v) => v.toFixed(2);
+
+/* ----- 4. the next 12 months against the last 12: cumulative lines on one month axis (DESIGN.md §5 period comparison) ----- */
+/* Fixture history: the recorded subscription spending of the Personal space from October 2025 to August 2026 (Cloud storage from March, an Internet price rise in June).
+   September 2026 is the recorded Subscriptions category of the ledger to date. */
+const SV_HISTORY = [5288, 5288, 5288, 5488, 5488, 5787, 5787, 5787, 6287, 6287, 6287];
+function svPast() { return [...SV_HISTORY, budMonth().filter((r) => r.category === 'subs' && r.amountMinor < 0).reduce((s, r) => s - r.amountMinor, 0)]; }
+function svCompare(data) {
+  if (subKey() !== 'personal') return ''; /* the history is a fixture of the Personal demo ledger */
+  const past = svPast(), next = data.months.map((mo) => mo.eur), cum = (xs) => xs.reduce((out, v) => [...out, (out[out.length - 1] || 0) + v], []), P = cum(past), N = cum(next);
+  const W = 320, H = 140, x0 = 4, x1 = W - 4, y0 = 10, y1 = H - 18, top = Math.max(P[11], N[11]) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - y0);
+  const line = (xs) => xs.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(''), diff = N[11] - P[11];
+  const svg = `<svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(msg('svCmpLabel', { past: svEur(P[11]), next: svEur(N[11]) }))}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/>`
+    + `<path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(N[11]).toFixed(1)}" r="3.5"/>`
+    + `<text class="sv-t" x="${x0}" y="${H - 3}">${esc(msg('svMonthN', { n: 1 }))}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${esc(msg('svMonthN', { n: 12 }))}</text></svg>`;
+  const key = `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(msg('svNextKey', { amount: svEur(N[11]) }))}</span><span><i class="past" aria-hidden="true"></i>${esc(msg('svPastKey', { amount: svEur(P[11]) }))}</span></p>`;
+  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: P[11] ? Math.round((Math.abs(diff) * 100) / P[11]) : 0 }))}</p>${svg}${key}`
+    + `<p class="help sv-key">${esc(tr('Solid: recorded. Dashed: planned. September 2026 counts the payments recorded so far; some are still to come.'))}</p>`));
+}
+
+/* ----- 5. the share of spending and income ----- */
+function svShare(data) {
+  const month = subDiv(data.total, 12), exp = Math.round(D.expense * 100), inc = Math.round(D.income * 100);
+  const cell = (k, base) => base > 0 ? stCell(k, { value: `${Math.round((month * 100) / base)}%`, sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
+  return plSec('Share of the month', `${stGroup('', [cell('Of September spending', exp), cell('Of September income', inc)])}<p class="help st-foot">${esc(tr('The planned average month of subscriptions against the recorded totals of September.'))}</p>`);
+}
+
+/* ----- 7. what if: leave subscriptions out and see the plan without them; nothing is saved ----- */
+function svWhatIf(data) {
+  if (data.subs.length < 2) return '';
+  const off = data.subs.filter((x) => SV.off.includes(x.s.id)), save = off.reduce((s, x) => s + x.eur, 0), rest = data.total - save, w = (v) => `${((v / data.total) * 100).toFixed(1)}%`;
+  const toggles = stGroup('', [...data.subs].sort((p, q) => q.eur - p.eur).map((x) => stCell(esc(x.s.name), { raw: true, sub: m(x.eur / 100), toggle: SV.off.includes(x.s.id), action: 'sv-what:' + x.s.id })), { label: tr('Leave out of the plan') });
+  const bars = `<div class="sv-bars" role="img" aria-label="${esc(msg('svWhatLabel', { now: svEur(data.total), then: svEur(rest), save: svEur(save) }))}">`
+    + `<div class="sv-bar"><span class="k">${esc(tr('Current plan'))}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${m(data.total / 100)}</span></div>`
+    + `<div class="sv-bar what"><span class="k">${esc(tr('What if'))}</span><span class="trk"><i style="width:${w(rest)}"></i></span><span class="v">${m(rest / 100)}</span></div></div>`;
+  const head = off.length ? msg('svSave', { amount: svEur(save), month: svEur(subDiv(save, 12)) }) : tr('Turn on a subscription to see the plan without it.');
+  return plSec('What if', svCard(`<p class="sv-diff" aria-live="polite">${esc(head)}</p>${bars}`, 'what') + toggles + `<p class="help st-foot">${esc(tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.'))}</p>`);
+}
+
+/* the sections between Charges in a month and By subscription; hidden mode keeps the names and drops the views */
+function svSections(data) { /* LANE:sub-viz */
+  if (hiddenAmounts) return '';
+  return svCalendar(data) + svStream(data) + svByType(data) + svCompare(data) + svShare(data) + svWhatIf(data);
+}
+/* ----- 6. a month or a year for the rows of By subscription ----- */
+const svPerSeg = () => hiddenAmounts ? '' : `<div class="seg sv-per" role="group" aria-label="${esc(tr('Show amounts'))}">${[['year', 'In 12 months'], ['month', 'A month']].map(([k, t]) => `<button type="button" data-action="sv-per:${k}" aria-pressed="${SV.per === k}">${esc(tr(t))}</button>`).join('')}</div>`;
+const svRowAmt = (eur) => m((SV.per === 'month' ? subDiv(eur, 12) : eur) / 100); /* LANE:sub-viz */
+
+/* ===== The handlers ===== */
+Object.assign(ACTION_HANDLERS, {
+  'sv-month': (ym) => { if (!SC_MONTHS.includes(ym)) return; SS.sel = SS.sel === ym ? '' : ym; SS.view = 'month'; render(); focusAction('sv-month:' + ym); },
+  'sv-per': (k) => { if (!['year', 'month'].includes(k)) return; SV.per = k; render(); focusAction('sv-per:' + k); },
+  'sv-what': (id) => { if (!scData().subs.some((x) => x.s.id === id)) return; SV.off = SV.off.includes(id) ? SV.off.filter((x) => x !== id) : [...SV.off, id]; render(); focusAction('sv-what:' + id); },
+});
+
+/* ===== copy ===== */
+Object.assign(MESSAGES, {
+  svStreamLabel: ['{name}: {count}, {first} to {last}', '{name}: {count}, с {first} по {last}'],
+  svTypeLabel: ['Planned cost by month and type. {types}', 'Плановые расходы по месяцам и типам. {types}'],
+  svCmpLabel: ['The last 12 months recorded {past}; the next 12 months plan {next}', 'За последние 12 месяцев записано {past}; на следующие 12 месяцев запланировано {next}'],
+  svMonthN: ['Month {n}', 'Месяц {n}'],
+  svNextKey: ['Next 12 months, planned: {amount}', 'Следующие 12 месяцев, план: {amount}'],
+  svPastKey: ['Last 12 months, recorded: {amount}', 'Последние 12 месяцев, записано: {amount}'],
+  svMore: ['{amount} more than the last 12 months, {pct}%', 'На {amount} больше, чем за последние 12 месяцев, {pct}%'],
+  svLess: ['{amount} less than the last 12 months, {pct}%', 'На {amount} меньше, чем за последние 12 месяцев, {pct}%'],
+  svShareOf: ['{part} of {base}', '{part} из {base}'],
+  svWhatLabel: ['Current plan {now}; without the chosen subscriptions {then}; saving {save}', 'Текущий план {now}; без выбранных подписок {then}; экономия {save}'],
+  svSave: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
+});
+Object.entries({
+  'Renewal calendar': 'Календарь продлений', 'A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.': 'Точка означает списание, крупная точка означает списание больше 20 €. Жирный месяц дороже среднего.',
+  'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
+  'A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.': 'Полоса идёт от первого до последнего планового списания, точка означает списание, треугольник означает смену цены.',
+  'By type': 'По типам', 'Compared with the last 12 months': 'В сравнении с последними 12 месяцами',
+  'Solid: recorded. Dashed: planned. September 2026 counts the payments recorded so far; some are still to come.': 'Сплошная линия: записано. Пунктир: план. Сентябрь 2026 учитывает уже записанные платежи; часть ещё впереди.',
+  'Share of the month': 'Доля в месяце', 'Of September spending': 'От расходов сентября', 'Of September income': 'От доходов сентября',
+  'The planned average month of subscriptions against the recorded totals of September.': 'Плановый средний месяц подписок в сравнении с записанными итогами сентября.',
+  'What if': 'Что если', 'Leave out of the plan': 'Исключить из плана', 'Current plan': 'Текущий план', 'Turn on a subscription to see the plan without it.': 'Включите подписку, чтобы увидеть план без неё.',
+  'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только прикидка. Ничего не приостанавливается и не отменяется, план остаётся прежним.',
+  'Show amounts': 'Показывать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц',
+}).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* /LANE:sub-viz JS */
 /* LANE:plans JS (owned by the plans lane: the Plans page with its summary, the Plan detail page, the New purchase form with duplicate and templates, and the Plans block of Planning; plans are intentions with money expectations, and their stages are plan-like payments that the occurrence sheet pays; keep this block in place) */
 /* ===== Model (P1 contract 3 and 7.1): a plan has components, an estimate and stages; a stage is one payment obligation ===== */
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };

@@ -10,15 +10,15 @@ Compare the cost and the forecast effect of paying now with four installments.
 
 ## Preconditions
 
-A purchase costs 600. The provider offers 4 monthly payments and a fee of 24. The user enters interest 0. Capacity is 1,572 for 12 days including today, so the allowance is 131 a day.
+A purchase costs 600. The provider offers 4 monthly payments from 5 Nov and a fee of 24, which the terms state as 6 a payment. The user enters interest 0.
 
 ## Main path
 
-1. Run the purchase check for 600 and choose Compare financing. Enter 4 payments, fee 24, and interest 0. The app estimates neither.
-2. Inspect the cost. Total paid = 600 + 24 + 0 = 624. Extra cost = 624 − 600 = 24. Each payment = 624 ÷ 4 = 156.
-3. Inspect pay now: (1,572 − 600) ÷ 12 = 81 a day.
-4. Inspect installments: the first 156 is due today, so (1,572 − 156) ÷ 12 = 118 a day. The other 3 payments are forecast obligations on later monthly dates.
-5. Save the installment plan. Inspect the schedule: each 156 holds 150 of purchase cost and 6 of fee. 4 × 150 = 600 and 4 × 6 = 24.
+1. Run the purchase check for 600 and choose "Pay in parts". Enter 4 payments from 5 Nov, fee 24, and interest 0. The app estimates neither.
+2. Inspect the cost. Total paid = 600 + 24 + 0 = 624. Extra cost = 624 − 600 = 24.
+3. Inspect each payment: 150 principal + 6 stated fee = 156. 4 × 150 = 600 and 4 × 6 = 24, so 4 × 156 = 624.
+4. Inspect the forecast: four obligations of 156 on 5 Nov, 5 Dec, 5 Jan, and 5 Feb, under the existing F-034 and F-038 obligation rule. Inspect the compare row "Pay now 600.00 · In parts 624.00".
+5. Save the installment plan through F-038. Inspect that the schedule keeps the four payments and that the purchase cost of 600 counts once.
 
 ## Result
 
@@ -30,4 +30,4 @@ A missing fee or interest input shows the total as unavailable, not zero. An inv
 
 ## Selected defaults and activation gates
 
-Fees and interest are user inputs. Early payment and closing follow F-038. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).
+Fees and interest are user inputs. The check adds no allowance formula for financing. Early payment and closing follow F-038. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).

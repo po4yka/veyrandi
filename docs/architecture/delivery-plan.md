@@ -50,6 +50,7 @@ to complete one slice.
 | Purchases, quotas, service status | Platform adapter/application policy; entitlements do not grant membership |
 | Personal API, spreadsheet destinations | Scoped application interface and approved transport; separate tokens/recipients/delivery |
 | External cancellation or financial execution | Separate reviewed action/authority; read-only source access grants no execution rights |
+| Purchase decision lines owned by later slices | Owning slice; F-260 lines that use F-144–F-146 (slice 6) or the F-018 share route (slice 4), and F-264 AI candidates from F-163 (slice 6), stay unavailable until that slice ships |
 
 The [coverage map](../features/coverage.md) and individual descriptions own details.
 This maps scope to architecture without creating new IDs.

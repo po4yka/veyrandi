@@ -195,7 +195,6 @@ schemes:
       targets:
         Veyrandi: all
     test:
-      gatherCoverageData: true
       targets:
         - VeyrandiCoreTests
         - VeyrandiMotionTests

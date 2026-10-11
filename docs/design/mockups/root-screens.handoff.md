@@ -1516,3 +1516,95 @@ Sources: the owner request to add compact chart cards under Cash flow, with widg
 - Native mapping: a two-column `Grid` (one column at accessibility sizes) of `GroupBox`-style cards in a `NavigationLink`. Week and Net worth use Swift Charts `BarMark` with a `RectangleMark` track, the Assets strip uses horizontal stacked `BarMark`s, Goal uses `Gauge(.accessoryCircularCapacity)` or a trimmed `Circle`, Debts uses `LineMark` with a `PointMark` at the end, and Top spending uses `SectorMark(innerRadius:angularInset:)` with `cornerRadius`.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (9 tests: order and routes, the week sums for both week starts, monthly changes, asset shares with the GEL part, the ring gap, the debt change, category grouping, incomplete states, hidden mode, Customize, and Russian copy). Browser renders: iPhone L light English, dark Russian, and xxL light.
 - Unrun: iPad dashboard columns with the tile grid, VoiceOver order inside a tile, Increase Contrast on the ink strengths of the Assets strip, and the hub mirror of the tiles.
+
+### Edge values (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Assets shares of 109% in the negative scenario, a loss month drawn as a zero, spoken and shown percents that differ) and DESIGN.md §5 (a valid zero differs from a missing value; the share strip conditions).
+
+- `ovShares()` returns whole percents that add up to 100% by largest remainder, or null for no positive total, a negative part, or parts that do not make up the total. Assets and Top spending read the same array for the rows, the foot, and the accessible label. `pctText()` puts a no-break space before % in Russian.
+- `ovColumns()` uses one scale that includes zero. Gains rise from the zero line, and losses hang below it (`i.neg`). With a loss, one zero line (`.tz`) crosses the row. A valid zero draws the track only; a missing month (null) draws a dashed empty track (`.trk.na`). Negative scenario: September −EUR 1,334.22 hangs below the line; missing-rate: September is the dashed track.
+- Assets: an overdraft (Everyday −EUR 1,230.00 in the negative scenario) hides the strip and the rows, and the caption says "Shares are not shown: the total holds a negative balance." The total stays in the scope line.
+- Categories: `categoryBreakdown()` shows no strip for an incomplete total or a category with a negative net amount and prints the reason in the strip caption. No fixture triggers it; the test calls the function.
+- Goal: the percent stays exact above the target (120% at EUR 6,000.00 of 5,000.00), and the arc closes. No goal or a target of zero shows a state instead of failing.
+- Debts: a first snapshot of zero has no percentage (capital-life-models), so the figure is the amount owed. The scope date comes from the first snapshot.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (14 tests). Browser: the negative scenario at iPhone L light.
+
+### One arrangement for every mode (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (a hidden or empty Overview dropped Cash flow when it was not first; hidden mode and the empty period removed every tile) and DESIGN.md §4 and §5 (hidden mode keeps the tracks; a useful empty state).
+
+- `overviewScreen(mode)` replaces `screenOverview`, `arrangeOverview`, and the arrangement half of `privateOverview` and `emptyActualPeriod`. `overviewBlocks(mode)` returns builders for `normal`, `hidden`, and `empty`; a block that a mode cannot show truthfully is absent. `overviewCash(mode)` is the Cash flow block without the screen header, so the section form needs no string replace.
+- Cash flow: the lead when it is first, a `Cash flow` section otherwise, in all three modes. Order Accounts, Cash flow, Upcoming: normal shows +EUR 2,031.78 in the section, hidden the neutral tracks, empty "No records" with Add a record.
+- Hidden tiles (`ovHiddenTile()`): the 7 day and 6 month tracks and the goal and spending ring tracks stay; no figure, share, direction, category name, strip, line, or legend shows. Assets and Debts say "Amounts are hidden".
+- Empty period: Net worth, Assets (EUR 12,979.00), the goal, and Debts (−24%) stay, because their values do not come from the period records. Week says "No records this week" with no figure, and Top spending says "No spending yet". Categories, Insight, and Subscriptions stay out as before.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (17 tests).
+
+### One category grouping and Flow labels beside their nodes (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Flow labels for Eating out, Transport, and Other sat beside the Difference node; the Flow list, the Other sheet, and the Top spending ring each grouped the categories their own way) and DESIGN.md §5.
+
+- `flowRows()` gives each right node a row as tall as its label slot or its node and centers both in the row, so every label sits beside its node. Node heights stay proportional. The plot may grow by `FLOW_GROW` (1.25) before the nodes shrink: 284 pt becomes 355 pt (450 pt at xxL). Housing 42.6, Groceries 13.8, Eating out 9.5, Transport and Other 8 (the minimum), Difference 115.0 pt. `flowLabelTops()` and the bent leaders are gone; a leader is a straight line.
+- One grouping: `flowList()`, the `flow-other` sheet, and `ovSpendingTile()` read `categoryGroups()`, like the Flow chart and the Categories strip. With 7 categories: Housing, Groceries, Eating out, Transport, and Other; with 5, the single leftover (Health) stays its own part everywhere.
+- Top spending: stroke 10 pt with 2 pt gaps, so Transport (7%) keeps round caps; a segment too short for round caps draws flat ends instead of hiding.
+- Hub: `galFlowRows()` and `GAL_FLOW_GROW` mirror the root; `test_design_index_charts.py` compares the marks, the label slots, and the constant.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (18 tests), `test_design_index_charts.py`, and `test_root_mockup_signature.py` (each label centered on its node). Browser: Flow at iPhone L light with the ink lead.
+
+### A question for each tile (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Top spending repeated the month's Housing figure of the summary sentence and the Categories block; Week drew the same days as Over time; the Net worth change mixed cash flow and valuation without saying so; Debts showed every liability under another name than Capital).
+
+- Order: Week and Top spending, then Net worth and Liabilities, then Assets and the goal (`OV_TILES`, `UI.dashboard`).
+- Week: the foot compares the week so far with the same weekdays of last week: EUR 137.97 for 21–24 Sep against EUR 197.98 for 14–17 Sep reads "EUR 60.01 less than at this point last week". A day before the first ledger day leaves the comparison out.
+- Top spending (`ovWeekCats()`): this week's records, from the week start to today. Groceries EUR 90.95 of EUR 137.97 (66%). The tile opens `ov-week-cats`, the week's categories with exact values. An empty week says "No spending this week".
+- Net worth: the foot splits the change: "Cash flow +EUR 2,031.78 · valuation +EUR 44.00", shown only when the two add up to the change (+EUR 2,075.78).
+- Liabilities: the Debts tile is now `liabilities` with the Capital name; the line and the label are unchanged in value.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (20 tests; the tests find a tile by its title, so only the order test pins the order).
+
+### Tile structure (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (the tiles had no headings, Assets and the goal put their result in the scope line, Top spending read its amount before its category, a goal over its target read 100%, and four tiles opened a tab instead of a detail) and DESIGN.md §4.
+
+- `blockHead(level, title, action, o)` builds the header of a section (level 2) and of a tile (level 3 with its symbol): a heading with one button, the title, and a chevron. `sec()` output is unchanged.
+- Details: Net worth opens `capital-snapshots`; Liabilities (`ov-liabilities`) and Assets (`ov-assets`) open their rows, built by the Capital rows `capDebtRow` and `capInvestmentRow` and `accountRow`; the goal (`ov-goal`) opens Target, Remaining or Reached, and Open Planning (`ov-go:planning`).
+- Figures: Assets shows EUR 12,979.00 with "As of 24 Sep"; the goal shows EUR 3,000.00 saved. A goal at or over its target shows "Status · Reached" with a check, and the ring label stays exact.
+- Top spending: the category and its share ("Groceries · 66%") follow the figure, then the ring, so the reading order is the screen order.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (22 tests).
+
+## Subscription tracking (2026-10-11)
+
+Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).
+
+- Entry points: the Planning cell `Subscription review` under the Subscriptions block (`6 to review` in the fixture: 1 decision, 3 payments not found, 2 usage questions) and the same cell in the Subscriptions list sheet. The page `sub-review` shows the 60-day total as the hero (€128.74, 10 charges, 24 Sep to 22 Nov).
+- Needs a decision: a free trial that converts (decide by the trial end), a price change (decide by the day before), a renewal with four or fewer charges a year (decide by the day before), and a fixed term that ends. The fixture adds one announced price rise: Video streaming €12.99 to €15.99 from 22 Nov 2026, as a second term in `subSeedList`. Current prices, D, Overview, and the yearly rate stay the same; the 12-month plan grows from €754.44 to €787.44 (11 x €3.00).
+- Charges in the next 60 days: every live occurrence in date order; the price rise applies from 22 Nov.
+- Price history: the row says `price changes 22 Nov (+23%)`, Coming up has a `Price changes` cell (`€12.99 → €15.99`), and Terms draws a step line with a Today rule; the line is dashed after today because those prices are planned. Hidden mode drops the chart and the percentage.
+- Checked against records: each charge the first term expects from 1 Sep to today is matched to month records with the same payee and a date within 3 days. States: Paid as planned, Paid a different amount, Charged N times, No payment found, and Not in your records yet (inside the 3-day window). A subscription added without a start date or with a trial expects no past charges. Normal fixture: Internet, Mobile plan, and Cloud storage are not found (the ledger has a combined `Mobile and cloud services` record), Video streaming is paid. The review scenario `Subscription charge problems` adds three ledger records: Internet €27.90 (€3.00 more), a second Video streaming charge on 23 Sep, and Mobile plan €12.00 (as planned).
+- Still using these?: a subscription with no answer, or a yes older than 90 days, asks `Yes, I use it` or `Not really` on the review page and on its own page. Fixture answers: Internet and Mobile plan on 14 Jul, Cloud storage on 30 Aug, so Music and Video streaming ask. `Not really` moves it to Could save with the yearly cost, Pause and Cancel (the existing lifecycle sheets), and a footnote that nothing changes until the person acts. Each answer is one write with Undo; focus moves to the next question, else to Back.
+- Overlaps: two or more live subscriptions of one type, except Other and Insurance. The type comes from the service icon, and a Type row under Details opens a radio sheet to change it (`sw-type-set:<id>:<type>`). The fixture has no overlap; set Music streaming to Video to see one.
+- Paid from: the charging subscriptions by account with count and monthly EUR, and In another currency with the original amount and `about €X a month`, or `No current rate`.
+- Open owner decisions: the matching rule (payee name and a 3-day window), the 90-day usage interval, the 60-day horizon, the large-renewal threshold, and a stored subscription type all need entries in `docs/product-decisions.md` and `docs/domain-model.md` before native work. The type list is a proposal.
+- Native mapping: the review page is a `List` with sections; the usage buttons are bordered buttons in a row; the price line is a Swift Charts `LineMark` with `.interpolationMethod(.stepEnd)` and a dashed style after a `RuleMark` at today; the type sheet is a `Picker` in a sheet.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_sub_track.py'` (11 tests, EN and RU), `test_root_mockup_sub_setup.py` with the new plan totals, the P1 lane hygiene tests, and the full suite (1,609 tests; the scenario module now expects 8 review fixtures and was rerun). Browser (hidden pane, DOM checks): the review page and the Video streaming page render with no console errors and no horizontal overflow, the answer buttons are 44 pt high. Unrun: screenshots, xxL, dark appearance, VoiceOver order, and the calendar mockup, which has no review page.
+
+## Subscription cost views (2026-10-11)
+
+Sources: the owner request to implement the seven visualization options proposed for subscription tracking. Lane `sub-viz` (actions `sv-*`). All views are on the Subscription costs page, between Charges in a month and By subscription. Hidden mode drops every view and the month or year switch and keeps the names.
+
+- Renewal calendar: 12 month tiles (Oct 2026 to Sep 2027) with the whole-euro month total and a dot per charge; a charge above €20 has a larger dot; a month more than 15% above the average month is bold. A tile is a button (`sv-month:<yyyy-mm>`) that shares the month selection with the radial plot and opens Charges in that month.
+- Charge stream: one row per subscription, largest first, on a 12-month axis: a striped bar from the first to the last planned charge, a dot per charge, and a tint triangle at a price change (Video streaming, 22 Nov). Each row is a list item with a label such as `Internet: 12 charges, 2 Oct to 2 Sep`.
+- By type: stacked planned columns by month in ink strengths by rank, with the planned stripes over each column; the rows below are the legend with the 12-month total and share (Internet €298.80 38%, Video €188.88 24%, Mobile €144.00 18%, Music €119.88 15%, Cloud storage €35.88 5%). The type is the type of the subscription review (the service icon or the Type row). One type shows no chart.
+- Compared with the last 12 months: cumulative lines on a month axis (DESIGN.md §5 period comparison). The last 12 months are solid and neutral: a fixture history `SV_HISTORY` of the Personal space from October 2025 to August 2026 (€630.62) plus the Subscriptions category recorded in September to date (€43.47). The next 12 months are the plan, dashed in the tint: €787.44. Headline: `€113.35 more than the last 12 months, 17%`. Other spaces have no history and show no comparison.
+- Share of the month: the planned average month (€65.62) against the recorded September spending (5% of €1,378.22) and income (2% of €3,410.00), each with a share track. The footnote names both bases.
+- A month or 12 months: a segmented switch above By subscription; A month shows the 12-month amount divided by 12, half-even (Video streaming €15.74), with `Average a month` as the subtitle.
+- What if: a switch per subscription leaves it out of a comparison of two bars, the current plan and the what-if (outlined, not filled). Internet and Music streaming out: `Save €418.68 in 12 months, about €34.89 a month`, what-if €368.76. It writes nothing; the footnote says so. The switches reset with the session.
+- Design notes: the views are neutral ink on the grouped cell surface; the tint marks only the planned comparison line, the end point, and the price change. Type columns use ink strengths because types have no identity colors. A charge stream and a renewal calendar are new chart kinds for DESIGN.md §5 and need owner acceptance there.
+- Native mapping: the calendar is a `LazyVGrid` of buttons; the stream rows are a Swift Charts `RuleMark` span with `PointMark` charges per row; By type is a stacked `BarMark` with `foregroundStyle(by:)` mapped to ink opacities; the comparison is two `LineMark` series with a dashed style for the plan; the what-if bars are `Gauge`-like capsules.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_sub_viz.py'` (10 tests, EN and RU), the sub-setup, sub-track, and scenario modules, the P1 lane hygiene tests, and the full suite (1,628 tests; the two ellipsis rules failed on the stream names, which now wrap, and those modules pass on a rerun; one motion probe timed out in Chrome and passes alone). Browser (hidden pane, DOM checks) at L and xxL: no console errors, no horizontal overflow; the calendar uses three columns at xxL. Unrun: screenshots, dark appearance, VoiceOver order, and the calendar mockup.
+
+## Subscription tracking contracts (2026-10-11)
+
+Sources: the owner request to implement the remaining improvements. The open owner decisions of the tracking and cost-view sections are now contracts: OpenSpec change `define-subscription-tracking` (five planning-model requirements), `docs/product-decisions.md`, the domain and data models, F-060, F-062, F-064, and the DESIGN.md owner decision for the review page and the cost views.
+
+- Stored type: a subscription now stores `kind`. The seeds carry it, a service template sets it through the picker (`SUB_SERVICES[].kind`), a found candidate stores transport for the bus pass and other otherwise, and a custom subscription starts as other. The icon guess is removed.
+- Account expiry: the fixture credit card expires on 31 Oct 2026 (`SW_EXPIRES`), so Video streaming has a second decision point, `Credit card expires on 31 Oct. Give the service the new card details.`, decide by 31 Oct; Paid from shows `expires 31 Oct`. The review count is now 7 (2 decisions, 3 payments not found, 2 usage questions). Hidden mode keeps this sentence, because it has no amount.
+- Checked: `test_root_mockup_sub_track.py` (12 tests), the other subscription modules, `./tools/openspec.sh validate define-subscription-tracking --strict`, and the full suite. Unrun: the native implementation, which the change leaves as open tasks.

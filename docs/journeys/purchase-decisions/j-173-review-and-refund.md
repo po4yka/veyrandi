@@ -1,4 +1,4 @@
-# J-173 — Answer a purchase review and record a refund
+# J-173 — Answer a purchase review and record a refund inside the return window
 
 Status: Planned. This is a future user journey, not verified runtime behavior.
 
@@ -10,14 +10,14 @@ Answer "Worth it?" after a purchase, then record a refund inside the return wind
 
 ## Preconditions
 
-A confirmed expense of 252 has the financial date 10 Nov and a link to a decision. It is above the minimum of 50. The reminder time is 09:00. Notifications are allowed.
+A confirmed expense of 252 has the financial date 10 Nov and a link to a wait plan, so it is eligible at any amount. The reminder time is 09:00. Notifications are allowed.
 
 ## Main path
 
 1. Open the purchase and set the return-by date to 30 Nov. Inspect the return reminder: 2 days before, 28 Nov at 09:00.
 2. On 24 Nov, 14 days after 10 Nov, open the review prompt. Answer "Not worth it" and choose a reason.
 3. On 27 Nov, record a refund of 252 through the existing refund path and link it to the purchase.
-4. Inspect the net cost: 252 − 252 = 0. Inspect that the 28 Nov reminder is gone.
+4. Inspect the net cost: 252 − 252 = 0. Inspect that the 28 Nov reminder is gone: a recorded refund removes the pending return reminder.
 5. Reopen the review. Inspect that "Not worth it" is kept and marked "Refunded".
 
 ## Result
@@ -30,4 +30,4 @@ A failed refund save keeps the net cost at 252 and the 28 Nov reminder. Denied n
 
 ## Selected defaults and activation gates
 
-Review day is 14 after the financial date. The minimum amount is 50. Reminders use the topics of F-066. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).
+Review day is 14 after the financial date. The minimum of 50 applies only to expenses in selected categories; an actual linked to a wait or check plan is always eligible. Reminders use the topics of F-066. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).

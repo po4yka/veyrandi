@@ -1,4 +1,4 @@
-"""Public command errors must stop before tools or device actions."""
+"""The test lane command: argument errors stop before tools or device actions, and it selects the build directory."""
 import json
 import os
 import pathlib
@@ -111,6 +111,18 @@ fi
             ["bash", str(self.root / "tools/test-ios.sh"), lane],
             env=self.environment, capture_output=True, text=True, check=False,
         )
+
+    def test_the_build_directory_is_the_given_one_or_the_local_default(self):
+        explicit = str(self.root / "analysis" / "DerivedData")
+        for given, expected in ((None, ".local-output/DerivedData"), (explicit, explicit)):
+            with self.subTest(given=given):
+                self.environment.pop("VEYRANDI_DERIVED_DATA", None)
+                if given:
+                    self.environment["VEYRANDI_DERIVED_DATA"] = given
+                result = self.run_lane("unit")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                arguments = self.arguments.read_text(encoding="utf-8").splitlines()
+                self.assertEqual(arguments[arguments.index("-derivedDataPath") + 1], expected)
 
     def test_ipad_lane_selects_adaptive_and_rendered_add_regressions(self):
         result = self.run_lane("ipad")

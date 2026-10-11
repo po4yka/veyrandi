@@ -1,4 +1,4 @@
-# J-174 — Inspect patterns, add a commitment, and cancel a loosening
+# J-174 — Inspect purchase patterns and add a commitment; cancel a pending loosening
 
 Status: Planned. This is a future user journey, not verified runtime behavior.
 
@@ -30,4 +30,4 @@ A failed save keeps the earlier cap. A group below 5 answers shows its count, no
 
 ## Selected defaults and activation gates
 
-The minimum sample is 5 answers. The loosening delay is 48 hours, fixed at creation. Commitments differ from classification rules. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).
+The minimum sample is 5 answers. The loosening delay is 48 hours for every commitment; the user cannot change it. Commitments differ from classification rules. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).

@@ -8,15 +8,15 @@ Run the purchase check as an App Intent and from an "App is opened" automation.
 
 ## Scope
 
-- Expose "Check a purchase" with item, price, and currency parameters. Ask for a missing price; never assume 0.
-- Return a read-only snippet with the budget left, the allowance after the price, and a Wait action.
-- Create a draft wait only after the user confirms in the snippet or in the app. Rendering the snippet again creates nothing.
+- Expose "Check a purchase" with item, price, currency, and category parameters. Ask for a missing price or category; never assume a value. Without a category, the envelope line is unavailable.
+- Return a read-only snippet with the budget left and the allowance after the price as a check preview, and Buy now, Wait, and Skip with equal weight.
+- Wait starts a wait only after the user confirms, in the snippet or in the app. Each other write also needs a confirmation. Rendering the snippet again creates nothing.
 - Give an "App is opened" recipe in the setup guides. The user selects the apps and turns on the automation in Shortcuts.
 - Follow amount hiding and space permissions. Show generic text on a locked device.
 
 ## Acceptance
 
-- "Check a purchase: headphones, 90.00 EUR" shows "Shopping: 50.00 left, over by 40.00 after" and "Wait 1 day". Tapping Wait asks for confirmation; Cancel writes nothing.
+- "Check a purchase: headphones, 90.00 EUR, Shopping" shows "Shopping: 50.00 left · Over by 40.00 after", then Buy now, "Wait 1 day", and Skip. Tapping Wait asks for confirmation; Cancel writes nothing.
 - An "App is opened" run that the user dismisses creates no record and no draft.
 
 ## Dependencies, defaults and gates

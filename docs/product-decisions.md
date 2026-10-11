@@ -78,7 +78,7 @@ are independent. Initial fiat scope does not prevent later asset quantity models
 | 90–95: AI | Local Apple and user API routes plus conditional native/provider routes are modeled separately. Both payers are represented. Consent is scoped per conversation/run; exclusion is default for attachments and identity data. AI proposes selected changes for review, never writes by itself. Runs retain minimal reproducible inputs and user-controlled history. Details: [AI](architecture/ai-and-insights.md), [security](architecture/security-and-recovery.md). |
 | 96–103: durability | Persist manual/edit/import/AI drafts, exact accepted effects and replay results. Protect attachments and archives. Full backup/export, restore preview, 30-day trash, conflict handling and key recovery are explicit contracts. No unreleased-format compatibility is required. Details: [data](data-model.md), [security](architecture/security-and-recovery.md). |
 | 104–108: external services | Keep entitlement, payer and data authority separate. Expiry must not remove records or block local read/export. API, spreadsheet delivery, scheduled reports, execution, monitoring and browser access require a backend-free mechanism and verified provider rights. Details: [integrations](architecture/integrations.md), [delivery](architecture/delivery-plan.md). |
-| Purchase decisions (F-260–F-269) | Wait tiers in the reporting currency: below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days; the user can edit tiers per space. Purchase review at day 14. A less strict commitment change takes effect after 48 hours. A personal pattern needs 5 answers. No badges, levels, or scores. Copy is neutral. The purchase check offers Buy now, Wait, and Skip with equal weight. A not-spent amount is an estimate; only a confirmed transfer or funding allocation counts toward a goal. Nothing blocks a payment. Details: [purchase decisions](purchase-decisions/calculation-rules.md), [domain](domain-model.md). |
+| Purchase decisions (F-260–F-269) | Wait tiers in the reporting currency: below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days; the user can edit tiers per space. Purchase review at day 14. A less strict commitment change takes effect after a fixed 48 hours, the same for every commitment, with no user choice. Commitment kinds: a wait at or above an amount and a weekly or monthly cap for a category; a no-spend period is a challenge with allowance 0. A personal pattern needs 5 answers. No badges, levels, or scores. Copy is neutral. The purchase check offers Buy now, Wait, and Skip with equal weight. A not-spent amount is an estimate; only a confirmed transfer or funding allocation counts toward a goal. Nothing blocks a payment. Details: [purchase decisions](purchase-decisions/calculation-rules.md), [domain](domain-model.md). |
 
 These choices establish a complete target model. They do not require every entity
 or adapter to exist in the first implementation slice.
@@ -111,6 +111,17 @@ variable-price candidates show an uncertainty range. Keep dismissals keyed to th
 source pattern until changed evidence merits a new review. A charge issue compares
 against effective contract terms, not a guessed constant price. Alerts are opt-in;
 closed issues remain inspectable until the user deletes them.
+
+Subscription tracking (2026-10-11) uses these defaults. Decision points cover the
+next 60 days: a trial that converts, a price change, a renewal with four or fewer
+charges a year, a fixed term that ends, and an expiring paying account. The charge
+check compares expected slots of the month to date with unlinked accepted expenses
+of the same space, currency and counterparty (or payee name without one) within 3
+days; it never creates a link or counts a candidate as paid. A usage answer stays
+with the subscription and is asked again after 90 days; a no only adds its yearly
+cost to Could save. A subscription stores one type from a fixed list; two or more
+live subscriptions of one type overlap, except other and insurance. A what-if that
+leaves subscriptions out changes no record.
 
 ## Statistical fact defaults
 
