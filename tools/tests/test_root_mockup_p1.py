@@ -7821,8 +7821,8 @@ console.log(JSON.stringify({sb: sb().getAttribute('inert'), detail: q('.ipd-deta
 
 class P1HygieneTests(unittest.TestCase):
     SOURCE = MOCKUP.read_text()
-    LANES = ('budget', 'occurrences', 'subscriptions', 'sub-setup', 'sub-track', 'plans', 'plan-estimates', 'ai-trust', 'ai-evidence', 'import', 'ipad')
-    PREFIX = {'budget': r'^(bud-|p1-)', 'occurrences': r'^(occ-|rec-plan$)', 'subscriptions': r'^(sub-|subscription$)', 'sub-setup': r'^(ss-|sc-|sub-custom$|sub-costs$)', 'sub-track': r'^(sw-|sub-review$)', 'plans': r'^(pln-|plan$)', 'plan-estimates': r'^pev-', 'ai-trust': r'^(ait-|ai-submit$|ai-example$|ai-example-move$)', 'ai-evidence': r'^(aie-|ai-scope$)', 'import': r'^impf-', 'ipad': r'^ipd-'}  # rec-plan moved into the occurrences lane with its key
+    LANES = ('budget', 'occurrences', 'subscriptions', 'sub-setup', 'sub-track', 'sub-viz', 'plans', 'plan-estimates', 'ai-trust', 'ai-evidence', 'import', 'ipad')
+    PREFIX = {'budget': r'^(bud-|p1-)', 'occurrences': r'^(occ-|rec-plan$)', 'subscriptions': r'^(sub-|subscription$)', 'sub-setup': r'^(ss-|sc-|sub-custom$|sub-costs$)', 'sub-track': r'^(sw-|sub-review$)', 'sub-viz': r'^sv-', 'plans': r'^(pln-|plan$)', 'plan-estimates': r'^pev-', 'ai-trust': r'^(ait-|ai-submit$|ai-example$|ai-example-move$)', 'ai-evidence': r'^(aie-|ai-scope$)', 'import': r'^impf-', 'ipad': r'^ipd-'}  # rec-plan moved into the occurrences lane with its key
 
     def test_each_lane_marker_pair_exists_once_in_build_order_before_the_start_up_line(self):
         source = self.SOURCE

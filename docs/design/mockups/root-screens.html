@@ -1692,6 +1692,49 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .sw-pl,.sw-tl{font:400 11px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums}
 .app.xl .sw-ask button{font-size:18px}.app.xl .sw-pl,.app.xl .sw-tl{font-size:14px}
 /* /LANE:sub-track CSS */
+/* LANE:sub-viz CSS (owned by the sub-viz lane: the views of the subscription cost page; keep this block in place) */
+.sv-card{background:var(--sheet-cell);border-radius:20px;padding:14px 16px 12px;margin:0 0 18px}
+.sv-key{margin:8px 0 0}
+.sv-defs{position:absolute}
+.sv-cal{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.sv-tile{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:72px;padding:8px 9px;border:0;border-radius:14px;background:var(--fill2);color:var(--label);font:400 13px var(--font-content);text-align:left;cursor:pointer}
+.sv-tile .m{color:var(--label2);font-size:12px}.sv-tile .v{font-weight:500;font-variant-numeric:tabular-nums}.sv-tile.high .v{font-weight:700}
+.sv-tile .d{display:flex;flex-wrap:wrap;gap:3px;margin-top:auto}.sv-tile .d i{width:5px;height:5px;border-radius:50%;background:var(--ink)}.sv-tile .d i.lg{width:9px;height:9px}
+.sv-tile[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--ink)}
+.sv-tile:focus-visible,.sv-per button:focus-visible{outline:2px solid var(--tint);outline-offset:2px}
+.sv-stream{display:flex;flex-direction:column;gap:6px}
+.sv-row{display:grid;grid-template-columns:96px 1fr;align-items:center;column-gap:8px;position:relative}
+.sv-row .n{font:400 13px/1.25 var(--font-content);color:var(--label);overflow-wrap:anywhere}
+.sv-row svg{grid-column:2;grid-row:1;width:100%;height:16px;display:block}
+.sv-gl{stroke:var(--sep);stroke-width:.3;vector-effect:non-scaling-stroke}
+.sv-span{fill:var(--ink);opacity:.12}.sv-hs{fill:var(--ink);opacity:.4}
+.sv-tick{fill:var(--ink)}.sv-chg{fill:var(--tint)}
+.sv-dots{overflow:visible}
+.sv-axis{display:grid;grid-template-columns:96px 1fr;column-gap:8px;margin-top:4px}.sv-axis div{position:relative;height:14px}
+.sv-axis div span{position:absolute;font:400 11px var(--font-content);color:var(--label2)}
+.sv-stack{display:block;width:100%;height:120px}
+.sv-seg{fill:var(--ink)}
+.sv-ml{display:grid;grid-template-columns:repeat(12,1fr);margin-top:4px;text-align:center;font:400 11px var(--font-content);color:var(--label2)}
+.sv-sw{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ink);margin-right:12px;flex:none}
+.sv-diff{margin:0 0 6px;font:600 15px var(--font-content);color:var(--label)}
+.sv-cmp{display:block;width:100%;height:auto}
+.sv-base{stroke:var(--sep);stroke-width:1}
+.sv-past{fill:none;stroke:var(--label2);stroke-width:1.5}
+.sv-next{fill:none;stroke:var(--tint);stroke-width:2.5;stroke-dasharray:6 4;stroke-linecap:round}
+.sv-end{fill:var(--tint)}
+.sv-t{font:400 11px var(--font-content);fill:var(--label2)}
+.sv-legend{display:flex;flex-direction:column;gap:2px;margin:6px 0 0;font:400 13px var(--font-content);color:var(--label)}
+.sv-legend span{display:inline-flex;align-items:center;gap:8px}
+.sv-legend i{width:18px;height:0;border-top:2px solid var(--label2)}.sv-legend i.next{border-top:2.5px dashed var(--tint)}
+.sv-share{padding:0 16px 10px}
+.sv-bars{display:flex;flex-direction:column;gap:8px}
+.sv-bar{display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;font:400 13px var(--font-content);color:var(--label2)}
+.sv-bar .trk{height:12px;border-radius:6px;background:var(--track);overflow:hidden}.sv-bar .trk i{display:block;height:100%;border-radius:6px;background:var(--ink)}
+.sv-bar.what .trk i{background:none;box-shadow:inset 0 0 0 1.5px var(--ink);border:0}
+.sv-bar .v{color:var(--label);font-variant-numeric:tabular-nums}
+.sv-per{margin:0 0 10px}
+.app.xl .sv-cal{grid-template-columns:repeat(3,1fr)}.app.xl .sv-tile,.app.xl .sv-row .n,.app.xl .sv-legend,.app.xl .sv-bar{font-size:16px}.app.xl .sv-row{grid-template-columns:120px 1fr}.app.xl .sv-axis{grid-template-columns:120px 1fr}
+/* /LANE:sub-viz CSS */
 /* LANE:plans CSS (owned by the plans lane: the next-action line of a plan row and the status row of the plan page; keep this block in place) */
 .row .s.pln-next{margin-top:4px;color:var(--label)}
 .pl-head .pln-state{margin:10px 0 0}.pl-head .pln-state + .sent,.pl-head .pln-state + .cap{margin-top:10px}
@@ -15580,11 +15623,11 @@ function scPageBody() {
   const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
   const charges = sel ? plSec(msg('scChargesIn', { month: scMonth(sel.ym, { month: 'long' }) }), `<div class="rows">${sel.charges.map((c) => row({ key: 'sc:' + c.s.id + ':' + c.iso, lead: plMark(subMerchant(c.s)), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: m(c.eur / 100), route: 'subscription:' + c.s.name })).join('')}</div>`, m(sel.eur / 100)) : '';
   const subs = hid ? [...data.subs].sort((a, b) => a.s.name.localeCompare(b.s.name)) : [...data.subs].sort((a, b) => b.eur - a.eur);
-  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
-    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : m(x.eur / 100), route: 'subscription:' + x.s.name }));
+  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(SV.per === 'month' && !hid ? tr('Average a month') : countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
+    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : svRowAmt(x.eur), route: 'subscription:' + x.s.name }));
   const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
   const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })).join('')}</div>`) : '';
-  return `${lead}<div class="page">${charges}${plSec('By subscription', `<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
+  return `${lead}<div class="page">${charges}${svSections(data) /* LANE:sub-viz */}${plSec('By subscription', `${svPerSeg()}<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
 }
 PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
 const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
@@ -15889,6 +15932,143 @@ Object.entries({
   'Video': 'Видео', 'Music': 'Музыка', 'Cloud storage': 'Облачное хранилище', 'Mobile': 'Мобильная связь', 'Internet': 'Интернет', 'Software': 'Программы', 'Learning': 'Обучение', 'Fitness': 'Спорт', 'Food': 'Еда', 'Transport': 'Транспорт', 'Insurance': 'Страховка', 'Other': 'Другое',
 }).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
 /* /LANE:sub-track JS */
+/* LANE:sub-viz JS (owned by the sub-viz lane: the views of the subscription cost page: the renewal calendar, the charge stream, the months by type, the comparison with the last 12 months, the share of spending and income, the month or year amounts, and the what-if savings; keep this block in place) */
+const SV = { per: 'year', off: [] }; /* per: the amounts of By subscription; off: the subscriptions left out of the what-if; both are session view state and write nothing */
+P1_RESET.push(() => { SV.per = 'year'; SV.off = []; });
+P1_RESET_TRANSIENT.push(() => { SV.off = []; });
+const svCard = (body, cls = '') => `<div class="sv-card${cls ? ' ' + cls : ''}">${body}</div>`;
+const svEur = (v) => recFmt(v, 'EUR');
+const svHatch = (id, cls) => `<pattern id="${id}" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="${cls}" width="1.5" height="5"/></pattern>`; /* the planned stripes (DESIGN.md §5) */
+
+/* ----- 1. the renewal calendar: 12 month tiles with a dot for each charge; a large charge has a larger dot ----- */
+function svCalendar(data) {
+  const big = Math.max(1, ...data.months.flatMap((mo) => mo.charges.map((c) => c.eur))), avg = subDiv(data.total, 12);
+  const tiles = data.months.map((mo) => {
+    const dots = mo.charges.map((c) => `<i class="${c.eur >= big * 0.6 && c.eur > 2000 ? 'lg' : ''}" aria-hidden="true"></i>`).join(''), high = mo.eur > avg * 1.15;
+    return `<button type="button" class="sv-tile${high ? ' high' : ''}" data-action="sv-month:${mo.ym}" aria-pressed="${mo.ym === SS.sel}" aria-label="${esc(msg('scColLabel', { month: scMonth(mo.ym), amount: svEur(mo.eur), count: countText(mo.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний') }))}">`
+      + `<span class="m" aria-hidden="true">${esc(scShort(mo.ym))}</span><span class="v" aria-hidden="true">${esc(svEur(mo.eur).replace(/[.,]\d\d(?=\D*$)/, ''))}</span><span class="d">${dots}</span></button>`;
+  }).join('');
+  return plSec('Renewal calendar', svCard(`<div class="sv-cal" role="group" aria-label="${esc(tr('Renewal calendar'))}">${tiles}</div><p class="help sv-key">${esc(tr('A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.'))}</p>`));
+}
+
+/* ----- 2. the charge stream: one row per subscription over the 12 months ----- */
+function svStream(data) {
+  const a = Date.parse(`${SC_MONTHS[0]}-01`), b = Date.parse(scLast(SC_MONTHS[11])) + 864e5, X = (iso) => ((Date.parse(iso) - a) / (b - a)) * 100, f = (v) => v.toFixed(2);
+  const subs = [...data.subs].sort((p, q) => q.eur - p.eur || p.s.name.localeCompare(q.s.name));
+  const grid = SC_MONTHS.map((ym) => `<line class="sv-gl" x1="${f(X(`${ym}-01`))}" x2="${f(X(`${ym}-01`))}" y1="0" y2="16"/>`).join('');
+  const rows = subs.map((x) => {
+    const mine = data.months.flatMap((mo) => mo.charges.filter((c) => c.s.id === x.s.id)), first = mine[0], last = mine[mine.length - 1];
+    const sx = first ? f(X(first.iso)) : 0, sw = first ? f(Math.max(0.8, X(recAddDays(last.iso, 1)) - X(first.iso))) : 0;
+    const span = first ? `<rect class="sv-span" x="${sx}" y="5" width="${sw}" height="6"/><rect fill="url(#sv-hatch-s)" x="${sx}" y="5" width="${sw}" height="6"/>` : ''; /* planned, so striped */
+    const ticks = mine.map((c) => `<circle class="sv-tick" cx="${f(X(c.iso))}" cy="8" r="${c.eur >= 2000 ? 3.4 : 2.4}"/>`).join('');
+    const change = x.s.terms.slice(1).filter((t) => t.from >= `${SC_MONTHS[0]}-01` && t.from <= scLast(SC_MONTHS[11])).map((t) => `<path class="sv-chg" d="M${f(X(t.from))} 0l2.2 3.4h-4.4z"/>`).join('');
+    const label = msg('svStreamLabel', { name: x.s.name, count: countText(x.n, 'charge', 'charges', 'списание', 'списания', 'списаний'), first: first ? recDay(first.iso) : '', last: last ? recDay(last.iso) : '' });
+    return `<div class="sv-row" role="listitem" aria-label="${esc(label)}"><span class="n" aria-hidden="true">${esc(x.s.name)}</span><svg viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${grid}${span}${change}</svg><svg class="sv-dots" viewBox="0 0 100 16" preserveAspectRatio="none" aria-hidden="true" focusable="false">${ticks}</svg></div>`;
+  }).join(' '); /* a space keeps the names apart in the page text */
+  const axis = SC_MONTHS.map((ym, i) => (i % 3 === 0 ? `<span style="left:${f(X(`${ym}-01`))}%">${esc(scShort(ym))}</span>` : '')).join('');
+  return plSec('Charge stream', svCard(`<svg class="sv-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${svHatch('sv-hatch-s', 'sv-hs')}</defs></svg><div class="sv-stream" role="list" aria-label="${esc(tr('Charges of each subscription over the next 12 months'))}">${rows}</div><div class="sv-axis" aria-hidden="true"><span class="sp"></span><div>${axis}</div></div><p class="help sv-key">${esc(tr('A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.'))}</p>`));
+}
+
+/* ----- 3. the months by type: stacked planned columns in ink strengths; the rows are the legend ----- */
+const SV_INK = [1, 0.7, 0.5, 0.34, 0.22, 0.14];
+function svByType(data) {
+  const types = [...data.subs.reduce((map, x) => map.set(swType(x.s), (map.get(swType(x.s)) || 0) + x.eur), new Map())].sort((p, q) => q[1] - p[1]);
+  if (types.length < 2) return '';
+  const rank = new Map(types.map(([k], i) => [k, Math.min(i, SV_INK.length - 1)])), H = 120, max = Math.max(1, ...data.months.map((mo) => mo.eur)) * 1.1, W = 100 / 12;
+  const cols = data.months.map((mo, i) => {
+    let y = H;
+    const parts = types.map(([k]) => [k, mo.charges.filter((c) => swType(c.s) === k).reduce((s, c) => s + c.eur, 0)]).filter(([, v]) => v > 0).map(([k, v]) => {
+      const h = (v / max) * H; y -= h;
+      return `<rect class="sv-seg" x="${f2(i * W + W * 0.18)}" y="${f2(y + 0.6)}" width="${f2(W * 0.64)}" height="${f2(Math.max(0.5, h - 1.2))}" style="opacity:${SV_INK[rank.get(k)]}"/>`;
+    }).join('');
+    return `${parts}<rect fill="url(#sv-hatch)" x="${f2(i * W + W * 0.18)}" y="${f2(y)}" width="${f2(W * 0.64)}" height="${f2(H - y)}"/>`;
+  }).join('');
+  const labels = data.months.map((mo) => `<span>${esc(scShort(mo.ym).slice(0, 1))}</span>`).join('');
+  const legend = stGroup('', types.map(([k, v]) => stCell(esc(swTypeName(k)), { raw: true, lead: `<span class="sv-sw" style="opacity:${SV_INK[rank.get(k)]}" aria-hidden="true"></span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })));
+  return plSec('By type', svCard(`<svg class="sv-stack" viewBox="0 0 100 ${H}" preserveAspectRatio="none" role="img" aria-label="${esc(msg('svTypeLabel', { types: types.map(([k, v]) => `${swTypeName(k)} ${svEur(v)}`).join(', ') }))}"><defs>${svHatch('sv-hatch', 'sv-hs')}</defs>${cols}</svg><div class="sv-ml" aria-hidden="true">${labels}</div>`) + legend);
+}
+const f2 = (v) => v.toFixed(2);
+
+/* ----- 4. the next 12 months against the last 12: cumulative lines on one month axis (DESIGN.md §5 period comparison) ----- */
+/* Fixture history: the recorded subscription spending of the Personal space from October 2025 to August 2026 (Cloud storage from March, an Internet price rise in June).
+   September 2026 is the recorded Subscriptions category of the ledger to date. */
+const SV_HISTORY = [5288, 5288, 5288, 5488, 5488, 5787, 5787, 5787, 6287, 6287, 6287];
+function svPast() { return [...SV_HISTORY, budMonth().filter((r) => r.category === 'subs' && r.amountMinor < 0).reduce((s, r) => s - r.amountMinor, 0)]; }
+function svCompare(data) {
+  if (subKey() !== 'personal') return ''; /* the history is a fixture of the Personal demo ledger */
+  const past = svPast(), next = data.months.map((mo) => mo.eur), cum = (xs) => xs.reduce((out, v) => [...out, (out[out.length - 1] || 0) + v], []), P = cum(past), N = cum(next);
+  const W = 320, H = 140, x0 = 4, x1 = W - 4, y0 = 10, y1 = H - 18, top = Math.max(P[11], N[11]) * 1.08, X = (i) => x0 + (i / 11) * (x1 - x0), Y = (v) => y1 - (v / top) * (y1 - y0);
+  const line = (xs) => xs.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(''), diff = N[11] - P[11];
+  const svg = `<svg class="sv-cmp" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(msg('svCmpLabel', { past: svEur(P[11]), next: svEur(N[11]) }))}"><line class="sv-base" x1="${x0}" x2="${x1}" y1="${y1}" y2="${y1}"/>`
+    + `<path class="sv-past" d="${line(P)}"/><path class="sv-next" d="${line(N)}"/><circle class="sv-end" cx="${X(11).toFixed(1)}" cy="${Y(N[11]).toFixed(1)}" r="3.5"/>`
+    + `<text class="sv-t" x="${x0}" y="${H - 3}">${esc(msg('svMonthN', { n: 1 }))}</text><text class="sv-t" x="${x1}" y="${H - 3}" text-anchor="end">${esc(msg('svMonthN', { n: 12 }))}</text></svg>`;
+  const key = `<p class="sv-legend"><span><i class="next" aria-hidden="true"></i>${esc(msg('svNextKey', { amount: svEur(N[11]) }))}</span><span><i class="past" aria-hidden="true"></i>${esc(msg('svPastKey', { amount: svEur(P[11]) }))}</span></p>`;
+  return plSec('Compared with the last 12 months', svCard(`<p class="sv-diff">${esc(msg(diff >= 0 ? 'svMore' : 'svLess', { amount: svEur(Math.abs(diff)), pct: P[11] ? Math.round((Math.abs(diff) * 100) / P[11]) : 0 }))}</p>${svg}${key}`
+    + `<p class="help sv-key">${esc(tr('Solid: recorded. Dashed: planned. September 2026 counts the payments recorded so far; some are still to come.'))}</p>`));
+}
+
+/* ----- 5. the share of spending and income ----- */
+function svShare(data) {
+  const month = subDiv(data.total, 12), exp = Math.round(D.expense * 100), inc = Math.round(D.income * 100);
+  const cell = (k, base) => base > 0 ? stCell(k, { value: `${Math.round((month * 100) / base)}%`, sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
+  return plSec('Share of the month', `${stGroup('', [cell('Of September spending', exp), cell('Of September income', inc)])}<p class="help st-foot">${esc(tr('The planned average month of subscriptions against the recorded totals of September.'))}</p>`);
+}
+
+/* ----- 7. what if: leave subscriptions out and see the plan without them; nothing is saved ----- */
+function svWhatIf(data) {
+  if (data.subs.length < 2) return '';
+  const off = data.subs.filter((x) => SV.off.includes(x.s.id)), save = off.reduce((s, x) => s + x.eur, 0), rest = data.total - save, w = (v) => `${((v / data.total) * 100).toFixed(1)}%`;
+  const toggles = stGroup('', [...data.subs].sort((p, q) => q.eur - p.eur).map((x) => stCell(esc(x.s.name), { raw: true, sub: m(x.eur / 100), toggle: SV.off.includes(x.s.id), action: 'sv-what:' + x.s.id })), { label: tr('Leave out of the plan') });
+  const bars = `<div class="sv-bars" role="img" aria-label="${esc(msg('svWhatLabel', { now: svEur(data.total), then: svEur(rest), save: svEur(save) }))}">`
+    + `<div class="sv-bar"><span class="k">${esc(tr('Current plan'))}</span><span class="trk"><i style="width:100%"></i></span><span class="v">${m(data.total / 100)}</span></div>`
+    + `<div class="sv-bar what"><span class="k">${esc(tr('What if'))}</span><span class="trk"><i style="width:${w(rest)}"></i></span><span class="v">${m(rest / 100)}</span></div></div>`;
+  const head = off.length ? msg('svSave', { amount: svEur(save), month: svEur(subDiv(save, 12)) }) : tr('Turn on a subscription to see the plan without it.');
+  return plSec('What if', svCard(`<p class="sv-diff" aria-live="polite">${esc(head)}</p>${bars}`, 'what') + toggles + `<p class="help st-foot">${esc(tr('A what-if only. Nothing is paused or cancelled, and the plan stays the same.'))}</p>`);
+}
+
+/* the sections between Charges in a month and By subscription; hidden mode keeps the names and drops the views */
+function svSections(data) { /* LANE:sub-viz */
+  if (hiddenAmounts) return '';
+  return svCalendar(data) + svStream(data) + svByType(data) + svCompare(data) + svShare(data) + svWhatIf(data);
+}
+/* ----- 6. a month or a year for the rows of By subscription ----- */
+const svPerSeg = () => hiddenAmounts ? '' : `<div class="seg sv-per" role="group" aria-label="${esc(tr('Show amounts'))}">${[['year', 'In 12 months'], ['month', 'A month']].map(([k, t]) => `<button type="button" data-action="sv-per:${k}" aria-pressed="${SV.per === k}">${esc(tr(t))}</button>`).join('')}</div>`;
+const svRowAmt = (eur) => m((SV.per === 'month' ? subDiv(eur, 12) : eur) / 100); /* LANE:sub-viz */
+
+/* ===== The handlers ===== */
+Object.assign(ACTION_HANDLERS, {
+  'sv-month': (ym) => { if (!SC_MONTHS.includes(ym)) return; SS.sel = SS.sel === ym ? '' : ym; SS.view = 'month'; render(); focusAction('sv-month:' + ym); },
+  'sv-per': (k) => { if (!['year', 'month'].includes(k)) return; SV.per = k; render(); focusAction('sv-per:' + k); },
+  'sv-what': (id) => { if (!scData().subs.some((x) => x.s.id === id)) return; SV.off = SV.off.includes(id) ? SV.off.filter((x) => x !== id) : [...SV.off, id]; render(); focusAction('sv-what:' + id); },
+});
+
+/* ===== copy ===== */
+Object.assign(MESSAGES, {
+  svStreamLabel: ['{name}: {count}, {first} to {last}', '{name}: {count}, с {first} по {last}'],
+  svTypeLabel: ['Planned cost by month and type. {types}', 'Плановые расходы по месяцам и типам. {types}'],
+  svCmpLabel: ['The last 12 months recorded {past}; the next 12 months plan {next}', 'За последние 12 месяцев записано {past}; на следующие 12 месяцев запланировано {next}'],
+  svMonthN: ['Month {n}', 'Месяц {n}'],
+  svNextKey: ['Next 12 months, planned: {amount}', 'Следующие 12 месяцев, план: {amount}'],
+  svPastKey: ['Last 12 months, recorded: {amount}', 'Последние 12 месяцев, записано: {amount}'],
+  svMore: ['{amount} more than the last 12 months, {pct}%', 'На {amount} больше, чем за последние 12 месяцев, {pct}%'],
+  svLess: ['{amount} less than the last 12 months, {pct}%', 'На {amount} меньше, чем за последние 12 месяцев, {pct}%'],
+  svShareOf: ['{part} of {base}', '{part} из {base}'],
+  svWhatLabel: ['Current plan {now}; without the chosen subscriptions {then}; saving {save}', 'Текущий план {now}; без выбранных подписок {then}; экономия {save}'],
+  svSave: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
+});
+Object.entries({
+  'Renewal calendar': 'Календарь продлений', 'A dot is a charge; a large dot is a charge above €20. A bold month costs more than the average month.': 'Точка означает списание, крупная точка означает списание больше 20 €. Жирный месяц дороже среднего.',
+  'Charge stream': 'Поток списаний', 'Charges of each subscription over the next 12 months': 'Списания каждой подписки за следующие 12 месяцев',
+  'A bar runs from the first to the last planned charge; a dot is a charge; a triangle is a price change.': 'Полоса идёт от первого до последнего планового списания, точка означает списание, треугольник означает смену цены.',
+  'By type': 'По типам', 'Compared with the last 12 months': 'В сравнении с последними 12 месяцами',
+  'Solid: recorded. Dashed: planned. September 2026 counts the payments recorded so far; some are still to come.': 'Сплошная линия: записано. Пунктир: план. Сентябрь 2026 учитывает уже записанные платежи; часть ещё впереди.',
+  'Share of the month': 'Доля в месяце', 'Of September spending': 'От расходов сентября', 'Of September income': 'От доходов сентября',
+  'The planned average month of subscriptions against the recorded totals of September.': 'Плановый средний месяц подписок в сравнении с записанными итогами сентября.',
+  'What if': 'Что если', 'Leave out of the plan': 'Исключить из плана', 'Current plan': 'Текущий план', 'Turn on a subscription to see the plan without it.': 'Включите подписку, чтобы увидеть план без неё.',
+  'A what-if only. Nothing is paused or cancelled, and the plan stays the same.': 'Это только прикидка. Ничего не приостанавливается и не отменяется, план остаётся прежним.',
+  'Show amounts': 'Показывать суммы', 'In 12 months': 'За 12 месяцев', 'A month': 'В месяц',
+}).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* /LANE:sub-viz JS */
 /* LANE:plans JS (owned by the plans lane: the Plans page with its summary, the Plan detail page, the New purchase form with duplicate and templates, and the Plans block of Planning; plans are intentions with money expectations, and their stages are plan-like payments that the occurrence sheet pays; keep this block in place) */
 /* ===== Model (P1 contract 3 and 7.1): a plan has components, an estimate and stages; a stage is one payment obligation ===== */
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };
