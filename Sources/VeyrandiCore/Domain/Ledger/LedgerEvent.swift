@@ -63,14 +63,17 @@ public struct LedgerEventAnnotations: Hashable, Sendable {
     public let conversionRates: [ExchangeRateBasis]
     public let transferTopology: TransferTopology
     public let excludedFromReports: Bool
+    /// The one place where the event happened, for every component of it.
+    public let place: ScopedReference<Place>?
     public init(
         note: String? = nil, conversionRates: [ExchangeRateBasis] = [], transferTopology: TransferTopology = .local,
-        excludedFromReports: Bool = false
+        excludedFromReports: Bool = false, place: ScopedReference<Place>? = nil
     ) {
         self.note = note
         self.conversionRates = conversionRates
         self.transferTopology = transferTopology
         self.excludedFromReports = excludedFromReports
+        self.place = place
     }
 }
 
@@ -148,6 +151,7 @@ public struct LedgerEvent: Hashable, DomainEntity {
                 throw DomainValidationError.missingReference("classification component")
             }
         }
+        try content.annotations.place?.require(spaceID: metadata.spaceID)
     }
 
     private func validateClassifications() throws {

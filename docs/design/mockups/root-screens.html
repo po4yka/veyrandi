@@ -221,7 +221,7 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 .cash-svg .lbl{font:400 12px var(--font-content);fill:var(--cash-secondary);font-variant-numeric:tabular-nums}.cash-svg .lbl.cur{fill:var(--cash-ink);font-weight:600}
 .cash-svg .grid{stroke:var(--cash-track);stroke-width:1}.cash-svg .grid.zero{stroke:var(--cash-rule)}
 .cash-svg .future{fill:var(--cash-track)}
-.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over,.cash-svg.picking .cash-break{opacity:.28}.cash-svg.picking .cash-break{opacity:1}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
+.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over{opacity:.28}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
 .cash-svg .cash-avg{stroke:var(--cash-secondary);stroke-width:1;stroke-dasharray:3 3}
 .cash-svg .cash-guide{stroke:var(--cash-secondary);stroke-width:1}.cash-svg .cash-ring{fill:none;stroke:var(--cash-pos);stroke-width:1.5}
 .cash-svg .cash-pill{fill:var(--cash-band)}.cash-svg .lbl.pill{font-size:11px;font-weight:600;fill:var(--cash-secondary)}
@@ -528,16 +528,17 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-legend li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tile-legend li b{font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
 .tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc);margin-top:.35em}
-.app.xl .tile-legend li,.app.xl .tile-foot{font-size:17px}
+.app.xl .tile-legend li,.app.xl .tile-foot,.app.xl .tile-note{font-size:17px}.app.xl .tile-foot .sf{font-size:19px}
 /* an ink progress ring with its exact figures */
 .tile-ring{display:flex;align-items:center;gap:10px}
 .tile-ring .ring{position:relative;width:70px;height:70px;flex:none}
 .tile-ring .ring svg{display:block;width:100%;height:100%}
 .tile-ring .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}
-.tile-ring dl{margin:0;display:grid;gap:6px;min-width:0}
-.tile-ring dt{font:400 12px/1.2 var(--font-content);color:var(--label2)}
-.tile-ring dd{margin:0;font:600 14px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
-.app.xl .tile-ring .ring{width:88px;height:88px}.app.xl .tile-ring .ring b{font-size:22px}.app.xl .tile-ring dt{font-size:16px}.app.xl .tile-ring dd{font-size:19px}
+.tile-ring{margin-top:10px}.tile-of{margin:2px 0 0;font:400 13px/1.3 var(--font-content);color:var(--label2)}.app.xl .tile-of{font-size:17px}
+.tile-left{margin:0;display:grid;gap:2px;min-width:0}
+.tile-left b{display:flex;align-items:center;gap:4px;font:600 15px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.tile-left b .sf{font-size:15px}.tile-left>span{font:400 12px/1.2 var(--font-content);color:var(--label2)}
+.app.xl .tile-ring .ring{width:88px;height:88px}.app.xl .tile-ring .ring b{font-size:22px}.app.xl .tile-left b{font-size:19px}.app.xl .tile-left b .sf{font-size:19px}.app.xl .tile-left>span{font-size:16px}
 /* a trend line: the earlier periods neutral, the current period in the tint (DESIGN.md §5) */
 .tline{position:relative;height:56px;margin:0 5px}
 .tline svg{display:block;width:100%;height:100%;overflow:visible}
@@ -547,7 +548,6 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
 .tile-parts{font-weight:400;color:var(--label2)}.tile-top{margin:2px 0 0}
-.tile-ring dd .sf{font-size:13px;vertical-align:-.1em}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
 
@@ -981,7 +981,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .an-fi{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
 .an-fi .chip{font-size:1em}
 .an-fi .chip:not(.plain){min-height:32px;box-sizing:border-box;align-items:center}
-.preview-sheet .an-fx{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
+.preview-sheet .an-fx,.spm-chips .an-fx{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
 .an-fx .sf{font-size:20px}
 .app.xl .an-pv-name,.app.xl .an-pv-bar{font-size:18px}.app.xl .an-pv-scope,.app.xl .an-pv-exs,.app.xl .an-pv-note{font-size:16px}.app.xl .an-fbar{font-size:21px}.app.xl .an-pv-x .sf{font-size:26px}
 /* Fact card and fact bar (signature move 4): one number, one explaining visual, one sentence, one action. A solid 26 pt card with a 16 pt inset: the Lucide mark in a 28 pt neutral tile and the title, the count hero in Geist Bold 34 pt with the unit at 0.6, a 10 pt capsule track with a neutral ink capsule, the share line, and one action capsule. No gradient. The bar is a role=img with a text label; its ends are text. */
@@ -1079,6 +1079,65 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aisend span{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--on-tint,#FFF);display:flex;align-items:center;justify-content:center}
 .aisend .sf{font-size:17px}
 .app.xl .aiq p,.app.xl .aians .aitxt,.app.xl .aisug,.app.xl .aicomp input{font-size:21px}.app.xl .aians .aisrc,.app.xl .aiprog{font-size:18px}.app.xl .aiscope{font-size:18px}
+/* Places report (spending map): the stand-in map fills the page under the glass toolbar. The card is one detent: the summary and every place card share one height (the tallest, at most a third of the map), and taller content scrolls in the card. The pins sit in the region between the toolbar and the card with the map attribution (the MapKit safe area), so no pin is under the card, the attribution, or the toolbar. The card floats above the tab bar. */
+.app.page-places .scroll{overflow:hidden;padding:0;background:var(--sheet)}
+.app.page-places .toolbar .ttl,.app.page-places-list .toolbar .ttl{opacity:1}
+.device[data-profile="compact"] .app.page-places:not(.xl) .toolbar .ttl small,.device[data-profile="compact"] .app.page-places-list:not(.xl) .toolbar .ttl small{display:block} /* the period stays in the title on a compact phone */
+.app.page-places .edge{opacity:1;height:118px;--edge:var(--sheet)} /* the soft scroll edge effect keeps the title readable over a panned map */
+.spm{position:absolute;inset:0;overflow:hidden}
+.spm-map{position:absolute;inset:0}
+.spm-streets{position:absolute;inset:0;width:100%;height:100%}
+.spm-streets .land{fill:var(--sheet)}
+.spm-streets .park{fill:var(--fill2)}
+.spm-streets .water{fill:none;stroke:color-mix(in srgb,var(--tint) 18%,var(--fill));stroke-width:30px;stroke-linecap:round}
+.spm-streets .road{fill:none;stroke:var(--sheet-cell);stroke-width:3px;stroke-linecap:round}
+.spm-streets .road.major{stroke-width:7px}
+.spm-streets path{vector-effect:non-scaling-stroke}
+.spm-pins{position:absolute;top:128px;bottom:285px;left:28px;right:28px} /* fallback; spmFit measures the region between the toolbar and the summary card */
+.spm-pin{position:absolute;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;transform:translate(-50%,-40px);cursor:pointer;z-index:1;font:inherit;color:inherit}
+.spm-dot{position:relative;width:34px;height:34px;border-radius:50%;background:var(--cc);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 6px var(--glass-shadow)}
+.spm-dot::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:var(--cc);transform:rotate(45deg);z-index:-1}
+.spm-pin.sel{z-index:2}
+.spm-pin.sel .spm-dot{transform:scale(1.18);box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--label),0 2px 6px var(--glass-shadow)} /* the label ring stays apart from every category fill */
+.spm-pin.sel .spm-amt{background:var(--label);color:var(--bg)}
+.spm-pin:focus-visible{outline:2px solid var(--tint);outline-offset:4px;border-radius:14px}
+.spm-amt{margin-top:4px;padding:2px 7px;border-radius:9px;background:var(--sheet-cell);color:var(--label);font:600 12px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 1px 3px var(--glass-shadow)}
+.spm-me{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px var(--bg),0 0 0 14px color-mix(in srgb,var(--tint) 18%,transparent)}
+.spm-bottom{position:absolute;left:16px;right:16px;bottom:95px;z-index:4;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.app.ipd .spm-bottom{left:auto;right:20px;bottom:20px;width:360px}
+.spm-legal{padding:0 6px;font:600 11px/1.3 var(--font-content);color:var(--label2)}
+.spm-legal span{font-weight:400}
+.spm-card{align-self:stretch;box-sizing:border-box;padding:16px;border-radius:26px;background:var(--sheet-cell);box-shadow:0 8px 24px var(--glass-shadow),0 0 0 .5px var(--sep);overflow-y:auto;overscroll-behavior:contain}
+.spm-probe{position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none} /* measures each card state for the detent */
+.spm-head{display:flex;align-items:center;gap:12px}
+.spm-tx{flex:1 1 0;min-width:0}
+.spm-tx h2{margin:0;font:600 17px/1.3 var(--font-content);overflow-wrap:anywhere}
+.app .spm [tabindex="-1"]:focus{outline:none} /* the place name takes focus for VoiceOver, as a native heading, with no ring (also on iPad) */
+.spm-tx p,.spm-note{margin:2px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2);overflow-wrap:anywhere}
+.spm-loc{display:flex;align-items:flex-start;gap:6px}.spm-loc .sf{flex:none;margin-top:.15em}
+.spm-x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
+.spm-x span{width:30px;height:30px;border-radius:50%;background:var(--fill2);display:flex;align-items:center;justify-content:center;font-size:14px}
+.spm-stats{display:flex;margin:12px 0 0;padding:10px 0 0;border-top:.5px solid var(--sep)}
+.spm-stats+.spm-note{margin-top:10px}
+.spm-stats div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
+.spm-stats div+div{border-inline-start:.5px solid var(--sep)}
+.spm-stats dd{margin:0;font:600 17px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap}
+.spm-stats dt{order:2;font:400 12px/1.3 var(--font-content);color:var(--label2)}
+.app.xl .spm-stats{flex-direction:column;gap:6px}
+.app.xl .spm-stats div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;text-align:start}
+.app.xl .spm-stats div+div{border-inline-start:0}
+.app.xl .spm-stats dt{order:0}
+.spm-act{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 0;padding:8px 16px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
+.spm-sum{margin:0;font:600 17px/1.3 var(--font-content)}
+.spm-offrow{display:flex;align-items:center;gap:6px;min-height:44px;margin:6px 0 -10px;padding:0;border:0;background:none;color:var(--tint);font:400 15px var(--font-content);cursor:pointer;text-align:start}
+.spm-offrow .sf{flex:none}
+.spm-row{align-self:stretch;display:flex;align-items:flex-end;justify-content:space-between;gap:8px} /* the attribution and the map controls, inside the measured safe area */
+.spm-ctl{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tint);cursor:pointer} /* the user location button (MapUserLocationButton) */
+.spm-ctl svg{width:18px;height:18px}
+.spm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.app:not(.dark) .spm-act,.app:not(.dark) .spm-offrow{color:color-mix(in srgb,var(--tint) 86%,#000)}
+.dark .spm-act,.dark .spm-offrow{color:var(--tint-text,var(--tint))}
+.app.xl .spm-amt{font-size:15px}.app.xl .spm-tx h2,.app.xl .spm-stats dd,.app.xl .spm-sum{font-size:21px}.app.xl .spm-tx p,.app.xl .spm-note,.app.xl .spm-stats dt,.app.xl .spm-offrow,.app.xl .spm-act{font-size:17px}.app.xl .spm-legal{font-size:13px}
 /* /LANE:analytics CSS */
 /* LANE:settings CSS (owned by the settings lane; keep this block in place) */
 /* the space avatar: a 44 pt glass control at the leading toolbar edge with the space monogram on a neutral disc (the tint stays for the current-space ring and the focus ring, DESIGN.md §9) */
@@ -3103,9 +3162,9 @@ function pageDef() {
   return key ? { key, def: PAGES[key], arg: UI.page.length > key.length ? UI.page.slice(key.length + 1) : '' } : null;
 }
 ACTION_HANDLERS['page-close'] = () => { UI.page = null; UI.sheet = null; render(); };
-const backToolbar = (title, back = 'page-close', right = '') => `<div class="toolbar">
+const backToolbar = (title, back = 'page-close', right = '', sub = '') => `<div class="toolbar">
     <button class="tb glass back" type="button" data-action="${esc(back)}">${sf('chevron.backward')}<span>${esc(T(S.screen))}</span></button>
-    <div class="ttl"><b>${esc(tr(L2(title)))}</b></div>${right}
+    <div class="ttl"><b>${esc(tr(L2(title)))}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>${right}
   </div>`;
 
 /* One header for a block and a tile (DESIGN.md §4): a heading that holds one button with the title and a chevron, and the button opens the detail. A section uses level 2; a tile uses level 3 and adds its symbol. */
@@ -3316,6 +3375,7 @@ function valuationBasis() {
 const upRow = (u, o = {}) => { if (u.planId) return recUpRow(u, o); /* LANE:records */ const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}` : full, ds: full, amt: m(u.v) }); };
 
 /* ===== Overview ===== */
+/* the weekly totals of the month story (anStoryData) and of the hub's planned chart; Over time reads cashDay */
 function cashWeek(index) {
   const week = D.weeks[index];
   if (!week) return null;
@@ -3336,7 +3396,7 @@ function cashDay(day) {
   return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
 }
 const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
-const cashDayLabel = (t) => msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), income:fmt(t.incMinor / 100), count:t.records.length});
+const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
 /* The expense of a day by category, largest first: [category, minor]. */
 function cashParts(t) {
   const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
@@ -3350,7 +3410,7 @@ function cashReadout(t) {
   if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
   return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${m(t.expMinor / 100)}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
 }
-const cashAxisDays = () => [...new Set([...D.weeks.map((w) => w.start), TODAY.d])].sort((a, b) => a - b);
+const cashAxisDays = () => { const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
 function cashGeometry(W, len, covered, days, values, xl) {
   const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
@@ -3360,16 +3420,17 @@ function cashGeometry(W, len, covered, days, values, xl) {
   const max = Math.max(100, clip ? sorted[1] : sorted[0] || 0, average), rough = max / 3, mag = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= rough), hi = Math.ceil(max / step) * step;
   const ticks = []; for (let k = 0; k * step <= hi; k++) ticks.push(k * step);
-  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
+  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, dot: base + 8, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
 }
 function cashModel() {
   const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
   return { len, days, g: cashGeometry(ipdChartW(400), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
 }
-/* One capsule column: the bar width is two thirds of a day slot; a short column keeps a round end. */
+/* One capsule column: the bar is CASH_COL of a day slot wide, and the future stubs use the same width; a short column keeps a round end. */
+const CASH_COL = 0.62;
 function cashColumn(g, t) {
   if (!t || t.expMinor <= 0) return null;
-  const w = Math.max(4, g.slot * 0.62), h = Math.max(3, g.base - g.Y(t.expMinor));
+  const w = Math.max(4, g.slot * CASH_COL), h = Math.max(3, g.base - g.Y(t.expMinor));
   return { x: g.X(t.day - 1) + (g.slot - w) / 2, y: g.base - h, w, h, r: Math.min(w / 2, h / 2) };
 }
 /* The selection (owner decision 2026-10-11, the Health idiom): a guide line drops from the top of the plot to the day, the other days dim (CSS on .picking), and the selected column unfolds into its categories, largest at the bottom, with 1.5 pt surface gaps inside the capsule. An income day also rings its dot. */
@@ -3377,7 +3438,7 @@ function cashMarker(g, t, uid = 'root') {
   if (!t) return '';
   const f = (n) => n.toFixed(1), cx = f(g.X(t.day - 0.5)), col = cashColumn(g, t);
   const guide = `<line class="cash-guide" x1="${cx}" y1="0" x2="${cx}" y2="${f(col ? col.y - 3 : g.base)}"/>`;
-  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.base + 8}" r="5.5"/>` : '';
+  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.dot}" r="5.5"/>` : '';
   if (!col) return guide + ring;
   const parts = cashParts(t), total = parts.reduce((a, [, v]) => a + v, 0);
   let y = col.y + col.h;
@@ -3386,7 +3447,7 @@ function cashMarker(g, t, uid = 'root') {
 }
 /* Without days (hidden mode) only the gridlines, the future stubs, and the dates draw. The average sits in a capsule in the label gutter, and a tick label that would touch it gives way. */
 function cashPlot(g, days, t) {
-  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * 0.62);
+  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * CASH_COL);
   const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown && Math.abs(g.Y(v) - ay) > g.fs + 2 ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
   const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
   const columns = days.map((d) => {
@@ -3396,7 +3457,7 @@ function cashPlot(g, days, t) {
     if (d.expMinor <= g.hi) return col;
     return `${col}<rect class="cash-break" x="${f(c.x - 1)}" y="${g.top + 7}" width="${f(c.w + 2)}" height="2.5"/><text x="${f(c.x)}" y="${g.top - 5}" class="lbl over">${esc(compactDelta(d.expMinor / 100))}</text>`;
   }).join('');
-  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.base + 8}" r="3"/>`).join('');
+  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.dot}" r="3"/>`).join('');
   const pw = g.W - g.px1 - 6, avg = shown ? `<line class="cash-avg" x1="0" y1="${f(ay)}" x2="${f(g.px1)}" y2="${f(ay)}"/><rect class="cash-pill" x="${f(g.px1 + 6)}" y="${f(ay - g.fs * 0.75)}" width="${f(pw)}" height="${f(g.fs * 1.5)}" rx="${f(g.fs * 0.75)}"/><text x="${f(g.px1 + 6 + pw / 2)}" y="${f(ay + g.fs * 0.34)}" text-anchor="middle" class="lbl pill">${esc(tr('avg'))}</text>` : '';
   const axis = g.days.map((d) => `<text x="${f(g.X(d - 0.5))}" y="${g.H - 3}" text-anchor="middle" class="lbl${d === g.covered ? ' cur' : ''}">${d}</text>`).join('');
   return `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${cashMarker(g, t)}</g>${dots}${axis}</svg>`;
@@ -3405,7 +3466,7 @@ function cashChart() {
   const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
   const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
   const card = selected ? `<section class="cash-selected" aria-label="${esc(tr("Selected day"))}"><h3>${msg('cashSelected', {dates:selected.dates})}</h3><p>${msg('cashSources', {count:selected.records.length})}</p><div class="cash-actions">${selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Clear selection', 'cash-clear')}</div></section>` : '';
-  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
+  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
 function hiddenCashChart() {
   const g = cashGeometry(ipdChartW(400), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
@@ -3587,7 +3648,7 @@ function categoryGroups(cats, origin) {
   const other = cats.slice(CATEGORY_TOP);
   return { shown: cats.slice(0, CATEGORY_TOP), other, otherTotal: r2(other.reduce((sum, [, value]) => sum + value, 0)) };
 }
-const categoryShareOf = (amount, total) => msg('categoryShare', { value: localizedPercent(total > 0 ? amount / total * 100 : 0) });
+const categoryShareOf = (amount, total) => percentText(localizedPercent(total > 0 ? amount / total * 100 : 0));
 /* A list that renders without the strip (the Categories sheets) prints the share basis itself; categoryBreakdown prints it once beside the strip. */
 const categoryBasis = () => `<p class="strip-cap">${tr('Share of recorded expense')}</p>`;
 function categoryValues(cats, total, scope, origin, id = '', group = { other: [], otherTotal: 0 }, basis = true) {
@@ -3597,7 +3658,7 @@ function categoryValues(cats, total, scope, origin, id = '', group = { other: []
 /* The 16 pt strip prints the leading segment's name and rounded share in 12 pt semibold (14 pt at the larger text size) when the segment is at least 90 pt wide and the text fits with its 8 pt insets; otherwise it prints nothing, because the rows name every segment. The on-identity color passes 4.5:1 on every category color in both appearances (white in light, #1C1C1E in dark). */
 function categoryStripLabel(id, value, total, count) {
   if (!(total > 0)) return '';
-  const text = `${categoryName(id)} ${localizedPercent(value / total * 100)}%`;
+  const text = `${categoryName(id)} ${percentText(localizedPercent(value / total * 100))}`;
   const width = (ipdW() /* LANE:ipad */ - 2 * (count - 1)) * value / total;
   const needed = 16 + text.length * (S.size === 'xxL' ? 8 : 7);
   return width >= Math.max(90, needed) ? `<span class="sl">${esc(text)}</span>` : '';
@@ -4144,6 +4205,7 @@ function screenAnalytics() {
       ${row({ lead: `<div class="g">${sf('chart.pie')}</div>`, t: tr("Categories"), s: `${esc(scope.caption)} · ${cats.length ? msg('categoryLeads', {category:esc(categoryName(cats[0][0])),amount:fmt(cats[0][1])}) : tr('No recorded expense in this scope.')}`, route: 'analytics-categories' })}
       ${row({ lead: `<div class="g">${sf('arrow.up.arrow.down')}</div>`, t: tr("Compare periods"), s: tr("Two covered September weeks · equal duration"), route: 'analysis-comparison' })}
       ${row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr("September story"), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' })}
+      ${row({ lead: `<div class="g">${sf('map')}</div>`, t: tr('Places'), s: anPlacesLine(), route: 'places-page' })}
       ${row({ lead: entityMark({ icon: 'luggage', neutral: true, ctx: true }), key: 'report:trips-events', t: tr("Trips and events"), s: tr("Tbilisi trip · planned") })}
     </div>` });
   return `${lead}<div class="page">${insights}${reports}</div>`;
@@ -4216,7 +4278,7 @@ const RU_COPY = {
   "As of": "На дату",
   "in progress": "период продолжается",
   "closed period": "завершённый период",
-  "partial fixture": "неполный пример",
+  "partial data": "неполные данные",
   "from 0": "от 0",
   "Net worth": "Чистый капитал",
   "Net worth · estimate": "Чистый капитал · оценка",
@@ -4526,8 +4588,8 @@ const MESSAGES = {
     "{dates}: недоступно · будущий период; учтённых значений нет; плановые платежи не входят в этот график"
   ],
   "cashDayValue": [
-    "{date}: Expense {expense}, Income {income}, records: {count}",
-    "{date}: расход {expense}, доход {income}, операций: {count}"
+    "{date}: Expense {expense}{parts}, Income {income}, records: {count}",
+    "{date}: расход {expense}{parts}, доход {income}, операций: {count}"
   ],
   "cashDayListIntro": [
     "September 2026 · EUR · all accounts · actual records through 24 Sep. Each row is a day with records. The average expense per day is {average}. Choose a day to select it in the chart.",
@@ -4544,10 +4606,6 @@ const MESSAGES = {
   "categorySummary": [
     "{dates} · {status} · All accounts · recorded expense · EUR. Total {total}. Shares are rounded to two decimals.",
     "{dates} · {status} · все счета · учтённые расходы · EUR. Всего {total}. Доли округлены до двух знаков после запятой."
-  ],
-  "categoryShare": [
-    "{value}%",
-    "{value}%"
   ],
   "renews": [
     "Renews {date}",
@@ -4843,6 +4901,7 @@ function msg(key, values = {}) {
   return template.replace(/\{([a-z]+)\}/gi, (_token, name) => String(values[name] ?? ''));
 }
 function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${end} ${tr(month)}${year ? ' ' + year : ''}`; }
+function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /* the one percent sign of the app: a narrow no-break space before it in Russian, so it never wraps away from its number */
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
@@ -5011,7 +5070,7 @@ function rootMenuGroups() {
     transactions: [[rw && mi('Select', 'checkmark.circle.fill', 'rec-select-start'), rw && unavailable('Import statement', 'square.and.arrow.down'), unavailable('Export records', 'square.and.arrow.up')], [rw && mi('Trash', 'trash', 'trash')]],
     planning: [[mi('Month calendar', 'calendar', 'agenda-expand'), rw && mi(budMenuLabel(), 'pencil', 'bud-open')], p1MenuItems('planning')], /* LANE:budget */
     capital: [[mi('Snapshots', 'list.bullet', 'capital-snapshots'), mi('Valuation basis', 'info.circle', 'valuation-basis')], [rw && mi('Add account', 'plus.circle', 'add-account')]],
-    analytics: [[mi('Compare periods', 'arrow.left.arrow.right', 'analysis-comparison'), mi('Categories report', 'chart.pie', 'analytics-categories'), unavailable('Export report', 'square.and.arrow.up')]],
+    analytics: [[mi('Compare periods', 'arrow.left.arrow.right', 'analysis-comparison'), mi('Categories report', 'chart.pie', 'analytics-categories'), mi('Places report', 'map', 'places-page'), unavailable('Export report', 'square.and.arrow.up')]],
   }[S.screen] || [];
   return ST.space === 'personal' ? [[privacyItem()], ...screen] : [[mi('Members', 'person.2', 'st-page:members')], [mi('Space settings', 'gearshape', 'st-open')]]; /* the demo commands read the Personal ledger; another space keeps the eye button for privacy and its More holds the space commands that work without records */
 }
@@ -5413,11 +5472,11 @@ function analyticsScope() {
     label = `${start.getUTCDate()}${month === endMonth ? '' : ' ' + month}–${end.getUTCDate()} ${endMonth} ${end.getUTCFullYear()}`;
     caption = offset === 0 ? dateRange(21, 24) : label;
     status = offset === 0 ? 'in progress' : 'closed period';
-    if (iso(start) < '2026-09-01') { caption += msg('partialSeptember'); status = 'partial fixture'; }
+    if (iso(start) < '2026-09-01') { caption += msg('partialSeptember'); status = 'partial data'; }
   } else if (UI.range === 'Year') {
     const year = 2026 + offset;
     start = new Date(Date.UTC(year, 0, 1)); end = new Date(Date.UTC(year, 11, 31));
-    label = String(year); caption = msg('yearCoverage', {year}); status = 'partial fixture';
+    label = String(year); caption = msg('yearCoverage', {year}); status = 'partial data';
   } else {
     start = new Date(Date.UTC(2026, 8 + offset, 1)); end = new Date(Date.UTC(2026, 9 + offset, 0));
     label = start.toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -5701,8 +5760,8 @@ function handleAction(action, el) {
   if (action === 'keep-entry') { keepEntry(); return; }
   if (action === 'discard-entry') { closeSheet(true); return; }
 }
-function bindActions() {
-  document.querySelectorAll('.app [data-action]').forEach((el) => el.addEventListener('click', (event) => {
+function bindClicks(els) { /* also for a part that is redrawn without render(), such as the place suggestions */
+  els.forEach((el) => el.addEventListener('click', (event) => {
     if (el.classList.contains('preview-backdrop') && event.target !== el) return;
     event.preventDefault(); event.stopPropagation();
     MO.origin = { action: el.dataset.action, rect: moRect(el) };
@@ -5712,6 +5771,9 @@ function bindActions() {
     handleAction(el.dataset.action, el);
     if (opener && !UI.sheet && !UI.trashAsk && !UI.menu) focusAction(opener); /* DESIGN.md §11: focus returns to the initiating control */
   }));
+}
+function bindActions() {
+  bindClicks(document.querySelectorAll('.app [data-action]'));
   document.querySelectorAll('.app [role="button"][data-action]').forEach((el) => el.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); if (!el.closest('.ask') && !el.classList.contains('ask-dim')) UI.askFrom = el.dataset.action; handleAction(el.dataset.action, el); } }));
   document.getElementById('ai-query')?.addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); handleAction('ai-submit', event.target); } });
   document.querySelectorAll('.sent[data-summary-category]').forEach((sentence) => {
@@ -5784,7 +5846,7 @@ function render() {
     <div class="foot">Shown: synthetic fixtures and offline previews. Actual transaction summaries and budget actuals use one September ledger. Planning commitments and capital balances remain illustration fixtures. The address stores review settings. No records are saved and no service is called. The profiles use actual content widths. CSS material does not prove native rendering. Browser layout and native checks are unrun.</div>`;
   const sc = document.getElementById('scroll');
   const app = sc.parentElement;
-  const leadH = sc.querySelector('.lead').offsetHeight;
+  const leadH = sc.querySelector('.lead')?.offsetHeight || 0; /* the Places map page has no lead */
   const onScroll = () => {
     const y = sc.scrollTop;
     app.classList.toggle('scrolled', y > 8);
@@ -5955,7 +6017,7 @@ const OV_META = {
   growth: { title: 'Net worth', icon: 'chart.bar.xaxis', action: 'capital-snapshots' }, liabilities: { title: 'Liabilities', icon: 'creditcard', action: 'ov-liabilities' },
   assets: { title: 'Assets', icon: 'building.classical.columns', action: 'ov-assets' }, goal: { title: 'Goals', icon: 'flag', action: 'ov-goal' },
 };
-const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
+const pctText = (n, sign = '') => `${sign}${percentText(n)}`;
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
 /* Whole percents of the parts of a total that add up to 100 (largest remainder). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
 function ovShares(values, total) {
@@ -5999,7 +6061,7 @@ function ovWeekTile(mode = 'normal') {
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
 function ovGrowthMonths() {
-  const ends = [...D.trend.map(([iso, v]) => [iso, v]), [TODAY_ISO, D.netWorth]];
+  const ends = [...D.trend, [TODAY_ISO, D.netWorth]];
   return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
 }
 function ovGrowthTile() {
@@ -6015,28 +6077,30 @@ function ovAssetsTile() {
   const tile = (chart) => ovTile({ ...OV_META.assets, scope: `${tr('As of')} ${fixtureDate(TODAY.label)}`, figure: hero(D.assets), chart });
   if (D.assets === null) return tile('');
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
-  const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]);
-  const parts = all.slice(0, 3), rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
-  const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1]), D.assets);
+  const cents = (v) => Math.round(v * 100), total = cents(D.assets);
+  const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, cents(a.v) + (a.gelPart ? cents(a.gelPart * D.rateGEL) : 0)]), ...D.investments.map((x) => [x.n, cents(x.v)])].sort((a, b) => b[1] - a[1]);
+  const top = all.slice(0, 3), rest = total - top.reduce((s, x) => s + x[1], 0), shown = (rest > 0 ? [...top, [tr('Other'), rest]] : top).map(([n, v]) => [n, v / 100]);
+  const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1] * 100), total);
   if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
-  const tone = [1, 0.6, 0.38, 0.2];
+  const tone = [1, 0.8, 0.64, 0.5]; /* ink strengths that keep 3:1 against the tile in both appearances */
   const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
   const rows = shown.map(([n], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pctText(pct[i])}</b></li>`).join('');
   const label = shown.map(([n, v], i) => `${n} ${fmt(v)} (${pctText(pct[i])})`).join('; ');
   return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`);
 }
-/* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden. The percent stays exact above 100%; only the arc stops at a full ring. */
+/* The first goal (references: saved of target under the figure, the rest as "to go", and the next step). The saved amount is the figure with "of {target}" under it; the ink ring with its exact percent and what is left sit right under it; the next contribution is the foot. Below the target the round caps keep one stroke width of track between them (DESIGN.md §5); the percent stays exact above 100%, and only the arc stops at a full ring. A reached goal says Reached with a check and has no next step. */
 function ovGoalTile() {
   const g = FUND.goals[0];
   if (!g || !(g.target > 0)) return ovTile({ ...OV_META.goal, ...(g ? { title: g.name } : {}), chart: `<p class="tile-note">${tr(g ? 'This goal has no target.' : 'No goals yet')}</p>` });
-  const share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
-  const dash = share >= 1 ? c : Math.min(share * c - sw, c - 2 * sw);
-  const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
+  const share = g.balance / g.target, reached = share >= 1, r = 26, sw = 7, c = 2 * Math.PI * r;
+  const dash = reached ? c : Math.min(share * c - sw, c - 2 * sw);
+  const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${reached ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
   const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
-  const left = share >= 1 ? `<dt>${tr('Status')}</dt><dd>${sf('checkmark.circle.fill')} ${tr('Reached')}</dd>` : `<dt>${tr('Remaining')}</dt><dd>${m((g.target - g.balance) / 100)}</dd>`;
-  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div>${left}</div></dl>`;
-  return ovTile({ ...OV_META.goal, title: g.name, figure: hero(g.balance / 100), chart: `<div class="tile-ring${share >= 1 ? ' reached' : ''}">${ring}${figs}</div>` });
+  const left = reached ? `<p class="tile-left"><b>${sf('checkmark.circle.fill')}${tr('Reached')}</b></p>` : `<p class="tile-left"><b>${m((g.target - g.balance) / 100)}</b><span>${tr('to go')}</span></p>`;
+  const next = !reached && g.next ? `<p class="tile-foot">${sf('calendar')}${msg('ovGoalNext', { amount: fmt(g.next.minor / 100), date: agendaDate(g.next.date, { year: false }) })}</p>` : '';
+  const figure = `${hero(g.balance / 100)}<p class="tile-of">${msg('ovGoalOf', { target: fmt(g.target / 100) })}</p><div class="tile-ring${reached ? ' reached' : ''}">${ring}${left}</div>`;
+  return ovTile({ ...OV_META.goal, title: g.name, figure, chart: next });
 }
 /* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
 function ovLiabilitiesTile() {
@@ -6049,7 +6113,7 @@ function ovLiabilitiesTile() {
   let figure = hero(D.liabilities);
   if (change !== null) {
     const pct = ovPct(change, { sign: true }), digits = String(Math.round(Math.abs(change) * 100));
-    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
+    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '\u202f%' : '%'}</span></div>`;
   }
   const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
   const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
@@ -6101,7 +6165,7 @@ ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
-  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'Open Planning': 'Открыть планирование',
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'to go': 'осталось', 'Open Planning': 'Открыть планирование',
   'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
   'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
@@ -6109,6 +6173,8 @@ Object.assign(MESSAGES, {
   ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],
   ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
   ovGoalSaved: ['Saved of {target}', 'Накоплено из {target}'],
+  ovGoalOf: ['of {target}', 'из {target}'],
+  ovGoalNext: ['Next {amount} on {date}', 'Следующий взнос {amount}, {date}'],
   ovSince: ['Since {date}', 'С {date}'],
   ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],
   ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
@@ -6215,7 +6281,7 @@ Object.assign(MESSAGES, {
   cpGrewMost: ['{chip} grew the most.', 'Наибольший рост — {chip}.'],
   cpAsOf: ['as of {date}', 'на {date}'],
   cpLeftOf: ['{left} left of {limit}', '{left} осталось из {limit}'],
-  cpShare: ['{value}% of expense', '{value} % расходов'],
+  cpShare: ['{value} of expense', '{value} расходов'],
   cpLargest: ['The largest record is {payee} <span class="v">{amount}</span> on {date}.', 'Самая крупная операция — {payee} <span class="v">{amount}</span>, {date}.'],
   cpHiddenEntity: ['{name}. Amounts are hidden.', '{name}. Суммы скрыты.'],
 });
@@ -6311,7 +6377,7 @@ PAGES['category'] = {
     let tail = '';
     if (!hiddenAmounts) {
       if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
-      else tail = { v: msg('cpShare', { value: localizedPercent(expense > 0 ? spent / expense * 100 : 0) }) };
+      else tail = { v: msg('cpShare', { value: percentText(localizedPercent(expense > 0 ? spent / expense * 100 : 0)) }) };
     }
     const cap = capLine([{ b: 'Spent' }, { v: scope.caption }, tail]);
     const largest = records.reduce((best, r) => (best && best.amountMinor <= r.amountMinor ? best : r), null);
@@ -6655,11 +6721,11 @@ const AN = { ai: null, report: { period: true, account: null, category: null }, 
 const AN_LAPTOP = { amount: 1600, hours: 80 }; /* the planned purchase: 0.5 of the September net pay of 3200.00 for 160 paid hours */
 const AN_AI_EXAMPLE = [{ id: 'market', source: 'groceries', target: 'travel' }]; /* the Lari market record of 22 Sep: Groceries → Travel */
 const AN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const AN_MON_RU = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const AN_MON_RU = ['янв.','февр.','мар.','апр.','мая','июн.','июл.','авг.','сент.','окт.','нояб.','дек.']; /* the Intl ru-RU short form, as in 1–24 сент. */
 /* day and month joined with U+00A0; the Russian month without a period */
 const anDate = (iso) => { const d = Number(iso.slice(8, 10)), mo = Number(iso.slice(5, 7)) - 1; return `${d} ${S.lang === 'ru' ? AN_MON_RU[mo] : AN_MON[mo]}`; };
 const anToday = () => anDate('2026-09-' + String(TODAY.d).padStart(2, '0'));
-const anPct = (n) => (S.lang === 'ru' ? `${n} %` : `${n}%`);
+const anPct = (n) => percentText(n);
 /* a category share is shown with the two decimals of the strip and the category rows, never rounded to a whole percent */
 const anShare = (value) => anPct(localizedPercent(value / D.expense * 100));
 const anRecords = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
@@ -6982,6 +7048,165 @@ ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
     + `<h3>${tr('Account')}</h3><div class="rows">${accounts.map((a) => row({ lead: `<div class="g">${lc('landmark')}</div>`, t: esc(a), s: AN.report.account === a ? tr('Selected') : '', route: 'an-filter-set:account:' + a, chev: false })).join('')}</div>`
     + `<h3>${tr('Category')}</h3><div class="rows">${cats.map((id) => row({ lead: glyph(id), t: esc(categoryName(id)), s: AN.report.category === id ? tr('Selected') : '', route: 'an-filter-set:category:' + id, chev: false })).join('')}</div>`, false, el);
 };
+/* ===== 4. Places report: the spending map. MapKit Map in the muted standard style with one Annotation per place, a place card, and the list as its equivalent (DESIGN.md §8). The SVG streets are a stand-in for MapKit. A place keeps its name, address, and map position (owner decision 2026-10-11). Prefix spm. ===== */
+/* The place store. x and y put the pin in the visible map region, in percent of its size, and are null for a place without a map position; native work reads Place.location. A record refers to its place by placeKey, the index in AN_PLACES (append only), and shows the place name in location (native: LedgerEventAnnotations.place). Two places with one name stay separate. ref names the Apple Maps result that a place came from (native: the map item identifier). ids seeds the fixture records. */
+const AN_PLACES = [
+  { name: 'Corner Supermarket', address: '14 Chavchavadze Ave, Tbilisi', x: 22, y: 8, ids: ['groceries-2', 'groceries-9', 'groceries-13', 'supermarket'] },
+  { name: 'Riverside Kitchen', address: '7 Erekle II St, Tbilisi', x: 52, y: 24, ids: ['dinner-3', 'dinner-5', 'dinner-17'] },
+  { name: 'Old Town Bistro', address: '21 Leselidze St, Tbilisi', x: 80, y: 14, ids: ['lunch'] },
+  { name: 'Morning Coffee', address: '3 Abashidze St, Tbilisi', x: 12, y: 46, ids: ['coffee'] },
+  { name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56, ids: ['groceries-6', 'market'], ref: 'mk-central-market' },
+  { name: 'City Pharmacy', address: '40 Rustaveli Ave, Tbilisi', x: 48, y: 78, ids: ['pharmacy'] },
+  { name: 'Vake Clinic', address: '9 Paliashvili St, Tbilisi', x: 16, y: 94, ids: ['health-16'] },
+  { name: 'Tbilisi, city centre', address: '', x: 38, y: 54, ids: [], here: true }, /* Use current place on the Location level; the person's position when location is allowed */
+];
+AN_PLACES.forEach((p, key) => p.ids.forEach((id) => { RECORD_EXTRAS[id] = { ...(RECORD_EXTRAS[id] || {}), location: p.name, placeKey: key }; }));
+const SPM = { view: 'map', sel: -1, filter: { account: null, category: null } }; /* sel is a place key, so a re-sort after an edit keeps the selected place; filter narrows the Analytics scope to one account or category */
+const spmAt = (r) => (recordView(r.id) || r).placeKey ?? null;
+const spmOnMap = (key) => Number.isInteger(key) && AN_PLACES[key] != null && AN_PLACES[key].x != null;
+const spmAtText = (n) => (S.lang === 'ru' ? `потрачено в ${n} ${new Intl.PluralRules('ru-RU').select(n) === 'one' ? 'месте' : 'местах'}` : `spent at ${n} ${n === 1 ? 'place' : 'places'}`);
+/* the expense of the scope by place with the ledger rules (recIsSpend, actualSum): a refund lowers the total of its place, an excluded record counts nowhere; the places with a map position, largest total first, and the records with no place or a place without a position */
+function anPlaces() {
+  const f = SPM.filter, spend = analyticsScope().records.filter((r) => recIsSpend(r) && (!f.account || r.account === f.account) && (!f.category || r.category === f.category));
+  const on = AN_PLACES.map((p, key) => {
+    if (!spmOnMap(key)) return null;
+    const records = spend.filter((r) => spmAt(r) === key).sort((a, b) => b.date.localeCompare(a.date));
+    if (!records.length) return null;
+    const cat = [...new Set(records.map((r) => r.category))].map((c) => [c, actualSum(records.filter((r) => r.category === c), -1)]).sort((a, b) => b[1] - a[1])[0][0];
+    return { ...p, key, records, cat, mixed: new Set(records.map((r) => r.category)).size > 1, minor: actualSum(records, -1), last: records[0].date };
+  }).filter(Boolean).sort((a, b) => b.minor - a.minor);
+  const off = spend.filter((r) => !spmOnMap(spmAt(r))), noPlace = off.filter((r) => !AN_PLACES[spmAt(r)]);
+  return { on, off, noPlace, noPosition: off.filter((r) => !noPlace.includes(r)), minor: actualSum(on.flatMap((p) => p.records), -1) };
+}
+const spmCatLabel = (p) => (p.mixed ? msg('spmMostly', { category: categoryName(p.cat) }) : categoryName(p.cat)); /* the largest category, named as such when the place has records in more than one */
+const spmFilterChips = () => [SPM.filter.account && { id: 'account', spec: { kind: 'account', name: SPM.filter.account, icon: 'landmark' }, name: SPM.filter.account }, SPM.filter.category && { id: 'category', spec: SPM.filter.category, name: categoryName(SPM.filter.category) }].filter(Boolean);
+const spmChips = () => { const chips = spmFilterChips(); return chips.length ? `<div class="spm-chips" role="group" aria-label="${esc(tr('Filters'))}">${chips.map((c) => `<span class="an-fi">${echip(c.spec)}<button type="button" class="an-fx" data-action="spm-filter:${c.id}:" aria-label="${esc(msg('anRemoveLabel', { name: c.name }))}">${sf('xmark.circle.fill')}</button></span>`).join('')}</div>` : ''; };
+const spmSpent = (d) => `${m(d.minor / 100)} ${esc(spmAtText(d.on.length))}`;
+const spmCount = (records) => `${esc(anRecords(records.length))} · ${m(actualSum(records, -1) / 100)}`;
+/* the conversion basis wherever a total includes a converted record (DESIGN.md §8) */
+const spmConv = (records) => (records.some((r) => r.originalAmount) ? `<p class="spm-note">${esc(tr('Includes amounts converted at the rate of each record.'))}</p>` : '');
+const anPlacesLine = () => { const d = anPlaces(); return `${esc(analyticsScope().caption)} · ${d.on.length ? spmSpent(d) : esc(tr('No expense in this period has a place.'))}`; };
+const spmMap = () => `<svg class="spm-streets" viewBox="0 0 100 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false"><rect class="land" x="-200" y="-200" width="500" height="560"/>
+  <path class="park" d="M4 104L28 98L32 122L8 128Z"/><path class="park" d="M72 66L94 60L97 82L76 88Z"/><path class="park" d="M60 112L84 108L86 128L62 132Z"/>
+  <path class="water" d="M-60 172C14 120 30 112 44 92S64 52 76 40S96 16 160 -20"/>
+  <path class="road" d="M-60 14L160 8M-60 50L160 42M-60 92L160 100M-60 116L160 126M-60 140L160 150M12 -40L16 200M46 -40L42 200M82 -40L88 200M24 70L70 20M30 160L92 92"/>
+  <path class="road major" d="M-60 30L160 22M-60 72L160 82M28 -40L34 200M62 -40L58 200"/></svg>`;
+function spmPin(p) {
+  const sel = SPM.sel === p.key, label = [p.name, p.address, spmCatLabel(p), hiddenAmounts ? '' : fmt(p.minor / 100), anRecords(p.records.length)].filter(Boolean).join(', ');
+  return `<button type="button" class="spm-pin${sel ? ' sel' : ''}" style="left:${p.x}%;top:${p.y}%;${cc(p.cat)}" data-action="spm-pin:${p.key}" data-key="${p.key}" aria-pressed="${sel}" aria-label="${esc(label)}"><span class="spm-dot">${lc(CAT[p.cat][1], { size: 18 })}</span>${hiddenAmounts ? '' : `<span class="spm-amt">${fmt(p.minor / 100)}</span>`}</button>`;
+}
+/* the card: the scope summary until a pin is selected, then the place with its total, records, and latest record for the scope (the native sheet at a small detent with background interaction) */
+function spmCard(d, sel = SPM.sel) {
+  const p = d.on.find((x) => x.key === sel), scope = analyticsScope(), when = `<p class="spm-note">${esc(scope.caption)} · ${esc(tr(scope.status))}</p>`;
+  if (!p) {
+    const loc = REC.panel.location === 'denied' ? `<p class="spm-note spm-loc">${sf('location.slash')}<span>${esc(tr('Location is off. Saved places are shown.'))}</span></p>` : '';
+    const offRow = d.off.length ? `<button type="button" class="spm-offrow" data-action="spm-off">${sf('list.bullet')}<span>${esc(tr('Not on the map'))}: ${spmCount(d.off)}</span></button>` : ''; /* a list of records; location.slash keeps its one meaning, location access off */
+    const sum = d.on.length ? `<p class="spm-sum">${spmSpent(d)}</p>${when}${spmConv(d.on.flatMap((x) => x.records))}` : `<p class="spm-sum">${esc(tr('No expense in this period has a place.'))}</p><p class="spm-note">${esc(tr('Add a place in the Location field of a record.'))}</p>${when}`;
+    return `<section class="spm-card" aria-label="${esc(tr('Places'))}">${spmChips()}${sum}${loc}${offRow}</section>`;
+  }
+  /* the address has its own line, so it never breaks after the category; the category line names the largest category */
+  return `<section class="spm-card" aria-labelledby="spm-name"><div class="spm-head">${glyph(p.cat)}<div class="spm-tx"><h2 id="spm-name" tabindex="-1">${esc(p.name)}</h2>${p.address ? `<p>${esc(p.address)}</p>` : ''}<p>${esc(spmCatLabel(p))}</p></div><button type="button" class="spm-x" data-action="spm-pin:-1" aria-label="${esc(tr('Close'))}"><span>${sf('xmark')}</span></button></div>`
+    + `<dl class="spm-stats"><div><dt>${esc(tr('Total spent'))}</dt><dd>${m(p.minor / 100)}</dd></div><div><dt>${esc(tr('Records'))}</dt><dd>${p.records.length}</dd></div><div><dt>${esc(tr('Latest record'))}</dt><dd>${esc(anDate(p.last))}</dd></div></dl>`
+    + `${when}${spmConv(p.records)}<button type="button" class="spm-act" data-action="spm-records:${p.key}">${esc(tr('Show records'))}</button></section>`;
+}
+/* the list equivalent: the same places and totals as rows, and the records with no place on the map */
+function spmList(d) {
+  const scope = analyticsScope();
+  /* a row shows its place on the map, with the place card, as a pin does */
+  const rows = d.on.map((p) => row({ lead: glyph(p.cat), t: esc(p.name), s: esc([p.address, anRecords(p.records.length), anDate(p.last)].filter(Boolean).join(' · ')), amt: m(p.minor / 100), route: `spm-show:${p.key}` }));
+  if (d.off.length) rows.push(row({ lead: `<div class="g">${sf('list.bullet')}</div>`, t: esc(tr('Not on the map')), s: esc(anRecords(d.off.length)), amt: m(actualSum(d.off, -1) / 100), route: 'spm-off' }));
+  const conv = d.on.concat({ records: d.off }).some((p) => p.records.some((r) => r.originalAmount)) ? `<div class="cap">${esc(tr('Includes amounts converted at the rate of each record.'))}</div>` : '';
+  const body = d.on.length ? sec({ title: 'All places', chev: false, body: `<div class="rows">${rows.join('')}</div>` }) : `<p class="private-note">${esc(tr('No expense in this period has a place.'))} ${esc(tr('Add a place in the Location field of a record.'))}</p>${d.off.length ? `<div class="rows">${rows.join('')}</div>` : ''}`;
+  /* the same inline title and period subtitle as the map; the space stays the one of Analytics */
+  return `<div class="lead">${spmChips()}${hiddenAmounts ? anHiddenHero() : hero(d.minor / 100)}<div class="cap">${esc(scope.caption)} · ${esc(spmAtText(d.on.length))}</div>${conv}</div><div class="page">${body}</div>`;
+}
+/* the summary card comes first in the reading order (title and scope, result, then detail; DESIGN.md §11); CSS keeps it at the bottom */
+function anPlacesPage() {
+  const d = anPlaces();
+  if (SPM.view === 'list') return spmList(d);
+  const here = AN_PLACES.find((x) => x.here), allowed = REC.panel.location === 'allowed';
+  const me = allowed ? `<span class="spm-me" style="left:${here.x}%;top:${here.y}%" role="img" aria-label="${esc(tr('Your location'))}"></span>` : '';
+  const locate = allowed ? `<button type="button" class="spm-ctl glass" data-action="spm-locate" aria-label="${esc(tr('Show my location'))}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.6l7.4 2.5 2.5 7.4z" fill="currentColor"/></svg></button>` : ''; /* MapUserLocationButton */
+  return `<div class="spm" role="region" aria-label="${esc(tr('Spending map'))}"><div class="spm-bottom"><div class="spm-row"><span class="spm-legal" aria-hidden="true">${esc(tr('Maps'))} <span>${esc(tr('Legal'))}</span></span>${locate}</div>${spmCard(d)}</div>`
+    + `<div class="spm-map">${spmMap()}<div class="spm-pins">${me}${d.on.map(spmPin).join('')}</div></div></div>`;
+}
+/* MapKit fits the annotations into the safe area between the toolbar and the sheet. After each render: the card detent is the tallest card state (the summary and each place), at most a third of the map, so selecting a place changes no height; the pin region is measured between the toolbar and the card with the attribution, so no pin is ever under them (native: .safeAreaPadding with the detent height). */
+function spmFit() {
+  const map = document.querySelector('.spm-map'); if (!map) return;
+  map.addEventListener('click', () => { if (SPM.sel >= 0) spmSelect(-1); }); /* a tap on the map closes the card; a pin click stops its own event */
+  if (typeof map.getBoundingClientRect !== 'function') return;
+  const bottom = document.querySelector('.spm-bottom'), card = bottom.querySelector('.spm-card'), d = anPlaces(), probe = document.createElement('div');
+  probe.className = 'spm-probe'; bottom.appendChild(probe);
+  const heights = [-1, ...d.on.map((p) => p.key)].map((key) => { probe.innerHTML = spmCard(d, key); return probe.firstElementChild.offsetHeight; });
+  probe.remove();
+  const detent = Math.min(Math.max(...heights), Math.round(map.offsetHeight / 3));
+  card.style.height = detent + 'px';
+  const box = map.getBoundingClientRect(), scale = map.offsetHeight ? box.height / map.offsetHeight : 1, stack = bottom.getBoundingClientRect(), pins = document.querySelector('.spm-pins');
+  const below = Math.ceil((document.querySelector('.toolbar').getBoundingClientRect().bottom - box.top) / scale);
+  pins.style.top = below + 48 + 'px'; /* on iPad the card is a trailing column, and the pins use the full width above it */
+  pins.style.bottom = Math.ceil((box.bottom - stack.top) / scale) + 16 + 'px';
+}
+const spmRenderPrev = render;
+render = function (...args) { const r = spmRenderPrev.apply(this, args); if (pageDef()?.key === 'places') spmFit(); return r; };
+function spmSelect(key) {
+  const was = SPM.sel;
+  SPM.sel = anPlaces().on.some((p) => p.key === key) ? key : -1; render();
+  const still = prefersReducedMotion() || SPM.sel === was; /* Reduced: the pin and the card change at once (DESIGN.md §10); a tap on the selected pin keeps it, as in MapKit */
+  if (SPM.sel >= 0) {
+    if (!still) moAnimate(document.querySelector('.spm-pin.sel .spm-dot'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], { dur: '--mo-dur-short', ease: '--mo-ease-select' });
+    if (!still) moAnimate(document.querySelector('.spm-card'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }); /* one detent: the content crossfades, the card keeps its height */
+    document.getElementById('spm-name')?.focus({ preventScroll: true }); /* VoiceOver reads the place name first */
+  } else if (was >= 0) document.querySelector(`.spm-pin[data-key="${was}"]`)?.focus({ preventScroll: true }); /* a closed card returns focus to its pin */
+}
+PAGES['places'] = {
+  get cls() { return SPM.view === 'map' ? 'page-places' : 'page-places-list'; },
+  body: anPlacesPage,
+  /* the scope caption is the navigation subtitle, so the period stays visible on the map */
+  toolbar: () => { const n = spmFilterChips().length; return backToolbar('Places', 'page-close', `<button class="tb glass" type="button" data-action="spm-filters" aria-label="${esc(n ? msg('anFiltersLabel', { n }) : tr('Filters'))}">${sf('line.3.horizontal.decrease')}</button><button class="tb glass" type="button" data-action="spm-view" aria-label="${esc(tr(SPM.view === 'map' ? 'Show as list' : 'Show on map'))}">${sf(SPM.view === 'map' ? 'list.bullet' : 'map')}</button>`, analyticsScope().caption); },
+};
+ACTION_HANDLERS['places-page'] = () => { SPM.view = 'map'; SPM.sel = -1; SPM.filter = { account: null, category: null }; UI.page = 'places'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); };
+const spmPrevClose = ACTION_HANDLERS['page-close'];
+ACTION_HANDLERS['page-close'] = (...a) => { const from = pageDef()?.key === 'places', r = spmPrevClose(...a); if (from) document.querySelector('[data-action="places-page"]')?.focus({ preventScroll: true }); return r; }; /* Back returns focus to the Places row */
+ACTION_HANDLERS['spm-view'] = () => { SPM.view = SPM.view === 'map' ? 'list' : 'map'; SPM.sel = -1; render(); document.querySelector('[data-action="spm-view"]')?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['spm-pin'] = (arg) => { spmSelect(Number(arg)); };
+ACTION_HANDLERS['spm-show'] = (arg) => { SPM.view = 'map'; spmSelect(Number(arg)); }; /* a list row opens its place on the map */
+ACTION_HANDLERS['spm-locate'] = () => { /* MapUserLocationButton: the camera returns to the person's position; here the card closes and the position pulses */
+  if (SPM.sel >= 0) spmSelect(-1);
+  if (!prefersReducedMotion()) moAnimate(document.querySelector('.spm-me'), [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { dur: '--mo-dur-medium' });
+  document.querySelector('[data-action="spm-locate"]')?.focus({ preventScroll: true });
+};
+/* the filters of the report: the Analytics period (the same Week, Month, and Year as Analytics), one account, and one category; the sheet lists only values with expense in the scope */
+function spmFilterBody() {
+  const spend = analyticsScope().records.filter(recIsSpend), offset = UI.period.analytics || 0;
+  const accounts = [...new Set(spend.map((r) => r.account))], cats = Object.keys(CAT).filter((id) => spend.some((r) => r.category === id));
+  const period = stGroup(esc(tr('Period')), ['Week', 'Month', 'Year'].map((v) => stCell(v, { check: (UI.range || 'Month') === v, action: 'segment:Period:' + v })), { role: 'radiogroup', foot: esc(analyticsScope().caption) });
+  const steps = recGroup('', [stCell('Previous period', { action: 'period:previous' }), offset < 0 ? stCell('Next period', { action: 'period:next' }) : ''].filter(Boolean));
+  const account = stGroup(esc(tr('Account')), [stCell('All accounts', { check: !SPM.filter.account, action: 'spm-filter:account:' }), ...accounts.map((a) => stCell(esc(a), { raw: true, check: SPM.filter.account === a, action: 'spm-filter:account:' + a }))], { role: 'radiogroup' });
+  const category = stGroup(esc(tr('Category')), [stCell('All categories', { check: !SPM.filter.category, action: 'spm-filter:category:' }), ...cats.map((c) => stCell(esc(categoryName(c)), { raw: true, lead: glyph(c), check: SPM.filter.category === c, action: 'spm-filter:category:' + c }))], { role: 'radiogroup' });
+  return `${period}${steps}${account}${category}`;
+}
+ACTION_HANDLERS['spm-filters'] = () => { showSheet(() => 'Filters', spmFilterBody); };
+ACTION_HANDLERS['spm-filter'] = (arg) => {
+  const i = arg.indexOf(':'), field = arg.slice(0, i), value = arg.slice(i + 1) || null; if (field !== 'account' && field !== 'category') return;
+  SPM.filter = { ...SPM.filter, [field]: value }; SPM.sel = -1; render();
+  (document.querySelector(`[data-action="spm-filter:${field}:${value || ''}"]`) || document.querySelector('[data-action="spm-filters"]'))?.focus({ preventScroll: true });
+};
+ACTION_HANDLERS['spm-records'] = (arg) => { const p = anPlaces().on.find((x) => x.key === Number(arg)); if (!p) return; showSheet(() => p.name, () => `${p.address ? `<p>${esc(p.address)}</p>` : ''}<p>${spmCount(p.records)}</p><div class="rows">${p.records.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
+/* Not on the map has two causes, each with its own fix: no place, or a place without a map position */
+ACTION_HANDLERS['spm-off'] = () => { const d = anPlaces(); showSheet(() => 'Not on the map', () => `<p>${spmCount(d.off)}</p>`
+  + [['No place', 'Add a place in the Location field of a record.', d.noPlace], ['No map position', 'Search for the place in the Location field of a record to keep its map position.', d.noPosition]].filter(([, , rs]) => rs.length)
+    .map(([h, help, rs]) => `<h3>${esc(tr(h))} · ${esc(anRecords(rs.length))}</h3><p class="help">${esc(tr(help))}</p><div class="rows">${rs.map((r) => anRecordRow(r, { category: true })).join('')}</div>`).join('')); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageDef()?.key === 'places' && SPM.sel >= 0 && !UI.sheet && !UI.menu) { e.preventDefault(); spmSelect(-1); } }); /* iPad keyboard: Escape closes the place card */
+Object.assign(RU_COPY, {
+  'Places': 'Места', 'Places report': 'Отчёт по местам', 'All places': 'Все места', 'Spending map': 'Карта расходов', 'Total spent': 'Потрачено', 'Records': 'Операции', 'Latest record': 'Последняя операция',
+  'Not on the map': 'Не на карте', 'Show as list': 'Показать списком', 'Show on map': 'Показать на карте', 'Maps': 'Карты', 'Legal': 'Правовая информация',
+  'No expense in this period has a place.': 'Ни у одного расхода за этот период нет места.', 'Add a place in the Location field of a record.': 'Добавьте место в поле «Место» у операции.',
+  'Your location': 'Ваше местоположение', 'Location is off. Saved places are shown.': 'Доступ к местоположению выключен. Сохранённые места показаны.',
+  'Includes amounts converted at the rate of each record.': 'Включает суммы, пересчитанные по курсу каждой операции.',
+  'No place': 'Нет места', 'No map position': 'Нет положения на карте', 'Search for the place in the Location field of a record to keep its map position.': 'Найдите место поиском в поле «Место» у операции, чтобы сохранить его положение на карте.',
+  'Show my location': 'Показать моё местоположение', 'All accounts': 'Все счета', 'All categories': 'Все категории', 'Previous period': 'Предыдущий период', 'Next period': 'Следующий период',
+});
+Object.assign(MESSAGES, { spmMostly: ['Mostly {category}', 'В основном: {category}'] });
 /* /LANE:analytics JS */
 /* LANE:settings JS (owned by the settings lane: the space avatar, the space menu, Settings by scope, spaces and members, first-launch setup, the app lock, and the sync, backup, AI, and data pages; keep this block in place)
    DESIGN.md §3: one consistent account or space menu holds settings, privacy, and membership; the avatar at the leading toolbar edge opens it on every root screen and the space subtitle keeps the quick switcher.
@@ -8427,7 +8652,7 @@ const recSnap = (d) => JSON.stringify([d.kind, d.amount, d.cur, d.account, d.pay
 function recNewDraft(o = {}) {
   const kind = o.kind || 'Expense', account = o.account || recDefaultAccount(), a = recAcctByName(account);
   const d = { kind, mode: ST.entry === 'amount' && kind === 'Expense' && !o.edit ? 'amount' : 'full', method: 'form', amount: '', cur: a ? a.units[0] : 'EUR', curChosen: false, account, payee: '', cat: '', catFromRule: '', catManual: false, note: '', tags: [], date: REC_TODAY,
-    context: undefined, excluded: false, location: null, attachment: null, rate: null, moreOpen: REC.moreOpen, dupDismissed: '', draftId: null, reviewIndex: null, source: null, dirty: false, saveToken: '', invalid: '', origin: null, ...o };
+    context: undefined, excluded: false, location: null, placeKey: null, placeNew: null, attachment: null, rate: null, moreOpen: REC.moreOpen, dupDismissed: '', draftId: null, reviewIndex: null, source: null, dirty: false, saveToken: '', invalid: '', origin: null, ...o };
   if (hiddenAmounts) d.amount = ''; /* only the digits that are typed now may show */
   d.acctManual = !!o.account; d.tagsManual = !!o.tags; /* S6: an account or tags that the caller gave are the person's choice */
   REC_TYPES[kind]?.init?.(d);
@@ -8501,7 +8726,7 @@ function recSave(d) {
     const title = payee || (row ? row.name : income ? categoryName('income') : refund ? tr('Refund') : tr('Record'));
     const rec = { id, space: sp.id, demo, date: d.date, category, title, account: d.account, amount: recDec(sign * q.eurMinor, 'EUR'), kind: refund ? 'refund' : income ? 'income' : 'expense', cur: q.cur, curMinor: sign * q.curMinor, unit: q.unit, unitMinor: sign * q.unitMinor, source: d.method === 'draft' && d.aiSource ? d.aiSource : d.method, pending: recSyncWaits() }; /* S7: a resumed draft keeps the capture that it came from */
     if (q.cur !== 'EUR') rec.originalAmount = recSymbolOf(q.cur) + recDec(q.curMinor, q.cur);
-    if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) rec.location = d.location; if (d.evidence) rec.evidence = d.evidence; /* S7 */
+    if (d.attachment) { rec.attachment = d.attachment.name; rec.attachInfo = { ...d.attachment }; } if (d.location) { rec.location = d.location; rec.placeKey = d.placeNew ? recPlaceCommit({ place: d.placeNew }) : d.placeKey; } if (d.evidence) rec.evidence = d.evidence; /* S7 */
     if (payee) rec.payee = payee; if (d.note.trim()) rec.note = d.note.trim(); if (d.tags.length) rec.tags = [...d.tags]; if (d.context) rec.trip = d.context; if (d.excluded) rec.excluded = true;
     if (refund && d.refundOf) rec.refundOf = d.refundOf; if (d.planId) { rec.planId = d.planId; rec.planDate = d.planDate; }
     if (cs.catId) { rec.catName = cs.catName; rec.catSym = cs.catSym; rec.catId = cs.catId; }
@@ -9492,7 +9717,7 @@ function recOpenRefund(id, el) {
   const r = recOrigOf(id); if (!r || isReadOnly() || r.amountMinor >= 0 || r.kind === 'refund') return;
   const o = recParseOriginal(r.originalAmount), cur = o ? o.cur : 'EUR', minor = o ? o.minor : Math.abs(r.amountMinor);
   UI.entry = null;
-  recOpenEntry({ kind: 'Refund', method: 'refund', mode: 'full', refundOf: r.id, refundFixed: true, payee: payeeOf(r), cat: r.category in CAT && r.category !== 'uncat' && recCats('Refund').some((c) => c.id === r.category) ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), fresh: true }, el);
+  recOpenEntry({ kind: 'Refund', method: 'refund', mode: 'full', refundOf: r.id, refundFixed: true, payee: payeeOf(r), cat: r.category in CAT && r.category !== 'uncat' && recCats('Refund').some((c) => c.id === r.category) ? r.category : '', catManual: true, account: r.account, cur, curChosen: true, amount: hiddenAmounts ? '' : recAmtPlain(minor, cur), location: (recordView(r.id) || r).location || null, placeKey: (recordView(r.id) || r).placeKey ?? null, fresh: true }, el); /* the refund keeps the place of the purchase, so it lowers that place in the Places report */
 }
 function recLinkBody() {
   const sp = stSpace(), list = (stOwn() ? D.ledger : recSpaceRecords(sp).map((r) => ({ ...r, amountMinor: actualMinor(r.amount) }))).filter((x) => x.amountMinor < 0 && x.kind !== 'refund' && !x.groupId).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 12);
@@ -9502,7 +9727,7 @@ function recLinkBody() {
 Object.assign(ACTION_HANDLERS, {
   'rec-refund': (_a, el) => { const id = UI.page && UI.page.startsWith('record:') ? UI.page.slice(7) : currentRecordId(); if (id) recOpenRefund(id, el); },
   'entry-link': (_a, el) => { recRetain(); recOpen('link', () => 'Link purchase', recLinkBody, el); },
-  'entry-link-pick': (id) => { const d = UI.entry, r = recOrigOf(id); if (!d || !r) return; d.refundOf = id; if (!d.payee.trim()) d.payee = payeeOf(r); if (!d.cat && r.category in CAT && recCats('Refund').some((c) => c.id === r.category)) { d.cat = r.category; d.catManual = true; } backToSourceRecords(); },
+  'entry-link-pick': (id) => { const d = UI.entry, r = recOrigOf(id); if (!d || !r) return; d.refundOf = id; if (!d.location) { const v = recordView(r.id) || r; d.location = v.location || null; d.placeKey = v.placeKey ?? null; d.placeNew = null; } /* the refund keeps the place of the purchase */ if (!d.payee.trim()) d.payee = payeeOf(r); if (!d.cat && r.category in CAT && recCats('Refund').some((c) => c.id === r.category)) { d.cat = r.category; d.catManual = true; } backToSourceRecords(); },
   'entry-unlink': () => { const d = UI.entry; if (!d) return; recRetain(); d.refundOf = ''; recRedraw('entry-amount'); },
   'entry-refund-view': (_a, el) => { const d = UI.entry, r = d && recOrigOf(d.refundOf); if (!r) return; recRetain(); REC.dupView = r; recOpen('dup', () => 'Original', recDupViewBody, el); },
 });
@@ -12166,31 +12391,69 @@ Object.assign(ACTION_HANDLERS, {
   'rec-att-view': (_a, el) => { if (!UI.sheet || !UI.sheet.key || !UI.sheet.key.startsWith('rec:attach')) { const id = currentRecordId(); if (!id) return; REC.att = { target: { kind: 'record', id }, err: null }; } if (!REC.att) return; recOpen('attach-view', () => 'Attachment', recAttViewBody, el); },
 });
 
-/* ----- location: a place name, never coordinates ----- */
-const REC_PLACE_HERE = 'Tbilisi, city centre';
+/* ----- location: a place with its map position (owner decision 2026-10-11: the Places map reads the position). The record keeps placeKey, the key of its place in AN_PLACES, and the place name in location. Search lists saved places and Apple Maps results, so a chosen place keeps its address and position; a name saved without a choice is a new place without a map position. ----- */
+/* synthetic Apple Maps results for the typed text (native: MKLocalSearchCompleter, then MKLocalSearch for the chosen completion); ref stands in for the map item identifier */
+const REC_PLACE_SEARCH = [
+  { ref: 'mk-corner-pekini', name: 'Corner Supermarket', address: '5 Pekini Ave, Tbilisi', x: 88, y: 36 },
+  { ref: 'mk-central-market', name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56 },
+  { ref: 'mk-fabrika', name: 'Fabrika Café', address: '8 Egnate Ninoshvili St, Tbilisi', x: 30, y: 26 },
+  { ref: 'mk-dry-bridge', name: 'Dry Bridge Market', address: 'Dry Bridge, Tbilisi', x: 64, y: 70 },
+];
+const recPlaceHere = () => AN_PLACES.findIndex((p) => p.here); /* Use current place: the reverse-geocoded current position */
 const recLocNow = (t) => t.kind === 'draft' ? (UI.entry && UI.entry.location) || '' : ((recordView(t.id) || {}).location || '');
+const recLocKeyNow = (t) => (t.kind === 'draft' ? UI.entry && UI.entry.placeKey : (recordView(t.id) || {}).placeKey) ?? null;
+/* the suggestions for the typed text: saved places first, then the Apple Maps results that are not saved yet; one choice is checked */
+function recLocSuggest() {
+  const l = REC.loc, query = String(l.place).trim().toLowerCase(); if (!l.typed || !query) return '';
+  const hit = (x) => `${x.name} ${x.address}`.toLowerCase().includes(query); /* the name or the address, as the completer matches */
+  const saved = AN_PLACES.map((p, key) => ({ p, key })).filter(({ p }) => hit(p));
+  const found = REC_PLACE_SEARCH.map((r, i) => ({ r, i })).filter(({ r }) => hit(r) && !AN_PLACES.some((p) => p.ref === r.ref));
+  const cell = (name, sub, check, action) => stCell(esc(name), { raw: true, sub: esc(sub), check, action });
+  const groups = [];
+  if (saved.length) groups.push(recGroup(esc(tr('Saved places')), saved.map(({ p, key }) => cell(p.name, p.address || (p.x == null ? tr('No map position') : ''), l.key === key, 'rec-loc-pick:' + key)), { role: 'radiogroup' }));
+  if (found.length) groups.push(recGroup(esc(tr('Apple Maps')), found.map(({ r, i }) => cell(r.name, r.address, l.result === i, 'rec-loc-result:' + i)), { role: 'radiogroup' }));
+  const help = groups.length ? 'Choose a result to keep its map position. Done without a choice saves the name without a map position.' : 'No results. Done saves the name without a map position.';
+  return `${groups.join('')}<p class="help st-foot">${esc(tr(help))}</p>`;
+}
 function recLocBody() {
   const l = REC.loc; if (!l) return '';
   const denied = REC.panel.location === 'denied', cur = recLocNow(l.target);
   const err = l.err ? `<div class="rec-note" role="alert">${sf('exclamationmark.triangle')}<div><b>${esc(tr('Could not save'))}</b><div>${esc(tr('The old place is kept.'))}</div><div class="acts"><button type="button" id="rec-loc-retry" data-action="rec-loc-retry">${esc(tr('Retry'))}</button></div></div></div>` : '';
-  const ban = denied ? recBanner(tr('Location is off'), tr('Location access is off for Veyrandi. You can still type a place.'), [{ label: tr('Open Settings'), action: 'st-na:Open Settings' }], 'location.slash') : '';
-  const foot = ST.ai.route === 'device' ? 'Location stays on your devices and is not sent for analysis.' : 'Location is not sent for analysis.';
-  return `${ban}${err}${recGroup('', [recCell('Use current place', '', { icon: 'mappin.and.ellipse', action: 'rec-loc-here' })])}${recField('rec-place', tr('Place'), l.place, { max: 80 })}${cur ? recGroup('', [stCell('Remove location', { icon: 'trash', cls: 'danger', action: 'rec-loc-remove' })]) : ''}<p class="help st-foot">${esc(tr(foot))}</p>`;
+  const ban = denied ? recBanner(tr('Location is off'), tr('Location access is off for Veyrandi. You can still search for a place.'), [{ label: tr('Open Settings'), action: 'st-na:Open Settings' }], 'location.slash') : '';
+  /* what leaves the device: search and map tiles go to Apple Maps; a shared space syncs the place to its members; analysis never gets it */
+  const foot = [tr('Place search and the map use Apple Maps, which receives the search text or the map area.'), stSpace().shared ? tr('Members of this space see the place.') : '', tr('Location is not sent for analysis.')].filter(Boolean).join(' ');
+  return `${ban}${err}${recGroup('', [recCell('Use current place', '', { icon: 'mappin.and.ellipse', action: 'rec-loc-here' })])}${recField('rec-place', tr('Place'), l.place, { max: 80 })}<div id="rec-loc-sug">${recLocSuggest()}</div>${cur ? recGroup('', [stCell('Remove location', { icon: 'trash', cls: 'danger', action: 'rec-loc-remove' })]) : ''}<p class="help st-foot" id="rec-loc-foot">${esc(foot)}</p>`;
 }
+/* the place that Done saves, without a write: { key } of a saved place, or { place } that is added only when the record or the entry is saved. In order: the chosen saved place; the chosen result; the current place of the record when its name was retyped; the one saved place with exactly this name; else a new place without a map position. Two saved places with one name need a choice. */
+function recLocResolve(l) {
+  const name = String(l.place).trim(); if (!name) return { key: null };
+  if (l.key != null && AN_PLACES[l.key]?.name === name) return { key: l.key };
+  const res = l.result != null ? REC_PLACE_SEARCH[l.result] : null;
+  if (res && res.name === name) {
+    const at = AN_PLACES.findIndex((p) => p.ref === res.ref);
+    return at >= 0 ? { key: at } : { place: { name: res.name, address: res.address, x: res.x, y: res.y, ids: [], ref: res.ref } };
+  }
+  const was = recLocKeyNow(l.target); if (was != null && AN_PLACES[was]?.name === name) return { key: was };
+  const same = AN_PLACES.map((p, key) => key).filter((key) => AN_PLACES[key].name.toLowerCase() === name.toLowerCase());
+  return same.length === 1 ? { key: same[0] } : { place: { name, address: '', x: null, y: null, ids: [] } };
+}
+const recPlaceCommit = (res) => { if (!res.place) return res.key; AN_PLACES.push(res.place); return AN_PLACES.length - 1; }; /* in the same write as the record (native: one transaction) */
 function recLocOpen(target, el) {
   if (isReadOnly()) return; if (target.kind === 'draft') recRetain();
-  REC.loc = { target, place: recLocNow(target), err: false };
+  REC.loc = { target, place: recLocNow(target), key: recLocKeyNow(target), result: null, typed: false, err: false };
   recOpen('location', () => 'Location', recLocBody, el, { nav: { left: { label: 'Cancel', action: 'rec-loc-cancel' }, right: { label: 'Done', action: 'rec-loc-done', primary: true } } });
 }
 function recLocFinish() {
   const t = REC.loc.target; REC.loc = null; recPopOut('rec:location');
   document.querySelector(t.kind === 'draft' ? '[data-action="rec-loc-open:draft"]' : '[data-action="rec-loc-open"]')?.focus({ preventScroll: true });
 }
-function recLocSave(place) {
+function recLocSave() {
   const l = REC.loc; if (!l || isReadOnly()) return;
-  if (l.target.kind === 'draft') { UI.entry.location = place || null; recLocFinish(); return; }
-  if (place === recLocNow(l.target)) { recLocFinish(); return; }
-  if (!recInPlace(l.target.id, { location: place || null }, true)) { l.err = true; recAttRedraw('#rec-loc-retry'); return; }
+  const place = String(l.place).trim(), res = recLocResolve(l);
+  if (l.target.kind === 'draft') { UI.entry.location = place || null; UI.entry.placeKey = res.place ? null : res.key; UI.entry.placeNew = res.place || null; recLocFinish(); return; } /* a new place is added when the entry is saved */
+  if (!res.place && place === recLocNow(l.target) && res.key === recLocKeyNow(l.target)) { recLocFinish(); return; }
+  const key = recPlaceCommit(res);
+  if (!recInPlace(l.target.id, { location: place || null, placeKey: key }, true)) { if (res.place) AN_PLACES.pop(); l.err = true; recAttRedraw('#rec-loc-retry'); return; } /* a failed save adds no place */
   recLocFinish();
 }
 REC_RECORD_SECTIONS.push((r) => {
@@ -12198,21 +12461,29 @@ REC_RECORD_SECTIONS.push((r) => {
   if (isReadOnly()) return r.location ? recGroup('', [recCell('Location', esc(r.location), { chev: false })]) : '';
   return recGroup('', [recCell('Location', r.location ? esc(r.location) : `<span class="rec-ph">${esc(tr('Add location'))}</span>`, { action: 'rec-loc-open' })]);
 });
-document.addEventListener('input', (e) => { const t = e.target; if (t && t.id === 'rec-place' && REC.loc) { REC.loc.place = t.value; REC.loc.err = false; } });
+document.addEventListener('input', (e) => { /* a typed change drops a choice with another name and refreshes the suggestions in place, so the field keeps focus */
+  const t = e.target, l = REC.loc; if (!t || t.id !== 'rec-place' || !l) return;
+  l.place = t.value; l.err = false; l.typed = true;
+  if (l.key != null && AN_PLACES[l.key]?.name !== t.value.trim()) l.key = null;
+  if (l.result != null && REC_PLACE_SEARCH[l.result].name !== t.value.trim()) l.result = null;
+  const box = document.getElementById('rec-loc-sug'); if (box) { box.innerHTML = recLocSuggest(); bindClicks(box.querySelectorAll('[data-action]')); }
+});
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 'rec-place' && REC.loc) { e.preventDefault(); ACTION_HANDLERS['rec-loc-done'](); } }); /* Enter saves the place */
 Object.assign(ACTION_HANDLERS, {
   'rec-loc-open': (arg, el) => { if (isReadOnly()) return; const draft = arg === 'draft'; if (!draft && !currentRecordId()) return; recLocOpen(draft ? { kind: 'draft' } : { kind: 'record', id: currentRecordId() }, el); },
   'rec-loc-here': () => {
     const l = REC.loc; if (!l || isReadOnly()) return;
-    if (REC.panel.location === 'ask') { recAsk('Allow Veyrandi to use your location while you use the app?', 'Veyrandi uses the place only to name where you paid. Coordinates are not kept.', `<button type="button" class="primary" data-action="rec-loc-allow">${esc(tr('Allow'))}</button><button type="button" data-action="rec-loc-deny">${esc(tr("Don't allow"))}</button>`); return; }
-    if (REC.panel.location === 'allowed') { l.place = REC_PLACE_HERE; recAttRedraw('#rec-place'); return; }
+    if (REC.panel.location === 'ask') { recAsk('Allow Veyrandi to use your location while you use the app?', 'Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.', `<button type="button" class="primary" data-action="rec-loc-allow">${esc(tr('Allow'))}</button><button type="button" data-action="rec-loc-deny">${esc(tr("Don't allow"))}</button>`); return; }
+    if (REC.panel.location === 'allowed') { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; recAttRedraw('#rec-place'); return; }
     document.getElementById('rec-place')?.focus();
   },
-  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) l.place = REC_PLACE_HERE; recAttRedraw('#rec-place'); },
+  'rec-loc-allow': () => { const l = REC.loc; REC.panel.location = 'allowed'; if (UI.sheet) UI.sheet.ask = null; if (l) { l.key = recPlaceHere(); l.result = null; l.place = AN_PLACES[l.key].name; } recAttRedraw('#rec-place'); },
+  'rec-loc-pick': (arg) => { const l = REC.loc, key = Number(arg); if (!l || !AN_PLACES[key]) return; l.key = key; l.result = null; l.place = AN_PLACES[key].name; recAttRedraw(`[data-action="rec-loc-pick:${key}"]`); },
+  'rec-loc-result': (arg) => { const l = REC.loc, i = Number(arg); if (!l || !REC_PLACE_SEARCH[i]) return; l.result = i; l.key = null; l.place = REC_PLACE_SEARCH[i].name; recAttRedraw(`[data-action="rec-loc-result:${i}"]`); },
   'rec-loc-deny': () => { REC.panel.location = 'denied'; if (UI.sheet) UI.sheet.ask = null; recAttRedraw('#rec-place'); },
-  'rec-loc-done': () => { const l = REC.loc; if (l) recLocSave(String(l.place).trim()); },
-  'rec-loc-retry': () => { const l = REC.loc; if (l) { l.err = false; recLocSave(String(l.place).trim()); } },
-  'rec-loc-remove': () => recLocSave(''),
+  'rec-loc-done': () => { if (REC.loc) recLocSave(); },
+  'rec-loc-retry': () => { const l = REC.loc; if (l) { l.err = false; recLocSave(); } },
+  'rec-loc-remove': () => { const l = REC.loc; if (l) { l.place = ''; l.key = null; l.result = null; recLocSave(); } },
   'rec-loc-cancel': () => { const l = REC.loc; if (l) recLocFinish(); },
 });
 REC_OPT_FIELDS.push(
@@ -12753,10 +13024,13 @@ Object.entries({
   'Remove this attachment?': 'Удалить это вложение?', 'The record keeps its amount and payment state.': 'Сумма и состояние оплаты операции не изменятся.',
   'The record keeps its amount and payment state. Shared members lose the file.': 'Сумма и состояние оплаты операции не изменятся. Участники пространства потеряют файл.',
   'Location': 'Место', 'Add location': 'Добавить место', 'Use current place': 'Взять текущее место', 'Place': 'Место', 'Remove location': 'Убрать место', 'Location is off': 'Место выключено', 'Open Settings': 'Открыть настройки',
-  'Location access is off for Veyrandi. You can still type a place.': 'Доступ к местоположению для Veyrandi выключен. Место можно ввести вручную.',
+  'Location access is off for Veyrandi. You can still search for a place.': 'Доступ к местоположению для Veyrandi выключен. Место можно найти поиском.',
   'Allow Veyrandi to use your location while you use the app?': 'Разрешить Veyrandi использовать ваше местоположение, пока вы пользуетесь приложением?',
-  'Veyrandi uses the place only to name where you paid. Coordinates are not kept.': 'Veyrandi использует место только как название, где вы платили. Координаты не сохраняются.',
-  'Tbilisi, city centre': 'Тбилиси, центр', 'Location stays on your devices and is not sent for analysis.': 'Место остаётся на ваших устройствах и не отправляется на разбор.', 'Location is not sent for analysis.': 'Место не отправляется на разбор.',
+  'Veyrandi saves the place and its map position with the record. To name the place, Apple Maps receives your position.': 'Veyrandi сохраняет место и его положение на карте вместе с операцией. Чтобы назвать место, Карты Apple получают ваше местоположение.',
+  'Tbilisi, city centre': 'Тбилиси, центр', 'Location is not sent for analysis.': 'Место не отправляется на разбор.',
+  'Place search and the map use Apple Maps, which receives the search text or the map area.': 'Поиск места и карта работают через Карты Apple: они получают текст поиска или область карты.', 'Members of this space see the place.': 'Участники этого пространства видят место.',
+  'Saved places': 'Сохранённые места', 'Apple Maps': 'Карты Apple', 'No map position': 'Нет положения на карте',
+  'Choose a result to keep its map position. Done without a choice saves the name without a map position.': 'Выберите результат, чтобы сохранить его положение на карте. «Готово» без выбора сохранит только название.', 'No results. Done saves the name without a map position.': 'Ничего не найдено. «Готово» сохранит только название, без положения на карте.',
   'Receipt or photo': 'Чек или фото', 'File import': 'Импорт файла', 'Manual only': 'Только вручную', 'Invoice or statement': 'Счёт или выписка', 'Off': 'Выкл.', 'Not ready': 'Не готово', 'Offline': 'Нет сети',
   'Use a sample receipt': 'Взять примерный чек', 'Clear receipt': 'Чёткий чек', 'Poor image': 'Плохой снимок', 'Unreadable photo': 'Нечитаемое фото', 'All values are readable.': 'Все значения читаются.', 'Some values are unclear.': 'Часть значений неясна.', 'The image cannot be read.': 'Изображение не читается.',
   'This preview offers sample receipts. No camera or photo library is read.': 'В этом макете показаны примерные чеки. Камера и фото не читаются.',
@@ -16118,7 +16392,7 @@ Object.entries({
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };
 const PLN_CREATE = [], PLN_NEXT = [], PLN_ACTIONS = []; /* LANE:plan-estimates: creation entries, next-action rules and capsules of the plan page; a later lane pushes into them and every surface follows */
 const PS = { by: {}, templates: {}, draft: null, tpl: null, view: 'all', showCancelled: false, seq: 3, tseq: 1, undo: null, fail: '', retry: null };
-const FUND = { goals: [{ id: 'emergency', name: 'Emergency fund', balance: 300000, target: 500000 }], alloc: [] }; /* data only in this slice: the funding editor is a later lane, so Assigned is 0.00 until then */
+const FUND = { goals: [{ id: 'emergency', name: 'Emergency fund', balance: 300000, target: 500000, next: { minor: 25000, date: '2026-10-01' } }], alloc: [] }; /* data only in this slice: the funding editor is a later lane, so Assigned is 0.00 until then */
 const plnClone = (x) => JSON.parse(JSON.stringify(x));
 const plnSpaceOf = (key) => key === 'personal' ? { space: 'personal', demo: true } : key === 'personal:fresh' ? { space: 'personal', demo: false } : { space: key, demo: false };
 /* the Personal demo ledger and a fresh Personal space are two spaces with one id; each keeps its own plans */

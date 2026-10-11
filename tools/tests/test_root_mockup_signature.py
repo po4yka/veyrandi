@@ -92,9 +92,9 @@ page.run("S.lang = 'ru'; render()"); results.compactRu = label();
 console.log(JSON.stringify(results));
 """)
         self.assertEqual(data['en'], ['Housing 54.60%'])
-        self.assertEqual(data['ru'], ['Жильё 54,60%'])
+        self.assertEqual(data['ru'], ['Жильё 54,60\u202f%'], 'a narrow no-break space keeps the Russian percent sign on its number')
         self.assertEqual(data['compact'], ['Housing 54.60%'])
-        self.assertEqual(data['compactRu'], ['Жильё 54,60%'])
+        self.assertEqual(data['compactRu'], ['Жильё 54,60\u202f%'])
         # a segment too narrow for its label prints nothing: the rows name every segment
         narrow = browser("""
 console.log(JSON.stringify(page.run("categoryStripLabel('housing', 20, 100, 5)")));

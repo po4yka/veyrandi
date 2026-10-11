@@ -75,7 +75,7 @@ class ChartGalleryTests(unittest.TestCase):
             assert.ok(texts(hub).includes('€702'), 'rent is clipped and labelled');
             const value = (html) => html.match(/aria-valuetext="([^"]*)"/)[1].replace(/⁠/g, '');
             assert.equal(value(hub), value(rootHtml), 'the VoiceOver value of the slider');
-            assert.equal(value(hub), 'Thu 24 Sep: Expense €41.80, Income €0.00, records: 2');
+            assert.equal(value(hub), 'Thu 24 Sep: Expense €41.80 (Groceries €38.20, Eating out €3.60), Income €0.00, records: 2');
         """
         self.assert_node(script)
 

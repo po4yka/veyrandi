@@ -56,6 +56,8 @@ public struct FinancialReportRow: Hashable, Sendable {
     public let date: FinancialDate
     public let category: ScopedReference<Category>?
     public let counterparty: ScopedReference<Counterparty>?
+    /// The place of the event, for every row of it.
+    public let place: ScopedReference<Place>?
     public let accounts: Set<ScopedReference<Account>>
     public let purpose: ComponentPurpose
     public let original: Money

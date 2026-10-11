@@ -5923,10 +5923,10 @@ console.log(JSON.stringify({folded, open, first, first2}));
     # ----- location -----
     def test_a_typed_place_saves_on_the_record_shows_on_the_page_and_changes_no_amount(self):
         data = browser(S7_PRELUDE + """
-rec('groceries-2'); const before = st(), start = scroll();
+rec('fees'); const before = st(), start = scroll();
 click('rec-loc-open'); const lvl = {head: head(), text: dialog(), field: !!page.document.getElementById('rec-place')};
 type('rec-place', 'Corner <b>market</b>'); click('rec-loc-done');
-console.log(JSON.stringify({before, after: st(), start, page: scroll(), place: view('groceries-2').location, lvl, sheet: run('UI.sheet'), focus: page.document.activeElement.dataset.action, html: q('#scroll').innerHTML.includes('<b>market</b>')}));
+console.log(JSON.stringify({before, after: st(), start, page: scroll(), place: view('fees').location, lvl, sheet: run('UI.sheet'), focus: page.document.activeElement.dataset.action, html: q('#scroll').innerHTML.includes('<b>market</b>')}));
 """)
         self.assertIn('Add location', data['start'])
         self.assertEqual(data['lvl']['head'], 'Location')
@@ -5938,18 +5938,19 @@ console.log(JSON.stringify({before, after: st(), start, page: scroll(), place: v
         self.assertIsNone(data['sheet'])
         self.assertEqual(data['focus'], 'rec-loc-open')
 
-    def test_the_permission_question_allows_a_current_place_as_a_place_name_only(self):
+    def test_the_permission_question_allows_the_current_place_with_its_map_position_on_the_place(self):
         data = browser(S7_PRELUDE + """
 rec('groceries-2'); click('rec-loc-open'); click('rec-loc-here'); const asked = ask();
 click('rec-loc-allow'); const filled = page.document.getElementById('rec-place').value, panelState = run('REC.panel.location');
 click('rec-loc-done');
-console.log(JSON.stringify({asked, filled, panelState, place: view('groceries-2').location, coords: JSON.stringify(view('groceries-2')).match(/lat|lng|coord/i)}));
+console.log(JSON.stringify({asked, filled, panelState, place: view('groceries-2').location, coords: JSON.stringify(view('groceries-2')).match(/lat|lng|coord/i), at: run(`AN_PLACES[${view('groceries-2').placeKey}]`)}));
 """)
         self.assertIn('Allow Veyrandi to use your location while you use the app?', data['asked'])
         self.assertEqual(data['filled'], 'Tbilisi, city centre')
         self.assertEqual(data['panelState'], 'allowed')
         self.assertEqual(data['place'], 'Tbilisi, city centre')
-        self.assertIsNone(data['coords'])
+        self.assertIsNone(data['coords'], 'the record refers to its place; the position is on the place')
+        self.assertEqual((data['at']['name'], data['at']['x'], data['at']['y']), ('Tbilisi, city centre', 38, 54))
 
     def test_a_denied_location_permission_leaves_the_record_readable_and_a_typed_place_still_works(self):
         data = browser(S7_PRELUDE + """
@@ -5959,7 +5960,7 @@ type('rec-place', 'Old town'); click('rec-loc-done');
 panel('rec:loc-denied'); click('rec-loc-open'); const again = dialog(); click('rec-loc-here'); const stillDenied = ask();
 console.log(JSON.stringify({denied, place: view('groceries-2').location, again, stillDenied}));
 """)
-        self.assertIn('Location access is off for Veyrandi. You can still type a place.', data['denied']['text'])
+        self.assertIn('Location access is off for Veyrandi. You can still search for a place.', data['denied']['text'])
         self.assertEqual(data['denied']['panel'], 'denied')
         self.assertTrue(data['denied']['field'])
         self.assertTrue(data['denied']['settings'])
@@ -5993,16 +5994,17 @@ console.log(JSON.stringify({row, place: run('REC.ledger[0].location')}));
         self.assertIn('Airport', data['row'])
         self.assertEqual(data['place'], 'Airport')
 
-    def test_the_location_footnote_names_the_analysis_route_and_a_read_only_space_cannot_edit(self):
+    def test_the_location_footnote_names_apple_maps_and_analysis_on_every_route_and_a_read_only_space_cannot_edit(self):
         data = browser(S7_PRELUDE + """
 run("ST.ai.route = 'device'"); rec('groceries-2'); click('rec-loc-open'); const device = dialog(); click('rec-loc-cancel');
 run("ST.ai.route = 'openai'"); click('rec-loc-open'); const cloud = dialog(); click('rec-loc-cancel');
 run("S.detail = 'ro'; render()"); rec('groceries-2'); const ro = {cell: !!q('[data-action="rec-loc-open"]'), text: scroll()};
 console.log(JSON.stringify({device, cloud, ro}));
 """)
-        self.assertIn('Location stays on your devices and is not sent for analysis.', data['device'])
-        self.assertIn('Location is not sent for analysis.', data['cloud'])
-        self.assertNotIn('stays on your devices', data['cloud'])
+        for route in ('device', 'cloud'):
+            self.assertIn('Place search and the map use Apple Maps, which receives the search text or the map area.', data[route])
+            self.assertIn('Location is not sent for analysis.', data[route])
+            self.assertNotIn('on your devices', data[route], 'the map and search reach Apple Maps, so the text makes no device-only claim')
         self.assertFalse(data['ro']['cell'])
         self.assertNotIn('Add location', data['ro']['text'])
 
@@ -6700,7 +6702,7 @@ console.log(JSON.stringify(texts));
 """, lang='ru')
         for name, text in data.items():
             stripped = re.sub(r'\.(pdf|jpg|png|txt|exe|zip)|Savings|Everyday|Cash|Souvenirs|Coffee|Supermarket|Lunch|Receipt|Invoice|Photo|Scan|Notes|Archive|Statement|Encrypted|Damaged|Metro|Rent|Lari|account|Market|Pharmacy|Bookshop|Bakery|Gym|Fuel|station|clear|poor|dark|Credit|card', '', text)
-            self.assertEqual(no_english(stripped, ('JPEG', 'PNG', 'HEIC', 'EXE', 'ZIP')), [], f'{name}: {text[:300]}')
+            self.assertEqual(no_english(stripped, ('JPEG', 'PNG', 'HEIC', 'EXE', 'ZIP', 'Apple')), [], f'{name}: {text[:300]}')  # Apple: the Карты Apple service name
         self.assertIn('Вложение', data['att'])
         self.assertIn('Чек или фото', data['receipt'])
         self.assertIn('Импорт файла', data['file'])
@@ -7471,7 +7473,7 @@ panel('rec:pdf-fail'); click('record-menu'); click('rec-pdf-record'); click('rec
 run("UI.page = null; UI.sheet = null; S.screen = 'capital'; render()"); click('account-page:Everyday'); click('rec-account-menu'); click('rec-pdf-account'); seen.stmt = dialog(); click('rec-pdf-period:last'); seen.empty = dialog(); click('rec-pdf-period:custom'); type('rec-pdf-from', '2026-09-30'); seen.custom = dialog();
 console.log(JSON.stringify(seen));
 """, lang='ru')
-        strip = ('Market', 'Lari account', 'Everyday', 'Savings', 'Cash', 'Supermarket', 'Dinner', 'Salary', 'Rent', 'Utilities', 'Bank fees', 'Train ticket', 'Mobile and cloud services', 'Clinic', 'Dinner with friends', 'Freelance', 'Bus pass', 'Pharmacy', 'Lunch', 'Taxi and train', 'Coffee', 'Video streaming', 'Credit card')
+        strip = ('Central Market', 'Market', 'Lari account', 'Everyday', 'Savings', 'Cash', 'Supermarket', 'Dinner', 'Salary', 'Rent', 'Utilities', 'Bank fees', 'Train ticket', 'Mobile and cloud services', 'Clinic', 'Dinner with friends', 'Freelance', 'Bus pass', 'Pharmacy', 'Lunch', 'Taxi and train', 'Coffee', 'Video streaming', 'Credit card')
         for name, text in data.items():
             for w in sorted(strip, key=len, reverse=True):
                 text = text.replace(w, '')

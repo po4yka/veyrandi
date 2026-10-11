@@ -5090,7 +5090,7 @@ console.log(JSON.stringify({out, notes, tags, files, spaces: run('ST.spaces.leng
             self.assertEqual(o['title'], 'Review request')
             for text in ('The recipient receives the data below when you choose Send. This approval covers this question only.', 'Where it goes', 'Recipient', recipient, 'Paid by', payer, 'Model', model, 'Model list is not loaded in this preview.', 'Account', account,
                          'Question', SPEND, 'Scope', 'September 2026 · Personal · EUR', 'Sent', 'Category totals for the period', '23 records: date, amount, category, payee', 'Your question',
-                         'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'None', 'Other spaces', 'Drafts', 'Not sent by default',
+                         'Not sent', 'Account numbers and the recovery kit', 'Notes on records', 'Tags', 'Attachments and receipt images', 'Location', 'Other spaces', 'Drafts', 'Not sent by default',
                          'Cost', 'An estimate, not a quote. Stopping does not undo work the provider already did.', 'Veyrandi never switches to another route or provider by itself.', 'Choose another route'):
                 self.assertIn(text, o['text'], (route, text))
             self.assertEqual((o['send'], o['off'], o['why'], o['cancel'], o['route'], o['dis']), ('Send', None, '', True, True, False))
@@ -5114,7 +5114,7 @@ console.log(JSON.stringify({cells, pure: JSON.parse(run("JSON.stringify(aitExclu
         self.assertIn('Notes on recordsNot sent by default1', cells)  # P1 B7 adds the reason to each row
         self.assertIn('TagsNot sent by default1', cells)
         self.assertIn('Attachments and receipt imagesNot sent by default1', cells)
-        self.assertIn('LocationNot sent by defaultNone', cells)
+        self.assertIn('LocationNot sent by default13', cells)  # the 13 September records with a place (Places report fixture)
         self.assertIn('Other spacesNot selected1', cells)
         self.assertIn('Account numbers and the recovery kitNot sent by default', cells)
         self.assertTrue(any(c.startswith('DraftsNot sent by default') for c in cells))
@@ -6091,7 +6091,7 @@ console.log(JSON.stringify({base, on}));
         self.assertEqual(base['notes'][2:], [1, 'default'])
         self.assertEqual(base['tags'][2:], [1, 'default'])
         self.assertEqual(base['files'][2:], [1, 'default'])
-        self.assertEqual(base['location'][2:], [0, 'default'])
+        self.assertEqual(base['location'][2:], [13, 'default'])
         self.assertEqual(base['spaces'][2:], [1, 'notselected'])
         self.assertEqual(base['budgets'][1:], ['Budgets', 3, 'notselected'])
         self.assertEqual(base['subs'][1:], ['Subscriptions', 5, 'notselected'])

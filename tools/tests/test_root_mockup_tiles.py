@@ -15,11 +15,11 @@ D = decimal.Decimal
 
 # Reads every tile: its title, route, scope, figure, legend, and chart label.
 TILES = """const tileEl = (title) => page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === title); const tile = (title) => tiles().find(t => t.title === title); const tiles = () => page.document.querySelectorAll('.tiles .tile').map(t => { const h = t.querySelector('.tile-h'), q = (s) => t.querySelector(s);
-  return {title: h.textContent, go: h.getAttribute('data-go'), action: h.getAttribute('data-action'), scope: q('.tile-k')?.textContent ?? null, hero: q('.hero')?.getAttribute('aria-label') ?? null,
+  return {title: h.textContent, action: h.getAttribute('data-action'), scope: q('.tile-k')?.textContent ?? null, hero: q('.hero')?.getAttribute('aria-label') ?? null,
     note: q('.tile-note')?.textContent ?? null, foot: q('.tile-foot')?.textContent ?? null, img: q('[role="img"]')?.getAttribute('aria-label') ?? null,
     cols: t.querySelectorAll('.tcol').map(c => ({cls: c.getAttribute('class'), track: c.querySelector('.trk').getAttribute('class'), mark: c.querySelector('i')?.getAttribute('class') ?? '', fill: c.querySelector('i')?.getAttribute('style') ?? null})),
     legendLabel: q('.tile-legend')?.getAttribute('aria-label') ?? null, ringLabel: q('.ring')?.getAttribute('aria-label') ?? null,
-    legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), figs: t.querySelectorAll('dl div').map(x => x.textContent), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
+    legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), of: q('.tile-of')?.textContent ?? null, left: q('.tile-left')?.textContent ?? null, circles: t.querySelectorAll('circle').map(c => ({r: Number(c.getAttribute('r')), sw: Number(c.getAttribute('stroke-width')), dash: c.getAttribute('stroke-dasharray'), cap: c.getAttribute('stroke-linecap')})), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
 
 
 def browser(script):
@@ -55,6 +55,42 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
             self.assertTrue(all(c['fill'] is None for c in tile['cols'] if 'future' in c['cls']))
         self.assertIsNone(data['a']['cols'][0]['fill'], 'Monday 21 Sep has no expense and draws no column')
         self.assertIn('Tue 22 Sep €65.74', data['a']['img'])
+
+    def test_top_spending_arcs_are_the_shares_of_the_week(self):
+        data = browser("console.log(JSON.stringify({t: tile('Top spending'), ledger: page.run('D.monthActual')}));")
+        cats = {}
+        for r in data['ledger']:
+            if D(r['amount']) < 0 and '2026-09-21' <= r['date'] <= '2026-09-24':
+                cats[r['category']] = cats.get(r['category'], D(0)) - D(r['amount'])
+        total = sum(cats.values())
+        shares = [float(v / total) for v in sorted(cats.values(), reverse=True)]
+        arcs = data['t']['circles']
+        c = 2 * math.pi * arcs[0]['r']
+        visible = [float(a['dash'].split()[0]) + (a['sw'] if a['cap'] == 'round' else 0) for a in arcs]
+        gap = (c - sum(visible)) / len(arcs)
+        self.assertGreater(gap, 0, 'surface gaps between the segments')
+        for share, v in zip(shares, visible):
+            self.assertAlmostEqual((v + gap) / c, share, places=3, msg='each segment and its gap is the category share of the week')
+
+    def test_a_tile_can_lead_and_russian_covers_every_tile(self):
+        data = browser("""page.run("UI.dashboard = ['week', 'cashflow', 'spending']; render()"); const lead = page.document.querySelectorAll('.lead .tiles .tile').length;
+page.run("UI.dashboard = ['cashflow', 'week', 'spending', 'growth', 'liabilities', 'assets', 'goal']; S.lang = 'ru'; render()");
+console.log(JSON.stringify({lead, ru: page.document.querySelector('.tiles').textContent}));""")
+        self.assertEqual(data['lead'], 1, 'a tile first in the order leads the screen inside its own grid')
+        for english in ('Week', 'Top spending', 'Net worth', 'Liabilities', 'Assets', 'Emergency fund', 'This week', 'less than', 'Cash flow', 'valuation', 'Since', 'Decreasing', 'As of', 'Target', 'Remaining', 'Groceries'):
+            self.assertNotIn(english, data['ru'], f'no English left in the Russian tiles: {english}')
+        for russian in ('Неделя', 'Главные траты', 'Чистый капитал', 'Обязательства', 'Активы', 'Резервный фонд', 'Продукты'):
+            self.assertIn(russian, data['ru'])
+
+    def test_ipad_columns_keep_the_tiles_whole(self):
+        data = browser("""page.run("S.profile = 'ipad11l'; render()"); const page_ = page.document.querySelector('.page');
+console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribute('data-cols'), grids: page_.querySelectorAll('.tiles').length, tiles: page_.querySelectorAll('.tiles .tile').length}));""")
+        self.assertEqual(data['cols'], '2')
+        self.assertEqual((data['grids'], data['tiles']), (1, 6), 'one grid of six tiles inside the dashboard columns')
+
+    def test_liabilities_do_not_depend_on_the_exchange_rate(self):
+        data = browser("""page.run("selectReviewScenario('missing-rate'); render()"); console.log(JSON.stringify(tile('Liabilities')));""")
+        self.assertEqual((data['hero'], data['foot']), ('−24%', 'Decreasing'), 'what is owed is in euros, so a missing GEL rate does not change it')
 
     def test_week_compares_with_the_same_days_of_last_week(self):
         data = browser("""const a = tile('Week'); page.run("S.weekStart = 'sunday'; render()"); console.log(JSON.stringify({a, b: tile('Week'), ledger: page.run('D.ledger')}));""")
@@ -105,11 +141,13 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         data = browser("console.log(JSON.stringify({t: tiles().find(t => ['Emergency fund', 'Goals'].includes(t.title)), fund: page.run('FUND.goals[0]')}));")
         g = data['fund']
         self.assertEqual((data['t']['scope'], data['t']['hero']), (None, '€3,000.00'), 'the saved amount is the figure')
-        self.assertEqual(data['t']['figs'], ['Target€5,000.00', 'Remaining€2,000.00'])
-        c = 2 * math.pi * 26
-        dash = float(data['t']['arcs'][1].split()[0])
-        self.assertAlmostEqual(dash, g['balance'] / g['target'] * c - 7, places=1, msg='the round caps add one stroke width to the dash')
-        self.assertLessEqual(dash, c - 14, 'one stroke width of track shows between the caps')
+        self.assertEqual((data['t']['of'], data['t']['left']), ('of €5,000.00', '€2,000.00to go'), 'the figure says what it is out of; the rest reads value first')
+        self.assertEqual(data['t']['foot'], 'Next €250.00 on 1 Oct', 'the next step of the goal')
+        arc = data['t']['circles'][1]
+        c, dash = 2 * math.pi * arc['r'], float(arc['dash'].split()[0])
+        visible = dash + (arc['sw'] if arc['cap'] == 'round' else 0)
+        self.assertAlmostEqual(visible / c, g['balance'] / g['target'], places=3, msg='the drawn arc, caps included, is the saved share of the ring')
+        self.assertGreaterEqual(c - visible, arc['sw'], 'one stroke width of track shows between the caps')
 
     def test_liabilities_line_states_the_change_and_its_direction(self):
         data = browser("console.log(JSON.stringify({t: tile('Liabilities'), trend: page.run('D.trend'), now: page.run('D.liabilities')}));")
@@ -169,8 +207,27 @@ console.log(JSON.stringify({heads, sheets, fixture: page.run('FIXTURE_INPUT')}))
 
     def test_a_reached_goal_says_so(self):
         data = browser("page.run('FUND.goals[0].balance = 500000; render()'); console.log(JSON.stringify(tiles().find(t => t.title === 'Emergency fund')));")
-        self.assertEqual(data['figs'], ['Target€5,000.00', 'Status Reached'])
+        self.assertEqual((data['left'], data['foot']), ('Reached', None), 'a reached goal says so and has no next step')
         self.assertEqual(data['ringLabel'], '100% of the goal')
+
+    def test_one_percent_sign_and_the_week_start_axis(self):
+        data = browser("""page.run("S.lang = 'ru'; render()"); const ru = {pct: page.run('percentText("54,60")'), an: page.run('anPct(5)'), tile: page.run('pctText(66)'), share: page.run('categoryShareOf(752.5, 1378.22)')};
+page.run("S.lang = 'en'; S.weekStart = 'sunday'; render()"); const sunday = page.run('cashAxisDays()'); page.run("S.weekStart = 'monday'; render()");
+console.log(JSON.stringify({ru, sunday, monday: page.run('cashAxisDays()'), en: page.run('percentText("54.60")')}));""")
+        self.assertEqual(data['ru'], {'pct': '54,60\u202f%', 'an': '5\u202f%', 'tile': '66\u202f%', 'share': '54,60\u202f%'}, 'one sign with a narrow no-break space in Russian')
+        self.assertEqual(data['en'], '54.60%')
+        self.assertEqual(data['monday'], [1, 7, 14, 21, 24, 28], 'September 2026 starts on a Tuesday; the Mondays are 7, 14, 21, and 28')
+        self.assertEqual(data['sunday'], [1, 6, 13, 20, 24, 27], 'the axis follows the week-start setting like the Week tile')
+
+    def test_assets_strengths_keep_three_to_one_against_the_tile(self):
+        data = browser("console.log(JSON.stringify(page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === 'Assets').querySelectorAll('.strip i').map(i => Number(/opacity:([\\d.]+)/.exec(i.getAttribute('style'))[1]))));")
+        lin = lambda c: (c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4
+        lum = lambda rgb: 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
+        for ink, sheet in (((0x1D, 0x1D, 0x1F), (0xF2, 0xF2, 0xF7)), ((0xF2, 0xF2, 0xF7), (0x1C, 0x1C, 0x1E))):
+            for a in data:
+                mix = tuple(a * i + (1 - a) * b for i, b in zip(ink, sheet))
+                hi, lo = sorted((lum(mix), lum(sheet)), reverse=True)
+                self.assertGreaterEqual((hi + 0.05) / (lo + 0.05), 3, f'strength {a} against the tile')
 
     def test_incomplete_values_show_their_state(self):
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(Object.fromEntries(tiles().map(x => [x.title, x]))));")
