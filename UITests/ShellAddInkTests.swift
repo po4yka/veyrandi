@@ -16,12 +16,11 @@ final class ShellAddInkTests: XCTestCase {
     private func assertNativeInk(dark: Bool) async throws {
         let device = XCUIDevice.shared
         let originalAppearance = device.appearance
-        let originalOrientation = device.orientation
         addTeardownBlock {
             device.appearance = originalAppearance
-            device.orientation = originalOrientation
+            restoreShellPortrait()
         }
-        device.orientation = .portrait
+        restoreShellPortrait()
         let app = launchShell(ShellLaunch.english)
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
         selectShellRoot(.overview, in: app)

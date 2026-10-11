@@ -20,13 +20,12 @@ final class ShellEmptyStateTests: XCTestCase {
     ) async throws {
         let device = XCUIDevice.shared
         let originalAppearance = device.appearance
-        let originalOrientation = device.orientation
         addTeardownBlock {
             device.appearance = originalAppearance
-            device.orientation = originalOrientation
+            restoreShellPortrait()
             XCTAssertEqual(device.appearance, originalAppearance)
-            XCTAssertEqual(device.orientation, originalOrientation)
         }
+        restoreShellPortrait()
         for appearance in [XCUIDevice.Appearance.dark, .light] {
             device.orientation = .portrait
             let app = launchShell(arguments + ShellLaunch.largestText)

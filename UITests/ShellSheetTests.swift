@@ -93,15 +93,13 @@ final class ShellSheetTests: XCTestCase {
     private func assertAddFits(
         _ arguments: [String], title: String, description: String, language: String
     ) async throws {
-        let originalOrientation = XCUIDevice.shared.orientation
         let originalAppearance = XCUIDevice.shared.appearance
         addTeardownBlock {
-            XCUIDevice.shared.orientation = originalOrientation
+            restoreShellPortrait()
             XCUIDevice.shared.appearance = originalAppearance
-            XCTAssertEqual(
-                XCUIDevice.shared.orientation, originalOrientation, "Restore the original device orientation.")
             XCTAssertEqual(XCUIDevice.shared.appearance, originalAppearance, "Restore the original device appearance.")
         }
+        restoreShellPortrait()
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.orientation = .portrait
             let app = launchShell(arguments)

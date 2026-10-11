@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Launch arguments of the shell UI tests.
@@ -42,6 +43,41 @@ enum ShellRoot: Int, CaseIterable {
 
 /// The bounded wait of the shell UI tests, in seconds.
 let shellTimeout: TimeInterval = 10
+
+/// XCTest guarantees that synchronous teardown blocks run on the main thread. Keep cleanup synchronous:
+/// failure interruption can hold the main actor while XCTest waits for an asynchronous teardown to finish.
+nonisolated func restoreShellPortrait() {
+    precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")
+    MainActor.assumeIsolated {
+        XCUIDevice.shared.orientation = .portrait
+        let screenshot = XCUIScreen.main.screenshot()
+        XCTContext.runActivity(named: "Canonical portrait cleanup") { activity in
+            attachShellOrientation(screenshot, named: "Canonical portrait cleanup", to: activity)
+        }
+        XCTAssertEqual(
+            XCUIDevice.shared.orientation, .portrait, "The fixture must return its dedicated device to portrait.")
+        XCTAssertEqual(
+            screenshot.image.imageOrientation, .up, "The canonical portrait capture must have upright metadata.")
+        XCTAssertLessThan(
+            screenshot.image.size.width, screenshot.image.size.height, "The actual screen must be portrait.")
+    }
+}
+
+@MainActor
+private func attachShellOrientation(_ screenshot: XCUIScreenshot, named name: String, to activity: any XCTActivity) {
+    let image = screenshot.image
+    let metadata = XCTAttachment(
+        string: "provider orientation: \(XCUIDevice.shared.orientation.rawValue); "
+            + "actual image orientation: \(image.imageOrientation.rawValue); size: \(image.size); "
+            + "scale: \(image.scale); pixels: \(image.cgImage?.width ?? 0)×\(image.cgImage?.height ?? 0)")
+    metadata.name = name + " metadata"
+    metadata.lifetime = .keepAlways
+    activity.add(metadata)
+    let pixels = XCTAttachment(screenshot: screenshot)
+    pixels.name = name
+    pixels.lifetime = .keepAlways
+    activity.add(pixels)
+}
 
 @MainActor
 extension XCUIApplication {
@@ -98,6 +134,26 @@ extension XCUIElementSnapshot {
 
 @MainActor
 extension XCTestCase {
+    /// Waits for actual screen metadata, rather than crediting the device orientation getter.
+    func waitForShellScreenOrientation(_ orientation: UIImage.Orientation) async -> Bool {
+        let predicate = NSPredicate { _, _ in
+            // Async fulfillment evaluates this predicate on the main actor, as the SDK documents.
+            MainActor.assumeIsolated { XCUIScreen.main.screenshot().image.imageOrientation == orientation }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        let screenshot = XCUIScreen.main.screenshot()
+        XCTContext.runActivity(named: "Actual physical pose wait expected \(orientation.rawValue)") { activity in
+            attachShellOrientation(
+                screenshot, named: "Actual physical pose wait expected \(orientation.rawValue)", to: activity)
+            let metadata = XCTAttachment(string: "waiter: \(result.rawValue)")
+            metadata.name = "Actual physical pose readiness result"
+            metadata.lifetime = .keepAlways
+            activity.add(metadata)
+        }
+        return result == .completed
+    }
+
     /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
     /// bounded wait, because the test stops at its first failure.
     func launchShell(_ arguments: [String]) -> XCUIApplication {
