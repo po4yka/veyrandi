@@ -147,27 +147,26 @@ click('sc-view:sub'); const spokes = qa('.sc-chart .rd-lbl').map((x) => x.getAtt
 click('sc-sub:music-streaming'); const subCard = q('#sc-readout').textContent; click('sc-view:month'); const back = qa('.sc-chart .rd-lbl').length, noCard = !q('.sc-chart .rd.has-sel');
 console.log(JSON.stringify({cell, text, cols, ticks, curve, rows, readout, rest, pressed, dot, charges, cleared, spokes, straight, subRead, subCard, back, noCard}));
 """)
-        self.assertIn('€754.44', data['cell'])
-        self.assertIn('€754.44', data['text'])
+        self.assertIn('€787.44', data['cell'])  # 754.44 at the current prices + 11 x 3.00 after the video price rise on 22 Nov
+        self.assertIn('€787.44', data['text'])
         self.assertIn('October 2026 to September 2027', data['text'])
-        self.assertIn('€62.87', data['text'])
-        self.assertIn('Same each month', data['text'])
+        self.assertIn('€65.62', data['text'])  # average a month: 787.44 / 12
         self.assertEqual(len(data['cols']), 12)
         self.assertEqual(data['cols'][0], 'October 2026, planned €62.87, 5 charges')
-        self.assertEqual(data['cols'][11], 'September 2027, planned €62.87, 5 charges')
+        self.assertEqual(data['cols'][11], 'September 2027, planned €65.87, 5 charges')
         # independent: 24.90, 12.99, 12.00, 9.99 and 2.99 a month, twelve times each
-        self.assertEqual(data['rows'], [['Internet', '€298.80'], ['Video streaming', '€155.88'], ['Mobile plan', '€144.00'], ['Music streaming', '€119.88'], ['Cloud storage', '€35.88']])
+        self.assertEqual(data['rows'], [['Internet', '€298.80'], ['Video streaming', '€188.88'], ['Mobile plan', '€144.00'], ['Music streaming', '€119.88'], ['Cloud storage', '€35.88']])
         self.assertEqual(data['ticks'], ['€30', '€60', '€90'])  # three round rings above the largest month
         self.assertTrue(data['curve'])
-        self.assertEqual(data['rest'], 'Average a month€62.87Next 12 monthsSame each month')
+        self.assertEqual(data['rest'], 'Average a month€65.62Next 12 monthsLargest in November: €65.87')
         self.assertEqual(data['readout'], 'Planned amount€62.87October 2026 · 5 chargesLargest charge: Internet, €24.90')
         self.assertEqual(data['pressed'], 1)
         self.assertEqual(data['dot'], 1)
         self.assertEqual([x.split(',')[0] for x in data['spokes']], ['Internet', 'Video streaming', 'Mobile plan', 'Music streaming', 'Cloud storage'])
         self.assertEqual(data['spokes'][0], 'Internet, planned €298.80 in 12 months, 12 charges')
         self.assertTrue(data['straight'])
-        self.assertEqual(data['subRead'], 'Largest€298.80Internet · 12 charges40% of the 12-month total')  # 298.80 / 754.44
-        self.assertEqual(data['subCard'], 'Planned amount€119.88Music streaming · 12 charges16% of the 12-month total')
+        self.assertEqual(data['subRead'], 'Largest€298.80Internet · 12 charges38% of the 12-month total')  # 298.80 / 787.44
+        self.assertEqual(data['subCard'], 'Planned amount€119.88Music streaming · 12 charges15% of the 12-month total')
         self.assertEqual(data['back'], 12)
         self.assertTrue(data['noCard'])
         self.assertEqual([c[0] for c in data['charges']], ['Internet', 'Mobile plan', 'Cloud storage', 'Video streaming', 'Music streaming'])
@@ -181,12 +180,12 @@ planning(); click('sub-costs');
 const text = screenText(), read = q('.sc-readout').textContent, nov = q('[data-action="sc-pick:2026-11"]').getAttribute('aria-label'), cats = qa('[aria-label="By category"] .cell').map((x) => x.textContent);
 console.log(JSON.stringify({text, read, nov, cats}));
 """)
-        self.assertIn('€853.44', data['text'])  # 754.44 + 99.00
-        self.assertIn('Largest in November: €161.87', data['text'])  # 62.87 + 99.00
-        self.assertEqual(data['nov'], 'November 2026, planned €161.87, 6 charges')
-        self.assertEqual(data['read'], 'Average a month€71.12Next 12 monthsLargest in November: €161.87')  # 853.44 / 12
+        self.assertIn('€886.44', data['text'])  # 787.44 + 99.00
+        self.assertIn('Largest in November: €164.87', data['text'])  # 65.87 + 99.00
+        self.assertEqual(data['nov'], 'November 2026, planned €164.87, 6 charges')
+        self.assertEqual(data['read'], 'Average a month€73.87Next 12 monthsLargest in November: €164.87')  # 886.44 / 12
         self.assertEqual(len(data['cats']), 2)
-        self.assertIn('€754.44 · 88%', data['cats'][0])
+        self.assertIn('€787.44 · 89%', data['cats'][0])
 
     def test_hidden_amounts_keep_names_and_drop_values_and_the_chart(self):
         data = sb("""
