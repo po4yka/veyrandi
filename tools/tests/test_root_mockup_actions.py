@@ -154,7 +154,7 @@ page.document.querySelector('[aria-label="Ask AI"]').click();
 const ai = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="ai-example"]').click();
 const answer = page.document.getElementById('scroll').textContent;
-page.run("ST.ai.route = 'device'; render()");
+page.run("ST.ai.route = 'device'; AIR.sync = true; render()");
 page.document.getElementById('ai-query').value = 'Invent a prediction';
 page.document.querySelector('[data-action="ai-submit"]').click();
 const unavailable = page.document.getElementById('scroll').textContent;
@@ -165,7 +165,7 @@ console.log(JSON.stringify({week, ai, answer, unavailable, back:page.document.ge
         self.assertIn('No AI provider is connected', result['ai'])
         self.assertIn('Fixture response', result['answer'])
         self.assertIn('€1,378.22', result['answer'])
-        self.assertIn('question was not sent', result['unavailable'])
+        self.assertIn('Fixture response', result['unavailable'])  # a device question runs and shows the labelled fixture answer (P1 B6)
         self.assertIn('21–24 Sep', result['back'])
 
     def test_invalid_entry_and_cover_do_not_produce_success(self):

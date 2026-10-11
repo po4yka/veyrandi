@@ -86,14 +86,14 @@ class RootMockupAuditP3Tests(unittest.TestCase):
             const headers = agenda.querySelectorAll('.gh b').map((b) => b.textContent);
             assert.ok(headers.includes('Sat 26 Sep'), headers.join(' | '));
             assert.ok(headers.every((h) => !/2026/.test(h)), 'day headers carry no year');
-            const row = agenda.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(row.querySelector('.s').textContent, 'Groceries · Planned, not paid');
+            const row = agenda.querySelector('[data-detail-key="occurrence:seed-groceries:2026-09-26"]'); /* the seeded plan row opens the occurrence sheet (occurrences lane) */
+            assert.equal(row.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Groceries · Planned, not paid');
             assert.equal(row.getAttribute('data-description'), 'Sat 26 Sep · Groceries · Planned, not paid');
             row.click();
             assert.ok(page.document.querySelector('[role="dialog"]').textContent.includes('Sat 26 Sep'));
             page.run("S.screen='overview'; UI.sheet=null; render()");
-            const overviewRow = page.document.querySelector('[data-detail-key="occurrence:Sep:26:Weekly groceries"]');
-            assert.equal(overviewRow.querySelector('.s').textContent, 'Sat 26 Sep · Groceries · Planned, not paid', 'outside a day group the row keeps its date');
+            const overviewRow = page.document.querySelector('[data-detail-key="occurrence:seed-groceries:2026-09-26"]');
+            assert.equal(overviewRow.querySelector('.s').textContent.replace(/\s+/g, ' ').trim(), 'Sat 26 Sep · Groceries · Planned, not paid', 'outside a day group the row keeps its date');
         """)
 
     def test_copy_and_controls_follow_the_block_rules(self):

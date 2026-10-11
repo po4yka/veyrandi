@@ -1574,10 +1574,10 @@ run("TRASHED.add('rec-3'); rederive()");
 const back = run("JSON.stringify(D.upcoming.filter((u) => u.n === 'Dentist').map((u) => u.v))");
 console.log(JSON.stringify({form, saved, partial, rec, remaining, done, back}));
 """)
-        self.assertEqual(data['form'], {'title': 'Expense', 'payee': 'Dentist', 'amount': '80.00', 'date': '2026-09-30', 'cat': 'true'})
+        self.assertEqual(data['form'], {'title': 'Expense', 'payee': 'Dentist', 'amount': '80.00', 'date': '2026-09-24', 'cat': 'true'})  # a payment that is not due yet is recorded today (Record early)
         self.assertIn('€50.00 still planned.', data['saved'])
         self.assertEqual(json.loads(data['partial']), [[50, '2026-09-30']])
-        self.assertEqual(json.loads(data['rec'])[0][1:], ['pl-1', '2026-09-30', '2026-09-30'])
+        self.assertEqual(json.loads(data['rec'])[0][1:], ['pl-1', '2026-09-30', '2026-09-24'])
         self.assertEqual(data['remaining'], '50.00')
         self.assertEqual(data['done'], 0)
         self.assertEqual(json.loads(data['back']), [50], 'trashing an actual returns what it paid to the plan')
@@ -1589,18 +1589,18 @@ type('entry-payee', 'Dentist'); type('entry-amount', '80'); type('entry-date', '
 run("S.screen = 'planning'; render()");
 click('rec-plan:pl-1:2026-09-30');
 const level = {title: q('[role="dialog"] h2').textContent, text: dialog(), actions: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action)};
-click('rec-plan-delete:pl-1');
+click('occ-delete:pl-1');
 const askText = ask();
-click('rec-plan-delete-keep');
+click('occ-delete-keep');
 const kept = run('REC.planned.length');
-click('rec-plan-delete:pl-1'); click('rec-plan-delete-confirm:pl-1');
+click('occ-delete:pl-1'); click('occ-delete-go:pl-1');
 console.log(JSON.stringify({level, askText, kept, planned: run('REC.planned.length'), up: run("D.upcoming.filter((u) => u.n === 'Dentist').length"), dialogOpen: !!q('[role="dialog"]')}));
 """)
         self.assertEqual(data['level']['title'], 'Planned payment')
         for needle in ('Dentist', 'Planned, not paid', 'Due date', 'Repeats', 'When due', 'Ask me', 'Wed 30 Sep'):
             self.assertIn(needle, data['level']['text'], needle)
         self.assertIn('rec-plan-pay:pl-1:2026-09-30', data['level']['actions'])
-        self.assertIn('rec-plan-delete:pl-1', data['level']['actions'])
+        self.assertIn('occ-delete:pl-1', data['level']['actions'])  # the delete handlers moved to the occurrences lane
         self.assertIn('Delete this plan?', data['askText'])
         self.assertEqual(data['kept'], 1)
         self.assertEqual((data['planned'], data['up'], data['dialogOpen']), (0, 0, False))
@@ -1725,9 +1725,9 @@ console.log(JSON.stringify({before, after, saved}));
         b, a = json.loads(data['before']), json.loads(data['after'])
         self.assertEqual(b['up'], 1)
         self.assertEqual(a['up'], 0)
-        self.assertEqual(a['group'], [['pl-1', '2026-09-28', '2026-09-28']])
-        self.assertEqual(a['everyday'], b['everyday'], 'the transfer is dated after today')
-        self.assertIn('Dated after today', data['saved'])
+        self.assertEqual(a['group'], [['pl-1', '2026-09-28', '2026-09-24']], 'a transfer that is not due yet is recorded today (Record early)')
+        self.assertAlmostEqual(b['everyday'] - a['everyday'], 200, places=2)
+        self.assertNotIn('Dated after today', data['saved'])
 
     def test_a_partly_paid_occurrence_says_remaining_in_its_row(self):
         data = browser("""
@@ -1986,9 +1986,9 @@ click('entry-repeat'); grab('repeat'); click('rec-repeat-set:custom'); grab('rep
 click('entry-est:Estimated'); texts.est = dialog();
 type('entry-date', '2026-09-20'); texts.past = q('#rec-why').textContent; type('entry-date', '2026-09-30');
 click('entry-save'); grab('planSaved'); click('rec-done');
-run("S.screen = 'planning'; render()"); texts.planning = qa('[data-action^="rec-plan"]').map((x) => x.textContent).join(' ');
+run("S.screen = 'planning'; render()"); texts.planning = qa('[data-action^="rec-plan"]').filter((x) => x.dataset.action.includes(':pl-')).map((x) => x.textContent).join(' ');  // the seeded rows of the occurrences lane hold fixture names
 const pid = run('REC.planned[0].id');
-click('rec-plan:' + pid + ':2026-09-30'); grab('planDetail'); click('rec-plan-delete:' + pid); texts.planAsk = ask(); click('rec-plan-delete-keep'); click('close');
+click('rec-plan:' + pid + ':2026-09-30'); grab('planDetail'); click('occ-delete:' + pid); texts.planAsk = ask(); click('occ-delete-keep'); click('close');
 run("S.screen = 'transactions'; render()");
 click('record:supermarket'); click('record-menu'); texts.menu = q('[role="menu"]').textContent; click('rec-refund'); grab('refund');
 type('entry-amount', '90'); texts.refundBig = q('#rec-refund-state').textContent; click('entry-refund-view'); grab('refundOrig'); click('sheet-back');
@@ -2095,8 +2095,8 @@ const grab = () => qa('.rec-tile').map((x) => x.dataset.action + '|' + x.textCon
 click('add');
 const off = grab();
 run("ST.ai.route = 'device'"); run('render()'); const device = grab();
-run("ST.aiDeviceOk = false"); run('render()'); const notReady = grab();
-run("ST.aiDeviceOk = true; ST.ai.route = 'openai'"); run('render()'); const cloud = grab();
+run("ST.aiDevice = 'unsupported'"); run('render()'); const notReady = grab();
+run("ST.aiDevice = 'ready'; ST.ai.route = 'openai'"); run('render()'); const cloud = grab();
 run("REC.panel.net = 'offline'"); run('render()'); const offline = grab();
 run("REC.panel.net = 'online'; REC.panel.mic = 'denied'"); run('render()'); const mic = grab();
 console.log(JSON.stringify({off, device, notReady, cloud, offline, mic, buttons: qa('.rec-tile').every((x) => x.tagName === 'BUTTON' && !x.disabled)}));
@@ -2116,15 +2116,15 @@ const out = {};
 const open = (m) => { click('add'); click('rec-method:' + m); };
 const read = (k) => { out[k] = {title: q('[role="dialog"] h2').textContent, text: dialog(), form: !!q('[data-action="entry:Expense"]'), actions: qa('[role="dialog"] [data-action]').map((x) => x.dataset.action)}; };
 open('text'); read('off'); click('close');
-run("ST.ai.route = 'device'; ST.aiDeviceOk = false"); open('text'); read('notReady'); click('close');
-run("ST.aiDeviceOk = true; ST.ai.route = 'openai'; REC.panel.net = 'offline'"); open('text'); read('offline'); click('close');
+run("ST.ai.route = 'device'; ST.aiDevice = 'unsupported'"); open('text'); read('notReady'); click('close');
+run("ST.aiDevice = 'ready'; ST.ai.route = 'openai'; REC.panel.net = 'offline'"); open('text'); read('offline'); click('close');
 run("REC.panel.net = 'online'; REC.panel.mic = 'denied'"); open('voice'); read('mic'); click('close');
 run("REC.panel.mic = 'allowed'; REC.panel.speech = 'unavailable'"); open('voice'); read('speech'); click('close');
 console.log(JSON.stringify(out));
 """)
         self.assertIn('AI analysis is off. Choose a route to turn typed or spoken text into drafts.', data['off']['text'])
         self.assertIn('rec-fix:route', data['off']['actions']); self.assertIn('Choose a route', data['off']['text'])
-        self.assertIn('The on-device model is not ready on this iPhone. Choose another route or use the form.', data['notReady']['text'])
+        self.assertIn('This iPhone cannot run the on-device model. Reports still work. You can choose another route in Settings.', data['notReady']['text'])  # the one reason sentence of the readiness state (P1 B6)
         self.assertIn('A cloud route needs a connection. Use the form, or switch to the on-device route when it is ready.', data['offline']['text'])
         self.assertIn('Microphone access is off for Veyrandi. Turn it on in iPhone Settings, or type your text.', data['mic']['text'])
         self.assertIn('st-na:Open Settings', data['mic']['actions']); self.assertIn('rec-fix:type', data['mic']['actions'])
@@ -6747,7 +6747,7 @@ console.log(JSON.stringify({menu, first, back, settings, settingsBack, viaFile, 
         self.assertEqual(f['head'], 'Import statement')
         self.assertEqual(f['steps'], ['Choose file', 'Map', 'Review', 'Done'])
         self.assertEqual(f['current'], 'Choose file')
-        self.assertEqual(f['files'], ['rec-imp-file:bank', 'rec-imp-file:euro', 'rec-imp-file:ofx', 'rec-imp-file:wrong', 'rec-imp-file:empty'])
+        self.assertEqual(f['files'], ['rec-imp-file:' + x for x in ('bank', 'euro', 'tsv', 'xlsx', 'xls', 'locked', 'ofx', 'qfx', 'qif', 'wrong', 'empty')])  # B8: the TSV, workbook, QFX and QIF samples joined the list
         self.assertIn('CSV, TSV, TXT, XLS, XLSX, OFX, QFX, and QIF', f['text'])
         self.assertIn('Records go to this account', f['text'])
         self.assertGreaterEqual(f['accts'], 5)
@@ -7150,7 +7150,7 @@ click('rec-imp-commit'); seen.done = dialog(); click('rec-imp-undo-ask'); seen.a
 click('rec-imp-finish'); toReview('bank', 'Sample cash'); seen.bank = dialog(); click('rec-imp-keep:1:1'); seen.dup = dialog();
 console.log(JSON.stringify(seen));
 """, lang='ru')
-        strip = ('Sample cash', 'Everyday', 'Savings', 'Lari account', 'Credit card') + S8_FILE_WORDS + ('Online', 'Refund', 'Bakery')
+        strip = ('Sample cash', 'Everyday', 'Savings', 'Lari account', 'Credit card') + S8_FILE_WORDS + ('Online', 'Refund', 'Bakery', 'Workbook', 'Protected', 'History', 'xlsx')  # B8: the file names of the new samples
         for name, text in data.items():
             for w in strip:
                 text = text.replace(w, '')
@@ -8387,8 +8387,9 @@ const pay = qa('.rec-pay').map((x) => ({t: x.textContent.trim(), a: x.getAttribu
 console.log(JSON.stringify({pay}));
 """)
         self.assertTrue(data['pay'])
-        self.assertEqual(data['pay'][0]['t'], 'Record')
-        self.assertIn('Gym fee', data['pay'][0]['a'])
+        mine = [x for x in data['pay'] if 'Gym fee' in x['a']]  # the seeded plans of the occurrences lane carry the same capsule
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(mine[0]['t'], 'Record')
 
     def test_amount_fields_show_their_format_and_the_rate_label_names_both_currencies(self):
         data = browser("""

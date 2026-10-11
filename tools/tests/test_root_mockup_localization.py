@@ -103,12 +103,12 @@ page.document.querySelector('[data-action="cover:transport"]').click(); views.co
 page.document.querySelector('[data-action="close"]').click();
 page.run("S.screen = 'capital'; render()"); page.document.querySelector('[data-action="capital-snapshots"]').click(); views.snapshots = page.document.querySelector('[role="dialog"]').textContent;
 page.document.querySelector('[data-action="close"]').click();
-page.run("S.screen = 'analytics'; render()"); page.run("ST.ai.route = 'device'"); page.document.querySelector('[data-action="ai"]').click(); page.document.querySelector('[data-action="ai-example"]').click(); views.ai = page.document.getElementById('scroll').textContent;
+page.run("S.screen = 'analytics'; render()"); page.run("ST.ai.route = 'device'; AIR.sync = true"); page.document.querySelector('[data-action="ai"]').click(); page.document.querySelector('[data-action="ai-example"]').click(); views.ai = page.document.getElementById('scroll').textContent;
 page.document.getElementById('ai-query').value = 'Что изменилось?'; page.document.querySelector('[data-action="ai-submit"]').click(); views.unavailable = page.document.getElementById('scroll').textContent;
 page.document.querySelector('[data-action="ai-back"]').click(); page.document.querySelector('[data-action="more"]').click(); page.document.querySelector('[data-action="privacy"]').click(); views.private = page.document.getElementById('scroll').textContent;
 console.log(JSON.stringify(views));
 """)
-        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'не отправлен', 'private':'Суммы скрыты'}
+        expected = {'customize':'Настроить обзор', 'budget':'бюджет', 'cover':'Конверт', 'snapshots':'Снимки', 'ai':'ИИ', 'unavailable':'Ответ на данных примера', 'private':'Суммы скрыты'}
         for key, fragment in expected.items():
             self.assertIn(fragment.lower(), data[key].lower(), key)
             for word in ('Offline demo', 'All accounts', 'Select a source envelope', 'Fixture response', 'Amounts are hidden', 'Current period'):
@@ -295,7 +295,7 @@ console.log(JSON.stringify(results));
 """)
         self.assertNotEqual(data[0]['selectedKey'], data[1]['selectedKey'])
         self.assertIn('Fri 2 Oct', data[0]['before'])
-        self.assertIn('пт 2 окт.', data[0]['ru'])
+        self.assertIn('пт, 2 окт.', data[0]['ru'])  # the renewal row opens the occurrence sheet, which writes the due date with the weekday
         self.assertIn('Monthly\u00a0· renews 2 Oct', data[1]['before'])
         self.assertIn('Ежемесячно\u00a0· продление 2 окт.', data[1]['ru'])
         for result in data:
