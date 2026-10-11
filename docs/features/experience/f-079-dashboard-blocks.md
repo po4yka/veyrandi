@@ -13,6 +13,7 @@ Give the user a clear daily question and control over supporting information.
 - Allow supporting blocks to be hidden, reordered, or restored to a default.
 - Keep account cash, allocations, valuations, and expected charges distinct.
 - Support totals, trends, recent records, account cards, and focused task links.
+- Offer six compact tile kinds that follow Cash flow, two in a row: week spending (this week's expense against the same weekdays of last week), top spending (this week's spending by category), net worth change (the change by month, with this month split into recorded cash flow and valuation change), liabilities (what is owed and its trend since the first snapshot), assets (the asset mix as shares that add up to 100%), and the goal (the first goal's progress; a reached goal says so). Each tile is its own block kind (`weekSpending`, `topSpending`, `netWorthChange`, `liabilities`, `assets`, and the existing `goals`), and a layout holds at most one block per kind.
 
 ## Acceptance
 
@@ -21,7 +22,7 @@ Give the user a clear daily question and control over supporting information.
 
 ## Dependencies, defaults and gates
 
-Follow DESIGN.md: cash flow, accounts, upcoming payments, categories, active context and insights by default. Layout belongs to each person/space. Missing data remains empty/partial. Customization does not change authoritative financial inclusion or rules.
+Follow DESIGN.md: cash flow, week spending, top spending, net worth change, liabilities, assets, goals, accounts, upcoming payments, categories, active context and insights by default. At larger text sizes the tiles use one column. Layout belongs to each person/space. Missing data remains empty/partial. Customization does not change authoritative financial inclusion or rules.
 
 Use the [product baseline](../../product-decisions.md),
 [domain model](../../domain-model.md), and

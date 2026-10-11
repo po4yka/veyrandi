@@ -1,7 +1,9 @@
 """Check generated widget content and labels; this does not render native widgets."""
+import json
 import pathlib
 import subprocess
 import unittest
+from decimal import Decimal
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 MOCKUP = ROOT / "docs/design/mockups/widgets.html"
@@ -75,6 +77,46 @@ class WidgetMockupContextTests(unittest.TestCase):
               }
             }
         """)
+
+    def test_weekly_totals_equal_the_root_ledger_sums_and_say_what_they_are(self):
+        root = subprocess.run(
+            ["node", "-e", "const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "
+             "const p = loadMockup(process.argv[1]); p.run('render()'); console.log(JSON.stringify(p.run('D.ledger')))",
+             str(ROOT / "docs/design/mockups/root-screens.html")],
+            cwd=ROOT, capture_output=True, text=True, check=False, timeout=60,
+        )
+        self.assertEqual(root.returncode, 0, root.stderr)
+        ledger = json.loads(root.stdout)
+        probe = subprocess.run(
+            ["node", "-e", "const {loadMockup} = require('./tools/tests/mockup_runtime.cjs'); "
+             "const app = loadMockup(process.argv[1]); app.run('S.hidden=false; S.stale=false;'); "
+             "app.nodes.stage.innerHTML = app.run('WIDGETS.cash.m()'); "
+             "const w = app.document.querySelector('.w'); "
+             "console.log(JSON.stringify({weeks: app.run('D.weeks'), expense: app.run('D.expense'), legend: app.document.querySelector('.legend').textContent, label: w.getAttribute('aria-label')}))",
+             str(MOCKUP)],
+            cwd=ROOT, capture_output=True, text=True, check=False, timeout=60,
+        )
+        self.assertEqual(probe.returncode, 0, probe.stderr)
+        widget = json.loads(probe.stdout)
+        counted = 0
+        for week in widget["weeks"]:
+            if week.get("future"):
+                self.assertEqual(week["exp"], 0)
+                continue
+            first, last = (int(part) for part in week["l"].split("–"))
+            spent = sum((-Decimal(r["amount"]) for r in ledger
+                         if first <= int(r["date"][8:]) <= last and r["date"].startswith("2026-09") and Decimal(r["amount"]) < 0), Decimal(0))
+            income = sum((Decimal(r["amount"]) for r in ledger
+                          if first <= int(r["date"][8:]) <= last and r["date"].startswith("2026-09") and Decimal(r["amount"]) > 0), Decimal(0))
+            self.assertEqual(Decimal(str(week["exp"])), spent, f"expense of {week['l']} Sep")
+            self.assertEqual(Decimal(str(week["inc"])), income, f"income of {week['l']} Sep")
+            counted += 1
+        self.assertEqual(counted, 4)
+        total = sum((-Decimal(r["amount"]) for r in ledger if Decimal(r["amount"]) < 0), Decimal(0))
+        self.assertEqual(Decimal(str(widget["expense"])), total)
+        self.assertEqual(sum((Decimal(str(w["exp"])) for w in widget["weeks"]), Decimal(0)), total, "the weeks add up to the Expense figure")
+        self.assertIn("Weekly expense totals", widget["legend"])
+        self.assertIn("weekly totals of recorded expense", widget["label"])
 
     def test_upcoming_medium_names_partial_list_and_keeps_full_total(self):
         self.run_script("""

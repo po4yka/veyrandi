@@ -431,7 +431,7 @@ const glyph = (id, o = {}) => `<div class="g${o.ring ? ' ring' : ''}" style="${c
 const TODAY = { d: 24, label: '24 Sep', daysLeft: 6, days: 30 };
 const D = {
   income: 3410, expense: 1378.22, diff: 2031.78,
-  weeks: [{ l: '1–6', inc: 3200, exp: 802.10 }, { l: '7–13', inc: 0, exp: 231.40 }, { l: '14–20', inc: 210, exp: 214.62 }, { l: '21–27', inc: 0, exp: 130.10, cur: true }, { l: '28–30', inc: 0, exp: 0, future: true }],
+  weeks: [{ l: '1–6', inc: 3200, exp: 826.65 }, { l: '7–13', inc: 0, exp: 185.62 }, { l: '14–20', inc: 210, exp: 227.98 }, { l: '21–27', inc: 0, exp: 137.97, cur: true }, { l: '28–30', inc: 0, exp: 0, future: true }],
   cats: [['housing', 752.50], ['groceries', 243.10], ['eating', 168.40], ['transport', 96.22], ['health', 48.03], ['subs', 43.47], ['fees', 26.50]],
   budget: { limit: 400, spent: 372, remaining: 28, paceAmount: 320, ahead: 52, pace: 0.8,
     cum: [[2, 48.3], [3, 66.8], [5, 93.2], [6, 124.65], [9, 152.45], [10, 166.65], [12, 189.45], [13, 234.05], [17, 243.65], [20, 265.05], [22, 317.8], [23, 330.2], [24, 372]] },
@@ -472,10 +472,10 @@ const wc = (parts) => `<div class="wc">${S.hidden ? [per(parts[0]), ...(parts.in
 const figs = (list) => `<div class="figs">${list.map(([k, v]) => `<div class="f"><div class="k">${esc(k)}</div><div class="v">${v}</div></div>`).join('')}</div>`;
 const bar = (frac, o = {}) => `<div class="bar" style="${o.cc || ''}"><i class="${o.over ? 'over' : ''}" style="width:${Math.min(1, frac) * 100}%"></i>${o.pace !== undefined && !o.over ? `<b style="left:${o.pace * 100}%"></b>` : ''}</div>`;
 const status = (o = {}) => (S.hidden ? '' : `<div class="status">${sf('exclamationmark.triangle')}${o.short ? 'Ahead of pace' : `Ahead of ${o.mid ? '' : 'even '}pace <span class="by">by ${fmt(D.budget.ahead)}</span>`}</div>`);
-/* Over time: expense capsules on light tracks, income as a marker, the current week on a neutral band (section 5); week labels on the large family only */
+/* Weekly totals of recorded expense (Monday weeks of September; not the Over time chart, which draws one column per day): capsules on light tracks, income as a marker, the current week on a neutral band; week labels on the large family only */
 function overTime(o = {}) {
   const max = Math.max(...D.weeks.map((w) => w.exp));
-  return `<div class="legend">By week <i class="ev"></i> income</div><div class="cols" aria-hidden="true">${D.weeks.map((w) => `<div class="wk${w.cur ? ' cur' : ''}"><i class="ev${w.inc ? '' : ' none'}"></i><div class="tr">${w.exp ? `<i style="height:${(w.exp / max) * 100}%"></i>` : ''}</div>${o.labels ? `<span class="lb">${w.l}</span>` : ''}</div>`).join('')}</div>`;
+  return `<div class="legend">Weekly expense totals <i class="ev"></i> income</div><div class="cols" aria-hidden="true">${D.weeks.map((w) => `<div class="wk${w.cur ? ' cur' : ''}"><i class="ev${w.inc ? '' : ' none'}"></i><div class="tr">${w.exp ? `<i style="height:${(w.exp / max) * 100}%"></i>` : ''}</div>${o.labels ? `<span class="lb">${w.l}</span>` : ''}</div>`).join('')}</div>`;
 }
 /* Share strip: the three largest categories plus Other in a neutral fill; the rows below are its legend (section 5) */
 const strip = () => `<div class="strip" aria-hidden="true">${D.catsTop.map(([id, v]) => `<i style="${cc(id)};flex:${v / D.expense}"></i>`).join('')}<i style="--cc:var(--label3);flex:${D.catsOther / D.expense}"></i></div>`;
@@ -531,9 +531,9 @@ const widgetRows = (rows, total, unit) => `<div class="wc" data-row-count>${rows
 /* ===== the set ===== */
 const WIDGETS = {
   cash: {
-    name: 'Cash flow', opens: 'Overview', desc: 'The Difference of the period. Medium adds Income and Expense with Over time. Large adds the week labels, the share strip, and its rows.',
+    name: 'Cash flow', opens: 'Overview', desc: 'The Difference of the period. Medium adds Income and Expense with the weekly totals of recorded expense, which are not the Over time chart of the app. Large adds the week labels, the share strip, and its rows.',
     s: () => W('s', `${wh('Cash flow', pss())}${hero(D.diff, { sign: true, whole: true })}${sc('Sep', S.hidden ? 'Amounts hidden' : 'Difference')}${figs([['Income', fmt(D.income, { whole: true })], ['Expense', fmt(D.expense, { whole: true })]])}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}`, 'September'),
-    m: () => W('m', `<div class="cols2"><div class="a">${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b">${overTime()}</div></div>`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}; spending by week, income in weeks one and three`, 'September'),
+    m: () => W('m', `<div class="cols2"><div class="a">${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}</div><div class="b">${overTime()}</div></div>`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September, income ${exact(D.income)}, expense ${exact(D.expense)}; weekly totals of recorded expense, income in weeks one and three`, 'September'),
     l: () => W('l', `${wh('Cash flow', SPACE)}${hero(D.diff, { sign: true })}${wc(['Sep · in progress', 'Difference'])}${figs([['Income', fmt(D.income)], ['Expense', fmt(D.expense)]])}<div class="chartbox">${overTime({ labels: true })}</div>${strip()}${widgetRows([...D.catsTop.map(catRow), otherRow()], D.catsTop.length + 1, 'category groups')}`, `Cash flow, ${SPACE}: difference ${exact(D.diff, { sign: true })} in September; the largest category is Housing, ${exact(752.5)}`, 'September'),
   },
   budget: {

@@ -1462,12 +1462,12 @@ Sources: the owner's review of the weekly paired columns (a salary week flattene
 
 - Chart: `cashChart()` draws one ink column per day with recorded expense (18 days), a dashed rule at the average per covered day (EUR 1378.22 / 24 = EUR 57.43), green dots under 1 and 19 September for income, and 3 pt stubs for 25–30 September. Gridlines follow the 1-2-2.5-5 step of `netWorthChart` with trailing compact labels. The day axis labels the week starts and today (bold).
 - Outlier clip: when the largest day is above twice the next largest, the scale fits the next largest day. The rent column of EUR 702.00 reaches the top with a 2.5 pt surface-colored break and prints its whole-euro amount. Native: a `BarMark` clipped by `chartYScale(domain:)` plus an annotation; the list and the slider value keep the exact amount.
-- Readout: at rest it shows Month to date, Expense, Average per day, and Income; with a selection it shows the date, Expense, Income, and Records. The label swatches (column, dashed rule, dot) replace the legend. It is not a live region, because the slider value text speaks the day.
-- Selection: a transparent native `input type=range` lies over the covered days. A drag (`input`) moves the band and swaps the readout in place; a release or a key press (`change`) renders the Selected card. List rows (`cash-day:N`) make the same selection and return focus to the slider. The week chips, the column legend, the touch-and-hold scrub code, and the per-mark height animation are removed.
+- Readout (superseded by the interaction pass below: Daily average at rest, Spent and the day's categories on a selection): at rest it showed Month to date, Expense, Average per day, and Income; with a selection it showed the date, Expense, Income, and Records. The label swatches (column, dashed rule, dot) replace the legend. It is not a live region, because the slider value text speaks the day.
+- Selection: a transparent native `input type=range` lies over the covered days. A drag (`input`) moved the band (now: dimming, a guide, and the category split; see the interaction pass) and swaps the readout in place; a release or a key press (`change`) renders the Selected card. List rows (`cash-day:N`) make the same selection and return focus to the slider. The week chips, the column legend, the touch-and-hold scrub code, and the per-mark height animation are removed.
 - Sources: Show operations lists the records of the selected day. A day without records has no Show operations button.
 - Hub: `docs/design/index.html` draws the same chart in the Over time tile from `GAL_FIXTURE.daily`; `test_design_index_charts.py` compares the marks, labels, and slider value with the root at 400 pt.
-- Checked: `python3 -m unittest discover -s tools/tests` ran 1563 tests with one failure outside this change (a duplicate `sub-add` handler of the concurrent sub-setup lane); browser renders at iPhone L light, xxL dark Russian, and iPad 11 landscape, with no horizontal overflow; a real pointer click on the plot selects the day under the pointer.
-- Not changed: the widgets artifact and its DESIGN.md row still describe weekly Over time columns; the motion board specimens in the hub still use abstract weekly columns.
+- Checked at the time: `python3 -m unittest discover -s tools/tests` ran 1563 tests with one failure outside this change (a duplicate `sub-add` handler of the concurrent sub-setup lane); browser renders at iPhone L light, xxL dark Russian, and iPad 11 landscape, with no horizontal overflow; a real pointer click on the plot selects the day under the pointer.
+- Not changed at the time: the widgets artifact and its DESIGN.md row described weekly Over time columns, and the hub motion board used abstract weekly columns. The audit docs pass of 2026-10-11 below fixes both.
 - Unrun: VoiceOver on the slider, touch scrolling over the plot on a real iPhone, and Swift Charts rendering of the clipped column.
 
 ### Interaction and motion pass (2026-10-11)
@@ -1504,7 +1504,7 @@ Expected values, checked independently of the page: the fixture plans EUR 24.90 
 
 Sources: the owner request to add compact chart cards under Cash flow, with widget-style references (a week of columns, a month trend, a share bar with a legend, a milestone ring, a trend line with its direction, and a category donut), and DESIGN.md sections 4 and 5. The fixture has ledger records for September only, so the month charts read the net worth snapshots of `D.trend`; no spending history was invented.
 
-- Layout: six new dashboard blocks follow Cash flow in the default order: `week`, `growth`, `assets`, `goal`, `debts`, `spending`. `ovGroupTiles()` wraps each run of adjacent tiles in one `.tiles` grid with two columns; xxL uses one column. Each tile is a `--sheet` card with a 22 pt radius. Its header button (symbol, title, chevron) covers the whole tile and opens the detail. Customize lists, hides, and moves the tiles like any block.
+- Later sections below change this first version: the order and the questions (A question for each tile), the routes and headings (Tile structure), the hidden and empty states (One arrangement for every mode), and the edge values. Layout: six new dashboard blocks follow Cash flow in the default order: `week`, `growth`, `assets`, `goal`, `debts`, `spending`. `ovGroupTiles()` wraps each run of adjacent tiles in one `.tiles` grid with two columns; xxL uses one column. Each tile is a `--sheet` card with a 22 pt radius. Its header button (symbol, title, chevron) covers the whole tile and opens the detail. Customize lists, hides, and moves the tiles like any block.
 - Week (`ovWeekTile()`): the recorded expense of the week that contains today, from the week-start setting. 21–27 Sep: EUR 137.97 (22 Sep 65.74, 23 Sep 30.43, 24 Sep 41.80; 21 Sep none). Ink capsule columns on neutral tracks. Today's label is bold. The days after today show their tracks only. Opens the daily records list.
 - Net worth (`ovGrowthTile()`): the change between month-end snapshots, April to September. September runs to today: +EUR 2,075.78 (the difference plus the valuation change). Opens Capital.
 - Assets (`ovAssetsTile()`): EUR 12,979.00 as a neutral share strip in ink strengths, because accounts are not categories. Rows: Savings 67%, Everyday 17%, Global equity index fund 9%, Other 7%. The whole percents use the largest remainder, so the rows add up to 100% (plain rounding gives 101%). Other is the rest of the asset total, so it also holds the GEL part of Cash and the accounts added in the session. An incomplete total shows its state and no strip.
@@ -1512,8 +1512,8 @@ Sources: the owner request to add compact chart cards under Cash flow, with widg
 - Debts (`ovDebtsTile()`): liabilities from EUR 2,520.00 on 31 Mar to EUR 1,920.00 today, −24%, with the words Decreasing and an arrow symbol. The earlier periods are neutral, and the current period and its end dot are in the tint (trend rule). No area fill, because DESIGN.md forbids gradients. Opens Capital.
 - Top spending (`ovSpendingTile()`): the September expense by category as a ring of segments with 3 pt gaps. The hero is the top category: Housing EUR 752.50, 55%. A part whose arc is shorter than its gap plus 1.5 stroke widths joins Other, so no segment hides under its round caps. Here Transport (7%), Health, Subscriptions, and Fees form Other. The accessible label lists every category. Opens the Categories list.
 - States: hidden mode and the empty Overview leave the tiles out, like the other value blocks. The missing-rate scenario shows Incomplete on Net worth and Assets.
-- Design conflict to confirm: DESIGN.md §5 uses rings for a single progress measure and bars or ranked rows for category comparison. The Top spending ring follows the owner request. The Categories block below keeps the ranked rows.
-- Native mapping: a two-column `Grid` (one column at accessibility sizes) of `GroupBox`-style cards in a `NavigationLink`. Week and Net worth use Swift Charts `BarMark` with a `RectangleMark` track, the Assets strip uses horizontal stacked `BarMark`s, Goal uses `Gauge(.accessoryCircularCapacity)` or a trimmed `Circle`, Debts uses `LineMark` with a `PointMark` at the end, and Top spending uses `SectorMark(innerRadius:angularInset:)` with `cornerRadius`.
+- Design exception: DESIGN.md §5 uses rings for a single progress measure and bars or ranked rows for category comparison. The Top spending ring follows the owner request and is recorded as an exception in DESIGN.md §4. The Categories block below keeps the ranked rows.
+- Native mapping: a two-column `Grid` (one column at accessibility sizes) of `GroupBox`-style cards whose header button opens a sheet with the detail (Tile structure below). Week and Net worth use Swift Charts `BarMark` with a `RectangleMark` track, the Assets strip uses horizontal stacked `BarMark`s, Goal uses `Gauge(.accessoryCircularCapacity)` or a trimmed `Circle`, Debts uses `LineMark` with a `PointMark` at the end, and Top spending uses `SectorMark(innerRadius:angularInset:)` with `cornerRadius`.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (9 tests: order and routes, the week sums for both week starts, monthly changes, asset shares with the GEL part, the ring gap, the debt change, category grouping, incomplete states, hidden mode, Customize, and Russian copy). Browser renders: iPhone L light English, dark Russian, and xxL light.
 - Unrun: iPad dashboard columns with the tile grid, VoiceOver order inside a tile, Increase Contrast on the ink strengths of the Assets strip, and the hub mirror of the tiles.
 
@@ -1569,6 +1569,48 @@ Sources: the chart audit of 2026-10-11 (the tiles had no headings, Assets and th
 - Figures: Assets shows EUR 12,979.00 with "As of 24 Sep"; the goal shows EUR 3,000.00 saved. A goal at or over its target shows "Status · Reached" with a check, and the ring label stays exact.
 - Top spending: the category and its share ("Groceries · 66%") follow the figure, then the ring, so the reading order is the screen order.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (22 tests).
+
+### Locale and accessibility polish (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (three Russian percent forms, a slider value without the day's categories, tile text that kept 13 pt at xxL, Assets strip strengths under 3:1, and axis ticks that ignored the week start).
+
+- `percentText()` is the one percent sign: `54,60 %` in Russian with U+202F before the sign, `54.60%` in English. The Categories rows and strip label, `cpShare`, `anPct`, the tiles (`pctText`), and the Liabilities figure use it.
+- The slider value adds the day's categories: "Thu 24 Sep: Expense EUR 41.80 (Groceries EUR 38.20, Eating out EUR 3.60), Income EUR 0.00, records: 2". The hub value text does the same from `GAL_FIXTURE.daily`.
+- `cashAxisDays()` labels day 1, each week start of `S.weekStart`, and today: 1, 7, 14, 21, 24, 28 from Monday; 1, 6, 13, 20, 24, 27 from Sunday. The hub axis follows its own `weekStart` key.
+- xxL: the tile notes and feet are 17 pt, their symbols 19 pt. Assets strengths are 1, 0.8, 0.64, and 0.5 of the ink, at least 3:1 against the tile in both appearances (the test computes the contrast).
+- Checked: `test_root_mockup_tiles.py` (24 tests), `test_root_mockup_cashflow.py`, `test_design_index_charts.py`, and `test_root_mockup_categories.py`.
+
+### Specs and docs (audit, 2026-10-11)
+
+Sources: the documentation audit of 2026-10-11 (DESIGN.md §4 named the old default order and had no tile rows; the dashboard spec had no kinds for the tiles; the hub and the widgets kept weekly text, a stale motion card, stale decisions, and stale week totals).
+
+- DESIGN.md: §4 names the new default arrangement and has a row for each tile; §5 notes that the Week tile keeps its tracks and that a share strip of parts that are not categories uses ink strengths; §10 notes the Over time rise after a period step; §16 calls the widget columns weekly expense columns, not the daily Over time chart.
+- OpenSpec: `openspec/changes/add-overview-tiles/` modifies the dashboard block identity of `service-models` with the tile kinds and the new default arrangement. It defines the contract only; the Swift `DashboardBlockKind` change follows in a TDD slice.
+- F-079, the hub (Flow text, motion board, decisions), the widgets fixture and handoff, and the mockups README follow the same facts.
+- Earlier dated sections of this handoff stay as records; superseded statements now say so.
+
+### Clean-up (audit, 2026-10-11)
+
+- `CASH_COL` (0.62) names the column width share that the comment called "two thirds"; the future stubs use it too. `cashGeometry()` returns `dot` (the income dot row, base + 8 pt) for the dots and the ring.
+- The dimmed list of a selection no longer holds `.cash-break` and an override after it.
+- The Over time Show as list says that it opens a sheet (`aria-haspopup="dialog"`), like the Flow one.
+- Assets shares are computed in cents, so the parts make up the total exactly.
+- The weekly totals (`D.weeks`, `cashWeek()`) are not dead code: the month story and the hub planned chart read them; their comment now says so.
+
+### Tests (audit, 2026-10-11)
+
+- `test_root_mockup_cashflow.py`: the scale test checks properties instead of reading the scale back: a 1-2-2.5-5 step, even ticks from zero, a top tick that covers the largest shown day and the average with no empty interval, and at most three intervals, for six value sets.
+- `test_root_mockup_tiles.py` (28 tests): the goal and Top spending rings read their radius, stroke, caps, and dash from the markup and compare the drawn arcs with the ledger shares; new cases cover a tile that leads the screen, Russian copy of all six tiles, the iPad dashboard columns, and Liabilities with a missing GEL rate.
+- The stale hub motion test now checks the rise and the daily selection (Specs and docs above).
+
+### Goal tile layout (2026-10-11)
+
+Sources: the owner review of the goal tile (a figure with no label, Target repeating the scale of the ring, a dead gap above the ring, and no next step) and Mobbin references of compact goal cards: saved of target under the figure (Rocket Money, Cleo), the rest read value first (Copilot "to go"), and the next deposit with its date (KOHO, Monzo).
+
+- `ovGoalTile()`: the figure EUR 3,000.00 with "of EUR 5,000.00" under it (`.tile-of`); the ink ring at 60% and "EUR 2,000.00 to go" right under the figure; the foot "Next EUR 250.00 on 1 Oct" at the bottom, like the feet of Week and Liabilities. The Target figure is gone, because the "of" line states it.
+- The next contribution comes from the goal fixture (`FUND.goals[0].next`), the same EUR 250.00 on 1 Oct that the Planning goal row states.
+- Reached: the ring closes, the percent stays exact (104% at EUR 5,200.00), "to go" becomes "Reached" with a check, and the foot is absent.
+- Checked: `test_root_mockup_tiles.py` (28 tests); browser renders at iPhone L light, dark Russian, and xxL light with no overflow.
 
 ## Subscription tracking (2026-10-11)
 
