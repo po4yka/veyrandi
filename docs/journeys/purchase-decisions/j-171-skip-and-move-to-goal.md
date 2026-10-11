@@ -1,4 +1,4 @@
-# J-171 — Finish a wait, skip, and move the amount to a goal
+# J-171 — Finish a wait, rate desire again, skip, and move the amount to a goal
 
 Status: Planned. This is a future user journey, not verified runtime behavior.
 

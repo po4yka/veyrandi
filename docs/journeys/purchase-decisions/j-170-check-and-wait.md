@@ -29,4 +29,4 @@ A failed save writes nothing. No envelope shows "No budget for Shopping". A miss
 
 ## Selected defaults and activation gates
 
-Tiers: below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).
+Tiers: below 25 none, 25 to below 100 one day, 100 to below 500 seven days, 500 and above thirty days. A line whose owner is not delivered shows "Not available": goal delay and work hours wait for delivery slice 6, and the share route waits for slice 4. See [calculation rules](../../purchase-decisions/calculation-rules.md), [domain rules](../../domain-model.md), and [logical data](../../data-model.md).

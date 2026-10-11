@@ -10,15 +10,15 @@ Read Wallet tap feedback, then see that a declined payment changes no total.
 
 ## Preconditions
 
-The Wallet automation is set up. The Dining envelope has 120 left. Capacity is 640 for 8 days including today, so the allowance is 80 a day. Lock-screen text is generic.
+The Wallet automation is set up. The Eating out envelope has 120 left. Capacity is 640 for 8 days including today, so the allowance is 80 a day. Lock-screen text is generic.
 
 ## Main path
 
-1. Tap to pay 40 at a cafe. The trigger fires and creates a Dining draft of 40. Open the feedback in the app.
-2. Inspect "Not confirmed". If confirmed: Dining 120 − 40 = 80 left, and (640 − 40) ÷ 8 = 75 a day.
-3. The terminal declines the payment. Open capture review. Inspect that the draft is unreviewed. Dining is still 120 and the allowance is 80, because totals use confirmed actuals only.
+1. Tap to pay 40 at a cafe. The trigger fires and creates an Eating out draft of 40. Open the feedback in the app.
+2. Inspect "Not confirmed". If confirmed: Eating out 120 − 40 = 80 left, and (640 − 40) ÷ 8 = 75 a day.
+3. The terminal declines the payment. Open capture review. Inspect that the draft is unreviewed. Eating out is still 120 and the allowance is 80, because totals use confirmed actuals only.
 4. Pay again with 40. A second draft arrives. Inspect the pair as a possible duplicate with both values.
-5. Reject the first draft and confirm the second. Inspect Dining 80 left and 75 a day.
+5. Reject the first draft and confirm the second. Inspect Eating out 80 left and 75 a day.
 
 ## Result
 

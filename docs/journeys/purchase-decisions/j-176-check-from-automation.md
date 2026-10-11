@@ -10,14 +10,14 @@ Run the purchase check when a shopping app opens, and start a wait only after co
 
 ## Preconditions
 
-An "App is opened" automation exists for one shopping app. It runs "Check a purchase" with item, price, and currency. The Shopping envelope has 50 left. The device supports the trigger.
+An "App is opened" automation exists for one shopping app. It runs "Check a purchase" with item, price, currency, and category. The Shopping envelope has 50 left. The device supports the trigger.
 
 ## Main path
 
-1. Open the shopping app. The automation asks for the item "Headphones" and the price 90.
-2. Inspect the read-only snippet. Shopping left: 50. After the purchase: 50 − 90 = −40, "Over by 40", labeled actual.
+1. Open the shopping app. The automation asks for the item "Headphones", the price 90, and the category Shopping.
+2. Inspect the read-only snippet. Shopping left: 50. After the purchase: 50 − 90 = −40, "Over by 40", labeled as a check preview, not an actual. Buy now, Wait, and Skip have equal weight.
 3. Render the snippet again. Inspect that no record is created.
-4. Tap Wait. The review shows the real input: Headphones, 90, one-day tier (25 to below 100), end time one day later. Confirm.
+4. Tap Wait. The review shows the real input: Headphones, 90, Shopping, one-day tier (25 to below 100), end time one day later. Confirm. Wait starts a wait only after the user confirms.
 5. Open the app. Inspect the wait in the Waiting list. No expense exists.
 
 ## Result
@@ -26,7 +26,7 @@ The check ran as a read-only result. Only the confirmed Wait wrote a record. Ope
 
 ## Recovery and alternatives
 
-A cancelled dialog is a no-write result. A locked device shows generic text without amounts. A missed run is labeled missed only when evidence exists; the manual check stays available. A missing rate shows the line as unavailable. A revoked space returns no result.
+A cancelled dialog is a no-write result. A locked device shows generic text without amounts. A missed run is labeled missed only when evidence exists; the manual check stays available. A missing rate shows the line as unavailable. A missing price or category is asked for, never assumed; without a category, the envelope line is unavailable. A revoked space returns no result.
 
 ## Selected defaults and activation gates
 
