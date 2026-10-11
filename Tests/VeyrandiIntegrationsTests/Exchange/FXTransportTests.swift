@@ -124,6 +124,17 @@ struct FXTransportTests {
         }
     }
 
+    @Test(.timeLimit(.minutes(1))) func completionWithoutHTTPResponseBeforeStartFailsAsInvalidResponse() async throws {
+        let collector = FXBodyCollector(maximumBytes: 1_000)
+        let session = URLSession(configuration: .ephemeral)
+        defer { session.invalidateAndCancel() }
+        let task = session.dataTask(with: try #require(URL(string: "https://example.invalid/rates")))
+        collector.urlSession(session, task: task, didCompleteWithError: nil)
+        await #expect(throws: FXError.invalidResponse) {
+            try await withCheckedThrowingContinuation { collector.start($0) }
+        }
+    }
+
     @Test func immediateCancellationNeverHangs() async throws {
         let host = FXStubProtocol.register { loader in
             loader.respond(status: 200)
