@@ -239,11 +239,12 @@ clear question, title, data scope, and route to detail. Content determines its
 height and suitable width. Users select blocks and order; the app selects layout.
 At larger text sizes, compact blocks can become full-width rows.
 
-**Design default:** the initial arrangement is cash flow, accounts, upcoming
-payments, category breakdown, an active context, then personal insights. Show a
-useful empty state where input is missing. Optional investment, subscription,
-goal, and other blocks are available through customization. Their lack of data
-must not become a fabricated financial result.
+**Design default:** the initial arrangement is cash flow, the six compact tiles
+(Week, Top spending, Net worth, Liabilities, Assets, and the first goal),
+accounts, upcoming payments, category breakdown, an active context, then personal
+insights. Show a useful empty state where input is missing. Optional investment,
+subscription, and other blocks are available through customization. Their lack of
+data must not become a fabricated financial result.
 
 | Block | Main result | Presentation |
 | --- | --- | --- |
@@ -255,6 +256,12 @@ must not become a fabricated financial result.
 | Insights | One supported personal observation | Fact, visual explanation, detail action |
 | Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
 | Plans | Budget or goal position | Optional progress and next action |
+| Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks |
+| Top spending | Where this week's money went | Compact tile: a ring of category segments |
+| Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns |
+| Liabilities | What is owed and its direction since the first snapshot | Compact tile: a trend line and a direction word |
+| Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows |
+| Goal | The progress of the first goal | Compact tile: a progress ring with Target and Remaining |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).
@@ -533,7 +540,11 @@ of the day, Show operations, and Clear selection. List rows make the same select
   has its own track from the baseline to the top of the plot. The column fills the
   track from the bottom with the same corner shape. A track shows the scale of the
   plot, not a limit. The daily columns of Over time are the exception (2026-10-11):
-  they draw without tracks.
+  they draw without tracks. The Week tile keeps its tracks, because it shows
+  seven days and the days after today are tracks only.
+- A share strip of parts that are not categories, such as the asset mix, uses
+  ink strengths by rank that keep 3:1 against their surface, and its rows name
+  the parts.
 - A category breakdown shows a share strip above its ranked rows. The strip is one
   row of solid category segments in rank order, with small gaps and rounded ends on
   the whole strip.
@@ -1039,7 +1050,7 @@ effects when their behavior or timing changes; routine edits need no device tuni
 | Dashboard reorder | Native list reorder; menu moves settle without overshoot | Immediate position update with clear target |
 | Palette change | Local color transition and updated preview | Immediate palette change |
 | Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger, except that the Over time columns rise from the baseline on the stagger token after a switch to Over time or a period step (2026-10-11) | Immediate chart replacement or short fade |
-| Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero; slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
+| Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero, except the Over time columns, which rise from the baseline after a period step (section 5); slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |
 | Hide or show amounts | Hide replaces values and marks at once; show fades them in over about 0.2 s; a hide stops a running show | Immediate change in both directions |
@@ -1305,7 +1316,7 @@ owns the scope and the platform gates.
 
 | Widget | Families | Shows | Opens |
 | --- | --- | --- | --- |
-| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with Over time. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other. | Overview, the space and the period |
+| Cash flow | small, medium, large | The Difference of the period. Medium adds Income and Expense with the weekly expense columns. Large adds the week labels and the share strip with its rows as one list: the three largest categories and Other. | Overview, the space and the period |
 | Budget | small, medium, large; inline, circular, rectangular | Remaining of the main budget, the days left, the bar with the even-pace tick, and the pace status. Medium adds the pace chart. Large adds the envelopes with their status. | Planning |
 | Accounts | small, medium, large | The total of the selected accounts as of today. Small shows two accounts. Medium lists three of four with the total at the trailing edge. Large lists up to six. | Capital, Accounts, or one account |
 | Upcoming | medium, large; circular, rectangular | The next planned occurrences with the ring icon of a planned item. Medium shows three with the 14-day total. Large shows six. | Planning, Upcoming |
@@ -1344,7 +1355,8 @@ owns the scope and the platform gates.
   the word.
   A chart in a widget keeps the meaning of section 5 in the widget idiom: no axis, no
   rule, no label inside the plot, round line caps, and a soft fill under a line at
-  about 8 percent of the ink. Over time shows capsule columns on light tracks with the
+  about 8 percent of the ink. The weekly columns show the recorded expense of each
+  week, not the daily Over time chart of the app: capsules on light tracks with the
   income marker and, on a large widget only, the week labels. The pace chart shows the
   cumulative spending as a smooth curve with the end point and the even-pace line; the
   amount ahead of or behind the pace sits in the status line, not in the plot. The

@@ -10,7 +10,7 @@ INDEX = ROOT / "docs/design/index.html"
 MOCKUP = ROOT / "docs/design/mockups/root-screens.html"
 DESIGN_MD = ROOT / "DESIGN.md"
 CARDS = ["amount", "cashflow", "privacy", "selection", "tabs", "sheet", "goal", "trip"]
-TOKENS = ["--mo-dur-fast", "--mo-dur-short", "--mo-dur-medium", "--mo-dur-long", "--mo-dur-reduced", "--mo-ease", "--mo-ease-select"]
+TOKENS = ["--mo-dur-fast", "--mo-dur-short", "--mo-dur-medium", "--mo-dur-long", "--mo-dur-reduced", "--mo-stagger", "--mo-ease", "--mo-ease-select"]
 HEAD = """
     const index = loadMockup(process.argv[1]);
     const tokens = JSON.parse(process.argv[2]);
@@ -165,23 +165,49 @@ class MotionBoardTests(unittest.TestCase):
         """
         self.assert_node(script)
 
-    def test_cash_flow_mode_fades_inside_a_frame_that_changes_height_without_stagger(self):
+    def test_cash_flow_mode_fades_in_a_frame_and_the_daily_columns_rise_on_the_stagger_token(self):
         script = """
             board();
-            const before = frame('cashflow').querySelector('.mo-chart').getAttribute('style');
+            const rest = frame('cashflow');
+            const recorded = index.run('GAL_FIXTURE.daily.filter((d) => d[1] > 0).length');
+            assert.equal(rest.querySelector('.mo-chart').getAttribute('style'), 'height:80px');
+            assert.equal(rest.querySelectorAll('.mo-day').length, recorded, 'one capsule per day with recorded expense');
+            assert.ok(!rest.innerHTML.includes('mo-wk') && !rest.innerHTML.includes('W1'), 'no weekly columns');
+            assert.equal(rest.querySelectorAll('.mo-avgline').length, 1, 'the dashed average rule');
             const run = replay('cashflow');
-            assert.equal(before, 'height:80px');
             assert.deepEqual(run.map((c) => [ms(c), c.timing.delay, c.timing.easing]), [[120, 0, 'cubic-bezier(.22,.61,.36,1)'], [200, 120, 'cubic-bezier(.22,.61,.36,1)'], [350, 0, 'cubic-bezier(.22,.61,.36,1)']]);
             assert.deepEqual(run[0].frames.map((f) => f.opacity), [1, 0]);
             assert.deepEqual(run[1].frames.map((f) => f.opacity), [0, 1]);
             assert.deepEqual(run[2].frames.map((f) => f.height), ['80px', '108px']);
             assert.ok(!run.some((c) => /overshoot/.test(JSON.stringify(c.frames))), 'no overshoot');
+            assert.ok(!run.some((c) => c.frames.some((f) => /scaleY/.test(f.transform || ''))), 'a switch to Flow grows nothing from zero and has no stagger');
             assert.equal(frame('cashflow').querySelectorAll('.mo-cashhead .seg .on')[0].textContent, 'Flow', 'the control changes at once');
             assert.ok(frame('cashflow').querySelector('.mo-cashhead'), 'the summary and the control are outside the animated chart');
             await settle();
             assert.equal(frame('cashflow').querySelectorAll('.mo-layer').length, 1, 'the old chart is gone after the fade');
             assert.ok(frame('cashflow').querySelector('.mo-flow'), 'Flow stays');
             assert.equal(frame('cashflow').querySelector('.mo-chart').getAttribute('style'), 'height:108px');
+            // Back to Over time: the columns rise from the baseline on the stagger token.
+            const timers = later();
+            assert.equal(timers.length, 1);
+            assert.equal(timers[0].ms, 1100);
+            calls.length = 0;
+            timers[0].fn();
+            const rise = calls.filter((c) => c.cls === 'mo-day');
+            assert.equal(rise.length, recorded, 'every column rises');
+            rise.forEach((c, i) => {
+              assert.deepEqual(c.frames.map((f) => f.transform), ['scaleY(0)', 'none']);
+              assert.deepEqual([ms(c), c.timing.delay, c.timing.easing], [350, 18 * i, 'cubic-bezier(.22,.61,.36,1)'], `column ${i} on the stagger token`);
+            });
+            const tail = calls.filter((c) => c.cls === 'mo-avgline' || c.cls === 'mo-brk');
+            assert.ok(tail.length >= 2, 'the average rule and the clip break fade in');
+            for (const c of tail) assert.deepEqual([ms(c), c.timing.delay, c.frames.map((f) => f.opacity)], [200, 350, [0, 1]], 'after the columns');
+            assert.deepEqual(calls.find((c) => c.cls === 'mo-chart').frames.map((f) => f.height), ['108px', '80px']);
+            assert.equal(frame('cashflow').querySelectorAll('.mo-cashhead .seg .on')[0].textContent, 'Over time');
+            await settle();
+            assert.equal(frame('cashflow').querySelectorAll('.mo-layer').length, 1);
+            assert.equal(frame('cashflow').querySelectorAll('.mo-day').length, recorded, 'the start state is back');
+            assert.equal(frame('cashflow').querySelector('.mo-chart').getAttribute('style'), 'height:80px');
         """
         self.assert_node(script)
 
@@ -208,20 +234,39 @@ class MotionBoardTests(unittest.TestCase):
         """
         self.assert_node(script)
 
-    def test_selection_moves_a_band_and_the_readout_and_never_the_marks(self):
+    def test_selection_dims_the_other_days_drops_a_guide_and_splits_the_day_and_no_column_moves(self):
         script = """
             board();
+            const recorded = index.run('GAL_FIXTURE.daily.filter((d) => d[1] > 0).length');
+            const slots = () => frame('selection').querySelectorAll('.mo-slot');
+            assert.equal(frame('selection').querySelector('.mo-read').textContent, 'Daily average€57.43', 'the readout shows the daily average at rest');
+            assert.equal(slots().length, 24);
+            assert.equal(slots().filter((s) => s.getAttribute('data-on') !== null).length, 0, 'nothing is selected at rest');
             const first = replay('selection');
-            assert.deepEqual(first.map((c) => [c.cls, ms(c)]), [['mo-read', 120], ['mo-band', 200]]);
-            assert.equal(frame('selection').querySelector('.mo-read').textContent, '8–14 SepSpent €905.10');
-            assert.equal(frame('selection').querySelectorAll('.mo-col').filter((c) => c.getAttribute('data-on') === 'true').length, 1);
+            assert.equal(frame('selection').querySelector('.mo-read').textContent, 'Wed 23 SepSpent €30.43Health €18.03 · Eating out €12.40');
+            assert.deepEqual(slots().filter((s) => s.getAttribute('data-on') === 'true').map((s) => s.getAttribute('data-day')), ['23']);
+            assert.equal(slots().filter((s) => s.getAttribute('data-on') === 'false').length, 23, 'every other day is marked as dimmed');
+            const by = (list, cls) => list.filter((c) => c.cls === cls);
+            assert.deepEqual(by(first, 'mo-read').map((c) => ms(c)), [120]);
+            const guide = by(first, 'mo-gd');
+            assert.equal(guide.length, 1);
+            assert.deepEqual([ms(guide[0]), guide[0].frames.map((f) => f.transform), guide[0].target.parentNode.getAttribute('data-day')], [200, ['scaleY(0)', 'none'], '23'], 'the guide drops at the selected day');
+            const segs = by(first, 'mo-seg');
+            assert.equal(segs.length, 2, 'the day splits into its two categories');
+            for (const c of segs) assert.deepEqual([ms(c), c.frames.map((f) => f.opacity), c.target.parentNode.parentNode.getAttribute('data-day')], [200, [0, 1], '23']);
+            const dims = by(first, 'mo-slot');
+            assert.equal(dims.length, recorded - 1, 'every other recorded day dims');
+            for (const c of dims) { assert.deepEqual([ms(c), c.frames.map((f) => f.opacity)], [200, [1, 0.28]]); assert.notEqual(c.target.getAttribute('data-day'), '23'); }
+            assert.ok(!first.some((c) => c.cls === 'mo-day'), 'no column rises, moves, or resizes');
             const timers = later();
+            assert.equal(timers.length, 1);
             calls.length = 0;
             timers[0].fn();
-            assert.deepEqual(calls.map((c) => [c.cls, ms(c)]), [['mo-read', 120], ['mo-band', 200]]);
-            assert.deepEqual(calls[1].frames.map((f) => f.transform), ['translateX(100%)', 'translateX(300%)']);
-            assert.equal(frame('selection').querySelector('.mo-read').textContent, '22–24 SepSpent €307.00');
-            assert.ok(!calls.some((c) => c.target.closest('.mo-tr')), 'the marks do not animate');
+            assert.equal(frame('selection').querySelector('.mo-read').textContent, 'Thu 24 SepSpent €41.80Groceries €38.20 · Eating out €3.60');
+            assert.deepEqual(calls.filter((c) => c.cls === 'mo-slot').map((c) => [c.target.getAttribute('data-day'), c.frames.map((f) => f.opacity)]), [['23', [1, 0.28]], ['24', [0.28, 1]]]);
+            assert.equal(calls.filter((c) => c.cls === 'mo-gd')[0].target.parentNode.getAttribute('data-day'), '24');
+            assert.ok(!calls.some((c) => c.cls === 'mo-day'), 'the columns still do not animate');
+            assert.deepEqual(slots().filter((s) => s.getAttribute('data-on') === 'true').map((s) => s.getAttribute('data-day')), ['24']);
         """
         self.assert_node(script)
 
@@ -305,6 +350,10 @@ class MotionBoardTests(unittest.TestCase):
             assert.deepEqual(cash.map((c) => [c.cls, ms(c)]), [['mo-layer', 100]], 'one 0.1 s crossfade');
             assert.deepEqual(cash[0].frames.map((f) => f.opacity), [0, 1]);
             assert.equal(frame('cashflow').querySelector('.mo-chart').getAttribute('style'), 'height:108px', 'the height changes at once');
+            calls.length = 0;
+            later().at(-1).fn();
+            assert.deepEqual(calls.map((c) => [c.cls, ms(c)]), [['mo-layer', 100]], 'back to Over time with one 0.1 s crossfade and no rise');
+            assert.equal(frame('cashflow').querySelector('.mo-chart').getAttribute('style'), 'height:80px');
             const tabs = replay('tabs');
             assert.deepEqual(tabs.map((c) => [c.cls, ms(c)]), [['mo-lens', 100]], 'the lens appears with a 0.1 s crossfade and no bounce');
             assert.match(card('amount').querySelector('.mo-state').textContent, /^Replayed with Reduced motion: immediate final value\\.$/);

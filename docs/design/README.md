@@ -50,7 +50,7 @@ listens for address changes, and that the index loads no network resource.
 column beside a specimen stage, that no rule line is lost behind the Full rule
 disclosure, and that the stage follows the shared review state.
 `test_design_index_charts.py` checks the chart gallery of the Charts part and
-compares its control order, week labels, column radius, and fixture values with
+compares its control order, day labels, daily column marks, and fixture values with
 the root mockup.
 `test_design_index_motion.py` checks the motion board of the Motion part: the
 replayable specimens, their tokens compared with the root mockup, the Motion
