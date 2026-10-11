@@ -13,7 +13,7 @@ mkdir -p .local-output
 export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
 result_path=".local-output/recording-$run_id.xcresult"
 status=0
-xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -parallel-testing-enabled NO -derivedDataPath .local-output/DerivedData \

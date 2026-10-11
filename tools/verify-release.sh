@@ -9,7 +9,7 @@ fi
 python3 tools/verify-project.py
 mkdir -p .local-output
 derived_data=.local-output/ReleaseDerivedData
-xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -configuration Release -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$derived_data" CODE_SIGNING_ALLOWED=NO \

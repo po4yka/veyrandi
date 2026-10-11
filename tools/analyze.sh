@@ -19,7 +19,7 @@ echo "Static analysis logs: $analysis_directory"
 python3 tools/analysis_scope.py --output "$analysis_directory/scope" \
     --groups "${VEYRANDI_ANALYSIS_JOBS:-4}" ${scope_arguments[@]+"${scope_arguments[@]}"}
 # Fresh data prevents an incremental build from silently omitting compiler inputs.
-xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination 'generic/platform=iOS Simulator' \
     -derivedDataPath "$analysis_directory/DerivedData" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \

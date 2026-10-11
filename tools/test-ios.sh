@@ -55,7 +55,7 @@ export TZ=UTC
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 result_path=".local-output/tests-$lane-$run_id.xcresult"
 export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
-xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath .local-output/DerivedData \

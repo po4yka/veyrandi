@@ -520,3 +520,7 @@ The whole-card acceptance remains strict: one opaque uniform surface outside the
 ### 27. Shared test execution capacity
 
 The observed full package run started 1,693 Core cases without a test-execution width limit. The linear-validation assertion exceeded its two-second bound while many other cases also took about 30 seconds. Limit compilation and Swift Testing execution to four workers using the installed Swift 6.4 CLI flags. Keep intra-test concurrency, all bundles, combined coverage, and the existing performance assertion. The next complete run must verify this execution change; contention is not claimed as the proved cause before that result.
+
+### 28. Explicit Xcode compiler capacity
+
+The iOS 26.5 iPad runner selected six compiler workers because the repository command supplied no worker limit. Every repository Xcode entrypoint now supplies the literal `-jobs 4`: build, analysis, tests, snapshot recording, Release verification, and Swift LSP preparation. No environment override may raise this limit. Preserve the machine-wide gate, existing command arguments, all selected cases, and all post-build verifiers. A routing test runs each actual shell script in a temporary workspace, captures Xcode arguments, and stops at a sentinel compiler failure. This proves routing only; it neither compiles source nor claims to fix native appearance delivery. Observe the missing-argument red before editing the scripts, then the routing green.

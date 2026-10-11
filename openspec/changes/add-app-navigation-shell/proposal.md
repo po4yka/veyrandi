@@ -49,6 +49,8 @@ Changes:
 
 The follow-up also sizes the CI semantic-analysis and job time limits from the observed full 713-file run. It keeps all checks and the four analysis groups.
 
+All six repository Xcode entrypoints explicitly limit compiler workers to four. Command-routing red/green verifies the actual arguments without compiling source or changing native test assertions. This correction preserves the machine-wide gate and does not claim to resolve Simulator appearance delivery.
+
 The follow-up also corrects native toolbar packing on smaller iPads: move More beside the avatar at regular width, remove the fixed spacer, and keep Context and Add at the trailing edge. Compact width keeps More at the trailing edge. Transactions keeps one custom Search trigger and places the native searchable field in the navigation drawer. This uses one API path for iOS 26 and 27 and preserves sidebar adaptation.
 
 Normal Apple CI also runs the dedicated 11-inch iPad lane after the full phone gate so the regular-width toolbar regression is protected in automation. Both devices belong to the same validation job and use the fixed iOS 27 runtime; recording remains separate.
