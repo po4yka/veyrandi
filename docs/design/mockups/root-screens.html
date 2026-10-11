@@ -920,7 +920,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .an-fi{display:inline-flex;align-items:center;min-height:44px;max-width:100%}
 .an-fi .chip{font-size:1em}
 .an-fi .chip:not(.plain){min-height:32px;box-sizing:border-box;align-items:center}
-.preview-sheet .an-fx{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
+.preview-sheet .an-fx,.spm-chips .an-fx{flex:none;width:44px;height:44px;min-height:44px;border:0;border-radius:22px;background:none;padding:0;display:inline-flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
 .an-fx .sf{font-size:20px}
 .app.xl .an-pv-name,.app.xl .an-pv-bar{font-size:18px}.app.xl .an-pv-scope,.app.xl .an-pv-exs,.app.xl .an-pv-note{font-size:16px}.app.xl .an-fbar{font-size:21px}.app.xl .an-pv-x .sf{font-size:26px}
 /* Fact card and fact bar (signature move 4): one number, one explaining visual, one sentence, one action. A solid 26 pt card with a 16 pt inset: the Lucide mark in a 28 pt neutral tile and the title, the count hero in Geist Bold 34 pt with the unit at 0.6, a 10 pt capsule track with a neutral ink capsule, the share line, and one action capsule. No gradient. The bar is a role=img with a text label; its ends are text. */
@@ -1018,16 +1018,17 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .aisend span{width:36px;height:36px;border-radius:50%;background:var(--tint);color:var(--on-tint,#FFF);display:flex;align-items:center;justify-content:center}
 .aisend .sf{font-size:17px}
 .app.xl .aiq p,.app.xl .aians .aitxt,.app.xl .aisug,.app.xl .aicomp input{font-size:21px}.app.xl .aians .aisrc,.app.xl .aiprog{font-size:18px}.app.xl .aiscope{font-size:18px}
-/* Places report (spending map): the stand-in map fills the page under the glass toolbar. The pins sit in the region between the toolbar and the summary card (the MapKit safe area); a selected pin under the card pans the map up. The card floats above the tab bar with the map attribution above it. */
+/* Places report (spending map): the stand-in map fills the page under the glass toolbar. The card is one detent: the summary and every place card share one height (the tallest, at most a third of the map), and taller content scrolls in the card. The pins sit in the region between the toolbar and the card with the map attribution (the MapKit safe area), so no pin is under the card, the attribution, or the toolbar. The card floats above the tab bar. */
 .app.page-places .scroll{overflow:hidden;padding:0;background:var(--sheet)}
-.app.page-places .toolbar .ttl{opacity:1}
+.app.page-places .toolbar .ttl,.app.page-places-list .toolbar .ttl{opacity:1}
+.device[data-profile="compact"] .app.page-places:not(.xl) .toolbar .ttl small,.device[data-profile="compact"] .app.page-places-list:not(.xl) .toolbar .ttl small{display:block} /* the period stays in the title on a compact phone */
 .app.page-places .edge{opacity:1;height:118px;--edge:var(--sheet)} /* the soft scroll edge effect keeps the title readable over a panned map */
 .spm{position:absolute;inset:0;overflow:hidden}
 .spm-map{position:absolute;inset:0}
 .spm-streets{position:absolute;inset:0;width:100%;height:100%}
 .spm-streets .land{fill:var(--sheet)}
 .spm-streets .park{fill:var(--fill2)}
-.spm-streets .water{fill:none;stroke:var(--fill);stroke-width:30px;stroke-linecap:round}
+.spm-streets .water{fill:none;stroke:color-mix(in srgb,var(--tint) 18%,var(--fill));stroke-width:30px;stroke-linecap:round}
 .spm-streets .road{fill:none;stroke:var(--sheet-cell);stroke-width:3px;stroke-linecap:round}
 .spm-streets .road.major{stroke-width:7px}
 .spm-streets path{vector-effect:non-scaling-stroke}
@@ -1036,7 +1037,8 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .spm-dot{position:relative;width:34px;height:34px;border-radius:50%;background:var(--cc);color:var(--bg);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--bg),0 2px 6px var(--glass-shadow)}
 .spm-dot::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;margin-left:-4px;background:var(--cc);transform:rotate(45deg);z-index:-1}
 .spm-pin.sel{z-index:2}
-.spm-pin.sel .spm-dot{transform:scale(1.18);box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--tint),0 2px 6px var(--glass-shadow)}
+.spm-pin.sel .spm-dot{transform:scale(1.18);box-shadow:0 0 0 2px var(--bg),0 0 0 5px var(--label),0 2px 6px var(--glass-shadow)} /* the label ring stays apart from every category fill */
+.spm-pin.sel .spm-amt{background:var(--label);color:var(--bg)}
 .spm-pin:focus-visible{outline:2px solid var(--tint);outline-offset:4px;border-radius:14px}
 .spm-amt{margin-top:4px;padding:2px 7px;border-radius:9px;background:var(--sheet-cell);color:var(--label);font:600 12px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 1px 3px var(--glass-shadow)}
 .spm-me{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px var(--bg),0 0 0 14px color-mix(in srgb,var(--tint) 18%,transparent)}
@@ -1044,16 +1046,18 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.ipd .spm-bottom{left:auto;right:20px;bottom:20px;width:360px}
 .spm-legal{padding:0 6px;font:600 11px/1.3 var(--font-content);color:var(--label2)}
 .spm-legal span{font-weight:400}
-.spm-card{align-self:stretch;box-sizing:border-box;padding:16px;border-radius:26px;background:var(--sheet-cell);box-shadow:0 8px 24px var(--glass-shadow),0 0 0 .5px var(--sep)}
+.spm-card{align-self:stretch;box-sizing:border-box;padding:16px;border-radius:26px;background:var(--sheet-cell);box-shadow:0 8px 24px var(--glass-shadow),0 0 0 .5px var(--sep);overflow-y:auto;overscroll-behavior:contain}
+.spm-probe{position:absolute;left:0;right:0;bottom:0;visibility:hidden;pointer-events:none} /* measures each card state for the detent */
 .spm-head{display:flex;align-items:center;gap:12px}
 .spm-tx{flex:1 1 0;min-width:0}
 .spm-tx h2{margin:0;font:600 17px/1.3 var(--font-content);overflow-wrap:anywhere}
-.spm-tx h2:focus{outline:none}
+.app .spm [tabindex="-1"]:focus{outline:none} /* the place name takes focus for VoiceOver, as a native heading, with no ring (also on iPad) */
 .spm-tx p,.spm-note{margin:2px 0 0;font:400 13px/1.35 var(--font-content);color:var(--label2);overflow-wrap:anywhere}
 .spm-loc{display:flex;align-items:flex-start;gap:6px}.spm-loc .sf{flex:none;margin-top:.15em}
 .spm-x{flex:none;width:44px;height:44px;margin:-6px -8px -6px 0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--label2);cursor:pointer}
 .spm-x span{width:30px;height:30px;border-radius:50%;background:var(--fill2);display:flex;align-items:center;justify-content:center;font-size:14px}
-.spm-stats{display:flex;margin:14px 0 0;padding:12px 0 0;border-top:.5px solid var(--sep)}
+.spm-stats{display:flex;margin:12px 0 0;padding:10px 0 0;border-top:.5px solid var(--sep)}
+.spm-stats+.spm-note{margin-top:10px}
 .spm-stats div{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;text-align:center}
 .spm-stats div+div{border-inline-start:.5px solid var(--sep)}
 .spm-stats dd{margin:0;font:600 17px/1.3 var(--font-content);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -1062,10 +1066,14 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .app.xl .spm-stats div{flex-direction:row;justify-content:space-between;align-items:baseline;gap:12px;text-align:start}
 .app.xl .spm-stats div+div{border-inline-start:0}
 .app.xl .spm-stats dt{order:0}
-.spm-act{display:inline-flex;align-items:center;min-height:44px;margin:14px 0 0;padding:8px 16px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
+.spm-act{display:inline-flex;align-items:center;min-height:44px;margin:10px 0 0;padding:8px 16px;border:0;border-radius:999px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);cursor:pointer}
 .spm-sum{margin:0;font:600 17px/1.3 var(--font-content)}
 .spm-offrow{display:flex;align-items:center;gap:6px;min-height:44px;margin:6px 0 -10px;padding:0;border:0;background:none;color:var(--tint);font:400 15px var(--font-content);cursor:pointer;text-align:start}
 .spm-offrow .sf{flex:none}
+.spm-row{align-self:stretch;display:flex;align-items:flex-end;justify-content:space-between;gap:8px} /* the attribution and the map controls, inside the measured safe area */
+.spm-ctl{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tint);cursor:pointer} /* the user location button (MapUserLocationButton) */
+.spm-ctl svg{width:18px;height:18px}
+.spm-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
 .app:not(.dark) .spm-act,.app:not(.dark) .spm-offrow{color:color-mix(in srgb,var(--tint) 86%,#000)}
 .dark .spm-act,.dark .spm-offrow{color:var(--tint-text,var(--tint))}
 .app.xl .spm-amt{font-size:15px}.app.xl .spm-tx h2,.app.xl .spm-stats dd,.app.xl .spm-sum{font-size:21px}.app.xl .spm-tx p,.app.xl .spm-note,.app.xl .spm-stats dt,.app.xl .spm-offrow,.app.xl .spm-act{font-size:17px}.app.xl .spm-legal{font-size:13px}
@@ -4043,7 +4051,7 @@ const RU_COPY = {
   "As of": "На дату",
   "in progress": "период продолжается",
   "closed period": "завершённый период",
-  "partial fixture": "неполный пример",
+  "partial data": "неполные данные",
   "from 0": "от 0",
   "Net worth": "Чистый капитал",
   "Net worth · estimate": "Чистый капитал · оценка",
@@ -5244,11 +5252,11 @@ function analyticsScope() {
     label = `${start.getUTCDate()}${month === endMonth ? '' : ' ' + month}–${end.getUTCDate()} ${endMonth} ${end.getUTCFullYear()}`;
     caption = offset === 0 ? dateRange(21, 24) : label;
     status = offset === 0 ? 'in progress' : 'closed period';
-    if (iso(start) < '2026-09-01') { caption += msg('partialSeptember'); status = 'partial fixture'; }
+    if (iso(start) < '2026-09-01') { caption += msg('partialSeptember'); status = 'partial data'; }
   } else if (UI.range === 'Year') {
     const year = 2026 + offset;
     start = new Date(Date.UTC(year, 0, 1)); end = new Date(Date.UTC(year, 11, 31));
-    label = String(year); caption = msg('yearCoverage', {year}); status = 'partial fixture';
+    label = String(year); caption = msg('yearCoverage', {year}); status = 'partial data';
   } else {
     start = new Date(Date.UTC(2026, 8 + offset, 1)); end = new Date(Date.UTC(2026, 9 + offset, 0));
     label = start.toLocaleDateString(S.lang === 'ru' ? 'ru-RU' : 'en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
@@ -6324,7 +6332,7 @@ const AN = { ai: null, report: { period: true, account: null, category: null }, 
 const AN_LAPTOP = { amount: 1600, hours: 80 }; /* the planned purchase: 0.5 of the September net pay of 3200.00 for 160 paid hours */
 const AN_AI_EXAMPLE = [{ id: 'market', source: 'groceries', target: 'travel' }]; /* the Lari market record of 22 Sep: Groceries → Travel */
 const AN_MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const AN_MON_RU = ['янв','фев','мар','апр','мая','июн','июл','авг','сен','окт','ноя','дек'];
+const AN_MON_RU = ['янв.','февр.','мар.','апр.','мая','июн.','июл.','авг.','сент.','окт.','нояб.','дек.']; /* the Intl ru-RU short form, as in 1–24 сент. */
 /* day and month joined with U+00A0; the Russian month without a period */
 const anDate = (iso) => { const d = Number(iso.slice(8, 10)), mo = Number(iso.slice(5, 7)) - 1; return `${d} ${S.lang === 'ru' ? AN_MON_RU[mo] : AN_MON[mo]}`; };
 const anToday = () => anDate('2026-09-' + String(TODAY.d).padStart(2, '0'));
@@ -6655,7 +6663,7 @@ ACTION_HANDLERS['an-filter-add'] = (arg, el) => {
 /* The place store. x and y put the pin in the visible map region, in percent of its size, and are null for a place without a map position; native work reads Place.location. A record refers to its place by placeKey, the index in AN_PLACES (append only), and shows the place name in location (native: LedgerEventAnnotations.place). Two places with one name stay separate. ref names the Apple Maps result that a place came from (native: the map item identifier). ids seeds the fixture records. */
 const AN_PLACES = [
   { name: 'Corner Supermarket', address: '14 Chavchavadze Ave, Tbilisi', x: 22, y: 8, ids: ['groceries-2', 'groceries-9', 'groceries-13', 'supermarket'] },
-  { name: 'Riverside Kitchen', address: '7 Erekle II St, Tbilisi', x: 52, y: 30, ids: ['dinner-3', 'dinner-5', 'dinner-17'] },
+  { name: 'Riverside Kitchen', address: '7 Erekle II St, Tbilisi', x: 52, y: 24, ids: ['dinner-3', 'dinner-5', 'dinner-17'] },
   { name: 'Old Town Bistro', address: '21 Leselidze St, Tbilisi', x: 80, y: 14, ids: ['lunch'] },
   { name: 'Morning Coffee', address: '3 Abashidze St, Tbilisi', x: 12, y: 46, ids: ['coffee'] },
   { name: 'Central Market', address: '2 Tsinamdzghvrishvili St, Tbilisi', x: 74, y: 56, ids: ['groceries-6', 'market'], ref: 'mk-central-market' },
@@ -6664,23 +6672,26 @@ const AN_PLACES = [
   { name: 'Tbilisi, city centre', address: '', x: 38, y: 54, ids: [], here: true }, /* Use current place on the Location level; the person's position when location is allowed */
 ];
 AN_PLACES.forEach((p, key) => p.ids.forEach((id) => { RECORD_EXTRAS[id] = { ...(RECORD_EXTRAS[id] || {}), location: p.name, placeKey: key }; }));
-const SPM = { view: 'map', sel: -1, pan: 0, inset: null }; /* sel is a place key, so a re-sort after an edit keeps the selected place */
+const SPM = { view: 'map', sel: -1, filter: { account: null, category: null } }; /* sel is a place key, so a re-sort after an edit keeps the selected place; filter narrows the Analytics scope to one account or category */
 const spmAt = (r) => (recordView(r.id) || r).placeKey ?? null;
 const spmOnMap = (key) => Number.isInteger(key) && AN_PLACES[key] != null && AN_PLACES[key].x != null;
 const spmAtText = (n) => (S.lang === 'ru' ? `потрачено в ${n} ${new Intl.PluralRules('ru-RU').select(n) === 'one' ? 'месте' : 'местах'}` : `spent at ${n} ${n === 1 ? 'place' : 'places'}`);
 /* the expense of the scope by place with the ledger rules (recIsSpend, actualSum): a refund lowers the total of its place, an excluded record counts nowhere; the places with a map position, largest total first, and the records with no place or a place without a position */
 function anPlaces() {
-  const spend = analyticsScope().records.filter(recIsSpend);
+  const f = SPM.filter, spend = analyticsScope().records.filter((r) => recIsSpend(r) && (!f.account || r.account === f.account) && (!f.category || r.category === f.category));
   const on = AN_PLACES.map((p, key) => {
     if (!spmOnMap(key)) return null;
     const records = spend.filter((r) => spmAt(r) === key).sort((a, b) => b.date.localeCompare(a.date));
     if (!records.length) return null;
     const cat = [...new Set(records.map((r) => r.category))].map((c) => [c, actualSum(records.filter((r) => r.category === c), -1)]).sort((a, b) => b[1] - a[1])[0][0];
-    return { ...p, key, records, cat, minor: actualSum(records, -1), last: records[0].date };
+    return { ...p, key, records, cat, mixed: new Set(records.map((r) => r.category)).size > 1, minor: actualSum(records, -1), last: records[0].date };
   }).filter(Boolean).sort((a, b) => b.minor - a.minor);
-  const off = spend.filter((r) => !spmOnMap(spmAt(r)));
-  return { on, off, minor: actualSum(on.flatMap((p) => p.records), -1) };
+  const off = spend.filter((r) => !spmOnMap(spmAt(r))), noPlace = off.filter((r) => !AN_PLACES[spmAt(r)]);
+  return { on, off, noPlace, noPosition: off.filter((r) => !noPlace.includes(r)), minor: actualSum(on.flatMap((p) => p.records), -1) };
 }
+const spmCatLabel = (p) => (p.mixed ? msg('spmMostly', { category: categoryName(p.cat) }) : categoryName(p.cat)); /* the largest category, named as such when the place has records in more than one */
+const spmFilterChips = () => [SPM.filter.account && { id: 'account', spec: { kind: 'account', name: SPM.filter.account, icon: 'landmark' }, name: SPM.filter.account }, SPM.filter.category && { id: 'category', spec: SPM.filter.category, name: categoryName(SPM.filter.category) }].filter(Boolean);
+const spmChips = () => { const chips = spmFilterChips(); return chips.length ? `<div class="spm-chips" role="group" aria-label="${esc(tr('Filters'))}">${chips.map((c) => `<span class="an-fi">${echip(c.spec)}<button type="button" class="an-fx" data-action="spm-filter:${c.id}:" aria-label="${esc(msg('anRemoveLabel', { name: c.name }))}">${sf('xmark.circle.fill')}</button></span>`).join('')}</div>` : ''; };
 const spmSpent = (d) => `${m(d.minor / 100)} ${esc(spmAtText(d.on.length))}`;
 const spmCount = (records) => `${esc(anRecords(records.length))} · ${m(actualSum(records, -1) / 100)}`;
 /* the conversion basis wherever a total includes a converted record (DESIGN.md §8) */
@@ -6692,66 +6703,69 @@ const spmMap = () => `<svg class="spm-streets" viewBox="0 0 100 160" preserveAsp
   <path class="road" d="M-60 14L160 8M-60 50L160 42M-60 92L160 100M-60 116L160 126M-60 140L160 150M12 -40L16 200M46 -40L42 200M82 -40L88 200M24 70L70 20M30 160L92 92"/>
   <path class="road major" d="M-60 30L160 22M-60 72L160 82M28 -40L34 200M62 -40L58 200"/></svg>`;
 function spmPin(p) {
-  const sel = SPM.sel === p.key, label = [p.name, p.address, categoryName(p.cat), hiddenAmounts ? '' : fmt(p.minor / 100), anRecords(p.records.length)].filter(Boolean).join(', ');
-  return `<button type="button" class="spm-pin${sel ? ' sel' : ''}" style="left:${p.x}%;top:${p.y}%;${cc(p.cat)}" data-action="spm-pin:${sel ? -1 : p.key}" data-key="${p.key}" aria-pressed="${sel}" aria-label="${esc(label)}"><span class="spm-dot">${lc(CAT[p.cat][1], { size: 18 })}</span>${hiddenAmounts ? '' : `<span class="spm-amt">${fmt(p.minor / 100)}</span>`}</button>`;
+  const sel = SPM.sel === p.key, label = [p.name, p.address, spmCatLabel(p), hiddenAmounts ? '' : fmt(p.minor / 100), anRecords(p.records.length)].filter(Boolean).join(', ');
+  return `<button type="button" class="spm-pin${sel ? ' sel' : ''}" style="left:${p.x}%;top:${p.y}%;${cc(p.cat)}" data-action="spm-pin:${p.key}" data-key="${p.key}" aria-pressed="${sel}" aria-label="${esc(label)}"><span class="spm-dot">${lc(CAT[p.cat][1], { size: 18 })}</span>${hiddenAmounts ? '' : `<span class="spm-amt">${fmt(p.minor / 100)}</span>`}</button>`;
 }
 /* the card: the scope summary until a pin is selected, then the place with its total, records, and latest record for the scope (the native sheet at a small detent with background interaction) */
-function spmCard(d) {
-  const p = d.on.find((x) => x.key === SPM.sel), scope = analyticsScope(), when = `<p class="spm-note">${esc(scope.caption)} · ${esc(tr(scope.status))}</p>`;
+function spmCard(d, sel = SPM.sel) {
+  const p = d.on.find((x) => x.key === sel), scope = analyticsScope(), when = `<p class="spm-note">${esc(scope.caption)} · ${esc(tr(scope.status))}</p>`;
   if (!p) {
     const loc = REC.panel.location === 'denied' ? `<p class="spm-note spm-loc">${sf('location.slash')}<span>${esc(tr('Location is off. Saved places are shown.'))}</span></p>` : '';
-    const offRow = d.off.length ? `<button type="button" class="spm-offrow" data-action="spm-off">${sf('location.slash')}<span>${esc(tr('Not on the map'))}: ${spmCount(d.off)}</span></button>` : '';
+    const offRow = d.off.length ? `<button type="button" class="spm-offrow" data-action="spm-off">${sf('list.bullet')}<span>${esc(tr('Not on the map'))}: ${spmCount(d.off)}</span></button>` : ''; /* a list of records; location.slash keeps its one meaning, location access off */
     const sum = d.on.length ? `<p class="spm-sum">${spmSpent(d)}</p>${when}${spmConv(d.on.flatMap((x) => x.records))}` : `<p class="spm-sum">${esc(tr('No expense in this period has a place.'))}</p><p class="spm-note">${esc(tr('Add a place in the Location field of a record.'))}</p>${when}`;
-    return `<section class="spm-card" aria-label="${esc(tr('Places'))}">${sum}${loc}${offRow}</section>`;
+    return `<section class="spm-card" aria-label="${esc(tr('Places'))}">${spmChips()}${sum}${loc}${offRow}</section>`;
   }
-  const sub = [categoryName(p.cat), p.address].filter(Boolean).join(' · ');
-  return `<section class="spm-card" aria-labelledby="spm-name"><div class="spm-head">${glyph(p.cat)}<div class="spm-tx"><h2 id="spm-name" tabindex="-1">${esc(p.name)}</h2><p>${esc(sub)}</p></div><button type="button" class="spm-x" data-action="spm-pin:-1" aria-label="${esc(tr('Close'))}"><span>${sf('xmark')}</span></button></div>`
+  /* the address has its own line, so it never breaks after the category; the category line names the largest category */
+  return `<section class="spm-card" aria-labelledby="spm-name"><div class="spm-head">${glyph(p.cat)}<div class="spm-tx"><h2 id="spm-name" tabindex="-1">${esc(p.name)}</h2>${p.address ? `<p>${esc(p.address)}</p>` : ''}<p>${esc(spmCatLabel(p))}</p></div><button type="button" class="spm-x" data-action="spm-pin:-1" aria-label="${esc(tr('Close'))}"><span>${sf('xmark')}</span></button></div>`
     + `<dl class="spm-stats"><div><dt>${esc(tr('Total spent'))}</dt><dd>${m(p.minor / 100)}</dd></div><div><dt>${esc(tr('Records'))}</dt><dd>${p.records.length}</dd></div><div><dt>${esc(tr('Latest record'))}</dt><dd>${esc(anDate(p.last))}</dd></div></dl>`
     + `${when}${spmConv(p.records)}<button type="button" class="spm-act" data-action="spm-records:${p.key}">${esc(tr('Show records'))}</button></section>`;
 }
 /* the list equivalent: the same places and totals as rows, and the records with no place on the map */
 function spmList(d) {
   const scope = analyticsScope();
-  const rows = d.on.map((p) => row({ lead: glyph(p.cat), t: esc(p.name), s: esc([p.address, anRecords(p.records.length), anDate(p.last)].filter(Boolean).join(' · ')), amt: m(p.minor / 100), route: `spm-records:${p.key}` }));
-  if (d.off.length) rows.push(row({ lead: `<div class="g">${sf('location.slash')}</div>`, t: esc(tr('Not on the map')), s: esc(anRecords(d.off.length)), amt: m(actualSum(d.off, -1) / 100), route: 'spm-off' }));
+  /* a row shows its place on the map, with the place card, as a pin does */
+  const rows = d.on.map((p) => row({ lead: glyph(p.cat), t: esc(p.name), s: esc([p.address, anRecords(p.records.length), anDate(p.last)].filter(Boolean).join(' · ')), amt: m(p.minor / 100), route: `spm-show:${p.key}` }));
+  if (d.off.length) rows.push(row({ lead: `<div class="g">${sf('list.bullet')}</div>`, t: esc(tr('Not on the map')), s: esc(anRecords(d.off.length)), amt: m(actualSum(d.off, -1) / 100), route: 'spm-off' }));
   const conv = d.on.concat({ records: d.off }).some((p) => p.records.some((r) => r.originalAmount)) ? `<div class="cap">${esc(tr('Includes amounts converted at the rate of each record.'))}</div>` : '';
   const body = d.on.length ? sec({ title: 'All places', chev: false, body: `<div class="rows">${rows.join('')}</div>` }) : `<p class="private-note">${esc(tr('No expense in this period has a place.'))} ${esc(tr('Add a place in the Location field of a record.'))}</p>${d.off.length ? `<div class="rows">${rows.join('')}</div>` : ''}`;
-  return `<div class="lead">${trow(tr('Places'), '')}${hiddenAmounts ? anHiddenHero() : hero(d.minor / 100)}<div class="cap">${esc(scope.caption)} · ${esc(spmAtText(d.on.length))}</div>${conv}</div><div class="page">${body}</div>`;
+  /* the same inline title and period subtitle as the map; the space stays the one of Analytics */
+  return `<div class="lead">${spmChips()}${hiddenAmounts ? anHiddenHero() : hero(d.minor / 100)}<div class="cap">${esc(scope.caption)} · ${esc(spmAtText(d.on.length))}</div>${conv}</div><div class="page">${body}</div>`;
 }
 /* the summary card comes first in the reading order (title and scope, result, then detail; DESIGN.md §11); CSS keeps it at the bottom */
 function anPlacesPage() {
   const d = anPlaces();
   if (SPM.view === 'list') return spmList(d);
-  const me = REC.panel.location === 'allowed' ? (({ x, y }) => `<span class="spm-me" style="left:${x}%;top:${y}%" role="img" aria-label="${esc(tr('Your location'))}"></span>`)(AN_PLACES[AN_PLACES.length - 1]) : '';
-  return `<div class="spm" role="region" aria-label="${esc(tr('Spending map'))}"><div class="spm-bottom"><span class="spm-legal" aria-hidden="true">${esc(tr('Maps'))} <span>${esc(tr('Legal'))}</span></span>${spmCard(d)}</div>`
+  const here = AN_PLACES.find((x) => x.here), allowed = REC.panel.location === 'allowed';
+  const me = allowed ? `<span class="spm-me" style="left:${here.x}%;top:${here.y}%" role="img" aria-label="${esc(tr('Your location'))}"></span>` : '';
+  const locate = allowed ? `<button type="button" class="spm-ctl glass" data-action="spm-locate" aria-label="${esc(tr('Show my location'))}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20.5 3.5 3.5 10.6l7.4 2.5 2.5 7.4z" fill="currentColor"/></svg></button>` : ''; /* MapUserLocationButton */
+  return `<div class="spm" role="region" aria-label="${esc(tr('Spending map'))}"><div class="spm-bottom"><div class="spm-row"><span class="spm-legal" aria-hidden="true">${esc(tr('Maps'))} <span>${esc(tr('Legal'))}</span></span>${locate}</div>${spmCard(d)}</div>`
     + `<div class="spm-map">${spmMap()}<div class="spm-pins">${me}${d.on.map(spmPin).join('')}</div></div></div>`;
 }
-/* MapKit fits the annotations into the safe area between the toolbar and the sheet, and keeps a selected annotation visible above the sheet. After each render: without a selection, the pin region is measured between the toolbar and the summary card and kept while a place is selected, so the pins do not move; a selected pin under the card pans the map up. */
+/* MapKit fits the annotations into the safe area between the toolbar and the sheet. After each render: the card detent is the tallest card state (the summary and each place), at most a third of the map, so selecting a place changes no height; the pin region is measured between the toolbar and the card with the attribution, so no pin is ever under them (native: .safeAreaPadding with the detent height). */
 function spmFit() {
-  SPM.pan = 0;
   const map = document.querySelector('.spm-map'); if (!map) return;
   map.addEventListener('click', () => { if (SPM.sel >= 0) spmSelect(-1); }); /* a tap on the map closes the card; a pin click stops its own event */
   if (typeof map.getBoundingClientRect !== 'function') return;
-  const box = map.getBoundingClientRect(), scale = map.offsetHeight ? box.height / map.offsetHeight : 1, stack = document.querySelector('.spm-bottom').getBoundingClientRect(), pins = document.querySelector('.spm-pins');
-  const sig = [S.profile, S.size, S.lang, REC.panel.location].join('|');
-  if (SPM.sel < 0 || !SPM.inset || SPM.inset.sig !== sig) SPM.inset = { sig, top: Math.ceil((document.querySelector('.toolbar').getBoundingClientRect().bottom - box.top) / scale) + 48, bottom: Math.ceil((box.bottom - stack.top) / scale) + 16 };
-  pins.style.top = SPM.inset.top + 'px';
-  pins.style.bottom = SPM.inset.bottom + 'px';
-  const pin = document.querySelector('.spm-pin.sel'), at = pin && pin.getBoundingClientRect();
-  if (!at || at.right <= stack.left || at.left >= stack.right) return; /* on iPad the card is a trailing column: a pin beside it stays in place */
-  const over = (at.bottom + 12 * scale - stack.top) / scale; /* the card and the map attribution above it */
-  if (over > 0) { SPM.pan = -Math.ceil(over); map.style.transform = `translateY(${SPM.pan}px)`; }
+  const bottom = document.querySelector('.spm-bottom'), card = bottom.querySelector('.spm-card'), d = anPlaces(), probe = document.createElement('div');
+  probe.className = 'spm-probe'; bottom.appendChild(probe);
+  const heights = [-1, ...d.on.map((p) => p.key)].map((key) => { probe.innerHTML = spmCard(d, key); return probe.firstElementChild.offsetHeight; });
+  probe.remove();
+  const detent = Math.min(Math.max(...heights), Math.round(map.offsetHeight / 3));
+  card.style.height = detent + 'px';
+  const box = map.getBoundingClientRect(), scale = map.offsetHeight ? box.height / map.offsetHeight : 1, stack = bottom.getBoundingClientRect(), pins = document.querySelector('.spm-pins');
+  const below = Math.ceil((document.querySelector('.toolbar').getBoundingClientRect().bottom - box.top) / scale);
+  pins.style.top = below + 48 + 'px'; /* on iPad the card is a trailing column, and the pins use the full width above it */
+  pins.style.bottom = Math.ceil((box.bottom - stack.top) / scale) + 16 + 'px';
 }
 const spmRenderPrev = render;
 render = function (...args) { const r = spmRenderPrev.apply(this, args); if (pageDef()?.key === 'places') spmFit(); return r; };
 function spmSelect(key) {
-  const was = SPM.sel, pan = SPM.pan;
+  const was = SPM.sel;
   SPM.sel = anPlaces().on.some((p) => p.key === key) ? key : -1; render();
-  const still = prefersReducedMotion(); /* Reduced: the pan, the pin, and the card change at once (DESIGN.md §10) */
-  if (!still && SPM.pan !== pan) moAnimate(document.querySelector('.spm-map'), [{ transform: `translateY(${pan}px)` }, { transform: `translateY(${SPM.pan}px)` }], { dur: '--mo-dur-medium' });
+  const still = prefersReducedMotion() || SPM.sel === was; /* Reduced: the pin and the card change at once (DESIGN.md §10); a tap on the selected pin keeps it, as in MapKit */
   if (SPM.sel >= 0) {
     if (!still) moAnimate(document.querySelector('.spm-pin.sel .spm-dot'), [{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }], { dur: '--mo-dur-short', ease: '--mo-ease-select' });
-    if (!still && was < 0) moAnimate(document.querySelector('.spm-card'), [{ transform: 'translateY(12px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { dur: '--mo-dur-short' });
+    if (!still) moAnimate(document.querySelector('.spm-card'), [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short' }); /* one detent: the content crossfades, the card keeps its height */
     document.getElementById('spm-name')?.focus({ preventScroll: true }); /* VoiceOver reads the place name first */
   } else if (was >= 0) document.querySelector(`.spm-pin[data-key="${was}"]`)?.focus({ preventScroll: true }); /* a closed card returns focus to its pin */
 }
@@ -6759,15 +6773,40 @@ PAGES['places'] = {
   get cls() { return SPM.view === 'map' ? 'page-places' : 'page-places-list'; },
   body: anPlacesPage,
   /* the scope caption is the navigation subtitle, so the period stays visible on the map */
-  toolbar: () => backToolbar('Places', 'page-close', `<button class="tb glass" type="button" data-action="spm-view" aria-label="${esc(tr(SPM.view === 'map' ? 'Show as list' : 'Show on map'))}">${sf(SPM.view === 'map' ? 'list.bullet' : 'map')}</button>`, analyticsScope().caption),
+  toolbar: () => { const n = spmFilterChips().length; return backToolbar('Places', 'page-close', `<button class="tb glass" type="button" data-action="spm-filters" aria-label="${esc(n ? msg('anFiltersLabel', { n }) : tr('Filters'))}">${sf('line.3.horizontal.decrease')}</button><button class="tb glass" type="button" data-action="spm-view" aria-label="${esc(tr(SPM.view === 'map' ? 'Show as list' : 'Show on map'))}">${sf(SPM.view === 'map' ? 'list.bullet' : 'map')}</button>`, analyticsScope().caption); },
 };
-ACTION_HANDLERS['places-page'] = () => { SPM.view = 'map'; SPM.sel = -1; SPM.inset = null; UI.page = 'places'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); };
+ACTION_HANDLERS['places-page'] = () => { SPM.view = 'map'; SPM.sel = -1; SPM.filter = { account: null, category: null }; UI.page = 'places'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); };
 const spmPrevClose = ACTION_HANDLERS['page-close'];
 ACTION_HANDLERS['page-close'] = (...a) => { const from = pageDef()?.key === 'places', r = spmPrevClose(...a); if (from) document.querySelector('[data-action="places-page"]')?.focus({ preventScroll: true }); return r; }; /* Back returns focus to the Places row */
 ACTION_HANDLERS['spm-view'] = () => { SPM.view = SPM.view === 'map' ? 'list' : 'map'; SPM.sel = -1; render(); document.querySelector('[data-action="spm-view"]')?.focus({ preventScroll: true }); };
 ACTION_HANDLERS['spm-pin'] = (arg) => { spmSelect(Number(arg)); };
+ACTION_HANDLERS['spm-show'] = (arg) => { SPM.view = 'map'; spmSelect(Number(arg)); }; /* a list row opens its place on the map */
+ACTION_HANDLERS['spm-locate'] = () => { /* MapUserLocationButton: the camera returns to the person's position; here the card closes and the position pulses */
+  if (SPM.sel >= 0) spmSelect(-1);
+  if (!prefersReducedMotion()) moAnimate(document.querySelector('.spm-me'), [{ transform: 'scale(1)' }, { transform: 'scale(1.6)' }, { transform: 'scale(1)' }], { dur: '--mo-dur-medium' });
+  document.querySelector('[data-action="spm-locate"]')?.focus({ preventScroll: true });
+};
+/* the filters of the report: the Analytics period (the same Week, Month, and Year as Analytics), one account, and one category; the sheet lists only values with expense in the scope */
+function spmFilterBody() {
+  const spend = analyticsScope().records.filter(recIsSpend), offset = UI.period.analytics || 0;
+  const accounts = [...new Set(spend.map((r) => r.account))], cats = Object.keys(CAT).filter((id) => spend.some((r) => r.category === id));
+  const period = stGroup(esc(tr('Period')), ['Week', 'Month', 'Year'].map((v) => stCell(v, { check: (UI.range || 'Month') === v, action: 'segment:Period:' + v })), { role: 'radiogroup', foot: esc(analyticsScope().caption) });
+  const steps = recGroup('', [stCell('Previous period', { action: 'period:previous' }), offset < 0 ? stCell('Next period', { action: 'period:next' }) : ''].filter(Boolean));
+  const account = stGroup(esc(tr('Account')), [stCell('All accounts', { check: !SPM.filter.account, action: 'spm-filter:account:' }), ...accounts.map((a) => stCell(esc(a), { raw: true, check: SPM.filter.account === a, action: 'spm-filter:account:' + a }))], { role: 'radiogroup' });
+  const category = stGroup(esc(tr('Category')), [stCell('All categories', { check: !SPM.filter.category, action: 'spm-filter:category:' }), ...cats.map((c) => stCell(esc(categoryName(c)), { raw: true, lead: glyph(c), check: SPM.filter.category === c, action: 'spm-filter:category:' + c }))], { role: 'radiogroup' });
+  return `${period}${steps}${account}${category}`;
+}
+ACTION_HANDLERS['spm-filters'] = () => { showSheet(() => 'Filters', spmFilterBody); };
+ACTION_HANDLERS['spm-filter'] = (arg) => {
+  const i = arg.indexOf(':'), field = arg.slice(0, i), value = arg.slice(i + 1) || null; if (field !== 'account' && field !== 'category') return;
+  SPM.filter = { ...SPM.filter, [field]: value }; SPM.sel = -1; render();
+  (document.querySelector(`[data-action="spm-filter:${field}:${value || ''}"]`) || document.querySelector('[data-action="spm-filters"]'))?.focus({ preventScroll: true });
+};
 ACTION_HANDLERS['spm-records'] = (arg) => { const p = anPlaces().on.find((x) => x.key === Number(arg)); if (!p) return; showSheet(() => p.name, () => `${p.address ? `<p>${esc(p.address)}</p>` : ''}<p>${spmCount(p.records)}</p><div class="rows">${p.records.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
-ACTION_HANDLERS['spm-off'] = () => { const d = anPlaces(); showSheet(() => 'Not on the map', () => `<p>${esc(tr('These expense records have no place or no map position.'))}</p><p>${spmCount(d.off)}</p><div class="rows">${d.off.map((r) => anRecordRow(r, { category: true })).join('')}</div>`); };
+/* Not on the map has two causes, each with its own fix: no place, or a place without a map position */
+ACTION_HANDLERS['spm-off'] = () => { const d = anPlaces(); showSheet(() => 'Not on the map', () => `<p>${spmCount(d.off)}</p>`
+  + [['No place', 'Add a place in the Location field of a record.', d.noPlace], ['No map position', 'Search for the place in the Location field of a record to keep its map position.', d.noPosition]].filter(([, , rs]) => rs.length)
+    .map(([h, help, rs]) => `<h3>${esc(tr(h))} · ${esc(anRecords(rs.length))}</h3><p class="help">${esc(tr(help))}</p><div class="rows">${rs.map((r) => anRecordRow(r, { category: true })).join('')}</div>`).join('')); };
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pageDef()?.key === 'places' && SPM.sel >= 0 && !UI.sheet && !UI.menu) { e.preventDefault(); spmSelect(-1); } }); /* iPad keyboard: Escape closes the place card */
 Object.assign(RU_COPY, {
   'Places': 'Места', 'Places report': 'Отчёт по местам', 'All places': 'Все места', 'Spending map': 'Карта расходов', 'Total spent': 'Потрачено', 'Records': 'Операции', 'Latest record': 'Последняя операция',
@@ -6775,8 +6814,10 @@ Object.assign(RU_COPY, {
   'No expense in this period has a place.': 'Ни у одного расхода за этот период нет места.', 'Add a place in the Location field of a record.': 'Добавьте место в поле «Место» у операции.',
   'Your location': 'Ваше местоположение', 'Location is off. Saved places are shown.': 'Доступ к местоположению выключен. Сохранённые места показаны.',
   'Includes amounts converted at the rate of each record.': 'Включает суммы, пересчитанные по курсу каждой операции.',
-  'These expense records have no place or no map position.': 'У этих расходов нет места или положения на карте.',
+  'No place': 'Нет места', 'No map position': 'Нет положения на карте', 'Search for the place in the Location field of a record to keep its map position.': 'Найдите место поиском в поле «Место» у операции, чтобы сохранить его положение на карте.',
+  'Show my location': 'Показать моё местоположение', 'All accounts': 'Все счета', 'All categories': 'Все категории', 'Previous period': 'Предыдущий период', 'Next period': 'Следующий период',
 });
+Object.assign(MESSAGES, { spmMostly: ['Mostly {category}', 'В основном: {category}'] });
 /* /LANE:analytics JS */
 /* LANE:settings JS (owned by the settings lane: the space avatar, the space menu, Settings by scope, spaces and members, first-launch setup, the app lock, and the sync, backup, AI, and data pages; keep this block in place)
    DESIGN.md §3: one consistent account or space menu holds settings, privacy, and membership; the avatar at the leading toolbar edge opens it on every root screen and the space subtitle keeps the quick switcher.

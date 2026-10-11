@@ -78,8 +78,8 @@ console.log(JSON.stringify({reportRow, pins, summary, subtitle, rows, lead, ledg
         self.assertIn('Includes amounts converted at the rate of each record.', data['lead'])
         # one pin per place, largest total first, keyed by the place, with the name, the address, the category, the total, and the records in the label
         self.assertEqual(data['pins'], [[str(key), f"{name}, {category}, {money(total)}, {records(n)}"] for key, name, category, total, n in expected])
-        # the list is the same places with the same totals, then the records that are not on the map
-        self.assertEqual([r['action'] for r in data['rows']], [f"spm-records:{key}" for key, *_ in expected] + ['spm-off'])
+        # the list is the same places with the same totals, then the records that are not on the map; a row opens its place on the map
+        self.assertEqual([r['action'] for r in data['rows']], [f"spm-show:{key}" for key, *_ in expected] + ['spm-off'])
         for row, (key, name, _category, total, n) in zip(data['rows'], expected):
             self.assertIn(data['places'][key]['name'], row['text'])
             self.assertIn(data['places'][key]['address'], row['text'], 'the address tells two places with one name apart')
@@ -99,7 +99,7 @@ q('.spm-x').click();
 console.log(JSON.stringify({card, focus, pressed, sheet, rows, after: q('.spm-card').textContent, sel: page.run('SPM.sel'), back: page.document.activeElement.dataset.key}));
 """)
         self.assertIn('Central Market', data['card'])
-        self.assertIn('Groceries · 2 Tsinamdzghvrishvili St, Tbilisi', data['card'])
+        self.assertIn('Central Market2 Tsinamdzghvrishvili St, TbilisiGroceries', data['card'], 'the address has its own line, then the category')
         self.assertIn('Total spent€84.20', data['card'])
         self.assertIn('Records2', data['card'])
         self.assertIn('Latest record22\xa0Sep', data['card'])
@@ -272,7 +272,7 @@ console.log(JSON.stringify({card, toolbar, view, place, sug, foot, none, ask}));
         self.assertIn('Места', data['toolbar'])
         self.assertEqual(data['view'], 'Показать списком')
         self.assertIn('Потрачено', data['place'])
-        self.assertIn('Последняя операция24\xa0сен', data['place'])
+        self.assertIn('Последняя операция24\xa0сент.', data['place'], 'the short month of the app, as in 1–24 сент.')
         self.assertIn('Сохранённые места', data['sug'])
         self.assertIn('Карты Apple', data['sug'])
         self.assertIn('Выберите результат, чтобы сохранить его положение на карте.', data['sug'])
@@ -349,6 +349,79 @@ console.log(JSON.stringify({address, before, after, html}));
         self.assertIn('5 Pekini Ave, Tbilisi', data['address'])
         self.assertEqual(data['after'], data['before'], 'a redraw of the suggestions binds clicks only')
         self.assertNotIn('<b>', data['html'])
+
+    def test_a_mixed_place_names_its_largest_category_and_a_tap_on_the_selected_pin_keeps_it(self):
+        data = browser("""
+page.run("recInPlace('coffee', { location: 'Corner Supermarket', placeKey: 0 }, true)"); open();
+const label0 = label(0); pin(0).click(); pin(0).click();
+console.log(JSON.stringify({label0, sel: page.run('SPM.sel'), card: q('.spm-card').textContent, focus: page.document.activeElement.id}));
+""")
+        self.assertIn('Corner Supermarket, 14 Chavchavadze Ave, Tbilisi, Mostly Groceries, €162.50, 5 records', data['label0'])
+        self.assertIn('Mostly Groceries', data['card'])
+        self.assertEqual(data['sel'], 0, 'a tap on the selected pin keeps the card, as in MapKit')
+        self.assertEqual(data['focus'], 'spm-name')
+
+    def test_a_list_row_opens_its_place_on_the_map_and_both_views_share_the_header(self):
+        data = browser("""
+open(); click('spm-view');
+const lead = q('#scroll .lead').textContent, title = q('.toolbar .ttl').textContent, cls = page.run('PAGES.places.cls');
+click('spm-show:4');
+console.log(JSON.stringify({lead, title, cls, view: page.run('SPM.view'), sel: page.run('SPM.sel'), focus: page.document.activeElement.id, mapTitle: q('.toolbar .ttl').textContent}));
+""")
+        self.assertNotIn('Personal', data['lead'], 'the list has no space menu; the space stays the one of Analytics')
+        self.assertEqual(data['title'], data['mapTitle'])
+        self.assertEqual(data['title'], 'Places1–24 Sep')
+        self.assertEqual((data['view'], data['sel'], data['focus']), ('map', 4, 'spm-name'))
+
+    def test_filters_narrow_the_places_to_a_category_an_account_or_a_period(self):
+        data = browser("""
+open(); click('spm-filters'); const sheet = q('[role="dialog"]').textContent;
+click('spm-filter:category:eating');
+const eating = {pins: qa('.spm-pin').map((x) => x.dataset.key), card: q('.spm-card').textContent, button: q('[data-action="spm-filters"]').getAttribute('aria-label'), minor: page.run('anPlaces().minor'), check: page.run("actualSum(analyticsScope().records.filter((r) => recIsSpend(r) && r.category === 'eating' && AN_PLACES[recordView(r.id).placeKey]?.x != null), -1)")};
+page.run('closeSheet()'); click('spm-filter:category:');
+const cleared = qa('.spm-pin').length;
+click('spm-filters'); click('spm-filter:account:Cash'); const cash = {minor: page.run('anPlaces().minor'), check: page.run("actualSum(analyticsScope().records.filter((r) => recIsSpend(r) && r.account === 'Cash' && AN_PLACES[recordView(r.id).placeKey]?.x != null), -1)"), chip: q('.spm-card .spm-chips')?.textContent || ''};
+click('spm-filter:account:'); click('segment:Period:Week'); page.run('closeSheet()');
+console.log(JSON.stringify({sheet, eating, cleared, cash, week: {sub: q('.toolbar .ttl small').textContent, card: q('.spm-card').textContent}}));
+""")
+        for group in ('Period', 'Week', 'Month', 'Year', 'Account', 'All accounts', 'Category', 'All categories', 'Eating out'):
+            self.assertIn(group, data['sheet'])
+        self.assertEqual(sorted(data['eating']['pins']), ['1', '2', '3'])
+        self.assertEqual(data['eating']['minor'], data['eating']['check'])
+        self.assertIn('Eating out', data['eating']['card'])
+        self.assertIn('spent at 3 places', data['eating']['card'])
+        self.assertEqual(data['eating']['button'], 'Filters, 1')
+        self.assertEqual(data['cleared'], 7)
+        self.assertEqual(data['cash']['minor'], data['cash']['check'])
+        self.assertIn('Cash', data['cash']['chip'])
+        self.assertEqual(data['week']['sub'], '21–24 Sep')
+        self.assertIn('spent at 5 places', data['week']['card'])
+
+    def test_not_on_the_map_names_its_two_causes_and_the_location_button_keeps_the_person_position(self):
+        data = browser("""
+record('coffee'); click('rec-loc-open'); type('rec-place', 'Grandma'); click('rec-loc-done');
+open(); click('spm-off'); const sheet = q('[role="dialog"]').textContent; page.run('closeSheet()');
+page.run("REC.panel.location = 'allowed'"); record('lunch'); click('rec-loc-open'); type('rec-place', 'fabrika'); click('rec-loc-result:2'); click('rec-loc-done');
+open(); const me = q('.spm-me').getAttribute('style'); pin(0).click(); click('spm-locate');
+const after = {sel: page.run('SPM.sel'), focus: page.document.activeElement.dataset.action};
+page.run("REC.panel.location = 'ask'; render()");
+console.log(JSON.stringify({sheet, me, after, button: !!q('[data-action="spm-locate"]')}));
+""")
+        self.assertIn('No place · 8 records', data['sheet'])
+        self.assertIn('Add a place in the Location field of a record.', data['sheet'])
+        self.assertIn('No map position · 1 record', data['sheet'])
+        self.assertIn('Search for the place in the Location field of a record to keep its map position.', data['sheet'])
+        self.assertIn('left:38%;top:54%', data['me'], 'the person position stays the current place, also after a new place')
+        self.assertEqual(data['after'], {'sel': -1, 'focus': 'spm-locate'})
+        self.assertFalse(data['button'], 'no location button without location access')
+
+    def test_a_partial_scope_names_the_data_not_the_fixture(self):
+        data = browser("""
+page.run("UI.range = 'Year'"); open();
+console.log(JSON.stringify({card: q('.spm-card').textContent}));
+""")
+        self.assertIn('partial data', data['card'])
+        self.assertNotIn('partial fixture', MOCKUP.read_text())
 
     def test_the_privacy_text_names_apple_maps_and_the_members_of_a_shared_space(self):
         data = browser("""
