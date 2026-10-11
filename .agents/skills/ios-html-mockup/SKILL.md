@@ -86,10 +86,11 @@ Report a conflict when a lower source would change a higher decision.
      Also look for tint on content that is not a control, a current-period line, or a cover;
      corners that are not concentric; and a menu action with no visible path.
    - For color work, optionally run
-     `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <built.html>`.
-     It reports advisory warnings and returns success for supported input, including low
-     contrast or missing Increase Contrast overrides. Keep primary text and actions readable;
-     softer secondary and decorative colors are allowed. Input errors still fail the command.
+     `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py <mockup.html>`.
+     It reads the `.app`, `.app.dark`, Ink lead, and `[data-pal]` tokens and reports advisory
+     warnings for low contrast on the page and the lead sheet and for close category, status,
+     and tint hues. It returns success for supported input. Keep primary text and actions
+     readable; softer secondary and decorative colors are allowed. Input errors still fail.
    - Check for unintended horizontal overflow at the smallest layout in scope.
 7. Deliver the companion [native handoff](references/native-handoff.md): connect sources,
    states, expected data, components, decisions, and browser evidence to the selected native
