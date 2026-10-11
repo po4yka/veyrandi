@@ -74,15 +74,15 @@ final class ShellSheetTests: XCTestCase {
         _ = openSpaceMenu(in: app, root: .overview, spaceName: "Личное", settingsLabel: "Настройки")
     }
 
-    func testAddMessageStaysInsideTheSheetAtTheLargestTextSize() throws {
-        try assertAddFits(
+    func testAddMessageStaysInsideTheSheetAtTheLargestTextSize() async throws {
+        try await assertAddFits(
             ShellLaunch.english + ShellLaunch.largestText,
             title: "Adding records is not available yet", description: "Nothing is stored or shown here yet.",
             language: "en-US")
     }
 
-    func testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize() throws {
-        try assertAddFits(
+    func testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize() async throws {
+        try await assertAddFits(
             ShellLaunch.russian + ShellLaunch.largestText,
             title: "Добавление операций пока недоступно",
             description: "Здесь пока ничего не хранится и не показывается.", language: "ru-RU")
@@ -90,7 +90,9 @@ final class ShellSheetTests: XCTestCase {
 
     /// Checks bounds and actual title pixels. Accessibility exposes the complete label even when the rendered
     /// ContentUnavailableView title ends with an ellipsis.
-    private func assertAddFits(_ arguments: [String], title: String, description: String, language: String) throws {
+    private func assertAddFits(
+        _ arguments: [String], title: String, description: String, language: String
+    ) async throws {
         let originalOrientation = XCUIDevice.shared.orientation
         let originalAppearance = XCUIDevice.shared.appearance
         addTeardownBlock {
@@ -102,12 +104,14 @@ final class ShellSheetTests: XCTestCase {
         }
         for appearance in [XCUIDevice.Appearance.light, .dark] {
             XCUIDevice.shared.orientation = .portrait
-            XCUIDevice.shared.appearance = appearance
-            XCTAssertEqual(
-                XCUIDevice.shared.appearance, appearance, "Use the requested device appearance before launch.")
             let app = launchShell(arguments)
             selectShellRoot(.planning, in: app)
             XCTAssertTrue(app.shellText(ShellRoot.planning.emptyIdentifier).waitForExistence(timeout: shellTimeout))
+            XCUIDevice.shared.appearance = appearance
+            XCTAssertEqual(XCUIDevice.shared.appearance, appearance, "Use the real foreground device appearance.")
+            let ready = try await waitForShellCanvas(
+                in: app.shellText(ShellRoot.planning.emptyIdentifier), appearance: appearance)
+            XCTAssertTrue(ready, "The real foreground Planning canvas must reach the requested appearance.")
             for landscape in [false, true] {
                 XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
                 XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape), "The native window must rotate.")
@@ -127,16 +131,15 @@ final class ShellSheetTests: XCTestCase {
                 let renderedTitle = app.shellText("shell.add.unavailable")
                 XCTAssertTrue(renderedTitle.waitForExistence(timeout: shellTimeout))
                 attachScreen(named: "Largest Add \(appearance) \(landscape ? "landscape" : "portrait")")
-                let icon = app.images.matching(identifier: "plus.circle").firstMatch
-                XCTAssertTrue(icon.exists, "The Add label must have its native decorative icon.")
+                let content = try shellRenderedContent(
+                    anchor: "shell.add.unavailable", description: description, iconName: "plus.circle", app: app,
+                    close: "shell.sheet.close")
                 try assertRenderedShellText(
-                    renderedTitle, iconFrame: icon.frame, equals: title, language: language, appearance: appearance)
-                let renderedDescription = try XCTUnwrap(
-                    app.staticTexts.matching(NSPredicate(format: "label == %@", description))
-                        .allElementsBoundByIndex.first { $0.frame == frames[description] },
-                    "The description must be the actual open sheet's text.")
+                    renderedTitle, iconFrame: content.iconFrame, equals: title, language: language,
+                    appearance: appearance)
+                XCTAssertTrue(window.contains(content.description.frame), "The actual sheet description must fit.")
                 try assertRenderedShellText(
-                    renderedDescription, iconFrame: nil, equals: description, language: language, appearance: appearance
+                    content.description, iconFrame: nil, equals: description, language: language, appearance: appearance
                 )
                 closeShellSheet(in: app)
                 XCTAssertTrue(shellTabButton(.planning, in: app).isSelected, "Closing Add must keep Planning selected.")

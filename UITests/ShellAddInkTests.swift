@@ -5,15 +5,15 @@ import XCTest
 /// Checks the actual toolbar rendering, including the system bordered-prominent style.
 @MainActor
 final class ShellAddInkTests: XCTestCase {
-    func testAddInkInLightAppearance() throws {
-        try assertNativeInk(dark: false)
+    func testAddInkInLightAppearance() async throws {
+        try await assertNativeInk(dark: false)
     }
 
-    func testAddInkInDarkAppearance() throws {
-        try assertNativeInk(dark: true)
+    func testAddInkInDarkAppearance() async throws {
+        try await assertNativeInk(dark: true)
     }
 
-    private func assertNativeInk(dark: Bool) throws {
+    private func assertNativeInk(dark: Bool) async throws {
         let device = XCUIDevice.shared
         let originalAppearance = device.appearance
         let originalOrientation = device.orientation
@@ -21,11 +21,20 @@ final class ShellAddInkTests: XCTestCase {
             device.appearance = originalAppearance
             device.orientation = originalOrientation
         }
-        device.appearance = dark ? .dark : .light
         device.orientation = .portrait
         let app = launchShell(ShellLaunch.english)
         XCTAssertTrue(waitForShellWindow(in: app, landscape: false))
         selectShellRoot(.overview, in: app)
+        let appearance: XCUIDevice.Appearance = dark ? .dark : .light
+        device.appearance = appearance
+        XCTAssertEqual(device.appearance, appearance)
+        let ready = try await waitForShellCanvas(
+            in: app.shellText(ShellRoot.overview.emptyIdentifier), appearance: appearance)
+        let mode = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        mode.name = "Native Add canvas · \(dark ? "dark" : "light")"
+        mode.lifetime = .keepAlways
+        self.add(mode)
+        XCTAssertTrue(ready, "The actual Overview canvas must use the requested appearance before the ink check.")
         let add = app.shellElement("shell.toolbar.add")
         XCTAssertTrue(add.waitForExistence(timeout: shellTimeout))
         XCTAssertTrue(add.isHittable)

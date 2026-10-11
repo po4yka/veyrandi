@@ -3,21 +3,21 @@ import XCTest
 /// Reads the longest native empty-state titles at the largest accessibility text size.
 @MainActor
 final class ShellEmptyStateTests: XCTestCase {
-    func testLongestEnglishEmptyStateTitleIsFullyRendered() throws {
-        try assertRootTitle(
+    func testLongestEnglishEmptyStateTitleIsFullyRendered() async throws {
+        try await assertRootTitle(
             .transactions, arguments: ShellLaunch.english, title: "Transactions are not available yet",
             description: "Nothing is stored or shown here yet.", language: "en-US")
     }
 
-    func testLongestRussianEmptyStateTitleIsFullyRendered() throws {
-        try assertRootTitle(
+    func testLongestRussianEmptyStateTitleIsFullyRendered() async throws {
+        try await assertRootTitle(
             .planning, arguments: ShellLaunch.russian, title: "Планирование пока недоступно",
             description: "Здесь пока ничего не хранится и не показывается.", language: "ru-RU")
     }
 
     private func assertRootTitle(
         _ root: ShellRoot, arguments: [String], title: String, description: String, language: String
-    ) throws {
+    ) async throws {
         let device = XCUIDevice.shared
         let originalAppearance = device.appearance
         let originalOrientation = device.orientation
@@ -29,10 +29,12 @@ final class ShellEmptyStateTests: XCTestCase {
         }
         for appearance in [XCUIDevice.Appearance.dark, .light] {
             device.orientation = .portrait
-            device.appearance = appearance
-            XCTAssertEqual(device.appearance, appearance)
             let app = launchShell(arguments + ShellLaunch.largestText)
             selectShellRoot(root, in: app)
+            device.appearance = appearance
+            XCTAssertEqual(device.appearance, appearance)
+            let ready = try await waitForShellCanvas(in: app.shellText(root.emptyIdentifier), appearance: appearance)
+            XCTAssertTrue(ready, "The real foreground root canvas must reach the requested appearance.")
             for landscape in [false, true] {
                 device.orientation = landscape ? .landscapeLeft : .portrait
                 XCTAssertTrue(waitForShellWindow(in: app, landscape: landscape))
@@ -43,43 +45,22 @@ final class ShellEmptyStateTests: XCTestCase {
                 let window = app.windows.firstMatch.frame
                 XCTAssertTrue(window.contains(message.frame), "The complete title must lie in the window.")
                 let iconName = root == .planning ? "calendar.badge.clock" : "list.bullet.rectangle"
-                let content = try contentFrames(
-                    description, iconName: iconName, anchor: root.emptyIdentifier, app: app)
-                XCTAssertTrue(window.contains(content.description), "The complete description must lie in the window.")
-                let footer = try XCTUnwrap(
-                    app.staticTexts.matching(NSPredicate(format: "label == %@", description))
-                        .allElementsBoundByIndex.first { $0.frame == content.description },
-                    "The description must be the actual selected root's text.")
+                let content = try shellRenderedContent(
+                    anchor: root.emptyIdentifier, description: description, iconName: iconName, app: app)
+                XCTAssertTrue(
+                    window.contains(content.description.frame), "The complete description must lie in the window.")
                 let attachment = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
                 attachment.name = "Longest \(language) root \(appearance) \(landscape ? "landscape" : "portrait")"
                 attachment.lifetime = .keepAlways
                 add(attachment)
                 try assertRenderedShellText(
-                    message, iconFrame: content.icon, equals: title, language: language, appearance: appearance)
+                    message, iconFrame: content.iconFrame, equals: title, language: language, appearance: appearance)
                 try assertRenderedShellText(
-                    footer, iconFrame: nil, equals: description, language: language, appearance: appearance)
+                    content.description, iconFrame: nil, equals: description, language: language, appearance: appearance
+                )
             }
             app.terminate()
         }
     }
 
-    /// Reads only the nearest selected title/description container, excluding the native sidebar's duplicate glyphs.
-    private func contentFrames(
-        _ text: String, iconName: String, anchor: String, app: XCUIApplication
-    ) throws -> (description: CGRect, icon: CGRect?) {
-        let chain = try app.snapshot().chain { $0.identifier == anchor && $0.elementType == .staticText }
-        var frames: (description: CGRect, icon: CGRect?)?
-        for ancestor in chain.reversed() {
-            if let node = ancestor.allDescendants.first(where: {
-                $0.elementType == .staticText && $0.label == text
-            }) {
-                let icon = ancestor.allDescendants.first {
-                    $0.elementType == .image && ($0.identifier == iconName || $0.label == iconName)
-                }
-                frames = (node.frame, icon?.frame)
-                break
-            }
-        }
-        return try XCTUnwrap(frames, "The actual selected root must contain its complete description.")
-    }
 }

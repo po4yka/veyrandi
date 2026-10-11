@@ -2,9 +2,88 @@ import CoreGraphics
 import Vision
 import XCTest
 
+/// Native elements of the smallest container that holds the selected title and its unique description.
+struct ShellRenderedContent {
+    let description: XCUIElement
+    let iconFrame: CGRect?
+}
+
 /// Reads complete native title pixels and checks their actual canvas appearance.
 @MainActor
 extension XCTestCase {
+    /// Waits for a real system appearance transition in the foreground app, without relaunching the app.
+    func waitForShellCanvas(in element: XCUIElement, appearance: XCUIDevice.Appearance) async throws -> Bool {
+        let initial = element.exists ? element.screenshot().image.cgImage.flatMap(ShellCanvas.read) : nil
+        let predicate = NSPredicate { _, _ in
+            // The SDK guarantees main-actor predicate evaluation with async fulfillment, not synchronous wait.
+            MainActor.assumeIsolated {
+                guard element.exists, let image = element.screenshot().image.cgImage,
+                    let sample = ShellCanvas.read(image), sample.nonopaque == 0
+                else { return false }
+                return appearance == .light ? sample.median > 230 : sample.median < 50
+            }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        let screenshot = element.screenshot()
+        let final = screenshot.image.cgImage.flatMap(ShellCanvas.read)
+        let diagnostics = XCTAttachment(
+            string: "element: \(element.identifier); requested: \(appearance.rawValue); "
+                + "provider: \(XCUIDevice.shared.appearance.rawValue); initial: \(String(describing: initial)); "
+                + "final: \(String(describing: final)); waiter: \(result.rawValue)")
+        diagnostics.name = "Actual foreground canvas readiness"
+        diagnostics.lifetime = .keepAlways
+        add(diagnostics)
+        let pixels = XCTAttachment(screenshot: screenshot)
+        pixels.name = "Actual foreground canvas \(appearance.rawValue)"
+        pixels.lifetime = .keepAlways
+        add(pixels)
+        return result == .completed
+    }
+
+    /// Uses native accessibility identity and ancestry. Geometry is diagnostic and never an identity key.
+    func shellRenderedContent(
+        anchor: String, description: String, iconName: String, app: XCUIApplication, close: String? = nil
+    ) throws -> ShellRenderedContent {
+        var query = app.descendants(matching: .any).containing(.staticText, identifier: anchor)
+            .containing(NSPredicate(format: "label == %@", description))
+        if let close { query = query.containing(.button, identifier: close) }
+        let candidates = query.allElementsBoundByAccessibilityElement
+        var diagnostics: [String] = []
+        var nearest: (element: XCUIElement, count: Int)?
+        for candidate in candidates {
+            let footer = candidate.staticTexts.matching(NSPredicate(format: "label == %@", description))
+                .allElementsBoundByAccessibilityElement
+            let snapshot = try candidate.snapshot()
+            diagnostics.append(
+                "container \(candidate.elementType) \(candidate.identifier) \(candidate.frame); "
+                    + "description candidates: \(footer.map { "\($0.identifier) \($0.label) \($0.frame)" }); "
+                    + "descendants: \(snapshot.allDescendants.count)")
+            if footer.count == 1, snapshot.allDescendants.count < (nearest?.count ?? Int.max) {
+                nearest = (candidate, snapshot.allDescendants.count)
+            }
+        }
+        let attachment = XCTAttachment(string: diagnostics.joined(separator: "\n") + "\n" + query.debugDescription)
+        attachment.name = "Native text container candidates \(anchor)"
+        attachment.lifetime = .keepAlways
+        add(attachment)
+        let container = try XCTUnwrap(nearest?.element, "The selected title must have one native description.")
+        let footer = container.staticTexts.matching(NSPredicate(format: "label == %@", description))
+            .allElementsBoundByAccessibilityElement
+        XCTAssertEqual(footer.count, 1, "The selected native container must have one complete description.")
+        let icons = container.images.matching(
+            NSPredicate(format: "identifier == %@ OR label == %@", iconName, iconName)
+        )
+        .allElementsBoundByAccessibilityElement
+        let iconGeometry = XCTAttachment(string: "native icon frames: \(icons.map(\.frame))")
+        iconGeometry.name = "Native decorative icon candidates \(anchor)"
+        iconGeometry.lifetime = .keepAlways
+        add(iconGeometry)
+        XCTAssertLessThanOrEqual(
+            icons.count, 1, "The selected native container must not have duplicate decorative icons.")
+        return ShellRenderedContent(description: try XCTUnwrap(footer.first), iconFrame: icons.first?.frame)
+    }
+
     func assertRenderedShellText(
         _ element: XCUIElement, iconFrame: CGRect?, equals title: String, language: String,
         appearance: XCUIDevice.Appearance
@@ -27,6 +106,8 @@ extension XCTestCase {
                 + "orientation: \(screenshot.image.imageOrientation.rawValue); pixels: "
                 + "\(screenshot.image.cgImage?.width ?? 0)×\(screenshot.image.cgImage?.height ?? 0); "
                 + "icon frame: \(String(describing: iconFrame)); "
+                + "pixel frame: \(pixelFrame(frame, scale: screenshot.image.scale)); "
+                + "pixel icon: \(String(describing: iconFrame.map { pixelFrame($0, scale: screenshot.image.scale) })); "
                 + "requested appearance: \(appearance.rawValue); "
                 + "provider appearance: \(XCUIDevice.shared.appearance.rawValue)"
         )
@@ -37,10 +118,12 @@ extension XCTestCase {
         attachment.name = "Rendered \(element.identifier) title"
         attachment.lifetime = .keepAlways
         add(attachment)
-        let titleRegion = try renderedTitleRegion(frame: frame, iconFrame: iconFrame)
+        let titleRegion = try renderedTitleRegion(frame: frame, iconFrame: iconFrame, scale: screenshot.image.scale)
         request.regionOfInterest = titleRegion
         let image = try XCTUnwrap(screenshot.image.cgImage)
-        let median = try canvasMedian(in: image)
+        let sample = try XCTUnwrap(ShellCanvas.read(image), "The actual rendered text pixels must be readable.")
+        XCTAssertEqual(sample.nonopaque, 0, "The actual rendered title canvas must be opaque.")
+        let median = sample.median
         let canvas = XCTAttachment(
             string: "normalized title ROI: \(titleRegion); median opaque sRGB channel mean: \(median); "
                 + "requested appearance: \(appearance.rawValue)")
@@ -59,43 +142,68 @@ extension XCTestCase {
         XCTAssertEqual(text, title, "The actual title pixels must contain the complete phrase without truncation.")
     }
 
-    private func renderedTitleRegion(frame: CGRect, iconFrame: CGRect?) throws -> CGRect {
+    private func renderedTitleRegion(frame: CGRect, iconFrame: CGRect?, scale: CGFloat) throws -> CGRect {
+        XCTAssertGreaterThan(scale, 0, "The actual screenshot must define a positive pixel scale.")
         XCTAssertGreaterThan(frame.width, 0)
         XCTAssertGreaterThan(frame.height, 0)
+        let pixels = pixelFrame(frame, scale: scale)
+        XCTAssertGreaterThan(pixels.width, 0)
+        XCTAssertGreaterThan(pixels.height, 0)
         let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
         guard let iconFrame, !iconFrame.isEmpty else { return whole }
         XCTAssertFalse(iconFrame.isInfinite, "The actual decorative icon geometry must be finite.")
-        if !frame.intersects(iconFrame) { return whole }
-        XCTAssertTrue(frame.contains(iconFrame), "A decorative icon must not partly overlap the complete text frame.")
+        let iconPixels = pixelFrame(iconFrame, scale: scale)
+        if !pixels.intersects(iconPixels) { return whole }
+        XCTAssertTrue(
+            pixels.contains(iconPixels), "A decorative icon must not partly overlap the complete text pixels.")
         // The semantic Label includes its decorative icon. Keep every title pixel below the actual icon.
-        let region = CGRect(x: 0, y: 0, width: 1, height: (frame.maxY - iconFrame.maxY) / frame.height)
+        let region = CGRect(x: 0, y: 0, width: 1, height: (pixels.maxY - iconPixels.maxY) / pixels.height)
         XCTAssertGreaterThan(region.height, 0, "The complete title region must have height.")
         XCTAssertTrue(whole.contains(region), "The title region must be unclipped.")
         return region
     }
 
-    private func canvasMedian(in image: CGImage) throws -> Int {
+    /// Projects native point coordinates onto the actual capture grid, removing only unrepresented subpixel drift.
+    private func pixelFrame(_ frame: CGRect, scale: CGFloat) -> CGRect {
+        let minX = (frame.minX * scale).rounded()
+        let minY = (frame.minY * scale).rounded()
+        let maxX = (frame.maxX * scale).rounded()
+        let maxY = (frame.maxY * scale).rounded()
+        return CGRect(x: minX, y: minY, width: maxX - minX, height: maxY - minY)
+    }
+
+}
+
+private enum ShellCanvas {
+    struct Sample {
+        let median: Int
+        let nonopaque: Int
+    }
+
+    /// Pure pixel measurement; a not-yet-ready frame is not an assertion failure during the bounded wait.
+    static func read(_ image: CGImage) -> Sample? {
         let width = image.width
         let height = image.height
-        let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+        guard width > 0, height > 0, let space = CGColorSpace(name: CGColorSpace.sRGB) else { return nil }
         var bytes = [UInt8](repeating: 0, count: width * height * 4)
-        try bytes.withUnsafeMutableBytes { buffer in
-            let context = try XCTUnwrap(
-                CGContext(
+        let rendered = bytes.withUnsafeMutableBytes { buffer in
+            guard
+                let context = CGContext(
                     data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
                     bytesPerRow: width * 4, space: space,
-                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue))
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue | CGBitmapInfo.byteOrder32Big.rawValue)
+            else { return false }
             context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            return true
         }
+        guard rendered else { return nil }
         var brightness: [Int] = []
         var nonopaque = 0
         for index in stride(from: 0, to: bytes.count, by: 4) {
             if bytes[index + 3] != 255 { nonopaque += 1 }
             brightness.append((Int(bytes[index]) + Int(bytes[index + 1]) + Int(bytes[index + 2])) / 3)
         }
-        XCTAssertEqual(nonopaque, 0, "The actual rendered title canvas must be opaque.")
         brightness.sort()
-        XCTAssertFalse(brightness.isEmpty)
-        return brightness[brightness.count / 2]
+        return Sample(median: brightness[brightness.count / 2], nonopaque: nonopaque)
     }
 }
