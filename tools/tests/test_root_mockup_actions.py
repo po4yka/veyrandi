@@ -126,8 +126,8 @@ console.log(JSON.stringify({review, same:original === page.document.getElementBy
     def test_customize_changes_first_block_and_cancel_keeps_order(self):
         result = browser("""
 page.document.querySelector('.btnf').click();
-require('node:assert').ok(page.document.querySelector('[data-action="dashboard:up:accounts"]'), 'Customize must offer reorder');
-page.document.querySelector('[data-action="dashboard:up:accounts"]').click();
+require('node:assert').ok(page.document.querySelector('[data-action="dashboard:up:week"]'), 'Customize must offer reorder');
+page.document.querySelector('[data-action="dashboard:up:week"]').click();
 page.document.querySelector('[data-action="dashboard:hide:upcoming"]').click();
 page.document.querySelector('[data-action="dashboard:add:subscriptions"]').click();
 page.document.querySelector('[data-action="dashboard-done"]').click();
@@ -138,7 +138,7 @@ page.document.querySelector('[data-action="dashboard:up:cashflow"]').click();
 page.document.querySelector('[data-action="close"]').click();
 console.log(JSON.stringify({lead, screen, canceled:page.document.querySelector('.lead').textContent}));
 """)
-        self.assertIn('Accounts', result['lead'])
+        self.assertIn('Spent this week', result['lead'])
         self.assertNotIn('Difference', result['lead'])
         self.assertNotIn('All 6 upcoming', result['screen'])
         self.assertIn('Subscriptions', result['screen'])

@@ -108,6 +108,11 @@ and untracked files. A change to a `.swiftlint.yml` file,
 This scope cannot find an import that becomes unused in an unchanged file;
 the full analysis finds it. Use the full analysis for local acceptance.
 
+In CI, a pull request analyzes the files changed since the base branch tip, and
+a push to `main` the files changed since the previous `main` tip. A push without
+a known previous tip analyzes all files. The nightly and manual runs analyze all
+files. They also cover the commits of a push run that a newer push cancelled.
+
 Xcode settings apply warnings-as-errors to first-party targets. Do not pass the
 setting globally on the xcodebuild command: Xcode's third-party SwiftPM targets
 can use `-suppress-warnings`, which conflicts with `-warnings-as-errors`. Host

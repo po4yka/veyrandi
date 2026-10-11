@@ -66,8 +66,8 @@ class ChartGalleryTests(unittest.TestCase):
         script = """
             index.run('GAL.width = 400');
             const hub = index.run('galOverTime()'), rootHtml = root.run('cashChart()');
-            const marks = (html) => [...html.matchAll(/<(rect class="(?:cash-col|cash-break|future)"[^>]*|circle class="cash-inc"[^>]*|line class="(?:grid[^"]*|cash-avg)"[^>]*)>/g)].map((m) => m[1]);
-            assert.equal(marks(hub).length, 32, '18 columns, 1 break, 6 stubs, 2 dots, 4 gridlines, 1 average rule');
+            const marks = (html) => [...html.matchAll(/<(rect class="(?:cash-col|cash-break|future|cash-pill)"[^>]*|circle class="cash-inc"[^>]*|line class="(?:grid[^"]*|cash-avg)"[^>]*)>/g)].map((m) => m[1]);
+            assert.equal(marks(hub).length, 33, '18 columns, 1 break, 6 stubs, 2 dots, 4 gridlines, 1 average rule, 1 average capsule');
             assert.deepEqual(marks(hub), marks(rootHtml), 'the same columns, break, stubs, income dots, gridlines, and average rule at the same width');
             const texts = (html) => [...html.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]);
             assert.deepEqual(texts(hub), texts(rootHtml), 'the same tick, clip, average, and day labels');
@@ -81,7 +81,7 @@ class ChartGalleryTests(unittest.TestCase):
 
     def test_daily_fixture_is_the_root_ledger(self):
         script = """
-            const rootDays = root.run('Array.from({length: 24}, (_, i) => cashDay(i + 1)).filter((t) => t.records.length).map((t) => [t.day, t.expMinor / 100, t.incMinor / 100, t.records.length])');
+            const rootDays = root.run('Array.from({length: 24}, (_, i) => cashDay(i + 1)).filter((t) => t.records.length).map((t) => [t.day, t.expMinor / 100, t.incMinor / 100, t.records.length, cashParts(t).map(([c, v]) => [c, v / 100])])');
             assert.deepEqual(JSON.parse(JSON.stringify(index.run('GAL_FIXTURE.daily'))), JSON.parse(JSON.stringify(rootDays)));
             assert.equal(index.run('galAverageMinor()'), root.run('cashAverageMinor()'));
         """
@@ -94,9 +94,11 @@ class ChartGalleryTests(unittest.TestCase):
             (".cash-svg .cash-col", ".cash-svg .cash-col", ["fill"]),
             (".cash-svg .cash-avg", ".cash-svg .cash-avg", ["stroke", "stroke-dasharray"]),
             (".cash-svg .future", ".cash-svg .future", ["fill"]),
-            (".cash-svg .cash-pick", ".cash-svg .cash-pick", ["fill"]),
+            (".cash-svg .cash-guide", ".cash-svg .cash-guide", ["stroke", "stroke-width"]),
+            (".cash-svg .cash-pill", ".cash-svg .cash-pill", ["fill"]),
+            (".cash-readout .cash-big", ".cash-readout .cash-big", ["font-size", "font-weight"]),
+            (".cash-readout .cash-key", ".cash-readout .cash-key", ["width", "height", "border-radius"]),
             (".cash-scrub", ".cash-scrub", ["position", "opacity", "touch-action"]),
-            (".cash-values .cash-sw", ".cash-values .cash-sw", ["width", "height", "border-radius"]),
             (".mini", ".mini", ["height", "border-radius"]),
             (".mini b", ".mini b", ["width", "top", "bottom"]),
             (".strip", ".strip", ["gap", "height", "border-radius"]),
@@ -185,6 +187,7 @@ class ChartGalleryTests(unittest.TestCase):
     def test_flow_and_stripe_constants_are_the_root_constants(self):
         source = MOCKUP.read_text()
         node = re.search(r"const FLOW_NODE = (\d+), FLOW_GAP = (\d+), FLOW_MIN = (\d+), FLOW_LEAD = (\d+);", source).groups()
+        self.assertEqual(re.search(r"const FLOW_GROW = ([\d.]+);", source).group(1), re.search(r"const GAL_FLOW_GROW = ([\d.]+);", INDEX.read_text()).group(1), 'the hub rows grow like the root rows')
         hatch = re.search(r"const BB_HATCH = '([^']+)';", source).group(1)
         self.assertIn("rotate(45)", hatch)
         script = """
@@ -225,17 +228,19 @@ class ChartGalleryTests(unittest.TestCase):
             index.run('renderGallery();');
             const tile = () => index.document.querySelector('[data-tile="over"]');
             const slot = () => tile().querySelector('.cash-readout');
-            assert.ok(slot().textContent.includes('Month to date · 1–24 Sep 2026') && slot().textContent.includes('€57.43'), 'the month at rest');
-            assert.equal(tile().querySelectorAll('.cash-pick').length, 0);
+            assert.ok(slot().textContent.includes('Daily average') && slot().textContent.includes('1–24 Sep 2026') && slot().textContent.includes('€57.43'), 'the month at rest');
+            assert.equal(tile().querySelectorAll('.cash-guide').length, 0);
             const before = index.run('galOverTime()').match(/<rect class="cash-col"[^>]*>/g);
             index.run('galAct("day:17")');
-            assert.ok(slot().textContent.includes('Thu 17 Sep 2026') && slot().textContent.includes('€107.50'));
-            assert.equal(tile().querySelectorAll('.cash-pick').length, 1);
+            assert.ok(slot().textContent.includes('Thu 17 Sep 2026') && slot().textContent.includes('€107.50') && slot().textContent.includes('Eating out'));
+            assert.equal(tile().querySelectorAll('.cash-guide').length, 1);
+            assert.deepEqual(tile().querySelectorAll('.cash-seg').map((s) => s.dataset.category), ['eating'], 'the selected day unfolds into its category');
+            assert.ok(tile().querySelector('.cash-svg').classList.contains('picking'), 'the other days dim');
             assert.deepEqual(index.run('galOverTime()').match(/<rect class="cash-col"[^>]*>/g), before, 'a selection changes no column');
             index.run('galAct("day:27")');
             assert.equal(index.run('GAL.day'), 17, 'a future day cannot be selected');
             index.run('galAct("clear")');
-            assert.ok(slot().textContent.includes('Month to date') && index.run('GAL.day') === null);
+            assert.ok(slot().textContent.includes('Daily average') && index.run('GAL.day') === null);
             assert.equal(tile().querySelector('.cash-scrub').getAttribute('max'), '24');
         """
         self.assert_node(script)

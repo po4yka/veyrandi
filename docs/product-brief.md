@@ -30,6 +30,12 @@ actions and user-configured workflows, including conditional iOS 27 triggers,
 storage, entity context, protected execution, and system-model composition.
 Forwarded events retain review and source limits; they are not a bank-history feed.
 
+The [purchase decisions family](purchase-decisions/README.md) plans a purchase
+check before payment, price-based waits, decision outcomes, reviews, return
+reminders, spending commitments, and no-spend challenges. It uses the existing
+ledger, budgets, goals, and plans. A decision never moves money or blocks a
+payment, and an amount that was not spent is an estimate.
+
 ## Boundaries for implementation
 
 - Represent amounts with decimal values or explicit minor units and an ISO

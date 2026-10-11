@@ -1,14 +1,14 @@
 # Feature registry
 
 The [product decision baseline](../product-decisions.md) establishes the complete
-190-feature target, EN/RU and iPhone/iPad first release, local-first stages and
+200-feature target, EN/RU and iPhone/iPad first release, local-first stages and
 mandatory E2EE for later sync. All routes use device, iCloud or supported direct
 user connections; no application backend. Conditional features retain their IDs
 but require provider/security/rights evidence before activation. The
 [domain model](../domain-model.md) and [data model](../data-model.md) define their
 shared business and persistence contracts.
 
-Veyrandi planned feature catalog: 190 features. Updated 2026-10-03.
+Veyrandi planned feature catalog: 200 features. Updated 2026-10-11.
 
 All entries have status **Planned**. Inclusion records the desired functional
 scope; it does not mean implemented, tested, or selected for the first release.
@@ -332,3 +332,22 @@ shared ingestion, and the contributor path. All entries remain Planned.
 | F-250 | [Connector transport and privacy controls](connectors/f-250-transport-privacy.md) | Limit financial data and credentials to declared sources, destinations and retention. |
 | F-251 | [Connector contributor kit and conformance tests](connectors/f-251-contributor-kit.md) | Let a contributor add a financial system through a documented, testable extension path. |
 | F-252 | [Connector availability and controlled retirement](connectors/f-252-availability-retirement.md) | Offer only reviewed working source routes and stop broken ones while preserving financial history. |
+
+## Purchase decisions
+
+The [purchase decisions overview](../purchase-decisions/README.md) defines the
+check, wait, decision, review, and commitment rules, and the screen that holds
+them. No feature blocks a payment. All entries remain Planned.
+
+| ID | Feature | Outcome |
+| --- | --- | --- |
+| F-260 | [Purchase check](purchase-decisions/f-260-purchase-check.md) | Show what a possible purchase does to the user's budget, allowance, goals, and recent spending before payment. |
+| F-261 | [Waiting period and reflection](purchase-decisions/f-261-waiting-period-reflection.md) | Put a possible purchase on a price-based wait, with reasons and a desire rating at start and at end. |
+| F-262 | [Decision outcomes and not-spent amounts](purchase-decisions/f-262-decision-outcomes.md) | Record bought, skipped, or still waiting; link the actual; keep not-spent amounts as estimates. |
+| F-263 | [Purchase review and return windows](purchase-decisions/f-263-purchase-review-return-windows.md) | Ask "Worth it?" after a purchase and remind the user before a return window closes. |
+| F-264 | [Personal purchase patterns](purchase-decisions/f-264-purchase-patterns.md) | Show when and where purchases happen and which ones the user marked not worth it. |
+| F-265 | [Spending commitments](purchase-decisions/f-265-spending-commitments.md) | Let the user set rules that become stricter at once and less strict only after a delay. |
+| F-266 | [No-spend challenges](purchase-decisions/f-266-no-spend-challenges.md) | Track a no-spend or capped period from actuals, not from check-ins. |
+| F-267 | [Purchase check from Shortcuts and Siri](purchase-decisions/f-267-purchase-check-shortcuts.md) | Run the purchase check as an App Intent and from an "App is opened" automation. |
+| F-268 | [Payment tap feedback](purchase-decisions/f-268-payment-tap-feedback.md) | After a Wallet tap, show the draft's effect on the envelope and allowance, marked "Not confirmed". |
+| F-269 | [Financing cost check](purchase-decisions/f-269-financing-cost-check.md) | Show the total paid, extra cost, and future payments of an installment or pay-later choice. |

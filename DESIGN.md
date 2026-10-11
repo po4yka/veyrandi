@@ -256,6 +256,35 @@ must not become a fabricated financial result.
 | Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
 | Plans | Budget or goal position | Optional progress and next action |
 
+**Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
+arrangement, two in a row, and each answers its own question (audit 2026-10-11).
+Week shows the expense of the week with today and compares it with the same days
+of last week. Top spending shows this week's spending as a ring of category
+segments; the month's categories stay in the summary sentence and the Categories
+block. Net worth shows the change by month and splits this month's change into
+cash flow and valuation. Liabilities shows what is owed as a trend line with its
+direction in words, under the name that Capital uses. Assets shows a neutral share
+strip with its largest parts, and the first goal shows a progress ring. A tile
+header with a symbol, the title, and a chevron opens the detail. At larger text
+sizes the tiles use one column. Customize treats each tile as a block. The Top
+spending ring is an exception to the chart defaults of section 5, and the
+accessible label lists every category.
+
+**Design default:** a tile title is a heading, like a section title, and its one
+button opens the detail: Week the daily records, Top spending the week's
+categories, Net worth the snapshots, Liabilities and Assets their rows as on
+Capital, and the goal its figures with a route to Planning. The figure is the main
+result; the scope line says only when or over what period. A reached goal shows
+Reached with a check, and its percent stays exact.
+
+**Design default:** the normal, hidden, and empty Overview use one arrangement.
+Each block has a version for each mode, or none when the mode has nothing true to
+show. Cash flow leads when it is first in the order and is a section otherwise, in
+every mode. In hidden mode the tiles keep their column and ring tracks and show no
+figure, share, direction, or category name. An empty period keeps the blocks whose
+values do not come from its records: Accounts, Upcoming, the context, Net worth,
+Assets, the goal, and Debts. Week and Top spending show their empty states.
+
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
 keyboard/VoiceOver equivalents offer the same result. Hiding a block changes
@@ -419,24 +448,78 @@ neutral and keep their words. The Cash flow report uses the same Flow and Over t
 control and component as the block, and it opens in the mode last used on the block.
 In hidden mode, the Difference node and the shortfall node show as one neutral node.
 
+**Design default:** each Flow label sits beside its node. A node owns a row as
+tall as its label or its node, and both are centered in that row; the plot can
+grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
+and the Top spending ring use one grouping: the four largest categories and Other,
+and a single leftover category stays its own part.
+
 **Owner decision (2026-10-11):** Over time shows the recorded expense of each day
 of the period as one ink column on a shared zero-based scale, in the idiom of a
 Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of
 the 2026-10-04 decision, because one salary day flattened every other column. A
-dashed rule marks the average expense per covered day. A dot in the positive color
+dashed rule marks the average expense per covered day, with an "avg" capsule in the
+label gutter. The columns are capsules. A dot in the positive color
 under the baseline marks each day with recorded income. The days after today show a
 short track stub only and cannot be selected. When the largest day is more than
 twice the next largest day, the scale fits the next largest day; the largest column
 reaches the top of the plot with a break and shows its amount. The readout above the
-plot shows the month to date at rest (Expense, the average per day, and Income) and
-the selected day with a selection (Expense, Income, and the record count). Its
-labels carry the swatches of the marks, so the chart needs no separate legend. The
-week chips are removed; Show as list stays and lists the days with records.
+plot follows the Health app header: a small label, a large value, the dates, and a
+line of parts. At rest it shows the daily average, with the month spent and the
+income as parts. With a selection it shows the money spent on that day, with its
+categories and any income as parts. The parts carry the colors of the marks, so the
+chart needs no separate legend. The week chips are removed; Show as list stays and
+lists the days with records.
+
+**Owner decision (2026-10-11, interaction and motion):** a selection in Over time
+dims the other columns, drops a thin guide line from the top of the plot to the
+selected column, and splits that column into its categories in their category
+colors, largest at the bottom, with small surface gaps. An income day rings its
+dot. This replaces the quiet band for this chart. When the person switches to Over
+time or steps the period, the columns rise from the baseline one after another on
+the stagger token, and then the average and the dots fade in. A first view, a screen
+visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
+shows the chart at once.
+
+**Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan is a
+radial plot with a By month and By subscription control. By month has 12 spokes,
+clockwise from the first month at 12 o'clock, and a smooth closed curve, because the
+year wraps. By subscription has one spoke per subscription, largest first, with a
+neutral mark as its label, and straight edges, because the items are separate. The
+scale is zero based with three hairline rings at round amounts. The values are planned,
+so the area uses the planned stripes in the ink over a faint ink base, with an ink
+outline and ink points. A spoke label is a button. The readout above the plot follows
+Over time: a small label, the large value, a dates line, and a line of parts. At rest
+it shows the average month and the largest month, or the largest subscription. A
+selection draws a thin ink guide on its spoke, enlarges its point, dims the other
+points, and shows the amount, the charge count, and the largest charge in the readout.
+A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
+plot.
+
+**Owner decision (2026-10-11, subscription review and cost views):** a Subscription
+review page lists, in order, the decisions of the next 60 days with a decide-by date,
+the check of this month's charges against records, the usage questions, Could save,
+overlaps, the charges of the next 60 days, and the paying accounts. Its states are
+words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
+tiles with a dot per charge; a larger dot for a large charge; a bold month above the
+average), a charge stream (one row per subscription with a striped span, charge dots,
+and a tint mark at a price change), months by type (stacked planned columns in ink
+strengths by rank, because types have no identity colors; the rows are the legend), a
+period comparison of the next 12 months with the last 12, the share of the month, a
+month or 12-month switch for the rows, and a what-if whose result bar is outlined
+because it is not a plan. A price history is a step line, dashed after the today rule.
+Hidden mode hides these views and keeps the names.
+
+**Design default (audit 2026-10-11):** the day slider says the day's categories
+with their amounts, the split that a selection shows. The axis labels the first
+day, each week start of the person's setting, and today. A percent sign follows
+its number after a narrow no-break space in Russian, everywhere in the app.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
-scroll view. The Selected card then shows the record count of the day, Show
-operations, and Clear selection. List rows make the same selection.
+scroll view. A pointer that hovers previews a day without a selection, and leaving
+the plot restores the previous state. The Selected card then shows the record count
+of the day, Show operations, and Clear selection. List rows make the same selection.
 
 **Owner decision (2026-10-05):** charts are neutral first.
 
@@ -465,8 +548,10 @@ operations, and Clear selection. List rows make the same selection.
   no planned or estimated value shows its track only and cannot be selected. Planned
   or estimated values in such a period use the planned stripes in the series color.
 - A selection shows as a quiet neutral band behind the selected periods. The
-  columns do not change color, size, or opacity. In Over time, the readout slot
-  shows the values; other charts show them in their selected-value detail. In hidden
+  columns do not change color, size, or opacity. Over time is the exception
+  (2026-10-11): it dims the other days and splits the selected day into its
+  categories, and its readout shows the values; other charts show them in their
+  selected-value detail. In hidden
   mode, the tracks stay and the marks hide.
 - The share strip uses the grouping of the rows. The rows are its legend and its
   accessible equivalent. The strip does not show in hidden mode, with an incomplete
@@ -500,6 +585,11 @@ records and indicate missing or stale valuation/rate inputs.
   own accessible node order and relationships.
 - Use empty, insufficient-data, partial, and unavailable states with correct
   meanings. A valid zero differs from a missing value.
+- A column chart with a negative period draws one zero line across the plot:
+  gains rise from it and losses hang below it. A valid zero draws the track
+  only; a missing value draws a dashed empty track. Shown and spoken percents of
+  one total come from the same whole numbers that add up to 100%. A part with a
+  negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
   recorded and planned values show together, the legend reads "Solid: recorded.
@@ -952,7 +1042,7 @@ effects when their behavior or timing changes; routine edits need no device tuni
 | Card to detail | Source-linked expansion or native navigation | Native reduced transition or short fade |
 | Dashboard reorder | Native list reorder; menu moves settle without overshoot | Immediate position update with clear target |
 | Palette change | Local color transition and updated preview | Immediate palette change |
-| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger | Immediate chart replacement or short fade |
+| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger, except that the Over time columns rise from the baseline on the stagger token after a switch to Over time or a period step (2026-10-11) | Immediate chart replacement or short fade |
 | Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero; slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |

@@ -423,14 +423,14 @@ page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
 page.document.querySelector('[data-action="customize"]').click();
 const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
 calls.length = 0;
-page.document.querySelector('[data-action="dashboard:up:accounts"]').click();
+page.document.querySelector('[data-action="dashboard:up:week"]').click();
 const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration, easing: c.options.easing}));
 page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
 calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
 console.log(JSON.stringify({order, moved, reduced: calls.length}));
 """)
-        self.assertEqual(data['order'][:2], ['cashflow', 'accounts'])
-        self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('accounts', 'translateY(50px)'), ('cashflow', 'translateY(-50px)')])
+        self.assertEqual(data['order'][:2], ['cashflow', 'week'])
+        self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('cashflow', 'translateY(-50px)'), ('week', 'translateY(50px)')])
         self.assertTrue(all(m['to'] == 'none' and m['duration'] == 350 and m['easing'] == motion_tokens()['--mo-ease'] for m in data['moved']), 'the medium duration and the shared settle curve')
         self.assertEqual(data['reduced'], 0)
 
@@ -956,22 +956,40 @@ console.log(JSON.stringify(out));
 
 
 CHROME = pathlib.Path('/Applications/Google Chrome.app/Contents/MacOS/Google Chrome')
+CHROME_BATCH = 8  # cases per browser launch; each case is a full mockup page in memory
+
+
+def chrome_cases(cases, wait=300, budget=4000, prelude='', keep_errors=False, flags=()):
+    """Run each (fragment, setup, measure) case in headless Chrome and return what each measure function returns, in order. The Node harness has no layout, so geometry and computed colors are measured here.
+    One launch serves up to CHROME_BATCH cases. Each case is a page of its own in a full-viewport iframe, so it has its own document, state, and address; the frames share the position, so none is off-screen and throttled."""
+    import html
+    import tempfile
+    results = []
+    for start in range(0, len(cases), CHROME_BATCH):
+        batch = cases[start:start + CHROME_BATCH]
+        with tempfile.TemporaryDirectory() as folder:
+            frames = []
+            for index, (fragment, setup, measure) in enumerate(batch):
+                errors = "window.__errors=[];window.addEventListener('error',e=>window.__errors.push(String(e.message)));" if keep_errors else ''
+                caught = 'window.__errors.push(String(e.stack||e))' if keep_errors else ''
+                script = ("<script>" + errors + "window.addEventListener('load',()=>{try{" + prelude + setup + "}catch(e){" + caught + "}setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
+                          + "})())}catch(e){o='ERR '+e}parent.postMessage([" + str(index) + ",o],'*')}," + str(wait) + ")});</script></body>")
+                (pathlib.Path(folder) / f'case-{index}.html').write_text(MOCKUP.read_text().replace('</body>', script, 1))
+                frames.append(f'<iframe src="case-{index}.html#{html.escape(fragment)}" style="position:fixed;left:0;top:0;width:100%;height:100%;border:0"></iframe>')
+            host = pathlib.Path(folder) / 'host.html'
+            host.write_text("<!doctype html><body style='margin:0'><script>const out=[];let got=0;addEventListener('message',e=>{const [i,o]=e.data;if(out[i]===undefined){out[i]=o;if(++got===" + str(len(batch))
+                            + "){const pre=document.createElement('pre');pre.id='__out';pre.textContent=JSON.stringify(out);document.body.appendChild(pre)}}});</script>" + ''.join(frames) + "</body>")
+            result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', f'--virtual-time-budget={budget}', *flags, '--dump-dom', f'file://{host}'],
+                                    capture_output=True, text=True, timeout=90 + 30 * len(batch))
+        found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
+        assert found, result.stderr[-400:]
+        results += [json.loads(output) for output in json.loads(html.unescape(found.group(1)))]
+    return results
 
 
 def chrome_probe(fragment, setup, measure):
-    """Run setup after load in headless Chrome and return what the measure function returns. The Node harness has no layout, so geometry and computed colors are measured here."""
-    import tempfile
-    with tempfile.TemporaryDirectory() as folder:
-        page = pathlib.Path(folder) / 'page.html'
-        script = ("<script>window.addEventListener('load',()=>{try{" + setup + "}catch(e){}setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
-                  + "})())}catch(e){o='ERR '+e}const pre=document.createElement('pre');pre.id='__out';pre.textContent=o;document.body.appendChild(pre)},300)});</script></body>")
-        page.write_text(MOCKUP.read_text().replace('</body>', script, 1))
-        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', '--virtual-time-budget=4000', '--dump-dom', f'file://{page}#{fragment}'],
-                                capture_output=True, text=True, timeout=90)
-    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
-    assert found, result.stderr[-400:]
-    import html
-    return json.loads(html.unescape(found.group(1)))
+    """Run setup after load in headless Chrome and return what the measure function returns."""
+    return chrome_cases([(fragment, setup, measure)])[0]
 
 
 class ReviewFixTests(unittest.TestCase):
@@ -1023,9 +1041,10 @@ console.log(JSON.stringify({en: page.document.getElementById('scroll').textConte
     def test_ask_ai_composer_is_pinned_just_above_the_tab_bar_in_every_state(self):
         measure = ("const c=document.querySelector('.aicomp').getBoundingClientRect(),t=document.querySelector('.tabbar').getBoundingClientRect();"
                    "return {gap:Math.round(t.top-c.bottom)}")
-        for fragment, state in (('screen=analytics&size=xxL', 'example'), ('screen=analytics&size=L', 'idle'), ('screen=analytics&size=xxL&lang=ru&profile=compact', 'recategorize'),
-                                ('screen=analytics&size=L', 'unavailable')):
-            data = chrome_probe(fragment, f"ST.ai.route = 'device'; anReviewAiState('{state}'); render();", measure)
+        cases = (('screen=analytics&size=xxL', 'example'), ('screen=analytics&size=L', 'idle'), ('screen=analytics&size=xxL&lang=ru&profile=compact', 'recategorize'),
+                 ('screen=analytics&size=L', 'unavailable'))
+        results = chrome_cases([(fragment, f"ST.ai.route = 'device'; anReviewAiState('{state}'); render();", measure) for fragment, state in cases])
+        for (fragment, state), data in zip(cases, results, strict=True):
             self.assertTrue(-8 <= data['gap'] <= 12, (fragment, state, data))  # the surface may run a few points under the glass tab bar, which grows with the text size, but never float above it
 
     @unittest.skipUnless(CHROME.exists(), 'needs Chrome for layout')
@@ -1155,14 +1174,16 @@ console.log(JSON.stringify(out));
     def test_node_heights_are_proportional_and_labels_are_44_pt_buttons_inside_the_plot(self):
         data = browser("""
 const scroll = page.document.getElementById('scroll');
-const rects = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), Number(n.getAttribute('height'))]);
+const rects = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), Number(n.getAttribute('height')), Number(n.getAttribute('y'))]);
 const slots = scroll.querySelectorAll('.flow-labels li').map(li => { const m = /top:([\\d.]+)px;height:([\\d.]+)px/.exec(li.getAttribute('style')); return [Number(m[1]), Number(m[2])]; });
 console.log(JSON.stringify({rects, slots, plot: Number(scroll.querySelector('.flow-plot').getAttribute('style').match(/height:([\\d.]+)px/)[1]), svg: scroll.querySelector('.flow-svg').getAttribute('viewBox')}));
 """, "UI.flow = 'Flow'")
-        income, right = data['rects'][0], data['rects'][1:]
+        income, right = data['rects'][0], [r[:2] for r in data['rects'][1:]]
         self.assertEqual(income[0], 0)
         self.assertAlmostEqual(income[1], sum(h for _, h in right), places=1)
-        self.assertAlmostEqual(sum(h for _, h in right) + 4 * (len(right) - 1), data['plot'], places=1)
+        self.assertLessEqual(data['plot'], 284 * 1.25 + 0.01, 'the column grows by at most a quarter over the base plot')
+        for (_, h, y), (top, height) in zip(data['rects'][1:], data['slots']):
+            self.assertAlmostEqual(y + h / 2, top + height / 2, delta=0.05, msg='each label is centered on its node, so a small node keeps its label beside it')
         self.assertTrue(all(h >= 8 for _, h in right))
         scale = right[0][1] / 752.50
         self.assertAlmostEqual(right[-1][1], 2031.78 * scale, delta=1.5)  # Difference is proportional; the small nodes sit near the minimum
@@ -1254,15 +1275,16 @@ console.log(JSON.stringify(out));
         self.assertEqual(len(re.findall(r'<linearGradient|<radialGradient', css)), 0)
 
     def test_flow_geometry_in_a_browser(self):
-        for fragment, setup in (('screen=overview', ''), ('screen=overview&size=xxL&lang=ru&profile=compact', ''), ('screen=overview&mode=dark', SHORTFALL)):
-            data = chrome_probe(fragment, setup + "UI.flow='Flow';render();", """
+        cases = (('screen=overview', ''), ('screen=overview&size=xxL&lang=ru&profile=compact', ''), ('screen=overview&mode=dark', SHORTFALL))
+        measure = """
 const plot = document.querySelector('.flow-plot').getBoundingClientRect();
 const labels = [...document.querySelectorAll('.flow-node')].map(b => b.getBoundingClientRect());
 const svg = document.querySelector('.flow-svg').getBoundingClientRect();
 const style = getComputedStyle(document.querySelector('.flow-band'));
 return {plotW: plot.width, svgW: svg.width, heights: labels.map(r => r.height), inside: labels.every(r => r.left >= plot.left - 1 && r.right <= plot.right + 1 && r.top >= plot.top - 1 && r.bottom <= plot.bottom + 1),
   overlap: labels.some((r, i) => i && r.top < labels[i - 1].bottom - 0.5), fill: style.fill, image: style.backgroundImage, scroll: document.documentElement.scrollWidth <= window.innerWidth};
-""")
+"""
+        for (fragment, _), data in zip(cases, chrome_cases([(fragment, setup + "UI.flow='Flow';render();", measure) for fragment, setup in cases]), strict=True):
             self.assertAlmostEqual(data['plotW'], data['svgW'], delta=1, msg=fragment)
             self.assertTrue(all(h >= 43.5 for h in data['heights']), (fragment, data['heights']))
             self.assertTrue(data['inside'], fragment)
@@ -1440,13 +1462,21 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
                 self.assertNotRegex(line, r'gradient|mask-image')
 
     def test_tiles_fit_and_meet_the_hit_area_in_a_browser(self):
-        for fragment in ('screen=planning', 'screen=planning&size=xxL&lang=ru&profile=compact&weekStart=sunday'):
-            data = chrome_probe(fragment, "", """
+        planning = ('screen=planning', 'screen=planning&size=xxL&lang=ru&profile=compact&weekStart=sunday')
+        overview = ('screen=overview', 'screen=overview&size=xxL&lang=ru&profile=compact')
+        strip = """
 const strip = document.querySelector('#planning-calendar'), tiles = [...strip.children], box = strip.getBoundingClientRect();
 const button = document.querySelector('[data-action="agenda-expand"]').getBoundingClientRect();
 return {n: tiles.length, h: tiles.map(t => t.getBoundingClientRect().height), w: tiles.map(t => t.getBoundingClientRect().width), inside: tiles.every(t => t.getBoundingClientRect().right <= box.right + 1),
   button: [button.width, button.height], scroll: document.documentElement.scrollWidth <= window.innerWidth, image: getComputedStyle(tiles[3]).backgroundImage};
-""")
+"""
+        runway = """
+const runway = document.querySelector('.runway'), box = runway.getBoundingClientRect(), tiles = [...runway.querySelectorAll('.grid .c')].map(t => t.getBoundingClientRect());
+const rows = document.querySelector('.runway ~ .rows').getBoundingClientRect();
+return {n: tiles.length, inside: tiles.every(r => r.left >= box.left - 1 && r.right <= box.right + 1), w: Math.min(...tiles.map(r => r.width)), rowsBelow: rows.top >= box.bottom, scroll: document.documentElement.scrollWidth <= window.innerWidth};
+"""
+        results = chrome_cases([(fragment, "", strip) for fragment in planning] + [(fragment, "", runway) for fragment in overview])
+        for fragment, data in zip(planning, results[:len(planning)], strict=True):
             self.assertEqual(data['n'], 7, fragment)
             self.assertTrue(all(h >= 44 for h in data['h']), (fragment, data['h']))
             self.assertTrue(all(w >= 40 for w in data['w']), (fragment, data['w']))
@@ -1454,12 +1484,7 @@ return {n: tiles.length, h: tiles.map(t => t.getBoundingClientRect().height), w:
             self.assertGreaterEqual(data['button'][0], 44)
             self.assertGreaterEqual(data['button'][1], 44)
             self.assertEqual(data['image'], 'none')
-        for fragment in ('screen=overview', 'screen=overview&size=xxL&lang=ru&profile=compact'):
-            data = chrome_probe(fragment, "", """
-const runway = document.querySelector('.runway'), box = runway.getBoundingClientRect(), tiles = [...runway.querySelectorAll('.grid .c')].map(t => t.getBoundingClientRect());
-const rows = document.querySelector('.runway ~ .rows').getBoundingClientRect();
-return {n: tiles.length, inside: tiles.every(r => r.left >= box.left - 1 && r.right <= box.right + 1), w: Math.min(...tiles.map(r => r.width)), rowsBelow: rows.top >= box.bottom, scroll: document.documentElement.scrollWidth <= window.innerWidth};
-""")
+        for fragment, data in zip(overview, results[len(planning):], strict=True):
             self.assertEqual(data['n'], 14, fragment)
             self.assertTrue(data['inside'] and data['rowsBelow'] and data['scroll'], (fragment, data))
             self.assertGreaterEqual(data['w'], 20, fragment)
@@ -1478,21 +1503,14 @@ def bezier_peak(curve):
     return max(3 * (1 - t) ** 2 * t * y1 + 3 * (1 - t) * t ** 2 * y2 + t ** 3 for t in points) - 1
 
 
+def motion_cases(cases, wait=600, flags=()):
+    """Run each (fragment, setup, measure) case in headless Chrome, with script errors kept, and return what each measure returns after wait ms of virtual time."""
+    return chrome_cases(cases, wait=wait, budget=5000, prelude=ANIMS, keep_errors=True, flags=flags)
+
+
 def motion_probe(fragment, setup, measure, wait=600, flags=()):
-    """Run setup after load in headless Chrome, with script errors kept, and return what measure returns after wait ms of virtual time."""
-    import html
-    import tempfile
-    with tempfile.TemporaryDirectory() as folder:
-        page = pathlib.Path(folder) / 'page.html'
-        script = ("<script>window.__errors=[];window.addEventListener('error',e=>window.__errors.push(String(e.message)));window.addEventListener('load',()=>{try{" + ANIMS + setup
-                  + "}catch(e){window.__errors.push(String(e.stack||e))}setTimeout(()=>{let o;try{o=JSON.stringify((function(){" + measure
-                  + "})())}catch(e){o='ERR '+e}const pre=document.createElement('pre');pre.id='__out';pre.textContent=o;document.body.appendChild(pre)}," + str(wait) + ")});</script></body>")
-        page.write_text(MOCKUP.read_text().replace('</body>', script, 1))
-        result = subprocess.run([str(CHROME), '--headless=new', '--disable-gpu', '--window-size=1600,1100', '--virtual-time-budget=5000', *flags, '--dump-dom', f'file://{page}#{fragment}'],
-                                capture_output=True, text=True, timeout=90)
-    found = re.search(r'<pre id="__out">(.*?)</pre>', result.stdout, re.S)
-    assert found, result.stderr[-400:]
-    return json.loads(html.unescape(found.group(1)))
+    """Run one motion case; see motion_cases."""
+    return motion_cases([(fragment, setup, measure)], wait=wait, flags=flags)[0]
 
 
 ANIMS = ("window.anims=()=>document.getAnimations().map(a=>{const t=a.effect.target,k=t.className&&t.className.baseVal!==undefined?t.className.baseVal:t.className,g=a.effect.getTiming();"
@@ -1583,7 +1601,7 @@ console.log(JSON.stringify(out));
         data = browser("""
 page.run('UI.cashSelection = 17; render()');
 const shown = page.document.querySelector('.cash-readout').innerHTML;
-console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown, rest: page.run('cashReadout(null)').includes('Month to date'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
+console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown, rest: page.run('cashReadout(null)').includes('Daily average'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
 """)
         self.assertEqual(data, {'same': True, 'rest': True, 'tag': None}, 'the slider value text speaks the day, so the readout is not a live region')
 
@@ -1672,7 +1690,7 @@ console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
         source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, cashScrub].map(String).join(\"\\\\n\")')));")
         self.assertNotRegex(source, r'gradient|mask')
-        for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-pick', '.mo-ghost', '.dg-old'):
+        for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-guide', '.mo-ghost', '.dg-old'):
             self.assertNotIn('gradient', css_rule(selector), selector)
 
     def test_corners_stay_concentric_for_the_moving_objects(self):
@@ -1758,13 +1776,13 @@ console.log(JSON.stringify({status: p.getAttribute('data-status'), shown: p.getA
 
     def test_the_old_chart_is_gone_before_the_new_chart_arrives_in_every_frame(self):
         cases = (('screen=overview', 'segment:Cash flow view:Flow'), ('screen=analytics', 'segment:Period:Week'), ('screen=capital', 'capital-range:recent'))
-        for fragment, action in cases:
-            data = motion_probe(fragment, self.SAMPLE + f"""
+        setups = [(fragment, self.SAMPLE + f"""
 const o = (el) => el ? Number(getComputedStyle(el).opacity) : null;
 document.querySelector('[data-action="{action}"]').click();
 const fade = document.getAnimations().find(a => a.effect.getTiming().delay === 120 && a.effect.target.closest('.mo-host') !== null);
 window.res = sample([0, 30, 60, 90, 119, 121, 160, 200, 250, 300], () => ({{ghost: o(document.querySelector('.mo-ghost')), chart: o(fade.effect.target)}}));
-""", "return {res: window.res, errors: window.__errors}")
+""", "return {res: window.res, errors: window.__errors}") for fragment, action in cases]
+        for (fragment, _), data in zip(cases, motion_cases(setups), strict=True):
             self.assertEqual(data['errors'], [], fragment)
             res = data['res']
             ghosts = [r['ghost'] for r in res]
@@ -1875,14 +1893,14 @@ return {visible, hidden, errors: window.__errors};""")
         data = motion_probe('screen=overview', """
 const s = document.querySelector('.cash-scrub'), fills = () => [...document.querySelectorAll('.cash-col')].map(c => getComputedStyle(c).fill + c.getAttribute('height')).join('|');
 const before = fills(), move = (v, type) => { s.value = String(v); s.dispatchEvent(new Event(type, {bubbles: true})); };
-move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-pick').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
+move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
 move(30, 'input'); window.log.over = [UI.cashSelection, Number(s.value)];
 move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('.cash-selected'), document.activeElement.className, fills() === before];
 window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBoundingClientRect(), p = document.querySelector('.cash-svg').getBoundingClientRect(); return [Math.round(a.left - p.left), Math.round(a.width / p.width * 400)]; })();
 """, "return {log: window.log, errors: window.__errors, touch: getComputedStyle(document.querySelector('.cash-scrub')).touchAction}", wait=600)
         log = data['log']
         self.assertEqual(data['errors'], [])
-        self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the band and the readout in place')
+        self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the guide and the readout in place; the columns keep their fill')
         self.assertIn('cash-readout:120', log['drag'][5])
         self.assertEqual(log['over'], [24, 24], 'the slider stops at today')
         self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows the Selected card')
@@ -1890,15 +1908,28 @@ window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBou
         self.assertAlmostEqual(log['box'][1], 283, delta=2, msg='the slider covers the covered days only')
         self.assertEqual(data['touch'], 'pan-y')
 
+    def test_the_columns_rise_one_after_another_and_a_selection_replays_nothing(self):
+        data = motion_probe('screen=overview', "window.boot = window.anims().filter(a => a.cls === 'cash-col').length; handleAction('segment:Cash flow view:Flow', {}); handleAction('segment:Cash flow view:Over time', {}); window.rise = window.anims().filter(a => a.cls === 'cash-col'); document.getAnimations().forEach(a => a.finish()); UI.cashSelection = 6; render(); window.after = window.anims().filter(a => a.cls === 'cash-col').length;",
+                            "return {boot: window.boot, rise: window.rise.map(a => [a.duration, a.delay, a.props]), after: window.after, errors: window.__errors}", wait=600)
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['boot'], 0, 'a first view plays nothing')
+        self.assertEqual(len(data['rise']), 18)
+        self.assertTrue(all(d == 350 and p == ['transform'] for d, _, p in data['rise']), data['rise'][:2])
+        self.assertEqual([round(dl) for _, dl, _ in data['rise']][:3], [0, 18, 36], 'the stagger token spaces the columns')
+        self.assertEqual(data['after'], 0)
+        data = motion_probe('screen=overview&motion=reduced', "handleAction('segment:Cash flow view:Flow', {}); handleAction('segment:Cash flow view:Over time', {});", "return {n: window.anims().filter(a => a.cls === 'cash-col').length}", wait=400)
+        self.assertEqual(data['n'], 0, 'reduced motion: no rise')
+
     def test_a_hidden_chart_has_no_scrub(self):
         data = motion_probe('screen=overview', "handleAction('privacy', {});",
-                            "return {scrub: document.querySelectorAll('.cash-scrub, .cash-pick').length, cols: document.querySelectorAll('.cash-col').length, plot: document.querySelectorAll('.lead .cash-svg').length}", wait=500)
+                            "return {scrub: document.querySelectorAll('.cash-scrub, .cash-guide').length, cols: document.querySelectorAll('.cash-col').length, plot: document.querySelectorAll('.lead .cash-svg').length}", wait=500)
         self.assertEqual(data, {'scrub': 0, 'cols': 0, 'plot': 1})
 
     def test_the_motion_renders_cleanly_at_the_review_settings(self):
-        for fragment in ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=copper', 'screen=planning&pal=twilight&mode=dark', 'screen=analytics&lang=ru'):
-            data = motion_probe(fragment, "document.querySelector('[data-go=transactions]').click(); document.querySelector('[data-go=overview]').click(); const f = document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]'); if (f) f.click(); document.querySelector('[data-action=add]').click(); handleAction('close', {}); document.querySelector('[data-action=more]').click(); handleAction('menu-close', {}); document.getAnimations().forEach(a => a.finish());",
-                                "return {errors: window.__errors, scroll: document.documentElement.scrollWidth <= window.innerWidth, ghosts: document.querySelectorAll('.mo-out, .mo-ghost, .tab-lens, .seg-thumb').length}", wait=1500)
+        fragments = ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=copper', 'screen=planning&pal=twilight&mode=dark', 'screen=analytics&lang=ru')
+        results = motion_cases([(fragment, "document.querySelector('[data-go=transactions]').click(); document.querySelector('[data-go=overview]').click(); const f = document.querySelector('[data-action=\"segment:Cash flow view:Flow\"]'); if (f) f.click(); document.querySelector('[data-action=add]').click(); handleAction('close', {}); document.querySelector('[data-action=more]').click(); handleAction('menu-close', {}); document.getAnimations().forEach(a => a.finish());",
+                                "return {errors: window.__errors, scroll: document.documentElement.scrollWidth <= window.innerWidth, ghosts: document.querySelectorAll('.mo-out, .mo-ghost, .tab-lens, .seg-thumb').length}") for fragment in fragments], wait=1500)
+        for fragment, data in zip(fragments, results, strict=True):
             self.assertEqual(data, {'errors': [], 'scroll': True, 'ghosts': 0}, fragment)
 
     def test_the_motion_survives_the_difficult_data_fixtures(self):
@@ -2255,11 +2286,11 @@ return out;"""
                  ('screen=planning', "UI.page='category:groceries';render()"), ('screen=capital', "selectReviewScenario('missing-rate');render()"),
                  ('screen=analytics', "UI.page='insight:laptop';render()")]
         variants = ('', '&size=xxL', '&size=xxL&profile=compact', '&size=xxL&lang=ru&profile=compact', '&lang=ru&size=xxL')
-        for fragment, setup in cases:
-            for variant in variants:
-                for line in chrome_probe(fragment + variant, setup, measure):
-                    self.assertNotRegex(line['firsts'], r'[·–—-]', f'{fragment}{variant} {setup} {line}')
-                    self.assertFalse(line['over'], f'{fragment}{variant} {setup} {line}')
+        probes = [(fragment + variant, setup) for fragment, setup in cases for variant in variants]
+        for (fragment, setup), lines in zip(probes, chrome_cases([(fragment, setup, measure) for fragment, setup in probes]), strict=True):
+            for line in lines:
+                self.assertNotRegex(line['firsts'], r'[·–—-]', f'{fragment} {setup} {line}')
+                self.assertFalse(line['over'], f'{fragment} {setup} {line}')
 
     def test_the_hub_records_the_change_as_applied_and_the_handoff_describes_it(self):
         index = (ROOT / 'docs/design/index.html').read_text()
