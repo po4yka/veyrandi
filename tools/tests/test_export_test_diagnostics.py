@@ -77,6 +77,18 @@ class DiagnosticExportTests(unittest.TestCase):
         self.assertIn(b'failed', files['export-status.json'])
         self.assertIn(b'controlled SDK failure', files['export-status.json'])
 
+    def test_full_sdk_upload_capacity_keeps_contents_and_normal_failure_semantics(self):
+        workflow = (ROOT / '.github/workflows/ci.yml').read_text()
+        block = workflow.split('- name: Retain test results and diagnostics\n', 1)[1].split('\n      - name:', 1)[0]
+        self.assertIn('        timeout-minutes: 10\n', block)
+        self.assertIn('        if: always()\n', block)
+        self.assertNotIn('continue-on-error', block)
+        self.assertIn('actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a', block)
+        self.assertIn('          retention-days: 7\n', block)
+        for path in ('.local-output/*.xcresult', '.local-output/*.log',
+                     '.local-output/static-analysis.*/build.log', '.local-output/snapshot-diffs-*/'):
+            self.assertIn(path, block)
+
     def test_compact_upload_precedes_collection_and_unchanged_full_upload(self):
         workflow = (ROOT / '.github/workflows/ci.yml').read_text()
         first = workflow.index('- name: Retain compact test diagnostics')

@@ -312,7 +312,7 @@ Normal Apple CI SHALL allow fifteen minutes for its unchanged source, specificat
 
 ### Requirement: Compact diagnostics before full SDK upload
 
-Apple CI SHALL always upload compact SDK summary and test-tree JSON, package coverage and bounded logs in a separate artifact before its existing full SDK artifact upload. It SHALL export original PNG and TXT attachments for exact failed test identities from SDK summaries, including keepAlways attachments, with bounded collection and explicit incomplete-export errors. No image resizing or redraw, assertion change, retry or test omission is permitted. On rejection, the normal-result verifier SHALL print bounded actual SDK failure metadata to the console, retaining test identity and available message/file/line fields.
+The full SDK artifact upload SHALL allow ten minutes. Its contents, action, conditions and retention SHALL remain unchanged. Apple CI SHALL always upload compact SDK summary and test-tree JSON, package coverage and bounded logs in a separate artifact before its existing full SDK artifact upload. It SHALL export original PNG and TXT attachments for exact failed test identities from SDK summaries, including keepAlways attachments, with bounded collection and explicit incomplete-export errors. No image resizing or redraw, assertion change, retry or test omission is permitted. On rejection, the normal-result verifier SHALL print bounded actual SDK failure metadata to the console, retaining test identity and available message/file/line fields.
 
 #### Scenario: Full artifact transfer does not finalize
 
@@ -330,4 +330,11 @@ Apple CI SHALL always upload compact SDK summary and test-tree JSON, package cov
 
 - **WHEN** an SDK command fails or the bounded collection deadline expires
 - **THEN** partial original files and explicit errors remain available for the always-run upload
-- **AND** the existing full artifact upload still runs without a larger budget
+- **AND** the full artifact upload still runs with its specified capacity and unchanged contents
+
+#### Scenario: Full SDK transfer exceeds the old capacity
+
+- **WHEN** two complete uploads reach the five-minute deadline after transferring 243,269,632 and 234,881,024 bytes without finalizing
+- **THEN** the full SDK upload has ten minutes with the same action, artifact contents, conditions and retention
+- **AND** no retry, continue-on-error, filtering, test omission or assertion change is introduced
+- **AND** successful test gates remain distinct from the failed artifact receipt until the new upload completes on the exact head
