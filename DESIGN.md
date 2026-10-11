@@ -423,20 +423,34 @@ In hidden mode, the Difference node and the shortfall node show as one neutral n
 of the period as one ink column on a shared zero-based scale, in the idiom of a
 Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of
 the 2026-10-04 decision, because one salary day flattened every other column. A
-dashed rule marks the average expense per covered day. A dot in the positive color
+dashed rule marks the average expense per covered day, with an "avg" capsule in the
+label gutter. The columns are capsules. A dot in the positive color
 under the baseline marks each day with recorded income. The days after today show a
 short track stub only and cannot be selected. When the largest day is more than
 twice the next largest day, the scale fits the next largest day; the largest column
 reaches the top of the plot with a break and shows its amount. The readout above the
-plot shows the month to date at rest (Expense, the average per day, and Income) and
-the selected day with a selection (Expense, Income, and the record count). Its
-labels carry the swatches of the marks, so the chart needs no separate legend. The
-week chips are removed; Show as list stays and lists the days with records.
+plot follows the Health app header: a small label, a large value, the dates, and a
+line of parts. At rest it shows the daily average, with the month spent and the
+income as parts. With a selection it shows the money spent on that day, with its
+categories and any income as parts. The parts carry the colors of the marks, so the
+chart needs no separate legend. The week chips are removed; Show as list stays and
+lists the days with records.
+
+**Owner decision (2026-10-11, interaction and motion):** a selection in Over time
+dims the other columns, drops a thin guide line from the top of the plot to the
+selected column, and splits that column into its categories in their category
+colors, largest at the bottom, with small surface gaps. An income day rings its
+dot. This replaces the quiet band for this chart. When the person switches to Over
+time or steps the period, the columns rise from the baseline one after another on
+the stagger token, and then the average and the dots fade in. A first view, a screen
+visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
+shows the chart at once.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
-scroll view. The Selected card then shows the record count of the day, Show
-operations, and Clear selection. List rows make the same selection.
+scroll view. A pointer that hovers previews a day without a selection, and leaving
+the plot restores the previous state. The Selected card then shows the record count
+of the day, Show operations, and Clear selection. List rows make the same selection.
 
 **Owner decision (2026-10-05):** charts are neutral first.
 
@@ -465,8 +479,10 @@ operations, and Clear selection. List rows make the same selection.
   no planned or estimated value shows its track only and cannot be selected. Planned
   or estimated values in such a period use the planned stripes in the series color.
 - A selection shows as a quiet neutral band behind the selected periods. The
-  columns do not change color, size, or opacity. In Over time, the readout slot
-  shows the values; other charts show them in their selected-value detail. In hidden
+  columns do not change color, size, or opacity. Over time is the exception
+  (2026-10-11): it dims the other days and splits the selected day into its
+  categories, and its readout shows the values; other charts show them in their
+  selected-value detail. In hidden
   mode, the tracks stay and the marks hide.
 - The share strip uses the grouping of the rows. The rows are its legend and its
   accessible equivalent. The strip does not show in hidden mode, with an incomplete
@@ -943,7 +959,7 @@ effects when their behavior or timing changes; routine edits need no device tuni
 | Card to detail | Source-linked expansion or native navigation | Native reduced transition or short fade |
 | Dashboard reorder | Native list reorder; menu moves settle without overshoot | Immediate position update with clear target |
 | Palette change | Local color transition and updated preview | Immediate palette change |
-| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger | Immediate chart replacement or short fade |
+| Cash flow mode | Summary, scope, and controls stay; the old chart fades out and the new one fades in inside the chart frame; the frame height changes without overshoot; no grow from zero and no stagger, except that the Over time columns rise from the baseline on the stagger token after a switch to Over time or a period step (2026-10-11) | Immediate chart replacement or short fade |
 | Period/filter change | Title, scope, and marks change together; marks reshape from old to new values without passing through zero; slow data shows a neutral loading state; the latest input wins | Immediate values and selection update |
 | Category selection | Emphasis of the selected part and linked records | Static selection and text explanation |
 | Amount update | Only the changed digits of a headline figure roll to the new value; a change from the person's save plays once when the sheet closes; a sync, import, or rate change animates only a visible figure; a sign, currency, unit, or Incomplete change crossfades the whole figure; progress marks move with their figure; no motion on first view, tab return, space change, or show after hidden mode | Immediate final value |

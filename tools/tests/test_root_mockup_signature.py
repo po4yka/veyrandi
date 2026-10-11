@@ -1583,7 +1583,7 @@ console.log(JSON.stringify(out));
         data = browser("""
 page.run('UI.cashSelection = 17; render()');
 const shown = page.document.querySelector('.cash-readout').innerHTML;
-console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown, rest: page.run('cashReadout(null)').includes('Month to date'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
+console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown, rest: page.run('cashReadout(null)').includes('Daily average'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
 """)
         self.assertEqual(data, {'same': True, 'rest': True, 'tag': None}, 'the slider value text speaks the day, so the readout is not a live region')
 
@@ -1672,7 +1672,7 @@ console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
         source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, cashScrub].map(String).join(\"\\\\n\")')));")
         self.assertNotRegex(source, r'gradient|mask')
-        for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-pick', '.mo-ghost', '.dg-old'):
+        for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-guide', '.mo-ghost', '.dg-old'):
             self.assertNotIn('gradient', css_rule(selector), selector)
 
     def test_corners_stay_concentric_for_the_moving_objects(self):
@@ -1875,14 +1875,14 @@ return {visible, hidden, errors: window.__errors};""")
         data = motion_probe('screen=overview', """
 const s = document.querySelector('.cash-scrub'), fills = () => [...document.querySelectorAll('.cash-col')].map(c => getComputedStyle(c).fill + c.getAttribute('height')).join('|');
 const before = fills(), move = (v, type) => { s.value = String(v); s.dispatchEvent(new Event(type, {bubbles: true})); };
-move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-pick').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
+move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-guide').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
 move(30, 'input'); window.log.over = [UI.cashSelection, Number(s.value)];
 move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('.cash-selected'), document.activeElement.className, fills() === before];
 window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBoundingClientRect(), p = document.querySelector('.cash-svg').getBoundingClientRect(); return [Math.round(a.left - p.left), Math.round(a.width / p.width * 400)]; })();
 """, "return {log: window.log, errors: window.__errors, touch: getComputedStyle(document.querySelector('.cash-scrub')).touchAction}", wait=600)
         log = data['log']
         self.assertEqual(data['errors'], [])
-        self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the band and the readout in place')
+        self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the guide and the readout in place; the columns keep their fill')
         self.assertIn('cash-readout:120', log['drag'][5])
         self.assertEqual(log['over'], [24, 24], 'the slider stops at today')
         self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows the Selected card')
@@ -1890,9 +1890,21 @@ window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBou
         self.assertAlmostEqual(log['box'][1], 283, delta=2, msg='the slider covers the covered days only')
         self.assertEqual(data['touch'], 'pan-y')
 
+    def test_the_columns_rise_one_after_another_and_a_selection_replays_nothing(self):
+        data = motion_probe('screen=overview', "window.boot = window.anims().filter(a => a.cls === 'cash-col').length; handleAction('segment:Cash flow view:Flow', {}); handleAction('segment:Cash flow view:Over time', {}); window.rise = window.anims().filter(a => a.cls === 'cash-col'); document.getAnimations().forEach(a => a.finish()); UI.cashSelection = 6; render(); window.after = window.anims().filter(a => a.cls === 'cash-col').length;",
+                            "return {boot: window.boot, rise: window.rise.map(a => [a.duration, a.delay, a.props]), after: window.after, errors: window.__errors}", wait=600)
+        self.assertEqual(data['errors'], [])
+        self.assertEqual(data['boot'], 0, 'a first view plays nothing')
+        self.assertEqual(len(data['rise']), 18)
+        self.assertTrue(all(d == 350 and p == ['transform'] for d, _, p in data['rise']), data['rise'][:2])
+        self.assertEqual([round(dl) for _, dl, _ in data['rise']][:3], [0, 18, 36], 'the stagger token spaces the columns')
+        self.assertEqual(data['after'], 0)
+        data = motion_probe('screen=overview&motion=reduced', "handleAction('segment:Cash flow view:Flow', {}); handleAction('segment:Cash flow view:Over time', {});", "return {n: window.anims().filter(a => a.cls === 'cash-col').length}", wait=400)
+        self.assertEqual(data['n'], 0, 'reduced motion: no rise')
+
     def test_a_hidden_chart_has_no_scrub(self):
         data = motion_probe('screen=overview', "handleAction('privacy', {});",
-                            "return {scrub: document.querySelectorAll('.cash-scrub, .cash-pick').length, cols: document.querySelectorAll('.cash-col').length, plot: document.querySelectorAll('.lead .cash-svg').length}", wait=500)
+                            "return {scrub: document.querySelectorAll('.cash-scrub, .cash-guide').length, cols: document.querySelectorAll('.cash-col').length, plot: document.querySelectorAll('.lead .cash-svg').length}", wait=500)
         self.assertEqual(data, {'scrub': 0, 'cols': 0, 'plot': 1})
 
     def test_the_motion_renders_cleanly_at_the_review_settings(self):

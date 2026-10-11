@@ -16,7 +16,7 @@
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
   /* Motion tokens (signature move 7, DESIGN.md section 10). Every custom transition reads these and nothing else. Durations: fast is a readout or a content crossfade, short is a fade or a menu, medium is a travel or a frame, long is a sheet. Reduced is the one crossfade left when Motion is Reduced. --mo-ease settles with no overshoot. --mo-ease-select is for selection indicators only: a peak overshoot of about 1 % of the travel, the small bounce of DESIGN.md section 10 (SwiftUI bounce 0.1 is 0.15 %, bounce 0.3 is 4.6 %). Tune on the device. */
-  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s;
+  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
   --mo-ease:cubic-bezier(.22,.61,.36,1);
   --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
   --mo-menu-from:.92;
@@ -204,26 +204,30 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .lead .cap2{display:flex;justify-content:space-between;font:400 13px var(--font-content);color:var(--lead-ink2);font-variant-numeric:tabular-nums;margin-top:10px}
 .cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);--cash-rule:var(--lead-ink3);color:var(--cash-ink);font-family:var(--font-content)}
 .cashflow .cash-chart{--cash-surface:var(--bg);--cash-ink:var(--ink);--cash-secondary:var(--label2);--cash-pos:var(--pos);--cash-track:var(--track);--cash-band:var(--fill);--cash-rule:var(--label3)}
-.cash-readout{box-sizing:border-box;padding:12px 0 10px;font-size:15px;line-height:1.4}
+.cash-readout{box-sizing:border-box;padding:12px 0 8px;font-size:15px;line-height:1.35}
 .cash-readout p{margin:0;color:var(--cash-secondary)}
-.cash-readout .cash-dates{margin-bottom:8px;color:var(--cash-ink);font-weight:600}
+.cash-readout .cash-k{font-size:13px;font-weight:600;color:var(--cash-secondary)}
+.cash-readout .cash-big{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.cash-readout .cash-dates{font-size:13px}
+.cash-readout .cash-sub{display:flex;flex-wrap:wrap;column-gap:14px;row-gap:2px;margin-top:6px;font-size:14px;color:var(--cash-ink);font-variant-numeric:tabular-nums}
+.cash-readout .cash-sub span{display:inline-flex;align-items:center;gap:5px}.cash-readout .cash-sub .cash-income{color:var(--cash-pos)}
+.cash-readout .cash-key{display:inline-block;width:8px;height:8px;border-radius:50%;flex:none}
 .cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
 .cash-values span{display:block;color:var(--cash-secondary,var(--lead-ink2));font-size:13px}
 .cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .cash-values .cash-income{color:var(--cash-pos,var(--lead-pos))}
-.cash-values .cash-sw{display:inline-block;width:6px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--cash-ink,var(--ink))}
-.cash-values .cash-sw.inc{width:7px;height:7px;border-radius:50%;vertical-align:1px;background:var(--cash-pos,var(--pos))}.cash-values .cash-sw.avg{width:12px;height:0;border-radius:0;border-top:1.5px dashed var(--cash-secondary,var(--label2));background:none;vertical-align:3px}.cash-values .cash-sw.none{display:none}
 .cash-plot{position:relative;margin-top:2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 .cash-svg .lbl{font:400 12px var(--font-content);fill:var(--cash-secondary);font-variant-numeric:tabular-nums}.cash-svg .lbl.cur{fill:var(--cash-ink);font-weight:600}
 .cash-svg .grid{stroke:var(--cash-track);stroke-width:1}.cash-svg .grid.zero{stroke:var(--cash-rule)}
 .cash-svg .future{fill:var(--cash-track)}
-.cash-svg .cash-col{fill:var(--cash-ink)}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
+.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over,.cash-svg.picking .cash-break{opacity:.28}.cash-svg.picking .cash-break{opacity:1}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
 .cash-svg .cash-avg{stroke:var(--cash-secondary);stroke-width:1;stroke-dasharray:3 3}
-.cash-svg .cash-pick{fill:var(--cash-band)}
+.cash-svg .cash-guide{stroke:var(--cash-secondary);stroke-width:1}.cash-svg .cash-ring{fill:none;stroke:var(--cash-pos);stroke-width:1.5}
+.cash-svg .cash-pill{fill:var(--cash-band)}.cash-svg .lbl.pill{font-size:11px;font-weight:600;fill:var(--cash-secondary)}
 /* the native slider is the scrub, keyboard, and VoiceOver control; it lies invisible over the covered days, so its value maps to the day under the pointer */
 .cash-scrub{position:absolute;top:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:pan-y;-webkit-appearance:none;appearance:none;background:none}
-.cash-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:156px}.cash-scrub::-moz-range-thumb{width:12px;height:156px;border:0}
+.cash-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:176px}.cash-scrub::-moz-range-thumb{width:12px;height:176px;border:0}
 .cash-plot:has(.cash-scrub:focus-visible) .cash-svg{outline:2px solid var(--tint-lead);outline-offset:4px;border-radius:8px}
 .cash-chart button:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
 .cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint-lead);font:500 14px var(--font-content);cursor:pointer}
@@ -251,7 +255,7 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 .flow-node{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:8px;border:0;background:none;padding:0;margin:0;text-align:left;font:400 13px/17px var(--font-content);color:var(--cash-ink)}
 button.flow-node{cursor:pointer}
 .app.xl .flow-head,.app.xl .flow-node{font-size:17px;line-height:22px}
-.app.xl .cash-readout{font-size:18px}
+.app.xl .cash-readout{font-size:18px}.app.xl .cash-readout .cash-big{font-size:38px}.app.xl .cash-readout .cash-k,.app.xl .cash-readout .cash-dates{font-size:16px}.app.xl .cash-readout .cash-sub{font-size:17px}
 .app.xl .cash-values span{font-size:16px}.app.xl .cash-values strong{font-size:20px}
 .app.xl .cash-actions button{font-size:18px}
 .app.xl .cash-selected{font-size:17px}
@@ -3179,16 +3183,23 @@ function cashDay(day) {
 }
 const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
 const cashDayLabel = (t) => msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), income:fmt(t.incMinor / 100), count:t.records.length});
-/* The readout above the plot: the selected day, or the month to date at rest. Each label carries the swatch of its mark, so the readout is also the legend. Scrubbing swaps this markup in place (signature move 7). */
+/* The expense of a day by category, largest first: [category, minor]. */
+function cashParts(t) {
+  const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
+  return ids.map((id) => [id, actualSum(spend.filter((x) => x.category === id), -1)]).sort((a, b) => b[1] - a[1]);
+}
+/* The readout above the plot, in the Health idiom: a small label, the large value, the dates, then a line of parts. At rest it reads the daily average of the month to date; on a day it reads that day's spending and its categories, so the readout also names the colors of the unfolded column. Scrubbing and hover swap this markup in place (signature move 7). */
 function cashReadout(t) {
-  const cell = (sw, name, value, cls = '') => `<div><span><i class="cash-sw ${sw}" aria-hidden="true"></i>${tr(name)}</span><strong${cls ? ` class="${cls}"` : ''}>${value}</strong></div>`;
-  if (t) return `<p class="cash-dates">${t.dates} 2026 · EUR</p><div class="cash-values">${cell('exp', 'Expense', m(t.expMinor / 100))}${cell('inc', 'Income', m(t.incMinor / 100), 'cash-income')}${cell('none', 'Records', String(t.records.length))}</div>`;
-  return `<p class="cash-dates">${msg('cashMonthToDate', {dates:dateRange(1, TODAY.d)})}</p><div class="cash-values">${cell('exp', 'Expense', m(D.expense))}${cell('avg', 'Average per day', m(cashAverageMinor() / 100))}${cell('inc', 'Income', m(D.income), 'cash-income')}</div>`;
+  const dot = (color) => `<i class="cash-key" style="background:${color}" aria-hidden="true"></i>`;
+  if (!t) return `<p class="cash-k">${tr('Daily average')}</p><p class="cash-big">${m(cashAverageMinor() / 100)}</p><p class="cash-dates">${dateRange(1, TODAY.d)} 2026 · EUR</p><p class="cash-sub"><span>${tr('Spent')} ${m(D.expense)}</span><span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(D.income)}</span></p>`;
+  const parts = cashParts(t).map(([id, v]) => `<span>${dot(`var(--c-${id})`)}${esc(categoryName(id))} ${m(v / 100)}</span>`);
+  if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
+  return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${m(t.expMinor / 100)}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
 }
 const cashAxisDays = () => [...new Set([...D.weeks.map((w) => w.start), TODAY.d])].sort((a, b) => a - b);
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
 function cashGeometry(W, len, covered, days, values, xl) {
-  const fs = xl ? 15 : 12, H = xl ? 196 : 156, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
+  const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
   const sorted = [...values].sort((a, b) => b - a), clip = sorted[1] > 0 && sorted[0] > 2 * sorted[1];
   const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
   /* at least 1.00 in the scale, and the average rule always on the scale */
@@ -3201,22 +3212,40 @@ function cashModel() {
   const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
   return { len, days, g: cashGeometry(ipdChartW(400), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
 }
-/* The selection: a quiet band behind the selected day; the columns keep their color and size. */
-const cashMarker = (g, t) => (t ? `<rect class="cash-pick" x="${g.X(t.day - 1).toFixed(1)}" y="${g.top - 4}" width="${g.slot.toFixed(1)}" height="${(g.base - g.top + 4 + 14).toFixed(1)}" rx="3"/>` : '');
-/* Without days (hidden mode) only the gridlines, the future stubs, and the dates draw. */
+/* One capsule column: the bar width is two thirds of a day slot; a short column keeps a round end. */
+function cashColumn(g, t) {
+  if (!t || t.expMinor <= 0) return null;
+  const w = Math.max(4, g.slot * 0.62), h = Math.max(3, g.base - g.Y(t.expMinor));
+  return { x: g.X(t.day - 1) + (g.slot - w) / 2, y: g.base - h, w, h, r: Math.min(w / 2, h / 2) };
+}
+/* The selection (owner decision 2026-10-11, the Health idiom): a guide line drops from the top of the plot to the day, the other days dim (CSS on .picking), and the selected column unfolds into its categories, largest at the bottom, with 1.5 pt surface gaps inside the capsule. An income day also rings its dot. */
+function cashMarker(g, t, uid = 'root') {
+  if (!t) return '';
+  const f = (n) => n.toFixed(1), cx = f(g.X(t.day - 0.5)), col = cashColumn(g, t);
+  const guide = `<line class="cash-guide" x1="${cx}" y1="0" x2="${cx}" y2="${f(col ? col.y - 3 : g.base)}"/>`;
+  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.base + 8}" r="5.5"/>` : '';
+  if (!col) return guide + ring;
+  const parts = cashParts(t), total = parts.reduce((a, [, v]) => a + v, 0);
+  let y = col.y + col.h;
+  const segs = parts.map(([id, v], i) => { const h = col.h * v / total; y -= h; return `<rect class="cash-seg" data-category="${id}" x="${f(col.x)}" y="${f(y)}" width="${f(col.w)}" height="${f(Math.max(0, h - (i < parts.length - 1 ? 1.5 : 0)))}" style="fill:var(--c-${id})"/>`; }).join('');
+  return `${guide}${ring}<clipPath id="cash-clip-${uid}"><rect x="${f(col.x)}" y="${f(col.y)}" width="${f(col.w)}" height="${f(col.h)}" rx="${f(col.r)}"/></clipPath><g class="cash-stack" clip-path="url(#cash-clip-${uid})">${segs}</g>`;
+}
+/* Without days (hidden mode) only the gridlines, the future stubs, and the dates draw. The average sits in a capsule in the label gutter, and a tick label that would touch it gives way. */
 function cashPlot(g, days, t) {
-  const f = (n) => n.toFixed(1), shown = days.length > 0, bw = Math.max(4, g.slot * 0.66), inset = (g.slot - bw) / 2;
-  const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
-  const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + inset)}" y="${g.base - 3}" width="${f(bw)}" height="3" rx="1.5"/>`).join('');
-  const columns = days.filter((t) => t.expMinor > 0).map((t) => {
-    const h = Math.max(3, g.base - g.Y(t.expMinor)), x = g.X(t.day - 1) + inset, col = `<rect class="cash-col" data-day="${t.day}" x="${f(x)}" y="${f(g.base - h)}" width="${f(bw)}" height="${f(h)}" rx="${f(Math.min(2, h / 2))}"/>`;
-    if (t.expMinor <= g.hi) return col;
-    return `${col}<rect class="cash-break" x="${f(x - 1)}" y="${g.top + 5}" width="${f(bw + 2)}" height="2.5"/><text x="${f(x)}" y="${g.top - 5}" class="lbl over">${esc(compactDelta(t.expMinor / 100))}</text>`;
+  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * 0.62);
+  const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown && Math.abs(g.Y(v) - ay) > g.fs + 2 ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
+  const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
+  const columns = days.map((d) => {
+    const c = cashColumn(g, d);
+    if (!c) return '';
+    const col = `<rect class="cash-col" data-day="${d.day}" x="${f(c.x)}" y="${f(c.y)}" width="${f(c.w)}" height="${f(c.h)}" rx="${f(c.r)}"/>`;
+    if (d.expMinor <= g.hi) return col;
+    return `${col}<rect class="cash-break" x="${f(c.x - 1)}" y="${g.top + 7}" width="${f(c.w + 2)}" height="2.5"/><text x="${f(c.x)}" y="${g.top - 5}" class="lbl over">${esc(compactDelta(d.expMinor / 100))}</text>`;
   }).join('');
-  const dots = days.filter((t) => t.incMinor > 0).map((t) => `<circle class="cash-inc" data-day="${t.day}" cx="${f(g.X(t.day - 0.5))}" cy="${g.base + 8}" r="3"/>`).join('');
-  const avg = shown ? (() => { const y = f(g.Y(cashAverageMinor())); return `<line class="cash-avg" x1="0" y1="${y}" x2="${f(g.X(g.covered))}" y2="${y}"/><text x="${f(g.X(g.covered) + 4)}" y="${f(Number(y) + g.fs * 0.36)}" class="lbl">${esc(tr('avg'))}</text>`; })() : '';
+  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.base + 8}" r="3"/>`).join('');
+  const pw = g.W - g.px1 - 6, avg = shown ? `<line class="cash-avg" x1="0" y1="${f(ay)}" x2="${f(g.px1)}" y2="${f(ay)}"/><rect class="cash-pill" x="${f(g.px1 + 6)}" y="${f(ay - g.fs * 0.75)}" width="${f(pw)}" height="${f(g.fs * 1.5)}" rx="${f(g.fs * 0.75)}"/><text x="${f(g.px1 + 6 + pw / 2)}" y="${f(ay + g.fs * 0.34)}" text-anchor="middle" class="lbl pill">${esc(tr('avg'))}</text>` : '';
   const axis = g.days.map((d) => `<text x="${f(g.X(d - 0.5))}" y="${g.H - 3}" text-anchor="middle" class="lbl${d === g.covered ? ' cur' : ''}">${d}</text>`).join('');
-  return `<svg class="cash-svg" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}<g class="cash-mark">${cashMarker(g, t)}</g>${future}${columns}${avg}${dots}${axis}</svg>`;
+  return `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${cashMarker(g, t)}</g>${dots}${axis}</svg>`;
 }
 function cashChart() {
   const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
@@ -3228,24 +3257,57 @@ function hiddenCashChart() {
   const g = cashGeometry(ipdChartW(400), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
   return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="${esc(tr("Amounts are hidden; neutral chart tracks only"))}">${cashPlot(g, [], null)}</div></div>`;
 }
-/* Scrub (DESIGN.md section 5): the slider moves the selection one day at a time. While it moves, the band and the readout change in place, so the drag keeps its control; a release or a key press then renders the Selected card. The native build adds the Selection haptic on each day. */
+/* In place: the readout, the guide and the unfolded column, the dimming, and the slider value text, without a render, so a drag or a hover keeps its control. The readout crossfades on the fast duration. */
+function cashPreview(t) {
+  const svg = document.querySelector('.cash-svg'), readout = document.querySelector('.cash-readout'), input = document.querySelector('.cash-scrub');
+  if (!svg || !readout || hiddenAmounts) return;
+  svg.classList.toggle('picking', !!t);
+  svg.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
+  readout.innerHTML = cashReadout(t);
+  if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0.35 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
+  input?.setAttribute('aria-valuetext', cashDayLabel(t || cashDay(TODAY.d)));
+}
+/* Scrub (DESIGN.md section 5): the slider moves the selection one day at a time. While it moves, the preview changes in place; a release or a key press then renders the Selected card. The native build adds the Selection haptic on each day. */
 function cashScrub(input, settle) {
   const t = cashDay(Number(input.value));
   if (!t || hiddenAmounts) return;
   UI.cashSelection = t.day;
   if (settle) { render(); document.querySelector('.cash-scrub')?.focus({ preventScroll: true }); return; }
   document.querySelector('.cash-selected')?.setAttribute('hidden', ''); /* the card of the previous day returns with the release */
-  document.querySelector('.cash-mark').innerHTML = cashMarker(cashModel().g, t);
-  const readout = document.querySelector('.cash-readout');
-  readout.innerHTML = cashReadout(t);
-  if (!prefersReducedMotion()) moAnimate(readout, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-fast' });
-  input.setAttribute('aria-valuetext', cashDayLabel(t));
+  cashPreview(t);
 }
 document.addEventListener('input', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, false); });
 document.addEventListener('change', (e) => { if (e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
 /* At rest the slider already holds today, so a tap on today or Enter changes no value: select it here. */
 document.addEventListener('click', (e) => { if (e.target?.classList?.contains('cash-scrub') && UI.cashSelection === null) cashScrub(e.target, true); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target?.classList?.contains('cash-scrub')) cashScrub(e.target, true); });
+/* Hover (a pointer that is not pressed, as on iPad with a trackpad or in the browser): the day under the pointer previews without a selection; leaving the plot restores the selection or the rest state. */
+const cashHoverDay = (input, x) => { const r = input.getBoundingClientRect(); return Math.min(TODAY.d, Math.max(1, Math.ceil((x - r.left) / r.width * TODAY.d))); };
+document.addEventListener('pointermove', (e) => {
+  const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
+  if (!input || e.pointerType === 'touch' || e.buttons) return;
+  const day = cashHoverDay(input, e.clientX);
+  if (Number(input.getAttribute('data-hover')) === day) return;
+  input.setAttribute('data-hover', String(day));
+  cashPreview(cashDay(day));
+});
+document.addEventListener('pointerout', (e) => {
+  const input = e.target?.classList?.contains('cash-scrub') ? e.target : null;
+  if (!input || !input.getAttribute('data-hover')) return;
+  input.removeAttribute('data-hover');
+  cashPreview(cashDay(UI.cashSelection));
+});
+/* Rise (owner decision 2026-10-11): when the person switches to Over time or steps the period, the columns rise from the baseline one after another on the stagger token, then the average, the dots, and the clip label fade in. A first view, a screen visit, shown amounts, a selection, a scrub, or a hover replays nothing (DESIGN.md section 10: a first view plays nothing and a screen swaps at once). Reduced motion: no rise. */
+const CASH_SHOWN = { key: null };
+function cashIntro() {
+  if (S.screen !== 'overview' || hiddenAmounts) return;
+  const svg = document.querySelector('.cash-svg'), key = `${UI.flow}:${UI.period.overview || 0}`, first = CASH_SHOWN.key === null;
+  if (key === CASH_SHOWN.key) return;
+  CASH_SHOWN.key = key;
+  if (first || UI.flow !== 'Over time' || !svg?.querySelector('.cash-col') || prefersReducedMotion()) return;
+  moList(svg, '.cash-col').forEach((col, i) => moAnimate(col, [{ transform: 'scaleY(0)' }, { transform: 'none' }], { dur: '--mo-dur-medium', delay: '--mo-stagger', step: i }));
+  moList(svg, '.cash-avg, .cash-pill, .lbl.pill, .cash-inc, .cash-break, .lbl.over').forEach((el) => moAnimate(el, [{ opacity: 0 }, { opacity: 1 }], { dur: '--mo-dur-short', delay: '--mo-dur-medium' }));
+}
 function cashDayList() {
   const { days, len } = cashModel();
   const moves = (t) => [['Expense', t.expMinor], ['Income', t.incMinor]].filter(([, v]) => v > 0).map(([name, v]) => `<span${name === 'Income' ? ' class="cash-income"' : ''}>${tr(name)} ${m(v / 100)}</span>`).join('');
@@ -4009,9 +4071,9 @@ const RU_COPY = {
   "Daily expense · all accounts": "Расходы по дням · все счета",
   "Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income": "Учтённые расходы по дням, сентябрь, общая шкала от нуля; точки отмечают дни с учтённым доходом",
   "Day": "День",
-  "Records": "Операции",
-  "Average per day": "В среднем за день",
   "avg": "сред.",
+  "Daily average": "В среднем за день",
+  "Spent": "Потрачено",
   "Cash flow · Daily records": "Движение денег · операции по дням",
   "Pooled income · expenses and difference": "Общий доход · расходы и разница",
   "Amounts are hidden; neutral chart tracks only": "Суммы скрыты; видны только нейтральные дорожки графика",
@@ -4303,10 +4365,6 @@ const MESSAGES = {
   "cashDayValue": [
     "{date}: Expense {expense}, Income {income}, records: {count}",
     "{date}: расход {expense}, доход {income}, операций: {count}"
-  ],
-  "cashMonthToDate": [
-    "Month to date · {dates} 2026 · EUR",
-    "С начала месяца · {dates} 2026 · EUR"
   ],
   "cashDayListIntro": [
     "September 2026 · EUR · all accounts · actual records through 24 Sep. Each row is a day with records. The average expense per day is {average}. Choose a day to select it in the chart.",
@@ -4957,7 +5015,7 @@ function moAnimate(el, frames, o = {}) {
   const duration = moMs(o.dur || '--mo-dur-short'), easing = moVar(o.ease || '--mo-ease');
   if (!duration || !easing) return null;
   try {
-    const run = el.animate(frames, { duration, easing, delay: o.delay ? moMs(o.delay) : 0, fill: o.fill || 'backwards' });
+    const run = el.animate(frames, { duration, easing, delay: o.delay ? moMs(o.delay) * (o.step ?? 1) : 0, fill: o.fill || 'backwards' }); /* step: a stagger index times the delay token */
     if (run) MO.running.add(run);
     const end = () => { if (run) MO.running.delete(run); if (o.then) o.then(); };
     if (run && run.finished && typeof run.finished.then === 'function') run.finished.then(end, () => MO.running.delete(run)); else end();
@@ -5510,6 +5568,7 @@ function bindActions() {
     sentence.addEventListener('contextmenu', openContext);
     sentence.addEventListener('keydown', (event) => { if (event.key === 'ContextMenu' || (event.key === 'F10' && event.shiftKey)) openContext(event); });
   });
+  cashIntro();
   const menu = document.querySelector('.menu');
   if (menu) {
     document.querySelector('#scroll').setAttribute('inert', ''); document.querySelector('.tabbar')?.setAttribute('inert', ''); /* LANE:ipad: a regular width has no tab bar */
