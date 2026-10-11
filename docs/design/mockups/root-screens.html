@@ -3480,12 +3480,16 @@ function flowHeights(values, room) {
     small.forEach((i) => fixed.add(i));
   }
 }
-/* Label tops: centered on the node, pushed down then back up so no two label buttons overlap and all stay inside the plot. */
-function flowLabelTops(centers, slots, plot) {
-  const tops = centers.map((center, i) => center - slots[i] / 2);
-  for (let i = 0; i < tops.length; i++) tops[i] = Math.max(tops[i], i ? tops[i - 1] + slots[i - 1] + 2 : 0);
-  for (let i = tops.length - 1; i >= 0; i--) tops[i] = Math.min(tops[i], i === tops.length - 1 ? plot - slots[i] : tops[i + 1] - slots[i] - 2);
-  return tops;
+/* Rows (audit 2026-10-11): each right node owns a row as tall as its label slot or its node, whichever is larger, and the node and its label are centered in the row, so every label sits beside its node. The node heights stay proportional. The column may grow by FLOW_GROW over the base plot before the nodes shrink, and a row never gets shorter than its label. */
+const FLOW_GROW = 1.25;
+function flowRows(values, slots, g) {
+  const gaps = FLOW_GAP * (values.length - 1), cap = Math.max(g.plot * FLOW_GROW, slots.reduce((sum, h) => sum + h, 0) + gaps);
+  const fit = (room) => { const heights = flowHeights(values, room); return { heights, total: heights.reduce((sum, h, i) => sum + Math.max(h, slots[i]), 0) + gaps }; };
+  let lo = values.length * FLOW_MIN, hi = g.plot - gaps, best = fit(hi);
+  if (best.total > cap) { best = fit(lo); for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2, t = fit(mid); if (t.total <= cap) { best = t; lo = mid; } else hi = mid; } }
+  let y = 0;
+  const rows = best.heights.map((h, i) => { const row = Math.max(h, slots[i]), top = y; y += row + FLOW_GAP; return { top: top + (row - h) / 2, h, label: top + (row - slots[i]) / 2 }; });
+  return { rows, plot: best.total };
 }
 function flowModel() {
   const group = categoryGroups(D.cats, 'overview'), income = D.income, expense = D.expense, difference = r2(income - expense);
@@ -3505,22 +3509,19 @@ function flowChart() {
     const lines = nameW + 8 + amountW <= avail ? 1 : Math.ceil(nameW / avail) + 1;
     return Math.max(g.slot, lines * g.line + 10);
   });
-  const plot = Math.max(g.plot, slots.reduce((sum, h) => sum + h, 0) + 2 * (right.length - 1));
-  const heights = flowHeights(right.map((node) => node.value), plot - FLOW_GAP * (right.length - 1));
-  let y = 0;
-  const placed = right.map((node, i) => { const top = y; y += heights[i] + FLOW_GAP; return { ...node, top, h: heights[i] }; });
-  const column = heights.reduce((sum, h) => sum + h, 0), leftTop = (plot - column) / 2;
+  const { rows, plot } = flowRows(right.map((node) => node.value), slots, g);
+  const placed = right.map((node, i) => ({ ...node, top: rows[i].top, h: rows[i].h })), tops = rows.map((r) => r.label);
+  const column = rows.reduce((sum, r) => sum + r.h, 0), leftTop = (plot - column) / 2;
   const leftHeights = flowHeights(left.map((node) => node.value), column);
   let ly = leftTop;
   const sources = left.map((node, i) => { const top = ly; ly += leftHeights[i]; return { ...node, top, h: leftHeights[i] }; });
-  const tops = flowLabelTops(placed.map((node) => node.top + node.h / 2), slots, plot);
   const x0 = FLOW_NODE, x1 = g.nodeX, mid = (x0 + x1) / 2, f = (v) => +v.toFixed(2);
   let used = leftTop;
   const bands = placed.map((node) => {
     const a = used, b = used + node.h; used = b;
     return `<path class="flow-band" d="M${x0} ${f(a)}C${f(mid)} ${f(a)} ${f(mid)} ${f(node.top)} ${x1} ${f(node.top)}V${f(node.top + node.h)}C${f(mid)} ${f(node.top + node.h)} ${f(mid)} ${f(b)} ${x0} ${f(b)}Z"/>`;
   }).join('');
-  const leaders = placed.map((node, i) => `<path class="flow-leader" d="M${x1 + FLOW_NODE} ${f(node.top + node.h / 2)}H${x1 + FLOW_NODE + 5}V${f(tops[i] + slots[i] / 2)}H${g.labelX - 3}"/>`).join('');
+  const leaders = placed.map((node) => `<path class="flow-leader" d="M${x1 + FLOW_NODE} ${f(node.top + node.h / 2)}H${g.labelX - 3}"/>`).join('');
   const rect = (node, x) => `<rect class="flow-n" x="${x}" y="${f(node.top)}" width="${FLOW_NODE}" height="${f(node.h)}" rx="${f(Math.min(FLOW_NODE / 2, node.h / 2))}" style="fill:${node.color}"/>`;
   const nodes = sources.map((node) => rect(node, 0)).join('') + placed.map((node) => rect(node, x1)).join('');
   const labels = placed.map((node, i) => {
@@ -5423,8 +5424,8 @@ function periodLabel() {
 }
 function emptyPeriod() { return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<p class="private-note">${msg('emptyPeriod', {period:esc(periodLabel())})}</p>${actionButton('Return to September', 'period:current')}</div>`; }
 function flowList() {
-  const other = D.cats.slice(4), otherTotal = r2(other.reduce((sum, [, value]) => sum + value, 0));
-  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(D.expense)}</h3><div class="rows">${D.cats.slice(0, 4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
+  const { shown, other, otherTotal } = categoryGroups(D.cats, 'overview');
+  return `<div class="preview-summary"><p>${tr("Pooled income → expenses and difference · September · EUR")}</p><div class="rows">${row({ lead: glyph('income'), t: tr("Income"), s: tr("All recorded income sources, pooled"), amt: m(D.income, 'EUR', { sign: true }), amtCls: 'pos', route: 'category:income' })}</div><h3>${tr('Expense')} · ${m(D.expense)}</h3><div class="rows">${shown.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), s: tr("September actual spending"), amt: m(value), route: 'category:' + id })).join('')}${other.length ? row({ t: tr("Other"), s: msg('otherCategoryCount', {count:other.length}), amt: m(otherTotal), route: 'flow-other' }) : ''}${row({ key: 'flow:difference', t: tr("Difference"), s: tr("Income minus actual expense"), amt: m(D.diff, 'EUR', { sign: true }) })}</div><p>${tr("Category totals and the difference use the same period. Records do not link an income source to a spending category.")}</p></div>`;
 }
 
 function currentSectionRows(title) {
@@ -5652,7 +5653,7 @@ function handleAction(action, el) {
   if (action.startsWith('segment:')) { const [, group, value] = action.split(':'); if (group === 'Cash flow view') UI.flow = value; else if (group === 'Period') { UI.range = value; UI.period.analytics = 0; moCause('period'); } moCause('mode'); render(); return; }
   if (action.startsWith('section:')) { sectionDetail(action.slice(8), el); return; }
   if (action === 'flow-list') { showSheet(() => 'Cash flow · Pooled income',() => hiddenAmounts ? '' : flowList()); return; }
-  if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${D.cats.slice(4).map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
+  if (action === 'flow-other') { showSheet(() => 'Other categories',() => `<div class="rows">${categoryGroups(D.cats, 'overview').other.map(([id, value]) => row({ lead: glyph(id), t: categoryName(id), amt: m(value), route: 'category:' + id })).join('')}</div>`); return; }
   if (action.startsWith('category-records:')) {
     if (hiddenAmounts) { showSheet(() => 'Categories',() => ''); return; }
     const [, origin, category] = action.split(':');
@@ -6035,15 +6036,14 @@ function ovDebtsTile() {
   const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
   return ovTile({ ...OV_META.debts, scope: msg('ovSince', { date: since }), figure, chart });
 }
-/* the month's spending by category as a ring of category segments with surface gaps; a part whose arc is shorter than its gap and one and a half stroke widths groups into Other, so no segment hides under its round caps */
+/* the month's spending by category as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. A segment too short for its round caps draws flat ends, so no part hides. */
 function ovSpendingTile() {
   const tile = (o) => ovTile({ ...OV_META.spending, ...o });
   if (!D.cats.length || D.expense <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending yet')}</p>` });
-  const r = 34, sw = 12, gap = 3, c = 2 * Math.PI * r;
-  const big = D.cats.filter(([, v]) => v / D.expense * c >= gap + 1.5 * sw), rest = r2(D.expense - big.reduce((s, x) => s + x[1], 0));
-  const segs = [...big.map(([id, v]) => [`var(--c-${id})`, v]), ...(rest > 0 ? [['var(--neutral)', rest]] : [])];
+  const r = 34, sw = 10, gap = 2, c = 2 * Math.PI * r, group = categoryGroups(D.cats, 'overview');
+  const segs = [...group.shown.map(([id, v]) => [`var(--c-${id})`, v]), ...(group.other.length ? [['var(--neutral)', group.otherTotal]] : [])];
   let at = 0;
-  const arcs = segs.map(([color, v]) => { const len = v / D.expense * c, dash = len - gap - sw, start = at; at += len; return dash > 0 ? `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + sw / 2)).toFixed(2)}" transform="rotate(-90 42 42)"/>` : ''; }).join('');
+  const arcs = segs.map(([color, v]) => { const len = v / D.expense * c, round = len - gap - sw > 0, dash = Math.max(round ? len - gap - sw : len - gap, 0.5), start = at; at += len; return `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="${round ? 'round' : 'butt'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + (round ? sw / 2 : 0))).toFixed(2)}" transform="rotate(-90 42 42)"/>`; }).join('');
   const [topId, topV] = D.cats[0];
   const pct = ovShares(D.cats.map(([, v]) => v), D.expense), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / D.expense));
   const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });

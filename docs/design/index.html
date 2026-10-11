@@ -1194,11 +1194,16 @@ function galFlowHeights(values, room) {
     small.forEach((i) => fixed.add(i));
   }
 }
-function galFlowTops(centers, slots, plot) {
-  const tops = centers.map((center, i) => center - slots[i] / 2);
-  for (let i = 0; i < tops.length; i++) tops[i] = Math.max(tops[i], i ? tops[i - 1] + slots[i - 1] + 2 : 0);
-  for (let i = tops.length - 1; i >= 0; i--) tops[i] = Math.min(tops[i], i === tops.length - 1 ? plot - slots[i] : tops[i + 1] - slots[i] - 2);
-  return tops;
+/* flowRows of the root: each right node owns a row as tall as its label slot or its node, and the node and its label are centered in it */
+const GAL_FLOW_GROW = 1.25;
+function galFlowRows(values, slots, g) {
+  const gaps = GAL_FLOW.gap * (values.length - 1), cap = Math.max(g.plot * GAL_FLOW_GROW, slots.reduce((sum, h) => sum + h, 0) + gaps);
+  const fit = (room) => { const heights = galFlowHeights(values, room); return { heights, total: heights.reduce((sum, h, i) => sum + Math.max(h, slots[i]), 0) + gaps }; };
+  let lo = values.length * GAL_FLOW.min, hi = g.plot - gaps, best = fit(hi);
+  if (best.total > cap) { best = fit(lo); for (let i = 0; i < 24; i++) { const mid = (lo + hi) / 2, t = fit(mid); if (t.total <= cap) { best = t; lo = mid; } else hi = mid; } }
+  let y = 0;
+  const rows = best.heights.map((h, i) => { const row = Math.max(h, slots[i]), top = y; y += row + GAL_FLOW.gap; return { top: top + (row - h) / 2, h, label: top + (row - slots[i]) / 2 }; });
+  return { rows, plot: best.total };
 }
 /* The four largest categories and one Other group; a single leftover category stays a row of its own (categoryGroups). */
 function galGroups() {
@@ -1229,22 +1234,19 @@ function galFlow(tile) {
     const lines = nameW + 8 + amountW <= avail ? 1 : Math.ceil(nameW / avail) + 1;
     return Math.max(g.slot, lines * g.line + 10);
   });
-  const plot = Math.max(g.plot, slots.reduce((sum, h) => sum + h, 0) + 2 * (right.length - 1));
-  const heights = galFlowHeights(right.map((node) => node.value), plot - GAL_FLOW.gap * (right.length - 1));
-  let y = 0;
-  const placed = right.map((node, i) => { const top = y; y += heights[i] + GAL_FLOW.gap; return { ...node, top, h: heights[i] }; });
-  const column = heights.reduce((sum, h) => sum + h, 0), leftTop = (plot - column) / 2;
+  const { rows, plot } = galFlowRows(right.map((node) => node.value), slots, g);
+  const placed = right.map((node, i) => ({ ...node, top: rows[i].top, h: rows[i].h })), tops = rows.map((r) => r.label);
+  const column = rows.reduce((sum, r) => sum + r.h, 0), leftTop = (plot - column) / 2;
   const leftHeights = galFlowHeights(left.map((node) => node.value), column);
   let ly = leftTop;
   const sources = left.map((node, i) => { const top = ly; ly += leftHeights[i]; return { ...node, top, h: leftHeights[i] }; });
-  const tops = galFlowTops(placed.map((node) => node.top + node.h / 2), slots, plot);
   const x0 = GAL_FLOW.node, x1 = g.nodeX, mid = (x0 + x1) / 2, f = (v) => +v.toFixed(2);
   let used = leftTop;
   const bands = placed.map((node) => {
     const a = used, b2 = used + node.h; used = b2;
     return `<path class="flow-band" d="M${x0} ${f(a)}C${f(mid)} ${f(a)} ${f(mid)} ${f(node.top)} ${x1} ${f(node.top)}V${f(node.top + node.h)}C${f(mid)} ${f(node.top + node.h)} ${f(mid)} ${f(b2)} ${x0} ${f(b2)}Z"/>`;
   }).join('');
-  const leaders = placed.map((node, i) => `<path class="flow-leader" d="M${x1 + GAL_FLOW.node} ${f(node.top + node.h / 2)}H${x1 + GAL_FLOW.node + 5}V${f(tops[i] + slots[i] / 2)}H${g.labelX - 3}"/>`).join('');
+  const leaders = placed.map((node) => `<path class="flow-leader" d="M${x1 + GAL_FLOW.node} ${f(node.top + node.h / 2)}H${g.labelX - 3}"/>`).join('');
   const rect = (node, x) => `<rect class="flow-n" x="${x}" y="${f(node.top)}" width="${GAL_FLOW.node}" height="${f(node.h)}" rx="${f(Math.min(GAL_FLOW.node / 2, node.h / 2))}" style="fill:${node.color}"/>`;
   const nodes = sources.map((node) => rect(node, 0)).join('') + placed.map((node) => rect(node, x1)).join('');
   const labels = placed.map((node, i) => `<li style="top:${f(tops[i])}px;height:${slots[i]}px"><span class="flow-node"><span class="fn-name">${esc(node.name)}</span><span class="fn-amt tab">${amountOf(node)}</span></span></li>`).join('');

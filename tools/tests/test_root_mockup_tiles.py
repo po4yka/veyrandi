@@ -116,9 +116,28 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         self.assertEqual(data['t']['hero'], f"€{top[1]:,.2f}")
         self.assertEqual(data['t']['foot'], f"Housing · {round(top[1] / total * 100)}%")
         self.assertEqual([round(v / total * 100) for v in sorted(cats.values(), reverse=True)][:4], [55, 18, 12, 7])
-        self.assertEqual(len(data['t']['arcs']), 4, 'Housing, Groceries, Eating out, and Other: transport at 7% would hide under its round caps')
+        self.assertEqual(len(data['t']['arcs']), 5, 'the grouping of Categories and Flow: the four largest, Transport at 7% among them, and Other')
         self.assertTrue(all(float(a.split()[0]) > 0 for a in data['t']['arcs']))
         self.assertIn('Fees €26.50', data['t']['img'], 'the label lists every category, also the grouped ones')
+
+    def test_flow_its_list_the_strip_and_the_ring_share_one_grouping(self):
+        data = browser("""const out = {};
+for (const n of [7, 5]) {
+  page.run(`D.cats = D.cats.slice(0, ${n}); UI.flow = 'Flow'; UI.sheet = null; render()`);
+  const nodes = page.document.querySelectorAll('.flow-labels li .fn-name').map(x => x.textContent).filter(x => x !== 'Difference');
+  const strip = page.document.querySelectorAll('#category-chart-overview .strip i').length;
+  const ring = page.document.querySelectorAll('.tiles .tile')[5].querySelectorAll('circle').length;
+  page.run("handleAction('flow-list', {})");
+  const list = page.document.querySelectorAll('[role="dialog"] .rows .row .t').map(x => x.textContent).filter(x => !['Income', 'Difference'].includes(x));
+  out[n] = {nodes, strip, ring, list};
+}
+console.log(JSON.stringify(out));""")
+        self.assertEqual(data['7']['nodes'], ['Housing', 'Groceries', 'Eating out', 'Transport', 'Other'])
+        self.assertEqual(data['5']['nodes'], ['Housing', 'Groceries', 'Eating out', 'Transport', 'Health'], 'a single leftover category stays its own node')
+        for n in ('7', '5'):
+            self.assertEqual(data[n]['list'], data[n]['nodes'], f'{n} categories: the Flow list rows are the Flow nodes')
+            self.assertEqual(data[n]['strip'], len(data[n]['nodes']), f'{n} categories: the strip segments are the Flow nodes')
+            self.assertEqual(data[n]['ring'], len(data[n]['nodes']), f'{n} categories: the ring segments are the Flow nodes')
 
     def test_incomplete_values_show_their_state(self):
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(tiles()));")

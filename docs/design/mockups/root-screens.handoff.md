@@ -1539,6 +1539,16 @@ Sources: the chart audit of 2026-10-11 (a hidden or empty Overview dropped Cash 
 - Empty period: Net worth, Assets (EUR 12,979.00), the goal, and Debts (−24%) stay, because their values do not come from the period records. Week says "No records this week" with no figure, and Top spending says "No spending yet". Categories, Insight, and Subscriptions stay out as before.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (17 tests).
 
+### One category grouping and Flow labels beside their nodes (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Flow labels for Eating out, Transport, and Other sat beside the Difference node; the Flow list, the Other sheet, and the Top spending ring each grouped the categories their own way) and DESIGN.md §5.
+
+- `flowRows()` gives each right node a row as tall as its label slot or its node and centers both in the row, so every label sits beside its node. Node heights stay proportional. The plot may grow by `FLOW_GROW` (1.25) before the nodes shrink: 284 pt becomes 355 pt (450 pt at xxL). Housing 42.6, Groceries 13.8, Eating out 9.5, Transport and Other 8 (the minimum), Difference 115.0 pt. `flowLabelTops()` and the bent leaders are gone; a leader is a straight line.
+- One grouping: `flowList()`, the `flow-other` sheet, and `ovSpendingTile()` read `categoryGroups()`, like the Flow chart and the Categories strip. With 7 categories: Housing, Groceries, Eating out, Transport, and Other; with 5, the single leftover (Health) stays its own part everywhere.
+- Top spending: stroke 10 pt with 2 pt gaps, so Transport (7%) keeps round caps; a segment too short for round caps draws flat ends instead of hiding.
+- Hub: `galFlowRows()` and `GAL_FLOW_GROW` mirror the root; `test_design_index_charts.py` compares the marks, the label slots, and the constant.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (18 tests), `test_design_index_charts.py`, and `test_root_mockup_signature.py` (each label centered on its node). Browser: Flow at iPhone L light with the ink lead.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

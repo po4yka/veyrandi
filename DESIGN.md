@@ -437,6 +437,12 @@ neutral and keep their words. The Cash flow report uses the same Flow and Over t
 control and component as the block, and it opens in the mode last used on the block.
 In hidden mode, the Difference node and the shortfall node show as one neutral node.
 
+**Design default:** each Flow label sits beside its node. A node owns a row as
+tall as its label or its node, and both are centered in that row; the plot can
+grow by a quarter before the nodes shrink. Flow, its list, the Categories strip,
+and the Top spending ring use one grouping: the four largest categories and Other,
+and a single leftover category stays its own part.
+
 **Owner decision (2026-10-11):** Over time shows the recorded expense of each day
 of the period as one ink column on a shared zero-based scale, in the idiom of a
 Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of

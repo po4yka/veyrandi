@@ -1155,14 +1155,16 @@ console.log(JSON.stringify(out));
     def test_node_heights_are_proportional_and_labels_are_44_pt_buttons_inside_the_plot(self):
         data = browser("""
 const scroll = page.document.getElementById('scroll');
-const rects = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), Number(n.getAttribute('height'))]);
+const rects = scroll.querySelectorAll('.flow-n').map(n => [Number(n.getAttribute('x')), Number(n.getAttribute('height')), Number(n.getAttribute('y'))]);
 const slots = scroll.querySelectorAll('.flow-labels li').map(li => { const m = /top:([\\d.]+)px;height:([\\d.]+)px/.exec(li.getAttribute('style')); return [Number(m[1]), Number(m[2])]; });
 console.log(JSON.stringify({rects, slots, plot: Number(scroll.querySelector('.flow-plot').getAttribute('style').match(/height:([\\d.]+)px/)[1]), svg: scroll.querySelector('.flow-svg').getAttribute('viewBox')}));
 """, "UI.flow = 'Flow'")
-        income, right = data['rects'][0], data['rects'][1:]
+        income, right = data['rects'][0], [r[:2] for r in data['rects'][1:]]
         self.assertEqual(income[0], 0)
         self.assertAlmostEqual(income[1], sum(h for _, h in right), places=1)
-        self.assertAlmostEqual(sum(h for _, h in right) + 4 * (len(right) - 1), data['plot'], places=1)
+        self.assertLessEqual(data['plot'], 284 * 1.25 + 0.01, 'the column grows by at most a quarter over the base plot')
+        for (_, h, y), (top, height) in zip(data['rects'][1:], data['slots']):
+            self.assertAlmostEqual(y + h / 2, top + height / 2, delta=0.05, msg='each label is centered on its node, so a small node keeps its label beside it')
         self.assertTrue(all(h >= 8 for _, h in right))
         scale = right[0][1] / 752.50
         self.assertAlmostEqual(right[-1][1], 2031.78 * scale, delta=1.5)  # Difference is proportional; the small nodes sit near the minimum

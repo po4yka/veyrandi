@@ -187,6 +187,7 @@ class ChartGalleryTests(unittest.TestCase):
     def test_flow_and_stripe_constants_are_the_root_constants(self):
         source = MOCKUP.read_text()
         node = re.search(r"const FLOW_NODE = (\d+), FLOW_GAP = (\d+), FLOW_MIN = (\d+), FLOW_LEAD = (\d+);", source).groups()
+        self.assertEqual(re.search(r"const FLOW_GROW = ([\d.]+);", source).group(1), re.search(r"const GAL_FLOW_GROW = ([\d.]+);", INDEX.read_text()).group(1), 'the hub rows grow like the root rows')
         hatch = re.search(r"const BB_HATCH = '([^']+)';", source).group(1)
         self.assertIn("rotate(45)", hatch)
         script = """
