@@ -172,6 +172,25 @@ console.log(JSON.stringify({heads, sheets, fixture: page.run('FIXTURE_INPUT')}))
         self.assertEqual(data['figs'], ['Target€5,000.00', 'Status Reached'])
         self.assertEqual(data['ringLabel'], '100% of the goal')
 
+    def test_one_percent_sign_and_the_week_start_axis(self):
+        data = browser("""page.run("S.lang = 'ru'; render()"); const ru = {pct: page.run('percentText("54,60")'), an: page.run('anPct(5)'), tile: page.run('pctText(66)'), share: page.run('categoryShareOf(752.5, 1378.22)')};
+page.run("S.lang = 'en'; S.weekStart = 'sunday'; render()"); const sunday = page.run('cashAxisDays()'); page.run("S.weekStart = 'monday'; render()");
+console.log(JSON.stringify({ru, sunday, monday: page.run('cashAxisDays()'), en: page.run('percentText("54.60")')}));""")
+        self.assertEqual(data['ru'], {'pct': '54,60\u202f%', 'an': '5\u202f%', 'tile': '66\u202f%', 'share': '54,60\u202f%'}, 'one sign with a narrow no-break space in Russian')
+        self.assertEqual(data['en'], '54.60%')
+        self.assertEqual(data['monday'], [1, 7, 14, 21, 24, 28], 'September 2026 starts on a Tuesday; the Mondays are 7, 14, 21, and 28')
+        self.assertEqual(data['sunday'], [1, 6, 13, 20, 24, 27], 'the axis follows the week-start setting like the Week tile')
+
+    def test_assets_strengths_keep_three_to_one_against_the_tile(self):
+        data = browser("console.log(JSON.stringify(page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === 'Assets').querySelectorAll('.strip i').map(i => Number(/opacity:([\\d.]+)/.exec(i.getAttribute('style'))[1]))));")
+        lin = lambda c: (c / 255 / 12.92) if c / 255 <= 0.04045 else ((c / 255 + 0.055) / 1.055) ** 2.4
+        lum = lambda rgb: 0.2126 * lin(rgb[0]) + 0.7152 * lin(rgb[1]) + 0.0722 * lin(rgb[2])
+        for ink, sheet in (((0x1D, 0x1D, 0x1F), (0xF2, 0xF2, 0xF7)), ((0xF2, 0xF2, 0xF7), (0x1C, 0x1C, 0x1E))):
+            for a in data:
+                mix = tuple(a * i + (1 - a) * b for i, b in zip(ink, sheet))
+                hi, lo = sorted((lum(mix), lum(sheet)), reverse=True)
+                self.assertGreaterEqual((hi + 0.05) / (lo + 0.05), 3, f'strength {a} against the tile')
+
     def test_incomplete_values_show_their_state(self):
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(Object.fromEntries(tiles().map(x => [x.title, x]))));")
         self.assertEqual(data['Net worth']['hero'], 'Current value is incomplete', 'an incomplete net worth shows its state, not a figure')

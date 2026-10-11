@@ -1166,14 +1166,16 @@ function galDailyPlot(W, t, uid = 'over') {
   }
   const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(X(d.day - 0.5))}" cy="${base + 8}" r="3"/>`).join('');
   const pw = W - px1 - 6, avg = days.length ? `<line class="cash-avg" x1="0" y1="${f(ay)}" x2="${f(px1)}" y2="${f(ay)}"/><rect class="cash-pill" x="${f(px1 + 6)}" y="${f(ay - fs * 0.75)}" width="${f(pw)}" height="${f(fs * 1.5)}" rx="${f(fs * 0.75)}"/><text x="${f(px1 + 6 + pw / 2)}" y="${f(ay + fs * 0.34)}" text-anchor="middle" class="lbl pill">avg</text>` : '';
-  const axis = [...new Set([...F.weeks.map((w) => w.start), covered])].sort((a, b) => a - b).map((d) => `<text x="${f(X(d - 0.5))}" y="${H - 3}" text-anchor="middle" class="lbl${d === covered ? ' cur' : ''}">${d}</text>`).join('');
+  const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: F.days }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first);
+  const axis = [...new Set([1, ...starts, covered])].sort((a, b) => a - b).map((d) => `<text x="${f(X(d - 0.5))}" y="${H - 3}" text-anchor="middle" class="lbl${d === covered ? ' cur' : ''}">${d}</text>`).join('');
   return { svg: `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${pick}</g>${dots}${axis}</svg>`, pick, X, H, base };
 }
 function galOverTime(tileId = 'over') {
   const F = GAL_FIXTURE, W = GAL.width;
   if (GAL.hidden) return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${galDailyPlot(W, null).svg}</div></div>`;
   const t = galCashDay(GAL.day), plot = galDailyPlot(W, t, tileId), at = t || galCashDay(F.today);
-  const label = `${at.dates}: Expense ${galFmt(at.expMinor / 100)}, Income ${galFmt(at.incMinor / 100)}, records: ${at.count}`;
+  const parts = at.parts.map(([id, v]) => `${galCat(id)[1]} ${galFmt(v / 100)}`).join(', ');
+  const label = `${at.dates}: Expense ${galFmt(at.expMinor / 100)}${parts ? ` (${parts})` : ''}, Income ${galFmt(at.incMinor / 100)}, records: ${at.count}`;
   const scrub = `<input type="range" class="cash-scrub" data-gal-scrub min="1" max="${F.today}" step="1" value="${at.day}" aria-label="Day" aria-valuetext="${esc(label)}" style="left:0;width:${(plot.X(F.today) / W * 100).toFixed(2)}%;height:${((plot.base + 14) / plot.H * 100).toFixed(2)}%">`;
   return `<div class="cash-chart"><div class="cash-readout">${galReadout(t)}</div><div class="cash-plot" role="group" aria-label="Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income">${plot.svg}${scrub}</div>${t ? '<div class="cash-actions"><button type="button" data-gal="clear">Clear selection</button></div>' : ''}</div>`;
 }

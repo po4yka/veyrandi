@@ -515,6 +515,11 @@ with their amounts, the split that a selection shows. The axis labels the first
 day, each week start of the person's setting, and today. A percent sign follows
 its number after a narrow no-break space in Russian, everywhere in the app.
 
+**Design default (audit 2026-10-11):** the day slider says the day's categories
+with their amounts, the split that a selection shows. The axis labels the first
+day, each week start of the person's setting, and today. A percent sign follows
+its number after a narrow no-break space in Russian, everywhere in the app.
+
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
 scroll view. A pointer that hovers previews a day without a selection, and leaving

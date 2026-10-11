@@ -1570,6 +1570,16 @@ Sources: the chart audit of 2026-10-11 (the tiles had no headings, Assets and th
 - Top spending: the category and its share ("Groceries · 66%") follow the figure, then the ring, so the reading order is the screen order.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (22 tests).
 
+### Locale and accessibility polish (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (three Russian percent forms, a slider value without the day's categories, tile text that kept 13 pt at xxL, Assets strip strengths under 3:1, and axis ticks that ignored the week start).
+
+- `percentText()` is the one percent sign: `54,60 %` in Russian with U+202F before the sign, `54.60%` in English. The Categories rows and strip label, `cpShare`, `anPct`, the tiles (`pctText`), and the Liabilities figure use it.
+- The slider value adds the day's categories: "Thu 24 Sep: Expense EUR 41.80 (Groceries EUR 38.20, Eating out EUR 3.60), Income EUR 0.00, records: 2". The hub value text does the same from `GAL_FIXTURE.daily`.
+- `cashAxisDays()` labels day 1, each week start of `S.weekStart`, and today: 1, 7, 14, 21, 24, 28 from Monday; 1, 6, 13, 20, 24, 27 from Sunday. The hub axis follows its own `weekStart` key.
+- xxL: the tile notes and feet are 17 pt, their symbols 19 pt. Assets strengths are 1, 0.8, 0.64, and 0.5 of the ink, at least 3:1 against the tile in both appearances (the test computes the contrast).
+- Checked: `test_root_mockup_tiles.py` (24 tests), `test_root_mockup_cashflow.py`, `test_design_index_charts.py`, and `test_root_mockup_categories.py`.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

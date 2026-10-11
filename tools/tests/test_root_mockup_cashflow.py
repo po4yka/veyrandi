@@ -79,7 +79,7 @@ console.log(JSON.stringify({rest, dragging, released, cleared, max:page.document
 """)
         for label in ('Spent', '€107.50', 'Thu 17 Sep 2026 · EUR', 'Eating out €107.50'):
             self.assertIn(label, data['dragging']['readout'])
-        self.assertEqual(data['dragging']['value'], 'Thu 17 Sep: Expense €107.50, Income €0.00, records: 1')
+        self.assertEqual(data['dragging']['value'], 'Thu 17 Sep: Expense €107.50 (Eating out €107.50), Income €0.00, records: 1', 'the spoken value names the categories that the selection splits the column into')
         self.assertFalse(data['dragging']['card'], 'a drag moves the guide in place; the card waits for the release')
         self.assertEqual(data['dragging']['pick'], 1)
         self.assertIn('Selected · Thu 17 Sep', data['released']['card'])

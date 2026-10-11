@@ -528,7 +528,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-legend li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tile-legend li b{font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
 .tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc);margin-top:.35em}
-.app.xl .tile-legend li,.app.xl .tile-foot{font-size:17px}
+.app.xl .tile-legend li,.app.xl .tile-foot,.app.xl .tile-note{font-size:17px}.app.xl .tile-foot .sf{font-size:19px}.app.xl .tile-ring dd .sf{font-size:17px}
 /* an ink progress ring with its exact figures */
 .tile-ring{display:flex;align-items:center;gap:10px}
 .tile-ring .ring{position:relative;width:70px;height:70px;flex:none}
@@ -3336,7 +3336,7 @@ function cashDay(day) {
   return { day, records, incMinor, expMinor, diffMinor: incMinor - expMinor, dates: recordDate(iso) };
 }
 const cashAverageMinor = () => Math.round(actualSum(D.monthActual, -1) / TODAY.d);
-const cashDayLabel = (t) => msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), income:fmt(t.incMinor / 100), count:t.records.length});
+const cashDayLabel = (t) => { const parts = cashParts(t).map(([id, v]) => `${categoryName(id)} ${fmt(v / 100)}`).join(', '); return msg('cashDayValue', {date:t.dates, expense:fmt(t.expMinor / 100), parts:parts ? ` (${parts})` : '', income:fmt(t.incMinor / 100), count:t.records.length}); };
 /* The expense of a day by category, largest first: [category, minor]. */
 function cashParts(t) {
   const spend = t.records.filter((x) => x.amountMinor < 0), ids = [...new Set(spend.map((x) => x.category))];
@@ -3350,7 +3350,7 @@ function cashReadout(t) {
   if (t.incMinor) parts.push(`<span class="cash-income">${dot('var(--cash-pos)')}${tr('Income')} ${m(t.incMinor / 100, 'EUR', { sign: true })}</span>`);
   return `<p class="cash-k">${tr('Spent')}</p><p class="cash-big">${m(t.expMinor / 100)}</p><p class="cash-dates">${t.dates} 2026 · EUR</p><p class="cash-sub">${parts.join('') || `<span>${tr('No records')}</span>`}</p>`;
 }
-const cashAxisDays = () => [...new Set([...D.weeks.map((w) => w.start), TODAY.d])].sort((a, b) => a - b);
+const cashAxisDays = () => { const first = S.weekStart === 'sunday' ? 0 : 1, starts = Array.from({ length: TODAY.d + TODAY.daysLeft }, (_, i) => i + 1).filter((d) => new Date(Date.UTC(2026, 8, d)).getUTCDay() === first); return [...new Set([1, ...starts, TODAY.d])].sort((a, b) => a - b); };
 /* The plot geometry in the Swift Charts idiom of netWorthChart: hairline gridlines at a 1-2-2.5-5 step with trailing compact labels, one slot per day of the month, axis labels at the week starts and today. Day d fills the slot from X(d - 1) to X(d); the income dots sit in a lane under the baseline. One day above twice the next largest day (rent on 1 Sep) would flatten every other column, so the scale then fits the next largest day and that column is clipped: it reaches the top with a break and prints its amount. */
 function cashGeometry(W, len, covered, days, values, xl) {
   const fs = xl ? 15 : 12, H = xl ? 216 : 176, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
@@ -3587,7 +3587,7 @@ function categoryGroups(cats, origin) {
   const other = cats.slice(CATEGORY_TOP);
   return { shown: cats.slice(0, CATEGORY_TOP), other, otherTotal: r2(other.reduce((sum, [, value]) => sum + value, 0)) };
 }
-const categoryShareOf = (amount, total) => msg('categoryShare', { value: localizedPercent(total > 0 ? amount / total * 100 : 0) });
+const categoryShareOf = (amount, total) => percentText(localizedPercent(total > 0 ? amount / total * 100 : 0));
 /* A list that renders without the strip (the Categories sheets) prints the share basis itself; categoryBreakdown prints it once beside the strip. */
 const categoryBasis = () => `<p class="strip-cap">${tr('Share of recorded expense')}</p>`;
 function categoryValues(cats, total, scope, origin, id = '', group = { other: [], otherTotal: 0 }, basis = true) {
@@ -3597,7 +3597,7 @@ function categoryValues(cats, total, scope, origin, id = '', group = { other: []
 /* The 16 pt strip prints the leading segment's name and rounded share in 12 pt semibold (14 pt at the larger text size) when the segment is at least 90 pt wide and the text fits with its 8 pt insets; otherwise it prints nothing, because the rows name every segment. The on-identity color passes 4.5:1 on every category color in both appearances (white in light, #1C1C1E in dark). */
 function categoryStripLabel(id, value, total, count) {
   if (!(total > 0)) return '';
-  const text = `${categoryName(id)} ${localizedPercent(value / total * 100)}%`;
+  const text = `${categoryName(id)} ${percentText(localizedPercent(value / total * 100))}`;
   const width = (ipdW() /* LANE:ipad */ - 2 * (count - 1)) * value / total;
   const needed = 16 + text.length * (S.size === 'xxL' ? 8 : 7);
   return width >= Math.max(90, needed) ? `<span class="sl">${esc(text)}</span>` : '';
@@ -4526,8 +4526,8 @@ const MESSAGES = {
     "{dates}: недоступно · будущий период; учтённых значений нет; плановые платежи не входят в этот график"
   ],
   "cashDayValue": [
-    "{date}: Expense {expense}, Income {income}, records: {count}",
-    "{date}: расход {expense}, доход {income}, операций: {count}"
+    "{date}: Expense {expense}{parts}, Income {income}, records: {count}",
+    "{date}: расход {expense}{parts}, доход {income}, операций: {count}"
   ],
   "cashDayListIntro": [
     "September 2026 · EUR · all accounts · actual records through 24 Sep. Each row is a day with records. The average expense per day is {average}. Choose a day to select it in the chart.",
@@ -4544,10 +4544,6 @@ const MESSAGES = {
   "categorySummary": [
     "{dates} · {status} · All accounts · recorded expense · EUR. Total {total}. Shares are rounded to two decimals.",
     "{dates} · {status} · все счета · учтённые расходы · EUR. Всего {total}. Доли округлены до двух знаков после запятой."
-  ],
-  "categoryShare": [
-    "{value}%",
-    "{value}%"
   ],
   "renews": [
     "Renews {date}",
@@ -4843,6 +4839,7 @@ function msg(key, values = {}) {
   return template.replace(/\{([a-z]+)\}/gi, (_token, name) => String(values[name] ?? ''));
 }
 function dateRange(start, end, month = 'Sep', year = '') { return `${start}–${end} ${tr(month)}${year ? ' ' + year : ''}`; }
+function percentText(n) { return `${n}${S.lang === 'ru' ? '\u202f%' : '%'}`; } /* the one percent sign of the app: a narrow no-break space before it in Russian, so it never wraps away from its number */
 function localizedPercent(value) { return S.lang === 'ru' ? value.toLocaleString('ru-RU', {minimumFractionDigits:2,maximumFractionDigits:2}) : value.toFixed(2); }
 function filterLabel(field, value) { return value && (field === 'Category' || field === 'Type') ? tr(value) : value || tr(field); }
 const PROFILES = { large: {width:440,height:956,label:'iPhone 18 Pro Max · 440 × 956 CSS profile'}, compact: {width:375,height:812,label:'Compact iPhone content · 375 × 812 CSS profile'} };
@@ -5955,7 +5952,7 @@ const OV_META = {
   growth: { title: 'Net worth', icon: 'chart.bar.xaxis', action: 'capital-snapshots' }, liabilities: { title: 'Liabilities', icon: 'creditcard', action: 'ov-liabilities' },
   assets: { title: 'Assets', icon: 'building.classical.columns', action: 'ov-assets' }, goal: { title: 'Goals', icon: 'flag', action: 'ov-goal' },
 };
-const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
+const pctText = (n, sign = '') => `${sign}${percentText(n)}`;
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
 /* Whole percents of the parts of a total that add up to 100 (largest remainder). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
 function ovShares(values, total) {
@@ -6019,7 +6016,7 @@ function ovAssetsTile() {
   const parts = all.slice(0, 3), rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
   const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1]), D.assets);
   if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
-  const tone = [1, 0.6, 0.38, 0.2];
+  const tone = [1, 0.8, 0.64, 0.5]; /* ink strengths that keep 3:1 against the tile in both appearances */
   const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
   const rows = shown.map(([n], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pctText(pct[i])}</b></li>`).join('');
   const label = shown.map(([n, v], i) => `${n} ${fmt(v)} (${pctText(pct[i])})`).join('; ');
@@ -6049,7 +6046,7 @@ function ovLiabilitiesTile() {
   let figure = hero(D.liabilities);
   if (change !== null) {
     const pct = ovPct(change, { sign: true }), digits = String(Math.round(Math.abs(change) * 100));
-    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
+    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '\u202f%' : '%'}</span></div>`;
   }
   const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
   const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
@@ -6215,7 +6212,7 @@ Object.assign(MESSAGES, {
   cpGrewMost: ['{chip} grew the most.', 'Наибольший рост — {chip}.'],
   cpAsOf: ['as of {date}', 'на {date}'],
   cpLeftOf: ['{left} left of {limit}', '{left} осталось из {limit}'],
-  cpShare: ['{value}% of expense', '{value} % расходов'],
+  cpShare: ['{value} of expense', '{value} расходов'],
   cpLargest: ['The largest record is {payee} <span class="v">{amount}</span> on {date}.', 'Самая крупная операция — {payee} <span class="v">{amount}</span>, {date}.'],
   cpHiddenEntity: ['{name}. Amounts are hidden.', '{name}. Суммы скрыты.'],
 });
@@ -6311,7 +6308,7 @@ PAGES['category'] = {
     let tail = '';
     if (!hiddenAmounts) {
       if (env) tail = env.spent > env.limit ? { su: ['neg', 'Over', fmt(r2(env.spent - env.limit))] } : { v: msg('cpLeftOf', { left: fmt(r2(env.limit - env.spent)), limit: fmt(env.limit) }) };
-      else tail = { v: msg('cpShare', { value: localizedPercent(expense > 0 ? spent / expense * 100 : 0) }) };
+      else tail = { v: msg('cpShare', { value: percentText(localizedPercent(expense > 0 ? spent / expense * 100 : 0)) }) };
     }
     const cap = capLine([{ b: 'Spent' }, { v: scope.caption }, tail]);
     const largest = records.reduce((best, r) => (best && best.amountMinor <= r.amountMinor ? best : r), null);
@@ -6659,7 +6656,7 @@ const AN_MON_RU = ['янв','фев','мар','апр','мая','июн','июл
 /* day and month joined with U+00A0; the Russian month without a period */
 const anDate = (iso) => { const d = Number(iso.slice(8, 10)), mo = Number(iso.slice(5, 7)) - 1; return `${d} ${S.lang === 'ru' ? AN_MON_RU[mo] : AN_MON[mo]}`; };
 const anToday = () => anDate('2026-09-' + String(TODAY.d).padStart(2, '0'));
-const anPct = (n) => (S.lang === 'ru' ? `${n} %` : `${n}%`);
+const anPct = (n) => percentText(n);
 /* a category share is shown with the two decimals of the strip and the category rows, never rounded to a whole percent */
 const anShare = (value) => anPct(localizedPercent(value / D.expense * 100));
 const anRecords = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
