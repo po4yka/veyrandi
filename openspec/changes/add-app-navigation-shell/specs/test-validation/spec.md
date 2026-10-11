@@ -235,3 +235,19 @@ Every normal Simulator lane SHALL verify its generated xcresult summary before r
 - **WHEN** the dedicated ipad lane selects the orientation regression
 - **THEN** it uses the exact selector `VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose`
 - **AND** the result tree still proves that method executed and passed, while all and ui keep the complete UI bundle
+
+### Requirement: Owned-phone appearance preflight and complete run capacity
+
+After booting its exact job-owned phone, Apple CI SHALL perform one live CLI Dark then Light transition before testing. It SHALL retain both appearance getters and actual screenshots, using the built-in Settings app only as a diagnostic foreground surface and terminating it before tests. It SHALL not override the application style, retry a failed test, restart a shared service, erase data, or weaken the actual-canvas oracle. This initialization remains an experiment until exact-head native tests pass. The full phone step SHALL allow fifty minutes while retaining every test and diagnostics collection. The job, host-lock and intended validation-run budgets SHALL remain unchanged.
+
+#### Scenario: Getter Dark with actual Light canvas
+
+- **WHEN** a hosted run requests Dark and reads a Dark provider but the actual opaque canvas remains Light
+- **THEN** the strict UI test still fails
+- **AND** the next run's one-time owned-device CLI preflight retains actual mode images without claiming the getter proves delivery
+
+#### Scenario: Full phone flow exceeds the earlier deadline
+
+- **WHEN** the previous thirty-five-minute run is cancelled while Settings privacy is still executing
+- **THEN** the complete phone gate retains its forty-nine UI cases, seven E2E cases and thirty-four snapshot cases within a fifty-minute step budget
+- **AND** the larger capacity is separate from the five observed mode failures and does not make them pass

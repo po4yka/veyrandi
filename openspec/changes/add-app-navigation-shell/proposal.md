@@ -61,6 +61,8 @@ A separate deterministic integration regression covers pre-existing invalid HTTP
 
 Normal Simulator commands verify actual xcresult counts before reporting success. The dedicated iPad lane also requires its ten known passed cases. Empty, skipped, or incomplete successful Xcode commands fail validation, with unique JSON sidecars retained for diagnosis. Recording keeps its separate expected-failure boundary.
 
+Apple CI initializes only its newly booted owned phone with one live CLI Dark→Light cycle and retains actual Settings screenshots before terminating Settings. Strict application canvas tests remain the delivery oracle. A separate fifty-minute phone capacity accommodates the observed unfinished full flow without changing cases, assertions or diagnostics. The preflight is an experiment until exact-head native acceptance; it does not erase the previous five mode failures.
+
 The follow-up also corrects native toolbar packing on smaller iPads: move More beside the avatar at regular width, remove the fixed spacer, and keep Context and Add at the trailing edge. Compact width keeps More at the trailing edge. Transactions keeps one custom Search trigger and places the native searchable field in the navigation drawer. This uses one API path for iOS 26 and 27 and preserves sidebar adaptation.
 
 Normal Apple CI also runs the dedicated 11-inch iPad lane after the full phone gate so the regular-width toolbar regression is protected in automation. Both devices belong to the same validation job and use the fixed iOS 27 runtime; recording remains separate.
