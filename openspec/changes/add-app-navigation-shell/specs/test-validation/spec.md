@@ -96,13 +96,14 @@ E2e tests SHALL inspect the system app-switcher card of the installed applicatio
 
 ### Requirement: Installed iPad UI lane
 
-The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, native Search activation and Cancel in both orientations and at largest Russian text, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance. Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in Dark appearance with the fixed iOS 27 rendering runtime after the full phone gate. It SHALL retain both result bundles and clean up only the exact device identifiers created by that job. Snapshot recording SHALL not run the iPad acceptance lane.
+The test runner SHALL offer an ipad lane for the existing UI bundle. It SHALL reject a phone destination before building that lane. The lane SHALL exercise the five destinations and root controls, native Search activation and Cancel in both orientations and at largest Russian text, sheet dismissal, and stack retention while changing native sidebar or tab presentation and orientation. It SHALL include the native Portrait-cleanup regression after all four supported iPad poses, bringing the selected lane to ten cases. Shared adaptive UI scenarios SHALL also run in the normal UI and full gates, without skipped tests. Screenshots SHALL show the native chrome in normal and larger text and the dark appearance. Normal Apple CI SHALL run the ipad lane on a separate, job-owned 11-inch iPad in Dark appearance with the fixed iOS 27 rendering runtime after the full phone gate. It SHALL retain both result bundles and clean up only the exact device identifiers created by that job. Snapshot recording SHALL not run the iPad acceptance lane.
 
 #### Scenario: iPad validation
 
 - **WHEN** the ipad lane runs on a dedicated supported iPad Simulator
 - **THEN** its installed-app navigation, toolbar, sheet, and orientation scenarios pass
 - **AND** screenshot evidence includes the native sidebar or top tab bar
+- **AND** its native orientation regression proves canonical Portrait cleanup after all four supported iPad poses
 
 #### Scenario: CI protects regular-width toolbar behavior
 
@@ -151,3 +152,86 @@ The repository check SHALL compile Swift package tests with at most four jobs an
 - **WHEN** the repository check runs the shared test suite while another task uses the host
 - **THEN** Swift Testing uses a maximum parallelization width of four
 - **AND** all shared cases and the unchanged production coverage floor remain required
+
+### Requirement: Retained combined package coverage diagnostics
+
+The repository check SHALL preserve the combined report from all seven package test bundles at `.local-output/package-coverage.json` before the coverage verifier runs. The verifier SHALL report the exact covered and executable production line counts with the measured percentage and existing floor. Normal Apple CI SHALL include that exact report in its always-run diagnostics upload, including when the floor fails. The production coverage algorithm and floor SHALL remain unchanged.
+
+#### Scenario: Coverage floor failure after passing tests
+
+- **WHEN** all package tests pass but combined production coverage is below the tracked floor
+- **THEN** validation fails with the exact covered and executable line counts
+- **AND** the byte-identical combined report already exists at `.local-output/package-coverage.json` and remains available for the always-run CI upload
+- **AND** the failure does not lower the floor or claim an unobserved missing-line cause
+
+### Requirement: Canonical portrait isolation for rotating fixtures
+
+Rotating shell UI fixtures SHALL use their dedicated destination in canonical Portrait before work and return it to Portrait after work, including after failure. They SHALL not promise to preserve an original physical pose reported as Unknown or infer upside-down orientation from UIImage.up, which the observed SDK capture also uses for inverted pixels. Failure-safe cleanup SHALL use a synchronous nonisolated global native Portrait setter, without capturing the test instance, a speculative pose mapper, unchecked Sendable, an asynchronous actor hop, or a synchronous waiter. It SHALL retain actual bitmap evidence in an XCTest activity. The native regression SHALL check the concrete Portrait getter, screen metadata and portrait app window, with pre/post PNG inspection. Existing fail-fast, appearance, OCR, bounds, and ink assertions SHALL remain unchanged.
+
+#### Scenario: Unknown provider after rotation
+
+- **WHEN** a dedicated fixture starts in Portrait, rotates, and the provider is set to Unknown without changing the actual pose
+- **THEN** cleanup returns the actual screen and app window to canonical Portrait
+- **AND** it does not treat Unknown getter readback as successful cleanup
+
+#### Scenario: Supported device poses return to Portrait
+
+- **WHEN** the regression exercises four supported iPad poses or three supported phone poses
+- **THEN** cleanup returns to canonical Portrait after each pose
+- **AND** it does not require UIImage.down to encode upside-down pixels or claim to preserve an unobservable original pose
+- **AND** the actual pre/post PNG evidence does not claim that a separate OCR or system appearance failure is resolved
+
+#### Scenario: Fail-fast assertion still cleans up
+
+- **WHEN** an async main-actor UI test fails with continueAfterFailure disabled
+- **THEN** synchronous cleanup returns to Portrait without waiting for a teardown task on the held actor
+- **AND** the earlier natural old-getter red and interrupted async cleanup remain historical evidence, without crediting diagnostic SIGTERM as natural cleanup or green
+
+### Requirement: Atomic counters for concurrent package coverage
+
+Shared test coverage instrumentation SHALL update profile counters atomically when test cases run concurrently. The installed Swift SDK SHALL support the test-only LLVM atomic counter option, verified by its option help and a bounded real multithreaded profile probe before the repository command adopts it. Compilation jobs, Swift Testing width, all seven bundles, coverage exports, production filtering, assertions, and the tracked floor SHALL remain unchanged.
+
+#### Scenario: Concurrent instrumented calls
+
+- **WHEN** four workers call the same instrumented Swift branch a known number of times
+- **THEN** atomic instrumentation records the exact call count and uses atomic counter instructions
+- **AND** the probe is compiler evidence rather than shared-suite or hosted acceptance
+
+#### Scenario: Repeated full package coverage
+
+- **WHEN** the full seven-bundle package suite runs three times with unchanged source and atomic instrumentation
+- **THEN** every test and the existing production coverage floor remain required on every run
+- **AND** the exact combined counts and detailed counters for the two observed variable files are checked for impossible unsigned underflow
+- **AND** a remaining coverage failure is reported rather than hidden with test-only count boosting or a lower floor
+
+### Requirement: Deterministic invalid HTTP completion regression
+
+Integration regression tests SHALL exercise completion with no error and no HTTP response before the existing body collector's continuation starts. The test SHALL assert the existing typed `FXError.invalidResponse` result through its native delegate completion and start interfaces. It SHALL not rely on late cancellation callbacks to cover that failure boundary. This is coverage of pre-existing correct behavior, with no production change or fabricated behavior red.
+
+#### Scenario: Response-free completion before registration
+
+- **WHEN** native completion reports no error before registration and no HTTP response was received
+- **THEN** starting the continuation delivers `FXError.invalidResponse`
+- **AND** the test does not start a network request or change production behavior, assertions, or the coverage floor
+
+### Requirement: Actual normal-lane result verification
+
+Every normal Simulator lane SHALL verify its generated xcresult summary before reporting success. The result SHALL be Passed, with a positive total, every test passed, and no failed, skipped, or expected failures. The dedicated ipad lane SHALL also verify exactly ten distinct known passed UI cases in the SDK test tree, including orientation restoration. A successful Xcode exit alone SHALL not earn acceptance. Unique summary and iPad test-tree sidecars SHALL be retained with CI diagnostics on success or failure. Recording remains a separate command with its existing expected-failure verifier.
+
+#### Scenario: Successful Xcode command executed no tests
+
+- **WHEN** Xcode exits successfully but the actual result summary reports zero tests
+- **THEN** the normal runner fails without reporting a lane pass
+- **AND** it retains the result summary for diagnosis
+
+#### Scenario: Incomplete or skipped iPad acceptance
+
+- **WHEN** Xcode exits successfully but the iPad report has nine cases, a skip, an expected failure, or a different case inventory
+- **THEN** the dedicated lane fails
+- **AND** a complete SDK report with the ten known distinct passed cases passes the verifier without being treated as mock live proof
+
+#### Scenario: Exact orientation method selection
+
+- **WHEN** the dedicated ipad lane selects the orientation regression
+- **THEN** it uses the exact selector `VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose`
+- **AND** the result tree still proves that method executed and passed, while all and ui keep the complete UI bundle

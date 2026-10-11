@@ -51,6 +51,16 @@ The follow-up also sizes the CI semantic-analysis and job time limits from the o
 
 All six repository Xcode entrypoints explicitly limit compiler workers to four. Command-routing red/green verifies the actual arguments without compiling source or changing native test assertions. This correction preserves the machine-wide gate and does not claim to resolve Simulator appearance delivery.
 
+Coverage failure diagnostics preserve the existing combined seven-bundle JSON before verification and include it in the always-run CI artifact upload. The verifier prints exact production line counts. The floor and coverage algorithm remain unchanged; this evidence boundary does not claim to resolve the hosted missing-line deficit.
+
+Rotating fixtures normalize their dedicated Simulator to Portrait before work and return to canonical Portrait after work. A native cleanup regression covers the observed Unknown boundary after four iPad or three phone poses. The speculative original-pose mapper is removed because actual upside-down pixels can carry up metadata. Original Unknown/upside-down physical-pose preservation is outside this fixture promise; app rendering, OCR, color and real appearance assertions remain unchanged.
+
+Concurrent shared coverage uses SDK-verified atomic profile counters in test builds. Repeated full-suite checks retain all cases, worker limits, and the floor while checking exact counts and impossible counter underflow. This instrumentation correction changes no financial source or native rendering and adds no tests to raise a percentage.
+
+A separate deterministic integration regression covers pre-existing invalid HTTP completion before continuation registration. It asserts the existing typed failure instead of depending on late cancellation callbacks. It changes no production behavior and does not resolve the remaining derived coverage-mapping diagnostic.
+
+Normal Simulator commands verify actual xcresult counts before reporting success. The dedicated iPad lane also requires its ten known passed cases. Empty, skipped, or incomplete successful Xcode commands fail validation, with unique JSON sidecars retained for diagnosis. Recording keeps its separate expected-failure boundary.
+
 The follow-up also corrects native toolbar packing on smaller iPads: move More beside the avatar at regular width, remove the fixed spacer, and keep Context and Add at the trailing edge. Compact width keeps More at the trailing edge. Transactions keeps one custom Search trigger and places the native searchable field in the navigation drawer. This uses one API path for iOS 26 and 27 and preserves sidebar adaptation.
 
 Normal Apple CI also runs the dedicated 11-inch iPad lane after the full phone gate so the regular-width toolbar regression is protected in automation. Both devices belong to the same validation job and use the fixed iOS 27 runtime; recording remains separate.
