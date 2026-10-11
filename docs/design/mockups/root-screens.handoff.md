@@ -1589,6 +1589,14 @@ Sources: the documentation audit of 2026-10-11 (DESIGN.md §4 named the old defa
 - F-079, the hub (Flow text, motion board, decisions), the widgets fixture and handoff, and the mockups README follow the same facts.
 - Earlier dated sections of this handoff stay as records; superseded statements now say so.
 
+### Clean-up (audit, 2026-10-11)
+
+- `CASH_COL` (0.62) names the column width share that the comment called "two thirds"; the future stubs use it too. `cashGeometry()` returns `dot` (the income dot row, base + 8 pt) for the dots and the ring.
+- The dimmed list of a selection no longer holds `.cash-break` and an override after it.
+- The Over time Show as list says that it opens a sheet (`aria-haspopup="dialog"`), like the Flow one.
+- Assets shares are computed in cents, so the parts make up the total exactly.
+- The weekly totals (`D.weeks`, `cashWeek()`) are not dead code: the month story and the hub planned chart read them; their comment now says so.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

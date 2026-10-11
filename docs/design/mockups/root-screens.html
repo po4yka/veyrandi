@@ -221,7 +221,7 @@ svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
 .cash-svg .lbl{font:400 12px var(--font-content);fill:var(--cash-secondary);font-variant-numeric:tabular-nums}.cash-svg .lbl.cur{fill:var(--cash-ink);font-weight:600}
 .cash-svg .grid{stroke:var(--cash-track);stroke-width:1}.cash-svg .grid.zero{stroke:var(--cash-rule)}
 .cash-svg .future{fill:var(--cash-track)}
-.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over,.cash-svg.picking .cash-break{opacity:.28}.cash-svg.picking .cash-break{opacity:1}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
+.cash-svg .cash-col{fill:var(--cash-ink);transform-box:fill-box;transform-origin:50% 100%;transition:opacity var(--mo-dur-short) var(--mo-ease)}.cash-svg.picking .cash-col,.cash-svg.picking .lbl.over{opacity:.28}.cash-svg .cash-break{fill:var(--cash-surface,var(--lead))}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
 .cash-svg .cash-avg{stroke:var(--cash-secondary);stroke-width:1;stroke-dasharray:3 3}
 .cash-svg .cash-guide{stroke:var(--cash-secondary);stroke-width:1}.cash-svg .cash-ring{fill:none;stroke:var(--cash-pos);stroke-width:1.5}
 .cash-svg .cash-pill{fill:var(--cash-band)}.cash-svg .lbl.pill{font-size:11px;font-weight:600;fill:var(--cash-secondary)}
@@ -3316,6 +3316,7 @@ function valuationBasis() {
 const upRow = (u, o = {}) => { if (u.planId) return recUpRow(u, o); /* LANE:records */ const full = `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}`; return row({ key: 'occurrence:' + u.mo + ':' + u.d + ':' + u.n, lead: glyph(u.c, { ring: true }), t: esc(u.n), s: o.inDay ? `${categoryName(u.c)} · ${tr(u.kind === 'planned' ? 'Planned, not paid' : u.kind) /* LANE:records: every planned item reads Planned, not paid */}` : full, ds: full, amt: m(u.v) }); };
 
 /* ===== Overview ===== */
+/* the weekly totals of the month story (anStoryData) and of the hub's planned chart; Over time reads cashDay */
 function cashWeek(index) {
   const week = D.weeks[index];
   if (!week) return null;
@@ -3360,16 +3361,17 @@ function cashGeometry(W, len, covered, days, values, xl) {
   const max = Math.max(100, clip ? sorted[1] : sorted[0] || 0, average), rough = max / 3, mag = 10 ** Math.floor(Math.log10(rough));
   const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= rough), hi = Math.ceil(max / step) * step;
   const ticks = []; for (let k = 0; k * step <= hi; k++) ticks.push(k * step);
-  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
+  return { W, H, fs, base, top, px1, len, covered, days, ticks, hi, dot: base + 8, slot: px1 / len, X: (d) => d / len * px1, Y: (v) => base - Math.min(v, hi) / hi * (base - top) };
 }
 function cashModel() {
   const len = TODAY.d + TODAY.daysLeft, days = Array.from({ length: TODAY.d }, (_, i) => cashDay(i + 1));
   return { len, days, g: cashGeometry(ipdChartW(400), len, TODAY.d, cashAxisDays(), days.map((t) => t.expMinor), S.size === 'xxL') };
 }
-/* One capsule column: the bar width is two thirds of a day slot; a short column keeps a round end. */
+/* One capsule column: the bar is CASH_COL of a day slot wide, and the future stubs use the same width; a short column keeps a round end. */
+const CASH_COL = 0.62;
 function cashColumn(g, t) {
   if (!t || t.expMinor <= 0) return null;
-  const w = Math.max(4, g.slot * 0.62), h = Math.max(3, g.base - g.Y(t.expMinor));
+  const w = Math.max(4, g.slot * CASH_COL), h = Math.max(3, g.base - g.Y(t.expMinor));
   return { x: g.X(t.day - 1) + (g.slot - w) / 2, y: g.base - h, w, h, r: Math.min(w / 2, h / 2) };
 }
 /* The selection (owner decision 2026-10-11, the Health idiom): a guide line drops from the top of the plot to the day, the other days dim (CSS on .picking), and the selected column unfolds into its categories, largest at the bottom, with 1.5 pt surface gaps inside the capsule. An income day also rings its dot. */
@@ -3377,7 +3379,7 @@ function cashMarker(g, t, uid = 'root') {
   if (!t) return '';
   const f = (n) => n.toFixed(1), cx = f(g.X(t.day - 0.5)), col = cashColumn(g, t);
   const guide = `<line class="cash-guide" x1="${cx}" y1="0" x2="${cx}" y2="${f(col ? col.y - 3 : g.base)}"/>`;
-  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.base + 8}" r="5.5"/>` : '';
+  const ring = t.incMinor > 0 ? `<circle class="cash-ring" cx="${cx}" cy="${g.dot}" r="5.5"/>` : '';
   if (!col) return guide + ring;
   const parts = cashParts(t), total = parts.reduce((a, [, v]) => a + v, 0);
   let y = col.y + col.h;
@@ -3386,7 +3388,7 @@ function cashMarker(g, t, uid = 'root') {
 }
 /* Without days (hidden mode) only the gridlines, the future stubs, and the dates draw. The average sits in a capsule in the label gutter, and a tick label that would touch it gives way. */
 function cashPlot(g, days, t) {
-  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * 0.62);
+  const f = (n) => n.toFixed(1), shown = days.length > 0, ay = g.Y(cashAverageMinor()), stub = Math.max(4, g.slot * CASH_COL);
   const grid = g.ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(g.Y(v))}" x2="${f(g.px1)}" y2="${f(g.Y(v))}"/>${shown && Math.abs(g.Y(v) - ay) > g.fs + 2 ? `<text x="${g.W}" y="${f(g.Y(v) + g.fs * 0.36)}" text-anchor="end" class="lbl">${esc(compactMoney(v / 100))}</text>` : ''}`).join('');
   const future = Array.from({ length: g.len - g.covered }, (_, i) => `<rect class="future" x="${f(g.X(g.covered + i) + (g.slot - stub) / 2)}" y="${g.base - 3}" width="${f(stub)}" height="3" rx="1.5"/>`).join('');
   const columns = days.map((d) => {
@@ -3396,7 +3398,7 @@ function cashPlot(g, days, t) {
     if (d.expMinor <= g.hi) return col;
     return `${col}<rect class="cash-break" x="${f(c.x - 1)}" y="${g.top + 7}" width="${f(c.w + 2)}" height="2.5"/><text x="${f(c.x)}" y="${g.top - 5}" class="lbl over">${esc(compactDelta(d.expMinor / 100))}</text>`;
   }).join('');
-  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.base + 8}" r="3"/>`).join('');
+  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(g.X(d.day - 0.5))}" cy="${g.dot}" r="3"/>`).join('');
   const pw = g.W - g.px1 - 6, avg = shown ? `<line class="cash-avg" x1="0" y1="${f(ay)}" x2="${f(g.px1)}" y2="${f(ay)}"/><rect class="cash-pill" x="${f(g.px1 + 6)}" y="${f(ay - g.fs * 0.75)}" width="${f(pw)}" height="${f(g.fs * 1.5)}" rx="${f(g.fs * 0.75)}"/><text x="${f(g.px1 + 6 + pw / 2)}" y="${f(ay + g.fs * 0.34)}" text-anchor="middle" class="lbl pill">${esc(tr('avg'))}</text>` : '';
   const axis = g.days.map((d) => `<text x="${f(g.X(d - 0.5))}" y="${g.H - 3}" text-anchor="middle" class="lbl${d === g.covered ? ' cur' : ''}">${d}</text>`).join('');
   return `<svg class="cash-svg${t ? ' picking' : ''}" viewBox="0 0 ${g.W} ${g.H}" aria-hidden="true" focusable="false">${grid}${future}${avg}${columns}<g class="cash-mark">${cashMarker(g, t)}</g>${dots}${axis}</svg>`;
@@ -3405,7 +3407,7 @@ function cashChart() {
   const { days, g } = cashModel(), selected = cashDay(UI.cashSelection);
   const scrub = `<input type="range" class="cash-scrub" min="1" max="${TODAY.d}" step="1" value="${selected ? selected.day : TODAY.d}" aria-label="${esc(tr('Day'))}" aria-valuetext="${esc(cashDayLabel(selected || days[TODAY.d - 1]))}" style="left:0;width:${(g.X(TODAY.d) / g.W * 100).toFixed(2)}%;height:${((g.base + 14) / g.H * 100).toFixed(2)}%">`;
   const card = selected ? `<section class="cash-selected" aria-label="${esc(tr("Selected day"))}"><h3>${msg('cashSelected', {dates:selected.dates})}</h3><p>${msg('cashSources', {count:selected.records.length})}</p><div class="cash-actions">${selected.records.length ? actionButton('Show operations', 'cash-operations') : ''}${actionButton('Clear selection', 'cash-clear')}</div></section>` : '';
-  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list')}</div></div>`;
+  return `<div class="cash-chart"><div class="cash-readout">${cashReadout(selected)}</div><div class="cash-plot" role="group" aria-label="${esc(tr("Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income"))}">${cashPlot(g, days, selected)}${scrub}</div>${card}<div class="cash-actions">${actionButton('Show as list', 'cash-list', 'aria-haspopup="dialog"')}</div></div>`;
 }
 function hiddenCashChart() {
   const g = cashGeometry(ipdChartW(400), TODAY.d + TODAY.daysLeft, TODAY.d, cashAxisDays(), [], S.size === 'xxL');
@@ -5996,7 +5998,7 @@ function ovWeekTile(mode = 'normal') {
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
 function ovGrowthMonths() {
-  const ends = [...D.trend.map(([iso, v]) => [iso, v]), [TODAY_ISO, D.netWorth]];
+  const ends = [...D.trend, [TODAY_ISO, D.netWorth]];
   return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
 }
 function ovGrowthTile() {
@@ -6012,9 +6014,10 @@ function ovAssetsTile() {
   const tile = (chart) => ovTile({ ...OV_META.assets, scope: `${tr('As of')} ${fixtureDate(TODAY.label)}`, figure: hero(D.assets), chart });
   if (D.assets === null) return tile('');
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
-  const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]);
-  const parts = all.slice(0, 3), rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
-  const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1]), D.assets);
+  const cents = (v) => Math.round(v * 100), total = cents(D.assets);
+  const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, cents(a.v) + (a.gelPart ? cents(a.gelPart * D.rateGEL) : 0)]), ...D.investments.map((x) => [x.n, cents(x.v)])].sort((a, b) => b[1] - a[1]);
+  const top = all.slice(0, 3), rest = total - top.reduce((s, x) => s + x[1], 0), shown = (rest > 0 ? [...top, [tr('Other'), rest]] : top).map(([n, v]) => [n, v / 100]);
+  const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1] * 100), total);
   if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
   const tone = [1, 0.8, 0.64, 0.5]; /* ink strengths that keep 3:1 against the tile in both appearances */
   const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
