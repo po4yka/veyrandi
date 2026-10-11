@@ -1,4 +1,4 @@
-import Foundation
+import CoreGraphics
 
 /// Test-only reading of native OCR observations. The expected phrase is never an input.
 enum ShellTextReading {
