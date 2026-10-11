@@ -341,7 +341,7 @@ The full SDK artifact upload SHALL allow ten minutes. Its contents, action, cond
 
 ### Requirement: Bounded nonempty Python source-check runner
 
-The complete source-check Python runner SHALL execute every discovered test ID with at most four concurrent worker processes regardless of host CPU count. It SHALL reject zero discovered tests and continue to reject test failures, import errors, count mismatches and missing worker results. It SHALL retain parallel batching and SHALL NOT narrow test selection or change application behavior.
+The complete source-check Python runner SHALL execute every discovered test ID with at most four concurrent worker processes regardless of host CPU count. It SHALL reject zero discovered tests and continue to reject test failures, import errors, count mismatches and missing worker results. It SHALL retain the caller working directory in parent discovery and worker import paths, as the original module-entry unittest discovery command did. It SHALL retain parallel batching and SHALL NOT narrow test selection or change application behavior.
 
 #### Scenario: High-core host
 
@@ -354,3 +354,9 @@ The complete source-check Python runner SHALL execute every discovered test ID w
 - **WHEN** the selected source-test directory discovers zero tests
 - **THEN** the runner exits nonzero with an explicit diagnostic
 - **AND** it does not report a successful complete Source check
+
+#### Scenario: Tests import a package in the caller directory
+
+- **WHEN** the public runner is launched by absolute script path from a caller directory whose separate test directory imports a sibling package
+- **THEN** parent discovery and child execution both resolve that caller package
+- **AND** every case executes without suppressing or excluding import errors

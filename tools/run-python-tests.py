@@ -15,6 +15,8 @@ import unittest
 
 BATCH = 16
 directory = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'tests').resolve()
+# Script entry does not add caller CWD, unlike the original python -m unittest command.
+sys.path.insert(0, str(pathlib.Path.cwd()))
 loader = unittest.TestLoader()
 suite = loader.discover(str(directory), top_level_dir=str(directory))
 

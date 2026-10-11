@@ -40,6 +40,26 @@ class PythonTestRunnerTests(unittest.TestCase):
         self.assertIn("test_broken", result.stderr)
         self.assertIn("broken on import", result.stderr)
 
+    def test_absolute_script_entry_preserves_caller_package_imports(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            support = root / "caller_support"
+            support.mkdir()
+            (support / "__init__.py").write_text("VALUE = 42\n")
+            tests = root / "tests"
+            tests.mkdir()
+            (tests / "test_import.py").write_text(
+                "import unittest\nfrom caller_support import VALUE\n"
+                "class ImportTests(unittest.TestCase):\n"
+                "    def test_value(self): self.assertEqual(VALUE, 42)\n")
+            environment = dict(os.environ)
+            environment.pop("PYTHONPATH", None)
+            result = subprocess.run([sys.executable, str(RUNNER), str(tests)], cwd=root,
+                                    env=environment, capture_output=True, text=True, timeout=120)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("Ran 1 tests", result.stdout)
+            self.assertIn("0 import errors", result.stdout)
+
     def test_empty_discovery_fails_instead_of_claiming_success(self):
         result = self.run_suite({})
         self.assertNotEqual(result.returncode, 0)
