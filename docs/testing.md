@@ -127,10 +127,25 @@ the sheets, and the menus. It runs the sheets and menus at the default text size
 largest accessibility size, and in Russian at the largest size. It does not enforce the
 contrast, Dynamic Type, and clipped-text types on every screen: on the shell they report
 only text that the system draws (toolbar items, the Settings form, and the empty-state
-view). The Add sheet and the longest empty roots check title and message bounds at the largest size (`ShellSheetTests` and `ShellEmptyStateTests`).
-Vision also checks the complete rendered titles and descriptions in English and Russian, in both device
-appearances and orientations. AX exposes complete labels even when the pixels have an
-ellipsis. `ShellAddInkTests` checks the actual button ink in both appearances.
+view). The Add sheet checks complete title and message bounds at the largest size
+(`ShellSheetTests`). The longest empty roots reach each complete phrase separately
+by native scrolling inside the unobscured content viewport (`ShellEmptyStateTests`).
+Vision checks semantic completeness of the actual titles and descriptions in English
+and Russian, in both device appearances and orientations. Exact canonical AX labels,
+full element-capture geometry, opaque appearance checks and native crops remain required.
+Root OCR intersects its title region with the actual visible viewport on the capture grid;
+blank AX leading outside that viewport is allowed only when the entire phrase is read in
+the visible ROI. An empty ROI, missing line or ellipsis still fails. The original PNG and
+its orientation remain unchanged. AX alone can expose complete text while the pixels have
+an ellipsis. The test-only reading
+helper permits Unicode lowercase and a single line-end ASCII hyphen followed by a raw
+lowercase continuation on a geometrically separate line. It never receives the expected
+phrase. Same-row fragments and ambiguous row geometry prevent hyphen joining. Word-internal
+or double hyphens remain; an ambiguous wrapped lexical hyphen cannot match a canonical
+hyphenated phrase. Ellipsis, omitted syllables or words, diacritics and confusable letters
+are not repaired. Raw OCR strings and boxes remain
+attached. `ShellTextReadingTests` checks these pure boundaries; it does not prove native
+rendering. `ShellAddInkTests` checks the actual button ink in both appearances.
 The clipped-text audit is not used for the sheet: it reports
 the English message while the whole text is visible.
 The audit does not replace VoiceOver speech, the reading order by ear, or the focus return

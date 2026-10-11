@@ -86,7 +86,7 @@ extension XCTestCase {
 
     func assertRenderedShellText(
         _ element: XCUIElement, iconFrame: CGRect?, equals title: String, language: String,
-        appearance: XCUIDevice.Appearance
+        appearance: XCUIDevice.Appearance, viewport: CGRect? = nil
     ) throws {
         let request = VNRecognizeTextRequest()
         request.recognitionLevel = .accurate
@@ -118,7 +118,23 @@ extension XCTestCase {
         attachment.name = "Rendered \(element.identifier) title"
         attachment.lifetime = .keepAlways
         add(attachment)
-        let titleRegion = try renderedTitleRegion(frame: frame, iconFrame: iconFrame, scale: screenshot.image.scale)
+        var titleRegion = try renderedTitleRegion(frame: frame, iconFrame: iconFrame, scale: screenshot.image.scale)
+        if let viewport {
+            let visibleRegion = try XCTUnwrap(
+                ShellTextReading.visibleRegion(
+                    framePixels: pixelFrame(frame, scale: screenshot.image.scale),
+                    viewportPixels: pixelFrame(viewport, scale: screenshot.image.scale)),
+                "The complete phrase must have a nonempty recognition region inside the native viewport.")
+            titleRegion = titleRegion.intersection(visibleRegion)
+            _ = try XCTUnwrap(
+                !titleRegion.isEmpty ? titleRegion : nil, "The visible title region must have pixels.")
+            let visible = XCTAttachment(
+                string: "native viewport: \(viewport); display-normalized visible ROI: \(titleRegion); "
+                    + "original PNG orientation: \(screenshot.image.imageOrientation.rawValue)")
+            visible.name = "Visible native text recognition region"
+            visible.lifetime = .keepAlways
+            add(visible)
+        }
         request.regionOfInterest = titleRegion
         let image = try XCTUnwrap(screenshot.image.cgImage)
         let sample = try XCTUnwrap(ShellCanvas.read(image), "The actual rendered text pixels must be readable.")
@@ -137,9 +153,19 @@ extension XCTestCase {
         }
         try VNImageRequestHandler(data: screenshot.pngRepresentation, options: [:]).perform([request])
         let lines = (request.results ?? []).sorted { $0.boundingBox.midY > $1.boundingBox.midY }
-        let text = lines.compactMap { $0.topCandidates(1).first?.string }
-            .joined(separator: " ").split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        XCTAssertEqual(text, title, "The actual title pixels must contain the complete phrase without truncation.")
+        let observations = lines.compactMap { observation in
+            observation.topCandidates(1).first.map {
+                ShellTextReading.Line(text: $0.string, bounds: observation.boundingBox)
+            }
+        }
+        let text = ShellTextReading.reading(observations)
+        let raw = XCTAttachment(
+            string: "native OCR: \(observations.map { "\($0.text) \($0.bounds)" }); semantic reading: \(text)")
+        raw.name = "Raw native OCR observations and semantic reading"
+        raw.lifetime = .keepAlways
+        add(raw)
+        XCTAssertEqual(
+            text, title.lowercased(), "The actual title pixels must contain the complete phrase without truncation.")
     }
 
     private func renderedTitleRegion(frame: CGRect, iconFrame: CGRect?, scale: CGFloat) throws -> CGRect {

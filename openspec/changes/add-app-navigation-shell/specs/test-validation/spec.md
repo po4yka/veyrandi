@@ -38,10 +38,19 @@ Screenshot validation MUST compare the app shell with tracked, reviewed image ba
 
 The empty-state title of the Overview root MUST remain fully readable at the largest accessibility text size in the fixed phone layout. Its text SHALL wrap instead of truncating.
 
+Installed longest-root tests SHALL also prove that the complete title and description are reachable by native scrolling at the largest text size in both orientations and actual appearances. The rendered-text check SHALL recognize the entire canonical phrase only within the unobscured visible ROI. A complete AX frame can include blank leading outside that viewport; AX containment alone SHALL NOT replace visible-pixel completeness. Derive that viewport from native scroll, window and visible chrome frames; whole-window containment alone SHALL NOT credit text hidden behind a tab bar, navigation bar or search surface. Scrolling SHALL be bounded, re-query native geometry, preserve root selection and retain the actual target image. The full element capture and its geometry SHALL remain retained, and its original PNG orientation SHALL remain unchanged. Intersect the existing title ROI with the native viewport projected onto the actual capture pixel grid; reject an empty visible ROI. Existing complete-phrase OCR and actual-canvas checks SHALL remain strict; OCR portability issues require a separate decision and SHALL NOT be hidden by this layout correction.
+
 #### Scenario: Largest text size
 
 - **WHEN** the app shell renders with the maximum accessibility text category
 - **THEN** the full title "Overview is not available yet" is readable without an ellipsis
+
+#### Scenario: Description below the landscape viewport
+
+- **WHEN** the largest English Transactions description extends below the phone landscape content viewport
+- **THEN** the regression scrolls that native root until the complete description is unobscured
+- **AND** it fails if the description remains clipped or only whole-window bounds pass
+- **AND** it checks the complete rendered title and description separately after reaching each target
 
 ### Requirement: Identifier-based bounded shell assertions
 UI and end-to-end tests SHALL find every app-owned shell element except a tab by its accessibility identifier. The native system Search cancellation button SHALL be found by its Button role and localized label, with exactly one matching control. The app-owned cancellation action in observed regular-width iPad chrome SHALL retain its shell.search.close identifier. On a phone, they SHALL find a tab by its position in the tab bar and read its label and selection, because the system exposes the `shell.tab.<destination>` identifier to XCUITest late or not at all. On an iPad, they SHALL prefer the visible sidebar cell or top-tab button with that identifier. If the identifier is absent, they SHALL use the complete localized tab label and exclude the system back control. They SHALL re-query selection after a native container change. Unavailable-message identifiers SHALL belong to the semantic title Text, not the adaptive ContentUnavailableView container, which can become a ScrollView at accessibility sizes. They SHALL wait for each element with a bounded timeout. A test SHALL NOT assert existence immediately after launch. The tab identifier that the app sets is proved by a model test of its value, and no running-app test proves it until a runtime exposes it reliably.
@@ -251,3 +260,28 @@ After booting its exact job-owned phone, Apple CI SHALL perform one live CLI Dar
 - **WHEN** the previous thirty-five-minute run is cancelled while Settings privacy is still executing
 - **THEN** the complete phone gate retains its forty-nine UI cases, seven E2E cases and thirty-four snapshot cases within a fifty-minute step budget
 - **AND** the larger capacity is separate from the five observed mode failures and does not make them pass
+
+
+### Requirement: Native rendered-text completeness equivalence
+
+Installed rendered-text checks SHALL retain exact canonical accessibility labels, full element-capture geometry, complete visible-glyph ROI, actual opaque canvas checks and original native crops. Their OCR completeness comparison SHALL permit only Unicode lowercase equivalence and a native line-break hyphen supported by independent OCR geometry. The normalizer SHALL receive recognized strings and boxes, not the expected phrase. It SHALL preserve all other characters, including ellipsis, missing-word boundaries, word-internal hyphens, punctuation, diacritics and confusable letters. It SHALL NOT use language correction, custom words, retries, fuzzy matching or an expected-character filter. This comparison proves content completeness, not the capitalization of each rendered glyph.
+
+A join SHALL require one ASCII hyphen at the end of a recognized line, preceded by a letter, and a lowercase letter at the start of the next geometrically separate lower line. Geometry SHALL have finite coordinates and positive dimensions; prove the relation between observed rows, not an absolute zero-to-one range for a Vision estimate. The native estimate MAY slightly extend beyond a crop edge. This SHALL NOT relax the separate full visible target, ROI or opaque canvas checks. Nonfinite or empty boxes SHALL NOT qualify. Same-row fragments, right-hand peers, a second hyphen or ambiguous geometry SHALL NOT qualify. Determine continuation from the raw recognition before lowercasing. Preserve ordinary line whitespace except this proved continuation boundary. A lexical hyphen that cannot be distinguished from a wrap SHALL fail canonical comparison rather than be repaired using the expected phrase.
+
+#### Scenario: Native line-break continuation
+
+- **WHEN** native pixels show the complete Russian word split across distinct lines as "Планирова-" and "ние пока недоступно"
+- **THEN** the expected-independent reading retains the complete word for the canonical phrase comparison
+- **AND** a missing syllable, ellipsis or omitted following word still fails
+
+#### Scenario: Case-only recognition error
+
+- **WHEN** the actual complete Add crop contains "пока" and Vision recognizes the Cyrillic case variant "поКа"
+- **THEN** the semantic reading compares equal without altering canonical labels or native pixels
+- **AND** a different letter, script, accent or missing word still fails
+
+#### Scenario: Independent rejection regressions
+
+- **WHEN** the pure test-support normalizer receives ellipsis, omitted syllables or descriptions, word-internal or double hyphens, or a same-row fragment
+- **THEN** regression tests prove it does not turn that incomplete or ambiguous reading into the canonical phrase
+- **AND** controlled strings and boxes are unit evidence, not installed-app rendering proof

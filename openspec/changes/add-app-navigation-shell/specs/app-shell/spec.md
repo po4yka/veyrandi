@@ -480,6 +480,8 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 
 At every text size up to the largest accessibility size, the empty-state title and message SHALL wrap and SHALL NOT truncate. The system navigation title keeps native behavior. At the largest accessibility size the system can end a long large title with an ellipsis, because a native large title does not wrap, so the full name SHALL stay readable in the label of the selected tab and in the empty-state title. The tab bar, the avatar, the context item, the More menu, and Add SHALL stay reachable.
 
+Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
+
 #### Scenario: Largest text size
 
 - **WHEN** the Overview root renders at the largest accessibility text size on a phone
@@ -489,6 +491,18 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 - **WHEN** the app runs at the largest accessibility text size
 - **THEN** the five tabs, the avatar, the context item, the More menu, and Add can be activated
+
+#### Scenario: Largest empty root in a short viewport
+
+- **WHEN** the English Transactions empty root is shown on a phone in landscape at the largest accessibility text size
+- **THEN** native vertical scrolling reaches the complete title and description within the unobscured content viewport
+- **AND** neither target is accepted while its pixels lie behind the tab bar or other native chrome
+- **AND** the selected Transactions root and its native controls remain usable
+
+#### Scenario: Empty root that fits
+
+- **WHEN** empty-root content fits the unobscured content viewport at normal text size
+- **THEN** the native empty state remains centered with its existing text, symbol and appearance
 
 #### Scenario: Add message at the largest size
 

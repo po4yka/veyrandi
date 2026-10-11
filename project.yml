@@ -153,6 +153,7 @@ targets:
     sources:
       - path: UITests
         excludes: [.swiftlint.yml]
+      - path: Tests/VeyrandiShellTests/ShellTextReading.swift
     dependencies:
       - target: Veyrandi
     settings:
