@@ -11,7 +11,7 @@ MOCKUP = ROOT / "docs/design/mockups/upcoming-calendar.html"
 RENEWALS = {"Internet": "24.90", "Mobile plan": "12.00", "YouTube Premium": "12.99", "Duolingo": "6.99", "iCloud+": "2.99", "Netflix": "12.99", "Spotify": "9.99"}
 MONTH_TOTAL = sum(Decimal(v) for v in RENEWALS.values())
 YEAR_TOTAL = MONTH_TOTAL * 12
-PLAN_TOTAL = YEAR_TOTAL + Decimal("39.99") + Decimal("14.00")  # plus the two yearly renewals outside September
+PLAN_TOTAL = YEAR_TOTAL + Decimal("39.99") + Decimal("14.00") + 11 * Decimal("1.00")  # the two yearly renewals and Netflix at 13.99 from 22 Nov (11 charges)
 
 # CSSOM values let the existing font-fit pass run; no geometry is asserted.
 RUNTIME = """
@@ -41,8 +41,8 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
     def test_expected_totals_are_exact(self):
         self.assertEqual(MONTH_TOTAL, Decimal("82.85"))
         self.assertEqual(YEAR_TOTAL, Decimal("994.20"))
-        self.assertEqual(PLAN_TOTAL, Decimal("1048.19"))
-        self.assertEqual(PLAN_TOTAL / 12, Decimal("87.34916666666666666666666667"))  # shown rounded as 87.35
+        self.assertEqual(PLAN_TOTAL, Decimal("1059.19"))
+        self.assertEqual(PLAN_TOTAL / 12, Decimal("88.26583333333333333333333333"))  # shown rounded as 88.27
 
     def test_renewal_row_opens_the_detail_sheet(self):
         self.run_script("""
@@ -213,7 +213,7 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const page = q('.page');
             assert.equal(page.children[0], card, 'the card comes before the day list');
             const text = card.textContent;
-            for (const part of ['Subscriptions in September', '€82.85', '€1,048.19', '7 subscriptions']) assert.ok(text.includes(part), part);
+            for (const part of ['Subscriptions in September', '€82.85', '€1,059.19', '7 subscriptions']) assert.ok(text.includes(part), part);
             const order = card.querySelectorAll('.rows [data-sub]').map((r) => r.dataset.sub);
             assert.deepEqual(order, ['internet', 'youtube', 'netflix', 'mobile', 'spotify', 'duolingo', 'icloud']);
             const pcs = card.querySelectorAll('.rows .pc').map((p) => p.textContent);
@@ -223,15 +223,16 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const spokes = () => qa('#sub-forecast .rd-lbl');
             const readout = () => q('#sub-forecast .fc-read').textContent;
             const ticks = () => qa('#sub-forecast .rd-tick').map((x) => x.textContent).join('|');
-            assert.ok(text.includes('Next 12 months€1,048.19'), 'the 12-month total sits in the plan header and counts the yearly renewals');
+            assert.ok(text.includes('Next 12 months€1,059.19'), 'the 12-month total sits in the plan header and counts the yearly renewals');
             assert.ok(text.includes('Oct 2026 to Sep 2027 · planned · 86 charges · 9 subscriptions'));
-            assert.equal(text.split('€1,048.19').length - 1, 1, 'the yearly total shows once');
+            assert.equal(text.split('€1,059.19').length - 1, 1, 'the yearly total shows once');
             assert.equal(spokes().length, 12, 'one spoke per month');
             assert.equal(spokes()[0].getAttribute('aria-label'), 'October 2026, planned 82.85 euros, 7 charges');
-            assert.equal(spokes()[2].getAttribute('aria-label'), 'December 2026, planned 122.84 euros, 8 charges');
-            assert.equal(spokes()[4].getAttribute('aria-label'), 'February 2027, planned 96.85 euros, 8 charges');
+            assert.equal(spokes()[1].getAttribute('aria-label'), 'November 2026, planned 123.84 euros, 8 charges');
+            assert.equal(spokes()[2].getAttribute('aria-label'), 'December 2026, planned 83.85 euros, 7 charges');
+            assert.equal(spokes()[4].getAttribute('aria-label'), 'February 2027, planned 97.85 euros, 8 charges');
             assert.ok(spokes().every((c) => c.tagName === 'BUTTON' && c.getAttribute('aria-pressed') === 'false'));
-            assert.equal(readout(), 'Average a month€87.35Next 12 monthsLargest in December: €122.84');
+            assert.equal(readout(), 'Average a month€88.27Next 12 monthsLargest in November: €123.84');
             assert.equal(ticks(), '€50|€100|€150', 'three round rings above the largest month');
             assert.ok(q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'the months draw a smooth closed curve');
             assert.equal(q('#sub-forecast .rd.has-sel'), null, 'nothing is selected at rest');
@@ -239,21 +240,21 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.ok(segs[1].includes('--sc:#'), 'a merchant segment takes the color of its disc');
             assert.ok(segs[0].includes('--sc:var(--c-subs)'), 'a segment without a merchant takes the category color');
             const scroll = q('#scroll');
-            spokes()[2].click();
+            spokes()[1].click();
             assert.equal(q('#scroll'), scroll, 'selection patches the chart only');
-            assert.equal(spokes()[2].getAttribute('aria-pressed'), 'true');
-            assert.equal(readout(), 'Planned amount€122.84December 2026 · 8 chargesALargest charge: Antivirus, €39.99');
+            assert.equal(spokes()[1].getAttribute('aria-pressed'), 'true');
+            assert.equal(readout(), 'Planned amount€123.84November 2026 · 8 chargesALargest charge: Antivirus, €39.99');
             assert.equal(q('#sub-forecast .fc-read').getAttribute('aria-live'), 'polite');
             assert.equal(qa('#sub-forecast .rd-dot.on').length, 1, 'one point is selected');
             assert.ok(q('#sub-forecast .rd.has-sel'), 'the other points dim');
-            spokes()[2].click();
-            assert.equal(spokes()[2].getAttribute('aria-pressed'), 'false');
+            spokes()[1].click();
+            assert.equal(spokes()[1].getAttribute('aria-pressed'), 'false');
             assert.equal(q('#sub-forecast .rd.has-sel'), null);
             q('[data-rv="sub"]').click();
             assert.equal(q('[data-rv="sub"]').getAttribute('aria-pressed'), 'true');
             assert.equal(spokes().length, 9, 'one spoke per subscription, the yearly ones included');
-            assert.deepEqual(spokes().map((x) => x.getAttribute('aria-label').split(',')[0]), ['Internet', 'YouTube Premium', 'Netflix', 'Mobile plan', 'Spotify', 'Duolingo', 'Antivirus', 'iCloud+', 'Domain name']);
-            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges29% of the 12-month total');
+            assert.deepEqual(spokes().map((x) => x.getAttribute('aria-label').split(',')[0]), ['Internet', 'Netflix', 'YouTube Premium', 'Mobile plan', 'Spotify', 'Duolingo', 'Antivirus', 'iCloud+', 'Domain name']);
+            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges28% of the 12-month total');
             assert.equal(ticks(), '€100|€200|€300');
             assert.ok(!q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'separate subscriptions draw straight edges');
             spokes()[6].click();
