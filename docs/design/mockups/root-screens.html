@@ -1585,6 +1585,32 @@ body.frame .stage{padding:0;overflow:visible;align-items:flex-start}
 .pl-page-sub .page .sec .rows{background:var(--sheet-cell);border-radius:20px;padding:0 12px;overflow:hidden}
 .pl-page-sub .page{padding-bottom:120px}
 /* /LANE:subscriptions CSS */
+/* LANE:sub-setup CSS (owned by the sub-setup lane: the service tiles of the picker, the rows of found subscriptions, and the cost chart; keep this block in place) */
+.preview-sheet .ss-tiles{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.preview-sheet .ss-tile{gap:6px;font-weight:500}
+.preview-sheet .ss-tile .g{margin-bottom:2px}
+.grp .cell.ss-cand{gap:0;padding:0 4px 0 12px}
+.ss-cand .ss-main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ss-cand .ss-main .k{flex:1 1 auto;min-width:0}
+.ss-cand .ss-main .v{flex:none;color:var(--label)}
+.ss-cand .ss-box{flex:none;font-size:22px;color:var(--label3)}
+.ss-cand .ss-main[aria-checked="true"] .ss-box{color:var(--tint)}
+.ss-cand .ss-dis{flex:none;width:44px;height:44px;border:0;background:none;color:var(--label2);font-size:18px;cursor:pointer}
+.ss-cand button:focus-visible{outline:2px solid var(--tint);outline-offset:-2px;border-radius:12px}
+.sc-chart{margin-top:16px}
+.sc-defs{position:absolute}
+.sc-readout{min-height:42px;margin:0 0 6px;font:400 15px/1.4 var(--font-content);color:var(--lead-ink2)}
+.sc-readout b{color:var(--lead-ink);font-weight:600}
+.sc-plot{display:flex;gap:2px;height:150px}
+.sc-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 0 4px;border:0;border-radius:10px;background:none;color:var(--lead-ink2);font:400 11px var(--font-content);cursor:pointer}
+.sc-col svg{flex:1;width:14px;display:block}
+.sc-col[aria-pressed="true"]{background:var(--lead-fill);color:var(--lead-ink);font-weight:600}
+.sc-col:focus-visible{outline:2px solid var(--tint-lead);outline-offset:2px}
+.sc-chart .ba{fill:var(--lead-track)}.sc-chart .ln{fill:var(--lead-ink)}.sc-chart .bs{fill:var(--lead-ink);opacity:.16}.sc-chart .hs{fill:var(--lead-ink);opacity:.6}
+.sc-lbl{max-width:100%;overflow:hidden;white-space:nowrap}
+.app.xl .sc-col{font-size:13px}.app.xl .sc-readout{font-size:18px}.app.xl .sc-plot{height:170px}
+.sc-page .page .strip{margin:2px 4px 12px}
+/* /LANE:sub-setup CSS */
 /* LANE:plans CSS (owned by the plans lane: the next-action line of a plan row and the status row of the plan page; keep this block in place) */
 .row .s.pln-next{margin-top:4px;color:var(--label)}
 .pl-head .pln-state{margin:10px 0 0}.pl-head .pln-state + .sent,.pl-head .pln-state + .cap{margin-top:10px}
@@ -14770,7 +14796,7 @@ function subApplyDraft(d, sub) {
   const low = full && d.varies ? recParseAmount(d.low, d.cur).minor : null, high = full && d.varies ? recParseAmount(d.high, d.cur).minor : null;
   if (d.mode === 'add') {
     const started = d.start.trim();
-    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
+    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
       trial: d.trialOn ? { ends: d.trialEnds, first: d.first } : null, prepaid: d.prepaidOn ? { through: d.through, renews: d.renews } : null, term: d.termOn ? { end: d.termEnd } : null,
       terms: [{ from: started && started < anchor ? started : anchor, cur: d.cur, minor: a.minor, interval: iv, anchor }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false };
     subMark(s); (SUB.items[d.key] ||= []).push(s);
@@ -14860,7 +14886,7 @@ Object.assign(ACTION_HANDLERS, {
     UI.page = 'subscription:' + name; UI.sheet = null; UI.menu = null; render();
     document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true });
   },
-  'sub-add': (_a, el) => { subOpenForm(null, 'add', el); },
+  'sub-add': (_a, el) => { ssOpenPicker(el); }, /* LANE:sub-setup: the service picker comes first */
   'sub-edit': (id, el) => { const hit = subFind(id); if (hit && !isReadOnly()) subOpenForm(hit.s, 'edit', el); },
   'sub-reactivate': (id, el) => { const hit = subLive(id, ['ended', 'archived']); if (hit) subOpenForm(hit.s, 'react', el); },
   'sub-form-cancel': () => {
@@ -15027,7 +15053,12 @@ function subPageBody(name) {
   const acts = rw ? subActionCells(s).map((g) => stGroup('', g)).join('') : '';
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : '';
   return `${lead}<div class="page">${notice}${UI.sheet ? '' : subBanner()}${coming.length ? plSec('Coming up', stGroup('', coming)) : ''}${plSec('Payments', `<div class="rows">${rows}</div>`, pays.length && !hiddenAmounts ? m(pays.reduce((sum, r) => sum + r.amountMinor, 0) / 100) : '')}`
-    + `${plSec('Terms', stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
+    + `${plSec('Details', stGroup('', subDetailCells(s)))}${plSec('Terms', stGroup('', terms))}${hist.length ? plSec('History', stGroup('', hist)) : ''}${acts}</div>`;
+}
+function subDetailCells(s) { /* LANE:sub-setup: what the subscription is filed under and what it costs a year; the form changes them */
+  const yearly = subYearlyEur(s), costed = SUB_COSTED.includes(subState(s)) && yearly !== null;
+  return [stCell('Category', { lead: `<span class="ic">${recGlyphFor({ def: true, id: s.cat })}</span>`, value: esc(categoryName(s.cat)) }), stCell('Account', { value: esc(recNowName(s.account)) }),
+    stCell('Remind me', { value: esc(tr(ST_NOTIF_LEAD.find(([k]) => k === ST.notifLead)[1])) }), ...(costed && !hiddenAmounts ? [stCell('Cost a year', { value: m(yearly / 100) })] : [])];
 }
 PAGES['subscription'] = { cls: 'pl-page-sub', body: subPageBody, toolbar: (name) => { const s = subByName(name); return backToolbar(name, 'page-close', s ? `<div class="tb glass group">${menuButton('pl-sub-menu:' + s.id)}</div>` : ''); } };
 const subCloseBase = ACTION_HANDLERS['page-close'];
@@ -15046,11 +15077,17 @@ MENUS['pl-sub-menu'] = () => { /* the opener carries the id of the subscription 
   return st === 'archived' ? groups : [[open], ...groups];
 };
 function subOpenList(el) { showSheet(() => 'Subscriptions', subListBody, true, el, { key: 'sub:list' }); }
-function subListBody() {
-  const list = subList().filter((s) => true), by = (states) => list.filter((s) => states.includes(subState(s))), rw = !isReadOnly();
+function subListBody() { /* LANE:sub-setup: the cost page and the search come before the groups; typing patches only the groups, so the caret stays */
+  const all = subList(), rw = !isReadOnly();
+  const tools = all.length ? recGroup('', [stCell('Subscription costs', { icon: 'chart.bar', sub: esc(tr('Next 12 months')), action: 'sub-costs' })])
+    + `<label class="rec-field rec-cur-q">${esc(tr('Search subscriptions'))}<input id="sub-list-q" type="search" autocomplete="off" value="${esc(SS.listQ)}"></label>` : '';
+  return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${tools}<div id="sub-list-res">${subListGroups()}</div>`;
+}
+function subListGroups() {
+  const q = SS.listQ.trim().toLocaleLowerCase(appLocale()), list = subList().filter((s) => !q || s.name.toLocaleLowerCase(appLocale()).includes(q)), by = (states) => list.filter((s) => states.includes(subState(s)));
   const group = (title, items) => items.length ? `<div class="gh">${esc(title)}</div><div class="rows">${items.map((s) => subRowOf(s, { list: true })).join('')}</div>` : '';
   const body = group(msg('subGroupActive'), by(['active', 'trial', 'prepaid', 'fixed'])) + group(tr('Paused and ending'), by(['paused', 'cancelling'])) + group(msg('subGroupEnded'), by(['ended'])) + group(tr('Archived'), by(['archived']));
-  return `${rw ? `<div class="preview-actions">${actionButton('Add subscription', 'sub-add')}</div>` : ''}${body || `<p>${esc(tr('No subscriptions yet'))}</p>`}`;
+  return body || `<p>${esc(tr(q ? 'No subscription matches.' : 'No subscriptions yet'))}</p>`;
 }
 const subSectionPrev = sectionDetail;
 sectionDetail = (title, el) => { if (title === 'Subscriptions') { subOpenList(el); return; } return subSectionPrev(title, el); }; /* the block header opens the list of this lane */
@@ -15147,6 +15184,211 @@ Object.entries({
 subReset();
 D = deriveFixture(applyLedgerEdits(scenarioInput(reviewScenario))); /* the first screen already shows the renewals of the store */
 /* /LANE:subscriptions JS */
+/* LANE:sub-setup JS (owned by the sub-setup lane: the service picker before the subscription form, the review of subscriptions found in records, and the subscription cost page; keep this block in place) */
+/* ===== State: the search of the picker, the chosen and dismissed candidates (keyed to the source pattern), the selected month of the cost chart ===== */
+const SS = { q: '', listQ: '', pick: {}, dismissed: {}, sel: '' };
+P1_RESET.push(() => { SS.q = ''; SS.listQ = ''; SS.pick = {}; SS.dismissed = {}; SS.sel = ''; });
+P1_RESET_TRANSIENT.push(() => { SS.q = ''; SS.listQ = ''; SS.pick = {}; SS.sel = ''; });
+REC_FIELD['sub-list-q'] = (t, type) => { if (type !== 'input') return; SS.listQ = t.value; recPatch('sub-list-res', subListGroups()); };
+
+/* ===== Common services: synthetic names with a page glyph, the usual category, and the usual repeat. No brand is named, so no brand color is used (DESIGN.md §5). The person enters the amount; no price is guessed. ===== */
+const SUB_SERVICES = [
+  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', rep: 'monthly' },
+  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', rep: 'monthly' },
+  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', rep: 'monthly' },
+  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', rep: 'monthly' },
+  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', rep: 'monthly' },
+  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', rep: 'yearly' },
+  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', rep: 'yearly' },
+  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', rep: 'monthly' },
+  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', rep: 'weekly' },
+  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', rep: 'monthly' },
+  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', rep: 'monthly' },
+  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', rep: 'yearly' },
+  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', rep: 'yearly' },
+];
+const ssName = (x) => (S.lang === 'ru' ? x.ru : x.name); /* the service names are copy of this list, not user names, so they follow the language */
+const SS_REP = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every 3 months', yearly: 'Yearly' };
+const ssLow = (t) => String(t).toLocaleLowerCase(appLocale());
+const ssTaken = (name) => subList().find((s) => !s.archived && ssLow(s.name) === ssLow(name)) || null;
+const ssServiceTaken = (x) => ssTaken(x.name) || ssTaken(x.ru);
+
+/* ===== Subscriptions found in records (product decisions: local discovery on accepted observations, at least three similar charges with the same merchant and currency and a recognizable interval). The September charge of each pattern is a record of the demo ledger (Utilities 10 Sep, Bank fees 12 Sep, Bus pass 19 Sep); the July and August charges are synthetic history before the open month. Money is EUR minor units. ===== */
+const SS_CANDIDATES = [
+  { id: 'utilities', name: 'Utilities', icon: 'house', cat: 'housing', account: 'Everyday', seen: [['2026-07-10', 4620], ['2026-08-10', 4890], ['2026-09-10', 5050]], next: '2026-10-10' },
+  { id: 'bank-fees', name: 'Bank fees', icon: 'landmark', cat: 'fees', account: 'Everyday', seen: [['2026-07-12', 2650], ['2026-08-12', 2650], ['2026-09-12', 2650]], next: '2026-10-12' },
+  { id: 'bus-pass', name: 'Bus pass', icon: 'bus', cat: 'transport', account: 'Everyday', seen: [['2026-07-19', 3000], ['2026-08-19', 3000], ['2026-09-19', 3000]], next: '2026-10-19' },
+];
+const ssOwnLedger = () => subKey() === 'personal'; /* only the Personal demo ledger has the observations; another space has none yet */
+const ssPattern = (c) => c.id; /* ponytail: the fixture id stands for the merchant, currency and interval key of the source pattern */
+const ssCandidates = () => ssOwnLedger() ? SS_CANDIDATES.filter((c) => !SS.dismissed[ssPattern(c)] && !ssTaken(c.name)) : [];
+const ssDismissedCount = () => ssOwnLedger() ? SS_CANDIDATES.filter((c) => SS.dismissed[ssPattern(c)] && !ssTaken(c.name)).length : 0;
+const ssRange = (c) => { const v = c.seen.map((x) => x[1]); return [Math.min(...v), Math.max(...v)]; };
+
+/* ----- the picker: the first level of Add subscription ----- */
+function ssTile(x) {
+  const have = ssServiceTaken(x), mark = entityMark({ icon: x.icon, color: `var(--c-${x.cat})` });
+  const action = have ? 'subscription:' + have.name : 'ss-pick:' + x.id;
+  return `<button type="button" class="rec-tile ss-tile" data-action="${esc(action)}"${have ? ` aria-label="${esc(msg('ssOpenAdded', { name: have.name }))}"` : ''}>${mark}<span>${esc(ssName(x))}</span><small>${esc(tr(have ? 'Added' : SS_REP[x.rep]))}</small></button>`;
+}
+function ssPickResults() {
+  const q = ssLow(SS.q.trim()), hits = SUB_SERVICES.filter((x) => !q || ssLow(x.name).includes(q) || ssLow(x.ru).includes(q)), n = ssCandidates().length;
+  const sources = q ? '' : recGroup('', [
+    stCell('Found in your records', { icon: 'clock.arrow.circlepath', sub: esc(n ? msg('ssFoundCount', { count: countText(n, 'repeating charge', 'repeating charges', 'повторяющийся платёж', 'повторяющихся платежа', 'повторяющихся платежей') }) : tr('Nothing new found')), value: n ? String(n) : '', action: 'ss-found' }),
+    stCell('Custom subscription', { icon: 'plus', sub: esc(tr('Any name, amount, and repeat')), action: 'sub-custom' }),
+  ]);
+  const tiles = hits.length ? `<p class="sh2" role="heading" aria-level="3">${esc(tr('Common services'))}</p><div class="rec-tiles ss-tiles">${hits.map(ssTile).join('')}</div>` : '';
+  const none = q && !hits.length ? `<p class="private-note">${esc(tr('No service matches.'))}</p>` + recGroup('', [stCell(msg('ssCustomQ', { name: esc(SS.q.trim()) }), { raw: true, icon: 'plus', action: 'ss-custom-q' })]) : '';
+  return `${sources}${tiles}${none}<p class="help st-foot">${esc(tr('A service fills the name, the category, and the usual repeat. You enter the amount.'))}</p>`;
+}
+const ssPickBody = () => `<label class="rec-field rec-cur-q">${esc(tr('Search services'))}<input id="ss-q" type="search" autocomplete="off" value="${esc(SS.q)}"></label><div id="ss-res">${ssPickResults()}</div>`;
+REC_FIELD['ss-q'] = (t, type) => { if (type !== 'input') return; SS.q = t.value; recPatch('ss-res', ssPickResults()); };
+function ssOpenPicker(el) { /* the first level of Add subscription; Custom subscription opens the empty form */
+  if (isReadOnly()) return;
+  SS.q = ''; SUB.fail = '';
+  subSheet('Add subscription', ssPickBody, el, { key: 'sub:pick', nav: { left: { label: 'Cancel', action: 'ss-cancel' } } }, true);
+}
+function ssOpenFormWith(el, preset) { /* the form of Add subscription with the chosen service; the preset is not a change, so Cancel does not ask */
+  subOpenForm(null, 'add', el);
+  const d = SUB.draft; if (!d || !preset) return;
+  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}) });
+  if (preset.rep) d.rep.type = preset.rep;
+  d.orig.iv = subIvKey(subIvOf(d)); d.base = subSnap(d);
+  recRedraw(preset.rep ? 'sub-amount' : 'sub-name');
+}
+
+/* ----- the review of found subscriptions: nothing is chosen at first; one write adds the chosen ones ----- */
+function ssCandLine(c) {
+  const [lo, hi] = ssRange(c), seen = c.seen.map((x) => recDay(x[0])).join(', ');
+  return [tr('Monthly'), msg('ssNext', { date: recDay(c.next) }), lo === hi ? '' : msg('ssVaries', { low: recFmt(lo, 'EUR'), high: recFmt(hi, 'EUR') }), msg('ssSeen', { dates: seen })].filter(Boolean).join(' · ');
+}
+function ssCandRow(c) {
+  const on = !!SS.pick[c.id], mark = entityMark({ icon: c.icon, color: `var(--c-${c.cat})` }), amt = c.seen.at(-1)[1];
+  return `<div class="cell ss-cand"><button type="button" class="ss-main" role="checkbox" aria-checked="${on}" data-action="ss-toggle:${esc(c.id)}"><span class="ss-box" aria-hidden="true">${sf(on ? 'checkmark.circle.fill' : 'circle')}</span>${mark}<span class="k">${esc(c.name)}<small>${esc(ssCandLine(c))}</small></span><span class="v">${m(amt / 100)}</span></button>`
+    + `<button type="button" class="ss-dis" data-action="ss-dismiss:${esc(c.id)}" aria-label="${esc(msg('ssNotSub', { name: c.name }))}">${sf('xmark.circle')}</button></div>`;
+}
+const ssChosen = () => ssCandidates().filter((c) => SS.pick[c.id]);
+const ssAddLabel = (n) => n ? msg('ssAddN', { count: countText(n, 'subscription', 'subscriptions', 'подписку', 'подписки', 'подписок') }) : tr('Add subscriptions');
+function ssFoundBody() {
+  const list = ssCandidates(), n = ssChosen().length, gone = ssDismissedCount();
+  const back = gone ? recGroup('', [stCell('Review dismissed charges', { value: String(gone), action: 'ss-restore' })]) : '';
+  if (!list.length) return `${subBanner()}<p class="private-note">${esc(tr('No repeating charges found. A subscription needs at least three similar charges in one currency.'))}</p>${back}`;
+  return `${subBanner()}<p class="rec-ctx">${esc(tr('These charges repeat in this space. Each has at least three similar charges. Nothing is added until you choose it.'))}</p>`
+    + `<div class="grp" role="group" aria-label="${esc(tr('Found in your records'))}">${list.map(ssCandRow).join('')}</div>${back}`
+    + recDock(n ? '' : tr('Choose at least one subscription.'), ssAddLabel(n), 'ss-add-go', !n, 'ss-add-go');
+}
+function ssAddOne(c, key) { /* the same record shape as the form: the latest charge is the amount; a price that varied keeps its observed range */
+  const [lo, hi] = ssRange(c), varies = lo !== hi;
+  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
+    trial: null, prepaid: null, term: null, terms: [{ from: c.seen[0][0], cur: 'EUR', minor: c.seen.at(-1)[1], interval: SUB_IV(), anchor: c.next }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false, found: ssPattern(c) };
+  subMark(s); (SUB.items[key] ||= []).push(s);
+}
+
+/* ===== The cost page: the planned charges of the next 12 full months, from the projections that Upcoming uses ===== */
+const SC_MONTHS = Array.from({ length: 12 }, (_, i) => { const y = 2026 + Math.floor((9 + i) / 12), mo = ((9 + i) % 12) + 1; return `${y}-${String(mo).padStart(2, '0')}`; }); /* October 2026 to September 2027, the full months after the fixture today */
+const scLast = (ym) => { const d = new Date(Date.UTC(Number(ym.slice(0, 4)), Number(ym.slice(5)), 0)); return d.toISOString().slice(0, 10); };
+const scMonth = (ym, o = { month: 'long', year: 'numeric' }) => new Date(`${ym}-15T00:00:00Z`).toLocaleDateString(appLocale(), { ...o, timeZone: 'UTC' });
+const scShort = (ym) => S.lang === 'ru' ? scMonth(ym, { month: 'short' }).replace('.', '').slice(0, 3) : MONTHS_EN[Number(ym.slice(5)) - 1]; /* three letters fit a column at the largest text size */
+function scData(key = subKey()) { /* {months: [{ym, eur, charges: [{s, iso, eur}]}], total, subs: [{s, eur, n}]} in EUR minor units; a skipped occurrence costs nothing */
+  const months = SC_MONTHS.map((ym) => ({ ym, eur: 0, charges: [] })), per = new Map();
+  subList(key).filter((s) => !s.archived).forEach((s) => subProjections(s).forEach((p) => months.forEach((mo) => {
+    recPlanDates(p, `${mo.ym}-01`, scLast(mo.ym)).forEach((iso) => {
+      if (occStatus(p, iso) === 'skipped') return; /* ponytail: a postponed charge stays in its original month; move it when the cost page needs exact postponements */
+      const eur = occAmount(p, iso).eur; mo.eur += eur; mo.charges.push({ s, iso, eur });
+      const x = per.get(s.id) || { s, eur: 0, n: 0 }; x.eur += eur; x.n += 1; per.set(s.id, x);
+    });
+  })));
+  months.forEach((mo) => mo.charges.sort((a, b) => a.iso.localeCompare(b.iso)));
+  return { months, total: months.reduce((sum, mo) => sum + mo.eur, 0), subs: [...per.values()] };
+}
+const SC_HATCH = '<pattern id="sc-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(135)"><rect class="hs" width="1.5" height="5"/></pattern>'; /* thin 135 degree stripes over a faint ink base, the same planned mark as the calendar forecast */
+function scChart(data) { /* one column per month on a neutral track; planned values are hard-edged stripes with an ink top rule (DESIGN.md §5); each column is one button */
+  const max = Math.max(1, ...data.months.map((mo) => mo.eur)) * 1.25, sel /* headroom: the tallest column fills four fifths of the track */ = data.months.find((mo) => mo.ym === SS.sel);
+  const cols = data.months.map((mo) => {
+    const h = mo.eur ? Math.max(2, Math.round((mo.eur / max) * 100)) : 0, label = msg('scColLabel', { month: scMonth(mo.ym), amount: recFmt(mo.eur, 'EUR'), count: countText(mo.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний') });
+    const bar = `<svg viewBox="0 0 14 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="ba" width="14" height="100" rx="3"/>${h ? `<rect class="bs" y="${100 - h}" width="14" height="${h}"/><rect fill="url(#sc-hatch)" y="${100 - h}" width="14" height="${h}"/><rect class="ln" y="${100 - h}" width="14" height="2"/>` : ''}</svg>`;
+    return `<button type="button" class="sc-col" data-action="sc-pick:${mo.ym}" aria-pressed="${mo.ym === SS.sel}" aria-label="${esc(label)}">${bar}<span class="sc-lbl" aria-hidden="true">${esc(scShort(mo.ym))}</span></button>`;
+  }).join('');
+  const readout = sel ? `<b>${esc(scMonth(sel.ym))}</b> · ${esc(recFmt(sel.eur, 'EUR'))} · ${esc(countText(sel.charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний'))}` : esc(tr('Planned charges by month. Choose a month to see its charges.'));
+  return `<div class="sc-chart" role="group" aria-label="${esc(tr('Planned cost by month'))}"><svg class="sc-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>${SC_HATCH}</defs></svg><p class="sc-readout" id="sc-readout" role="status">${readout}</p><div class="sc-plot">${cols}</div></div>`;
+}
+function scPageBody() {
+  const data = scData(), hid = hiddenAmounts, fig = (k, v) => `<div class="f"><div class="k">${esc(tr(k))}</div><div class="v">${v}</div></div>`;
+  const top = data.months.reduce((a, b) => (b.eur > a.eur ? b : a), data.months[0]), range = S.lang === 'ru' /* Russian needs the genitive month, which only a full date gives */
+    ? msg('scRange', { from: scMonth(SC_MONTHS[0], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '1'), to: scMonth(SC_MONTHS[11], { day: 'numeric', month: 'long', year: 'numeric' }).replace('15', '30') })
+    : msg('scRange', { from: scMonth(SC_MONTHS[0]), to: scMonth(SC_MONTHS[11]) });
+  if (!data.total) return `<div class="lead">${trow(tr('Subscription costs'))}<div class="st-empty"><span class="ei">${sf('chart.bar')}</span><h2>${esc(tr('No planned charges'))}</h2><p>${esc(range)}</p></div></div><div class="page"></div>`;
+  const flat = data.months.every((mo) => mo.eur === top.eur);
+  const figs = hid ? '' : `<div class="figs">${fig('Average a month', m(subDiv(data.total, 12) / 100))}${fig('Largest month', flat ? esc(tr('Same each month')) : `${m(top.eur / 100)} · ${esc(scShort(top.ym))}`)}</div>`;
+  const lead = `<div class="lead">${trow(tr('Subscription costs'))}${hid ? plHiddenHero() : hero(data.total / 100)}${capLine([{ b: 'Next 12 months' }, { html: `<span class="nw">${esc(range)}</span>` }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : `${figs}${scChart(data)}`}</div>`;
+  const sel = !hid && data.months.find((mo) => mo.ym === SS.sel);
+  const charges = sel ? plSec(msg('scChargesIn', { month: scMonth(sel.ym, { month: 'long' }) }), `<div class="rows">${sel.charges.map((c) => row({ key: 'sc:' + c.s.id + ':' + c.iso, lead: plMark(subMerchant(c.s)), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: m(c.eur / 100), route: 'subscription:' + c.s.name })).join('')}</div>`, m(sel.eur / 100)) : '';
+  const subs = hid ? [...data.subs].sort((a, b) => a.s.name.localeCompare(b.s.name)) : [...data.subs].sort((a, b) => b.eur - a.eur);
+  const rows = subs.map((x) => row({ key: 'sc-sub:' + x.s.id, lead: plMark(subMerchant(x.s)), t: esc(x.s.name), s: esc(countText(x.n, 'charge in 12 months', 'charges in 12 months', 'списание за 12 месяцев', 'списания за 12 месяцев', 'списаний за 12 месяцев')),
+    extra: hid ? '' : shareTrack(x.eur / data.total, msg('scShare', { value: Math.round((x.eur / data.total) * 100) })), amt: hid ? undefined : m(x.eur / 100), route: 'subscription:' + x.s.name }));
+  const cats = [...subs.reduce((map, x) => map.set(x.s.cat, (map.get(x.s.cat) || 0) + x.eur), new Map())].sort((a, b) => b[1] - a[1]);
+  const strip = !hid && cats.length > 1 ? plSec('By category', `<div class="strip" aria-hidden="true">${cats.map(([id, v]) => `<i style="flex:${v};${cc(id)}"></i>`).join('')}</div><div class="grp">${cats.map(([id, v]) => stCell(esc(categoryName(id)), { raw: true, lead: `<span class="ic">${recGlyphFor({ def: true, id })}</span>`, value: `${m(v / 100)} · ${Math.round((v / data.total) * 100)}%` })).join('')}</div>`) : '';
+  return `${lead}<div class="page">${charges}${plSec('By subscription', `<div class="rows">${rows.join('')}</div>`)}${strip}<p class="help st-foot">${esc(tr('From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.'))}</p></div>`;
+}
+PAGES['sub-costs'] = { cls: 'pl-page-sub sc-page', body: scPageBody, toolbar: () => backToolbar('Subscription costs', 'page-close') };
+const scCell = (key = subKey()) => { /* the entry under the Subscriptions block: the 12-month plan */
+  const total = scData(key).total;
+  return total ? `<section class="sec" aria-label="${esc(tr('Subscription costs'))}">${stGroup('', [stCell('Next 12 months', { icon: 'chart.bar', value: hiddenAmounts ? '' : m(total / 100), action: 'sub-costs' })])}</section>` : '';
+};
+P1_PLANNING.push({ after: 'subs', html: () => D.subs.length ? scCell('personal') : '' });
+
+/* ===== The handlers ===== */
+Object.assign(ACTION_HANDLERS, {
+  'ss-cancel': (_a, el) => { SS.q = ''; subLeave(subOrigin(el)); },
+  'sub-custom': (_a, el) => { ssOpenFormWith(el, null); },
+  'ss-custom-q': (_a, el) => { const name = SS.q.trim(); if (name) ssOpenFormWith(el, { name }); },
+  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep }); },
+  'ss-found': (_a, el) => { if (isReadOnly()) return; SUB.fail = ''; subSheet('Found in your records', ssFoundBody, el, { key: 'sub:found' }); },
+  'ss-toggle': (id, _el, action) => { if (!ssCandidates().some((c) => c.id === id)) return; SS.pick[id] = !SS.pick[id]; recRedrawKeep(`[role="dialog"] [data-action="${cssq(action)}"]`); },
+  'ss-dismiss': (id) => { const c = ssCandidates().find((x) => x.id === id); if (!c) return; SS.dismissed[ssPattern(c)] = true; delete SS.pick[id]; recRedrawKeep('[role="dialog"] .ss-main'); },
+  'ss-restore': () => { SS.dismissed = {}; recRedrawKeep('[role="dialog"] .ss-main'); },
+  'ss-add-go': () => {
+    const chosen = ssChosen();
+    if (!chosen.length || isReadOnly()) { document.querySelector('[role="dialog"] .ss-main')?.focus({ preventScroll: true }); return; }
+    const key = subKey(), n = chosen.length;
+    subCommit({ key, form: true }, () => chosen.forEach((c) => ssAddOne(c, key)), () => { SS.pick = {}; UI.sheet = null; UI.menu = null; render(); focusAction('section:Subscriptions'); },
+      msg('ssAdded', { count: countText(n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') }));
+  },
+  'sub-costs': () => { SS.sel = ''; UI.page = 'sub-costs'; UI.sheet = null; UI.menu = null; render(); document.querySelector('[data-action="page-close"]')?.focus({ preventScroll: true }); },
+  'sc-pick': (ym) => { if (!SC_MONTHS.includes(ym)) return; SS.sel = SS.sel === ym ? '' : ym; render(); focusAction('sc-pick:' + ym); },
+});
+
+/* ===== copy ===== */
+Object.assign(MESSAGES, {
+  ssOpenAdded: ['{name}, added. Open the subscription.', '{name}: уже добавлена. Открыть подписку.'],
+  ssFoundCount: ['{count} to review', 'Проверить: {count}'],
+  ssCustomQ: ['Add “{name}” as a custom subscription', 'Добавить «{name}» как свою подписку'],
+  ssNext: ['next {date}', 'далее {date}'],
+  ssVaries: ['{low} to {high}', 'от {low} до {high}'],
+  ssSeen: ['seen {dates}', 'было {dates}'],
+  ssNotSub: ['{name} is not a subscription', '«{name}» не подписка'],
+  ssAddN: ['Add {count}', 'Добавить {count}'],
+  ssAdded: ['Added {count}', 'Добавлено: {count}'],
+  scColLabel: ['{month}, planned {amount}, {count}', '{month}, план {amount}, {count}'],
+  scRange: ['{from} to {to}', 'с {from} по {to}'],
+  scChargesIn: ['Charges in {month}', 'Списания: {month}'],
+  scShare: ['{value}%<span class="vh"> of the 12-month total</span>', '{value}%<span class="vh"> от суммы за 12 месяцев</span>'],
+});
+Object.entries({
+  'Found in your records': 'Найдено в операциях', 'Custom subscription': 'Своя подписка', 'Any name, amount, and repeat': 'Любое название, сумма и повтор', 'Common services': 'Частые сервисы',
+  'Nothing new found': 'Ничего нового не найдено', 'No service matches.': 'Сервис не найден.', 'Search services': 'Поиск сервисов', 'Added': 'Добавлена',
+  'A service fills the name, the category, and the usual repeat. You enter the amount.': 'Сервис заполняет название, категорию и обычный повтор. Сумму вводите вы.',
+  'Weekly': 'Каждую неделю', 'Monthly': 'Каждый месяц', 'Every 3 months': 'Каждые 3 месяца', 'Yearly': 'Каждый год',
+  'Review dismissed charges': 'Проверить отклонённые платежи', 'Add subscriptions': 'Добавить подписки', 'Choose at least one subscription.': 'Выберите хотя бы одну подписку.',
+  'No repeating charges found. A subscription needs at least three similar charges in one currency.': 'Повторяющихся платежей не найдено. Для подписки нужно не меньше трёх похожих платежей в одной валюте.',
+  'These charges repeat in this space. Each has at least three similar charges. Nothing is added until you choose it.': 'Эти платежи повторяются в этом пространстве. У каждого не меньше трёх похожих платежей. Ничего не добавится, пока вы не выберете.',
+  'Search subscriptions': 'Поиск подписок', 'No subscription matches.': 'Подписка не найдена.', 'Details': 'Сведения', 'Cost a year': 'Стоимость в год',
+  'Same each month': 'Одинаково каждый месяц', 'Subscription costs': 'Расходы на подписки', 'Next 12 months': 'Следующие 12 месяцев', 'Average a month': 'В среднем за месяц', 'Largest month': 'Самый дорогой месяц', 'No planned charges': 'Плановых списаний нет',
+  'Planned cost by month': 'Плановые расходы по месяцам', 'Planned charges by month. Choose a month to see its charges.': 'Плановые списания по месяцам. Выберите месяц, чтобы увидеть списания.',
+  'By subscription': 'По подпискам', 'By category': 'По категориям',
+  'From the terms of each subscription. A trial, a pause, an end date, and a skipped charge are included. Recorded payments do not change this plan.': 'По условиям каждой подписки. Учтены пробный период, пауза, дата окончания и пропущенные списания. Записанные платежи этот план не меняют.',
+}).forEach(([k, v]) => { if (!Object.hasOwn(RU_COPY, k)) RU_COPY[k] = v; });
+/* /LANE:sub-setup JS */
 /* LANE:plans JS (owned by the plans lane: the Plans page with its summary, the Plan detail page, the New purchase form with duplicate and templates, and the Plans block of Planning; plans are intentions with money expectations, and their stages are plan-like payments that the occurrence sheet pays; keep this block in place) */
 /* ===== Model (P1 contract 3 and 7.1): a plan has components, an estimate and stages; a stage is one payment obligation ===== */
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };
