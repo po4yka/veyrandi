@@ -22,7 +22,7 @@
                 .searchable(
                     text: $query,
                     isPresented: $isSearchPresented,
-                    placement: .navigationBarDrawer(displayMode: .always),
+                    placement: .navigationBarDrawer(displayMode: .automatic),
                     prompt: Text.shell("Search")
                 )
                 .searchPresentationToolbarBehavior(.avoidHidingContent)
