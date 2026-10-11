@@ -91,7 +91,12 @@ class Element {
     const found = []; const visit = node => node.children.forEach(child => { if (child.matches(selector)) found.push(child); visit(child); });
     visit(this); return found;
   }
-  querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
+  // Depth-first, so the first hit is the first element in document order, as querySelectorAll returns it.
+  find(test) {
+    for (const child of this.children) { if (test(child)) return child; const hit = child.find(test); if (hit) return hit; }
+    return null;
+  }
+  querySelector(selector) { return this.find(node => node.matches(selector)); }
   closest(selector) { let node = this; while (node) { if (node.matches(selector)) return node; node = node.parentNode; } return null; }
   addEventListener(type, handler) { (this.listeners[type] ||= []).push(handler); }
   dispatchEvent(event) {
@@ -111,7 +116,7 @@ function loadMockup(path) {
   const script = source.match(/<script>([\s\S]*?)<\/script>/)[1];
   const document = new Element('document'); document.ownerDocument = document;
   document.innerHTML = '<aside id="panel"></aside><main id="stage"></main><aside id="notes"></aside>';
-  document.getElementById = id => document.querySelector('#' + id);
+  document.getElementById = id => document.find(node => node.attributes.id === id);
   document.createElement = tag => new Element(tag, {}, document);
   const location = { hash: '' }; const window = { addEventListener() {} };
   const context = vm.createContext({ document, location, window, URLSearchParams,

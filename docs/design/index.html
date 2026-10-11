@@ -847,7 +847,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
 
 <section id="evidence">
   <h2>Evidence and remaining checks</h2>
-  <p>The template tests load each mockup script in a plain Node VM without layout and inspect the generated content, accessible labels, routes, and dispatched events. They establish source selection, privacy projection, draft retention, state in the address, and the review-state contract that this page uses. They do not establish browser geometry, accessibility speech, native materials, or iPad adaptation. Run them with <code>python3 -m unittest discover -s tools/tests</code> or through <code>./tools/check.sh</code>.</p>
+  <p>The template tests load each mockup script in a plain Node VM without layout and inspect the generated content, accessible labels, routes, and dispatched events. They establish source selection, privacy projection, draft retention, state in the address, and the review-state contract that this page uses. They do not establish browser geometry, accessibility speech, native materials, or iPad adaptation. Run them with <code>python3 tools/run-python-tests.py</code> or through <code>./tools/check.sh</code>.</p>
   <table>
     <tr><th>Check</th><th>Covers</th></tr>
     <tr><td class="k"><code>tools/tests/test_design_index_foundations.py</code></td><td>The Foundations pairs: every subsection is a rule column and a stage, at most four visible rule lines, no rule text lost to the Full rule disclosure, the concentric radius tokens, and the stage following the shared review state.</td></tr>

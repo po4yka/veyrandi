@@ -42,7 +42,7 @@ it owns.
 
 ## Evidence
 
-`python3 -m unittest discover -s tools/tests` runs the template tests, including
+`python3 tools/run-python-tests.py` runs the template tests, including
 `test_design_index.py`, which checks that every mockup is registered in the
 index and the catalog, links back to the index, accepts the shared keys, and
 listens for address changes, and that the index loads no network resource.
