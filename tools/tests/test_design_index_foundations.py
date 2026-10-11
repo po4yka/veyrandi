@@ -125,7 +125,7 @@ class FoundationsPairTests(unittest.TestCase):
 
     def test_decision_pills_and_reference_tables_survive(self):
         section = foundations()
-        self.assertEqual(len(section.find_all("span", "decision")), 13)
+        self.assertEqual(len(section.find_all("span", "decision")), 14)
         extras = {a.attrs["id"]: a.direct("div", "extra") for a in section.direct("article", "pair")}
         for ident, label in {"type": "Type roles", "motion": "Motion by interaction"}.items():
             with self.subTest(table=ident):

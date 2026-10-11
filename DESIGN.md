@@ -93,7 +93,8 @@ the period control, the hero figure, the summary sentence where section 4 allows
 and the chart, then plain sections with inset hairlines. The sheet is the surface of the
 first block in the Customize order. The owner accepted Harbor as the default palette
 and restrained sticker accents on 2026-10-08. Paper remains the default lead surface;
-the Ink variant and income marker on Over time remain proposals. The owner accepted
+the Ink variant remains a proposal. The daily Over time chart with income dots
+replaced the income marker proposal on 2026-10-11 (section 5). The owner accepted
 the 48 pt hero of the lead sheet on 2026-10-07 (section 2). The mockup is a review aid;
 this document and the linked contracts keep ownership of the decisions.
 The [design documentation index](docs/design/index.html) collects the rules of this
@@ -418,15 +419,24 @@ neutral and keep their words. The Cash flow report uses the same Flow and Over t
 control and component as the block, and it opens in the mode last used on the block.
 In hidden mode, the Difference node and the shortfall node show as one neutral node.
 
-**Owner decision (2026-10-04):** Over time shows selection values in a fixed
-readout slot above the plot. The slot keeps a reserved height. At rest it shows the
-chart caption. With a selection it shows the dates, Income, Expense, and Difference,
-so the readout covers no column. The chips and Show as list stay. The chart has no
-7-day average rule.
+**Owner decision (2026-10-11):** Over time shows the recorded expense of each day
+of the period as one ink column on a shared zero-based scale, in the idiom of a
+Swift Charts bar chart. It replaces the weekly paired Income and Expense columns of
+the 2026-10-04 decision, because one salary day flattened every other column. A
+dashed rule marks the average expense per covered day. A dot in the positive color
+under the baseline marks each day with recorded income. The days after today show a
+short track stub only and cannot be selected. When the largest day is more than
+twice the next largest day, the scale fits the next largest day; the largest column
+reaches the top of the plot with a break and shows its amount. The readout above the
+plot shows the month to date at rest (Expense, the average per day, and Income) and
+the selected day with a selection (Expense, Income, and the record count). Its
+labels carry the swatches of the marks, so the chart needs no separate legend. The
+week chips are removed; Show as list stays and lists the days with records.
 
-**Design default:** tap to select a range. Touch and hold, then drag, to scrub. The
-Selected card then shows the range records, Show operations, and Clear selection.
-Chips and list rows make the same selection.
+**Design default:** tap a day to select it. Drag along the plot to scrub day by day;
+the native build gates the drag with a touch and hold when it competes with the
+scroll view. The Selected card then shows the record count of the day, Show
+operations, and Clear selection. List rows make the same selection.
 
 **Owner decision (2026-10-05):** charts are neutral first.
 
@@ -434,7 +444,8 @@ Chips and list rows make the same selection.
   rounded track. Each column
   has its own track from the baseline to the top of the plot. The column fills the
   track from the bottom with the same corner shape. A track shows the scale of the
-  plot, not a limit.
+  plot, not a limit. The daily columns of Over time are the exception (2026-10-11):
+  they draw without tracks.
 - A category breakdown shows a share strip above its ranked rows. The strip is one
   row of solid category segments in rank order, with small gaps and rounded ends on
   the whole strip.

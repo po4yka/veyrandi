@@ -62,30 +62,41 @@ class ChartGalleryTests(unittest.TestCase):
         """
         self.assert_node(script)
 
-    def test_week_labels_and_columns_match_the_root_mockup(self):
+    def test_daily_columns_and_labels_match_the_root_mockup(self):
         script = """
-            const axis = (html) => [...html.matchAll(/<span class="cash-axis">([^<]*)</g)].map((m) => m[1]);
-            const rootAxis = axis(root.run('cashChart()')), hubAxis = axis(index.run('galOverTime()'));
-            assert.deepEqual(hubAxis, ['1–6', '7–13', '14–20', '21–24', '28–30']);
-            assert.deepEqual(hubAxis, rootAxis, 'the week labels are the root labels, not W1 to W6');
-            const columns = (html) => [...html.matchAll(/<i data-series="(\\w+)" data-week="(\\d)" style="([^"]*)"/g)].map((m) => m.slice(1).join(','));
-            const hubColumns = columns(index.run('galOverTime()'));
-            assert.deepEqual(hubColumns, columns(root.run('cashChart()')), 'the same columns: income only in week 1, the shared zero-based scale');
-            assert.ok(hubColumns[0].startsWith('income,0,'), 'income sits in week 1');
-            assert.equal(hubColumns.filter((c) => c.startsWith('income')).length, 2, 'income in weeks 1 and 3 only, as in the root fixture');
-            const labels = (html) => [...html.matchAll(/aria-label="([^"]*: (?:Income|unavailable)[^"]*)"/g)].map((m) => m[1].replace(/\u2060/g, ''));
-            assert.deepEqual(labels(index.run('galOverTime()')).slice(0, 5), labels(root.run('cashChart()')).filter((_, i) => i < 5), 'the VoiceOver label of each week');
+            index.run('GAL.width = 400');
+            const hub = index.run('galOverTime()'), rootHtml = root.run('cashChart()');
+            const marks = (html) => [...html.matchAll(/<(rect class="(?:cash-col|cash-break|future)"[^>]*|circle class="cash-inc"[^>]*|line class="(?:grid[^"]*|cash-avg)"[^>]*)>/g)].map((m) => m[1]);
+            assert.equal(marks(hub).length, 32, '18 columns, 1 break, 6 stubs, 2 dots, 4 gridlines, 1 average rule');
+            assert.deepEqual(marks(hub), marks(rootHtml), 'the same columns, break, stubs, income dots, gridlines, and average rule at the same width');
+            const texts = (html) => [...html.matchAll(/<text[^>]*>([^<]*)</g)].map((m) => m[1]);
+            assert.deepEqual(texts(hub), texts(rootHtml), 'the same tick, clip, average, and day labels');
+            assert.deepEqual(texts(hub).slice(-6), ['1', '7', '14', '21', '24', '28']);
+            assert.ok(texts(hub).includes('€702'), 'rent is clipped and labelled');
+            const value = (html) => html.match(/aria-valuetext="([^"]*)"/)[1].replace(/⁠/g, '');
+            assert.equal(value(hub), value(rootHtml), 'the VoiceOver value of the slider');
+            assert.equal(value(hub), 'Thu 24 Sep: Expense €41.80, Income €0.00, records: 2');
         """
         self.assert_node(script)
 
-    def test_column_geometry_tokens_match_the_root_stylesheet(self):
+    def test_daily_fixture_is_the_root_ledger(self):
+        script = """
+            const rootDays = root.run('Array.from({length: 24}, (_, i) => cashDay(i + 1)).filter((t) => t.records.length).map((t) => [t.day, t.expMinor / 100, t.incMinor / 100, t.records.length])');
+            assert.deepEqual(JSON.parse(JSON.stringify(index.run('GAL_FIXTURE.daily'))), JSON.parse(JSON.stringify(rootDays)));
+            assert.equal(index.run('galAverageMinor()'), root.run('cashAverageMinor()'));
+        """
+        self.assert_node(script)
+
+    def test_plot_geometry_tokens_match_the_root_stylesheet(self):
         root_css, hub_css = stylesheet(MOCKUP), stylesheet(INDEX)
         pairs = [
-            (".cash-columns .tr", ".cash-columns .tr", ["width", "height", "border-radius", "position", "overflow"]),
-            (".cash-columns .tr i", ".cash-columns .tr i", ["border-radius", "position", "bottom"]),
-            (".cash-columns", ".cash-columns", ["gap", "height"]),
-            (".cash-columns .pair", ".cash-columns .duo", ["height", "gap", "align-items"]),
-            (".cash-readout", ".cash-readout", ["min-height"]),
+            ("svg.cash-svg", "svg.cash-svg", ["width", "height"]),
+            (".cash-svg .cash-col", ".cash-svg .cash-col", ["fill"]),
+            (".cash-svg .cash-avg", ".cash-svg .cash-avg", ["stroke", "stroke-dasharray"]),
+            (".cash-svg .future", ".cash-svg .future", ["fill"]),
+            (".cash-svg .cash-pick", ".cash-svg .cash-pick", ["fill"]),
+            (".cash-scrub", ".cash-scrub", ["position", "opacity", "touch-action"]),
+            (".cash-values .cash-sw", ".cash-values .cash-sw", ["width", "height", "border-radius"]),
             (".mini", ".mini", ["height", "border-radius"]),
             (".mini b", ".mini b", ["width", "top", "bottom"]),
             (".strip", ".strip", ["gap", "height", "border-radius"]),
@@ -97,10 +108,8 @@ class ChartGalleryTests(unittest.TestCase):
             for prop in props:
                 with self.subTest(selector=hub_selector, prop=prop):
                     self.assertEqual(hub_rule[prop].strip(), root_rule[prop].strip())
-        self.assertEqual(declarations(hub_css, ".cash-columns .tr")["width"].strip(), "16px")
-        self.assertEqual(declarations(hub_css, ".cash-columns .tr")["border-radius"].strip(), "6px")
-        self.assertRegex(root_css, r"\.xl \.cash-readout\{min-height:180px")
-        self.assertIn(".spec.xl .cash-readout{min-height:180px", hub_css)
+        self.assertRegex(root_css, r"\.xl \.cash-readout\{font-size:18px")
+        self.assertIn(".spec.xl .cash-readout{font-size:18px", hub_css)
         tile = re.search(r"\.g\.tile\{border-radius:(\d+px)", root_css).group(1)
         self.assertRegex(hub_css, r"\.ctile \.g\.tile\{[^}]*width:40px;height:40px[^}]*border-radius:" + tile)
 
@@ -210,29 +219,24 @@ class ChartGalleryTests(unittest.TestCase):
         """
         self.assert_node(script, str(TILES).replace("'", '"'))
 
-    def test_over_time_keeps_the_readout_slot_at_rest_and_selected(self):
+    def test_over_time_reads_the_month_at_rest_and_the_day_when_selected(self):
         script = """
             index.document.innerHTML = '<div class="spec" data-spec="charts"></div>';
             index.run('renderGallery();');
             const tile = () => index.document.querySelector('[data-tile="over"]');
             const slot = () => tile().querySelector('.cash-readout');
-            assert.ok(slot().textContent.includes('Select a week for exact values'), 'the prompt at rest');
-            assert.equal(tile().querySelectorAll('.wk[aria-pressed="true"]').length, 0);
-            index.run('galAct("week:0")');
-            assert.ok(slot(), 'the slot stays');
-            assert.ok(slot().textContent.includes('1–6 Sep 2026') && slot().textContent.includes('€3,200.00') && slot().textContent.includes('€826.65'));
-            assert.equal(tile().querySelectorAll('.wk[aria-pressed="true"]').length, 1);
-            assert.equal(tile().querySelectorAll('.cash-columns .tr i').length, root_columns());
-            index.run('galAct("week:4")');
-            assert.ok(index.run('GAL.week') === 4 && slot().textContent.includes('Select a week'), 'a future week cannot be selected: it shows no values');
-            assert.ok(tile().querySelector('.wk[disabled]'), 'the future week button is disabled');
+            assert.ok(slot().textContent.includes('Month to date · 1–24 Sep 2026') && slot().textContent.includes('€57.43'), 'the month at rest');
+            assert.equal(tile().querySelectorAll('.cash-pick').length, 0);
+            const before = index.run('galOverTime()').match(/<rect class="cash-col"[^>]*>/g);
+            index.run('galAct("day:17")');
+            assert.ok(slot().textContent.includes('Thu 17 Sep 2026') && slot().textContent.includes('€107.50'));
+            assert.equal(tile().querySelectorAll('.cash-pick').length, 1);
+            assert.deepEqual(index.run('galOverTime()').match(/<rect class="cash-col"[^>]*>/g), before, 'a selection changes no column');
+            index.run('galAct("day:27")');
+            assert.equal(index.run('GAL.day'), 17, 'a future day cannot be selected');
             index.run('galAct("clear")');
-            assert.ok(slot().textContent.includes('Select a week for exact values') && index.run('GAL.week') === null);
-            function root_columns() { return index.run('GAL_FIXTURE.weeks.reduce((n, w) => n + (w.start > GAL_FIXTURE.today ? 0 : (w.inc > 0) + (w.exp > 0)), 0)'); }
-            const before = index.run('galOverTime()').match(/data-series="expense"[^>]*style="[^"]*"/g);
-            index.run('galAct("week:2")');
-            const after = index.run('galOverTime()').match(/data-series="expense"[^>]*style="[^"]*"/g);
-            assert.deepEqual(after, before, 'a selection changes no mark');
+            assert.ok(slot().textContent.includes('Month to date') && index.run('GAL.day') === null);
+            assert.equal(tile().querySelector('.cash-scrub').getAttribute('max'), '24');
         """
         self.assert_node(script)
 
@@ -251,7 +255,7 @@ class ChartGalleryTests(unittest.TestCase):
             assert.ok(index.document.querySelector('[data-tile="flow"] .cash-readout'), 'the Flow tile now draws Over time');
             button('view:flow:Flow').click();
             assert.ok(index.document.querySelector('[data-tile="flow"] .flow-svg'));
-            index.run('galAct("view:over:Bogus"); galAct("view:nope:Flow"); galAct("week:0"); galAct("unknown")');
+            index.run('galAct("view:over:Bogus"); galAct("view:nope:Flow"); galAct("day:6"); galAct("unknown")');
             assert.equal(index.run('GAL.view.over'), 'Over time');
             assert.equal(index.run('Object.keys(S)').join(), 'mode,pal,size,lang,weekStart,motion', 'the shared review state has no amounts key');
             assert.equal(index.run('Object.keys(REVIEW)').join(), 'mode,pal,size,lang,weekStart,motion');
@@ -261,12 +265,13 @@ class ChartGalleryTests(unittest.TestCase):
     def test_hidden_amounts_keep_the_tracks_and_hide_marks_and_amounts_in_every_tile(self):
         script = """
             index.document.innerHTML = '<div class="spec" data-spec="charts"></div>';
-            index.run('GAL.hidden = true; GAL.week = 0; renderGallery();');
+            index.run('GAL.hidden = true; GAL.day = 6; renderGallery();');
             const tile = (id) => index.document.querySelector(`[data-tile="${id}"]`);
             const text = index.document.querySelector('.spec').innerHTML;
             assert.ok(!/€\\d/.test(text), 'no amount shows in hidden mode');
-            assert.equal(tile('over').querySelectorAll('.cash-columns .tr').length, 10, 'the tracks stay');
-            assert.equal(tile('over').querySelectorAll('.cash-columns .tr i').length, 0, 'the marks hide');
+            assert.equal(tile('over').querySelectorAll('.cash-svg .future').length, 6, 'the future stubs stay');
+            assert.equal(tile('over').querySelectorAll('.cash-svg .grid').length, 3, 'the gridlines stay');
+            assert.equal(tile('over').querySelectorAll('.cash-col, .cash-inc, .cash-avg, .cash-scrub').length, 0, 'the marks and the slider hide');
             assert.equal(tile('over').querySelectorAll('.cash-readout').length, 0);
             assert.ok(tile('flow').querySelectorAll('.flow-track').length >= 3 && !tile('flow').innerHTML.includes('flow-band'));
             assert.ok(tile('planned').querySelectorAll('rect').length > 0 && !tile('planned').innerHTML.includes('gal-hatch)'), 'planned stripes hide with the marks');

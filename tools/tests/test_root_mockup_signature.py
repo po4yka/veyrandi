@@ -1138,7 +1138,7 @@ const doc = page.document, scroll = doc.getElementById('scroll');
 const nodes = scroll.querySelectorAll('.flow-n').map(n => n.getAttribute('style'));
 const labels = scroll.querySelectorAll('.flow-node').map(b => ({name: b.querySelector('.fn-name').textContent, amount: b.querySelector('.fn-amt').textContent, action: b.getAttribute('data-action')}));
 const out = {nodes, labels, bands: scroll.querySelectorAll('.flow-band').length, bandStyles: scroll.querySelectorAll('.flow-band').filter(b => b.getAttribute('style')).length,
-  inlineList: scroll.querySelectorAll('.preview-summary').length, head: scroll.querySelectorAll('.flow-src').map(x => x.textContent), cashColumns: scroll.querySelectorAll('.cash-columns').length};
+  inlineList: scroll.querySelectorAll('.preview-summary').length, head: scroll.querySelectorAll('.flow-src').map(x => x.textContent), cashColumns: scroll.querySelectorAll('.cash-svg').length};
 doc.querySelector('[data-action="flow-list"]').click();
 const dialog = doc.querySelector('[role="dialog"]').textContent;
 out.sheet = [dialog.includes('Pooled income'), dialog.includes('Records do not link an income source'), dialog.includes('€2,031.78')];
@@ -1525,7 +1525,7 @@ class SoftContinuityMotionTests(unittest.TestCase):
         self.assertEqual(len(re.findall(r'--mo-dur-short\s*:', text)), 1)
 
     def test_the_motion_code_reads_only_tokens(self):
-        source = browser("console.log(JSON.stringify(page.run('[moAnimate, moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moPrivacy, moRoll, moFigures, moPlay, bindScrub, landWeek, settleBlocks, playCoverZoom].map(String).join(\"\\\\n\")')));")
+        source = browser("console.log(JSON.stringify(page.run('[moAnimate, moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moPrivacy, moRoll, moFigures, moPlay, cashScrub, landWeek, settleBlocks, playCoverZoom].map(String).join(\"\\\\n\")')));")
         self.assertNotRegex(source, r'cubic-bezier|linear\(|ease-out|ease-in|duration:\s*\d|delay:\s*\d', 'no curve or time literal outside the tokens')
         durations = re.findall(r"dur: '([^']+)'", source)
         self.assertGreater(len(durations), 20)
@@ -1579,22 +1579,13 @@ console.log(JSON.stringify(out));
         self.assertEqual(re.findall(r'transition:[^;}]*', css).count('transition:color var(--mo-dur-short)'), 2)
         self.assertFalse([t for t in re.findall(r'transition:[^;}]*', css) if re.search(r'\d(ms|s)\b', t) and 'var(' not in t])
 
-    def test_scrub_snaps_to_a_covered_week_and_never_selects_an_unavailable_one(self):
-        data = browser("""
-const spans = [0, 1, 2, 3, 4].map(i => ({left: i * 80, right: i * 80 + 76, enabled: i < 4}));
-const at = (x, current) => page.run(`scrubTarget(${JSON.stringify(spans)}, ${x}, ${current})`);
-console.log(JSON.stringify({inside: at(10, -1), later: at(200, 0), gap: at(78, 0), over: at(330, 3), past: at(900, 1), before: at(-40, 2)}));
-""")
-        self.assertEqual(data, {'inside': 0, 'later': 2, 'gap': 0, 'over': 3, 'past': 3, 'before': 0})
-
     def test_the_scrub_readout_is_the_markup_of_the_chart_readout(self):
         data = browser("""
-const week = page.run('cashWeek(2)');
-page.run('UI.cashSelection = 2; render()');
+page.run('UI.cashSelection = 17; render()');
 const shown = page.document.querySelector('.cash-readout').innerHTML;
-console.log(JSON.stringify({same: page.run('cashReadout(cashWeek(2))') === shown, empty: page.run('cashReadout(null)').includes('Select a week'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
+console.log(JSON.stringify({same: page.run('cashReadout(cashDay(17))') === shown, rest: page.run('cashReadout(null)').includes('Month to date'), tag: page.document.querySelector('.cash-readout').getAttribute('aria-live')}));
 """)
-        self.assertEqual(data, {'same': True, 'empty': True, 'tag': 'polite'})
+        self.assertEqual(data, {'same': True, 'rest': True, 'tag': None}, 'the slider value text speaks the day, so the readout is not a live region')
 
     def test_only_the_changed_digits_roll_after_a_period_step_and_never_on_first_view(self):
         data = browser(MOTION_STUBS + """
@@ -1679,16 +1670,15 @@ console.log(JSON.stringify({names: calls.map(c => c.cls), digits: page.document.
         gradient_props = re.findall(r'([\w-]+)\s*:\s*(?:repeating-)?(?:linear|radial|conic)-gradient\(', text)
         self.assertTrue(gradient_props)
         self.assertTrue(all('mask' in prop for prop in gradient_props), gradient_props)  # only scroll-edge fade masks on chrome; no painted gradient
-        source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, bindScrub].map(String).join(\"\\\\n\")')));")
+        source = browser("console.log(JSON.stringify(page.run('[moLens, moSegments, moMorph, moSheet, moMenu, moFrame, moRoll, cashScrub].map(String).join(\"\\\\n\")')));")
         self.assertNotRegex(source, r'gradient|mask')
-        for selector in ('.tab-lens', '.seg-thumb', '.cash-band', '.mo-ghost', '.dg-old'):
+        for selector in ('.tab-lens', '.seg-thumb', '.cash-svg .cash-pick', '.mo-ghost', '.dg-old'):
             self.assertNotIn('gradient', css_rule(selector), selector)
 
     def test_corners_stay_concentric_for_the_moving_objects(self):
-        # the lens is the tab item (27 = 31 bar corner - 4 inset), the thumb is the segment button (14 = 16 - 2), the band is the column (10)
+        # the lens is the tab item (27 = 31 bar corner - 4 inset), the thumb is the segment button (14 = 16 - 2)
         self.assertIn('border-radius:27px', css_rule('.tab-lens'))
         self.assertIn('border-radius:14px', css_rule('.seg-thumb'))
-        self.assertIn('border-radius:10px', css_rule('.cash-band'))
         self.assertIn('border-radius:31px', css_rule('.tabbar'))
         self.assertIn('border-radius:27px', css_rule('.tabbar .tab-item'))
 
@@ -1813,25 +1803,6 @@ window.menu = sample([0, 60, 119, 125, 300], () => { const e = document.querySel
         self.assertTrue(0 < data['menu'][1] < 1)
         self.assertTrue(all(v <= 0.001 for v in data['menu'][2:]), data['menu'])
 
-    def test_a_slow_mouse_press_ends_in_the_state_of_a_click(self):
-        data = motion_probe('screen=overview', """
-const btn = (i) => document.querySelectorAll('.cash-columns .wk')[i];
-const sig = () => JSON.stringify([UI.cashSelection, document.querySelector('.lead').innerHTML, document.activeElement && document.activeElement.dataset.action]);
-const mouse = (type, el) => el.dispatchEvent(new PointerEvent(type, {clientX: el.getBoundingClientRect().left + 5, clientY: 300, pointerId: 3, pointerType: 'mouse', button: 0, bubbles: true}));
-const slow = (i, then) => { mouse('pointerdown', btn(i)); setTimeout(() => { mouse('pointerup', btn(i)); btn(i).click(); then(); }, 320); };
-const fresh = (selected) => { UI.cashSelection = selected; render(); };
-window.out = {};
-fresh(null); btn(2).click(); out.fastNew = sig();
-fresh(null); slow(2, () => {
-  out.slowNew = sig();
-  setTimeout(() => { fresh(2); btn(2).click(); out.fastSame = sig(); fresh(2); slow(2, () => { out.slowSame = sig(); }); }, 150);
-});
-""", "return {out: window.out, errors: window.__errors}", wait=1500)
-        self.assertEqual(data['errors'], [])
-        out = data['out']
-        self.assertEqual(out['slowNew'], out['fastNew'], 'a slow press on a new week')
-        self.assertEqual(out['slowSame'], out['fastSame'], 'a slow press on the selected week')
-
     def test_the_period_range_change_crossfades_the_analytics_chart_and_rolls_the_hero(self):
         data = motion_probe('screen=analytics', "document.querySelector('[data-action=\"segment:Period:Week\"]').click(); window.a = anims(); document.querySelector('[data-action=\"period:previous\"]').click(); window.b = anims();",
                             "return {a: window.a, b: window.b, errors: window.__errors}")
@@ -1900,43 +1871,29 @@ return {visible, hidden, errors: window.__errors};""")
         self.assertEqual(data['hidden'][0], data['hidden'][1], 'hidden amounts: the same symbol in both controls')
         self.assertNotEqual(data['visible'][0], data['hidden'][0])
 
-    def test_the_touch_and_hold_scrub_snaps_to_covered_weeks_and_keeps_the_marks(self):
+    def test_the_slider_scrub_moves_the_band_and_crossfades_the_readout_without_touching_the_columns(self):
         data = motion_probe('screen=overview', """
-const cols = document.querySelector('.cash-columns'), wk = [...cols.querySelectorAll('.wk')], mid = (i) => { const r = wk[i].getBoundingClientRect(); return r.left + r.width / 2; };
-const fire = (type, x) => cols.dispatchEvent(new PointerEvent(type, {clientX: x, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true}));
-window.fills = () => [...document.querySelectorAll('.tr i')].map(i => getComputedStyle(i).backgroundColor).join('|');
-window.log = {before: window.fills(), early: null};
-fire('pointerdown', mid(0)); fire('pointermove', mid(3)); window.log.early = [cols.classList.contains('scrubbing'), UI.cashSelection]; fire('pointerup', mid(3));
-fire('pointerdown', mid(0));
-setTimeout(() => {
-  window.log.held = [cols.classList.contains('scrubbing'), document.querySelectorAll('.cash-band').length];
-  fire('pointermove', mid(2)); window.log.at2 = [UI.cashSelection, document.querySelector('.cash-dates').textContent, wk.map(b => b.getAttribute('aria-pressed')).join(','), document.querySelector('.cash-band').style.transform, window.fills() === window.log.before, window.anims().map(a => a.cls + ':' + a.duration)];
-  fire('pointermove', mid(4)); window.log.over = [UI.cashSelection];
-  fire('pointermove', mid(1)); window.log.at1 = [UI.cashSelection, document.querySelector('.cash-readout').getAttribute('aria-live')];
-  fire('pointerup', mid(1)); window.log.up = [document.querySelectorAll('.cash-band').length, UI.cashSelection, !!document.querySelector('.cash-selected'), document.querySelector('.cash-readout').getAttribute('aria-live')];
-}, 300);
-""", "return {log: window.log, errors: window.__errors, band: getComputedStyle(document.querySelector('.cash-columns')).touchAction}", wait=800)
+const s = document.querySelector('.cash-scrub'), fills = () => [...document.querySelectorAll('.cash-col')].map(c => getComputedStyle(c).fill + c.getAttribute('height')).join('|');
+const before = fills(), move = (v, type) => { s.value = String(v); s.dispatchEvent(new Event(type, {bubbles: true})); };
+move(17, 'input'); window.log = {drag: [UI.cashSelection, document.querySelector('.cash-dates').textContent, document.querySelectorAll('.cash-pick').length, fills() === before, !!document.querySelector('.cash-selected'), window.anims().map(a => a.cls + ':' + a.duration)]};
+move(30, 'input'); window.log.over = [UI.cashSelection, Number(s.value)];
+move(19, 'change'); window.log.up = [UI.cashSelection, !!document.querySelector('.cash-selected'), document.activeElement.className, fills() === before];
+window.log.box = (() => { const a = document.querySelector('.cash-scrub').getBoundingClientRect(), p = document.querySelector('.cash-svg').getBoundingClientRect(); return [Math.round(a.left - p.left), Math.round(a.width / p.width * 400)]; })();
+""", "return {log: window.log, errors: window.__errors, touch: getComputedStyle(document.querySelector('.cash-scrub')).touchAction}", wait=600)
         log = data['log']
         self.assertEqual(data['errors'], [])
-        self.assertEqual(log['early'], [False, None], 'a quick drag before the hold does not scrub')
-        self.assertEqual(log['held'], [True, 1])
-        self.assertEqual(log['at2'][:3], [2, '14\u201320 Sep 2026 \u00b7 EUR', 'false,false,true,false,false'])
-        self.assertTrue(log['at2'][4], 'the marks keep their color while scrubbing')
-        self.assertIn('cash-readout:120', log['at2'][5])
-        self.assertEqual(log['over'], [2], 'the unavailable 28-30 column is never selected')
-        self.assertEqual(log['at1'], [1, 'off'])
-        self.assertEqual(log['up'], [0, 1, True, 'polite'], 'release keeps the selection and shows the Selected card')
-        self.assertEqual(data['band'], 'pan-y')
+        self.assertEqual(log['drag'][:5], [17, 'Thu 17 Sep 2026 \u00b7 EUR', 1, True, False], 'a drag moves the band and the readout in place')
+        self.assertIn('cash-readout:120', log['drag'][5])
+        self.assertEqual(log['over'], [24, 24], 'the slider stops at today')
+        self.assertEqual(log['up'], [19, True, 'cash-scrub', True], 'release keeps the selection and shows the Selected card')
+        self.assertEqual(log['box'][0], 0)
+        self.assertAlmostEqual(log['box'][1], 283, delta=2, msg='the slider covers the covered days only')
+        self.assertEqual(data['touch'], 'pan-y')
 
-    def test_a_hidden_chart_has_no_scrub_and_reduced_motion_jumps_the_band(self):
-        data = motion_probe('screen=overview', "handleAction('privacy', {}); const cols = document.querySelector('.cash-columns'); cols.dispatchEvent(new PointerEvent('pointerdown', {clientX: 300, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true}));",
-                            "return {hidden: document.querySelectorAll('.cash-band, .scrubbing').length, buttons: document.querySelectorAll('.cash-columns button.wk').length}", wait=700)
-        self.assertEqual(data, {'hidden': 0, 'buttons': 0})
-        data = motion_probe('screen=overview&motion=reduced', "UI.cashSelection = 1; render(); const cols = document.querySelector('.cash-columns'), wk = [...cols.querySelectorAll('.wk')], r = wk[2].getBoundingClientRect();"
-                            "cols.dispatchEvent(new PointerEvent('pointerdown', {clientX: r.left + 5, clientY: 300, pointerId: 7, pointerType: 'touch', bubbles: true})); window.cols = cols;",
-                            "const b = document.querySelector('.cash-band'); return {band: b ? getComputedStyle(b).transitionDuration : null, anims: window.anims().length, selected: UI.cashSelection}", wait=700)
-        self.assertEqual(data['band'], '0s')
-        self.assertEqual(data['anims'], 0)
+    def test_a_hidden_chart_has_no_scrub(self):
+        data = motion_probe('screen=overview', "handleAction('privacy', {});",
+                            "return {scrub: document.querySelectorAll('.cash-scrub, .cash-pick').length, cols: document.querySelectorAll('.cash-col').length, plot: document.querySelectorAll('.lead .cash-svg').length}", wait=500)
+        self.assertEqual(data, {'scrub': 0, 'cols': 0, 'plot': 1})
 
     def test_the_motion_renders_cleanly_at_the_review_settings(self):
         for fragment in ('screen=overview&mode=dark&size=xxL&lang=ru&profile=compact&chips=flat&lead=ink', 'screen=capital&pal=copper', 'screen=planning&pal=twilight&mode=dark', 'screen=analytics&lang=ru'):

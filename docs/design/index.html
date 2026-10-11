@@ -228,31 +228,29 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .ctile .legend .sw{display:inline-block;width:16px;height:0;border-top:1.5px solid var(--lead-ink2);vertical-align:middle;margin:0 2px}
 .ctile .legend .sw.lim{border-top:1px dashed var(--lead-ink2)}
 .ctile .legend svg{width:16px;height:8px;border-radius:2px;overflow:hidden;background:var(--lead-track);flex:none}
-/* Over time: paired columns on one zero-based scale, the readout slot above the plot */
-.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);color:var(--cash-ink);font-family:var(--font-content)}
-.cash-readout{min-height:132px;box-sizing:border-box;padding:14px 0 8px;display:flex;flex-direction:column;justify-content:center;font-size:15px;line-height:1.4}
+/* Over time: daily expense columns on one zero-based scale with an average rule and income dots; the readout above the plot is also the legend */
+.cash-chart{--cash-ink:var(--lead-ink);--cash-secondary:var(--lead-ink2);--cash-pos:var(--lead-pos);--cash-track:var(--lead-track);--cash-band:var(--lead-fill);--cash-rule:var(--lead-ink3);--cash-surface:var(--lead);color:var(--cash-ink);font-family:var(--font-content)}
+.cash-readout{box-sizing:border-box;padding:12px 0 10px;font-size:15px;line-height:1.4}
 .cash-readout p{margin:0;max-width:none;color:var(--cash-secondary)}
-.cash-readout .cash-dates{margin-bottom:10px;color:var(--cash-ink);font-weight:600}
+.cash-readout .cash-dates{margin-bottom:8px;color:var(--cash-ink);font-weight:600}
 .cash-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;font-variant-numeric:tabular-nums}
 .cash-values span{display:block;color:var(--cash-secondary);font-size:13px}
 .cash-values strong{display:block;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .cash-values .cash-income{color:var(--cash-pos)}
-.cash-columns{display:flex;align-items:stretch;gap:4px;height:170px;position:relative}
-.cash-columns .wk{flex:1;min-width:0;border:0;background:none;border-radius:10px;padding:8px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;font:400 12px var(--font-content);color:var(--cash-ink);cursor:pointer}
-.cash-columns .wk[aria-pressed=true]{background:var(--cash-band)}
-.cash-columns .wk[disabled]{cursor:default;color:var(--cash-secondary)}
-.cash-columns .duo{height:120px;display:flex;align-items:flex-end;gap:4px}
-.cash-columns .tr{width:16px;height:120px;border-radius:6px;background:var(--cash-track);position:relative;overflow:hidden}
-.cash-columns .tr i{position:absolute;left:0;right:0;bottom:0;border-radius:6px;background:var(--cash-ink)}
-.cash-columns .tr i[data-series=income]{background:var(--cash-pos)}
-.cash-columns .wk.cur .cash-axis{font-weight:600}
-.cash-key{display:flex;flex-wrap:wrap;gap:16px;align-items:center;font-size:13px;color:var(--cash-secondary);margin:4px 0 0}
-.cash-key span{display:inline-flex;align-items:center;gap:5px}.cash-key i{display:inline-block;width:8px;height:14px;border-radius:3px;background:var(--cash-ink)}
-.cash-key .cash-income i{background:var(--cash-pos)}
-.cash-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.cash-chips button,.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint);font:500 14px var(--font-content);cursor:pointer}
-.cash-chips button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--cash-ink)}
-.cash-chips button[disabled]{color:var(--cash-secondary);cursor:default}
+.cash-values .cash-sw{display:inline-block;width:6px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-1px;background:var(--cash-ink)}
+.cash-values .cash-sw.inc{width:7px;height:7px;border-radius:50%;vertical-align:1px;background:var(--cash-pos)}.cash-values .cash-sw.avg{width:12px;height:0;border-radius:0;border-top:1.5px dashed var(--cash-secondary);background:none;vertical-align:3px}.cash-values .cash-sw.none{display:none}
+.cash-plot{position:relative;margin-top:2px;max-width:var(--w,400px)}
+svg.cash-svg{display:block;width:100%;height:auto;overflow:visible}
+.cash-svg .lbl{font:400 12px var(--font-content);fill:var(--cash-secondary);font-variant-numeric:tabular-nums}.cash-svg .lbl.cur{fill:var(--cash-ink);font-weight:600}
+.cash-svg .grid{stroke:var(--cash-track);stroke-width:1}.cash-svg .grid.zero{stroke:var(--cash-rule)}
+.cash-svg .future{fill:var(--cash-track)}
+.cash-svg .cash-col{fill:var(--cash-ink)}.cash-svg .cash-break{fill:var(--cash-surface)}.cash-svg .lbl.over{fill:var(--cash-ink);font-weight:600}.cash-svg .cash-inc{fill:var(--cash-pos)}
+.cash-svg .cash-avg{stroke:var(--cash-secondary);stroke-width:1;stroke-dasharray:3 3}
+.cash-svg .cash-pick{fill:var(--cash-band)}
+.cash-scrub{position:absolute;top:0;margin:0;padding:0;opacity:0;cursor:pointer;touch-action:pan-y;-webkit-appearance:none;appearance:none;background:none}
+.cash-scrub::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:156px}.cash-scrub::-moz-range-thumb{width:12px;height:156px;border:0}
+.cash-plot:has(.cash-scrub:focus-visible) .cash-svg{outline:2px solid var(--tint);outline-offset:4px;border-radius:8px}
+.cash-actions button{min-height:44px;padding:8px 12px;border:0;border-radius:12px;background:var(--cash-band);color:var(--tint);font:500 14px var(--font-content);cursor:pointer}
 .cash-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 /* Flow: flat neutral bands, 14 pt capsule nodes, 44 pt label buttons, one solid fill per shape */
 .flow-chart{--flow-rule:var(--lead-ink3)}
@@ -270,11 +268,9 @@ svg.chart .lbl{font:400 11px var(--font-content);fill:var(--label2)}
 .flow-labels li{position:absolute;left:var(--lx);width:var(--lw);display:flex;margin:0;max-width:none}
 .flow-node{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-content:center;align-items:center;column-gap:8px;border:0;background:none;padding:0;margin:0;text-align:left;font:400 13px/17px var(--font-content);color:var(--cash-ink)}
 .spec.xl .flow-head,.spec.xl .flow-node{font-size:17px;line-height:22px}
-.spec.xl .cash-readout{min-height:180px;font-size:18px}
+.spec.xl .cash-readout{font-size:18px}
 .spec.xl .cash-values span{font-size:16px}.spec.xl .cash-values strong{font-size:20px}
-.spec.xl .cash-columns .wk{font-size:15px}
-.spec.xl .cash-chips button,.spec.xl .cash-actions button{font-size:18px}
-.spec.xl .cash-key{font-size:17px}
+.spec.xl .cash-actions button{font-size:18px}
 /* Charts in SVG: pace, line, planned columns */
 .ctile svg.pace,.ctile svg.line,.ctile svg.plan{display:block;width:100%;max-width:var(--w,400px);overflow:visible}
 .ctile svg.pace{height:140px;margin-top:2px}
@@ -708,7 +704,7 @@ a:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offs
         <ul class="lines">
           <li><span class="status decision">Decision 2026-10-05</span> Charts are neutral first. Columns and bars of a neutral measure use the chart ink on a neutral rounded track; each column has its own track from the baseline to the top of the plot. Income uses the positive color, a category its identity color.</li>
           <li>A trend line draws the earlier periods in a neutral color and the current period in the palette tint: two solid lines that meet at the start of the current period. A line becomes dashed after a today divider.</li>
-          <li>A selection is a quiet neutral band behind the selected periods. The marks do not change color, size, or opacity. Over time shows the values in a fixed readout slot above the plot; other charts show them in their selected-value detail.</li>
+          <li><span class="status decision">Decision 2026-10-11</span> Over time draws one ink column per day of recorded expense with no per-column track, a dashed average rule, and income dots under the baseline. A selection is a quiet neutral band behind the selected periods; the marks do not change. Over time shows the selected day, or the month to date, in the readout above the plot.</li>
           <li>A category breakdown shows a share strip of solid category segments in rank order above its ranked rows. The rows are its legend and its accessible equivalent.</li>
         </ul>
         <details class="full">
@@ -999,7 +995,7 @@ const DECISIONS = [
   { area: 'Root screens', state: 'accepted', item: 'Accepted 2026-10-08. Sticker chips: a category tile with a white keyline, a shadow, and a tilt on the sentence chip and the trip cover. Flat stays available.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1', title: 'Sticker chips', view: 'overview', ab: 'chips' },
   { area: 'Root screens', state: 'proposal', item: 'Ink lead: a near-black lead sheet in the light appearance. Paper is the default.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1', title: 'Ink lead', view: 'overview', ab: 'ink' },
   { area: 'Root screens', state: 'accepted', item: 'Harbor palette accepted as the default tint on 2026-10-08; Lagoon remains selectable.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §9', title: 'Harbor palette', view: 'overview', ab: 'palette' },
-  { area: 'Root screens', state: 'proposal', item: 'Income as a marker on Over time, so the expense columns stay readable through a salary month. §5 fixes Over time as columns.', source: 'mockups/root-screens.html', note: 'DESIGN.md §1, §5', title: 'Income marker on Over time', view: 'overview' },
+  { area: 'Root screens', state: 'applied', item: 'Daily expense on Over time by the owner decision of 2026-10-11: one ink column per day of recorded expense on a shared zero-based scale, a dashed average rule, and income dots under the baseline, so a salary day no longer flattens the expense. A day above twice the next largest is clipped with a break and its amount. The readout shows the selected day or the month to date; the week chips and the column legend are gone, and a native slider scrubs the days.', source: 'mockups/root-screens.html', note: 'DESIGN.md §5', title: 'Daily expense on Over time', view: 'overview' },
   { area: 'Root screens', state: 'proposal', item: 'Space avatar: a glass avatar with the space monogram at the leading toolbar edge opens Settings with the space switcher on every root screen; the space subtitle keeps a quick switcher menu. Settings rows use the §12 scope headers This space, You in this space, and You on all spaces.', source: 'mockups/root-screens.html', note: 'DESIGN.md §3, §12', title: 'Space avatar', view: 'overview' },
   { area: 'Root screens', state: 'open', item: 'Default account for a person in one space: Settings shows it, but the product decisions and the data model do not define it yet.', source: 'mockups/root-screens.html', note: 'DESIGN.md §12', title: 'Default account in one space', view: 'overview' },
   { area: 'Records and entry', state: 'proposal', item: 'Text card and Voice as entry methods equal to the Form in the Add chooser. Each ends in the same review (one card per item found, nothing saved before Save selected) and the same save path; the Form stays available in every availability state. DESIGN.md §6 lists the methods but ranks none.', source: 'mockups/root-screens.html', note: 'DESIGN.md §6', title: 'Text card and Voice entry', view: 'transactions' },
@@ -1089,6 +1085,8 @@ const TINT_NO = ['Other chart marks: columns, bars, strips', 'Row icons', 'Categ
 const CASH_MODES = ['Over time', 'Flow'];
 const GAL_FIXTURE = {
   today: 24, days: 30, income: 3410, expense: 1378.22,
+  /* [day, expense, income, records] for each day with records, from the root ledger */
+  daily: [[1, 702, 3200, 2], [2, 48.3, 0, 1], [3, 18.5, 0, 1], [5, 26.4, 0, 1], [6, 31.45, 0, 1], [7, 36.22, 0, 1], [9, 27.8, 0, 1], [10, 50.5, 0, 1], [12, 26.5, 0, 1], [13, 44.6, 0, 1], [14, 30, 0, 1], [15, 30.48, 0, 1], [16, 30, 0, 1], [17, 107.5, 0, 1], [19, 30, 210, 2], [22, 65.74, 0, 2], [23, 30.43, 0, 2], [24, 41.8, 0, 2]],
   weeks: [
     { start: 1, end: 6, inc: 3200, exp: 826.65 }, { start: 7, end: 13, inc: 0, exp: 185.62 }, { start: 14, end: 20, inc: 210, exp: 227.98 },
     { start: 21, end: 27, inc: 0, exp: 137.97, cur: true }, { start: 28, end: 30, inc: 0, exp: 0, future: true },
@@ -1108,7 +1106,7 @@ const GAL_FIXTURE = {
   goal: { n: 'Emergency fund', saved: 3000, target: 5000 },
 };
 /* Gallery-local state: the review bar has no hidden-amounts key, because the other specimens do not follow one. width is the content width of a tile; fitGallery measures it, 335 is the compact iPhone content width. */
-const GAL = { hidden: false, week: null, view: { over: 'Over time', flow: 'Flow' }, width: 335 };
+const GAL = { hidden: false, day: null, view: { over: 'Over time', flow: 'Flow' }, width: 335 };
 const galR2 = (v) => Math.round(v * 100) / 100;
 const galFmt = (v, o = {}) => (GAL.hidden ? '€••••' : `${v < 0 ? '−\u2060' : o.sign && v > 0 ? '+\u2060' : ''}€${Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
 const galM = (v, o) => `<span class="tab">${galFmt(v, o)}</span>`;
@@ -1116,29 +1114,50 @@ const galXl = () => S.size === 'xxL';
 const galCat = (id) => CATS.find((c) => c[0] === id) || UNCAT;
 const galSymbol = (tone) => `<i class="pl-st ${tone}" aria-hidden="true">${sf(tone === 'neg' ? 'exclamationmark.circle' : 'exclamationmark.triangle')}</i> `;
 const galSeg = (tile, active) => `<div class="gseg" role="group" aria-label="Cash flow view">${CASH_MODES.map((x) => `<button type="button" data-gal="view:${tile}:${x}" aria-pressed="${x === active}">${x}</button>`).join('')}</div>`;
-function galWeek(i) {
-  const F = GAL_FIXTURE, w = F.weeks[i], unavailable = w.start > F.today, end = unavailable ? w.end : Math.min(w.end, F.today);
-  return { i, w, unavailable, dates: `${w.start}–${end} Sep` };
-}
-function galWeekLabel(r) {
-  return r.unavailable ? `${r.dates}: unavailable · future period; no recorded values; planned payments are outside this chart`
-    : `${r.dates}: Income ${galFmt(r.w.inc)}, Expense ${galFmt(r.w.exp)}, Difference ${galFmt(galR2(r.w.inc - r.w.exp), { sign: true })}${r.w.cur ? ' · through 24 Sep, in progress' : ''}`;
-}
-const galReadout = (a) => (a
-  ? `<p class="cash-dates">${a.dates} 2026 · EUR${a.w.cur ? ' · in progress through 24 Sep' : ''}</p><div class="cash-values"><div><span>Income</span><strong class="cash-income">${galM(a.w.inc)}</strong></div><div><span>Expense</span><strong>${galM(a.w.exp)}</strong></div><div><span>Difference</span><strong>${galM(galR2(a.w.inc - a.w.exp), { sign: true })}</strong></div></div>`
-  : '<p>Recorded Income and Expense · September · EUR</p><p>Select a week for exact values. The current week is 21–24 Sep.</p>');
-
-/* Over time: the readout slot keeps its height at rest and with a selection; a selection is a quiet band behind the week and changes no mark. */
-function galOverTime() {
+/* Over time: the geometry of cashChart in the root mockup, in minor units. One column per day with recorded expense, a dashed rule at the average per covered day, income dots under the baseline, and stubs for the days after today. A day above twice the next largest is clipped at the top with a break and its amount. A selection is a quiet band behind the day and changes no column. */
+function galCashDay(day) {
   const F = GAL_FIXTURE;
-  if (GAL.hidden) return `<div class="cash-chart"><div class="cash-columns" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${F.weeks.map(() => '<div class="wk"><span class="duo" aria-hidden="true"><span class="tr"></span><span class="tr"></span></span></div>').join('')}</div></div>`;
-  const ranges = F.weeks.map((_, i) => galWeek(i));
-  const selected = GAL.week === null ? null : ranges[GAL.week], active = selected && !selected.unavailable ? selected : null;
-  const max = Math.max(1, ...ranges.filter((r) => !r.unavailable).flatMap((r) => [r.w.inc, r.w.exp]));
-  const state = (r) => `aria-pressed="${!!active && active.i === r.i}" ${r.unavailable ? 'disabled' : ''}`;
-  const columns = ranges.map((r) => `<button type="button" class="wk${r.w.cur ? ' cur' : ''}" data-gal="week:${r.i}" aria-label="${esc(galWeekLabel(r))}" ${state(r)}><span class="duo" aria-hidden="true">${[['income', r.w.inc], ['expense', r.w.exp]].map(([series, value]) => `<span class="tr">${!r.unavailable && value > 0 ? `<i data-series="${series}" data-week="${r.i}" style="height:${value / max * 100}%"></i>` : ''}</span>`).join('')}</span><span class="cash-axis">${r.dates.replace(' Sep', '')}</span></button>`).join('');
-  const chips = ranges.map((r) => `<button type="button" data-gal="week:${r.i}" aria-label="${esc(galWeekLabel(r))}" ${state(r)}>${r.dates}</button>`).join('');
-  return `<div class="cash-chart"><div class="cash-readout" aria-live="polite" aria-atomic="true">${galReadout(active)}</div><div class="cash-key"><span class="cash-income"><i aria-hidden="true"></i>Income · left column</span><span><i aria-hidden="true"></i>Expense · right column</span></div><div class="cash-columns" role="group" aria-label="Weekly recorded Income and Expense, shared scale from zero">${columns}</div><div class="cash-chips" role="group" aria-label="Select a week">${chips}</div>${active ? '<div class="cash-actions"><button type="button" data-gal="clear">Clear selection</button></div>' : ''}</div>`;
+  if (!Number.isInteger(day) || day < 1 || day > F.today) return null;
+  const row = F.daily.find((d) => d[0] === day) || [day, 0, 0, 0];
+  const weekday = new Date(Date.UTC(2026, 8, day)).toLocaleDateString('en-US', { weekday: 'short', timeZone: 'UTC' });
+  return { day, expMinor: Math.round(row[1] * 100), incMinor: Math.round(row[2] * 100), count: row[3], dates: `${weekday} ${day} Sep` };
+}
+const galAverageMinor = () => Math.round(Math.round(GAL_FIXTURE.expense * 100) / GAL_FIXTURE.today);
+function galReadout(t) {
+  const F = GAL_FIXTURE, cell = (sw, name, value, cls = '') => `<div><span><i class="cash-sw ${sw}" aria-hidden="true"></i>${name}</span><strong${cls ? ` class="${cls}"` : ''}>${value}</strong></div>`;
+  if (t) return `<p class="cash-dates">${t.dates} 2026 · EUR</p><div class="cash-values">${cell('exp', 'Expense', galM(t.expMinor / 100))}${cell('inc', 'Income', galM(t.incMinor / 100), 'cash-income')}${cell('none', 'Records', String(t.count))}</div>`;
+  return `<p class="cash-dates">Month to date · 1–${F.today} Sep 2026 · EUR</p><div class="cash-values">${cell('exp', 'Expense', galM(F.expense))}${cell('avg', 'Average per day', galM(galAverageMinor() / 100))}${cell('inc', 'Income', galM(F.income), 'cash-income')}</div>`;
+}
+function galDailyPlot(W, t) {
+  const F = GAL_FIXTURE, xl = galXl(), len = F.days, covered = F.today, f = (n) => n.toFixed(1);
+  const days = GAL.hidden ? [] : Array.from({ length: covered }, (_, i) => galCashDay(i + 1)), values = days.map((d) => d.expMinor);
+  const fs = xl ? 15 : 12, H = xl ? 196 : 156, base = H - fs - 22, top = fs + 10, px1 = W - (xl ? 60 : 46);
+  const sorted = [...values].sort((a, b) => b - a), clip = sorted[1] > 0 && sorted[0] > 2 * sorted[1];
+  const average = values.length ? Math.round(values.reduce((a, b) => a + b, 0) / values.length) : 0;
+  /* at least 1.00 in the scale, and the average rule always on the scale */
+  const max = Math.max(100, clip ? sorted[1] : sorted[0] || 0, average), rough = max / 3, mag = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 2.5, 5, 10].map((k) => k * mag).find((v) => v >= rough), hi = Math.ceil(max / step) * step;
+  const ticks = []; for (let k = 0; k * step <= hi; k++) ticks.push(k * step);
+  const slot = px1 / len, X = (d) => d / len * px1, Y = (v) => base - Math.min(v, hi) / hi * (base - top), bw = Math.max(4, slot * 0.66), inset = (slot - bw) / 2;
+  const grid = ticks.map((v) => `<line class="grid${v === 0 ? ' zero' : ''}" x1="0" y1="${f(Y(v))}" x2="${f(px1)}" y2="${f(Y(v))}"/>${days.length ? `<text x="${W}" y="${f(Y(v) + fs * 0.36)}" text-anchor="end" class="lbl">${galCompact(v / 100)}</text>` : ''}`).join('');
+  const pick = t ? `<rect class="cash-pick" x="${X(t.day - 1).toFixed(1)}" y="${top - 4}" width="${slot.toFixed(1)}" height="${(base - top + 4 + 14).toFixed(1)}" rx="3"/>` : '';
+  const future = Array.from({ length: len - covered }, (_, i) => `<rect class="future" x="${f(X(covered + i) + inset)}" y="${base - 3}" width="${f(bw)}" height="3" rx="1.5"/>`).join('');
+  const columns = days.filter((d) => d.expMinor > 0).map((d) => {
+    const h = Math.max(3, base - Y(d.expMinor)), x = X(d.day - 1) + inset, col = `<rect class="cash-col" data-day="${d.day}" x="${f(x)}" y="${f(base - h)}" width="${f(bw)}" height="${f(h)}" rx="${f(Math.min(2, h / 2))}"/>`;
+    return d.expMinor <= hi ? col : `${col}<rect class="cash-break" x="${f(x - 1)}" y="${top + 5}" width="${f(bw + 2)}" height="2.5"/><text x="${f(x)}" y="${top - 5}" class="lbl over">€${Math.round(d.expMinor / 100).toLocaleString('en-US')}</text>`;
+  }).join('');
+  const dots = days.filter((d) => d.incMinor > 0).map((d) => `<circle class="cash-inc" data-day="${d.day}" cx="${f(X(d.day - 0.5))}" cy="${base + 8}" r="3"/>`).join('');
+  const ay = f(Y(galAverageMinor())), avg = days.length ? `<line class="cash-avg" x1="0" y1="${ay}" x2="${f(X(covered))}" y2="${ay}"/><text x="${f(X(covered) + 4)}" y="${f(Number(ay) + fs * 0.36)}" class="lbl">avg</text>` : '';
+  const axis = [...new Set([...F.weeks.map((w) => w.start), covered])].sort((a, b) => a - b).map((d) => `<text x="${f(X(d - 0.5))}" y="${H - 3}" text-anchor="middle" class="lbl${d === covered ? ' cur' : ''}">${d}</text>`).join('');
+  return { svg: `<svg class="cash-svg" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${grid}<g class="cash-mark">${pick}</g>${future}${columns}${avg}${dots}${axis}</svg>`, pick, X, H, base };
+}
+function galOverTime() {
+  const F = GAL_FIXTURE, W = GAL.width;
+  if (GAL.hidden) return `<div class="cash-chart"><div class="cash-plot" role="img" aria-label="Amounts are hidden; neutral chart tracks only">${galDailyPlot(W, null).svg}</div></div>`;
+  const t = galCashDay(GAL.day), plot = galDailyPlot(W, t), at = t || galCashDay(F.today);
+  const label = `${at.dates}: Expense ${galFmt(at.expMinor / 100)}, Income ${galFmt(at.incMinor / 100)}, records: ${at.count}`;
+  const scrub = `<input type="range" class="cash-scrub" data-gal-scrub min="1" max="${F.today}" step="1" value="${at.day}" aria-label="Day" aria-valuetext="${esc(label)}" style="left:0;width:${(plot.X(F.today) / W * 100).toFixed(2)}%;height:${((plot.base + 14) / plot.H * 100).toFixed(2)}%">`;
+  return `<div class="cash-chart"><div class="cash-readout">${galReadout(t)}</div><div class="cash-plot" role="group" aria-label="Recorded expense by day, September, shared scale from zero; dots mark the days with recorded income">${plot.svg}${scrub}</div>${t ? '<div class="cash-actions"><button type="button" data-gal="clear">Clear selection</button></div>' : ''}</div>`;
 }
 
 /* Flow: the geometry of flowChart. Nodes are 14 pt capsules of at least 8 pt with 4 pt gaps; the flat bands leave the pooled left column in the order of the right nodes. */
@@ -1223,7 +1242,7 @@ function galFlowSummary() {
 }
 function galCashBlock(tile) {
   const view = GAL.view[tile], flow = view === 'Flow';
-  return `<div class="chead">${galSeg(tile, view)}<span class="legend">${flow ? 'Pooled income · expenses and difference' : 'Weekly actual records · all accounts'}</span></div>${flow ? galFlow(tile) : galOverTime()}`;
+  return `<div class="chead">${galSeg(tile, view)}<span class="legend">${flow ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts'}</span></div>${flow ? galFlow(tile) : galOverTime()}`;
 }
 
 /* Planned and estimated parts: one hard-edged stripe pattern (the pattern of the Capital balance bar) in the series color, and a dashed line after the today divider. Only known planned items show; nothing is extrapolated. */
@@ -1388,7 +1407,7 @@ function galTrendText() {
 
 /* One entry per tile: id, title, the rule in one sentence, the chart, and the text equivalent. */
 const GAL_TILES = [
-  ['over', 'Over time', 'Paired columns on one zero-based scale, each on its own track. A selection is a quiet band and changes no mark. The readout slot keeps its height.', () => galCashBlock('over'), () => (GAL.view.over === 'Flow' ? galFlowSummary() : GAL.hidden ? 'Amounts are hidden. Only the tracks show.' : `Weekly recorded Income and Expense for September on one scale from zero. Select a week to read its Income, Expense, and Difference in the slot above the plot. ${GAL_FIXTURE.weeks.map((_, i) => galWeek(i)).map((r) => (r.unavailable ? `${r.dates}: unavailable, future period.` : `${r.dates}: Income ${galFmt(r.w.inc)}, Expense ${galFmt(r.w.exp)}.`)).join(' ')}`)],
+  ['over', 'Over time', 'One ink column per day of recorded expense on one zero-based scale, a dashed average rule, and income dots under the baseline. A day above twice the next largest is clipped with a break and its amount. A selection is a quiet band and changes no column.', () => galCashBlock('over'), () => (GAL.view.over === 'Flow' ? galFlowSummary() : GAL.hidden ? 'Amounts are hidden. Only the gridlines, the future stubs, and the dates show.' : `Recorded expense by day for 1 to 24 September, ${galFmt(GAL_FIXTURE.expense)} in all, ${galFmt(galAverageMinor() / 100)} per day on average. The largest day is 1 Sep with ${galFmt(702)} for rent, clipped at the top of the scale. Income ${galFmt(3200)} arrived on 1 Sep and ${galFmt(210)} on 19 Sep. 25 to 30 September are future days with no values.`)],
   ['flow', 'Flow', 'One pooled Income node, the category nodes, Other, and a neutral Difference node, joined by flat bands. No band joins a source to a category.', () => galCashBlock('flow'), () => (GAL.view.flow === 'Flow' ? galFlowSummary() : GAL.hidden ? 'Amounts are hidden. Only the tracks show.' : 'Weekly recorded Income and Expense for September. Select a week for exact values.')],
   ['planned', 'Planned and estimated parts', 'Planned and estimated parts use one stripe pattern in the series color. A line turns dashed after the today divider.', galPlanned, galPlannedText],
   ['share', 'Share strip', 'Solid category segments in rank order above their rows. The rows are the legend and the text equivalent.', galShare, () => (GAL.hidden ? 'Amounts are hidden. The strip does not show in hidden mode.' : `Recorded expense ${galFmt(GAL_FIXTURE.expense)} by category, largest first. The four largest categories and one Other group show in the strip and in the rows.`)],
@@ -1418,8 +1437,8 @@ function galAct(spec) {
   const [kind, a, b] = spec.split(':');
   let focus = spec;
   if (kind === 'amounts') GAL.hidden = a === 'hidden';
-  else if (kind === 'week') GAL.week = Number(a);
-  else if (kind === 'clear') { focus = `week:${GAL.week}`; GAL.week = null; }
+  else if (kind === 'day') { if (!galCashDay(Number(a))) return; GAL.day = Number(a); focus = null; }
+  else if (kind === 'clear') { focus = null; GAL.day = null; }
   else if (kind === 'view' && GAL.view[a] !== undefined && CASH_MODES.includes(b)) GAL.view[a] = b;
   else return;
   renderGallery(focus);
@@ -1993,7 +2012,7 @@ function update() { writeHash(); renderReview(); renderSpecimens(); syncFrames()
 function bind() {
   document.addEventListener('click', (e) => {
     const gal = e.target.closest('[data-gal]');
-    if (gal) { galAct(gal.dataset.gal); return; }
+    if (gal) { const tile = gal.closest('[data-tile]')?.dataset.tile; galAct(gal.dataset.gal); if (gal.dataset.gal === 'clear') document.querySelector(`[data-tile="${tile}"] [data-gal-scrub]`)?.focus(); return; }
     const mo = e.target.closest('[data-mo]');
     if (mo) { mbReplay(mo.dataset.mo); return; }
     const dec = e.target.closest('[data-dec]');
@@ -2005,6 +2024,19 @@ function bind() {
     if (parts[0] === 'own') { (OWN[parts[1]] ||= {})[parts[2]] = parts[3]; renderOwn(parts[1]); syncFrames(); document.querySelector(`[data-act="${el.dataset.act}"]`)?.focus(); return; }
     if (REVIEW[parts[0]] && valid(parts[0], parts[1])) { S[parts[0]] = parts[1]; update(); document.querySelector(`[data-act="${el.dataset.act}"]`)?.focus(); }
   });
+  /* the slider of the Over time tile: a drag moves the band and the readout in place, a release or a key press renders the tile; at rest a tap or Enter on today selects it */
+  const galScrubTile = (e) => (e.target.matches?.('[data-gal-scrub]') ? e.target.closest('[data-tile]')?.dataset.tile : null);
+  const galSettle = (e) => { const tile = galScrubTile(e); if (!tile) return; galAct('day:' + e.target.value); document.querySelector(`[data-tile="${tile}"] [data-gal-scrub]`)?.focus(); };
+  document.addEventListener('input', (e) => {
+    const tile = galScrubTile(e), t = tile && galCashDay(Number(e.target.value)), box = tile && document.querySelector(`[data-tile="${tile}"]`);
+    if (!t) return;
+    GAL.day = t.day;
+    box.querySelector('.cash-readout').innerHTML = galReadout(t);
+    box.querySelector('.cash-mark').innerHTML = galDailyPlot(GAL.width, t).pick;
+  });
+  document.addEventListener('change', galSettle);
+  document.addEventListener('click', (e) => { if (GAL.day === null) galSettle(e); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Enter') galSettle(e); });
   window.addEventListener('hashchange', () => { readHash(); renderReview(); renderSpecimens(); syncFrames(); });
   if ('IntersectionObserver' in window) {
     const links = [...document.querySelectorAll('#nav a[data-section]')];

@@ -73,15 +73,17 @@ no pace tick. The even-pace example assumes a limit evenly spread over 30 days:
 400.00 × 24 / 30 = 320.00, so spending is 187.72 ahead. This is a synthetic
 illustration; the native domain policy for even pace remains to be specified.
 
-Cash flow Over time uses paired Income and Expense columns on one shared
-zero-based scale. Income of EUR 3200.00 for 1–6 September and EUR 210.00 for
-14–20 September has different magnitudes. A reserved readout above the plot gives
-exact dates, Income, Expense, and Difference. The current interval is 21–24 Sep,
-with EUR 137.97 expense. The future interval has only tracks and an unavailable
-state. Week columns, chips, and the list make the same selection. Show operations
-opens the selected actual records, and Clear selection restores the caption.
-Hidden mode keeps neutral tracks and removes values, financial marks, and cues;
-tracks respect the visible Cash flow block and the selected mode, Over time or Flow.
+Cash flow Over time draws one ink column for the recorded expense of each day on
+one shared zero-based scale, a dashed average rule (EUR 57.43 per day), and income
+dots under 1 and 19 September (2026-10-11 section below). Rent of EUR 702.00 on
+1 September is above twice the next largest day (EUR 107.50 on 17 September), so
+the scale fits EUR 150 and the rent column is clipped with a break and its amount.
+The readout above the plot shows the month to date at rest and the selected day
+with a selection. 25–30 September show stubs only and cannot be selected. The
+slider and the list rows make the same selection. Show operations opens the actual
+records of the selected day, and Clear selection restores the month to date.
+Hidden mode keeps the gridlines, stubs, and dates and removes values, columns,
+dots, and the slider; it respects the visible Cash flow block and the selected mode.
 
 The fixture cutoff is 24 September 2026. All data is synthetic. EUR is the reporting
 currency. The original account and conversion example remains an illustration:
@@ -147,7 +149,7 @@ keeping neutral Over time tracks.
 ## Unrun: browser and native checks
 
 Browser render, responsive layout, screen-reader output, touch behavior, focus in
-a real browser, keyboard insets, chart readout height, touch-and-hold scrubbing,
+a real browser, keyboard insets, chart readout height, slider scrubbing,
 and native material checks are unrun. The browser
 tool rejected local-file navigation in this conversation; no alternate browser
 automation was used to bypass that restriction.
@@ -157,7 +159,7 @@ automation was used to bypass that restriction.
 | Scenario | Proposed native check | Status |
 | --- | --- | --- |
 | Source records match weekly and monthly values | Swift Testing at the report query boundary with independent exact expectations | Proposed, unrun |
-| Cash flow scale and exact selection agree with the ledger | Swift Testing for series amounts; UI checks for week/list/source routes and reserved readout; inspect normal and larger text in both appearances | Proposed, unrun |
+| Cash flow scale and exact selection agree with the ledger | Swift Testing for daily amounts, the average, and the clip rule; UI checks for day/list/source routes and the readout; inspect normal and larger text in both appearances | Proposed, unrun |
 | Budget source selection reconciles with reports and excluded categories | Swift Testing at the budget query boundary with exact source IDs and EUR 507.72 / -107.72 expectations | Proposed, unrun |
 | Root command opens its task and dismissal returns | XCTest UI action and focus checks | Proposed, unrun |
 | Hidden mode covers values, charts, details, and spoken text | UI checks plus VoiceOver inspection | Proposed, unrun |
@@ -555,9 +557,9 @@ The root mockup shows the motion that DESIGN.md section 10 asks for, as a review
 | Tab lens | The system `TabView` draws and moves its own selection; do not rebuild it. A custom bar would use a `matchedGeometryEffect` lens with `Motion.select` and `.symbolEffect(.bounce, value: selection)` on the new symbol | Lens 54 pt high with a 27 pt corner inside the 31 pt bar corner (31 minus a 4 pt inset), fill 2, tint symbol. The screen body swaps at once, as `TabView` does: no crossfade and no slide | The selected trait comes from `TabView`. Reduced: the lens appears with a 0.1 s opacity change. No haptic beyond the native tab feedback |
 | Segment thumb | `Picker` with `.pickerStyle(.segmented)` moves its own thumb; the HTML thumb is the stand-in | 28 pt high with a 14 pt corner inside the 16 pt track. Travels from the old segment to the new one on `Motion.select`. The labels and the control keep their place | The selected trait and the group label are unchanged. Reduced: the thumb is already in place |
 | Hero figure after a period step, a save, or a data change | `Text(value, format:)` with `.monospacedDigit()` and `.contentTransition(.numericText(value: amount))` inside `withAnimation(Motion.medium)`; a sign, currency, unit, or Incomplete change uses `.contentTransition(.opacity)` | Only the changed digits move, 0.9 em up over 0.35 s on equal tabular widths. The currency and the sign never roll. A save plays once, when its sheet closes. No motion on a first view, a tab return, a space change, or a show after hidden mode. Sentence values crossfade over 0.2 s | The `accessibilityLabel` holds the final value at once; the roll is not spoken. Reduced: the final value at once. Hidden: the hidden figure never rolls |
-| Over time columns after a period step or a data change | Swift Charts `BarMark` with a stable identity per week and series inside `withAnimation(Motion.medium)` | Each mark changes from its old to its new height in 0.35 s and never passes through zero. A mark with no old value appears without growth. Income and Expense keep their colors | The week list and the readout stay the exact equivalent. Reduced: immediate values. Hidden: the tracks stay and the marks stay hidden |
+| Over time columns after a period step or a data change | Swift Charts `BarMark` with a stable identity per day inside the chart frame crossfade | The columns change with the chart frame crossfade; no column grows from zero and none animates alone | The day list and the readout stay the exact equivalent. Reduced: immediate |
 | Chart frame on a mode or range change | A fixed-size container, with both charts in a `ZStack` and `.transition(.opacity)`, and the container height changed inside `withAnimation(Motion.medium)` | The old chart fades out in 0.12 s and the new one fades in over 0.2 s after a 0.12 s delay. The frame height moves in 0.35 s with no overshoot, no growth from zero, and no stagger. The hero, the sentence, and the scope caption do not move | Show as list stays the accessible equivalent. Reduced: one 0.1 s opacity change with no height change |
-| Over time scrub | `chartXSelection(value:)` with a `LongPressGesture(minimumDuration: 0.25)` sequenced before a `DragGesture`, a `RectangleMark` band in fill 2, and `.sensoryFeedback(.selection, trigger: selectedWeek)` | A touch and a hold of 0.25 s, then a drag. The band (10 pt corner, the height of the column) snaps to a covered week in 0.2 s and the reserved readout crossfades in 0.12 s with `.contentTransition(.opacity)`. The marks keep their colors. A drag over an unavailable week keeps the last selection. Release keeps the selection and shows the Selected card actions | The week buttons and chips stay as the non-gesture path, with `accessibilityChartDescriptor` for the chart. The readout stops announcing during a drag and announces the final week. Reduced: the band jumps and the readout changes without a crossfade. Hidden: no scrub and no band |
+| Over time scrub | `chartXSelection(value:)` on the day axis, a `RectangleMark` band in fill 2 behind the selected day, `.sensoryFeedback(.selection, trigger: selectedDay)`, and `accessibilityChartDescriptor` with an adjustable day value; gate the drag with `LongPressGesture(minimumDuration: 0.25)` only if it fights the scroll view | A tap selects a day; a drag moves the band one day at a time and the readout crossfades in 0.12 s. The columns keep their color and size. The HTML stand-in is a transparent native range input over the covered days | The slider value text names the day, Expense, Income, and the record count. Reduced: the readout changes without a crossfade |
 | Add sheet | `.matchedTransitionSource(id: "add", in: namespace)` on the toolbar Add item and `.navigationTransition(.zoom(sourceID: "add", in: namespace))` on the sheet content, with `.presentationDetents` for the detent change | The panel opens from the 44 pt capsule (22 pt corner) to the sheet frame (inset 12, 50 pt corner) in 0.45 s with no overshoot, the backdrop fades to 32 % in 0.2 s, and the content fades in after 0.12 s. Closing plays it backward. Other sheets slide up from the bottom edge. A height change inside an open sheet animates in 0.35 s | Focus moves into the sheet and returns to Add. Reduced: the native reduced transition, shown here as an immediate change |
 | More menu | The native `Menu`; its scale from the label is system motion | The HTML stand-in scales from 0.92 and fades over 0.2 s from the top right corner, and fades out in 0.12 s | Reduced: immediate |
 | Hide and show amounts | `withAnimation(Motion.short)` on show only; hide runs inside a transaction with animations disabled. The toolbar symbol and the More menu item share one convention, the state: `Image(systemName: hidden ? "eye.slash" : "eye")` with `.contentTransition(.symbolEffect(.replace))` | Hide replaces the values and marks at once. Show fades the money back in over 0.2 s, and a hide stops a running show. No shimmer and no loop. The symbol is replaced over 0.2 s. No haptic beyond the native toggle feedback | Reduced: immediate in both directions. The toolbar label stays the action ("Hide amounts" or "Show amounts") |
@@ -1453,3 +1455,17 @@ This pass closes the findings of the P1 review. Each behaviour change has a test
 - The 24 pt info buttons already have a 44 pt hit area from a pseudo element. The Net worth history points keep their 28 pt hit circles because wider circles would overlap their neighbours.
 - The occurrence primary action is a full-width button in the sheet, not a docked bar, because a sheet can have two primary actions (Approve and Record early).
 - Open: three-column rows of Repeating payments at 13 inch, the Close item of the detail pane, and the Details title of a hidden-amounts sheet opened from a form.
+
+## Daily expense on Over time (owner decision, 2026-10-11)
+
+Sources: the owner's review of the weekly paired columns (a salary week flattened the other columns and left empty tracks), DESIGN.md section 5 (owner decision 2026-10-11), and the root ledger fixture. The owner first rejected a running-totals line chart as not Apple-like, then chose daily spending bars from three drawn options.
+
+- Chart: `cashChart()` draws one ink column per day with recorded expense (18 days), a dashed rule at the average per covered day (EUR 1378.22 / 24 = EUR 57.43), green dots under 1 and 19 September for income, and 3 pt stubs for 25–30 September. Gridlines follow the 1-2-2.5-5 step of `netWorthChart` with trailing compact labels. The day axis labels the week starts and today (bold).
+- Outlier clip: when the largest day is above twice the next largest, the scale fits the next largest day. The rent column of EUR 702.00 reaches the top with a 2.5 pt surface-colored break and prints its whole-euro amount. Native: a `BarMark` clipped by `chartYScale(domain:)` plus an annotation; the list and the slider value keep the exact amount.
+- Readout: at rest it shows Month to date, Expense, Average per day, and Income; with a selection it shows the date, Expense, Income, and Records. The label swatches (column, dashed rule, dot) replace the legend. It is not a live region, because the slider value text speaks the day.
+- Selection: a transparent native `input type=range` lies over the covered days. A drag (`input`) moves the band and swaps the readout in place; a release or a key press (`change`) renders the Selected card. List rows (`cash-day:N`) make the same selection and return focus to the slider. The week chips, the column legend, the touch-and-hold scrub code, and the per-mark height animation are removed.
+- Sources: Show operations lists the records of the selected day. A day without records has no Show operations button.
+- Hub: `docs/design/index.html` draws the same chart in the Over time tile from `GAL_FIXTURE.daily`; `test_design_index_charts.py` compares the marks, labels, and slider value with the root at 400 pt.
+- Checked: `python3 -m unittest discover -s tools/tests` ran 1563 tests with one failure outside this change (a duplicate `sub-add` handler of the concurrent sub-setup lane); browser renders at iPhone L light, xxL dark Russian, and iPad 11 landscape, with no horizontal overflow; a real pointer click on the plot selects the day under the pointer.
+- Not changed: the widgets artifact and its DESIGN.md row still describe weekly Over time columns; the motion board specimens in the hub still use abstract weekly columns.
+- Unrun: VoiceOver on the slider, touch scrolling over the plot on a real iPhone, and Swift Charts rendering of the clipped column.
