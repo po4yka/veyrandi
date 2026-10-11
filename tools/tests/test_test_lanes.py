@@ -109,6 +109,20 @@ class PackageCheckCommandTests(unittest.TestCase):
     """Verify the public check command without compiling or accepting coverage."""
 
     def test_check_bounds_execution_and_exports_every_bundle(self):
+        self.assert_check_command(coverage_status=0)
+
+    def test_coverage_failure_preserves_the_combined_report_before_verification(self):
+        self.assert_check_command(coverage_status=9)
+
+    def test_ci_always_retains_the_exact_combined_coverage_report(self):
+        workflow = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        retention = workflow.split("      - name: Retain test results and diagnostics\n", 1)[1]
+        retention = retention.split("\n      - name:", 1)[0]
+        self.assertIn("        if: always()\n", retention)
+        self.assertIn("        uses: actions/upload-artifact@", retention)
+        self.assertIn("            .local-output/package-coverage.json\n", retention)
+
+    def assert_check_command(self, coverage_status):
         with tempfile.TemporaryDirectory() as temporary:
             root = pathlib.Path(temporary)
             (root / "tools").mkdir()
@@ -134,7 +148,12 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "if name == 'xcodegen': print('Version: 2.46.0')\n"
                 "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
                 "    print(os.environ['CHECK_REPORT'])\n"
-                "if name == 'xcrun': print('{}')\n", encoding="utf-8",
+                "if name == 'xcrun': print('{}')\n"
+                "if name == 'python3' and 'tools/verify-coverage.py' in sys.argv:\n"
+                "    retained = pathlib.Path('.local-output/package-coverage.json')\n"
+                "    if retained.exists():\n"
+                "        pathlib.Path(os.environ['CHECK_SEEN_REPORT']).write_bytes(retained.read_bytes())\n"
+                "    sys.exit(int(os.environ['CHECK_COVERAGE_STATUS']))\n", encoding="utf-8",
             )
             stub.chmod(0o755)
             for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "python3", "plutil", "swift", "xcrun"):
@@ -144,17 +163,20 @@ class PackageCheckCommandTests(unittest.TestCase):
                 "PATH": str(root / "bin") + os.pathsep + environment["PATH"],
                 "CHECK_CALLS": str(calls),
                 "CHECK_REPORT": str(codecov / "Module6Tests.json"),
+                "CHECK_SEEN_REPORT": str(root / "seen-report.json"),
+                "CHECK_COVERAGE_STATUS": str(coverage_status),
             })
             result = subprocess.run(
                 ["bash", str(root / "tools/check.sh")], env=environment,
                 capture_output=True, text=True, check=False,
             )
-            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.returncode, coverage_status, result.stderr)
             invocations = [json.loads(line) for line in calls.read_text().splitlines()]
             swift_calls = [call for call in invocations if call[0] == "swift"]
             self.assertEqual(swift_calls, [
                 ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
-                 "--enable-code-coverage", "-Xswiftc", "-warnings-as-errors"],
+                 "--enable-code-coverage", "-Xswiftc", "-Xllvm", "-Xswiftc",
+                 "-instrprof-atomic-counter-update-all", "-Xswiftc", "-warnings-as-errors"],
                 ["swift", "test", "--show-codecov-path"],
             ])
             exports = [call for call in invocations if call[0] == "xcrun"]
@@ -165,6 +187,12 @@ class PackageCheckCommandTests(unittest.TestCase):
             verification = ["python3", "tools/verify-coverage.py", str(codecov / "all-tests.json")]
             self.assertEqual(invocations[-1], verification)
             self.assertLess(invocations.index(exports[0]), invocations.index(verification))
+            retained = root / ".local-output/package-coverage.json"
+            seen = root / "seen-report.json"
+            self.assertTrue(retained.exists(), "The combined report must survive a failed coverage verifier.")
+            self.assertTrue(seen.exists(), "The combined report must already exist when verification starts.")
+            self.assertEqual(retained.read_bytes(), (codecov / "all-tests.json").read_bytes())
+            self.assertEqual(seen.read_bytes(), retained.read_bytes())
 
 
 if __name__ == "__main__":

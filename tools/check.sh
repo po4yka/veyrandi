@@ -11,7 +11,9 @@ python3 tools/verify-project.py
 python3 tools/verify-skills.py
 plutil -lint App/PrivacyInfo.xcprivacy
 ./tools/lint.sh
-swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -warnings-as-errors
+# Concurrent cases must not lose increments in shared profile counters.
+swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage \
+    -Xswiftc -Xllvm -Xswiftc -instrprof-atomic-counter-update-all -Xswiftc -warnings-as-errors
 # SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
 # survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
 report="$(swift test --show-codecov-path)"
@@ -21,4 +23,6 @@ for bundle in "$(dirname "$codecov")"/*.xctest; do
   objects+=(-object "$bundle/Contents/MacOS/$(basename "$bundle" .xctest)")
 done
 xcrun llvm-cov export -summary-only -instr-profile="$codecov/default.profdata" "${objects[@]}" > "$codecov/all-tests.json"
+mkdir -p .local-output
+cp "$codecov/all-tests.json" .local-output/package-coverage.json
 python3 tools/verify-coverage.py "$codecov/all-tests.json"
