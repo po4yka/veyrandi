@@ -3,6 +3,7 @@ import decimal
 import json
 import math
 import os
+import re
 import pathlib
 import subprocess
 import unittest
@@ -16,7 +17,8 @@ D = decimal.Decimal
 TILES = """const tiles = () => page.document.querySelectorAll('.tiles .tile').map(t => { const h = t.querySelector('.tile-h'), q = (s) => t.querySelector(s);
   return {title: h.textContent, go: h.getAttribute('data-go'), action: h.getAttribute('data-action'), scope: q('.tile-k')?.textContent ?? null, hero: q('.hero')?.getAttribute('aria-label') ?? null,
     note: q('.tile-note')?.textContent ?? null, foot: q('.tile-foot')?.textContent ?? null, img: q('[role="img"]')?.getAttribute('aria-label') ?? null,
-    cols: t.querySelectorAll('.tcol').map(c => ({cls: c.getAttribute('class'), fill: c.querySelector('i')?.getAttribute('style') ?? null})),
+    cols: t.querySelectorAll('.tcol').map(c => ({cls: c.getAttribute('class'), track: c.querySelector('.trk').getAttribute('class'), mark: c.querySelector('i')?.getAttribute('class') ?? '', fill: c.querySelector('i')?.getAttribute('style') ?? null})),
+    legendLabel: q('.tile-legend')?.getAttribute('aria-label') ?? null, ringLabel: q('.ring')?.getAttribute('aria-label') ?? null,
     legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), figs: t.querySelectorAll('dl div').map(x => x.textContent), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
 
 
@@ -64,7 +66,8 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         self.assertEqual(data['t']['cols'][-1]['cls'], 'tcol cur')
         top = max(changes)
         for col, v in zip(data['t']['cols'], changes):
-            self.assertAlmostEqual(float(col['fill'].removeprefix('height:').removesuffix('%')), float(v / top * 100), delta=0.06)
+            self.assertEqual(col['fill'].split(';')[0], 'bottom:0.0%', 'with no loss the zero line is the bottom of the track')
+            self.assertAlmostEqual(float(col['fill'].split(';')[1].removeprefix('height:').removesuffix('%')), float(v / top * 100), delta=0.06)
         self.assertIn('August +€223.22', data['t']['img'])
 
     def test_assets_strip_rows_are_the_three_largest_parts_and_other(self):
@@ -121,7 +124,60 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(tiles()));")
         self.assertEqual(data[1]['hero'], 'Current value is incomplete', 'an incomplete net worth shows its state, not a figure')
         self.assertIsNone(data[1]['cols'][-1]['fill'])
+        self.assertEqual(data[1]['cols'][-1]['track'], 'trk na', 'a missing month draws a dashed track, unlike a valid zero')
         self.assertEqual((data[2]['scope'], data[2]['note']), ('Incomplete', 'Current value is incomplete'))
+
+    def test_a_negative_month_hangs_below_one_zero_line(self):
+        data = browser("page.run(\"selectReviewScenario('negative'); render()\"); console.log(JSON.stringify({t: tiles()[1], zero: page.document.querySelectorAll('.tiles .tile')[1].querySelectorAll('.tz').length, trend: page.run('D.trend'), now: page.run('D.netWorth')}));")
+        ends = [D(str(v)) for _, v, _ in data['trend']] + [D(str(data['now']))]
+        changes = [b - a for a, b in zip(ends, ends[1:])]
+        self.assertLess(changes[-1], 0, 'the negative scenario loses money in September')
+        self.assertEqual(data['zero'], 1)
+        span = max(changes) - min(changes)
+        zero = -min(changes) / span * 100
+        for col, v in zip(data['t']['cols'], changes):
+            style = dict(part.split(':') for part in col['fill'].split(';'))
+            if v > 0:
+                self.assertAlmostEqual(float(style['bottom'].rstrip('%')), float(zero), delta=0.06, msg='a gain rises from the zero line')
+            else:
+                self.assertIn('neg', col['mark'])
+                self.assertAlmostEqual(float(style['top'].rstrip('%')), float(max(changes) / span * 100), delta=0.06, msg='a loss hangs from the zero line')
+            self.assertAlmostEqual(float(style['height'].rstrip('%')), float(abs(v) / span * 100), delta=0.06)
+
+    def test_shares_need_a_positive_total_without_negative_parts(self):
+        data = browser("""page.run("selectReviewScenario('negative'); render()"); const neg = tiles()[2];
+const helper = page.run('[ovShares([1, 2], 3), ovShares([5, -1], 4), ovShares([1, 1], 0), ovShares([1, 1], 3)]');
+const strip = page.run("categoryBreakdown([['groceries', -5], ['eating', 10]], 5, categoryScope('overview'), 'overview')");
+const none = page.run("categoryBreakdown([['groceries', 5]], null, categoryScope('overview'), 'overview')");
+console.log(JSON.stringify({neg, helper, strip, none}));""")
+        self.assertEqual((data['neg']['legend'], data['neg']['note']), ([], 'Shares are not shown: the total holds a negative balance.'), 'an overdraft hides the strip, as the §5 share strip rule asks')
+        self.assertEqual(data['helper'], [[33, 67], None, None, None])
+        self.assertNotRegex(data['strip'], r'class="strip[ "]')
+        self.assertIn('The share strip is hidden: a category has a negative net amount.', data['strip'])
+        self.assertIn('The share strip is hidden: the total is incomplete.', data['none'])
+
+    def test_spoken_and_shown_shares_are_the_same_numbers(self):
+        data = browser("console.log(JSON.stringify(tiles()));")
+        assets, spending = data[2], data[5]
+        self.assertEqual([re.search(r'\d+%$', row).group() for row in assets['legend']], [re.search(r'\((\d+%)\)$', part).group(1) for part in assets['legendLabel'].split('; ')])
+        shown = [int(part.rsplit('(', 1)[1].rstrip('%)')) for part in spending['img'].removesuffix('.').split('; ')]
+        self.assertEqual(sum(shown), 100, 'the category shares in the label add up to 100%')
+        self.assertTrue(spending['foot'].endswith(f"{shown[0]}%"))
+
+    def test_goal_percent_stays_exact_and_an_empty_goal_has_a_state(self):
+        data = browser("""page.run('FUND.goals[0].balance = 600000; render()'); const over = tiles()[3];
+page.run('FUND.goals[0].target = 0; render()'); const none = tiles()[3];
+page.run('FUND.goals.length = 0; render()'); console.log(JSON.stringify({over, none, empty: tiles()[3]}));""")
+        self.assertEqual(data['over']['ringLabel'], '120% of the goal', 'the text stays exact above the target')
+        self.assertEqual(data['over']['arcs'][1].split()[0], data['over']['arcs'][1].split()[1], 'the arc closes at a full ring')
+        self.assertEqual(data['none']['note'], 'This goal has no target.')
+        self.assertEqual((data['empty']['title'], data['empty']['note']), ('Goals', 'No goals yet'))
+
+    def test_debts_from_zero_show_the_amount_and_no_percentage(self):
+        data = browser("page.run('D.trend[0][2].liabilities = 0; render()'); console.log(JSON.stringify(tiles()[4]));")
+        self.assertEqual(data['hero'], '€1,920.00')
+        self.assertEqual(data['foot'], 'Increasing')
+        self.assertEqual(data['scope'], 'Since 31 Mar')
 
     def test_hidden_mode_and_customize(self):
         data = browser("""page.run('hiddenAmounts = true; render()'); const hidden = page.document.querySelectorAll('.tile').length;

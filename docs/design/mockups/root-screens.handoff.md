@@ -1517,6 +1517,18 @@ Sources: the owner request to add compact chart cards under Cash flow, with widg
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (9 tests: order and routes, the week sums for both week starts, monthly changes, asset shares with the GEL part, the ring gap, the debt change, category grouping, incomplete states, hidden mode, Customize, and Russian copy). Browser renders: iPhone L light English, dark Russian, and xxL light.
 - Unrun: iPad dashboard columns with the tile grid, VoiceOver order inside a tile, Increase Contrast on the ink strengths of the Assets strip, and the hub mirror of the tiles.
 
+### Edge values (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Assets shares of 109% in the negative scenario, a loss month drawn as a zero, spoken and shown percents that differ) and DESIGN.md §5 (a valid zero differs from a missing value; the share strip conditions).
+
+- `ovShares()` returns whole percents that add up to 100% by largest remainder, or null for no positive total, a negative part, or parts that do not make up the total. Assets and Top spending read the same array for the rows, the foot, and the accessible label. `pctText()` puts a no-break space before % in Russian.
+- `ovColumns()` uses one scale that includes zero. Gains rise from the zero line, and losses hang below it (`i.neg`). With a loss, one zero line (`.tz`) crosses the row. A valid zero draws the track only; a missing month (null) draws a dashed empty track (`.trk.na`). Negative scenario: September −EUR 1,334.22 hangs below the line; missing-rate: September is the dashed track.
+- Assets: an overdraft (Everyday −EUR 1,230.00 in the negative scenario) hides the strip and the rows, and the caption says "Shares are not shown: the total holds a negative balance." The total stays in the scope line.
+- Categories: `categoryBreakdown()` shows no strip for an incomplete total or a category with a negative net amount and prints the reason in the strip caption. No fixture triggers it; the test calls the function.
+- Goal: the percent stays exact above the target (120% at EUR 6,000.00 of 5,000.00), and the arc closes. No goal or a target of zero shows a state instead of failing.
+- Debts: a first snapshot of zero has no percentage (capital-life-models), so the figure is the amount owed. The scope date comes from the first snapshot.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (14 tests). Browser: the negative scenario at iPhone L light.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

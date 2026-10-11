@@ -541,6 +541,11 @@ records and indicate missing or stale valuation/rate inputs.
   own accessible node order and relationships.
 - Use empty, insufficient-data, partial, and unavailable states with correct
   meanings. A valid zero differs from a missing value.
+- A column chart with a negative period draws one zero line across the plot:
+  gains rise from it and losses hang below it. A valid zero draws the track
+  only; a missing value draws a dashed empty track. Shown and spoken percents of
+  one total come from the same whole numbers that add up to 100%. A part with a
+  negative value hides the share strip, and a caption gives the reason.
 - Planned and estimated parts of bars and areas use one striped pattern at 135
   degrees in the series color. A line becomes dashed after a today divider. Where
   recorded and planned values show together, the legend reads "Solid: recorded.
