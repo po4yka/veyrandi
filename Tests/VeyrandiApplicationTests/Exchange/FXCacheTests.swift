@@ -33,6 +33,27 @@ struct FXCacheTests {
         #expect(loaded?.retrievedAt == Date(timeIntervalSince1970: 20))
     }
 
+    @Test func clearingRemovesEveryCachedKeyAndAllowsNewEvidence() async throws {
+        let cache = try FXMemoryCache(capacity: 2)
+        let firstQuery = try Self.query(day: 0)
+        let secondQuery = try Self.query(day: 1)
+        let first = try Self.table(retrievedAt: 10)
+        let second = try Self.table(retrievedAt: 20)
+        try await cache.save(first, for: firstQuery)
+        try await cache.save(second, for: secondQuery)
+        try #require(await cache.load(firstQuery) == first)
+        try #require(await cache.load(secondQuery) == second)
+
+        await cache.removeAll()
+
+        #expect(await cache.load(firstQuery) == nil)
+        #expect(await cache.load(secondQuery) == nil)
+        let replacement = try Self.table(retrievedAt: 1, rows: 2)
+        try await cache.save(replacement, for: firstQuery)
+        #expect(await cache.load(firstQuery) == replacement)
+        #expect(await cache.load(secondQuery) == nil)
+    }
+
     @Test func offlineFallbackServesAWiderCurrencySet() async throws {
         let cache = try FXMemoryCache()
         let table = try Self.table(retrievedAt: 10)

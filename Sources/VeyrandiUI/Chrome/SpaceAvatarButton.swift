@@ -5,6 +5,7 @@
     ///
     /// The system draws the glass capsule around the disc, so the control sets no frame and no shared background.
     struct SpaceAvatarButton: View {
+        let destination: RootDestination
         @Environment(ShellState.self) private var state
 
         var body: some View {
@@ -15,6 +16,7 @@
             }
             .accessibilityLabel(Text.shell("Settings · \(state.space.name)"))
             .accessibilityIdentifier("shell.toolbar.avatar")
+            .returnSheetFocus(destination: destination, sheet: .settings)
         }
     }
 #endif

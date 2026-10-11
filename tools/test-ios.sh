@@ -3,20 +3,45 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 lane="${1:-all}"
 case "$lane" in
-    all|unit|ui|e2e|snapshot) ;;
-    *) echo "Unknown test lane: $lane. Use all, unit, ui, e2e, or snapshot." >&2; exit 2 ;;
+    all|unit|ui|ipad|e2e|snapshot) ;;
+    *) echo "Unknown test lane: $lane. Use all, unit, ui, ipad, e2e, or snapshot." >&2; exit 2 ;;
 esac
 if [ "$#" -gt 1 ]; then
-    echo "Usage: tools/test-ios.sh [all|unit|ui|e2e|snapshot]" >&2
+    echo "Usage: tools/test-ios.sh [all|unit|ui|ipad|e2e|snapshot]" >&2
     exit 2
 fi
 : "${VEYRANDI_SIMULATOR_ID:?Set VEYRANDI_SIMULATOR_ID to a dedicated supported iOS Simulator UDID.}"
+if [ "$lane" = ipad ]; then
+    python3 - "$VEYRANDI_SIMULATOR_ID" <<'PY'
+import json
+import subprocess
+import sys
+
+inventory = json.loads(subprocess.check_output(
+    ["xcrun", "simctl", "list", "devices", "available", "--json"], text=True,
+))
+device = next((
+    device for devices in inventory["devices"].values() for device in devices
+    if device["udid"] == sys.argv[1]
+), None)
+if device is None or not device.get("isAvailable") or ".iPad-" not in device.get("deviceTypeIdentifier", ""):
+    raise SystemExit("The ipad lane requires a dedicated iPad Simulator.")
+PY
+fi
 python3 tools/verify-project.py
 mkdir -p .local-output
 selection=(-parallel-testing-enabled NO)
 case "$lane" in
     unit) selection+=(-only-testing:VeyrandiCoreTests -only-testing:VeyrandiMotionTests -only-testing:VeyrandiTypographyTests -only-testing:VeyrandiCardTests -only-testing:VeyrandiShellTests -only-testing:VeyrandiApplicationTests -only-testing:VeyrandiIntegrationsTests) ;;
     ui) selection+=(-only-testing:VeyrandiUITests) ;;
+    ipad) selection+=(
+        -only-testing:VeyrandiUITests/ShellIPadTests
+        -only-testing:VeyrandiUITests/ShellAddInkTests
+        -only-testing:VeyrandiUITests/ShellEmptyStateTests
+        -only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose
+        -only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize
+        -only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize
+    ) ;;
     e2e) selection+=(-only-testing:VeyrandiE2ETests) ;;
     snapshot) selection+=(-only-testing:VeyrandiSnapshotTests) ;;
 esac
@@ -33,11 +58,23 @@ derived_data="${VEYRANDI_DERIVED_DATA:-.local-output/DerivedData}"
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 result_path=".local-output/tests-$lane-$run_id.xcresult"
 export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
-xcodebuild -project Veyrandi.xcodeproj -scheme Veyrandi \
+test_status=0
+xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath "$derived_data" \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
     "${selection[@]}" \
-    test > .local-output/test-ios.log 2>&1 || { tail -100 .local-output/test-ios.log; exit 1; }
+    test > .local-output/test-ios.log 2>&1 || test_status=$?
+if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
+summary_path="${result_path%.xcresult}-summary.json"
+xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
+verification=("$lane" "$summary_path")
+if [ "$lane" = ipad ]; then
+    tests_path="${result_path%.xcresult}-tests.json"
+    xcrun xcresulttool get test-results tests --path "$result_path" > "$tests_path"
+    verification+=("$tests_path")
+fi
+python3 tools/verify-test-results.py "${verification[@]}"
+if [ "$test_status" -ne 0 ]; then exit 1; fi
 echo "iOS $lane tests passed. Results: $result_path"

@@ -13,8 +13,9 @@ the source-based selection.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
+| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-title checks for Add and empty roots at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
-| `snapshot` | `VeyrandiSnapshotTests` | Eight fixed hosted renders of the app shell (root content, the privacy cover, and the cover over the sheet scaffold), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
+| `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All ten targets | Complete four-layer Simulator gate; the default |
 
 ## Select local checks
@@ -47,17 +48,18 @@ across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. Neither
 layer covers a future financial journey, data persistence, banking connection,
-or AI provider yet. No automated lane drives an iPad.
+or AI provider yet. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each title case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
 Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
-empty-state root content, the privacy cover, and the sheet scaffold. They check
-appearance independently of app process tests. The software renderer of a hosted
+empty-state root content and the PrivacyCover visual. They check
+appearance independently of app process tests. Scene/window integration over roots
+and native sheets is proved by installed-app app-switcher tests. The software renderer of a hosted
 render draws no `AppShell` content, tab bar, sidebar, toolbar items, or glass. So
 these images prove content, text wrapping, the tint, and the cover, and they do not
 prove the system chrome. The chrome evidence comes from screenshots of the running
 app in the e2e lane and from manual checks. The tablet sizes are render
 configurations on the fixed phone Simulator. They do not prove the sidebar or
-installed iPad app interaction, and no automated lane drives an iPad. Mac and Watch
+installed iPad app interaction, and are separate from the installed-app `ipad` lane. Mac and Watch
 runtime acceptance remain future work.
 
 ## Run tests
@@ -76,7 +78,9 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh
 ```
 
-`./tools/check.sh` runs the package tests with code coverage and compares the line
+`./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization
+width of four. It retains concurrency within each test and runs every package test.
+It runs the package tests with code coverage and compares the line
 coverage of the files under `Sources/` with the floor in `config/coverage-floor.json`.
 The report merges the profiles of every test bundle. The check fails when a module
 directory under `Sources/` has no file in the report. Raise the floor in the same
@@ -92,8 +96,8 @@ import error, or a worker without a result fails the command and names the test
 or module. For one module, run
 `python3 -m unittest discover -s tools/tests -p 'test_name.py'`.
 
-`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `e2e`, or
-`snapshot`. With no argument it runs `all`. Unknown lanes fail before a build
+`test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
+`snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
 and normal CI still require the complete gate. `VEYRANDI_DERIVED_DATA` selects
 the build directory; the default is `.local-output/DerivedData`. CI sets it to
@@ -102,6 +106,7 @@ the fresh analysis build, so the gate builds only out-of-date tasks.
 ```sh
 ./tools/test-ios.sh unit
 ./tools/test-ios.sh ui
+./tools/test-ios.sh ipad
 ./tools/test-ios.sh e2e
 ./tools/test-ios.sh snapshot
 ./tools/test-ios.sh all
@@ -132,8 +137,28 @@ the sheets, and the menus. It runs the sheets and menus at the default text size
 largest accessibility size, and in Russian at the largest size. It does not enforce the
 contrast, Dynamic Type, and clipped-text types on every screen: on the shell they report
 only text that the system draws (toolbar items, the Settings form, and the empty-state
-view). The Add sheet has a frame check at the largest size (`ShellSheetTests`), because it
-once opened with its message cut off. The clipped-text audit is not used for it: it reports
+view). The Add sheet checks complete title and message bounds at the largest size
+(`ShellSheetTests`). The longest empty roots reach each complete phrase separately
+inside the unobscured content viewport (`ShellEmptyStateTests`), using native scrolling
+only when that scroll surface exists. Fitting native content without a ScrollView uses
+window/chrome viewport geometry and no drag gestures; the same complete-phrase OCR applies.
+Vision checks semantic completeness of the actual titles and descriptions in English
+and Russian, in both device appearances and orientations. Exact canonical AX labels,
+full element-capture geometry, opaque appearance checks and native crops remain required.
+Root OCR intersects its title region with the actual visible viewport on the capture grid;
+blank AX leading outside that viewport is allowed only when the entire phrase is read in
+the visible ROI. An empty ROI, missing line or ellipsis still fails. The original PNG and
+its orientation remain unchanged. AX alone can expose complete text while the pixels have
+an ellipsis. The test-only reading
+helper permits Unicode lowercase and a single line-end ASCII hyphen followed by a raw
+lowercase continuation on a geometrically separate line. It never receives the expected
+phrase. Same-row fragments and ambiguous row geometry prevent hyphen joining. Word-internal
+or double hyphens remain; an ambiguous wrapped lexical hyphen cannot match a canonical
+hyphenated phrase. Ellipsis, omitted syllables or words, diacritics and confusable letters
+are not repaired. Raw OCR strings and boxes remain
+attached. `ShellTextReadingTests` checks these pure boundaries; it does not prove native
+rendering. `ShellAddInkTests` checks the actual button ink in both appearances.
+The clipped-text audit is not used for the sheet: it reports
 the English message while the whole text is visible.
 The audit does not replace VoiceOver speech, the reading order by ear, or the focus return
 after a sheet, which need a person with VoiceOver.
@@ -171,9 +196,10 @@ Do not choose a newer runtime or another device as a fallback.
 
 Six render contracts cover phone light, phone dark, phone at the largest
 accessibility text category (`.accessibility5`, with a wrapping space name), phone in
-Russian, tablet portrait, and tablet landscape. Two more render contracts show the
-privacy cover with amounts hidden and an inactive scene: over the root content, and
-over the sheet scaffold with the Settings sheet. Phone renders use the iPhone 13 Pro
+Russian, tablet portrait, and tablet landscape. One more render contract shows the
+PrivacyCover view directly. It checks its visual surface only. The installed-app
+root and Settings app-switcher tests prove the scene cover above native presentation
+boundaries; a hosted view does not prove that integration. Phone renders use the iPhone 13 Pro
 view configuration at 3x; tablet renders use the iPad Pro 11-inch view configuration
 at 2x. These dimensions do not change the required host Simulator for the selected
 profile. Each render fixes view dimensions, theme, and content size category. Locale

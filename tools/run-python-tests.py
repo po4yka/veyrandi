@@ -15,6 +15,8 @@ import unittest
 
 BATCH = 16
 directory = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else pathlib.Path(__file__).parent / 'tests').resolve()
+# Script entry does not add caller CWD, unlike the original python -m unittest command.
+sys.path.insert(0, str(pathlib.Path.cwd()))
 loader = unittest.TestLoader()
 suite = loader.discover(str(directory), top_level_dir=str(directory))
 
@@ -25,6 +27,11 @@ def ids(tests):
 
 
 tests = [test for test in ids(suite) if not test.startswith('unittest.loader.')]
+if not tests:
+    for error in loader.errors:
+        sys.stderr.write(error + '\n')
+    sys.stderr.write('No Python tests were discovered.\n')
+    sys.exit(1)
 batches = [tests[index:index + BATCH] for index in range(0, len(tests), BATCH)]
 # Workers keep the caller's working directory, as `unittest discover -s DIRECTORY` does.
 environment = {**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None, [str(directory), os.environ.get('PYTHONPATH')]))}
@@ -38,7 +45,7 @@ def run(batch):
     return result.stderr + result.stdout + ('' if ran else f"\nThe worker stopped without a result for: {' '.join(batch)}\n")
 
 
-with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     failures = [output for output in pool.map(run, batches) if output]
 for error in loader.errors:
     sys.stderr.write(error + '\n')

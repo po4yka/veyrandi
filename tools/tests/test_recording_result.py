@@ -8,7 +8,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from verify_recording import CASES, CARD_CASES, ORB_CASES, verify_summary
 
 SHELL_NAMES = {"testShellPhoneLight", "testShellPhoneDark", "testShellPhoneAccessibility5", "testShellPhoneRussian",
-               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover", "testPrivacyCoverSheet"}
+               "testShellPadPortrait", "testShellPadLandscape", "testPrivacyCover"}
 PASSING_NAMES = {"testLargestTextTitleIsReadable", "testRecognizedTextReadsTopToBottomWhateverTheObservationOrder",
                  "testRecognizedTextReadsOneVisualLineLeftToRight"}
 
@@ -36,7 +36,22 @@ class RecordingResultTests(unittest.TestCase):
 
     def test_shell_cases_complete_the_inventory(self):
         self.assertEqual(CASES - CARD_CASES - ORB_CASES, SHELL_NAMES)
-        self.assertEqual(len(CASES), 32)
+        self.assertEqual(len(CASES), 31)
+
+    def test_retired_hosted_sheet_cover_is_rejected(self):
+        summary = recording_summary()
+        summary["testFailures"] = [
+            failure for failure in summary["testFailures"]
+            if failure["testName"] != "testPrivacyCoverSheet()"
+        ]
+        summary["testFailures"].append({
+            "testName": "testPrivacyCoverSheet()", "targetName": "VeyrandiSnapshotTests",
+            "failureText": "failed - Record mode is on. Automatically recorded snapshot",
+        })
+        summary.update(totalTestCount=len(summary["testFailures"]) + 3,
+                       failedTests=len(summary["testFailures"]))
+        with self.assertRaises(ValueError):
+            verify_summary(summary)
 
     def test_orb_sequences_require_both_appearances_and_contrasts(self):
         self.assertTrue({"testOrbSequencesLight", "testOrbSequencesDark",

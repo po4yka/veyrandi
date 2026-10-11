@@ -118,9 +118,9 @@ Every root SHALL show a large title with the space name as subtitle. Its navigat
 
 #### Scenario: Toolbar on an iPad
 
-- **WHEN** a root is shown on an iPad in portrait with the top tab bar
+- **WHEN** each root is shown on an 11-inch iPad or iPad mini in portrait with the top tab bar, at default or largest Russian text size
 - **THEN** the navigation bar shows the avatar, the context item, the More menu, and the Add button, and Add may show its symbol only
-- **AND** its accessibility label is "Add"
+- **AND** its accessibility label is the localized Add label ("Add" in English or "Добавить" in Russian)
 - **AND** the system overflow button does not replace Add
 
 #### Scenario: Avatar hit area
@@ -253,7 +253,35 @@ At the large title, the space subtitle SHALL open a menu. In the collapsed inlin
 
 ### Requirement: Search on Transactions
 
-The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active, the results area SHALL state that there are no transactions to search yet. This state is a refusal only and provides no search result. Cancelling the search SHALL return to the root. No other destination SHALL offer Search.
+The Search item on Transactions SHALL activate the native search field. The field MAY show under the title at rest. While a search is active, the results area SHALL state that there are no transactions to search yet. This state is a refusal only and provides no search result. While Search is active, exactly one native cancellation Button SHALL be available with its system localized label. The shell SHALL provide its native Close action only when the horizontal size class is regular and the device interface idiom is iPad. That action SHALL have identifier `shell.search.close` and call the native dismissSearch action. At compact width on an iPad and on every iPhone, active Search SHALL have empty app toolbar content and rely on the sole native field cancellation control. The shell SHALL retain avoidHidingContent so the regular-iPad Close remains available. Cancellation at compact and regular width SHALL dismiss the native search interface, clear the query, and return to the root. The active search toolbar SHALL not offer the root sheet actions. A new search after cancellation SHALL start with an empty query. No other destination SHALL offer Search.
+
+#### Scenario: Compact search cancellation
+
+- **WHEN** Search is active at compact horizontal size class
+- **THEN** the native field exposes exactly one cancellation Button with its localized system label
+- **AND** app toolbar content is empty, including on a compact iPad window
+- **AND** activating the sole control dismisses Search and returns to the Transactions root
+
+#### Scenario: Regular-width search cancellation
+
+- **WHEN** Search is active at regular horizontal size class
+- **THEN** exactly one native cancellation Button is available with its system localized label
+- **AND** on the regular-width iPad presentation, the sole app-owned Close Button has identifier `shell.search.close`
+- **AND** on a regular-width iPhone, app toolbar content is empty and the sole cancellation control belongs to the native field
+- **AND** activating the sole control dismisses Search and returns to the Transactions root
+
+#### Scenario: Wide-phone landscape cancellation
+
+- **WHEN** Search is active on a wide phone in landscape
+- **THEN** its actual native presentation exposes exactly one cancellation Button, including when its horizontal size class is regular
+- **AND** no app-owned `shell.search.close` control is added
+- **AND** cancellation clears the query and restores the Transactions root without a runtime-version branch or UIKit search-control manipulation
+
+#### Scenario: One native toolbar trigger
+
+- **WHEN** Transactions is shown on an iPad
+- **THEN** its toolbar has exactly one Search trigger
+- **AND** that trigger activates the native search field and Cancel returns to the root
 
 #### Scenario: Activate Search
 
@@ -269,8 +297,15 @@ The Search item on Transactions SHALL activate the native search field. The fiel
 
 #### Scenario: Cancel
 
-- **WHEN** the user cancels the search
+- **WHEN** the user cancels the active search through its sole native cancellation control at either horizontal size class
 - **THEN** the Transactions root is shown again
+- **AND** the search interface is dismissed
+
+#### Scenario: Search again after typing
+
+- **WHEN** the user types a query, cancels Search at either horizontal size class, and activates Search again
+- **THEN** the field is active with an empty query
+- **AND** typing a new query and closing returns to the same Transactions root
 
 ### Requirement: Ask AI page
 
@@ -369,22 +404,32 @@ The app SHALL cover its content while the scene is inactive or in the background
 
 ### Requirement: Privacy cover appearance
 
-The cover SHALL be opaque. It SHALL show the app name only. It SHALL show no space name, destination, amount, or chrome. It SHALL cover the roots and every sheet. Content under the cover SHALL be hidden from assistive technology.
+The cover SHALL be opaque and have one uniform surface across the whole application snapshot outside the app name. It SHALL show no space name, destination, amount, or chrome, including sheet contours and dimmed presenting content. One AppShell integration SHALL render the cover at its owning scene/window boundary above every native sheet. SheetScaffold SHALL NOT add a redundant cover. Content under the cover, including presented sheet content, SHALL be hidden from assistive technology. Showing or removing the cover SHALL NOT dismiss or recreate a sheet, change navigation or hidden state, or affect another window. Removing the root integration or disconnecting its owning window SHALL remove only its owned renderer and observers and restore the underlying accessibility state.
 
 #### Scenario: Cover content
 
 - **WHEN** the cover is shown
-- **THEN** it is opaque and shows only the app name
+- **THEN** the whole application snapshot interior is opaque and uniform outside the app name
+- **AND** it shows no application or sheet chrome
 
 #### Scenario: Cover over a sheet
 
 - **WHEN** a sheet is open and the cover is shown
-- **THEN** the sheet content is covered too
+- **THEN** one scene/window cover hides the sheet content, its native contour, and the dimmed presenting content
+- **AND** the sheet remains presented with its state intact
+
+#### Scenario: Cover ownership and cleanup
+
+- **WHEN** the AppShell integration is removed or its owning window disconnects
+- **THEN** only its owned privacy renderer and observers are removed
+- **AND** the underlying accessibility state is restored and no other window is changed
 
 #### Scenario: After return
 
 - **WHEN** the app returns to the foreground
-- **THEN** no cover remains and the same destination and page are shown
+- **THEN** no cover remains and the same destination, page, presented sheet, and hidden state are restored
+- **AND** a second background/foreground cycle protects the same snapshot and restores the same controls
+- **AND** showing amounts again leaves the real root or sheet visible in the app switcher and its controls reachable after return
 
 ### Requirement: Complete English and Russian strings
 
@@ -435,6 +480,8 @@ Every control in the toolbar, the menus, and the sheets SHALL have a localized a
 
 At every text size up to the largest accessibility size, the empty-state title and message SHALL wrap and SHALL NOT truncate. The system navigation title keeps native behavior. At the largest accessibility size the system can end a long large title with an ellipsis, because a native large title does not wrap, so the full name SHALL stay readable in the label of the selected tab and in the empty-state title. The tab bar, the avatar, the context item, the More menu, and Add SHALL stay reachable.
 
+Empty-root content SHALL use native vertical scrolling when its title, symbol and description exceed the unobscured content viewport. Content that fits SHALL remain centered. The complete title and the complete description SHALL each be reachable for reading inside that viewport, without navigation, search or tab chrome covering their pixels. Scrolling SHALL preserve the selected root, navigation state, native toolbar and current appearance. The correction SHALL NOT reduce text size, cap Dynamic Type, replace text, or introduce truncation. An AX frame MAY include blank leading outside the viewport only when the entire canonical phrase is proved in its actual visible pixels. No missing glyph, line or ellipsis is accepted. This scroll contract applies to empty roots; the separate Add-sheet contract is unchanged.
+
 #### Scenario: Largest text size
 
 - **WHEN** the Overview root renders at the largest accessibility text size on a phone
@@ -444,6 +491,18 @@ At every text size up to the largest accessibility size, the empty-state title a
 
 - **WHEN** the app runs at the largest accessibility text size
 - **THEN** the five tabs, the avatar, the context item, the More menu, and Add can be activated
+
+#### Scenario: Largest empty root in a short viewport
+
+- **WHEN** the English Transactions empty root is shown on a phone in landscape at the largest accessibility text size
+- **THEN** native vertical scrolling reaches the complete title and description within the unobscured content viewport
+- **AND** neither target is accepted while its pixels lie behind the tab bar or other native chrome
+- **AND** the selected Transactions root and its native controls remain usable
+
+#### Scenario: Empty root that fits
+
+- **WHEN** empty-root content fits the unobscured content viewport at normal text size
+- **THEN** the native empty state remains centered with its existing text, symbol and appearance
 
 #### Scenario: Add message at the largest size
 

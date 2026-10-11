@@ -1,3 +1,4 @@
+import UIKit
 import XCTest
 
 /// Launch arguments of the shell UI tests.
@@ -20,6 +21,13 @@ enum ShellRoot: Int, CaseIterable {
     case capital
     case analytics
 
+    /// Complete labels for the native tab and sidebar controls in the supported languages.
+    var titles: [String] {
+        let english = ["Overview", "Transactions", "Planning", "Capital", "Analytics"]
+        let russian = ["Обзор", "Операции", "Планирование", "Капитал", "Аналитика"]
+        return [english[rawValue], russian[rawValue]]
+    }
+
     /// The identifier of the context item of the root.
     var contextIdentifier: String {
         switch self {
@@ -36,6 +44,41 @@ enum ShellRoot: Int, CaseIterable {
 /// The bounded wait of the shell UI tests, in seconds.
 let shellTimeout: TimeInterval = 10
 
+/// XCTest guarantees that synchronous teardown blocks run on the main thread. Keep cleanup synchronous:
+/// failure interruption can hold the main actor while XCTest waits for an asynchronous teardown to finish.
+nonisolated func restoreShellPortrait() {
+    precondition(Thread.isMainThread, "XCTest orientation cleanup must run on its documented main thread.")
+    MainActor.assumeIsolated {
+        XCUIDevice.shared.orientation = .portrait
+        let screenshot = XCUIScreen.main.screenshot()
+        XCTContext.runActivity(named: "Canonical portrait cleanup") { activity in
+            attachShellOrientation(screenshot, named: "Canonical portrait cleanup", to: activity)
+        }
+        XCTAssertEqual(
+            XCUIDevice.shared.orientation, .portrait, "The fixture must return its dedicated device to portrait.")
+        XCTAssertEqual(
+            screenshot.image.imageOrientation, .up, "The canonical portrait capture must have upright metadata.")
+        XCTAssertLessThan(
+            screenshot.image.size.width, screenshot.image.size.height, "The actual screen must be portrait.")
+    }
+}
+
+@MainActor
+private func attachShellOrientation(_ screenshot: XCUIScreenshot, named name: String, to activity: any XCTActivity) {
+    let image = screenshot.image
+    let metadata = XCTAttachment(
+        string: "provider orientation: \(XCUIDevice.shared.orientation.rawValue); "
+            + "actual image orientation: \(image.imageOrientation.rawValue); size: \(image.size); "
+            + "scale: \(image.scale); pixels: \(image.cgImage?.width ?? 0)×\(image.cgImage?.height ?? 0)")
+    metadata.name = name + " metadata"
+    metadata.lifetime = .keepAlways
+    activity.add(metadata)
+    let pixels = XCTAttachment(screenshot: screenshot)
+    pixels.name = name
+    pixels.lifetime = .keepAlways
+    activity.add(pixels)
+}
+
 @MainActor
 extension XCUIApplication {
     /// The first element with the identifier, whatever its type. An identifier sits on buttons, menus,
@@ -48,6 +91,24 @@ extension XCUIApplication {
     /// `ContentUnavailableView` is its image, so a test reads the text of an empty state from here.
     func shellText(_ identifier: String) -> XCUIElement {
         staticTexts.matching(identifier: identifier).firstMatch
+    }
+
+    /// The native root control. iPad identifiers take precedence over copy,
+    /// and a back button cannot substitute for a destination.
+    func shellRootControl(_ root: ShellRoot) -> XCUIElement {
+        if tabBars.firstMatch.exists {
+            return tabBars.buttons.element(boundBy: root.rawValue)
+        }
+        let identifier = "shell.tab.\(root)"
+        let identified = [
+            cells.matching(identifier: identifier).firstMatch,
+            buttons.matching(identifier: identifier).firstMatch,
+        ]
+        if let control = identified.first(where: { $0.exists && $0.isHittable }) { return control }
+        let title = NSPredicate(format: "label IN %@ AND identifier != %@", root.titles as NSArray, "BackButton")
+        let cell = cells.matching(title).firstMatch
+        if cell.exists && cell.isHittable { return cell }
+        return buttons.matching(title).firstMatch
     }
 }
 
@@ -73,6 +134,26 @@ extension XCUIElementSnapshot {
 
 @MainActor
 extension XCTestCase {
+    /// Waits for actual screen metadata, rather than crediting the device orientation getter.
+    func waitForShellScreenOrientation(_ orientation: UIImage.Orientation) async -> Bool {
+        let predicate = NSPredicate { _, _ in
+            // Async fulfillment evaluates this predicate on the main actor, as the SDK documents.
+            MainActor.assumeIsolated { XCUIScreen.main.screenshot().image.imageOrientation == orientation }
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: predicate, object: nil)
+        let result = await XCTWaiter.fulfillment(of: [expectation], timeout: shellTimeout)
+        let screenshot = XCUIScreen.main.screenshot()
+        XCTContext.runActivity(named: "Actual physical pose wait expected \(orientation.rawValue)") { activity in
+            attachShellOrientation(
+                screenshot, named: "Actual physical pose wait expected \(orientation.rawValue)", to: activity)
+            let metadata = XCTAttachment(string: "waiter: \(result.rawValue)")
+            metadata.name = "Actual physical pose readiness result"
+            metadata.lifetime = .keepAlways
+            activity.add(metadata)
+        }
+        return result == .completed
+    }
+
     /// Launches the app with the arguments and terminates it when the test ends. A missing element then costs one
     /// bounded wait, because the test stops at its first failure.
     func launchShell(_ arguments: [String]) -> XCUIApplication {
@@ -84,11 +165,12 @@ extension XCTestCase {
         return app
     }
 
-    /// The tab bar button of the root. Tests find a tab by position and label, because the system exposes the
+    /// The native control of the root. Phone tests find a tab by position and label, because the system exposes the
     /// `shell.tab.*` identifier to XCUITest late or not at all: never at launch on the iOS 26.5 runtime, and on many
-    /// launches not on the iOS 27.0 runtime either (design decision 20). No UI test asserts that identifier.
+    /// launches not on the iOS 27.0 runtime either (design decision 20). The iPad sidebar exposes a cell; its top
+    /// tab bar exposes a navigation-bar button. Both accept the identifier or the complete localized label.
     func shellTabButton(_ root: ShellRoot, in app: XCUIApplication) -> XCUIElement {
-        app.tabBars.buttons.element(boundBy: root.rawValue)
+        app.shellRootControl(root)
     }
 
     /// The context item of the root.
@@ -98,10 +180,36 @@ extension XCTestCase {
 
     /// Selects the tab of the root and asserts that it is selected.
     func selectShellRoot(_ root: ShellRoot, in app: XCUIApplication) {
-        let tab = shellTabButton(root, in: app)
+        var tab = shellTabButton(root, in: app)
+        if !tab.isHittable || shellTabOverlapsPaging(tab, in: app) {
+            let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar")).firstMatch
+            if sidebar.exists && sidebar.isHittable {
+                sidebar.tap()
+                tab = shellTabButton(root, in: app)
+            }
+        }
         XCTAssertTrue(tab.waitForExistence(timeout: shellTimeout), "The tab of \(root) must exist.")
         tab.tap()
-        XCTAssertTrue(tab.isSelected, "The tab of \(root) must be selected after the tap.")
+        let selected = NSPredicate(
+            format: "selected == true AND identifier != %@ AND (identifier == %@ OR label IN %@)",
+            "BackButton", "shell.tab.\(root)", root.titles as NSArray)
+        let selectedControl = app.descendants(matching: .any).matching(selected).firstMatch
+        XCTAssertTrue(
+            selectedControl.waitForExistence(timeout: shellTimeout),
+            "The tab of \(root) must be selected after the tap.")
+    }
+
+    /// A native top-tab page can expose the frame of a clipped tab as hittable. The visible paging button
+    /// covers that frame, so selection must use the sidebar instead of tapping the clipped tab centre.
+    private func shellTabOverlapsPaging(_ control: XCUIElement, in app: XCUIApplication) -> Bool {
+        guard !app.tabBars.firstMatch.exists, control.exists, control.elementType != .cell else { return false }
+        let pagingLabels = ["Next Page", "Previous Page", "Следующая страница", "Предыдущая страница"]
+        let paging = app.buttons.matching(NSPredicate(format: "label IN[c] %@", pagingLabels as NSArray))
+        for button in paging.allElementsBoundByIndex where button.isHittable {
+            let overlap = control.frame.intersection(button.frame)
+            if overlap.width > 0 && overlap.height > 0 { return true }
+        }
+        return false
     }
 
     /// Taps the control with the identifier and waits for the Close control of the sheet that it opens.
@@ -178,16 +286,35 @@ extension XCTestCase {
         }
     }
 
-    /// Asserts that the tab bar shows the titles in the order of the roots and that the tab of `selected` is selected.
+    /// Asserts native navigation order and selection. A sidebar runs top to bottom;
+    /// phone and top tabs run left to right.
     func assertShellTabs(_ titles: [String], selected: ShellRoot, in app: XCUIApplication) {
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            for root in ShellRoot.allCases {
+                let control = shellTabButton(root, in: app)
+                if !control.exists || !control.isHittable || shellTabOverlapsPaging(control, in: app) {
+                    let sidebar = app.buttons.matching(NSPredicate(format: "identifier ==[c] %@", "ToggleSidebar"))
+                        .firstMatch
+                    XCTAssertTrue(
+                        sidebar.waitForExistence(timeout: shellTimeout), "The native sidebar must be available.")
+                    XCTAssertTrue(sidebar.isHittable)
+                    sidebar.tap()
+                    break
+                }
+            }
+        }
+        let first = shellTabButton(.overview, in: app)
+        XCTAssertTrue(first.waitForExistence(timeout: shellTimeout), "Overview navigation must exist.")
+        let vertical = first.elementType == .cell
         var previousEdge = -CGFloat.infinity
         for (root, title) in zip(ShellRoot.allCases, titles) {
             let button = shellTabButton(root, in: app)
             XCTAssertTrue(button.waitForExistence(timeout: shellTimeout), "Tab \(root) (\(title)) must exist.")
             XCTAssertEqual(button.label, title, "Tab \(root) must read \(title).")
             XCTAssertEqual(button.isSelected, root == selected, "Tab \(title) must have the expected selection.")
-            XCTAssertGreaterThan(button.frame.minX, previousEdge, "Tab \(title) must follow the earlier tab.")
-            previousEdge = button.frame.minX
+            let edge = vertical ? button.frame.minY : button.frame.minX
+            XCTAssertGreaterThan(edge, previousEdge, "Tab \(title) must follow the earlier tab.")
+            previousEdge = edge
         }
     }
 }

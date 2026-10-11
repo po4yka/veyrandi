@@ -56,8 +56,8 @@ def main():
         return fail(f"the report has no file from these modules under Sources: {', '.join(missing)}")
     measured = 100 * covered / count
     if measured < floor:
-        return fail(f"production line coverage {measured:.2f}% is below the floor {floor:.2f}%")
-    print(f"Production line coverage {measured:.2f}% meets the floor {floor:.2f}%.")
+        return fail(f"production line coverage {measured:.2f}% ({covered}/{count} lines) is below the floor {floor:.2f}%")
+    print(f"Production line coverage {measured:.2f}% ({covered}/{count} lines) meets the floor {floor:.2f}%.")
     return 0
 
 

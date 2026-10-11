@@ -43,12 +43,14 @@ class CoverageFloorTests(unittest.TestCase):
         result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 80)), 80.0)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("80.00", result.stdout)
+        self.assertIn("80/100", result.stdout)
 
     def test_coverage_below_the_floor_fails_and_names_both_values(self):
         result = self.run_check(self.report(entry(self.path("Sources/Core/A.swift"), 100, 79)), 80.0)
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("79.00", result.stderr)
         self.assertIn("80.00", result.stderr)
+        self.assertIn("79/100", result.stderr)
 
     def test_files_outside_the_sources_directory_do_not_count(self):
         result = self.run_check(

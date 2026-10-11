@@ -45,6 +45,13 @@ final class ShellSearchTests: XCTestCase {
         let root = app.shellText(ShellRoot.transactions.emptyIdentifier)
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
         XCTAssertTrue(message.waitForNonExistence(timeout: shellTimeout), "The search message must go with the search.")
+
+        app.shellElement("shell.toolbar.search").tap()
+        XCTAssertTrue(field.waitForExistence(timeout: shellTimeout))
+        field.typeText("xyz")
+        XCTAssertEqual(field.value as? String, "xyz", "A new search must start with an empty query.")
+        cancelSearch(label: "close", in: app)
+        XCTAssertTrue(root.waitForExistence(timeout: shellTimeout))
     }
 
     func testRussianSearchMessageAndCancelLabel() {
@@ -65,11 +72,18 @@ final class ShellSearchTests: XCTestCase {
         XCTAssertTrue(root.waitForExistence(timeout: shellTimeout), "Cancel must return to the Transactions root.")
     }
 
-    /// Taps the cancel control of the search field. The label differs in case between the runtimes (design decision
-    /// 20), so it is matched without regard to case.
+    /// Taps the single native Close control. The system owns the compact cancellation control; regular iPad
+    /// chrome uses the app cancellation action. Both labels are localized and can differ in case.
     private func cancelSearch(label: String, in app: XCUIApplication) {
-        let cancel = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label)).firstMatch
-        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The search cancel control must read \(label).")
+        let buttons = app.navigationBars.buttons.matching(NSPredicate(format: "label ==[c] %@", label))
+        let cancel = buttons.firstMatch
+        XCTAssertTrue(cancel.waitForExistence(timeout: shellTimeout), "The native Search Close control must exist.")
+        XCTAssertEqual(cancel.label.caseInsensitiveCompare(label), .orderedSame)
+        XCTAssertEqual(buttons.count, 1)
+        if UIDevice.current.userInterfaceIdiom == .pad && !app.tabBars.firstMatch.exists {
+            XCTAssertEqual(cancel.identifier, "shell.search.close")
+        }
+        XCTAssertTrue(cancel.isHittable)
         cancel.tap()
     }
 }

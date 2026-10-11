@@ -7,6 +7,7 @@ import UIKit
 /// A hosted render cannot draw the system chrome. The software renderer draws no `AppShell` content, no glass, and no
 /// toolbar items, and a prominent toolbar button makes the whole image transparent. So this view has no tab bar, no
 /// toolbar, and no avatar. It reads the space from the shell state, like the root chrome does.
+/// Native scene/window privacy is verified by the installed-app E2E tests; this content adds no privacy bridge.
 struct ShellSnapshotContent: View {
     let destination: RootDestination
     @Environment(ShellState.self) private var state

@@ -7,20 +7,20 @@
         let destination: RootDestination
         /// The presentation state of the search field of the root. Only Transactions has a field.
         let isSearchPresented: Binding<Bool>
+        let isRegularWidth: Bool
 
         var body: some ToolbarContent {
             ToolbarItem(placement: .topBarLeading) {
-                SpaceAvatarButton()
+                SpaceAvatarButton(destination: destination)
             }
             ToolbarItem(placement: .topBarTrailing) {
                 ContextItem(command: destination.contextCommand, isSearchPresented: isSearchPresented)
             }
-            ToolbarItem(placement: .topBarTrailing) {
+            ToolbarItem(placement: isRegularWidth ? .topBarLeading : .topBarTrailing) {
                 MoreMenu()
             }
-            ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                AddButton()
+                AddButton(destination: destination)
             }
             ToolbarItem(placement: .largeSubtitle) {
                 SpaceMenu()

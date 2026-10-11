@@ -1,6 +1,6 @@
 # Shell snapshot tests
 
-These eight XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the root content: the large title, the space name in the tint, and the real `RootEmptyState`. It has no toolbar and no avatar.
+These seven XCTest cases compare hosted renders of the app shell with reviewed PNG baselines. A hosted render draws no tab bar, sidebar, toolbar items, or glass (see "Evidence limits"), so each case hosts content that the software renderer can draw. `ShellSnapshotContent` is the root content: the large title, the space name in the tint, and the real `RootEmptyState`. It has no toolbar and no avatar.
 
 | Case | Hosted content | Fixed layout | Scale | Appearance | Dynamic Type | Locale |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -10,15 +10,18 @@ These eight XCTest cases compare hosted renders of the app shell with reviewed P
 | `testShellPhoneRussian` | Planning root, space "Личное" | iPhone 13 Pro portrait | 3 | Light | Large | `ru_RU` |
 | `testShellPadPortrait` | Overview root, space "Personal" | iPad Pro 11 portrait | 2 | Light | Large | `en_US_POSIX` |
 | `testShellPadLandscape` | Overview root, space "Personal" | iPad Pro 11 landscape | 2 | Light | Large | `en_US_POSIX` |
-| `testPrivacyCover` | Overview root under `privacyCover()` with amounts hidden and an inactive scene | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
-| `testPrivacyCoverSheet` | `SheetScaffold` with `SettingsSheet`, same environment | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
+| `testPrivacyCover` | Direct `PrivacyCover` surface, without a synthetic scene or window | iPhone 13 Pro portrait | 3 | Light | Large | `en_US_POSIX` |
 
-Each case builds a fixed `ShellState` and hosts the content with the environment that `AppShell` gives (the shared `shellEnvironment(_:)` modifier: the state, the Hide amounts value, and the tint), UTC, no animation, and an explicit scene phase. `SnapshotVerification.swift` holds the profile guard, the baseline directory, the recording flag, and the comparison for this file and for `DifferenceCardSnapshotTests`. The two cover cases show only the app name on an opaque background, so they look the same. They differ in what they host. `testPrivacyCoverSheet` fails when the sheet scaffold loses its own cover, because the Settings sheet would then show.
+Each case builds a fixed `ShellState` and hosts the content with the environment that `AppShell` gives (the shared `shellEnvironment(_:)` modifier: the state, the Hide amounts value, and the tint), UTC, and no animation. `SnapshotVerification.swift` holds the profile guard, the baseline directory, the recording flag, and the comparison for this file and for `DifferenceCardSnapshotTests`. `testPrivacyCover` compares only the production cover surface with its reviewed image. It does not exercise the scene/window integration, trigger, or native sheet coverage. The duplicate `testPrivacyCoverSheet` and its two identical baselines were retired when the cover moved above native presentation boundaries; a hosted synthetic scene cannot prove that wiring. Installed `ShellPrivacyCoverTests` prove the root and Settings cards and mutation of the sole AppShell integration.
 
-A ninth test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the full empty-state title "Overview is not available yet" is readable instead of truncated. Two more tests check the reading order of the recognized text.
+A separate test, `testLargestTextTitleIsReadable`, uses Apple's Vision text recognition on the maximum-text render of the Overview root. It checks that the full empty-state title "Overview is not available yet" is readable instead of truncated. Two more tests check the reading order of the recognized text.
 
 `DifferenceCardSnapshotTests` adds thirteen cases for the Difference card of the `add-summary-card` change. Each renders at its content size at 3x with synthetic
 data, `en_GB` or `ru_RU`, UTC, and exact comparison; `docs/testing.md` lists them.
+
+The bundle also includes the orb image cases in `ThinkingOrbSnapshotTests` and
+`ThinkingOrbSequenceSnapshotTests`. The recording verifier owns the complete
+shell, card, and orb inventory; counts must follow that actual case set.
 
 The test target uses Point-Free SnapshotTesting **1.19.6**, exact and test-only.
 This was the latest stable release checked on 2026-10-03. Tests call UIKit and
@@ -49,7 +52,7 @@ that reference and comparison need the same Simulator environment. See the
 Each case fixes the device layout, safe area, display scale, appearance, content
 size, left-to-right layout, locale, and UTC time zone. The SwiftUI
 transaction disables animation. Images use exact pixel comparison. The hosted views are
-real app views (the empty state, the privacy cover, and the sheet scaffold) and have no invented product data.
+real app views (the empty state and the privacy cover surface) and have no invented product data.
 
 ## Baseline review
 
@@ -77,8 +80,9 @@ reference images in Git and failure artifacts outside Git.
 
 These are hosted-view renders, not screenshots of a running app. A hosted `AppShell` shows no tab content, a hosted `NavigationStack` shows no glass, no subtitle, and no menu items, and a prominent toolbar button makes the whole image transparent. So no baseline shows the tab bar, the sidebar, the toolbar, the avatar capsule, or glass. The evidence for that chrome comes from screenshots of the running app (task 13.1 of `add-app-navigation-shell`) and from manual checks. The iPad cases
 render the root content at tablet sizes on the profile's Simulator; they do not establish the sidebar, iPad
-interaction, rotation, or multitasking behavior. No automated lane drives an iPad. UI and end-to-end tests cover
-the phone flows separately.
+interaction, rotation, or multitasking behavior. The separate `ipad` lane drives the installed app's
+native navigation, rotation, and sheets. Actual window resizing and keyboard input need manual checks.
+See the change's `evidence.md` for observed results and pending acceptance.
 
 The default image strategy uses the software layer renderer. It does not prove
 Metal shaders or all material and visual effects. The alternative
