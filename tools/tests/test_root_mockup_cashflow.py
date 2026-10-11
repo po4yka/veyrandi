@@ -1,6 +1,7 @@
 """Over time draws the daily expense of the ledger and exposes exact values through public controls."""
 import decimal
 import json
+import math
 import os
 import pathlib
 import subprocess
@@ -114,6 +115,23 @@ console.log(JSON.stringify({lone: g([5000, 0, 0]), none: g([]), tie: g([900, 900
         self.assertEqual(data['none']['hi'], 100, 'an empty month keeps a scale of at least 1.00')
         self.assertEqual(data['tie']['hi'], 1000, 'a tie is not an outlier')
         self.assertGreaterEqual(data['avg']['hi'], round(120000 / 11), 'the average rule stays on the clipped scale')
+
+    def test_the_scale_steps_are_round_and_cover_the_largest_day(self):
+        cases = [[0, 120], [4180, 3043, 6574], [10750, 5275, 3000], [70200, 10750, 6574], [999999, 250000], [100000] + [2000] * 10]
+        data = browser("console.log(JSON.stringify(" + json.dumps(cases) + ".map((v) => page.run(`(({hi, ticks}) => ({hi, ticks}))(cashGeometry(400, 30, 24, [1], ${JSON.stringify(v)}, false))`))));")
+        for values, g in zip(cases, data):
+            ticks, hi = g['ticks'], g['hi']
+            step = ticks[1] - ticks[0]
+            mantissa = step / 10 ** math.floor(math.log10(step))
+            self.assertIn(round(mantissa, 6), (1, 2, 2.5, 5), f'{values}: a 1-2-2.5-5 step')
+            self.assertEqual(ticks, [k * step for k in range(len(ticks))], 'even ticks from zero')
+            self.assertEqual(ticks[-1], hi)
+            ordered = sorted(values, reverse=True)
+            clipped = len(ordered) > 1 and ordered[1] > 0 and ordered[0] > 2 * ordered[1]
+            fitted = max(100, ordered[1] if clipped else ordered[0], round(sum(values) / len(values)))
+            self.assertGreaterEqual(hi, fitted, 'the top tick covers the largest shown day and the average')
+            self.assertLess(hi - step, fitted, 'no empty interval at the top')
+            self.assertLessEqual(len(ticks) - 1, 3, 'at most three intervals on the compact plot')
 
     def test_a_selected_day_unfolds_into_its_categories_and_dims_the_others(self):
         data = browser("""

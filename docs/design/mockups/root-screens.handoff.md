@@ -1597,6 +1597,12 @@ Sources: the documentation audit of 2026-10-11 (DESIGN.md §4 named the old defa
 - Assets shares are computed in cents, so the parts make up the total exactly.
 - The weekly totals (`D.weeks`, `cashWeek()`) are not dead code: the month story and the hub planned chart read them; their comment now says so.
 
+### Tests (audit, 2026-10-11)
+
+- `test_root_mockup_cashflow.py`: the scale test checks properties instead of reading the scale back: a 1-2-2.5-5 step, even ticks from zero, a top tick that covers the largest shown day and the average with no empty interval, and at most three intervals, for six value sets.
+- `test_root_mockup_tiles.py` (28 tests): the goal and Top spending rings read their radius, stroke, caps, and dash from the markup and compare the drawn arcs with the ledger shares; new cases cover a tile that leads the screen, Russian copy of all six tiles, the iPad dashboard columns, and Liabilities with a missing GEL rate.
+- The stale hub motion test now checks the rise and the daily selection (Specs and docs above).
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).
