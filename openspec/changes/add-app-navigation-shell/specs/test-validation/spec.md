@@ -141,3 +141,13 @@ CI SHALL retain full compiler evidence and semantic analysis, with at most four 
 - **WHEN** the current 713-file inventory needs more than 40 minutes
 - **THEN** the CI analysis step retains all source checks within its 50-minute budget
 - **AND** the complete job retains its Simulator and integrity checks
+
+### Requirement: Bounded shared test execution
+
+The repository check SHALL compile Swift package tests with at most four jobs and SHALL execute at most four Swift Testing cases concurrently. It SHALL retain all seven bundles, coverage instrumentation, combined production coverage, and every existing assertion and time bound. Concurrent readers within an individual test SHALL remain supported.
+
+#### Scenario: Complete shared validation on the development host
+
+- **WHEN** the repository check runs the shared test suite while another task uses the host
+- **THEN** Swift Testing uses a maximum parallelization width of four
+- **AND** all shared cases and the unchanged production coverage floor remain required

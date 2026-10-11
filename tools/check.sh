@@ -11,7 +11,7 @@ python3 tools/verify-project.py
 python3 tools/verify-skills.py
 plutil -lint App/PrivacyInfo.xcprivacy
 ./tools/lint.sh
-swift test --enable-code-coverage -Xswiftc -warnings-as-errors
+swift test --jobs 4 --experimental-maximum-parallelization-width 4 --enable-code-coverage -Xswiftc -warnings-as-errors
 # SwiftPM in Swift 6.4 exports each test bundle to the same report path, so only the last bundle
 # survives (fixed upstream in swiftlang/swift-package-manager 62c2f8d). Export every bundle at once.
 report="$(swift test --show-codecov-path)"

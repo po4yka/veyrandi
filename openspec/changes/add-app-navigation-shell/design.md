@@ -516,3 +516,7 @@ The full hosted gate leaves a system Settings card from Reduce Motion validation
 ### 26. Whole-window privacy rendering and native card boundary
 
 The whole-card acceptance remains strict: one opaque uniform surface outside the app name, with no internal sheet contour or dimmed root exception. The captured root had seven deviations at measured curved antialiasing coordinates. The checker may extend only that curved boundary from two to three pixels; the four-pixel flat boundary and all sixteen pixels of the valid corner marker remain protected. Unexpected text, transparency, nonuniform interior pixels, and sheet chrome still fail. This calibrated outer-card exception does not change the production appearance requirement.
+
+### 27. Shared test execution capacity
+
+The observed full package run started 1,693 Core cases without a test-execution width limit. The linear-validation assertion exceeded its two-second bound while many other cases also took about 30 seconds. Limit compilation and Swift Testing execution to four workers using the installed Swift 6.4 CLI flags. Keep intra-test concurrency, all bundles, combined coverage, and the existing performance assertion. The next complete run must verify this execution change; contention is not claimed as the proved cause before that result.

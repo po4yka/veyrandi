@@ -78,7 +78,9 @@ export VEYRANDI_SIMULATOR_ID='<dedicated-simulator-udid>'
 ./tools/test-ios.sh
 ```
 
-`./tools/check.sh` runs the package tests with code coverage and compares the line
+`./tools/check.sh` uses four compilation jobs and a Swift Testing parallelization
+width of four. It retains concurrency within each test and runs every package test.
+It runs the package tests with code coverage and compares the line
 coverage of the files under `Sources/` with the floor in `config/coverage-floor.json`.
 The report merges the profiles of every test bundle. The check fails when a module
 directory under `Sources/` has no file in the report. Raise the floor in the same

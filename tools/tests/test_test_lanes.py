@@ -4,6 +4,7 @@ import os
 import pathlib
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 
@@ -102,6 +103,68 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         arguments = self.arguments.read_text().splitlines()
         self.assertFalse(any(argument.startswith(("-only-testing:", "-skip-testing:")) for argument in arguments))
+
+
+class PackageCheckCommandTests(unittest.TestCase):
+    """Verify the public check command without compiling or accepting coverage."""
+
+    def test_check_bounds_execution_and_exports_every_bundle(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = pathlib.Path(temporary)
+            (root / "tools").mkdir()
+            (root / "bin").mkdir()
+            shutil.copy(ROOT / "tools/check.sh", root / "tools/check.sh")
+            for name in ("check-specs.sh", "lint.sh"):
+                script = root / "tools" / name
+                script.write_text("#!/bin/bash\nexit 0\n", encoding="utf-8")
+                script.chmod(0o755)
+            codecov = root / ".build/debug/codecov"
+            codecov.mkdir(parents=True)
+            bundles = [f"Module{index}Tests" for index in range(7)]
+            for name in bundles:
+                (codecov.parent / f"{name}.xctest/Contents/MacOS").mkdir(parents=True)
+            calls = root / "calls.jsonl"
+            stub = root / "bin/command-stub"
+            stub.write_text(
+                f"#!{sys.executable}\n"
+                "import json, os, pathlib, sys\n"
+                "name = pathlib.Path(sys.argv[0]).name\n"
+                "with open(os.environ['CHECK_CALLS'], 'a') as output:\n"
+                "    output.write(json.dumps([name, *sys.argv[1:]]) + '\\n')\n"
+                "if name == 'xcodegen': print('Version: 2.46.0')\n"
+                "if name == 'swift' and '--show-codecov-path' in sys.argv:\n"
+                "    print(os.environ['CHECK_REPORT'])\n"
+                "if name == 'xcrun': print('{}')\n", encoding="utf-8",
+            )
+            stub.chmod(0o755)
+            for name in ("xcodegen", "actionlint", "zizmor", "gitleaks", "python3", "plutil", "swift", "xcrun"):
+                (root / "bin" / name).symlink_to(stub)
+            environment = os.environ.copy()
+            environment.update({
+                "PATH": str(root / "bin") + os.pathsep + environment["PATH"],
+                "CHECK_CALLS": str(calls),
+                "CHECK_REPORT": str(codecov / "Module6Tests.json"),
+            })
+            result = subprocess.run(
+                ["bash", str(root / "tools/check.sh")], env=environment,
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            invocations = [json.loads(line) for line in calls.read_text().splitlines()]
+            swift_calls = [call for call in invocations if call[0] == "swift"]
+            self.assertEqual(swift_calls, [
+                ["swift", "test", "--jobs", "4", "--experimental-maximum-parallelization-width", "4",
+                 "--enable-code-coverage", "-Xswiftc", "-warnings-as-errors"],
+                ["swift", "test", "--show-codecov-path"],
+            ])
+            exports = [call for call in invocations if call[0] == "xcrun"]
+            expected = ["xcrun", "llvm-cov", "export", "-summary-only", f"-instr-profile={codecov}/default.profdata"]
+            for name in bundles:
+                expected.extend(["-object", str(codecov.parent / f"{name}.xctest/Contents/MacOS/{name}")])
+            self.assertEqual(exports, [expected])
+            verification = ["python3", "tools/verify-coverage.py", str(codecov / "all-tests.json")]
+            self.assertEqual(invocations[-1], verification)
+            self.assertLess(invocations.index(exports[0]), invocations.index(verification))
 
 
 if __name__ == "__main__":
