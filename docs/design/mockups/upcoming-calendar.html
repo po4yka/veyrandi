@@ -494,7 +494,7 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .grp .cell.act .k{color:var(--tint)}
 .nomatch{font:400 15px var(--font-content);color:var(--lead-ink2);text-align:center;margin:4px 0 10px}
 .saved .grp{width:100%;text-align:left;margin:18px 0 0}
-/* cost card: an ink share strip on a neutral track, ranked rows with share tracks, and a 12-month planned forecast in hard-edged stripes */
+/* cost card: a share strip, ranked rows, and the radial 12-month plan with its readout */
 .subcost .cap3{font:400 15px/1.35 var(--font-content);color:var(--label2);margin:0}
 .substrip{display:flex;gap:2px;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 4px}
 .substrip i{display:block;height:100%;min-width:3px;background:var(--sc)}
@@ -505,22 +505,30 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .shr{display:flex;align-items:center;gap:8px;margin-top:6px}
 .shr .mini{flex:1;margin:0}
 .shr .pc{font:400 13px var(--font-content);color:var(--label2);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
-.fc-read{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;min-height:22px;margin:10px 0 0;font:400 15px var(--font-content);color:var(--label2)}
-.fc-read b{font-weight:600;color:var(--label);font-variant-numeric:tabular-nums}
-.fc-plot{position:relative;margin-top:8px}
-.fc-grid{position:absolute;left:0;right:0;top:8px;height:96px;pointer-events:none}
-.fc-grid i{position:absolute;left:0;right:30px;height:0;border-top:1px dashed var(--sep)}
-.fc-grid i.base{border-top-style:solid}
-.fc-grid span{position:absolute;right:0;transform:translateY(-50%);font:400 11px var(--font-content);color:var(--label2);font-variant-numeric:tabular-nums}
-.fc{display:flex;margin-right:30px}
-.fc .fcol{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;padding:8px 0 6px;border-radius:10px;cursor:pointer;color:var(--label2);font:400 11px/1.2 var(--font-content)}
-.fc .fcol[aria-pressed=true]{background:var(--fill2);color:var(--label);font-weight:600}
-.fc .fcol:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
-.fc .tr{width:16px;height:96px;border-radius:6px;background:var(--track);position:relative;overflow:hidden;flex:none}
-.fc .tr svg{position:absolute;left:0;bottom:0;width:100%;display:block}
-.fc .yr{display:block;font-size:10px;color:var(--label2)}
-.fc-base{fill:var(--ink);opacity:.16}.fc-ln{fill:var(--ink);opacity:.6}.fc-cap{fill:var(--ink)}
-.app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{font-size:18px}.app.xl .fc .fcol,.app.xl .shr .pc,.app.xl .fc-read{font-size:15px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
+.fc-read{min-height:108px;padding:2px 0 4px;font-size:15px;line-height:1.35}
+.fc-read p{margin:0;color:var(--label2)}
+.fc-read .fr-k{font-size:13px;font-weight:600}
+.fc-read .fr-big{font-size:30px;line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--label);font-variant-numeric:tabular-nums}
+.fc-read .fr-dates{font-size:13px}
+.fc-read .fr-sub{display:flex;flex-wrap:wrap;column-gap:14px;margin-top:6px;font-size:14px;color:var(--label);font-variant-numeric:tabular-nums}
+.fc-read .fr-sub span{display:inline-flex;align-items:center;gap:6px}
+.rd-seg{margin:14px 0 10px}
+.rd{position:relative;width:100%;max-width:372px;aspect-ratio:1;margin:0 auto}
+.rd svg{display:block;width:100%;height:100%;overflow:visible}
+.rd-ring,.rd-spoke{fill:none;stroke:var(--sep);stroke-width:.75}
+.rd-spoke.on{stroke:var(--ink);stroke-width:1;opacity:.55}
+.rd-tick{font:400 10px var(--font-content);fill:var(--label2);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--bg);stroke-width:3px;stroke-linejoin:round}
+.rd-base{fill:var(--ink);opacity:.08}.rd-edge{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;opacity:.8}
+.rd-dot{fill:var(--ink);stroke:var(--bg);stroke-width:1.5}.rd-dot.on{stroke-width:2.5}.rd.has-sel .rd-dot:not(.on){opacity:.35}
+.rd-lbl{position:absolute;transform:translate(-50%,-50%);min-width:32px;min-height:32px;display:flex;align-items:center;justify-content:center;padding:0 2px;border:0;border-radius:16px;background:none;color:var(--label2);font:400 11px var(--font-content);cursor:pointer}
+.rd-lbl[aria-pressed=true]{background:var(--fill2);color:var(--label);font-weight:600}
+.rd-lbl:focus-visible{outline:2px solid var(--tint);outline-offset:1px}
+.rd-mk{flex:none;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--fill2);color:var(--label2);font:600 12px var(--font-content)}
+.rd-mk svg{width:14px;height:14px;flex:none}
+.rd-lbl[aria-pressed=true] .rd-mk{background:var(--ink);color:var(--bg)}
+.fc-read .rd-mk{width:20px;height:20px;font-size:10px}.fc-read .rd-mk svg{width:12px;height:12px}
+.fc-ln{fill:var(--ink);opacity:.32}
+.app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{min-height:130px}.app.xl .fc-read .fr-big{font-size:38px}.app.xl .fc-read .fr-k,.app.xl .fc-read .fr-dates{font-size:16px}.app.xl .fc-read .fr-sub{font-size:17px}.app.xl .fc-read{font-size:18px}.app.xl .rd-lbl,.app.xl .shr .pc{font-size:15px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
 
 /* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}
@@ -762,29 +770,70 @@ function dayList() {
 
 /* Subscription cost card (Planned only): the month total of the renewals, a share strip, ranked rows, and the 12-month planned forecast.
    The strip uses the grouping of the rows (DESIGN.md §5): one segment per subscription in rank order, in the color of its row mark (the merchant disc of
-   the owner decision 2026-10-07, else the category color), so the rows are its legend. The forecast is a neutral measure: ink on full-height neutral tracks;
-   its values are planned, so they use the 135 degree stripes in the ink over a faint ink base, with a solid ink cap at the value. */
+   the owner decision 2026-10-07, else the category color), so the rows are its legend. The forecast is a neutral measure: the radial plot below
+   draws it in ink; its values are planned, so it uses the 135 degree stripes in the ink over a faint ink base. */
 const renewals = () => PLANNED.filter((x) => x.kind === 'renews').map((x) => ({ ...x, id: subId(x.n), c100: cents(x.v) })).sort((a, b) => b.c100 - a.c100 || a.d - b.d);
-let FC_SEL = -1;
-const FC_TOP = 10000; /* the zero-based scale tops out at €100, one gridline step above the largest month */
-function fcMonths() {
-  const xs = renewals(), month = xs.reduce((t, x) => t + x.c100, 0);
-  /* All fixture subscriptions are monthly, so each month of the forecast is the same run rate. */
-  return Array.from({ length: 12 }, (_, i) => { const at = MONTH.m + 1 + i; return { m: at % 12, y: MONTH.year + Math.floor(at / 12), c100: month, n: xs.length }; });
+/* Yearly subscriptions that renew outside September. They have no September occurrence, so they are not in PLANNED, SUBS, or the rows; only the 12-month plan counts them. m is the month index (0 = January). */
+const YEARLY = [
+  { n: 'Antivirus', c: 'subs', v: 39.99, m: 11, y: 2026, d: 3 },
+  { n: 'Domain name', c: 'subs', v: 14, m: 1, y: 2027, d: 18 },
+];
+const FC = { view: 'month', sel: -1 }; /* the radial view (month or sub) and the selected spoke; a second tap clears it */
+function fcMonths() { /* [{m, y, c100, n, top}]: each month of the plan with its charges; top is its largest charge */
+  const xs = renewals();
+  return Array.from({ length: 12 }, (_, i) => {
+    const at = MONTH.m + 1 + i, m = at % 12, y = MONTH.year + Math.floor(at / 12);
+    const charges = [...xs, ...YEARLY.filter((x) => x.m === m && x.y === y).map((x) => ({ ...x, c100: cents(x.v) }))];
+    return { m, y, c100: charges.reduce((t, x) => t + x.c100, 0), n: charges.length, top: charges.reduce((a, b) => (b.c100 > a.c100 ? b : a)) };
+  });
+}
+/* [{n, b, c, c100, k, cycle}]: the 12-month cost of each subscription, monthly x 12 and yearly x 1, largest first */
+const fcSubs = () => [...renewals().map((x) => ({ ...x, c100: x.c100 * 12, k: 12, cycle: 'Monthly' })), ...YEARLY.map((x) => ({ ...x, c100: cents(x.v), k: 1, cycle: 'Yearly' }))].sort((a, b) => b.c100 - a.c100);
+/* Radial plot (owner decision 2026-10-11): one spoke per item, clockwise from 12 o'clock, on a zero-based scale with three neutral rings.
+   The values are planned, so the area is the 135 degree ink stripes over a faint ink base with an ink outline (DESIGN.md §5).
+   The months draw a smooth closed curve because the year wraps; the subscriptions are separate items, so they draw straight edges.
+   Each spoke label is a button. A selection draws a thin ink guide and a larger ink point and dims the other points; the readout above the plot names the values. */
+const RD = { c: 160, r: 112, lr: 140 };
+function rdTop(max) { const u = 10 ** Math.floor(Math.log10(Math.max(1, max / 3))); return Math.ceil(max / (3 * u)) * 3 * u; } /* three round rings: 12284 -> 15000 */
+function rdPt(i, n, f) { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return [RD.c + Math.cos(a) * RD.r * f, RD.c + Math.sin(a) * RD.r * f]; }
+function rdPath(p, smooth) {
+  const n = p.length, f = (q) => q.map((v) => v.toFixed(1)).join(' ');
+  if (!smooth) return `M${p.map(f).join('L')}Z`;
+  /* closed Catmull-Rom as cubic segments; the dots carry the exact values */
+  return `M${f(p[0])}${p.map((q, i) => { const a = p[(i - 1 + n) % n], b = p[(i + 1) % n], d = p[(i + 2) % n];
+    return `C${f([q[0] + (b[0] - a[0]) / 6, q[1] + (b[1] - a[1]) / 6])} ${f([b[0] - (d[0] - q[0]) / 6, b[1] - (d[1] - q[1]) / 6])} ${f(b)}`; }).join('')}Z`;
+}
+function radar(items, o) { /* items: [{c100, label (HTML), aria}]; o: {sel, smooth, name} */
+  const n = items.length, top = rdTop(Math.max(...items.map((x) => x.c100))), p = items.map((x, i) => rdPt(i, n, x.c100 / top));
+  const rings = [1, 2, 3].map((k) => `<circle class="rd-ring" cx="${RD.c}" cy="${RD.c}" r="${(RD.r * k) / 3}"/>`).join('');
+  const ticks = [1, 2, 3].map((k) => `<text class="rd-tick" x="${RD.c + 4}" y="${RD.c - (RD.r * k) / 3 + 11}">${fmtc((top * k) / 3).replace('.00', '')}</text>`).join(''); /* over the area, with a halo */
+  const spokes = items.map((_, i) => { const [x, y] = rdPt(i, n, 1); return `<line class="rd-spoke${i === o.sel ? ' on' : ''}" x1="${RD.c}" y1="${RD.c}" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`; }).join('');
+  const d = rdPath(p, o.smooth), dots = p.map(([x, y], i) => `<circle class="rd-dot${i === o.sel ? ' on' : ''}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${i === o.sel ? 6.5 : 3.5}"/>`).join('');
+  const pc = (v) => `${((v / (2 * RD.c)) * 100).toFixed(2)}%`;
+  const labels = items.map((x, i) => { const a = (i / n) * 2 * Math.PI - Math.PI / 2; return `<button type="button" class="rd-lbl" data-rd="${i}" aria-pressed="${i === o.sel}" aria-label="${esc(x.aria)}" style="left:${pc(RD.c + Math.cos(a) * RD.lr)};top:${pc(RD.c + Math.sin(a) * RD.lr)}">${x.label}</button>`; }).join('');
+  return `<div class="rd${items[o.sel] ? ' has-sel' : ''}" role="group" aria-label="${esc(o.name)}"><svg viewBox="0 0 ${2 * RD.c} ${2 * RD.c}" aria-hidden="true" focusable="false">${rings}${spokes}<path class="rd-base" d="${d}"/><path fill="url(#fc-hatch)" d="${d}"/><path class="rd-edge" d="${d}"/>${ticks}${dots}</svg>${labels}</div>`;
 }
 function forecast() {
-  const months = fcMonths(), sel = months[FC_SEL], same = months.every((x) => x.c100 === months[0].c100);
-  const avg = Math.round(months.reduce((t, x) => t + x.c100, 0) / 12);
-  const read = sel
-    ? `<b>${MONL[sel.m]} ${sel.y}</b><span>· ${fmtc(sel.c100)} · ${sel.n} planned charges</span>`
-    : same ? `<span>The same every month:</span><b>${fmtc(months[0].c100)}</b>` : `<span>Average a month:</span><b>${fmtc(avg)}</b>`;
-  const bar = (x) => {
-    const h = Math.round((x.c100 / FC_TOP) * 96);
-    return `<svg height="${h}" viewBox="0 0 16 ${h}" preserveAspectRatio="none" aria-hidden="true" focusable="false"><rect class="fc-base" width="16" height="${h}"/><rect width="16" height="${h}" fill="url(#fc-hatch)"/><rect class="fc-cap" width="16" height="2"/></svg>`;
-  };
-  const col = (x, i) => `<button type="button" class="fcol" data-fc="${i}" aria-pressed="${i === FC_SEL}" aria-label="${MONL[x.m]} ${x.y}, planned ${(x.c100 / 100).toFixed(2)} euros"><span class="tr">${bar(x)}</span><span aria-hidden="true">${MON[x.m]}${x.m === 0 ? `<span class="yr">${x.y}</span>` : ''}</span></button>`;
-  const grid = `<div class="fc-grid" aria-hidden="true"><i style="top:0"></i><span style="top:0">${fmtc(FC_TOP).replace('.00', '')}</span><i style="top:48px"></i><span style="top:48px">${fmtc(FC_TOP / 2).replace('.00', '')}</span><i class="base" style="top:96px"></i><span style="top:96px">€0</span></div>`;
-  return `<div class="fc-read" aria-live="polite">${read}</div><div class="fc-plot">${grid}<div class="fc" role="group" aria-label="Planned subscriptions by month, ${MONL[months[0].m]} ${months[0].y} to ${MONL[months[11].m]} ${months[11].y}">${months.map(col).join('')}</div></div>`;
+  const months = fcMonths(), subs = fcSubs(), year = months.reduce((t, x) => t + x.c100, 0), sel = FC.sel;
+  const tabs = `<div class="seg rd-seg" role="group" aria-label="Show the plan">${[['month', 'By month'], ['sub', 'By subscription']].map(([id, t]) => `<button type="button" data-rv="${id}" aria-pressed="${id === FC.view}">${t}</button>`).join('')}</div>`;
+  /* the readout in the Health idiom of Over time: a small label, the large value, a dates line, and a line of parts */
+  const read4 = (k, v, dates, parts) => `<p class="fr-k">${k}</p><p class="fr-big">${v}</p><p class="fr-dates">${dates}</p><p class="fr-sub">${parts}</p>`;
+  const mk = (x) => `<span class="rd-mk">${x.b ? logo(x.b, 14) : esc(x.n[0])}</span>`; /* a neutral disc: the plot is a neutral measure */
+  let read, chart;
+  if (FC.view === 'month') {
+    const big = months.reduce((a, b) => (b.c100 > a.c100 ? b : a)), x = months[sel];
+    read = x
+      ? read4('Planned amount', fmtc(x.c100), `${MONL[x.m]} ${x.y} · ${x.n} charges`, `<span>${mk(x.top)}Largest charge: ${esc(x.top.n)}, ${fmtc(x.top.c100)}</span>`)
+      : read4('Average a month', fmtc(Math.round(year / 12)), 'Next 12 months', `<span>Largest in ${MONL[big.m]}: ${fmtc(big.c100)}</span>`);
+    chart = radar(months.map((y) => ({ c100: y.c100, label: MON[y.m], aria: `${MONL[y.m]} ${y.y}, planned ${(y.c100 / 100).toFixed(2)} euros, ${y.n} charges` })),
+      { sel, smooth: true, name: `Planned subscriptions by month, ${MONL[months[0].m]} ${months[0].y} to ${MONL[months[11].m]} ${months[11].y}` });
+  } else {
+    const x = subs[sel] || subs[0];
+    read = read4(subs[sel] ? 'Planned amount' : 'Largest', fmtc(x.c100), `${esc(x.n)} · ${x.cycle} · ${x.k} ${x.k === 1 ? 'charge' : 'charges'}`, `<span>${Math.round((x.c100 * 100) / year)}% of the 12-month total</span>`);
+    chart = radar(subs.map((y) => ({ c100: y.c100, label: mk(y), aria: `${y.n}, planned ${(y.c100 / 100).toFixed(2)} euros in 12 months, ${y.cycle.toLowerCase()}` })),
+      { sel, smooth: false, name: 'Planned 12-month cost of each subscription' });
+  }
+  return `${tabs}<div class="fc-read" aria-live="polite">${read}</div>${chart}`;
 }
 function costCard() {
   const xs = renewals(), months = fcMonths();
@@ -803,7 +852,7 @@ function costCard() {
     <div class="substrip" role="img" aria-label="${esc('Share of each subscription: ' + xs.map((x) => `${x.n} ${pct(x)}%`).join(', '))}">${strip}</div>
     <div class="rows">${rows}</div>
     <div class="fc-head"><h3>Next 12 months</h3><span class="v">${fmtc(year)}</span></div>
-    <p class="cap3">${MON[first.m]} ${first.y} to ${MON[last.m]} ${last.y} · planned · ${charges} charges</p>
+    <p class="cap3">${MON[first.m]} ${first.y} to ${MON[last.m]} ${last.y} · planned · ${charges} charges · ${fcSubs().length} subscriptions</p>
     <div id="sub-forecast">${forecast()}</div>
   </section>`;
 }
@@ -1208,15 +1257,11 @@ function foundAction(el) {
   render();
   (document.querySelector(focus) || document.querySelector('.sheet'))?.focus();
 }
-/* Forecast selection patches only the chart, so the page keeps its scroll position. A second tap clears the selection. */
+/* Radial selection and the view control patch only the chart, so the page keeps its scroll position. A second tap clears the selection. */
 function bindForecast(root) {
-  root.querySelectorAll('[data-fc]').forEach((el) => el.addEventListener('click', () => {
-    FC_SEL = FC_SEL === +el.dataset.fc ? -1 : +el.dataset.fc;
-    const box = document.getElementById('sub-forecast');
-    box.innerHTML = forecast();
-    bindForecast(box);
-    box.querySelector(`[data-fc="${el.dataset.fc}"]`)?.focus();
-  }));
+  const again = (focus) => { const box = document.getElementById('sub-forecast'); box.innerHTML = forecast(); bindForecast(box); box.querySelector(focus)?.focus(); };
+  root.querySelectorAll('[data-rd]').forEach((el) => el.addEventListener('click', () => { FC.sel = FC.sel === +el.dataset.rd ? -1 : +el.dataset.rd; again(`[data-rd="${el.dataset.rd}"]`); }));
+  root.querySelectorAll('[data-rv]').forEach((el) => el.addEventListener('click', () => { if (FC.view !== el.dataset.rv) { FC.view = el.dataset.rv; FC.sel = -1; } again(`[data-rv="${el.dataset.rv}"]`); }));
 }
 /* A sheet takes focus when it opens (the amount field, else the sheet); the add capsule takes it back when the sheet closes (DESIGN.md §11). */
 function update() {
@@ -1270,7 +1315,7 @@ function renderNotes() {
     <p><b>Detail.</b> A renewal row in Planned, a subscription record in Recorded, or a cost row opens the detail sheet: the mark, the name, the cycle, a neutral Active status, Amount, Next charge with the days from today, Paid this year (a fixture figure, not an action), Remind me, then Category, Saves to, and Pays from. Each editable row and Edit open the form as Edit subscription. A day tile still only selects the day.</p>
     <p><b>Found review.</b> Review all opens one checkbox row per candidate, nothing preselected. Not a subscription hides a series for this session; Show restores it. The button names the count. The save is simulated: the September planned list does not change, and the plural Saved names the October charges.</p>
     <p><b>Search.</b> The picker field filters the services and the candidates as the person types. No match offers the typed name as a custom subscription.</p>
-    <p><b>Cost card.</b> Planned only. The month total of the renewals (€82.85) and the yearly rate (€994.20), an ink share strip with alternate opacities (one category, so no category colors), ranked rows with share tracks, and a 12-month forecast in hard-edged planned stripes. A column selects a month for the readout with a neutral band; a second tap clears it.</p>
+    <p><b>Cost card.</b> Planned only. The month total of the renewals (€82.85) and the yearly rate (€994.20), an ink share strip with alternate opacities (one category, so no category colors), ranked rows with share tracks, and a radial 12-month plan (€1,048.19 with two yearly renewals outside September). By month draws a smooth curve on 12 spokes; By subscription draws one straight-edged spoke per subscription. A spoke label selects it: a thin ink guide, a larger point, and dimmed others, with the value and the largest charge in the readout above the plot; a second tap clears it.</p>
     <h2>Add record</h2>
     <p>Recorded opens expense input for the selected calendar date and Personal space. The demo uses Everyday in EUR and Uncategorized. A valid Save adds the row and updates totals in this page's memory; reload resets the synthetic data. Saved offers Done. A changed draft requires Discard; Keep editing retains the values.</p>
     <h2>Adapted from the references</h2>

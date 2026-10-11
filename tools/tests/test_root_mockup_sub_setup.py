@@ -138,12 +138,14 @@ class CostTests(unittest.TestCase):
     def test_the_cost_page_plans_twelve_months_from_the_terms(self):
         data = sb("""
 planning(); const cell = q('[data-action="sub-costs"]').textContent; click('sub-costs');
-const text = screenText(), cols = qa('.sc-col').map((x) => x.getAttribute('aria-label'));
+const text = screenText(), cols = qa('.sc-chart .rd-lbl').map((x) => x.getAttribute('aria-label')), ticks = qa('.sc-chart .rd-tick').map((x) => x.textContent), curve = q('.sc-chart .rd-edge').getAttribute('d').includes('C');
 const rows = qa('[aria-label="By subscription"] .row-main').map((x) => [x.dataset.title, x.dataset.value]);
-click('sc-pick:2026-10'); const readout = q('#sc-readout').textContent, pressed = qa('.sc-col[aria-pressed="true"]').length;
+click('sc-pick:2026-10'); const readout = q('#sc-readout').textContent, pressed = qa('.sc-chart .rd-lbl[aria-pressed="true"]').length, dot = qa('.sc-chart .rd-dot.on').length;
 const charges = qa('[aria-label="Charges in October"] .row-main').map((x) => [x.dataset.title, x.dataset.description, x.dataset.value]);
-click('sc-pick:2026-10'); const cleared = !q('[aria-label="Charges in October"]');
-console.log(JSON.stringify({cell, text, cols, rows, readout, pressed, charges, cleared}));
+click('sc-pick:2026-10'); const cleared = !q('[aria-label="Charges in October"]') && !q('.sc-chart .rd.has-sel'), rest = q('#sc-readout').textContent;
+click('sc-view:sub'); const spokes = qa('.sc-chart .rd-lbl').map((x) => x.getAttribute('aria-label')), straight = !q('.sc-chart .rd-edge').getAttribute('d').includes('C'), subRead = q('.sc-readout').textContent;
+click('sc-sub:music-streaming'); const subCard = q('#sc-readout').textContent; click('sc-view:month'); const back = qa('.sc-chart .rd-lbl').length, noCard = !q('.sc-chart .rd.has-sel');
+console.log(JSON.stringify({cell, text, cols, ticks, curve, rows, readout, rest, pressed, dot, charges, cleared, spokes, straight, subRead, subCard, back, noCard}));
 """)
         self.assertIn('€754.44', data['cell'])
         self.assertIn('€754.44', data['text'])
@@ -155,8 +157,19 @@ console.log(JSON.stringify({cell, text, cols, rows, readout, pressed, charges, c
         self.assertEqual(data['cols'][11], 'September 2027, planned €62.87, 5 charges')
         # independent: 24.90, 12.99, 12.00, 9.99 and 2.99 a month, twelve times each
         self.assertEqual(data['rows'], [['Internet', '€298.80'], ['Video streaming', '€155.88'], ['Mobile plan', '€144.00'], ['Music streaming', '€119.88'], ['Cloud storage', '€35.88']])
-        self.assertEqual(data['readout'], 'October 2026 · €62.87 · 5 charges')
+        self.assertEqual(data['ticks'], ['€30', '€60', '€90'])  # three round rings above the largest month
+        self.assertTrue(data['curve'])
+        self.assertEqual(data['rest'], 'Average a month€62.87Next 12 monthsSame each month')
+        self.assertEqual(data['readout'], 'Planned amount€62.87October 2026 · 5 chargesLargest charge: Internet, €24.90')
         self.assertEqual(data['pressed'], 1)
+        self.assertEqual(data['dot'], 1)
+        self.assertEqual([x.split(',')[0] for x in data['spokes']], ['Internet', 'Video streaming', 'Mobile plan', 'Music streaming', 'Cloud storage'])
+        self.assertEqual(data['spokes'][0], 'Internet, planned €298.80 in 12 months, 12 charges')
+        self.assertTrue(data['straight'])
+        self.assertEqual(data['subRead'], 'Largest€298.80Internet · 12 charges40% of the 12-month total')  # 298.80 / 754.44
+        self.assertEqual(data['subCard'], 'Planned amount€119.88Music streaming · 12 charges16% of the 12-month total')
+        self.assertEqual(data['back'], 12)
+        self.assertTrue(data['noCard'])
         self.assertEqual([c[0] for c in data['charges']], ['Internet', 'Mobile plan', 'Cloud storage', 'Video streaming', 'Music streaming'])
         self.assertEqual(data['charges'][0][1], 'Fri 2 Oct')
         self.assertTrue(data['cleared'])
@@ -165,12 +178,13 @@ console.log(JSON.stringify({cell, text, cols, rows, readout, pressed, charges, c
         data = sb("""
 addSub({name: 'Software suite', amount: '99', next: '2026-11-15', extra: () => { click('sub-repeat'); click('sub-repeat-set:yearly'); click('sub-repeat-done'); click('sub-cat'); click('sub-cat-set:health'); }});
 planning(); click('sub-costs');
-const text = screenText(), nov = q('[data-action="sc-pick:2026-11"]').getAttribute('aria-label'), cats = qa('[aria-label="By category"] .cell').map((x) => x.textContent);
-console.log(JSON.stringify({text, nov, cats}));
+const text = screenText(), read = q('.sc-readout').textContent, nov = q('[data-action="sc-pick:2026-11"]').getAttribute('aria-label'), cats = qa('[aria-label="By category"] .cell').map((x) => x.textContent);
+console.log(JSON.stringify({text, read, nov, cats}));
 """)
         self.assertIn('€853.44', data['text'])  # 754.44 + 99.00
-        self.assertIn('€161.87 · Nov', data['text'])  # 62.87 + 99.00
+        self.assertIn('Largest in November: €161.87', data['text'])  # 62.87 + 99.00
         self.assertEqual(data['nov'], 'November 2026, planned €161.87, 6 charges')
+        self.assertEqual(data['read'], 'Average a month€71.12Next 12 monthsLargest in November: €161.87')  # 853.44 / 12
         self.assertEqual(len(data['cats']), 2)
         self.assertIn('€754.44 · 88%', data['cats'][0])
 
@@ -208,12 +222,16 @@ class CopyTests(unittest.TestCase):
     def test_the_new_views_are_russian_in_russian(self):
         data = sb("""
 planning(); click('more'); click('sub-add'); const picker = dialog(); click('ss-found'); const found = dialog(); click('close');
-planning(); click('sub-costs'); const costs = screenText();
-console.log(JSON.stringify({picker, found, costs}));
+planning(); click('sub-costs'); click('sc-pick:2026-12'); const costs = screenText() + qa('.sc-chart .rd-lbl').map((x) => x.getAttribute('aria-label')).join(' ');
+click('sc-view:sub'); click('sc-sub:internet'); const bySub = screenText() + qa('.sc-chart .rd-lbl').map((x) => x.getAttribute('aria-label')).join(' ');
+console.log(JSON.stringify({picker, found, costs, bySub}));
 """, lang='ru')
         self.assertEqual(no_english(data['picker'], ('Internet', 'Music', 'streaming', 'Video', 'Cloud', 'storage', 'Mobile', 'plan')), [])
         self.assertEqual(no_english(data['found'], ('Utilities', 'Bank', 'fees', 'pass')), [])
         self.assertEqual(no_english(data['costs'], ('Internet', 'Music', 'streaming', 'Video', 'Cloud', 'storage', 'Mobile', 'plan')), [])
+        self.assertEqual(no_english(data['bySub'], ('Internet', 'Music', 'streaming', 'Video', 'Cloud', 'storage', 'Mobile', 'plan')), [])
+        self.assertIn('По подпискам', data['bySub'])
+        self.assertIn('Плановая сумма', data['costs'])
 
     def test_the_lane_keeps_its_markers_and_draws_no_gradient(self):
         source = MOCKUP.read_text(encoding='utf-8')

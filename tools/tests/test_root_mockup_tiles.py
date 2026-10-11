@@ -1,0 +1,136 @@
+"""The Overview tiles under Cash flow read the fixture through public markup; exact values come from independent decimal sums."""
+import decimal
+import json
+import math
+import os
+import pathlib
+import subprocess
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+MOCKUP = pathlib.Path(os.environ.get('MOCKUP_PATH', ROOT / 'docs/design/mockups/root-screens.html'))
+RUNTIME = ROOT / 'tools/tests/mockup_runtime.cjs'
+D = decimal.Decimal
+
+# Reads every tile: its title, route, scope, figure, legend, and chart label.
+TILES = """const tiles = () => page.document.querySelectorAll('.tiles .tile').map(t => { const h = t.querySelector('.tile-h'), q = (s) => t.querySelector(s);
+  return {title: h.textContent, go: h.getAttribute('data-go'), action: h.getAttribute('data-action'), scope: q('.tile-k')?.textContent ?? null, hero: q('.hero')?.getAttribute('aria-label') ?? null,
+    note: q('.tile-note')?.textContent ?? null, foot: q('.tile-foot')?.textContent ?? null, img: q('[role="img"]')?.getAttribute('aria-label') ?? null,
+    cols: t.querySelectorAll('.tcol').map(c => ({cls: c.getAttribute('class'), fill: c.querySelector('i')?.getAttribute('style') ?? null})),
+    legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), figs: t.querySelectorAll('dl div').map(x => x.textContent), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
+
+
+def browser(script):
+    source = f"const {{loadMockup}} = require({json.dumps(str(RUNTIME))}); const page = loadMockup({json.dumps(str(MOCKUP))}); page.run('render()'); {TILES} {script}"
+    result = subprocess.run(['node', '-e', source], capture_output=True, text=True, timeout=20)
+    if result.returncode:
+        raise AssertionError(result.stderr + result.stdout)
+    return json.loads(result.stdout)
+
+
+class RootMockupTilesTests(unittest.TestCase):
+    def test_six_tiles_follow_cash_flow_in_one_grid_with_their_routes(self):
+        data = browser("console.log(JSON.stringify({tiles: tiles(), grids: page.document.querySelectorAll('.tiles').length, order: page.run('UI.dashboard')}));")
+        self.assertEqual(data['order'][:7], ['cashflow', 'week', 'growth', 'assets', 'goal', 'debts', 'spending'])
+        self.assertEqual(data['grids'], 1, 'adjacent tiles share one two-up grid')
+        routes = [(t['title'], t['go'] or t['action']) for t in data['tiles']]
+        self.assertEqual(routes, [('Week', 'cash-list'), ('Net worth', 'capital'), ('Assets', 'capital'), ('Emergency fund', 'planning'), ('Debts', 'capital'), ('Top spending', 'section:Categories')])
+
+    def test_week_is_the_recorded_expense_of_the_week_with_today(self):
+        data = browser("""const a = tiles()[0]; page.run("S.weekStart = 'sunday'; render()"); const b = tiles()[0];
+console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
+        def spent(first, last):
+            return sum((-D(r['amount']) for r in data['ledger'] if D(r['amount']) < 0 and first <= int(r['date'][-2:]) <= last), D(0))
+        for tile, first in ((data['a'], 21), (data['b'], 20)):
+            self.assertEqual(tile['hero'], f"€{spent(first, 24):,.2f}", 'the week runs from the week start to today')
+            classes = [c['cls'] for c in tile['cols']]
+            self.assertEqual(len(classes), 7)
+            self.assertEqual(classes.index('tcol cur'), 24 - first, 'today is the current column')
+            self.assertEqual(classes.count('tcol future'), 6 - (24 - first), 'the days after today show their tracks only')
+            self.assertTrue(all(c['fill'] is None for c in tile['cols'] if 'future' in c['cls']))
+        self.assertIsNone(data['a']['cols'][0]['fill'], 'Monday 21 Sep has no expense and draws no column')
+        self.assertIn('Tue 22 Sep €65.74', data['a']['img'])
+
+    def test_net_worth_columns_are_the_monthly_change_of_the_snapshots(self):
+        data = browser("console.log(JSON.stringify({t: tiles()[1], trend: page.run('D.trend'), now: page.run('D.netWorth')}));")
+        ends = [D(str(v)) for _, v, _ in data['trend']] + [D(str(data['now']))]
+        changes = [b - a for a, b in zip(ends, ends[1:])]
+        self.assertEqual(data['t']['hero'], f"+€{changes[-1]:,.2f}")
+        self.assertEqual(data['t']['hero'], '+€2,075.78')
+        self.assertEqual(len(data['t']['cols']), 6, 'April to September')
+        self.assertEqual(data['t']['cols'][-1]['cls'], 'tcol cur')
+        top = max(changes)
+        for col, v in zip(data['t']['cols'], changes):
+            self.assertAlmostEqual(float(col['fill'].removeprefix('height:').removesuffix('%')), float(v / top * 100), delta=0.06)
+        self.assertIn('August +€223.22', data['t']['img'])
+
+    def test_assets_strip_rows_are_the_three_largest_parts_and_other(self):
+        data = browser("console.log(JSON.stringify({t: tiles()[2], acc: page.run('FIXTURE_INPUT.accounts'), inv: page.run('FIXTURE_INPUT.investments'), rate: page.run('FIXTURE_INPUT.rateGEL')}));")
+        rate = D(str(data['rate']))
+        eur = lambda a: D(str(a['gel'])) * rate if 'gel' in a else D(str(a['v'])) + D(str(a.get('gelPart', 0))) * rate
+        parts = sorted([(a['n'], eur(a)) for a in data['acc']] + [(x['n'], D(str(x['v']))) for x in data['inv']], key=lambda x: -x[1])
+        total = sum(v for _, v in parts)
+        self.assertEqual(total, D('12979.00'), 'the Cash account counts its 50 GEL part')
+        self.assertEqual(data['t']['scope'], f"€{total:,.2f} in total")
+        shown = parts[:3] + [('Other', sum(v for _, v in parts[3:]))]
+        raw = [v / total * 100 for _, v in shown]
+        pct = [int(r) for r in raw]
+        for i in sorted(range(len(raw)), key=lambda i: -(raw[i] - pct[i]))[:100 - sum(pct)]:
+            pct[i] += 1
+        self.assertEqual(data['t']['legend'], [f"{n}{p}%" for (n, _), p in zip(shown, pct)])
+        self.assertEqual(pct, [67, 17, 9, 7], 'the rows add up to 100%; plain rounding gives 101%')
+
+    def test_goal_ring_keeps_a_gap_below_the_target(self):
+        data = browser("console.log(JSON.stringify({t: tiles()[3], fund: page.run('FUND.goals[0]')}));")
+        g = data['fund']
+        self.assertEqual(data['t']['scope'], '€3,000.00 saved')
+        self.assertEqual(data['t']['figs'], ['Target€5,000.00', 'Remaining€2,000.00'])
+        c = 2 * math.pi * 26
+        dash = float(data['t']['arcs'][1].split()[0])
+        self.assertAlmostEqual(dash, g['balance'] / g['target'] * c - 7, places=1, msg='the round caps add one stroke width to the dash')
+        self.assertLessEqual(dash, c - 14, 'one stroke width of track shows between the caps')
+
+    def test_debts_line_states_the_change_and_its_direction(self):
+        data = browser("console.log(JSON.stringify({t: tiles()[4], trend: page.run('D.trend'), now: page.run('D.liabilities')}));")
+        first, now = D(str(data['trend'][0][2]['liabilities'])), D(str(data['now']))
+        self.assertEqual(data['t']['hero'], f"−{round(abs(now - first) / first * 100)}%")
+        self.assertEqual(data['t']['hero'], '−24%')
+        self.assertEqual(data['t']['foot'], 'Decreasing')
+        self.assertEqual(data['t']['scope'], 'Since 31 Mar')
+        self.assertEqual(data['t']['img'], 'Debts went from €2,520.00 on 31 Mar to €1,920.00 on 24 Sep.')
+
+    def test_top_spending_ring_groups_small_categories_into_other(self):
+        data = browser("console.log(JSON.stringify({t: tiles()[5], ledger: page.run('D.monthActual')}));")
+        cats = {}
+        for r in data['ledger']:
+            if D(r['amount']) < 0:
+                cats[r['category']] = cats.get(r['category'], D(0)) - D(r['amount'])
+        total, top = sum(cats.values()), max(cats.items(), key=lambda x: x[1])
+        self.assertEqual(top[0], 'housing')
+        self.assertEqual(data['t']['hero'], f"€{top[1]:,.2f}")
+        self.assertEqual(data['t']['foot'], f"Housing · {round(top[1] / total * 100)}%")
+        self.assertEqual([round(v / total * 100) for v in sorted(cats.values(), reverse=True)][:4], [55, 18, 12, 7])
+        self.assertEqual(len(data['t']['arcs']), 4, 'Housing, Groceries, Eating out, and Other: transport at 7% would hide under its round caps')
+        self.assertTrue(all(float(a.split()[0]) > 0 for a in data['t']['arcs']))
+        self.assertIn('Fees €26.50', data['t']['img'], 'the label lists every category, also the grouped ones')
+
+    def test_incomplete_values_show_their_state(self):
+        data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(tiles()));")
+        self.assertEqual(data[1]['hero'], 'Current value is incomplete', 'an incomplete net worth shows its state, not a figure')
+        self.assertIsNone(data[1]['cols'][-1]['fill'])
+        self.assertEqual((data[2]['scope'], data[2]['note']), ('Incomplete', 'Current value is incomplete'))
+
+    def test_hidden_mode_and_customize(self):
+        data = browser("""page.run('hiddenAmounts = true; render()'); const hidden = page.document.querySelectorAll('.tile').length;
+page.run("hiddenAmounts = false; UI.hiddenBlocks = ['goal']; render()"); const without = tiles().map(t => t.title);
+page.run("UI.dashboard = ['cashflow', 'week', 'accounts', 'growth']; UI.hiddenBlocks = []; render()"); const grids = page.document.querySelectorAll('.tiles').length;
+page.run("S.lang = 'ru'; render()"); console.log(JSON.stringify({hidden, without, grids, ru: tiles().map(t => [t.title, t.scope])}));""")
+        self.assertEqual(data['hidden'], 0, 'hidden Overview leaves the value tiles out')
+        self.assertNotIn('Emergency fund', data['without'])
+        self.assertEqual(len(data['without']), 5)
+        self.assertEqual(data['grids'], 2, 'a block between tiles splits the grid')
+        self.assertEqual(data['ru'], [['Неделя', 'Потрачено за неделю'], ['Чистый капитал', 'Изменение за месяц']])
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -256,6 +256,16 @@ must not become a fabricated financial result.
 | Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
 | Plans | Budget or goal position | Optional progress and next action |
 
+**Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
+arrangement, two in a row: Week (the expense of the week with today), Net worth
+(the change by month), Assets (a neutral share strip with its largest parts), the
+first goal (a progress ring), Debts (a trend line with its direction in words),
+and Top spending (a ring of category segments). A tile header with a symbol, the
+title, and a chevron opens the detail. At larger text sizes the tiles use one
+column. Customize treats each tile as a block. The Top spending ring is an
+exception to the chart defaults of section 5. A part too small to show beside its
+round caps joins Other, and the accessible label lists every category.
+
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
 keyboard/VoiceOver equivalents offer the same result. Hiding a block changes
@@ -445,6 +455,21 @@ time or steps the period, the columns rise from the baseline one after another o
 the stagger token, and then the average and the dots fade in. A first view, a screen
 visit, shown amounts, a selection, a scrub, or a hover replays nothing. Reduce Motion
 shows the chart at once.
+
+**Owner decision (2026-10-11, subscription plan):** the 12-month subscription plan is a
+radial plot with a By month and By subscription control. By month has 12 spokes,
+clockwise from the first month at 12 o'clock, and a smooth closed curve, because the
+year wraps. By subscription has one spoke per subscription, largest first, with a
+neutral mark as its label, and straight edges, because the items are separate. The
+scale is zero based with three hairline rings at round amounts. The values are planned,
+so the area uses the planned stripes in the ink over a faint ink base, with an ink
+outline and ink points. A spoke label is a button. The readout above the plot follows
+Over time: a small label, the large value, a dates line, and a line of parts. At rest
+it shows the average month and the largest month, or the largest subscription. A
+selection draws a thin ink guide on its spoke, enlarges its point, dims the other
+points, and shows the amount, the charge count, and the largest charge in the readout.
+A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
+plot.
 
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the

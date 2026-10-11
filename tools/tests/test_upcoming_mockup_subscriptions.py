@@ -11,6 +11,7 @@ MOCKUP = ROOT / "docs/design/mockups/upcoming-calendar.html"
 RENEWALS = {"Internet": "24.90", "Mobile plan": "12.00", "YouTube Premium": "12.99", "Duolingo": "6.99", "iCloud+": "2.99", "Netflix": "12.99", "Spotify": "9.99"}
 MONTH_TOTAL = sum(Decimal(v) for v in RENEWALS.values())
 YEAR_TOTAL = MONTH_TOTAL * 12
+PLAN_TOTAL = YEAR_TOTAL + Decimal("39.99") + Decimal("14.00")  # plus the two yearly renewals outside September
 
 # CSSOM values let the existing font-fit pass run; no geometry is asserted.
 RUNTIME = """
@@ -40,6 +41,8 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
     def test_expected_totals_are_exact(self):
         self.assertEqual(MONTH_TOTAL, Decimal("82.85"))
         self.assertEqual(YEAR_TOTAL, Decimal("994.20"))
+        self.assertEqual(PLAN_TOTAL, Decimal("1048.19"))
+        self.assertEqual(PLAN_TOTAL / 12, Decimal("87.34916666666666666666666667"))  # shown rounded as 87.35
 
     def test_renewal_row_opens_the_detail_sheet(self):
         self.run_script("""
@@ -202,7 +205,7 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             assert.ok(q('input[aria-label="Subscription amount in EUR"]'));
         """)
 
-    def test_cost_card_totals_order_and_forecast(self):
+    def test_cost_card_totals_order_and_radial_plan(self):
         self.run_script("""
             app.run("S.view='planned'; render();");
             const card = q('#subcost');
@@ -210,42 +213,59 @@ class UpcomingMockupSubscriptionTests(unittest.TestCase):
             const page = q('.page');
             assert.equal(page.children[0], card, 'the card comes before the day list');
             const text = card.textContent;
-            for (const part of ['Subscriptions in September', '€82.85', '€994.20', '7 subscriptions']) assert.ok(text.includes(part), part);
+            for (const part of ['Subscriptions in September', '€82.85', '€1,048.19', '7 subscriptions']) assert.ok(text.includes(part), part);
             const order = card.querySelectorAll('.rows [data-sub]').map((r) => r.dataset.sub);
             assert.deepEqual(order, ['internet', 'youtube', 'netflix', 'mobile', 'spotify', 'duolingo', 'icloud']);
             const pcs = card.querySelectorAll('.rows .pc').map((p) => p.textContent);
             assert.deepEqual(pcs, ['30%', '16%', '16%', '14%', '12%', '8%', '4%']);
             assert.ok(card.querySelectorAll('.rows [data-sub]')[0].textContent.includes('Monthly · on the 2nd'));
             assert.equal(card.querySelectorAll('.substrip i').length, 7);
-            const cols = () => qa('#sub-forecast .fcol');
-            assert.equal(cols().length, 12);
-            assert.equal(cols()[0].getAttribute('aria-label'), 'October 2026, planned 82.85 euros');
-            assert.equal(cols()[3].getAttribute('aria-label'), 'January 2027, planned 82.85 euros');
-            assert.equal(cols()[11].getAttribute('aria-label'), 'September 2027, planned 82.85 euros');
-            assert.ok(cols().every((c) => c.tagName === 'BUTTON' && c.getAttribute('aria-pressed') === 'false'));
+            const spokes = () => qa('#sub-forecast .rd-lbl');
             const readout = () => q('#sub-forecast .fc-read').textContent;
-            assert.ok(text.includes('Next 12 months€994.20'), 'the 12-month total sits in the forecast header');
-            assert.ok(text.includes('Oct 2026 to Sep 2027 · planned · 84 charges'));
-            assert.equal(text.split('€994.20').length - 1, 1, 'the yearly total shows once');
-            assert.equal(readout(), 'The same every month:€82.85');
+            const ticks = () => qa('#sub-forecast .rd-tick').map((x) => x.textContent).join('|');
+            assert.ok(text.includes('Next 12 months€1,048.19'), 'the 12-month total sits in the plan header and counts the yearly renewals');
+            assert.ok(text.includes('Oct 2026 to Sep 2027 · planned · 86 charges · 9 subscriptions'));
+            assert.equal(text.split('€1,048.19').length - 1, 1, 'the yearly total shows once');
+            assert.equal(spokes().length, 12, 'one spoke per month');
+            assert.equal(spokes()[0].getAttribute('aria-label'), 'October 2026, planned 82.85 euros, 7 charges');
+            assert.equal(spokes()[2].getAttribute('aria-label'), 'December 2026, planned 122.84 euros, 8 charges');
+            assert.equal(spokes()[4].getAttribute('aria-label'), 'February 2027, planned 96.85 euros, 8 charges');
+            assert.ok(spokes().every((c) => c.tagName === 'BUTTON' && c.getAttribute('aria-pressed') === 'false'));
+            assert.equal(readout(), 'Average a month€87.35Next 12 monthsLargest in December: €122.84');
+            assert.equal(ticks(), '€50|€100|€150', 'three round rings above the largest month');
+            assert.ok(q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'the months draw a smooth closed curve');
+            assert.equal(q('#sub-forecast .rd.has-sel'), null, 'nothing is selected at rest');
             const segs = card.querySelectorAll('.substrip i').map((i) => i.getAttribute('style'));
             assert.ok(segs[1].includes('--sc:#'), 'a merchant segment takes the color of its disc');
             assert.ok(segs[0].includes('--sc:var(--c-subs)'), 'a segment without a merchant takes the category color');
-            assert.equal(qa('#sub-forecast .fc-grid span').map((x) => x.textContent).join('|'), '€100|€50|€0');
-            assert.ok(cols()[3].textContent.includes('Jan2027'), 'January carries the new year');
             const scroll = q('#scroll');
-            cols()[3].click();
+            spokes()[2].click();
             assert.equal(q('#scroll'), scroll, 'selection patches the chart only');
-            assert.equal(cols()[3].getAttribute('aria-pressed'), 'true');
-            for (const part of ['January 2027', '€82.85', '7 planned charges']) assert.ok(readout().includes(part), part);
-            cols()[3].click();
-            assert.equal(cols()[3].getAttribute('aria-pressed'), 'false');
-            assert.equal(readout(), 'The same every month:€82.85');
+            assert.equal(spokes()[2].getAttribute('aria-pressed'), 'true');
+            assert.equal(readout(), 'Planned amount€122.84December 2026 · 8 chargesALargest charge: Antivirus, €39.99');
+            assert.equal(q('#sub-forecast .fc-read').getAttribute('aria-live'), 'polite');
+            assert.equal(qa('#sub-forecast .rd-dot.on').length, 1, 'one point is selected');
+            assert.ok(q('#sub-forecast .rd.has-sel'), 'the other points dim');
+            spokes()[2].click();
+            assert.equal(spokes()[2].getAttribute('aria-pressed'), 'false');
+            assert.equal(q('#sub-forecast .rd.has-sel'), null);
+            q('[data-rv="sub"]').click();
+            assert.equal(q('[data-rv="sub"]').getAttribute('aria-pressed'), 'true');
+            assert.equal(spokes().length, 9, 'one spoke per subscription, the yearly ones included');
+            assert.deepEqual(spokes().map((x) => x.getAttribute('aria-label').split(',')[0]), ['Internet', 'YouTube Premium', 'Netflix', 'Mobile plan', 'Spotify', 'Duolingo', 'Antivirus', 'iCloud+', 'Domain name']);
+            assert.equal(readout(), 'Largest€298.80Internet · Monthly · 12 charges29% of the 12-month total');
+            assert.equal(ticks(), '€100|€200|€300');
+            assert.ok(!q('#sub-forecast .rd svg path.rd-edge').getAttribute('d').includes('C'), 'separate subscriptions draw straight edges');
+            spokes()[6].click();
+            assert.equal(readout(), 'Planned amount€39.99Antivirus · Yearly · 1 charge4% of the 12-month total');
+            q('[data-rv="month"]').click();
+            assert.equal(spokes().length, 12);
+            assert.equal(q('#sub-forecast .rd.has-sel'), null, 'changing the view clears the selection');
             card.querySelectorAll('.rows [data-sub]')[1].click();
             assert.ok(sheet().textContent.includes('YouTube Premium'));
             app.run("DETAIL = null; S.view='recorded'; render();");
             assert.equal(q('#subcost'), null, 'Recorded has no cost card');
-            assert.equal(q('.fcol'), null);
+            assert.equal(q('.rd-lbl'), null);
         """)
 
 
