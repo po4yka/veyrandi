@@ -257,14 +257,18 @@ must not become a fabricated financial result.
 | Plans | Budget or goal position | Optional progress and next action |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
-arrangement, two in a row: Week (the expense of the week with today), Net worth
-(the change by month), Assets (a neutral share strip with its largest parts), the
-first goal (a progress ring), Debts (a trend line with its direction in words),
-and Top spending (a ring of category segments). A tile header with a symbol, the
-title, and a chevron opens the detail. At larger text sizes the tiles use one
-column. Customize treats each tile as a block. The Top spending ring is an
-exception to the chart defaults of section 5. A part too small to show beside its
-round caps joins Other, and the accessible label lists every category.
+arrangement, two in a row, and each answers its own question (audit 2026-10-11).
+Week shows the expense of the week with today and compares it with the same days
+of last week. Top spending shows this week's spending as a ring of category
+segments; the month's categories stay in the summary sentence and the Categories
+block. Net worth shows the change by month and splits this month's change into
+cash flow and valuation. Liabilities shows what is owed as a trend line with its
+direction in words, under the name that Capital uses. Assets shows a neutral share
+strip with its largest parts, and the first goal shows a progress ring. A tile
+header with a symbol, the title, and a chevron opens the detail. At larger text
+sizes the tiles use one column. Customize treats each tile as a block. The Top
+spending ring is an exception to the chart defaults of section 5, and the
+accessible label lists every category.
 
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to

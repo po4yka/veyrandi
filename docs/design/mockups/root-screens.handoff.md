@@ -1549,6 +1549,17 @@ Sources: the chart audit of 2026-10-11 (Flow labels for Eating out, Transport, a
 - Hub: `galFlowRows()` and `GAL_FLOW_GROW` mirror the root; `test_design_index_charts.py` compares the marks, the label slots, and the constant.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (18 tests), `test_design_index_charts.py`, and `test_root_mockup_signature.py` (each label centered on its node). Browser: Flow at iPhone L light with the ink lead.
 
+### A question for each tile (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (Top spending repeated the month's Housing figure of the summary sentence and the Categories block; Week drew the same days as Over time; the Net worth change mixed cash flow and valuation without saying so; Debts showed every liability under another name than Capital).
+
+- Order: Week and Top spending, then Net worth and Liabilities, then Assets and the goal (`OV_TILES`, `UI.dashboard`).
+- Week: the foot compares the week so far with the same weekdays of last week: EUR 137.97 for 21–24 Sep against EUR 197.98 for 14–17 Sep reads "EUR 60.01 less than at this point last week". A day before the first ledger day leaves the comparison out.
+- Top spending (`ovWeekCats()`): this week's records, from the week start to today. Groceries EUR 90.95 of EUR 137.97 (66%). The tile opens `ov-week-cats`, the week's categories with exact values. An empty week says "No spending this week".
+- Net worth: the foot splits the change: "Cash flow +EUR 2,031.78 · valuation +EUR 44.00", shown only when the two add up to the change (+EUR 2,075.78).
+- Liabilities: the Debts tile is now `liabilities` with the Capital name; the line and the label are unchanged in value.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (20 tests; the tests find a tile by its title, so only the order test pins the order).
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

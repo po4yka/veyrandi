@@ -545,6 +545,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
+.tile-parts{font-weight:400;color:var(--label2)}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
 
@@ -3607,7 +3608,7 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const strip = segments.map(([id, value, color], i) => `<i style="flex:${value};${color}">${i === 0 ? categoryStripLabel(id, value, total, segments.length) : ''}</i>`).join('');
   return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${strip}</div>${categoryBasis()}</div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
 }
-/* The blocks of each mode, as builders; a block a mode cannot show truthfully is absent. Hidden mode has its own rows and the tile tracks. An empty period keeps the blocks whose values do not come from the period's records: accounts, upcoming, the context, and the net worth, assets, goal, and debts tiles; Week and Top spending show their empty states. */
+/* The blocks of each mode, as builders; a block a mode cannot show truthfully is absent. Hidden mode has its own rows and the tile tracks. An empty period keeps the blocks whose values do not come from the period's records: accounts, upcoming, the context, and the net worth, liabilities, assets, and goal tiles; Week and Top spending show their empty states. */
 function overviewBlocks(mode = 'normal') {
   const normal = {
     accounts: () => accountsSection(),
@@ -3617,9 +3618,9 @@ function overviewBlocks(mode = 'normal') {
     context: () => tpContextBlock(),
     insight: () => sec({ title: 'Insight', chev: false, body: anFactCard() }),
     subscriptions: () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` }),
-    week: () => ovWeekTile(), growth: () => ovGrowthTile(), assets: () => ovAssetsTile(), goal: () => ovGoalTile(), debts: () => ovDebtsTile(), spending: () => ovSpendingTile(),
+    week: () => ovWeekTile(), spending: () => ovSpendingTile(), growth: () => ovGrowthTile(), liabilities: () => ovLiabilitiesTile(), assets: () => ovAssetsTile(), goal: () => ovGoalTile(),
   };
-  if (mode === 'empty') return { accounts: normal.accounts, upcoming: normal.upcoming, context: normal.context, week: () => ovWeekTile('empty'), growth: normal.growth, assets: normal.assets, goal: normal.goal, debts: normal.debts, spending: normal.spending };
+  if (mode === 'empty') return { accounts: normal.accounts, upcoming: normal.upcoming, context: normal.context, week: () => ovWeekTile('empty'), spending: normal.spending, growth: normal.growth, liabilities: normal.liabilities, assets: normal.assets, goal: normal.goal };
   if (mode !== 'hidden') return normal;
   const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
   return {
@@ -5096,7 +5097,7 @@ function askMarkup(title, body, buttons, dim = '') {
   return `<div class="ask-dim"${dim ? ` data-action="${dim}"` : ''}></div><div class="ask" role="alertdialog" aria-modal="true" aria-labelledby="ask-title" aria-describedby="ask-body"><div class="box"><div class="t"><b id="ask-title">${title}</b><span id="ask-body">${body}</span></div>${buttons}</div></div>`;
 }
 const askRestore = (fallbackId = '') => { const el = UI.askFrom && document.querySelector(`[data-action="${cssq(UI.askFrom)}"]`); (el || document.getElementById(fallbackId) || document.querySelector('[role="dialog"]'))?.focus({ preventScroll: true }); };
-const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','growth','assets','goal','debts','spending','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
+const UI = { scroll: {}, sheet: null, entryDismissal: null, agendaDay: '2026-09-24', monthView: 'planned', returnAction: 'add', entry: null, query: '', searchDraft: null, filters: {}, period: {}, cashSelection: null, capitalRange: 'all', capitalPick: null, flow: 'Over time', range: 'Month', cover: null, dashboard: ['cashflow','week','spending','growth','liabilities','assets','goal','accounts','upcoming','categories','context','insight'], hiddenBlocks: [], draftDashboard: null, page: null, aiState: 'idle', aiQuery: '', aiAsked: '', menu: null, rule: null, notice: null, editDraft: null, trashAsk: null, attachError: null, fieldRecord: null };
 
 const ORB_STATES = {
   working: ['Processing example…', 'Пример обработки…'],
@@ -5136,7 +5137,7 @@ function orbPanel(b) {
   return `<h2>Processing example</h2><p class="credits">Offline animation review. No microphone, source, or provider is used. Choose an outcome; no progress is timed. Native iOS uses VeyrandiUI ThinkingOrb.</p><div class="opt">${b(false, 'Start example', 'orb:start')}</div><div class="opt">${Object.keys(ORB_STATES).map((state) => b(ORB_REVIEW.state === state, state[0].toUpperCase() + state.slice(1), 'orb:' + state)).join('')}</div><div class="opt">${b(ORB_REVIEW.size === 20, 'Inline · 20', 'orb:20')}${b(ORB_REVIEW.size === 64, 'Regular · 64', 'orb:64')}</div><div class="opt">${b(ORB_REVIEW.paused, 'Pause motion', 'orb:pause')}${b(ORB_REVIEW.reduced, 'Reduce Motion', 'orb:reduce')}</div><div class="opt">${b(false, 'Complete example', 'orb:complete')}${b(false, 'Fail example', 'orb:fail')}</div>`;
 }
 
-const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', growth: 'Net worth', assets: 'Assets', goal: 'Emergency fund', debts: 'Debts', spending: 'Top spending', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
+const BLOCK_NAMES = { cashflow: 'Cash flow', week: 'Week', spending: 'Top spending', growth: 'Net worth', liabilities: 'Liabilities', assets: 'Assets', goal: 'Emergency fund', accounts: 'Accounts', upcoming: 'Upcoming', categories: 'Categories', context: 'Trips and events', insight: 'Insight', subscriptions: 'Subscriptions' };
 /* Motion helpers (DESIGN.md §10). Reduce Motion, the Motion review control set to Reduced or the system setting, replaces the state at once. The Node harness and old browsers have no element animation, so each helper then does nothing. */
 const prefersReducedMotion = () => S.motion === 'reduced' || !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 /* Dashboard reorder: a menu move shifts the neighboring rows into the gap and settles them over the medium motion duration on the settle curve (the --mo-* tokens), no overshoot, no lift, no shadow, no jiggle. */
@@ -5940,11 +5941,12 @@ function renderNotes() {
 }
 /* ===== Overview tiles (owner request, 2026-10-11) ===== */
 /* Compact two-up blocks under Cash flow: a header with a symbol, the title, and a chevron that opens the detail; an optional scope line; one figure; one small chart at the foot. The chart language stays DESIGN.md §5: ink columns on neutral tracks, a share strip, an ink progress ring, a trend line with a neutral past and a tinted current period, and category colors only for categories. The fixture has ledger records for September only, so the month charts read the net worth snapshots, not an invented spending history. Hidden and empty Overview leave the tiles out, like the other value blocks. */
-const OV_TILES = ['week', 'growth', 'assets', 'goal', 'debts', 'spending'];
+/* Each tile answers its own question (audit 2026-10-11): Week, how this week compares with the same days of last week; Top spending, where this week's money went; Net worth, the month's change split into cash flow and valuation; Liabilities, how what is owed moves; Assets, the mix; the goal, its progress. Week and Top spending share a row, then Net worth and Liabilities, then Assets and the goal. */
+const OV_TILES = ['week', 'spending', 'growth', 'liabilities', 'assets', 'goal'];
 const OV_META = {
-  week: { title: 'Week', icon: 'chart.bar', action: 'cash-list' }, growth: { title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital' },
+  week: { title: 'Week', icon: 'chart.bar', action: 'cash-list' }, spending: { title: 'Top spending', icon: 'chart.pie', action: 'ov-week-cats' },
+  growth: { title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital' }, liabilities: { title: 'Liabilities', icon: 'creditcard', go: 'capital' },
   assets: { title: 'Assets', icon: 'building.classical.columns', go: 'capital' }, goal: { title: 'Goals', icon: 'flag', go: 'planning' },
-  debts: { title: 'Debts', icon: 'creditcard', go: 'capital' }, spending: { title: 'Top spending', icon: 'chart.pie', action: 'section:Categories' },
 };
 const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
@@ -5976,9 +5978,17 @@ function ovWeekDays() {
 function ovWeekTile(mode = 'normal') {
   const days = ovWeekDays();
   if (mode === 'empty') return ovTile({ ...OV_META.week, scope: tr('No records this week'), chart: ovColumns(days, tr('No records this week')) });
-  const past = days.filter((x) => !x.future), total = past.reduce((s, x) => s + x.minor, 0) / 100;
+  const past = days.filter((x) => !x.future), spent = past.reduce((s, x) => s + x.minor, 0);
   const label = msg('ovWeekLabel', { days: past.map((x) => `${agendaDate(x.iso, { weekday: 'short', year: false })} ${fmt(x.v)}`).join('; ') });
-  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(total), chart: ovColumns(days, label) });
+  /* the same weekdays of last week up to today's weekday; a day before the first ledger day leaves the comparison out */
+  const before = past.map((x) => cashDay(Number(x.iso.slice(8)) - 7));
+  let foot = '';
+  if (before.every(Boolean)) {
+    const diff = spent - before.reduce((s, t) => s + t.expMinor, 0);
+    const [key, icon] = diff < 0 ? ['ovWeekLess', 'arrow.down.circle'] : diff > 0 ? ['ovWeekMore', 'arrow.up.circle'] : ['ovWeekSame', 'equal.circle'];
+    foot = `<p class="tile-foot">${sf(icon)}${msg(key, { amount: fmt(Math.abs(diff) / 100) })}</p>`;
+  }
+  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(spent / 100), chart: ovColumns(days, label) + foot });
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
 function ovGrowthMonths() {
@@ -5988,7 +5998,9 @@ function ovGrowthMonths() {
 function ovGrowthTile() {
   const months = ovGrowthMonths();
   const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
-  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) });
+  /* the change holds two bases (DESIGN.md §5: keep calculation bases distinct): the recorded cash flow and the valuation change; they show only when they add up to the change */
+  const parts = D.growth !== null && r2(D.diff + D.valuation) === D.growth ? `<p class="tile-foot tile-parts">${msg('ovGrowthParts', { flow: fmt(D.diff, 'EUR', { sign: true }), valuation: fmt(D.valuation, 'EUR', { sign: true }) })}</p>` : '';
+  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) + parts });
 }
 /* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
 function ovAssetsTile() {
@@ -6018,8 +6030,8 @@ function ovGoalTile() {
   const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div><dt>${tr('Remaining')}</dt><dd>${m(Math.max(0, g.target - g.balance) / 100)}</dd></div></dl>`;
   return ovTile({ ...OV_META.goal, title: g.name, scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
 }
-/* what is owed, from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
-function ovDebtsTile() {
+/* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
+function ovLiabilitiesTile() {
   const pts = [...D.trend.map(([iso, , p]) => [iso, p.liabilities]), [TODAY_ISO, D.liabilities]];
   const t0 = Date.parse(pts[0][0]), span = Date.parse(TODAY_ISO) - t0, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
   const xy = pts.map(([iso, v]) => [(Date.parse(iso) - t0) / span * 100, 8 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * 84]);
@@ -6032,21 +6044,26 @@ function ovDebtsTile() {
     figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '&nbsp;%' : '%'}</span></div>`;
   }
   const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
-  const label = msg('ovDebtsLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
+  const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
   const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
-  return ovTile({ ...OV_META.debts, scope: msg('ovSince', { date: since }), figure, chart });
+  return ovTile({ ...OV_META.liabilities, scope: msg('ovSince', { date: since }), figure, chart });
 }
-/* the month's spending by category as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. A segment too short for its round caps draws flat ends, so no part hides. */
+/* this week's spending by category, from the week start to today, as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. The month's categories stay in the summary sentence and the Categories block. A segment too short for its round caps draws flat ends, so no part hides. */
+function ovWeekCats() {
+  const from = ovWeekDays()[0].iso, records = D.monthActual.filter((x) => x.date >= from && x.date <= TODAY_ISO);
+  const cats = Object.keys(CAT).map((id) => [id, actualSum(records.filter((x) => x.category === id), -1) / 100]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+  return { cats, total: actualSum(records, -1) / 100, scope: { caption: dateRange(Math.max(1, Number(from.slice(8))), TODAY.d), status: 'in progress' } };
+}
 function ovSpendingTile() {
-  const tile = (o) => ovTile({ ...OV_META.spending, ...o });
-  if (!D.cats.length || D.expense <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending yet')}</p>` });
-  const r = 34, sw = 10, gap = 2, c = 2 * Math.PI * r, group = categoryGroups(D.cats, 'overview');
+  const tile = (o) => ovTile({ ...OV_META.spending, scope: tr('This week'), ...o }), { cats, total } = ovWeekCats();
+  if (!cats.length || total <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending this week')}</p>` });
+  const r = 34, sw = 10, gap = 2, c = 2 * Math.PI * r, group = categoryGroups(cats, 'overview');
   const segs = [...group.shown.map(([id, v]) => [`var(--c-${id})`, v]), ...(group.other.length ? [['var(--neutral)', group.otherTotal]] : [])];
   let at = 0;
-  const arcs = segs.map(([color, v]) => { const len = v / D.expense * c, round = len - gap - sw > 0, dash = Math.max(round ? len - gap - sw : len - gap, 0.5), start = at; at += len; return `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="${round ? 'round' : 'butt'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + (round ? sw / 2 : 0))).toFixed(2)}" transform="rotate(-90 42 42)"/>`; }).join('');
-  const [topId, topV] = D.cats[0];
-  const pct = ovShares(D.cats.map(([, v]) => v), D.expense), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / D.expense));
-  const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
+  const arcs = segs.map(([color, v]) => { const len = v / total * c, round = len - gap - sw > 0, dash = Math.max(round ? len - gap - sw : len - gap, 0.5), start = at; at += len; return `<circle cx="42" cy="42" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="${round ? 'round' : 'butt'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-(start + gap / 2 + (round ? sw / 2 : 0))).toFixed(2)}" transform="rotate(-90 42 42)"/>`; }).join('');
+  const [topId, topV] = cats[0];
+  const pct = ovShares(cats.map(([, v]) => v), total), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / total));
+  const label = msg('ovSpendingLabel', { list: cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
   return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>` });
 }
 /* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
@@ -6057,16 +6074,18 @@ function ovHiddenTile(id) {
   const parts = {
     week: { scope: tr('Spent this week'), figure, chart: flat(ovWeekDays()) }, growth: { scope: tr('Change this month'), figure, chart: flat(ovGrowthMonths()) },
     assets: { chart: note }, goal: { title: FUND.goals[0]?.name || OV_META.goal.title, chart: `<div class="tile-ring"><div class="ring">${ring('', 64, 26, 7)}</div></div>` },
-    debts: { figure, chart: note }, spending: { figure, chart: ring('tile-donut', 84, 34, 12) },
+    liabilities: { figure, chart: note }, spending: { scope: tr('This week'), figure, chart: ring('tile-donut', 84, 34, 10) },
   };
   return ovTile({ ...OV_META[id], ...parts[id] });
 }
+/* Top spending opens this week's categories with exact values and shares */
+ACTION_HANDLERS['ov-week-cats'] = () => { const w = ovWeekCats(); showSheet(() => 'Top spending · This week', () => (w.cats.length ? categoryValues(w.cats, w.total, w.scope, 'week') : `<p>${tr('No spending this week')}</p>`)); };
 /* a tile that opens a tab does what the tab bar does */
 ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
-  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'Debts': 'Долги',
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя',
   'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
   'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
@@ -6076,7 +6095,11 @@ Object.assign(MESSAGES, {
   ovAssetsScope: ['{total} in total', 'Всего {total}'],
   ovGoalScope: ['{saved} saved', 'Накоплено {saved}'],
   ovSince: ['Since {date}', 'С {date}'],
-  ovDebtsLabel: ['Debts went from {from} on {first} to {to} on {date}.', 'Долги: {from} на {first}, {to} на {date}.'],
+  ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],
+  ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
+  ovWeekMore: ['{amount} more than at this point last week', 'На {amount} больше, чем к этому дню прошлой недели'],
+  ovWeekSame: ['The same as at this point last week', 'Столько же, сколько к этому дню прошлой недели'],
+  ovGrowthParts: ['Cash flow {flow} · valuation {valuation}', 'Движение денег {flow} · переоценка {valuation}'],
   ovSpendingLabel: ['Spending by category: {list}.', 'Траты по категориям: {list}.'],
 });
 /* LANE:planning JS (owned by the planning lane; screens of that lane, their pages, actions, and copy; keep this block in place) */
