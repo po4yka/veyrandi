@@ -241,6 +241,20 @@ console.log(JSON.stringify({ru, sunday, monday: page.run('cashAxisDays()'), en: 
                 hi, lo = sorted((lum(mix), lum(sheet)), reverse=True)
                 self.assertGreaterEqual((hi + 0.05) / (lo + 0.05), 3, f'strength {a} against the tile')
 
+    def test_compact_tiles_use_whole_percents_and_full_views_keep_two_decimals(self):
+        data = browser("""const grid = page.document.querySelector('.tiles').innerHTML.replace(/<[^>]+>/g, ' '), rows = page.document.querySelector('#category-values-overview').textContent;
+page.run("handleAction('ov-week-cats', {})"); const sheet = page.document.querySelector('[role="dialog"]').textContent;
+page.run("UI.sheet = null; S.screen = 'analytics'; render()"); const analytics = page.document.getElementById('scroll').textContent;
+page.run("S.lang = 'ru'"); const ru = [page.run("msg('svMore', {amount: 'x', pct: 5})"), page.run("msg('svLess', {amount: 'x', pct: 5})"), page.run("msg('swPriceUp', {from: 'a', to: 'b', pct: 5})")];
+console.log(JSON.stringify({grid, rows, sheet, analytics, ru}));""")
+        tile_pcts = re.findall(r'(\d+(?:\.\d+)?)%', data['grid'])
+        self.assertTrue(tile_pcts and all('.' not in p for p in tile_pcts), f'the tiles show whole percents: {tile_pcts}')
+        for view in ('rows', 'sheet'):
+            pcts = re.findall(r'(\d+(?:\.\d+)?)%', data[view])
+            self.assertTrue(pcts and all(re.fullmatch(r'\d+\.\d\d', p) for p in pcts), f'{view}: a full category view keeps two decimals: {pcts}')
+        self.assertIn('54.60%', data['analytics'])
+        self.assertTrue(all('5\u202f%' in m for m in data['ru']), 'the subscription percents use the one Russian percent sign')
+
     def test_incomplete_values_show_their_state(self):
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(Object.fromEntries(tiles().map(x => [x.title, x]))));")
         self.assertEqual(data['Net worth']['hero'], 'Current value is incomplete', 'an incomplete net worth shows its state, not a figure')

@@ -1621,6 +1621,13 @@ Sources: the owner review of the three charts and Mobbin references: a debt card
 - Categories strip: unchanged. Its label keeps "Housing 54.60%", because category shares keep the two decimals of the rows (decision of the 2026-10-08 insight pass); the references round to whole percents, which is left to the owner.
 - Checked: `test_root_mockup_tiles.py` (29 tests) and the strip tests of `test_root_mockup_signature.py`; browser renders at iPhone L light, dark Russian, and xxL light with no overflow.
 
+### Percent precision (owner decision, 2026-10-11)
+
+- Compact tiles show whole percents that add up to 100% (`ovShares`, largest remainder): Top spending 66, 13, 12, and 9; Assets 67, 17, 9, and 7; the goal ring 60%; Liabilities −24%.
+- Full category views keep two decimals: the Categories strip label and rows ("Housing 54.60%"), the week's categories sheet that Top spending opens, the category pages, and Analytics. The code comments of `ovShares` and of the Analytics share state the rule.
+- One percent sign: the subscription cost views (share of the month, the comparison with the last 12 months) and the price row now use `percentText`, so Russian has the narrow no-break space there too.
+- Checked: `test_root_mockup_tiles.py` (30 tests; one test reads every percent of the tiles, of the Categories rows, and of the week sheet).
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

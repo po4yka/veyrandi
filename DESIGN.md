@@ -284,6 +284,12 @@ Capital, and the goal its figures with a route to Planning. The figure is the ma
 result; the scope line says only when or over what period. A reached goal shows
 Reached with a check, and its percent stays exact.
 
+**Owner decision (2026-10-11, percent precision):** a compact Overview tile shows
+whole percents, and the parts of one total add up to 100% (largest remainder). The
+full category views keep two decimals: the Categories block with its strip and
+rows, a category page, Analytics, the insights, and the sheets that a tile opens.
+One percent sign serves every view: a narrow no-break space before it in Russian.
+
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in

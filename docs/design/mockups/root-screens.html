@@ -6023,7 +6023,7 @@ const OV_META = {
 };
 const pctText = (n, sign = '') => `${sign}${percentText(n)}`;
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
-/* Whole percents of the parts of a total that add up to 100 (largest remainder). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
+/* Whole percents of the parts of a total that add up to 100 (largest remainder), for the compact tiles only: full category views keep two decimals (owner decision 2026-10-11). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
 function ovShares(values, total) {
   const sum = values.reduce((s, v) => s + v, 0);
   if (!(total > 0) || values.some((v) => v < 0) || Math.abs(sum - total) > 0.005) return null;
@@ -6737,7 +6737,7 @@ const AN_MON_RU = ['янв.','февр.','мар.','апр.','мая','июн.',
 const anDate = (iso) => { const d = Number(iso.slice(8, 10)), mo = Number(iso.slice(5, 7)) - 1; return `${d} ${S.lang === 'ru' ? AN_MON_RU[mo] : AN_MON[mo]}`; };
 const anToday = () => anDate('2026-09-' + String(TODAY.d).padStart(2, '0'));
 const anPct = (n) => percentText(n);
-/* a category share is shown with the two decimals of the strip and the category rows, never rounded to a whole percent */
+/* a category share is shown with the two decimals of the strip and the category rows, never rounded to a whole percent; only a compact Overview tile shows whole percents, which add up to 100% (owner decision 2026-10-11, ovShares) */
 const anShare = (value) => anPct(localizedPercent(value / D.expense * 100));
 const anRecords = (n) => countText(n, 'record', 'records', 'операция', 'операции', 'операций');
 const anChanges = (n) => countText(n, 'change', 'changes', 'изменение', 'изменения', 'изменений');
@@ -16065,7 +16065,7 @@ function swNextPrice(s) { /* the first price change after today within 60 days, 
 }
 function swRowNote(s) { /* LANE:sub-track: the row of a subscription names an announced price change */
   const x = swNextPrice(s); if (!x) return '';
-  return x.prev.cur === x.t.cur && !hiddenAmounts ? msg('swRowPrice', { date: subDate(x.t.from), pct: `${x.t.minor > x.prev.minor ? '+' : '−'}${Math.abs(swPct(x.prev.minor, x.t.minor))}%` }) : msg('swRowPriceHidden', { date: subDate(x.t.from) });
+  return x.prev.cur === x.t.cur && !hiddenAmounts ? msg('swRowPrice', { date: subDate(x.t.from), pct: `${x.t.minor > x.prev.minor ? '+' : '−'}${percentText(Math.abs(swPct(x.prev.minor, x.t.minor)))}` }) : msg('swRowPriceHidden', { date: subDate(x.t.from) });
 }
 function swPriceChart(s) { /* a step line of the price in the currency of the subscription; after the today rule the line is dashed, because those prices are planned (DESIGN.md §5) */
   if (hiddenAmounts || s.terms.length < 2 || s.terms.some((t) => t.cur !== s.terms[0].cur)) return '';
@@ -16216,7 +16216,7 @@ Object.assign(ACTION_HANDLERS, {
 /* ===== copy ===== */
 Object.assign(MESSAGES, {
   swTrial: ['The free trial ends. The first charge is {amount} on {date}.', 'Пробный период заканчивается. Первое списание {amount}, {date}.'],
-  swPriceUp: ['The price rises from {from} to {to}, {pct}% more.', 'Цена растёт с {from} до {to}, на {pct}% больше.'],
+  swPriceUp: ['The price rises from {from} to {to}, {pct}% more.', 'Цена растёт с {from} до {to}, на {pct} % больше.'],
   swPriceNew: ['The price changes from {from} to {to}.', 'Цена меняется с {from} на {to}.'],
   swRenew: ['Renews for {amount}. Cancel before then to stop it.', 'Продление за {amount}. Чтобы остановить, отмените раньше.'],
   swBy: ['Decide by {date}', 'Решить до {date}'],
@@ -16339,7 +16339,7 @@ function svCompare(data) {
 /* ----- 5. the share of spending and income ----- */
 function svShare(data) {
   const month = subDiv(data.total, 12), exp = Math.round(D.expense * 100), inc = Math.round(D.income * 100);
-  const cell = (k, base) => base > 0 ? stCell(k, { value: `${Math.round((month * 100) / base)}%`, sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
+  const cell = (k, base) => base > 0 ? stCell(k, { value: percentText(Math.round((month * 100) / base)), sub: esc(msg('svShareOf', { part: svEur(month), base: svEur(base) })) }) + `<div class="sv-share">${shareTrack(month / base)}</div>` : '';
   return plSec('Share of the month', `${stGroup('', [cell('Of September spending', exp), cell('Of September income', inc)])}<p class="help st-foot">${esc(tr('The planned average month of subscriptions against the recorded totals of September.'))}</p>`);
 }
 
@@ -16379,8 +16379,8 @@ Object.assign(MESSAGES, {
   svMonthN: ['Month {n}', 'Месяц {n}'],
   svNextKey: ['Next 12 months, planned: {amount}', 'Следующие 12 месяцев, план: {amount}'],
   svPastKey: ['Last 12 months, recorded: {amount}', 'Последние 12 месяцев, записано: {amount}'],
-  svMore: ['{amount} more than the last 12 months, {pct}%', 'На {amount} больше, чем за последние 12 месяцев, {pct}%'],
-  svLess: ['{amount} less than the last 12 months, {pct}%', 'На {amount} меньше, чем за последние 12 месяцев, {pct}%'],
+  svMore: ['{amount} more than the last 12 months, {pct}%', 'На {amount} больше, чем за последние 12 месяцев, {pct} %'],
+  svLess: ['{amount} less than the last 12 months, {pct}%', 'На {amount} меньше, чем за последние 12 месяцев, {pct} %'],
   svShareOf: ['{part} of {base}', '{part} из {base}'],
   svWhatLabel: ['Current plan {now}; without the chosen subscriptions {then}; saving {save}', 'Текущий план {now}; без выбранных подписок {then}; экономия {save}'],
   svSave: ['Save {amount} in 12 months, about {month} a month', 'Экономия {amount} за 12 месяцев, около {month} в месяц'],
