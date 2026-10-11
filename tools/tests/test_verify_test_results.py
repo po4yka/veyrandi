@@ -45,6 +45,19 @@ class NormalResultTests(unittest.TestCase):
             with self.subTest(updates=updates):
                 self.assertNotEqual(self.run_verifier(normal_summary(**updates)).returncode, 0)
 
+    def test_rejection_prints_actual_failure_metadata_without_changing_failure(self):
+        failure = {"testIdentifierString": "Root/testTitle()", "failureText": "visible geometry failed",
+                   "fileName": "Root.swift", "lineNumber": 42}
+        result = self.run_verifier(normal_summary(result="Failed", failedTests=1, testFailures=[failure]))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn(json.dumps([failure], ensure_ascii=True), result.stderr)
+
+    def test_console_failure_metadata_is_bounded(self):
+        result = self.run_verifier(normal_summary(testFailures=[{"failureText": "x" * 100000}]))
+        self.assertNotEqual(result.returncode, 0)
+        self.assertLess(len(result.stderr), 17000)
+        self.assertIn("truncated", result.stderr)
+
     def test_ipad_requires_its_complete_distinct_known_passed_inventory(self):
         result = self.run_verifier(normal_summary(), lane="ipad", tree=ipad_tree())
         self.assertEqual(result.returncode, 0, result.stderr)

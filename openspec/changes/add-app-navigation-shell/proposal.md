@@ -83,3 +83,5 @@ Native scroll-limit evidence shows blank AX leading can extend behind chrome whi
 
 
 The actual PR merge checkout completed 1,591 Python checks in 9 minutes 44 seconds before its ten-minute source-check limit interrupted newly started Swift compilation. The source step will allow fifteen minutes for the unchanged complete command. This is capacity for the current checkout, not a coverage or app behavior correction; every assertion, worker limit, measurement and other CI budget remains unchanged.
+
+Preserve compact test evidence before the full SDK artifact upload. The de2d7846 upload reached its five-minute limit after transferring 243 MB and created no artifact. Keep the full upload unchanged, add a separate always-run compact upload, and export original PNG/TXT attachments by exact failed SDK test identities. Print bounded actual failure metadata to the console when normal-result verification fails. No application behavior, assertion, selection or time budget changes.

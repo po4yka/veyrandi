@@ -302,3 +302,25 @@ Normal Apple CI SHALL allow fifteen minutes for its unchanged source, specificat
 - **WHEN** the workflow still gives the source check only ten minutes
 - **THEN** the configuration regression fails without a compiler, Simulator or mocked live result
 - **AND** the corrected workflow continues to invoke the same complete check command
+
+### Requirement: Compact diagnostics before full SDK upload
+
+Apple CI SHALL always upload compact SDK summary and test-tree JSON, package coverage and bounded logs in a separate artifact before its existing full SDK artifact upload. It SHALL export original PNG and TXT attachments for exact failed test identities from SDK summaries, including keepAlways attachments, with bounded collection and explicit incomplete-export errors. No image resizing or redraw, assertion change, retry or test omission is permitted. On rejection, the normal-result verifier SHALL print bounded actual SDK failure metadata to the console, retaining test identity and available message/file/line fields.
+
+#### Scenario: Full artifact transfer does not finalize
+
+- **WHEN** the full SDK upload times out after transferring data
+- **THEN** a separate compact upload has already been attempted
+- **AND** actual failure metadata is present in the verification console independently of artifact service success
+
+#### Scenario: Failed test attachments are keepAlways
+
+- **WHEN** a failed test has PNG and TXT attachments not marked associated with failure
+- **THEN** the collector exports them by that exact SDK test identity
+- **AND** passed-test attachments and videos are not exported
+
+#### Scenario: Diagnostic export is incomplete
+
+- **WHEN** an SDK command fails or the bounded collection deadline expires
+- **THEN** partial original files and explicit errors remain available for the always-run upload
+- **AND** the existing full artifact upload still runs without a larger budget

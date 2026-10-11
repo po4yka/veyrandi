@@ -69,12 +69,20 @@ def main():
     parser.add_argument("summary", type=pathlib.Path)
     parser.add_argument("tests", type=pathlib.Path, nargs="?")
     arguments = parser.parse_args()
+    summary = None
     try:
         summary = json.loads(arguments.summary.read_text())
         tests = json.loads(arguments.tests.read_text()) if arguments.tests else None
         total = verify(arguments.lane, summary, tests)
     except (OSError, ValueError, KeyError, TypeError) as error:
         print(f"Simulator result verification failed: {error}", file=sys.stderr)
+        if isinstance(summary, dict):
+            failures = json.dumps(summary.get("testFailures"), ensure_ascii=True)
+            limit = 16384
+            if len(failures) > limit:
+                # Keep the console record valid JSON even when a message is unusually large.
+                failures = json.dumps({"truncated": True, "rawJSONPrefix": failures[:2000]}, ensure_ascii=True)
+            print("SDK testFailures: " + failures, file=sys.stderr)
         return 1
     print(f"Verified {arguments.lane} xcresult: {total}/{total} tests passed.")
     return 0

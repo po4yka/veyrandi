@@ -246,3 +246,5 @@ Conventions for every group:
 
 
 - [ ] 18.26 Correct the observed source-check capacity failure on the actual PR merge checkout: 1,591 Python tests passed in 583.996 seconds before the ten-minute step interrupted newly started Swift compilation. Strictly validate the fifteen-minute source-step contract before workflow edits. Observe a real workflow configuration regression red/green, preserve the complete command and every test/assertion/worker/coverage rule, and keep all other budgets unchanged. Record allocation estimates separately from completed durations; do not claim a package, coverage or native pass for the interrupted run. Exact-head hosted completion remains required.
+
+- [ ] 18.27 Preserve compact normal-test diagnostics before the unchanged full SDK upload. Strictly validate the workflow contract before implementation. Observe public command-routing and verifier-console RED/GREEN; verify original failed-test PNG/TXT retention using an actual existing failed bundle, without claiming recovery of de2d7846 artifacts or native acceptance. Retain bounded collection errors and console failure metadata.
