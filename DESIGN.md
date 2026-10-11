@@ -270,6 +270,13 @@ sizes the tiles use one column. Customize treats each tile as a block. The Top
 spending ring is an exception to the chart defaults of section 5, and the
 accessible label lists every category.
 
+**Design default:** a tile title is a heading, like a section title, and its one
+button opens the detail: Week the daily records, Top spending the week's
+categories, Net worth the snapshots, Liabilities and Assets their rows as on
+Capital, and the goal its figures with a route to Planning. The figure is the main
+result; the scope line says only when or over what period. A reached goal shows
+Reached with a check, and its percent stays exact.
+
 **Design default:** the normal, hidden, and empty Overview use one arrangement.
 Each block has a version for each mode, or none when the mode has nothing true to
 show. Cash flow leads when it is first in the order and is a section otherwise, in

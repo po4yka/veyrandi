@@ -1560,6 +1560,16 @@ Sources: the chart audit of 2026-10-11 (Top spending repeated the month's Housin
 - Liabilities: the Debts tile is now `liabilities` with the Capital name; the line and the label are unchanged in value.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (20 tests; the tests find a tile by its title, so only the order test pins the order).
 
+### Tile structure (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (the tiles had no headings, Assets and the goal put their result in the scope line, Top spending read its amount before its category, a goal over its target read 100%, and four tiles opened a tab instead of a detail) and DESIGN.md §4.
+
+- `blockHead(level, title, action, o)` builds the header of a section (level 2) and of a tile (level 3 with its symbol): a heading with one button, the title, and a chevron. `sec()` output is unchanged.
+- Details: Net worth opens `capital-snapshots`; Liabilities (`ov-liabilities`) and Assets (`ov-assets`) open their rows, built by the Capital rows `capDebtRow` and `capInvestmentRow` and `accountRow`; the goal (`ov-goal`) opens Target, Remaining or Reached, and Open Planning (`ov-go:planning`).
+- Figures: Assets shows EUR 12,979.00 with "As of 24 Sep"; the goal shows EUR 3,000.00 saved. A goal at or over its target shows "Status · Reached" with a check, and the ring label stays exact.
+- Top spending: the category and its share ("Groceries · 66%") follow the figure, then the ring, so the reading order is the screen order.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (22 tests).
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

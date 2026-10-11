@@ -33,13 +33,13 @@ def browser(script):
 class RootMockupTilesTests(unittest.TestCase):
     def test_six_tiles_follow_cash_flow_in_one_grid_with_their_routes(self):
         data = browser("""const t = tiles(), grids = page.document.querySelectorAll('.tiles').length;
-page.document.querySelector('[data-action="ov-go:capital"]').click(); const screen = page.run('S.screen');
+page.document.querySelector('[data-action="ov-goal"]').click(); page.document.querySelector('[role="dialog"] [data-action="ov-go:planning"]').click(); const screen = page.run('S.screen');
 console.log(JSON.stringify({tiles: t, grids, screen, order: page.run('UI.dashboard')}));""")
-        self.assertEqual(data['screen'], 'capital', 'a tile that opens a tab navigates like the tab bar')
+        self.assertEqual(data['screen'], 'planning', 'the goal detail opens Planning like the tab bar')
         self.assertEqual(data['order'][:7], ['cashflow', 'week', 'spending', 'growth', 'liabilities', 'assets', 'goal'], 'rows: Week and Top spending, Net worth and Liabilities, Assets and the goal')
         self.assertEqual(data['grids'], 1, 'adjacent tiles share one two-up grid')
         routes = [(t['title'], t['action']) for t in data['tiles']]
-        self.assertEqual(routes, [('Week', 'cash-list'), ('Top spending', 'ov-week-cats'), ('Net worth', 'ov-go:capital'), ('Liabilities', 'ov-go:capital'), ('Assets', 'ov-go:capital'), ('Emergency fund', 'ov-go:planning')])
+        self.assertEqual(routes, [('Week', 'cash-list'), ('Top spending', 'ov-week-cats'), ('Net worth', 'capital-snapshots'), ('Liabilities', 'ov-liabilities'), ('Assets', 'ov-assets'), ('Emergency fund', 'ov-goal')])
 
     def test_week_is_the_recorded_expense_of_the_week_with_today(self):
         data = browser("""const a = tile('Week'); page.run("S.weekStart = 'sunday'; render()"); const b = tile('Week');
@@ -92,7 +92,7 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         parts = sorted([(a['n'], eur(a)) for a in data['acc']] + [(x['n'], D(str(x['v']))) for x in data['inv']], key=lambda x: -x[1])
         total = sum(v for _, v in parts)
         self.assertEqual(total, D('12979.00'), 'the Cash account counts its 50 GEL part')
-        self.assertEqual(data['t']['scope'], f"€{total:,.2f} in total")
+        self.assertEqual((data['t']['scope'], data['t']['hero']), ('As of 24 Sep', f"€{total:,.2f}"), 'the total is the figure; the scope says when it is valued')
         shown = parts[:3] + [('Other', sum(v for _, v in parts[3:]))]
         raw = [v / total * 100 for _, v in shown]
         pct = [int(r) for r in raw]
@@ -104,7 +104,7 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
     def test_goal_ring_keeps_a_gap_below_the_target(self):
         data = browser("console.log(JSON.stringify({t: tiles().find(t => ['Emergency fund', 'Goals'].includes(t.title)), fund: page.run('FUND.goals[0]')}));")
         g = data['fund']
-        self.assertEqual(data['t']['scope'], '€3,000.00 saved')
+        self.assertEqual((data['t']['scope'], data['t']['hero']), (None, '€3,000.00'), 'the saved amount is the figure')
         self.assertEqual(data['t']['figs'], ['Target€5,000.00', 'Remaining€2,000.00'])
         c = 2 * math.pi * 26
         dash = float(data['t']['arcs'][1].split()[0])
@@ -153,13 +153,32 @@ console.log(JSON.stringify(out));""")
             self.assertEqual(data[n]['list'], data[n]['nodes'], f'{n} categories: the Flow list rows are the Flow nodes')
             self.assertEqual(data[n]['strip'], len(data[n]['nodes']), f'{n} categories: the strip segments are the Flow nodes')
 
+    def test_tiles_have_headings_and_open_their_details(self):
+        data = browser("""const heads = page.document.querySelectorAll('.tiles .tile').map(t => [t.querySelector('h3.tile-t > button.tile-h, h3.tile-t button.tile-h') ? 'h3' : null, t.querySelector('h3')?.textContent]);
+const sheets = {};
+for (const a of ['ov-assets', 'ov-liabilities', 'ov-goal']) { page.run('UI.sheet = null; render()'); page.run(`handleAction('${a}', {})`); sheets[a] = page.document.querySelector('[role="dialog"]').textContent; }
+console.log(JSON.stringify({heads, sheets, fixture: page.run('FIXTURE_INPUT')}));""")
+        self.assertEqual([h for h, _ in data['heads']], ['h3'] * 6, 'each tile title is a heading, like a section title')
+        f = data['fixture']
+        for a in f['accounts'] + f['investments']:
+            self.assertIn(a['n'], data['sheets']['ov-assets'], 'the Assets detail lists every part')
+        for d in f['debts']:
+            self.assertIn(d['n'], data['sheets']['ov-liabilities'])
+            self.assertIn(f"€{D(str(d['v'])):,.2f}", data['sheets']['ov-liabilities'])
+        self.assertIn('Remaining€2,000.00', data['sheets']['ov-goal'])
+
+    def test_a_reached_goal_says_so(self):
+        data = browser("page.run('FUND.goals[0].balance = 500000; render()'); console.log(JSON.stringify(tiles().find(t => t.title === 'Emergency fund')));")
+        self.assertEqual(data['figs'], ['Target€5,000.00', 'Status Reached'])
+        self.assertEqual(data['ringLabel'], '100% of the goal')
+
     def test_incomplete_values_show_their_state(self):
         data = browser("page.run(\"selectReviewScenario('missing-rate'); render()\"); console.log(JSON.stringify(Object.fromEntries(tiles().map(x => [x.title, x]))));")
         self.assertEqual(data['Net worth']['hero'], 'Current value is incomplete', 'an incomplete net worth shows its state, not a figure')
         self.assertIsNone(data['Net worth']['cols'][-1]['fill'])
         self.assertEqual(data['Net worth']['cols'][-1]['track'], 'trk na', 'a missing month draws a dashed track, unlike a valid zero')
         self.assertEqual(data['Net worth']['foot'], None, 'no cash flow and valuation parts for an incomplete change')
-        self.assertEqual((data['Assets']['scope'], data['Assets']['note']), ('Incomplete', 'Current value is incomplete'))
+        self.assertEqual(data['Assets']['hero'], 'Current value is incomplete')
 
     def test_a_negative_month_hangs_below_one_zero_line(self):
         data = browser("page.run(\"selectReviewScenario('negative'); render()\"); console.log(JSON.stringify({t: tile('Net worth'), zero: tileEl('Net worth').querySelectorAll('.tz').length, trend: page.run('D.trend'), now: page.run('D.netWorth')}));")
@@ -239,7 +258,7 @@ console.log(JSON.stringify({tiles: tiles(), text: grid.textContent, marks: grid.
         self.assertEqual(list(t), ['Week', 'Top spending', 'Net worth', 'Liabilities', 'Assets', 'Emergency fund'])
         self.assertEqual((t['Week']['scope'], t['Week']['hero']), ('No records this week', None), 'no records is not a zero')
         self.assertEqual(t['Top spending']['note'], 'No spending this week')
-        self.assertEqual(t['Assets']['scope'], '€12,979.00 in total', 'balances do not come from the period records')
+        self.assertEqual(t['Assets']['hero'], '€12,979.00', 'balances do not come from the period records')
         self.assertEqual(t['Liabilities']['hero'], '−24%')
         self.assertIn('No records', data['lead'])
 

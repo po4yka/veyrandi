@@ -504,6 +504,7 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}
 .tile-h b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
+.tile-t{margin:0;font:inherit}
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--label2)}.app .tile .hero .sign{color:var(--label)}
 .app.xl .tile .hero{font-size:32px}.app.xl .tile .hero .cur{font-size:19px}.app.xl .tile-h{font-size:19px}.app.xl .tile-k{font-size:17px}
@@ -545,7 +546,8 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
-.tile-parts{font-weight:400;color:var(--label2)}
+.tile-parts{font-weight:400;color:var(--label2)}.tile-top{margin:2px 0 0}
+.tile-ring dd .sf{font-size:13px;vertical-align:-.1em}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
 
@@ -3106,8 +3108,10 @@ const backToolbar = (title, back = 'page-close', right = '') => `<div class="too
     <div class="ttl"><b>${esc(tr(L2(title)))}</b></div>${right}
   </div>`;
 
+/* One header for a block and a tile (DESIGN.md §4): a heading that holds one button with the title and a chevron, and the button opens the detail. A section uses level 2; a tile uses level 3 and adds its symbol. */
+const blockHead = (level, title, action, o = {}) => `<h${level}${o.cls ? ` class="${o.cls}"` : ''}><button type="button"${o.btn ? ` class="${o.btn}"` : ''} data-action="${esc(action)}">${o.icon ? `${sf(o.icon)}<b>${esc(tr(title))}</b>` : esc(tr(title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h${level}>`;
 function sec(o) {
-  const h = `<div class="sh"><h2><button type="button" data-action="section:${esc(o.title)}">${esc(tr(o.title))}${o.chev === false ? '' : sf('chevron.forward')}</button></h2><span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
+  const h = `<div class="sh">${blockHead(2, o.title, 'section:' + o.title, { chev: o.chev })}<span class="sp"></span>${o.right ? `<span class="v">${o.right}</span>` : ''}</div>`;
   return `<section class="sec" aria-label="${esc(tr(o.title))}">${h}${o.body}</section>`;
 }
 const ROW_DETAILS = new Map();
@@ -4053,6 +4057,9 @@ function balanceBar() {
   const key = `<div class="bb-key" aria-hidden="true"><span><i class="k-nw"></i>${tr('Net worth')}</span>${estimateFrac > 0 ? `<span><svg viewBox="0 0 14 8" focusable="false"><rect width="14" height="8" fill="url(#bb-hatch)"/></svg>${tr('Estimate')}</span>` : ''}<span><i class="k-li"></i>${tr('Liabilities')}</span></div>`;
   return `<div class="bb" aria-hidden="true">${net}${liability}</div>${key}`;
 }
+/* a debt and an investment row of Capital; the Overview tile details use the same rows */
+const capDebtRow = (x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) });
+const capInvestmentRow = (x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' });
 function screenCapital() {
   const approx = D.accounts.some((a) => a.gel !== undefined || a.gelPart !== undefined);
   const incomplete = D.netWorth === null;
@@ -4072,10 +4079,10 @@ function screenCapital() {
   </div>`;
   const accounts = accountsSection({ share: true });
   const inv = sec({ title: 'Investments', right: totalAmount(D.invTotal), body: `${capShareTrack(D.invTotal)}<div class="rows">
-      ${D.investments.map((x) => row({ key: 'investment:' + x.n, lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: esc(tr(x.s)), amt: m(x.v), amt2: x.gain === null ? tr('Current price unavailable') : msg('gainSince', {amount:fmt(x.gain,'EUR',{sign:true})}), route: x.gain === null ? 'valuation-basis' : 'detail' })).join('')}
+      ${D.investments.map(capInvestmentRow).join('')}
     </div>` });
   const debts = sec({ title: 'Debts', right: m(D.liabilities), body: `${capShareTrack(D.liabilities)}<div class="rows">
-      ${D.debts.map((x) => row({ key: 'debt:' + x.n, route: recDebtRoute(x), lead: `<div class="g">${lc(x.ic)}</div>`, t: esc(x.n), s: x.repayment ? msg('debtNext', {amount:m(actualMinor(x.repayment.amount)/100),date:new Date(x.repayment.date + 'T00:00:00Z').toLocaleDateString(appLocale(), {day:'numeric',month:'short',timeZone:'UTC'}),count:x.repayment.remaining}) : tr(x.s), amt: m(x.v) })).join('')}
+      ${D.debts.map(capDebtRow).join('')}
     </div>` });
   return `${lead}<div class="page">${capGroup('Assets', approxTotal(D.assets, approx), accounts + inv)}${capGroup('Liabilities', m(D.liabilities), debts)}</div>`;
 }
@@ -5945,8 +5952,8 @@ function renderNotes() {
 const OV_TILES = ['week', 'spending', 'growth', 'liabilities', 'assets', 'goal'];
 const OV_META = {
   week: { title: 'Week', icon: 'chart.bar', action: 'cash-list' }, spending: { title: 'Top spending', icon: 'chart.pie', action: 'ov-week-cats' },
-  growth: { title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital' }, liabilities: { title: 'Liabilities', icon: 'creditcard', go: 'capital' },
-  assets: { title: 'Assets', icon: 'building.classical.columns', go: 'capital' }, goal: { title: 'Goals', icon: 'flag', go: 'planning' },
+  growth: { title: 'Net worth', icon: 'chart.bar.xaxis', action: 'capital-snapshots' }, liabilities: { title: 'Liabilities', icon: 'creditcard', action: 'ov-liabilities' },
+  assets: { title: 'Assets', icon: 'building.classical.columns', action: 'ov-assets' }, goal: { title: 'Goals', icon: 'flag', action: 'ov-goal' },
 };
 const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
@@ -5959,7 +5966,7 @@ function ovShares(values, total) {
   return out;
 }
 function ovTile(o) {
-  return `<section class="tile" aria-label="${esc(tr(o.title))}"><button type="button" class="tile-h" data-action="${esc(o.go ? 'ov-go:' + o.go : o.action)}">${sf(o.icon)}<b>${esc(tr(o.title))}</b>${sf('chevron.forward')}</button>${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
+  return `<section class="tile" aria-label="${esc(tr(o.title))}">${blockHead(3, o.title, o.action, { cls: 'tile-t', btn: 'tile-h', icon: o.icon })}${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
 }
 /* One capsule track per period on a shared scale that includes zero. A positive column rises from the zero line and a negative one hangs below it; with a negative period one zero line crosses the row. A valid zero draws the track only, and a missing value (null) draws a dashed empty track, so the two stay distinct (DESIGN.md §5). */
 function ovColumns(items, label) {
@@ -6004,19 +6011,19 @@ function ovGrowthTile() {
 }
 /* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
 function ovAssetsTile() {
-  const tile = (chart, scope) => ovTile({ ...OV_META.assets, scope, chart });
-  if (D.assets === null) return tile(`<p class="tile-note">${tr('Current value is incomplete')}</p>`, tr('Incomplete'));
-  const scope = msg('ovAssetsScope', { total: fmt(D.assets) });
+  /* the total is the figure; the scope line says when it is valued, because balances are not a period result */
+  const tile = (chart) => ovTile({ ...OV_META.assets, scope: `${tr('As of')} ${fixtureDate(TODAY.label)}`, figure: hero(D.assets), chart });
+  if (D.assets === null) return tile('');
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
   const all = [...D.accounts.filter(recInTotals).map((a) => [a.n, r2(a.v + (a.gelPart ? a.gelPart * D.rateGEL : 0))]), ...D.investments.map((x) => [x.n, x.v])].sort((a, b) => b[1] - a[1]);
   const parts = all.slice(0, 3), rest = r2(D.assets - parts.reduce((s, x) => s + x[1], 0)), shown = rest > 0 ? [...parts, [tr('Other'), rest]] : parts;
   const pct = all.some(([, v]) => v < 0) ? null : ovShares(shown.map((x) => x[1]), D.assets);
-  if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`, scope);
+  if (!pct) return tile(`<p class="tile-note">${tr('Shares are not shown: the total holds a negative balance.')}</p>`);
   const tone = [1, 0.6, 0.38, 0.2];
   const strip = `<div class="strip" aria-hidden="true">${shown.map(([, v], i) => `<i style="flex:${v};--cc:var(--ink);opacity:${tone[i]}"></i>`).join('')}</div>`;
   const rows = shown.map(([n], i) => `<li><i class="tile-dot" style="--cc:var(--ink);opacity:${tone[i]}"></i><span>${esc(n)}</span><b>${pctText(pct[i])}</b></li>`).join('');
   const label = shown.map(([n, v], i) => `${n} ${fmt(v)} (${pctText(pct[i])})`).join('; ');
-  return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`, scope);
+  return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`);
 }
 /* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden. The percent stays exact above 100%; only the arc stops at a full ring. */
 function ovGoalTile() {
@@ -6027,8 +6034,9 @@ function ovGoalTile() {
   const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
   const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
-  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div><dt>${tr('Remaining')}</dt><dd>${m(Math.max(0, g.target - g.balance) / 100)}</dd></div></dl>`;
-  return ovTile({ ...OV_META.goal, title: g.name, scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
+  const left = share >= 1 ? `<dt>${tr('Status')}</dt><dd>${sf('checkmark.circle.fill')} ${tr('Reached')}</dd>` : `<dt>${tr('Remaining')}</dt><dd>${m((g.target - g.balance) / 100)}</dd>`;
+  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div>${left}</div></dl>`;
+  return ovTile({ ...OV_META.goal, title: g.name, figure: hero(g.balance / 100), chart: `<div class="tile-ring${share >= 1 ? ' reached' : ''}">${ring}${figs}</div>` });
 }
 /* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
 function ovLiabilitiesTile() {
@@ -6064,7 +6072,7 @@ function ovSpendingTile() {
   const [topId, topV] = cats[0];
   const pct = ovShares(cats.map(([, v]) => v), total), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / total));
   const label = msg('ovSpendingLabel', { list: cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
-  return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>` });
+  return tile({ figure: `${hero(topV)}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg>` });
 }
 /* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
 function ovHiddenTile(id) {
@@ -6078,6 +6086,14 @@ function ovHiddenTile(id) {
   };
   return ovTile({ ...OV_META[id], ...parts[id] });
 }
+/* The details behind the tiles (DESIGN.md §4: the header opens the detail): the rows behind each figure, with exact values, built by the same rows as Capital and Planning */
+ACTION_HANDLERS['ov-assets'] = () => showSheet(() => 'Assets', () => `${hero(D.assets)}<p class="cap">${tr('As of')} ${fixtureDate(TODAY.label)} · EUR</p><div class="rows">${D.accounts.filter(recInTotals).map(accountRow).join('')}${D.investments.map(capInvestmentRow).join('')}</div>`);
+ACTION_HANDLERS['ov-liabilities'] = () => showSheet(() => 'Liabilities', () => `${hero(D.liabilities)}<p class="cap">${tr('As of')} ${fixtureDate(TODAY.label)} · EUR</p><div class="rows">${D.debts.filter(recInTotals).map(capDebtRow).join('')}</div>`);
+ACTION_HANDLERS['ov-goal'] = () => {
+  const g = FUND.goals[0];
+  const body = () => (!g ? `<p>${tr('No goals yet')}</p>` : `${hero(g.balance / 100)}<p class="cap">${msg('ovGoalSaved', { target: fmt(g.target / 100) })}</p><div class="rows">${row({ t: tr('Target'), amt: m(g.target / 100), chev: false })}${row({ t: tr(g.balance >= g.target ? 'Reached' : 'Remaining'), amt: m(Math.max(0, g.target - g.balance) / 100), chev: false })}</div>${actionButton('Open Planning', 'ov-go:planning')}`);
+  showSheet(() => (g ? g.name : 'Goals'), body);
+};
 /* Top spending opens this week's categories with exact values and shares */
 ACTION_HANDLERS['ov-week-cats'] = () => { const w = ovWeekCats(); showSheet(() => 'Top spending · This week', () => (w.cats.length ? categoryValues(w.cats, w.total, w.scope, 'week') : `<p>${tr('No spending this week')}</p>`)); };
 /* a tile that opens a tab does what the tab bar does */
@@ -6085,15 +6101,14 @@ ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
-  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя',
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'Open Planning': 'Открыть планирование',
   'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
   'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
 Object.assign(MESSAGES, {
   ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],
   ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
-  ovAssetsScope: ['{total} in total', 'Всего {total}'],
-  ovGoalScope: ['{saved} saved', 'Накоплено {saved}'],
+  ovGoalSaved: ['Saved of {target}', 'Накоплено из {target}'],
   ovSince: ['Since {date}', 'С {date}'],
   ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],
   ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
