@@ -261,7 +261,7 @@ data must not become a fabricated financial result.
 | Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns |
 | Liabilities | What is owed and its direction since the first snapshot | Compact tile: a trend line and a direction word |
 | Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows |
-| Goal | The progress of the first goal | Compact tile: a progress ring with Target and Remaining |
+| Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution |
 
 **Owner request (2026-10-11):** compact tiles follow Cash flow in the initial
 arrangement, two in a row, and each answers its own question (audit 2026-10-11).

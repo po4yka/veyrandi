@@ -528,16 +528,17 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-legend li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tile-legend li b{font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
 .tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc);margin-top:.35em}
-.app.xl .tile-legend li,.app.xl .tile-foot,.app.xl .tile-note{font-size:17px}.app.xl .tile-foot .sf{font-size:19px}.app.xl .tile-ring dd .sf{font-size:17px}
+.app.xl .tile-legend li,.app.xl .tile-foot,.app.xl .tile-note{font-size:17px}.app.xl .tile-foot .sf{font-size:19px}
 /* an ink progress ring with its exact figures */
 .tile-ring{display:flex;align-items:center;gap:10px}
 .tile-ring .ring{position:relative;width:70px;height:70px;flex:none}
 .tile-ring .ring svg{display:block;width:100%;height:100%}
 .tile-ring .ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 16px var(--font-display);font-variant-numeric:tabular-nums;color:var(--label)}
-.tile-ring dl{margin:0;display:grid;gap:6px;min-width:0}
-.tile-ring dt{font:400 12px/1.2 var(--font-content);color:var(--label2)}
-.tile-ring dd{margin:0;font:600 14px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
-.app.xl .tile-ring .ring{width:88px;height:88px}.app.xl .tile-ring .ring b{font-size:22px}.app.xl .tile-ring dt{font-size:16px}.app.xl .tile-ring dd{font-size:19px}
+.tile-ring{margin-top:10px}.tile-of{margin:2px 0 0;font:400 13px/1.3 var(--font-content);color:var(--label2)}.app.xl .tile-of{font-size:17px}
+.tile-left{margin:0;display:grid;gap:2px;min-width:0}
+.tile-left b{display:flex;align-items:center;gap:4px;font:600 15px/1.2 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label);white-space:nowrap}
+.tile-left b .sf{font-size:15px}.tile-left>span{font:400 12px/1.2 var(--font-content);color:var(--label2)}
+.app.xl .tile-ring .ring{width:88px;height:88px}.app.xl .tile-ring .ring b{font-size:22px}.app.xl .tile-left b{font-size:19px}.app.xl .tile-left b .sf{font-size:19px}.app.xl .tile-left>span{font-size:16px}
 /* a trend line: the earlier periods neutral, the current period in the tint (DESIGN.md §5) */
 .tline{position:relative;height:56px;margin:0 5px}
 .tline svg{display:block;width:100%;height:100%;overflow:visible}
@@ -547,7 +548,6 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
 .tile-parts{font-weight:400;color:var(--label2)}.tile-top{margin:2px 0 0}
-.tile-ring dd .sf{font-size:13px;vertical-align:-.1em}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
 
@@ -6025,18 +6025,19 @@ function ovAssetsTile() {
   const label = shown.map(([n, v], i) => `${n} ${fmt(v)} (${pctText(pct[i])})`).join('; ');
   return tile(`${strip}<ul class="tile-legend" aria-label="${esc(label)}">${rows}</ul>`);
 }
-/* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden. The percent stays exact above 100%; only the arc stops at a full ring. */
+/* The first goal (references: saved of target under the figure, the rest as "to go", and the next step). The saved amount is the figure with "of {target}" under it; the ink ring with its exact percent and what is left sit right under it; the next contribution is the foot. Below the target the round caps keep one stroke width of track between them (DESIGN.md §5); the percent stays exact above 100%, and only the arc stops at a full ring. A reached goal says Reached with a check and has no next step. */
 function ovGoalTile() {
   const g = FUND.goals[0];
   if (!g || !(g.target > 0)) return ovTile({ ...OV_META.goal, ...(g ? { title: g.name } : {}), chart: `<p class="tile-note">${tr(g ? 'This goal has no target.' : 'No goals yet')}</p>` });
-  const share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
-  const dash = share >= 1 ? c : Math.min(share * c - sw, c - 2 * sw);
-  const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
+  const share = g.balance / g.target, reached = share >= 1, r = 26, sw = 7, c = 2 * Math.PI * r;
+  const dash = reached ? c : Math.min(share * c - sw, c - 2 * sw);
+  const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${reached ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
   const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
-  const left = share >= 1 ? `<dt>${tr('Status')}</dt><dd>${sf('checkmark.circle.fill')} ${tr('Reached')}</dd>` : `<dt>${tr('Remaining')}</dt><dd>${m((g.target - g.balance) / 100)}</dd>`;
-  const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div>${left}</div></dl>`;
-  return ovTile({ ...OV_META.goal, title: g.name, figure: hero(g.balance / 100), chart: `<div class="tile-ring${share >= 1 ? ' reached' : ''}">${ring}${figs}</div>` });
+  const left = reached ? `<p class="tile-left"><b>${sf('checkmark.circle.fill')}${tr('Reached')}</b></p>` : `<p class="tile-left"><b>${m((g.target - g.balance) / 100)}</b><span>${tr('to go')}</span></p>`;
+  const next = !reached && g.next ? `<p class="tile-foot">${sf('calendar')}${msg('ovGoalNext', { amount: fmt(g.next.minor / 100), date: agendaDate(g.next.date, { year: false }) })}</p>` : '';
+  const figure = `${hero(g.balance / 100)}<p class="tile-of">${msg('ovGoalOf', { target: fmt(g.target / 100) })}</p><div class="tile-ring${reached ? ' reached' : ''}">${ring}${left}</div>`;
+  return ovTile({ ...OV_META.goal, title: g.name, figure, chart: next });
 }
 /* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
 function ovLiabilitiesTile() {
@@ -6101,7 +6102,7 @@ ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {
-  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'Open Planning': 'Открыть планирование',
+  'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'No spending this week': 'На этой неделе трат нет', 'Top spending · This week': 'Главные траты · эта неделя', 'Reached': 'Достигнута', 'to go': 'осталось', 'Open Planning': 'Открыть планирование',
   'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
   'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
@@ -6109,6 +6110,8 @@ Object.assign(MESSAGES, {
   ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],
   ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
   ovGoalSaved: ['Saved of {target}', 'Накоплено из {target}'],
+  ovGoalOf: ['of {target}', 'из {target}'],
+  ovGoalNext: ['Next {amount} on {date}', 'Следующий взнос {amount}, {date}'],
   ovSince: ['Since {date}', 'С {date}'],
   ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],
   ovWeekLess: ['{amount} less than at this point last week', 'На {amount} меньше, чем к этому дню прошлой недели'],
@@ -16118,7 +16121,7 @@ Object.entries({
 const PLN_TYPES = { purchase: ['Purchase', 'shopping-basket'], expense: ['Expense', 'receipt-text'], event: ['Event', 'calendar-range'] };
 const PLN_CREATE = [], PLN_NEXT = [], PLN_ACTIONS = []; /* LANE:plan-estimates: creation entries, next-action rules and capsules of the plan page; a later lane pushes into them and every surface follows */
 const PS = { by: {}, templates: {}, draft: null, tpl: null, view: 'all', showCancelled: false, seq: 3, tseq: 1, undo: null, fail: '', retry: null };
-const FUND = { goals: [{ id: 'emergency', name: 'Emergency fund', balance: 300000, target: 500000 }], alloc: [] }; /* data only in this slice: the funding editor is a later lane, so Assigned is 0.00 until then */
+const FUND = { goals: [{ id: 'emergency', name: 'Emergency fund', balance: 300000, target: 500000, next: { minor: 25000, date: '2026-10-01' } }], alloc: [] }; /* data only in this slice: the funding editor is a later lane, so Assigned is 0.00 until then */
 const plnClone = (x) => JSON.parse(JSON.stringify(x));
 const plnSpaceOf = (key) => key === 'personal' ? { space: 'personal', demo: true } : key === 'personal:fresh' ? { space: 'personal', demo: false } : { space: key, demo: false };
 /* the Personal demo ledger and a fresh Personal space are two spaces with one id; each keeps its own plans */

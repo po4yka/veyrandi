@@ -19,7 +19,7 @@ TILES = """const tileEl = (title) => page.document.querySelectorAll('.tiles .til
     note: q('.tile-note')?.textContent ?? null, foot: q('.tile-foot')?.textContent ?? null, img: q('[role="img"]')?.getAttribute('aria-label') ?? null,
     cols: t.querySelectorAll('.tcol').map(c => ({cls: c.getAttribute('class'), track: c.querySelector('.trk').getAttribute('class'), mark: c.querySelector('i')?.getAttribute('class') ?? '', fill: c.querySelector('i')?.getAttribute('style') ?? null})),
     legendLabel: q('.tile-legend')?.getAttribute('aria-label') ?? null, ringLabel: q('.ring')?.getAttribute('aria-label') ?? null,
-    legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), figs: t.querySelectorAll('dl div').map(x => x.textContent), circles: t.querySelectorAll('circle').map(c => ({r: Number(c.getAttribute('r')), sw: Number(c.getAttribute('stroke-width')), dash: c.getAttribute('stroke-dasharray'), cap: c.getAttribute('stroke-linecap')})), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
+    legend: t.querySelectorAll('.tile-legend li').map(li => li.textContent), of: q('.tile-of')?.textContent ?? null, left: q('.tile-left')?.textContent ?? null, circles: t.querySelectorAll('circle').map(c => ({r: Number(c.getAttribute('r')), sw: Number(c.getAttribute('stroke-width')), dash: c.getAttribute('stroke-dasharray'), cap: c.getAttribute('stroke-linecap')})), arcs: t.querySelectorAll('circle').map(c => c.getAttribute('stroke-dasharray'))}; });"""
 
 
 def browser(script):
@@ -141,7 +141,8 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         data = browser("console.log(JSON.stringify({t: tiles().find(t => ['Emergency fund', 'Goals'].includes(t.title)), fund: page.run('FUND.goals[0]')}));")
         g = data['fund']
         self.assertEqual((data['t']['scope'], data['t']['hero']), (None, '€3,000.00'), 'the saved amount is the figure')
-        self.assertEqual(data['t']['figs'], ['Target€5,000.00', 'Remaining€2,000.00'])
+        self.assertEqual((data['t']['of'], data['t']['left']), ('of €5,000.00', '€2,000.00to go'), 'the figure says what it is out of; the rest reads value first')
+        self.assertEqual(data['t']['foot'], 'Next €250.00 on 1 Oct', 'the next step of the goal')
         arc = data['t']['circles'][1]
         c, dash = 2 * math.pi * arc['r'], float(arc['dash'].split()[0])
         visible = dash + (arc['sw'] if arc['cap'] == 'round' else 0)
@@ -206,7 +207,7 @@ console.log(JSON.stringify({heads, sheets, fixture: page.run('FIXTURE_INPUT')}))
 
     def test_a_reached_goal_says_so(self):
         data = browser("page.run('FUND.goals[0].balance = 500000; render()'); console.log(JSON.stringify(tiles().find(t => t.title === 'Emergency fund')));")
-        self.assertEqual(data['figs'], ['Target€5,000.00', 'Status Reached'])
+        self.assertEqual((data['left'], data['foot']), ('Reached', None), 'a reached goal says so and has no next step')
         self.assertEqual(data['ringLabel'], '100% of the goal')
 
     def test_one_percent_sign_and_the_week_start_axis(self):

@@ -1603,6 +1603,15 @@ Sources: the documentation audit of 2026-10-11 (DESIGN.md §4 named the old defa
 - `test_root_mockup_tiles.py` (28 tests): the goal and Top spending rings read their radius, stroke, caps, and dash from the markup and compare the drawn arcs with the ledger shares; new cases cover a tile that leads the screen, Russian copy of all six tiles, the iPad dashboard columns, and Liabilities with a missing GEL rate.
 - The stale hub motion test now checks the rise and the daily selection (Specs and docs above).
 
+### Goal tile layout (2026-10-11)
+
+Sources: the owner review of the goal tile (a figure with no label, Target repeating the scale of the ring, a dead gap above the ring, and no next step) and Mobbin references of compact goal cards: saved of target under the figure (Rocket Money, Cleo), the rest read value first (Copilot "to go"), and the next deposit with its date (KOHO, Monzo).
+
+- `ovGoalTile()`: the figure EUR 3,000.00 with "of EUR 5,000.00" under it (`.tile-of`); the ink ring at 60% and "EUR 2,000.00 to go" right under the figure; the foot "Next EUR 250.00 on 1 Oct" at the bottom, like the feet of Week and Liabilities. The Target figure is gone, because the "of" line states it.
+- The next contribution comes from the goal fixture (`FUND.goals[0].next`), the same EUR 250.00 on 1 Oct that the Planning goal row states.
+- Reached: the ring closes, the percent stays exact (104% at EUR 5,200.00), "to go" becomes "Reached" with a check, and the foot is absent.
+- Checked: `test_root_mockup_tiles.py` (28 tests); browser renders at iPhone L light, dark Russian, and xxL light with no overflow.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).
