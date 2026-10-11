@@ -285,3 +285,20 @@ A join SHALL require one ASCII hyphen at the end of a recognized line, preceded 
 - **WHEN** the pure test-support normalizer receives ellipsis, omitted syllables or descriptions, word-internal or double hyphens, or a same-row fragment
 - **THEN** regression tests prove it does not turn that incomplete or ambiguous reading into the canonical phrase
 - **AND** controlled strings and boxes are unit evidence, not installed-app rendering proof
+
+
+### Requirement: Source-validation capacity for the complete checkout
+
+Normal Apple CI SHALL allow fifteen minutes for its unchanged source, specification and package check. The check SHALL retain every Python and Swift case, all source checks, four compiler/execution workers, atomic coverage instrumentation, combined production measurement and its unchanged floor. Budget correction SHALL NOT skip tests or shorten native diagnostics. The capacity SHALL cover the actual PR merge checkout, including current main changes; a previous branch-only count SHALL NOT stand in for that checkout's completed result. The 240-minute job, 120-minute host wait and intended run envelope, fifty-minute phone and twenty-five-minute iPad limits SHALL remain unchanged.
+
+#### Scenario: Python completes near the old source deadline
+
+- **WHEN** the PR merge checkout completes 1,591 Python checks in 583.996 seconds and starts Swift compilation before the old ten-minute timeout
+- **THEN** the source step has fifteen minutes to complete the same package tests and coverage verification
+- **AND** the interrupted Swift build is not credited as a package or coverage pass
+
+#### Scenario: Budget configuration regression
+
+- **WHEN** the workflow still gives the source check only ten minutes
+- **THEN** the configuration regression fails without a compiler, Simulator or mocked live result
+- **AND** the corrected workflow continues to invoke the same complete check command

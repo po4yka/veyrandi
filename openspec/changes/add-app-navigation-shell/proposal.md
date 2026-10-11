@@ -80,3 +80,6 @@ The rendered-text oracle will compare semantic completeness while retaining exac
 
 
 Native scroll-limit evidence shows blank AX leading can extend behind chrome while every title glyph remains visible. The root regression therefore verifies the complete canonical phrase inside the visible Vision ROI, retaining the full original element capture and geometry. The original PNG orientation, semantic completeness, appearance, opacity and missing-text rejection remain unchanged; no image engine or source padding is introduced.
+
+
+The actual PR merge checkout completed 1,591 Python checks in 9 minutes 44 seconds before its ten-minute source-check limit interrupted newly started Swift compilation. The source step will allow fifteen minutes for the unchanged complete command. This is capacity for the current checkout, not a coverage or app behavior correction; every assertion, worker limit, measurement and other CI budget remains unchanged.

@@ -81,6 +81,11 @@ class PhonePreflightTests(unittest.TestCase):
         self.assertIn("            .local-output/preflight-phone-appearance-*.png\n",
                       step("Retain test results and diagnostics"))
 
+    def test_source_capacity_preserves_the_complete_check_command(self):
+        source = step("Check source, specifications, and tests")
+        self.assertIn("        timeout-minutes: 15\n", source)
+        self.assertIn("        run: ./tools/check.sh\n", source)
+
 
 if __name__ == "__main__":
     unittest.main()
