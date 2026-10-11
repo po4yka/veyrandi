@@ -423,14 +423,14 @@ page.run("window.matchMedia = (query) => ({ matches: false, media: query })");
 page.document.querySelector('[data-action="customize"]').click();
 const order = page.document.querySelectorAll('[role="dialog"] .preview-item[data-block]').map(x => x.getAttribute('data-block'));
 calls.length = 0;
-page.document.querySelector('[data-action="dashboard:up:accounts"]').click();
+page.document.querySelector('[data-action="dashboard:up:week"]').click();
 const moved = calls.map(c => ({block: c.block, from: c.frames[0].transform, to: c.frames[1].transform, duration: c.options.duration, easing: c.options.easing}));
 page.run("window.matchMedia = (query) => ({ matches: query.includes('reduce'), media: query })");
 calls.length = 0; page.document.querySelector('[data-action="dashboard:up:upcoming"]').click();
 console.log(JSON.stringify({order, moved, reduced: calls.length}));
 """)
-        self.assertEqual(data['order'][:2], ['cashflow', 'accounts'])
-        self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('accounts', 'translateY(50px)'), ('cashflow', 'translateY(-50px)')])
+        self.assertEqual(data['order'][:2], ['cashflow', 'week'])
+        self.assertEqual(sorted((m['block'], m['from']) for m in data['moved']), [('cashflow', 'translateY(-50px)'), ('week', 'translateY(50px)')])
         self.assertTrue(all(m['to'] == 'none' and m['duration'] == 350 and m['easing'] == motion_tokens()['--mo-ease'] for m in data['moved']), 'the medium duration and the shared settle curve')
         self.assertEqual(data['reduced'], 0)
 

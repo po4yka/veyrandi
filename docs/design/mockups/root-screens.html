@@ -497,11 +497,12 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 /* ===== Overview tiles (owner request, 2026-10-11): compact two-up blocks under Cash flow on the grouped surface; one column at the larger text sizes (DESIGN.md §4). The header button covers the tile, so the whole tile opens the detail. */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0 6px}
 .app.xl .tiles{grid-template-columns:1fr}
+.lead .tile{background:var(--lead-fill)} /* a tile that leads the screen sits on the lead sheet */
 .tile{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sheet);border-radius:22px;padding:10px 14px 14px}
 .tile-h{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;border:0;background:none;padding:0;margin:0;font:600 15px/1.2 var(--font-content);color:var(--label);text-align:left;cursor:pointer}
 .tile-h::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}
-.tile-h b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-h b{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}
 .tile-h .sf{font-size:15px;flex:none;color:var(--label)}.tile-h .sf:last-child{font-size:12px;color:var(--label3)}
 .tile-k{margin:0;font:400 13px/1.3 var(--font-content);color:var(--label2)}
 .app .tile .hero{font-size:26px;margin-top:4px;color:var(--label)}.app .tile .hero .cur{font-size:15px;color:var(--label2)}.app .tile .hero .sign{color:var(--label)}
@@ -519,10 +520,10 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 /* a neutral share strip: assets are not categories, so the parts use ink strengths */
 .app .tile .strip{height:10px;border-radius:5px;margin:0}
 .tile-legend{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
-.tile-legend li{display:flex;align-items:center;gap:6px;font:400 13px/1.25 var(--font-content);color:var(--label)}
-.tile-legend li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tile-legend li{display:flex;align-items:flex-start;gap:6px;font:400 13px/1.25 var(--font-content);color:var(--label)}
+.tile-legend li span{flex:1;min-width:0;overflow-wrap:anywhere}
 .tile-legend li b{font-weight:500;color:var(--label2);font-variant-numeric:tabular-nums}
-.tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc)}
+.tile-dot{width:8px;height:8px;border-radius:4px;flex:none;background:var(--cc);margin-top:.35em}
 .app.xl .tile-legend li,.app.xl .tile-foot{font-size:17px}
 /* an ink progress ring with its exact figures */
 .tile-ring{display:flex;align-items:center;gap:10px}
@@ -3561,7 +3562,7 @@ function screenOverview() {
   const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
   const first = visible[0];
   const plainCash = () => cash.replace(`<div class="lead">`, `<div class="cashflow">`).replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
-  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
+  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? ovGroupTiles([[first, blocks[first]]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
   return `${lead}<div class="page">${ovGroupTiles(visible.slice(1).map((id) => [id, id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]]))}
     <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
 }
@@ -5891,8 +5892,7 @@ function ovShares(values, total) {
   return out;
 }
 function ovTile(o) {
-  const route = o.go ? `data-go="${o.go}"` : `data-action="${esc(o.action)}"`;
-  return `<section class="tile" aria-label="${esc(tr(o.title))}"><button type="button" class="tile-h" ${route}>${sf(o.icon)}<b>${esc(tr(o.title))}</b>${sf('chevron.forward')}</button>${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
+  return `<section class="tile" aria-label="${esc(tr(o.title))}"><button type="button" class="tile-h" data-action="${esc(o.go ? 'ov-go:' + o.go : o.action)}">${sf(o.icon)}<b>${esc(tr(o.title))}</b>${sf('chevron.forward')}</button>${o.scope ? `<p class="tile-k">${o.scope}</p>` : ''}${o.figure || ''}<div class="tile-c">${o.chart}</div></section>`;
 }
 /* one capsule track per period on a zero-based scale; the column fills it from the bottom. ponytail: a negative period draws as an empty track; add a split baseline when a fixture has one. */
 function ovColumns(items, label) {
@@ -5967,6 +5967,8 @@ function ovSpendingTile() {
   const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v]) => `${categoryName(id)} ${fmt(v)} (${ovPct(v / D.expense)})`).join('; ') });
   return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${ovPct(topV / D.expense)}</p>` });
 }
+/* a tile that opens a tab does what the tab bar does */
+ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
 /* wrap each run of adjacent tiles in one two-up grid */
 const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(id) && !OV_TILES.includes(items[i - 1]?.[0]) ? '<div class="tiles">' : '') + html + (OV_TILES.includes(id) && !OV_TILES.includes(items[i + 1]?.[0]) ? '</div>' : '')).join('');
 Object.assign(RU_COPY, {

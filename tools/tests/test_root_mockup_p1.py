@@ -7443,7 +7443,7 @@ const labels = () => qa('#scroll .sec').map((x) => x.getAttribute('aria-label'))
 prof('large'); const phone = labels();
 prof('ipad13l'); const wide = labels();
 prof('ipad11p'); const portrait = labels();
-click('more'); mclick('customize'); click('dashboard:up:accounts'); click('dashboard:hide:upcoming'); click('dashboard-done');
+click('more'); mclick('customize'); click('dashboard:up:week'); click('dashboard:hide:upcoming'); click('dashboard-done');
 const order = run('UI.dashboard.join()'), after = labels(), lead = q('#scroll .lead').textContent.slice(0, 40), cols = q('.app').dataset.cols;
 prof('large'); const phoneAfter = labels();
 console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lead, cols}));
@@ -7452,7 +7452,7 @@ console.log(JSON.stringify({phone, wide, portrait, order, after, phoneAfter, lea
         self.assertEqual(data['wide'], data['phone'])
         self.assertEqual(data['portrait'], data['phone'])
         self.assertEqual(len(set(data['wide'])), len(data['wide']))
-        self.assertTrue(data['order'].startswith('accounts'))
+        self.assertTrue(data['order'].startswith('week'))
         self.assertNotIn('Upcoming', data['after'])
         self.assertEqual(data['after'], data['phoneAfter'])
         self.assertEqual(data['cols'], '2')

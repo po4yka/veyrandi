@@ -30,11 +30,14 @@ def browser(script):
 
 class RootMockupTilesTests(unittest.TestCase):
     def test_six_tiles_follow_cash_flow_in_one_grid_with_their_routes(self):
-        data = browser("console.log(JSON.stringify({tiles: tiles(), grids: page.document.querySelectorAll('.tiles').length, order: page.run('UI.dashboard')}));")
+        data = browser("""const t = tiles(), grids = page.document.querySelectorAll('.tiles').length;
+page.document.querySelector('[data-action="ov-go:capital"]').click(); const screen = page.run('S.screen');
+console.log(JSON.stringify({tiles: t, grids, screen, order: page.run('UI.dashboard')}));""")
+        self.assertEqual(data['screen'], 'capital', 'a tile that opens a tab navigates like the tab bar')
         self.assertEqual(data['order'][:7], ['cashflow', 'week', 'growth', 'assets', 'goal', 'debts', 'spending'])
         self.assertEqual(data['grids'], 1, 'adjacent tiles share one two-up grid')
-        routes = [(t['title'], t['go'] or t['action']) for t in data['tiles']]
-        self.assertEqual(routes, [('Week', 'cash-list'), ('Net worth', 'capital'), ('Assets', 'capital'), ('Emergency fund', 'planning'), ('Debts', 'capital'), ('Top spending', 'section:Categories')])
+        routes = [(t['title'], t['action']) for t in data['tiles']]
+        self.assertEqual(routes, [('Week', 'cash-list'), ('Net worth', 'ov-go:capital'), ('Assets', 'ov-go:capital'), ('Emergency fund', 'ov-go:planning'), ('Debts', 'ov-go:capital'), ('Top spending', 'section:Categories')])
 
     def test_week_is_the_recorded_expense_of_the_week_with_today(self):
         data = browser("""const a = tiles()[0]; page.run("S.weekStart = 'sunday'; render()"); const b = tiles()[0];
