@@ -544,12 +544,16 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 .tline svg{display:block;width:100%;height:100%;overflow:visible}
 .tline path{fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 .tline .early{stroke:var(--neutral)}.tline .now{stroke:var(--tint)}
-.tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}
+.tline .dot{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 2px var(--sheet)}.tline .dot.start{width:8px;height:8px;margin:-4px 0 0 -4px;background:var(--neutral)}
+.tile-change{display:flex;align-items:flex-start;gap:4px}.tile-change .sf{flex:none;font-size:13px;margin-top:.1em}
 .tile-foot{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:600 13px/1.2 var(--font-content);color:var(--label)}
 .tile-foot .sf{font-size:15px;color:var(--label2)}
 .tile-parts{font-weight:400;color:var(--label2)}.tile-top{margin:2px 0 0}
 .tile-donut{display:block;width:92px;height:92px;margin:0 auto}
 .app.xl .tile-donut{width:112px;height:112px}
+.tile-donut-w{position:relative;width:80px;height:80px;margin:0 auto}.tile-donut-w .tile-donut,.app.xl .tile-donut-w .tile-donut{width:100%;height:100%}
+.tile-donut-ic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--cc)}.tile-cats{margin-top:10px;gap:4px}
+.app.xl .tile-donut-w{width:104px;height:104px}
 
 /* ===== sheets: a floating inset sheet with a grabber and a navigation bar; corners concentric with the screen (62 − 12 = 50, DESIGN.md §9) ===== */
 .app{--sheet:#F2F2F7;--sheet-cell:#FFF}
@@ -6102,23 +6106,22 @@ function ovGoalTile() {
   const figure = `${hero(g.balance / 100)}<p class="tile-of">${msg('ovGoalOf', { target: fmt(g.target / 100) })}</p><div class="tile-ring${reached ? ' reached' : ''}">${ring}${left}</div>`;
   return ovTile({ ...OV_META.goal, title: g.name, figure, chart: next });
 }
-/* what is owed (the Liabilities of Capital), from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
+/* what is owed (the Liabilities of Capital): the amount is the figure; under it the change since the first snapshot in words and, from a start above zero, its percent (capital-life-models: a previous zero has none); the line from that snapshot to today with a dot at each end; the next payment of a debt at the foot. */
 function ovLiabilitiesTile() {
   const pts = [...D.trend.map(([iso, , p]) => [iso, p.liabilities]), [TODAY_ISO, D.liabilities]];
   const t0 = Date.parse(pts[0][0]), span = Date.parse(TODAY_ISO) - t0, lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
   const xy = pts.map(([iso, v]) => [(Date.parse(iso) - t0) / span * 100, 8 + (hi === lo ? 0.5 : (hi - v) / (hi - lo)) * 84]);
   const d = (list) => list.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(2)} ${y.toFixed(2)}`).join(' ');
-  const [x1, y1] = xy[xy.length - 1], first = pts[0][1], moved = r2(D.liabilities - first), change = first > 0 ? moved / first : null;
+  const [x0, y0] = xy[0], [x1, y1] = xy[xy.length - 1], first = pts[0][1], moved = r2(D.liabilities - first), change = first > 0 ? moved / first : null;
   const since = fixtureDate(`${Number(pts[0][0].slice(8))} ${MONTHS_EN[Number(pts[0][0].slice(5, 7)) - 1]}`);
-  let figure = hero(D.liabilities);
-  if (change !== null) {
-    const pct = ovPct(change, { sign: true }), digits = String(Math.round(Math.abs(change) * 100));
-    figure = `<div class="hero" aria-label="${esc(pct)}">${change < 0 ? '<span class="sign">−</span>' : change > 0 ? '<span class="sign">+</span>' : ''}<span>${digits}</span><span class="cur">${S.lang === 'ru' ? '\u202f%' : '%'}</span></div>`;
-  }
-  const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
+  /* references (2026-10-11): a debt card leads with the amount owed, says the change in words with its scale, and names the next payment */
+  const [key, icon] = moved < 0 ? ['ovLiabDown', 'arrow.down.circle'] : moved > 0 ? ['ovLiabUp', 'arrow.up.circle'] : ['ovLiabSame', 'equal.circle'];
+  const figure = `${hero(D.liabilities)}<p class="tile-of tile-change">${sf(icon)}<span>${msg(key, { amount: fmt(Math.abs(moved)), date: since })}${change !== null && moved ? ` · ${ovPct(change, { sign: true })}` : ''}</span></p>`;
+  const next = D.debts.filter((x) => recInTotals(x) && x.repayment).sort((a, b) => a.repayment.date.localeCompare(b.repayment.date))[0];
+  const foot = next ? `<p class="tile-foot">${sf('calendar')}${msg('ovLiabNext', { amount: fmt(actualMinor(next.repayment.amount) / 100), date: agendaDate(next.repayment.date, { year: false }) })}</p>` : '';
   const label = msg('ovLiabilitiesLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
-  const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
-  return ovTile({ ...OV_META.liabilities, scope: msg('ovSince', { date: since }), figure, chart });
+  const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot start" style="left:${x0.toFixed(1)}%;top:${y0.toFixed(1)}%"></span><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div>${foot}`;
+  return ovTile({ ...OV_META.liabilities, figure, chart });
 }
 /* this week's spending by category, from the week start to today, as a ring of category segments with surface gaps, in the grouping of the Categories block and Flow (categoryGroups): the four largest and Other. The month's categories stay in the summary sentence and the Categories block. A segment too short for its round caps draws flat ends, so no part hides. */
 function ovWeekCats() {
@@ -6136,7 +6139,11 @@ function ovSpendingTile() {
   const [topId, topV] = cats[0];
   const pct = ovShares(cats.map(([, v]) => v), total), share = (i, v) => (pct ? pctText(pct[i]) : ovPct(v / total));
   const label = msg('ovSpendingLabel', { list: cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
-  return tile({ figure: `${hero(topV)}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg>` });
+  const ids = [...group.shown.map(([id]) => id), ...(group.other.length ? ['other'] : [])], segPct = ovShares(segs.map(([, v]) => v), total);
+  const legend = ids.slice(1).map((id, i) => `<li><i class="tile-dot" style="${id === 'other' ? '--cc:var(--neutral)' : cc(id)}"></i><span>${esc(id === 'other' ? tr('Other') : categoryName(id))}</span><b>${segPct ? pctText(segPct[i + 1]) : ''}</b></li>`).join('');
+  const ring = `<div class="tile-donut-w"><svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><span class="tile-donut-ic" style="${cc(topId)}" aria-hidden="true">${lc((CAT[topId] || CAT.uncat)[1], { size: 22 })}</span></div>`;
+  /* the legend repeats what the ring label says, so assistive technology reads the label once */
+  return tile({ figure: `${hero(topV)}<p class="tile-foot tile-top"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>`, chart: ring + (legend ? `<ul class="tile-legend tile-cats" aria-hidden="true">${legend}</ul>` : '') });
 }
 /* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
 function ovHiddenTile(id) {
@@ -6174,6 +6181,10 @@ Object.assign(MESSAGES, {
   ovGrowthLabel: ['Net worth change by month: {months}.', 'Изменение капитала по месяцам: {months}.'],
   ovGoalSaved: ['Saved of {target}', 'Накоплено из {target}'],
   ovGoalOf: ['of {target}', 'из {target}'],
+  ovLiabDown: ['Down {amount} since {date}', 'Меньше на {amount} с {date}'],
+  ovLiabUp: ['Up {amount} since {date}', 'Больше на {amount} с {date}'],
+  ovLiabSame: ['No change since {date}', 'Без изменений с {date}'],
+  ovLiabNext: ['Next payment {amount} on {date}', 'Следующий платёж {amount}, {date}'],
   ovGoalNext: ['Next {amount} on {date}', 'Следующий взнос {amount}, {date}'],
   ovSince: ['Since {date}', 'С {date}'],
   ovLiabilitiesLabel: ['Liabilities went from {from} on {first} to {to} on {date}.', 'Обязательства: {from} на {first}, {to} на {date}.'],

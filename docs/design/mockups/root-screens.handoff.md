@@ -1612,6 +1612,15 @@ Sources: the owner review of the goal tile (a figure with no label, Target repea
 - Reached: the ring closes, the percent stays exact (104% at EUR 5,200.00), "to go" becomes "Reached" with a check, and the foot is absent.
 - Checked: `test_root_mockup_tiles.py` (28 tests); browser renders at iPhone L light, dark Russian, and xxL light with no overflow.
 
+### Liabilities, Top spending, and the Categories strip (2026-10-11)
+
+Sources: the owner review of the three charts and Mobbin references: a debt card that leads with the amount owed and its line (Rocket Money Total Debt), paid of total (Buddy), and the next amount due (Tabby); category rings with their center used and a short legend (Origin, Starling, Revolut; category icons on the ring in Rocket Money); share bars and rows with whole percents (YNAB, Commons).
+
+- Liabilities: the figure is the amount owed, EUR 1,920.00 (Family loan 1,500.00 and Credit card 420.00). Under it the change in words with its scale: "Down EUR 600.00 since 31 Mar · −24%" (from a start of zero, "Up ... since ..." without a percent). The line has a neutral dot at the first snapshot and the tint dot today. The foot names the next payment of a debt: "Next payment EUR 250.00 on 15 Oct" (the Family loan repayment). The scope line and the lone direction word are gone.
+- Top spending: the top category's symbol fills the ring in its color, and a legend under the ring names the other segments in ring order with whole percents that add up to 100% with the top share (Health 13%, Eating out 12%, Subscriptions 9%; Groceries 66%). The legend is hidden from assistive technology, because the ring label already lists every category with its amount and share.
+- Categories strip: unchanged. Its label keeps "Housing 54.60%", because category shares keep the two decimals of the rows (decision of the 2026-10-08 insight pass); the references round to whole percents, which is left to the owner.
+- Checked: `test_root_mockup_tiles.py` (29 tests) and the strip tests of `test_root_mockup_signature.py`; browser renders at iPhone L light, dark Russian, and xxL light with no overflow.
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).

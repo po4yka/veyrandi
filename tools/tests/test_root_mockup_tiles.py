@@ -56,6 +56,14 @@ console.log(JSON.stringify({a, b, ledger: page.run('D.ledger')}));""")
         self.assertIsNone(data['a']['cols'][0]['fill'], 'Monday 21 Sep has no expense and draws no column')
         self.assertIn('Tue 22 Sep €65.74', data['a']['img'])
 
+    def test_top_spending_names_the_other_segments_and_fills_the_ring(self):
+        data = browser("""const el = page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === 'Top spending');
+console.log(JSON.stringify({legend: el.querySelectorAll('.tile-cats li').map(li => li.textContent), icon: el.querySelector('.tile-donut-ic')?.getAttribute('style'), foot: el.querySelector('.tile-top').textContent}));""")
+        self.assertEqual(data['legend'], ['Health13%', 'Eating out12%', 'Subscriptions9%'], 'the other segments in ring order')
+        shares = [int(re.search(r'(\d+)%$', x).group(1)) for x in data['legend'] + [data['foot']]]
+        self.assertEqual(sum(shares), 100, 'the legend and the top share add up to 100%')
+        self.assertIn('var(--c-groceries)', data['icon'], 'the top category icon fills the ring in its color')
+
     def test_top_spending_arcs_are_the_shares_of_the_week(self):
         data = browser("console.log(JSON.stringify({t: tile('Top spending'), ledger: page.run('D.monthActual')}));")
         cats = {}
@@ -90,7 +98,7 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
 
     def test_liabilities_do_not_depend_on_the_exchange_rate(self):
         data = browser("""page.run("selectReviewScenario('missing-rate'); render()"); console.log(JSON.stringify(tile('Liabilities')));""")
-        self.assertEqual((data['hero'], data['foot']), ('−24%', 'Decreasing'), 'what is owed is in euros, so a missing GEL rate does not change it')
+        self.assertEqual((data['hero'], data['of']), ('€1,920.00', 'Down €600.00 since 31 Mar · −24%'), 'what is owed is in euros, so a missing GEL rate does not change it')
 
     def test_week_compares_with_the_same_days_of_last_week(self):
         data = browser("""const a = tile('Week'); page.run("S.weekStart = 'sunday'; render()"); console.log(JSON.stringify({a, b: tile('Week'), ledger: page.run('D.ledger')}));""")
@@ -150,12 +158,16 @@ console.log(JSON.stringify({cols: page.document.querySelector('.app').getAttribu
         self.assertGreaterEqual(c - visible, arc['sw'], 'one stroke width of track shows between the caps')
 
     def test_liabilities_line_states_the_change_and_its_direction(self):
-        data = browser("console.log(JSON.stringify({t: tile('Liabilities'), trend: page.run('D.trend'), now: page.run('D.liabilities')}));")
+        data = browser("console.log(JSON.stringify({t: tile('Liabilities'), trend: page.run('D.trend'), now: page.run('D.liabilities'), debts: page.run('FIXTURE_INPUT.debts'), dots: page.document.querySelectorAll('.tiles .tile').find(t => t.getAttribute('aria-label') === 'Liabilities').querySelectorAll('.tline .dot').length}));")
         first, now = D(str(data['trend'][0][2]['liabilities'])), D(str(data['now']))
-        self.assertEqual(data['t']['hero'], f"−{round(abs(now - first) / first * 100)}%")
-        self.assertEqual(data['t']['hero'], '−24%')
-        self.assertEqual(data['t']['foot'], 'Decreasing')
-        self.assertEqual(data['t']['scope'], 'Since 31 Mar')
+        self.assertEqual(now, sum(D(str(d['v'])) for d in data['debts']), 'what is owed is the sum of the debts')
+        self.assertEqual(data['t']['hero'], f"€{now:,.2f}", 'the amount owed is the figure')
+        self.assertEqual(data['t']['of'], f"Down €{first - now:,.2f} since 31 Mar · −{round((first - now) / first * 100)}%", 'the change in words, then its scale')
+        self.assertEqual(data['t']['of'], 'Down €600.00 since 31 Mar · −24%')
+        due = min((d for d in data['debts'] if d.get('repayment')), key=lambda d: d['repayment']['date'])['repayment']
+        self.assertEqual((due['amount'], due['date']), ('250.00', '2026-10-15'))
+        self.assertEqual(data['t']['foot'], 'Next payment €250.00 on 15 Oct', 'the next payment of a debt is the next step')
+        self.assertEqual((data['t']['scope'], data['dots']), (None, 2), 'a dot at the start and at today')
         self.assertEqual(data['t']['img'], 'Liabilities went from €2,520.00 on 31 Mar to €1,920.00 on 24 Sep.')
 
     def test_top_spending_is_this_weeks_spending_by_category(self):
@@ -286,8 +298,7 @@ page.run('FUND.goals.length = 0; render()'); console.log(JSON.stringify({over, n
     def test_liabilities_from_zero_show_the_amount_and_no_percentage(self):
         data = browser("page.run('D.trend[0][2].liabilities = 0; render()'); console.log(JSON.stringify(tile('Liabilities')));")
         self.assertEqual(data['hero'], '€1,920.00')
-        self.assertEqual(data['foot'], 'Increasing')
-        self.assertEqual(data['scope'], 'Since 31 Mar')
+        self.assertEqual(data['of'], 'Up €1,920.00 since 31 Mar', 'from a start of zero the change has no percent')
 
     def test_customize_hides_a_tile_and_a_block_splits_the_grid(self):
         data = browser("""page.run("UI.hiddenBlocks = ['goal']; render()"); const without = tiles().map(t => t.title);
@@ -316,7 +327,7 @@ console.log(JSON.stringify({tiles: tiles(), text: grid.textContent, marks: grid.
         self.assertEqual((t['Week']['scope'], t['Week']['hero']), ('No records this week', None), 'no records is not a zero')
         self.assertEqual(t['Top spending']['note'], 'No spending this week')
         self.assertEqual(t['Assets']['hero'], '€12,979.00', 'balances do not come from the period records')
-        self.assertEqual(t['Liabilities']['hero'], '−24%')
+        self.assertEqual(t['Liabilities']['hero'], '€1,920.00')
         self.assertIn('No records', data['lead'])
 
     def test_cash_flow_stays_when_it_is_not_first_in_every_mode(self):

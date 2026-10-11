@@ -257,9 +257,9 @@ data must not become a fabricated financial result.
 | Capital | Reviewed assets, liabilities, and net worth | Optional summary and trend |
 | Plans | Budget or goal position | Optional progress and next action |
 | Week | This week's recorded expense and the change from the same days of last week | Compact tile: daily columns on tracks |
-| Top spending | Where this week's money went | Compact tile: a ring of category segments |
+| Top spending | Where this week's money went | Compact tile: a ring of category segments with the top category's symbol inside and a short legend |
 | Net worth | This month's change, split into cash flow and valuation | Compact tile: monthly change columns |
-| Liabilities | What is owed and its direction since the first snapshot | Compact tile: a trend line and a direction word |
+| Liabilities | What is owed, its change since the first snapshot, and the next payment | Compact tile: the amount owed, the change in words, and a trend line |
 | Assets | The asset mix as shares that add up to 100% | Compact tile: a neutral share strip and rows |
 | Goal | The progress of the first goal and its next step | Compact tile: the saved amount of its target, a progress ring with what is left, and the next contribution |
 
