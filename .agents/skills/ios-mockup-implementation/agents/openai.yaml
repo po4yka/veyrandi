@@ -1,0 +1,4 @@
+interface:
+  display_name: "iOS Mockup Implementation"
+  short_description: "Implement a Veyrandi screen in SwiftUI from its HTML mockup and handoff"
+  default_prompt: "Use $ios-mockup-implementation to implement this Veyrandi screen in SwiftUI from its mockup and handoff, with a recorded deviation list and native checks."

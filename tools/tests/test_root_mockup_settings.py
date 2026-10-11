@@ -175,7 +175,7 @@ for (const route of ['off', 'openai', 'chatgpt']) {
   const text = q('#scroll').textContent;
   out[route] = {text, composer: !!q('[data-action="ai-submit"]'), field: !!q('#ai-query'), settings: !!q('#scroll [data-action="st-page:ai"]')};
   if (route === 'off') { click('ai-example'); out.offExample = q('#scroll').textContent; }
-  if (route === 'openai') { q('#ai-query').value = 'What changed?'; click('ai-submit'); out.submitted = q('#scroll').textContent; click('st-page:ai'); out.aiPage = {key: page.run('UI.sheet.key'), text: dialog()}; click('close'); }
+  if (route === 'openai') { q('#ai-query').value = 'What changed?'; click('ai-submit'); out.submitted = dialog(); click('ait-cancel'); click('st-page:ai'); out.aiPage = {key: page.run('UI.sheet.key'), text: dialog()}; click('close'); }
 }
 console.log(JSON.stringify(out));
 """)
@@ -192,7 +192,7 @@ console.log(JSON.stringify(out));
             self.assertTrue(data[route]['composer'] and data[route]['field'] and data[route]['settings'])
         self.assertIn('OpenAI receives the selected data. You pay with your API account.', openai['text'])
         self.assertIn('You pay with your ChatGPT plan.', chatgpt['text'])
-        self.assertIn('Your question was not sent', data['submitted'])
+        self.assertIn('Review request', data['submitted'], 'a cloud question opens the per-request review before anything is sent (P1 B6)')
         self.assertNotIn('No AI provider is connected', data['submitted'])
         self.assertEqual(data['aiPage']['key'], 'st:ai')
         self.assertIn('Analysis route', data['aiPage']['text'])
@@ -858,10 +858,10 @@ page.run('ST.aiPlanOk = true'); click('st-ai-signin');
 out.yes = {off: go().getAttribute('aria-disabled'), text: dialog(), retry: !!q('[data-action="st-ai-signin"]')};
 click('st-ai-allow:chatgpt'); out.yesRoute = page.run('ST.ai.route');
 click('st-ai:device'); out.ready = {off: go().getAttribute('aria-disabled'), text: dialog()};
-click('st-ai-allow:device'); out.readyRoute = page.run('ST.ai.route'); page.run('stPanel("device-no")'); out.panelRoute = page.run('ST.ai.route'); out.panelDevice = page.run('ST.aiDeviceOk');
+click('st-ai-allow:device'); out.readyRoute = page.run('ST.ai.route'); page.run('ST.aiDevice = "unsupported"'); out.panelRoute = page.run('ST.ai.route'); out.panelDevice = page.run('ST.aiDevice');
 click('st-ai:device'); out.unavailable = {off: go().getAttribute('aria-disabled'), why: q('#st-ai-why').textContent};
 click('st-ai-allow:device'); out.unavailableRoute = page.run('ST.ai.route');
-page.run('stPanel("device-ok")'); click('st-ai-allow:device'); out.deviceRoute = page.run('ST.ai.route');
+page.run('ST.aiDevice = "ready"'); click('st-ai-allow:device'); out.deviceRoute = page.run('ST.ai.route');
 console.log(JSON.stringify(out));
 """)
         self.assertEqual((data['out']['off'], data['out']['why'], data['out']['row']), ('true', 'Sign in to ChatGPT to continue.', True))
@@ -877,10 +877,10 @@ console.log(JSON.stringify(out));
         self.assertIn('Ready on this iPhone', data['ready']['text'])
         self.assertNotIn('Sent for each question', data['ready']['text'], 'nothing is sent on the device route')
         self.assertEqual(data['readyRoute'], 'device')
-        self.assertEqual(data['panelRoute'], 'off', 'a device that becomes unavailable drops the route')
-        self.assertFalse(data['panelDevice'])
-        self.assertEqual((data['unavailable']['off'], data['unavailable']['why']), ('true', 'Unavailable on this iPhone'))
-        self.assertEqual(data['unavailableRoute'], 'off')
+        self.assertEqual(data['panelRoute'], 'device', 'a device that becomes unavailable keeps the route; Ask AI shows the reason and never switches (P1 B6)')
+        self.assertEqual(data['panelDevice'], 'unsupported')
+        self.assertEqual((data['unavailable']['off'], data['unavailable']['why']), ('true', 'This iPhone cannot run the on-device model. Reports still work. You can choose another route in Settings.'))
+        self.assertEqual(data['unavailableRoute'], 'device', 'the grey button changes nothing')
         self.assertEqual(data['deviceRoute'], 'device')
 
     def test_country_comparisons_pick_a_country_show_it_as_the_row_value_and_turn_off(self):
@@ -1336,13 +1336,13 @@ click('st-open'); texts.root = flat();
 for (const k of pages) { page.run(`stShow(${JSON.stringify(k)}, null)`); texts[k] = flat(); }
 page.run("stShow('ai', null)");
 for (const r of ['chatgpt', 'openai', 'anthropic', 'openrouter', 'device']) { click('st-ai:' + r); texts['consent-' + r] = flat(); click('sheet-back'); }
-page.run("ST.aiDeviceOk = false"); click('st-ai:device'); texts.deviceOff = flat(); click('sheet-back'); page.run("ST.aiDeviceOk = true");
+page.run("ST.aiDevice = 'off'"); click('st-ai:device'); texts.deviceOff = flat(); click('sheet-back'); page.run("ST.aiDevice = 'ready'");
 click('st-ai:chatgpt'); click('st-ai-signin'); texts.chatgptIn = flat(); click('sheet-back'); page.run("ST.ai.chatgpt = 'out'; ST.aiPlanOk = false"); click('st-ai:chatgpt'); click('st-ai-signin'); texts.chatgptNo = flat(); click('sheet-back');
 click('close'); page.run("stShow('privacy', null)"); click('st-country-pick'); click('st-country:ge'); texts.country = flat(); click('sheet-back'); texts.privacyCountry = flat();
 texts._data = page.run("[...new Set(D.ledger.map(payeeOf)), ...D.ledger.map((x) => x.title)].join(' ')");
 console.log(JSON.stringify(texts));
 """, lang='ru')
-        allowed = {'Veyrandi', 'iPhone', 'iPad', 'iCloud', 'Face', 'ID', 'OpenAI', 'Anthropic', 'OpenRouter', 'ChatGPT', 'CSV', 'OFX', 'PDF', 'EUR', 'GEL', 'RUB', 'USD', 'Siri', 'Apple', 'Pay', 'StandBy', 'API', 'sk', 'Geist', 'Vercel', 'OFL', 'Lucide', 'ISC', 'Home', 'Anna', 'Lev', 'Studio', 'Everyday', 'Credit', 'card', 'Savings', 'Cash', 'Rent', 'Coffee', 'Metro', 'Supermarket', 'Market', 'Wi', 'Fi', 'Lock', 'Screen', 'English', 'JSON', 'Lari', 'account', 'food', 'friends', 'home', 'travel', 'work', 'Harbor', 'Lagoon', 'Verdant', 'Twilight', 'Copper'}
+        allowed = {'Veyrandi', 'iPhone', 'iPad', 'iCloud', 'Face', 'ID', 'Intelligence', 'OpenAI', 'Anthropic', 'OpenRouter', 'ChatGPT', 'CSV', 'OFX', 'PDF', 'EUR', 'GEL', 'RUB', 'USD', 'Siri', 'Apple', 'Pay', 'StandBy', 'API', 'sk', 'Geist', 'Vercel', 'OFL', 'Lucide', 'ISC', 'Home', 'Anna', 'Lev', 'Studio', 'Everyday', 'Credit', 'card', 'Savings', 'Cash', 'Rent', 'Coffee', 'Metro', 'Supermarket', 'Market', 'Wi', 'Fi', 'Lock', 'Screen', 'English', 'JSON', 'Lari', 'account', 'food', 'friends', 'home', 'travel', 'work', 'Harbor', 'Lagoon', 'Verdant', 'Twilight', 'Copper'}
         allowed |= set(re.findall(r'[A-Za-z]{2,}', data.pop('_data')))  # the payees page lists the payee names of the records, which are data and keep their text
         mixed = {}
         for name, text in data.items():

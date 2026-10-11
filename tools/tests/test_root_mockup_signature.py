@@ -816,14 +816,14 @@ console.log(JSON.stringify({scope: scroll.querySelector('.aiscope').textContent,
   send: scroll.querySelectorAll('.aisend[data-action="ai-submit"]').length, text: scroll.textContent, back: page.document.querySelectorAll('.toolbar [data-action="ai-back"]').length,
   panel: page.document.getElementById('panel').querySelectorAll('[data-act^="aistate:"]').map(x => x.dataset.act)}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'idle'")
-        self.assertEqual(data['scope'], 'Sep 2026 · Personal · EUR · All accounts')
+        self.assertEqual(data['scope'], 'September 2026 · Personal · EUR')  # P1 B7: the scope is period, spaces and currency
         self.assertEqual(data['scopeAction'], 'ai-scope')
         self.assertEqual([s[0] for s in data['suggestions']], ['ai-example', 'ai-example-move'])
         self.assertEqual((data['input'], data['textareas'], data['send']), (1, 0, 1))
         self.assertNotIn('Preview provider state', data['text'])
         self.assertNotIn('Example: recategorize', data['text'])
         self.assertEqual(data['back'], 1)
-        self.assertEqual(data['panel'], ['aistate:idle', 'aistate:reading', 'aistate:example', 'aistate:unavailable', 'aistate:recategorize'])
+        self.assertEqual(data['panel'], ['aistate:idle', 'aistate:review', 'aistate:reading', 'aistate:generating', 'aistate:validating', 'aistate:example', 'aistate:refused', 'aistate:runfailed', 'aistate:canceled', 'aistate:unavailable', 'aistate:recategorize'])  # P1 B6 extends the list
 
     def test_answer_card_leads_with_its_evidence_then_sentence_then_source(self):
         data = browser("""
@@ -853,11 +853,11 @@ console.log(JSON.stringify({off: card.querySelectorAll('.strip.off').length, seg
         data = browser("""
 const scroll = () => page.document.getElementById('scroll');
 const reading = scroll().querySelector('.aiprog');
-const before = {text: reading.textContent, role: reading.getAttribute('role')};
-page.document.querySelector('[data-action="ai-cancel"]').click();
+const before = {text: reading.textContent, role: reading.querySelector('[role="status"]') ? 'status' : null};
+page.document.querySelector('[data-action="ait-stop"]').click();
 console.log(JSON.stringify({before, after: scroll().textContent, progress: scroll().querySelectorAll('.aiprog').length}));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'; UI.aiState = 'reading'")
-        self.assertEqual(data['before'], {'text': 'Reading 23 recordsCancel', 'role': 'status'})
+        self.assertEqual(data['before'], {'text': 'Preparing the requestReading 23 recordsStop', 'role': 'status'})  # the status row of a run (P1 B6)
         self.assertIn('Canceled. Nothing changed.', data['after'])
         self.assertEqual(data['progress'], 0)
 
@@ -867,10 +867,10 @@ page.document.getElementById('ai-query').value = 'Invent a prediction';
 page.document.querySelector('[data-action="ai-submit"]').click();
 const scroll = page.document.getElementById('scroll');
 console.log(JSON.stringify({bubble: scroll.querySelector('.aiq p').textContent, text: scroll.textContent, answers: scroll.querySelectorAll('.aians').length}));
-""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+""", "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['bubble'], 'Invent a prediction')
-        self.assertIn('Your question was not sent', data['text'])
-        self.assertEqual(data['answers'], 0)
+        self.assertIn('Fixture response', data['text'])  # a device question runs; the answer is a labelled fixture (P1 B6)
+        self.assertEqual(data['answers'], 1)
 
     def test_change_request_offers_the_preview_entry_and_apply_shows_the_result(self):
         data = browser("""
@@ -882,7 +882,7 @@ const entry = {label: card.getAttribute('aria-label'), act: card.querySelectorAl
 page.document.querySelector('[data-action="an-ai-open"]').click();
 page.document.querySelector('[data-action="an-ai-apply"]').click();
 console.log(JSON.stringify({entry, applied: scroll().querySelector('.an-ai-banner').textContent}));
-""", "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
+""", "ST.ai.route = 'device'; AIR.sync = true; S.screen = 'analytics'; UI.page = 'ai'")
         self.assertEqual(data['entry']['label'], 'Proposed change')
         self.assertEqual(data['entry']['act'], 1)
         self.assertIn('Nothing is applied before Apply', data['entry']['text'])
@@ -900,8 +900,9 @@ console.log(JSON.stringify({page: page.run('UI.page'), state: page.run('UI.aiSta
 page.document.querySelector('[data-action="ai-scope"]').click();
 console.log(JSON.stringify(page.document.querySelector('[role="dialog"]').textContent));
 """, "ST.ai.route = 'device'; S.screen = 'analytics'; UI.page = 'ai'")
-        for word in ('Data scope', 'Sep 2026', 'EUR', 'All accounts', 'not available in this offline preview'):
+        for word in ('Data scope', 'Period', 'Spaces', 'Currency', 'Domains', 'Left out', 'Done', '1 Sep to 24 Sep'):  # P1 B7: the scope can be edited
             self.assertIn(word, data)
+        self.assertNotIn('not available in this offline preview', data)
 
     def test_send_is_the_one_prominent_control_with_a_44_pt_hit_area(self):
         send = css_rule('.aisend')
@@ -2012,7 +2013,7 @@ return out;"""
         self.assertIn('235, 235, 245', ink['chevron'])
         self.assertIn('235, 235, 245', ink['sep'])
         self.assertEqual(data['paper-light']['name'], 'rgb(0, 0, 0)')
-        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.6)')
+        self.assertEqual(data['paper-light']['share'], 'rgba(60, 60, 67, 0.75)')  # the secondary label token is 0.75 so captions meet 4.5:1
         self.assertEqual(data['paper-dark']['name'], 'rgb(255, 255, 255)')
         self.assertEqual(data['paper-dark']['share'], 'rgba(235, 235, 245, 0.6)')
 

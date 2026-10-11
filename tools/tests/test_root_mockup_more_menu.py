@@ -45,7 +45,7 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview']['items'], ['Hide amounts', 'Customize Overview'])
         self.assertEqual(data['transactions']['items'], ['Hide amounts', 'Select', 'Import statement', 'Export records', 'Calendar', 'Trash'])
-        self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget'])
+        self.assertEqual(data['planning']['items'], ['Hide amounts', 'Month calendar', 'Edit budget', 'Add subscription', 'Plans', 'New purchase', 'New expense or event'])
         self.assertEqual(data['capital']['items'], ['Hide amounts', 'Snapshots', 'Valuation basis', 'Add account', 'Reorder accounts'])
         self.assertEqual(data['analytics']['items'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
         for screen, view in data.items():
@@ -115,7 +115,7 @@ out.restored = [q('[role="dialog"]').textContent, page.run('[...TRASHED]'), page
 q('[data-action="close"]').click(); out.focus = page.document.activeElement.getAttribute('aria-label');
 console.log(JSON.stringify(out));
 """)
-        self.assertEqual(data['recordMenu'], [['Change category', ''], ['Duplicate', ''], ['Record a refund', ''], ['Save as template', ''], ['Split', ''], ['Create PDF', ''], ['Move to Trash', 'danger']])
+        self.assertEqual(data['recordMenu'], [['Change category', ''], ['Duplicate', ''], ['Record a refund', ''], ['Save as template', ''], ['Split', ''], ['Create PDF', ''], ['Link to plans', ''], ['Move to Trash', 'danger']])
         self.assertEqual(data['trashed'][0], ['supermarket'])
         self.assertIn('Supermarket', data['sheet'])
         self.assertIn('Thu 24 Sep · Groceries · Everyday', data['sheet'])
@@ -134,7 +134,7 @@ console.log(JSON.stringify(out));
 """)
         self.assertEqual(data['overview'], ['Hide amounts', 'Customize Overview'])
         self.assertEqual(data['transactions'], ['Hide amounts', 'Export records', 'Calendar'])
-        self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar'])
+        self.assertEqual(data['planning'], ['Hide amounts', 'Month calendar', 'Plans'])
         self.assertEqual(data['capital'], ['Hide amounts', 'Snapshots', 'Valuation basis'])
         self.assertEqual(data['analytics'], ['Hide amounts', 'Compare periods', 'Categories report', 'Export report'])
 
@@ -153,7 +153,7 @@ console.log(JSON.stringify(out));
         self.assertEqual(data['transactions'], ['Ещё', 'Ещё', ['Скрыть суммы', 'Выбрать', 'Импорт выписки', 'Экспорт операций', 'Календарь', 'Корзина']])
         self.assertEqual(data['analytics'][2], ['Скрыть суммы', 'Сравнить периоды', 'Отчёт по категориям', 'Экспорт отчёта'])
         self.assertEqual(data['subButton'], ['menu', 'false'])
-        self.assertEqual(data['sub'], [['Open merchant', ''], ['Pause', ''], ['Cancel subscription', 'danger']])
+        self.assertEqual(data['sub'], [['Open merchant', ''], ['Edit subscription', ''], ['Pause', ''], ['Cancel subscription', 'danger']])
         if data['tripButton'] is not None:
             self.assertEqual(data['tripButton'], 'menu')
             self.assertEqual(data['trip'], ['Hide amounts', 'Link existing records', 'Close trip'])

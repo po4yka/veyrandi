@@ -11,6 +11,8 @@ establish native iOS acceptance.
 | [Mockup catalog](mockups/README.md) | The responsibility, fixture limits, and handoff of each HTML mockup. |
 | [Font resources](../typography.md), [Iconography](../iconography.md) | The Geist license and integrity, the icon roles, and the Lucide resource boundary. |
 | [ios-html-mockup skill](../../.agents/skills/ios-html-mockup/SKILL.md) | How an HTML screen is designed, verified, handed off, and registered. |
+| [Agent guide](AGENTS.md) | The web stack rules of this directory, safe edits of the large files, and the verification commands. |
+| [ios-mockup-implementation skill](../../.agents/skills/ios-mockup-implementation/SKILL.md) | How native SwiftUI work uses a mockup and its handoff. |
 
 ## Shared review state
 

@@ -110,8 +110,10 @@ secondary label at 2 pt (at least 3:1 on the card). Hero currency: the caption c
 0.6 of the digit size, on the digit baseline.
 
 Check the token set with `python3 .agents/skills/ios-html-mockup/scripts/token-matrix.py
-<built.html>`. It exits 1 on a contrast failure (4.5:1 text, 3:1 graphics) and reports OKLCH
-hue distances between identity, status, and palette colors.
+<mockup.html>`. It reports advisory contrast warnings (4.5:1 text, 3:1 graphics) for light, dark,
+and the Ink lead, and OKLCH hue distances between identity, status, and palette colors. It exits 0
+for supported input and 2 for bad input. The mockups do not declare Increase Contrast tokens yet,
+so the script does not check them.
 
 ## Typography
 

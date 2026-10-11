@@ -47,8 +47,8 @@ hero was accepted on 2026-10-07. Ink remains a proposal in DESIGN.md.
 | Charts and source rows | Swift Charts and List | Accessible exact values and selected records |
 | Overview customization | Native editable list | Reorder, hidden blocks, and menu alternatives |
 
-The HTML offers 375 × 812 and 440 × 956 content containers. Source rules wrap
-text and grow controls. They do not prove browser layout or native iPhone and
+The HTML offers 375 × 812 and 440 × 956 content containers, and five iPad
+profiles (P1 slice B9). Source rules wrap text and grow controls. They do not prove browser layout or native iPhone and
 iPad adaptation. The app minimum remains iOS 26; the visual reference is iOS 27.
 CSS material does not prove native Liquid Glass. No Swift or Xcode graph changed.
 
@@ -285,18 +285,17 @@ left the app and lives in the review panel.
 | Root More, every screen | Hide amounts or Show amounts first (DESIGN.md §12 keeps a visible privacy action where the eye button gives way to Search or Ask AI). Outside Personal the eye button stays and More holds Members and Space settings, which work without records | The privacy state changes before the screen re-renders |
 | Overview | Customize Overview | The same editable list as the visible Customize button |
 | Transactions | Select, Import statement, Export records, Calendar; Trash | Select starts Select mode, Import statement and Export records open their flows, Calendar opens the month sheet in the Recorded view; Trash lists the records moved there in the session (a transfer or a split as one row) with Restore; a restore re-derives the totals; names and dates only, so hidden mode keeps the sheet |
-| Planning | Month calendar, Edit budget | Month calendar is the agenda month sheet |
+| Planning | Month calendar, Edit budget (Set a budget while there is none); Add subscription; Plans; New purchase | Month calendar is the agenda month sheet; the budget item opens the budget editor (P1 slice B1); Add subscription opens the subscription form (P1 slice B3); Plans opens the Plans page, New purchase (writers) the purchase form (P1 slice B4) and New expense or event (writers) the event form (P1 slice B5) |
 | Capital | Snapshots, Valuation basis; Add account, Reorder accounts | The same routes as Show as list and the Info button; Add account opens the account level of the Records and entry section |
 | Analytics | Compare periods, Categories report, Export report | The comparison and the categories report of the Analytics lane; Export report opens the export level with the scope This report |
 | Record page | Change category, Duplicate, Record a refund, Save as template, Split (or Undo split), Create PDF; Move to Trash (destructive) | Move to Trash keeps its confirmation; Record a refund and Split need an expense, and a read-only space keeps none of the changing commands |
-| Subscription page | Open merchant; Pause, Cancel subscription (destructive) | A read-only space keeps Open merchant only |
+| Subscription page | By state (P1 slice B3). Active, trial, prepaid, fixed term: Open merchant; Edit subscription, Pause; Cancel subscription (destructive). Paused: Open merchant; Edit subscription, Resume; Cancel subscription. Cancelling: Open merchant; Edit subscription, Keep subscription, Access has ended. Ended: Open merchant; Reactivate, Archive. Archived: Restore, Reactivate; Delete permanently (destructive) | A read-only space keeps Open merchant only |
 | Trip page | Hide amounts; Link existing records, Close trip | A read-only space keeps the privacy action only |
 
 A read-only space removes Select, Import statement, Trash, Edit budget, and Add
-account from the root menu. Edit budget is the only root menu command that is
-still a product command outside this preview: it stays reachable and opens a
-one-line "Not available in this preview" sheet. Select, Import statement,
-Export records, Export report, and Add account work (see Records and entry). Settings, appearance, and
+account from the root menu. Select, Import statement,
+Export records, Export report, Add account, and Edit budget work (see Records
+and entry and P1 slice B1). Settings, appearance, and
 membership stay with the space menu (DESIGN.md §3), not with More.
 `tools/tests/test_root_mockup_more_menu.py` checks the items per screen and
 locale, the keyboard, focus return, the Trash route, and the read-only set.
@@ -407,7 +406,7 @@ route. Administrators can invite and revoke; only the Owner changes roles.
 
 Deferred, outside this request: connections, widgets, Shortcuts, Apple Pay, and
 share-sheet guides (F-084, F-090, F-094, F-224 to F-226), and per-tab entry forms
-for budgets, subscriptions, and valuations. Statement import, account entry, and
+for valuations (budget and subscription forms were added in P1 slices B1 and B3). Statement import, account entry, and
 Select were deferred then and are now in the Records and entry section. Still open: the RU xxL compact tab bar
 labels collide, and one RU xxL compact Overview amount overflows; both are the
 same on the base commit and lie outside the settings lane.
@@ -419,7 +418,7 @@ In Analytics, open **Ask AI → Try processing example**. The review panel's
 states, Inline 20 or Regular 64, Pause motion, or Reduce Motion. Complete example
 replaces the row with the existing fixture answer; Fail example replaces it with
 an error and retry; Cancel shows “Canceled. Nothing changed.” No timer advances
-workflow stages. No microphone, provider, account, or financial write is used.
+workflow stages in this nine-state example. No microphone, provider, account, or financial write is used. A real Ask AI question is a separate run (P1 slice B6): it advances through its phases with one 400 ms timer per phase, or by Next step in the review panel.
 The other mockups have no active processing workflow; their placeholders stay static.
 
 The HTML uses the actual MIT Libraries.dev `thinking-orbs` 0.3.2 engine. Its
@@ -513,9 +512,9 @@ Every insight, story paragraph, and AI answer leads with its evidence. The hours
 | Analytics insight rows | The existing row with the leading mark and a trailing value `Text` | 40 pt neutral tile with the Lucide glyph (calendar-sync, calendar-check) or the category tile; the title 17 pt; the exact fact trailing in the system font 17 pt (€754.44, 24 days, 54.60%), never Geist and never rounded to a whole percent | The dot and the word New follow the title; the header counts the unopened insights as secondary text. Opening an insight page marks it opened |
 | September story row and story page | A `NavigationLink` from the Reports row to a story `ScrollView` with a native back button and an inline title | Cover: 188 pt minimum, 26 pt corner, fill 2, the Lucide calendar-range at 64 pt in the label color, the month as a Large Title (34 pt bold, system font), a 15 pt secondary caption. Paragraphs: the summary sentence style (Geist semibold 22 pt, data spans in the label color, connectives secondary, at most three amounts, one chip). Source rows follow. No gradient, no timed slides, no share | VoiceOver reads the title, the paragraphs in order, then the source rows; the cover artwork is hidden. Every amount in a paragraph has a source row. Hidden mode keeps the cover and one sentence: "This story shows amounts. Amounts are hidden." The fixture has no completed month, so the story covers September through 24 Sep and states that the month is incomplete and that no August records exist. A scope with no actual records shows only the sentence that says so, with no proof visual and no source rows |
 | Story proof visuals (proposal) | One chart `View` under each paragraph: two capsule tracks, the category share strip, week columns on tracks, a coverage track | 64 to 96 pt high. Neutral ink on the neutral track; category colors only on the share strip. Tracks 10 pt; week columns 16 x 56 pt with a 6 pt radius | Each visual is an `accessibilityElement` with a text label (income and expense, the share, the covered weeks with their amounts, the covered days). Exact values stay in the source rows |
-| Ask AI page | A pushed `NavigationStack` page with a native back button; a scope capsule `Button`; a message list; a bottom composer | Scope capsule 44 pt high with the period, space, currency, and account scope and a chevron; it opens the data scope sheet. Question bubble: 20 pt corner, fill 3, at most 80 % of the width, 17 pt system font, trailing. Answer: a 26 pt card on fill 2, 16 pt inset, evidence strip first (16 pt, the real category strip), then the sentence 17 pt, then a 13 pt secondary source line that names the response as a fixture and a 44 pt "Show records" button. Progress row: 26 pt corner, "Reading 23 records" and a 44 pt Cancel. Composer: 52 pt field on fill 2, one 36 pt tint circle with `arrow.up` in a 44 pt hit area, the one prominent control. Suggestions in the empty state: a grouped inset list with a 56 pt row and an answer-type glyph | The progress row is a `status` element. Hidden mode keeps the neutral strip track and the sentence "Amounts are hidden. Financial details and derived facts are hidden too." and drops the source route. The change request shows its category move and one capsule that opens the preview sheet; nothing applies before Apply. The review panel holds the shortcuts to the empty, reading, answer, unavailable-provider, and recategorize states |
+| Ask AI page | A pushed `NavigationStack` page with a native back button; a scope capsule `Button`; a message list; a bottom composer | Scope capsule 44 pt high with the period, spaces, and currency scope and a chevron (for example September 2026 · Personal · EUR); it opens the data scope sheet, where the period, spaces, currencies, and domains are chosen (P1 slice B7). Question bubble: 20 pt corner, fill 3, at most 80 % of the width, 17 pt system font, trailing. Answer: a 26 pt card on fill 2, 16 pt inset, evidence strip first (16 pt, the real category strip), then the sentence 17 pt, then a 13 pt secondary source line that names the response as a fixture and a 44 pt "Show records" button. Progress row: 26 pt corner, the status text of the phase, the record count of the scope, and a 44 pt Stop (P1 slice B6). Composer: 52 pt field on fill 2, one 36 pt tint circle with `arrow.up` in a 44 pt hit area, the one prominent control. Suggestions in the empty state: a grouped inset list with a 56 pt row and an answer-type glyph | The progress row is a `status` element. Hidden mode keeps the neutral strip track and the sentence "Amounts are hidden. Financial details and derived facts are hidden too." and drops the source route. The change request shows its category move and one capsule that opens the preview sheet; nothing applies before Apply. The review panel holds eleven shortcuts: empty, review, preparing, writing, checking, fixture answer, refused, failed, stopped, route unavailable, and recategorize (P1 slice B6) |
 
-Open items for the native slice. The layout was checked in a browser render at 440 and 375 pt, light and dark, L and xxL, English and Russian, and hidden mode; native Dynamic Type, VoiceOver, and the sticky composer is checked in a browser render only (pinned directly above the tab bar, also for a short answer) and is unrun natively. The fixture answer is derived from the local ledger, so it shows no "Provisional" word; the streamed provisional state of section 7 needs the provider contract. The "new" state is local to the preview. The suggestion list offers two questions because the fixture supports two responses. Hidden Analytics keeps the Insights section and the September story row, so their hidden variants are reachable: the fact card keeps its track and drops the figures, and the share row is left out because it names a category chosen by rank. The story source rows carry the exact share of the largest category and the days left. The Ask AI scope capsule uses the lead ink on the lead fill, and an empty question is not sent.
+Open items for the native slice. The layout was checked in a browser render at 440 and 375 pt, light and dark, L and xxL, English and Russian, and hidden mode; native Dynamic Type, VoiceOver, and the sticky composer is checked in a browser render only (pinned directly above the tab bar, also for a short answer) and is unrun natively. The fixture answer is calculated from the local ledger and the stores in integer minor units. A run shows the provisional state of section 7 (a Draft, not checked card with no digit) while it generates and validates, then the checked answer with its assumptions, warnings, coverage, and model identity (P1 slices B6 and B7). The provider contract is still needed for a real stream. The "new" state is local to the preview. The suggestion list offers two questions because the fixture supports two responses. Hidden Analytics keeps the Insights section and the September story row, so their hidden variants are reachable: the fact card keeps its track and drops the figures, and the share row is left out because it names a category chosen by rank. The story source rows carry the exact share of the largest category and the days left. The Ask AI scope capsule uses the lead ink on the lead fill, and an empty question is not sent.
 
 ## Flow diagram with flat bands (signature move 5, 2026-10-08)
 
@@ -617,7 +616,7 @@ Voice are entry methods equal to the Form; every method ends in a Save step:
 | Voice | Starts a recording, sees the live transcript, edits it, and taps Analyze | The same AI draft review as the Text card |
 | Receipt or photo | Takes or chooses a photo (samples), crops it, and reviews one card with the image next to the extracted values | Save record, with the image kept only when its switch is on |
 | File import | Picks an invoice, a statement, or a text bill (samples) and reviews the cards | Planned or Recorded for an invoice, Save selected for statement rows |
-| Import a bank file | Picks a CSV or OFX sample, maps columns, and reviews rows | Import {k} records, then Undo import |
+| Import a bank file | Picks a CSV, TSV, workbook, OFX, QFX, or QIF sample, maps columns, plans new accounts, and reviews rows | Import {k} records (and create {a} accounts), then Undo import |
 
 Rules that hold for every method:
 
@@ -788,10 +787,10 @@ Gap rows still deferred, with the reason:
   like Search: 38.20. Other spaces keep their own list without chips.
 - Planned payment date limits (row 8): the seeded fixture plans bypass the date
   limits of the planned-payment form.
-- Import (rows 16 and 17): a mapped Account column that matches no account falls
-  back to the target account and creates none; XLS, XLSX, TSV, QFX, and QIF are
-  listed but have no sample; adapters and field coverage need evidence (F-023,
-  F-024).
+- Import (rows 16 and 17): closed in P1 slice B8 below. The adapters for TSV,
+  XLS, XLSX, OFX, QFX, and QIF have samples, an Account column that matches no
+  account plans a new account with a preview, and account type, groups, repeat
+  words, and emoji are mapped. Transfer pair review stays open.
 - Other spaces (rows 15, 30, 31, 32): the record page, Edit, swipe, row menu,
   Select, attachments, location, and Split do not exist for records of another
   space or a fresh Personal space.
@@ -929,3 +928,528 @@ Open items, stated and not decided silently:
   выписке, Original as Оригинал) read acceptably in their context and were kept.
 - The review harness script for the Conflict state (`s6-shots`) drifted from the
   page; it is not a product defect.
+
+## P1 gaps (2026-10-10)
+
+This section is the index of the nineteen P1 rows that the 2026-10-10 gap report listed. Each row now has runnable behavior in `root-screens.html`, in a `LANE:` block placed after the records lanes. The slice sections that follow (P1 slice B1 to B9) hold the detail of each lane, and the section P1 review fixes (2026-10-11) holds the corrections of the review pass. Everything is memory only, a reload restores the fixture, and no provider, bank, or store is contacted. Product names stay out of the artifact. `tools/tests/test_root_mockup_p1.py` tests every row, and `P1HygieneTests` guards the lane markers, the hook lines, and the unique action keys.
+
+### Rows, entry points, and states
+
+| Row | Slice and lane | Entry points | States and review-panel rows |
+| --- | --- | --- | --- |
+| 1 File import: TSV, XLS, XLSX, QFX, QIF, new accounts, account type, groups, repeat, emoji | B8, `LANE:import` | Transactions More, Import statement; the Add chooser File method; a space with no account for a file that carries an Account column | An unmatched Account value plans a new account (Create, Import into the target, Skip), with name, type, and opening balance; locked workbook, empty statement, and unreadable file have their own sentences; a second import of the same QFX shows Already imported; Undo removes the batch accounts and plans. Panel: Save and Connection rows of Records and entry |
+| 2 Budget create and edit with allocation warnings | B1, `LANE:budget` | Planning More, Edit budget or Set a budget; the empty Planning lead; the budget scope sheet; the Budget block of another space | No budget, budget, over limit; warnings never block Save; Save fails, Offline, Undo, Remove asks; hidden amounts; read-only. Panel: Budget (Fixture budget, No budget) |
+| 3 Occurrence actions: Approve, Skip, Postpone, Record early, link a record, one payment for several plans | B2, `LANE:occurrences` | Every Upcoming row of a plan-like payment; the record page, Link to plans | Planned, Remaining, Approved, Paid, Skipped, Postponed, Overdue, Waiting to sync; Undo notice for skip, postpone, and link. Panel: Save and Connection rows |
+| 4 Edit, pause, resume, and end a plan; edit this or later; month-end clamp | B2, `LANE:occurrences` | The occurrence sheet; the Repeating payments block and its rule sheet | Active, Paused since, Paused until, Pauses from, Ends after, Ended; clamp choice at the repeat level; split into an old and a new plan. Panel: Save and Connection rows |
+| 5 Subscription lifecycle: trial, prepaid, fixed term, paused, cancelling, ended, reactivation | B3, `LANE:subscriptions` | The Subscriptions block header and list sheet; the subscription page and its More menu; the occurrence sheet of a renewal | Active, trial, prepaid, fixed term, paused, cancelling, ended, archived; a currency without a rate is left out of the total; hidden amounts; read-only. Panel: Save and Connection rows |
+| 6 Add or edit a subscription | B3, `LANE:subscriptions` | The Add chooser group Plan ahead; Planning More, Add subscription; the list sheet; the empty block; Edit subscription on the page menu and the renewal sheet | Grey dock with the first exact reason, discard ask, Apply from for a changed price or schedule, Undo notice, Save fails with Retry, Offline pending |
+| 7 Per-request review before any cloud send | B6, `LANE:ai-trust` | Ask AI composer Send on a cloud route | Where it goes, Scope, Sent, Not sent with counts, Cost, Choose another route; Send is grey while offline, not eligible, or empty. Panel: Ask AI outcome |
+| 8 Run states: provisional text, validating, refusal, Stop | B6, `LANE:ai-trust` | Ask AI after Send or after the review | Preparing, sending, generating, validating, answer, refusal, failure (rate, credit, key, timeout, offline), Stop. Panel: Ask AI pace with Next step, Ask AI outcome, the eleven Ask AI state shortcuts |
+| 9 Evidence-linked answer | B7, `LANE:ai-evidence` | The answer card: Evidence per claim, Coverage, Show records | Checked, corrected, and withheld claims; stale answer banner with Ask again; partial period, empty scope, missing rate; hidden amounts hide Evidence. Panel: Model total |
+| 10 Scope selector | B7, `LANE:ai-evidence` | The scope capsule of the Ask AI page; Change scope in the review and in a scope refusal | Period, spaces, currency, domains, Left out; six domains listed as Not in this preview; discard ask; at least one space stays on |
+| 11 On-device readiness reasons with Recheck | B6, `LANE:ai-trust` | The Ask AI readiness block; the Settings route cell and consent sheet; the records text card, receipt, and file checks | Ready, unsupported, off, downloading, language; Check again, Open Settings, Still not ready. Panel: Device model, Recheck result |
+| 12 Plans screen with next action | B4, `LANE:plans` | The Planning Plans block; Planning More, Plans | All, Purchases, Expenses; empty, no result, hidden, read-only, other space; Show cancelled plans. Panel: Plans (Fixture plans, No plans) |
+| 13 Plans summary | B4, `LANE:plans` | The lead of the Plans page and the Planning block | Estimated, paid, still to pay, assigned, shortage, exposure from one function (`plnSummary`); drafts are not counted; qualifiers for no price, expired quote, no rate |
+| 14 New purchase form, duplicate, templates | B4, `LANE:plans` | The Add chooser group Plan ahead; Planning More, New purchase; the Plans page; the plan menu | Estimate in integer minor units, price not known yet, draft, grey dock, discard ask, Save fails, Offline; templates per space with a replace ask |
+| 15 New expense or event form: components, stages, deposit | B5, `LANE:plan-estimates` | Planning More, New expense or event; Edit plan on a plan with costs | Component and stage editors, deposit as cash out, booked stage, live lines that never block Save, first revision at creation |
+| 16 Plan detail page | B4, `LANE:plans` | A plan row; an occurrence sheet of a stage (Open plan) | Estimate, Funding, Payments, Components, Details, History; Cancel, Reactivate, Delete ask; a stale plan reads This plan is no longer available |
+| 17 Estimate breakdown and revision sheet | B5, `LANE:plan-estimates` | The Estimate and Quote cells, cost rows, and Revisions rows of the plan page | Components, Totals, Range, Quote, Why it changed, live Effect line, Revisions; recorded payments never change; a reader sees the sheet without fields |
+| 18 Plan funding sheet | B5, `LANE:plan-estimates` | The Funding cells, the Assign money capsule, and the next action Assign money; the Planning goal row | Cash pool and the goal as sources, availability, Funded, Shortage, over-assigned; release on cancel or delete; one allocation store feeds the page, the summary, the sheet, and the goal row |
+| 19 iPad adaptive workspace | B9, `LANE:ipad` | Panel: Content width, Sidebar | Five profiles, sidebar visible, overlay, or none, two panes on Transactions, dashboard columns, popover, large, and form sheets, keyboard and pointer. Panel: Content width (seven profiles) and Sidebar (Default, Open, Closed) |
+
+The existing Save fails and Offline toggles of Records and entry govern every new write flow of rows 1 to 6 and 12 to 18. Ask AI writes no record, so Save fails does not apply there.
+
+### Components and native candidates
+
+| HTML surface | Native candidate | Notes |
+| --- | --- | --- |
+| Budget editor, envelope, and category levels | A `NavigationStack` sheet with a `Form`; a decimal `TextField` for the limit; `Button` in `.safeAreaInset(edge: .bottom)` for Save budget; `confirmationDialog` for Remove | The check group is a `Section` of `Label` rows; a grey Save keeps its reason in `accessibilityHint` |
+| Occurrence sheet and its levels | A sheet with `.presentationDetents`; grouped `Button` rows; `DatePicker` for On a date; `confirmationDialog` for Approve and Delete | The status line is a `status` element; groups follow the DESIGN.md section 5 order |
+| Repeating payments block and rule sheet | A `Section` of `NavigationLink` rows with a state `Label`; a sheet for the rule | State is a word plus a symbol, never colour alone |
+| Subscription form and levels | A `Form` with `Toggle`, `DatePicker`, and a `Picker` pushed as a `NavigationLink` for currency, repeat, category, and account | The live yearly line is a `Text` below the amount field |
+| Subscription page and list sheet | A `ScrollView` of grouped cards with a state `Label`; a `List` in a sheet for the groups | More is a `Menu` whose items follow the state table |
+| Plans page and Planning block | A `List` with `Picker(.segmented)` for All, Purchases, Expenses; `NavigationLink` rows; a custom `Capsule` funding track | The track is an `accessibilityElement` with text such as Assigned 300.00 of 1,600.00 |
+| Plan detail page | A `ScrollView` with sections; `Menu` for Edit, Duplicate, Save as template, Cancel, Delete; a prominent `Button` for Record payment | Delete and Cancel ask first |
+| New purchase, New expense or event, component, and stage editors | A `Form` with `Stepper` or a numeric `TextField` for quantity, `Picker` for category, currency, and kind, `DatePicker` for dates, `Toggle` for flags | The total line is updated in place; Save is grey, never disabled |
+| Estimate and Funding sheets | A `Form` with `LabeledContent` rows, a `TextField` per source, and a revisions `List` | The Effect line is `accessibilityLabel` text, not a colour change |
+| Ask AI review | A large sheet `Form` with a docked Send; Choose another route is a separate `Button` | Cost rows read Amounts are hidden in hidden mode |
+| Ask AI run, refusal, and failure | The VeyrandiUI orb, a card `VStack`, `Button` for Stop and Retry; a `role="alert"` equivalent through an accessibility announcement | A late reply after Stop is ignored by a run id |
+| Answer card, Coverage, and Evidence | A card `VStack`; `DisclosureGroup` for Coverage; a sheet for Evidence | Each Evidence button names its claim |
+| Scope sheet | A `Form` with `Picker(.inline)` for period and currency, `Toggle` rows for spaces and domains | Cancel with a change asks first |
+| Readiness block | An inline card with a reason `Text` and `Button` rows; Open Settings uses the system settings URL | Check again re-reads the system state |
+| Import: file, map, review, done | `.fileImporter`, a `Form` with `Picker` menus per column, a `List` of rows, a result `List` | XLSX and QFX parsing needs a library or a parser decision (see the open items) |
+| iPad shell | `NavigationSplitView` with a sidebar `List`, a content column, and a detail column; `.popover`; `.sheet` with `.presentationSizing(.form)`; `.keyboardShortcut`; `.hoverEffect`; `horizontalSizeClass` | The width thresholds 700 and 1100 pt are prototype values for the native slice to confirm |
+
+### Deferred and still partial
+
+- Budget cycle, carry-over, and cash assignment are drawn as static cells with a footnote (P2). A typed category cannot be an envelope.
+- Plans: deposit return and retention, plan hold and archive, filters and search, scenarios and comparison, and denied-access states are P2. There is no goal form or goal page; funding sources are the cash pool and the one fixture goal.
+- Plan edits: a record saved against a later slot of a plan that is then split stays on the old plan. A postponed row of a plan with the Create a draft policy keeps its draft row on the original day. Swipe actions, a context menu on Upcoming rows, a Handled group, attention filters, and catch-up on resume are P2.
+- Subscriptions: the price-change history view, cost views by due and paid, service templates, and discovery are P2. There is no per-subscription reminder; Remind me opens the global Lead time. A date field accepts 2026 only.
+- Ask AI: the model picker, usage and spending limits, run history, and follow-up threads are P2. Save fails does not apply. The fixture model correction rule (one currency unit) is a fixture policy.
+- Import: transfer pair review for QIF and OFX transfer rows is P2 (they import as ordinary records with a note). A protected workbook fails with its own sentence and has no password prompt.
+- iPad: Ask AI as a split view, a pointer drag for dashboard reorder, and a shortcut settings page are deferred. Only the two lead line charts and the flow diagram follow the wider lead.
+- Not proved by the Node harness or the browser shots: VoiceOver reading order, native materials, real keyboard insets, real hover, a real file picker, a real Apple Intelligence state, the live orb frame rate, and a native split view.
+
+### Open owner questions and proposals
+
+- Budget envelopes for typed categories need the chart model to know typed categories (open).
+- A refundable deposit counts as spent in Overview until the refund is recorded. Excluding it needs a refund link (open).
+- The Ask AI answer total leaves a GEL record out when the GEL rate is missing, while Analytics keeps the accepted historical EUR value (open).
+- An Ask AI approval is stored on each Send, so with the review switch off a repeat question on the same route, scope, and price date is sent at once (proposal).
+- The example price list for the cost row is a fixture; the real source and update rule are not decided (open).
+- Import: statement import stage S1 or slice 4, the opening balance of an account created from a file (the day before its earliest row), and how XLSX and QFX are parsed natively (open or proposal).
+- A prepaid period that does not renew ends the subscription, and Apply from Next charge means the first charge after today (proposal).
+- Plans: drafts are left out of the summary, and a plan keeps one currency for its stages (proposal).
+- iPad: the 700 and 1100 pt thresholds, the overlay sidebar, and the two-pane Transactions are proposals; the contract is DESIGN.md section 11.
+
+## P1 slice B1: budget create and edit (2026-10-10)
+
+Closes the P1 row "Budget create and edit, with allocation warnings; Edit budget and Set a budget wiring" (F-030, F-031, F-032). Code lives in the `LANE:budget JS` block, after the records lane. The lane also owns the shared P1 registries that the later P1 slices push into.
+
+### Entry points and levels
+
+- Planning More: `Edit budget`, or `Set a budget` while the space has no budget (writers only). A shared space or a fresh Personal space gets the same item in its More, because their Planning has no Month calendar group of its own.
+- Planning without a budget (Personal demo): the lead shows `No budget yet`, one sentence and the capsule `Set a budget`. No Remaining hero, no pace chart. Upcoming, Trips, Subscriptions and Goals stay below. A read-only space reads `This space has no budget.` and the read-only line, with no capsule. Hidden amounts keep the capsule and show no figure.
+- The budget scope sheet (the info button of the Planning caption) ends with an `Edit budget` button for writers. The editor is a level above the scope sheet: Cancel, Save and Discard return to it, and it shows the new envelopes.
+- Another space and a fresh Personal space: a `Budget` block on Planning (name, `Spent of limit`, the envelope bar, the scope line) with an `Edit budget` or `Set a budget` row. A space with a budget is treated as a space with content, so its Planning shows the lead, Upcoming and the block instead of the empty-space page. An empty space with no plans keeps its empty page and reaches `Set a budget` through More.
+- Levels: `bud:edit` (scope cells, Envelopes, Check, Remove budget, docked Save budget), `bud:env` (category, Limit field, Spent so far, Check, Remove envelope; Done), `bud:cat` (radio list of the unused built-in expense categories).
+
+### Rules
+
+- One envelope per built-in expense category. A typed category cannot be an envelope, because the charts know only the built-in ones. Cycle, carry-over and cash assignment are not drawn (P2): the editor shows `Month · September 2026`, `EUR` and `Expense limit` as static cells.
+- Limit is parsed with `recParseAmount(text, 'EUR')`. Save is grey with the reason: the first envelope with a bad or empty limit (named), `Add at least one envelope.`, or `No changes to save.` A grey Save moves the focus to the envelope that blocks it. Typing patches the help line, the Check group and the Save button in place.
+- Check group (never blocks Save): limits above income this month, or no income; limits above eligible cash; an envelope below what it already spent (the envelope still saves); categories with spending and no envelope. Cash is `recAccountsTotal()` in the Personal demo space (the demo total plus accounts added in this preview) and the sum of included, non-archived, non-debt accounts converted to EUR in another space (`budCash`); a missing rate skips the cash warning. Spent comes from the month records of the open space up to 24 Sep, refunds reduce it.
+- Write path: `recWrite` only, so the review-panel Save fails toggle refuses Save, Remove and Undo, and keeps the draft with the banner `Could not save` and Retry. Offline marks the budget `pending` and the notice reads `Budget saved. Waiting to sync.` Undo (notice on Planning) restores the previous budget through `recWrite` as well. Remove budget asks first.
+- Stores: `BUD.by[key]` with key = space id, and `personal:fresh` for a fresh Personal space. The Personal budget derives `input.envelopes` for the demo ledger (D is always the Personal ledger), so the hero, pace chart, envelopes, Cover donors and the scope sheet follow. The scope sheet text that named the three fixture categories is now built from the envelopes (`budIncluded`).
+- Cover with fewer than two envelopes (no donor) shows the existing sentence `Select a source envelope and use a positive amount within the source envelope available limit.` and a disabled review button. A stale Cover form for a removed envelope closes instead of throwing.
+
+### Review panel
+
+Row `Budget`: `Fixture budget` and `No budget` (acts `p1:bud-fixture`, `p1:bud-none`). The existing Save and Connection rows of Records and entry govern every new write.
+
+### Shared registries (for the later slices)
+
+`P1_RESET`, `P1_RESET_TRANSIENT`, `P1_APPLY`, `P1_PANEL_ROWS`, `P1_DIRTY`, `P1_SPACE_BLOCKS`, `P1_SPACE_HAS` (new: a space with content for Planning without a budget), `P1_MENU_ITEMS.planning`, `P1_CHOOSER`, `P1_PLANNING` (`{after, html}` or `{wrap: 'goal', fn}`), with `p1PlanningBlocks`, `p1NoticeMarkup` (a notice with `p1: true` shows at the top of Planning), `p1AskDiscard` (`p1-keep`, `p1-discard`) and `p1Leave` (back to the sheet that opened a form, or close). A form level calls `p1Sheet(...)` so it is marked as a P1 form level, and a closing level with a dirty store asks first.
+
+### Hooks outside the lane
+
+One short line each, comment `LANE:budget`: `clearLedgerEdits`, `applyLedgerEdits`, `resetTransient`, `renderPanel` (markup and click), `screenPlanning` and `privatePlanning` (first line, and the return line), `rootMenuGroups`, `recSpaceHas`, `recSpacePlanning` (the notice and `p1SpaceBlocks`; an in-place hook instead of the reassignment that the contract named, so the Upcoming markup exists once), `budgetScopeDetail` (the dynamic included line and the Edit budget button), `coverForm` and `review-cover` (no donor, removed envelope). Three blocks of Planning moved into named constants so the no-budget screen reuses them: `plUpcomingBlock`, `plGoalBlock`, `plHiddenUpcomingBlock`. The `ST_NA` copy for the Edit budget stub is deleted.
+
+### Limits
+
+Memory only; a reload restores the fixture. No clock. One budget per space and month. A typed category cannot be an envelope. The envelope order is the order of creation. The Undo notice also shows on the Transactions list while it is set, as the other notices do.
+
+### Tests changed on purpose
+
+None of the existing tests changed. `tools/tests/test_root_mockup_p1.py` holds `BudgetTests`, `RegistryTests` and `P1HygieneTests`. The contract expected the Health envelope to show 18.03 spent (the Pharmacy record alone); the September ledger also holds a Clinic record of 30.00, so Health spent is 48.03 and the test states that figure.
+
+## P1 slice B2: occurrence actions and the plan lifecycle (2026-10-10)
+
+Closes the P1 rows "Occurrence actions: Approve, Skip, Postpone, Record early, link an existing record to a plan, one payment covering several plans" (F-004, F-022, F-037, F-039) and "Edit, pause, resume and end a plan or rule; edit-this-or-future choice; month-end clamp" (F-036, F-004, J-022). Code lives in the `LANE:occurrences JS` block (and a one-rule `LANE:occurrences CSS` block), after the budget lane.
+
+### Entry points and levels
+
+- Every Upcoming row of a plan-like payment (Planning agenda, Overview, the month sheet, the Planning of another space, the Transactions Planned filter, and the hidden-amounts rows) routes to `rec-plan:<planId>:<iso>`, which opens the occurrence sheet (key `rec:plan`, title `Planned payment`). The three fixture plans are now seeds (`OCC.seeds`: Weekly groceries, Rent monthly on the 1st, Gym monthly on the 5th). Their rows replace the fixture rows with the same day, amount and order, so `D.upTotal` stays 828.89 and `D.upcoming` keeps 6 rows. The long-names fixture keeps its suffix.
+- The Planning block `Repeating payments` (between Upcoming and Trips and events; also on the Planning of another space) lists the rules with a repeat line, the next payment and a state word with a symbol: `Active`, `Paused since 24 Sep`, `Paused until 20 Oct`, `Pauses from 1 Oct`, `Ends after 31 Oct`, `Ended 30 Sep`. A row opens the rule sheet (`occ-rule:<planId>`, title `Repeating payment`): the same cells with `Next payment`, no occurrence actions. The block is absent without a repeating payment. A plan that was split by Edit this and later is listed once (the newer half).
+- The record page More menu has `Link to plans` (writers; a record that has free amount and no plan of its own). The record page lists the plans that a record pays under `Plans`, each with `Unlink`.
+- Sheet body: payee, status line (`role="status"`, symbol and word: Planned, not paid; Remaining {amount}; Approved; Paid; Skipped; Postponed to {date}; Overdue; with `Waiting to sync.` while Offline holds a change), the cells (Amount with About when estimated, Due date with `Moved from the 31st to the last day of the month` when clamped, Repeats with the clamp rule, `Plan status` for a paused or ending plan, When due, account, category, note), `Payments` (records and links that cover the occurrence; a link has `Unlink`), then the action groups in the order of DESIGN.md section 5: `Approve` (primary; only a fixed amount that is due) and `Record payment` or `Record early`; `Link a record`, `Postpone`, `Skip this payment` (or `Restore this payment`, or `Back to {date}`); `Edit plan`, `Pause plan` or `Resume plan`, `End plan` (the last two only for a repeating plan); `Delete plan`. A read-only space shows the facts and the payments, no group.
+- Levels (all return to the occurrence sheet; Back returns the focus to the cell that opened the level): `occ:postpone` (Tomorrow, In a week, On a date), `occ:link` then `occ:alloc` (amount to link, default is the smaller of what the record has free and what the payment still plans), `occ:scope` (This payment only, This and later payments) then `occ:one` (Amount, Due date, Note) or the entry form with `UI.entry.planEdit`, `occ:pause` (Until I resume, Until a date), `occ:end` (After this payment, Today, On a date), and `occ:linkrec` from the record page (one amount field per unpaid occurrence of the space, up to eight, with a live `Left on this record` line).
+
+### Rules
+
+- Statuses follow contract 3.2. An approved record that is moved to Trash stops counting, so the occurrence returns to planned (a skipped or approved row never hides an unpaid occurrence for good). Links to a trashed record pay nothing.
+- Approve asks first (the body names the amount and date, the hidden variant names the date only), then saves one actual record through the records writer, and the status becomes Approved. It has no undo. A second tap adds no second record.
+- Record early: a payment that is not due yet is recorded today (`planDate` stays the slot, so the row leaves Upcoming or keeps `Remaining`). This changes the earlier behaviour, where the record carried the due date.
+- Postpone moves the row to the new date and names the old one (`Postponed from 1 Oct`); the slot key never moves, so the next slot of the rule is unchanged. Tomorrow and In a week count from the later of today and the due date, so the new date is always after the due date. A date beyond 7 Oct removes the row from the 14 day window.
+- Link: the sum of the links of a record is at most its amount, and each link is at most what is still planned on its occurrence. A link adds no record and moves no balance. Candidates are the records of the open space with the same direction, not a transfer or a refund, not saved against a plan, with free amount, within 45 days of the due date (the Personal demo ledger lists the fixture records too).
+- Edit: a non-repeating plan, the first slot and a rule edit in place. A later slot of a repeating plan asks for the scope. This payment only stores an override (amount, note, and a later date that behaves as a postpone). This and later payments ends the old plan the day before and starts a new plan (`prev` set) at the chosen date. Saved records are never changed.
+- Pause stores `{from, to?}` ranges: paused slots disappear without backlog (catch-up is not offered). Resume asks first and ends the open range today. End sets the last allowed date (inclusive). Dates are checked as in the other forms.
+- Month-end clamp: the repeat level shows `When the month has no such day` (use the last day, or skip that month) when the intended day is above 28. A monthly plan on the 31st gives 30 Nov and 31 Dec with the first choice, and 31 Oct and 31 Dec with the second.
+- Every write goes through `recWrite`: Save fails keeps the state, shows `Could not save` with Retry (focus on Retry), and Retry applies the change once; Offline marks the change pending. Skip, Postpone and Link also set an Undo notice on Planning.
+- Hidden amounts: the sheet and its levels without money (Postpone, Pause, End, Scope) keep working and show names, dates and status words; Link and Change this payment open the shared `Amounts are hidden` sheet; Approve confirms by name and date.
+
+### Extension points for the later slices
+
+`OCC_PLAN_SOURCES` (functions `(id) => planLike | null`), `OCC_GROUPS` (`source => (plan, iso, rule) => html` for the plan-level groups), and the helpers `occStatus`, `occRow`, `occAmount`, `occDraftFor`, `occCommit`. An undated stage uses the key `open`: the sheet reads `No date` and offers Record payment and Link a record only.
+
+### Hooks outside the lane
+
+One short line each, comment `LANE:occurrences`: `selectReviewScenario` (derives through `applyLedgerEdits`, so the seeded rows exist after a scenario change), `recFormTitle`, `recFormBody` (the type control and Choose method are hidden for Edit plan), `recAskDiscard` (a changed Edit plan offers Keep editing and Discard only), the hidden Upcoming rows of Planning and Overview (route to the occurrence sheet), and the deleted `recPlanBody`, `rec-plan`, `rec-plan-delete`, `rec-plan-delete-keep`, `rec-plan-delete-confirm` (replaced by `occ-delete`, `occ-delete-go`, `occ-delete-keep` and the lane's `rec-plan`). Wrapped by reassignment, once each: `recPlanDates`, `recPlanPaid`, `recPlanLine`, `recPlanItems`, `recPlanPay`, `recUpRow`, `recRepeatBody`, `recSavedBody`, `recLarge`, `closeSheet`, and `REC_TYPES['Planned payment']` (`save`, `saveLabel`, `saved`).
+
+### Limits
+
+Memory only; a reload restores the fixture. No clock. Swipe actions and a context menu on rows, a Handled group, attention filters and catch-up on resume are not built (P2). A link, a postpone or a skip can be undone from the sheet or the notice; an edit cannot. A record that was saved against a later slot of a plan that is then split stays on the old plan. A postponed row of a plan whose policy is Create a draft keeps its draft row in Transactions on the original day. An edited transfer plan re-reads its amounts from the form. Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+
+### Tests changed on purpose
+
+In `test_root_mockup_records.py`: the plan sheet test and the Russian levels test use `occ-delete`, `occ-delete-keep` and `occ-delete-go` (the handlers moved); the Record payment test and the planned transfer test expect today as the record date of a payment that is not due yet (Record early); the pay capsule test picks its own plan, because the seeded rows carry the same capsule; the Russian levels test lists only the plan rows that it created, because the seeded rows hold fixture names. In `test_root_mockup_audit_p3.py` the agenda row test reads the seeded row under its new key `occurrence:seed-groceries:2026-09-26`, and its click now opens the occurrence sheet instead of the generic detail. In `test_root_mockup_more_menu.py` the record menu list gains `Link to plans`. `tools/tests/test_root_mockup_p1.py` holds `OccurrenceTests`, `PlanLifecycleTests`, `OccurrenceExtraTests` and `OccurrenceFailureTests`, and `P1HygieneTests` covers the new lane.
+
+## P1 slice B3: add and edit a subscription, and the subscription lifecycle (2026-10-10)
+
+Closes the P1 rows "Subscription lifecycle: trial, prepaid, fixed term, paused, cancelling, ended, reactivation" (F-060, F-061, F-062) and "Add or edit a subscription from the app" (F-060, F-061). The stubs `Pause`, `Cancel subscription` and `Open merchant` (and the `Not available in this preview` level behind them) are gone. Code lives in the `LANE:subscriptions JS` block (and a one-rule CSS block), after the occurrences lane.
+
+### Entry points
+
+- Writers only. The Add chooser has the group `Plan ahead` with the tile `Subscription` while Planning is the screen; the Planning More menu (Personal and every other space) has `Add subscription`; the Subscriptions list sheet has an `Add subscription` button; a space or a Personal ledger with no subscription shows the block `No subscriptions yet` with an `Add subscription` cell; the subscription page More menu has `Edit subscription`; the occurrence sheet of a renewal has `Edit subscription`. A read-only space shows none of them.
+- The Subscriptions block header opens the list sheet (`sub:list`): the button `Add subscription`, then the groups `Active` (active, trial, prepaid, fixed term), `Paused and ending`, `Ended` and `Archived`, each row with its state words. Under the block a cell `Paused, ending and ended` with a count opens the same sheet (shown only when such a subscription exists).
+- The page `subscription:<name>` is rebuilt: the merchant mark, the charge amount in its own currency as the hero, a caption (`Monthly · renews 2 Oct`, or `{interval} · next {date}` for any other schedule), a state chip with a symbol and a word, a second line with the dates of the state, then `Coming up` (the next charge with `Renews` or `First charge`, `Trial ends`, `Access ends`; the next charge opens its occurrence sheet), `Payments` (this payee's records of the month), `Terms` (`From 1 Oct · 12.00 monthly`, one row per term), `History` and the actions of the state.
+- Action arguments are subscription ids, not names (the contract said names): seeds use a slug (`internet`), a new subscription uses `u1`, `u2`. The page route stays `subscription:<name>`.
+
+### The form (`sub:form`; levels `sub:cur`, `sub:repeat`, `sub:cat`, `sub:acct`)
+
+Amount, Currency row, a live line (`About 119.88 a year`, or `Free until 1 Oct, then 9.99 monthly, about 119.88 a year`, plus `No rate for GEL. Left out of the total.` when the currency has no rate), Name, Price varies (Lowest and Highest, with the rule lowest <= amount <= highest and `Estimated` renewal rows), the Schedule group (Repeats, Free trial, Prepaid, Fixed term), the date fields of the switches that are on, Next charge (absent while a trial is on, and for a prepaid period that does not renew), Started on, Category, Account, Remind me (opens Settings, Lead time), Website, Note. Edit adds `Apply from` (Next charge, Today, On a date) as soon as the amount, the currency or the schedule differs from the stored term. The dock is grey with the first reason, never the `disabled` attribute; a field is marked after the first input or the first tap on Save. Free trial and Prepaid are exclusive and the helper line says which one turned the other off.
+
+Validation (first failing field wins): name (required, 80 characters, unique among subscriptions that are not archived, case-insensitive), amount, range, repeat (custom 1 to 365, day 1 to 31), trial end and first charge (today or later, first not before trial end), prepaid until (today or later) and next charge after it, next charge, access end (today or later and not before the first or next charge), started on, apply date, account, website. A bad draft creates no row, no record and no store entry. Back inside a level never asks; Cancel or Close with a changed draft asks `Discard changes?`, and Keep editing keeps the typed text.
+
+### Model
+
+`SUB.items[space key]` holds subscriptions; the key is the space id, with `personal:fresh` for a fresh Personal space (the same split as the budget). The Personal demo ledger is seeded from `FIXTURE_INPUT.subs` (five subscriptions, monthly, with the next dates of the fixture); another space and a fresh Personal space start empty. A subscription holds `terms`: effective-dated conditions `{from, cur, minor, interval, anchor, until?}`. Each term is projected to one plan-like payment (`source: 'subscription'`, id `sub-<id>` for term 0 and `sub-<id>~<k>` for term k, registered in `OCC_PLAN_SOURCES`), so the occurrence sheet of B2 (Approve, Record payment or Record early, Link a record, Postpone, Skip) works on a renewal, and a payment stays with its slot because ids never change. `OCC_GROUPS.subscription` replaces the plan group with `Open subscription`, `Edit subscription`, `Pause` or `Resume`, and `Cancel subscription`; the plan actions (Edit plan, Pause plan, End plan, Delete plan) are never offered for a renewal.
+
+State, first match wins: archived, ended (an end date reached, a cancel date reached, a fixed term over, or a prepaid period that does not renew and ran out), paused, cancelling (a cancel date still ahead), trial, prepaid, fixed term, active. D.subs lists active, trial, prepaid, fixed term and cancelling subscriptions; the totals (`D.subsMonth`, `D.subsYear`) count active, prepaid, fixed term and cancelling only, in integer minor units with half-even rounding (weekly x 52 / 12, quarterly x 4 / 12, yearly / 12, custom by its unit), converted to EUR. A currency without a rate stays in the list with `No rate for {cur}. Left out of the total.`, has no Upcoming row and no share. The renewal rows of the next 14 days come from the same projection and replace the fixture `renews` rows with the same day, amount and order (`D.upTotal` stays 828.89; the long scenario keeps its suffix); their label is `Renews` or `First charge`.
+
+### Lifecycle
+
+- Pause (`sub:pause`): Until I resume or Until a date (after today). `pause = {from: today, to?}`. Charges inside the range disappear and later dates do not shift. Resume is one action (`pause.to = today`). Both offer Undo.
+- Cancel (`sub:cancel`): the intro says Veyrandi stops tracking and does not cancel the service with the provider. The choices are the end of the period (access until the day before the next charge; absent when no charge is left), Today, and On a date. The state is cancelling until the date, then ended (derived, no timer); a cancelling subscription is costed until then and has no charge after the date. Keep subscription clears the date; Access has ended asks first and ends it today.
+- Reactivate (`sub:form`, mode reactivate): Amount, Repeats and Next charge (today or later). Same identity: the earlier terms end the day before the old end date, a new term starts, the cancel, end, pause, trial, prepaid and term data are cleared, and earlier payments and terms stay.
+- Archive (asks first), Restore, Delete permanently (archived only, asks first; a seed id is kept in `SUB.deletedSeeds` until the scenario reset). Recorded payments stay in every case.
+- Open merchant: with a saved website a sheet `Open {name}'s site?` and a button `Open website` that closes the sheet with the notice `Preview: the browser is not opened.`; without one `No website is saved.` and, for writers, `Edit subscription`.
+- Edit with a changed price, currency or schedule adds a term from the chosen day (Next charge is the first charge after today, Today, or a date), drops terms that would start on or after it, and never touches recorded payments. A change on the first day of a term replaces that term. A change that does not touch money edits in place (a moved first charge or next charge re-anchors the schedule).
+
+### States
+
+Hidden amounts: the form, Edit and Reactivate open the shared `Amounts are hidden` sheet; Pause, Resume, Cancel, Keep, Archive, Restore, Delete and Open merchant keep working; rows, the page and the list show names, state words and dates and no amount, yearly figure, share fill or percentage. Read-only: no Add, no menu item except Open merchant, no capsule, no field; rows and the page still open with the same facts. Other space: its own store, no seeds, its own block (header with the totals, rows, the `Paused, ending and ended` cell, `Add subscription`) and its renewals in its Upcoming. Failure: every write goes through `recWrite`; Save fails keeps the draft or the state and shows `Could not save` with Retry (in the open level, or on the page when none is open; focus on Retry); Offline marks the subscription pending and the notice reads `Subscription saved. Waiting to sync.`; Undo (a notice on Planning and on the page) restores the list as it was and goes through the write path too. Russian covers every level.
+
+### Hooks outside the lane
+
+`subscriptionISO` accepts an ISO date and any month (and an empty value sorts last), comment `LANE:subscriptions`. In the planning lane the page, its handler `subscription`, the handler `pl-sub-noop` and the `MENUS['pl-sub-menu']` entry were deleted; the lane defines them again. Wrapped by reassignment, once each: `recPlanDates` (the start of a term, a trial or a prepaid period), `recPlanItems`, `recUpRow`, `recLarge`, `closeSheet`, `deriveFixture` (the totals count costed states only), `sectionDetail` (the block header opens the list sheet), `plSubRow`. No hook line is duplicated (P1HygieneTests checks).
+
+### Limits
+
+Memory only; a reload restores the fixture. No clock (today is 24 Sep). No provider is contacted, and Veyrandi never claims that the service changed. The price-change history view, cost views by due and paid, service templates and discovery are P2. Renewals are not offered in the `Link to plans` picker of a record (the list reads the plans of the open space only); a record is linked from the occurrence sheet instead. A year other than 2026 is not accepted in a date field; a charge that falls in 2027 shows its year. Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+
+### Tests changed on purpose
+
+`test_root_mockup_more_menu.py`: the Planning menu lists `Add subscription` for a writer, and the subscription page menu lists `Edit subscription`. `test_root_mockup_localization.py`: the Internet renewal row now opens the occurrence sheet, which writes the due date with the weekday (`пт, 2 окт.`). In `test_root_mockup_p1.py`: the fixture rows of Upcoming now carry plan ids `sub-music-streaming`, `sub-internet` and `sub-mobile-plan`; the long-scenario occurrence test reads the `seed-` rows only; the check that `recPlanDates` is reassigned once now reads the occurrences lane.
+
+## P1 slice B4: Plans screen, Plans summary, Plan detail, New purchase (2026-10-10)
+
+Closes the P1 rows "Plans screen (All, Purchases, Expenses) with next action", "Plans summary: estimated, assigned, paid, cash need, exposure", "Plan detail page" and "New purchase form; duplicate and templates" (F-200, F-201, F-203, F-207 as far as this slice reaches). Code lives in the `LANE:plans JS` block (about 700 lines) and a small `LANE:plans CSS` block. No `Not available in this preview` placeholder is left for these rows.
+
+### Entry points
+
+- The Planning block `Plans` (after `Repeating payments`, before Trips and events): the header and the chevron open the page, up to three rows in plan order, a total in the header, the footer `{shown} of {count}`. With no plan the block says `No plans yet. Plan a purchase before you pay for it.` and, for writers, the creation capsules. A space or a fresh Personal space with no data shows its own empty state, as before; the block appears once it holds a plan (`P1_SPACE_HAS`), and the creation paths still work from the empty state through More and Add.
+- The Planning More menu (Personal and every other space) has `Plans` for everyone and `New purchase` for writers. The Add chooser has one group `Plan ahead` with the tiles `Subscription` and `New purchase` (writers). The Plans page lead and its empty state offer one capsule per creation entry. Every creation surface renders the registry `PLN_CREATE` (`{id, label, icon, sub, action}`), so a later lane adds an entry in one place. A plan row opens `plan:<id>`; an occurrence sheet of a stage has the cell `Open plan`.
+- Back: the Plans page goes back to Planning (focus on the block header, or on More when the page came from the menu). The plan page goes back to the Plans page or to Planning, whichever opened it (`UI.plnFrom`), and the focus returns to the row.
+
+### The Plans page
+
+Lead: the title row, the estimated total as the hero, the caption `Estimated · {count} plans` (with `Partial` when a rate or a price is missing), two figure rows (Paid and Assigned; Still to pay and Exposure), the summary sentence, one line for each thing the figures leave out (`{n} without a price`, `{n} with an expired quote`, `No rate for {cur}: {n} left out of the total`), and the views `All`, `Purchases`, `Expenses` (an event counts as an expense). The More menu has `Show cancelled plans` (a checked item), `Templates`, and, for writers, the creation entries. Rows: the mark (category glyph when a category is set, else a Lucide mark), the name, `{Type} · {timing}` with a symbol and a word for a draft or a cancelled plan, the funding track with `Assigned {x} of {y}` (y is what is still to pay), the line `Next: {action}`, the target with `Estimated`, `Range` or `Quoted`, and the words `No price` and no number for an unresolved price. Order: the earliest unpaid dated stage, then the target date, then priority, then name; cancelled plans last and only when shown. A view with no result says `No purchases yet.` or `No expenses yet.` with `Show all plans` and the creation capsule.
+
+### The plan page
+
+Lead: the name as a chip, the target as the hero (`No price yet` for an unresolved plan), `{Type} · {category} · Quantity {n}` (the quantity only for a purchase), a status chip, the sentence `{paid} of {target} is paid. {need} is still to pay.` and, for a writer with an unpaid stage that has a price, the capsule `Record payment` (it opens the entry form for the first unpaid stage; Hidden amounts open it with an empty amount). Sections: Estimate (a cell for the target with the range, a cell for the quote with source, dates and confidence), Funding (Assigned, Still to pay, Shortage or Funded, and a track), Payments (one row per stage with its status word; the row opens the occurrence sheet of the stage, and the saved payments and links appear under `Linked records`), Components, Details (timing, priority, category, notes, the link or note as plain text, the trip) and History (`Created`, `Copied from {name}`, `Cancelled`). The More menu (writers): Edit plan, Duplicate, Save as template (only for a plan whose structure fits a template), Cancel plan or Reactivate, Delete plan. Cancel and Delete ask first and say that recorded payments stay; Delete removes the plan, its links and its allocations and keeps the records. A page for a plan that is gone reads `This plan is no longer available.`.
+
+### Model and calculations (shared with the next lanes)
+
+- `PS.by[space key]` holds the plans (the Personal demo ledger and a fresh Personal space have separate keys), `PS.templates[space key]` the templates, `FUND = {goals, alloc}` the funding data (the funding sheet of P1 slice B5 writes `FUND.alloc`; with no allocation `Assigned` is 0.00). The review panel row `Plans` (`Fixture plans`, `No plans`) restores the seeds or removes every Personal plan.
+- Seeds (Personal demo ledger only): `Laptop` (purchase, 1600.00 from `AN_LAPTOP`, one Payment stage) and `Tbilisi trip` (event, 900.00 from `TP.plan`, window 3 to 9 Oct, stages Flights 480.00 and Daily spending 420.00, partly paid by a link of 30.00 to the record `transport-14`). The stages have no date, so no seed adds an Upcoming row and `D.upTotal` stays 828.89 with six rows.
+- A stage is a plan-like payment `ps:<planId>:<stageId>` (registered in `OCC_PLAN_SOURCES`), paid through the occurrence sheet of the occurrence lane; its key is the due date or `open`. A dated stage of an active plan adds one Upcoming row in the next 14 days (`recPlanItems` is wrapped once). `OCC_GROUPS.plan` gives the occurrence sheet of a stage the one cell `Open plan`.
+- Estimate (integer minor units, half-even): a component line is quantity times price; an included component adds 0 but stays visible (`Included in price`); a percentage component reads the required base; required, optional, target. `plnEstimate` is the one place; a later lane wraps it. Quantity 2 at 100.00 with a separate delivery of 20.00 gives 220.00; flagged included it gives 200.00. An unknown price is `est.mode = 'unknown'`: no number, `Set a price`, and the plan adds nothing to the totals (never zero). An expired quote keeps its total and is named. A foreign currency converts with half-even rounding (GEL 150.00 at 0.35 is 52.50); a currency without a rate leaves the plan out of the EUR total with the qualifier.
+- Summary figures: estimated, paid (records and links of the stages), still to pay (target minus paid, floored at zero per plan), assigned (an assignment is consumed by payments first and never counts above what is still to pay), shortage, exposure (refundable deposit stages that were paid). `plnSummary()` returns them; the page, the block and the tests read the same function.
+- Next action registry `PLN_NEXT` (first answer wins): draft `Finish the plan`; unresolved `Set a price`; expired quote; an unpaid dated stage within 14 days `Pay on {date}` (`Pay {stage} on {date}` for a plan with several stages); unpaid money `Record the payment`; paid `All paid`. A later lane inserts its own rule before `Record the payment`.
+
+### The form (`pln:new`, levels `pln:cat` and `pln:cur`; title `New purchase`, `Edit plan`, `New plan` for the copy of a plan with a structure)
+
+Name, Category (a radio list of the built-in expense categories and None), Quantity, the switch `Price not known yet` (hides the price fields), Price each, Currency (EUR, GEL, USD, RUB), Delivery or fees with the switch `Included in the price`, the live line `Total {amount}` (`Price not set` while the price is unknown; `No rate for {cur}. The plan is left out of the EUR total.` when the currency has no rate), Confidence, Timing (Flexible, By a date, Window), Priority, Notes, Link or note (200 characters, plain text, never opened), the cells `Save as draft` and `Save as template`, and the docked `Save plan` (`Save changes` for an edit). The dock is grey with the first exact reason (no `disabled` attribute); typing patches the total, the dock and its reason in place, so the caret stays. First failure wins, in field order: name (required, 80), quantity (a whole number 1 to 99), price, delivery, dates (2026, today or later), window order. A draft needs only a name; a draft with a bad date keeps the plan flexible. Cancel with a changed draft asks (the shared `Discard changes?` ask); Keep editing keeps the typed text.
+
+- Save: one `recWrite`. Success opens the plan page with the notice `Plan saved` and Undo (offline: `Plan saved. Waiting to sync.` and the plan is marked pending). Failure keeps the form with `Could not save` and Retry (focus on Retry). Undo restores the plans and the templates as they were, through the write path.
+- Edit: the fields of the draft are written back, the auto stage follows the new target, recorded payments never change. A plan with a structure that this form cannot edit (several stages or components, an expense or an event such as the Tbilisi trip) opens the event form of P1 slice B5 instead (`plnOpenForm` is wrapped); its costs are edited there and in the estimate sheet.
+- Duplicate: the same form with `Copy of {name}` and the line `Links, funding and payments are not copied.`; the copy has new ids, no links, no allocations, no payments, no revisions, `from` set, a history line `Copied from {name}`, status active (a copy of a draft stays a draft). A copy of a plan with a structure keeps the components and the stages.
+- Templates (manual, per space): `Save as template` stores name, type, category, quantity, currency, price, delivery, priority and notes (no dates, links, funding or history); a taken name is refused (`A template with this name exists.`). The menu item of the plan page asks for a name in a small sheet. The Plans menu `Templates` lists them; a row opens a summary with `Use` and `Delete template` (asks). The form shows `Start from a template` when the space has one; replacing typed text asks first.
+
+### States
+
+Hidden amounts: no amount, rate, percentage, range or financial warning on the block, the page or the detail (tests check with a regex over the text); names, dates, status words, next actions and neutral tracks stay; the form, Edit and Duplicate open the shared `Amounts are hidden` sheet. Read-only: no creation entry, no menu item that changes data, no capsule, no field; rows and the detail still open. Other space: its own plans and templates, no seeds, never a Personal value. Russian: every key and message has a value. Save fails and Offline apply to create, edit, template save, cancel, reactivate, delete and undo.
+
+### Hooks outside the lane
+
+`isMenuOpener` (one condition for `pln-menu`), the shared registries of the budget lane: `P1_PLAN_AHEAD` (the tiles of the one `Plan ahead` group of the Add chooser; the subscriptions lane tile now joins it instead of making its own group) and `p1MenuItems` (a registry entry may return one item or a list). `sectionDetail`, `recPlanItems`, `recLarge` and `closeSheet` are wrapped by reassignment from the lane. No other line outside the lane changed.
+
+### Limits
+
+Memory only; a reload restores the fixture. No clock (today is 24 Sep). No provider is contacted. The estimate breakdown and revision sheet, the new expense or event form, components and stages editing, the funding editor and the goal row line were built in P1 slice B5, which wraps `plnEstimateGroup`, `plnFundingGroup`, `plnComponentsGroup`, `plnCancelAsk`, `plnDeleteAsk` and `plnStagesGroup`. Deposit return and retention, plan hold and archive, plan filters and search, scenarios, and denied-access states stay P2. Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+
+### Tests changed on purpose
+
+`test_root_mockup_p1.py` (B2 tests): the Tbilisi seed adds one link (`ln-pln-1`) to `OCC.links`, so the B2 tests that count links count only the links that they made.
+`test_root_mockup_more_menu.py`: the Planning menu lists `Plans` for everyone and `New purchase` for a writer, so the expected lists gain those items (a read-only space gains `Plans` only).
+
+## P1 slice B5: New expense or event, Estimate breakdown and revision, Plan funding (2026-10-10)
+
+Closes the P1 rows "New expense or event form: components, stages, deposit", "Estimate breakdown and revision sheet" and "Plan funding sheet: assigned, unassigned, shortage" (F-202, F-203, F-204, F-206, F-207 as far as this slice reaches). Code lives in the `LANE:plan-estimates JS` block (about 600 lines). It adds no CSS: every surface is built from `stCell`, `stGroup`, `recField`, `recDock` and `plnSeg`. No `Not available in this preview` placeholder is left for these rows.
+
+### Entry points
+
+- New expense or event: the registry `PLN_CREATE` gets a second entry, so the Planning More menu, the Add chooser group `Plan ahead`, the Plans page menu and the empty states of the Plans page and the Planning block offer it with no other edit (writers only). Edit plan on a plan with costs and stages (an expense, an event, a purchase with more than a delivery cost) opens the same form with the title `Edit plan`.
+- Estimate sheet: the cells `Estimate` and `Quote` and the cost rows of the plan page, the row `Add a cost` of a plan with no costs, and the rows of the new `Revisions` section (they open the sheet with the history in view). A reader opens the same sheet without fields and without the dock.
+- Funding sheet: the three cells of the `Funding` section, the capsule `Assign money` on the plan page lead (writers, active plan, money still to pay) and the next action `Assign money` (a shortage on an active plan; `PLN_NEXT` gets the rule before `Record the payment`). A reader opens the sheet without fields.
+
+### The event form (`pev:new`, levels `pev:cat`, `pev:cur`, `pev:trip`, `pev:comp`, `pev:stage`)
+
+Type (Expense, Event), Name, Category, Timing (Flexible, By a date or Event date, Window), Trip or event (a level that lists `TRIP_OPTIONS` and None; the link only labels the plan, so a record linked to a stage and to the trip is one record), Priority, Currency (new plans only), the group Components, the switch `Price not known yet` and the field `Estimate` (both only while the plan has no cost), the group Payment stages (`Add a payment stage`, `Add a deposit`), live lines, Notes, `Save as draft`, and the docked `Save plan` (`Save changes` when editing). The dock is grey with the first exact reason; a tap on a grey Save marks the field and moves the focus to it. Validation order: name, dates, estimate (`Add a cost or enter an estimate.`).
+
+- Live lines (patched without a redraw): `Estimated {amount}` (`Price not set` while a price is missing, `Partial: no rate for {cur}`), `Stages add up to {x}`, and the notes that never block Save: `Stages add up to {x}, more than the estimate {y}.`, `{x} of the estimate has no stage yet.`, `A payment is due after the event: {stage}.`. With a stage that follows the estimate (auto), the over and rest notes are skipped.
+- Component editor: Name, Kind (Transport, Tickets, Service fee, Delivery, Tax, Contingency, Other), Quantity (1 to 99), Price each (empty means the price is not known: the row reads `Price not set` and the total is qualified), Currency level, the switches `Included in the price` and `Optional`, Assumption, `Remove component` (asks). Tax and Contingency show `Percent of required costs` (0.01 to 100, two decimals, stored as basis points) instead of quantity and price.
+- Stage editor: Name, Kind (Deposit, Payment, Balance), Amount, Due date (optional, today or later), the switch `Refundable` (on for a deposit added with `Add a deposit`; the helper says a refundable deposit counts as cash out, not as spending), the switch `Booked` with a required `Booking note`, `Remove stage` (asks). A stage that has payments keeps its date and cannot be removed. A stage with a due date inside the next 14 days is one Upcoming row; a missed deadline reads `Overdue` and creates no payment and no booking.
+- A plan with no stage of its own gets one `Payment` stage that follows the estimate. A draft needs only a name and is saved as `Draft`.
+- Save: one `recWrite` through `plnCommit`. Success opens the plan page with `Plan saved` and Undo; a first revision records the estimate. Failure keeps the form with `Could not save` and Retry (the existing `pln-retry`, focus on Retry). Offline marks the plan pending.
+- Discard: Cancel or the close button asks `Discard changes?` when the draft changed; Back from a level never asks; Keep editing keeps the typed text.
+
+### The estimate sheet (`pev:est`)
+
+Components (rows open the component editor; `Add a cost`), Totals (Required, Optional, Contingency when there is one, Target; `Partial: no rate for {cur}` and `Quote expired {date}` as qualifiers), Range (`Use a range`, Lowest, Highest; order low, target, high, with the footnote that the target is an assumption), Quote (Source, Observed on up to today, Valid until not before observed, Confidence), Why it changed (200 characters), a live Effect line (`Still to pay {before} to {after}. Shortage {before} to {after}.`), Revisions (newest first, signed change against the previous one, the reason) and the footnote `Payments you recorded do not change.` The dock `Save revision` is grey when nothing changed or a field is invalid. A plan with no costs edits a typed `Target`. Save appends a revision (a plan with no revision first gets its earlier estimate as the base row), replaces the estimate and the costs, and lets the stage that follows the estimate follow it; the ledger and the links are never touched (a test compares them byte for byte). Undo restores the plan and the assignments.
+
+### The funding sheet (`pev:fund`)
+
+`Still to pay`, Sources (the cash pool, and the Emergency fund goal for the Personal demo ledger only) with a field and `Available {amount}` for each, Result (`Assigned`, `Still to pay`, and `Shortage` or `Funded`), the line `This is more than the plan needs. The extra stays reserved until you release it.` when the assignment exceeds what is left, and `Expected income and credit are not counted.` An empty or zero field releases that source. A field above the availability of its source is refused with `This is more than the money available on {source}: {available}.`; the sum is not capped by the need.
+
+- One identity: `FUND.alloc` feeds the plan page, the Plans summary, the sheet and the goal row. Availability of a source for a plan is its balance minus what the other plans of the space still hold (`pevHeld`: payments consume the allocations of a plan in array order). Eligible cash is the total of the Accounts section for the Personal demo ledger (`recAccountsTotal`, 11,855.00) and the sum of the counted non-debt accounts for another space (`pevEligible`). The pure rule of F-204 is `pevFundCalc` (eligible 500, held 300, a request of 250 leaves a shortage of 50).
+- The goal row on Planning shows the line `Assigned to plans {x} · Available {y}` under the row once a goal is used.
+- Cancel a plan that holds money: the ask lists `Release {amount} from {source}` and offers `Cancel and release` (one write that cancels and releases) and `Cancel and keep reserved`; Delete releases everything and the ask says so; Reactivate restores nothing (the funding section says so). In hidden amounts mode the ask names no amount.
+- Write: one `recWrite`. Save fails keeps the previous allocations with Retry; Offline marks the allocations pending and the notice reads `Funding saved. Waiting to sync.`; Undo restores them. No account balance changes.
+
+### Hidden amounts, read-only, other space
+
+Hidden: the form, the estimate sheet and the funding sheet open the shared `Amounts are hidden` sheet (a regex test checks the plan page and the ask). Read-only: no creation entry, no capsule, and the two sheets show facts without fields. Other space: its own plans, its own cash pool, no goals, no seeds. Russian: every key and message has a value; the words `Deposit`, `Balance` and `Other` already mean a savings deposit, an account balance and a category group in Russian, so the stage and component kinds use their own messages (`pevDeposit`, `pevBalance`, `pevOther`, `pevSpent`).
+
+### Hooks and edits in the plans lane
+
+No hook line outside the lanes. Three lines inside the plans lane carry the marker `LANE:plan-estimates` because the contract needed a registry there: `PLN_ACTIONS` (capsules of the plan page lead; the lane adds `Assign money`), the line in `plnDetailBody` that renders them, and `plnDeleteAsk` (so Delete can be wrapped). Wrapped by reassignment, once each: `plnFigures` (adds `consumed`: paid minus refundable deposits), `plnOpenForm`, `plnCommit` and `plnUndo` (the snapshot of an Undo also holds the assignments), `plnEstimateGroup`, `plnComponentsGroup`, `plnFundingGroup`, `plnStagesGroup`, `plnStageStatus` (`Paid, refundable`, `Booked`), `plnCancelAsk`, `plnDeleteAsk`, `recLarge`, `closeSheet`. Registered: `PLN_CREATE`, `PLN_NEXT`, `PLN_ACTIONS`, `P1_RESET`, `P1_RESET_TRANSIENT`, `P1_DIRTY`, `P1_PLANNING` (a wrap of the goal block). The review panel gets no row.
+
+### Limits
+
+Memory only; a reload restores the fixture. No clock. No provider is contacted. A plan keeps one currency for its stages: changing the currency of a plan with stages reads the amounts in the new currency. A cost in another currency keeps its currency and the total converts; with no rate the total is `Partial`. A percentage reads the priced, required, non-included costs (not the other percentages). Funding sources are the cash pool and the one goal of the fixture; there is no goal page. Deposit return and retention, plan hold and archive, scenarios and comparison, and denied-access states stay P2. A cancelled plan with kept money can be released again from its funding sheet (set the fields to zero). Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+
+### Tests changed on purpose
+
+`test_root_mockup_p1.py` (B4 tests): the registry `PLN_CREATE` has two entries; a plan with a shortage reads `Next: Assign money` (rows, hidden page, the rules test); the reduced form test is now the event form test (a plan with several stages opens the event form, a rename adds no revision). `test_root_mockup_more_menu.py`: the Planning menu of a writer ends with `New expense or event`.
+
+## P1 slice B6: Ask AI per-request review, run states, on-device readiness (2026-10-10)
+
+Lane `LANE:ai-trust` (JS, plus a small CSS block). Rows: per-request review (F-076, F-160, F-161, F-195), run states (F-165, F-166, F-181, F-186), on-device readiness reasons with Check again (F-180, F-083, F-160). No provider is called. Every answer is a labelled fixture.
+
+### Entry points
+
+The composer Send (also Enter) and the two suggestions start one function, `aitStart`. A device route that is not ready shows the readiness block and sends nothing. A cloud route opens the review sheet `ait:review` (title Review request) when the review switch in Settings is on, when no approval exists, when the route is not eligible, or when the route, the scope key or the price date differs from the approval (`AIR.approved`). A short line then says what changed. A device route and the Off route open no review. The Off route keeps its old fixture example.
+
+### The review
+
+Order: a sentence, `Where it goes` (recipient, route, paid by, model, account), `Question`, `Scope`, `Sent`, `Not sent` with counts from the records of the scope (notes, tags, attachments, location, other spaces; a row with no count says None), `Cost`, the foot that Veyrandi never switches routes, a `Choose another route` cell (a separate action, never automatic) and the docked Send. Send is grey with the first reason: offline, route not eligible, empty question. Cost comes from `aitEstimate(count)`: input tokens 300 + 40 per record, output cap 400 tokens, an example price list of 0.50 and 1.50 euro per million tokens, integer ten-thousandths of a euro, half to even. Below one cent the row says Less than; the ChatGPT plan shows no figure. Hidden mode keeps names and counts and writes Amounts are hidden on the cost rows.
+
+### Run states
+
+`AIR` holds one run: phases `preparing`, `sending` (cloud only), `generating`, `validating`, then a terminal (answer, refusal, failure, stop). The orb state follows the phase (searching, connecting, composing, solving). Provisional text appears at `generating` with the label Draft, not checked, names a category and shows no amount, and is replaced by the validated answer. Review-panel rows: Ask AI outcome (answer, refuses, rate limit, credit used up, key rejected, timeout), Ask AI pace (automatic with one 400 ms timer per phase, or hold with Next step) and the extended Ask AI states list. `AIR.sync` runs to the terminal at once for tests. A late reply after Stop, a failure, a new request or leaving the page is ignored (run id and page guard). A question that asks to change records, pay or reach another space is refused as out of authority; the panel outcome Refuses refuses any question as out of scope. A rate limit allows one visible retry (Attempt 2) on the same route and approval; credit and key have no retry; a timeout and an offline failure reopen the review first. Every failure says Veyrandi did not switch routes (cloud routes). Stop says Canceled. Nothing changed. and, for a cloud run that already reached the sending phase, that the provider may still charge.
+
+### Readiness
+
+`ST.aiDevice` replaces `ST.aiDeviceOk`: ready, unsupported, off, downloading, language. One reason sentence per state (`aitDeviceReason`) is used on the Ask AI page, the Settings route cell and consent sheet, and the records receipt, file and text-card checks. Check again applies the panel row Recheck result (same keeps the state and adds Still not ready; ready clears the block and focus goes to the composer). A device that becomes unready no longer drops the route to Off: the route stays and the page shows the reason.
+
+### Hooks outside the lane
+
+Deleted from the analytics lane: `aiPage`, `anAiScope`, the handlers `ai-submit`, `ai-example`, `ai-example-move`, `ai-cancel` (replaced by lane handlers and `ait-stop`). One-line hooks with `LANE:ai-trust`: the `ST` initial state (`aiDevice`), `stAiReason` and `stAiRoute` (device), the Settings route list (device cell sub), `recMethodState` and `recRxReason` (device), the Ask AI states list in `renderPanel`, and the orb options in `render` (the canvas names its own state). The AI routes panel row keeps only the ChatGPT plan buttons; the device buttons moved to the new Device model row. Registered in the P1 registries: `P1_RESET`, `P1_RESET_TRANSIENT`, `P1_PANEL_ROWS`. Wrapped by reassignment: `recLarge`, `anReviewAiState`.
+
+### Limits and choices
+
+Memory only; a reload restores the fixture. Save fails does not apply (Ask AI writes no record); the change preview keeps its own failure path. The Choose another route cell sits above the dock, not below it, because the dock is sticky. Check again shows in the consent sheet only for states that can change (not unsupported). Stop adds the charge line only when the sending phase was reached. A failure outcome on a device route falls back to an answer, because a device run has no provider; the Failed shortcut still shows a cloud failure banner on a device route for review. The Russian refusal pattern matches imperative and infinitive forms only, so a question such as "Что изменилось?" is a read question. Model picker, usage limits, run history, follow-up threads and scope editing stay later rows (B7 and P2). Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, real hover, real Apple Intelligence state.
+
+### Tests changed on purpose
+
+`test_root_mockup_settings.py` (device panel acts replaced by `ST.aiDevice`, the route stays set, a cloud submit opens the review), `test_root_mockup_records.py` (the device reason sentence), `test_root_mockup_signature.py` (panel state list, status row text, Stop, a device question runs), `test_root_mockup_actions.py` and `test_root_mockup_localization.py` (a device question shows the fixture answer; they set `AIR.sync`).
+
+## P1 slice B7: Ask AI evidence-linked answer and scope selector (2026-10-10)
+
+Lane `LANE:ai-evidence` (JS plus a small CSS block). Rows: the evidence-linked answer with assumptions, warnings, coverage, a corrected value and the model identity (F-162, F-165, F-182), and the scope selector with period, spaces, currencies, domains and omitted data (F-161, F-164). No provider is called. Every answer is a fixture and is calculated from the records and the stores in integer minor units.
+
+### Scope
+
+`AIR.scope` holds the period (week, month, last month, year), the spaces, the currency (all with EUR basis, only EUR, only GEL with the original amounts) and the domains (Records always on, Budgets, Subscriptions, Planned payments and plans). A stable key joins the parts and drives the approval check of the review. The capsule at the top of the page shows `September 2026 · Personal · EUR` and opens the sheet `aie:scope` (title Data scope): Period and Currency as radio groups, Spaces and Domains as switch rows with counts, six domains that are listed but not selectable (Not in this preview), and a computed Left out group. Done applies the draft, Cancel with a change asks `Discard changes?` (own buttons `aie-keep` and `aie-discard`), at least one space stays on. The same sheet opens from the Change scope cell of the review (Done returns to the review, which then names the changed scope) and from a refusal for scope reasons. The old line All accounts is gone: the contract scope has no account part.
+
+### The answer
+
+`aieAnswer(scope, run)` builds `AIR.result`: claims (total, rank, and budget, subscriptions, planned when their domain is on), assumptions, warnings (partial period, history start for the year, no rate with a count, no records), coverage (period days, one row per domain, left-out rows) and the model identity with the cutoff `24 Sep 2026, 9:41`. A run keeps the scope it started with; an answer whose scope key differs from the current scope shows the banner `This answer used an earlier scope.` with Ask again (`aie-ask-again`), which starts a new request and renews the review for a cloud route. An empty scope (last month, or no records) makes no claim. A missing GEL rate leaves the GEL records out of the EUR claims and says how many. Each claim has an Evidence sheet (`aie:evidence`, not privacy safe, so hidden mode shows the shared sheet and no Evidence button appears) with the calculation reference, the period, the scope and the source rows.
+
+Fixture model check: the review-panel row Model total sets what the fixture model says. `aieValidate` passes an equal number, corrects a total that is off by at most one currency unit from the records (shown with the chip Corrected and the line `The answer first said ...`), and withholds any other disagreement and any wrong rank (the sentence `This number could not be checked, so it is not shown.` and no number). This one-unit rule is a fixture policy, not a product rule.
+
+### Hooks outside the lane
+
+Deleted from the analytics lane: `anAiAnswer` and the read-only `ai-scope` handler (both defined in the lane), and two Russian lines of the old sheet. `ai-records` stays in the analytics lane with a one-line `LANE:ai-evidence` hook so that Show records lists the records of the shown scope. Four one-line hooks inside the ai-trust lane (not listed in the contract): `aitScopeKey` calls `aieKey()`, the Scope group of the review calls `aieReviewScopeGroup()`, the Sent group adds `aieSentExtra(sc)`, and the Not sent group maps `aieExcludedCell` (each row now has a reason). Wrapped by reassignment from the lane: `aitScope`, `aitExcluded`, `aiScopeText`, `aitMake` (snapshots the scope of a run), `aitDeliver` (calculates the answer), `aitRefusalCard` (Change scope for a scope refusal), `p1AskDiscard` (own ask for the scope sheet, because the shared Discard resets every P1 draft and would end a run), `recLarge`. Registered with no hook line: `P1_RESET`, `P1_RESET_TRANSIENT`, `P1_DIRTY`, `P1_PANEL_ROWS`.
+
+### Limits and choices
+
+Budget, subscription and plan figures exist for the Personal demo ledger only, so a selected Home space adds records but no domain data. The budget claim applies to the month period only, and the EUR stores give no claim in the GEL-only currency view. `Ask again` uses `aie-ask-again`; `ait-again` keeps its B6 meaning (empty conversation). The fixture model says numbers only for the total and the rank. Not proved by the Node harness or the browser shots: VoiceOver reading order, native materials, real keyboard insets, real hover.
+
+### Tests changed on purpose
+
+`test_root_mockup_p1.py` (B6 tests: the scope text, the rows of the Not sent group now carry a reason and Drafts replaces Drafts and planned payments, the scope renewal uses the scope sheet instead of the Analytics range, the scope refusal offers Change scope), `test_root_mockup_signature.py` (the capsule text and the scope sheet words).
+
+## P1 slice B8: file import adapters and mapping (2026-10-10)
+
+Lane `LANE:import` (JS plus a small CSS block, placed after the ai-evidence lane). Row: file import adapters, an Account column that matches nothing, and the mapping of account type, groups, repeat, and emoji (F-023, F-024, J-010). The file picker is still simulated: a sample stands for a file, and the sheet says so. Nothing is created by the map or the review step.
+
+### Samples and readers
+
+The sample list now holds the two CSV samples, then `Bank-export.tsv`, `Workbook.xlsx`, `Workbook.xls`, `Protected.xlsx`, `Statement.ofx`, `Statement.qfx`, `History.qif`, and the two failure files. Each sample has `imp.format`; a plain CSV sample keeps the earlier path. `recImpTable` and `recImpGuess` are wrapped by reassignment. The readers are `impfParse` (dispatch), `impfSniff` (tab, semicolon, pipe or comma, by the highest column count that the first five lines share), `impfReadBook` (XLSX and XLS: typed cells, the header row found below title rows, Excel serial dates from 1899-12-30, a formula read as its cached value and counted, a sheet picker), `impfReadOfx` (SGML or XML tags, one row per `STMTTRN`, `FITID` kept, the account number never read), and `impfReadQif` (account blocks, `M/D'YY` dates, split lines as one row each with the note `Split {i} of {n}`, `[Account]` as the note `Transfer to {account}`). A failure names its reason in `IMPF.err`: a locked workbook, an OFX with no transaction, a QIF with no record, or the earlier unreadable text.
+
+A statement or history file with more than one account gets an Account and an Account type column with synthetic names (`Checking 1`, `Card 2`, never the account number). A file with one account has no Account column, so its rows go to the account that the person chose, as the earlier OFX sample did (the existing import tests rely on this). The earlier `ofx` sample is now a real statement file with the same 24 rows. A transaction that carries its own `CURRENCY` aggregate is read in that currency.
+
+### Planned accounts
+
+An Account value that equals no open account (compared with `recKey`, archived accounts do not match) becomes a planned account (`impfPlanned`). The earlier fallback to the target account is gone. Each planned account has a choice in the map step: Create account (default), Import into the target account (only when there is a target), or Skip these rows. A skipped row has the state `skip` (a new state: it is listed under All, never counted as valid, duplicate or failed) and the reason `Account skipped`. A created account has a name field (`impf-name-<i>`, 40 characters, unique among open and planned accounts, checked while typing with the dock patched in place), a type level (`impf:type`), a read-only currency (the most common one among its rows), and an opening balance of 0.00 dated the day before the earliest row (never before 1 Jan 2026). Account types come from `IMPF_TYPES`; an unknown word defaults to bank with the note `Type not recognised. Check it.`
+
+While a file is evaluated, `recAccounts` also returns the planned accounts (virtual, not stored), so quotes, units and the balance preview use one formula. The review shows `{n} new accounts will be created.`, one balance line for each (`{name}: 0.00 to {after}`, from a trial run that creates the accounts and puts everything back), and the button `Import {k} records and create {a} accounts`. When every selected row goes to a new account, the target account has no balance line.
+
+### Categories, groups, emoji, repeat
+
+A category cell `Group:Category` (or `Group > Category`) splits. An existing category is used as is: its group and icon do not change (`Groups apply to new categories only.`, `Icon kept: {names}`). A new category gets the group (an existing group by name, or a new one) and an icon from the emoji through `IMPF_ICONS` (17 icons that the page has), or the default icon (`{name}: icon dropped`). Emoji are removed from category, name, and note text, and from the column previews; no emoji is ever drawn. Columns named Account type, Group, and Repeat are new targets of the column selector. A Repeat word (`daily`, `weekly`, `monthly`, `quarterly`, `yearly`, `annual`) becomes a proposal in the review group `Repeating payments`; each proposal is a checkbox that is off by default, and only ticked ones create a plan at commit (next date after the row and on or after today, so a row dated today does not repeat itself). An unknown word shows `Repeat not recognised` and imports an ordinary record.
+
+### Commit, undo, failures
+
+`impfMakeAccounts` creates every needed account once, inside the first chunk's `recWrite` (idempotent); `impfMakeRules` creates the ticked plans with the chunk of their first row; `impfUndo` removes the batch's accounts, groups, and plans when nothing else uses them. Save fails keeps every store untouched (no account, category, group, or plan). A midway failure keeps chunk one with its accounts, and Retry the rest creates no second account. Offline marks the accounts, plans, and records pending and the result says `Waiting to sync.` The result lists the created accounts and repeating payments and their balances. The dedupe key is `file#FITID` for OFX and QFX and `file#row` otherwise.
+
+### Entry points and states
+
+The entry points are the earlier ones (Transactions More, Settings, the chooser, the space Import capsule). In a space with no account, files that carry an Account column (TSV, workbook, QFX, QIF) can be opened and create their accounts, and the banner `Add an account first` stays for the others. Hidden amounts: names, types, and counts show; the opening balance line and the balance lines read `Amounts are hidden` or are masked, and the earlier ask before the commit stays. Read-only spaces have no import entry. Another space creates its accounts, categories, groups, and plans in that space only. Russian: every key and message has a value.
+
+### Hooks outside the lane (inside the records import block)
+
+One short line each, marked `LANE:import`: the OFX generator and sample removed (a comment line replaces them), `REC_IMP_TARGETS` and the guess table (three targets), `recImpEval` (the account, the key, and the category text), `recImpMakeLabels` (the category entry), `recImpCommit` (accounts before the labels, rules after the rows), `recImpUndoNow` (`impfUndo`), `recImpFileBody` (the error sentence and the file cells of a space with no account), the `rec-imp-file` and `rec-imp-next` handlers (a file with an account column needs no target; focus on the name that cannot be used), `recImpMapBody` (the three conversion groups are kept apart; the sheet, the new accounts, and the labels are inserted), and `recImpReviewBody` (the new accounts line, the repeating payments group, and the button label). The wrapped functions (`recImpTable`, `recImpGuess`, `recImpEval`, `recImpMissing`, `recImpOneRow`, `recImpTrial`, `recImpDoneBody`, `recImpReviewBody`, `recImpColValues`, `recAccounts`) are reassigned from the lane.
+
+### Limits and choices
+
+- The label `Quicken file` of the contract is `History file`, because the artifact keeps product names out.
+- Transfer rows (`[Account]` in QIF) import as ordinary records with the note `Transfer to {account}`; pair review is P2. A protected workbook has no password prompt.
+- Date cells are found by the header name (date, booking, posted, day); a number in another column stays a number. A number cell is read as typed (`-25` stays `-25`).
+- A single-statement OFX or QIF has no Account column (rows go to the chosen account); only a file with two or more accounts plans accounts.
+- Payee and note emoji are dropped on import, not only category emoji.
+- Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, real keyboard insets, a real file picker, real files in each format.
+
+### Tests changed on purpose
+
+`test_root_mockup_records.py`: the sample list of the import sheet (the new samples) and the Russian import levels test (the file names of the new samples are allowed). Both changes follow the new samples; no behaviour of the earlier import changed.
+
+## P1 slice B9: iPad adaptive workspace (2026-10-10)
+
+Closes P1 row 19. The lane is `LANE:ipad` (JS and CSS, function prefix `ipd`, action prefix `ipd-`). An iPad window of 700 pt or more is a regular width: the iPhone tab bar gives way to a sidebar, Transactions becomes a list and a detail pane, the other screens flow in columns, sheets change their presentation, and a hardware keyboard layer and pointer states apply. A window narrower than 700 pt (the iPhone profiles and iPad Split View) runs the iPhone code path unchanged: a hash of the stage markup of both iPhone profiles, five screens, light and dark, a record page, and a sheet is identical before and after the slice.
+
+### Profiles and size classes
+
+Five profiles join `PROFILES` by `Object.assign` from the lane. The sizes are review values for the iPadOS 27 reference, not hardware claims. Each entry carries `kind: 'ipad'`, and the profile hash (`profile=ipad11l`) works.
+
+| Key | Frame | Size class | Sidebar default |
+|---|---|---|---|
+| `ipad11p` | iPad Pro 11 inch, portrait, 834 × 1210 | regular | overlay, closed |
+| `ipad11l` | iPad Pro 11 inch, landscape, 1210 × 834 | regular | visible |
+| `ipad13p` | iPad Pro 13 inch, portrait, 1032 × 1376 | regular | overlay, closed |
+| `ipad13l` | iPad Pro 13 inch, landscape, 1376 × 1032 | regular | visible |
+| `ipadsplit` | Split View, one third of an 11 inch landscape screen, 400 × 834 | compact | tab bar |
+
+`ipdWidthClass()` is `regular` when the width is 700 pt or more. `ipdSidebarMode()` is `visible` from 1100 pt, `overlay` from 700 to 1099 pt, and `none` in compact width. The frame of an iPad profile has a 36 pt radius, no island, and no side buttons, and the stage scrolls sideways because a 1376 pt frame is wider than the browser. The layout width is the profile width, never a transform. The review panel lists all seven profiles in the Content width row, and a Sidebar row (Default, Open, Closed) sets the sidebar choice.
+
+### Shell, sidebar, and toolbar
+
+The `.app` element gets the class `ipd` and the attributes `data-wc`, `data-sb`, `data-sb-open`, `data-cols`, `data-panes`, and `data-cap`, plus the variables `--ipd-sb` (the inline sidebar width), `--ipd-dw` (the detail width), and `--ipd-cols`. The sidebar is a `nav` named Sections, in the markup before the toolbar, so the Tab order is sidebar, toolbar, list, detail. It holds the space button (the avatar, the space name, and its line; it opens the same space menu), the five destinations in tab bar order with `aria-current="page"`, a separator, and Settings at the bottom. The destination buttons carry `data-go` and run `ipd-go`, which does what the tab bar does and then closes an overlay sidebar. The sidebar looks the same in a read-only space, in hidden mode, and in another space (it shows that space).
+
+The sidebar choice is `UI.ipdSb` (`'open'`, `'closed'`, or null for the default of the width). A choice equal to the default is stored as null, so a rotation gives the default of the new width. A visible sidebar collapses with the toolbar button Hide sidebar and returns with Show sidebar. An overlay sidebar opens over the content with a transparent scrim (`ipd-sidebar-close`), has `role="dialog"` and `aria-modal="true"` only while open, moves focus to the current item, closes on a destination, on Escape, on the scrim, and on its own hide button, and returns focus to the toggle. A sheet and the overlay sidebar never stand together: `showSheet` closes the overlay first. A space switch closes an open overlay; a hidden sidebar stays hidden. The choice survives profile changes, scenario changes, and a keyboard.
+
+At a regular width the toolbar is the iPhone toolbar of the same screen, with the space avatar swapped for the sidebar toggle (a pushed page keeps its Back button and gains the toggle). The context item, More, and the labelled Add are unchanged.
+
+### Panes, columns, and chart widths
+
+Transactions at a regular width shows two panes: the list (36 percent of the content width, between 340 and 420 pt) as region `Records`, and a detail pane as region `Record details`. `UI.page = 'record:<id>'` stays the single truth, so every record action, menu, and sheet works as before. The selected row has `aria-current="true"` and a fill, and focus stays on it. With no selection the detail pane says `Select a record`. Move to Trash empties the pane. In hidden mode the detail pane shows `Amounts are hidden` and no record, because the record page prints its amount (a selection made before the amounts were hidden is kept and returns when they are shown). A read-only space shows no edit or menu control in the header. A record opened from another screen is a pushed page in one pane, capped at 720 pt and centred; the Ask AI page is capped at 640 pt. Resizing to compact turns the detail pane into the pushed page of the same record, and back, with the selection and any draft entry kept.
+
+Overview, Planning, Capital, and Analytics keep the lead at full width and flow the blocks in CSS columns (`break-inside: avoid`, a 24 pt gap, a notice or banner spans all columns). `cols = clamp(1, 3, floor((content width - 40) / 330))`, one fewer at xxL (minimum 1), where the content width is the profile width minus the 320 pt sidebar when it is inline. The result is 2, 2, 3, 3 for the four large profiles. Block order and Customize are unchanged. `ipdW(col)` gives a chart its width: the lead width, or the column width inside a block. The cash flow Flow diagram and the category strip label read it, and the two line charts (the budget pace chart and the net worth history) take the lead width as their viewBox width at a regular width and keep 400 on an iPhone.
+
+### Sheets, menus, popovers
+
+`ipdSheetKind(sheet)` is a pure function of the key, the title, and the parent chain (a level pushed over a sheet takes the kind of the sheet that opened the chain). A popover (340 pt wide, at most 420 pt tall, no scrim, no grabber) opens under its initiating control, flips above it near the lower edge, and closes on Escape or an outside click, with focus returned: the valuation basis, the budget scope, the evidence sheet, why-this-method, the filter picker, and Summary actions. A large form sheet (720 pt wide, up to 88 percent tall) is Settings, the month calendar, Add, import and export, Customize, Snapshots, Trash, and the estimate and funding sheets. Every other sheet is a form sheet (540 pt wide, up to 86 percent tall, dimmed scrim). Alerts keep their markup and roles and are capped at 420 pt and centred. While a sheet, a menu, an alert, or the lock is open, the sidebar, the detail pane, and the toolbars are inert. The More and space menus keep their anchored menu presentation.
+
+### Keyboard and pointer
+
+Shortcuts are bound once on `document`, only at a regular width, and ignored while a sheet, menu, alert, or lock is open (Command+[ still goes back) and, without a modifier, while a text field has the focus. Command on macOS and Control elsewhere. Every shortcut has a visible control.
+
+| Shortcut | Action | Visible control |
+|---|---|---|
+| Command+N | Add | the Add button |
+| Command+F | search records (Transactions) | the search button |
+| Command+1 to Command+5 | the five destinations | the sidebar items |
+| Command+comma | Settings | the sidebar item Settings |
+| Command+[ | back one sheet level, or close a pushed page | the Back button |
+| Escape | close the sheet, menu, popover, or overlay sidebar | the Close button, the scrim |
+| Up and Down | move focus between rows of the list | the rows |
+
+On a fine pointer (`@media (hover: hover) and (pointer: fine)`, scoped to `.app.ipd`) rows, cells, sidebar items, and toolbar buttons get a fill; hover never reveals a control. Every control has a 2 pt tint focus ring (`:focus-visible`). The sidebar slide uses `moAnimate` with the medium duration and is instant under reduced motion; the change names `moCause('sidebar')`.
+
+### What stays iPhone-only
+
+The bottom tab bar and its lens motion, the status bar island and the home indicator, the bottom sheet detents and grabber, pushed navigation of the record page in Transactions, the single-column page flow, and the edge swipe back. They render in compact width: the iPhone profiles and `ipadsplit`.
+
+### Hooks outside the lane
+
+One short line each, marked `LANE:ipad`: the `.app` element (the class and the attributes, in one line that also holds the `page-record` condition), the body ternary of `#scroll` and the toolbar record condition (`&& !ipdTwoPane()`, three edits), the first lines of `toolbar()` and `tabbar()`, the class of the sheet backdrop, the two width lines of the flow diagram and the strip label, the two `W = 400` lines of the pace and net worth charts, the Content width row of the panel, the Notes line about iPad, and three lines that are not in the contract: the two `.tabbar` inert lines became `?.` (a regular width has no tab bar), and the `[data-go]` selector excludes the sidebar items (they run `ipd-go`). The lane wraps `render`, `stAfterRender`, `showSheet`, `openRecord`, and `categoryBreakdown` by reassignment, once each. The Sidebar panel row registers through `P1_PANEL_ROWS`, and the overlay reset through `P1_RESET_TRANSIENT`.
+
+### Limits and choices
+
+- The sidebar items are buttons with `data-go` (the contract says links), so the dialog Tab trap of an overlay sidebar covers them.
+- The sidebar toggle appears twice while an overlay is open (the toolbar button behind the sidebar and the hide button in the sidebar head); both run `ipd-sidebar-toggle`.
+- The Planning pace chart and the net worth chart stretch to the lead width; other fixed-size SVG charts are not stretched. A seven-day calendar strip in a three-column layout uses a 2 pt gap to keep its tiles 44 pt wide.
+- The detail pane header has no Back button; the selection clears only by Move to Trash, another screen, or a profile without the pane. A pointer-driven drag for reorder, Ask AI as a split view, and a shortcut settings page are not built (named deferrals).
+- The Ask AI page shows two unstyled default buttons (Try processing example, Choose a route) on the iPhone profiles too; it is an earlier Ask AI defect, not part of this slice.
+- Not proved by the Node harness or the Playwright shots: VoiceOver reading order, native materials, a real hardware keyboard on a device, real hover on a trackpad, and the native split view. The harness has no layout, so popover placement is tested through a pure function and shots.
+
+### Tests
+
+`tools/tests/test_root_mockup_p1.py`, class `IpadTests` (profiles, panel rows, the iPhone path without any `ipd` marker, size classes and thresholds, sidebar content and modes and their focus, panes, selection and draft survival across profiles, columns, chart widths, sheet kinds, popover placement, keyboard, pointer CSS, motion tokens, Russian, hidden, read-only, another space), and the `ipad` lane in `P1HygieneTests`. No existing test changed.
+
+## P1 review fixes (2026-10-11)
+
+This pass closes the findings of the P1 review. Each behaviour change has a test in `tools/tests/test_root_mockup_p1.py` (classes `FixAiTests`, `FixPlanTests`, `FixLifecycleTests`, `FixCapitalTests`). The key tests were run against copies of the page with the fix removed and fail there.
+
+### Consent and data path (Ask AI)
+
+- Try again after a rate limit runs the same gate as the first send. A changed scope, a changed key or route, an off review switch, or the Review the data to send switch opens the review again. A retry with the approval unchanged still sends at once.
+- The Ask AI scope belongs to the space it was set in. A space switch gives the new space its default scope, computed after the space changes, and an approval is valid for one space only. Another space never reads Personal records and a cloud route never sends them.
+- The refusal pattern matches an English verb only in a command or request shape ("Pay my rent", "Can you send 20 to Anna"). Read questions such as "How much did I pay?" are answered.
+- With the review switch off the review sheet says that later questions with the same route, scope, and prices are sent without the review.
+- A typed amount in the question bubble is replaced by the hidden-amounts wording when amounts are hidden. Evidence buttons name their claim. A row of another space in the Evidence sheet names its space and is not a control.
+
+### Money
+
+- The goal balances are part of the eligible cash, so the Cash pool and a goal draw from the same euros. The cash left for a plan is the eligible cash minus every hold of every other plan, and the sources of one plan together cannot pass it.
+- The totals of the Capital screen include the accounts that were added or imported (`recTypedSum` inside `recAccTotal`). `render()` redraws the derived totals when the sum of added accounts changed.
+- Decision: a draft plan does not count in Estimated, Still to pay, the plan count, or the Assign money next action. It is not a plan until it is finished.
+- Decision: the ledger records a paid refundable deposit as an expense, so Overview and category totals still count it as spent. The plan copy now says so ("counts as cash out in this plan. Overview and category totals still count it as spent until you record the refund") instead of promising it is not spending. Excluding the record would need a refund link and is not in this pass.
+
+### Lifecycle
+
+- Linking one record to several plans shows the Record linked notice with one Undo for all links. The link list includes subscription renewals and dated plan stages (`OCC_LINK_SOURCES`).
+- Pause, resume, end, delete, cancel, and Remove budget say Waiting to sync when the connection is offline. Plan cancel and delete use a Done notice because they have no Undo.
+- Back from a subscription page returns focus to the row that opened it.
+- The postpone choices read Next day and A week later. Skipping a postponed payment keeps the postponement, and Restore brings it back. A slot inside a pause offers no payment actions. A plan with an end date offers Change end. The renewal sheet is titled Subscription renewal.
+- The rule row of a split plan shows the earliest next payment across the chain. The first term of a subscription shows no date when it has no start date and its anchor is in the future.
+
+### Interface
+
+- The budget editor shows its fixed facts as one caption and has no roadmap sentence. A limit that cannot be saved stays visible in its row as Not valid: value.
+- The Plans lead shows each figure once: the hero total, the figure grid (Exposure only when a deposit is paid, with a one-line explanation), and a sentence that says only what the grid does not. A plan row hides Assigned 0 of X.
+- Tokens: the secondary label is 0.75 alpha in light mode (4.5:1 on the grouped background), empty values and placeholders use it, and disabled controls keep the tertiary colour. Saved-notice Undo and segmented controls are 44 pt. The facts of a grouped cell stay on one line when they fit at the compact width.
+- Ask AI: the processing example and Choose a route are tinted 44 pt controls, the example is offered only on an empty conversation, and its caption is part of the button. The composer input is 44 pt.
+- The subscription page and the import result use grouped cards; the New account tag marks the first row of each new account. The Funding sheet has a label over its first card, the component editor lists Quantity and Price before Kind, and the New purchase total is a prominent line.
+- iPad popovers drop the Close control (Escape and a tap outside close them) and point at their initiator with an arrow.
+
+### Not changed
+
+- The 24 pt info buttons already have a 44 pt hit area from a pseudo element. The Net worth history points keep their 28 pt hit circles because wider circles would overlap their neighbours.
+- The occurrence primary action is a full-width button in the sheet, not a docked bar, because a sheet can have two primary actions (Approve and Record early).
+- Open: three-column rows of Repeating payments at 13 inch, the Close item of the detail pane, and the Details title of a hidden-amounts sheet opened from a form.

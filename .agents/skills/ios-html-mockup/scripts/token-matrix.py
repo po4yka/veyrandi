@@ -1,21 +1,22 @@
 #!/usr/bin/env python3
 """Contrast and OKLCH hue matrix for the color tokens of a Veyrandi HTML mockup.
 
-The script reads the CSS custom properties that the mockup declares on `.veyrandiapp` (and on
-`.veyrandiapp ... .elevated`). It resolves them for each appearance (light, dark), contrast setting
-(standard, Increase Contrast), palette, and surface (card, elevated card). Then it prints:
+The script reads the CSS custom properties that the mockup declares on its app contexts:
+`.app`, `.app.dark`, `.app.ink:not(.dark)` (the Ink lead), each optionally with `[data-pal=...]`,
+and the same contexts followed by ` .lead` (overrides inside the lead sheet). Other nested selectors
+(for example `.app.dark .chip`) are component overrides and do not count.
+It resolves the tokens for each column (light, dark, light with the Ink lead) and palette. Then it prints:
 
-1. Contrast ratios against optional reference targets of 4.5:1 for text and 3:1 for graphics.
-2. OKLCH hue and chroma distances, with reference targets for identity and status colors.
-3. Flags: equal literal values in different roles, tokens that no source uses, and token
-   families with no Increase Contrast override in an appearance.
+1. Contrast ratios against reference targets of 4.5:1 for text and 3:1 for graphics, on the page
+   surface (`--bg`) and on the lead sheet (`--lead`).
+2. OKLCH hue and chroma distances between category identity, status, and palette tint colors.
+3. Flags: equal literal values in different roles and tokens that no source uses.
 
 Usage:
-  token-matrix.py <built mockup .html | parts/00-head.html> [--fail-only] [--src FILE ...]
+  token-matrix.py <mockup.html> [--fail-only] [--src FILE ...]
 
-With parts/00-head.html, the script also reads the sibling *.js parts to find token uses.
 All color findings are advisory warnings, not acceptance verdicts. Inspect the rendered
-screen for readability. Separate Increase Contrast overrides are optional.
+screen for readability.
 Python 3 standard library only. Exit code 0: report produced, including warnings; 2: bad input.
 """
 import argparse
@@ -25,8 +26,7 @@ import pathlib
 import re
 import sys
 
-APPEARANCES = ('light', 'dark')
-CONTRASTS = ('standard', 'more')
+COLUMNS = (('light', 'paper'), ('dark', 'paper'), ('light', 'ink'))
 TEXT, GLYPH = 4.5, 3.0
 HUE_MIN, LIGHT_MIN = 20.0, 0.05
 
@@ -84,11 +84,11 @@ def css_rules(css):
     return rules
 
 
-SEL = re.compile(r'^\.veyrandiapp((?:\[data-(?:appearance|palette|contrast)="[^"]+"\])*)(\s+\.elevated)?$')
+SEL = re.compile(r'^\.app(\.dark|\.ink:not\(\.dark\))?(?:\[data-pal="?([\w-]+)"?\])?(\s+\.lead)?$')
 
 
 def token_rules(css):
-    """Declarations of custom properties on .veyrandiapp contexts: (attrs, elevated, specificity, order, name, value)."""
+    """Custom properties on app contexts: (context, in_lead, specificity, order, name, value)."""
     out, order = [], 0
     for head, body in css_rules(css):
         decls = []
@@ -102,18 +102,24 @@ def token_rules(css):
             m = SEL.match(sel.strip())
             if not m:
                 continue
-            attrs = dict(re.findall(r'\[data-(\w+)="([^"]+)"\]', m.group(1)))
-            elevated = bool(m.group(2))
-            spec = 1 + len(attrs) + (1 if elevated else 0)
+            ctx, spec = {}, 1
+            if m.group(1) == '.dark':
+                ctx['appearance'], spec = 'dark', spec + 1
+            elif m.group(1):
+                ctx.update(appearance='light', lead='ink')
+                spec += 2
+            if m.group(2):
+                ctx['palette'], spec = m.group(2), spec + 1
+            in_lead = bool(m.group(3))
             for name, value in decls:
                 order += 1
-                out.append((attrs, elevated, spec, order, name, value))
+                out.append((ctx, in_lead, spec + in_lead, order, name, value))
     return out
 
 
-def declared(rules, ctx, elevated):
-    """The winning raw value of each property declared on the element in this context."""
-    hits = [r for r in rules if r[1] == elevated and all(ctx.get(k) == v for k, v in r[0].items())]
+def declared(rules, ctx, in_lead):
+    """The winning raw value of each property declared on the app element (or the lead sheet) in this context."""
+    hits = [r for r in rules if r[1] == in_lead and all(ctx.get(k) == v for k, v in r[0].items())]
     hits.sort(key=lambda r: (r[2], r[3]))
     return {r[4]: r[5] for r in hits}
 
@@ -292,89 +298,75 @@ def hue_gap(h1, h2):
     return min(d, 360 - d)
 
 
-def hexs(c):
-    return '#' + ''.join(f'{round(x * 255):02X}' for x in c[:3]) + ('' if c[3] >= 0.999 else f'@{c[3]:.2f}')
-
-
 # ---------------------------------------------------------------------------------------------
 # Contexts
 # ---------------------------------------------------------------------------------------------
 
 
 class Ctx:
-    def __init__(self, rules, ap, contrast, palette, elevated):
-        self.ap, self.contrast, self.palette, self.elevated = ap, contrast, palette, elevated
-        c = {'appearance': ap, 'contrast': contrast, 'palette': palette}
-        self.raw_app = declared(rules, c, False)
-        app = computed(self.raw_app, {})
-        if elevated:
-            self.raw_el = declared(rules, c, True)
-            self.vars = computed(self.raw_el, app)
-        else:
-            self.raw_el = {}
-            self.vars = app
-        self.surface = parse_color(self.vars.get('--bg-card')) or (1, 1, 1, 1)
+    def __init__(self, rules, ap, lead, palette):
+        self.ap, self.lead, self.palette = ap, lead, palette
+        c = {'appearance': ap, 'lead': lead, 'palette': palette}
+        self.raw = declared(rules, c, False)
+        self.vars = computed(self.raw, {})
+        self.lead_vars = computed(declared(rules, c, True), self.vars)
 
-    def color(self, expr, flat=True):
-        """A token name (--x) or a CSS color expression with var() references; flat: composited on the card."""
+    def color(self, expr, in_lead=False):
+        """A token name (--x) or a CSS color expression with var() references, on the page or in the lead sheet."""
         if expr.startswith('--'):
             expr = f'var({expr})'
-        val = substitute(expr, {}, self.vars, set())
-        c = parse_color(val)
-        if c is None:
-            return None
-        return over(c, self.surface) if flat else c
+        return parse_color(substitute(expr, {}, self.lead_vars if in_lead else self.vars, set()))
 
 
-def colname(ap, contrast, elevated=False):
-    return ('L' if ap == 'light' else 'D') + ('+IC' if contrast == 'more' else '') + ('/elev' if elevated else '')
+def colname(ap, lead):
+    return ('L' if ap == 'light' else 'D') + ('/ink' if lead == 'ink' else '')
 
 
-def tile(cat):
-    return f'color-mix(in srgb, var({cat}) var(--cat-mix), var(--bg-card))'
+def tile(cat, surface):
+    mix = 'var(--tile-mix, var(--lead-mix))' if surface == '--bg' else 'var(--lead-mix)'
+    return f'color-mix(in srgb, var({cat}) {mix}, var({surface}))'
 
 
 def checks(tokens):
-    """(group, label, fg expression, bg expression, reference target). bg is composited on the card first."""
-    cats = sorted(t for t in tokens if t.startswith('--cat-') and t not in ('--cat-mix',) and not t.endswith('-tile'))
+    """(group, label, fg expression, bg expression, base surface, reference target).
+    bg is composited on the base surface first. Page checks skip the Ink column, which
+    changes only the lead sheet."""
+    cats = sorted(t for t in tokens if t.startswith('--c-'))
+    page, lead = '--bg', '--lead'
     out = []
-    for fg in ['--label', '--text-2', '--text-currency', '--pos', '--neg', '--warn', '--tint']:
-        for bg in ['--bg-card', '--bg-grouped']:
-            out.append(('text 4.5', f'{fg} on {bg}', fg, bg, TEXT))
-    for fg in ['--label', '--text-2']:
-        out.append(('text 4.5', f'{fg} on --bg-card-2', fg, '--bg-card-2', TEXT))
-    for bg in ['--pos-bg', '--warn-bg', '--neg-bg', '--fill-3', '--tint-soft']:
-        out.append(('text 4.5', f'--label on {bg}', '--label', bg, TEXT))
-    out += [('text 4.5', '--tint on --tint-soft (selected chip)', '--tint', '--tint-soft', TEXT),
-            ('text 4.5', '--tint on --fill-3 (button)', '--tint', '--fill-3', TEXT),
-            ('text 4.5', '--on-tint on --tint (primary)', '--on-tint', '--tint', TEXT)]
-    out += [('glyph 3', '--label-2 on --bg-card (secondary glyph)', '--label-2', '--bg-card', GLYPH),
-            ('glyph 3', '--neutral on --bg-card', '--neutral', '--bg-card', GLYPH),
-            ('glyph 3', '--neutral on --fill-3 (neutral status chip)', '--neutral', '--fill-3', GLYPH),
-            ('glyph 3', '--warn on --warn-bg', '--warn', '--warn-bg', GLYPH),
-            ('glyph 3', '--neg on --neg-bg', '--neg', '--neg-bg', GLYPH),
-            ('glyph 3', '--pos on --pos-bg (income soft fill edge)', '--pos', '--pos-bg', GLYPH),
-            ('glyph 3', '--lead-ink on --lead-bg (row lead)', '--lead-ink', '--lead-bg', GLYPH),
-            ('glyph 3', '--tint on --bg-card (control glyph)', '--tint', '--bg-card', GLYPH)]
+    for fg in ['--label', '--label2', '--cap', '--pos', '--warn', '--neg', '--tint', '--tint-text']:
+        out.append(('text 4.5', f'{fg} on --bg', fg, page, page, TEXT))
+    for fg in ['--label', '--tint']:
+        out.append(('text 4.5', f'{fg} on --fill (button, chip)', fg, '--fill', page, TEXT))
+    out += [('text 4.5', '--on-tint on --tint (primary action)', '--on-tint', '--tint', page, TEXT),
+            ('text 4.5', '--cv-ink on --cv-mid (context cover)', '--cv-ink', '--cv-mid', page, TEXT)]
+    for fg in ['--lead-ink', '--lead-ink2', '--lead-cap', '--lead-pos', '--lead-warn', '--lead-neg', '--tint-lead']:
+        out.append(('text 4.5 (lead)', f'{fg} on --lead', fg, lead, lead, TEXT))
+    out += [('glyph 3', '--neutral on --bg', '--neutral', page, page, GLYPH),
+            ('glyph 3', '--neutral on --fill (neutral status chip)', '--neutral', '--fill', page, GLYPH),
+            ('glyph 3', '--tint on --bg (control glyph, current period)', '--tint', page, page, GLYPH),
+            ('glyph 3', '--ink on --bg (chart column)', '--ink', page, page, GLYPH)]
+    out += [('glyph/tile 3', f'{c} on its tile', c, tile(c, page), page, GLYPH) for c in cats]
+    out += [('boundary 3', f'{c} on --bg (ring, strip, bar)', c, page, page, GLYPH) for c in cats]
+    for fg in ['--ink', '--pos', '--neg'] + cats:
+        out.append(('fill/track 3', f'{fg} on --track', fg, '--track', page, GLYPH))
     for c in cats:
-        out.append(('glyph/tile 3', f'{c} on its tile', c, tile(c), GLYPH))
-        out.append(('boundary 3', f'{c} on --bg-card (ring, strip, bar)', c, '--bg-card', GLYPH))
-    for fg in ['--chart-ink', '--pos', '--neg'] + cats:
-        out.append(('fill/track 3', f'{fg} on --chart-track', fg, '--chart-track', GLYPH))
-    out += [('boundary 3', '--chart-ink on --bg-card', '--chart-ink', '--bg-card', GLYPH),
-            ('boundary 3', '--chart-now on --bg-card (current-period line)', '--chart-now', '--bg-card', GLYPH),
-            ('boundary 3', '--label on --chart-track (even-pace tick)', '--label', '--chart-track', GLYPH),
-            ('quiet (report)', '--chart-past on --bg-card (earlier periods)', '--chart-past', '--bg-card', GLYPH),
-            ('quiet (report)', '--chart-track on --bg-card (track visible)', '--chart-track', '--bg-card', 1.1)]
+        out.append(('glyph/tile 3 (lead)', f'{c} on its lead tile', c, tile(c, lead), lead, GLYPH))
+    out += [('glyph 3 (lead)', '--tint-lead on --lead-track', '--tint-lead', '--lead-track', lead, GLYPH),
+            ('quiet (report)', '--track on --bg (track visible)', '--track', page, page, 1.1)]
     return out
 
 
 def evaluate(ctx, chk):
-    _, _, fg, bg, _ = chk
-    b = ctx.color(bg)
-    f = ctx.color(fg, flat=False)
-    if b is None or f is None:
+    _, _, fg, bg, base, _ = chk
+    if base == '--bg' and ctx.lead == 'ink':
         return None
+    in_lead = base == '--lead'
+    s, b, f = ctx.color(base, in_lead), ctx.color(bg, in_lead), ctx.color(fg, in_lead)
+    if s is None or b is None or f is None:
+        return None
+    s = over(s, (1, 1, 1, 1) if ctx.ap == 'light' else (0, 0, 0, 1))
+    b = over(b, s)
     return ratio(over(f, b), b)
 
 
@@ -399,38 +391,33 @@ def main():
         return 2
     rules = token_rules(css)
     if not rules:
-        print('token-matrix: no .veyrandiapp custom properties found', file=sys.stderr)
+        print('token-matrix: no .app custom properties found', file=sys.stderr)
         return 2
     palettes = sorted({r[0]['palette'] for r in rules if 'palette' in r[0]})
     if not palettes:
-        print('token-matrix: no supported .veyrandiapp token palette found', file=sys.stderr)
+        print('token-matrix: no .app[data-pal] palette found', file=sys.stderr)
         return 2
     tokens = sorted({r[4] for r in rules})
-
-    ctxs = {}
-    for a, c, p, e in itertools.product(APPEARANCES, CONTRASTS, palettes, (False, True)):
-        ctxs[(a, c, p, e)] = Ctx(rules, a, c, p, e)
-    cols = [(a, c, e) for e in (False, True) for a in APPEARANCES for c in CONTRASTS if not (e and a == 'light')]
+    ctxs = {(a, l, p): Ctx(rules, a, l, p) for (a, l), p in itertools.product(COLUMNS, palettes)}
     warnings = []
 
     # 1. Contrast matrix -----------------------------------------------------------------------
     print('Veyrandi token matrix:', args.input)
-    print('Columns: L light, D dark, +IC Increase Contrast, /elev elevated card (dark sheets). '
-          'Values are contrast ratios; "!" marks an advisory finding.')
-    head = f'{"check":58} {"palette":9} ' + ' '.join(f'{colname(a, c, e):>10}' for a, c, e in cols)
+    print('Columns: L light, D dark, /ink light with the Ink lead (lead checks only). '
+          'Values are contrast ratios; "!" marks an advisory finding; "-" means not applicable.')
+    head = f'{"check":58} {"palette":9} ' + ' '.join(f'{colname(a, l):>10}' for a, l in COLUMNS)
     group_now = None
     for chk in checks(tokens):
-        group, label, _, _, need = chk
-        rows = {}
-        for p in palettes:
-            rows[p] = [evaluate(ctxs[(a, c, p, e)], chk) for a, c, e in cols]
+        group, label, need = chk[0], chk[1], chk[5]
+        rows = {p: [evaluate(ctxs[(a, l, p)], chk) for a, l in COLUMNS] for p in palettes}
         same = all(rows[p] == rows[palettes[0]] for p in palettes)
         for p in ([palettes[0]] if same else palettes):
             vals = rows[p]
+            if all(v is None for v in vals):
+                continue
             bad = [i for i, v in enumerate(vals) if v is not None and v < need - 1e-9]
-            if bad:
-                where = ', '.join(f'{label} [{"all palettes" if same else p}] {colname(*cols[i])} {vals[i]:.2f}:1 < {need}' for i in bad)
-                warnings.append(where)
+            for i in bad:
+                warnings.append(f'{label} [{"all palettes" if same else p}] {colname(*COLUMNS[i])} {vals[i]:.2f}:1 < {need}')
             if args.fail_only and not bad:
                 continue
             if group != group_now:
@@ -441,11 +428,9 @@ def main():
             print(f'{label[:58]:58} {"all" if same else p:9} {cells}')
 
     # 2. OKLCH distances -----------------------------------------------------------------------
-    std = [(a, c) for a in APPEARANCES for c in CONTRASTS]
-    ident = [t for t in tokens if t.startswith('--cat-') and t not in ('--cat-mix', '--cat-income', '--cat-uncat') and not t.endswith('-tile')]
+    std = [c for c in COLUMNS if c[1] == 'paper']
+    ident = [t for t in tokens if t.startswith('--c-') and t != '--c-uncat']
     status = ['--pos', '--warn', '--neg']
-    print('\n== OKLCH hue distance: identity vs status (reference: >= 20 deg, or chroma < half the status chroma and |dL| >= 0.05)')
-    print(f'{"identity":18} {"status":8} ' + ' '.join(f'{colname(a, c):>14}' for a, c in std))
 
     def lch(ctx, tok):
         col = ctx.color(tok)
@@ -456,12 +441,13 @@ def main():
         low, high = sorted((x, y), key=lambda q: q[1])
         return dh >= HUE_MIN or (low[1] < 0.5 * high[1] and abs(x[0] - y[0]) >= LIGHT_MIN), dh
 
+    print('\n== OKLCH hue distance: identity vs status (reference: >= 20 deg, or chroma < half the status chroma and |dL| >= 0.05)')
+    print(f'{"identity":18} {"status":8} ' + ' '.join(f'{colname(a, l):>14}' for a, l in std))
     for idn in ident:
         for st in status:
             cells, bad = [], False
-            for a, c in std:
-                ctx = ctxs[(a, c, palettes[0], False)]
-                x, y = lch(ctx, idn), lch(ctx, st)
+            for a, l in std:
+                x, y = lch(ctxs[(a, l, palettes[0])], idn), lch(ctxs[(a, l, palettes[0])], st)
                 if x is None or y is None:
                     cells.append('-')
                     continue
@@ -469,17 +455,16 @@ def main():
                 cells.append(f'{dh:5.1f}{"" if ok else "!"} C{x[1]:.2f}/{y[1]:.2f}')
                 if not ok:
                     bad = True
-                    warnings.append(f'hue {idn} vs {st} {colname(a, c)}: {dh:.1f} deg')
+                    warnings.append(f'hue {idn} vs {st} {colname(a, l)}: {dh:.1f} deg')
             if args.fail_only and not bad:
                 continue
-            print(f'{idn[6:]:18} {st[2:]:8} ' + ' '.join(f'{x:>14}' for x in cells))
+            print(f'{idn[4:]:18} {st[2:]:8} ' + ' '.join(f'{x:>14}' for x in cells))
 
     print('\n== OKLCH hue distance: identity vs identity (same reference; pairs under 30 deg in any column)')
     for i1, i2 in itertools.combinations(ident, 2):
         cells, bad, near = [], False, False
-        for a, c in std:
-            ctx = ctxs[(a, c, palettes[0], False)]
-            x, y = lch(ctx, i1), lch(ctx, i2)
+        for a, l in std:
+            x, y = lch(ctxs[(a, l, palettes[0])], i1), lch(ctxs[(a, l, palettes[0])], i2)
             if x is None or y is None:
                 cells.append('-')
                 continue
@@ -488,18 +473,17 @@ def main():
             cells.append(f'{dh:5.1f}{"" if ok else "!"} dL{abs(x[0] - y[0]):.2f}')
             if not ok:
                 bad = True
-                warnings.append(f'hue {i1} vs {i2} {colname(a, c)}: {dh:.1f} deg')
+                warnings.append(f'hue {i1} vs {i2} {colname(a, l)}: {dh:.1f} deg')
         if near and (bad or not args.fail_only):
-            print(f'{i1[6:] + " / " + i2[6:]:26} ' + ' '.join(f'{x:>14}' for x in cells))
+            print(f'{i1[4:] + " / " + i2[4:]:26} ' + ' '.join(f'{x:>14}' for x in cells))
 
     print('\n== OKLCH hue distance: identity vs palette tint (report for the owner; "<" marks under 20 deg)')
-    print(f'{"identity":12} {"palette":9} ' + ' '.join(f'{colname(a, c):>16}' for a, c in std))
+    print(f'{"identity":12} {"palette":9} ' + ' '.join(f'{colname(a, l):>16}' for a, l in std))
     for idn in ident:
         for p in palettes:
             cells, near = [], False
-            for a, c in std:
-                ctx = ctxs[(a, c, p, False)]
-                x, y = lch(ctx, idn), lch(ctx, '--tint')
+            for a, l in std:
+                x, y = lch(ctxs[(a, l, p)], idn), lch(ctxs[(a, l, p)], '--tint')
                 if x is None or y is None:
                     cells.append('-')
                     continue
@@ -507,50 +491,34 @@ def main():
                 near = near or dh < HUE_MIN
                 cells.append(f'{dh:5.1f}{"<" if dh < HUE_MIN else " "} dL{abs(x[0] - y[0]):.2f}')
             if near:
-                warnings.append(f'tint {idn} vs {p} tint: ' + ', '.join(f'{colname(a, c)} {cl.split()[0]}' for (a, c), cl in zip(std, cells)))
+                warnings.append(f'tint {idn} vs {p} tint: ' + ', '.join(f'{colname(a, l)} {cl.split()[0]}' for (a, l), cl in zip(std, cells)))
             if near or not args.fail_only:
-                print(f'{idn[6:]:12} {p:9} ' + ' '.join(f'{x:>16}' for x in cells))
+                print(f'{idn[4:]:12} {p:9} ' + ' '.join(f'{x:>16}' for x in cells))
 
     # 3. Flags ---------------------------------------------------------------------------------
-    print('\n== Increase Contrast overrides (literal tokens of the category, status, and chart families)')
-    family = re.compile(r'^--(cat-(?!mix)[\w-]+|pos|warn|neg|neutral|chart-ink)$')
-    for a in APPEARANCES:
-        base = ctxs[(a, 'standard', palettes[0], False)].raw_app
-        more = ctxs[(a, 'more', palettes[0], False)].raw_app
-        missing = [t for t in tokens if family.match(t) and t in base and 'var(' not in base[t] and more.get(t) == base[t]]
-        if missing:
-            warnings.append(f'no Increase Contrast override ({a}): ' + ', '.join(missing))
-            print(f'{a}: missing {", ".join(missing)}')
-        else:
-            print(f'{a}: every literal token of the families has an override')
-
     print('\n== Equal literal values in different roles (review; intended aliases are listed too)')
-    for a, c in std:
-        ctx = ctxs[(a, c, palettes[0], False)]
+    for a, l in std:
+        ctx = ctxs[(a, l, palettes[0])]
         by = {}
         for t in tokens:
-            raw = ctx.raw_app.get(t)
+            raw = ctx.raw.get(t)
             if not raw or 'var(' in raw or 'color-mix' in raw:
                 continue
             col = parse_color(ctx.vars.get(t))
-            if col is None:
-                continue
-            by.setdefault(tuple(round(x, 3) for x in col), []).append(t)
-        groups = [g for g in by.values() if len(g) > 1]
-        for g in groups:
-            print(f'{colname(a, c):5} {" = ".join(g)}')
+            if col is not None:
+                by.setdefault(tuple(round(x, 3) for x in col), []).append(t)
+        for g in by.values():
+            if len(g) > 1:
+                print(f'{colname(a, l):5} {" = ".join(g)}')
 
-    srcs = [args.input] + list(args.src)
-    if args.input.name == '00-head.html':
-        srcs += sorted(args.input.parent.glob('*.js'))
     used, prefixes = set(), set()
-    for s in srcs:
+    for s in [args.input] + list(args.src):
         text = s.read_text(encoding='utf-8')
         used |= set(re.findall(r'var\((--[\w-]+)', text))
-        # A token name built in a template literal, for example var(--cat-${id}), uses every token with that prefix.
+        # A token name built in a template literal, for example var(--c-${id}), uses every token with that prefix.
         prefixes |= set(re.findall(r'var\((--[\w-]*)\$\{', text))
     used |= {t for t in tokens if any(len(p) > 2 and t.startswith(p) for p in prefixes)}
-    unused = [t for t in tokens if t not in used and not re.match(r'^--(s\d|r\d|fs-|lh-|spring|fade|sym-|font-|glass-|plan-)', t)]
+    unused = [t for t in tokens if t not in used]
     print('\n== Tokens with no var() use in the scanned sources')
     print(', '.join(unused) if unused else 'none')
     if unused:
