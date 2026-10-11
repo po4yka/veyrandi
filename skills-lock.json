@@ -126,7 +126,7 @@
     "ios-html-mockup": {
       "files_sha256": {
         "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
-        "SKILL.md": "213a6c0d71ed5fa84e22047761c6f1904c9d979fd058d7bd6314a2871fa76b11",
+        "SKILL.md": "fca36ca60120e4dadc202ec230870704ccfc248d7bede5ba55b97316c2dd2d6f",
         "agents/openai.yaml": "1621ec276cc227931b17d359e5f6e1a38f44442080f222fbad3be24a514ca664",
         "references/design-research.md": "b07722aa8ec98c05e6bd09ee35e916962bc311c822c2c688801fd690a2e6e556",
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
@@ -142,7 +142,20 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "a721263744640c61df3aeaa65ddf1c57babe803e19f905f3a4d81846966e6a16"
+      "tree_sha256": "81e06c4d9095cf8ed4edd1d890fc8db672ad6b1bdd4e378ce3aec0da3c6ef566"
+    },
+    "ios-mockup-implementation": {
+      "files_sha256": {
+        "LICENSE": "04f7cebeefa702c91d9b372e11c860fe1beda1ceb1b47987ce4329894c4bee80",
+        "SKILL.md": "b97e3d1142b1ecdb0c661ba939edc152298427db9e92afe9e7a95f03079421c9",
+        "agents/openai.yaml": "dfd354c925972f434d7ffdbd0b249c2588a7b108573eb18398fb05be520ea4e6"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "1ece1c9206252e73f2a5a8cbb2316188b8a9157f2904b5d183e3e0253cd7e1b5"
     },
     "ios-motion-design": {
       "files_sha256": {

@@ -52,6 +52,8 @@ When a screen change starts from an HTML artifact, read its companion
 Use the source scenarios, exact expectations, and selected public checks to
 prepare the bounded change. Keep proposed checks and simulated outcomes separate
 from observed evidence; the artifact does not authorize production integration.
+For the native implementation, follow
+[ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md).
 
 ```sh
 ./tools/openspec.sh validate <change-name> --strict --no-interactive

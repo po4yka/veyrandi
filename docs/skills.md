@@ -26,6 +26,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-mockup-implementation` | Implement a screen in SwiftUI from its HTML mockup and handoff, with a recorded deviation list | Project-authored, PolyForm-Noncommercial-1.0.0 |
 
 The three Swift specialist folders were installed with the `skill-installer` GitHub
 helper at full commit revisions. Each folder includes the upstream `LICENSE`
@@ -75,6 +76,11 @@ Use these procedures for distinct design and investigation tasks:
 - To design Veyrandi screens as HTML (wireframe, mockup, or clickable prototype), use
   [ios-html-mockup](../.agents/skills/ios-html-mockup/SKILL.md). It requires the real
   devices, iOS 27 Liquid Glass chrome, Veyrandi palettes, Geist, SF Symbols, and Lucide.
+  The folder rules for the web stack are in [docs/design/AGENTS.md](design/AGENTS.md).
+- To implement a mockup screen in SwiftUI, use
+  [ios-mockup-implementation](../.agents/skills/ios-mockup-implementation/SKILL.md).
+  It maps mockup tokens, chrome, symbols, and copy to native equivalents and records
+  each deviation in the OpenSpec change.
 
 - To design or change a screen, a flow, or a unique UI or UX element, research
   references first with the Mobbin and 60fps MCP servers. See

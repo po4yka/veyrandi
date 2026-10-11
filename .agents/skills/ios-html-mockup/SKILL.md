@@ -96,6 +96,9 @@ Report a conflict when a lower source would change a higher decision.
    checks and the first proposed TDD slice. Name unrun checks. A mockup does not prove native
    behavior, real Liquid Glass rendering, VoiceOver output, or performance. Route decisions
    that require those behaviors to the existing native prototype skill within authorized scope.
+   Native work reads the handoff through
+   [ios-mockup-implementation](../ios-mockup-implementation/SKILL.md); write it so that
+   skill finds the components, states, and known mockup defects.
 8. Register the artifact in the design documentation: give it the shared review keys in its
    address (`mode`, `pal`, and where they apply `size`, `lang`, `weekStart`), a `hashchange`
    listener, and the header link to `docs/design/index.html`; add it to the `ARTIFACTS` registry

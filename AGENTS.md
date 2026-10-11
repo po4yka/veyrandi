@@ -33,7 +33,11 @@ files only after the first App Store publication is confirmed.
 - For product screens, interaction, appearance, and accessibility, read `DESIGN.md`.
 - For HTML app screens, use `.agents/skills/ios-html-mockup/SKILL.md`, including
   its native component and handoff references. For other HTML artifacts, use the
-  routes in `docs/skills.md`.
+  routes in `docs/skills.md`. Work in `docs/design/` also follows
+  `docs/design/AGENTS.md`.
+- For SwiftUI work on a screen that has a mockup, use
+  `.agents/skills/ios-mockup-implementation/SKILL.md`. The mockup is a reference;
+  DESIGN.md and the specifications decide.
 - For financial rules, database design, or business objects, read
   `docs/product-decisions.md`, `docs/domain-model.md`, and `docs/data-model.md`.
   For sync, sharing, or key recovery, also read
