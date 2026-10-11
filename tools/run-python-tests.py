@@ -25,6 +25,11 @@ def ids(tests):
 
 
 tests = [test for test in ids(suite) if not test.startswith('unittest.loader.')]
+if not tests:
+    for error in loader.errors:
+        sys.stderr.write(error + '\n')
+    sys.stderr.write('No Python tests were discovered.\n')
+    sys.exit(1)
 batches = [tests[index:index + BATCH] for index in range(0, len(tests), BATCH)]
 # Workers keep the caller's working directory, as `unittest discover -s DIRECTORY` does.
 environment = {**os.environ, 'PYTHONPATH': os.pathsep.join(filter(None, [str(directory), os.environ.get('PYTHONPATH')]))}
@@ -38,7 +43,7 @@ def run(batch):
     return result.stderr + result.stdout + ('' if ran else f"\nThe worker stopped without a result for: {' '.join(batch)}\n")
 
 
-with concurrent.futures.ThreadPoolExecutor(os.cpu_count()) as pool:
+with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
     failures = [output for output in pool.map(run, batches) if output]
 for error in loader.errors:
     sys.stderr.write(error + '\n')

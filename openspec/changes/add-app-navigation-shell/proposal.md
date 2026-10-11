@@ -87,3 +87,5 @@ The actual PR merge checkout completed 1,591 Python checks in 9 minutes 44 secon
 Preserve compact test evidence before the full SDK artifact upload. The de2d7846 upload reached its five-minute limit after transferring 243 MB and created no artifact. Keep the full upload contents, action and retention unchanged, add a separate always-run compact upload, and export original PNG/TXT attachments by exact failed SDK test identities. Print bounded actual failure metadata to the console when normal-result verification fails. No application behavior, assertion, selection or time budget changes.
 
 After a second completed test run hit the same full-upload five-minute cut, allocate ten minutes only to that full transfer. Preserve all gates, files and conditions; successful Source/native results remain distinct from the failed overall artifact receipt until normal CI finishes.
+
+Bound the integrated parallel Python source-check runner to four workers and reject empty discovery. Preserve all discovered test IDs, batching and failure/import-error/missing-worker-result handling; this gates the same complete Source and native validation flow without changing app behavior.

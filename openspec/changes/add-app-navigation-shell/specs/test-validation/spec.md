@@ -338,3 +338,19 @@ The full SDK artifact upload SHALL allow ten minutes. Its contents, action, cond
 - **THEN** the full SDK upload has ten minutes with the same action, artifact contents, conditions and retention
 - **AND** no retry, continue-on-error, filtering, test omission or assertion change is introduced
 - **AND** successful test gates remain distinct from the failed artifact receipt until the new upload completes on the exact head
+
+### Requirement: Bounded nonempty Python source-check runner
+
+The complete source-check Python runner SHALL execute every discovered test ID with at most four concurrent worker processes regardless of host CPU count. It SHALL reject zero discovered tests and continue to reject test failures, import errors, count mismatches and missing worker results. It SHALL retain parallel batching and SHALL NOT narrow test selection or change application behavior.
+
+#### Scenario: High-core host
+
+- **WHEN** the public runner starts on a host reporting more than four CPUs
+- **THEN** a bounded concurrency regression observes no more than four simultaneous test workers
+- **AND** all discovered test IDs still execute
+
+#### Scenario: Empty discovery
+
+- **WHEN** the selected source-test directory discovers zero tests
+- **THEN** the runner exits nonzero with an explicit diagnostic
+- **AND** it does not report a successful complete Source check
