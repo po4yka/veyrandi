@@ -3247,18 +3247,17 @@ function selectReviewScenario(name) {
 }
 function emptyActualPeriod() {
   if (D.monthActual.length || (S.screen === 'transactions' && recXferDates().length)) return SCREENS[S.screen][3](); /* LANE:records */
-  const lead = `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
-  if (S.screen !== 'overview') return lead;
-  return arrangeOverview(lead, overviewBlocks(), ['accounts', 'upcoming', 'context']);
+  if (S.screen === 'overview') return overviewScreen('empty');
+  return `<div class="lead">${trow(T(S.screen), stepper(periodLabel(), { last: true }))}<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}</div>`;
 }
-/* The empty and hidden Overview follow the Customize arrangement like the normal screen: the cash flow lead only when that block is first, else the first visible block in the lead, the rest below, and the Customize action (DESIGN.md §4). */
-function arrangeOverview(cashLead, blocks, allowed) {
-  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || allowed.includes(id)));
-  const customize = `<div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div>`;
-  if (visible[0] === 'cashflow') return `${cashLead}<div class="page">${visible.slice(1).map((id) => blocks[id] || '').join('')}${customize}</div>`;
-  const first = visible[0];
-  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? blocks[first] : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
-  return `${lead}<div class="page">${visible.slice(1).map((id) => (id === 'cashflow' ? '' : blocks[id] || '')).join('')}${customize}</div>`;
+/* One Overview arrangement for the normal, hidden, and empty screen (DESIGN.md §4). Each block has a version for each mode, or none when the mode has nothing true to show. The Customize order decides the lead in every mode: Cash flow leads when it is first and is a section further down otherwise, so no mode drops it. */
+function overviewScreen(mode) {
+  const blocks = overviewBlocks(mode), head = trow(T('overview'), stepper(mode === 'empty' ? periodLabel() : 'Sep 2026', { last: true }));
+  const [first, ...rest] = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id) && (id === 'cashflow' || blocks[id]));
+  const html = (id) => (id === 'cashflow' ? sec({ title: 'Cash flow', body: `<div class="cashflow">${overviewCash(mode)}</div>` }) : blocks[id]());
+  const lead = first === 'cashflow' ? overviewCash(mode) : first ? ovGroupTiles([[first, html(first)]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`;
+  return `<div class="lead">${head}${lead}</div><div class="page">${ovGroupTiles(rest.map((id) => [id, html(id)]))}
+    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
 }
 function valuationBasis() {
   if (hiddenAmounts) { showSheet(() => 'Valuation basis',() => ''); return; }
@@ -3513,15 +3512,16 @@ function hiddenFlowChart() {
   const top = (n - 1) * (h + FLOW_GAP) + h / 2 - g.slot / 2;
   return `<div class="cash-chart flow-chart" role="img" aria-label="${esc(tr('Amounts are hidden; neutral chart tracks only'))}" style="--lx:${g.labelX}px;--lw:${g.labelW}px;--fh:${g.line + 3}px"><div class="flow-head" aria-hidden="true"><div class="flow-left"><div class="flow-src"><span class="fn-name">${tr('Income')}</span></div></div><div class="flow-right"><div class="flow-src"><span class="fn-name">${tr('Expense')}</span></div></div></div><div class="flow-plot" aria-hidden="true" style="height:${g.plot}px"><svg class="flow-svg" viewBox="0 0 ${g.width} ${g.plot}" width="${g.width}" height="${g.plot}" focusable="false">${tracks}</svg><ol class="flow-labels"><li style="top:${f(top)}px;height:${g.slot}px"><span class="flow-node"><span class="fn-name">${tr('Difference')}</span></span></li></ol></div></div>`;
 }
-function leadOverview() {
-  return `<div class="lead">
-    ${trow(T('overview'), stepper('Sep 2026', { last: true }))}
+/* The Cash flow block without the screen header, in the lead or as a section: the result, the caption, the summary sentence, the mode control, and the chart. Hidden mode keeps the tracks; an empty period says there are no records. */
+function overviewCash(mode = 'normal') {
+  if (mode === 'hidden') return `<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()}`;
+  if (mode === 'empty') return `<div class="hero hero-state">${tr("No records")}</div><div class="cap">${tr("No actual records · all accounts")}</div><p class="sent-state">${msg('emptyPeriodSentence', { period: tr('September') })}</p>${actionButton('Add a record', 'add')}`;
+  return `
     ${hero(D.diff, 'EUR', { sign: true })}
     <div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div>
     ${summarySentence(msg('overviewIncomeExpense', {income:fmt(D.income),expense:fmt(D.expense),detail:D.cats.length ? msg('overviewLargest', {category:chip(D.cats[0][0],categoryName(D.cats[0][0])),amount:fmt(D.cats[0][1])}) : tr('No recorded expense in this scope.')}), 'overview-summary', D.cats[0]?.[0])}
     <div class="chead">${seg(['Over time', 'Flow'], UI.flow, { label: 'Cash flow view' })}<span class="legend">${tr(UI.flow === 'Flow' ? 'Pooled income · expenses and difference' : 'Daily expense · all accounts')}</span></div>
-    ${UI.flow === 'Flow' ? flowChart() : cashChart()}
-  </div>`;
+    ${UI.flow === 'Flow' ? flowChart() : cashChart()}`;
 }
 /* Account row: native units stay the primary amount; a converted total goes to the secondary line (DESIGN.md §4). */
 const accountDeficit = (a) => (a.gel !== undefined ? a.gel < 0 : a.v !== null && a.v < 0);
@@ -3563,28 +3563,29 @@ function categoryBreakdown(cats, total, scope, origin, lead = false) {
   const strip = segments.map(([id, value, color], i) => `<i style="flex:${value};${color}">${i === 0 ? categoryStripLabel(id, value, total, segments.length) : ''}</i>`).join('');
   return `<div id="category-chart-${origin}" role="group" aria-label="${esc(tr("Recorded expense by category"))}" aria-describedby="${valuesId}"><div class="strip${lead ? ' lead-strip' : ''}" aria-hidden="true">${strip}</div>${categoryBasis()}</div>${categoryValues(group.shown, total, scope, origin, valuesId, group, false)}`;
 }
-/* Lazy getters: an empty or hidden Overview builds only the blocks it shows. */
-function overviewBlocks() {
-  const accounts = () => accountsSection();
-  const upcoming = () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
-` });
-  const total = D.expense;
-  const cats = () => sec({ title: 'Categories', right: `${m(total)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, total, categoryScope('overview'), 'overview') });
-  const ctx = () => tpContextBlock();
-  const insight = () => sec({ title: 'Insight', chev: false, body: anFactCard() });
-  const subscriptions = () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` });
-  return { get accounts() { return accounts(); }, get upcoming() { return upcoming(); }, get categories() { return cats(); }, get context() { return ctx(); }, get insight() { return insight(); }, get subscriptions() { return subscriptions(); }, get week() { return ovWeekTile(); }, get growth() { return ovGrowthTile(); }, get assets() { return ovAssetsTile(); }, get goal() { return ovGoalTile(); }, get debts() { return ovDebtsTile(); }, get spending() { return ovSpendingTile(); } };
+/* The blocks of each mode, as builders; a block a mode cannot show truthfully is absent. Hidden mode has its own rows and the tile tracks. An empty period keeps the blocks whose values do not come from the period's records: accounts, upcoming, the context, and the net worth, assets, goal, and debts tiles; Week and Top spending show their empty states. */
+function overviewBlocks(mode = 'normal') {
+  const normal = {
+    accounts: () => accountsSection(),
+    upcoming: () => sec({ title: 'Upcoming', right: `${m(D.upTotal)} <small>${tr("· 14 days")}</small>`, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => upRow(u)).join('')}</div>
+` }),
+    categories: () => sec({ title: 'Categories', right: `${m(D.expense)} <small>${tr("spent")}</small>`, body: categoryBreakdown(D.cats, D.expense, categoryScope('overview'), 'overview') }),
+    context: () => tpContextBlock(),
+    insight: () => sec({ title: 'Insight', chev: false, body: anFactCard() }),
+    subscriptions: () => sec({ title: 'Subscriptions', right: m(D.subsMonth), body: `<div class="rows">${D.subs.map((x) => row({ key: 'subscription:' + x.n, lead: plMark(plMerchant(x)), t: x.n, s: msg('renews', {date:fixtureDate(x.next)}), amt: m(x.v) })).join('')}</div>` }),
+    week: () => ovWeekTile(), growth: () => ovGrowthTile(), assets: () => ovAssetsTile(), goal: () => ovGoalTile(), debts: () => ovDebtsTile(), spending: () => ovSpendingTile(),
+  };
+  if (mode === 'empty') return { accounts: normal.accounts, upcoming: normal.upcoming, context: normal.context, week: () => ovWeekTile('empty'), growth: normal.growth, assets: normal.assets, goal: normal.goal, debts: normal.debts, spending: normal.spending };
+  if (mode !== 'hidden') return normal;
+  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
+  return {
+    accounts: () => sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) }),
+    upcoming: () => sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` }),
+    context: normal.context,
+    ...Object.fromEntries(OV_TILES.map((id) => [id, () => ovHiddenTile(id)])),
+  };
 }
-function screenOverview() {
-  const cash = leadOverview();
-  const blocks = overviewBlocks();
-  const visible = UI.dashboard.filter((id) => !UI.hiddenBlocks.includes(id));
-  const first = visible[0];
-  const plainCash = () => cash.replace(`<div class="lead">`, `<div class="cashflow">`).replace(trow(T('overview'), stepper('Sep 2026', { last: true })), '');
-  const lead = first === 'cashflow' ? cash : `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}${first ? ovGroupTiles([[first, blocks[first]]]) : `<p class="private-note">${tr("All dashboard blocks are hidden. Source records remain available in their sections.")}</p>`}</div>`;
-  return `${lead}<div class="page">${ovGroupTiles(visible.slice(1).map((id) => [id, id === 'cashflow' ? sec({ title: 'Cash flow', body: plainCash() }) : blocks[id]]))}
-    <div class="center" style="padding:18px 0 10px"><button class="btnf" type="button" data-action="customize">${sf('slider.horizontal.3')} ${tr('Customize Overview')}</button></div></div>`;
-}
+function screenOverview() { return overviewScreen('normal'); }
 
 /* ===== Transactions ===== */
 /* The day-total bar of a day header (signature move 1): a 3 pt neutral ink fill on a neutral track, the day's expense over the month's largest day expense. It is aria-hidden; the total beside the date stays the value. */
@@ -5448,14 +5449,7 @@ function renderRecordList() { return recResultList(filteredRecords()); /* LANE:r
 
 /* Hidden hero: the symbol keeps the locale position next to the hidden digits (DESIGN.md §2). */
 const hiddenHeroInner = () => (S.lang === 'ru' ? '<span>••••</span><span class="cur">€</span>' : '<span class="cur">€</span><span>••••</span>');
-function privateOverview() {
-  const lead = `<div class="lead">${trow(T('overview'), stepper('Sep 2026', { last: true }))}<div class="hero" aria-label="${esc(tr("Amounts are hidden"))}">${hiddenHeroInner()}</div><div class="cap">${msg('overviewCaption', {date:fixtureDate(TODAY.label)})}</div><p class="sent-hidden">${msg('hiddenOverviewSummary', { period: dateRange(1, 24) })}</p>${UI.dashboard.includes('cashflow') && !UI.hiddenBlocks.includes('cashflow') ? (UI.flow === 'Flow' ? hiddenFlowChart() : hiddenCashChart()) : ''}</div>`;
-  const hidden = (items, lead) => `<div class="rows">${items.map((x) => row({ lead: lead(x), t: esc(x.n), s: tr('Amounts are hidden'), chev: false, route: 'private-detail' })).join('')}</div>`;
-  const accounts = sec({ title: 'Accounts', chev: false, body: hidden([...D.accounts, ...stSpace('personal').accounts.map((a) => ({ n: a.name, ic: ST_ACCT_ICON[a.type] }))], (x) => `<div class="g">${lc(x.ic)}</div>`) });
-  const upcoming = sec({ title: 'Upcoming', chev: false, body: `${upcomingRunway()}<div class="rows">${D.upcoming.slice(0, 3).map((u) => row({ lead: glyph(u.c, { ring: true }), t: esc(u.n), s: `${tr(u.wd)} ${fixtureDate(u.d + ' ' + u.mo)} · ${categoryName(u.c)}`, chev: false, route: u.planId ? `rec-plan:${u.planId}:${u.planDate}` /* LANE:occurrences */ : 'private-detail' })).join('')}</div>` });
-  const context = tpContextBlock();
-  return arrangeOverview(lead, { accounts, upcoming, context }, ['accounts', 'upcoming', 'context']);
-}
+function privateOverview() { return overviewScreen('hidden'); }
 /* hidden Analytics keeps the routes whose pages have a hidden variant: the Insights without the fact chosen by rank, and the story row */
 function privateAnalytics() {
   const story = row({ lead: `<div class="g">${sf('doc.text')}</div>`, t: tr('September story'), s: msg('anStoryRow', { date: anToday() }), route: 'story-page' });
@@ -5903,6 +5897,11 @@ function renderNotes() {
 /* ===== Overview tiles (owner request, 2026-10-11) ===== */
 /* Compact two-up blocks under Cash flow: a header with a symbol, the title, and a chevron that opens the detail; an optional scope line; one figure; one small chart at the foot. The chart language stays DESIGN.md §5: ink columns on neutral tracks, a share strip, an ink progress ring, a trend line with a neutral past and a tinted current period, and category colors only for categories. The fixture has ledger records for September only, so the month charts read the net worth snapshots, not an invented spending history. Hidden and empty Overview leave the tiles out, like the other value blocks. */
 const OV_TILES = ['week', 'growth', 'assets', 'goal', 'debts', 'spending'];
+const OV_META = {
+  week: { title: 'Week', icon: 'chart.bar', action: 'cash-list' }, growth: { title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital' },
+  assets: { title: 'Assets', icon: 'building.classical.columns', go: 'capital' }, goal: { title: 'Goals', icon: 'flag', go: 'planning' },
+  debts: { title: 'Debts', icon: 'creditcard', go: 'capital' }, spending: { title: 'Top spending', icon: 'chart.pie', action: 'section:Categories' },
+};
 const pctText = (n, sign = '') => `${sign}${n}${S.lang === 'ru' ? ' %' : '%'}`; /* a no-break space keeps the Russian percent sign on the number */
 const ovPct = (share, o = {}) => { const n = Math.round(Math.abs(share) * 100); return pctText(n, o.sign && n ? (share < 0 ? '−' : '+') : ''); };
 /* Whole percents of the parts of a total that add up to 100 (largest remainder). Null when a share would mislead: no positive total, a negative part, or parts that do not add up to the total. The screen and the accessible label read the same array. */
@@ -5922,27 +5921,34 @@ function ovColumns(items, label) {
   const mark = (v) => (v > 0 ? `<i style="bottom:${zero}%;height:${(v / span * 100).toFixed(1)}%"></i>` : v < 0 ? `<i class="neg" style="top:${(hi / span * 100).toFixed(1)}%;height:${(-v / span * 100).toFixed(1)}%"></i>` : '');
   return `<div class="tcols" role="img" aria-label="${esc(label)}">${lo < 0 ? `<b class="tz" style="--z:${(-lo / span).toFixed(3)}" aria-hidden="true"></b>` : ''}${items.map((x) => `<span class="tcol${x.cur ? ' cur' : ''}${x.future ? ' future' : ''}"><span class="trk${x.v === null ? ' na' : ''}">${x.v === null ? '' : mark(x.v)}</span><span class="tl" aria-hidden="true">${esc(x.l)}</span></span>`).join('')}</div>`;
 }
-/* the week that contains today, from the week-start setting; the days after today show their tracks only */
-function ovWeekTile() {
+/* the week that contains today, from the week-start setting; the days after today show their tracks only. An empty period says there are no records instead of a zero. */
+function ovWeekDays() {
   const first = S.weekStart === 'sunday' ? 0 : 1, back = (new Date(TODAY_ISO + 'T00:00:00Z').getUTCDay() - first + 7) % 7;
-  const days = Array.from({ length: 7 }, (_, i) => {
+  return Array.from({ length: 7 }, (_, i) => {
     const date = new Date(Date.UTC(2026, 8, TODAY.d - back + i)), iso = agendaISO(date), t = iso <= TODAY_ISO ? cashDay(date.getUTCDate()) : null;
     return { iso, l: date.toLocaleDateString(appLocale(), { weekday: 'narrow', timeZone: 'UTC' }), minor: t ? t.expMinor : 0, v: t ? t.expMinor / 100 : 0, cur: iso === TODAY_ISO, future: iso > TODAY_ISO };
   });
+}
+function ovWeekTile(mode = 'normal') {
+  const days = ovWeekDays();
+  if (mode === 'empty') return ovTile({ ...OV_META.week, scope: tr('No records this week'), chart: ovColumns(days, tr('No records this week')) });
   const past = days.filter((x) => !x.future), total = past.reduce((s, x) => s + x.minor, 0) / 100;
   const label = msg('ovWeekLabel', { days: past.map((x) => `${agendaDate(x.iso, { weekday: 'short', year: false })} ${fmt(x.v)}`).join('; ') });
-  return ovTile({ title: 'Week', icon: 'chart.bar', action: 'cash-list', scope: tr('Spent this week'), figure: hero(total), chart: ovColumns(days, label) });
+  return ovTile({ ...OV_META.week, scope: tr('Spent this week'), figure: hero(total), chart: ovColumns(days, label) });
 }
 /* the net worth change of each month from the month-end snapshots; the current month runs to today */
-function ovGrowthTile() {
+function ovGrowthMonths() {
   const ends = [...D.trend.map(([iso, v]) => [iso, v]), [TODAY_ISO, D.netWorth]];
-  const months = ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+  return ends.slice(1).map(([iso, v], i) => ({ iso, v: v === null ? null : r2(v - ends[i][1]), cur: iso === TODAY_ISO, l: new Date(iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'narrow', timeZone: 'UTC' }) }));
+}
+function ovGrowthTile() {
+  const months = ovGrowthMonths();
   const label = msg('ovGrowthLabel', { months: months.map((x) => `${new Date(x.iso + 'T00:00:00Z').toLocaleDateString(appLocale(), { month: 'long', timeZone: 'UTC' })} ${x.v === null ? tr('Incomplete') : fmt(x.v, 'EUR', { sign: true })}`).join('; ') });
-  return ovTile({ title: 'Net worth', icon: 'chart.bar.xaxis', go: 'capital', scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) });
+  return ovTile({ ...OV_META.growth, scope: tr('Change this month'), figure: hero(D.growth, 'EUR', { sign: true }), chart: ovColumns(months, label) });
 }
 /* the asset mix: the three largest parts and Other, as a neutral strip with its rows as the legend. A negative part (an overdraft) or parts that do not make up the total show the reason instead of shares (DESIGN.md §5 share strip). */
 function ovAssetsTile() {
-  const tile = (chart, scope) => ovTile({ title: 'Assets', icon: 'building.classical.columns', go: 'capital', scope, chart });
+  const tile = (chart, scope) => ovTile({ ...OV_META.assets, scope, chart });
   if (D.assets === null) return tile(`<p class="tile-note">${tr('Current value is incomplete')}</p>`, tr('Incomplete'));
   const scope = msg('ovAssetsScope', { total: fmt(D.assets) });
   /* Other is the rest of the asset total, so it also holds the accounts added in this session and the held units of other currencies */
@@ -5959,14 +5965,14 @@ function ovAssetsTile() {
 /* the first goal as an ink ring (DESIGN.md §5): below the target the round caps keep one stroke width of track between them, and a part smaller than its cap stays hidden. The percent stays exact above 100%; only the arc stops at a full ring. */
 function ovGoalTile() {
   const g = FUND.goals[0];
-  if (!g || !(g.target > 0)) return ovTile({ title: g ? g.name : 'Goals', icon: 'flag', go: 'planning', chart: `<p class="tile-note">${tr(g ? 'This goal has no target.' : 'No goals yet')}</p>` });
+  if (!g || !(g.target > 0)) return ovTile({ ...OV_META.goal, ...(g ? { title: g.name } : {}), chart: `<p class="tile-note">${tr(g ? 'This goal has no target.' : 'No goals yet')}</p>` });
   const share = g.balance / g.target, r = 26, sw = 7, c = 2 * Math.PI * r;
   const dash = share >= 1 ? c : Math.min(share * c - sw, c - 2 * sw);
   const arc = dash > 0 ? `<circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--ink)" stroke-width="${sw}" stroke-linecap="${share >= 1 ? 'butt' : 'round'}" stroke-dasharray="${dash.toFixed(2)} ${c.toFixed(2)}" stroke-dashoffset="${(-sw / 2).toFixed(2)}" transform="rotate(-90 32 32)"/>` : '';
   const pct = ovPct(share);
   const ring = `<div class="ring" role="img" aria-label="${esc(msg('goalRing', { share: pct }))}"><svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/>${arc}</svg><b aria-hidden="true">${pct}</b></div>`;
   const figs = `<dl><div><dt>${tr('Target')}</dt><dd>${m(g.target / 100)}</dd></div><div><dt>${tr('Remaining')}</dt><dd>${m(Math.max(0, g.target - g.balance) / 100)}</dd></div></dl>`;
-  return ovTile({ title: g.name, icon: 'flag', go: 'planning', scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
+  return ovTile({ ...OV_META.goal, title: g.name, scope: msg('ovGoalScope', { saved: fmt(g.balance / 100) }), chart: `<div class="tile-ring">${ring}${figs}</div>` });
 }
 /* what is owed, from the month-end snapshots to today: the change since the first snapshot, the line, and its direction in words. A start of zero has no percentage (capital-life-models: a previous zero has none), so the figure is the amount owed. */
 function ovDebtsTile() {
@@ -5984,11 +5990,11 @@ function ovDebtsTile() {
   const [word, icon] = moved < 0 ? ['Decreasing', 'arrow.down.circle'] : moved > 0 ? ['Increasing', 'arrow.up.circle'] : ['No change', 'equal.circle'];
   const label = msg('ovDebtsLabel', { from: fmt(first), first: since, to: fmt(D.liabilities), date: fixtureDate(TODAY.label) });
   const chart = `<div class="tline" role="img" aria-label="${esc(label)}"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="early" d="${d(xy.slice(0, -1))}"/><path class="now" d="${d(xy.slice(-2))}"/></svg><span class="dot" style="left:${x1.toFixed(1)}%;top:${y1.toFixed(1)}%"></span></div><p class="tile-foot">${sf(icon)}${tr(word)}</p>`;
-  return ovTile({ title: 'Debts', icon: 'creditcard', go: 'capital', scope: msg('ovSince', { date: since }), figure, chart });
+  return ovTile({ ...OV_META.debts, scope: msg('ovSince', { date: since }), figure, chart });
 }
 /* the month's spending by category as a ring of category segments with surface gaps; a part whose arc is shorter than its gap and one and a half stroke widths groups into Other, so no segment hides under its round caps */
 function ovSpendingTile() {
-  const tile = (o) => ovTile({ title: 'Top spending', icon: 'chart.pie', action: 'section:Categories', ...o });
+  const tile = (o) => ovTile({ ...OV_META.spending, ...o });
   if (!D.cats.length || D.expense <= 0) return tile({ chart: `<p class="tile-note">${tr('No spending yet')}</p>` });
   const r = 34, sw = 12, gap = 3, c = 2 * Math.PI * r;
   const big = D.cats.filter(([, v]) => v / D.expense * c >= gap + 1.5 * sw), rest = r2(D.expense - big.reduce((s, x) => s + x[1], 0));
@@ -6000,6 +6006,18 @@ function ovSpendingTile() {
   const label = msg('ovSpendingLabel', { list: D.cats.map(([id, v], i) => `${categoryName(id)} ${fmt(v)} (${share(i, v)})`).join('; ') });
   return tile({ figure: hero(topV), chart: `<svg class="tile-donut" viewBox="0 0 84 84" role="img" aria-label="${esc(label)}">${arcs}</svg><p class="tile-foot"><i class="tile-dot" style="${cc(topId)}"></i>${esc(categoryName(topId))} · ${share(0, topV)}</p>` });
 }
+/* Hidden mode keeps the tracks and hides the marks (DESIGN.md §5): the column tracks and the ring tracks stay, and no figure, share, direction, or category name shows. The share strip and the line have no track, so they say only that amounts are hidden. */
+function ovHiddenTile(id) {
+  const label = tr('Amounts are hidden; neutral chart tracks only'), figure = `<div class="hero" aria-label="${esc(tr('Amounts are hidden'))}">${hiddenHeroInner()}</div>`, note = `<p class="tile-note">${tr('Amounts are hidden')}</p>`;
+  const flat = (items) => ovColumns(items.map((x) => ({ ...x, v: 0 })), label);
+  const ring = (cls, size, r, sw) => `<svg${cls ? ` class="${cls}"` : ''} viewBox="0 0 ${size} ${size}" role="img" aria-label="${esc(label)}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" stroke="var(--track)" stroke-width="${sw}"/></svg>`;
+  const parts = {
+    week: { scope: tr('Spent this week'), figure, chart: flat(ovWeekDays()) }, growth: { scope: tr('Change this month'), figure, chart: flat(ovGrowthMonths()) },
+    assets: { chart: note }, goal: { title: FUND.goals[0]?.name || OV_META.goal.title, chart: `<div class="tile-ring"><div class="ring">${ring('', 64, 26, 7)}</div></div>` },
+    debts: { figure, chart: note }, spending: { figure, chart: ring('tile-donut', 84, 34, 12) },
+  };
+  return ovTile({ ...OV_META[id], ...parts[id] });
+}
 /* a tile that opens a tab does what the tab bar does */
 ACTION_HANDLERS['ov-go'] = (id) => { if (!Object.hasOwn(SCREENS, id)) return; S.screen = id; UI.page = null; UI.sheet = null; UI.menu = null; update(); };
 /* wrap each run of adjacent tiles in one two-up grid */
@@ -6007,7 +6025,7 @@ const ovGroupTiles = (items) => items.map(([id, html], i) => (OV_TILES.includes(
 Object.assign(RU_COPY, {
   'Week': 'Неделя', 'Spent this week': 'Потрачено за неделю', 'Change this month': 'Изменение за месяц', 'Debts': 'Долги',
   'Top spending': 'Главные траты', 'Shares are not shown: the total holds a negative balance.': 'Доли не показаны: в итоге есть отрицательный остаток.', 'This goal has no target.': 'У этой цели нет суммы.', 'No goals yet': 'Целей пока нет',
-  'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
+  'The share strip is hidden: the total is incomplete.': 'Полоса долей скрыта: итог неполный.', 'The share strip is hidden: a category has a negative net amount.': 'Полоса долей скрыта: у категории отрицательная сумма.', 'Target': 'Цель', 'Decreasing': 'Снижается', 'No records this week': 'Операций за неделю нет', 'Increasing': 'Растёт', 'No change': 'Без изменений', 'No spending yet': 'Трат пока нет',
 });
 Object.assign(MESSAGES, {
   ovWeekLabel: ['Spending this week: {days}. The later days have no records yet.', 'Траты за неделю: {days}. Для следующих дней операций пока нет.'],

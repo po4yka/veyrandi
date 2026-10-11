@@ -266,6 +266,14 @@ column. Customize treats each tile as a block. The Top spending ring is an
 exception to the chart defaults of section 5. A part too small to show beside its
 round caps joins Other, and the accessible label lists every category.
 
+**Design default:** the normal, hidden, and empty Overview use one arrangement.
+Each block has a version for each mode, or none when the mode has nothing true to
+show. Cash flow leads when it is first in the order and is a section otherwise, in
+every mode. In hidden mode the tiles keep their column and ring tracks and show no
+figure, share, direction, or category name. An empty period keeps the blocks whose
+values do not come from its records: Accounts, Upcoming, the context, Net worth,
+Assets, the goal, and Debts. Week and Top spending show their empty states.
+
 Expose a visible Customize action. In edit mode, offer Add, Hide, and Reorder.
 Drag has a clear handle and soft settling feedback. Menu-based movement and
 keyboard/VoiceOver equivalents offer the same result. Hiding a block changes

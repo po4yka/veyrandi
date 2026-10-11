@@ -179,17 +179,51 @@ page.run('FUND.goals.length = 0; render()'); console.log(JSON.stringify({over, n
         self.assertEqual(data['foot'], 'Increasing')
         self.assertEqual(data['scope'], 'Since 31 Mar')
 
-    def test_hidden_mode_and_customize(self):
-        data = browser("""page.run('hiddenAmounts = true; render()'); const hidden = page.document.querySelectorAll('.tile').length;
-page.run("hiddenAmounts = false; UI.hiddenBlocks = ['goal']; render()"); const without = tiles().map(t => t.title);
+    def test_customize_hides_a_tile_and_a_block_splits_the_grid(self):
+        data = browser("""page.run("UI.hiddenBlocks = ['goal']; render()"); const without = tiles().map(t => t.title);
 page.run("UI.dashboard = ['cashflow', 'week', 'accounts', 'growth']; UI.hiddenBlocks = []; render()"); const grids = page.document.querySelectorAll('.tiles').length;
-page.run("S.lang = 'ru'; render()"); console.log(JSON.stringify({hidden, without, grids, ru: tiles().map(t => [t.title, t.scope])}));""")
-        self.assertEqual(data['hidden'], 0, 'hidden Overview leaves the value tiles out')
+page.run("S.lang = 'ru'; render()"); console.log(JSON.stringify({without, grids, ru: tiles().map(t => [t.title, t.scope])}));""")
         self.assertNotIn('Emergency fund', data['without'])
         self.assertEqual(len(data['without']), 5)
         self.assertEqual(data['grids'], 2, 'a block between tiles splits the grid')
         self.assertEqual(data['ru'], [['Неделя', 'Потрачено за неделю'], ['Чистый капитал', 'Изменение за месяц']])
 
+    def test_hidden_tiles_keep_their_tracks_and_hide_every_mark(self):
+        data = browser("""page.run('hiddenAmounts = true; render()'); const grid = page.document.querySelector('.tiles');
+console.log(JSON.stringify({tiles: tiles(), text: grid.textContent, marks: grid.querySelectorAll('.trk i, .strip, .tline, .dot, .tile-legend').length,
+  tracks: grid.querySelectorAll('.trk').length, rings: grid.querySelectorAll('circle').map(c => c.getAttribute('stroke'))}));""")
+        self.assertEqual([t['title'] for t in data['tiles']], ['Week', 'Net worth', 'Assets', 'Emergency fund', 'Debts', 'Top spending'])
+        self.assertEqual(data['marks'], 0, 'no column, strip, line, or legend shows a value')
+        self.assertEqual(data['tracks'], 13, 'seven day tracks and six month tracks stay')
+        self.assertEqual(data['rings'], ['var(--track)', 'var(--track)'], 'the goal and spending rings keep their tracks only')
+        self.assertNotRegex(data['text'], r'\d+\s?%|Housing|Decreasing|\d,\d{3}', 'no share, category, direction, or amount')
+        self.assertEqual({t['hero'] for t in data['tiles'] if t['hero']}, {'Amounts are hidden'})
+
+    def test_an_empty_period_keeps_the_tiles_that_do_not_use_its_records(self):
+        data = browser("""page.run("selectReviewScenario('empty'); render()"); console.log(JSON.stringify({tiles: tiles(), lead: page.document.querySelector('.lead').textContent}));""")
+        t = {x['title']: x for x in data['tiles']}
+        self.assertEqual(list(t), ['Week', 'Net worth', 'Assets', 'Emergency fund', 'Debts', 'Top spending'])
+        self.assertEqual((t['Week']['scope'], t['Week']['hero']), ('No records this week', None), 'no records is not a zero')
+        self.assertEqual(t['Top spending']['note'], 'No spending yet')
+        self.assertEqual(t['Assets']['scope'], '€12,979.00 in total', 'balances do not come from the period records')
+        self.assertEqual(t['Debts']['hero'], '−24%')
+        self.assertIn('No records', data['lead'])
+
+    def test_cash_flow_stays_when_it_is_not_first_in_every_mode(self):
+        data = browser("""const out = {};
+for (const [mode, setup] of [['normal', ''], ['hidden', 'hiddenAmounts = true;'], ['empty', "hiddenAmounts = false; selectReviewScenario('empty');"]]) {
+  page.run(setup + " UI.dashboard = ['accounts', 'cashflow', 'upcoming']; render()");
+  const sec = page.document.querySelectorAll('#scroll .sec').find(s => s.getAttribute('aria-label') === 'Cash flow');
+  out[mode] = {lead: page.document.querySelector('.lead .sec')?.getAttribute('aria-label') ?? null, cash: sec ? sec.textContent : null, plot: !!sec?.querySelector('.cash-plot')};
+}
+console.log(JSON.stringify(out));""")
+        for mode in ('normal', 'hidden', 'empty'):
+            self.assertEqual(data[mode]['lead'], 'Accounts', mode)
+            self.assertIsNotNone(data[mode]['cash'], f'{mode}: Cash flow is a section when it is not first')
+        self.assertIn('+€2,031.78', data['normal']['cash'])
+        self.assertTrue(data['hidden']['plot'], 'hidden mode keeps the neutral tracks of the chart')
+        self.assertNotIn('2,031.78', data['hidden']['cash'])
+        self.assertIn('No records', data['empty']['cash'])
 
 if __name__ == '__main__':
     unittest.main()

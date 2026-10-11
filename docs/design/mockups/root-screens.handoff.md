@@ -1529,6 +1529,16 @@ Sources: the chart audit of 2026-10-11 (Assets shares of 109% in the negative sc
 - Debts: a first snapshot of zero has no percentage (capital-life-models), so the figure is the amount owed. The scope date comes from the first snapshot.
 - Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (14 tests). Browser: the negative scenario at iPhone L light.
 
+### One arrangement for every mode (audit, 2026-10-11)
+
+Sources: the chart audit of 2026-10-11 (a hidden or empty Overview dropped Cash flow when it was not first; hidden mode and the empty period removed every tile) and DESIGN.md §4 and §5 (hidden mode keeps the tracks; a useful empty state).
+
+- `overviewScreen(mode)` replaces `screenOverview`, `arrangeOverview`, and the arrangement half of `privateOverview` and `emptyActualPeriod`. `overviewBlocks(mode)` returns builders for `normal`, `hidden`, and `empty`; a block that a mode cannot show truthfully is absent. `overviewCash(mode)` is the Cash flow block without the screen header, so the section form needs no string replace.
+- Cash flow: the lead when it is first, a `Cash flow` section otherwise, in all three modes. Order Accounts, Cash flow, Upcoming: normal shows +EUR 2,031.78 in the section, hidden the neutral tracks, empty "No records" with Add a record.
+- Hidden tiles (`ovHiddenTile()`): the 7 day and 6 month tracks and the goal and spending ring tracks stay; no figure, share, direction, category name, strip, line, or legend shows. Assets and Debts say "Amounts are hidden".
+- Empty period: Net worth, Assets (EUR 12,979.00), the goal, and Debts (−24%) stay, because their values do not come from the period records. Week says "No records this week" with no figure, and Top spending says "No spending yet". Categories, Insight, and Subscriptions stay out as before.
+- Checked: `python3 -m unittest discover -s tools/tests -p 'test_root_mockup_tiles.py'` (17 tests).
+
 ## Subscription tracking (2026-10-11)
 
 Sources: the owner request to implement the six tracking improvements proposed after the radial plan: a renewal timeline with decision points, price-change history, plan against records, a usage check, overlaps, and account and currency exposure. Lane `sub-track` (actions `sw-*` and `sub-review`).
