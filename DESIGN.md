@@ -485,6 +485,25 @@ points, and shows the amount, the charge count, and the largest charge in the re
 A second tap clears it. The rows below stay the list equivalent. Hidden mode hides the
 plot.
 
+**Owner decision (2026-10-11, subscription review and cost views):** a Subscription
+review page lists, in order, the decisions of the next 60 days with a decide-by date,
+the check of this month's charges against records, the usage questions, Could save,
+overlaps, the charges of the next 60 days, and the paying accounts. Its states are
+words, never colors. The cost page adds, under the plan, a renewal calendar (12 month
+tiles with a dot per charge; a larger dot for a large charge; a bold month above the
+average), a charge stream (one row per subscription with a striped span, charge dots,
+and a tint mark at a price change), months by type (stacked planned columns in ink
+strengths by rank, because types have no identity colors; the rows are the legend), a
+period comparison of the next 12 months with the last 12, the share of the month, a
+month or 12-month switch for the rows, and a what-if whose result bar is outlined
+because it is not a plan. A price history is a step line, dashed after the today rule.
+Hidden mode hides these views and keeps the names.
+
+**Design default (audit 2026-10-11):** the day slider says the day's categories
+with their amounts, the split that a selection shows. The axis labels the first
+day, each week start of the person's setting, and today. A percent sign follows
+its number after a narrow no-break space in Russian, everywhere in the app.
+
 **Design default:** tap a day to select it. Drag along the plot to scrub day by day;
 the native build gates the drag with a touch and hold when it competes with the
 scroll view. A pointer that hovers previews a day without a selection, and leaving

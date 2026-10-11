@@ -235,6 +235,10 @@ Cancellation stops tracked future renewal only from its accepted effective date;
 prepaid access and surviving charges remain. Reactivation adds a new terms
 interval. A backdated price edit previews affected unpaid occurrences and leaves
 accepted payments unchanged. A reminder has no cancellation or payment authority.
+A subscription also stores a type from a fixed list and the last usage answer of
+the person with its date. A paying account may carry an expiry date. Decision
+points, the charge check, overlaps and payment exposure are derived views; they
+never link, pause, cancel or pay.
 
 ## Budgets, goals, and purchase plans
 

@@ -14688,7 +14688,8 @@ function subSeedList() { /* the five fixture subscriptions of the Personal demo 
   return FIXTURE_INPUT.subs.map((x) => {
     const fx = PL_MERCHANTS[x.n] || {}, iso = subscriptionISO(x.next), minor = Math.round(x.v * 100);
     return { id: x.n.toLowerCase().replace(/[^a-z0-9]+/g, '-'), key: 'personal', name: x.n, icon: fx.icon || x.ic || 'calendar-sync', cat: 'subs', account: fx.account || ACCOUNTS[0], site: '', note: '', varies: false, low: null, high: null, started: '',
-      trial: null, prepaid: null, term: null, terms: [{ from: iso, cur: 'EUR', minor, interval: SUB_IV(), anchor: iso }, ...(x.n === 'Video streaming' ? [{ from: '2026-11-22', cur: 'EUR', minor: 1599, interval: SUB_IV(), anchor: '2026-11-22' }] : [])], pause: null, /* LANE:sub-track: the video service announced a price rise */ cancel: null, endedOn: null, archived: false, history: [], pending: false, seed: true };
+      trial: null, prepaid: null, term: null, terms: [{ from: iso, cur: 'EUR', minor, interval: SUB_IV(), anchor: iso }, ...(x.n === 'Video streaming' ? [{ from: '2026-11-22', cur: 'EUR', minor: 1599, interval: SUB_IV(), anchor: '2026-11-22' }] : [])], pause: null, /* LANE:sub-track: the video service announced a price rise */
+      kind: { 'Music streaming': 'music', 'Video streaming': 'video', 'Mobile plan': 'mobile', Internet: 'internet', 'Cloud storage': 'cloud' }[x.n] || 'other', /* LANE:sub-track: the stored type */ cancel: null, endedOn: null, archived: false, history: [], pending: false, seed: true };
   });
 }
 function subResetTransient() { SUB.draft = null; SUB.form = null; SUB.fail = ''; SUB.retry = null; }
@@ -15059,7 +15060,7 @@ function subApplyDraft(d, sub) {
   const low = full && d.varies ? recParseAmount(d.low, d.cur).minor : null, high = full && d.varies ? recParseAmount(d.high, d.cur).minor : null;
   if (d.mode === 'add') {
     const started = d.start.trim();
-    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
+    const s = { id: 'u' + SUB.seq++, key: d.key, name: d.name.trim(), icon: d.icon || 'calendar-sync', kind: d.kind || 'other', cat: d.cat, account: d.account, site: d.site.trim(), note: d.note.trim(), varies: d.varies, low, high, started,
       trial: d.trialOn ? { ends: d.trialEnds, first: d.first } : null, prepaid: d.prepaidOn ? { through: d.through, renews: d.renews } : null, term: d.termOn ? { end: d.termEnd } : null,
       terms: [{ from: started && started < anchor ? started : anchor, cur: d.cur, minor: a.minor, interval: iv, anchor }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false };
     subMark(s); (SUB.items[d.key] ||= []).push(s);
@@ -15458,19 +15459,19 @@ REC_FIELD['sub-list-q'] = (t, type) => { if (type !== 'input') return; SS.listQ 
 
 /* ===== Common services: synthetic names with a page glyph, the usual category, and the usual repeat. No brand is named, so no brand color is used (DESIGN.md §5). The person enters the amount; no price is guessed. ===== */
 const SUB_SERVICES = [
-  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', rep: 'monthly' },
-  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', rep: 'monthly' },
-  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', rep: 'monthly' },
-  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', rep: 'monthly' },
-  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', rep: 'monthly' },
-  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', rep: 'yearly' },
-  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', rep: 'yearly' },
-  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', rep: 'monthly' },
-  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', rep: 'weekly' },
-  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', rep: 'monthly' },
-  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', rep: 'monthly' },
-  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', rep: 'yearly' },
-  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', rep: 'yearly' },
+  { id: 'video', ru: 'Видеосервис', name: 'Video streaming', icon: 'tv-minimal-play', cat: 'subs', kind: 'video', rep: 'monthly' },
+  { id: 'music', ru: 'Музыкальный сервис', name: 'Music streaming', icon: 'music', cat: 'subs', kind: 'music', rep: 'monthly' },
+  { id: 'cloud', ru: 'Облачное хранилище', name: 'Cloud storage', icon: 'cloud', cat: 'subs', kind: 'cloud', rep: 'monthly' },
+  { id: 'mobile', ru: 'Мобильная связь', name: 'Mobile plan', icon: 'smartphone', cat: 'subs', kind: 'mobile', rep: 'monthly' },
+  { id: 'internet', ru: 'Интернет', name: 'Internet', icon: 'zap', cat: 'subs', kind: 'internet', rep: 'monthly' },
+  { id: 'language', ru: 'Приложение для языков', name: 'Language app', icon: 'languages', cat: 'subs', kind: 'learning', rep: 'yearly' },
+  { id: 'software', ru: 'Набор программ', name: 'Software suite', icon: 'laptop', cat: 'subs', kind: 'software', rep: 'yearly' },
+  { id: 'gym', ru: 'Абонемент в спортзал', name: 'Gym membership', icon: 'heart-pulse', cat: 'health', kind: 'fitness', rep: 'monthly' },
+  { id: 'meals', ru: 'Наборы для готовки', name: 'Meal kit', icon: 'utensils', cat: 'eating', kind: 'food', rep: 'weekly' },
+  { id: 'grocery', ru: 'Доставка продуктов', name: 'Grocery delivery', icon: 'shopping-basket', cat: 'groceries', kind: 'food', rep: 'monthly' },
+  { id: 'transit', ru: 'Проездной', name: 'Transit pass', icon: 'bus', cat: 'transport', kind: 'transport', rep: 'monthly' },
+  { id: 'home', ru: 'Страховка жилья', name: 'Home insurance', icon: 'house', cat: 'housing', kind: 'insurance', rep: 'yearly' },
+  { id: 'travel', ru: 'Страховка в поездки', name: 'Travel insurance', icon: 'plane', cat: 'travel', kind: 'insurance', rep: 'yearly' },
 ];
 const ssName = (x) => (S.lang === 'ru' ? x.ru : x.name); /* the service names are copy of this list, not user names, so they follow the language */
 const SS_REP = { weekly: 'Weekly', monthly: 'Monthly', quarterly: 'Every 3 months', yearly: 'Yearly' };
@@ -15516,7 +15517,7 @@ function ssOpenPicker(el) { /* the first level of Add subscription; Custom subsc
 function ssOpenFormWith(el, preset) { /* the form of Add subscription with the chosen service; the preset is not a change, so Cancel does not ask */
   subOpenForm(null, 'add', el);
   const d = SUB.draft; if (!d || !preset) return;
-  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}) });
+  Object.assign(d, { name: preset.name, ...(preset.cat ? { cat: preset.cat } : {}), ...(preset.icon ? { icon: preset.icon } : {}), ...(preset.kind ? { kind: preset.kind } : {}) });
   if (preset.rep) d.rep.type = preset.rep;
   d.orig.iv = subIvKey(subIvOf(d)); d.base = subSnap(d);
   recRedraw(preset.rep ? 'sub-amount' : 'sub-name');
@@ -15544,7 +15545,7 @@ function ssFoundBody() {
 }
 function ssAddOne(c, key) { /* the same record shape as the form: the latest charge is the amount; a price that varied keeps its observed range */
   const [lo, hi] = ssRange(c), varies = lo !== hi;
-  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
+  const s = { id: 'u' + SUB.seq++, key, name: c.name, icon: c.icon, kind: c.cat === 'transport' ? 'transport' : 'other', cat: c.cat, account: c.account, site: '', note: '', varies, low: varies ? lo : null, high: varies ? hi : null, started: c.seen[0][0],
     trial: null, prepaid: null, term: null, terms: [{ from: c.seen[0][0], cur: 'EUR', minor: c.seen.at(-1)[1], interval: SUB_IV(), anchor: c.next }], pause: null, cancel: null, endedOn: null, archived: false, history: [subHist('added')], pending: false, seed: false, found: ssPattern(c) };
   subMark(s); (SUB.items[key] ||= []).push(s);
 }
@@ -15641,7 +15642,7 @@ Object.assign(ACTION_HANDLERS, {
   'ss-cancel': (_a, el) => { SS.q = ''; subLeave(subOrigin(el)); },
   'sub-custom': (_a, el) => { ssOpenFormWith(el, null); },
   'ss-custom-q': (_a, el) => { const name = SS.q.trim(); if (name) ssOpenFormWith(el, { name }); },
-  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep }); },
+  'ss-pick': (id, el) => { const x = SUB_SERVICES.find((s) => s.id === id); if (x && !isReadOnly()) ssOpenFormWith(el, { name: ssName(x), cat: x.cat, icon: x.icon, rep: x.rep, kind: x.kind }); },
   'ss-found': (_a, el) => { if (isReadOnly()) return; SUB.fail = ''; subSheet('Found in your records', ssFoundBody, el, { key: 'sub:found' }); },
   'ss-toggle': (id, _el, action) => { if (!ssCandidates().some((c) => c.id === id)) return; SS.pick[id] = !SS.pick[id]; recRedrawKeep(`[role="dialog"] [data-action="${cssq(action)}"]`); },
   'ss-dismiss': (id) => { const c = ssCandidates().find((x) => x.id === id); if (!c) return; SS.dismissed[ssPattern(c)] = true; delete SS.pick[id]; recRedrawKeep('[role="dialog"] .ss-main'); },
@@ -15697,11 +15698,12 @@ Object.entries({
 /* LANE:sub-track JS (owned by the sub-track lane: the subscription review page with the decisions and charges of the next 60 days, the check against records, the usage check, overlaps, and the paying accounts and currencies; the price history and the type of a subscription; keep this block in place) */
 const SW_DAYS = 60;
 const SW_TYPES = [['video', 'Video'], ['music', 'Music'], ['cloud', 'Cloud storage'], ['mobile', 'Mobile'], ['internet', 'Internet'], ['software', 'Software'], ['learning', 'Learning'], ['fitness', 'Fitness'], ['food', 'Food'], ['transport', 'Transport'], ['insurance', 'Insurance'], ['other', 'Other']];
-const SW_ICON_TYPE = { 'tv-minimal-play': 'video', music: 'music', cloud: 'cloud', smartphone: 'mobile', zap: 'internet', laptop: 'software', languages: 'learning', 'heart-pulse': 'fitness', utensils: 'food', 'shopping-basket': 'food', bus: 'transport', house: 'insurance', plane: 'insurance' };
-const swType = (s) => s.kind || SW_ICON_TYPE[s.icon] || 'other'; /* ponytail: a service sets the type through its icon until the domain model stores a type */
+const swType = (s) => (SW_TYPES.some(([k]) => k === s.kind) ? s.kind : 'other'); /* the stored type: a service template sets it, the Type row changes it, and a custom subscription starts as Other */
 const swTypeName = (k) => tr((SW_TYPES.find(([x]) => x === k) || SW_TYPES[SW_TYPES.length - 1])[1]);
 const swEnd = () => recAddDays(REC_TODAY, SW_DAYS - 1);
 const swOpen = (s) => !['ended', 'archived'].includes(subState(s));
+const SW_EXPIRES = { 'Credit card': '2026-10-31' }; /* fixture: the expiry of the demo credit card, an optional account field of the subscription tracking contract */
+const swExpires = (account) => SW_EXPIRES[recNowName(account)] || SW_EXPIRES[account] || '';
 const swPct = (a, b) => Math.round(((b - a) * 100) / a);
 
 /* ----- 1. the next 60 days: every charge, and the moments that need a decision ----- */
@@ -15726,6 +15728,8 @@ function swDecisions(key = subKey()) { /* [{s, iso, by, kind, text}]: a trial th
       out.push({ s, iso: t.from, by: recAddDays(t.from, -1), kind: 'price', text: msg(up ? 'swPriceUp' : 'swPriceNew', { from: recFmt(prev.minor, prev.cur), to: recFmt(t.minor, t.cur), pct: same ? Math.abs(swPct(prev.minor, t.minor)) : 0 }) });
     });
     if (s.term && s.term.end >= REC_TODAY && s.term.end <= end) out.push({ s, iso: s.term.end, by: s.term.end, kind: 'term', text: tr('The fixed term ends. Renew it or let it end.') });
+    const exp = swExpires(s.account);
+    if (exp && exp >= REC_TODAY && exp <= end && SUB_COSTED.includes(st)) out.push({ s, iso: exp, by: exp, kind: 'card', text: msg('swCard', { account: recNowName(s.account), date: subDate(exp) }) });
   });
   swCharges(key).filter((c) => swRare(c.p.repeat) && subState(c.s) !== 'cancelling').forEach((c) => out.push({ s: c.s, iso: c.iso, by: recAddDays(c.iso, -1), kind: 'renew', text: msg('swRenew', { amount: recFmt(c.minor, c.cur) }) }));
   return out.sort((a, b) => a.by.localeCompare(b.by) || a.s.name.localeCompare(b.s.name));
@@ -15814,7 +15818,7 @@ function swPageBody() {
   const mk = (s) => plMark(subMerchant(s)), money = (v) => (hid ? undefined : m(v / 100)), total = charges.reduce((sum, c) => sum + c.eur, 0);
   const range = msg('scRange', { from: recDay(REC_TODAY), to: recDay(swEnd()) });
   const top = `<div class="lead">${trow(tr('Subscription review'))}${hid ? plHiddenHero() : hero(total / 100)}${capLine([{ b: 'Next 60 days' }, { html: `<span class="nw">${esc(range)}</span>` }, { html: esc(countText(charges.length, 'charge', 'charges', 'списание', 'списания', 'списаний')) }])}${hid ? `<p class="cap">${esc(tr('Amounts are hidden'))}</p>` : ''}</div>`;
-  const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), s: hid && d.kind !== 'term' ? esc(tr(SW_DEC_HIDDEN[d.kind])) : esc(d.text), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
+  const decisions = dec.length ? plSec('Needs a decision', `<div class="rows">${dec.map((d) => row({ key: `sw-dec:${d.s.id}:${d.kind}:${d.iso}`, lead: mk(d.s), t: esc(d.s.name), s: hid && !['term', 'card'].includes(d.kind) ? esc(tr(SW_DEC_HIDDEN[d.kind])) : esc(d.text), amt: esc(msg('swBy', { date: subDate(d.by) })), route: 'subscription:' + d.s.name })).join('')}</div>`)
     : plSec('Needs a decision', `<p class="help sw-none">${esc(tr('Nothing needs a decision in the next 60 days.'))}</p>`);
   const coming = charges.length ? plSec('Charges in the next 60 days', `<div class="rows">${charges.map((c) => row({ key: `sw-ch:${c.s.id}:${c.iso}`, lead: mk(c.s), t: esc(c.s.name), s: esc(recordDate(c.iso)), amt: hid ? undefined : esc(recFmt(c.minor, c.cur)), route: 'subscription:' + c.s.name })).join('')}</div>`, hid ? '' : m(total / 100)) : '';
   const issues = check.filter((c) => !['ok', 'waiting'].includes(c.state)).length;
@@ -15826,13 +15830,13 @@ function swPageBody() {
     + `<p class="help st-foot">${esc(hid ? tr('Cancel what you do not use to save its yearly cost.') : msg('swSaveFoot', { amount: recFmt(swSave(key), 'EUR') }))}</p>`, hid ? '' : esc(msg('swPerYear', { amount: recFmt(swSave(key), 'EUR') }))) : '';
   const overlaps = over.length ? plSec('Overlaps', over.map(([k, xs]) => stGroup(esc(msg('swOverlap', { count: xs.length, type: swTypeName(k).toLocaleLowerCase(appLocale()) })), xs.map((s) => stCell(esc(s.name), { raw: true, lead: mk(s), value: hid || subMonthlyEur(s) === null ? '' : esc(msg('swPerMonth', { amount: recFmt(subMonthlyEur(s), 'EUR') })), action: 'subscription:' + s.name }))) ).join('')
     + `<p class="help st-foot">${esc(tr('Subscriptions of one type can do the same job. Check that you need each one.'))}</p>`) : '';
-  const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, icon: 'tag', sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
+  const paidFrom = accts.length ? plSec('Paid from', stGroup('', accts.map((a) => stCell(esc(a.name), { raw: true, icon: 'tag', sub: esc(countText(a.n, 'subscription', 'subscriptions', 'подписка', 'подписки', 'подписок') + (swExpires(a.name) ? ' · ' + msg('swExpiresOn', { date: subDate(swExpires(a.name)) }) : '')), value: hid ? '' : esc(a.norate ? msg('swNoRateN', { count: a.norate }) : msg('swPerMonth', { amount: recFmt(a.eur, 'EUR') })) })))
     + (foreign.length ? stGroup(esc(tr('In another currency')), foreign.map((s) => { const t = subTerm(s), eur = subMonthlyEur(s); return stCell(esc(s.name), { raw: true, lead: mk(s), sub: hid ? '' : esc(recFmt(t.minor, t.cur)), value: hid ? '' : esc(eur === null ? tr('No current rate') : msg('swAbout', { amount: recFmt(eur, 'EUR') })) }); })) : '')
     + `<p class="help st-foot">${esc(tr('If a card or an account changes, these subscriptions need the new details.'))}</p>`) : '';
   const notice = UI.notice && UI.notice.p1 && String(UI.notice.action).startsWith('sub-') ? p1NoticeMarkup() : ''; /* the Undo of an answer */
   return `${top}<div class="page">${notice}${decisions}${checked}${asks}${save}${overlaps}${coming}${paidFrom}</div>`;
 }
-const SW_DEC_HIDDEN = { trial: 'The free trial ends.', price: 'The price changes.', renew: 'A large renewal.', term: 'The fixed term ends.' };
+const SW_DEC_HIDDEN = { trial: 'The free trial ends.', price: 'The price changes.', renew: 'A large renewal.', term: 'The fixed term ends.', card: 'The paying card expires.' };
 const SW_CHECK_WORD = { diff: 'Check', twice: 'Check', missing: 'Not found', waiting: 'Waiting' };
 PAGES['sub-review'] = { cls: 'pl-page-sub sw-page', body: swPageBody, toolbar: () => backToolbar('Subscription review', 'page-close') };
 const swCell = (key = subKey()) => { /* the entry under the Subscriptions block: what needs attention */
@@ -15914,11 +15918,13 @@ Object.assign(MESSAGES, {
   swKept: ['{name}: marked as used', '«{name}»: отмечено как используемое'],
   swMarked: ['{name}: added to Could save', '«{name}»: добавлено в «Можно сэкономить»'],
   swTypeSet: ['Type: {type}', 'Тип: {type}'],
+  swCard: ['{account} expires on {date}. Give the service the new card details.', 'Срок действия «{account}» заканчивается {date}. Передайте сервису данные новой карты.'],
+  swExpiresOn: ['expires {date}', 'действует до {date}'],
 });
 Object.entries({
   'Subscription review': 'Проверка подписок', 'Next 60 days': 'Следующие 60 дней', 'Needs a decision': 'Нужно решение', 'Nothing needs a decision in the next 60 days.': 'В ближайшие 60 дней решать ничего не нужно.',
   'The fixed term ends. Renew it or let it end.': 'Фиксированный срок заканчивается. Продлите его или дайте ему закончиться.',
-  'The free trial ends.': 'Пробный период заканчивается.', 'The price changes.': 'Цена меняется.', 'A large renewal.': 'Крупное продление.', 'The fixed term ends.': 'Фиксированный срок заканчивается.',
+  'The free trial ends.': 'Пробный период заканчивается.', 'The price changes.': 'Цена меняется.', 'A large renewal.': 'Крупное продление.', 'The fixed term ends.': 'Фиксированный срок заканчивается.', 'The paying card expires.': 'Срок действия карты для оплаты заканчивается.',
   'Charges in the next 60 days': 'Списания в ближайшие 60 дней', 'Checked against records': 'Сверка с операциями', 'Paid as planned': 'Оплачено по плану', 'Paid a different amount': 'Оплачена другая сумма',
   'Not in your records yet': 'В операциях пока нет', 'No payment found': 'Платёж не найден', 'Check': 'Проверить', 'Not found': 'Не найден', 'Waiting': 'Ожидается',
   'A payment matches when its payee has the name of the subscription and its date is within 3 days of the plan. A missing payment can come from an account outside this space or a different payee name.': 'Платёж совпадает, если получатель назван как подписка и дата отличается от плана не больше чем на 3 дня. Платёж может не найтись, если он со счёта вне этого пространства или с другим названием получателя.',

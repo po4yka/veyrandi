@@ -32,7 +32,7 @@ links need explicit records. Do not create a table for each feature or screen.
 | Entity | Main fields and relations | Required integrity |
 | --- | --- | --- |
 | `Space` | ID, name, private/shared mode, owner reference, revision | Financial ownership boundary; local private identity needs no registration. |
-| `Account` | space, name, type, order, archive state, liquid-funding setting | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
+| `Account` | space, name, type, order, archive state, liquid-funding setting, optional expiry date | Existing activity cannot be reinterpreted by changing type. Credit and investment accounts cannot enable liquid funding. The consolidated-total setting returns with its derivation. |
 | `AccountUnit` | account, currency, revision | Unique `(space, account, currency)`; one account has many units. Historical openings or movements prevent reassignment to another account and a change of currency. History is measured on the records before the command and on the records the command has built so far, so the order of operations can add protection but never remove it. An existing opening cannot move to another unit. |
 | `AccountOpening` | account unit, amount, financial date, revision, optional reason | One active anchor per unit; signed and zero allowed; not another movement. |
 | `LedgerEvent` | space, purpose, financial date, optional event instant/zone and bank dates, revision, command origin | Owns its components and movements; version-checked replacement. |
@@ -112,7 +112,7 @@ possible. Keys, markers and compaction policy are security/persistence concerns.
 | `Occurrence` | rule/terms record/slot, status, obligation, accepted actual or draft | Processing and retry have one durable occurrence outcome. |
 | `Obligation` | direction, exact due money, due date, terms/plan/subscription/debt owner | Amount, paid coverage, waived/cancelled portions reconcile. |
 | `PaidCoverage` | obligation, actual component, exact obligation money, actual money/rate | Many-to-many; caps apply to both sides; no duplicate forecast deduction. |
-| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
+| `Subscription`, `SubscriptionTerms`, `ServiceInterval` | counterparty, type, last usage answer and date, terms revisions, service/trial/prepaid intervals, occurrences | Access dates differ from charge dates and actual payment dates. |
 | `Budget`, `BudgetPeriod`, `BudgetRule` | mode, date range, inclusion order, rollover policy, optional closed snapshot | An actual split counts once within a budget; overlapping budgets are separate views. |
 | `FundingTarget` | purpose, target money, deadline, priority, policy, links to envelope/goal/plan | One funding identity; shared view references do not copy assignment. |
 | `FundingAllocation` | target, source pool/account unit, exact assigned money, backing basis, period, state | Eligible backing checked; protected release is explicit. |

@@ -9,6 +9,7 @@ Keep the history of a service after its future tracking changes.
 ## Scope
 
 - Record price changes with effective dates and the original currency.
+- Show an announced price change in the row, under Coming up, and as a price line in which planned prices are dashed.
 - Separate cancellation intent, confirmed end of access, archive, and permanent deletion.
 - Offer immediate or end-of-cycle tracking changes when applicable.
 - Keep past payments and old plan amounts available for review.

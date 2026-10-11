@@ -20,17 +20,18 @@ planning(); const cell = sec('Subscription review'); review();
 const out = {cell, text: screenText(), decide: sec('Needs a decision'), charges: qa('[aria-label="Charges in the next 60 days"] .row-main').map((x) => [x.dataset.title, x.dataset.description, x.dataset.value]), paid: sec('Paid from')};
 console.log(JSON.stringify(out));
 """)
-        self.assertIn('6 to review', data['cell'])  # 1 decision, 3 payments not found, 2 usage questions
+        self.assertIn('7 to review', data['cell'])  # 2 decisions, 3 payments not found, 2 usage questions
         self.assertIn('€128.74', data['text'])
         self.assertIn('24 Sep to 22 Nov', data['text'])
         self.assertIn('10 charges', data['text'])
         self.assertIn('The price rises from €12.99 to €15.99, 23% more.', data['decide'])
         self.assertIn('Decide by 21 Nov', data['decide'])
+        self.assertIn('Credit card expires on 31 Oct. Give the service the new card details.Decide by 31 Oct', data['decide'])
         self.assertEqual(len(data['charges']), 10)
         self.assertEqual(data['charges'][0], ['Music streaming', 'Mon 28 Sep', '€9.99'])
         self.assertEqual(data['charges'][-1], ['Video streaming', 'Sun 22 Nov', '€15.99'])  # the new price applies from 22 Nov
         self.assertIn('Everyday4 subscriptions€49.88 a month', data['paid'])
-        self.assertIn('Credit card1 subscription€12.99 a month', data['paid'])
+        self.assertIn('Credit card1 subscription · expires 31 Oct€12.99 a month', data['paid'])
 
     def test_a_trial_and_a_yearly_renewal_need_a_decision(self):
         data = sb(SEC + """
@@ -39,10 +40,10 @@ addSub({name: 'Software suite', amount: '99', next: '2026-11-15', extra: () => {
 review(); const rows = qa('[aria-label="Needs a decision"] .row-main').map((x) => [x.dataset.title, x.dataset.description, x.dataset.value]);
 console.log(JSON.stringify({rows}));
 """)
-        self.assertEqual([r[0] for r in data['rows']], ['Trial box', 'Software suite', 'Video streaming'])  # by the decide-by date
+        self.assertEqual([r[0] for r in data['rows']], ['Trial box', 'Video streaming', 'Software suite', 'Video streaming'])  # by the decide-by date: the card on 31 Oct, the price change on 21 Nov
         self.assertIn('The first charge is €10.00', data['rows'][0][1])
-        self.assertEqual(data['rows'][1][1], 'Renews for €99.00. Cancel before then to stop it.')
-        self.assertEqual(data['rows'][1][2], 'Decide by 14 Nov')
+        self.assertEqual(data['rows'][2][1], 'Renews for €99.00. Cancel before then to stop it.')
+        self.assertEqual(data['rows'][2][2], 'Decide by 14 Nov')
 
     def test_the_check_matches_payments_by_payee_and_date(self):
         data = sb(SEC + """
@@ -76,6 +77,14 @@ console.log(JSON.stringify({before, save, acts: saveActs, after, focus, undone, 
         self.assertTrue(data['undone'])
         self.assertNotIn('Music streaming', data['left'])
         self.assertEqual(data['use'], {'answer': 'yes', 'at': '2026-09-24'})
+
+    def test_the_type_is_stored_from_the_seed_the_service_or_other(self):
+        data = sb(SEC + """
+planning(); click('more'); click('sub-add'); click('ss-pick:software'); fillSub({'sub-amount': '99', 'sub-next': '2026-11-15'}); click('sub-save');
+addSub({name: 'Cinema club', amount: '9.99', next: '2026-10-02'});
+console.log(JSON.stringify({seed: sub('Internet').kind, service: sub('Software suite').kind, custom: sub('Cinema club').kind}));
+""")
+        self.assertEqual(data, {'seed': 'internet', 'service': 'software', 'custom': 'other'})
 
     def test_a_type_change_shows_an_overlap(self):
         data = sb(SEC + """
@@ -113,6 +122,7 @@ console.log(JSON.stringify({text: screenText()}));
         self.assertNotRegex(data['text'], r'€\d')
         self.assertIn('The price changes.', data['text'])
         self.assertIn('Paid a different amount', data['text'])
+        self.assertIn('Credit card expires on 31 Oct.', data['text'])  # a date and an account name are not amounts
         self.assertIn('Video streaming', data['text'])
 
 

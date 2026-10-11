@@ -112,6 +112,17 @@ source pattern until changed evidence merits a new review. A charge issue compar
 against effective contract terms, not a guessed constant price. Alerts are opt-in;
 closed issues remain inspectable until the user deletes them.
 
+Subscription tracking (2026-10-11) uses these defaults. Decision points cover the
+next 60 days: a trial that converts, a price change, a renewal with four or fewer
+charges a year, a fixed term that ends, and an expiring paying account. The charge
+check compares expected slots of the month to date with unlinked accepted expenses
+of the same space, currency and counterparty (or payee name without one) within 3
+days; it never creates a link or counts a candidate as paid. A usage answer stays
+with the subscription and is asked again after 90 days; a no only adds its yearly
+cost to Could save. A subscription stores one type from a fixed list; two or more
+live subscriptions of one type overlap, except other and insurance. A what-if that
+leaves subscriptions out changes no record.
+
 ## Statistical fact defaults
 
 Keep income, consumption and net wealth distinct. Collect only inputs required by
