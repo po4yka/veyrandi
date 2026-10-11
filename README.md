@@ -115,7 +115,7 @@ for tool discovery, index refresh, and limitations.
 
 `./tools/test-ios.sh` runs all layers. Its optional argument selects `unit`, `ui`,
 `ipad`, `e2e`, or `snapshot` for focused validation of bounded changes. The `ipad`
-lane runs nine adaptive and rendered-text/ink cases on a dedicated iPad Simulator. Normal screenshot
+lane runs ten adaptive, rendered-text/ink, and Portrait-cleanup cases on a dedicated iPad Simulator. Normal screenshot
 tests use exact comparison and never record references. `./tools/record-snapshots.sh` creates candidates for
 manual review. See [testing commands and baseline review](docs/testing.md) and
 [framework research](docs/testing-research.md).

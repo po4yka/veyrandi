@@ -38,6 +38,7 @@ case "$lane" in
         -only-testing:VeyrandiUITests/ShellIPadTests
         -only-testing:VeyrandiUITests/ShellAddInkTests
         -only-testing:VeyrandiUITests/ShellEmptyStateTests
+        -only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose
         -only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize
         -only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize
     ) ;;
@@ -55,11 +56,23 @@ export TZ=UTC
 run_id="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 result_path=".local-output/tests-$lane-$run_id.xcresult"
 export SNAPSHOT_ARTIFACTS="$PWD/.local-output/snapshot-diffs-$run_id"
+test_status=0
 xcodebuild -jobs 4 -project Veyrandi.xcodeproj -scheme Veyrandi \
     -configuration Debug -destination "platform=iOS Simulator,id=$VEYRANDI_SIMULATOR_ID" \
     -disableAutomaticPackageResolution -onlyUsePackageVersionsFromResolvedFile \
     -derivedDataPath .local-output/DerivedData \
     -resultBundlePath "$result_path" CODE_SIGNING_ALLOWED=NO \
     "${selection[@]}" \
-    test > .local-output/test-ios.log 2>&1 || { tail -100 .local-output/test-ios.log; exit 1; }
+    test > .local-output/test-ios.log 2>&1 || test_status=$?
+if [ "$test_status" -ne 0 ]; then tail -100 .local-output/test-ios.log; fi
+summary_path="${result_path%.xcresult}-summary.json"
+xcrun xcresulttool get test-results summary --path "$result_path" > "$summary_path"
+verification=("$lane" "$summary_path")
+if [ "$lane" = ipad ]; then
+    tests_path="${result_path%.xcresult}-tests.json"
+    xcrun xcresulttool get test-results tests --path "$result_path" > "$tests_path"
+    verification+=("$tests_path")
+fi
+python3 tools/verify-test-results.py "${verification[@]}"
+if [ "$test_status" -ne 0 ]; then exit 1; fi
 echo "iOS $lane tests passed. Results: $result_path"

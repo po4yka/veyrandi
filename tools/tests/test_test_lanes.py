@@ -10,6 +10,33 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
+IPAD_CASES = [
+    "ShellIPadTests/testEveryNativeDestinationAndItsChromeSurviveRotation()",
+    "ShellIPadTests/testAnalyticsStackSurvivesNativeNavigationRotationAndSheets()",
+    "ShellIPadTests/testNativeChromeAndSheetsAtLargestRussianTextSize()",
+    "ShellAddInkTests/testAddInkInLightAppearance()",
+    "ShellAddInkTests/testAddInkInDarkAppearance()",
+    "ShellEmptyStateTests/testLongestEnglishEmptyStateTitleIsFullyRendered()",
+    "ShellEmptyStateTests/testLongestRussianEmptyStateTitleIsFullyRendered()",
+    "ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize()",
+    "ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose()",
+]
+
+
+def normal_summary(**updates):
+    summary = {"totalTestCount": 10, "passedTests": 10, "failedTests": 0, "skippedTests": 0,
+               "expectedFailures": 0, "result": "Passed", "testFailures": []}
+    summary.update(updates)
+    return summary
+
+
+def ipad_tree(identifiers=IPAD_CASES):
+    return {"testNodes": [{"nodeType": "UI test bundle", "name": "VeyrandiUITests", "children": [
+        {"nodeType": "Test Case", "name": identifier.split("/")[1],
+         "nodeIdentifier": identifier, "result": "Passed"} for identifier in identifiers
+    ]}]}
+
 
 class TestLaneCommandTests(unittest.TestCase):
     def test_unknown_lane_fails_before_device_selection(self):
@@ -34,20 +61,38 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         (self.root / "tools").mkdir()
         (self.root / "bin").mkdir()
         shutil.copy(ROOT / "tools/test-ios.sh", self.root / "tools/test-ios.sh")
+        verifier = ROOT / "tools/verify-test-results.py"
+        if verifier.exists():
+            shutil.copy(verifier, self.root / "tools/verify-test-results.py")
         (self.root / "tools/verify-project.py").write_text(
             "from pathlib import Path\nPath('.verification-ran').touch()\n", encoding="utf-8",
         )
         (self.root / "tools/snapshot_environment.py").write_text(
             "print('xcode27-ios27')\n", encoding="utf-8",
         )
-        self.command("xcrun", 'printf "%s" "$LANE_SIMULATORS_JSON"\n')
-        self.command("xcodebuild", 'printf "%s\\n" "$@" > "$LANE_ARGUMENTS_PATH"\n')
+        self.command("xcrun", '''
+printf "%s\\n" "$@" >> "$LANE_XCRUN_ARGUMENTS_PATH"
+if [ "$1" = simctl ]; then
+    printf "%s" "$LANE_SIMULATORS_JSON"
+elif [ "$1" = xcresulttool ] && [ "$2" = get ] && [ "$3" = test-results ]; then
+    case "$4" in
+        summary) printf "%s" "$LANE_SUMMARY_JSON" ;;
+        tests) printf "%s" "$LANE_TESTS_JSON" ;;
+        *) exit 73 ;;
+    esac
+else
+    exit 73
+fi
+''')
+        self.command("xcodebuild", 'printf "%s\\n" "$@" > "$LANE_ARGUMENTS_PATH"\nexit "${LANE_XCODE_STATUS:-0}"\n')
         self.arguments = self.root / "arguments.txt"
+        self.xcrun_arguments = self.root / "xcrun-arguments.txt"
         self.environment = os.environ.copy()
         self.environment.update({
             "PATH": str(self.root / "bin") + os.pathsep + self.environment["PATH"],
             "VEYRANDI_SIMULATOR_ID": "dedicated-device",
             "LANE_ARGUMENTS_PATH": str(self.arguments),
+            "LANE_XCRUN_ARGUMENTS_PATH": str(self.xcrun_arguments),
         })
 
     def command(self, name, body):
@@ -55,7 +100,9 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
         path.write_text("#!/bin/bash\nset -euo pipefail\n" + body, encoding="utf-8")
         path.chmod(0o755)
 
-    def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True):
+    def run_lane(self, lane, device_type="iPad-Pro-13-inch-M5-12GB", available=True, summary=None, tests=None):
+        self.environment["LANE_SUMMARY_JSON"] = json.dumps(normal_summary() if summary is None else summary)
+        self.environment["LANE_TESTS_JSON"] = json.dumps(ipad_tree() if tests is None else tests)
         self.environment["LANE_SIMULATORS_JSON"] = json.dumps({"devices": {"iOS-27": [{
             "udid": "dedicated-device", "isAvailable": available,
             "deviceTypeIdentifier": "com.apple.CoreSimulator.SimDeviceType." + device_type,
@@ -74,10 +121,53 @@ class AdaptiveLaneCommandTests(unittest.TestCase):
             "-only-testing:VeyrandiUITests/ShellIPadTests",
             "-only-testing:VeyrandiUITests/ShellAddInkTests",
             "-only-testing:VeyrandiUITests/ShellEmptyStateTests",
+            "-only-testing:VeyrandiUITests/ShellOrientationTests/testRotationFixturesReturnToPortraitAfterEverySupportedPose",
             "-only-testing:VeyrandiUITests/ShellSheetTests/testAddMessageStaysInsideTheSheetAtTheLargestTextSize",
             "-only-testing:VeyrandiUITests/ShellSheetTests/testRussianAddMessageStaysInsideTheSheetAtTheLargestTextSize",
         ])
         self.assertIn("platform=iOS Simulator,id=dedicated-device", arguments)
+
+    def test_every_normal_lane_rejects_zero_executed_tests(self):
+        for lane in ("all", "unit", "ui", "e2e", "snapshot", "ipad"):
+            with self.subTest(lane=lane):
+                result = self.run_lane(lane, summary=normal_summary(totalTestCount=0, passedTests=0))
+                self.assertNotEqual(result.returncode, 0, "Zero executed tests must not earn a lane pass")
+                self.assertNotIn("tests passed. Results:", result.stdout)
+
+    def test_ipad_lane_rejects_nine_passed_cases(self):
+        result = self.run_lane("ipad", summary=normal_summary(totalTestCount=9, passedTests=9))
+        self.assertNotEqual(result.returncode, 0)
+
+    def test_normal_lane_rejects_successful_xcode_with_skips_or_expected_failures(self):
+        for count in ("skippedTests", "expectedFailures", "failedTests"):
+            with self.subTest(count=count):
+                result = self.run_lane("ui", summary=normal_summary(passedTests=9, **{count: 1}))
+                self.assertNotEqual(result.returncode, 0)
+
+    def test_ipad_lane_rejects_a_wrong_or_duplicate_case_inventory(self):
+        for identifiers in (IPAD_CASES[:-1] + ["UnknownTests/testOther()"], IPAD_CASES[:-1] + [IPAD_CASES[0]]):
+            result = self.run_lane("ipad", tests=ipad_tree(identifiers))
+            self.assertNotEqual(result.returncode, 0)
+
+    def test_xcode_failure_cannot_earn_pass_from_a_successful_summary(self):
+        self.environment["LANE_XCODE_STATUS"] = "65"
+        result = self.run_lane("ipad")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(len(list((self.root / ".local-output").glob("tests-ipad-*-summary.json"))), 1)
+
+    def test_ipad_verifies_the_created_result_path_and_retains_both_sidecars(self):
+        result = self.run_lane("ipad")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        arguments = self.arguments.read_text().splitlines()
+        result_path = arguments[arguments.index("-resultBundlePath") + 1]
+        routed = self.xcrun_arguments.read_text().splitlines()
+        self.assertEqual(routed[-12:], [
+            "xcresulttool", "get", "test-results", "summary", "--path", result_path,
+            "xcresulttool", "get", "test-results", "tests", "--path", result_path,
+        ])
+        stem = result_path.removesuffix(".xcresult")
+        self.assertEqual(json.loads((self.root / (stem + "-summary.json")).read_text()), normal_summary())
+        self.assertEqual(json.loads((self.root / (stem + "-tests.json")).read_text()), ipad_tree())
 
     def test_ipad_lane_rejects_a_phone_before_verification_or_build(self):
         result = self.run_lane("ipad", "iPhone-17")
@@ -121,6 +211,8 @@ class PackageCheckCommandTests(unittest.TestCase):
         self.assertIn("        if: always()\n", retention)
         self.assertIn("        uses: actions/upload-artifact@", retention)
         self.assertIn("            .local-output/package-coverage.json\n", retention)
+        self.assertIn("            .local-output/tests-*-summary.json\n", retention)
+        self.assertIn("            .local-output/tests-*-tests.json\n", retention)
 
     def assert_check_command(self, coverage_status):
         with tempfile.TemporaryDirectory() as temporary:

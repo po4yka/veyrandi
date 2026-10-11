@@ -13,7 +13,7 @@ the source-based selection.
 | --- | --- | --- |
 | `unit` | Core, Typography, Card, Shell, Motion, Application, and Integrations test targets | Shared rules, application behavior, integration contracts, fonts and glyphs, summary card content, processing indicator frames, and the shell model and catalog through Swift Testing |
 | `ui` | `VeyrandiUITests` | Installed app's shell on a phone: the five destinations and their empty roots, the toolbar and menus, the Add and Settings sheets, Search, the Ask AI page, Hide amounts, Russian strings, and the system accessibility audit of the semantic types; the processing indicator gallery behind `-show-thinking-orbs` |
-| `ipad` | Selected `VeyrandiUITests` cases | Nine installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, and four complete rendered-title checks for Add and empty roots at the largest text size |
+| `ipad` | Selected `VeyrandiUITests` cases | Ten installed-app cases on a dedicated iPad: three adaptive scenarios, two native Add ink checks, four complete rendered-title checks for Add and empty roots at the largest text size, and one canonical Portrait-cleanup check after all four supported iPad poses |
 | `e2e` | `VeyrandiE2ETests` | Launch, background, foreground, termination, and relaunch of the shell with its in-memory state |
 | `snapshot` | `VeyrandiSnapshotTests` | Seven fixed hosted renders of the app shell (root content and the privacy cover visual), the Vision readability check of the empty-state title, thirteen Difference card, and eleven processing indicator image comparisons |
 | `all` | All ten targets | Complete four-layer Simulator gate; the default |
@@ -48,7 +48,7 @@ across lifecycle transitions, with bounded state waits and a shell assertion
 after each foreground transition: the open page and the Hide amounts state stay
 after a resume, and a relaunch starts on Overview with amounts shown. Neither
 layer covers a future financial journey, data persistence, banking connection,
-or AI provider yet. The `ipad` lane drives a dedicated iPad. Its nine cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each title case checks portrait and landscape.
+or AI provider yet. The `ipad` lane drives a dedicated iPad. Its ten cases also run in the normal phone `ui` and `all` gates without skips. The ink and title cases check actual light and dark device appearance; each title case checks portrait and landscape. The cleanup case returns the dedicated destination to canonical Portrait after four supported iPad poses or three phone poses. Rotating fixtures start and finish in Portrait; they do not preserve an unobservable original Unknown/upside-down physical pose.
 
 Screenshot tests render hosted shell content in a SwiftUI hosting controller: the
 empty-state root content and the PrivacyCover visual. They check
@@ -89,7 +89,7 @@ the missing tests instead. A fix to the measurement scope, such as a module that
 report did not measure, records the new measured value with per-module evidence.
 
 `test-ios.sh` accepts one optional argument: `all`, `unit`, `ui`, `ipad`, `e2e`, or
-`snapshot`. The `ipad` lane rejects a phone before building and runs the nine adaptive and rendered-text/ink cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
+`snapshot`. The `ipad` lane rejects a phone before building and runs the ten adaptive, rendered-text/ink, and Portrait-cleanup cases in the existing UI target. With no argument it runs `all`. Unknown lanes fail before a build
 or device action. A focused pass proves its tested boundary; full app acceptance
 and normal CI still require the complete gate.
 
