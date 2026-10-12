@@ -46,6 +46,7 @@ symbol that is not a button.
 | A7 Ornamental chart | A chart or sparkline has no fixture data source or no question, or it uses a chart form that DESIGN.md sections 4 and 5 do not name. |
 | A8 Invented precision | A figure has no fixture source, or a percent does not follow the precision decision in DESIGN.md section 4. Report a percent that no rule covers as an owner question. |
 | A9 Empty fill | A card or zone is taller than its content plus its padding, or a block has a fixed height. Content sets block height (DESIGN.md section 4). |
+| A10 Small target | A custom control in the artifact has a hit region smaller than 44 × 44 pt without a stated reason, or adjacent hit regions overlap. A smaller glyph keeps the 44 pt region. The rule and Apple's 28 × 28 pt minimum are in [ios-accessibility](../../ios-accessibility/SKILL.md). |
 
 ## B. Consistency across the set
 

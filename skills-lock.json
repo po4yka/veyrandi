@@ -101,14 +101,14 @@
     },
     "ios-accessibility": {
       "files_sha256": {
-        "SKILL.md": "e0a307bcf5da110c3e9dc1b0ce892f4c30bebf63219d22ab6577b4e7c06aa865"
+        "SKILL.md": "b008ae5fa4ee451809e2afaa2ef4ee7a3b35e50a91dbf060284dbe219eefdfac"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "3c672f9c87192a64dd0f44604e937c8fbf8a0e5dfd05247aea8ff6b0f6a8a52c"
+      "tree_sha256": "b2a7867cad24c922a050a6f72d597651a44e0afd3292941c4cb3d5fb424acf6c"
     },
     "ios-build-test": {
       "files_sha256": {
@@ -132,7 +132,7 @@
         "references/native-component-map.md": "ee536787323e9c7db93de702a472aced531012a1130ace9ae47afa598a7398c1",
         "references/native-handoff.md": "d620fb7c66c1282021986d1af113954fd6ef513ed59fef052dfcc9356d1417b8",
         "references/sf-symbols-export.md": "5c936b1d4464e4eb559a068d5b5ac2e8244647265220b97baf4bff31bec77f9b",
-        "references/taste-review.md": "248c9daf0a13a1101a17c2cbeb7d630c92bfb329d82159c3955b66cdd05d513f",
+        "references/taste-review.md": "784a9a6d6635f5dabc060dcda6d444181380dcd128fe29af5201e405169999e4",
         "references/visual-system.md": "40734076eb8cdc00dde4ddc12c49910734d0f7acfcd918f22996e9893e58cf75",
         "scripts/export-sf-symbols.py": "c12c94c644a6445637064d36ccfb08eec346098a09c03ccd9b1689160644017d",
         "scripts/render-symbol-keys.swift": "dc5da0f239d88c8e9877ab8ee983b73a41a1ca03fb4a9aed6b9a07ca68a68d8a",
@@ -143,7 +143,7 @@
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "6a9311d2a23defbb7bc9ca576ee90c4eb41ace5089aae333b197b237ee57513d"
+      "tree_sha256": "52ed40cb531c8c48149088bc0987f5d20454a0f77aa30bf9ef39c6e2276f965f"
     },
     "ios-mockup-implementation": {
       "files_sha256": {

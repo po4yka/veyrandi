@@ -20,7 +20,7 @@ materials change. A small spacing or copy edit needs no complete assistive audit
 
 | Dimension | Checks |
 | --- | --- |
-| Layout and text | Affected widths and larger text; wrapping, clipping, reachable actions, and touch targets; rotation or resizing when affected |
+| Layout and text | Affected widths and larger text; wrapping, clipping, reachable actions, and touch targets; rotation or resizing when affected. A control has a hit region of at least 44 × 44 pt; a smaller glyph keeps that region. Apple's absolute minimum is 28 × 28 pt; a control between 28 and 44 pt needs a stated reason. Keep space between adjacent controls ([HIG: Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)) |
 | Difficult content | Long labels, extreme and negative amounts, missing values, multiple currencies, and RTL content where supported; preserve the domain contract and distinguish zero from unavailable |
 | Exact values | A readable route to complete sums, currency, sign, period, and scope; abbreviated charts and summaries expose their full values without relying on animation |
 | VoiceOver | Meaningful labels, logical reading order, actions, focus changes and return; hidden or locked data stays hidden in spoken values and hints |
