@@ -4,7 +4,7 @@ import re
 import unittest
 
 from test_mockup_design_audit_p1 import chrome_page
-from test_root_mockup_p1 import browser
+from test_root_mockup_p1 import browser  # noqa: F401  (Node runtime tests below)
 from test_root_mockup_signature import chrome_cases
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -160,6 +160,28 @@ return out;"""
                         self.assertGreaterEqual(c['h'], 68 if c['two'] else 52, c)
                         self.assertEqual(c['radius'], '0px', c)  # a cell is a row, not an action button
                         self.assertNotEqual(c['bg'], 'rgba(118, 118, 128, 0.12)', c)
+
+
+
+class CategoryTileTests(unittest.TestCase):
+    """R5: DESIGN.md §9: stickers only on a sentence chip and a trip cover; a category row shows its identity tile."""
+
+    def test_rows_use_flat_tiles_even_in_the_sticker_chip_style(self):
+        data = browser("""
+run("S.chips = 'sticker'; S.screen = 'planning'; render()");
+const planning = qa('#scroll .g.die').length;
+run("S.screen = 'analytics'; render()"); const analytics = qa('#scroll .g.die').length;
+run("S.screen = 'transactions'; render()"); click('record:supermarket'); const detail = qa('#scroll .g.die').length;
+run("UI.page = null; render()"); click('add');
+const recent = qa('[role="dialog"] .grp .cell').filter((c) => c.dataset.action && c.dataset.action.startsWith('rec-recent:')).map((c) => !!c.querySelector('.g.tile'));
+run("UI.sheet = null; render()"); run("handleAction('filter:Category', document.body)");
+const filter = {tiles: qa('[role="dialog"] .g.tile').length, rows: qa('[role="dialog"] [data-action^="set-filter:Category:"]').length};
+console.log(JSON.stringify({planning, analytics, detail, recent, filter}));
+""")
+        self.assertEqual((data['planning'], data['analytics'], data['detail']), (0, 0, 0))
+        self.assertTrue(data['recent'] and all(data['recent']), data)
+        self.assertGreaterEqual(data['filter']['tiles'], data['filter']['rows'] - 1, data)  # every category value has its tile; "Any" has none
+        self.assertGreater(data['filter']['rows'], 2)
 
 
 if __name__ == '__main__':

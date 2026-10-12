@@ -535,7 +535,7 @@ const lead = page.document.querySelector('.lead.detail'); const html = lead.inne
 console.log(JSON.stringify({die: lead.querySelectorAll('.rid .g.die.lg').length, tile: lead.querySelectorAll('.rid .g.tile').length, name: lead.querySelector('.rid-n').textContent, category: lead.querySelector('.rid-c').textContent,
   before: html.indexOf('class="rid"') >= 0 && html.indexOf('class="rid"') < html.indexOf('class="hero'), cc: lead.querySelector('.rid .g').getAttribute('style')}));
 """, "S.chips = 'sticker'")
-        self.assertEqual(sticker, {'die': 1, 'tile': 0, 'name': 'Market', 'category': 'Groceries', 'before': True, 'cc': '--cc:var(--c-groceries)'})
+        self.assertEqual(sticker, {'die': 0, 'tile': 1, 'name': 'Market', 'category': 'Groceries', 'before': True, 'cc': '--cc:var(--c-groceries)'})  # DESIGN.md §9: no sticker outside a sentence chip or a trip cover
         flat = browser("""
 page.run("openRecord('market')"); const lead = page.document.querySelector('.lead.detail');
 console.log(JSON.stringify({die: lead.querySelectorAll('.g.die').length, tile: lead.querySelectorAll('.rid .g.tile.lg').length}));
@@ -589,14 +589,14 @@ console.log(JSON.stringify(out));
 const out = {};
 page.run("S.screen = 'planning'; render()");
 out.subs = page.document.querySelector('section[aria-label="Subscriptions"]').querySelectorAll('.row .g.die').length;
-out.keyline = page.document.querySelector('section[aria-label="Subscriptions"] .row .g.die b').getAttribute('class');
+out.subTiles = page.document.querySelector('section[aria-label="Subscriptions"]').querySelectorAll('.row .g.tile').length;
 page.run("S.screen = 'analytics'; render()");
-out.trip = page.document.querySelectorAll('.row .g.die.ctx').length;
-out.glyphs = page.document.querySelectorAll('.row .g.die b svg.lc').length;
+out.trip = page.document.querySelectorAll('.row .g.die').length;
+out.glyphs = page.document.querySelectorAll('.row .g.tile.neutral svg.lc').length;
 console.log(JSON.stringify(out));
 """, "S.chips = 'sticker'")
-        self.assertEqual(sticker['subs'], 3)
-        self.assertEqual(sticker['trip'], 1)
+        self.assertEqual((sticker['subs'], sticker['trip']), (0, 0))  # DESIGN.md §9 (2026-10-08): row and lead marks stay flat tiles in the sticker chip style too
+        self.assertEqual(sticker['subTiles'], 3)
         self.assertGreaterEqual(sticker['glyphs'], 1)
         flat = browser("""
 page.run("S.screen = 'analytics'; render()");
@@ -633,14 +633,9 @@ console.log(JSON.stringify({marks: subs.querySelectorAll('.row .g').length, env:
 page.run("S.screen = 'planning'; render()");
 const notes = page.document.getElementById('notes');
 const p = notes.querySelector('[data-proposal="entity-stickers"]');
-console.log(JSON.stringify({text: notes.textContent.includes('Entity marks.'), bare: notes.textContent.includes('bare glyph'), status: p.getAttribute('data-status'), shown: p.getAttribute('data-shown')}));
+console.log(JSON.stringify({text: notes.textContent.includes('Entity marks.'), bare: notes.textContent.includes('bare glyph'), gone: !p}));
 """, "S.chips = 'sticker'")
-        self.assertEqual(data, {'text': True, 'bare': False, 'status': 'proposed', 'shown': 'true'})
-        flat = browser("""
-page.run("S.screen = 'planning'; render()");
-console.log(JSON.stringify(page.document.querySelector('[data-proposal="entity-stickers"]').getAttribute('data-shown')));
-""", "S.chips = 'flat'")
-        self.assertEqual(flat, 'false')
+        self.assertEqual(data, {'text': True, 'bare': False, 'gone': True})  # DESIGN.md §9 (2026-10-08): row stickers are not accepted, so no proposal entry remains
 
     def test_move_adds_no_gradient(self):
         for selector in ('.g.tile', '.g.ring', '.g.die', '.g.die b', '.g.tile.neutral', '.rid', '.rid-n', '.rid-c'):

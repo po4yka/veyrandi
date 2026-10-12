@@ -15,7 +15,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R2 `.preview-sheet button` styles only action buttons, not rows or segments.
 - [x] R3 Segmented controls keep a 32 pt track with a 44 pt hit area and one selected style.
 - [x] R4 List sections use radius 26 at margin 20 with 52 pt rows.
-- [ ] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
+- [x] R5 Category rows use the identity tile everywhere; stickers stay on chips and covers.
 - [ ] R6 Lead blocks show each figure once, in the DESIGN.md §4 order.
 - [ ] R7 Status labels in charts use a symbol in the status color and label-color text.
 - [ ] R8 Tab bar labels keep their size at larger text.

@@ -1958,3 +1958,11 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   52 pt (68 pt with a second line), the grouped surface (`--lead`) on a page, and
   the cell color in a sheet. Cell buttons in sheets no longer take the sheet action
   look (completes R2).
+- R5 Category marks: in the sticker chip style, `entityMark` drew die-cut sticker
+  tiles on the record detail lead, the subscription rows, and the trip mark in a
+  report; DESIGN.md §9 (2026-10-08) accepts stickers only on a sentence chip and a
+  trip cover. These marks are now flat identity tiles in every chip style, and the
+  "Sticker entity marks" proposal entry is removed from the notes. "Repeat recent"
+  rows draw the category tile instead of a bare glyph, and the Category filter list
+  shows each category's tile. (The neutral Analytics tile was the `.lead .tile`
+  leak fixed in R1.)
