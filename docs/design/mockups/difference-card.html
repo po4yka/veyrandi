@@ -980,7 +980,7 @@ const CARD_STYLES = [
     note: 'The Cash flow block lower on the page. Block header with a chevron, hero 34.' },
   { id: 'outline', label: 'Outline card', proposal: false, cls: 'card cs-outline', wrap: true, header: 'block',
     note: 'System background fill and a 1 pt keyline on a plain page. No shadow.' },
-  { id: 'inkcard', label: 'Ink card', notAccepted: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
+  { id: 'inkcard', label: 'Ink card', proposal: true, cls: 'card cs-inkcard', wrap: true, header: 'block',
     note: 'Near-black card with white ink in the light page. In Dark it is the elevated grouped card.' },
   { id: 'figures', label: 'Lead with figures', proposal: true, cls: 'cs-figures', wrap: false, header: 'lead',
     note: 'Lead sheet with an Income and Expense row. The sentence keeps only the largest share.',
@@ -1040,7 +1040,7 @@ function csCases() {
     { id: 'cs-lead', title: 'Lead sheet', sub: 'default', ...BASE, card: 'lead', why: 'The Overview lead: the grouped background as a solid sheet, the title row with the period, and hero 48 above the sentence.' },
     { id: 'cs-page', title: 'Card in page', ...BASE, card: 'page', why: 'The Cash flow block after Customize moves it down. A white card on the grouped background, the block header with a chevron, and hero 34.' },
     { id: 'cs-outline', title: 'Outline card', ...BASE, card: 'outline', why: 'A system background card with a 1 pt keyline on a plain page. Use it where the page is not grouped. The keyline replaces a shadow.' },
-    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', notAccepted: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The owner did not accept Ink surfaces (DESIGN.md §9, 2026-10-08). In Dark this is the elevated grouped card, one step lighter than the page card.' },
+    { id: 'cs-inkcard', title: 'Ink card', ...BASE, card: 'inkcard', proposal: true, why: 'A near-black card with white ink in the light page, with the Ink sheet values. The Ink lead remains a proposal (DESIGN.md); the 2026-10-08 decision did not accept Ink surfaces (§9). In Dark this is the elevated grouped card, one step lighter than the page card.' },
     { id: 'cs-figures', title: 'Lead with figures', ...BASE, card: 'figures', proposal: true, why: `An Income and Expense row under the sentence. The row repeats two amounts that the full sentence gives. ${share}` },
     { id: 'cs-poster', title: 'Poster', ...BASE, card: 'poster', proposal: true, why: 'Hero 56, sentence 19, and more space. The hero is larger than the 48 pt lead size, and the sentence becomes secondary.' },
     { id: 'cs-compact', title: 'Compact block', ...BASE, card: 'compact', proposal: true, why: 'Hero and caption only. The sentence moves to the detail. DESIGN.md §4 gives the Cash flow block its sentence, so this form suits other blocks better. A state sentence stays.' },
@@ -1124,7 +1124,7 @@ function b(on, label, action, cls = '') { return `<button type="button" aria-pre
 function renderPanel() {
   document.getElementById('panel').innerHTML = `
     <h2>Appearance</h2><div class="opt">${b(!S.dark, 'Light', 'mode:light')}${b(S.dark, 'Dark', 'mode:dark')}</div>
-    <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'no')}</div>
+    <h2>Lead sheet</h2><div class="opt">${b(S.lead === 'paper', 'Paper (default)', 'lead:paper')}${b(S.lead === 'ink', 'Ink', 'lead:ink', 'prop')}</div>
     <h2>Chip style</h2><div class="opt">${STICKER_STYLES.map((st) => b(S.chips === st.id, st.label, 'chips:' + st.id, st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Card style</h2><div class="opt">${CARD_STYLES.map((st) => b(S.card === st.id, st.label, 'card:' + st.id, st.notAccepted ? 'no' : st.proposal ? 'prop' : '')).join('')}</div>
     <h2>Language</h2><div class="opt">${b(S.lang === 'en', 'English', 'lang:en')}${b(S.lang === 'ru', 'Русский', 'lang:ru')}</div>
@@ -1217,7 +1217,7 @@ function renderNotes() {
     <h2>Decided 2026-10-08</h2>
     <ul>
       <li>Restrained stickers are the default decorative treatment for a sentence chip and a trip cover (DESIGN.md §9). The panel default is Sticker; Flat stays available.</li>
-      <li>Paper is the default lead surface. The owner does not accept Ink surfaces: the Ink lead (<code>lead=ink</code>) and the Ink card are Not accepted and stay for comparison only.</li>
+      <li>Paper is the default lead surface. The Ink lead remains a proposal (DESIGN.md): the 2026-10-08 decision did not accept Ink surfaces, so the Ink lead (<code>lead=ink</code>) and the Ink card stay Proposal boards for comparison only.</li>
       <li>The decision does not accept new chip kinds or several chips. A sentence chip names a category, an account, or a trip, and a sentence has one chip (§4). The Several chips boards and the other kinds in Chip kinds (merchant, person, date, count, status, rate, app, space) are Not accepted.</li>
       <li>Shared tokens changed on 2026-10-12: lead captions and the hero currency use the caption token (<code>--lead-cap</code>), the secondary label is the iOS value at 60 %, and Fees moved to olive (<code>#6A7B27</code> light, <code>#BCD155</code> dark).</li>
     </ul>
@@ -1234,7 +1234,7 @@ function renderNotes() {
       <tr><td>Hero</td><td>Text with Geist Bold and Medium runs, tabular digits, minimumScaleFactor on one line</td><td>Snapshot at L, xxL, AX3 in both appearances; the sign stays with the digits in en and ru</td></tr>
       <tr><td>Sentence and chip</td><td>One Text with the chip interpolated and marked by a custom text attribute; a TextRenderer draws the capsule; ViewThatFits selects the capsule or the plain form; one localized string per sentence with typed placeholders</td><td>The fit rule: capsule only when the chip and its punctuation fit one line; a long name at 375 pt shows the plain form</td></tr>
       <tr><td>States</td><td>One enum: ok, empty, future, incomplete, estimate, error, loading, hidden</td><td>Swift Testing at the summary boundary: each state produces its sentence; hidden shows no chip and no sign</td></tr>
-      <tr><td>Decision state (2026-10-12)</td><td>Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; no Ink surface (DESIGN.md §9, owner decision 2026-10-08). Not accepted boards are rejected forms, not native cases.</td><td>Regression <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>: the notes state the decision; Ink, several chips, and new kinds carry Not accepted in every chip style</td></tr>
+      <tr><td>Decision state (2026-10-12)</td><td>Sticker chips by default with Flat available, on the Paper lead; one chip of a category, an account, or a trip in a sentence; Ink surfaces remain a proposal that the decision did not accept (DESIGN.md §9, owner decision 2026-10-08). Not accepted boards are rejected forms, not native cases.</td><td>Regression <code>CurrentDecisionStateTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>: the notes state the decision; Ink, several chips, and new kinds carry Not accepted in every chip style</td></tr>
       <tr><td>Review keys (2026-10-12)</td><td>Review layer only: the address uses the root keys <code>chips</code> (all eight chip styles) and <code>lead=paper|ink</code>, with <code>mode=light|dark</code>. The old <code>sticker</code> and <code>mode=ink</code> keys have no alias.</td><td>Regression <code>ReviewKeyTests</code> in <code>tools/tests/test_mockup_design_audit_p2_catalogs.py</code>; the index A/B tile opens <code>chips=sticker</code> and <code>chips=tile</code></td></tr>
       <tr><td>Card</td><td>A tappable region (hero, caption, sentence) with a context menu and custom accessibility actions; the period control and the resolving action are sibling controls</td><td>UI test: the region opens the detail; Retry, Add rate, and Add transaction are reachable as their own VoiceOver stops; each chip route and Conversion basis appear as custom actions</td></tr>
     </table>

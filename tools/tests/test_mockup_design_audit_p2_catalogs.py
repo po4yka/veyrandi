@@ -53,17 +53,19 @@ return {
                 for stale in ('remain proposals; the default is the flat chip', 'needs an owner decision', 'need an owner decision'):
                     self.assertNotIn(stale, notes)
 
-    def test_ink_is_not_accepted_in_the_panel_and_on_its_boards(self):
+    def test_ink_remains_a_proposal_in_the_panel_and_on_its_boards(self):
+        # DESIGN.md: "the Ink variant remains a proposal"; §9 (2026-10-08) only says that decision did not accept it.
         for name in CATALOGS:
             with self.subTest(name=name):
                 data = page(name, DEFAULT, self.MEASURE)
                 self.assertTrue(data['ink'])
                 for button in data['ink']:
-                    self.assertNotIn('prop', button['cls'].split(), button)
-                    self.assertIn('not accepted', button['after'], button)
+                    self.assertIn('prop', button['cls'].split(), button)
+                    self.assertNotIn('not accepted', button['after'], button)
                 for board in data['inkBoards']:
-                    self.assertIn('Not accepted', board['tags'], board)
-                    self.assertNotIn('Proposal', board['tags'], board)
+                    self.assertIn('Proposal', board['tags'], board)
+                    self.assertNotIn('Not accepted', board['tags'], board)
+                self.assertIn('Ink lead remains a proposal', data['notes'])
 
     def test_several_chips_and_new_chip_kinds_are_tagged_not_accepted_in_the_difference_card(self):
         data = page("difference-card.html", DEFAULT, self.MEASURE)
