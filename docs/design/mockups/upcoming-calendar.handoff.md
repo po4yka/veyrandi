@@ -257,3 +257,12 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   button: the selected day has `aria-pressed="true"`, not `aria-selected`, which
   a button does not support. Native: use a toggle trait (`.isSelected`) on the
   day button.
+- C5 Targets and motion (2026-10-12): segmented buttons, links, and the small
+  content buttons get a 44 pt hit area from a transparent centered box (at least
+  44 x 44); the visible metrics follow visual-system.md: segmented track 32 pt
+  with radius 16 (the Planned / Recorded control was 36 / 18), content button
+  34.33 pt with radius 17.17. The found-review rows add 2 pt below Not a
+  subscription so its hit area stays inside the group. Transitions read the root
+  `--mo-*` tokens on `:root` (press `--mo-dur-fast`, fades and the toggle
+  `--mo-dur-short`, `--mo-ease`), and Reduce Motion removes transition durations.
+  Native: standard controls give the hit area; keep the 32 pt track.

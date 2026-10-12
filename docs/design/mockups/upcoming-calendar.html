@@ -15,6 +15,11 @@
   --font-content:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
   --font-display:"Geist",var(--font-content);
   --review:#C2185B;
+  /* Motion tokens, copied from root (DESIGN.md section 10). Every custom transition reads these. Fast: a press or a readout; short: a fade or a control; --mo-ease settles with no overshoot. */
+  --mo-dur-fast:.12s; --mo-dur-short:.2s; --mo-dur-medium:.35s; --mo-dur-long:.45s; --mo-dur-reduced:.1s; --mo-stagger:.018s;
+  --mo-ease:cubic-bezier(.22,.61,.36,1);
+  --mo-ease-select:cubic-bezier(.3,1.2,.5,1);
+  --mo-menu-from:.92;
 }
 /* --- page tokens, light --- */
 .app{
@@ -102,7 +107,7 @@ aside h2:first-child{margin-top:0}
 .device .btn.l{left:-2px;width:3px}.device .btn.r{right:-2px;width:3px}
 .screen{position:absolute;left:15.5px;top:15.5px;width:440px;height:956px;border-radius:62px;overflow:hidden;background:var(--bg)}
 .island{position:absolute;left:172.67px;top:14px;width:94.67px;height:36.67px;border-radius:18.33px;background:#000;z-index:30}
-.status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color .2s}
+.status{position:absolute;left:0;right:0;top:0;height:62px;z-index:20;pointer-events:none;color:var(--status-ink);transition:color var(--mo-dur-short)}
 .status .time{position:absolute;left:56px;top:23px;width:66px;text-align:center;font:600 17px var(--font-content)}
 .status .right{position:absolute;right:38px;top:25px;display:flex;gap:6px;align-items:center}
 .status svg{display:block;fill:currentColor}
@@ -112,7 +117,7 @@ aside h2:first-child{margin-top:0}
 .app.in-lead{--status-ink:var(--lead-ink)}
 .scroll{position:absolute;inset:0;overflow:auto;padding:0 0 120px;scrollbar-width:none}
 .scroll::-webkit-scrollbar{display:none}
-.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity .2s}
+.edge{position:absolute;left:0;right:0;top:0;height:150px;z-index:10;pointer-events:none;opacity:0;transition:opacity var(--mo-dur-short)}
 .edge::before{content:"";position:absolute;inset:0;background:var(--edge,var(--bg));opacity:.96;-webkit-mask:linear-gradient(#000 80%,transparent);mask:linear-gradient(#000 80%,transparent)}
 .edge::after{content:"";position:absolute;inset:0;backdrop-filter:blur(20px) saturate(140%);-webkit-backdrop-filter:blur(20px) saturate(140%);-webkit-mask:linear-gradient(#000 76%,transparent);mask:linear-gradient(#000 76%,transparent)}
 .scrolled .edge{opacity:1}
@@ -120,7 +125,7 @@ aside h2:first-child{margin-top:0}
 /* toolbar: leading space capsule, centered inline title after the large title scrolls away, trailing group and Add */
 .toolbar{position:absolute;left:0;right:0;top:62px;height:54px;display:flex;align-items:center;padding:0 20px;gap:8px;z-index:12}
 .toolbar .sp{display:none}
-.toolbar .ttl{flex:1;text-align:center;color:var(--label);opacity:0;transition:opacity .2s;pointer-events:none;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.toolbar .ttl{flex:1;text-align:center;color:var(--label);opacity:0;transition:opacity var(--mo-dur-short);pointer-events:none;min-width:0;display:flex;flex-direction:column;align-items:center;line-height:1.15}
 .toolbar .ttl b{font:600 17px var(--font-content);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .toolbar .ttl small{font:400 12px var(--font-content);color:var(--label2);white-space:nowrap}
 .in-lead .toolbar .ttl small{color:var(--lead-ink2)}
@@ -130,7 +135,7 @@ aside h2:first-child{margin-top:0}
   box-shadow:inset 0 0 0 .5px var(--glass-rim),inset 0 1px 0 var(--glass-rim),0 0 0 .67px var(--glass-edge),0 8px 24px var(--glass-shadow),0 1px 3px rgba(0,0,0,.06)}
 /* glass over the ink lead (light appearance): the dark variant; the tab bar keeps the page tokens */
 .ink:not(.dark).in-lead .toolbar .glass{--glass-fill:rgba(255,255,255,.13);--glass-rim:rgba(255,255,255,.35);--glass-edge:rgba(0,0,0,.40);--glass-shadow:rgba(0,0,0,.40);--glass-ink:#FFF}
-.tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color .2s;box-sizing:border-box}
+.tb{height:44px;min-width:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;font:400 17px var(--font-content);color:var(--glass-ink);border:0;cursor:pointer;transition:color var(--mo-dur-short);box-sizing:border-box}
 .tb.space{padding:0 12px 0 14px;font-weight:600}
 .tb.space .sf{font-size:10px;opacity:.7}
 .tb.group{padding:0;gap:0}
@@ -245,17 +250,19 @@ svg.pace .lbl.delta{font-weight:600}
 .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
-.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint-text,var(--tint));font:600 14px var(--font-content);cursor:pointer;flex:none}
+.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint-text,var(--tint));font:600 14px var(--font-content);cursor:pointer;flex:none;position:relative}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.tab{font-variant-numeric:tabular-nums}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:400 13px var(--font-content);color:var(--label2)}
 .gh b{color:var(--label);font-weight:600;font-size:15px}
 .gh+.rows .row:first-child::before{display:none}
 .more{display:flex;justify-content:flex-start;padding:10px 0 2px}
-.link{color:var(--tint-text,var(--tint));font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.link{color:var(--tint-text,var(--tint));font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px;position:relative}
 .link .sf{font-size:11px}
-.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 15px var(--font-content);border:0;cursor:pointer}
+.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34.33px;padding:0 14px;border-radius:17.17px;position:relative;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 15px var(--font-content);border:0;cursor:pointer}
 .seg{display:inline-flex;background:var(--fill2);border-radius:16px;padding:2px;height:32px;box-sizing:border-box}
-.seg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--label);cursor:pointer}
+.seg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--label);cursor:pointer;position:relative}
+/* 44 pt hit area: a transparent box centered on the small control; the visible track and button keep their native metrics */
+.btn-mini::after,.link::after,.btnf::after,.seg button::after{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%);z-index:1}
 .seg button[aria-pressed=true]{background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
 .dark .seg button[aria-pressed=true]{background:rgba(255,255,255,.3);color:#FFF}
 .status-chip{display:inline-flex;align-items:center;gap:5px;font:500 13px var(--font-content);color:var(--label);padding:5px 11px 5px 9px;border-radius:999px;background:var(--fill2)}
@@ -301,8 +308,7 @@ svg.pace .lbl.delta{font-weight:600}
 /* sheet title row: the title with the space as plain subtitle (the sheet is already scoped), the period stepper trailing */
 .lead .trow .sub{font:400 15px/1.3 var(--font-content);color:var(--lead-ink2);margin-top:-2px}
 .lead .viewseg{margin-top:12px}
-.lead .viewseg .seg{height:36px;border-radius:18px}
-.lead .viewseg .seg button{padding:0 18px;font-size:15px;border-radius:16px}
+.lead .viewseg .seg button{padding:0 18px;font-size:15px}
 .toolbar .tb.close{width:44px;padding:0}
 .toolbar .tb.close .sf{font-size:15px}
 .toolbar .tb.today{font-weight:600;font-size:15px}
@@ -312,7 +318,7 @@ svg.pace .lbl.delta{font-weight:600}
 .dark .cal{--tile:#2A2A2D;--tile-ink:rgba(235,235,245,.5)}
 .cal .wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;text-align:center;font:500 11px/1 var(--font-content);color:var(--label2);text-transform:uppercase;letter-spacing:.04em;padding:0 0 8px}
 .cal .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
-.cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box;-webkit-font-smoothing:antialiased;transition:transform .15s}
+.cal .c{height:56px;border-radius:16px;background:var(--tile);border:0;margin:0;padding:0;position:relative;display:flex;align-items:flex-start;justify-content:center;color:var(--label);font-family:var(--font-content);cursor:pointer;box-sizing:border-box;-webkit-font-smoothing:antialiased;transition:transform var(--mo-dur-fast) var(--mo-ease)}
 .cal .c:active{transform:scale(.96)}
 .cal .c.tint{background:color-mix(in srgb,var(--bc) 26%,var(--tile))}
 .cal .c.out,.cal .c.past{background:transparent;cursor:default}
@@ -388,7 +394,7 @@ svg.pace .lbl.delta{font-weight:600}
 .g2.plain{background:var(--fill2);color:var(--label);box-shadow:none}
 /* toggle: the tint marks the on state */
 .tog{width:51px;height:31px;border-radius:16px;background:var(--fill);position:relative;flex:none;border:0;padding:0;cursor:pointer}
-.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#FFF;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left .15s}
+.tog::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#FFF;box-shadow:0 2px 4px rgba(0,0,0,.2);transition:left var(--mo-dur-short) var(--mo-ease)}
 .tog.on{background:var(--tint)}.tog.on::after{left:22px}
 /* popular services: a grid of discs */
 .svc{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;padding:16px 8px 18px}
@@ -490,9 +496,8 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .fpick .k small{display:block;font-size:13px;color:var(--label2);margin-top:1px}
 .fpick .v{display:flex;flex-direction:column;align-items:flex-end;gap:3px;white-space:nowrap}
 .cyc{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--fill2);font:500 12px/1.4 var(--font-content);color:var(--label2)}
-.fnd .nsub{padding:0 16px 6px 96px}
+.fnd .nsub{padding:0 16px 8px 96px}
 .fnd .nsub .link,.sheet .sub .link{position:relative;font-size:15px}
-.fnd .nsub .link::after,.sheet .sub .link::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px} /* 44 pt hit area */
 .sheet .sub .link{font-size:13px;min-height:0}
 .grp button.cell{width:100%;border:0;background:none;text-align:left;cursor:pointer}
 .grp .cell.act .k{color:var(--tint-text,var(--tint))}
@@ -570,6 +575,8 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .sv-per{margin:0 0 10px}
 .app.xl .sv-cal{grid-template-columns:repeat(3,1fr)}.app.xl .sv-tile,.app.xl .sv-row .n,.app.xl .sv-legend,.app.xl .sv-bar{font-size:16px}.app.xl .sv-row,.app.xl .sv-axis{grid-template-columns:120px 1fr}
 .app.xl .fc-head h3,.app.xl .fc-head .v{font-size:20px}.app.xl .fc-read{min-height:130px}.app.xl .fc-read .fr-big{font-size:38px}.app.xl .fc-read .fr-k,.app.xl .fc-read .fr-dates{font-size:16px}.app.xl .fc-read .fr-sub{font-size:17px}.app.xl .fc-read{font-size:18px}.app.xl .rd-lbl,.app.xl .shr .pc{font-size:15px}.app.xl .subcost .cap3{font-size:18px}.app.xl .dhead h3{font-size:28px}
+
+@media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{transition-duration:0s!important}}
 
 /* frame mode (address key frame=1): the boards alone, for the design hub screens wall */
 body.frame{display:block;min-height:0;background:transparent}

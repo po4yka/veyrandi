@@ -128,5 +128,51 @@ return out;"""
         self.assertEqual(data['ariaSelected'], 0, 'a button has no aria-selected state')
 
 
+class TargetAndMotionTests(unittest.TestCase):
+    """C5. A 44 pt hit area for every small control while the visible metrics follow visual-system.md; transitions read the root --mo-* tokens."""
+
+    PROBE = """const fails = [], seen = {};
+const probe = (sel, el) => {
+  el.scrollIntoView({ block: 'center' });
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (const [dx, dy] of [[0, -21], [0, 21], [-21, 0], [21, 0]]) { const hit = document.elementFromPoint(cx + dx, cy + dy); if (!hit || !el.contains(hit)) fails.push(`${sel} "${el.textContent.trim()}" ${dx},${dy}`); }
+  seen[sel] = (seen[sel] || 0) + 1;
+};
+const all = (sel) => document.querySelectorAll(sel).forEach((el) => probe(sel, el));
+const tracks = () => [...document.querySelectorAll('.seg')].map((s) => `${s.getBoundingClientRect().height}/${getComputedStyle(s).borderTopLeftRadius}`);
+const out = {};
+document.querySelector('.page').insertAdjacentHTML('afterbegin', '<p id="probe"><button type="button" class="btn-mini">Mini</button> <button type="button" class="btnf">Filled</button></p>');
+all('.btn-mini'); all('.btnf'); out.btnf = `${Math.round(document.querySelector('.btnf').getBoundingClientRect().height * 100) / 100}/${getComputedStyle(document.querySelector('.btnf')).borderTopLeftRadius}`;
+all('.viewseg .seg button'); all('.rd-seg button'); out.main = tracks();
+subscriptionPreset('found'); render(); all('.fnd .nsub .link');
+document.querySelector('[data-found-dismiss]').click(); all('.sheet .sub .link');
+subscriptionPreset('repeat'); render(); all('.seg.unit button'); out.repeat = tracks();
+subscriptionPreset(''); RV.open = 'costs'; render(); all('.sv-per button'); out.costs = tracks();
+out.fails = fails; out.seen = seen;
+return out;"""
+
+    def test_small_controls_have_a_44_pt_hit_area_and_native_visible_metrics(self):
+        for size in ('L', 'xxL'):
+            with self.subTest(size=size):
+                data = chrome_page(NAME, f'mode=light&pal=harbor&view=planned&size={size}', self.PROBE)
+                self.assertEqual(data['fails'], [], data)
+                self.assertEqual(set(data['seen']), {'.btn-mini', '.btnf', '.viewseg .seg button', '.rd-seg button', '.fnd .nsub .link', '.sheet .sub .link', '.seg.unit button', '.sv-per button'})
+                self.assertEqual(set(data['main'] + data['repeat'] + data['costs']), {'32/16px'}, data)
+                self.assertEqual(data['btnf'], '34.33/17.17px')
+
+    def test_transitions_read_the_root_motion_tokens(self):
+        root = token_block('root-screens', ':root')
+        mine = token_block(NAME[:-5], ':root')
+        motion = {k: v for k, v in root.items() if k.startswith('--mo-')}
+        self.assertTrue(motion)
+        self.assertEqual({k: mine.get(k) for k in motion}, motion)
+        css = '\n'.join(re.findall(r'<style[^>]*>(.*?)</style>', (MOCKUPS / NAME).read_text(), re.S))
+        transitions = re.findall(r'transition(?:-duration)?\s*:\s*([^;}]+)', css)
+        self.assertTrue(transitions)
+        literal = [t for t in transitions if re.search(r'(?<![\w-])\.?\d+(?:\.\d+)?m?s\b', re.sub(r'var\([^)]*\)', '', t)) and t.strip() not in ('0s!important', 'none')]
+        self.assertEqual(literal, [])
+        self.assertIn('@media (prefers-reduced-motion:reduce)', css)
+
+
 if __name__ == '__main__':
     unittest.main()
