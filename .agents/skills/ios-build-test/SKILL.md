@@ -13,6 +13,8 @@ For UI changes or visual validation, read
 [native UI quality](references/native-ui-quality.md). For compiler settings,
 concurrency diagnostics, task lifetime, or Swift API advice, read
 [Swift boundaries](references/swift-boundaries.md). Load only the affected reference.
+For launch, memory, networking, or code speed measurements, use
+[ios-performance](../ios-performance/SKILL.md).
 
 Use `./tools/check.sh` for static checks and portable Swift tests. Use
 `./tools/build.sh` for an unsigned iOS Simulator build. `project.yml` owns the

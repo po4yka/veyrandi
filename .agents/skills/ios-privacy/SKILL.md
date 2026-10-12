@@ -38,7 +38,9 @@ at the point where the user needs the feature and test denied or revoked access.
 
 Keep team IDs, certificates, profiles, and local account configuration out of Git.
 Cloud sync, analytics, payments, and release upload require an explicit product
-need and authorization for the associated external action.
+need and authorization for the associated external action. MetricKit reports and
+performance signposts are diagnostics; sending a report off the device is
+collection. See [field metrics](../ios-performance/references/launch-and-field-metrics.md#field-metrics-metrickit).
 
 Run `./tools/check.sh` and the affected behavior tests. Inspect declaration values
 and the final diff. Report changed data flows and tests, and distinguish local

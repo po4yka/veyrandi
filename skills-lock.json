@@ -112,16 +112,16 @@
     },
     "ios-build-test": {
       "files_sha256": {
-        "SKILL.md": "715c2ed717bedb5048dd928e2b2469fdecfc6948991ddb4dfb425696bf234a12",
+        "SKILL.md": "96c2e0652b55bc63990738cea1b7cabe013468601a13a6bba96f8fabfea4c500",
         "references/native-ui-quality.md": "47b4e9c112fbf11713f3f70f7a960a163b35486ffc1e2027d311cfdd4007eda4",
-        "references/swift-boundaries.md": "5f64f2443ccbbc9d57887d40399b4fa6dcc106b57edaab3b5e514ed2ff2837a2"
+        "references/swift-boundaries.md": "a251f502c1feeacb6b3d867c676814fc037f3c093b9b6762b1c44c8ba2704426"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "0489ab4fb1e1cae4b0bfd78e1f1814a16cb01a5896bf5a201d393cd8cd75951c"
+      "tree_sha256": "94285ea4381d24ac6213e4a9ea8b20fd121ec549a11352d745be254aded9c6fc"
     },
     "ios-html-mockup": {
       "files_sha256": {
@@ -184,14 +184,14 @@
     },
     "ios-privacy": {
       "files_sha256": {
-        "SKILL.md": "31568ce408636540554d4646d6fc64c1b2d1612759e0d56558e8f2e29f1d48eb"
+        "SKILL.md": "2add52b951076f470b5e057cb9c9f94b6974f62a3f0cd2a006e50707a24be3af"
       },
       "license": "PolyForm-Noncommercial-1.0.0",
       "source": {
         "author": "po4yka",
         "type": "local"
       },
-      "tree_sha256": "405a54577677bfb3be12f9bd43ca8824986131fc8e2e8dc837bde2826389b1cf"
+      "tree_sha256": "4860837f04eca657a7c9e1ce968077f736798eb94061f85aaca5082181512b88"
     },
     "ios-ui-prototype": {
       "files_sha256": {
@@ -660,6 +660,21 @@
         "type": "github"
       },
       "tree_sha256": "7f5e1ab14e226a51b50feef3f7742a5ab1be92f2b3041e2b0557d00aa1cf1872"
+    },
+    "ios-performance": {
+      "files_sha256": {
+        "SKILL.md": "f1f85472ea41dc65148779fa37e4f4f1df6377ce4f7fd48945cfbbc14c663302",
+        "references/launch-and-field-metrics.md": "91358c26f39ebf62ff9e6cb06f17fe09ba6ea4b3c156ddfd59fb9c5a87540296",
+        "references/memory.md": "793dd148ca94da03f5202dead6d6908ad752b79d840686bea1b65db3f3db94f5",
+        "references/networking.md": "174ca50e954e8dcfc8c685a4039c56d75d13a44796e73c02cb58ca44fd00de98",
+        "references/swift-code.md": "b8403f520b43c9a386af717e7a59744518f95523fbcbcfd5a5b5d62a2d19f324"
+      },
+      "license": "PolyForm-Noncommercial-1.0.0",
+      "source": {
+        "author": "po4yka",
+        "type": "local"
+      },
+      "tree_sha256": "e068480e4498d86e86308acb8381d314de6aa2a2c61ee1868bcea393e2e5382f"
     }
   }
 }

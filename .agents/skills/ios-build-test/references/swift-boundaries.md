@@ -37,7 +37,8 @@ the detailed implementation guides rather than copying their procedures here.
   language's same-type extension rules. Choose the smallest scope needed by callers.
 - Measure a relevant workload before adding concurrency or low-level storage
   changes for speed. Record the observed bottleneck and result; syntax alone does
-  not prove a performance benefit.
+  not prove a performance benefit. Use [ios-performance](../../ios-performance/SKILL.md)
+  to select the measurement.
 
 Use [swift-testing-expert](../../swift-testing-expert/SKILL.md) for test design and
 `docs/testing.md` for repository layers. Keep strict checks, warnings, and required

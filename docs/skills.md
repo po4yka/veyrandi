@@ -32,6 +32,7 @@ reference file. A vendored reference is guidance, not proof of platform support.
 | `ios-privacy` | Permissions, data flows, SDK declarations, diagnostics | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-motion-design` | Choose purposeful native motion and define its states and verification | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-motion-review` | Review interruption, state correctness, accessibility, and observed motion | Project-authored, PolyForm-Noncommercial-1.0.0 |
+| `ios-performance` | Measure and verify launch, MetricKit field metrics, memory, networking, and Swift code speed | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-stress-test` | Inspect a UI surface with difficult synthetic data and record reproducible findings | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-ui-prototype` | Compare isolated native variants with the same data and product meaning | Project-authored, PolyForm-Noncommercial-1.0.0 |
 | `ios-html-mockup` | Design Veyrandi screens as HTML wireframes, mockups, or prototypes in the iOS 27 design language | Project-authored, PolyForm-Noncommercial-1.0.0; the taste review adapts ideas from [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill/tree/d237dd399d57524945c0c81327da5da19f7a468d/skills) (MIT) |
@@ -98,6 +99,9 @@ Use these procedures for distinct design and investigation tasks:
 - To inspect existing motion or plan improvements, use
   [ios-motion-review](../.agents/skills/ios-motion-review/SKILL.md). Separate
   observed defects, measurement needs, and optional design choices.
+- To measure launch, resume, memory, network, or code speed, or to check a
+  performance claim, use [ios-performance](../.agents/skills/ios-performance/SKILL.md).
+  It requires a baseline and a repeat measurement in the same configuration.
 - To prepare fixtures or inspect a screen with difficult data, use
   [ios-ui-stress-test](../.agents/skills/ios-ui-stress-test/SKILL.md). Follow
   existing financial contracts and record the fixture and environment.
@@ -130,8 +134,9 @@ before applying a generic recommendation. These references complement the
 specialist skills. They do not change compiler settings or product requirements.
 
 Accessibility checks belong to `ios-accessibility`; data handling belongs to
-`ios-privacy`; commands and rendering evidence belong to `ios-build-test`.
-Motion and stress skills link to these owners rather than repeat their rules.
+`ios-privacy`; commands and rendering evidence belong to `ios-build-test`;
+performance measurements belong to `ios-performance`.
+Motion, stress, and performance skills link to these owners rather than repeat their rules.
 Runtime motion, hardware haptics, and VoiceOver need their own observed evidence;
 a screenshot or a skill integrity check cannot establish those results.
 
