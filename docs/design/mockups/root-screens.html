@@ -498,8 +498,8 @@ svg.pace .lbl.delta.neg{fill:var(--lead-neg)}
 /* ===== Overview tiles (owner request, 2026-10-11): compact two-up blocks under Cash flow on the grouped surface; one column at the larger text sizes (DESIGN.md §4). The header button covers the tile, so the whole tile opens the detail. */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px 0 6px}
 .app.xl .tiles{grid-template-columns:1fr}
-.lead .tile{background:var(--lead-fill)} /* a tile that leads the screen sits on the lead sheet */
-.tile{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sheet);border-radius:22px;padding:10px 14px 14px}
+.lead section.tile{background:var(--lead-fill)} /* a tile that leads the screen sits on the lead sheet */
+section.tile{position:relative;display:flex;flex-direction:column;min-width:0;background:var(--sheet);border-radius:22px;padding:10px 14px 14px} /* the dashboard tile only: the 40 pt icon tile .g.tile shares the class name */
 .tile-h{display:flex;align-items:center;gap:6px;width:100%;min-height:32px;border:0;background:none;padding:0;margin:0;font:600 15px/1.2 var(--font-content);color:var(--label);text-align:left;cursor:pointer}
 .tile-h::after{content:"";position:absolute;inset:0;border-radius:inherit}
 .tile-h:focus-visible{outline:none}.tile-h:focus-visible::after{outline:2px solid var(--tint);outline-offset:2px}

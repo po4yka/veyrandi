@@ -67,5 +67,27 @@ class FeesOliveTests(unittest.TestCase):
         self.assertNotIn('--c-fees vs', result.stdout)
 
 
+
+class IconTileCollisionTests(unittest.TestCase):
+    """R1: the dashboard tile rule (.tile) must not reach the 40 pt icon tiles (.g.tile)."""
+
+    MEASURE = """return [...document.querySelectorAll('.g.tile')].slice(0, 40).map((t) => {
+  const svg = t.querySelector('svg'), r = svg ? svg.getBoundingClientRect() : null, cs = getComputedStyle(t);
+  return {w: r && Math.round(r.width), h: r && Math.round(r.height), pad: cs.paddingTop + ' ' + cs.paddingLeft, dir: cs.flexDirection,
+    lead: !!t.closest('.lead'), bg: cs.backgroundColor}; });"""
+
+    def test_icon_glyphs_keep_their_square_size_and_identity_tile(self):
+        for fragment in ('screen=overview&mode=light&pal=harbor', 'screen=analytics&mode=light&pal=harbor', 'screen=transactions&mode=dark&pal=harbor'):
+            with self.subTest(fragment=fragment):
+                tiles = chrome_cases([(fragment, '', self.MEASURE)])[0]
+                self.assertTrue(tiles, fragment)
+                for t in tiles:
+                    self.assertEqual((t['pad'], t['dir']), ('0px 0px', 'row'), t)
+                    if t['w']:
+                        self.assertEqual(t['w'], t['h'], t)
+                        self.assertGreaterEqual(t['w'], 16, t)
+                    self.assertNotEqual(t['bg'], 'rgba(120, 120, 128, 0.14)', t)  # not the lead fill of a dashboard tile
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1939,3 +1939,8 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
 - T2 Fees color: olive, light `#6A7B27` and dark `#BCD155` (owner decision
   2026-10-12, DESIGN.md §9). The earlier teal was 5 to 7 degrees of hue from the
   Harbor tint. Increase Contrast values in visual-system.md: `#57651A` / `#CFE56A`.
+- R1 Icon tiles: the dashboard tile rules (`.tile`, `.lead .tile`) also matched
+  the 40 pt icon tiles (`.g.tile`): padding `10px 14px 14px` and column layout
+  squashed every category glyph to 22×16 and the Laptop plan insight glyph to
+  16×4, and icon tiles in the lead lost their identity mix. The rules now select
+  `section.tile` only.
