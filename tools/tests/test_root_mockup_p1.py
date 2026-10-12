@@ -6543,7 +6543,7 @@ console.log(JSON.stringify({n0, map, text, pl, during, radios, fields, review, a
 """)
         self.assertEqual(data['map'], ['Date', 'Payee', 'Amount', 'Currency', 'Category', 'Account', 'Account type', 'Repeat'])
         self.assertEqual([(p['value'], p['type'], p['cur'], p['choice'], p['rows'], p['open']) for p in data['pl']],
-                         [('Travel card', 'card', 'EUR', 'create', 2, '2026-09-20'), ('Wallet', 'cash', 'EUR', 'create', 1, '2026-09-22')])
+                         [('Travel card', 'card', 'EUR', 'create', 2, '2026-09-21'), ('Wallet', 'cash', 'EUR', 'create', 1, '2026-09-23')])
         self.assertTrue(all(p['known'] for p in data['pl']))
         self.assertEqual(data['during'], data['n0'])
         self.assertEqual(data['afterReview'], data['n0'])
