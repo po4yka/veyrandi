@@ -147,5 +147,24 @@ return out;"""
                 self.assertIn(date, board['sentence'])
 
 
+class StoryPageClaimTests(unittest.TestCase):
+    """The card-use-cases catalog has no story page group, so neither it nor the catalog row claims one.
+    The month review story page (DESIGN.md §7) is in the root mockup."""
+
+    MEASURE = """const notes = document.getElementById('notes');
+return { groups: [...document.querySelectorAll('#stage > section.group')].map((g) => g.id), notes: notes.textContent,
+  links: [...notes.querySelectorAll('a')].filter((a) => /story/i.test(a.textContent)).map((a) => a.getAttribute('href')) };"""
+
+    def test_catalog_row_and_notes_claim_no_story_pages_and_point_to_the_root_story_page(self):
+        data = page('card-use-cases.html', DEFAULT, self.MEASURE)
+        self.assertFalse([g for g in data['groups'] if 'story' in g])
+        self.assertNotIn('Story pages and the AI change preview', data['notes'])
+        self.assertEqual(data['links'], ['root-screens.html#screen=analytics'])
+        row = next(line for line in (ROOT / 'docs/design/mockups/README.md').read_text().splitlines()
+                   if line.startswith('| [Card use cases]'))
+        self.assertNotIn('story pages', row)
+        self.assertIn('root-screens.html', row)
+
+
 if __name__ == '__main__':
     unittest.main()
