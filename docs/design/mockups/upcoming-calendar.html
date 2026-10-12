@@ -52,15 +52,15 @@
 .app.ink:not(.dark) .page{--c-housing:#7D5B43;--c-groceries:#008575;--c-eating:#A16A00;--c-transport:#007EAE;--c-subs:#B02FC2;--c-health:#C4267A;--c-fees:#6A7B27}
 /* --- palettes: the tint marks controls, the current period, and covers --- */
 .app[data-pal=harbor]{--tint:#1F6F7F;--deep:#1F6F7F;--on-tint:#FFF}
-.app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30}
+.app.dark[data-pal=harbor]{--tint:#4FB0BF;--on-tint:#062A30;--tint-text:#5FBFCD}
 .app[data-pal=lagoon]{--tint:#4358D8;--deep:#4358D8;--on-tint:#FFF}
-.app.dark[data-pal=lagoon]{--tint:#637FFE}
+.app.dark[data-pal=lagoon]{--tint:#637FFE;--tint-text:#8FA3FF}
 .app[data-pal=verdant]{--tint:#356B53;--deep:#356B53;--on-tint:#FFF}
-.app.dark[data-pal=verdant]{--tint:#639A80}
+.app.dark[data-pal=verdant]{--tint:#639A80;--tint-text:#8CC7A8}
 .app[data-pal=twilight]{--tint:#6554C0;--deep:#6554C0;--on-tint:#FFF}
-.app.dark[data-pal=twilight]{--tint:#8779E9}
+.app.dark[data-pal=twilight]{--tint:#8779E9;--tint-text:#B3A6FF}
 .app[data-pal=copper]{--tint:#97553E;--deep:#A45C43;--on-tint:#FFF}
-.app.dark[data-pal=copper]{--tint:#C1765C}
+.app.dark[data-pal=copper]{--tint:#C1765C;--tint-text:#E09A7E}
 .app.ink:not(.dark)[data-pal=harbor]{--tint-lead:#5FBFCD}
 .app.ink:not(.dark)[data-pal=lagoon]{--tint-lead:#8FA3FF}
 .app.ink:not(.dark)[data-pal=verdant]{--tint-lead:#8CC7A8}
@@ -240,15 +240,15 @@ svg.pace .lbl.delta{font-weight:600}
 .row .amt .a{font:500 17px/1.25 var(--font-content);font-variant-numeric:tabular-nums;color:var(--label)}
 .row .amt .b{font:400 13px/1.3 var(--font-content);color:var(--cap);margin-top:2px;font-variant-numeric:tabular-nums}
 .row .chev{color:var(--label3);font-size:12px;flex:none;margin-left:-6px}
-.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint);font:600 14px var(--font-content);cursor:pointer;flex:none}
+.btn-mini{height:30px;padding:0 12px;border-radius:15px;border:0;background:none;box-shadow:inset 0 0 0 1px var(--tint);color:var(--tint-text,var(--tint));font:600 14px var(--font-content);cursor:pointer;flex:none}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}.tab{font-variant-numeric:tabular-nums}
 .gh{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px;font:400 13px var(--font-content);color:var(--label2)}
 .gh b{color:var(--label);font-weight:600;font-size:15px}
 .gh+.rows .row:first-child::before{display:none}
 .more{display:flex;justify-content:flex-start;padding:10px 0 2px}
-.link{color:var(--tint);font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px}
+.link{color:var(--tint-text,var(--tint));font:400 15px var(--font-content);background:none;border:0;padding:0;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:28px}
 .link .sf{font-size:11px}
-.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--fill2);color:var(--tint);font:600 15px var(--font-content);border:0;cursor:pointer}
+.btnf{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:17px;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 15px var(--font-content);border:0;cursor:pointer}
 .seg{display:inline-flex;background:var(--fill2);border-radius:16px;padding:2px;height:32px;box-sizing:border-box}
 .seg button{border:0;background:none;border-radius:14px;padding:0 12px;font:500 13px var(--font-content);color:var(--label);cursor:pointer}
 .seg button[aria-pressed=true]{background:#FFF;box-shadow:0 1px 3px rgba(0,0,0,.12);font-weight:600}
@@ -432,7 +432,7 @@ svg.pace .lbl.delta{font-weight:600}
 .savebar{position:absolute;left:0;right:0;bottom:0;padding:10px 16px 30px;background:var(--lead);z-index:2;box-shadow:0 -.5px 0 var(--sep)}
 .savebar.kb-up{bottom:300px;padding-bottom:10px}
 .btn-primary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer;box-shadow:0 6px 18px var(--glass-shadow)}
-.btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint);font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
+.btn-secondary{display:flex;align-items:center;justify-content:center;width:100%;height:50px;border-radius:25px;border:0;background:var(--fill2);color:var(--tint-text,var(--tint));font:600 17px var(--font-content);cursor:pointer;margin-top:10px}
 .btn-primary[disabled]{background:var(--fill);color:var(--label3);box-shadow:none;cursor:default}
 /* decimal pad, drawn for review: no Return key */
 .kb{position:absolute;left:0;right:0;bottom:0;height:300px;background:#D1D3D9;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px 6px 46px;box-sizing:border-box;z-index:3}
@@ -460,7 +460,7 @@ svg.pace .lbl.delta{font-weight:600}
 .ask .box button{display:flex;align-items:center;gap:10px;width:100%;height:48px;border:0;background:none;font:400 17px var(--font-content);color:var(--label);box-shadow:0 -.5px 0 var(--sep);cursor:pointer;padding:0 16px;text-align:left}
 .ask .box button .sf{font-size:15px}
 .ask .box button.danger{color:var(--neg)}
-.ask.bottom .box button{justify-content:center;font-size:19px;height:54px;color:var(--tint)}
+.ask.bottom .box button{justify-content:center;font-size:19px;height:54px;color:var(--tint-text,var(--tint))}
 .app.xl .grp .cell{font-size:21px;min-height:54px}.app.xl .grp .cell .k small{font-size:16px}.app.xl .amt-entry .help{font-size:16px}.app.xl .amt-entry .payee{font-size:18px}.app.xl .svc button{font-size:14px}.app.xl .sheet .nav .ttl{font-size:20px}.app.xl .btn-primary,.app.xl .btn-secondary{font-size:20px}.app.xl .sheet .sh2,.app.xl .sheet .foot2,.app.xl .sheet .sub{font-size:16px}.app.xl .amt-entry .field{font-size:56px}
 
 /* ===== Subscriptions: detail sheet, found review, picker search, cost card ===== */
@@ -491,7 +491,7 @@ button.row{width:100%;border:0;background:none;margin:0;padding:11px 0;font:inhe
 .fnd .nsub .link::after,.sheet .sub .link::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px} /* 44 pt hit area */
 .sheet .sub .link{font-size:13px;min-height:0}
 .grp button.cell{width:100%;border:0;background:none;text-align:left;cursor:pointer}
-.grp .cell.act .k{color:var(--tint)}
+.grp .cell.act .k{color:var(--tint-text,var(--tint))}
 .nomatch{font:400 15px var(--font-content);color:var(--lead-ink2);text-align:center;margin:4px 0 10px}
 .saved .grp{width:100%;text-align:left;margin:18px 0 0}
 /* cost card: a share strip, ranked rows, and the radial 12-month plan with its readout */
