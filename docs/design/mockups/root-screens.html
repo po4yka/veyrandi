@@ -1196,7 +1196,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 .preview-sheet .body:has(> .st-dock) > :not(:first-child):not(.st-foot):not(.st-dock){margin-top:0} /* a short page still docks its button at the sheet bottom; flex margins do not collapse, so the bottom margins keep the block-layout rhythm */
 .preview-sheet .st-quick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
 .preview-sheet .st-quick button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border-radius:20px;padding:12px 14px;background:var(--sheet-cell);color:var(--label);font:600 15px/1.25 var(--font-content);text-align:left}
-.preview-sheet .st-quick button .sf{font-size:20px;color:var(--tint);margin-bottom:4px}
+.preview-sheet .st-quick button .sf{font-size:20px;color:var(--label2);margin-bottom:4px}.preview-sheet .st-quick button.on .sf{color:var(--tint)} /* neutral first: a quick control takes the tint only while it is on */
 .preview-sheet .st-quick button small{font:400 13px var(--font-content);color:var(--label2)}
 /* the switch tile shows its on state with the tint on the glyph and a low-opacity tinted fill, and says it in text (DESIGN.md §9: tint marks toggles; color is never the only cue) */
 .preview-sheet .st-quick button[role=switch] .sf{color:var(--label2)}
@@ -1214,7 +1214,7 @@ button.row{width:100%;border:0;background:none;color:inherit;text-align:left;fon
 /* overlays: the app lock cover and first-launch setup sit above the app chrome and under the status bar; solid, never glass */
 .st-over{position:absolute;inset:0;z-index:19;display:flex;flex-direction:column}
 .st-lock{background:var(--bg);align-items:center;justify-content:center;padding:0 32px;text-align:center}
-.st-lock .appicon{width:76px;height:76px;border-radius:18px;background:var(--tint);color:var(--on-tint);display:flex;align-items:center;justify-content:center;font:700 38px var(--font-content)}
+.st-lock .appicon{width:76px;height:76px;border-radius:18px;background:var(--fill2);color:var(--label);display:flex;align-items:center;justify-content:center;font:700 38px var(--font-content)}
 .st-lock h2{font:600 22px/1.25 var(--font-content);margin:20px 0 6px;color:var(--label)}
 .st-lock p{font:400 15px/1.4 var(--font-content);color:var(--label2);margin:0 0 28px}
 .st-lock .go,.st-setup .go{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:26px;border:0;padding:0 26px;background:var(--tint);color:var(--on-tint);font:600 17px var(--font-content);cursor:pointer}
@@ -7381,7 +7381,7 @@ function stRoot() {
   const spaces = stGroup('', [...ST.spaces.map((x) => stCell(esc(stName(x)), { raw: true, lead: stAv(x, x.id === ST.space ? ' lg cur' : ' lg'), sub: esc(stSpaceLine(x)), check: x.id === ST.space, action: 'st-switch:' + x.id })),
 ], { role: 'radiogroup', roam: true, label: tr('Spaces') }) + (stPersist() ? stGroup('', [stCell('New space', { icon: 'plus', action: 'st-new' }), stCell('Join with an invitation', { icon: 'link', action: 'st-join' })], { label: tr('Space actions') }) : '');
   const quick = `<div class="st-quick"><button type="button" role="switch" aria-checked="${hiddenAmounts}" data-action="st-hide">${sf(hiddenAmounts ? 'eye.slash' : 'eye')}<span>${esc(tr('Hide amounts'))}</span><small aria-hidden="true">${esc(stOnOff(hiddenAmounts))}</small></button>`
-    + `<button type="button" data-action="${ST.lock.on ? 'st-lock-now' : 'st-page:privacy'}">${sf(ST.lock.on ? 'lock.fill' : 'lock.open')}<span>${esc(tr(ST.lock.on ? 'Lock now' : 'Set up app lock'))}</span><small>${esc(tr(ST.lock.on ? 'Face ID' : 'Off'))}</small></button></div>`;
+    + `<button type="button"${ST.lock.on ? ' class="on"' : ''} data-action="${ST.lock.on ? 'st-lock-now' : 'st-page:privacy'}">${sf(ST.lock.on ? 'lock.fill' : 'lock.open')}<span>${esc(tr(ST.lock.on ? 'Lock now' : 'Set up app lock'))}</span><small>${esc(tr(ST.lock.on ? 'Face ID' : 'Off'))}</small></button></div>`;
   const thisSpace = stGroup(msg('stScopeSpace', { space: name }), [
     stCell('Members and sharing', { icon: 'person.2', value: sp.shared ? stCount(sp.members.length, 'member', 'members', 'участник', 'участника', 'участников') : esc(tr('Only you')), action: 'st-page:members' }),
     stCell('Categories and tags', { icon: 'tag', value: stCount(stCatRows().filter((c) => !c.archived).length, 'category', 'categories', 'категория', 'категории', 'категорий'), action: 'st-page:categories' }),

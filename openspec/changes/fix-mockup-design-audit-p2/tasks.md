@@ -25,7 +25,7 @@ evidence file, review the atomic diff, and commit it on main.
 - [x] R12 Ask AI: no review text in the app layer, styled headings, one Cancel control, one clear next action.
 - [x] R13 iPad: no empty columns, readable chart aspect, cover art inside the cover, bounded row width, 44 pt sidebar rows.
 - [x] R14 Net worth chart labels do not overlap at RU xxL.
-- [ ] R15 App lock tile stays neutral while Off.
+- [x] R15 App lock tile stays neutral while Off.
 - [ ] R16 Upcoming week grid: weekday case from the locale and tint selection.
 
 ## 3. Calendar

@@ -436,5 +436,23 @@ return {n: t.length, hits};"""
                 self.assertEqual(data['hits'], [], data)
 
 
+
+class AppLockNeutralTests(unittest.TestCase):
+    """R15: DESIGN.md §9 neutral first: the app lock glyph takes the tint only while the lock is on; the lock cover icon is not a tint decoration."""
+
+    MEASURE = """const lockSf = () => { const b = [...document.querySelectorAll('[role="dialog"] .st-quick button')].find((x) => /lock/.test(x.dataset.action || '') || /app lock|Lock now/i.test(x.textContent)); return getComputedStyle(b.querySelector('.sf')).color; };
+handleAction('st-open', document.body); const off = lockSf();
+UI.sheet = null; ST.lock.on = true; render(); handleAction('st-open', document.body); const on = lockSf();
+UI.sheet = null; ST.lock.locked = true; render(); const icon = document.querySelector('.st-lock .appicon');
+return {off, on, icon: icon ? getComputedStyle(icon).backgroundColor : null};"""
+
+    def test_lock_glyph_and_cover_icon(self):
+        data = chrome_cases([('screen=overview&mode=light&pal=harbor', '', self.MEASURE)])[0]
+        self.assertEqual(data['off'], 'rgba(60, 60, 67, 0.6)', data)
+        self.assertEqual(data['on'], 'rgb(31, 111, 127)', data)
+        self.assertIsNotNone(data['icon'], data)
+        self.assertNotEqual(data['icon'], 'rgb(31, 111, 127)', data)
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -2031,6 +2031,10 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   "12 тыс. €" and "6 тыс. €" overlapped the date "24 сент.". The value gutter now
   fits its widest label, the axis dates stay inside the plot, and the current delta
   label ends before the gutter.
+- R15 App lock: the "Set up app lock" quick control drew its glyph in the tint while
+  the lock was Off; the quick controls now take the tint only while on (Lock now),
+  as Hide amounts already did. The lock cover's app icon is a neutral tile, not a
+  tint decoration (DESIGN.md §9 neutral first).
 
 ## 2026-10-12 taste audit, Overview and shared rows
 
