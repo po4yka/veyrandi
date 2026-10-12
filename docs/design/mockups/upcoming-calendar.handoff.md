@@ -238,3 +238,9 @@ Source: the 2026-10-12 design audit and `openspec/changes/fix-mockup-design-audi
   Review all row, and the alert actions. Light keeps `--tint`. Glyphs, rings,
   and tint fills keep `--tint`. Dark Twilight text was 3.11 to 3.94:1; now 5.13
   to 7.95:1. Native: use a separate text color for tint text in dark appearance.
+- C2 Planned ring (2026-10-12): a planned row draws the root `.g.ring`: a 40 pt
+  circle with a solid 1.5 pt ring of the category color and a 22 pt glyph in the
+  40 pt mark column. A merchant logo (22 pt, label color) sits in the same ring,
+  so logo rows align with the other rows (text at 54 pt). A neutral item (the
+  repayment) uses `--neutral`, not the label color. Before, the ring was 30 pt
+  with an 18 pt glyph, and logo rows started 10 pt to the left.

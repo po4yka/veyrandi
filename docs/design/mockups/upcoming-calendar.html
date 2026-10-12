@@ -224,9 +224,10 @@ svg.pace .lbl.delta{font-weight:600}
 .row .g{width:40px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--label)}
 .row .g .lc{width:22px;height:22px;stroke-width:1.8}
 .row .g.c{color:var(--cc)}
-.row .g.ring{width:40px;height:40px;display:flex}
-.row .g.ring .lc{width:30px;height:30px;padding:6px;box-sizing:border-box;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc);stroke-width:2}
-.row .g.ring.logo{width:30px;height:30px;border-radius:15px;box-shadow:inset 0 0 0 1.5px var(--cc);display:flex;align-items:center;justify-content:center}
+/* planned occurrence (root .g.ring): a solid 1.5 pt ring of the category color, 40 pt, with a 22 pt glyph and no fill; a merchant logo keeps the label color inside the ring */
+.row .g.ring{width:40px;height:40px;box-sizing:border-box;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--cc);color:var(--cc)}
+.row .g.ring .lc{width:22px;height:22px;stroke-width:2;color:var(--cc)}
+.row .g.ring.logo .brand{width:22px;height:22px;color:var(--label)}
 .row .g .sf{font-size:18px}
 .row .cv{width:40px;height:40px;border-radius:10px;background:var(--deep);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
 .row .cv .lc{width:20px;height:20px}
@@ -329,7 +330,7 @@ svg.pace .lbl.delta{font-weight:600}
 /* day groups: the group header carries the day and its total; the planned row of a handled day keeps full opacity and says Handled */
 .dg{scroll-margin-top:120px}
 .dg .gh b .tod{color:var(--label);margin-right:6px}
-.row .g.ring.neutral{--cc:var(--label)}
+.row .g.ring.neutral{--cc:var(--neutral)}
 .dg.sel .gh b{text-decoration:underline;text-decoration-color:var(--tint);text-underline-offset:4px;text-decoration-thickness:2px}
 
 /* larger text: taller tiles, larger discs and numbers */

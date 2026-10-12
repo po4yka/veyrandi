@@ -34,5 +34,31 @@ return out;"""
         self.assertEqual(set(light.values()), {'rgb(101, 84, 192)'}, light)
 
 
+class PlannedRingTests(unittest.TestCase):
+    """C2. Root `.g.ring`: a 40 pt ring with a 22 pt glyph in the 40 pt mark column; a neutral item uses `--neutral`."""
+
+    MEASURE = """const box = (el) => { const r = el.getBoundingClientRect(); return [Math.round(r.width * 100) / 100, Math.round(r.height * 100) / 100]; };
+const rows = [...document.querySelectorAll('.dg .row')];
+const ring = (name) => rows.find((r) => r.querySelector('.t').textContent === name).querySelector('.g');
+return {
+  rings: [...new Set(rows.map((r) => box(r.querySelector('.g')).join('x')))],
+  glyphs: [...new Set(rows.map((r) => box(r.querySelector('.g svg')).join('x')))],
+  textLeft: [...new Set(rows.map((r) => Math.round(r.querySelector('.tx').getBoundingClientRect().left - r.getBoundingClientRect().left)))],
+  netflix: getComputedStyle(ring('Netflix')).boxShadow,
+  loan: getComputedStyle(ring('Family loan')).boxShadow,
+  neutral: getComputedStyle(document.querySelector('.app')).getPropertyValue('--neutral').trim(),
+};"""
+
+    def test_planned_rows_draw_the_root_ring_and_align(self):
+        for mode, neutral in (('light', 'rgb(108, 108, 112)'), ('dark', 'rgb(152, 152, 157)')):
+            with self.subTest(mode=mode):
+                data = chrome_page(NAME, f'mode={mode}&pal=harbor&view=planned', self.MEASURE)
+                self.assertEqual(data['rings'], ['40x40'], data)
+                self.assertEqual(data['glyphs'], ['22x22'], data)
+                self.assertEqual(data['textLeft'], [54], data)
+                self.assertIn('1.5px', data['netflix'])
+                self.assertTrue(data['loan'].startswith(neutral), data['loan'])
+
+
 if __name__ == '__main__':
     unittest.main()
