@@ -187,7 +187,7 @@ button.sent:focus-visible{outline:2px solid var(--tint);outline-offset:6px;borde
 .chip.sticker{position:relative;padding:.08em .45em .08em 1.16em;margin-left:.5em;background:var(--chip-bg,var(--lead-fill));color:var(--lead-ink);font-weight:500;overflow:visible;line-height:1.2;vertical-align:.04em;--stk-key:var(--lead);--stk-sh:0 0 #0000}
 .app:not(.dark):not(.ink) .chip.sticker{--chip-bg:#FFF;--stk-key:#FFF;--stk-sh:0 .16em .32em rgba(0,0,0,.28)}
 .chip.sticker .stk{position:absolute;left:-.46em;top:50%;width:1.18em;height:1.18em;margin-top:-.59em;border-radius:34%;background:var(--chipc);display:flex;align-items:center;justify-content:center;transform:rotate(-8deg);box-shadow:0 0 0 .115em var(--stk-key),var(--stk-sh);z-index:1}
-.chip.sticker .stk .lc{width:.8em;height:.8em;color:#FFF;stroke-width:2.2}
+.chip.sticker .stk .lc{width:.8em;height:.8em;color:var(--on-identity,#FFF);stroke-width:2.2} /* the mark ink of every sticker tile: white in light, #1C1C1E in dark and on the Ink lead */
 .lead .figs{display:flex;gap:28px;margin-top:14px}
 .lead .figs .f .k{font:400 13px var(--font-content);color:var(--lead-cap)}
 .lead .figs .f .v{font:600 17px var(--font-content);color:var(--lead-ink);font-variant-numeric:tabular-nums;margin-top:1px}

@@ -17,8 +17,8 @@
 
 ## 4. Readable dark sticker chip glyphs (root)
 
-- [ ] 4.1 Add a regression at the artifact boundary and observe the audited failure.
-- [ ] 4.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
+- [x] 4.1 Add a regression at the artifact boundary and observe the audited failure.
+- [x] 4.2 Correct the mockup, observe green checks, update its handoff and per-fix evidence, and review the atomic diff.
 
 ## 5. Unaccepted chips tagged in the card catalog
 

@@ -172,5 +172,21 @@ console.log(JSON.stringify({label, sheet: run('UI.sheet'), st: run('UI.aiState')
         self.assertEqual(data['status'], ['Сохранено'])
 
 
+
+class StickerGlyphInkTests(unittest.TestCase):
+    """The sentence chip sticker uses the mark ink of the other stickers: white in light, #1C1C1E in dark and on the Ink lead."""
+
+    MEASURE = """const g = document.querySelector('.lead .chip.sticker:not(.plain) .stk .lc'); if (!g) return null;
+return {glyph: getComputedStyle(g).color, tile: getComputedStyle(g.parentNode).backgroundColor};"""
+
+    def test_overview_sentence_sticker_glyph_follows_the_mark_ink(self):
+        light, dark, ink = chrome_cases([(f'screen=overview&chips=sticker&mode={mode}&lead={lead}', '', self.MEASURE)
+                                         for mode, lead in (('light', 'paper'), ('dark', 'paper'), ('light', 'ink'))])
+        self.assertEqual(light['glyph'], 'rgb(255, 255, 255)')
+        self.assertEqual(dark['glyph'], 'rgb(28, 28, 30)')
+        self.assertEqual(ink['glyph'], 'rgb(28, 28, 30)')
+        self.assertEqual(dark['tile'], 'rgb(183, 138, 102)')  # dark Housing identity color under the glyph
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -1882,3 +1882,21 @@ sheet over Ask AI) and the design default (pinned footer with Cancel and
 Evidence: `AiChangePreviewTests` in `tools/tests/test_mockup_design_audit_p1.py`
 and `openspec/changes/fix-mockup-design-audit-p1/evidence/f03.md`. VoiceOver
 announcement of the results, native detents, and interactive dismissal are unrun.
+
+## Readable dark sticker chip glyphs (design audit P1, 2026-10-12)
+
+Source: DESIGN.md §9 (restrained stickers adapt to dark surfaces) and the mark
+rule of the card catalogs: dark identity colors carry a near-black mark.
+
+- The Overview sentence chip in the sticker style (`.chip.sticker .stk .lc`) drew
+  a white glyph in every appearance. It now uses `--on-identity`, the mark ink of
+  the other sticker tiles: white in light appearance, `#1C1C1E` in dark appearance
+  and on the Ink lead.
+- Dark Housing (`#B78A66`): white 3.07:1, now `#1C1C1E` 5.54:1. The lighter dark
+  identity colors (Groceries, Transport, Eating out) had 1.4 to 1.8:1 with white.
+- Native: draw the chip glyph in the same mark color as the other sticker tiles.
+
+Evidence: `StickerGlyphInkTests` in `tools/tests/test_mockup_design_audit_p1.py`
+and `openspec/changes/fix-mockup-design-audit-p1/evidence/f04.md`. The two
+sticker implementations (`.chip.sticker` and `.chip.st-stk`) remain separate;
+their consolidation is a P2 item.
